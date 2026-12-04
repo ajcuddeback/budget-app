@@ -103,7 +103,7 @@ test.describe('goals, as an owner', () => {
         await expect(page.getByText(/Already saved when you started tracking it/)).toBeVisible();
         await expect(page.getByText(/That is the account's balance, not this goal's\./)).toBeVisible();
         await expect(page.getByRole('row', { name: /Withdrawal/ })).toBeVisible();
-        await expect(page.getByText(/There is no target month/)).toBeVisible();
+        await expect(page.getByText(/No target month, so no monthly figure/)).toBeVisible();
 
         await ui.shot('goal-detail-fund');
         expect(await ui.a11y('one goal, the emergency fund')).toBe(0);
@@ -138,7 +138,7 @@ test.describe('goals, as an owner', () => {
         const dialog = page.getByRole('dialog', { name: 'Set money aside for Emergency fund' });
 
         await dialog.getByLabel('From').selectOption({ label: 'Everyday Checking' });
-        await expect(dialog.getByText(/Records the transfer into Emergency Fund too/)).toBeVisible();
+        await expect(dialog.getByText(/Also records the transfer into Emergency Fund/)).toBeVisible();
         await expect(dialog.getByText(/Nothing is added to or taken from any account/)).toHaveCount(0);
         await ui.shot('goal-set-aside-from');
         expect(await ui.a11y('goals, set money aside from an account')).toBe(0);
@@ -155,6 +155,9 @@ test.describe('goals, as an owner', () => {
 
         await expect(dialog.getByLabel('Amount')).toHaveValue('');
         await dialog.getByLabel('Amount').fill('250');
+        // Into (#89): the goal's own account by default, which records nothing more.
+        await expect(dialog.getByLabel('Into')).toContainText('Not into an account');
+        await expect(dialog.getByLabel('Into')).toHaveValue(/.+/);
         await ui.shot('goal-take-out');
         expect(await ui.a11y('goals, take money out')).toBe(0);
         ui.noErrors();
@@ -199,7 +202,7 @@ test.describe('goals, as an owner', () => {
 
         const left = page.getByRole('region', { name: "What's left this month" });
         await expect(left.getByRole('button', { name: /Goals/ })).toBeVisible();
-        await expect(left.getByText(/Goals count what you plan to set aside/)).toBeVisible();
+        await expect(left.getByText(/Goals count the monthly plan/)).toBeVisible();
         await ui.shot('bills-goals-term');
         ui.noErrors();
     });

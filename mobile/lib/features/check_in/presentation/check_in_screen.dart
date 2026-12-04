@@ -7,6 +7,10 @@ import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
+import 'package:budget_owl/features/accounts/data/accounts.dart';
+import 'package:budget_owl/features/accounts/presentation/account_choice.dart';
+import 'package:budget_owl/features/accounts/presentation/pay_a_card_sheet.dart';
+import 'package:budget_owl/features/bills/data/bills_repository.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
 import 'package:budget_owl/features/bills/presentation/paycheck_sheet.dart';
 import 'package:budget_owl/features/categories/data/categories.dart';
@@ -16,9 +20,12 @@ import 'package:budget_owl/features/check_in/domain/requests.dart';
 import 'package:budget_owl/features/check_in/presentation/check_in_sheets.dart';
 import 'package:budget_owl/features/check_in/presentation/check_in_steps.dart';
 import 'package:budget_owl/features/check_in/presentation/check_in_text.dart';
+import 'package:budget_owl/features/goals/data/goals_repository.dart';
+import 'package:budget_owl/features/goals/domain/goal.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart' show openSheet;
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
+import 'package:budget_owl/shared/year_month.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -236,6 +243,33 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> implements CheckI
   /// Bills & Income's sheet, opened on the plan figure. It writes at once, outside the draft, and
   /// the week is read again for the figures it moves.
   @override
+  bool get canPayCards => _canWrite && _online && !_busy;
+
+  final Set<String> _notYet = {};
+
+  @override
+  Set<String> get notYet => _notYet;
+
+  @override
+  void dismissCard(CardDue due) => setState(() => _notYet.add(due.accountId));
+
+  /// **Pay it now**: the Pay a card sheet on that card. Paying is not an answer, so it writes at
+  /// once, outside the draft; the week is read again so the card drops out of the question and a
+  /// bill it paid out of what is still to pay.
+  @override
+  Future<void> payCard(CardDue due) async {
+    if (!canPayCards) return;
+    setState(() {
+      _notice = null;
+      _actionError = null;
+    });
+    final said = await showPayACardSheet(context, cardId: due.accountId);
+    if (said == null || !mounted) return;
+    setState(() => _notice = said);
+    await _reread();
+  }
+
+  @override
   Future<void> receive(IncomeLine line) async {
     final planned = line.expectedWire;
     if (!enabled || planned == null) return;
@@ -243,9 +277,17 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> implements CheckI
       _notice = null;
       _actionError = null;
     });
+    // The source's own account, not the matched hint's; unreadable means no deposit is offered.
+    final source = await readIncomeSource(
+      ref.read(apiClientProvider),
+      line.incomeSourceId,
+      YearMonth.of(line.expectedDate),
+    );
+    if (!mounted) return;
     final said = await openSheet(
       context,
       ReceivePaycheckSheet(
+        accountName: source?.accountName,
         name: line.name,
         currency: line.expected.currency,
         paycheck: Paycheck(
@@ -268,8 +310,40 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> implements CheckI
     final surplus = step?.figures?.surplusWire;
     if (item == null || surplus == null) return;
     // The server's own surplus, sent back so it can tell the person saw the same figure.
-    final body = allocation(choice, surplus);
+    // Exactly one open account in the surplus's currency is the obvious source: preselected (#88).
+    final sources = surplusAccounts(choice);
+    final body = allocation(
+      choice,
+      surplus,
+      accountId: sources.length == 1 ? sources.single.id : null,
+    );
     if (body != null) answer(item, body);
+  }
+
+  @override
+  void allocateFrom(Choice choice, String accountId) {
+    final step = _week?.stepNamed(StepName.nextWeek);
+    final item = step?.allocation;
+    final surplus = step?.figures?.surplusWire;
+    if (item == null || surplus == null) return;
+    // The same answer again, with the account (or without it), replacing the one given.
+    final body = allocation(choice, surplus, accountId: accountId);
+    if (body != null) answer(item, body);
+  }
+
+  @override
+  List<Account> surplusAccounts(Choice choice) {
+    if (choice.choice != AnswerChoice.debt && choice.choice != AnswerChoice.goal) return const [];
+    final currency = _week?.stepNamed(StepName.nextWeek)?.figures?.surplus?.currency;
+    if (currency == null) return const [];
+    if (choice.choice == AnswerChoice.goal) {
+      // A goal kept in no account refuses an account (`400`): offered only when it is known to
+      // be kept in one, so a list still loading offers nothing rather than a wrong thing.
+      final goals = ref.read(goalsProvider).data?.content ?? const <Goal>[];
+      final goal = goals.where((g) => g.id == choice.goalId).firstOrNull;
+      if (goal?.accountId == null) return const [];
+    }
+    return payableAccounts(ref.read(accountsProvider).data ?? const <Account>[], currency);
   }
 
   @override
@@ -371,7 +445,10 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> implements CheckI
     ref
       ..watch(signedInProvider)
       ..watch(reachabilityProvider)
-      ..watch(categoriesProvider);
+      ..watch(categoriesProvider)
+      // The surplus's "From" is offered from these; the goals say which are kept in no account.
+      ..watch(accountsProvider)
+      ..watch(goalsProvider);
     final snapshot = ref.watch(checkInProvider(_requested));
     final week = snapshot.data;
     return Screen(

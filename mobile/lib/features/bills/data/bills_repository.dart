@@ -2,11 +2,13 @@ import 'package:budget_owl/core/cache/cached_resource.dart';
 import 'package:budget_owl/core/config/environment.dart';
 import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/errors/app_error.dart';
+import 'package:budget_owl/core/http/api_client.dart';
 import 'package:budget_owl/core/http/reachability.dart';
 import 'package:budget_owl/core/json/json.dart';
 import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
 import 'package:budget_owl/features/bills/domain/requests.dart';
+import 'package:budget_owl/features/bills/domain/terms.dart';
 import 'package:budget_owl/shared/year_month.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:meta/meta.dart';
@@ -72,6 +74,23 @@ final class IncomeResource extends CachedResource<IncomeList> {
 final incomeProvider = NotifierProvider.autoDispose
     .family<IncomeResource, Snapshot<IncomeList>, YearMonth>(IncomeResource.new);
 
+/// `GET /api/income/{id}?period=` — one source, for the account the weekly check-in's *Mark
+/// received* would deposit into: the check-in line's account is the matched hint's, not the
+/// source's (#87). Null when it cannot be read (offline, an older server): the sheet then offers no
+/// deposit choice and the request leaves `recordDeposit` out, as before.
+Future<IncomeSource?> readIncomeSource(ApiClient? api, String id, YearMonth period) async {
+  if (api == null) return null;
+  try {
+    final json = await api.getJson(
+      '/api/income/${Uri.encodeComponent(id)}',
+      query: {'period': period.wire},
+    );
+    return IncomeSource.fromJson(json);
+  } on Object {
+    return null;
+  }
+}
+
 /// `GET /api/periods/{period}/summary` — **one** request for the headline, so it cannot disagree
 /// with the blocks beneath it. The subtraction is the server's; this client only shows it.
 final class PeriodSummaryResource extends CachedResource<PeriodSummary> {
@@ -88,6 +107,28 @@ final class PeriodSummaryResource extends CachedResource<PeriodSummary> {
 
 final periodSummaryProvider = NotifierProvider.autoDispose
     .family<PeriodSummaryResource, Snapshot<PeriodSummary>, YearMonth>(PeriodSummaryResource.new);
+
+/// `GET /api/bills/{id}/terms` — the bill's amount history, oldest first, as a bare array
+/// (ADR-0056). Any member may read it, and it is cached, so a `VIEWER` on a train can still read
+/// it. Failure-tolerant by design: a server a release behind answers 404 and the section is simply
+/// absent — the screen never fails for want of it.
+final class BillTermsResource extends CachedResource<List<BillTermsRow>> {
+  BillTermsResource(this.id);
+
+  final String id;
+
+  @override
+  String get path => '/api/bills/${Uri.encodeComponent(id)}/terms';
+
+  @override
+  List<BillTermsRow> decode(JsonMap json) => throw const UnexpectedJson('terms are a list');
+
+  @override
+  List<BillTermsRow> decodeBody(String body) => decodeBillTerms(body);
+}
+
+final billTermsProvider = NotifierProvider.autoDispose
+    .family<BillTermsResource, Snapshot<List<BillTermsRow>>, String>(BillTermsResource.new);
 
 /// The month the phone's own calendar is in — a calendar question (the web's `currentPeriod`).
 YearMonth currentPeriod(DateTime now) => YearMonth.of(CalendarDate.of(now));
@@ -153,6 +194,11 @@ final class BillsWriter {
     return true;
   }
 
+  /// Removes one change of amount; the amount falls back to the row before it. The first row stays
+  /// (`409 terms-first-row-required`). No transaction or recorded payment is touched.
+  Future<void> removeTerms(String billId, String termsId) =>
+      _write('DELETE', '${_bill(billId)}/terms/${Uri.encodeComponent(termsId)}');
+
   Future<void> setBillActive(Bill bill, {required bool active}) =>
       _write('PATCH', _bill(bill.id), activePatch(bill.version, active: active));
 
@@ -178,8 +224,17 @@ final class BillsWriter {
   Future<void> deleteIncome(IncomeSource source) => _write('DELETE', _income(source.id));
 
   /// Marks one paycheck received with what arrived, addressed by its pay date (ADR-0044).
-  Future<void> receive(String sourceId, CalendarDate payDate, String receivedAmount) =>
-      _write('PUT', _paycheck(sourceId, payDate), receiveBody(receivedAmount));
+  /// [recordDeposit] null leaves the field out: no choice was offered (#87).
+  Future<void> receive(
+    String sourceId,
+    CalendarDate payDate,
+    String receivedAmount, {
+    bool? recordDeposit,
+  }) => _write(
+    'PUT',
+    _paycheck(sourceId, payDate),
+    receiveBody(receivedAmount, recordDeposit: recordDeposit),
+  );
 
   /// Undo: the paycheck counts its plan figure again.
   Future<void> undoReceipt(String sourceId, CalendarDate payDate) =>

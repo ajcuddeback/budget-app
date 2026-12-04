@@ -3,6 +3,7 @@ package com.budgetowl.debt.web;
 import com.budgetowl.common.Money;
 import com.budgetowl.common.PayUrls;
 import com.budgetowl.debt.service.DebtDetailView;
+import com.budgetowl.debt.service.DebtPastBalanceService;
 import com.budgetowl.debt.service.DebtPaymentView;
 import com.budgetowl.debt.service.DebtView;
 import com.budgetowl.debt.service.DebtsView;
@@ -46,6 +47,8 @@ public final class DebtResponses {
      * @param monthsLeft and {@code payoffMonth} null together with {@code projectionReason} set —
      *     {@code never-clears} is a fact about the terms, not a fault in them
      * @param rung null for a debt that is not in the ladder: archived, settled, or at zero
+     * @param nextTermsChange the month ({@code "2027-01"}) of the next change of terms already
+     *     scheduled, or null (ADR-0056). The terms above are the current month's
      */
     public record DebtResponse(
             UUID id,
@@ -99,7 +102,8 @@ public final class DebtResponses {
             OriginationCheckResponse originationCheck,
             boolean noRollOver,
             String planPayoffMonth,
-            RollOverResponse rollOver) {
+            RollOverResponse rollOver,
+            String nextTermsChange) {
 
         static DebtResponse of(DebtView debt) {
             return new DebtResponse(
@@ -154,13 +158,61 @@ public final class DebtResponses {
                     OriginationCheckResponse.of(debt.originationCheck()),
                     debt.noRollOver(),
                     month(debt.planPayoffMonth()),
-                    RollOverResponse.of(debt.rollOver()));
+                    RollOverResponse.of(debt.rollOver()),
+                    month(debt.nextTermsChange()));
         }
 
         /** Redacted: a generated one is the name, the servicer, the balance and the rate. */
         @Override
         public String toString() {
             return "DebtResponse[id=" + id + "]";
+        }
+    }
+
+    /**
+     * One row of a debt's history of terms (ADR-0056): every dated field as it stands from {@code
+     * effectiveMonth}. Months are {@code "2027-01"} strings; amounts and the rate are strings on
+     * the wire like everywhere in this API.
+     *
+     * @param effectiveMonth null for the first row, which has always applied
+     * @param apr null when the rate is solved
+     */
+    public record DebtTermsRowResponse(
+            UUID id,
+            String effectiveMonth,
+            BigDecimal apr,
+            BigDecimal minimumPayment,
+            BigDecimal payment,
+            Integer monthsLeft,
+            String payoffMonth,
+            Integer originalTermMonths,
+            BigDecimal escrowPerPayment,
+            BigDecimal insurancePerPayment,
+            BigDecimal feesPerPayment,
+            BigDecimal extraPerMonth,
+            String currency) {
+
+        static DebtTermsRowResponse of(com.budgetowl.debt.service.DebtTermsRowView row) {
+            return new DebtTermsRowResponse(
+                    row.id(),
+                    month(row.effectiveMonth()),
+                    row.apr(),
+                    plainAmount(row.minimumPayment()),
+                    plainAmount(row.payment()),
+                    row.monthsLeft(),
+                    month(row.payoffMonth()),
+                    row.originalTermMonths(),
+                    plainAmount(row.escrowPerPayment()),
+                    plainAmount(row.insurancePerPayment()),
+                    plainAmount(row.feesPerPayment()),
+                    plainAmount(row.extraPerMonth()),
+                    row.minimumPayment().currency().getCurrencyCode());
+        }
+
+        /** Redacted: a rate and a payment are somebody's debt. */
+        @Override
+        public String toString() {
+            return "DebtTermsRowResponse[id=" + id + "]";
         }
     }
 
@@ -366,7 +418,16 @@ public final class DebtResponses {
         }
     }
 
-    /** One payment, with the split as it was recorded and how the row got here. */
+    /**
+     * One payment, with the split as it was recorded and how the row got here.
+     *
+     * @param recordedTransaction true when this payment also wrote the spending {@code
+     *     transactionId} names (#88); deleting the payment deletes it. Additive: absent for a
+     *     client before it means false
+     * @param fromCardPayment {@code {transferGroupId, fromAccountName}} when a card payment logged
+     *     it (ADR-0058): it is changed only by undoing that payment, and {@code PATCH} and {@code
+     *     DELETE} are {@code 409 debt-payment-from-card}. Null for every other payment
+     */
     public record PaymentResponse(
             UUID id,
             UUID debtId,
@@ -381,7 +442,11 @@ public final class DebtResponses {
             UUID billOccurrenceId,
             UUID paidFromAccountId,
             String note,
-            long version) {
+            UUID plannedExtraId,
+            BigDecimal plannedExtraPart,
+            long version,
+            DebtPaymentView.FromCard fromCardPayment,
+            boolean recordedTransaction) {
 
         static PaymentResponse of(DebtPaymentView payment) {
             return new PaymentResponse(
@@ -398,7 +463,11 @@ public final class DebtResponses {
                     payment.billOccurrenceId(),
                     payment.paidFromAccountId(),
                     payment.note(),
-                    payment.version());
+                    payment.plannedExtraId(),
+                    plainAmount(payment.plannedExtraPart()),
+                    payment.version(),
+                    payment.fromCardPayment(),
+                    payment.recordedTransaction());
         }
 
         /** Redacted: a payment history is a behavioural record. */
@@ -447,6 +516,49 @@ public final class DebtResponses {
         }
     }
 
+    /**
+     * One balance kept for a debt (#73): the one it was created with, a confirmed statement, or an
+     * old statement. {@code removable} is true for an old statement only.
+     */
+    public record KeptBalanceResponse(
+            UUID id, LocalDate date, BigDecimal balance, String source, boolean removable) {
+
+        static KeptBalanceResponse of(DebtPastBalanceService.KeptBalance kept) {
+            return new KeptBalanceResponse(
+                    kept.id(), kept.date(), kept.balance(), kept.source(), kept.removable());
+        }
+
+        /** Redacted — the balance is what somebody owed. */
+        @Override
+        public String toString() {
+            return "KeptBalanceResponse[id=" + id + ", date=" + date + "]";
+        }
+    }
+
+    /** One page of a debt's kept balances, newest date first. */
+    public record KeptBalancePageResponse(
+            List<KeptBalanceResponse> content,
+            int page,
+            int size,
+            long totalElements,
+            int totalPages) {
+
+        static KeptBalancePageResponse of(DebtPastBalanceService.Page page) {
+            return new KeptBalancePageResponse(
+                    page.content().stream().map(KeptBalanceResponse::of).toList(),
+                    page.page(),
+                    page.size(),
+                    page.totalElements(),
+                    page.totalPages());
+        }
+
+        /** Redacted — see {@link KeptBalanceResponse}. */
+        @Override
+        public String toString() {
+            return "KeptBalancePageResponse[content=" + content.size() + "]";
+        }
+    }
+
     /** One page of a debt's history — the envelope every collection returns. */
     public record PaymentPageResponse(
             List<PaymentResponse> content, int page, int size, long totalElements, int totalPages) {
@@ -492,7 +604,8 @@ public final class DebtResponses {
             boolean mixedCurrency,
             List<CurrencyGroupResponse> currencies,
             long version,
-            List<TypeGroupResponse> groups) {
+            List<TypeGroupResponse> groups,
+            List<PlannedExtraResponses.PlannedExtraResponse> plannedExtras) {
 
         static PlanResponse of(PlanView plan) {
             List<TypeGroupResponse> types = new ArrayList<>(plan.typeGroups().size());
@@ -521,7 +634,10 @@ public final class DebtResponses {
                     plan.isMixedCurrency(),
                     List.copyOf(groups),
                     plan.version(),
-                    List.copyOf(types));
+                    List.copyOf(types),
+                    plan.plannedExtras().stream()
+                            .map(PlannedExtraResponses.PlannedExtraResponse::of)
+                            .toList());
         }
 
         /** Redacted — the plan is a statement of disposable income. */
@@ -666,7 +782,10 @@ public final class DebtResponses {
                                     plainAmount(row.amount()),
                                     plainAmount(row.interest()),
                                     plainAmount(row.principal()),
-                                    plainAmount(row.balanceAfter())));
+                                    plainAmount(row.balanceAfter()),
+                                    row.plannedExtra().isPositive()
+                                            ? plainAmount(row.plannedExtra())
+                                            : null));
                 }
                 years.add(
                         new ScheduleYearResponse(
@@ -709,14 +828,20 @@ public final class DebtResponses {
         }
     }
 
-    /** One month of a schedule: owed at its start, paid, the split, and owed after. */
+    /**
+     * One month of a schedule: owed at its start, paid, the split, and owed after.
+     *
+     * @param plannedExtra of {@code paid}, what a planned extra added (ADR-0057), or null in a
+     *     month with none
+     */
     public record ScheduleMonthResponse(
             String month,
             BigDecimal openingBalance,
             BigDecimal paid,
             BigDecimal interest,
             BigDecimal principal,
-            BigDecimal closingBalance) {
+            BigDecimal closingBalance,
+            BigDecimal plannedExtra) {
 
         @Override
         public String toString() {

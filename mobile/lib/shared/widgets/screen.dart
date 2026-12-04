@@ -59,7 +59,9 @@ class Screen extends StatelessWidget {
               ),
             ],
           ),
-          if (actions.isNotEmpty) Row(mainAxisSize: MainAxisSize.min, children: actions),
+          // A Wrap too: at large text two text buttons and an icon are wider than a phone.
+          if (actions.isNotEmpty)
+            Wrap(crossAxisAlignment: WrapCrossAlignment.center, children: actions),
         ],
       ),
     );

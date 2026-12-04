@@ -5,10 +5,12 @@ import 'package:budget_owl/core/config/environment.dart';
 import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
+import 'package:budget_owl/core/money/money.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/accounts/data/accounts.dart';
 import 'package:budget_owl/features/debt/data/debt_repository.dart';
 import 'package:budget_owl/features/debt/domain/debt.dart';
+import 'package:budget_owl/features/debt/domain/planned_extra.dart';
 import 'package:budget_owl/features/debt/domain/requests.dart';
 import 'package:budget_owl/features/debt/presentation/debt_formats.dart';
 import 'package:budget_owl/shared/figures.dart';
@@ -29,11 +31,25 @@ const Duration previewSettles = Duration(milliseconds: 350);
 ///   is dropped**, **a half-typed amount asks nothing**, and **a failed preview never blocks
 ///   recording**.
 /// - **"Paid from" is not a transaction**, and not where the debt is held. Nothing is written to it.
+///
+/// It is also the **Pay extra** form (#68): [payExtra] titles it *"Pay extra on Visa"*, leaves the
+/// amount empty — **never the regular payment** — or, when the debt has an unpaid planned extra in
+/// the payment's month, starts from what is left of it, and links the payment to it by default. A
+/// plain payment offers the same link and leaves it off, because a regular payment is not the
+/// planned money. The link is sent only when it is on (ADR-0057).
 class LogPaymentSheet extends ConsumerStatefulWidget {
-  const LogPaymentSheet({required this.debt, required this.accounts, super.key});
+  const LogPaymentSheet({
+    required this.debt,
+    required this.accounts,
+    this.payExtra = false,
+    super.key,
+  });
 
   final Debt debt;
   final List<Account> accounts;
+
+  /// *Pay extra on {name}*: the same payment, framed as money on top of the plan.
+  final bool payExtra;
 
   @override
   ConsumerState<LogPaymentSheet> createState() => _LogPaymentSheetState();
@@ -51,11 +67,27 @@ class _LogPaymentSheetState extends ConsumerState<LogPaymentSheet> {
           final String sum => trimAmount(sum),
           null => null,
         };
-  late final _amount = TextEditingController(text: _scheduled);
+  late final _amount = TextEditingController(text: widget.payExtra ? '' : _scheduled);
   final _note = TextEditingController();
+  final _part = TextEditingController();
   late CalendarDate _paidDate = CalendarDate.of(ref.read(clockProvider)());
   String? _paidFrom;
+
+  /// "Take it out of {account}": ticked by default whenever an account is chosen (#88).
+  bool _takeOut = true;
   Timer? _settle;
+
+  /// The household typed or tapped an amount: Pay extra stops pre-filling it.
+  bool _amountDirty = false;
+
+  /// The household edited the part: it stops following the amount.
+  bool _partDirty = false;
+
+  /// Counts toward the planned extra on offer.
+  bool _linked = false;
+
+  /// Which planned extra the link was last settled for, so a change of date settles it once.
+  String? _offeredId;
 
   /// Which preview is the current one: answers can arrive in any order.
   int _request = 0;
@@ -69,7 +101,57 @@ class _LogPaymentSheetState extends ConsumerState<LogPaymentSheet> {
   void initState() {
     super.initState();
     // The sheet opens with a figure in it, so it opens with a question about that figure.
-    scheduleMicrotask(() => unawaited(_ask(_scheduled)));
+    scheduleMicrotask(() => unawaited(_ask(_amount.text)));
+    // After the first build, which is what starts the read of the planned extras.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _offer());
+  }
+
+  /// The month the payment will carry, `YYYY-MM`: which planned extra it could count toward.
+  String get _month => _paidDate.iso.substring(0, 7);
+
+  /// The planned extras from this month on, as read; empty from a server a release behind.
+  List<PlannedExtra> get _open => [
+    ...?ref.read(openPlannedExtrasProvider(_currentMonth())).data?.content,
+  ];
+
+  String _currentMonth() => CalendarDate.of(ref.read(clockProvider)()).iso.substring(0, 7);
+
+  /// The unpaid planned extra in the payment's month, or null.
+  PlannedExtra? get _extra {
+    final rows = openExtrasFor(_open, widget.debt.id, _month);
+    return rows.isEmpty ? null : rows.first;
+  }
+
+  /// A planned extra appearing for the payment's month (the sheet opening, the rows arriving or the
+  /// date moving): Pay extra links it by default and a plain payment offers the link without
+  /// taking it. One that goes away takes the link with it.
+  void _offer() {
+    if (!mounted) return;
+    final offered = _extra;
+    final id = offered?.id;
+    if (id == _offeredId) return;
+    _offeredId = id;
+    setState(() {
+      _linked = id != null && widget.payExtra;
+      _part.clear();
+      _partDirty = false;
+      // Pay extra never starts from the regular payment: it starts from what is left of the
+      // planned extra, or blank. Only while the household has not typed an amount.
+      if (widget.payExtra && !_amountDirty) {
+        final left = offered == null ? '' : trimAmount(offered.remaining);
+        _amount.text = left;
+        unawaited(_ask(left));
+      }
+      _followAmount();
+    });
+  }
+
+  /// The part is pre-filled with what is left of the planned extra, capped at the payment, and
+  /// follows the amount until the household sets it themselves.
+  void _followAmount() {
+    final offered = _extra;
+    if (offered == null || _partDirty) return;
+    _part.text = defaultExtraPart(offered.remaining, _amount.text);
   }
 
   @override
@@ -79,10 +161,13 @@ class _LogPaymentSheetState extends ConsumerState<LogPaymentSheet> {
     _request++;
     _amount.dispose();
     _note.dispose();
+    _part.dispose();
     super.dispose();
   }
 
   void _typed(String value) {
+    _amountDirty = true;
+    setState(_followAmount);
     _settle?.cancel();
     _settle = Timer(previewSettles, () => unawaited(_ask(value)));
   }
@@ -90,7 +175,11 @@ class _LogPaymentSheetState extends ConsumerState<LogPaymentSheet> {
   /// One tap: what is scheduled, or that plus fifty. Asked at once — nobody is typing.
   void _use(String amount) {
     _settle?.cancel();
-    setState(() => _amount.text = amount);
+    _amountDirty = true;
+    setState(() {
+      _amount.text = amount;
+      _followAmount();
+    });
     unawaited(_ask(amount));
   }
 
@@ -140,6 +229,7 @@ class _LogPaymentSheetState extends ConsumerState<LogPaymentSheet> {
       setState(() => _paidDate = CalendarDate.of(picked));
       // A different date can be a different month, and so a different answer.
       unawaited(_ask(_amount.text));
+      _offer();
     }
   }
 
@@ -150,6 +240,8 @@ class _LogPaymentSheetState extends ConsumerState<LogPaymentSheet> {
       _busy = true;
       _error = null;
     });
+    final offered = _extra;
+    final link = _linked && offered != null;
     try {
       final logged = await ref
           .read(debtWriterProvider)
@@ -159,7 +251,10 @@ class _LogPaymentSheetState extends ConsumerState<LogPaymentSheet> {
               paidDate: _paidDate,
               amount: _amount.text,
               paidFromAccountId: _paidFrom,
+              recordTransaction: _paidFrom != null && _takeOut,
               note: _note.text,
+              plannedExtraId: link ? offered.id : null,
+              plannedExtraPart: link ? _part.text : '',
             ),
           );
       // The split the server recorded, under the rate in force on the day — reported, not predicted.
@@ -187,13 +282,16 @@ class _LogPaymentSheetState extends ConsumerState<LogPaymentSheet> {
     final debt = widget.debt;
     final open = widget.accounts.where((a) => !a.archived).toList();
     final preview = _preview;
+    // The rows arriving after the sheet opened, or changing under it, settle the link again.
+    ref.listen(openPlannedExtrasProvider(_currentMonth()), (_, _) => _offer());
+    final planned = _extra;
     return SheetFrame(
-      title: l.debt_payment_title(debt.name),
+      title: widget.payExtra ? l.debt_payExtra_title(debt.name) : l.debt_payment_title(debt.name),
       busy: _busy,
       formKey: _form,
       error: _error,
       children: [
-        Sentence(l.debt_payment_lede),
+        Sentence(widget.payExtra ? l.debt_payExtra_lede : l.debt_payment_lede),
         fieldGap,
         TextFormField(
           controller: _amount,
@@ -208,22 +306,25 @@ class _LogPaymentSheetState extends ConsumerState<LogPaymentSheet> {
           validator: (value) => amountProblem(context, value),
         ),
         const SizedBox(height: SpaceTokens.s2),
-        Wrap(
-          spacing: SpaceTokens.s2,
-          runSpacing: SpaceTokens.s1,
-          children: [
-            OutlinedButton(
-              onPressed: () => _use(_scheduled),
-              child: Text(l.debt_payment_useScheduled(context.money(debt.money(_scheduled)))),
-            ),
-            if (_more != null)
+        // Pay extra is not the regular payment, so it offers neither one-tap amount.
+        if (!widget.payExtra) ...[
+          Wrap(
+            spacing: SpaceTokens.s2,
+            runSpacing: SpaceTokens.s1,
+            children: [
               OutlinedButton(
-                onPressed: () => _use(_more),
-                child: Text(l.debt_payment_useMore(context.money(debt.money(_more)))),
+                onPressed: () => _use(_scheduled),
+                child: Text(l.debt_payment_useScheduled(context.money(debt.money(_scheduled)))),
               ),
-          ],
-        ),
-        const SizedBox(height: SpaceTokens.s2),
+              if (_more != null)
+                OutlinedButton(
+                  onPressed: () => _use(_more),
+                  child: Text(l.debt_payment_useMore(context.money(debt.money(_more)))),
+                ),
+            ],
+          ),
+          const SizedBox(height: SpaceTokens.s2),
+        ],
         // Beside the amount that changed it, announced as it changes.
         Semantics(
           liveRegion: true,
@@ -271,13 +372,48 @@ class _LogPaymentSheetState extends ConsumerState<LogPaymentSheet> {
             child: Text(context.date(_paidDate)),
           ),
         ),
+        // The planned extra for this payment's month, if the debt has one unpaid (#68). Optional:
+        // the link is what stops a planned extra and the payment that fulfils it both counting.
+        if (planned != null) ...[
+          fieldGap,
+          CheckboxListTile(
+            contentPadding: EdgeInsetsDirectional.zero,
+            controlAffinity: ListTileControlAffinity.leading,
+            value: _linked,
+            onChanged: (on) => setState(() => _linked = on ?? false),
+            title: Text(l.debt_payment_countsToward(formatsOf(context).month(planned.month))),
+            subtitle: Text(
+              l.debt_payment_countsTowardHint(
+                context.money(Money.fromWire(planned.remaining, planned.currency)),
+                context.money(Money.fromWire(planned.amount, planned.currency)),
+              ),
+            ),
+          ),
+          if (_linked) ...[
+            const SizedBox(height: SpaceTokens.s2),
+            TextFormField(
+              controller: _part,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              autocorrect: false,
+              enableSuggestions: false,
+              onChanged: (_) => _partDirty = true,
+              decoration: InputDecoration(
+                labelText: l.debt_payment_extraPart,
+                helperText: l.debt_payment_extraPartHint,
+                helperMaxLines: 5,
+              ),
+              validator: (value) => aboveZeroProblem(context, value),
+            ),
+          ],
+        ],
         fieldGap,
         DropdownButtonFormField<String?>(
           initialValue: _paidFrom,
           isExpanded: true,
           decoration: InputDecoration(
             labelText: l.debt_payment_paidFrom,
-            helperText: l.debt_payment_paidFromHint,
+            // Says nothing is recorded there, which is untrue while the box below is ticked.
+            helperText: _paidFrom != null && _takeOut ? null : l.debt_payment_paidFromHint,
             helperMaxLines: 5,
           ),
           items: [
@@ -286,6 +422,15 @@ class _LogPaymentSheetState extends ConsumerState<LogPaymentSheet> {
           ],
           onChanged: (id) => setState(() => _paidFrom = id),
         ),
+        // Only once an account is chosen: the server refuses it without one (#88).
+        if (open.where((a) => a.id == _paidFrom).firstOrNull case final account?)
+          CheckboxListTile(
+            value: _takeOut,
+            contentPadding: EdgeInsetsDirectional.zero,
+            controlAffinity: ListTileControlAffinity.leading,
+            title: Text(l.debt_payment_takeFrom(account.name)),
+            onChanged: _busy ? null : (on) => setState(() => _takeOut = on ?? false),
+          ),
         fieldGap,
         TextFormField(
           controller: _note,

@@ -6,6 +6,7 @@ import {
   inject,
   input,
   output,
+  signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -17,10 +18,16 @@ import { addAmounts, isAmount, trimAmount } from '../../../core/money';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
 import { FieldErrorComponent } from '../../../shared/components/field-error.component';
 import { ModalDirective } from '../../../shared/components/modal.directive';
-import { applyServerFieldErrors } from '../../../shared/forms/validators';
+import {
+  aboveZero,
+  applyServerFieldErrors,
+  positiveAmount,
+} from '../../../shared/forms/validators';
 import { Account } from '../../accounts/data/account.models';
 import { Debt, PaymentPreview, PreviewPaymentRequest } from '../data/debt.models';
 import { PaymentFormValue } from '../data/debt-patch';
+import { defaultExtraPart, openExtrasFor } from '../data/planned-extra';
+import { PlannedExtra } from '../data/planned-extra.models';
 
 /** Unsigned: a payment is a magnitude. Mirrors `DebtRequests.AMOUNT`. */
 const AMOUNT = /^\d{1,15}(\.\d{1,4})?$/;
@@ -58,6 +65,12 @@ const PREVIEW_SETTLES_AFTER_MS = 350;
  *   feature's whole argument is that a few cents compounded become a whole month. The sheet says
  *   what will happen, and the page reports the server's own split the moment it is recorded.
  * - **Double-submit is a real bug when money is involved**, so the button goes quiet in flight.
+ *
+ * It is also the **Pay extra** form (#68): `mode="extra"` titles it *"Pay extra on Visa"*, leaves
+ * the amount empty and — when the debt has an unpaid planned extra in the payment's month — links
+ * the payment to it by default. A plain payment offers the same link and leaves it off, because a
+ * regular payment is not the planned money. The link (`plannedExtraId`, `plannedExtraPart`) is sent
+ * only when it is on (ADR-0057).
  */
 @Component({
   selector: 'app-log-payment',
@@ -92,6 +105,13 @@ export class LogPaymentComponent {
   private readonly fb = inject(NonNullableFormBuilder);
 
   readonly debt = input.required<Debt>();
+  /** `extra` is *Pay extra on {name}*: the same payment, framed as money on top of the plan. */
+  readonly mode = input<'log' | 'extra'>('log');
+  /**
+   * The household's planned extras from this month on. Which one a payment could count toward
+   * depends on the date it carries, so the sheet picks from them as the date moves.
+   */
+  readonly plannedExtras = input<readonly PlannedExtra[]>([]);
   readonly accounts = input.required<readonly Account[]>();
   /** Today, `YYYY-MM-DD`, in the viewer's own calendar — a date is a calendar question. */
   readonly today = input.required<string>();
@@ -127,8 +147,54 @@ export class LogPaymentComponent {
     amount: ['', [Validators.required, Validators.pattern(AMOUNT)]],
     paidFromAccountId: [''],
     transactionId: [''],
+    /** Take it out of the paid-from account (#88). Ticked whenever an account is chosen. */
+    recordTransaction: [true],
     note: [''],
+    /** Counts toward the planned extra, when the sheet offers one. */
+    linked: [false],
+    /** How much of the payment counts toward it, as typed. */
+    plannedExtraPart: ['', [positiveAmount, aboveZero]],
   });
+
+  /** The month the payment will carry, `YYYY-MM`: which planned extra it could count toward. */
+  private readonly paidDate = signal('');
+  private readonly amountTyped = signal('');
+
+  /** The unpaid planned extra in the payment's month, or `null`. */
+  protected readonly extra = computed<PlannedExtra | null>(
+    () =>
+      openExtrasFor(this.plannedExtras(), this.debt().id, this.paidDate().slice(0, 7))[0] ?? null,
+  );
+
+  protected readonly linked = signal(false);
+
+  private readonly paidFromId = signal('');
+  private readonly linkedTransactionId = signal('');
+
+  /**
+   * "Take it out of {account}" (#88): offered with a paid-from account, and not when the payment
+   * is linked to a transaction that already exists, which the server would refuse.
+   */
+  protected readonly offersTakeFrom = computed(
+    () => this.paidFromId() !== '' && this.linkedTransactionId() === '',
+  );
+
+  private readonly takeFromTicked = signal(true);
+
+  /** The "nothing is recorded" hint would be untrue beside a ticked "Take it out of". */
+  protected readonly showsNothingRecorded = computed(
+    () => !(this.offersTakeFrom() && this.takeFromTicked()),
+  );
+
+  protected readonly paidFromName = computed(
+    () => this.openAccounts().find((account) => account.id === this.paidFromId())?.name ?? '',
+  );
+
+  /** Which planned extra the link was last settled for, so a change of date settles it once. */
+  private offeredId: string | null = null;
+
+  /** *"Pay extra on Visa"* or *"Log a payment to Visa"*. */
+  protected readonly extraMode = computed(() => this.mode() === 'extra');
 
   /**
    * What the plan says this debt is paying, which is what the sheet opens with.
@@ -172,27 +238,82 @@ export class LogPaymentComponent {
     this.form.controls.amount.valueChanges
       .pipe(debounceTime(PREVIEW_SETTLES_AFTER_MS), takeUntilDestroyed())
       .subscribe((amount) => this.ask(amount));
+    // The part follows the payment until the household sets it themselves.
+    this.form.controls.amount.valueChanges.pipe(takeUntilDestroyed()).subscribe((amount) => {
+      this.amountTyped.set(amount);
+      this.followAmount();
+    });
     // A different date can be a different month, and so a different answer. Asked at once: a
     // date is picked, not typed.
-    this.form.controls.paidDate.valueChanges
+    this.form.controls.paidDate.valueChanges.pipe(takeUntilDestroyed()).subscribe((date) => {
+      this.paidDate.set(date);
+      this.ask(this.form.controls.amount.value);
+    });
+    this.form.controls.paidFromAccountId.valueChanges
       .pipe(takeUntilDestroyed())
-      .subscribe(() => this.ask(this.form.controls.amount.value));
+      .subscribe((id) => this.paidFromId.set(id));
+    this.form.controls.recordTransaction.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe((on) => this.takeFromTicked.set(on));
+    this.form.controls.transactionId.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe((id) => this.linkedTransactionId.set(id));
+    this.form.controls.linked.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe((on) => this.linked.set(on));
 
     effect(() => {
-      const scheduled = this.scheduled();
+      const scheduled = this.mode() === 'extra' ? '' : this.scheduled();
       this.form.reset(
         {
           paidDate: this.today(),
           amount: scheduled,
           paidFromAccountId: '',
           transactionId: '',
+          recordTransaction: true,
           note: '',
+          linked: false,
+          plannedExtraPart: '',
         },
         { emitEvent: false },
       );
+      this.offeredId = null;
+      this.paidFromId.set('');
+      this.takeFromTicked.set(true);
+      this.linkedTransactionId.set('');
+      this.paidDate.set(this.today());
+      this.amountTyped.set(scheduled);
+      this.linked.set(false);
       // The sheet opens with a figure in it, so it opens with a question about that figure.
       this.asked = '';
       this.ask(scheduled);
+    });
+
+    // A planned extra appearing for the payment's month (the sheet opening, or the date moving):
+    // Pay extra links it by default and a plain payment offers the link without taking it. One
+    // that goes away takes the link with it.
+    effect(() => {
+      this.scheduled();
+      const offered = this.extra();
+      const id = offered?.id ?? null;
+      if (id === this.offeredId) {
+        return;
+      }
+      this.offeredId = id;
+      const on = id !== null && this.mode() === 'extra';
+      this.form.controls.linked.setValue(on, { emitEvent: false });
+      this.linked.set(on);
+      this.form.controls.plannedExtraPart.reset('', { emitEvent: false });
+      // Pay extra never starts from the regular payment: it starts from what is left of the
+      // planned extra, or blank. Only while the household has not typed an amount.
+      const amount = this.form.controls.amount;
+      if (this.mode() === 'extra' && !amount.dirty) {
+        const left = offered === null ? '' : trimAmount(offered.remaining);
+        amount.setValue(left, { emitEvent: false });
+        this.amountTyped.set(left);
+        this.ask(left);
+      }
+      this.followAmount();
     });
 
     effect(() => {
@@ -201,6 +322,16 @@ export class LogPaymentComponent {
         applyServerFieldErrors(this.form, failure);
       }
     });
+  }
+
+  /** The part is pre-filled with what is left of the planned extra, capped at the payment. */
+  private followAmount(): void {
+    const offered = this.extra();
+    const part = this.form.controls.plannedExtraPart;
+    if (offered === null || part.dirty) {
+      return;
+    }
+    part.setValue(defaultExtraPart(offered.remaining, this.amountTyped()), { emitEvent: false });
   }
 
   /** One tap: what is scheduled, or that plus £50. Neither is submitted on its own. */
@@ -243,6 +374,13 @@ export class LogPaymentComponent {
       this.form.markAllAsTouched();
       return;
     }
-    this.submitted.emit(this.form.getRawValue());
+    const { linked, plannedExtraPart, recordTransaction, ...rest } = this.form.getRawValue();
+    const value: PaymentFormValue = this.offersTakeFrom() ? { ...rest, recordTransaction } : rest;
+    const offered = this.extra();
+    this.submitted.emit(
+      linked && offered !== null
+        ? { ...value, plannedExtraId: offered.id, plannedExtraPart: plannedExtraPart.trim() }
+        : value,
+    );
   }
 }

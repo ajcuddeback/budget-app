@@ -1,6 +1,9 @@
+import 'package:budget_owl/core/routing/router.dart';
 import 'package:budget_owl/features/debt/data/debt_repository.dart';
 import 'package:budget_owl/features/debt/domain/debt.dart';
 import 'package:budget_owl/features/debt/domain/requests.dart';
+import 'package:budget_owl/features/debt/presentation/debt_detail_screen.dart'
+    show DebtTab, debtTabsOf;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -108,13 +111,16 @@ void main() {
       expect(p.writes, ['POST /api/debts/deb-0001/payments/preview'], reason: 'the scheduled 445');
       // The demo Visa's August interest is already charged, and the server says so (ADR-0043).
       expect(
-        find.textContaining("August 2026's interest was charged on an earlier payment"),
+        find.textContaining("August 2026's was charged on an earlier payment"),
         findsOneWidget,
       );
       await p.tap(r'$495.00');
       await settlePreview(tester);
-      await tapVisible(tester, find.text('Somewhere I do not track'));
+      await tapVisible(tester, find.text('Not tracked here'));
       await tapVisible(tester, find.textContaining('Everyday Checking').last);
+      // The recording is of the body before #88 (the box is ticked by default and would send
+      // recordTransaction); the ticked body is the next group's.
+      await tapVisible(tester, find.text('Take it out of Everyday Checking'));
       await p.tap('Record it');
 
       expect(p.writes, [
@@ -124,6 +130,131 @@ void main() {
       ]);
       expect(p.server.state, 'payment-logged');
       expect(find.textContaining('Payment recorded'), findsOneWidget);
+    });
+
+    group('taking the payment out of an account (#88)', () {
+      /// Answers the payment by hand — the recording predates `recordTransaction` — and keeps
+      /// what was sent.
+      List<Map<String, Object?>> answerPayment(Plans p) {
+        final sent = <Map<String, Object?>>[];
+        p.server.intercept = (method, uri, body) {
+          if (method != 'POST' || uri.path != '/api/debts/deb-0001/payments') return null;
+          final b = body! as Map<String, Object?>;
+          sent.add(b);
+          return (
+            status: 201,
+            body: {
+              'id': 'pay-new',
+              'debtId': 'deb-0001',
+              'paidDate': b['paidDate'],
+              'currency': 'USD',
+              'amount': '${b['amount']}.0000',
+              'interest': '0.0000',
+              'principal': '${b['amount']}.0000',
+              'balanceAfter': '5000.0000',
+              'provenance': 'USER_LOGGED',
+              'paidFromAccountId': b['paidFromAccountId'],
+              'recordedTransaction': b['recordTransaction'] ?? false,
+              'version': 0,
+            },
+          );
+        };
+        return sent;
+      }
+
+      Future<void> payFromEverydayChecking(WidgetTester tester) async {
+        await tapVisible(tester, find.text('Not tracked here'));
+        await tapVisible(tester, find.textContaining('Everyday Checking').last);
+      }
+
+      testWidgets('is offered ticked once an account is chosen, and sends recordTransaction', (
+        tester,
+      ) async {
+        final p = await detail(tester);
+        final sent = answerPayment(p);
+
+        await p.tap('Log a payment');
+        await settlePreview(tester);
+        expect(find.textContaining('Take it out of'), findsNothing, reason: 'no account yet');
+        await payFromEverydayChecking(tester);
+
+        expect(find.text('Take it out of Everyday Checking'), findsOneWidget);
+        expect(tester.widget<CheckboxListTile>(find.byType(CheckboxListTile)).value, isTrue);
+        await p.tap('Record it');
+
+        expect(sent.single['paidFromAccountId'], isNotNull);
+        expect(sent.single['recordTransaction'], isTrue);
+      });
+
+      testWidgets('unticked sends the body an older phone sent: no recordTransaction', (
+        tester,
+      ) async {
+        final p = await detail(tester);
+        final sent = answerPayment(p);
+
+        await p.tap('Log a payment');
+        await settlePreview(tester);
+        await payFromEverydayChecking(tester);
+        await tester.tap(find.text('Take it out of Everyday Checking'));
+        await settle(tester);
+        expect(tester.widget<CheckboxListTile>(find.byType(CheckboxListTile)).value, isFalse);
+        await p.tap('Record it');
+
+        expect(sent.single['paidFromAccountId'], isNotNull);
+        expect(sent.single.containsKey('recordTransaction'), isFalse);
+      });
+
+      testWidgets('the "nothing is recorded there" hint is hidden while the box is ticked', (
+        tester,
+      ) async {
+        final p = await detail(tester);
+        answerPayment(p);
+        final hint = find.textContaining('Nothing is recorded there');
+
+        await p.tap('Log a payment');
+        await settlePreview(tester);
+        expect(hint, findsOneWidget, reason: 'no account chosen yet');
+        await payFromEverydayChecking(tester);
+        expect(hint, findsNothing, reason: 'ticked: the transaction is recorded');
+        await tester.tap(find.text('Take it out of Everyday Checking'));
+        await settle(tester);
+        expect(hint, findsOneWidget, reason: 'unticked: nothing is recorded again');
+      });
+
+      testWidgets('without Paid from there is no box and no field', (tester) async {
+        final p = await detail(tester);
+        final sent = answerPayment(p);
+
+        await p.tap('Log a payment');
+        await settlePreview(tester);
+        expect(find.byType(CheckboxListTile), findsNothing);
+        await p.tap('Record it');
+
+        expect(sent.single.containsKey('recordTransaction'), isFalse);
+        expect(sent.single.containsKey('paidFromAccountId'), isFalse);
+      });
+
+      testWidgets('a payment that recorded its transaction says "Taken out of {account}"', (
+        tester,
+      ) async {
+        final p = await plan(tester);
+        p.server.transform = (path, body) {
+          if (!path.startsWith('/api/debts/deb-0001/payments') || body is! Map<String, Object?>) {
+            return null;
+          }
+          final rows = body['content'];
+          if (rows is! List<Object?> || rows.isEmpty) return null;
+          (rows.first! as Map<String, Object?>)
+            ..['paidFromAccountId'] = 'acc-0001'
+            ..['recordedTransaction'] = true;
+          return body;
+        };
+        await tapVisible(tester, below(tester, find.text('Open'), 'RUNG 1'));
+        await p.tap('Payments');
+
+        expect(find.textContaining('Taken out of', skipOffstage: false), findsOneWidget);
+        expect(find.textContaining('Paid from', skipOffstage: false), findsNothing);
+      });
     });
 
     testWidgets("fifty more is offered on the plan's first rung only", (tester) async {
@@ -150,7 +281,7 @@ void main() {
       await p.tap('Log a payment');
       await settlePreview(tester);
       // The sheet opens on Aug 20, and August's interest is already charged (ADR-0043).
-      expect(find.textContaining("August 2026's interest was charged"), findsOneWidget);
+      expect(find.textContaining("August 2026's was charged"), findsOneWidget);
 
       // Pick February 25th: no payment was made in February, so a payment dated then would carry
       // February's interest — the server is asked about February, not this month.
@@ -163,7 +294,7 @@ void main() {
       await settlePreview(tester);
 
       expect(p.writes.last, 'POST /api/debts/deb-0001/payments/preview');
-      expect(find.textContaining("This includes February 2026's interest of"), findsOneWidget);
+      expect(find.textContaining("Includes February 2026's interest of"), findsOneWidget);
     });
 
     testWidgets('editing the terms sends only what changed', (tester) async {
@@ -213,6 +344,7 @@ void main() {
     testWidgets('a bill above the minimum is asked about, then answered', (tester) async {
       final p = await plan(tester, state: 'mortgage');
       await tapVisible(tester, find.bySemanticsLabel('Open Mortgage'));
+      await p.tap('Terms');
 
       expect(
         find.text(
@@ -240,6 +372,7 @@ void main() {
     ) async {
       final p = await plan(tester, state: 'mortgage-answered');
       await tapVisible(tester, find.bySemanticsLabel('Open Mortgage'));
+      await p.tap('Terms');
       expect(
         find.text(
           r'Extra each month: $153.32 from the bill + $0.00 on your own.',
@@ -283,10 +416,24 @@ void main() {
       expect(find.text('Your own extra each month'), findsNothing);
     });
 
+    testWidgets('the Schedule tab shows the schedule card, then Interest: before and after', (
+      tester,
+    ) async {
+      final p = await plan(tester, state: 'mortgage-answered');
+      await tapVisible(tester, find.bySemanticsLabel('Open Mortgage'));
+      await p.tap('Schedule');
+
+      final schedule = tester.getTopLeft(find.text('Show the schedule')).dy;
+      final saved = tester.getTopLeft(find.text('Interest: before and after')).dy;
+      expect(schedule, lessThan(saved));
+    });
+
     testWidgets('the schedule is read only when it is opened', (tester) async {
       final p = await plan(tester, state: 'mortgage-answered');
       await tapVisible(tester, find.bySemanticsLabel('Open Mortgage'));
 
+      expect(p.server.served.where((s) => s.endsWith('/schedule')), isEmpty);
+      await p.tap('Schedule');
       expect(p.server.served.where((s) => s.endsWith('/schedule')), isEmpty);
       await p.tap('Show the schedule');
 
@@ -302,6 +449,122 @@ void main() {
 
       expect(p.writes, ['POST /api/debts/deb-0005/balance']);
       expect(p.server.state, 'stale-confirmed');
+    });
+  });
+
+  group('the debt page in tabs (#59)', () {
+    String where(Plans p) =>
+        p.container.read(routerProvider).routeInformationProvider.value.uri.toString();
+    final tabs = find.byType(Tab);
+
+    testWidgets('a header that always shows, and Overview until another is chosen', (tester) async {
+      final p = await detail(tester);
+
+      expect(find.textContaining(' owed · '), findsOneWidget);
+      expect(find.text('Overview'), findsOneWidget);
+      expect(find.text('Payments'), findsOneWidget);
+      expect(find.text('Terms'), findsOneWidget);
+      expect(find.text('Balance now'), findsOneWidget);
+      expect(find.text('Balance over time', skipOffstage: false), findsWidgets);
+      expect(find.text('Loan terms'), findsNothing);
+      expect(find.text('Payment history'), findsNothing);
+      expect(where(p), isNot(contains('tab=')));
+    });
+
+    testWidgets('choosing a tab puts it in the location and swaps the panel, header kept', (
+      tester,
+    ) async {
+      final p = await detail(tester);
+
+      await p.tap('Payments');
+      expect(where(p), endsWith('?tab=payments'));
+      expect(find.text('Payment history'), findsOneWidget);
+      expect(find.text('Balance now'), findsNothing);
+      expect(find.textContaining(' owed · '), findsOneWidget);
+
+      await p.tap('Terms');
+      expect(where(p), endsWith('?tab=terms'));
+      expect(find.text('Loan terms'), findsOneWidget);
+      expect(find.text('Payment history'), findsNothing);
+    });
+
+    testWidgets('a tab is exposed to a screen reader as a selected tab', (tester) async {
+      final p = await detail(tester);
+      await p.tap('Payments');
+
+      expect(
+        tester.getSemantics(find.widgetWithText(Tab, 'Payments')),
+        isSemantics(label: 'Payments\nTab 2 of 4', isSelected: true),
+      );
+      expect(
+        tester.getSemantics(find.widgetWithText(Tab, 'Terms')),
+        isSemantics(label: 'Terms\nTab 4 of 4', isSelected: false),
+      );
+      expect(tabs, findsNWidgets(4));
+    });
+
+    testWidgets('?tab= chooses it; an unknown or hidden one is Overview', (tester) async {
+      final p = await detail(tester);
+      final router = p.container.read(routerProvider)..go('/more/debt-plan/deb-0001?tab=terms');
+      await settle(tester);
+      expect(find.text('Loan terms'), findsOneWidget);
+
+      router.go('/more/debt-plan/deb-0001?tab=nonsense');
+      await settle(tester);
+      expect(find.text('Balance now'), findsOneWidget);
+
+      router.go('/more/debt-plan/deb-0001?tab=schedule');
+      await settle(tester);
+      expect(find.text('Show the schedule'), findsOneWidget);
+    });
+
+    testWidgets('with no ?tab=, the tab last chosen this session', (tester) async {
+      final p = await detail(tester);
+      await p.tap('Payments');
+
+      p.container.read(routerProvider).go('/more/debt-plan/deb-0001');
+      await settle(tester);
+
+      expect(find.text('Payment history'), findsOneWidget);
+    });
+
+    test('a server a release behind sends no schedule or saving, so no Schedule tab', () {
+      final recorded = Recorded('debt');
+      final json = Map<String, Object?>.of(recorded.answer('plans', '/api/debts/deb-0001'))
+        ..remove('interestSaved')
+        ..remove('beforeAfter');
+
+      expect(debtTabsOf(DebtDetail.fromJson(json)), [
+        DebtTab.overview,
+        DebtTab.payments,
+        DebtTab.terms,
+      ]);
+      expect(debtTabsOf(DebtDetail.fromJson(recorded.answer('plans', '/api/debts/deb-0001'))), [
+        DebtTab.overview,
+        DebtTab.payments,
+        DebtTab.schedule,
+        DebtTab.terms,
+      ]);
+    });
+
+    testWidgets('a debt with a schedule has the tab, and the schedule is not read until opened', (
+      tester,
+    ) async {
+      final p = await plan(tester, state: 'mortgage-answered');
+      await tapVisible(tester, find.bySemanticsLabel('Open Mortgage'));
+
+      expect(find.text('Schedule'), findsOneWidget);
+      expect(tabs, findsNWidgets(4));
+      await p.tap('Schedule');
+      expect(find.text('Show the schedule'), findsOneWidget);
+    });
+
+    testWidgets('the previous and next buttons keep the tab', (tester) async {
+      final p = await detail(tester);
+      await p.tap('Terms');
+
+      await tapVisible(tester, find.textContaining('Next: '));
+      expect(where(p), endsWith('?tab=terms'));
     });
   });
 
@@ -344,10 +607,7 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.textContaining(
-          'less interest than with no extra, where freed minimums still roll',
-          skipOffstage: false,
-        ),
+        find.textContaining('less interest than with no extra', skipOffstage: false),
         findsOneWidget,
       );
     });
@@ -380,7 +640,7 @@ void main() {
     testWidgets('says when the roll-over reaches each lower rung', (tester) async {
       await plan(tester);
 
-      expect(find.textContaining(', when Visa clears, ', skipOffstage: false), findsOneWidget);
+      expect(find.textContaining(' (Visa cleared)', skipOffstage: false), findsOneWidget);
     });
 
     testWidgets('names the paid-off debt whose minimum the plan kept', (tester) async {

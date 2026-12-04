@@ -9,6 +9,7 @@ import java.util.UUID;
  * derived for this household's week; none is evidence of ownership.
  *
  * @param version absent to create, the answer's own version to replace
+ * @param accountId the account a surplus comes out of (#88, #89), or null
  */
 public record AnswerCommand(
         AnswerChoice choice,
@@ -20,7 +21,8 @@ public record AnswerCommand(
         String amount,
         Boolean remember,
         Boolean recordDebtPayment,
-        Long version) {
+        Long version,
+        UUID accountId) {
 
     boolean remembers() {
         return Boolean.TRUE.equals(remember);

@@ -29,6 +29,10 @@ public final class CheckInRequests {
      * One answer. Which fields a choice takes is the item's kind's; anything else is refused.
      *
      * @param version absent to create, the answer's own version to replace
+     * @param accountId optional (#88, #89), for the surplus answer only: the account the surplus
+     *     comes out of. Resolved through the household and re-checked when the check-in completes,
+     *     which records the surplus there; absent records the payment or contribution alone, as
+     *     before. Anything but a debt or goal allocation refuses it
      */
     public record AnswerRequest(
             @NotNull AnswerChoice choice,
@@ -41,7 +45,8 @@ public final class CheckInRequests {
                     String amount,
             Boolean remember,
             Boolean recordDebtPayment,
-            @PositiveOrZero Long version) {
+            @PositiveOrZero Long version,
+            UUID accountId) {
 
         @Override
         public String toString() {

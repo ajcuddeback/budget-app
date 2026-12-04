@@ -27,6 +27,11 @@ export interface CardPayment {
   fromAccountId: string;
   fromAccountName: string | null;
   itemsPaid: number;
+  /**
+   * The lump sum this payment was part of (#66), or `null` for a payment of one card. Absent from
+   * a server a release behind, which has no lump sums.
+   */
+  groupId?: string | null;
 }
 
 /** A card's page (docs/features/money-flow.md, "Card items"). Amounts in `currency`. */
@@ -52,6 +57,15 @@ export interface Card {
   payments: CardPayment[];
   /** The debt this card was added to the plan as, or `null`. */
   debtId: string | null;
+  /**
+   * What arrived in this and last calendar month (#66), and the minimum and next due date when
+   * known. All absent from a server a release behind, where the figures are simply not drawn.
+   */
+  paidThisMonth?: string;
+  paidLastMonth?: string;
+  minimumPayment?: string | null;
+  /** `YYYY-MM-DD`. */
+  nextDueDate?: string | null;
 }
 
 export interface PayCardRequest {

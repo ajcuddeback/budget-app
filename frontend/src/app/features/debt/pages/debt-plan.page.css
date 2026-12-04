@@ -427,3 +427,85 @@
   white-space: normal;
   margin-block-start: var(--space-1);
 }
+
+/* The 1 year | All switch sits above the chart, as on the net worth page. */
+.ranges {
+  margin-block-end: var(--space-3);
+}
+
+/* What was paid each month: two columns, so it is the same table on a phone. */
+.paid-title {
+  margin: var(--space-4) 0 var(--space-2);
+  font-size: 0.9375rem;
+}
+
+.paid-table {
+  inline-size: 100%;
+  max-inline-size: 28rem;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+
+.paid-table th,
+.paid-table td {
+  padding: var(--space-2) var(--space-2) var(--space-2) 0;
+  border-block-end: 1px solid var(--color-divider);
+  text-align: start;
+  font-weight: 400;
+}
+
+.paid-table thead th {
+  color: var(--color-muted);
+  font-weight: 600;
+}
+
+.paid-table .numeric {
+  text-align: end;
+  padding-inline-end: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.paid-toggle {
+  margin-block-start: var(--space-3);
+}
+
+.paid-table .row-sub {
+  display: block;
+}
+
+/* Upcoming planned extras (#68): a month, what it is for, and the amount. */
+.upcoming {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-inline-size: 36rem;
+}
+
+.upcoming-row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-block-end: 1px solid var(--color-divider);
+}
+
+.upcoming-main {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.upcoming-figure {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-1);
+  text-align: end;
+  white-space: nowrap;
+}
+
+.upcoming-figure .figure-main {
+  font-size: 1.125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}

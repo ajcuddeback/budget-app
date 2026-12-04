@@ -1,0 +1,36 @@
+.figures {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-2);
+  text-align: end;
+  white-space: nowrap;
+}
+
+.figure-main {
+  font-size: 1.125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.row-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  justify-content: flex-end;
+}
+
+.is-past .row-title,
+.is-past .figure-main {
+  color: var(--color-muted);
+}
+
+/* On a phone the row stacks, and the figure and its buttons read from the left like the rest. */
+@media (max-width: 40rem) {
+  .figures,
+  .row-buttons {
+    align-items: flex-start;
+    justify-content: flex-start;
+    text-align: start;
+  }
+}

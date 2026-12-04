@@ -126,7 +126,7 @@ export function optionsFor(
 export function commitRequestFor(
   previewed: ImportRequest,
   previewDigest: string,
-  decisions: Pick<CommitRequest, 'suspectedDuplicates' | 'overrides'>,
+  decisions: Pick<CommitRequest, 'suspectedDuplicates' | 'overrides' | 'answers' | 'cardPayments'>,
   saveMapping: boolean,
 ): CommitRequest {
   const options =
@@ -200,9 +200,15 @@ export function settingsFrom(
   };
 }
 
-/** The suspected duplicates a preview lists, by row. */
+/**
+ * The suspected duplicates a preview lists, by row, that the older include/leave-out choice
+ * decides. A row that names the recorded row it resembles (`likelyMatch`, #57) is answered Same
+ * one / New one / Skip instead, so it is never here: it would otherwise be both ticked and asked.
+ */
 export function suspectedRows(attention: readonly ImportAttention[]): number[] {
-  return attention.filter((item) => item.kind === 'SUSPECTED_DUPLICATE').map((item) => item.row);
+  return attention
+    .filter((item) => item.kind === 'SUSPECTED_DUPLICATE' && (item.likelyMatch ?? null) === null)
+    .map((item) => item.row);
 }
 
 /**

@@ -6,6 +6,8 @@ import { AuthService } from '../../../core/auth.service';
 import { OWNER, OWNER_MEMBERSHIP, apiError, fakeAuth, settle } from '../../../testing/helpers';
 import { AccountsService } from '../../accounts/data/accounts.service';
 import { AssetsService } from '../../assets/data/assets.service';
+import { NetWorthHistory } from '../../assets/data/net-worth-history.models';
+import { NetWorthHistoryService } from '../../assets/data/net-worth-history.service';
 import { BillsService } from '../../bills/data/bills.service';
 import { PeriodSummaryService } from '../../bills/data/summary.service';
 import { CheckInService } from '../../check-in/data/check-in.service';
@@ -39,6 +41,21 @@ describe('HomePage', () => {
   const checkIns = { current: vi.fn() };
   const assets = { netWorth: vi.fn() };
   const releaseNotes = { list: vi.fn() };
+  const history = { history: vi.fn() };
+  const point = (day: string, netWorth: string) => ({
+    day,
+    netWorth,
+    assets: '0.0000',
+    accounts: '0.0000',
+    debts: '0.0000',
+  });
+  const historyOf = (points: NetWorthHistory['points']): NetWorthHistory => ({
+    currency: 'GBP',
+    startsOn: null,
+    startsWith: null,
+    points,
+    parts: [],
+  });
   const worth = (assetCount: number) => ({
     currency: 'GBP',
     netWorth: '141800.0000',
@@ -53,6 +70,7 @@ describe('HomePage', () => {
 
   beforeEach(() => {
     assets.netWorth.mockReturnValue(of(worth(0)));
+    history.history.mockReturnValue(of(historyOf([])));
     releaseNotes.list.mockReturnValue(of([]));
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date(2026, 10, 29, 9, 0));
@@ -97,6 +115,7 @@ describe('HomePage', () => {
         { provide: DebtPlanService, useValue: debtPlan },
         { provide: CheckInService, useValue: checkIns },
         { provide: AssetsService, useValue: assets },
+        { provide: NetWorthHistoryService, useValue: history },
         { provide: ReleaseNotesService, useValue: releaseNotes },
       ],
     });
@@ -189,6 +208,34 @@ describe('HomePage', () => {
     expect(card(fixture, 'Net worth')?.textContent).toContain(
       'Assets £410,000.00 · accounts -£200.00 · debts £268,000.00',
     );
+  });
+
+  it('draws a one-year sparkline named by its two ends when there are two month ends', async () => {
+    assets.netWorth.mockReturnValue(of(worth(1)));
+    history.history.mockReturnValue(
+      of(historyOf([point('2026-10-31', '130000.0000'), point('2026-11-29', '141800.0000')])),
+    );
+    const fixture = await render();
+
+    expect(history.history).toHaveBeenCalledWith('1y');
+    const spark = card(fixture, 'Net worth')?.querySelector('svg[role="img"]');
+    expect(spark?.getAttribute('aria-label')).toBe(
+      'Net worth over the past year: £130,000.00 in October 2026 to £141,800.00 in November 2026',
+    );
+    expect(card(fixture, 'Net worth')?.querySelector('a[href="/net-worth"]')).not.toBeNull();
+  });
+
+  it('draws no sparkline with fewer than two points, or when history is not offered', async () => {
+    assets.netWorth.mockReturnValue(of(worth(1)));
+    history.history.mockReturnValue(of(historyOf([point('2026-11-29', '141800.0000')])));
+    const one = await render();
+    expect(card(one, 'Net worth')?.querySelector('svg')).toBeNull();
+    TestBed.resetTestingModule();
+
+    history.history.mockReturnValue(throwError(() => apiError(404)));
+    const behind = await render();
+    expect(card(behind, 'Net worth')?.textContent).toContain('£141,800.00');
+    expect(card(behind, 'Net worth')?.querySelector('svg')).toBeNull();
   });
 
   it('shows no net worth card when it cannot be read', async () => {

@@ -1,0 +1,285 @@
+import { TestBed } from '@angular/core/testing';
+import { describe, expect, it } from 'vitest';
+import { I18nService } from '../../../core/i18n/i18n.service';
+import { type } from '../../../testing/helpers';
+import { extra } from '../../../testing/planned-extras';
+import { Account } from '../../accounts/data/account.models';
+import { Debt } from '../data/debt.models';
+import { PaymentFormValue, buildLogPayment } from '../data/debt-patch';
+import { PlannedExtra } from '../data/planned-extra.models';
+import { LogPaymentComponent } from './log-payment.component';
+
+/** Only what the sheet reads. */
+const VISA = {
+  id: 'deb-0001',
+  name: 'Visa',
+  currency: 'USD',
+  payment: '445.0000',
+  minimumPayment: '185.0000',
+  rung: 2,
+} as unknown as Debt;
+
+interface Options {
+  mode?: 'log' | 'extra';
+  extras?: readonly PlannedExtra[];
+  today?: string;
+  accounts?: readonly Account[];
+}
+
+async function render(options: Options = {}) {
+  TestBed.resetTestingModule();
+  await TestBed.inject(I18nService).use('en-US');
+  const fixture = TestBed.createComponent(LogPaymentComponent);
+  fixture.componentRef.setInput('debt', VISA);
+  fixture.componentRef.setInput('accounts', options.accounts ?? []);
+  fixture.componentRef.setInput('today', options.today ?? '2026-12-10');
+  fixture.componentRef.setInput('mode', options.mode ?? 'log');
+  fixture.componentRef.setInput('plannedExtras', options.extras ?? []);
+  fixture.detectChanges();
+  const submitted: PaymentFormValue[] = [];
+  fixture.componentInstance.submitted.subscribe((value) => submitted.push(value));
+  const root = fixture.nativeElement as HTMLElement;
+  const settle = () => fixture.detectChanges();
+  return { fixture, root, submitted, settle };
+}
+
+const submit = (root: HTMLElement) =>
+  root.querySelector<HTMLButtonElement>('button[type="submit"]')!.click();
+const link = (root: HTMLElement) => root.querySelector<HTMLInputElement>('#payment-link');
+const part = (root: HTMLElement) => root.querySelector<HTMLInputElement>('#payment-extra-part');
+
+const DECEMBER = extra({ paid: '1500.0000', remaining: '500.0000' });
+
+describe('LogPaymentComponent, as a plain payment', () => {
+  it('is the log form it always was, with no link where there is nothing to link to', async () => {
+    const { root, submitted } = await render();
+
+    expect(root.querySelector('h2')?.textContent).toContain('Log a payment to Visa');
+    expect(root.querySelector<HTMLInputElement>('#payment-amount')!.value).toBe('445');
+    expect(link(root)).toBeNull();
+
+    submit(root);
+    expect(submitted).toHaveLength(1);
+    expect(submitted[0]).not.toHaveProperty('plannedExtraId');
+  });
+
+  it("offers the link when the debt has a planned extra in the payment's month, and leaves it off", async () => {
+    const { root, submitted } = await render({ extras: [DECEMBER] });
+
+    expect(link(root)!.parentElement?.textContent).toContain(
+      "Counts toward December 2026's planned extra",
+    );
+    expect(root.querySelector('#payment-link-hint')?.textContent).toContain(
+      '$500.00 of the $2,000.00 planned is unpaid',
+    );
+    expect(link(root)!.checked).toBe(false);
+    expect(part(root)).toBeNull();
+
+    submit(root);
+    expect(submitted[0].plannedExtraId).toBeUndefined();
+  });
+
+  it('offers nothing for another month, another debt or a planned extra that is paid', async () => {
+    for (const extras of [
+      [extra({ month: '2027-01' })],
+      [extra({ debtId: 'deb-0002', target: { debtId: 'deb-0002', name: 'Car', reason: null } })],
+      [extra({ paid: '2000.0000', remaining: '0.0000' })],
+    ]) {
+      const { root } = await render({ extras });
+      expect(link(root)).toBeNull();
+    }
+  });
+
+  it('offers a plan-decides row that goes to this debt now, and follows the date into its month', async () => {
+    const plan = extra({ id: 'pe-plan', debtId: null, debtName: null });
+    const { root, settle } = await render({ extras: [plan], today: '2026-11-20' });
+    expect(link(root)).toBeNull();
+
+    type(root, '#payment-date', '2026-12-02');
+    settle();
+
+    expect(link(root)).not.toBeNull();
+  });
+
+  it('pre-fills the part with what is left, capped at the payment, once linked, and sends both', async () => {
+    const { root, submitted, settle } = await render({ extras: [DECEMBER] });
+
+    link(root)!.click();
+    settle();
+    // The sheet opens with the scheduled $445, which is less than the $500 left: capped.
+    expect(part(root)!.value).toBe('445');
+
+    type(root, '#payment-amount', '300');
+    settle();
+    expect(part(root)!.value).toBe('300');
+
+    // A payment above what is left leaves all that is left.
+    type(root, '#payment-amount', '1000');
+    settle();
+    expect(part(root)!.value).toBe('500');
+
+    type(root, '#payment-amount', '300');
+    settle();
+
+    submit(root);
+    expect(submitted[0]).toMatchObject({
+      amount: '300',
+      plannedExtraId: 'pe-1',
+      plannedExtraPart: '300',
+    });
+  });
+
+  it('stops following the amount once the household edits the part', async () => {
+    const { root, submitted, settle } = await render({ extras: [DECEMBER] });
+    link(root)!.click();
+    settle();
+
+    type(root, '#payment-extra-part', '120');
+    type(root, '#payment-amount', '445');
+    settle();
+
+    expect(part(root)!.value).toBe('120');
+    submit(root);
+    expect(submitted[0].plannedExtraPart).toBe('120');
+  });
+
+  it('refuses a part of nothing or a malformed one', async () => {
+    const { root, submitted, settle } = await render({ extras: [DECEMBER] });
+    link(root)!.click();
+    settle();
+
+    for (const bad of ['0', '1,5', 'x']) {
+      type(root, '#payment-extra-part', bad);
+      submit(root);
+    }
+
+    expect(submitted).toEqual([]);
+  });
+
+  it('sends the id alone when the part is cleared, so the server fills in what is left', async () => {
+    const { root, submitted, settle } = await render({ extras: [DECEMBER] });
+    link(root)!.click();
+    settle();
+    type(root, '#payment-extra-part', '');
+
+    submit(root);
+
+    expect(submitted[0].plannedExtraId).toBe('pe-1');
+    expect(submitted[0].plannedExtraPart).toBe('');
+  });
+});
+
+describe('LogPaymentComponent, as Pay extra', () => {
+  it('is titled for the debt, opens with the amount empty and offers no scheduled amount', async () => {
+    const { root, submitted } = await render({ mode: 'extra' });
+
+    expect(root.querySelector('h2')?.textContent).toContain('Pay extra on Visa');
+    expect(root.querySelector<HTMLInputElement>('#payment-amount')!.value).toBe('');
+    expect(root.textContent).not.toContain('what is scheduled');
+
+    submit(root);
+    expect(submitted).toEqual([]);
+  });
+
+  it('pre-fills what is left of the planned extra, never the regular payment, and links it', async () => {
+    const { root, submitted } = await render({ mode: 'extra', extras: [DECEMBER] });
+
+    expect(link(root)!.checked).toBe(true);
+    expect(root.querySelector<HTMLInputElement>('#payment-amount')!.value).toBe('500');
+    expect(part(root)!.value).toBe('500');
+
+    submit(root);
+    expect(submitted[0]).toMatchObject({
+      amount: '500',
+      plannedExtraId: 'pe-1',
+      plannedExtraPart: '500',
+    });
+  });
+
+  it('keeps an amount the household typed, and caps the part at it', async () => {
+    const { root, submitted, settle } = await render({ mode: 'extra', extras: [DECEMBER] });
+
+    type(root, '#payment-amount', '200');
+    settle();
+
+    expect(part(root)!.value).toBe('200');
+    submit(root);
+    expect(submitted[0]).toMatchObject({ amount: '200', plannedExtraPart: '200' });
+  });
+
+  it('sends no link when the household turns it off, or when there is nothing to link', async () => {
+    const off = await render({ mode: 'extra', extras: [DECEMBER] });
+    off.root.querySelector<HTMLInputElement>('#payment-link')!.click();
+    off.settle();
+    type(off.root, '#payment-amount', '100');
+    submit(off.root);
+    expect(off.submitted[0].plannedExtraId).toBeUndefined();
+
+    const none = await render({ mode: 'extra' });
+    type(none.root, '#payment-amount', '100');
+    submit(none.root);
+    expect(none.submitted[0].plannedExtraId).toBeUndefined();
+  });
+});
+
+describe('LogPaymentComponent, taking the payment out of an account (#88)', () => {
+  const CHECKING = { id: 'acc-1', name: 'Checking', archived: false } as Account;
+  const take = (root: HTMLElement) => root.querySelector<HTMLInputElement>('#payment-take-from');
+  const choose = (root: HTMLElement, id: string) => {
+    const select = root.querySelector<HTMLSelectElement>('#payment-account')!;
+    select.value = id;
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+  };
+
+  for (const mode of ['log', 'extra'] as const) {
+    it(`offers it ticked once an account is chosen, and sends it (${mode})`, async () => {
+      const { root, submitted, settle } = await render({ mode, accounts: [CHECKING] });
+      type(root, '#payment-amount', '100');
+      expect(take(root)).toBeNull();
+
+      choose(root, 'acc-1');
+      settle();
+
+      expect(take(root)!.checked).toBe(true);
+      expect(take(root)!.parentElement?.textContent).toContain('Take it out of Checking');
+
+      submit(root);
+      expect(buildLogPayment(submitted[0]).recordTransaction).toBe(true);
+    });
+  }
+
+  it('sends the older body when the box is unticked', async () => {
+    const { root, submitted, settle } = await render({ accounts: [CHECKING] });
+    choose(root, 'acc-1');
+    settle();
+    take(root)!.click();
+    settle();
+
+    submit(root);
+
+    const request = buildLogPayment(submitted[0]);
+    expect(request.paidFromAccountId).toBe('acc-1');
+    expect('recordTransaction' in request).toBe(false);
+  });
+
+  it('is hidden again, and not sent, when the account goes back to none', async () => {
+    const { root, submitted, settle } = await render({ accounts: [CHECKING] });
+    choose(root, 'acc-1');
+    settle();
+    choose(root, '');
+    settle();
+
+    expect(take(root)).toBeNull();
+    submit(root);
+    expect(submitted[0].recordTransaction).toBeUndefined();
+  });
+
+  it('is hidden while the payment is linked to an existing transaction', async () => {
+    const { fixture, root, settle } = await render({ accounts: [CHECKING] });
+    choose(root, 'acc-1');
+    fixture.componentInstance.form.controls.transactionId.setValue('t7');
+    settle();
+
+    expect(take(root)).toBeNull();
+  });
+});

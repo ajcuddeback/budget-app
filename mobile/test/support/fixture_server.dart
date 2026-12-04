@@ -87,6 +87,79 @@ final class FixtureServer implements HttpClientAdapter {
   /// While set, every request fails as a server that does not answer does.
   bool noAnswer = false;
 
+  /// `GET /api/net-worth/history`, **written by hand**: DemoFixtureIT has not been taught this
+  /// endpoint yet (the web's UI harness keeps a shape fixture for the same reason), so unlike every
+  /// other answer here it is not read back from the backend. See `net_worth_history_shape.dart`.
+  ///
+  /// Unset, the server answers 404 as a release-behind server does, and the request is not counted
+  /// as a miss. A test of the history sets it, and every range asked is in [historyRanges].
+  HistoryAnswer Function(String range)? history;
+
+  /// The `range` of every history request answered, in order.
+  final List<String> historyRanges = [];
+
+  /// `GET /api/debt-plan/history`, `GET /api/debts/{id}/balances` and the two old-statement writes,
+  /// **written by hand** for the same reason as [history] (#73): the backend's fixture generator
+  /// has not been taught them. Unset, each answers 404 as a release-behind server does, and is not
+  /// counted as a miss. Every one answered is in [served] (`METHOD /path?query`), and a write's
+  /// body in [handBodies].
+  HistoryAnswer Function(String range)? planHistory;
+  HistoryAnswer Function(String debtId)? keptBalances;
+  HistoryAnswer Function(String method, String debtId, String? anchorId, Object? body)?
+  pastBalanceWrite;
+
+  /// `GET /api/bills/{id}/terms`, `GET /api/debts/{id}/terms` and their two removals (#61,
+  /// ADR-0056), **written by hand** for the same reason: the recordings predate them. Called with
+  /// the method, the bill's or debt's id, the terms id of a removal (else null) and its body. Unset,
+  /// each answers 404 as a release-behind server does, and is not counted as a miss.
+  HistoryAnswer Function(String method, String id, String? termsId)? billTerms;
+  HistoryAnswer Function(String method, String id, String? termsId)? debtTerms;
+
+  /// `/api/debt-plan/planned-extras` (#68, ADR-0057), **written by hand** for the same reason: the
+  /// recordings predate it. Called with the method, the row's id (null on the collection), the
+  /// request's URI and its body. Unset, it answers 404 as a release-behind server does, which is
+  /// how every other screen's test stays what it was, and is not counted as a miss.
+  HistoryAnswer Function(String method, String? id, Uri uri, Object? body)? plannedExtras;
+
+  /// `GET /api/accounts/{id}/import-card-rules` and `DELETE .../{ruleId}` (#65, file-import.md rule
+  /// 13), **written by hand** for the same reason: the recordings predate them. Called with the
+  /// method, the account's id, the rule's id (null on the list) and the request's body. Unset, it
+  /// answers 404 as a release-behind server does, which is how every other card test stays what it
+  /// was, and is not counted as a miss.
+  HistoryAnswer Function(String method, String accountId, String? ruleId, Object? body)? cardRules;
+
+  /// `GET /api/income/{id}?period=` (#87), **written by hand**: the check-in recordings predate the
+  /// phone reading a source to find its account. Called with the id. Unset, it answers 404 as a
+  /// release-behind server does, which is not counted as a miss, and the sheet offers no deposit.
+  HistoryAnswer Function(String id)? incomeSource;
+
+  /// `GET /api/assets/metals/history?range=` (#80), **written by hand**: the recordings predate it.
+  /// Called with the range. Unset, it answers 404 as a release-behind server does, which is how
+  /// every other Assets test stays what it was, and is not counted as a miss. Every range asked is
+  /// in [metalHistoryRanges].
+  HistoryAnswer Function(String range)? metalHistory;
+  final List<String> metalHistoryRanges = [];
+
+  /// `GET|POST /api/assets/{id}/metal-entries` and `DELETE .../{entryId}` (#80), **written by hand**
+  /// for the same reason. Called with the method, the asset's id, the entry's id (null on the
+  /// collection) and the request's body. Unset, it answers 404 and is not counted as a miss.
+  HistoryAnswer Function(String method, String assetId, String? entryId, Object? body)?
+  metalEntries;
+
+  /// A test's own answer to any one request, taken before the recordings: for a body the backend's
+  /// generator has never recorded (a dated change, #61), so the test can still read what was sent.
+  /// Returns null to leave the request to the recordings. An answer is counted in [served] and its
+  /// body in [handBodies] like any hand-written route.
+  HistoryAnswer? Function(String method, Uri uri, Object? body)? intercept;
+
+  /// Rewrites a recorded answer before it is served — a debt flipped to read its card's ledger, say,
+  /// where the recording has none. Returns null to leave the body as recorded. A test of a state
+  /// the demo does not reach, never a substitute for a recording of one that it does.
+  Object? Function(String path, Object? body)? transform;
+
+  /// The JSON body of every hand-written write answered, in order.
+  final List<Object?> handBodies = [];
+
   /// Goes offline as soon as an exchange whose `METHOD /path` starts with this has been served —
   /// for a screen that must meet a failure on its own first read.
   String? offlineAfter;
@@ -140,6 +213,25 @@ final class FixtureServer implements HttpClientAdapter {
       misses.add('$described — sent to ${uri.origin}, not the test server');
       return _miss();
     }
+    if (options.method == 'GET' && uri.path == '/api/net-worth/history') {
+      return _history(uri, auth);
+    }
+    final taken = auth == null ? null : intercept?.call(options.method, uri, body);
+    if (taken != null) {
+      served.add('${options.method} ${uri.path}${uri.hasQuery ? '?${uri.query}' : ''}');
+      if (options.method != 'GET') handBodies.add(body);
+      return ResponseBody.fromString(
+        taken.body == null ? '' : jsonEncode(taken.body),
+        taken.status,
+        headers: {
+          Headers.contentTypeHeader: [
+            if (taken.status >= 400) 'application/problem+json' else 'application/json',
+          ],
+        },
+      );
+    }
+    final hand = _handWritten(options.method, uri, body, auth);
+    if (hand != null) return hand;
     final match = _find(options, uri, body, auth);
     if (match == null) {
       misses.add(described);
@@ -151,7 +243,7 @@ final class FixtureServer implements HttpClientAdapter {
     if (match.then != null) state = match.then!;
     // A recorded string is a text representation (a report's CSV), served as the bytes the API
     // sent; anything else is a JSON document. No API route answers a bare JSON string.
-    final answer = match.body;
+    final answer = transform?.call(uri.path, match.body) ?? match.body;
     return ResponseBody.fromString(
       answer == null
           ? ''
@@ -191,6 +283,132 @@ final class FixtureServer implements HttpClientAdapter {
     return null;
   }
 
+  /// The hand-written debt history routes, or null when [uri] is not one of them.
+  ResponseBody? _handWritten(String method, Uri uri, Object? body, String? auth) {
+    final segments = uri.pathSegments;
+    HistoryAnswer? Function() serve = () => null;
+    final termsOf = switch (segments.length >= 4 && segments[0] == 'api' ? segments[1] : '') {
+      'bills' => billTerms,
+      'debts' => debtTerms,
+      _ => null,
+    };
+    final isCardRules =
+        (segments.length == 4 || segments.length == 5) &&
+        segments[0] == 'api' &&
+        segments[1] == 'accounts' &&
+        segments[3] == 'import-card-rules';
+    final isPlannedExtras =
+        (segments.length == 3 || segments.length == 4) &&
+        segments[0] == 'api' &&
+        segments[1] == 'debt-plan' &&
+        segments[2] == 'planned-extras';
+    final isTerms =
+        segments.length >= 4 &&
+        segments[0] == 'api' &&
+        (segments[1] == 'bills' || segments[1] == 'debts') &&
+        segments[3] == 'terms';
+    final isMetalHistory =
+        method == 'GET' &&
+        segments.length == 4 &&
+        segments[0] == 'api' &&
+        segments[1] == 'assets' &&
+        segments[2] == 'metals' &&
+        segments[3] == 'history';
+    final isMetalEntries =
+        (segments.length == 4 || segments.length == 5) &&
+        segments[0] == 'api' &&
+        segments[1] == 'assets' &&
+        segments[3] == 'metal-entries';
+    if (isMetalHistory) {
+      final shape = metalHistory;
+      final range = uri.queryParameters['range'] ?? '1m';
+      serve = () {
+        final answer = shape?.call(range);
+        if (answer != null) metalHistoryRanges.add(range);
+        return answer;
+      };
+    } else if (isMetalEntries) {
+      final shape = metalEntries;
+      serve = () =>
+          shape?.call(method, segments[2], segments.length == 5 ? segments[4] : null, body);
+    } else if (method == 'GET' &&
+        segments.length == 3 &&
+        segments[0] == 'api' &&
+        segments[1] == 'income') {
+      final shape = incomeSource;
+      serve = () => shape?.call(segments[2]);
+    } else if (isCardRules) {
+      final shape = cardRules;
+      serve = () =>
+          shape?.call(method, segments[2], segments.length == 5 ? segments[4] : null, body);
+    } else if (isPlannedExtras) {
+      final shape = plannedExtras;
+      serve = () => shape?.call(method, segments.length == 4 ? segments[3] : null, uri, body);
+    } else if (isTerms &&
+        ((segments.length == 4 && method == 'GET') ||
+            (segments.length == 5 && method == 'DELETE'))) {
+      serve = () => termsOf?.call(method, segments[2], segments.length == 5 ? segments[4] : null);
+    } else if (method == 'GET' && uri.path == '/api/debt-plan/history') {
+      final shape = planHistory;
+      serve = () => shape?.call(uri.queryParameters['range'] ?? 'all');
+    } else if (segments.length == 4 && (segments[0] == 'api' && segments[1] == 'debts')) {
+      final id = segments[2];
+      if (method == 'GET' && segments[3] == 'balances') {
+        final shape = keptBalances;
+        serve = () => shape?.call(id);
+      } else if (method == 'POST' && segments[3] == 'past-balances') {
+        final shape = pastBalanceWrite;
+        serve = () => shape?.call(method, id, null, body);
+      } else {
+        return null;
+      }
+    } else if (segments.length == 5 &&
+        method == 'DELETE' &&
+        (segments[0] == 'api' && segments[1] == 'debts') &&
+        segments[3] == 'past-balances') {
+      final shape = pastBalanceWrite;
+      serve = () => shape?.call(method, segments[2], segments[4], body);
+    } else {
+      return null;
+    }
+    final answer = (auth == null ? null : serve()) ?? (status: 404, body: {'code': 'not-found'});
+    if (auth != null && answer.status != 404) {
+      served.add('$method ${uri.path}${uri.hasQuery ? '?${uri.query}' : ''}');
+      if (method != 'GET') handBodies.add(body);
+    }
+    return ResponseBody.fromString(
+      answer.body == null ? '' : jsonEncode(answer.body),
+      answer.status,
+      headers: {
+        Headers.contentTypeHeader: [
+          if (answer.status >= 400) 'application/problem+json' else 'application/json',
+        ],
+      },
+    );
+  }
+
+  ResponseBody _history(Uri uri, String? auth) {
+    final shape = history;
+    final range = uri.queryParameters['range'] ?? '1y';
+    final HistoryAnswer answer;
+    if (shape == null || auth == null) {
+      answer = (status: 404, body: {'code': 'not-found'});
+    } else {
+      answer = shape(range);
+      served.add('GET ${uri.path}?${uri.query}');
+      historyRanges.add(range);
+    }
+    return ResponseBody.fromString(
+      answer.body == null ? '' : jsonEncode(answer.body),
+      answer.status,
+      headers: {
+        Headers.contentTypeHeader: [
+          if (answer.status >= 400) 'application/problem+json' else 'application/json',
+        ],
+      },
+    );
+  }
+
   ResponseBody _miss() => ResponseBody.fromString(
     '{"code":"fixture-miss"}',
     501,
@@ -202,6 +420,9 @@ final class FixtureServer implements HttpClientAdapter {
   @override
   void close({bool force = false}) => closed = true;
 }
+
+/// What a hand-written route answers: a status and a JSON body.
+typedef HistoryAnswer = ({int status, Object? body});
 
 /// The origin every widget test's server is at. Not a real host, and never contacted.
 const String testServerOrigin = 'https://owl.example.test';

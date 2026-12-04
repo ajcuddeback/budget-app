@@ -2,11 +2,14 @@ package com.budgetowl.imports.web;
 
 import com.budgetowl.auth.service.TransportAuthentication;
 import com.budgetowl.imports.service.ImportBatchView;
+import com.budgetowl.imports.service.ImportDecisions;
 import com.budgetowl.imports.service.ImportHistoryService;
 import com.budgetowl.imports.service.ImportService;
 import com.budgetowl.imports.service.ImportService.CommitChoices;
 import com.budgetowl.imports.service.ImportService.ImportRequest;
 import com.budgetowl.imports.service.ImportSettings;
+import com.budgetowl.imports.web.ImportRequests.AnswerRequest;
+import com.budgetowl.imports.web.ImportRequests.CardPaymentRequest;
 import com.budgetowl.imports.web.ImportRequests.CommitImportRequest;
 import com.budgetowl.imports.web.ImportRequests.ImportOptionsRequest;
 import com.budgetowl.imports.web.ImportRequests.OverrideRequest;
@@ -18,6 +21,7 @@ import com.budgetowl.imports.web.ImportResponses.PreviewResponse;
 import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
@@ -93,7 +97,9 @@ public class ImportController {
                         new CommitChoices(
                                 body.previewDigest(),
                                 body.suspectedDuplicates() == SuspectedChoice.INCLUDE,
-                                overrides));
+                                overrides,
+                                answers(body.answers()),
+                                cardPayments(body.cardPayments())));
         if (!batch.created()) {
             return ResponseEntity.ok(BatchResponse.of(batch));
         }
@@ -121,6 +127,44 @@ public class ImportController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void undo(TransportAuthentication caller, @PathVariable UUID id) {
         history.undo(caller.userId(), id);
+    }
+
+    private static List<ImportDecisions.RowAnswer> answers(List<AnswerRequest> requested) {
+        if (requested == null) {
+            return List.of();
+        }
+        return requested.stream()
+                .map(
+                        answer ->
+                                new ImportDecisions.RowAnswer(
+                                        answer.row(),
+                                        ImportDecisions.Same.valueOf(answer.sameOne().name())))
+                .toList();
+    }
+
+    private static List<ImportDecisions.RowCard> cardPayments(List<CardPaymentRequest> requested) {
+        if (requested == null) {
+            return List.of();
+        }
+        return requested.stream()
+                .map(
+                        card ->
+                                new ImportDecisions.RowCard(
+                                        card.row(),
+                                        ImportDecisions.CardKind.valueOf(card.kind().name()),
+                                        card.cardAccountId(),
+                                        card.parts() == null
+                                                ? List.of()
+                                                : card.parts().stream()
+                                                        .map(
+                                                                part ->
+                                                                        new ImportDecisions
+                                                                                .CardPart(
+                                                                                part
+                                                                                        .cardAccountId(),
+                                                                                part.amount()))
+                                                        .toList()))
+                .toList();
     }
 
     private static ImportSettings settings(ImportOptionsRequest options) {

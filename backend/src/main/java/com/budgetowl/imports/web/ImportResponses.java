@@ -7,6 +7,7 @@ import com.budgetowl.imports.domain.FileReading;
 import com.budgetowl.imports.domain.ImportDateFormat;
 import com.budgetowl.imports.domain.ImportFormat;
 import com.budgetowl.imports.service.ImportBatchView;
+import com.budgetowl.imports.service.ImportCardRuleService;
 import com.budgetowl.imports.service.ImportHistoryService;
 import com.budgetowl.imports.service.ImportMappingView;
 import com.budgetowl.imports.service.ImportPreview;
@@ -54,7 +55,9 @@ public final class ImportResponses {
             List<ImportPreview.Identical> identical,
             boolean reusedIdentifier,
             boolean textCut,
-            CsvResponse csv) {
+            CsvResponse csv,
+            List<ImportPreview.CardPaymentRow> cardPayments,
+            boolean cardPaymentsTruncated) {
 
         static PreviewResponse of(ImportPreview preview) {
             return new PreviewResponse(
@@ -87,7 +90,9 @@ public final class ImportResponses {
                     preview.textCut(),
                     preview.csv() == null
                             ? null
-                            : CsvResponse.of(preview.csv(), preview.mappingMatchesSaved()));
+                            : CsvResponse.of(preview.csv(), preview.mappingMatchesSaved()),
+                    preview.cardPayments(),
+                    preview.cardPaymentsTruncated());
         }
 
         @Override
@@ -186,7 +191,9 @@ public final class ImportResponses {
             int zero,
             UUID importedBy,
             Instant createdAt,
-            long removable) {
+            long removable,
+            long adopted,
+            long cardPayments) {
 
         static BatchResponse of(ImportBatchView view) {
             return new BatchResponse(
@@ -201,12 +208,28 @@ public final class ImportResponses {
                     view.counts().zero(),
                     view.importedBy(),
                     view.createdAt(),
-                    view.removable());
+                    view.removable(),
+                    view.adopted(),
+                    view.cardPayments());
         }
 
         @Override
         public String toString() {
             return "BatchResponse[id=" + id + "]";
+        }
+    }
+
+    /** A saved card payment rule: the payee text it matches, normalised. */
+    public record CardRuleResponse(UUID id, UUID cardAccountId, String pattern, Instant createdAt) {
+
+        static CardRuleResponse of(ImportCardRuleService.RuleView view) {
+            return new CardRuleResponse(
+                    view.id(), view.cardAccountId(), view.pattern(), view.createdAt());
+        }
+
+        @Override
+        public String toString() {
+            return "CardRuleResponse[id=" + id + "]";
         }
     }
 

@@ -3,6 +3,7 @@ package com.budgetowl.debt.service;
 import com.budgetowl.common.CurrencyMismatchException;
 import com.budgetowl.common.Money;
 import java.math.BigDecimal;
+import java.time.YearMonth;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -34,6 +35,11 @@ import java.util.UUID;
  *     bill's payment toward the loan on the bill's dates, plus its own extra (ADR-0047)
  * @param takesRollOver false for a debt the household rolls nothing onto: it is paid its own
  *     payment, and the extra and freed money skip it to the next rung
+ * @param monthly what the arithmetic uses in each month (ADR-0056): the rate and what the debt pays
+ *     on its own, from the row in force in it. Null reads {@code apr} and {@code own} in every
+ *     month, which is every debt whose terms have never changed. {@code apr}, {@code
+ *     minimumPayment} and {@code own} are the current month's, and rank the debts and size the
+ *     plan's total; a later month's change moves what the rung is paid and charged in that month
  */
 public record LadderDebt(
         UUID id,
@@ -44,7 +50,32 @@ public record LadderDebt(
         Integer customOrder,
         FirstMonth firstMonth,
         OwnPayments own,
-        boolean takesRollOver) {
+        boolean takesRollOver,
+        MonthlyTerms monthly) {
+
+    /** The same debt with the same terms in every month. */
+    public LadderDebt(
+            UUID id,
+            String name,
+            Money balance,
+            BigDecimal apr,
+            Money minimumPayment,
+            Integer customOrder,
+            FirstMonth firstMonth,
+            OwnPayments own,
+            boolean takesRollOver) {
+        this(
+                id,
+                name,
+                balance,
+                apr,
+                minimumPayment,
+                customOrder,
+                firstMonth,
+                own,
+                takesRollOver,
+                null);
+    }
 
     /** A debt that takes roll-over, as every debt did before a household could say otherwise. */
     public LadderDebt(
@@ -105,6 +136,14 @@ public record LadderDebt(
         Objects.requireNonNull(minimumPayment, "minimumPayment");
         Objects.requireNonNull(firstMonth, "firstMonth");
         Objects.requireNonNull(own, "own");
+        if (monthly == null) {
+            monthly =
+                    MonthlyTerms.constant(
+                            new DebtBalanceService.Rate(apr, TermSource.ENTERED, true),
+                            minimumPayment,
+                            own,
+                            null);
+        }
         if (!balance.isPositive()) {
             throw new IllegalArgumentException("A debt in the ladder has a positive balance");
         }
@@ -117,6 +156,16 @@ public record LadderDebt(
         if (!minimumPayment.currency().equals(balance.currency())) {
             throw new CurrencyMismatchException(balance.currency(), minimumPayment.currency());
         }
+    }
+
+    /** The rate in {@code month}: the row in force then. */
+    public BigDecimal aprIn(YearMonth month) {
+        return monthly.aprIn(month);
+    }
+
+    /** What the debt pays on its own in {@code month}: the row in force then. */
+    public OwnPayments ownIn(YearMonth month) {
+        return monthly.ownIn(month);
     }
 
     /**

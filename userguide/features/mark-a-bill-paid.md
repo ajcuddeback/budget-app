@@ -222,5 +222,6 @@ Your role is **Viewer**. You can read every figure, and an owner or member recor
 ## Related
 
 - [Add a bill](add-a-bill.md)
+- [Pay a card](pay-a-card.md) — a card payment marks the bill that pays the card as paid
 - [See what's left this month](see-whats-left-this-month.md)
 - [Record a transaction](record-a-transaction.md) — the money that actually moved

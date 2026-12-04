@@ -1,7 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../support/fixture_server.dart';
 import '../support/harness.dart';
+import '../support/net_worth_history_shape.dart';
 import 'golden_harness.dart';
 import 'plans_golden_helpers.dart';
 
@@ -26,12 +28,31 @@ Future<TestPhone> assetsPhone(
   String who = 'owner',
 }) => plansPhone(tester, v, file: 'assets', open: _openAssets, state: state, who: who);
 
+/// The phone signed in with [history] as the server's answer to `GET /api/net-worth/history` — a
+/// hand-written shape (FixtureServer.history); null is a server a release behind, which has none.
+Future<TestPhone> historyPhone(
+  WidgetTester tester,
+  Variant v, {
+  required HistoryAnswer Function(String range)? history,
+  String state = 'plans',
+  String who = 'owner',
+}) {
+  final server = FixtureServer.load('assets', state: state)..history = history;
+  final phone = TestPhone(server: server)..signedIn(who);
+  return pumpPhone(tester, v, phone);
+}
+
 Future<TestPhone> netWorthPhone(
   WidgetTester tester,
   Variant v, {
   String state = 'plans',
   String who = 'owner',
-}) => plansPhone(tester, v, file: 'assets', open: _openNetWorth, state: state, who: who);
+  HistoryAnswer Function(String range)? history,
+}) async {
+  final phone = await historyPhone(tester, v, history: history, state: state, who: who);
+  await _openNetWorth(tester);
+  return phone;
+}
 
 final List<Scenario> scenarios = [
   const Scenario('assets', everyWay, assetsPhone),
@@ -88,18 +109,46 @@ final List<Scenario> scenarios = [
     return assetsPhone(tester, v, state: 'value-updated');
   }),
 
-  const Scenario('net-worth', everyWay, netWorthPhone),
+  // Net worth climbing steadily, never below zero: the fitted scale with no zero line.
+  Scenario('net-worth', everyWay, (tester, v) => netWorthPhone(tester, v, history: historyShape())),
 
-  Scenario('net-worth-trend', bothThemes, (tester, v) async {
-    final phone = await netWorthPhone(tester, v);
-    await scrollTo(tester, 'What your assets were worth');
+  // The history below zero until spring: the zero line, labelled, and the month list.
+  Scenario('net-worth-history', everyWay, (tester, v) async {
+    final phone = await netWorthPhone(tester, v, history: historyShape(crossesZero: true));
+    await scrollTo(tester, 'Net worth over time');
     return phone;
   }),
 
+  Scenario('net-worth-history-3m', bothThemes, (tester, v) async {
+    final phone = await netWorthPhone(tester, v, history: historyShape(crossesZero: true));
+    await scrollTo(tester, 'Net worth over time');
+    await tapVisible(tester, find.text('3 months'));
+    return phone;
+  }),
+
+  Scenario('net-worth-history-starts-today', bothThemes, (tester, v) async {
+    final phone = await netWorthPhone(tester, v, history: historyShape(onlyToday: true));
+    await scrollTo(tester, 'Net worth over time');
+    return phone;
+  }),
+
+  Scenario('net-worth-history-error', bothThemes, (tester, v) async {
+    final phone = await netWorthPhone(
+      tester,
+      v,
+      history: (range) => (status: 500, body: {'code': 'internal-error'}),
+    );
+    await scrollTo(tester, 'Net worth over time');
+    return phone;
+  }),
+
+  // A server a release behind: no history section at all, and no error.
   Scenario('net-worth-empty', bothThemes, (tester, v) => netWorthPhone(tester, v, state: 'empty')),
 
+  const Scenario('net-worth-older-server', bothThemes, netWorthPhone),
+
   Scenario('home-net-worth', bothThemes, (tester, v) async {
-    final phone = await signedInPhone(tester, v, file: 'assets', state: 'plans');
+    final phone = await historyPhone(tester, v, history: historyShape(crossesZero: true));
     await scrollTo(tester, 'Net worth');
     return phone;
   }),

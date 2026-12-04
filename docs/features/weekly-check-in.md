@@ -151,6 +151,7 @@ Northwind Systems · due Aug 20, 2026 · $2,620.00 planned"* and offers **Mark r
 Income's own action and dialog (`PUT /api/income/{id}/paychecks/{payDate}`, opened on the plan
 figure), to an `OWNER` or `MEMBER` on a draft. It writes at once, outside the draft, as it does on
 Bills & Income, and the screen says so; the week is then read again for the figures it moves.
+When the source has an account it records the deposit there as well (`recordDeposit`, bills-and-income.md, #87), so the balance moves.
 The lines are in pay-date order, and paychecks on one day by source name with case ignored
 (*Freelance* before *tutoring*), then by source id, so the order is the same on every read and
 every install.
@@ -365,6 +366,25 @@ decision for the person. The whole surplus goes to one place. Splitting it is ou
 | **A goal** | Unarchived base-currency goals that are not yet reached, in `/goals` order. Only when `free(M) ≥ surplus` | *"Emergency fund · $2,340 → $2,403 of $6,000"* | A goal contribution of `surplus`, dated the completion day, provenance `CHECK_IN`, through the `POST /api/goals/{id}/contributions` path |
 | **Roll into next week** | Always | *"Weekly target becomes $543"* | Nothing outside the check-in. `rolled_over = surplus` and `next_week_target = base + surplus` on the check-in row |
 
+- **From an account (#88).** The `alloc` answer for **A debt** takes an optional `accountId`: the
+  account the surplus comes out of. It is resolved through the household when the answer is saved
+  (`404` otherwise, `409 account-archived`, `400` `currency-mismatch`) and **re-read under its row
+  lock when the check-in completes**, which then records the `CHECK_IN` debt payment and a money-out
+  transaction in that account, flagged as the payment's own, in the one database transaction. With no
+  `accountId` (an older client) the payment alone is recorded, exactly as before. A roll-over, a
+  category, a bill answer or any other item takes no account (`400`). The answer's `accountId` is
+  echoed on `AnswerView`; deleting the account deletes the answer (`ON DELETE CASCADE`), which the
+  basis shows.
+- **The goal choice takes the same `accountId` (#89).** Completing records the contribution and, when
+  an account is named, the transfer from it into the goal's account, as a contribution's *From*
+  does (V44), or nothing more when it is the goal's own account. A goal kept in no account refuses
+  it when the answer is saved (`400`, `goal-not-kept-in-an-account`).
+- **As built (web, #88/#89).** Under the chosen debt or goal, step 4 shows a *From* picker
+  (`checkIn.surplus.from`) of open accounts in the surplus's currency. With exactly one such account
+  it is preselected when the choice is made; with several the picker reads *Choose an account* and
+  the answer carries no `accountId` until one is picked. A goal kept in no account (read from
+  `GET /api/goals`) shows no picker. The picker is for owners and members of a draft only. Accounts
+  and goals are read after the week and never block it.
 - **The figures for each choice come from the server**, computed by running the real write path
   with a hypothetical record and discarding it. This is the debt payment preview's and the goal
   preview's pattern, so a preview cannot disagree with what completing records. The browser does
@@ -1013,6 +1033,18 @@ that reads the week.
   step 2 is how the household makes it truer.
 - **A busy household's draft is refused more often.** Every import or ledger edit to the window
   changes the `basis`. That is the price of decision 9, and it is a re-read and a tap.
+
+## As built (phone, #88/#89)
+
+- On the last step, once a **debt** or a **goal** is chosen, an optional **From** picker appears under the
+  choices (open accounts in the surplus's currency; *Choose an account* is the empty choice). It is
+  **preselected when exactly one open account matches**, so choosing the debt sends that account at once;
+  otherwise the first answer carries none and choosing one **replaces the answer** (at its version) with
+  `accountId`. Choosing *Choose an account* again sends the answer without it.
+- **A goal kept in no account hides the picker** (the server would refuse it, `400
+  goal-not-kept-in-an-account`). The goal's account comes from the goals list; while that is unread the phone
+  offers nothing rather than guessing. A roll-over never carries an account. A `VIEWER` sees no picker.
+- The answer's `accountId` is read back; an older server omits it and the phone behaves as before.
 
 ## Edge cases
 

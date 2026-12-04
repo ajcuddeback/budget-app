@@ -15,6 +15,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../support/fixture_server.dart';
 import '../../support/harness.dart';
+import '../../support/import_questions_shape.dart';
 
 /// The picker, stood in for: hands back the statement a test chose, from memory.
 final class FakePicker implements StatementPicker {
@@ -145,13 +146,14 @@ void main() {
   });
 
   group('an OFX statement', () {
-    testWidgets('previews, includes the row that looks typed when ticked, imports, undoes', (
-      tester,
-    ) async {
+    testWidgets('previews, takes the likely match as a New one, imports, undoes', (tester) async {
       final picker = FakePicker(
         PickedStatement(bytes: recordedFile('OFX'), name: 'August statement.QFX'),
       );
       final server = await openImport(tester, picker: picker);
+      // The recorded commits are the older protocol's; this one is answered so what the phone
+      // sent can be read (import_questions_shape.dart).
+      final commits = ImportCommits(server);
 
       expect(find.text('Nothing imported yet.'), findsOneWidget);
       await chooseAccountAndFile(tester);
@@ -170,9 +172,14 @@ void main() {
       );
       expect(find.text('Import 3 transactions into Everyday Checking •4417'), findsOneWidget);
 
-      await tapVisible(tester, find.byType(CheckboxListTile).first);
+      await tapVisible(tester, find.text('New one'));
       await tapText(tester, 'Import 4 transactions into Everyday Checking •4417');
 
+      expect(commits.sent.single['answers'], [
+        {'row': 2, 'sameOne': 'NEW'},
+      ]);
+      expect(commits.sent.single.containsKey('overrides'), isFalse, reason: 'never both');
+      expect(commits.sent.single.containsKey('cardPayments'), isFalse);
       expect(server.state, 'imported');
       expect(find.textContaining('Imported 4 transactions into Everyday Checking'), findsOneWidget);
 
@@ -189,12 +196,16 @@ void main() {
     ) async {
       final picker = FakePicker(PickedStatement(bytes: recordedFile('OFX'), name: 'aug.ofx'));
       final server = await openImport(tester, state: 'undone', picker: picker);
+      final commits = ImportCommits(server, status: 409, then: 'stale');
 
       await chooseAccountAndFile(tester);
       await tapText(tester, 'Preview the import');
       await tapText(tester, 'Import 3 transactions into Everyday Checking •4417');
 
       expect(server.state, 'stale');
+      expect(commits.sent.single['answers'], [
+        {'row': 2, 'sameOne': 'SKIP'},
+      ], reason: 'an unanswered likely match is sent as Skip');
       expect(writes(server), [
         'POST /api/imports/preview',
         'POST /api/imports',
@@ -239,8 +250,7 @@ void main() {
     ('offline', "You're offline — this needs a connection"),
     (
       "the server's version is not confirmed",
-      'Changes are off until the server confirms it runs a version this app works with. '
-          'Refresh to check again.',
+      'Changes are off until the server confirms a compatible version. Refresh to check.',
     ),
   ]) {
     testWidgets('$why, nothing is previewed and the reason is said', (tester) async {
@@ -303,12 +313,13 @@ void main() {
     final server = FixtureServer.load('import', state: 'ready');
     final phone = TestPhone(server: server)..signedIn('owner');
     await pumpApp(tester, phone, overrides: [statementPickerProvider.overrideWithValue(picker)]);
+    ImportCommits(server);
     await tester.tap(find.text('More'));
     await settle(tester);
     await tapVisible(tester, find.text('Import'));
     await chooseAccountAndFile(tester);
     await tapText(tester, 'Preview the import');
-    await tapVisible(tester, find.byType(CheckboxListTile).first);
+    await tapVisible(tester, find.text('New one'));
     await tapText(tester, 'Import 4 transactions into Everyday Checking •4417');
     expect(server.state, 'imported');
 

@@ -16,6 +16,9 @@ import {
   settle,
 } from '../../../testing/helpers';
 import { IncomeService } from '../../bills/data/income.service';
+import { AccountsService } from '../../accounts/data/accounts.service';
+import { Account } from '../../accounts/data/account.models';
+import { GoalsService } from '../../goals/data/goals.service';
 import { CategoriesService } from '../../categories/data/categories.service';
 import { IncomeLine, Item, Money, Step, Week } from '../data/check-in.models';
 import { CheckInService } from '../data/check-in.service';
@@ -148,14 +151,30 @@ describe('CheckInPage', () => {
     discard: vi.fn(),
   };
   const categories = { list: vi.fn() };
-  const income = { receive: vi.fn() };
+  const income = { receive: vi.fn(), get: vi.fn() };
+  const accountsService = { list: vi.fn() };
+  const goalsService = { list: vi.fn() };
 
   async function render(
-    options: { week?: Week; role?: HouseholdRole } = {},
+    options: {
+      week?: Week;
+      role?: HouseholdRole;
+      accounts?: readonly Partial<Account>[];
+      goals?: readonly { id: string; accountId: string | null }[];
+    } = {},
   ): Promise<ComponentFixture<CheckInPage>> {
-    for (const fn of [...Object.values(service), categories.list, income.receive]) {
+    for (const fn of [
+      ...Object.values(service),
+      categories.list,
+      income.receive,
+      income.get,
+      accountsService.list,
+      goalsService.list,
+    ]) {
       fn.mockReset();
     }
+    accountsService.list.mockReturnValue(of({ content: options.accounts ?? [] }));
+    goalsService.list.mockReturnValue(of({ content: options.goals ?? [] }));
     service.current.mockReturnValue(of(options.week ?? DRAFT));
     categories.list.mockReturnValue(
       of({
@@ -205,6 +224,8 @@ describe('CheckInPage', () => {
         { provide: CheckInService, useValue: service },
         { provide: CategoriesService, useValue: categories },
         { provide: IncomeService, useValue: income },
+        { provide: AccountsService, useValue: accountsService },
+        { provide: GoalsService, useValue: goalsService },
       ],
     });
     await TestBed.inject(I18nService).use('en-US');
@@ -300,6 +321,160 @@ describe('CheckInPage', () => {
     expect(root(fixture).querySelector('[aria-live="polite"]')?.textContent).toContain('$543.00');
   });
 
+  describe('the surplus’s From account (#88, #89)', () => {
+    const account = (id: string, name: string, currency = 'USD'): Partial<Account> => ({
+      id,
+      name,
+      currency,
+      archived: false,
+    });
+    const goalRadio = (fixture: ComponentFixture<CheckInPage>) =>
+      root(fixture).querySelectorAll<HTMLInputElement>('input[type="radio"]')[0];
+    const pick = async (fixture: ComponentFixture<CheckInPage>) => {
+      service.answer.mockReturnValue(of(DRAFT));
+      goalRadio(fixture).click();
+      goalRadio(fixture).dispatchEvent(new Event('change'));
+      await settle(fixture);
+    };
+    /** The week as the server answers once the goal is chosen, with the account it echoes. */
+    const answeredWith = (accountId: string | null): Week => ({
+      ...DRAFT,
+      steps: [
+        DRAFT.steps[0],
+        {
+          ...NEXT_WEEK,
+          items: [
+            {
+              ...ALLOC,
+              answer: {
+                choice: 'GOAL',
+                categoryId: null,
+                categoryName: null,
+                billId: null,
+                billName: null,
+                dueDate: null,
+                goalId: 'g1',
+                debtId: null,
+                amount: usd('63.0000'),
+                remember: false,
+                recordDebtPayment: false,
+                byRule: false,
+                answeredBy: null,
+                version: 0,
+                accountId,
+              },
+            },
+          ],
+        },
+      ],
+    });
+
+    it('preselects the one open account in the surplus’s currency and sends it', async () => {
+      const fixture = await render({
+        accounts: [account('a1', 'Checking'), account('a2', 'Euro', 'EUR')],
+        goals: [{ id: 'g1', accountId: 'a9' }],
+      });
+
+      await pick(fixture);
+
+      expect(service.answer).toHaveBeenCalledWith('2026-W34', 'alloc', {
+        choice: 'GOAL',
+        goalId: 'g1',
+        amount: '63.0000',
+        accountId: 'a1',
+      });
+    });
+
+    it('shows Choose an account when there are several, and sends the one picked', async () => {
+      const fixture = await render({
+        accounts: [account('a1', 'Checking'), account('a3', 'Savings')],
+        goals: [{ id: 'g1', accountId: 'a9' }],
+      });
+      await pick(fixture);
+      expect(service.answer).toHaveBeenCalledWith('2026-W34', 'alloc', {
+        choice: 'GOAL',
+        goalId: 'g1',
+        amount: '63.0000',
+      });
+
+      service.answer.mockReturnValue(of(answeredWith(null)));
+      goalRadio(fixture).click();
+      goalRadio(fixture).dispatchEvent(new Event('change'));
+      await settle(fixture);
+      const select = root(fixture).querySelector<HTMLSelectElement>('#surplus-from')!;
+      expect(root(fixture).querySelector('label[for="surplus-from"]')?.textContent).toContain(
+        'From',
+      );
+      expect(select.options[0].textContent).toContain('Choose an account');
+      expect(select.value).toBe('');
+
+      select.value = 'a3';
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+      await settle(fixture);
+
+      expect(service.answer).toHaveBeenLastCalledWith('2026-W34', 'alloc', {
+        choice: 'GOAL',
+        goalId: 'g1',
+        amount: '63.0000',
+        accountId: 'a3',
+        version: 0,
+      });
+    });
+
+    it('offers no picker for a goal kept in no account, and sends the older body', async () => {
+      const fixture = await render({
+        accounts: [account('a1', 'Checking')],
+        goals: [{ id: 'g1', accountId: null }],
+      });
+      service.answer.mockReturnValue(of(answeredWith(null)));
+
+      goalRadio(fixture).click();
+      goalRadio(fixture).dispatchEvent(new Event('change'));
+      await settle(fixture);
+
+      expect(service.answer).toHaveBeenCalledWith('2026-W34', 'alloc', {
+        choice: 'GOAL',
+        goalId: 'g1',
+        amount: '63.0000',
+      });
+      expect(root(fixture).querySelector('#surplus-from')).toBeNull();
+    });
+
+    it('stops saying it moves no money once an account is chosen', async () => {
+      const fixture = await render({
+        accounts: [account('a1', 'Checking')],
+        goals: [{ id: 'g1', accountId: 'a9' }],
+        week: answeredWith('a1'),
+      });
+
+      expect(text(fixture)).toContain(
+        'Records $63.00 set aside for Emergency fund today, from Checking.',
+      );
+      expect(text(fixture)).not.toContain('Move the money yourself');
+    });
+
+    it('still says it moves no money while no account is chosen', async () => {
+      const fixture = await render({
+        accounts: [account('a1', 'Checking')],
+        goals: [{ id: 'g1', accountId: 'a9' }],
+        week: answeredWith(null),
+      });
+
+      expect(text(fixture)).toContain('Move the money yourself');
+    });
+
+    it('offers no picker to a viewer', async () => {
+      const fixture = await render({
+        role: 'VIEWER',
+        accounts: [account('a1', 'Checking')],
+        goals: [{ id: 'g1', accountId: 'a9' }],
+        week: answeredWith('a1'),
+      });
+
+      expect(root(fixture).querySelector('#surplus-from')).toBeNull();
+    });
+  });
+
   describe('step 1 keeps questions apart from information', () => {
     const paycheck: IncomeLine = {
       incomeSourceId: 'i1',
@@ -353,6 +528,7 @@ describe('CheckInPage', () => {
     it('marks a paycheck received through Bills & Income’s action, then reads the week again', async () => {
       const fixture = await render({ week: whatsNew([paycheck]) });
       income.receive.mockReturnValue(of({}));
+      income.get.mockReturnValue(of({ accountName: 'SoFi' }));
       service.current.mockReturnValue(
         of(whatsNew([{ ...paycheck, received: true, receivedAmount: usd('2620.0000') }])),
       );
@@ -364,11 +540,29 @@ describe('CheckInPage', () => {
       dialog?.dispatchEvent(new Event('submit'));
       await settle(fixture);
 
+      // The source's own account decides the box, and it opens ticked.
+      expect(dialog?.textContent).toContain('Add to SoFi');
       expect(income.receive).toHaveBeenCalledWith('i1', '2026-08-20', {
         receivedAmount: '2620',
+        recordDeposit: true,
       });
       expect(service.current).toHaveBeenCalledTimes(2);
       expect(text(fixture)).toContain('Paycheck received');
+    });
+
+    it('offers no deposit when the source has no account', async () => {
+      const fixture = await render({ week: whatsNew([paycheck]) });
+      income.receive.mockReturnValue(of({}));
+      income.get.mockReturnValue(of({ accountName: null }));
+
+      buttonNamed(root(fixture), 'Mark received').click();
+      await settle(fixture);
+      const dialog = root(fixture).querySelector('app-paycheck-dialog form');
+      expect(dialog?.querySelector('#paycheck-record-deposit')).toBeNull();
+      dialog?.dispatchEvent(new Event('submit'));
+      await settle(fixture);
+
+      expect(income.receive).toHaveBeenCalledWith('i1', '2026-08-20', { receivedAmount: '2620' });
     });
 
     it('gives a viewer the paychecks and no Mark received', async () => {
@@ -405,7 +599,7 @@ describe('CheckInPage', () => {
     await settle(fixture);
 
     expect(service.current).toHaveBeenCalledTimes(2);
-    expect(text(fixture)).toContain('Something changed while you were answering');
+    expect(text(fixture)).toContain('Something changed, so nothing was recorded');
     const item = root(fixture).querySelector('#item-cat-t1');
     expect(item?.classList).toContain('is-stale');
     expect(item?.textContent).toContain('This changed in the ledger after you answered.');
@@ -420,9 +614,7 @@ describe('CheckInPage', () => {
     buttonNamed(root(fixture), 'Start check-in').click();
     await settle(fixture);
 
-    expect(text(fixture)).toContain(
-      'There’s an unfinished check-in for 2026-W33'.replace('’', "'"),
-    );
+    expect(text(fixture)).toContain('A check-in for 2026-W33 is unfinished');
     expect(buttonNamed(root(fixture), 'Discard it')).toBeTruthy();
   });
 
@@ -735,5 +927,69 @@ describe('CheckInPage', () => {
     expect(text(fixture)).toContain('Check-in done');
     expect(text(fixture)).toContain('Finished by Ada');
     expect(text(fixture)).toContain('Next week: $480.00.');
+  });
+
+  describe('Did you pay a card?', () => {
+    const WITH_CARD: Week = {
+      ...DRAFT,
+      steps: [
+        step('BILLS', {
+          answered: true,
+          cardsDue: [
+            {
+              accountId: 'amex',
+              name: 'Amex',
+              dueDate: '2026-08-22',
+              owed: usd('250.0000'),
+              minimumPayment: usd('35.0000'),
+              currency: 'USD',
+            },
+          ],
+        }),
+        NEXT_WEEK,
+      ],
+    };
+
+    it('asks about the card with what it owes and its minimum', async () => {
+      const fixture = await render({ week: WITH_CARD });
+      const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+      expect(text).toContain('Did you pay Amex?');
+      expect(text).toContain('$250.00');
+      expect(text).toContain('The minimum is $35.00.');
+    });
+
+    it('lets Not yet put the question away for this visit and stores nothing', async () => {
+      const fixture = await render({ week: WITH_CARD });
+      const root = fixture.nativeElement as HTMLElement;
+      buttonNamed(root, /Not yet/).click();
+      await settle(fixture);
+
+      expect(root.textContent).not.toContain('Did you pay Amex?');
+      expect(service.answer).not.toHaveBeenCalled();
+    });
+
+    it('opens Pay a card from Pay it now', async () => {
+      const fixture = await render({ week: WITH_CARD });
+      const root = fixture.nativeElement as HTMLElement;
+      buttonNamed(root, /Pay it now/).click();
+      await settle(fixture);
+
+      expect(root.querySelector('app-pay-a-card-sheet')).not.toBeNull();
+    });
+
+    it('shows a viewer the question and neither button', async () => {
+      const fixture = await render({ week: WITH_CARD, role: 'VIEWER' });
+      const root = fixture.nativeElement as HTMLElement;
+      expect(root.textContent).toContain('Did you pay Amex?');
+      expect(() => buttonNamed(root, /Pay it now/)).toThrow();
+      expect(() => buttonNamed(root, /Not yet/)).toThrow();
+    });
+
+    it('draws nothing for a server that sends no cardsDue', async () => {
+      const fixture = await render({
+        week: { ...WITH_CARD, steps: [step('BILLS', { answered: true }), NEXT_WEEK] },
+      });
+      expect((fixture.nativeElement as HTMLElement).textContent).not.toContain('Did you pay');
+    });
   });
 });

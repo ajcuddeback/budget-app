@@ -65,6 +65,14 @@
             [currency]="sums.currency"
             [period]="sums.period"
           />
+          <!-- #68: money known in advance for this month, for a debt or for the plan to place. -->
+          @if (canPlanExtra()) {
+            <div>
+              <button type="button" class="btn btn-secondary btn-small" (click)="openAddExtra()">
+                {{ 'plannedExtra.budget.add' | t }}
+              </button>
+            </div>
+          }
         } @else {
           <!-- The terms, from a server older than 0.5.0, so a plan counted twice — rent as a bill
              *and* an envelope — is visible rather than hidden. -->
@@ -245,6 +253,11 @@
                             : 'bills.income.plannedTag'
                           ) | t
                         }}</span>
+                        @if (paycheck.recordedTransaction && source.accountName) {
+                          <span class="field-hint">{{
+                            'bills.income.inAccount' | t: { account: source.accountName }
+                          }}</span>
+                        }
                       </span>
                       <span class="occurrence-figures">
                         @if (receivedDiffers(paycheck)) {
@@ -343,6 +356,11 @@
                             : 'bills.income.plannedTag'
                           ) | t
                         }}</span>
+                        @if (paycheck.recordedTransaction && source.accountName) {
+                          <span class="field-hint">{{
+                            'bills.income.inAccount' | t: { account: source.accountName }
+                          }}</span>
+                        }
                       </span>
                       <span class="occurrence-figures">
                         @if (receivedDiffers(paycheck)) {
@@ -521,6 +539,9 @@
                     {{ bill.tolerance | money: bill.currency }}
                   </p>
                 }
+                @if (nextChange(bill); as change) {
+                  <p class="row-sub">{{ change }}</p>
+                }
                 @for (mapping of bill.mappings ?? []; track mapping.ruleId) {
                   <p class="row-sub mapping">
                     <span class="tag tag-neutral">{{ 'checkIn.mapping.label' | t }}</span>
@@ -565,6 +586,19 @@
                 <span class="figure-note">{{ 'bills.expectedLabel' | t }}</span>
               </p>
 
+              @if (!canWrite()) {
+                <!-- A VIEWER reads the history and has nothing to edit (ADR-0056). -->
+                <span class="row-actions">
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-small"
+                    (click)="openHistory(bill)"
+                  >
+                    {{ 'terms.bill.open' | t }}
+                    <span class="visually-hidden" dir="auto">{{ bill.name }}</span>
+                  </button>
+                </span>
+              }
               @if (canWrite()) {
                 <span class="row-actions">
                   <button
@@ -681,6 +715,13 @@
                         <span class="pair-label">{{ 'bills.paidOnLabel' | t }}</span>
                         <span>{{ occurrence.paidDate | dateOnly }}</span>
                       </span>
+                    }
+                    @if (occurrence.paidByCardPayment; as byCard) {
+                      <!-- The card payment that paid it, found by the app and not by hand. -->
+                      <!-- Its "Matched automatically" tag is the row's status source above. -->
+                      <span>{{
+                        'bills.paidByCardPayment' | t: { date: (byCard.date | dateOnly) }
+                      }}</span>
                     }
                     @if (occurrence.transactionId && occurrence.paidFromAccountName) {
                       <!-- Opens the transaction that paid it, in its account. -->
@@ -871,7 +912,9 @@
                service for today's balances whatever month the page is showing, and a past month's
                heading over today's balance would be the wrong one (debt-plan.md, Known gaps). -->
           <p class="card-note">{{ 'bills.owed.asOfToday' | t }}</p>
-          <p class="card-note">{{ 'bills.owed.body' | t }}</p>
+          <p class="card-note">
+            {{ 'bills.owed.body' | t }} <app-help-toggle key="bills.owed.help" />
+          </p>
           <!-- Says which part of the minimums actually comes off, so the headline's fourth term is
                explainable from this card. -->
           <p class="card-note">
@@ -922,9 +965,15 @@
     [currency]="currency()"
     [busy]="dialogBusy()"
     [error]="dialogError()"
+    [terms]="billTermsRows()"
     (submitted)="submitBill($event)"
+    (termsRemoved)="askToRemoveTerms($event)"
     (closed)="closeBillDialog()"
   />
+}
+
+@if (historyDialog(); as bill) {
+  <app-bill-history-dialog [name]="bill.name" [terms]="billTermsRows()" (closed)="closeHistory()" />
 }
 
 @if (incomeDialog(); as target) {
@@ -944,6 +993,7 @@
   <app-paycheck-dialog
     [name]="target.source.name"
     [paycheck]="target.paycheck"
+    [accountName]="target.source.accountName"
     [busy]="dialogBusy()"
     [error]="dialogError()"
     (submitted)="submitReceive($event)"
@@ -985,5 +1035,21 @@
     [busy]="busyId() !== null"
     (confirmed)="confirmPending()"
     (cancelled)="cancelPending()"
+  />
+}
+
+@if (extraDialog(); as target) {
+  <app-planned-extra-dialog
+    [debtId]="''"
+    [choices]="debtChoices()"
+    [planTarget]="target.planTarget"
+    [month]="period()"
+    [monthLocked]="true"
+    [minMonth]="period()"
+    [currency]="currency()"
+    [busy]="dialogBusy()"
+    [error]="dialogError()"
+    (submitted)="submitExtra($event)"
+    (closed)="closeAddExtra()"
   />
 }

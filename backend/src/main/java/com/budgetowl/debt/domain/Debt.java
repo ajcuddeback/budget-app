@@ -18,6 +18,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.time.temporal.ChronoUnit;
 import java.util.Currency;
 import java.util.Objects;
 import java.util.Optional;
@@ -597,6 +598,16 @@ public class Debt implements HouseholdOwned {
 
     private Optional<Money> amountOrEmpty(BigDecimal amount) {
         return Optional.ofNullable(amount).map(figure -> Money.of(figure, currency()));
+    }
+
+    /**
+     * Marks the debt changed, so its version moves although only its terms rows were written (a
+     * change scheduled from a later month leaves the mirrored columns as they are). Strictly later
+     * than before by the microsecond PostgreSQL stores, so the row is dirty even under a coarse
+     * clock; {@code @UpdateTimestamp} then writes the real time.
+     */
+    public void touch() {
+        this.updatedAt = updatedAt == null ? Instant.EPOCH : updatedAt.plus(1, ChronoUnit.MICROS);
     }
 
     /**

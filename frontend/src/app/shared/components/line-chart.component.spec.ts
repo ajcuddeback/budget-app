@@ -24,6 +24,8 @@ function points(amounts: readonly string[], from = 1): ChartSeries['points'] {
       [assumption]="assumption"
       [coincidentLabel]="coincidentLabel"
       [unavailable]="unavailable"
+      [scale]="scale"
+      [yFormat]="yFormat"
     />
   `,
 })
@@ -34,6 +36,8 @@ class Host {
   assumption = '';
   coincidentLabel = '';
   unavailable = '';
+  scale: 'zero' | 'fit' = 'zero';
+  yFormat = (amount: string): string => `$${amount}`;
 }
 
 describe('LineChartComponent', () => {
@@ -401,5 +405,204 @@ describe('LineChartComponent', () => {
     const root = render([avalanche]);
 
     expect(root.querySelector('polyline')?.getAttribute('class')).not.toContain('tone-');
+  });
+
+  it('writes a marker’s short label on the plot, and its full label in the list', () => {
+    host.markers = [
+      { month: '2027-02', label: 'Visa paid off · Feb 6, 2027' },
+      { month: '2027-04', day: '2027-04-01', label: 'Today', short: 'Today' },
+    ];
+    const year = Array.from({ length: 12 }, (_, index) => `${(11 - index) * 100}.0000`);
+    const root = render([{ ...avalanche, points: points(year) }]);
+
+    const labels = Array.from(root.querySelectorAll<HTMLElement>('.chart-marker-label'));
+    expect(labels.map((label) => label.textContent?.trim())).toEqual(['1', 'Today']);
+    expect(
+      Array.from(root.querySelectorAll('.chart-markers li')).map((item) => item.textContent),
+    ).toEqual(['Visa paid off · Feb 6, 2027', 'Today']);
+  });
+
+  it('shares one label between a short mark and a numbered one that sit together', () => {
+    host.markers = [
+      { month: '2027-04', label: 'Visa paid off', day: '2027-04-01' },
+      { month: '2027-04', label: 'Today', day: '2027-04-02', short: 'Today' },
+    ];
+    const root = render([
+      {
+        ...avalanche,
+        points: points(['400.0000', '300.0000', '200.0000', '100.0000', '0.0000'], 1).map(
+          (point, index) => ({ ...point, day: `2027-0${index + 1}-01` }),
+        ),
+      },
+    ]);
+
+    const labels = Array.from(root.querySelectorAll('.chart-marker-label'));
+    expect(labels.map((label) => label.textContent?.trim())).toEqual(['1, Today']);
+  });
+
+  it('keeps a line that is apart out of the coincidence check, and keys it on its own', () => {
+    const same = ['300.0000', '200.0000', '100.0000', '0.0000'];
+    const actual: ChartSeries = {
+      id: 'actual',
+      name: 'Actual',
+      said: 'Actual: 400 to 300.',
+      role: 'selected',
+      apart: true,
+      tone: 'accent-2',
+      points: points(['500.0000', '400.0000', '300.0000'], 1),
+    };
+    host.coincidentLabel = 'Both orders are drawn as one line.';
+    const root = render([
+      actual,
+      { ...avalanche, id: 'a', points: points(same, 3) },
+      { ...avalanche, id: 's', name: 'Snowball', role: 'compared', points: points(same, 3) },
+    ]);
+
+    // The two orders agree and fold into one key; the Actual line is neither folded in nor lost.
+    expect(root.querySelectorAll('polyline').length).toBe(2);
+    const keys = Array.from(root.querySelectorAll('.chart-legend li')).map((item) =>
+      item.textContent?.replace(/\s+/g, ' ').trim(),
+    );
+    expect(keys).toContain('Actual');
+    expect(keys.some((key) => key?.includes('Avalanche') && key.includes('Snowball'))).toBe(true);
+  });
+
+  describe('a fitted scale and day placement', () => {
+    const daily = (amounts: readonly string[], days: readonly string[]): ChartSeries => ({
+      id: 'nw',
+      name: 'Net worth',
+      said: 'Net worth.',
+      role: 'selected',
+      points: amounts.map((amount, index) => ({
+        month: days[index].slice(0, 7),
+        day: days[index],
+        label: days[index],
+        amount,
+      })),
+    });
+    const pairs = (root: HTMLElement): string[] =>
+      (root.querySelector('polyline')?.getAttribute('points') ?? '').split(' ');
+    const ys = (root: HTMLElement): number[] =>
+      pairs(root).map((pair) => Number(pair.split(',')[1]));
+    const xs = (root: HTMLElement): number[] =>
+      pairs(root).map((pair) => Number(pair.split(',')[0]));
+
+    it('leaves the default scale alone: a baseline, no y labels, no zero line', () => {
+      const root = render([avalanche]);
+
+      expect(root.querySelector('.chart-baseline')).not.toBeNull();
+      expect(root.querySelector('.chart-zero')).toBeNull();
+      expect(root.querySelector('.chart-y-label')).toBeNull();
+      expect(root.querySelector('figure')?.classList.contains('is-fit')).toBe(false);
+    });
+
+    it('fits a narrow positive band instead of drawing it flat, and labels the ends', () => {
+      host.scale = 'fit';
+      const root = render([
+        daily(['9000.0000', '9100.0000', '9200.0000'], ['2027-01-01', '2027-01-02', '2027-01-03']),
+      ]);
+
+      const heights = ys(root);
+      expect(heights[0]).toBeGreaterThan(50);
+      expect(heights[2]).toBeLessThan(50);
+      expect(root.querySelector('.chart-zero')).toBeNull();
+      expect(root.querySelector('.chart-baseline')).toBeNull();
+      const labels = Array.from(root.querySelectorAll('.chart-y-label')).map((l) => l.textContent);
+      expect(labels).toEqual(['$9200.0000', '$9000.0000']);
+    });
+
+    it('allows negatives and draws a labelled zero line where the range crosses zero', () => {
+      host.scale = 'fit';
+      const root = render([
+        daily(
+          ['-4000.0000', '-1000.0000', '2000.0000'],
+          ['2027-01-01', '2027-01-02', '2027-01-03'],
+        ),
+      ]);
+
+      const zero = root.querySelector('.chart-zero');
+      expect(zero).not.toBeNull();
+      const zeroY = Number(zero?.getAttribute('y1'));
+      const heights = ys(root);
+      expect(heights[0]).toBeGreaterThan(zeroY);
+      expect(heights[2]).toBeLessThan(zeroY);
+      const labels = Array.from(root.querySelectorAll('.chart-y-label')).map((l) => l.textContent);
+      expect(labels).toContain('$0');
+      expect(labels).toContain('$-4000.0000');
+    });
+
+    it('draws an all-negative line without a zero line', () => {
+      host.scale = 'fit';
+      const root = render([daily(['-4000.0000', '-3000.0000'], ['2027-01-01', '2027-01-02'])]);
+
+      expect(root.querySelector('.chart-zero')).toBeNull();
+      expect(root.querySelector('polyline')).not.toBeNull();
+    });
+
+    it('places points by day across the span when every point has one', () => {
+      const root = render([
+        daily(['1.0000', '2.0000', '3.0000'], ['2027-01-01', '2027-01-02', '2027-01-11']),
+      ]);
+
+      expect(xs(root)).toEqual([0, 10, 100]);
+    });
+
+    it('falls back to months if any point lacks a day', () => {
+      const series = daily(
+        ['1.0000', '2.0000', '3.0000'],
+        ['2027-01-01', '2027-01-02', '2027-03-01'],
+      );
+      const mixed: ChartSeries = {
+        ...series,
+        points: series.points.map((point, index) =>
+          index === 1 ? { ...point, day: undefined } : point,
+        ),
+      };
+
+      expect(xs(render([mixed]))).toEqual([0, 0, 100]);
+    });
+
+    it('places a marker on its day, and on the first of its month without one', () => {
+      host.markers = [
+        { month: '2027-01', day: '2027-01-06', label: 'Today' },
+        { month: '2027-01', label: 'Month' },
+      ];
+      const root = render([
+        daily(['1.0000', '2.0000', '3.0000'], ['2027-01-01', '2027-01-06', '2027-01-11']),
+      ]);
+
+      const lines = Array.from(root.querySelectorAll('.chart-mark.is-many')).map((line) =>
+        line.getAttribute('x1'),
+      );
+      expect(lines).toEqual(['0', '50']);
+    });
+  });
+
+  it('places points by their instant when they have one, so a day of readings is not a column', () => {
+    const at = (iso: string, amount: string) => ({
+      month: iso.slice(0, 7),
+      day: iso.slice(0, 10),
+      at: iso,
+      label: iso,
+      amount,
+    });
+    const root = render([
+      {
+        id: 'gold',
+        name: 'Gold',
+        said: 'Gold',
+        role: 'selected',
+        points: [
+          at('2027-01-01T00:00:00Z', '100'),
+          at('2027-01-01T12:00:00Z', '110'),
+          at('2027-01-02T00:00:00Z', '120'),
+        ],
+      },
+    ]);
+
+    const xs = (root.querySelector('polyline')?.getAttribute('points') ?? '')
+      .split(' ')
+      .map((pair) => pair.split(',')[0]);
+    expect(xs).toEqual(['0', '50', '100']);
   });
 });

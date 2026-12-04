@@ -13,7 +13,8 @@ enum AccountAction {
   envelopeEntry('envelope-entry'),
   billPayment('bill-payment'),
   transaction('transaction'),
-  goalContribution('goal-contribution');
+  goalContribution('goal-contribution'),
+  cardPayment('card-payment');
 
   AccountAction(this.wire);
 

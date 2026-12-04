@@ -30,17 +30,16 @@ import com.budgetowl.household.service.MembershipService;
 import com.budgetowl.payee.service.PayeeService;
 import com.budgetowl.transaction.persistence.TransactionAccount;
 import com.budgetowl.transaction.service.PlannedSpending;
+import com.budgetowl.transaction.service.RecordedTransactionGuard;
 import com.budgetowl.transaction.service.TransactionService;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.Currency;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -51,6 +50,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
@@ -113,7 +113,9 @@ public class BillService {
     private final DebtRepository debts;
     private final MembershipService memberships;
     private final TransactionService transactions;
+    private final RecordedTransactionGuard recordedElsewhere;
     private final PayeeService payees;
+    private final BillTermsHistoryService termHistory;
     private final Clock clock;
 
     public BillService(
@@ -124,7 +126,9 @@ public class BillService {
             DebtRepository debts,
             MembershipService memberships,
             TransactionService transactions,
+            RecordedTransactionGuard recordedElsewhere,
             PayeeService payees,
+            BillTermsHistoryService termHistory,
             Clock clock) {
         this.bills = bills;
         this.occurrences = occurrences;
@@ -133,7 +137,9 @@ public class BillService {
         this.debts = debts;
         this.memberships = memberships;
         this.transactions = transactions;
+        this.recordedElsewhere = recordedElsewhere;
         this.payees = payees;
+        this.termHistory = termHistory;
         this.clock = clock;
     }
 
@@ -144,84 +150,25 @@ public class BillService {
      */
     @Transactional(readOnly = true)
     public BillsForPeriod list(UUID actorId, YearMonth period, boolean includeInactive) {
-        HouseholdMember membership = memberships.requireMembership(actorId);
-        Household household = membership.household();
+        return BillPlan.forPeriod(inputsFor(actorId, period), includeInactive);
+    }
 
-        List<Bill> found = bills.findAllForHousehold(household.id(), includeInactive);
-        List<BillView> views = byFirstDueDate(views(household, found, period));
-
-        Currency currency = household.baseCurrency();
-        Money total = Money.zero(currency);
-        Money outstanding = Money.zero(currency);
-        Money overdue = Money.zero(currency);
-        for (BillView view : views) {
-            // A RETIRED bill contributes nothing to the month's figures even when the caller asked
-            // to see it. It projects no occurrences, so in practice its only rows are the ones
-            // recorded before it was retired — and a period where it was genuinely paid keeps
-            // counting it, which is why this is a loop over occurrences and not over bills.
-            for (OccurrenceView occurrence : view.occurrences()) {
-                switch (occurrence.status()) {
-                    case SKIPPED -> {
-                        // It did not apply. Not an unpaid bill and not a gap.
-                    }
-                    case PAID -> total = total.plus(occurrence.actualAmount());
-                    case DUE -> {
-                        total = total.plus(occurrence.expectedAmount());
-                        outstanding = outstanding.plus(occurrence.expectedAmount());
-                        if (occurrence.overdue()) {
-                            overdue = overdue.plus(occurrence.expectedAmount());
-                        }
-                    }
-                }
-            }
-        }
-        return new BillsForPeriod(views, total, outstanding, overdue, byAccount(views, currency));
+    /**
+     * Every bill of the caller's household with the month's recorded facts: the one load the live
+     * list and the planner's overlay both compute from (ADR-0061).
+     */
+    @Transactional(readOnly = true)
+    public BillInputs inputsFor(UUID actorId, YearMonth period) {
+        Household household = memberships.requireMembership(actorId).household();
+        return loadInputs(household, bills.findAllForHousehold(household.id(), true), period);
     }
 
     /** The retired bills, by name: a month's bills line says they count nothing (ADR-0049). */
     @Transactional(readOnly = true)
     public List<MonthTerm.NotCounted> retired(UUID actorId) {
         Household household = memberships.requireMembership(actorId).household();
-        List<MonthTerm.NotCounted> found = new ArrayList<>();
-        for (Bill bill : bills.findAllForHousehold(household.id(), true)) {
-            if (!bill.isActive()) {
-                found.add(
-                        new MonthTerm.NotCounted(
-                                bill.id(), bill.name(), MonthTerm.Reason.ARCHIVED));
-            }
-        }
-        return found;
-    }
-
-    private static List<BillsForPeriod.AccountBills> byAccount(
-            List<BillView> views, Currency currency) {
-        Map<UUID, List<BillView>> grouped = new LinkedHashMap<>();
-        for (BillView view : views) {
-            if (view.paidFrom() != null) {
-                grouped.computeIfAbsent(view.paidFrom().accountId(), id -> new ArrayList<>())
-                        .add(view);
-            }
-        }
-        List<BillsForPeriod.AccountBills> found = new ArrayList<>(grouped.size());
-        for (List<BillView> paid : grouped.values()) {
-            Money sum = Money.zero(currency);
-            List<UUID> ids = new ArrayList<>(paid.size());
-            for (BillView view : paid) {
-                // A retired bill projects nothing, so only what was recorded counts, as in total.
-                sum = sum.plus(BillsForPeriod.monthAmount(view));
-                ids.add(view.id());
-            }
-            BillView.PaidFrom account = paid.getFirst().paidFrom();
-            found.add(
-                    new BillsForPeriod.AccountBills(
-                            account.accountId(),
-                            account.accountName(),
-                            account.archived(),
-                            List.copyOf(ids),
-                            sum));
-        }
-        found.sort(Comparator.comparing(BillsForPeriod.AccountBills::accountName));
-        return List.copyOf(found);
+        return BillPlan.retired(
+                bills.findAllForHousehold(household.id(), true).stream().map(BillRow::of).toList());
     }
 
     @Transactional(readOnly = true)
@@ -264,6 +211,8 @@ public class BillService {
         bill.payAt(requested.payUrl());
 
         Bill saved = saveDistinctly(bill);
+        // The first terms, undated: the bill's columns are their mirror from here on (ADR-0056).
+        termHistory.writeFirst(saved, currency);
         log.info(
                 "bill created householdId={} billId={} byUserId={} schedule={}",
                 household.id(),
@@ -290,9 +239,6 @@ public class BillService {
 
         if (changes.name() != null) {
             bill.rename(changes.name());
-        }
-        if (changes.expectedAmount() != null) {
-            bill.expect(amount(changes.expectedAmount(), currency), currency);
         }
         boolean rescheduled =
                 changes.recurrence() != null && !changes.recurrence().equals(bill.recurrence());
@@ -332,17 +278,41 @@ public class BillService {
             case Change.SetTo<UUID> filed ->
                     bill.fileUnder(requireCategory(filed.value(), household.id()).id());
         }
-        if (changes.amountVaries() != null) {
-            bill.variesBy(
-                    changes.amountVaries(),
-                    tolerance(changes.amountVaries(), changes.tolerance(), currency));
-        } else if (changes.tolerance() != null) {
+        boolean amountMentioned =
+                changes.expectedAmount() != null
+                        || changes.amountVaries() != null
+                        || changes.tolerance() != null;
+        if (changes.amountVaries() == null && changes.tolerance() != null) {
             // A tolerance without saying whether the amount varies is ambiguous: it would set a
             // number that means nothing on a fixed bill. Refused rather than guessed at.
             throw new InvalidRequestException(
                     ErrorCode.VALIDATION_FAILED,
                     "send amountVaries alongside a tolerance",
                     Map.of("field", "tolerance"));
+        }
+        if (amountMentioned) {
+            // The amount terms change from a date (ADR-0056): by default today, so an older
+            // client's edit never re-prices an occurrence before it.
+            LocalDate from =
+                    changes.effectiveFrom() == null
+                            ? today()
+                            : CalendarRange.within(changes.effectiveFrom(), "effectiveFrom");
+            termHistory.change(
+                    bill,
+                    currency,
+                    from,
+                    changes.expectedAmount() == null
+                            ? null
+                            : amount(changes.expectedAmount(), currency),
+                    changes.amountVaries(),
+                    changes.amountVaries() == null
+                            ? null
+                            : tolerance(changes.amountVaries(), changes.tolerance(), currency));
+        } else if (changes.effectiveFrom() != null) {
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "send the amount that takes effect",
+                    Map.of("field", "effectiveFrom"));
         }
         if (changes.active() != null) {
             if (changes.active()) {
@@ -404,9 +374,21 @@ public class BillService {
         // still the 31st on the server, and a one-tap payment would land in the month before.
         HouseholdDay day = HouseholdDay.of(recorded.today(), clock.instant(), today());
         Household household = membership.household();
-        Bill bill = require(billId, household.id());
+        // Locked, so a hand-set status and a card payment's automatic match of the same bill queue.
+        Bill bill = requireLocked(billId, household.id());
         Currency currency = household.baseCurrency();
 
+        if (recorded.paidFromAccountId() != null
+                && debts.findByHouseholdIdAndBillId(household.id(), billId)
+                        .filter(Debt::isBalanceFromAccount)
+                        .isPresent()) {
+            // The card's ledger is the record of what it owes: Pay a card is how this bill is paid,
+            // and a spending row here would count the payment a second time.
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "this bill is paid by paying the card",
+                    Map.of("field", "paidFromAccountId", "reason", "pay-the-card"));
+        }
         if (recorded.paidFromAccountId() != null && recorded.status() != OccurrenceStatus.PAID) {
             throw new InvalidRequestException(
                     ErrorCode.VALIDATION_FAILED,
@@ -447,11 +429,14 @@ public class BillService {
                 dueDate,
                 saved.status(),
                 actorId);
-        return occurrenceView(
-                bill,
+        return BillPlan.occurrenceView(
+                BillRow.of(bill),
                 new ProjectedOccurrence(saved.dueDate(), saved),
                 currency,
-                paidFrom(household.id(), List.of(saved)));
+                today(),
+                paidFrom(household.id(), List.of(saved)),
+                BillTermRow.History.of(
+                        termHistory.timeline(household.id(), List.of(billId)), List.of(billId)));
     }
 
     /**
@@ -475,6 +460,8 @@ public class BillService {
             Money actual,
             LocalDate paidOn,
             UUID paidFromAccountId) {
+        // Named for the request field it came from; the transaction would say "date".
+        CalendarRange.within(paidOn, "paidDate");
         UUID transactionId = occurrence.transactionId().orElse(null);
         boolean recordedHere = ownsTransaction(household.id(), occurrence);
         boolean nowInTransfer = occurrence.recordedTransaction() && !recordedHere;
@@ -607,6 +594,9 @@ public class BillService {
         if (occurrence.status() != OccurrenceStatus.DUE) {
             throw new ConflictException(ErrorCode.CONFLICT, "this occurrence is already recorded");
         }
+        if (transactionId != null) {
+            recordedElsewhere.requireNotRecordedByDebtPaymentOrGoal(household.id(), transactionId);
+        }
         switch (status) {
             case SKIPPED -> occurrence.markSkipped();
             case PAID ->
@@ -632,6 +622,129 @@ public class BillService {
                 saved.statusSource(),
                 actorId);
         return saved.id();
+    }
+
+    /** A bill a card payment marked paid. */
+    public record AutoPaid(UUID billId, String name) {
+
+        @Override
+        public String toString() {
+            return "AutoPaid[billId=" + billId + "]";
+        }
+    }
+
+    /**
+     * A card payment paid the debt this bill pays: marks the bill's occurrence in the payment's
+     * month paid, as an auto match (ADR-0058), in the payment's own database transaction.
+     *
+     * <p>Only an occurrence that is not already paid or skipped is touched, so a hand-set status is
+     * never overwritten, and the earliest such occurrence in the month is the one (a weekly bill
+     * has several). Nothing is recorded where nothing applies: the bill is retired, in another
+     * currency from the household's, has no occurrence left in the month, or is at its occurrences
+     * cap, or the payment is dated in the future. Refusals are answered with an empty result rather
+     * than thrown, because an exception crossing this proxy would mark the card payment's
+     * transaction rollback-only; a database failure is still not caught.
+     *
+     * <p>Locks the bill's row {@code FOR UPDATE} before reading its occurrences, after the card and
+     * the debts (cards, debts, bills), so a status somebody sets by hand at the same moment either
+     * is seen here or waits for this.
+     *
+     * <p>Marks the status only: writes no transaction and no debt payment (a card payment already
+     * did both).
+     *
+     * @param actual what the card payment paid, in the card's currency
+     * @return the bill, or empty when nothing was marked
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Optional<AutoPaid> markPaidByCardPayment(
+            UUID actorId, UUID billId, Money actual, LocalDate paidOn, UUID transferGroupId) {
+        HouseholdMember membership = memberships.requireWriteAccess(actorId);
+        Household household = membership.household();
+        Currency currency = household.baseCurrency();
+        if (paidOn.isAfter(HouseholdDay.latestToday(clock.instant()))) {
+            // A payment dated ahead has not happened, as the debt's payment is not logged for one.
+            return Optional.empty();
+        }
+        // After the debts and before the occurrences are read: a hand-mark racing this queues.
+        Bill bill = bills.findByIdAndHouseholdIdForUpdate(billId, household.id()).orElse(null);
+        if (bill == null || !bill.isActive() || !actual.currency().equals(currency)) {
+            return Optional.empty();
+        }
+        YearMonth month = YearMonth.from(paidOn);
+        List<BillOccurrence> recorded =
+                occurrences.findForBillInPeriod(household.id(), billId, month.atDay(1));
+        ProjectedOccurrence open = earliestOpen(bill, month, recorded);
+        if (open == null) {
+            return Optional.empty();
+        }
+        BillOccurrence row = open.recorded();
+        if (row == null
+                && occurrences.countForBill(household.id(), billId)
+                        >= MAXIMUM_OCCURRENCES_PER_BILL) {
+            return Optional.empty();
+        }
+        BillOccurrence occurrence =
+                row != null ? row : occurrenceToRecord(household, bill, open.dueDate());
+        occurrence.paidByCardPayment(actual, paidOn, transferGroupId, currency);
+        saveOccurrenceDistinctly(occurrence);
+        log.info(
+                "bill occurrence marked paid by a card payment householdId={} billId={}"
+                        + " dueDate={} transferGroupId={} byUserId={}",
+                household.id(),
+                billId,
+                occurrence.dueDate(),
+                transferGroupId,
+                actorId);
+        return Optional.of(new AutoPaid(bill.id(), bill.name()));
+    }
+
+    /** The earliest occurrence in the month that is neither paid nor skipped, or null. */
+    private static ProjectedOccurrence earliestOpen(
+            Bill bill, YearMonth month, List<BillOccurrence> recorded) {
+        for (ProjectedOccurrence candidate :
+                BillPlan.occurrencesOf(BillRow.of(bill), month, recorded)) {
+            BillOccurrence row = candidate.recorded();
+            if (row == null || row.status() == OccurrenceStatus.DUE) {
+                return candidate;
+            }
+        }
+        return null;
+    }
+
+    /** A bill returned to unpaid by an undo, and the month of the occurrence. */
+    public record Reverted(UUID billId, YearMonth month) {}
+
+    /**
+     * Undo: returns the occurrence a card payment marked paid to unpaid, <b>only while it is still
+     * that auto match</b>. A status somebody set by hand has no card payment on it and is left
+     * alone. Idempotent. Locks the bill first.
+     *
+     * @return what was returned to unpaid, for a caller that looks for another payment to match
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Optional<Reverted> undoCardPayment(UUID actorId, UUID transferGroupId) {
+        UUID householdId = memberships.requireWriteAccess(actorId).household().id();
+        BillOccurrence row =
+                occurrences.findByCardPayment(householdId, transferGroupId).orElse(null);
+        if (row == null) {
+            return Optional.empty();
+        }
+        bills.findByIdAndHouseholdIdForUpdate(row.billId(), householdId);
+        if (row.status() != OccurrenceStatus.PAID
+                || row.statusSource() != StatusSource.AUTO_MATCHED) {
+            return Optional.empty();
+        }
+        row.markDue();
+        occurrences.saveAndFlush(row);
+        log.info(
+                "bill occurrence returned to unpaid with its card payment householdId={}"
+                        + " billId={} dueDate={} transferGroupId={} byUserId={}",
+                householdId,
+                row.billId(),
+                row.dueDate(),
+                transferGroupId,
+                actorId);
+        return Optional.of(new Reverted(row.billId(), row.period()));
     }
 
     /**
@@ -663,7 +776,12 @@ public class BillService {
                             bill,
                             YearMonth.from(dueDate),
                             dueDate,
-                            Money.of(bill.expectedAmount(), currency));
+                            Money.of(
+                                    termHistory
+                                            .timeline(household.id(), List.of(billId))
+                                            .inForce(billId, dueDate)
+                                            .expectedAmount(),
+                                    currency));
         }
         return occurrence;
     }
@@ -715,50 +833,6 @@ public class BillService {
     }
 
     /**
-     * The period's occurrences. A row recorded before the start date is kept on its own date and
-     * never takes the slot of an occurrence the bill is actually due on.
-     */
-    private static List<ProjectedOccurrence> occurrencesOf(
-            Bill bill, YearMonth period, List<BillOccurrence> recorded) {
-        List<BillOccurrence> early = new ArrayList<>();
-        List<BillOccurrence> rest = new ArrayList<>();
-        for (BillOccurrence row : recorded) {
-            (beforeStart(bill, row.dueDate()) ? early : rest).add(row);
-        }
-        List<ProjectedOccurrence> merged =
-                new ArrayList<>(
-                        OccurrenceProjection.merge(
-                                // A retired bill projects nothing. Its recorded rows still
-                                // appear, so a month it was genuinely paid in reads correctly.
-                                bill.isActive() ? bill.datesIn(period) : List.of(), rest));
-        if (early.isEmpty()) {
-            return merged;
-        }
-        for (BillOccurrence row : early) {
-            merged.add(new ProjectedOccurrence(row.dueDate(), row));
-        }
-        merged.sort(Comparator.comparing(ProjectedOccurrence::dueDate));
-        return merged;
-    }
-
-    /**
-     * The month's bills in the order they fall due: by each bill's first occurrence in the month. A
-     * bill with none this month comes last. Ties keep the name order the query gave.
-     */
-    private static List<BillView> byFirstDueDate(List<BillView> views) {
-        List<BillView> sorted = new ArrayList<>(views);
-        sorted.sort(
-                Comparator.comparing(
-                        (BillView view) ->
-                                view.occurrences().stream()
-                                        .map(OccurrenceView::dueDate)
-                                        .min(Comparator.naturalOrder())
-                                        .orElse(null),
-                        Comparator.nullsLast(Comparator.naturalOrder())));
-        return sorted;
-    }
-
-    /**
      * @param period the month to project, or <b>null</b> for a bill on its own, with no occurrences
      *     at all. A write returns the second kind: which month the client is looking at is the
      *     client's question, and answering it from the server's clock would make a created bill
@@ -768,165 +842,81 @@ public class BillService {
         if (found.isEmpty()) {
             return List.of();
         }
-        Currency currency = household.baseCurrency();
+        BillInputs inputs = loadInputs(household, found, period);
+        return BillPlan.views(inputs, inputs.bills());
+    }
 
+    /** The load half of the bills read: repositories in, one immutable record out. */
+    private BillInputs loadInputs(Household household, List<Bill> found, YearMonth period) {
+        Currency currency = household.baseCurrency();
         Map<UUID, List<BillOccurrence>> recordedByBill = new HashMap<>();
         List<BillOccurrence> rows =
-                period == null
+                period == null || found.isEmpty()
                         ? List.of()
                         : occurrences.findForPeriod(household.id(), period.atDay(1));
         for (BillOccurrence row : rows) {
             recordedByBill.computeIfAbsent(row.billId(), id -> new ArrayList<>()).add(row);
         }
-        Map<UUID, TransactionAccount> paidFrom = paidFrom(household.id(), rows);
+        Map<UUID, TransactionAccount> paidFrom =
+                found.isEmpty() ? Map.of() : paidFrom(household.id(), rows);
 
-        Map<UUID, Category> categoriesById = categoriesFor(household.id(), found);
-        Map<UUID, Account> payingAccounts = payingAccounts(household.id(), found);
-        Map<UUID, BillView.LinkedDebt> linkedDebts = new HashMap<>();
-        for (Debt debt : debts.findAllForHousehold(household.id(), true)) {
-            debt.billId()
-                    .ifPresent(
-                            id ->
-                                    linkedDebts.put(
-                                            id,
-                                            new BillView.LinkedDebt(
-                                                    debt.id(),
-                                                    debt.name(),
-                                                    debt.payUrl().orElse(null))));
-        }
-
-        List<BillView> views = new ArrayList<>(found.size());
+        List<BillRow> billRows = new ArrayList<>(found.size());
+        List<UUID> ids = new ArrayList<>(found.size());
         for (Bill bill : found) {
-            List<ProjectedOccurrence> merged =
-                    period == null
-                            ? List.of()
-                            : occurrencesOf(
-                                    bill,
-                                    period,
-                                    recordedByBill.getOrDefault(bill.id(), List.of()));
-
-            List<OccurrenceView> occurrenceViews = new ArrayList<>(merged.size());
-            for (ProjectedOccurrence occurrence : merged) {
-                occurrenceViews.add(occurrenceView(bill, occurrence, currency, paidFrom));
+            billRows.add(BillRow.of(bill));
+            ids.add(bill.id());
+        }
+        // Every bill's terms in one query: each occurrence reads the row in force on its due date.
+        BillTermRow.History terms =
+                found.isEmpty()
+                        ? new BillTermRow.History(List.of())
+                        : BillTermRow.History.of(termHistory.timeline(household.id()), ids);
+        Map<UUID, BillInputs.CategoryRef> categoriesById = new HashMap<>();
+        Map<UUID, BillView.PaidFrom> payingAccounts = new HashMap<>();
+        Map<UUID, BillView.LinkedDebt> linkedDebts = new HashMap<>();
+        if (!found.isEmpty()) {
+            for (Map.Entry<UUID, Category> entry :
+                    categoriesFor(household.id(), found).entrySet()) {
+                Category category = entry.getValue();
+                categoriesById.put(
+                        entry.getKey(),
+                        new BillInputs.CategoryRef(
+                                category.id(), category.name(), category.parentId().orElse(null)));
             }
-
-            Category category = bill.categoryId().map(categoriesById::get).orElse(null);
-            String parentName =
-                    category == null
-                            ? null
-                            : category.parentId()
-                                    .map(categoriesById::get)
-                                    .map(Category::name)
-                                    .orElse(null);
-
-            views.add(
-                    new BillView(
-                            bill.id(),
-                            bill.name(),
-                            category == null ? null : category.id(),
-                            category == null ? null : category.name(),
-                            parentName,
-                            Money.of(bill.expectedAmount(), currency),
-                            bill.recurrence(),
-                            bill.amountVaries(),
-                            bill.tolerance().orElse(null),
-                            bill.isActive(),
-                            bill.startDate().orElse(null),
-                            bill.paidFromAccountId()
-                                    .map(payingAccounts::get)
-                                    .map(
-                                            account ->
-                                                    new BillView.PaidFrom(
-                                                            account.id(),
-                                                            account.name(),
-                                                            account.isArchived(),
-                                                            account.isCard()))
-                                    .orElse(null),
-                            linkedDebts.get(bill.id()),
-                            bill.payUrl().orElse(null),
-                            // A linked bill and debt share an address when only one has it.
-                            bill.payUrl()
-                                    .or(
-                                            () ->
-                                                    Optional.ofNullable(linkedDebts.get(bill.id()))
-                                                            .map(BillView.LinkedDebt::payUrl))
-                                    .orElse(null),
-                            List.copyOf(occurrenceViews),
-                            bill.createdAt(),
-                            bill.updatedAt(),
-                            bill.version()));
+            for (Map.Entry<UUID, Account> entry :
+                    payingAccounts(household.id(), found).entrySet()) {
+                Account account = entry.getValue();
+                payingAccounts.put(
+                        entry.getKey(),
+                        new BillView.PaidFrom(
+                                account.id(),
+                                account.name(),
+                                account.isArchived(),
+                                account.isCard()));
+            }
+            for (Debt debt : debts.findAllForHousehold(household.id(), true)) {
+                debt.billId()
+                        .ifPresent(
+                                id ->
+                                        linkedDebts.put(
+                                                id,
+                                                new BillView.LinkedDebt(
+                                                        debt.id(),
+                                                        debt.name(),
+                                                        debt.payUrl().orElse(null))));
+            }
         }
-        return views;
-    }
-
-    /**
-     * One occurrence, recorded or merely projected.
-     *
-     * <p>A projected occurrence takes its expected amount from the bill as it is now; a recorded
-     * one keeps the figure it was recorded against. That is the whole point of copying it in.
-     */
-    private OccurrenceView occurrenceView(
-            Bill bill,
-            ProjectedOccurrence occurrence,
-            Currency currency,
-            Map<UUID, TransactionAccount> paidFrom) {
-        BillOccurrence row = occurrence.recorded();
-        if (row == null) {
-            Money expected = Money.of(bill.expectedAmount(), currency);
-            return new OccurrenceView(
-                    bill.id(),
-                    occurrence.dueDate(),
-                    expected,
-                    OccurrenceStatus.DUE,
-                    null,
-                    null,
-                    null,
-                    null,
-                    null,
-                    false,
-                    StatusSource.MANUAL,
-                    false,
-                    occurrence.dueDate().isBefore(today()),
-                    false,
-                    false,
-                    null);
-        }
-        Money expected = Money.of(row.expectedAmount(), currency);
-        Money actual = row.actualAmount().map(figure -> Money.of(figure, currency)).orElse(null);
-        TransactionAccount account = row.transactionId().map(paidFrom::get).orElse(null);
-        return new OccurrenceView(
-                bill.id(),
-                row.dueDate(),
-                expected,
-                row.status(),
-                actual,
-                row.paidDate().orElse(null),
-                row.transactionId().orElse(null),
-                account == null ? null : account.accountId(),
-                account == null ? null : account.accountName(),
-                row.recordedTransaction(),
-                row.statusSource(),
-                true,
-                row.isOverdue(today()),
-                surprising(bill, expected, actual),
-                beforeStart(bill, row.dueDate()),
-                row.version());
-    }
-
-    /**
-     * Whether what was paid is further from what was budgeted than the bill says is unremarkable.
-     *
-     * <p>A bill with a fixed amount has no tolerance, and any difference at all is worth showing. A
-     * bill that varies says how much variation is normal, so that a £134 payment on a £120 phone
-     * bill is not flagged and a £300 one is.
-     */
-    private static boolean surprising(Bill bill, Money expected, Money actual) {
-        if (actual == null) {
-            return false;
-        }
-        BigDecimal difference = actual.minus(expected).abs().amount();
-        BigDecimal allowed = bill.tolerance().orElse(BigDecimal.ZERO);
-        return difference.compareTo(allowed) > 0;
+        return new BillInputs(
+                currency,
+                today(),
+                period,
+                List.copyOf(billRows),
+                recordedByBill,
+                paidFrom,
+                terms,
+                categoriesById,
+                payingAccounts,
+                linkedDebts);
     }
 
     private Map<UUID, Category> categoriesFor(UUID householdId, List<Bill> found) {
@@ -951,6 +941,11 @@ public class BillService {
             }
         }
         return byId;
+    }
+
+    private Bill requireLocked(UUID billId, UUID householdId) {
+        return bills.findByIdAndHouseholdIdForUpdate(billId, householdId)
+                .orElseThrow(() -> new NotFoundException("no such bill"));
     }
 
     private Bill require(UUID billId, UUID householdId) {

@@ -1,12 +1,14 @@
 # Feature: Assets and net worth
 
-- **Status:** Shipped — API, web, phone and user guide (#36)
+- **Status:** Shipped — API, web, phone and user guide (#36). Value history (#80, 0.6.0): the
+  server is specified and built below; the web and the phone are built too
 - **Owner:** Repository owner
-- **Last updated:** 2026-11-30
+- **Last updated:** 2026-12-04
 - **Related:** ADR-0050 (live metal prices, the core's first outbound call), ADR-0016 (nothing in
   the core needs a service we operate), ADR-0006 (money), ADR-0017 (households), ADR-0022 (no
-  cross-currency sums), `debt-plan.md` (debt types), `accounts.md`, `money-flow.md` (cards in the
-  debt plan), `admin-console.md`, `dashboard.md`
+  cross-currency sums), ADR-0053 (today is read in the instance's time zone), `debt-plan.md` (debt
+  types), `accounts.md`, `money-flow.md` (cards in the debt plan), `admin-console.md`,
+  `dashboard.md`, `net-worth-history.md` (#69, the other history)
 
 ## Purpose
 
@@ -45,7 +47,8 @@ else in the app depends on that.
     price and rounded half-even to cents once, at the end. With no stored price yet, the holding
     has **no value** and says so; it is not counted as zero.
 - **A metal holding** has a **metal** (`GOLD` XAU, `SILVER` XAG, `PLATINUM` XPT, `PALLADIUM` XPD),
-  a **quantity** (> 0, up to 6 decimals), a **unit** (`TROY_OUNCE` or `GRAM`), and a **purity**
+  a **quantity** (> 0 when typed, up to 6 decimals; 0 once everything has been sold, see *Value
+  history*), a **unit** (`TROY_OUNCE` or `GRAM`), and a **purity**
   (0 < purity ≤ 1, up to 4 decimals: 0.9999, 0.925). A manual metal holding records them too, so
   it can switch to a live price later.
 - **Switching to `LIVE_PRICE` needs live prices switched on** (`422 metal-prices-off`). A holding
@@ -119,9 +122,266 @@ debt balances have no stored history, so the trend is of assets, and says so.
 - At most **100 assets** per household (`409 asset-limit-reached`) and **1,000 value rows** per
   asset (`409 asset-limit-reached`).
 
+## Value history (#80, 0.6.0)
+
+**Status:** the server, the web and the phone are built (this section); the user guide is the
+next slice of #80. The owner's decisions are on issue #80 (3 Dec 2026) and are final.
+
+### What it is
+
+A line chart's worth of data: **what the household's precious metals were worth, over time**, one
+line per metal held (gold, silver, platinum, palladium), with a new point at each live price update,
+detailed for short spans and aggregated for longer ones. **Each point is the value of what the
+household actually held at that moment:** Σ quantity × purity × spot, with the quantity as of that
+date. A holding bought last month is not in last year's line, and a coin sold in March stops counting
+from March.
+
+### Bought and Sold entries
+
+A metal holding has dated **Bought** and **Sold** entries, each a **date** and a **quantity** (in the
+holding's unit, with the holding's own precision: up to 6 decimals, above zero). **No price is
+recorded**, so there is no cost basis or gain/loss yet.
+
+- **The holding's quantity on a date is the sum of its entries up to and including that date**:
+  Bought adds, Sold subtracts. Entries on one date are taken together, so a Sold and a Bought on the
+  same day net out whatever order they were entered in.
+- **It never goes below zero on any date.** An entry that would make it so, on its own date or any
+  later one, is refused with `400` and code `metal-quantity-negative`, with params `field`
+  (`quantity`) and `date` (the first date it would go negative). The same check refuses deleting a
+  Bought that a later Sold relies on. Nothing is changed when it refuses.
+- **Selling everything is allowed.** The holding stays, with a quantity of 0, and keeps its history.
+  `ck_assets_quantity` is relaxed from `> 0` to `>= 0` for this (V53). Nobody can *type* a zero as a
+  quantity: the older edit path still refuses it.
+- **`assets.quantity` stays, as the current total of all entries, kept in step** in the same
+  transaction by every path that changes either, so an older client and every existing reader (the
+  asset list, net worth, equity, the assets trend) keep working unchanged. An entry changes the
+  asset's `quantity`, `updatedAt` and `version`: a client holding an older `version` gets
+  `409 stale-version` on its next edit, as it should.
+- **A new metal holding** (`POST /api/assets`) starts with one Bought entry of its quantity, **dated
+  today** in the instance's time zone (ADR-0053).
+- **The older edit path, documented.** `PATCH /api/assets/{id}` with a `quantity` that differs from
+  the entries' sum (an older client, which knows nothing of entries) **records the difference as a
+  Bought (if larger) or a Sold (if smaller), dated today**, so the quantity is the sum again. If that
+  Sold would take the holding below zero on some date (possible only with an entry dated after
+  today), the whole edit is refused with `metal-quantity-negative` and nothing is saved. An edit that
+  leaves the quantity alone records nothing. Changing the **unit**, **purity** or **metal** on that
+  path relabels the whole history, exactly as it relabels the quantity: entries are in the holding's
+  current unit, and purity and metal are facts of the holding, not of an entry.
+- **Dates:** not before 1900 and not after tomorrow on the server's clock, the same rule as a typed
+  value (a day of slack for a household east of the server). An entry dated tomorrow counts in the
+  current total.
+- **Limits:** at most **1,000 entries** per holding (`409 asset-limit-reached`, as for values).
+- An entry is never edited: a wrong one is deleted and entered again, which keeps the
+  never-below-zero rule checked in one place. Deleting the asset deletes its entries.
+
+### Prices: every reading kept, then compressed
+
+- **Every accepted spot price is kept as a reading** (`metal_price_readings`: metal, `takenAt`,
+  price) alongside the one-row-a-day `metal_prices`, which the rest of the app still reads and which
+  still holds the day's latest. Requests to the provider are unchanged: the same symbols, the same
+  4-hour limit, nothing new sent. A price the judgement refuses leaves no reading; the same moment
+  fetched twice is one reading. Prices are public market data, not household data.
+- **Detail is kept for 1 year, then compressed to the day's last reading, which is kept for good.**
+  The compressed store **is the existing `metal_prices` row**, so nothing new is needed for the long
+  past: compressing a day makes its row the day's last reading (writing the row if missing, replacing
+  it if an earlier reading's) and deletes that day's readings.
+- **The compression is a scheduled job** (`MetalPriceCompression`, every 6 hours from 10 minutes
+  after start-up, registered with the price check so it is off in tests by the same property). It
+  settles one whole day at a time, each in its own short transaction, only days wholly before the
+  start of today's date one year ago in the instance's zone, and at most 400 days a run. **It is
+  idempotent**: it finds the oldest remaining day, settles it, and a second run finds nothing. It
+  makes no outbound call and takes nothing from a request. It runs whether or not live prices are on.
+- **No intraday detail before this release.** Until now only the day's latest price was stored, so
+  the existing `metal_prices` rows are the history before the upgrade and `metal_price_readings`
+  starts empty. Where a row and a reading are the same moment they are one point; a row with no
+  reading at its moment (from before, or compressed) is a point of its own.
+
+### The history, and its resolution
+
+`GET /api/assets/metals/history?range=1w|1m|3m|1y|all` (default `1m`; any other value is `400
+validation-failed` naming `range`). Any member, `VIEWER` included. The household comes from the
+session, never from the request. It is computed on read and stores nothing, so correcting an entry
+corrects the whole line.
+
+| Range | Resolution | Points |
+|---|---|---|
+| `1w` | `readings` | every reading |
+| `1m` | `readings`, or `four-hourly` | every reading; **four-hourly** (the last reading in each UTC-aligned 4-hour bucket) if one metal has more than 180 readings in the month, which is denser than the provider is asked |
+| `3m`, `1y` | `daily` | the last reading of each day (instance zone) |
+| `all` | `weekly`, or `monthly` | the last reading of each ISO week; **monthly** when the earliest stored price of a metal held is more than two years old |
+
+The resolution is **one value for the whole answer**, so `all` is weekly throughout or monthly
+throughout. A range reaches back from now by calendar (`1m` is one calendar month); `all` reaches back
+to the first stored price.
+
+- **Series.** One per metal that has a holding with entries, in the order gold, silver, platinum,
+  palladium; a metal not held has none, and one held with no stored price has an empty series. A
+  metal counts from the **date of its first entry** (before that the household held nothing, so those
+  days are absent, not zero); a sold-out holding counts as zero.
+- **Value at a point.** For each holding of the metal: its quantity at the end of the reading's day
+  (instance zone) × purity × spot, grams ÷ 31.1034768, **rounded half-even to cents once per
+  holding** (the way the Assets page rounds), then added. **Every metal holding counts, whatever its
+  valuation**: a manual holding is valued at the spot price too, because the question is what the
+  metal was worth. Values are **USD**, the spot price's currency, and the response says so in
+  `currency`; they are a market value and are not added into any household-currency figure
+  (ADR-0022).
+- **Live prices off** (the administrator's switch, ADR-0050): the history uses **only the stored
+  daily prices**, never the finer readings, and says so with `livePrices: false`. `1w`, `1m`, `3m`
+  and `1y` are then `daily`; `all` is weekly or monthly as above. The core needs no internet: a read
+  computes from what is stored and calls nothing.
+- **Response**, amounts as strings (ADR-0006), `at` the reading's own time (a bucket's last reading),
+  oldest first:
+
+  ```json
+  {
+    "resolution": "daily",
+    "livePrices": true,
+    "currency": "USD",
+    "series": [
+      { "metal": "GOLD", "points": [ { "at": "2026-12-03T20:00:00Z", "value": "5511.58" } ] }
+    ]
+  }
+  ```
+
+### Entries and history API
+
+| Method | Path | Notes | Who |
+|---|---|---|---|
+| `GET` | `/api/assets/{id}/metal-entries?page=&size=` | Page of entries, newest first: `id`, `kind` (`BOUGHT`/`SOLD`), `date`, `quantity`, `createdAt`. `404` unless the asset is this household's metal holding | any member |
+| `POST` | `/api/assets/{id}/metal-entries` | `201` + `Location`. Body `kind`, `date`, `quantity` (a string). Returns the entry and `holdingQuantity`, the quantity after it (also the asset's `quantity`) | `OWNER`/`MEMBER` |
+| `DELETE` | `/api/assets/{id}/metal-entries/{entryId}` | `204`; `400 metal-quantity-negative` if a later sale relied on it | `OWNER`/`MEMBER` |
+| `GET` | `/api/assets/metals/history?range=` | as above | any member |
+
+The asset response gains nothing in this change (the API only grows; entries are read from their own
+route). Roles are checked before anything is looked up: a `VIEWER` gets `403` even for an id that
+does not exist; an id that is not this household's is `404`, on either transport. Error codes:
+`metal-quantity-negative` (400), `validation-failed` (400), `asset-limit-reached` (409).
+
+### Data model (V53)
+
+All additive, with one relaxed check:
+
+- `metal_price_readings`: `metal`, `taken_at`, `price` `NUMERIC(19,4)`, `currency` (`USD`),
+  `fetched_at`; primary key `(metal, taken_at)`; index on `taken_at`. Instance data: no `household_id`.
+- `metal_entries`: `id`, `household_id`, `asset_id`, `kind`, `entry_date`, `quantity`
+  `NUMERIC(19,6)` (the precision of `assets.quantity`) `> 0`, `created_at`, `updated_at`. Composite
+  foreign key `(asset_id, household_id)` to `assets` `ON DELETE CASCADE`; index `(household_id,
+  asset_id, entry_date)`.
+- `ck_assets_quantity`: `> 0` becomes `>= 0`. A relaxation: every existing row still satisfies it, and
+  the previous release, which never writes a zero, is unaffected.
+
+### Upgrade
+
+Each existing metal holding gets **one Bought entry of its current quantity, dated the day the
+holding was created** (read in the instance's time zone; unset or unknown reads as UTC). After
+upgrading, with nothing to do, an existing install sees:
+
+- every metal holding unchanged (same `quantity`, `version`, value and equity), with a single entry;
+- a value history that starts the day each holding was created and uses the stored daily prices:
+  daily for the shorter ranges, weekly or monthly for `all`. **There is no intraday detail before
+  the upgrade**; detail accrues from the first price fetched afterwards, if live prices are on;
+- the chance to add earlier Bought and Sold entries to correct the past. (Because the one entry is
+  dated at creation, the quantity before that date reads as zero until they do.)
+
+The previous release's clients ignore all of it: a phone a release behind keeps editing the quantity
+on the old path, and the difference is recorded as above. The server upgrades first; a new phone build
+may rely on these routes only once the server has them. `deploy/upgrade.sh` backs up first, as ever.
+
+### Security considerations
+
+- **Household data.** How much metal is held, and when it was bought and sold, is among the most
+  disclosing data the app has. Entries carry `household_id` directly with a composite foreign key,
+  every repository method takes the household from the caller's verified membership, and the history
+  loads holdings and entries for that household alone. Prices carry no household.
+- **Attacks considered.** A `VIEWER` posts or deletes an entry: stopped by
+  `MembershipService.requireWriteAccess` before anything is looked up. A member names another
+  household's asset or entry in a path: `404`, indistinguishable from a missing one (the asset is
+  found by `(id, householdId)`, the entry by `(id, householdId, assetId)`, so another household's
+  entry id under one's own asset is `404` too). A forged cross-site `POST`/`DELETE`: CSRF is on, as
+  for every cookie write. A client names the household or the asset in the body: unknown properties
+  are refused and there is no such field. Two entries racing: the holding is locked
+  (`SELECT … FOR UPDATE`) while the rule is checked and the quantity updated. A heavy read: 100
+  holdings × 1,000 entries bound it, and a point costs a binary search.
+- **Nothing here logs a quantity, a date or a price.** Audit lines carry ids.
+
+### Testing notes
+
+- `MetalMovementsTest`, `MetalHistoryCalculatorTest`, `MetalPriceMergeTest`: the never-below-zero
+  rule (same-day netting, order), the resolution rules at their boundaries, bucketing, the valuation
+  arithmetic (per-holding rounding, grams, the quantity of the day), the merge of rows and readings.
+- `MetalEntryIT`: `401`, `403` for a `VIEWER` on every write with real and unknown ids, CSRF `403`,
+  `404` for another household's asset and entry, bearer and cookie alike, every refusal and the
+  limit, the opening entry, the older edit path's difference entry in both directions.
+- `MetalHistoryIT`: each range's resolution and point count, values by the quantity of the day, a
+  holding that does not reach back, live prices off, another household's metals absent.
+- `MetalPriceCompressionIT`: a day becomes its last reading, the year's boundary, metals apart, and a
+  second run changes nothing. `MetalPriceRefreshIT`: every fetch leaves a reading.
+- `MetalValueHistoryUpgradeIT`: migrates a demo-shaped database from V52 to V53 and checks the
+  backfill (one entry per metal holding, dated in the instance's zone, none for a car), the unchanged
+  quantity and version, the history from the stored daily prices, and the older edit path.
+
+### Out of scope for #80's server slice
+
+- Cost basis, price paid, gain/loss (entries carry no price).
+- Editing an entry (delete and enter again) and a combined total line (the owner chose one line per
+  metal; a client can add the series).
+- The net worth history and the assets trend still value a metal at its **current** quantity, as
+  before; teaching them the entries is its own piece of work.
+- The user guide.
+
+### As built (web, #80)
+
+- **Metals over time** card at the foot of `/assets`, shown only when a metal is held (`app-metal-history`,
+  `MetalHistoryService`). Small multiples: one `app-line-chart` per metal held, each on its own fitted scale (one shared scale
+  flattened the cheaper metals), headed by the metal's name, value now and change over the range; stacked on a phone. Range switch 1 week to All (default 1 month). Beneath: the resolution and currency in one
+  muted line, a one-line note when `livePrices` is false, and a table of each metal's value now and change over
+  the range, with a total. The change is last point less first, and the total is the sum of the changes
+  (display arithmetic on the server's strings). A metal with no stored price reads *No price yet*; no series at
+  all reads *No price history yet*; a failed read shows the error with Try again; a 404 hides the card.
+- **`/assets/:id/entries`**, linked as *Bought and sold* from each metal row (readable by a `VIEWER`, who
+  sees no form and no Delete). Shows the holding now, the entries newest first, and an add form (Bought/Sold,
+  date up to tomorrow, weight above zero). After an add the page states the holding from the response's
+  `holdingQuantity`; after a delete it re-reads. `400 metal-quantity-negative` is worded with its `date`
+  (`error.metal-quantity-negative`), `409 asset-limit-reached` has its own line.
+- `ChartPoint` gained an optional `at` (instant): with it, readings are placed at their time of day, so a
+  week of readings is a line and not a column per day. Existing charts are unchanged.
+- The older edit dialog is untouched. Entries are never edited, only deleted and re-entered.
+
+### As built (phone, #80)
+
+- **Metals over time** card on the Assets screen (`MetalHistoryCard`, `metalHistoryProvider`), after the
+  kind cards and only when a metal is held. Same content as the web: one `MonthsLineChart` per metal on
+  its own fitted scale, headed by the metal, its value now and its change over the range (an explicit plus
+  on a rise), a range switch (1 week to All, default 1 month, `ChoiceChip`s so five fit and wrap at large
+  text), the resolution and currency in one muted line, the *live prices are off* note, and the table with
+  a total row when more than one metal is held. Change and total are display arithmetic in `Decimal` over
+  the server's strings (`metalFigures`). Empty (no series, or fewer than two points), a failed read (inline
+  error, *Try again*, the rest of the screen untouched) and a `404` (a server a release behind: no card, no
+  error) are all handled. Reads come from the cache like every other screen, labelled when stale.
+- **`MonthsLineChart` gained an optional `ChartPoint.at`** (an instant with a zone): when every point has
+  one, readings are placed by the minute, so a week of readings is a line and not a column per day. Charts
+  that pass none are unchanged. The chart also gained `showKey`, so a single line under a heading that
+  names it draws no legend.
+- **Bought and sold** is `/more/assets/:id/entries` (`MetalEntriesScreen`), linked from each metal row for
+  every role. It shows the holding now (from the asset list), the entries newest first (one page of 200),
+  and, for `OWNER`/`MEMBER` only, the add form (Bought/Sold, a date picker that stops at tomorrow, a weight
+  kept as the typed string and checked against above zero with up to 6 decimals) and a Delete per row with
+  a confirm. After an add the screen states the holding from the response's `holdingQuantity`; after a
+  delete it re-reads the asset and states that. `400 metal-quantity-negative` is worded with its `date`
+  (`errorText` gained a `date` argument), and `409 asset-limit-reached` has its own line
+  (`assets.entries.limit`). Writes are never queued: the quantity is the server's sum, so offline the Add
+  and Delete controls are off with the usual note. An id that is not a metal holding reads *That metal
+  holding isn't here*.
+- Strings are the web's keys, carried over by `tools/mobile-l10n.sh`; the phone's own are
+  `assets.entries.quantityProblem`, `assets.entries.linkFor` and `assets.entries.deleteFor` (the accessible
+  names of the link and of each Delete).
+- Tests: `metal_history_test.dart` and `metal_entries_test.dart` run the screens against the recorded asset
+  fixture plus the hand-written `metalHistory` and `metalEntries` routes of `FixtureServer` (shapes in
+  `test/support/metal_history_shape.dart`); `metal_history_golden_test.dart` has the goldens.
+
 ## Data model
 
-Migrations (all additive):
+Migrations (all additive; V53 is described under *Value history*):
 
 - `V40__metal_prices_setting.sql` — `instance_settings.metal_prices_enabled boolean NOT NULL
   DEFAULT false`. An existing instance reads as off.

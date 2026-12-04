@@ -22,6 +22,24 @@ public interface CardItemPaymentRepository extends Repository<CardItemPayment, U
 
     CardItemPayment saveAndFlush(CardItemPayment payment);
 
+    /** The allocations a payment made, as ids. */
+    @Query(
+            """
+            select a.id from CardItemPayment a
+            where a.householdId = :householdId and a.paymentId = :paymentId
+            """)
+    List<UUID> allocationIdsOf(
+            @Param("householdId") UUID householdId, @Param("paymentId") UUID paymentId);
+
+    /** These allocations, gone: the items they paid return to unpaid. */
+    @org.springframework.data.jpa.repository.Modifying(flushAutomatically = true)
+    @Query(
+            """
+            delete from CardItemPayment a
+            where a.householdId = :householdId and a.id in :ids
+            """)
+    int deleteByIds(@Param("householdId") UUID householdId, @Param("ids") Collection<UUID> ids);
+
     /** The card's unpaid items, oldest first and then in the order they were recorded. */
     @Query(
             """
@@ -132,7 +150,8 @@ public interface CardItemPaymentRepository extends Repository<CardItemPayment, U
             select new com.budgetowl.card.persistence.CardPaymentRow(
                        pay.id, pay.transferGroupId, pay.date, pay.amount, source.accountId,
                        (select count(a) from CardItemPayment a
-                         where a.paymentId = pay.id and a.householdId = :householdId))
+                         where a.paymentId = pay.id and a.householdId = :householdId),
+                       pay.cardPaymentGroupId)
             from Transaction pay, Transaction source
             where pay.householdId = :householdId
               and pay.accountId = :cardId
@@ -147,4 +166,57 @@ public interface CardItemPaymentRepository extends Repository<CardItemPayment, U
             @Param("householdId") UUID householdId,
             @Param("cardId") UUID cardId,
             Pageable pageable);
+
+    /**
+     * What arrived on the card by transfer between two dates, both included: the card's payments
+     * that month. Null for none.
+     */
+    @Query(
+            """
+            select sum(t.amount) from Transaction t
+            where t.householdId = :householdId
+              and t.accountId = :cardId
+              and t.amount > 0
+              and t.transferGroupId is not null
+              and t.date >= :from
+              and t.date <= :to
+            """)
+    BigDecimal paidBetween(
+            @Param("householdId") UUID householdId,
+            @Param("cardId") UUID cardId,
+            @Param("from") java.time.LocalDate from,
+            @Param("to") java.time.LocalDate to);
+
+    /** The payments that arrived on the card between two dates, oldest first. */
+    @Query(
+            """
+            select t from Transaction t
+            where t.householdId = :householdId
+              and t.accountId = :cardId
+              and t.amount > 0
+              and t.transferGroupId is not null
+              and t.date >= :from
+              and t.date <= :to
+            order by t.date asc, t.createdAt asc, t.id asc
+            """)
+    List<com.budgetowl.transaction.domain.Transaction> incomingBetween(
+            @Param("householdId") UUID householdId,
+            @Param("cardId") UUID cardId,
+            @Param("from") java.time.LocalDate from,
+            @Param("to") java.time.LocalDate to);
+
+    /** Whether any payment arrived on the card dated on or after {@code since}. */
+    @Query(
+            """
+            select count(t) > 0 from Transaction t
+            where t.householdId = :householdId
+              and t.accountId = :cardId
+              and t.amount > 0
+              and t.transferGroupId is not null
+              and t.date >= :since
+            """)
+    boolean paidSince(
+            @Param("householdId") UUID householdId,
+            @Param("cardId") UUID cardId,
+            @Param("since") java.time.LocalDate since);
 }

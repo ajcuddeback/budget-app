@@ -79,3 +79,9 @@ in `memory/gotchas.md`. Reach for an ADR when the _reasoning_ is what needs pres
 | [0052](0052-the-debt-plans-extra-is-committed-and-comes-off-whats-left.md) | The debt plan's extra is committed money and comes off What's left | Accepted      | 2026-11-30 |
 | [0053](0053-today-is-read-in-the-instances-time-zone.md) | Today is read in the instance's time zone | Accepted      | 2026-12-01 |
 | [0054](0054-releases-are-tagged-by-ci-when-the-owner-merges-a-version-bump.md) | Releases are tagged by CI when the owner merges a version bump | Accepted      | 2026-12-01 |
+| [0055](0055-net-worth-history-is-rebuilt-from-the-data-and-stored-only-as-a-cache.md) | Net worth history is rebuilt from the data and stored only as a cache | Accepted      | 2026-12-02 |
+| [0056](0056-bill-amounts-and-debt-terms-are-effective-dated.md) | Bill amounts and debt terms are effective-dated | Accepted      | 2026-12-02 |
+| [0057](0057-planned-extra-payments-are-month-rows-the-projection-reads.md) | Planned extra payments are month rows the projection reads | Accepted      | 2026-12-03 |
+| [0058](0058-a-card-payment-stays-a-transfer-and-tells-the-plan-and-the-bill.md) | A card payment stays a transfer and tells the plan and the bill | Accepted      | 2026-12-03 |
+| [0059](0059-an-import-acts-on-a-recorded-row-only-on-a-per-row-answer.md) | An import acts on a recorded row only on a per-row answer | Accepted      | 2026-12-04 |
+| [0061](0061-a-planner-scenario-is-an-overlay-of-changes-not-a-copy.md) | A planner scenario is an overlay of changes, not a copy | Accepted      | 2026-12-04 |

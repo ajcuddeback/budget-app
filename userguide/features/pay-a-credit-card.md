@@ -75,10 +75,12 @@ other.
 
 Select **Add to debt plan**, give the card's minimum payment, check the APR, and select **Add to
 debt plan**. From then on the plan counts what the card owes as its balance, and follows the card's
-spending and payments. You pay it from the card's page, not from the debt plan. Afterwards the card
+spending and payments. You pay it from the card's page or from **Transactions**, not from the debt plan. Each payment is counted. See [Pay a card](pay-a-card.md). Afterwards the card
 page links to it as **In your debt plan**.
 
 ![The Add Travel Card to your debt plan window: minimum payment 35, APR 22.9.](../images/pay-a-credit-card--add-to-plan.png)
+
+You can also pay a card, or several at once, from **Transactions**. See [Pay a card](pay-a-card.md).
 
 ## Undo a payment
 

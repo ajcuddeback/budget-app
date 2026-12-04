@@ -15,6 +15,8 @@ you've already entered: [your assets](track-what-you-own.md), your accounts and 
 
    ![The Net worth card on Home: $8,585.12, with assets, accounts and debts underneath.](../images/see-your-net-worth--home-card.png)
 
+   The small line under the figures is your net worth over the past year.
+
    The card appears once you've added an asset. Until then, go to **Assets** and select **Net
    worth**.
 
@@ -22,7 +24,7 @@ you've already entered: [your assets](track-what-you-own.md), your accounts and 
 
    The **Net worth** page opens. In the mobile app, it's under **More**.
 
-   ![The Net worth page: net worth today with assets, accounts and debts, assets by kind, the Berlin Savings account not in the total, and what the assets were worth each month.](../images/see-your-net-worth--page.png)
+   ![The Net worth page: net worth today with assets, accounts and debts, assets by kind, the Berlin Savings account not in the total, and net worth over time.](../images/see-your-net-worth--page.png)
 
 ## What you'll see
 
@@ -41,17 +43,46 @@ currency. Budget Owl never converts between currencies, so these are shown but n
 
 ![The Not in this total card listing Berlin Savings in euros.](../images/see-your-net-worth--not-in-total.png)
 
-**What your assets were worth** shows your assets at the end of each month, from the values you
-recorded and the metal prices your server stored, with the figures in a table underneath. It's
-your assets alone: accounts and debts don't keep a month-by-month history.
+**Net worth over time** shows how your net worth has moved, one point for each day. Your
+accounts, debts and assets are all in it.
 
-![What your assets were worth: a line from June to August 2026 and a table of the three month-end figures.](../images/see-your-net-worth--trend.png)
+- Choose **3 months**, **1 year** or **All** to change how far back the line goes. The scale
+  fits what you're looking at, so it doesn't always start at zero.
+- A sentence under the buttons says where the history begins, for example "History starts May
+  2026, when Car loan's balance was first recorded." Nothing earlier than that was recorded.
+- The table underneath gives your net worth at the end of each month.
+
+![Net worth over time: the 3 months, 1 year and All switch, a line rising from May to December 2026, the sentence saying when the history starts, and a table of month-end figures.](../images/see-your-net-worth--trend.png)
+
+If your net worth has been below zero, a dashed line marked **$0.00** shows where zero is, so you
+can see when you crossed it. Figures below zero have a minus sign.
+
+![Net worth over time with a dashed $0.00 line: the line starts below it and rises above it, and the table shows minus figures for the first five months.](../images/see-your-net-worth--below-zero.png)
+
+In the mobile app, **Net worth over time** is on the same screen, and the card on **Home** has the
+same small line.
+
+![Net worth over time in the app: the switch, a line crossing the dashed $0.00 line, and month-end figures.](../images/see-your-net-worth--phone.png)
+
+![The Net worth card on the app's Home tab, with a small line of the past year and a dashed $0.00 line.](../images/see-your-net-worth--phone-home.png)
+
+### Why the line can change
+
+Budget Owl works out past days from your data as it stands now. If you import older statements or
+change the date of a transaction to an earlier day, the line corrects itself within a few minutes.
+Reload the page if you don't see it.
+
+Transaction dates must be between the year 1900 and the year 9999. Budget Owl won't save a date
+outside that.
 
 ## Things that can go wrong
 
 **There's no line, only a sentence.**
-The line needs values in two different months. Update an asset's value next month, or wait for a
-second month of metal prices, and it appears.
+There isn't enough history yet. Once you have more than one day of figures, the line appears.
+
+**The history starts later than I expected.**
+Budget Owl can only go back to the first balance or value you recorded. Import older statements,
+or add transactions with earlier dates, and the history reaches further back.
 
 **My net worth leaves out an account or a home.**
 It's in another currency. Look under **Not in this total**.

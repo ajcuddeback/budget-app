@@ -1,12 +1,14 @@
 package com.budgetowl.goal.persistence;
 
 import com.budgetowl.goal.domain.GoalContribution;
+import jakarta.persistence.LockModeType;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 import org.springframework.data.repository.query.Param;
@@ -23,6 +25,24 @@ public interface GoalContributionRepository extends Repository<GoalContribution,
     GoalContribution saveAndFlush(GoalContribution contribution);
 
     void delete(GoalContribution contribution);
+
+    /**
+     * The same, held {@code FOR UPDATE} until the transaction ends: what makes two removals of one
+     * contribution queue, so the second finds it gone ({@code 404}) rather than failing on a stale
+     * row, and a removal and an edit never interleave over the transaction it recorded (#89).
+     */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query(
+            """
+            select c from GoalContribution c
+            where c.id = :id
+              and c.goalId = :goalId
+              and c.householdId = :householdId
+            """)
+    Optional<GoalContribution> findInGoalForUpdate(
+            @Param("id") UUID id,
+            @Param("goalId") UUID goalId,
+            @Param("householdId") UUID householdId);
 
     @Query(
             """
@@ -95,6 +115,21 @@ public interface GoalContributionRepository extends Repository<GoalContribution,
               and c.transactionId = :transactionId
             """)
     Optional<GoalContribution> findByTransaction(
+            @Param("householdId") UUID householdId, @Param("transactionId") UUID transactionId);
+
+    /**
+     * Whether a contribution recorded this transaction (#89, and V44's transfers). One plan item
+     * per recorded transaction: removing the contribution deletes it, so nothing else may be
+     * attached to it.
+     */
+    @Query(
+            """
+            select count(c) > 0 from GoalContribution c
+            where c.householdId = :householdId
+              and c.transactionId = :transactionId
+              and c.recordedTransaction = true
+            """)
+    boolean existsRecordedBy(
             @Param("householdId") UUID householdId, @Param("transactionId") UUID transactionId);
 
     /** The contributions linked to any of these transactions: a transfer's two legs, say. */

@@ -192,6 +192,11 @@ describe('step 4, in the server’s figures', () => {
       target: '$6000.0000',
     });
     expect(never.key).toBe('checkIn.choice.goalNeverMoves');
+    // With a From account the line says where it comes from instead of "never moves money".
+    expect(choiceEffect(goal, CANVAS, f, 'Checking')[1]).toEqual({
+      key: 'checkIn.choice.goalSetAsideFrom',
+      params: { amount: '$63.0000', goal: 'Emergency fund', account: 'Checking' },
+    });
 
     const debt: Choice = {
       ...goal,
@@ -216,6 +221,10 @@ describe('step 4, in the server’s figures', () => {
       'checkIn.choice.debtMoves',
       'checkIn.choice.debtNeverMoves',
     ]);
+    expect(choiceEffect(debt, CANVAS, f, 'Checking')[1]).toEqual({
+      key: 'checkIn.choice.debtTakenFrom',
+      params: { amount: '$63.0000', debt: 'Visa •8823', account: 'Checking' },
+    });
     expect(choiceEffect({ ...debt, monthInterest: usd('128.7000') }, CANVAS, f)[1]).toEqual({
       key: 'checkIn.choice.debtCarriesInterest',
       params: { debt: 'Visa •8823', interest: '$128.7000' },

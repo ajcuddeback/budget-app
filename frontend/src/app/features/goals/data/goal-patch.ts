@@ -46,6 +46,8 @@ export interface ContributionFormValue {
   note: string;
   /** "From": `''` is not from an account. Only setting money aside sends it. */
   fromAccountId: string;
+  /** "Into": `''` is not into an account. Only taking money out sends it. */
+  intoAccountId?: string;
 }
 
 export type Direction = 'in' | 'out';
@@ -185,6 +187,9 @@ export function buildContribution(
   }
   if (direction === 'in' && form.fromAccountId !== '') {
     request.fromAccountId = form.fromAccountId;
+  }
+  if (direction === 'out' && (form.intoAccountId ?? '') !== '') {
+    request.intoAccountId = form.intoAccountId;
   }
   return request;
 }

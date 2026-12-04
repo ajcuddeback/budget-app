@@ -1,7 +1,10 @@
 package com.budgetowl.card.web;
 
+import com.budgetowl.bill.service.BillService;
+import com.budgetowl.card.service.CardPaymentResult;
 import com.budgetowl.card.service.CardPaymentView;
 import com.budgetowl.card.service.CardView;
+import com.budgetowl.card.service.LumpSumView;
 import com.budgetowl.common.Money;
 import com.budgetowl.transaction.domain.CardCharge;
 import java.math.BigDecimal;
@@ -32,7 +35,11 @@ public final class CardResponses {
             List<CardItemResponse> items,
             boolean itemsTruncated,
             List<CardPaymentResponse> payments,
-            UUID debtId) {
+            UUID debtId,
+            BigDecimal paidThisMonth,
+            BigDecimal paidLastMonth,
+            BigDecimal minimumPayment,
+            LocalDate nextDueDate) {
 
         static CardResponse of(CardView card) {
             return new CardResponse(
@@ -52,7 +59,11 @@ public final class CardResponses {
                     card.items().stream().map(CardItemResponse::of).toList(),
                     card.itemsTruncated(),
                     card.payments().stream().map(CardPaymentResponse::of).toList(),
-                    card.debtId());
+                    card.debtId(),
+                    card.paidThisMonth().amount(),
+                    card.paidLastMonth().amount(),
+                    amount(card.minimumPayment()),
+                    card.nextDueDate());
         }
 
         @Override
@@ -99,7 +110,8 @@ public final class CardResponses {
             String currency,
             UUID fromAccountId,
             String fromAccountName,
-            long itemsPaid) {
+            long itemsPaid,
+            UUID groupId) {
 
         static CardPaymentResponse of(CardPaymentView payment) {
             return new CardPaymentResponse(
@@ -110,12 +122,116 @@ public final class CardResponses {
                     payment.amount().currency().getCurrencyCode(),
                     payment.fromAccountId(),
                     payment.fromAccountName(),
-                    payment.itemsPaid());
+                    payment.itemsPaid(),
+                    payment.groupId());
         }
 
         @Override
         public String toString() {
             return "CardPaymentResponse[transferGroupId=" + transferGroupId + "]";
+        }
+    }
+
+    /** A bill a card payment marked paid. */
+    public record BillPaidResponse(UUID billId, String name) {
+
+        static BillPaidResponse of(BillService.AutoPaid bill) {
+            return bill == null ? null : new BillPaidResponse(bill.billId(), bill.name());
+        }
+
+        @Override
+        public String toString() {
+            return "BillPaidResponse[billId=" + billId + "]";
+        }
+    }
+
+    /**
+     * What <b>Pay from</b> answers: the payment as the card's page lists it, and what it did
+     * besides (ADR-0058).
+     *
+     * @param debtPaymentId the payment logged on the manually tracked debt linked to the card
+     * @param debtNotUpdated why that debt refused it, when it did; the card payment stands
+     * @param billPaid the bill marked paid automatically
+     */
+    public record PaidCardResponse(
+            UUID transferGroupId,
+            UUID transactionId,
+            LocalDate date,
+            BigDecimal amount,
+            String currency,
+            UUID fromAccountId,
+            String fromAccountName,
+            long itemsPaid,
+            UUID groupId,
+            UUID debtPaymentId,
+            String debtNotUpdated,
+            BillPaidResponse billPaid) {
+
+        static PaidCardResponse of(CardPaymentResult result) {
+            CardPaymentView payment = result.payment();
+            return new PaidCardResponse(
+                    payment.transferGroupId(),
+                    payment.transactionId(),
+                    payment.date(),
+                    payment.amount().amount(),
+                    payment.amount().currency().getCurrencyCode(),
+                    payment.fromAccountId(),
+                    payment.fromAccountName(),
+                    payment.itemsPaid(),
+                    payment.groupId(),
+                    result.debtPaymentId(),
+                    result.debtNotUpdated(),
+                    BillPaidResponse.of(result.billPaid()));
+        }
+
+        @Override
+        public String toString() {
+            return "PaidCardResponse[transferGroupId=" + transferGroupId + "]";
+        }
+    }
+
+    /** What <b>Pay a card</b> answers: the lump sum, and each card's payment. */
+    public record LumpSumResponse(
+            UUID groupId,
+            BigDecimal total,
+            String currency,
+            List<LumpSumPaymentResponse> payments) {
+
+        static LumpSumResponse of(LumpSumView view) {
+            return new LumpSumResponse(
+                    view.groupId(),
+                    view.total().amount(),
+                    view.total().currency().getCurrencyCode(),
+                    view.payments().stream().map(LumpSumPaymentResponse::of).toList());
+        }
+
+        @Override
+        public String toString() {
+            return "LumpSumResponse[groupId=" + groupId + "]";
+        }
+    }
+
+    public record LumpSumPaymentResponse(
+            UUID accountId,
+            UUID transferGroupId,
+            BigDecimal amount,
+            UUID debtPaymentId,
+            String debtNotUpdated,
+            BillPaidResponse billPaid) {
+
+        static LumpSumPaymentResponse of(LumpSumView.Paid paid) {
+            return new LumpSumPaymentResponse(
+                    paid.accountId(),
+                    paid.transferGroupId(),
+                    paid.amount().amount(),
+                    paid.debtPaymentId(),
+                    paid.debtNotUpdated(),
+                    BillPaidResponse.of(paid.billPaid()));
+        }
+
+        @Override
+        public String toString() {
+            return "LumpSumPaymentResponse[transferGroupId=" + transferGroupId + "]";
         }
     }
 

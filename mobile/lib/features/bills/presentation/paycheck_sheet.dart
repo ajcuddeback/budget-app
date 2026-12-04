@@ -18,6 +18,7 @@ class ReceivePaycheckSheet extends ConsumerStatefulWidget {
     required this.name,
     required this.currency,
     required this.paycheck,
+    this.accountName,
     super.key,
   });
 
@@ -25,6 +26,10 @@ class ReceivePaycheckSheet extends ConsumerStatefulWidget {
   final String name;
   final String currency;
   final Paycheck paycheck;
+
+  /// The source's account, where the deposit would be recorded (#87); null when it has none or it
+  /// could not be read, and then no choice is offered and `recordDeposit` is left out.
+  final String? accountName;
 
   @override
   ConsumerState<ReceivePaycheckSheet> createState() => _ReceivePaycheckSheetState();
@@ -35,8 +40,13 @@ class _ReceivePaycheckSheetState extends ConsumerState<ReceivePaycheckSheet> {
   late final TextEditingController _amount = TextEditingController(
     text: trimAmount(widget.paycheck.receivedAmount ?? widget.paycheck.plannedAmount),
   );
+  // A new receipt opens ticked; a received one reflects what it recorded.
+  late bool _recordDeposit = !widget.paycheck.received || widget.paycheck.recordedTransaction;
   AppError? _error;
   bool _busy = false;
+
+  /// A deposit that is only linked is not this sheet's to move: the server would refuse it.
+  bool get _offersDeposit => widget.accountName != null && !widget.paycheck.linkedElsewhere;
 
   @override
   void dispose() {
@@ -54,7 +64,12 @@ class _ReceivePaycheckSheetState extends ConsumerState<ReceivePaycheckSheet> {
     try {
       await ref
           .read(billsWriterProvider)
-          .receive(widget.paycheck.incomeSourceId, widget.paycheck.payDate, _amount.text);
+          .receive(
+            widget.paycheck.incomeSourceId,
+            widget.paycheck.payDate,
+            _amount.text,
+            recordDeposit: _offersDeposit ? _recordDeposit : null,
+          );
       if (mounted) Navigator.of(context).pop(l.bills_income_receivedDone);
     } on AppError catch (error) {
       if (error.status == 409) ref.read(dataRevisionProvider.notifier).bump();
@@ -86,6 +101,14 @@ class _ReceivePaycheckSheetState extends ConsumerState<ReceivePaycheckSheet> {
           ),
           validator: (value) => amountProblem(context, value),
         ),
+        if (_offersDeposit)
+          CheckboxListTile(
+            value: _recordDeposit,
+            contentPadding: EdgeInsetsDirectional.zero,
+            controlAffinity: ListTileControlAffinity.leading,
+            title: Text(l.bills_income_addToAccount(widget.accountName!)),
+            onChanged: _busy ? null : (on) => setState(() => _recordDeposit = on ?? false),
+          ),
         fieldGap,
         FilledButton(
           onPressed: _busy || !online ? null : _save,

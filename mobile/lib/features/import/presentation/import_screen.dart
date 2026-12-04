@@ -8,6 +8,8 @@ import 'package:budget_owl/features/accounts/data/accounts.dart';
 import 'package:budget_owl/features/import/data/imports_repository.dart';
 import 'package:budget_owl/features/import/data/statement_file.dart';
 import 'package:budget_owl/features/import/domain/import.dart';
+import 'package:budget_owl/features/import/domain/import_answers.dart';
+import 'package:budget_owl/features/import/domain/import_questions.dart';
 import 'package:budget_owl/features/import/presentation/import_mapping.dart';
 import 'package:budget_owl/features/import/presentation/import_preview.dart';
 import 'package:budget_owl/l10n/gen/app_localizations.dart';
@@ -53,8 +55,21 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
   Set<int> _included = {};
   bool _includeAll = false;
   bool _saveMapping = false;
+
+  /// #57: what the person answered per likely match. A row not here is Skip.
+  Map<int, SameOne> _answers = {};
+
+  /// #65: what the person chose per card question. Beyond it, the server's suggestion stands.
+  Map<int, CardChoice> _cardOverrides = {};
+
+  /// A card's own statement, answered No: nothing is sent for it.
+  Set<int> _cardCleared = {};
   _Busy? _busy;
   AppError? _error;
+
+  /// `409 import-undo-blocked`: a payment this import wrote has since paid something else. It has
+  /// a sentence of its own, and the import stays.
+  bool _undoBlocked = false;
   int? _staleDuplicates;
   ImportBatch? _done;
   int? _undone;
@@ -76,10 +91,39 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     _fromSaved = false;
     _included = {};
     _includeAll = false;
+    _clearAnswers();
     _saveMapping = false;
     _error = null;
+    _undoBlocked = false;
     _staleDuplicates = null;
   }
+
+  void _clearAnswers() {
+    _answers = {};
+    _cardOverrides = {};
+    _cardCleared = {};
+  }
+
+  /// The card questions that count now, and the choice for each (the suggestion if untouched).
+  List<CardPaymentRow> _cardRows(ImportPreview preview) =>
+      activeCardRows(preview.cardPayments, preview.attention, _answers);
+
+  Map<int, CardChoice> _cardChoices(ImportPreview preview) {
+    return effectiveChoices(_cardRows(preview), _cardOverrides)
+      ..removeWhere((row, _) => _cardCleared.contains(row));
+  }
+
+  void _chooseCard(int row, CardChoice? choice) => setState(() {
+    _cardOverrides = {..._cardOverrides};
+    _cardCleared = {..._cardCleared};
+    if (choice == null) {
+      _cardOverrides.remove(row);
+      _cardCleared.add(row);
+    } else {
+      _cardOverrides[row] = choice;
+      _cardCleared.remove(row);
+    }
+  });
 
   /// Drops the file and everything read from it.
   void _forgetFile() {
@@ -153,6 +197,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
         _outOfDate = false;
         _included = {};
         _includeAll = false;
+        _clearAnswers();
         final was = before?.counts;
         final now = preview.counts;
         if (was != null && now != null) {
@@ -172,10 +217,18 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     final previewed = _previewed;
     final digest = preview?.previewDigest;
     if (preview == null || previewed == null || digest == null || _outOfDate) return;
+    final cardRows = _cardRows(preview);
+    final choices = _cardChoices(preview);
+    // A card question still open (or a split that does not add up) holds the commit.
+    if (unresolvedCount(cardRows, choices) > 0) return;
     final request = commitRequestFor(
       previewed,
       digest,
-      decisionsFor(preview.attention, _included, includeAll: _includeAll),
+      decisionsFor(preview.attention, _included, includeAll: _includeAll).withAnswers(
+        // Only what was asked: a server a release behind is never sent a field it does not know.
+        answers: answersFor(preview.attention, _answers),
+        cardPayments: cardPaymentsFor(cardRows, choices),
+      ),
       saveMapping: _saveMapping,
     );
     setState(() {
@@ -219,6 +272,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     setState(() {
       _busy = _Busy.undo;
       _error = null;
+      _undoBlocked = false;
     });
     try {
       await ref.read(importsWriterProvider).undo(batch);
@@ -228,7 +282,13 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
         if (_done?.id == batch.id) _done = null;
       });
     } on AppError catch (error) {
-      if (mounted) setState(() => _error = error);
+      if (mounted) {
+        setState(() {
+          // The server's own refusal has its own sentence; the import is left as it was.
+          _undoBlocked = error.status == 409 && error.code == 'import-undo-blocked';
+          _error = _undoBlocked ? null : error;
+        });
+      }
     } finally {
       if (mounted) setState(() => _busy = null);
     }
@@ -240,6 +300,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     _done = null;
     _undone = null;
     _error = null;
+    _undoBlocked = false;
   });
 
   String _count(int value) => NumberFormat.decimalPattern(context.localeName).format(value);
@@ -352,6 +413,15 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     );
   }
 
+  /// `409 import-undo-blocked`: a card payment this import wrote has since paid other items.
+  Widget? _undoBlockedBanner(BuildContext context) {
+    if (!_undoBlocked) return null;
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),
+      child: NoticeBanner(text: context.l10n.import_undoBlocked, icon: Icons.error_outline),
+    );
+  }
+
   Widget _fileStep(BuildContext context, List<Account> open) {
     final l = context.l10n;
     final text = Theme.of(context).textTheme;
@@ -449,7 +519,11 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     final account = preview.accountLastFour == null
         ? preview.accountName
         : l.accounts_nameWithDigits(preview.accountName, preview.accountLastFour!);
-    final count = rowsToImport(preview.counts!.fresh, preview.attention, _included);
+    final count =
+        rowsToImport(preview.counts!.fresh, preview.attention, _included) +
+        newOnesCount(preview.attention, _answers);
+    final choices = _cardChoices(preview);
+    final unresolved = unresolvedCount(_cardRows(preview), choices);
     final ready = preview.previewDigest != null && preview.needs.isEmpty && !_outOfDate;
     final showsMapping = preview.format == ImportFormat.csv || preview.needs.isNotEmpty;
     return _Section(
@@ -470,6 +544,11 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
             preview: preview,
             included: _included,
             accountLabel: account,
+            answers: _answers,
+            cardChoices: choices,
+            unresolved: unresolved,
+            onAnswer: (row, answer) => setState(() => _answers = {..._answers, row: answer}),
+            onCardChosen: _chooseCard,
             onToggle: (row) => setState(() {
               if (!_included.remove(row)) _included.add(row);
             }),
@@ -499,7 +578,8 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
         // The preview is the confirmation: the button says what it does, to which account, and
         // there is no second dialog.
         FilledButton(
-          onPressed: ready && count > 0 && _busy == null && _online && selected != null
+          onPressed:
+              ready && count > 0 && unresolved == 0 && _busy == null && _online && selected != null
               ? _commit
               : null,
           child: Text(
@@ -527,6 +607,8 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
               _count(batch.imported),
               account == null ? batch.accountName : _label(account),
             ),
+            if (batch.adopted > 0) l.import_doneAdopted(_count(batch.adopted)),
+            if (batch.cardPayments > 0) l.import_doneCardPayments(_count(batch.cardPayments)),
             l.import_doneDetail,
           ].join('\n'),
         ),
@@ -552,6 +634,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
           ],
         ),
         ?_errorBanner(context),
+        ?_undoBlockedBanner(context),
         const OfflineNote(),
       ],
     );
@@ -566,6 +649,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
       title: l.import_history,
       children: [
         if (history.isStale) StaleBanner(fetchedAt: history.fetchedAt!, error: history.error!),
+        if (_done == null) ?_undoBlockedBanner(context),
         if (batches.isEmpty)
           Text(l.import_historyEmpty, style: text.bodyMedium?.copyWith(color: context.colors.muted))
         else

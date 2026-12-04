@@ -197,6 +197,8 @@ reason you can't move a transaction between accounts: it would change two balanc
 
 ## Related
 
+- [Pay a card](pay-a-card.md) — a transfer made for paying a credit card
+
 - [Record a transaction](record-a-transaction.md) — money going to or coming from somebody else
 - [Pair two rows into a transfer](pair-two-rows-into-a-transfer.md) — when both halves are already
   in your ledger

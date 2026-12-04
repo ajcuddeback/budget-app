@@ -218,7 +218,7 @@ from `GET /api/admin/instance` — `/api/meta` names no build (ADR-0042).
 | Accounts | accounts | |
 | Debt plan, debt detail | debt-plan | |
 | Goals, goal detail | goals | |
-| Assets, net worth | assets | The trend is a list of month-end figures, not a chart; the debt page's equity line is its own read and shows nothing against an older server |
+| Assets, net worth | assets | Net worth over time is a fitted-scale line with a month-end list beneath it, and a sparkline on Home; both are absent against a server without `/api/net-worth/history`; the debt page's equity line is its own read and shows nothing against an older server |
 | Envelopes | envelopes | |
 | Categories, payee rules | categories, weekly-check-in | |
 | Insights, CSV export | reporting | Export uses the platform share sheet; the file is written to the app's temporary directory and deleted after sharing |

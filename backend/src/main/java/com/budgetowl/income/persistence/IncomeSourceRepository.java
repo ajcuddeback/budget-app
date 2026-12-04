@@ -1,9 +1,11 @@
 package com.budgetowl.income.persistence;
 
 import com.budgetowl.income.domain.IncomeSource;
+import jakarta.persistence.LockModeType;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 import org.springframework.data.repository.query.Param;
@@ -24,6 +26,15 @@ public interface IncomeSourceRepository extends Repository<IncomeSource, UUID> {
     void delete(IncomeSource source);
 
     Optional<IncomeSource> findByIdAndHouseholdId(UUID id, UUID householdId);
+
+    /**
+     * Locked {@code FOR UPDATE} until the transaction ends: what makes two receipts of one paycheck
+     * queue, so a double {@code PUT} writes one deposit (#87).
+     */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select s from IncomeSource s where s.id = :id and s.householdId = :householdId")
+    Optional<IncomeSource> findByIdAndHouseholdIdForUpdate(
+            @Param("id") UUID id, @Param("householdId") UUID householdId);
 
     @Query(
             """

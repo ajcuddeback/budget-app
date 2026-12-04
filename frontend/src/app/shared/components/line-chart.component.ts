@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { amountFraction, compareAmounts, isAmount } from '../../core/money';
+import { amountFraction, compareAmounts, isAmount, plotValue } from '../../core/money';
 
 /**
  * One point on a line: what was owed at the start of that month.
@@ -10,6 +10,17 @@ import { amountFraction, compareAmounts, isAmount } from '../../core/money';
  */
 export interface ChartPoint {
   readonly month: string;
+  /**
+   * `YYYY-MM-DD`. Optional; when **every point of every series** has one, the line is placed by
+   * day across the span instead of by month, so a daily series is drawn as it was recorded.
+   */
+  readonly day?: string;
+  /**
+   * The instant itself (ISO 8601), for a series with several points a day. When a point has one
+   * and the chart is placed by day, the point sits at that moment of the day instead of at its
+   * midnight, so a week of price readings is a week-long line and not a column of stacked points.
+   */
+  readonly at?: string;
   readonly label: string;
   /** A decimal string, as the API sent it. Never parsed into a figure — see the class notes. */
   readonly amount: string;
@@ -49,6 +60,13 @@ export interface ChartSeries {
    * component knowing why.
    */
   readonly tone?: 'accent' | 'accent-2';
+  /**
+   * A line that is not one of the answers being compared — what actually happened, against the
+   * projections that follow it. It is drawn and keyed on its own, and never folded into projections
+   * that coincide: one stroke standing for "Actual and Avalanche" would claim the past agrees with
+   * the future.
+   */
+  readonly apart?: boolean;
 }
 
 /** An optional vertical mark — a payoff month, a statement date. */
@@ -57,6 +75,16 @@ export interface ChartMarker {
   readonly month: string;
   /** Already translated, and shown. */
   readonly label: string;
+  /**
+   * `YYYY-MM-DD`, for a mark that falls on a day ("Today"). Used when the chart is placed by day;
+   * without it, a mark on a day-placed chart sits on the first of its month.
+   */
+  readonly day?: string;
+  /**
+   * What is written on the plot in place of the mark's number — *"Today"*. Already translated, and
+   * short. The full {@link label} is still listed under the chart.
+   */
+  readonly short?: string;
 }
 
 interface PlottedLine {
@@ -70,6 +98,8 @@ interface PlottedLine {
 
 /** The month range the chart is drawn against, shared by every line and the marker. */
 interface Axis {
+  /** Placed by day (ordinals are days) rather than by month (ordinals are months). */
+  readonly day: boolean;
   readonly from: number;
   readonly months: number;
   readonly firstLabel: string;
@@ -93,7 +123,18 @@ interface PlacedMarker {
  */
 const SHARED_MARK = 4;
 
+/** A value written on the left of a fitted plot, at the height of the value it names. */
+interface YLabel {
+  readonly y: number;
+  readonly text: string;
+}
+
 interface Plot {
+  /** A fitted scale: not from zero, so it says so with labels and draws no bottom baseline. */
+  readonly fit: boolean;
+  /** Where zero falls when a fitted range crosses it, as a percentage down the plot. */
+  readonly zeroY: number | null;
+  readonly yLabels: readonly YLabel[];
   readonly lines: readonly PlottedLine[];
   readonly firstLabel: string;
   readonly lastLabel: string;
@@ -147,7 +188,7 @@ const COINCIDENT_TOLERANCE = 0.005;
   selector: 'app-line-chart',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <figure class="chart">
+    <figure class="chart" [class.is-compact]="compact()" [class.is-fit]="scale() === 'fit'">
       @if (plot(); as drawn) {
         <div class="chart-frame" [class.has-marker-labels]="drawn.markers.length > 0">
           <!-- viewBox units are percentages of the plot area, stretched to whatever width the card
@@ -159,16 +200,28 @@ const COINCIDENT_TOLERANCE = 0.005;
             preserveAspectRatio="none"
             role="img"
             [attr.aria-label]="label()"
-            [attr.aria-describedby]="chartId() + '-description'"
+            [attr.aria-describedby]="compact() ? null : chartId() + '-description'"
           >
-            <line
-              class="chart-baseline"
-              x1="0"
-              y1="100"
-              x2="100"
-              y2="100"
-              vector-effect="non-scaling-stroke"
-            />
+            @if (!drawn.fit) {
+              <line
+                class="chart-baseline"
+                x1="0"
+                y1="100"
+                x2="100"
+                y2="100"
+                vector-effect="non-scaling-stroke"
+              />
+            }
+            @if (drawn.zeroY !== null) {
+              <line
+                class="chart-zero"
+                x1="0"
+                [attr.y1]="drawn.zeroY"
+                x2="100"
+                [attr.y2]="drawn.zeroY"
+                vector-effect="non-scaling-stroke"
+              />
+            }
             @if (drawn.markerX !== null) {
               <line
                 class="chart-mark"
@@ -202,6 +255,20 @@ const COINCIDENT_TOLERANCE = 0.005;
               />
             }
           </svg>
+          <!-- A fitted scale says where it starts: the highest and lowest values, and zero when the
+             line crosses it, each at its own height. Not read aloud: the description has the ends. -->
+          @if (drawn.fit && !compact()) {
+            @for (tick of drawn.yLabels; track $index) {
+              <span
+                class="chart-y-label"
+                [style.inset-block-start]="
+                  'calc(var(--band) + var(--plot-h) * ' + tick.y / 100 + ')'
+                "
+                aria-hidden="true"
+                >{{ tick.text }}</span
+              >
+            }
+          }
           <!-- Labels in HTML over the plot: SVG text would be stretched with the viewBox. Hidden from
              assistive technology, which reads the list below instead. -->
           @for (mark of drawn.markers; track $index) {
@@ -209,7 +276,7 @@ const COINCIDENT_TOLERANCE = 0.005;
               <span
                 class="chart-marker-label"
                 [class.is-start]="mark.x > 50"
-                [style.inset-inline-start.%]="mark.x"
+                [style.inset-inline-start]="markLeft(mark.x)"
                 [style.inset-block-start.rem]="mark.row * 1.25"
                 aria-hidden="true"
                 >{{ mark.label }}</span
@@ -219,27 +286,31 @@ const COINCIDENT_TOLERANCE = 0.005;
         </div>
 
         <!-- Two labels, not an axis of sixty: the ends are what a person reads off a line. -->
-        <p class="chart-axis" aria-hidden="true">
-          <span>{{ drawn.firstLabel }}</span>
-          <span>{{ drawn.lastLabel }}</span>
-        </p>
+        @if (!compact()) {
+          <p class="chart-axis" aria-hidden="true">
+            <span>{{ drawn.firstLabel }}</span>
+            <span>{{ drawn.lastLabel }}</span>
+          </p>
+        }
       } @else if (unavailable(); as why) {
         <p class="chart-unavailable">{{ why }}</p>
       }
 
       <!-- The text alternative. Hidden visually because the lines, the legend and the page's own
            headline already say it on screen; present always, because the picture does not. -->
-      <p class="visually-hidden" [id]="chartId() + '-description'">
-        @for (line of series(); track line.id) {
-          <span>{{ line.said }} </span>
-        }
-        @if (coincident() && coincidentLabel()) {
-          <span>{{ coincidentLabel() }} </span>
-        }
-        @if (marker(); as mark) {
-          <span>{{ mark.label }}</span>
-        }
-      </p>
+      @if (!compact()) {
+        <p class="visually-hidden" [id]="chartId() + '-description'">
+          @for (line of series(); track line.id) {
+            <span>{{ line.said }} </span>
+          }
+          @if (coincident() && coincidentLabel()) {
+            <span>{{ coincidentLabel() }} </span>
+          }
+          @if (marker(); as mark) {
+            <span>{{ mark.label }}</span>
+          }
+        </p>
+      }
 
       <!-- Every marker, in full and in order, whatever the plot had room to label. -->
       @if (markers().length > 0) {
@@ -251,9 +322,20 @@ const COINCIDENT_TOLERANCE = 0.005;
       }
 
       <!-- The legend belongs to the lines. With nothing drawn there is nothing to key. -->
-      @if (plot()) {
+      @if (plot() && !compact()) {
         <ul class="chart-legend">
           @if (coincident() && coincidentLabel()) {
+            @for (line of apartLines(); track line.id) {
+              <li>
+                <span
+                  class="chart-swatch"
+                  [class.tone-accent]="line.tone === 'accent'"
+                  [class.tone-accent-2]="line.tone === 'accent-2'"
+                  aria-hidden="true"
+                ></span>
+                <span>{{ line.name }}</span>
+              </li>
+            }
             <!-- One key for one stroke, naming every series it stands for. Keys over a single
                visible line is the bug this avoids; dropping a name would be the same bug
                inverted. -->
@@ -303,20 +385,60 @@ const COINCIDENT_TOLERANCE = 0.005;
       margin: 0;
     }
 
+    .chart {
+      --plot-h: 11rem;
+      --band: 0rem;
+      --gutter: 0rem;
+    }
+
+    .chart.is-fit:not(.is-compact) {
+      /* Room for the value labels of a fitted scale, left of the plot. */
+      --gutter: 6rem;
+    }
+
+    .chart.is-compact {
+      --plot-h: 3rem;
+    }
+
     .chart-plot {
       inline-size: 100%;
       /* 11rem, not a token: there is no size scale in the token sheet (design/README.md records
          the gap), and a CSS variable that does not exist fails silently to the inherited value —
          it lints clean and renders wrong. Tall enough that a 60-point line is legible, short
          enough to sit above the fold with the headline on a 390px screen. */
-      block-size: 11rem;
+      block-size: var(--plot-h);
       display: block;
       overflow: visible;
+    }
+
+    /* A sparkline: the line alone, short, with no baseline. Its accessible name is the summary the
+       page passes as the label. */
+    .is-compact .chart-baseline {
+      display: none;
     }
 
     .chart-baseline {
       stroke: var(--color-divider);
       stroke-width: 1;
+    }
+
+    .chart-zero {
+      stroke: var(--color-muted);
+      stroke-width: 1;
+      stroke-dasharray: 4 3;
+    }
+
+    .chart-y-label {
+      position: absolute;
+      inset-inline-start: 0;
+      inline-size: calc(var(--gutter) - var(--space-2));
+      transform: translateY(-50%);
+      font-size: 0.75rem;
+      line-height: 1;
+      text-align: end;
+      color: var(--color-muted);
+      font-variant-numeric: tabular-nums;
+      pointer-events: none;
     }
 
     .chart-line {
@@ -368,8 +490,13 @@ const COINCIDENT_TOLERANCE = 0.005;
     }
 
     /* Two rows of labels sit in a band above the plot, so no label covers a line. */
+    .chart-frame {
+      padding-inline-start: var(--gutter);
+    }
+
     .chart-frame.has-marker-labels {
-      padding-block-start: 2.5rem;
+      --band: 2.5rem;
+      padding-block-start: var(--band);
     }
 
     .chart-marker-label {
@@ -405,6 +532,7 @@ const COINCIDENT_TOLERANCE = 0.005;
       display: flex;
       justify-content: space-between;
       margin: var(--space-1) 0 0;
+      padding-inline-start: var(--gutter);
       font-size: 0.8125rem;
       color: var(--color-muted);
     }
@@ -469,8 +597,26 @@ export class LineChartComponent {
   /** One or two lines. Anything with fewer than two plottable points is left undrawn. */
   readonly series = input.required<readonly ChartSeries[]>();
 
+  /**
+   * `'zero'` (default) draws every line against a baseline of zero, as the debt plan does. `'fit'`
+   * fits the vertical scale to the values, padded by a tenth and rounded to readable steps, and
+   * allows negatives — for a figure such as net worth that moves in a narrow band or below zero.
+   * A fitted scale labels its highest and lowest values (and zero where the line crosses it) so it
+   * is never mistaken for one that starts at zero; those labels need {@link yFormat}.
+   */
+  readonly scale = input<'zero' | 'fit'>('zero');
+
+  /** Writes an amount for a y label, in the viewer's locale. Used only by a fitted scale. */
+  readonly yFormat = input<(amount: string) => string>((amount) => amount);
+
   /** The `<svg>`'s accessible name, already translated — *"Balance to zero"*. */
   readonly label = input.required<string>();
+
+  /**
+   * A sparkline: no axis labels, legend or text description, and a shorter plot. Decorative beside
+   * the figures it summarises, so the page's {@link label} is its whole accessible name.
+   */
+  readonly compact = input(false);
 
   /** Unique on the page: the description's id is built from it. */
   readonly chartId = input.required<string>();
@@ -521,7 +667,12 @@ export class LineChartComponent {
 
   /** The lines that answer the question, which are the ones that can coincide. */
   private readonly answers = computed(() =>
-    this.series().filter((line) => line.role !== 'baseline'),
+    this.series().filter((line) => line.role !== 'baseline' && line.apart !== true),
+  );
+
+  /** The lines that stand outside the comparison. Always drawn and keyed on their own. */
+  protected readonly apartLines = computed(() =>
+    this.series().filter((line) => line.apart === true),
   );
 
   /** What the answers are measured against. Always drawn and keyed on its own. */
@@ -538,8 +689,13 @@ export class LineChartComponent {
    */
   protected readonly plot = computed<Plot | null>(() => {
     const lines = this.series();
-    const largest = this.largestAmount(lines);
+    const fit = this.scale() === 'fit';
+    const largest = fit ? this.fittedLargest(lines) : this.largestAmount(lines);
     if (largest === null) {
+      return null;
+    }
+    const extents = fit ? this.fitExtents(lines) : null;
+    if (fit && extents === null) {
       return null;
     }
 
@@ -547,7 +703,9 @@ export class LineChartComponent {
     // are indistinguishable from one line that is missing, which is the worse of the two readings.
     const answers = this.answers();
     const coincident =
-      answers.length > 1 && answers.every((line) => this.coincide(answers[0], line, largest));
+      !fit &&
+      answers.length > 1 &&
+      answers.every((line) => this.coincide(answers[0], line, largest));
 
     // One axis for every line, in MONTHS rather than in point indices.
     //
@@ -561,8 +719,12 @@ export class LineChartComponent {
     }
 
     const plotted: PlottedLine[] = [];
-    for (const line of coincident ? [answers[0], ...this.baselines()] : lines) {
-      const points = this.polyline(line.points, largest, span);
+    for (const line of coincident
+      ? [...this.apartLines(), answers[0], ...this.baselines()]
+      : lines) {
+      const points = this.polyline(line.points, span, (amount) =>
+        extents === null ? this.zeroScaled(amount, largest) : this.fitted(amount, extents),
+      );
       if (points !== null) {
         plotted.push({
           id: line.id,
@@ -579,6 +741,10 @@ export class LineChartComponent {
     }
 
     return {
+      fit,
+      zeroY:
+        extents !== null && extents.lo < 0 && extents.hi > 0 ? this.fitted('0', extents) : null,
+      yLabels: extents === null ? [] : this.yLabels(lines, extents),
       lines: plotted,
       firstLabel: span.firstLabel,
       lastLabel: span.lastLabel,
@@ -594,13 +760,17 @@ export class LineChartComponent {
    * {@link SHARED_MARK} of each other share one label ("4, 5"); labels alternate between two rows.
    */
   private placedMarkers(span: Axis): PlacedMarker[] {
-    const placed: { x: number; number: number }[] = [];
+    const placed: { x: number; number: number; text: string }[] = [];
     this.markers().forEach((mark, index) => {
-      const ordinal = monthOrdinal(mark.month);
+      const ordinal = markOrdinal(mark, span.day);
       if (ordinal === null || ordinal < span.from || ordinal > span.from + span.months) {
         return;
       }
-      placed.push({ x: round(((ordinal - span.from) / span.months) * 100), number: index + 1 });
+      placed.push({
+        x: round(((ordinal - span.from) / span.months) * 100),
+        number: index + 1,
+        text: mark.short ?? String(index + 1),
+      });
     });
     placed.sort((left, right) => left.x - right.x || left.number - right.number);
     const result: PlacedMarker[] = [];
@@ -611,7 +781,7 @@ export class LineChartComponent {
         j++;
       }
       const shared = placed.slice(i, j);
-      const label = shared.map((mark) => mark.number).join(', ');
+      const label = shared.map((mark) => mark.text).join(', ');
       const row = groups++ % 2;
       shared.forEach((mark, k) => result.push({ x: mark.x, label, labelled: k === 0, row }));
       i = j;
@@ -628,9 +798,14 @@ export class LineChartComponent {
   private axis(lines: readonly ChartSeries[]): Axis | null {
     let first: { ordinal: number; label: string } | null = null;
     let last: { ordinal: number; label: string } | null = null;
+    // By day only when every point of every line says which day it is; one without drops the lot
+    // back to months, so a line is never half on one scale and half on another.
+    const day =
+      lines.some((line) => line.points.length > 0) &&
+      lines.every((line) => line.points.every((point) => dayOrdinal(point.day) !== null));
     for (const line of lines) {
       for (const point of line.points) {
-        const ordinal = monthOrdinal(point.month);
+        const ordinal = day ? pointOrdinal(point) : monthOrdinal(point.month);
         if (ordinal === null) {
           continue;
         }
@@ -646,6 +821,7 @@ export class LineChartComponent {
       return null;
     }
     return {
+      day,
       from: first.ordinal,
       months: last.ordinal - first.ordinal,
       firstLabel: first.label,
@@ -700,22 +876,127 @@ export class LineChartComponent {
     return largest !== null && (compareAmounts(largest, '0') ?? 0) > 0 ? largest : null;
   }
 
+  /**
+   * Zero-based: a fraction of the largest value, clamped at the baseline. An overpaid debt goes
+   * below zero, and the chart shows it reaching zero rather than drawing outside its own box. The
+   * figure itself is reported in words.
+   */
+  private zeroScaled(amount: string, largest: string): number | null {
+    const fraction = amountFraction(amount, largest);
+    return fraction === null ? null : 100 - Math.max(0, Math.min(1, fraction)) * 100;
+  }
+
+  /** Fitted: where the amount falls between the scale's lowest and highest, signs allowed. */
+  private fitted(amount: string, extents: { lo: number; hi: number }): number | null {
+    const value = plotValue(amount);
+    return value === null
+      ? null
+      : round(100 - ((value - extents.lo) / (extents.hi - extents.lo)) * 100);
+  }
+
+  /** Any plottable amount at all: a fitted chart has a shape even when every value is negative. */
+  private fittedLargest(lines: readonly ChartSeries[]): string | null {
+    return this.extremes(lines)?.max ?? null;
+  }
+
+  /** The highest and lowest amounts on the chart, as the strings the server sent. */
+  private extremes(lines: readonly ChartSeries[]): { min: string; max: string } | null {
+    let min: string | null = null;
+    let max: string | null = null;
+    for (const line of lines) {
+      for (const point of line.points) {
+        if (!isAmount(point.amount)) {
+          continue;
+        }
+        if (min === null || (compareAmounts(point.amount, min) ?? 0) < 0) {
+          min = point.amount;
+        }
+        if (max === null || (compareAmounts(point.amount, max) ?? 0) > 0) {
+          max = point.amount;
+        }
+      }
+    }
+    return min === null || max === null ? null : { min, max };
+  }
+
+  /**
+   * The fitted scale: the values' range padded by a tenth each way and rounded outwards to a
+   * readable step (1, 2 or 5 times a power of ten). It never reaches across zero unless the values
+   * do, so an all-positive line does not grow a zero line. Display geometry, not money.
+   */
+  private fitExtents(lines: readonly ChartSeries[]): { lo: number; hi: number } | null {
+    const found = this.extremes(lines);
+    const min = found === null ? null : plotValue(found.min);
+    const max = found === null ? null : plotValue(found.max);
+    if (min === null || max === null) {
+      return null;
+    }
+    const spread = max - min;
+    const pad = spread > 0 ? spread * 0.1 : Math.max(Math.abs(max) * 0.1, 1);
+    const rawLo = min - pad;
+    const rawHi = max + pad;
+    const step = niceStep((rawHi - rawLo) / 4);
+    let lo = Math.floor(rawLo / step) * step;
+    let hi = Math.ceil(rawHi / step) * step;
+    if (min >= 0) {
+      lo = Math.max(lo, 0);
+    }
+    if (max <= 0) {
+      hi = Math.min(hi, 0);
+    }
+    return { lo, hi };
+  }
+
+  /** The highest and lowest values written beside a fitted plot, and zero where it is crossed. */
+  private yLabels(lines: readonly ChartSeries[], extents: { lo: number; hi: number }): YLabel[] {
+    const found = this.extremes(lines);
+    if (found === null) {
+      return [];
+    }
+    const format = this.yFormat();
+    const labels: YLabel[] = [];
+    const top = this.fitted(found.max, extents);
+    const bottom = this.fitted(found.min, extents);
+    if (top !== null) {
+      labels.push({ y: top, text: format(found.max) });
+    }
+    if (bottom !== null && found.min !== found.max) {
+      labels.push({ y: bottom, text: format(found.min) });
+    }
+    // Zero is labelled unless a value label already sits where its own words would collide.
+    if (extents.lo < 0 && extents.hi > 0) {
+      const zero = this.fitted('0', extents);
+      if (zero !== null && labels.every((label) => Math.abs(label.y - zero) > 10)) {
+        labels.push({ y: zero, text: format('0') });
+      }
+    }
+    return labels;
+  }
+
+  /** The left edge of a label at `x` percent along the plot, which a fitted plot starts after its gutter. */
+  protected markLeft(x: number): string {
+    return this.scale() === 'fit' && !this.compact()
+      ? `calc(var(--gutter) + (100% - var(--gutter)) * ${x / 100})`
+      : `${x}%`;
+  }
+
   /** `"0,12 3.4,18 …"` — the `points` attribute, or `null` for a line that cannot be drawn. */
-  private polyline(points: readonly ChartPoint[], largest: string, span: Axis): string | null {
+  private polyline(
+    points: readonly ChartPoint[],
+    span: Axis,
+    yOf: (amount: string) => number | null,
+  ): string | null {
     if (points.length < 2) {
       return null;
     }
     const drawn: string[] = [];
     points.forEach((point) => {
-      const fraction = amountFraction(point.amount, largest);
-      const ordinal = monthOrdinal(point.month);
-      if (fraction === null || ordinal === null) {
+      const y = yOf(point.amount);
+      const ordinal = span.day ? pointOrdinal(point) : monthOrdinal(point.month);
+      if (y === null || ordinal === null) {
         return;
       }
       const x = ((ordinal - span.from) / span.months) * 100;
-      // Clamped at the baseline: an overpaid debt goes below zero, and the chart shows it reaching
-      // zero rather than drawing outside its own box. The figure itself is reported in words.
-      const y = 100 - Math.max(0, Math.min(1, fraction)) * 100;
       drawn.push(`${round(x)},${round(y)}`);
     });
     return drawn.length < 2 ? null : drawn.join(' ');
@@ -729,7 +1010,7 @@ export class LineChartComponent {
    */
   private markerPosition(span: Axis): number | null {
     const mark = this.marker();
-    const ordinal = mark === null ? null : monthOrdinal(mark.month);
+    const ordinal = mark === null ? null : markOrdinal(mark, span.day);
     if (ordinal === null || ordinal < span.from || ordinal > span.from + span.months) {
       return null;
     }
@@ -749,6 +1030,40 @@ function monthOrdinal(month: string): number | null {
   }
   const [year, inYear] = month.split('-');
   return Number(year) * 12 + Number(inYear) - 1;
+}
+
+/** `"2027-04-09"` as a count of days, for placing a point along a day axis. `null` if it is not one. */
+function dayOrdinal(day: string | undefined): number | null {
+  if (day === undefined || !/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(day)) {
+    return null;
+  }
+  const [year, month, date] = day.split('-').map(Number);
+  return Math.round(Date.UTC(year, month - 1, date) / 86_400_000);
+}
+
+/** A point's place on a day axis: its instant, in fractional days, when it has one. */
+function pointOrdinal(point: ChartPoint): number | null {
+  const whole = dayOrdinal(point.day);
+  if (whole === null || point.at === undefined) {
+    return whole;
+  }
+  const instant = Date.parse(point.at);
+  return Number.isNaN(instant) ? whole : instant / 86_400_000;
+}
+
+/** A marker's place on whichever axis the chart uses: its day if it has one, else its month's first. */
+function markOrdinal(mark: ChartMarker, byDay: boolean): number | null {
+  if (!byDay) {
+    return monthOrdinal(mark.month);
+  }
+  return dayOrdinal(mark.day ?? `${mark.month}-01`);
+}
+
+/** The step for about four divisions of a range: 1, 2 or 5 times a power of ten. */
+function niceStep(rough: number): number {
+  const magnitude = 10 ** Math.floor(Math.log10(rough));
+  const ratio = rough / magnitude;
+  return (ratio <= 1 ? 1 : ratio <= 2 ? 2 : ratio <= 5 ? 5 : 10) * magnitude;
 }
 
 /** Two decimal places is a hundredth of the plot's width — well under a pixel. */

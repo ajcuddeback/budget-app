@@ -49,6 +49,16 @@ export function addAmounts(amounts: readonly string[]): string | null {
 }
 
 /**
+ * `later − earlier`, exactly, at the server's scale: how far a figure moved. Display arithmetic on
+ * two figures the server computed (ADR-0022); `null` when either is not an amount.
+ */
+export function subtractAmounts(later: string, earlier: string): string | null {
+  const a = toMinorUnits(later);
+  const b = toMinorUnits(earlier);
+  return a === null || b === null ? null : fromMinorUnits(a - b);
+}
+
+/**
  * Whether two amounts are the same figure, whatever their scale: `-400` and `-400.0000` are the
  * same money and a form that reports one as a change to the other would patch for no reason.
  */
@@ -115,6 +125,15 @@ export function trimAmount(amount: string): string {
   }
   const trimmed = amount.replace(/0+$/, '').replace(/\.$/, '');
   return trimmed === '' || trimmed === '-' ? amount : trimmed;
+}
+
+/**
+ * An amount as a plain number, **for positioning a point on a chart and nothing else** — the
+ * same dimensionless use as {@link amountFraction}, of which it is a special case. Never shown,
+ * never summed, never sent. `null` for anything that is not an amount.
+ */
+export function plotValue(value: string): number | null {
+  return amountFraction(value, '1');
 }
 
 /** `'-400.0000'` → `-4000000n`. `null` for anything that is not an amount. */

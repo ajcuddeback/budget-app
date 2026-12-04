@@ -30,6 +30,8 @@ import java.util.UUID;
  *     page is for rather than rendering a chart of nothing and a debt-free date of today
  * @param groups one per currency, the household's base currency first
  * @param version the plan's own, for {@code PUT}. Two members changing strategy collide on it
+ * @param plannedExtras the planned extras for this month and later, whose debt is still in the plan
+ *     or which are for Let the plan decide, each with whether the projection needs it (ADR-0057)
  */
 public record PlanView(
         String strategy,
@@ -41,12 +43,14 @@ public record PlanView(
         int debtCount,
         List<CurrencyGroup> groups,
         long version,
-        List<TypeGroup> typeGroups) {
+        List<TypeGroup> typeGroups,
+        List<PlannedExtraView> plannedExtras) {
 
     public PlanView {
         freedFrom = List.copyOf(freedFrom);
         groups = List.copyOf(groups);
         typeGroups = List.copyOf(typeGroups);
+        plannedExtras = List.copyOf(plannedExtras);
     }
 
     /**

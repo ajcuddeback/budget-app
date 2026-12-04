@@ -19,8 +19,17 @@ import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialo
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
 import { NoHouseholdComponent } from '../../../shared/components/no-household.component';
 import { PayLinkComponent } from '../../../shared/components/pay-link.component';
-import { PaycheckDialogComponent } from '../../bills/components/paycheck-dialog.component';
+import { CardPaymentNoticeComponent } from '../../accounts/components/card-payment-notice.component';
+import { PayACardSheetComponent } from '../../accounts/pages/pay-a-card-sheet.component';
+import {
+  PaycheckDialogComponent,
+  PaycheckSubmission,
+  receiveRequest,
+} from '../../bills/components/paycheck-dialog.component';
 import { Paycheck } from '../../bills/data/bills.models';
+import { AccountsService } from '../../accounts/data/accounts.service';
+import { Account } from '../../accounts/data/account.models';
+import { GoalsService } from '../../goals/data/goals.service';
 import { IncomeService } from '../../bills/data/income.service';
 import { CategoriesService } from '../../categories/data/categories.service';
 import { Category } from '../../categories/data/category.models';
@@ -29,6 +38,7 @@ import {
   AnswerChoice,
   CheckInStatus,
   BillChoice,
+  CardDue,
   Choice,
   IncomeLine,
   Item,
@@ -134,6 +144,8 @@ interface BillPick {
     ConfirmDialogComponent,
     PaycheckDialogComponent,
     PayLinkComponent,
+    PayACardSheetComponent,
+    CardPaymentNoticeComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './check-in.page.html',
@@ -143,6 +155,8 @@ export class CheckInPage {
   private readonly service = inject(CheckInService);
   private readonly categoriesService = inject(CategoriesService);
   private readonly income = inject(IncomeService);
+  private readonly accountsService = inject(AccountsService);
+  private readonly goalsService = inject(GoalsService);
   private readonly auth = inject(AuthService);
   private readonly i18n = inject(I18nService);
 
@@ -152,6 +166,9 @@ export class CheckInPage {
 
   protected readonly week = signal<Week | null>(null);
   private readonly categories = signal<readonly Category[]>([]);
+  /** For the surplus's "From" picker (#88, #89). Read after the week, and only to offer a choice. */
+  private readonly accounts = signal<readonly Account[]>([]);
+  private readonly goalAccounts = signal<ReadonlyMap<string, string | null>>(new Map());
 
   /** The item being saved, or `finish` / `start` / `discard`. One write at a time. */
   protected readonly busy = signal<string | null>(null);
@@ -164,6 +181,24 @@ export class CheckInPage {
   /** The paycheck the "Mark received" dialog is about, with its source's name. */
   protected readonly receiving = signal<{ name: string; paycheck: Paycheck } | null>(null);
   protected readonly receiveError = signal<ApiError | null>(null);
+  /** The source's own account (not the matched hint's), so the dialog can offer the deposit. */
+  protected readonly receiveAccount = signal<string | null>(null);
+
+  /**
+   * Cards the person said *Not yet* to, for as long as this page is open. Nothing is stored: the
+   * question comes back next week if it still applies (docs/features/money-flow.md, "Pay a card").
+   */
+  private readonly notYet = signal<ReadonlySet<string>>(new Set());
+  /** The card **Pay it now** opened the Pay a card sheet for. */
+  protected readonly payingCard = signal<string | null>(null);
+  protected readonly cardNotice = signal<readonly string[]>([]);
+
+  /** *"Did you pay Amex?"*: the Bills step's cards, less those dismissed. */
+  protected readonly cardQuestions = computed<readonly CardDue[]>(() => {
+    const bills = this.week()?.steps.find((step) => step.step === 'BILLS');
+    const dismissed = this.notYet();
+    return (bills?.cardsDue ?? []).filter((due) => !dismissed.has(due.accountId));
+  });
 
   /** Which step a phone shows. A desktop shows them all and ignores it. */
   protected readonly screen = signal(0);
@@ -275,6 +310,7 @@ export class CheckInPage {
       this.week.set(week);
       this.categories.set(categories.content);
       this.noHousehold.set(false);
+      void this.loadSurplusSources();
     } catch (thrown) {
       const error = asApiError(thrown);
       if (error.status === 403 && error.code !== 'read-only-role') {
@@ -287,10 +323,51 @@ export class CheckInPage {
     }
   }
 
+  /**
+   * The accounts and goals the surplus's "From" picker needs. Best effort and never awaited by the
+   * page: a convenience that failed leaves the picker out, and the surplus is still allocated.
+   */
+  private async loadSurplusSources(): Promise<void> {
+    if (!this.canWrite()) {
+      return;
+    }
+    try {
+      const [accounts, goals] = await Promise.all([
+        firstValueFrom(this.accountsService.list(false)),
+        firstValueFrom(this.goalsService.list(false, 0, 200)),
+      ]);
+      this.accounts.set(accounts.content);
+      this.goalAccounts.set(new Map(goals.content.map((goal) => [goal.id, goal.accountId])));
+    } catch {
+      this.accounts.set([]);
+      this.goalAccounts.set(new Map());
+    }
+  }
+
   private read(): Promise<Week> {
     return firstValueFrom(
       this.requested === null ? this.service.current() : this.service.get(this.requested),
     );
+  }
+
+  protected dismissCard(due: CardDue): void {
+    this.notYet.update((set) => new Set([...set, due.accountId]));
+  }
+
+  protected openPayCard(due: CardDue): void {
+    this.cardNotice.set([]);
+    this.payingCard.set(due.accountId);
+  }
+
+  protected closePayCard(): void {
+    this.payingCard.set(null);
+  }
+
+  protected async cardPaid(lines: readonly string[]): Promise<void> {
+    this.payingCard.set(null);
+    this.cardNotice.set(lines);
+    // The card drops out of the question, and a bill it paid out of what is still to pay.
+    await this.reread();
   }
 
   private async reread(): Promise<void> {
@@ -440,8 +517,9 @@ export class CheckInPage {
    * Bills & Income's "Received", offered on a paycheck not yet received (ADR-0044). It writes at
    * once, outside the draft, and the week is re-read for the figures it moves.
    */
-  protected openReceive(line: IncomeLine): void {
+  protected async openReceive(line: IncomeLine): Promise<void> {
     this.receiveError.set(null);
+    this.receiveAccount.set(await this.sourceAccount(line));
     this.receiving.set({
       name: line.name,
       paycheck: {
@@ -460,7 +538,23 @@ export class CheckInPage {
     this.receiving.set(null);
   }
 
-  protected async submitReceive(receivedAmount: string): Promise<void> {
+  /**
+   * The income source's account name, or null when it has none or cannot be read. The line's own
+   * account is the deposit it was matched to, which is not the source's. Null means the dialog
+   * offers no deposit and the request leaves `recordDeposit` out, as before.
+   */
+  private async sourceAccount(line: IncomeLine): Promise<string | null> {
+    try {
+      const source = await firstValueFrom(
+        this.income.get(line.incomeSourceId, line.expectedDate.slice(0, 7)),
+      );
+      return source.accountName;
+    } catch {
+      return null;
+    }
+  }
+
+  protected async submitReceive(submission: PaycheckSubmission): Promise<void> {
     const target = this.receiving();
     if (!target || !this.editable()) {
       return;
@@ -469,9 +563,11 @@ export class CheckInPage {
     this.receiveError.set(null);
     try {
       await firstValueFrom(
-        this.income.receive(target.paycheck.incomeSourceId, target.paycheck.payDate, {
-          receivedAmount,
-        }),
+        this.income.receive(
+          target.paycheck.incomeSourceId,
+          target.paycheck.payDate,
+          receiveRequest(submission),
+        ),
       );
       this.receiving.set(null);
       this.notice.set({ key: 'bills.income.receivedDone' });
@@ -674,13 +770,66 @@ export class CheckInPage {
     // The amount is the server's own surplus, sent back so it can tell the person saw the same
     // figure. It is never typed and never worked out here.
     const amount = surplus.amount;
+    // The one open account in the right currency is preselected; with several, the person chooses.
+    const only = this.surplusAccountsFor(surplus.currency);
+    const accountId = only.length === 1 && this.keptIn(choice) ? only[0].id : null;
+    const from = accountId === null ? {} : { accountId };
     if (choice.choice === 'DEBT' && choice.debtId) {
-      void this.answer(item, { choice: 'DEBT', debtId: choice.debtId, amount });
+      void this.answer(item, { choice: 'DEBT', debtId: choice.debtId, amount, ...from });
     } else if (choice.choice === 'GOAL' && choice.goalId) {
-      void this.answer(item, { choice: 'GOAL', goalId: choice.goalId, amount });
+      void this.answer(item, { choice: 'GOAL', goalId: choice.goalId, amount, ...from });
     } else if (choice.choice === 'ROLL_OVER') {
       void this.answer(item, { choice: 'ROLL_OVER', amount });
     }
+  }
+
+  /** A new choice of account for the surplus already allocated; `''` is none. */
+  protected chooseFrom(step: Step, choice: Choice, accountId: string): void {
+    const item = this.allocationItem(step);
+    const surplus = step.figures?.surplus;
+    if (!item || !surplus) {
+      return;
+    }
+    const from = accountId === '' ? {} : { accountId };
+    const amount = surplus.amount;
+    if (choice.choice === 'DEBT' && choice.debtId) {
+      void this.answer(item, { choice: 'DEBT', debtId: choice.debtId, amount, ...from });
+    } else if (choice.choice === 'GOAL' && choice.goalId) {
+      void this.answer(item, { choice: 'GOAL', goalId: choice.goalId, amount, ...from });
+    }
+  }
+
+  /** Open accounts in the surplus's currency: where it could come from. */
+  private surplusAccountsFor(currency: string): readonly Account[] {
+    return this.accounts().filter((account) => !account.archived && account.currency === currency);
+  }
+
+  /** A debt always can; a goal only when it is kept in an account (the server refuses otherwise). */
+  private keptIn(choice: Choice): boolean {
+    if (choice.choice === 'DEBT') {
+      return true;
+    }
+    return choice.goalId !== null && (this.goalAccounts().get(choice.goalId) ?? null) !== null;
+  }
+
+  /** The "From" picker, under the debt or goal that is chosen. */
+  protected offersFrom(step: Step, choice: Choice): boolean {
+    return (
+      this.editable() &&
+      this.allocated(step, choice) &&
+      (choice.choice === 'DEBT' || choice.choice === 'GOAL') &&
+      this.keptIn(choice) &&
+      this.fromChoices(step).length > 0
+    );
+  }
+
+  protected fromChoices(step: Step): readonly Account[] {
+    const currency = step.figures?.surplus?.currency;
+    return currency === undefined ? [] : this.surplusAccountsFor(currency);
+  }
+
+  protected fromOf(step: Step): string {
+    return this.allocationItem(step)?.answer?.accountId ?? '';
   }
 
   // ------------------------------------------------------------------------- navigation
@@ -826,7 +975,13 @@ export class CheckInPage {
   }
 
   protected choiceEffectOf(step: Step, choice: Choice): Said[] {
-    return step.figures ? choiceEffect(choice, step.figures, this.formatters) : [];
+    if (!step.figures) {
+      return [];
+    }
+    // Only the chosen debt or goal is taken from an account.
+    const accountId = this.allocated(step, choice) ? this.fromOf(step) : '';
+    const account = this.accounts().find((one) => one.id === accountId);
+    return choiceEffect(choice, step.figures, this.formatters, account?.name ?? null);
   }
 
   protected offersAllocation(step: Step): boolean {

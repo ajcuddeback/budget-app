@@ -169,6 +169,7 @@ final class Answer {
     this.debtId,
     this.amount,
     this.answeredBy,
+    this.accountId,
   });
 
   factory Answer.fromJson(JsonMap json) => Answer(
@@ -188,6 +189,7 @@ final class Answer {
         ? null
         : Person.fromJson(json.object('answeredBy')),
     version: json.integer('version'),
+    accountId: json.stringOrNull('accountId'),
   );
 
   final AnswerChoice choice;
@@ -203,6 +205,9 @@ final class Answer {
   final bool recordDebtPayment;
   final bool byRule;
   final Person? answeredBy;
+
+  /// A debt or goal surplus's source account (#88, #89); absent from a server a release behind.
+  final String? accountId;
 
   /// Sent back when this answer is replaced, so a race with another member is a `409`.
   final int version;
@@ -554,6 +559,35 @@ final class Streak {
   final String? debtFreeTo;
 }
 
+/// A card whose payment is due about now and has not been paid (#66): the Bills step's *"Did you
+/// pay Amex?"*. A question to pay, never one the week waits on, and **not part of the week's
+/// basis**: nothing about it is stored, so *Not yet* is this screen's own.
+final class CardDue {
+  const CardDue({
+    required this.accountId,
+    required this.name,
+    required this.dueDate,
+    required this.owed,
+    required this.minimumPayment,
+  });
+
+  factory CardDue.fromJson(JsonMap json) => CardDue(
+    accountId: json.string('accountId'),
+    name: json.string('name'),
+    dueDate: _date(json, 'dueDate'),
+    owed: _money(json.object('owed')),
+    minimumPayment: _moneyOrNull(json, 'minimumPayment'),
+  );
+
+  final String accountId;
+  final String name;
+  final CalendarDate dueDate;
+  final Money owed;
+
+  /// The minimum in force, or null for a card with none known.
+  final Money? minimumPayment;
+}
+
 /// One shown step. The fields a step does not use are null.
 final class CheckInStep {
   const CheckInStep({
@@ -566,6 +600,7 @@ final class CheckInStep {
     this.more,
     this.weekSpending,
     this.bills,
+    this.cardsDue,
     this.stillToPay,
     this.billChoices,
     this.figures,
@@ -584,6 +619,7 @@ final class CheckInStep {
     more: _intOrNull(json, 'more'),
     weekSpending: _moneyOrNull(json, 'weekSpending'),
     bills: _objectsOrNull(json, 'bills')?.map(OccurrenceLine.fromJson).toList(),
+    cardsDue: _objectsOrNull(json, 'cardsDue')?.map(CardDue.fromJson).toList(),
     stillToPay: _moneyOrNull(json, 'stillToPay'),
     billChoices: _objectsOrNull(json, 'billChoices')?.map(BillChoice.fromJson).toList(),
     figures: json.objectOrNull('figures') == null ? null : Figures.fromJson(json.object('figures')),
@@ -603,6 +639,9 @@ final class CheckInStep {
   final int? more;
   final Money? weekSpending;
   final List<OccurrenceLine>? bills;
+
+  /// The Bills step only, and absent from a server a release behind (#66).
+  final List<CardDue>? cardsDue;
   final Money? stillToPay;
   final List<BillChoice>? billChoices;
   final Figures? figures;

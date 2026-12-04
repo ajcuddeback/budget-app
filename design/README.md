@@ -64,6 +64,30 @@ you need is not in the token sheet, that is a design-system question, not a lice
 2. **Dark mode is first-class**, not an afterthought — warm near-black grounds (`#1a1613` /
    `#241e19` / `#2d2620`), accents stepping up to their 400 tints.
 
+## Copy
+
+Budget Owl is read at a glance, usually by someone tired. The page carries numbers; words are
+there to label them. These rules apply to every string on the web and the phone (issue #60).
+
+- **A hint is one sentence of about 10 words or fewer.** No string on the page is over 90
+  characters.
+- **How a number is worked out does not sit on the page.** It goes behind an **ⓘ "How is this
+  worked out?"** toggle, or into the user guide. On the web that is `<app-help-toggle>`
+  (`shared/components/help-toggle.component.ts`); on the phone, `HelpToggle`
+  (`mobile/lib/core/help_toggle.dart`). The long text lives under a key ending in **`.help`**.
+- **No first person, no lecturing.** Not "my arithmetic", "I have assumed", "Keep in mind". Say
+  what the thing is: *Solved* is **Estimated**.
+- **Numbers first, words second.** Lead with the figure; the label is short.
+- **A safety disclosure keeps a short phrase on the page.** An estimate says "Estimate" where
+  it is shown, and the full explanation sits behind ⓘ. The page must never read as the lender's
+  figure when it is ours.
+- **Meaning does not change when words are cut.** If cutting would change what a sentence
+  promises (what an optional integration sends, who can see your data), keep the sentence and put
+  the key on the allowlist in `tools/copy-check.mjs`, with the reason.
+
+`tools/copy-check.sh` enforces the length on `frontend/src/i18n/en.json` and
+`mobile/l10n/mobile.en.json`, and `tools/verify.sh` runs it. A key ending in `.help` is exempt.
+
 ## Known gaps
 
 These are recorded rather than fixed, because the frontend does not exist yet (slice 1).

@@ -219,3 +219,58 @@
 .schedule-table .numeric {
   text-align: end;
 }
+
+/* ---- the header summary and the tabs (#59) ------------------------------------------------- */
+
+.summary {
+  margin: var(--space-2) 0 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* One row of tabs; at phone width it scrolls sideways rather than widening the page. */
+.tablist {
+  display: flex;
+  gap: var(--space-1);
+  overflow-x: auto;
+  border-block-end: 1px solid var(--color-divider);
+}
+
+.tab {
+  flex: 0 0 auto;
+  min-block-size: 2.75rem;
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  /* The underline is the selected marker beyond colour; transparent keeps the rows level. */
+  border-block-end: 3px solid transparent;
+  background: transparent;
+  color: var(--color-muted);
+  font: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.tab:hover {
+  color: var(--color-text);
+}
+
+.tab[aria-selected='true'] {
+  border-block-end-color: var(--color-accent-text);
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+.tabpanel {
+  /* A panel is a landmark for the keyboard, not a box: the cards inside carry the visuals. */
+  min-inline-size: 0;
+}
+
+/* A kept balance's figure with its Remove beside it; on a phone the button wraps under the figure. */
+.kept-figures {
+  flex-direction: row;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2) var(--space-3);
+}

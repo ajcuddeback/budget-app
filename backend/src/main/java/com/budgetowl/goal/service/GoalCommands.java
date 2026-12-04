@@ -62,9 +62,28 @@ public final class GoalCommands {
      * @param fromAccountId optional, positive amounts only: the account the money came from. A
      *     transfer into the account the goal is kept in is recorded with it, or nothing more when
      *     it is that account (docs/features/money-flow.md, step 3)
+     * @param intoAccountId optional (#89), withdrawals only: the account the money went into. The
+     *     mirror of {@code fromAccountId}: a transfer out of the account the goal is kept in, or,
+     *     for a goal kept in no account, a money-in transaction in this one; nothing more when it
+     *     is the account the goal is kept in. Absent records the withdrawal alone, as before
      */
     public record NewContribution(
-            String amount, LocalDate date, String note, UUID transactionId, UUID fromAccountId) {
+            String amount,
+            LocalDate date,
+            String note,
+            UUID transactionId,
+            UUID fromAccountId,
+            UUID intoAccountId) {
+
+        /** A contribution that names no destination: every caller before #89. */
+        public NewContribution(
+                String amount,
+                LocalDate date,
+                String note,
+                UUID transactionId,
+                UUID fromAccountId) {
+            this(amount, date, note, transactionId, fromAccountId, null);
+        }
 
         @Override
         public String toString() {
@@ -74,6 +93,8 @@ public final class GoalCommands {
                     + (transactionId != null)
                     + ", fromAccountId="
                     + fromAccountId
+                    + ", intoAccountId="
+                    + intoAccountId
                     + "]";
         }
     }

@@ -2,6 +2,8 @@ package com.budgetowl.debt.service;
 
 import com.budgetowl.common.NotFoundException;
 import com.budgetowl.debt.domain.Debt;
+import com.budgetowl.debt.domain.DebtPlannedExtra;
+import com.budgetowl.debt.persistence.DebtPlannedExtraRepository;
 import com.budgetowl.debt.persistence.DebtRepository;
 import jakarta.persistence.EntityManager;
 import java.util.Collection;
@@ -46,11 +48,50 @@ public class DebtLocks {
     static final String LOCK_TIMEOUT = "3s";
 
     private final DebtRepository debts;
+    private final DebtPlannedExtraRepository plannedExtras;
     private final EntityManager entityManager;
 
-    public DebtLocks(DebtRepository debts, EntityManager entityManager) {
+    public DebtLocks(
+            DebtRepository debts,
+            DebtPlannedExtraRepository plannedExtras,
+            EntityManager entityManager) {
         this.debts = debts;
+        this.plannedExtras = plannedExtras;
         this.entityManager = entityManager;
+    }
+
+    /**
+     * The household's planned extra, locked {@code FOR UPDATE} until the transaction ends, with its
+     * state read after the lock was granted (ADR-0057).
+     *
+     * <p>What makes the rule "the parts linked to one row never sum above its amount" true under
+     * concurrency. A debt's own lock is not enough: a Let-the-plan-decide row takes payments to any
+     * debt, so two payments to two debts can link to it at once. Taken <b>after</b> the debt's
+     * lock, always, so two writers can only wait for each other. Gone while waiting is a {@code
+     * 404}, as for a debt.
+     *
+     * @throws NotFoundException if it is not this household's
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public DebtPlannedExtra lockPlannedExtra(UUID plannedExtraId, UUID householdId) {
+        boundTheWait();
+        List<?> locked =
+                entityManager
+                        .createNativeQuery(
+                                "SELECT id FROM debt_planned_extras WHERE id = :id"
+                                        + " AND household_id = :household FOR UPDATE")
+                        .setParameter("id", plannedExtraId)
+                        .setParameter("household", householdId)
+                        .getResultList();
+        if (locked.isEmpty()) {
+            throw new NotFoundException("no such planned extra");
+        }
+        DebtPlannedExtra extra =
+                plannedExtras
+                        .findOne(householdId, plannedExtraId)
+                        .orElseThrow(() -> new NotFoundException("no such planned extra"));
+        entityManager.refresh(extra);
+        return extra;
     }
 
     /**

@@ -89,6 +89,15 @@
                         <span class="muted">{{ 'assets.noValueShort' | t }}</span>
                       }
                     </span>
+                    @if (row.metal) {
+                      <a
+                        class="btn btn-secondary btn-small"
+                        [routerLink]="['/assets', row.asset.id, 'entries']"
+                      >
+                        {{ 'assets.entries.link' | t }}
+                        <span class="visually-hidden">{{ row.asset.name }}</span>
+                      </a>
+                    }
                     @if (canWrite()) {
                       <button
                         type="button"
@@ -113,6 +122,15 @@
             </ul>
           }
         </section>
+      }
+      @if (historyShown()) {
+        <app-metal-history
+          [history]="history.hasValue() ? history.value() : null"
+          [range]="historyRange()"
+          [failure]="historyFailure()"
+          (rangeChange)="historyRange.set($event)"
+          (retry)="history.reload()"
+        />
       }
       <p class="card-note">{{ 'assets.notSpendable' | t }}</p>
     }

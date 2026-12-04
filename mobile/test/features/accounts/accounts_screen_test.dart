@@ -250,7 +250,7 @@ void main() {
     await tap(tester, 'Show 2 archived');
     await tap(tester, 'Gift Card');
     await tap(tester, 'Delete');
-    expect(find.textContaining('permanently'), findsOneWidget);
+    expect(find.textContaining('Permanently'), findsOneWidget);
     await tapVisible(tester, find.widgetWithText(OutlinedButton, 'Delete'));
 
     expect(writes(server), ['DELETE /api/accounts/acc-gift-card']);

@@ -35,6 +35,18 @@ void main() {
     return server;
   }
 
+  /// [openCheckIn] for a server the test has already set up by hand.
+  Future<void> openCheckInOn(WidgetTester tester, FixtureServer server) async {
+    final phone = TestPhone(server: server)
+      ..signedIn('owner')
+      ..now = DateTime.utc(2026, 8, 21, 12);
+    await pumpApp(tester, phone);
+    await tester.tap(find.text('More'));
+    await settle(tester);
+    await tester.tap(find.text('Check-in'));
+    await settle(tester);
+  }
+
   Future<void> tapText(WidgetTester tester, String text) =>
       tapVisible(tester, find.text(text).last);
 
@@ -62,7 +74,7 @@ void main() {
     testWidgets('a VIEWER reads the week, is told so, and is offered no start', (tester) async {
       final server = await openCheckIn(tester, state: 'viewer-not-started', who: 'viewer');
 
-      expect(find.textContaining('only an owner or a member can answer it'), findsOneWidget);
+      expect(find.textContaining('Only an owner or member can answer it'), findsOneWidget);
       expect(find.text('Start check-in'), findsNothing);
       expect(find.text('Mountain Strength Co'), findsOneWidget);
       expect(writes(server), isEmpty);
@@ -156,6 +168,67 @@ void main() {
       expect(find.text('Mark received'), findsNothing);
     });
 
+    testWidgets("Mark received offers the source's own account, read from the source (#87)", (
+      tester,
+    ) async {
+      final server = FixtureServer.load('check-in', state: 'prepaid');
+      final asked = <String>[];
+      server.incomeSource = (id) {
+        asked.add(id);
+        return (status: 200, body: _northwind(accountName: 'Everyday Checking'));
+      };
+      server.intercept = (method, uri, body) {
+        if (method != 'PUT' || !uri.path.contains('/paychecks/')) return null;
+        server.state = 'received';
+        return (status: 200, body: <String, Object?>{'sent': body});
+      };
+      await openCheckInOn(tester, server);
+
+      await tapText(tester, 'Mark received');
+      expect(asked, ['income-northwind-systems']);
+      expect(find.text('Add to Everyday Checking'), findsOneWidget);
+      expect(tester.widget<CheckboxListTile>(find.byType(CheckboxListTile)).value, isTrue);
+      await tester.tap(find.text('Add to Everyday Checking'));
+      await settle(tester);
+      await tapText(tester, 'Received');
+
+      expect(server.handBodies.last, {'receivedAmount': '2620', 'recordDeposit': false});
+    });
+
+    testWidgets('Mark received on a source with no account offers no box', (tester) async {
+      final server = FixtureServer.load('check-in', state: 'prepaid')
+        ..incomeSource = ((_) => (status: 200, body: _northwind(accountName: null)))
+        ..intercept = (method, uri, body) {
+          if (method != 'PUT' || !uri.path.contains('/paychecks/')) return null;
+          return (status: 200, body: <String, Object?>{});
+        };
+      await openCheckInOn(tester, server);
+
+      await tapText(tester, 'Mark received');
+      expect(find.byType(CheckboxListTile), findsNothing);
+      await tapText(tester, 'Received');
+
+      expect(server.handBodies.last, {'receivedAmount': '2620'});
+    });
+
+    testWidgets('an older server cannot be asked for the source: no box, same request', (
+      tester,
+    ) async {
+      final server = FixtureServer.load('check-in', state: 'prepaid');
+      server.intercept = (method, uri, body) {
+        if (method != 'PUT' || !uri.path.contains('/paychecks/')) return null;
+        server.state = 'received';
+        return (status: 200, body: <String, Object?>{});
+      };
+      await openCheckInOn(tester, server);
+
+      await tapText(tester, 'Mark received');
+      expect(find.byType(CheckboxListTile), findsNothing);
+      await tapText(tester, 'Received');
+
+      expect(server.handBodies.last, {'receivedAmount': '2620'});
+    });
+
     testWidgets('a category from the sheet, then "always file" replaces it at its version', (
       tester,
     ) async {
@@ -197,10 +270,7 @@ void main() {
       }
       // The server says the surplus would be the Visa's first payment in August, so it would carry
       // August's interest (ADR-0043); the phone words the server's figure and works nothing out.
-      expect(
-        find.textContaining(r"so it carries this month's interest of $128.70"),
-        findsOneWidget,
-      );
+      expect(find.textContaining(r'first payment this month: $128.70 interest'), findsOneWidget);
 
       await tapText(tester, 'Roll it into next week');
 
@@ -224,12 +294,12 @@ void main() {
       await tapText(tester, 'Done for the week');
 
       expect(server.state, 'stale');
-      expect(find.textContaining('Something changed while you were answering'), findsOneWidget);
+      expect(find.textContaining('Something changed, so nothing was recorded'), findsOneWidget);
       expect(find.textContaining('new rows, a rule, a bill or a goal'), findsOneWidget);
       // The first marked item's step is opened.
       expect(find.text('3 charges need a category'), findsOneWidget);
       expect(
-        find.text('This changed in the ledger after you answered. Check it and answer again.'),
+        find.text('This changed in the ledger after you answered. Check it again.'),
         findsOneWidget,
       );
 
@@ -270,10 +340,7 @@ void main() {
 
       await tapText(tester, 'Start check-in');
       expect(
-        find.text(
-          "There's an unfinished check-in for 2026-W34. Finish it or discard it before "
-          'starting this one.',
-        ),
+        find.text('A check-in for 2026-W34 is unfinished. Finish or discard it first.'),
         findsOneWidget,
       );
       await tapText(tester, 'Open it');
@@ -333,8 +400,7 @@ void main() {
       ('offline', "You're offline — this needs a connection"),
       (
         "the server's version is not confirmed",
-        'Changes are off until the server confirms it runs a version this app works with. '
-            'Refresh to check again.',
+        'Changes are off until the server confirms a compatible version. Refresh to check.',
       ),
     ]) {
       testWidgets('$why, every answer is disabled, said, and nothing is sent', (tester) async {
@@ -373,3 +439,18 @@ void main() {
     }
   });
 }
+
+/// `GET /api/income/{id}` as the server answers it: only what the phone reads is filled in.
+Map<String, Object?> _northwind({required String? accountName}) => {
+  'id': 'income-northwind-systems',
+  'name': 'Northwind Systems',
+  'amount': '2620.0000',
+  'currency': 'USD',
+  'schedule': {'kind': 'MONTHLY', 'dayOfMonth': 20},
+  'accountName': accountName,
+  'sourceOfTruth': 'MANUAL',
+  'active': true,
+  'dates': <String>[],
+  'expectedForPeriod': '2620.0000',
+  'version': 1,
+};

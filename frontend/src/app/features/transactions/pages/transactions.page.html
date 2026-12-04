@@ -39,6 +39,12 @@
                 {{ 'transfers.move' | t }}
               </button>
             }
+            @if (hasOpenCard()) {
+              <!-- One account's money into one to five cards: still a transfer, never spending. -->
+              <button type="button" class="btn btn-secondary" (click)="openPayCards()">
+                {{ 'cardPay.action' | t }}
+              </button>
+            }
             <a class="btn btn-secondary" routerLink="/import">
               {{ 'transactions.importStatement' | t }}
             </a>
@@ -48,6 +54,7 @@
 
       <div class="stack">
         <app-error-alert [error]="actionError()" [subject]="actionErrorSubject()" />
+        <app-card-payment-notice [lines]="cardNotice()" />
         @if (notice(); as said) {
           <div class="alert alert-success" role="status">
             <p>{{ said | t }}</p>
@@ -268,6 +275,10 @@
     (submitted)="submitTransfer($event)"
     (closed)="closeTransferDialog()"
   />
+}
+
+@if (payingCards()) {
+  <app-pay-a-card-sheet (paid)="cardsPaid($event)" (closed)="closePayCards()" />
 }
 
 @if (pairTarget(); as row) {

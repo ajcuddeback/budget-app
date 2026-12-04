@@ -5,6 +5,8 @@ import com.budgetowl.common.Money;
 import com.budgetowl.household.domain.Household;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -74,6 +76,10 @@ public class PayoffPlanSnapshot implements HouseholdOwned {
     @Column(name = "total_interest", updatable = false)
     private BigDecimal totalInterest;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "cause", nullable = false, updatable = false)
+    private Cause cause = Cause.PLAN;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -99,6 +105,36 @@ public class PayoffPlanSnapshot implements HouseholdOwned {
             Money monthlyAmount,
             YearMonth debtFreeMonth,
             Money totalInterest) {
+        return of(
+                household,
+                takenAt,
+                strategy,
+                monthlyAmount,
+                debtFreeMonth,
+                totalInterest,
+                Cause.PLAN);
+    }
+
+    /**
+     * Why a snapshot was written.
+     *
+     * <p>{@link #PLAN}: the household changed its strategy, extra or order. {@link #PLANNED_EXTRA}:
+     * it added, changed or removed a planned extra (ADR-0057), which moves the projection and not
+     * the plan itself, so the plan's history neither starts from it nor marks it.
+     */
+    public enum Cause {
+        PLAN,
+        PLANNED_EXTRA
+    }
+
+    public static PayoffPlanSnapshot of(
+            Household household,
+            Instant takenAt,
+            String strategy,
+            Money monthlyAmount,
+            YearMonth debtFreeMonth,
+            Money totalInterest,
+            Cause cause) {
         Objects.requireNonNull(household, "household");
         Objects.requireNonNull(monthlyAmount, "monthlyAmount");
         if ((debtFreeMonth == null) != (totalInterest == null)) {
@@ -113,6 +149,7 @@ public class PayoffPlanSnapshot implements HouseholdOwned {
         snapshot.currency = monthlyAmount.currency().getCurrencyCode();
         snapshot.debtFreeMonth = debtFreeMonth == null ? null : debtFreeMonth.atDay(1);
         snapshot.totalInterest = totalInterest == null ? null : totalInterest.amount();
+        snapshot.cause = Objects.requireNonNull(cause, "cause");
         return snapshot;
     }
 
@@ -147,6 +184,10 @@ public class PayoffPlanSnapshot implements HouseholdOwned {
 
     public Optional<BigDecimal> totalInterest() {
         return Optional.ofNullable(totalInterest);
+    }
+
+    public Cause cause() {
+        return cause;
     }
 
     public Instant createdAt() {

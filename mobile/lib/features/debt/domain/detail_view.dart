@@ -18,7 +18,8 @@ final class TermCell {
   final String? missingKey;
 }
 
-/// The eight cells, in the web's order. The count above them is derived from these.
+/// The seven cells, in the web's order (the payoff month is in the header and Overview). The count
+/// above them is derived from these.
 List<TermCell> termsOf(Debt debt, Formats f) {
   String money(String? wire) => wire == null ? '' : f.money(wire, debt.currency);
   String noHorizon() =>
@@ -56,12 +57,6 @@ List<TermCell> termsOf(Debt debt, Formats f) {
       source: debt.monthsLeft == null ? null : debt.horizonSource,
       missingKey: debt.monthsLeft == null ? noHorizon() : null,
     ),
-    TermCell(
-      labelKey: 'debt.term.payoffMonth',
-      value: debt.payoffMonth == null ? '' : f.month(debt.payoffMonth),
-      source: debt.payoffMonth == null ? null : debt.horizonSource,
-      missingKey: debt.payoffMonth == null ? noHorizon() : null,
-    ),
     // Always derived: a sum over the projection. Its own words when there is none — "never, at
     // this payment" answers when, and this cell asks how much.
     TermCell(
@@ -77,7 +72,7 @@ List<TermCell> termsOf(Debt debt, Formats f) {
   ];
 }
 
-/// "4 entered · 3 solved.", counted from the cells rather than asserted.
+/// "4 entered · 2 solved.", counted from the cells rather than asserted.
 Said termCountOf(List<TermCell> cells, Formats f) => Said('debt.terms.count', {
   'entered': f.count(cells.where((c) => c.source == TermSource.entered).length),
   'solved': f.count(cells.where((c) => c.source == TermSource.solved).length),
@@ -139,6 +134,20 @@ Said historyCountOf(List<DebtPayment> payments, Formats f) => Said('debt.history
   'logged': f.count(payments.where((p) => p.provenance == 'USER_LOGGED').length),
   'corrections': f.count(payments.where((p) => p.provenance == 'STATEMENT_CORRECTION').length),
 });
+
+/// The header's summary: *"$6,180.00 owed · Gone by May 2052"*, or what stands in for the month
+/// when the debt never clears, or just the balance owed. The debt's own date, not the plan's.
+Said summaryOf(Debt debt, Formats f) {
+  final amount = f.money(debt.balance, debt.currency);
+  final own = debt.payoffMonth;
+  if (own != null) return Said('debt.detail.summary', {'amount': amount, 'month': f.month(own)});
+  return debt.projectionReason == 'never-clears'
+      ? Said('debt.detail.summaryNever', {
+          'amount': amount,
+          'reason': f.message(const Said('debt.term.neverClears')),
+        })
+      : Said('debt.detail.summaryOwed', {'amount': amount});
+}
 
 /// *"Gone by May 2052 on its own payment · April 2035 in your plan (roll-over from Dec 2030)"*.
 /// Null when the debt is not in the plan or both dates are the same month.

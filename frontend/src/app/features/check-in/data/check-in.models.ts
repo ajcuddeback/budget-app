@@ -70,6 +70,8 @@ export interface Answer {
   byRule: boolean;
   answeredBy: Person | null;
   version: number;
+  /** The account a debt or goal surplus comes out of (#88, #89). Absent from an older server. */
+  accountId?: string | null;
 }
 
 export interface DebtPrompt {
@@ -202,6 +204,22 @@ export interface Streak {
   debtFreeTo: string | null;
 }
 
+/**
+ * A card whose payment is due about now and has not been paid (#66): the Bills step's *"Did you pay
+ * Amex?"*. A question to pay, never one the week waits on, and **not part of the week's basis**:
+ * nothing about it is stored, so *Not yet* is this page's own.
+ */
+export interface CardDue {
+  accountId: string;
+  name: string;
+  /** `YYYY-MM-DD`. */
+  dueDate: string;
+  owed: Money;
+  /** The minimum in force, or `null` for a card with none known. */
+  minimumPayment: Money | null;
+  currency: string;
+}
+
 /** One shown step. The fields a step does not use are `null`. */
 export interface Step {
   step: StepName;
@@ -214,6 +232,8 @@ export interface Step {
   more: number | null;
   weekSpending: Money | null;
   bills: OccurrenceLine[] | null;
+  /** The Bills step only, and absent from a server a release behind. */
+  cardsDue?: CardDue[] | null;
   stillToPay: Money | null;
   billChoices: BillChoice[] | null;
   figures: Figures | null;
@@ -298,8 +318,8 @@ export type AnswerBody =
       recordDebtPayment: boolean;
       version?: number;
     }
-  | { choice: 'DEBT'; debtId: string; amount: string; version?: number }
-  | { choice: 'GOAL'; goalId: string; amount: string; version?: number }
+  | { choice: 'DEBT'; debtId: string; amount: string; accountId?: string; version?: number }
+  | { choice: 'GOAL'; goalId: string; amount: string; accountId?: string; version?: number }
   | { choice: 'ROLL_OVER'; amount: string; version?: number };
 
 export interface PayeeRule {

@@ -9,6 +9,7 @@ import com.budgetowl.common.Money;
 import com.budgetowl.common.NotFoundException;
 import com.budgetowl.debt.domain.Debt;
 import com.budgetowl.debt.domain.DebtPayment;
+import com.budgetowl.debt.domain.DebtPlannedExtra;
 import com.budgetowl.debt.domain.PaymentProvenance;
 import com.budgetowl.debt.persistence.DebtPaymentRepository;
 import com.budgetowl.debt.persistence.DebtRepository;
@@ -16,12 +17,17 @@ import com.budgetowl.debt.persistence.MonthInterestRow;
 import com.budgetowl.household.domain.Household;
 import com.budgetowl.household.domain.HouseholdMember;
 import com.budgetowl.household.service.MembershipService;
+import com.budgetowl.payee.service.PayeeService;
+import com.budgetowl.transaction.service.PlannedSpending;
+import com.budgetowl.transaction.service.TransactionService;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Currency;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -36,12 +42,15 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * The payments recorded against a debt — the audit trail its balance is derived from.
  *
- * <p><b>A payment is a plan record, not a transaction</b> (ADR-0035). Logging one writes no ledger
- * row and moves no account balance; it carries a nullable {@code transactionId} naming the real
- * movement when the household knows it, and that link is evidence rather than authority. A
- * household that logs a payment and records no transaction has a correct debt balance and an
- * account balance that is too high — the same gap bills have, for the same reason, and it is
- * visible rather than hidden.
+ * <p><b>A payment is a plan record that can record its own transaction</b> (ADR-0035, amended by
+ * ADR-0045). Logging one writes no ledger row and moves no account balance <em>unless the person
+ * names the account it was paid from and asks for it to be recorded</em> ({@code
+ * recordTransaction}, #88): then the same save writes the money-out transaction in that account,
+ * flagged as the payment's own, exactly as a bill's "Paid from" does. Without it — an older client,
+ * or a person who imports statements — the payment carries only a nullable {@code transactionId}
+ * naming the real movement when the household knows it, and that link is evidence rather than
+ * authority. A transaction the payment recorded is deleted with it; one it was merely linked to
+ * never is.
  *
  * <p>Five rules are specific to this service:
  *
@@ -83,6 +92,8 @@ public class DebtPaymentService {
     private final DebtBalanceService balances;
     private final DebtLinks links;
     private final DebtLocks locks;
+    private final TransactionService transactions;
+    private final PayeeService payees;
 
     public DebtPaymentService(
             MembershipService memberships,
@@ -90,13 +101,17 @@ public class DebtPaymentService {
             DebtPaymentRepository payments,
             DebtBalanceService balances,
             DebtLinks links,
-            DebtLocks locks) {
+            DebtLocks locks,
+            TransactionService transactions,
+            PayeeService payees) {
         this.memberships = memberships;
         this.debts = debts;
         this.payments = payments;
         this.balances = balances;
         this.links = links;
         this.locks = locks;
+        this.transactions = transactions;
+        this.payees = payees;
     }
 
     /**
@@ -116,8 +131,9 @@ public class DebtPaymentService {
         Page<DebtPayment> found =
                 payments.findForDebt(household.id(), debt.id(), pageable(page, size));
         List<DebtPaymentView> views = new ArrayList<>(found.getNumberOfElements());
+        Map<UUID, String> sources = sourceNames(household.id(), found.getContent());
         for (DebtPayment payment : found.getContent()) {
-            views.add(view(payment, debt.currency()));
+            views.add(view(payment, debt.currency(), sources));
         }
         return new DebtPaymentView.Page(
                 List.copyOf(views),
@@ -160,27 +176,44 @@ public class DebtPaymentService {
             UUID actorId, UUID debtId, NewDebtPayment requested, Currency expected) {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
         Household household = membership.household();
+        if (Boolean.TRUE.equals(requested.recordTransaction())
+                && requested.paidFromAccountId() != null) {
+            // The documented order: accounts, then debts, then bills. The account is taken before
+            // the debt, so a card payment (which holds the card first) and this queue, not
+            // deadlock.
+            links.lockAccount(requested.paidFromAccountId(), household.id());
+        }
         Debt debt = lock(debtId, household.id());
         if (expected != null && !expected.equals(debt.currency())) {
             throw new IllegalArgumentException("the amount is not in the debt's currency");
         }
         requireNotSettled(debt);
+        boolean record = Boolean.TRUE.equals(requested.recordTransaction());
+        if (record) {
+            requireRecordable(requested);
+        }
 
         requireRoomForAPayment(payments, household.id(), debt.id());
 
         Currency currency = debt.currency();
         Money amount =
                 AmountText.parse(requested.amount(), currency, AmountText.Sign.POSITIVE, "amount");
+        LocalDate paidDate = requireNotInTheFuture(requested.paidDate(), "paidDate");
         if (expected != null && requested.billOccurrenceId() != null) {
-            OwnPayments.BillSplit split = balances.factsFor(debt).own().split();
+            // What the bill carries is the debt's terms in the month the payment is dated in
+            // (ADR-0056), and the bill's amount on the day.
+            OwnPayments own = balances.factsFor(debt).monthly().ownIn(YearMonth.from(paidDate));
+            OwnPayments.BillSplit split = own.split();
             if (split != null) {
+                if (own.billAmountOn() != null) {
+                    split = split.withBillAmount(own.billAmountOn().apply(paidDate));
+                }
                 amount = split.towardTheLoanOf(amount);
                 if (!amount.isPositive()) {
                     return null;
                 }
             }
         }
-        LocalDate paidDate = requireNotInTheFuture(requested.paidDate(), "paidDate");
 
         DebtPayment payment = draft(debt, paidDate, amount, PaymentProvenance.USER_LOGGED).row();
         payment.annotate(requested.note());
@@ -193,21 +226,49 @@ public class DebtPaymentService {
         }
         if (requested.paidFromAccountId() != null) {
             // Resolved through the household like every other id in the body, so another
-            // household's account is a 404 rather than a constraint violation. Nothing is written
-            // to the account itself (ADR-0035).
+            // household's account is a 404 rather than a constraint violation.
             payment.paidFrom(
                     links.requireAccount(requested.paidFromAccountId(), household.id()).id());
+        }
+        if (record) {
+            recordSpending(household, debt, payment);
+        }
+        if (requested.plannedExtraPart() != null && requested.plannedExtraId() == null) {
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "a planned extra part needs the planned extra it counts toward",
+                    Map.of("field", "plannedExtraId"));
+        }
+        if (requested.plannedExtraId() != null) {
+            // Under the debt's lock, taken above, and the planned extra's: the sum of the parts
+            // linked to one row is checked against its amount while nobody else can link to it.
+            DebtPlannedExtra extra =
+                    locks.lockPlannedExtra(requested.plannedExtraId(), household.id());
+            Money part =
+                    requireLinkable(
+                            household,
+                            debt,
+                            extra,
+                            Money.of(payment.amount(), currency),
+                            payment.paidDate(),
+                            requested.plannedExtraPart(),
+                            Money.of(
+                                    othersLinkedTo(extra.id(), household.id(), new UUID(0L, 0L)),
+                                    currency));
+            payment.fulfils(extra.id(), part);
         }
 
         DebtPayment saved = save(payment);
         settleOrReopen(debt);
         log.info(
-                "debt payment logged householdId={} debtId={} paymentId={} byUserId={} linked={}",
+                "debt payment logged householdId={} debtId={} paymentId={} byUserId={} linked={}"
+                        + " recorded={}",
                 household.id(),
                 debtId,
                 saved.id(),
                 actorId,
-                saved.transactionId().isPresent());
+                saved.transactionId().isPresent(),
+                saved.recordedTransaction());
         return view(saved, currency);
     }
 
@@ -229,16 +290,38 @@ public class DebtPaymentService {
      */
     @Transactional
     public DebtPaymentView logFromCheckIn(UUID actorId, UUID debtId, Money amount) {
+        return logFromCheckIn(actorId, debtId, amount, null);
+    }
+
+    /**
+     * The same, <b>paid from an account</b> (#88): with {@code paidFromAccountId} the surplus is
+     * also recorded as money leaving that account, in the same database transaction. The account is
+     * the one the person named when answering, re-read through the household and under its row lock
+     * here, never trusted because the answer once held it.
+     *
+     * @param paidFromAccountId the account the surplus comes from, or null for the payment alone
+     */
+    @Transactional
+    public DebtPaymentView logFromCheckIn(
+            UUID actorId, UUID debtId, Money amount, UUID paidFromAccountId) {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
         Household household = membership.household();
+        if (paidFromAccountId != null) {
+            links.lockAccount(paidFromAccountId, household.id());
+        }
         Debt debt = lock(debtId, household.id());
         requireNotSettled(debt);
         requireRoomForAPayment(payments, household.id(), debt.id());
         if (!amount.currency().equals(debt.currency()) || !amount.isPositive()) {
             throw new IllegalArgumentException("a check-in pays a positive amount in the debt's");
         }
-        DebtPayment saved =
-                save(draft(debt, balances.today(), amount, PaymentProvenance.CHECK_IN).row());
+        DebtPayment drafted =
+                draft(debt, balances.today(), amount, PaymentProvenance.CHECK_IN).row();
+        if (paidFromAccountId != null) {
+            drafted.paidFrom(links.requireAccount(paidFromAccountId, household.id()).id());
+            recordSpending(household, debt, drafted);
+        }
+        DebtPayment saved = save(drafted);
         settleOrReopen(debt);
         log.info(
                 "debt payment recorded from a check-in householdId={} debtId={} paymentId={}"
@@ -271,6 +354,17 @@ public class DebtPaymentService {
     }
 
     /**
+     * Locks the account a check-in's surplus will be recorded from, <b>before</b> any debt is
+     * locked: the order is accounts, then debts, then bills (CardPaymentEffects).
+     *
+     * @throws NotFoundException if the account is not this household's
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void lockAccountFirst(UUID actorId, UUID accountId) {
+        links.lockAccount(accountId, memberships.requireWriteAccess(actorId).household().id());
+    }
+
+    /**
      * What completed check-ins recorded against base-currency debts in a month: the term next
      * week's figure takes off {@code free(M)} (decision 1). A {@code VIEWER} may read it.
      */
@@ -278,7 +372,7 @@ public class DebtPaymentService {
     public Money checkInPaymentsIn(UUID actorId, YearMonth period) {
         Household household = memberships.requireMembership(actorId).household();
         Currency base = household.baseCurrency();
-        java.math.BigDecimal total =
+        BigDecimal total =
                 payments.checkInPaymentsBetween(
                         household.id(),
                         base.getCurrencyCode(),
@@ -308,9 +402,54 @@ public class DebtPaymentService {
         Household household = membership.household();
         Debt debt = lock(debtId, household.id());
         DebtPayment payment = requirePayment(household.id(), debt.id(), paymentId);
+        requireNotFromACardPayment(payment);
         Currency currency = debt.currency();
 
         requireCurrentVersion(payment.version(), changes.version());
+        // A transaction the payment recorded, or is now one half of a transfer, is not repointed
+        // from here: it is the payment's own, and moving it would leave the old account debited.
+        requireRecordedLinkUntouched(payment, changes);
+        boolean owns = ownsTransaction(household.id(), payment);
+
+        // The planned extra link is decided first and written last (ADR-0057). Deciding it needs a
+        // query, and a query flushes whatever this method has changed so far: with the amount
+        // lowered below a part still recorded, the flush would meet the table's check and answer
+        // 500 rather than 422. So the old link is released before anything moves, and the one the
+        // payment ends with is set after everything has.
+        UUID linkedTo = linkAfter(changes, payment);
+        // A client that predates planned extras does not mention the link, and an edit of the date
+        // or the amount must keep working for it: the link follows the payment where it can (the
+        // part is capped at a lowered amount) and is dropped where it cannot (the payment moved
+        // to another month). Only a client that sets the link is refused.
+        boolean linkMentioned =
+                !(changes.plannedExtraId() instanceof Change.Unchanged<UUID>)
+                        || !(changes.plannedExtraPart() instanceof Change.Unchanged<String>);
+        DebtPlannedExtra extra = null;
+        BigDecimal othersLinked = BigDecimal.ZERO;
+        if (linkedTo != null) {
+            extra = locks.lockPlannedExtra(linkedTo, household.id());
+            if (!linkMentioned
+                    && changes.paidDate() != null
+                    && !extra.month().equals(YearMonth.from(changes.paidDate()))) {
+                extra = null;
+                linkedTo = null;
+            } else {
+                othersLinked = othersLinkedTo(linkedTo, household.id(), payment.id());
+            }
+        }
+        String partText = partAfter(changes, payment, linkedTo);
+        if (!linkMentioned && linkedTo != null && changes.amount() != null) {
+            Money lowered =
+                    AmountText.parse(
+                            changes.amount(), currency, AmountText.Sign.POSITIVE, "amount");
+            if (payment.plannedExtraPart().isPresent()
+                    && payment.plannedExtraPart().get().compareTo(lowered.amount()) > 0) {
+                partText = lowered.amount().toPlainString();
+            }
+        }
+        if (payment.plannedExtraId().isPresent()) {
+            payment.fulfils(null, null);
+        }
 
         if (changes.paidDate() != null) {
             LocalDate moved = requireNotInTheFuture(changes.paidDate(), "paidDate");
@@ -355,6 +494,29 @@ public class DebtPaymentService {
             case Change.Cleared<String> ignored -> payment.annotate(null);
             case Change.SetTo<String> written -> payment.annotate(written.value());
         }
+        if (owns && (changes.amount() != null || changes.paidDate() != null)) {
+            // The spending follows the payment's amount and date, unless the bank has had its say.
+            transactions.amendRecordedConservatively(
+                    household.id(),
+                    payment.transactionId().orElseThrow(),
+                    payment.paidDate(),
+                    Money.of(payment.amount(), currency).negated(),
+                    payees.getOrCreate(household, debt.name()).id(),
+                    ErrorCode.DEBT_PAYMENT_TRANSACTION_LINKED);
+        }
+
+        if (extra != null) {
+            payment.fulfils(
+                    extra.id(),
+                    requireLinkable(
+                            household,
+                            debt,
+                            extra,
+                            Money.of(payment.amount(), currency),
+                            payment.paidDate(),
+                            partText,
+                            Money.of(othersLinked, currency)));
+        }
 
         DebtPayment saved = save(payment);
         settleOrReopen(debt);
@@ -370,8 +532,9 @@ public class DebtPaymentService {
     /**
      * Removes a payment.
      *
-     * <p>The balance moves back, because it was derived from this row and no other. Nothing in the
-     * ledger is touched: a payment that named a transaction was pointing at it, not owning it.
+     * <p>The balance moves back, because it was derived from this row and no other. A transaction
+     * the payment <b>recorded</b> (#88) is deleted with it; one it merely named was pointed at, not
+     * owned, and is left alone.
      *
      * <p><b>Deleting the payment that carried a month's interest un-books that month</b>
      * (ADR-0043). The other payments in it keep their stored principal-only splits — history is not
@@ -384,13 +547,129 @@ public class DebtPaymentService {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
         UUID householdId = membership.household().id();
         Debt debt = lock(debtId, householdId);
-        payments.delete(requirePayment(householdId, debt.id(), paymentId));
+        DebtPayment payment = requirePayment(householdId, debt.id(), paymentId);
+        requireNotFromACardPayment(payment);
+        boolean owns = ownsTransaction(householdId, payment);
+        UUID recorded = payment.transactionId().orElse(null);
+        payments.delete(payment);
         settleOrReopen(debt);
+        if (owns) {
+            // Undoing the payment takes back the spending it wrote, unless the bank has had its
+            // say since (reconciled, or taken over by an import's Same one: 409, as an edit is);
+            // never one it was merely linked to, and never one that is now half of a transfer.
+            transactions.deleteRecordedUnlessSettled(
+                    householdId, recorded, ErrorCode.DEBT_PAYMENT_TRANSACTION_LINKED);
+        }
         log.info(
-                "debt payment deleted householdId={} debtId={} paymentId={} byUserId={}",
+                "debt payment deleted householdId={} debtId={} paymentId={} byUserId={}"
+                        + " deletedRecordedTransaction={}",
                 householdId,
                 debtId,
                 paymentId,
+                actorId,
+                owns);
+    }
+
+    /**
+     * What a card payment did for a debt: the payment it logged, or why it logged none.
+     *
+     * @param paymentId the debt payment, or null
+     * @param notUpdated why the debt refused the payment, or null: the card payment is recorded all
+     *     the same, and the person is told the plan was not updated
+     */
+    public record CardPaymentOutcome(UUID paymentId, String notUpdated) {
+
+        @Override
+        public String toString() {
+            return "CardPaymentOutcome[paymentId=" + paymentId + ", notUpdated=" + notUpdated + "]";
+        }
+    }
+
+    /**
+     * Logs the payment a card payment makes on a manually tracked debt linked to the card, in the
+     * card payment's own database transaction (ADR-0058): the same split and the same
+     * settle-or-reopen as {@link #log}, and linked to the transfer so that undoing it is the only
+     * way to change it.
+     *
+     * <p><b>A refusal here must not undo the card payment</b>, so the refusals this method knows of
+     * are answered, not thrown: an exception crossing a transactional proxy would mark the whole
+     * transaction rollback-only. The debt is locked without the exception-throwing lock, the rules
+     * are the ones {@link #log} applies and are caught where they are raised, and the answer is a
+     * reason string. A database failure is not caught and does roll the card payment back. A debt
+     * that is not a candidate (its balance comes from the card, it is archived, it is paid off, or
+     * it is not this household's) is not a refusal and gets no payment and no reason.
+     *
+     * <p>Locks the debt after the card, as the card → debt → bill order requires.
+     *
+     * @param amount the card payment's amount, in the card's currency
+     * @param paidFromAccountId the account the card was paid from
+     * @return null when the debt is not a candidate
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public CardPaymentOutcome logFromCardPayment(
+            UUID actorId,
+            UUID debtId,
+            Money amount,
+            LocalDate paidDate,
+            UUID transferGroupId,
+            UUID paidFromAccountId) {
+        HouseholdMember membership = memberships.requireWriteAccess(actorId);
+        UUID householdId = membership.household().id();
+        locks.lockInOrder(householdId, List.of(debtId));
+        Debt debt = debts.findByIdAndHouseholdId(debtId, householdId).orElse(null);
+        if (debt == null || debt.isBalanceFromAccount() || debt.isArchived() || debt.isPaidOff()) {
+            return null;
+        }
+        if (!amount.currency().equals(debt.currency())) {
+            return new CardPaymentOutcome(null, "currency-mismatch");
+        }
+        try {
+            requireRoomForAPayment(payments, householdId, debt.id());
+            LocalDate date = requireNotInTheFuture(paidDate, "paidDate");
+            DebtPayment payment = draft(debt, date, amount, PaymentProvenance.USER_LOGGED).row();
+            payment.loggedByCardPayment(transferGroupId);
+            payment.paidFrom(paidFromAccountId);
+            DebtPayment saved = save(payment);
+            settleOrReopen(debt);
+            log.info(
+                    "debt payment logged by a card payment householdId={} debtId={} paymentId={}"
+                            + " transferGroupId={} byUserId={}",
+                    householdId,
+                    debt.id(),
+                    saved.id(),
+                    transferGroupId,
+                    actorId);
+            return new CardPaymentOutcome(saved.id(), null);
+        } catch (ConflictException refused) {
+            return new CardPaymentOutcome(null, refused.errorCode().code());
+        } catch (InvalidRequestException refused) {
+            return new CardPaymentOutcome(null, "invalid-date");
+        }
+    }
+
+    /**
+     * Undo: removes the payment a card payment logged, if it logged one, and keeps the debt's
+     * paid-off flag in step. Idempotent. Takes the debt's lock after the card's, which the caller
+     * holds.
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void undoCardPayment(UUID actorId, UUID transferGroupId) {
+        HouseholdMember membership = memberships.requireWriteAccess(actorId);
+        UUID householdId = membership.household().id();
+        UUID debtId =
+                payments.findDebtIdLoggedByCardPayment(householdId, transferGroupId).orElse(null);
+        if (debtId == null) {
+            return;
+        }
+        locks.lockInOrder(householdId, List.of(debtId));
+        payments.deleteLoggedByCardPayment(householdId, debtId, transferGroupId);
+        debts.findByIdAndHouseholdId(debtId, householdId).ifPresent(this::settleOrReopen);
+        log.info(
+                "debt payment removed with its card payment householdId={} debtId={}"
+                        + " transferGroupId={} byUserId={}",
+                householdId,
+                debtId,
+                transferGroupId,
                 actorId);
     }
 
@@ -485,7 +764,8 @@ public class DebtPaymentService {
                         debt.id(),
                         paidDate,
                         balanceBefore,
-                        facts.apr(),
+                        // The rate of the month the payment is dated in (ADR-0056).
+                        facts.monthly().aprIn(YearMonth.from(paidDate)),
                         rowsIn(debt.householdId(), debt.id(), YearMonth.from(paidDate)),
                         null,
                         balances.solver());
@@ -493,6 +773,77 @@ public class DebtPaymentService {
                 DebtPayment.of(
                         debt, paidDate, amount, decision.interest(), balanceBefore, provenance),
                 decision);
+    }
+
+    /**
+     * Refuses a {@code recordTransaction} that has nothing to record it against, or that would
+     * count the movement twice.
+     */
+    private static void requireRecordable(NewDebtPayment requested) {
+        if (requested.paidFromAccountId() == null) {
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "recording the payment needs the account it was paid from",
+                    Map.of("field", "paidFromAccountId", "reason", "needs-paid-from"));
+        }
+        if (requested.transactionId() != null || requested.billOccurrenceId() != null) {
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "a payment that names its transaction or its bill records nothing more",
+                    Map.of("field", "recordTransaction", "reason", "one-or-the-other"));
+        }
+    }
+
+    /**
+     * Writes the money-out transaction for a payment, in the account it names, paid to the debt by
+     * name and filed under the category of the bill that pays the debt, when it has one (a debt has
+     * no category of its own). The account is re-read through the household under its row lock.
+     * Links it and flags it as the payment's own.
+     */
+    private void recordSpending(Household household, Debt debt, DebtPayment payment) {
+        UUID transactionId =
+                transactions
+                        .recordSpendingLocked(
+                                household,
+                                new PlannedSpending(
+                                        payment.paidFromAccountId().orElseThrow(),
+                                        payment.paidDate(),
+                                        Money.of(payment.amount(), debt.currency()),
+                                        payees.getOrCreate(household, debt.name()).id(),
+                                        links.categoryOf(debt)),
+                                "paidFromAccountId")
+                        .id();
+        payment.recordedWith(transactionId);
+    }
+
+    /** Whether the payment still owns the transaction it recorded: not half of a transfer. */
+    private boolean ownsTransaction(UUID householdId, DebtPayment payment) {
+        return payment.recordedTransaction()
+                && !transactions.isTransferHalf(householdId, payment.transactionId().orElseThrow());
+    }
+
+    /**
+     * A recorded payment's link and account are not edited from the payment: the spending is in the
+     * account it names, and re-pointing either would leave it there, or unlink a row the payment
+     * would still delete.
+     */
+    private static void requireRecordedLinkUntouched(DebtPayment payment, PaymentChanges changes) {
+        if (!payment.recordedTransaction()) {
+            return;
+        }
+        boolean linkTouched = !(changes.transactionId() instanceof Change.Unchanged<UUID>);
+        boolean accountTouched =
+                switch (changes.paidFromAccountId()) {
+                    case Change.Unchanged<UUID> ignored -> false;
+                    case Change.Cleared<UUID> ignored -> true;
+                    case Change.SetTo<UUID> to ->
+                            !to.value().equals(payment.paidFromAccountId().orElse(null));
+                };
+        if (linkTouched || accountTouched) {
+            throw new ConflictException(
+                    ErrorCode.DEBT_PAYMENT_TRANSACTION_LINKED,
+                    "this payment recorded its transaction; delete the payment to change it");
+        }
     }
 
     /** A drafted row and the interest decision it was built from. */
@@ -545,12 +896,21 @@ public class DebtPaymentService {
      */
     private UUID link(UUID transactionId, UUID householdId, UUID paymentId) {
         UUID resolved = links.requireTransaction(transactionId, householdId);
+        if (recordedBySomeone(householdId, resolved)) {
+            throw new ConflictException(
+                    ErrorCode.TRANSACTION_RECORDED_BY_DEBT_PAYMENT,
+                    "a debt payment recorded this transaction");
+        }
         UUID except = paymentId == null ? new UUID(0L, 0L) : paymentId;
         if (payments.countOtherPaymentsSettledBy(householdId, resolved, except) > 0) {
             throw new ConflictException(
                     ErrorCode.CONFLICT, "this transaction already settles a debt payment");
         }
         return resolved;
+    }
+
+    private boolean recordedBySomeone(UUID householdId, UUID transactionId) {
+        return payments.existsRecordedBy(householdId, transactionId);
     }
 
     /**
@@ -579,7 +939,22 @@ public class DebtPaymentService {
         }
     }
 
-    private static DebtPaymentView view(DebtPayment payment, Currency currency) {
+    private DebtPaymentView view(DebtPayment payment, Currency currency) {
+        return view(payment, currency, sourceNames(payment.householdId(), List.of(payment)));
+    }
+
+    private static DebtPaymentView view(
+            DebtPayment payment, Currency currency, Map<UUID, String> sourceNames) {
+        DebtPaymentView.FromCard fromCard =
+                payment.cardPaymentTransferGroupId()
+                        .map(
+                                group ->
+                                        new DebtPaymentView.FromCard(
+                                                group,
+                                                payment.paidFromAccountId()
+                                                        .map(sourceNames::get)
+                                                        .orElse(null)))
+                        .orElse(null);
         return new DebtPaymentView(
                 payment.id(),
                 payment.debtId(),
@@ -593,7 +968,32 @@ public class DebtPaymentService {
                 payment.billOccurrenceId().orElse(null),
                 payment.paidFromAccountId().orElse(null),
                 payment.note().orElse(null),
-                payment.version());
+                payment.plannedExtraId().orElse(null),
+                payment.plannedExtraPart().map(part -> Money.of(part, currency)).orElse(null),
+                payment.version(),
+                fromCard,
+                payment.recordedTransaction());
+    }
+
+    /** The names of the accounts card payments paid from, for the payments they logged. */
+    private Map<UUID, String> sourceNames(UUID householdId, Collection<DebtPayment> rows) {
+        List<UUID> ids = new ArrayList<>();
+        for (DebtPayment row : rows) {
+            if (row.cardPaymentTransferGroupId().isPresent()
+                    && row.paidFromAccountId().isPresent()) {
+                ids.add(row.paidFromAccountId().get());
+            }
+        }
+        return links.accountNames(householdId, ids);
+    }
+
+    /** Such a payment is the card payment's, and is undone with it (ADR-0058). */
+    private static void requireNotFromACardPayment(DebtPayment payment) {
+        if (payment.cardPaymentTransferGroupId().isPresent()) {
+            throw new ConflictException(
+                    ErrorCode.DEBT_PAYMENT_FROM_CARD,
+                    "this payment was logged by a card payment; undo that payment instead");
+        }
     }
 
     private static Pageable pageable(int page, int size) {
@@ -674,6 +1074,113 @@ public class DebtPaymentService {
             }
             throw violation;
         }
+    }
+
+    /**
+     * The planned extra a corrected payment ends up fulfilling, or null for none: its own when the
+     * request does not mention the link, the one it names, or none when it clears the link or its
+     * part (a part with no row, and a row with no part, are not a link).
+     */
+    private static UUID linkAfter(PaymentChanges changes, DebtPayment payment) {
+        UUID current = payment.plannedExtraId().orElse(null);
+        UUID wanted =
+                switch (changes.plannedExtraId()) {
+                    case Change.Unchanged<UUID> ignored -> current;
+                    case Change.Cleared<UUID> ignored -> null;
+                    case Change.SetTo<UUID> set -> set.value();
+                };
+        if (changes.plannedExtraPart() instanceof Change.SetTo<String> && wanted == null) {
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "a planned extra part needs the planned extra it counts toward",
+                    Map.of("field", "plannedExtraId"));
+        }
+        if (changes.plannedExtraPart() instanceof Change.Cleared<String>
+                && changes.plannedExtraId() instanceof Change.Unchanged<UUID>) {
+            return null;
+        }
+        return wanted;
+    }
+
+    /**
+     * The part to link: the one the request names; else the payment's own, while it still fulfils
+     * the same row; else null, which {@link #requireLinkable} reads as what is left of the row.
+     */
+    private static String partAfter(PaymentChanges changes, DebtPayment payment, UUID linkedTo) {
+        if (changes.plannedExtraPart() instanceof Change.SetTo<String> set) {
+            return set.value();
+        }
+        boolean sameRow =
+                linkedTo != null && linkedTo.equals(payment.plannedExtraId().orElse(null));
+        if (sameRow && !(changes.plannedExtraPart() instanceof Change.Cleared<String>)) {
+            return payment.plannedExtraPart().map(BigDecimal::toPlainString).orElse(null);
+        }
+        return null;
+    }
+
+    /**
+     * The part of a payment that fulfils {@code extra}, or the refusal (ADR-0057).
+     *
+     * <p>Refused with {@code 422 planned-extra-link-invalid} when the payment's month is not the
+     * row's, when the row names a different debt, when a Let-the-plan-decide row (base currency)
+     * meets a debt in another currency, when the part is more than the payment, and when the parts
+     * linked to the row would sum above its amount. Called with the row locked, so the sum is
+     * checked while nobody can add to it.
+     *
+     * @param part the part as the caller wrote it; null for what is left of the row, capped at the
+     *     payment
+     * @param others what the row's other payments already carry, read while the row is locked
+     */
+    private Money requireLinkable(
+            Household household,
+            Debt debt,
+            DebtPlannedExtra extra,
+            Money amount,
+            LocalDate paidDate,
+            String part,
+            Money others) {
+        Currency currency = debt.currency();
+        if (!extra.month().equals(YearMonth.from(paidDate))) {
+            throw refused("month-differs");
+        }
+        if (extra.debtId().isPresent()) {
+            if (!extra.debtId().get().equals(debt.id())) {
+                throw refused("other-debt");
+            }
+        } else if (!currency.equals(household.baseCurrency())) {
+            throw refused("currency-differs");
+        }
+        Money left = Money.of(extra.amount(), currency).minus(others);
+        if (part == null) {
+            Money capped = left.compareTo(amount) < 0 ? left : amount;
+            if (!capped.isPositive()) {
+                throw refused("exceeds-planned-extra");
+            }
+            return capped;
+        }
+        Money wanted =
+                AmountText.parse(part, currency, AmountText.Sign.POSITIVE, "plannedExtraPart");
+        if (wanted.compareTo(amount) > 0) {
+            throw refused("part-exceeds-payment");
+        }
+        if (wanted.compareTo(left) > 0) {
+            throw refused("exceeds-planned-extra");
+        }
+        return wanted;
+    }
+
+    /** What the other payments linked to a planned extra carry; call with the row locked. */
+    private BigDecimal othersLinkedTo(UUID plannedExtraId, UUID householdId, UUID exceptPaymentId) {
+        BigDecimal paid =
+                payments.plannedExtraPaidExcept(householdId, plannedExtraId, exceptPaymentId);
+        return paid == null ? BigDecimal.ZERO : paid;
+    }
+
+    private static InvalidRequestException refused(String reason) {
+        return new InvalidRequestException(
+                ErrorCode.PLANNED_EXTRA_LINK_INVALID,
+                "this payment cannot fulfil that planned extra",
+                Map.of("field", "plannedExtraId", "reason", reason));
     }
 
     /** See {@code BillService.mentions} — matched on our own constraint name, not on text. */

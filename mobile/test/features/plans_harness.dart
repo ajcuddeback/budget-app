@@ -24,8 +24,11 @@ final class Plans {
     required Future<void> Function(Plans p) on,
     String state = 'plans',
     String who = 'owner',
+    // Hand-written routes (a history shape) are set before the app asks for them.
+    void Function(FixtureServer server)? prepare,
   }) async {
     final server = FixtureServer.load(file, state: state);
+    prepare?.call(server);
     final phone = TestPhone(server: server)..signedIn(who);
     await pumpApp(tester, phone);
     final p = Plans._(server, phone, tester);
@@ -118,5 +121,4 @@ String readOnlyText(AppError error) => errorText(AppLocalizationsEn(), error, 'e
 
 const offlineSentence = "You're offline — this needs a connection";
 
-const unconfirmedSentence =
-    'Changes are off until the server confirms it runs a version this app works with.';
+const unconfirmedSentence = 'Changes are off until the server confirms a compatible version.';

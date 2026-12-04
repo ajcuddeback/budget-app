@@ -26,6 +26,7 @@ import com.budgetowl.envelope.persistence.EnvelopeSpent;
 import com.budgetowl.household.domain.Household;
 import com.budgetowl.household.domain.HouseholdMember;
 import com.budgetowl.household.service.MembershipService;
+import com.budgetowl.income.persistence.IncomeReceiptRepository;
 import com.budgetowl.payee.domain.Payee;
 import com.budgetowl.payee.persistence.PayeeRepository;
 import com.budgetowl.payee.service.PayeeService;
@@ -34,9 +35,9 @@ import com.budgetowl.transaction.persistence.TransactionAccount;
 import com.budgetowl.transaction.persistence.TransactionRepository;
 import com.budgetowl.transaction.service.NewTransaction;
 import com.budgetowl.transaction.service.PlannedSpending;
+import com.budgetowl.transaction.service.RecordedTransactionGuard;
 import com.budgetowl.transaction.service.TransactionService;
 import com.budgetowl.transaction.service.TransactionView;
-import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -108,6 +109,8 @@ public class EnvelopeService {
     private final TransactionService transactionService;
     private final MembershipService memberships;
     private final BillOccurrenceRepository billOccurrences;
+    private final IncomeReceiptRepository incomeReceipts;
+    private final RecordedTransactionGuard recordedElsewhere;
     private final EntryPlacement placement;
     private final Clock clock;
 
@@ -123,6 +126,8 @@ public class EnvelopeService {
             TransactionService transactionService,
             MembershipService memberships,
             BillOccurrenceRepository billOccurrences,
+            IncomeReceiptRepository incomeReceipts,
+            RecordedTransactionGuard recordedElsewhere,
             EntryPlacement placement,
             Clock clock) {
         this.envelopes = envelopes;
@@ -136,6 +141,8 @@ public class EnvelopeService {
         this.transactionService = transactionService;
         this.memberships = memberships;
         this.billOccurrences = billOccurrences;
+        this.incomeReceipts = incomeReceipts;
+        this.recordedElsewhere = recordedElsewhere;
         this.placement = placement;
         this.clock = clock;
     }
@@ -229,17 +236,7 @@ public class EnvelopeService {
      */
     @Transactional(readOnly = true)
     public Money allocatedFor(UUID actorId, YearMonth period) {
-        HouseholdMember membership = memberships.requireMembership(actorId);
-        Household household = membership.household();
-        BigDecimal allocated = envelopes.allocatedForPeriod(household.id(), period.atDay(1));
-        Money total =
-                allocated == null
-                        ? Money.zero(household.baseCurrency())
-                        : Money.of(allocated, household.baseCurrency());
-        for (EnvelopeSeries unfilled : unfilledInto(household.id(), period)) {
-            total = total.plus(Money.of(unfilled.amount(), household.baseCurrency()));
-        }
-        return total;
+        return EnvelopePlan.allocated(inputsFor(actorId, period));
     }
 
     /**
@@ -250,69 +247,77 @@ public class EnvelopeService {
      */
     @Transactional(readOnly = true)
     public MonthTerm termFor(UUID actorId, YearMonth period) {
-        Money allocated = allocatedFor(actorId, period);
-        UUID householdId = memberships.requireMembership(actorId).household().id();
-        List<Envelope> found = envelopes.findAllForPeriod(householdId, period.atDay(1));
-        List<EnvelopeSeries> unfilled = unfilledInto(householdId, period);
-        List<MonthTerm.Item> items = new ArrayList<>();
-        List<MonthTerm.NotCounted> notCounted = new ArrayList<>();
-        for (EnvelopeSeries series : unfilled) {
-            if (series.amount().signum() == 0) {
-                notCounted.add(
-                        new MonthTerm.NotCounted(
-                                series.id(), series.name(), MonthTerm.Reason.NOTHING_THIS_MONTH));
-            } else {
-                items.add(
-                        new MonthTerm.Item(
-                                series.id(),
-                                series.name(),
-                                Money.of(series.amount(), allocated.currency())));
-            }
+        return EnvelopePlan.term(inputsFor(actorId, period));
+    }
+
+    /**
+     * The load half of the envelope term: one month's envelopes and the repeats it has not been
+     * given, read without writing (ADR-0061). The live term and the planner both compute from it.
+     */
+    @Transactional(readOnly = true)
+    public EnvelopeInputs inputsFor(UUID actorId, YearMonth period) {
+        Household household = memberships.requireMembership(actorId).household();
+        UUID householdId = household.id();
+        List<EnvelopeInputs.EnvelopeRow> month = new ArrayList<>();
+        for (Envelope envelope : envelopes.findAllForPeriod(householdId, period.atDay(1))) {
+            month.add(rowOf(envelope));
         }
-        if (found.isEmpty() && unfilled.isEmpty()) {
-            for (EnvelopeSeries later : this.series.startingAfter(householdId, period.atDay(1))) {
-                notCounted.add(
-                        new MonthTerm.NotCounted(
-                                later.id(),
-                                later.name(),
-                                MonthTerm.Reason.NOTHING_THIS_MONTH,
-                                later.firstPeriod()));
-            }
-            for (LocalDate other : envelopes.periodsWithEnvelopes(householdId)) {
-                if (other.isBefore(period.atDay(1))) {
-                    for (Envelope earlier : envelopes.findAllForPeriod(householdId, other)) {
-                        if (!earlier.isArchived()) {
-                            notCounted.add(
-                                    new MonthTerm.NotCounted(
-                                            earlier.id(),
-                                            earlier.name(),
-                                            MonthTerm.Reason.NOTHING_THIS_MONTH));
-                        }
-                    }
-                    break;
+        List<EnvelopeInputs.SeriesRow> unfilled = new ArrayList<>();
+        for (EnvelopeSeries repeat : unfilledInto(householdId, period)) {
+            unfilled.add(seriesRowOf(repeat));
+        }
+        List<EnvelopeInputs.SeriesRow> later = new ArrayList<>();
+        for (EnvelopeSeries repeat : this.series.startingAfter(householdId, period.atDay(1))) {
+            later.add(seriesRowOf(repeat));
+        }
+        List<EnvelopeInputs.EnvelopeRow> earlier = new ArrayList<>();
+        for (LocalDate other : envelopes.periodsWithEnvelopes(householdId)) {
+            if (other.isBefore(period.atDay(1))) {
+                for (Envelope envelope : envelopes.findAllForPeriod(householdId, other)) {
+                    earlier.add(rowOf(envelope));
                 }
+                break;
             }
         }
-        for (Envelope envelope : found) {
-            if (envelope.isArchived()) {
-                notCounted.add(
-                        new MonthTerm.NotCounted(
-                                envelope.id(), envelope.name(), MonthTerm.Reason.ARCHIVED));
-            } else if (envelope.amount().signum() == 0) {
-                notCounted.add(
-                        new MonthTerm.NotCounted(
-                                envelope.id(),
-                                envelope.name(),
-                                MonthTerm.Reason.NOTHING_THIS_MONTH));
-            } else {
-                items.add(
-                        new MonthTerm.Item(
-                                envelope.id(),
-                                envelope.name(),
-                                Money.of(envelope.amount(), allocated.currency())));
-            }
+        return new EnvelopeInputs(
+                household.baseCurrency(),
+                period,
+                List.copyOf(month),
+                List.copyOf(unfilled),
+                List.copyOf(later),
+                List.copyOf(earlier));
+    }
+
+    /** What the planner needs to know of an envelope it targets: its name and its version. */
+    public record EnvelopeTarget(UUID id, String name, long version) {}
+
+    /**
+     * The household's envelopes among {@code ids}, in whatever month they are. An id that is not
+     * this household's, or no longer exists, is simply absent.
+     */
+    @Transactional(readOnly = true)
+    public Map<UUID, EnvelopeTarget> targetsOf(UUID actorId, java.util.Collection<UUID> ids) {
+        if (ids.isEmpty()) {
+            return Map.of();
         }
-        return new MonthTerm(allocated, items, notCounted);
+        UUID householdId = memberships.requireMembership(actorId).household().id();
+        Map<UUID, EnvelopeTarget> found = new HashMap<>();
+        for (Envelope envelope : envelopes.findAllByHouseholdIdAndIdIn(householdId, ids)) {
+            found.put(
+                    envelope.id(),
+                    new EnvelopeTarget(envelope.id(), envelope.name(), envelope.version()));
+        }
+        return found;
+    }
+
+    private static EnvelopeInputs.EnvelopeRow rowOf(Envelope envelope) {
+        return new EnvelopeInputs.EnvelopeRow(
+                envelope.id(), envelope.name(), envelope.amount(), envelope.isArchived());
+    }
+
+    private static EnvelopeInputs.SeriesRow seriesRowOf(EnvelopeSeries repeat) {
+        return new EnvelopeInputs.SeriesRow(
+                repeat.id(), repeat.name(), repeat.amount(), repeat.firstPeriod());
     }
 
     @Transactional(readOnly = true)
@@ -594,6 +599,30 @@ public class EnvelopeService {
                 actorId);
     }
 
+    /**
+     * Deletes an envelope only if it is still at {@code version}, with its row locked first so
+     * nothing can change it between the check and the delete. For the planner's apply-back, which
+     * confirmed one version with the person.
+     *
+     * @throws ConflictException {@code stale-version}
+     */
+    @Transactional
+    public void deleteAtVersion(UUID actorId, UUID envelopeId, long version) {
+        HouseholdMember membership = memberships.requireWriteAccess(actorId);
+        UUID householdId = membership.household().id();
+        Envelope envelope =
+                envelopes
+                        .findByIdAndHouseholdIdForUpdate(envelopeId, householdId)
+                        .orElseThrow(() -> new NotFoundException("no such envelope"));
+        requireCurrentVersion(envelope.version(), version, "envelope");
+        envelopes.delete(envelope);
+        log.info(
+                "envelope deleted householdId={} envelopeId={} byUserId={}",
+                householdId,
+                envelopeId,
+                actorId);
+    }
+
     // --------------------------------------------------------------------------------- entries
 
     @Transactional(readOnly = true)
@@ -824,6 +853,12 @@ public class EnvelopeService {
                     ErrorCode.TRANSACTION_RECORDED_BY_BILL,
                     "a bill payment recorded this transaction");
         }
+        if (incomeReceipts.existsRecordedBy(household.id(), transaction.id())) {
+            throw new ConflictException(
+                    ErrorCode.TRANSACTION_RECORDED_BY_INCOME,
+                    "a paycheck recorded this transaction");
+        }
+        recordedElsewhere.requireNotRecordedByDebtPaymentOrGoal(household.id(), transaction.id());
 
         // A TRANSFER IS NOT SPENDING. Moving £250 from Current to Savings produces a negative
         // leg that looks exactly like a purchase, so without this the envelope's spent total

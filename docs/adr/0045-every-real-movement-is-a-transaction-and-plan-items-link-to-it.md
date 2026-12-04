@@ -45,3 +45,8 @@ that one real payment takes two or three steps, and account balances drift from 
 arrive in an import; step 4 of the build order (import matching, always asked) answers it.
 
 **Follow-ups:** card items, goals, debt payments and paychecks adopt the same rule in later steps.
+
+**Update (0.6.0):** paychecks (#87), manual debt payments (#88) and goal withdrawals and check-in
+surpluses (#89) have adopted it. A debt payment records its spending only when the request says so
+(`recordTransaction`), so a client from before it still writes the payment alone; a transaction
+recorded by a debt payment or a goal contribution cannot be linked to any other plan item.

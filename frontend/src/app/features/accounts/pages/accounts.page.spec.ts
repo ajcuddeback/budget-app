@@ -426,7 +426,7 @@ describe('AccountsPage', () => {
     await settle(fixture);
 
     expect(dialog(fixture).querySelector('[role=alert]')?.textContent).toContain(
-      'currency cannot be changed',
+      "Currency can't change",
     );
     expect(dialog(fixture).querySelector<HTMLSelectElement>('#account-currency')?.value).toBe(
       'EUR',
@@ -459,7 +459,7 @@ describe('AccountsPage', () => {
 
     expect(currency?.disabled).toBe(true);
     // Disabled, not vanished: the reason is in the flow and tied to the control.
-    expect(dialog(fixture).textContent).toContain('cannot be changed once an account has');
+    expect(dialog(fixture).textContent).toContain("Currency can't change once there are");
     expect(currency?.getAttribute('aria-describedby')).toContain('account-currency-hint');
   });
 
@@ -470,7 +470,7 @@ describe('AccountsPage', () => {
     buttonNamed(rows(fixture)[1], 'Archive').click();
     await settle(fixture);
     expect(dialog(fixture).textContent).toContain('Archive Chase?');
-    expect(dialog(fixture).textContent).toContain('keeps its history, hides it from lists');
+    expect(dialog(fixture).textContent).toContain('History is kept, but it leaves lists');
     expect(service.archive).not.toHaveBeenCalled();
 
     buttonNamed(dialog(fixture), 'Archive').click();
@@ -508,7 +508,7 @@ describe('AccountsPage', () => {
     buttonNamed(root(fixture), 'Delete').click();
     await settle(fixture);
     expect(dialog(fixture).textContent).toContain('Delete Chase?');
-    expect(dialog(fixture).textContent).toContain('permanently');
+    expect(dialog(fixture).textContent).toContain('Permanently');
 
     buttonNamed(dialog(fixture), 'Delete').click();
     await settle(fixture);
@@ -535,7 +535,7 @@ describe('AccountsPage', () => {
     await settle(fixture);
 
     const alert = root(fixture).querySelector('[role=alert]')?.textContent ?? '';
-    expect(alert).toContain('cannot be deleted');
+    expect(alert).toContain("can't be deleted");
     expect(alert).toContain('Archive it instead');
     expect(rows(fixture)).toHaveLength(1);
   });

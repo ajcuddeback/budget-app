@@ -28,6 +28,7 @@ import java.util.Comparator;
 import java.util.Currency;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
@@ -61,7 +62,9 @@ class ImportClassifierTest {
 
         Instant started = Instant.now();
         ImportClassifier.Result result =
-                new ImportClassifier(repository(ledger)).classify(household, account, reading);
+                new ImportClassifier(
+                                repository(ledger), (household, account, rows, kinds) -> Map.of())
+                        .classify(household, account, reading);
         Duration took = Duration.between(started, Instant.now());
 
         assertThat(result.rows()).allMatch(row -> row.classification() == Classification.SUSPECTED);
@@ -99,7 +102,10 @@ class ImportClassifierTest {
             FileReading reading = read(ofx(fileRows));
 
             ImportClassifier.Result result =
-                    new ImportClassifier(repository(ledger)).classify(household, account, reading);
+                    new ImportClassifier(
+                                    repository(ledger),
+                                    (household, account, rows, kinds) -> Map.of())
+                            .classify(household, account, reading);
             UUID[] expected = pairwise(reading.rows(), ledger);
 
             for (int index = 0; index < reading.rows().size(); index++) {
@@ -202,7 +208,8 @@ class ImportClassifierTest {
                         new Class<?>[] {ImportLedgerRepository.class},
                         (proxy, method, arguments) ->
                                 switch (method.getName()) {
-                                    case "findImported" -> List.of();
+                                    case "findImported", "findImportedGroups", "details" ->
+                                            List.of();
                                     case "findInAccountBetween" -> ledger;
                                     default ->
                                             throw new UnsupportedOperationException(

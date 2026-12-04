@@ -1,6 +1,7 @@
 package com.budgetowl.transaction.domain;
 
 import com.budgetowl.account.domain.Account;
+import com.budgetowl.common.CalendarRange;
 import com.budgetowl.common.HouseholdOwned;
 import com.budgetowl.common.Money;
 import jakarta.persistence.Column;
@@ -100,6 +101,13 @@ public class Transaction implements HouseholdOwned {
 
     @Column(name = "transfer_group_id")
     private UUID transferGroupId;
+
+    /**
+     * The lump sum this transfer leg is part of (V51, "Pay a card"), or null. Only a transfer leg
+     * has one, and splitting the transfer clears it.
+     */
+    @Column(name = "card_payment_group_id")
+    private UUID cardPaymentGroupId;
 
     /**
      * The import that wrote this row, or {@code null} for a typed one (slice 12). Set once, at
@@ -204,6 +212,10 @@ public class Transaction implements HouseholdOwned {
         return Optional.ofNullable(transferGroupId);
     }
 
+    public Optional<UUID> cardPaymentGroupId() {
+        return Optional.ofNullable(cardPaymentGroupId);
+    }
+
     /** The import that wrote this row, if one did. Provenance, and the handle for undo. */
     public Optional<UUID> importBatchId() {
         return Optional.ofNullable(importBatchId);
@@ -242,8 +254,15 @@ public class Transaction implements HouseholdOwned {
         return version;
     }
 
+    /**
+     * @throws com.budgetowl.common.InvalidRequestException {@code 400 validation-failed} naming
+     *     {@code date}, for a year outside 1900–9999 ({@link CalendarRange}): a date that parses
+     *     and means nothing, which every path that writes a transaction — the ledger, transfers,
+     *     card charges, a bill paid from an account, an envelope's spending — would otherwise carry
+     *     into the history.
+     */
     public void on(LocalDate newDate) {
-        this.date = Objects.requireNonNull(newDate, "date");
+        this.date = CalendarRange.within(Objects.requireNonNull(newDate, "date"), "date");
     }
 
     /**
@@ -292,6 +311,19 @@ public class Transaction implements HouseholdOwned {
     /** Set when the two halves of a transfer are linked (slice 8). */
     public void linkToTransfer(UUID groupId) {
         this.transferGroupId = groupId;
+        if (groupId == null) {
+            // Only a transfer leg belongs to a lump sum
+            // (ck_transactions_card_payment_group_is_transfer).
+            this.cardPaymentGroupId = null;
+        }
+    }
+
+    /** Puts this transfer leg in the lump sum {@code groupId}, or takes it out with null. */
+    public void inCardPaymentGroup(UUID groupId) {
+        if (groupId != null && transferGroupId == null) {
+            throw new IllegalStateException("only a transfer leg belongs to a card payment group");
+        }
+        this.cardPaymentGroupId = groupId;
     }
 
     /** Set by an importer so re-importing a file cannot duplicate rows (slice 12). */

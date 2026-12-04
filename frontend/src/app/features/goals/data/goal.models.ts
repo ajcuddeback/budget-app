@@ -108,6 +108,9 @@ export interface Contribution {
   /** The account the transfer behind it left, or null. */
   fromAccountId?: string | null;
   fromAccountName?: string | null;
+  /** The account a withdrawal's money went into (#89), or null. Absent from an older server. */
+  intoAccountId?: string | null;
+  intoAccountName?: string | null;
 }
 
 /** The add form's preview: the figures a goal would have, with nothing stored. */
@@ -161,6 +164,11 @@ export interface CreateContributionRequest {
   note?: string;
   /** "From": the transfer into the goal's account is recorded with it. Setting aside only. */
   fromAccountId?: string;
+  /**
+   * "Into" (#89): the money taken out of the goal is put into this account. A withdrawal only;
+   * the goal's own account records nothing, since the money is already there.
+   */
+  intoAccountId?: string;
 }
 
 /** What the goal-bound preview substitutes. An absent key keeps the goal's own value. */

@@ -2,6 +2,7 @@ import 'package:budget_owl/core/cache/cached_resource.dart';
 import 'package:budget_owl/core/config/environment.dart';
 import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/errors/app_error.dart';
+import 'package:budget_owl/core/help_toggle.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
@@ -151,6 +152,7 @@ class _ConfirmEstimateSheetState extends ConsumerState<ConfirmEstimateSheet> {
         ],
         // A statement that disagrees is recorded as a correction, never by adjusting history.
         CardNote(l.debt_estimate_correctionNote),
+        HelpToggle(text: l.debt_estimate_help, label: l.common_helpToggle),
         fieldGap,
         if (_correcting)
           FilledButton(

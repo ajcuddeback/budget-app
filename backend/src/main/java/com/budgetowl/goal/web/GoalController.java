@@ -218,7 +218,8 @@ public class GoalController {
     /**
      * Writes no transaction and moves no account balance (ADR-0035), unless {@code fromAccountId}
      * names where the money came from: then the transfer into the goal's account is recorded with
-     * it (docs/features/money-flow.md, step 3).
+     * it (docs/features/money-flow.md, step 3); or, for a withdrawal, {@code intoAccountId} names
+     * where it went (#89).
      */
     @PostMapping("/{id}/contributions")
     ResponseEntity<ContributionResponse> contribute(
@@ -234,7 +235,8 @@ public class GoalController {
                                 body.date(),
                                 body.note(),
                                 body.transactionId(),
-                                body.fromAccountId()));
+                                body.fromAccountId(),
+                                body.intoAccountId()));
         return ResponseEntity.created(
                         URI.create("/api/goals/" + id + "/contributions/" + created.id()))
                 .body(ContributionResponse.of(created));

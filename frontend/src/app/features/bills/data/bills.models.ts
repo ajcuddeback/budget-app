@@ -87,6 +87,12 @@ export interface BillOccurrence {
    * Optional so a response from an older server still type-checks.
    */
   beforeStart?: boolean;
+  /**
+   * Set while a card payment's automatic match is what marks this paid (#66, ADR-0058): the
+   * payment's transfer and its date. Absent from a server a release behind; marking it by hand
+   * clears it.
+   */
+  paidByCardPayment?: { transferGroupId: string; date: string } | null;
   /** `null` for a projected occurrence, which has no row to be stale against. */
   version: number | null;
 }
@@ -135,6 +141,11 @@ export interface Bill {
    * Optional so a fixture written before slice 14 still type-checks; absent reads as none.
    */
   mappings?: BillMapping[];
+  /**
+   * `YYYY-MM-DD`: the date of the next change of amount already scheduled, or `null`. Absent from
+   * a server a release behind, which reads as none (ADR-0056). The amount above is today's.
+   */
+  nextTermsChange?: string | null;
   createdAt: string;
   updatedAt: string;
   version: number;
@@ -222,6 +233,26 @@ export interface UpdateBillRequest {
   paysOffDebt?: PaysOffDebtRequest;
   /** Three-way, as `categoryId` is. */
   payUrl?: string | null;
+  /**
+   * `YYYY-MM-DD`: the first due date a change to the amount applies to (ADR-0056). Sent only with
+   * an amount change beside it — the server answers `400` to a date with nothing to date. Absent
+   * is today. Earlier dates are allowed, from 1900.
+   */
+  effectiveFrom?: string;
+}
+
+/**
+ * One row of a bill's amount history, oldest first from the server (ADR-0056).
+ *
+ * `effectiveFrom` is `null` for the first row, which has always applied and cannot be removed.
+ */
+export interface BillTermsRow {
+  id: string;
+  effectiveFrom: string | null;
+  expectedAmount: string;
+  currency: string;
+  amountVaries: boolean;
+  tolerance: string | null;
 }
 
 /**
@@ -276,6 +307,8 @@ export interface Paycheck {
   currency: string;
   transactionId: string | null;
   received: boolean;
+  /** The deposit was written by this receipt (#87), so Undo removes it. Absent from an older server. */
+  recordedTransaction?: boolean;
 }
 
 /**
@@ -360,6 +393,8 @@ export interface UpdateIncomeRequest extends Partial<PayTermsRequest> {
 export interface ReceivePaycheckRequest {
   receivedAmount?: string;
   transactionId?: string;
+  /** Record the deposit in the source's account (#87). Never sent with `transactionId`. */
+  recordDeposit?: boolean;
 }
 
 /**
@@ -460,6 +495,21 @@ export interface DebtPaymentItem extends CommittedItem {
   billName: string | null;
 }
 
+/**
+ * One planned extra debt payment in the viewed month (ADR-0057). `counted` is the part the budget
+ * counts, whether or not it is paid yet; a payment never moves What's left. Base currency only.
+ */
+export interface BreakdownPlannedExtra {
+  id: string;
+  /** `null` is *Let the plan decide*. */
+  debtId: string | null;
+  debtName: string | null;
+  /** Where the money goes now: a debt, or none with a `reason`. */
+  target: { debtId: string | null; name: string | null; reason: string | null } | null;
+  amount: string;
+  counted: string;
+}
+
 export interface CommittedBreakdown {
   bills: CommittedLine;
   envelopes: CommittedLine;
@@ -467,6 +517,8 @@ export interface CommittedBreakdown {
     items: DebtPaymentItem[];
     /** The payoff plan's monthly extra, counted in `amount` as its own row; absent or `null`. */
     planExtra?: string | null;
+    /** This month's planned extras, each its own row. Absent from a server a release behind. */
+    plannedExtras?: BreakdownPlannedExtra[];
   };
   goals: CommittedLine;
 }

@@ -105,8 +105,7 @@ void main() {
       expect(find.text('Remove Grace?'), findsOneWidget);
       expect(
         find.text(
-          'Grace will lose access to this household straight away and be signed out '
-          'everywhere. What they recorded stays in the household.',
+          'Grace loses access straight away and is signed out everywhere. Their records stay.',
         ),
         findsOneWidget,
       );
@@ -169,7 +168,7 @@ void main() {
         find.text('Share this link with edsger@example.com. This is the only time it is shown.'),
         findsOneWidget,
       );
-      expect(find.textContaining('anyone who has it can join this household as Viewer'), findsOne);
+      expect(find.textContaining('anyone with it joins as Viewer'), findsOne);
       // Nothing reached the clipboard until the owner asked.
       expect(clipboard.text, isNull);
       await tapVisible(tester, find.text('Copy link'));

@@ -6,8 +6,12 @@ import com.budgetowl.bill.domain.Bill;
 import com.budgetowl.bill.domain.BillOccurrence;
 import com.budgetowl.bill.persistence.BillOccurrenceRepository;
 import com.budgetowl.bill.persistence.BillRepository;
+import com.budgetowl.common.ConflictException;
+import com.budgetowl.common.ErrorCode;
 import com.budgetowl.common.NotFoundException;
+import com.budgetowl.income.persistence.IncomeReceiptRepository;
 import com.budgetowl.transaction.persistence.TransactionRepository;
+import com.budgetowl.transaction.service.RecordedTransactionGuard;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -36,16 +40,22 @@ public class DebtLinks {
     private final BillRepository bills;
     private final TransactionRepository transactions;
     private final BillOccurrenceRepository occurrences;
+    private final IncomeReceiptRepository incomeReceipts;
+    private final RecordedTransactionGuard recorded;
 
     public DebtLinks(
             AccountRepository accounts,
             BillRepository bills,
             TransactionRepository transactions,
-            BillOccurrenceRepository occurrences) {
+            BillOccurrenceRepository occurrences,
+            IncomeReceiptRepository incomeReceipts,
+            RecordedTransactionGuard recorded) {
         this.accounts = accounts;
         this.bills = bills;
         this.transactions = transactions;
         this.occurrences = occurrences;
+        this.incomeReceipts = incomeReceipts;
+        this.recorded = recorded;
     }
 
     /**
@@ -62,6 +72,39 @@ public class DebtLinks {
     public Account requireAccount(UUID accountId, UUID householdId) {
         return accounts.findByIdAndHouseholdId(accountId, householdId)
                 .orElseThrow(() -> new NotFoundException("no such account"));
+    }
+
+    /**
+     * The category a debt's recorded payments are filed under (#88): the category of the bill that
+     * pays the debt, when it has one. A debt has no category of its own, so a debt with no bill
+     * files nothing, and nothing is invented.
+     */
+    public UUID categoryOf(com.budgetowl.debt.domain.Debt debt) {
+        return debt.billId()
+                .flatMap(billId -> bills.findByIdAndHouseholdId(billId, debt.householdId()))
+                .flatMap(Bill::categoryId)
+                .orElse(null);
+    }
+
+    /**
+     * The account, read through the household <b>and held</b> until the transaction ends. Taken
+     * before a debt's lock by every writer that records a payment (accounts, debts, bills).
+     */
+    public Account lockAccount(UUID accountId, UUID householdId) {
+        return accounts.findByIdAndHouseholdIdForUpdate(accountId, householdId)
+                .orElseThrow(() -> new NotFoundException("no such account"));
+    }
+
+    /** The names of these accounts, for the ones that are this household's. */
+    public java.util.Map<UUID, String> accountNames(
+            UUID householdId, java.util.Collection<UUID> accountIds) {
+        java.util.Map<UUID, String> names = new java.util.HashMap<>();
+        if (!accountIds.isEmpty()) {
+            for (Account account : accounts.findAllByHouseholdIdAndIdIn(householdId, accountIds)) {
+                names.put(account.id(), account.name());
+            }
+        }
+        return names;
     }
 
     /**
@@ -90,10 +133,21 @@ public class DebtLinks {
      * attack in the feature doc's threat model.
      */
     public UUID requireTransaction(UUID transactionId, UUID householdId) {
-        return transactions
-                .findByIdAndHouseholdId(transactionId, householdId)
-                .orElseThrow(() -> new NotFoundException("no such transaction"))
-                .id();
+        UUID resolved =
+                transactions
+                        .findByIdAndHouseholdId(transactionId, householdId)
+                        .orElseThrow(() -> new NotFoundException("no such transaction"))
+                        .id();
+        if (incomeReceipts.existsRecordedBy(householdId, resolved)) {
+            throw new ConflictException(
+                    ErrorCode.TRANSACTION_RECORDED_BY_INCOME,
+                    "a paycheck recorded this transaction");
+        }
+        // A goal's withdrawal or transfer is its own; a debt payment's recorded spending is
+        // refused by the one-payment-per-transaction look-up in DebtPaymentService.link, with the
+        // sharper code there.
+        recorded.requireNotRecordedByGoal(householdId, resolved);
+        return resolved;
     }
 
     /** The bill occurrence a payment was recorded from. Same resolution, same reason. */

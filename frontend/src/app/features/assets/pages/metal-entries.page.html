@@ -1,0 +1,158 @@
+<div class="stack">
+  <div class="cluster section-head">
+    <div>
+      <h1 class="page-title">{{ 'assets.entries.title' | t }}</h1>
+      @if (asset(); as held) {
+        <p class="page-lede" dir="auto">{{ held.name }}</p>
+      }
+    </div>
+    <a class="btn btn-secondary" routerLink="/assets">{{ 'assets.entries.back' | t }}</a>
+  </div>
+
+  @if (loading()) {
+    <p role="status">{{ 'common.loading' | t }}</p>
+  } @else if (noHousehold()) {
+    <app-no-household />
+  } @else if (notFound()) {
+    <section class="card">
+      <p>{{ 'assets.entries.notFound' | t }}</p>
+    </section>
+  } @else if (loadError(); as problem) {
+    <app-error-alert [error]="problem" />
+    <div>
+      <button type="button" class="btn btn-secondary" (click)="load()">
+        {{ 'common.retry' | t }}
+      </button>
+    </div>
+  } @else {
+    @let held = asset()!;
+    <section class="card" aria-labelledby="entries-holding-heading">
+      <h2 class="visually-hidden" id="entries-holding-heading">
+        {{ 'assets.entries.holding' | t }}
+      </h2>
+      <p class="holding">
+        <span class="holding-amount" data-testid="holding-now">{{ holding() }}</span>
+        <span class="holding-label">
+          {{ 'assets.entries.holding' | t }} · {{ metalKey[held.metal!] | t }}
+        </span>
+      </p>
+    </section>
+
+    @if (notice(); as said) {
+      <div class="alert alert-success" role="status">
+        <p>{{ said }}</p>
+      </div>
+    }
+    @if (failure(); as problem) {
+      @if (limitReached()) {
+        <div class="alert" role="alert">
+          <p>{{ 'assets.entries.limit' | t }}</p>
+        </div>
+      } @else {
+        <app-error-alert [error]="problem" />
+      }
+    }
+
+    @if (canWrite()) {
+      <section class="card" aria-labelledby="entries-add-heading">
+        <h2 class="card-title" id="entries-add-heading">{{ 'assets.entries.add' | t }}</h2>
+        <form class="stack" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+          <fieldset class="field">
+            <legend class="field-label">{{ 'assets.entries.kind' | t }}</legend>
+            <div class="cluster">
+              @for (kind of kinds; track kind) {
+                <label class="checkbox">
+                  <input type="radio" formControlName="kind" [value]="kind" />
+                  {{ kindKey[kind] | t }}
+                </label>
+              }
+            </div>
+          </fieldset>
+          <div class="cluster entry-fields">
+            <div class="field">
+              <label for="entry-date">{{ 'assets.entries.date' | t }}</label>
+              <input
+                id="entry-date"
+                class="input"
+                type="date"
+                formControlName="date"
+                [max]="latestDate"
+                aria-describedby="entry-date-error"
+              />
+              <app-field-error [control]="form.controls.date" errorId="entry-date-error" />
+            </div>
+            <div class="field">
+              <label for="entry-quantity">
+                {{ 'assets.entries.quantity' | t }}
+                ({{ unitLabel() | t }})
+              </label>
+              <input
+                id="entry-quantity"
+                class="input"
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
+                formControlName="quantity"
+                aria-describedby="entry-quantity-error"
+              />
+              <app-field-error [control]="form.controls.quantity" errorId="entry-quantity-error" />
+            </div>
+          </div>
+          <div>
+            <button type="submit" class="btn btn-primary" [disabled]="busy()">
+              {{ 'assets.entries.save' | t }}
+            </button>
+          </div>
+        </form>
+      </section>
+    }
+
+    <section class="card" aria-labelledby="entries-list-heading">
+      <h2 class="card-title" id="entries-list-heading">{{ 'assets.entries.list' | t }}</h2>
+      @if (entries().length === 0) {
+        <p class="card-note">{{ 'assets.entries.empty' | t }}</p>
+      } @else {
+        <ul class="rows">
+          @for (entry of entries(); track entry.id) {
+            <li class="row">
+              <div class="row-main">
+                <span class="row-title">
+                  {{ kindKey[entry.kind] | t }} {{ quantityOf(entry) }}
+                </span>
+                <span class="row-sub">{{ dateText(entry.date) }}</span>
+              </div>
+              @if (canWrite()) {
+                <div class="row-actions">
+                  <button
+                    type="button"
+                    class="btn btn-ghost btn-small"
+                    [disabled]="busy()"
+                    (click)="askDelete(entry)"
+                  >
+                    {{ 'common.delete' | t }}
+                    <span class="visually-hidden">
+                      {{ kindKey[entry.kind] | t }} {{ quantityOf(entry) }},
+                      {{ dateText(entry.date) }}
+                    </span>
+                  </button>
+                </div>
+              }
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  }
+</div>
+
+@if (deleting()) {
+  <app-confirm-dialog
+    [heading]="deleteText().heading"
+    [message]="deleteText().message"
+    [confirmLabel]="deleteText().action"
+    [busy]="busy()"
+    tone="destructive"
+    (confirmed)="confirmDelete()"
+    (cancelled)="cancelDelete()"
+  />
+}

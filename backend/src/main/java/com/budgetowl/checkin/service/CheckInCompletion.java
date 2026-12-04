@@ -444,6 +444,24 @@ public class CheckInCompletion {
             if (allocating != null && allocating.choice() == AnswerChoice.DEBT) {
                 allocating.debtId().ifPresent(debtsToWrite::add);
             }
+            if (allocating != null && allocating.accountId().isPresent()) {
+                // Accounts before debts (CardPaymentEffects): the surplus's account is held before
+                // the first debt is.
+                CheckInAnswer from = allocating;
+                guarded(
+                        ItemKeys.ALLOCATION,
+                        () -> {
+                            if (from.choice() == AnswerChoice.DEBT) {
+                                writers.debtPayments.lockAccountFirst(
+                                        actorId, from.accountId().orElseThrow());
+                            } else if (from.choice() == AnswerChoice.GOAL) {
+                                writers.goals.lockAccountsFirst(
+                                        actorId,
+                                        from.goalId().orElseThrow(),
+                                        from.accountId().orElseThrow());
+                            }
+                        });
+            }
             writers.debtPayments.lockInOrder(actorId, debtsToWrite);
             for (DebtPrompt prompt : prompts) {
                 // The charge's own date, which the household gave it, never moved earlier: a
@@ -476,7 +494,8 @@ public class CheckInCompletion {
                                             writers.debtPayments.logFromCheckIn(
                                                     actorId,
                                                     allocation.debtId().orElseThrow(),
-                                                    surplus));
+                                                    surplus,
+                                                    allocation.accountId().orElse(null)));
                     case GOAL ->
                             guarded(
                                     ItemKeys.ALLOCATION,
@@ -484,7 +503,8 @@ public class CheckInCompletion {
                                             writers.goals.contributeFromCheckIn(
                                                     actorId,
                                                     allocation.goalId().orElseThrow(),
-                                                    surplus));
+                                                    surplus,
+                                                    allocation.accountId().orElse(null)));
                     default -> {
                         // Roll over: nothing outside the check-in.
                     }

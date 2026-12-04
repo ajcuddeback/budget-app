@@ -26,8 +26,12 @@ import { TransfersService } from '../../transactions/data/transfers.service';
 import { Bill } from '../../bills/data/bills.models';
 import { BillsService } from '../../bills/data/bills.service';
 import { currentPeriod } from '../../../core/period';
+import { ImportCardRule } from '../../import/data/import.models';
+import { ImportCardRulesService } from '../../import/data/import-card-rules.service';
+import { CardImportRulesComponent } from '../components/card-import-rules.component';
 import { AddCardToPlanComponent } from '../components/add-card-to-plan.component';
 import { CardChargeComponent } from '../components/card-charge.component';
+import { CardPaymentNoticeComponent } from '../components/card-payment-notice.component';
 import { PayCardComponent } from '../components/pay-card.component';
 import { Account } from '../data/account.models';
 import { AccountsService } from '../data/accounts.service';
@@ -43,6 +47,7 @@ import {
   unpaidAge,
 } from '../data/card.models';
 import { CardsService } from '../data/cards.service';
+import { NoticeTools, payFromNotice } from '../data/card-payment.models';
 
 interface Said {
   readonly key: MessageKey;
@@ -66,8 +71,10 @@ interface Said {
     NoHouseholdComponent,
     ConfirmDialogComponent,
     PayCardComponent,
+    CardPaymentNoticeComponent,
     CardChargeComponent,
     AddCardToPlanComponent,
+    CardImportRulesComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './card.page.html',
@@ -75,6 +82,7 @@ interface Said {
 })
 export class CardPage {
   private readonly cards = inject(CardsService);
+  private readonly importRules = inject(ImportCardRulesService);
   private readonly accountsService = inject(AccountsService);
   private readonly billsService = inject(BillsService);
   private readonly transfers = inject(TransfersService);
@@ -95,6 +103,10 @@ export class CardPage {
   /** This month's bills whose Paid from is this card, and what they come to. */
   protected readonly bills = signal<readonly Bill[]>([]);
   protected readonly billsTotal = signal<string | null>(null);
+  /** The import rules for this card, or `null` when they could not be read (a server behind). */
+  protected readonly rules = signal<readonly ImportCardRule[] | null>(null);
+  protected readonly rulesBusy = signal(false);
+  protected readonly rulesNotice = signal(false);
 
   protected readonly paying = signal(false);
   protected readonly charging = signal<CardCharge | null>(null);
@@ -102,7 +114,7 @@ export class CardPage {
   protected readonly undoing = signal<CardPayment | null>(null);
   protected readonly dialogBusy = signal(false);
   protected readonly dialogError = signal<ApiError | null>(null);
-  protected readonly notice = signal<Said | null>(null);
+  protected readonly notice = signal<readonly string[]>([]);
   /** A refused undo: the confirmation has nowhere to say it, so the page does. */
   protected readonly pageError = signal<ApiError | null>(null);
 
@@ -206,6 +218,36 @@ export class CardPage {
     this.billsTotal.set(
       (bills.byAccount ?? []).find((group) => group.accountId === id)?.total ?? null,
     );
+    // Not awaited: the rules are a convenience beside the card, and never hold the page up.
+    void this.readRules(id);
+  }
+
+  /** A convenience beside the card: failing to read it never fails the page. */
+  private async readRules(id: string): Promise<void> {
+    try {
+      this.rules.set((await firstValueFrom(this.importRules.list(id))).content);
+    } catch {
+      this.rules.set(null);
+    }
+  }
+
+  protected async removeRule(rule: ImportCardRule): Promise<void> {
+    const card = this.card();
+    if (!card) {
+      return;
+    }
+    this.rulesBusy.set(true);
+    this.rulesNotice.set(false);
+    this.pageError.set(null);
+    try {
+      await firstValueFrom(this.importRules.remove(card.accountId, rule.id));
+      await this.readRules(card.accountId);
+      this.rulesNotice.set(true);
+    } catch (thrown) {
+      this.pageError.set(asApiError(thrown));
+    } finally {
+      this.rulesBusy.set(false);
+    }
   }
 
   // ---------------------------------------------------------------------------- the actions
@@ -235,13 +277,11 @@ export class CardPage {
     if (!card) {
       return;
     }
-    await this.run(
-      async () => {
-        await firstValueFrom(this.cards.pay(card.accountId, request));
-        this.lastAccount.remember('card-payment', request.fromAccountId);
-      },
-      { key: 'card.paidNotice', params: { amount: this.money(request.amount) } },
-    );
+    await this.run(async () => {
+      const paid = await firstValueFrom(this.cards.pay(card.accountId, request));
+      this.lastAccount.remember('card-payment', request.fromAccountId);
+      return payFromNotice(paid, this.tools());
+    });
   }
 
   protected async charge(request: CardChargeRequest): Promise<void> {
@@ -249,9 +289,13 @@ export class CardPage {
     if (!card) {
       return;
     }
-    await this.run(() => firstValueFrom(this.cards.charge(card.accountId, request)), {
-      key: request.kind === 'INTEREST' ? 'card.interestLogged' : 'card.feeLogged',
-      params: { amount: this.money(request.amount) },
+    await this.run(async () => {
+      await firstValueFrom(this.cards.charge(card.accountId, request));
+      return [
+        this.i18n.t(request.kind === 'INTEREST' ? 'card.interestLogged' : 'card.feeLogged', {
+          amount: this.money(request.amount),
+        }),
+      ];
     });
   }
 
@@ -260,8 +304,9 @@ export class CardPage {
     if (!card) {
       return;
     }
-    await this.run(() => firstValueFrom(this.cards.addToPlan(card.accountId, request)), {
-      key: 'card.addedToPlan',
+    await this.run(async () => {
+      await firstValueFrom(this.cards.addToPlan(card.accountId, request));
+      return [this.i18n.t('card.addedToPlan')];
     });
   }
 
@@ -270,9 +315,9 @@ export class CardPage {
     if (!payment) {
       return;
     }
-    await this.run(() => firstValueFrom(this.transfers.remove(payment.transferGroupId)), {
-      key: 'card.undone',
-      params: { amount: this.money(payment.amount) },
+    await this.run(async () => {
+      await firstValueFrom(this.transfers.remove(payment.transferGroupId));
+      return [this.i18n.t('card.undone', { amount: this.money(payment.amount) })];
     });
     const refused = this.dialogError();
     if (refused) {
@@ -293,11 +338,11 @@ export class CardPage {
   }
 
   /** One write; its failure stays beside the sheet that caused it, and success reloads. */
-  private async run(request: () => Promise<unknown>, said: Said): Promise<void> {
+  private async run(request: () => Promise<readonly string[]>): Promise<void> {
     this.dialogBusy.set(true);
     this.dialogError.set(null);
     try {
-      await request();
+      const said = await request();
       this.reset();
       this.notice.set(said);
       await this.read(this.id());
@@ -315,6 +360,13 @@ export class CardPage {
     this.planning.set(false);
     this.undoing.set(null);
     this.dialogError.set(null);
+  }
+
+  private tools(): NoticeTools {
+    return {
+      t: (key, params) => this.i18n.t(key, params),
+      money: (amount, currency) => this.i18n.formatMoney(amount, currency),
+    };
   }
 
   private money(amount: string | null | undefined): string {

@@ -12,7 +12,6 @@ import com.budgetowl.common.HouseholdDay;
 import com.budgetowl.common.InvalidRequestException;
 import com.budgetowl.common.Money;
 import com.budgetowl.common.NotFoundException;
-import com.budgetowl.common.schedule.Projection;
 import com.budgetowl.common.schedule.Recurrence;
 import com.budgetowl.household.domain.Household;
 import com.budgetowl.household.domain.HouseholdMember;
@@ -24,8 +23,13 @@ import com.budgetowl.income.domain.PayKind;
 import com.budgetowl.income.persistence.IncomeReceiptRepository;
 import com.budgetowl.income.persistence.IncomeSourceRepository;
 import com.budgetowl.income.persistence.IncomeTermsRepository;
+import com.budgetowl.payee.service.PayeeService;
 import com.budgetowl.transaction.domain.Transaction;
+import com.budgetowl.transaction.persistence.TransactionAccount;
 import com.budgetowl.transaction.persistence.TransactionRepository;
+import com.budgetowl.transaction.service.PlannedDeposit;
+import com.budgetowl.transaction.service.RecordedTransactionGuard;
+import com.budgetowl.transaction.service.TransactionService;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
@@ -86,7 +90,10 @@ public class IncomeService {
     private final IncomeTermsRepository terms;
     private final IncomeReceiptRepository receipts;
     private final AccountRepository accounts;
-    private final TransactionRepository transactions;
+    private final TransactionRepository deposits;
+    private final TransactionService transactions;
+    private final RecordedTransactionGuard recordedElsewhere;
+    private final PayeeService payees;
     private final MembershipService memberships;
     private final Clock clock;
 
@@ -95,14 +102,20 @@ public class IncomeService {
             IncomeTermsRepository terms,
             IncomeReceiptRepository receipts,
             AccountRepository accounts,
-            TransactionRepository transactions,
+            TransactionRepository deposits,
+            TransactionService transactions,
+            RecordedTransactionGuard recordedElsewhere,
+            PayeeService payees,
             MembershipService memberships,
             Clock clock) {
         this.sources = sources;
         this.terms = terms;
         this.receipts = receipts;
         this.accounts = accounts;
+        this.deposits = deposits;
         this.transactions = transactions;
+        this.recordedElsewhere = recordedElsewhere;
+        this.payees = payees;
         this.memberships = memberships;
         this.clock = clock;
     }
@@ -115,19 +128,17 @@ public class IncomeService {
      */
     @Transactional(readOnly = true)
     public IncomeForPeriod list(UUID actorId, YearMonth period, boolean includeInactive) {
-        HouseholdMember membership = memberships.requireMembership(actorId);
-        Household household = membership.household();
+        return IncomePlan.forPeriod(inputsFor(actorId, period), includeInactive);
+    }
 
-        List<IncomeSource> found = sources.findAllForHousehold(household.id(), true);
-        List<IncomeView> views = new ArrayList<>();
-        Money total = Money.zero(household.baseCurrency());
-        for (IncomeView view : views(household, found, period)) {
-            if (view.active() || includeInactive || !view.paychecks().isEmpty()) {
-                views.add(view);
-            }
-            total = total.plus(view.expectedForPeriod());
-        }
-        return new IncomeForPeriod(List.copyOf(views), total);
+    /**
+     * Every source of the caller's household with the month's received paychecks: the one load the
+     * live list and the planner's overlay both compute from (ADR-0061).
+     */
+    @Transactional(readOnly = true)
+    public IncomeInputs inputsFor(UUID actorId, YearMonth period) {
+        Household household = memberships.requireMembership(actorId).household();
+        return loadInputs(household, sources.findAllForHousehold(household.id(), true), period);
     }
 
     @Transactional(readOnly = true)
@@ -296,8 +307,8 @@ public class IncomeService {
     }
 
     /**
-     * Deletes a source, its terms and its receipts. Nothing in the ledger changes: an income source
-     * was never a transaction.
+     * Deletes a source, its terms and its receipts. Nothing in the ledger changes: a deposit a
+     * receipt recorded (ADR-0045, #87) is money that really arrived, so it stays, no longer linked.
      */
     @Transactional
     public void delete(UUID actorId, UUID sourceId) {
@@ -318,11 +329,23 @@ public class IncomeService {
     /**
      * Marks one paycheck received — idempotent, and it creates the row (ADR-0032's write path).
      *
+     * <p>With {@code recordDeposit}, the money in is recorded in the source's own account, dated
+     * the pay date, in the same save (ADR-0045, #87). The account is the source's, re-read under
+     * the source's lock, never one the request named. Re-stating the receipt keeps a deposit it
+     * recorded in step with the amount; {@code recordDeposit=false} removes it; absent leaves
+     * things as an older client expects. A transaction linked some other way is never re-recorded
+     * or deleted.
+     *
      * @param payDate a date the source projects a paycheck on, or one a receipt already exists at
      * @param receivedAmount what arrived; null means the plan figure
      * @param transactionId the deposit, or null. It must be this household's and money in
+     * @param recordDeposit null, true or false, as above. True with {@code transactionId} is
+     *     refused: a deposit is recorded or linked, not both
      * @throws NotFoundException if the date is not a paycheck of this source
-     * @throws ConflictException {@code conflict} for a deposit that already records a paycheck
+     * @throws ConflictException {@code conflict} for a deposit that already records a paycheck;
+     *     {@code account-archived}; {@code income-deposit-linked}
+     * @throws InvalidRequestException {@code validation-failed} naming {@code recordDeposit} with
+     *     reason {@code no-account} or {@code one-or-the-other}, or {@code currency-mismatch}
      */
     @Transactional
     public PaycheckView receive(
@@ -330,14 +353,35 @@ public class IncomeService {
             UUID sourceId,
             LocalDate payDate,
             String receivedAmount,
-            UUID transactionId) {
+            UUID transactionId,
+            Boolean recordDeposit) {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
         CalendarRange.within(payDate, "payDate");
         Household household = membership.household();
-        IncomeSource source = require(sourceId, household.id());
+        // Locked: two receipts of one paycheck queue, so the second finds the first's row and
+        // amends its deposit instead of writing another.
+        IncomeSource source = requireLocked(sourceId, household.id());
         Currency currency = household.baseCurrency();
+        boolean record = Boolean.TRUE.equals(recordDeposit);
+        IncomeReceipt existing = receipts.findOne(household.id(), sourceId, payDate).orElse(null);
+        if (existing != null
+                && existing.recordedTransaction()
+                && !ownsDeposit(household.id(), existing)) {
+            // Recorded by this receipt, but since paired into a transfer: it belongs to the
+            // transfer as well, so no re-PUT may move, re-state, unlink or replace it. Undo is the
+            // way out, and leaves the transfer's leg alone.
+            throw new ConflictException(
+                    ErrorCode.INCOME_DEPOSIT_LINKED,
+                    "this paycheck's deposit is now half of a transfer");
+        }
+        if (transactionId != null && (record || ownsDepositOf(household.id(), sourceId, payDate))) {
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "a deposit is recorded or linked, not both",
+                    Map.of("field", "recordDeposit", "reason", "one-or-the-other"));
+        }
 
-        IncomeReceipt receipt = receipts.findOne(household.id(), sourceId, payDate).orElse(null);
+        IncomeReceipt receipt = existing;
         if (receipt == null) {
             if (!source.payDatesIn(YearMonth.from(payDate)).contains(payDate)) {
                 throw new NotFoundException("this income source has no paycheck on that date");
@@ -360,38 +404,173 @@ public class IncomeService {
                                 currency,
                                 AmountText.Sign.NOT_NEGATIVE,
                                 "receivedAmount");
-        receipt.receive(amount, requireDepositOrNull(transactionId, household.id()), currency);
+
+        Deposit deposit =
+                settleDeposit(
+                        household, source, receipt, payDate, amount, transactionId, recordDeposit);
+        receipt.receive(amount, deposit.transactionId(), deposit.recorded(), currency);
 
         IncomeReceipt saved = saveReceiptDistinctly(receipt);
         log.info(
                 "paycheck received householdId={} incomeSourceId={} payDate={} linked={}"
-                        + " byUserId={}",
+                        + " recorded={} byUserId={}",
                 household.id(),
                 sourceId,
                 payDate,
                 saved.transactionId().isPresent(),
+                saved.recordedTransaction(),
                 actorId);
-        return paycheck(source, payDate, planned, saved, currency);
+        return IncomePlan.paycheck(IncomeSourceRow.of(source), payDate, planned, saved, currency);
     }
 
-    /** Undoes a receipt, so the paycheck counts its plan figure again. */
+    /** The deposit a receipt ends up pointing at, and whether it recorded it. */
+    private record Deposit(UUID transactionId, boolean recorded) {}
+
+    /**
+     * Decides the deposit for this save: records, amends, removes or links one. See {@link
+     * #receive} for the rules; they are the bill payment's ({@code BillService.markPaid}).
+     */
+    private Deposit settleDeposit(
+            Household household,
+            IncomeSource source,
+            IncomeReceipt receipt,
+            LocalDate payDate,
+            Money amount,
+            UUID requestedTransactionId,
+            Boolean recordDeposit) {
+        UUID householdId = household.id();
+        UUID current = receipt.transactionId().orElse(null);
+        boolean recordedHere = current != null && ownsDeposit(householdId, receipt);
+        boolean record = Boolean.TRUE.equals(recordDeposit);
+        boolean remove = Boolean.FALSE.equals(recordDeposit);
+
+        if (record) {
+            if (current != null && !recordedHere) {
+                throw new ConflictException(
+                        ErrorCode.INCOME_DEPOSIT_LINKED,
+                        "this paycheck's deposit is not the paycheck's alone");
+            }
+            UUID accountId =
+                    source.accountId()
+                            .orElseThrow(
+                                    () ->
+                                            new InvalidRequestException(
+                                                    ErrorCode.VALIDATION_FAILED,
+                                                    "this income source has no account to deposit"
+                                                            + " into",
+                                                    Map.of(
+                                                            "field",
+                                                            "recordDeposit",
+                                                            "reason",
+                                                            "no-account")));
+            if (!amount.isPositive()) {
+                // Zero moves no money, and a transaction of zero is refused by the ledger too.
+                throw new InvalidRequestException(
+                        ErrorCode.VALIDATION_FAILED,
+                        "a deposit is more than zero",
+                        Map.of("field", "receivedAmount"));
+            }
+            UUID payeeId = payeeFor(household, source);
+            if (recordedHere && !accountId.equals(accountOf(householdId, current))) {
+                // The source's account changed since: record it afresh where the source pays now.
+                transactions.deleteRecordedUnlessSettled(
+                        householdId, current, ErrorCode.INCOME_DEPOSIT_LINKED);
+                recordedHere = false;
+            }
+            if (recordedHere) {
+                transactions.amendRecordedDeposit(householdId, current, payDate, amount, payeeId);
+                return new Deposit(current, true);
+            }
+            UUID recorded =
+                    transactions
+                            .recordDeposit(
+                                    household,
+                                    new PlannedDeposit(accountId, payDate, amount, payeeId),
+                                    "recordDeposit")
+                            .id();
+            return new Deposit(recorded, true);
+        }
+
+        if (recordedHere && !remove && requestedTransactionId == null) {
+            // Absent: an older phone re-stating a received paycheck keeps its deposit, in step.
+            if (!amount.isPositive()) {
+                throw new InvalidRequestException(
+                        ErrorCode.VALIDATION_FAILED,
+                        "a deposit is more than zero",
+                        Map.of("field", "receivedAmount"));
+            }
+            transactions.amendRecordedDeposit(
+                    householdId, current, payDate, amount, payeeFor(household, source));
+            return new Deposit(current, true);
+        }
+        if (recordedHere) {
+            // recordDeposit=false: take back what this receipt wrote.
+            transactions.deleteRecordedUnlessSettled(
+                    householdId, current, ErrorCode.INCOME_DEPOSIT_LINKED);
+            return new Deposit(requireDepositOrNull(requestedTransactionId, householdId), false);
+        }
+        return new Deposit(requireDepositOrNull(requestedTransactionId, householdId), false);
+    }
+
+    /** Whether a receipt exists at this date whose own deposit is still the receipt's alone. */
+    private boolean ownsDepositOf(UUID householdId, UUID sourceId, LocalDate payDate) {
+        return receipts.findOne(householdId, sourceId, payDate)
+                .filter(receipt -> ownsDeposit(householdId, receipt))
+                .isPresent();
+    }
+
+    /**
+     * Whether the receipt still owns the deposit it recorded. One that has since become half of a
+     * transfer belongs to the transfer as well, and is treated as merely linked.
+     */
+    private boolean ownsDeposit(UUID householdId, IncomeReceipt receipt) {
+        return receipt.recordedTransaction()
+                && !transactions.isTransferHalf(householdId, receipt.transactionId().orElseThrow());
+    }
+
+    /** The ledger row a recorded deposit writes is paid by the source, by name. */
+    private UUID payeeFor(Household household, IncomeSource source) {
+        return payees.getOrCreate(household, source.name()).id();
+    }
+
+    private UUID accountOf(UUID householdId, UUID transactionId) {
+        TransactionAccount account =
+                transactions.accountsOf(householdId, List.of(transactionId)).get(transactionId);
+        return account == null ? null : account.accountId();
+    }
+
+    /**
+     * Undoes a receipt, so the paycheck counts its plan figure again. A deposit the receipt
+     * recorded goes with it; one it was merely linked to stays, and so does one that has since
+     * become half of a transfer. Like un-paying a bill, this deletes the recorded deposit whatever
+     * has happened to it since (reconciled, adopted by an import).
+     */
     @Transactional
     public void undo(UUID actorId, UUID sourceId, LocalDate payDate) {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
         CalendarRange.within(payDate, "payDate");
         UUID householdId = membership.household().id();
-        require(sourceId, householdId);
+        requireLocked(sourceId, householdId);
 
         IncomeReceipt receipt =
                 receipts.findOne(householdId, sourceId, payDate)
                         .orElseThrow(
                                 () -> new NotFoundException("nothing is received for that date"));
+        boolean ownsDeposit = ownsDeposit(householdId, receipt);
+        UUID deposit = receipt.transactionId().orElse(null);
+        // The receipt first, so the deposit's delete has no row left to detach.
         receipts.delete(receipt);
+        if (ownsDeposit) {
+            transactions.deleteRecordedUnlessSettled(
+                    householdId, deposit, ErrorCode.INCOME_DEPOSIT_LINKED);
+        }
         log.info(
-                "paycheck receipt undone householdId={} incomeSourceId={} payDate={} byUserId={}",
+                "paycheck receipt undone householdId={} incomeSourceId={} payDate={}"
+                        + " depositRemoved={} byUserId={}",
                 householdId,
                 sourceId,
                 payDate,
+                ownsDeposit,
                 actorId);
     }
 
@@ -406,16 +585,32 @@ public class IncomeService {
         if (found.isEmpty()) {
             return List.of();
         }
+        IncomeInputs inputs = loadInputs(household, found, period);
+        return IncomePlan.views(inputs, inputs.sources());
+    }
+
+    /** The load half of the income read: repositories in, one immutable record out. */
+    private IncomeInputs loadInputs(
+            Household household, List<IncomeSource> found, YearMonth period) {
         Currency currency = household.baseCurrency();
+        if (found.isEmpty()) {
+            return new IncomeInputs(currency, period, List.of(), Map.of(), Map.of(), Map.of());
+        }
         Map<UUID, String> accountNames = accountNamesFor(household.id(), found);
 
         Set<UUID> ids = new HashSet<>();
+        Map<UUID, Recurrence> schedules = new HashMap<>();
+        List<IncomeSourceRow> rows = new ArrayList<>(found.size());
         for (IncomeSource source : found) {
             ids.add(source.id());
+            schedules.put(source.id(), source.recurrence());
+            rows.add(IncomeSourceRow.of(source));
         }
-        Map<UUID, List<IncomeTerms>> termsBySource = new HashMap<>();
+        Map<UUID, List<IncomeTermRow>> termsBySource = new HashMap<>();
         for (IncomeTerms row : terms.findForSources(household.id(), ids)) {
-            termsBySource.computeIfAbsent(row.incomeSourceId(), id -> new ArrayList<>()).add(row);
+            termsBySource
+                    .computeIfAbsent(row.incomeSourceId(), id -> new ArrayList<>())
+                    .add(IncomeTermRow.of(row, schedules.get(row.incomeSourceId()), currency));
         }
         Map<UUID, List<IncomeReceipt>> receiptsBySource = new HashMap<>();
         if (period != null) {
@@ -426,84 +621,14 @@ public class IncomeService {
                         .add(row);
             }
         }
-
-        List<IncomeView> views = new ArrayList<>(found.size());
-        for (IncomeSource source : found) {
-            List<IncomeTerms> sourceTerms = termsBySource.getOrDefault(source.id(), List.of());
-            List<PaycheckView> paychecks = new ArrayList<>();
-            if (period != null) {
-                for (Projection.Slot<IncomeReceipt> slot :
-                        Projection.merge(
-                                source.payDatesIn(period),
-                                receiptsBySource.getOrDefault(source.id(), List.of()),
-                                IncomeReceipt::payDate)) {
-                    // A receipt paired with a moved pay date is reported at its own date: that is
-                    // the date the API addresses it at.
-                    LocalDate date =
-                            slot.recorded() == null ? slot.date() : slot.recorded().payDate();
-                    Money planned =
-                            IncomeTerms.inEffectOn(sourceTerms, date)
-                                    .paycheck(source.recurrence(), currency);
-                    paychecks.add(paycheck(source, date, planned, slot.recorded(), currency));
-                }
-            }
-            Money expected = Money.zero(currency);
-            List<LocalDate> dates = new ArrayList<>(paychecks.size());
-            for (PaycheckView paycheck : paychecks) {
-                expected = expected.plus(paycheck.counted());
-                dates.add(paycheck.payDate());
-            }
-
-            IncomeTerms shown =
-                    period == null
-                            ? IncomeTerms.latest(sourceTerms)
-                            : IncomeTerms.inEffectOn(sourceTerms, period.atEndOfMonth());
-            views.add(
-                    new IncomeView(
-                            source.id(),
-                            source.name(),
-                            shown.paycheck(source.recurrence(), currency),
-                            shown.maxPaycheck(source.recurrence(), currency).orElse(null),
-                            shown.payKind(),
-                            shown.hourlyRate().map(rate -> Money.of(rate, currency)).orElse(null),
-                            shown.minHours().orElse(null),
-                            shown.maxHours().orElse(null),
-                            source.recurrence(),
-                            source.accountId().orElse(null),
-                            source.accountId().map(accountNames::get).orElse(null),
-                            source.sourceOfTruth(),
-                            source.isActive(),
-                            source.startDate().orElse(null),
-                            source.endDate().orElse(null),
-                            List.copyOf(dates),
-                            List.copyOf(paychecks),
-                            expected,
-                            source.createdAt(),
-                            source.updatedAt(),
-                            source.version()));
-        }
-        return views;
+        return new IncomeInputs(
+                currency, period, List.copyOf(rows), termsBySource, receiptsBySource, accountNames);
     }
 
     private Money planned(IncomeSource source, LocalDate payDate, Currency currency) {
         return IncomeTerms.inEffectOn(
                         terms.findForSources(source.householdId(), List.of(source.id())), payDate)
                 .paycheck(source.recurrence(), currency);
-    }
-
-    private static PaycheckView paycheck(
-            IncomeSource source,
-            LocalDate payDate,
-            Money planned,
-            IncomeReceipt receipt,
-            Currency currency) {
-        return new PaycheckView(
-                source.id(),
-                payDate,
-                planned,
-                receipt == null ? null : Money.of(receipt.receivedAmount(), currency),
-                receipt == null ? null : receipt.transactionId().orElse(null),
-                receipt != null);
     }
 
     private Map<UUID, String> accountNamesFor(UUID householdId, List<IncomeSource> found) {
@@ -655,6 +780,11 @@ public class IncomeService {
                 ErrorCode.VALIDATION_FAILED, detail, Map.of("field", field));
     }
 
+    private IncomeSource requireLocked(UUID sourceId, UUID householdId) {
+        return sources.findByIdAndHouseholdIdForUpdate(sourceId, householdId)
+                .orElseThrow(() -> new NotFoundException("no such income source"));
+    }
+
     private IncomeSource require(UUID sourceId, UUID householdId) {
         return sources.findByIdAndHouseholdId(sourceId, householdId)
                 .orElseThrow(() -> new NotFoundException("no such income source"));
@@ -675,12 +805,12 @@ public class IncomeService {
             return null;
         }
         Transaction deposit =
-                transactions
-                        .findByIdAndHouseholdId(transactionId, householdId)
+                deposits.findByIdAndHouseholdId(transactionId, householdId)
                         .orElseThrow(() -> new NotFoundException("no such transaction"));
         if (deposit.amount().signum() <= 0) {
             throw refuse("a paycheck is recorded against money in", "transactionId");
         }
+        recordedElsewhere.requireNotRecordedByDebtPaymentOrGoal(householdId, deposit.id());
         return deposit.id();
     }
 

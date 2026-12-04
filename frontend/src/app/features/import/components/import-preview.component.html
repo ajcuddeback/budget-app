@@ -103,9 +103,55 @@
     }
   </section>
 
+  @if (cardRows().length > 0) {
+    <section class="stack" aria-labelledby="import-cards-heading" data-testid="import-cards">
+      <h3 class="card-title" id="import-cards-heading">{{ 'import.cards.heading' | t }}</h3>
+      <p class="card-note">{{ 'import.cards.intro' | t }}</p>
+      <ul class="attention">
+        @for (row of cardRows(); track row.row) {
+          <li class="attention-row">
+            <app-import-card-question
+              [row]="row"
+              [choice]="cardChoices().get(row.row)"
+              [currency]="currency()"
+              (chosen)="cardChosen.emit({ row: row.row, choice: $event })"
+            />
+          </li>
+        }
+      </ul>
+      @if (p.cardPaymentsTruncated) {
+        <p class="card-note" data-testid="cards-truncated">{{ 'import.cards.truncated' | t }}</p>
+      }
+      @if (unresolved() > 0) {
+        <p class="card-note" role="status">
+          {{ 'import.cards.unresolved' | t: { count: unresolved() } }}
+        </p>
+      }
+    </section>
+  }
+
   @if (p.attention.length > 0) {
     <section class="stack" aria-labelledby="import-attention-heading">
       <h3 class="card-title" id="import-attention-heading">{{ 'import.attention' | t }}</h3>
+
+      @if (likely().length > 0) {
+        <div class="group">
+          <h4 class="field-label">{{ 'import.same.heading' | t }}</h4>
+          <p class="card-note">{{ 'import.same.intro' | t }}</p>
+          <ul class="attention">
+            @for (item of likely(); track item.row) {
+              <li class="attention-row">
+                <app-import-same-one
+                  [item]="item"
+                  [answer]="answerOf(item.row)"
+                  [currency]="currency()"
+                  (answered)="answered.emit({ row: item.row, answer: $event })"
+                />
+              </li>
+            }
+          </ul>
+        </div>
+      }
 
       @if (suspected().length > 0) {
         <fieldset class="group">

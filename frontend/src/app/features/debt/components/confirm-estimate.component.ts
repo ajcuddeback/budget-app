@@ -15,6 +15,7 @@ import { DateOnlyPipe, MoneyPipe } from '../../../core/i18n/format.pipes';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
 import { FieldErrorComponent } from '../../../shared/components/field-error.component';
+import { HelpToggleComponent } from '../../../shared/components/help-toggle.component';
 import { ModalDirective } from '../../../shared/components/modal.directive';
 import { applyServerFieldErrors } from '../../../shared/forms/validators';
 import { BalanceFormValue } from '../data/debt-patch';
@@ -48,6 +49,7 @@ const AMOUNT = /^\d{1,15}(\.\d{1,4})?$/;
     ModalDirective,
     FieldErrorComponent,
     ErrorAlertComponent,
+    HelpToggleComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './confirm-estimate.component.html',

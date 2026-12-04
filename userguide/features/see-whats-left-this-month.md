@@ -188,8 +188,7 @@ $2,301.10 in this month's bills hasn't gone yet.
 
 When what's committed comes to more than the income, the figure goes
 **negative** and the label changes to **short this month**. Budget Owl doesn't round it up to zero or hide it, and it
-says so in words: _"Your income this month does not cover the bills and what you have set aside.
-Nothing is wrong with the figures — they are telling you something."_
+says so in words: _"Income doesn't cover your bills and set-asides this month."_
 
 It's a number to act on, not an error. You can set less aside in an envelope or for a goal, move a
 bill you control to another month, or skip one that doesn't apply.
@@ -250,4 +249,5 @@ ticked off. A yearly bill in a month it doesn't fall in says **Nothing due this 
 - [Set up an envelope](set-up-an-envelope.md)
 - [Add a debt](add-a-debt.md)
 - [Choose how to clear your debts](choose-how-to-clear-your-debts.md)
+- [Plan an extra payment](plan-an-extra-payment.md)
 - [Save towards a goal](save-towards-a-goal.md)

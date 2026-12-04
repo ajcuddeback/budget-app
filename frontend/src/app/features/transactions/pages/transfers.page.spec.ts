@@ -295,16 +295,16 @@ describe('TransactionsPage — transfers', () => {
       root(fixture).querySelector('app-transfer-dialog .card-note')?.textContent ?? '';
 
     await openSheet(fixture);
-    expect(note()).toContain("isn't spending and isn't income");
+    expect(note()).toContain("isn't spending or income");
 
     fill(fixture, '#transfer-from', 'a1');
     fill(fixture, '#transfer-to', 'a5');
     await settle(fixture);
-    expect(note()).toContain('This is a card payment');
+    expect(note()).toContain('A card payment settles purchases');
 
     fill(fixture, '#transfer-to', 'a6');
     await settle(fixture);
-    expect(note()).toContain('This is a card payment');
+    expect(note()).toContain('A card payment settles purchases');
 
     fill(fixture, '#transfer-to', 'a2');
     await settle(fixture);
@@ -400,7 +400,7 @@ describe('TransactionsPage — transfers', () => {
     expect(received!.getAttribute('type')).toBe('text');
     // Explains itself: we are not hiding a conversion we could have done — nobody but the
     // household knows what landed.
-    expect(text(fixture)).toContain('different currencies');
+    expect(text(fixture)).toContain('Different currencies');
     expect(text(fixture)).toContain('EUR');
 
     fill(fixture, '#transfer-amount', '200');
@@ -555,7 +555,7 @@ describe('TransactionsPage — transfers', () => {
     // left to somebody hunting for a picker that is not there.
     expect(dialog.textContent).toContain('Current');
     expect(dialog.textContent).toContain('Savings');
-    expect(dialog.textContent).toContain('delete it and make it again');
+    expect(dialog.textContent).toContain('delete and re-make it');
     // The things an edit does offer.
     expect(dialog.querySelector('#transfer-amount')).not.toBeNull();
     expect(dialog.querySelector('#transfer-date')).not.toBeNull();
@@ -572,7 +572,7 @@ describe('TransactionsPage — transfers', () => {
     const dialog = root(fixture).querySelector<HTMLElement>('dialog')!;
     expect(dialog.textContent).toContain('1.162');
     // Never "the rate you got": the bank's rate had its fee inside it (ADR-0022).
-    expect(dialog.textContent).toContain("isn't the rate your bank gave you");
+    expect(dialog.textContent).toContain("Not your bank's rate");
     // Both real figures are still what is being edited.
     expect(dialog.querySelector<HTMLInputElement>('#transfer-amount')!.value).toBe('200');
     expect(dialog.querySelector<HTMLInputElement>('#transfer-amount-received')!.value).toBe(

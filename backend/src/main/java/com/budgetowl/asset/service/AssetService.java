@@ -80,6 +80,7 @@ public class AssetService {
     private final DebtRepository debts;
     private final DebtBalanceService debtBalances;
     private final MetalPriceService metalPrices;
+    private final MetalEntryService metalEntries;
     private final Clock clock;
 
     public AssetService(
@@ -90,6 +91,7 @@ public class AssetService {
             DebtRepository debts,
             DebtBalanceService debtBalances,
             MetalPriceService metalPrices,
+            MetalEntryService metalEntries,
             Clock clock) {
         this.memberships = memberships;
         this.assets = assets;
@@ -98,6 +100,7 @@ public class AssetService {
         this.debts = debts;
         this.debtBalances = debtBalances;
         this.metalPrices = metalPrices;
+        this.metalEntries = metalEntries;
         this.clock = clock;
     }
 
@@ -217,6 +220,10 @@ public class AssetService {
         if (value != null) {
             values.saveAndFlush(AssetValue.of(saved, value, asOf));
         }
+        if (kind == AssetKind.PRECIOUS_METAL) {
+            // A metal holding starts with one Bought entry of its quantity, dated today (#80).
+            metalEntries.recordOpening(saved);
+        }
         log.info(
                 "asset created householdId={} assetId={} byUserId={}",
                 household.id(),
@@ -234,7 +241,19 @@ public class AssetService {
     @Transactional
     public AssetView update(UUID actorId, UUID assetId, AssetChanges changes) {
         Household household = memberships.requireWriteAccess(actorId).household();
-        Asset asset = require(assetId, household.id());
+        // A metal fact can write entries, so it takes the same row lock as the entry routes (#80):
+        // an edit and an entry racing cannot both check the rule against a quantity the other is
+        // changing.
+        boolean metalFact =
+                changes.metal() != null
+                        || changes.quantity() != null
+                        || changes.unit() != null
+                        || changes.purity() != null;
+        Asset asset =
+                metalFact
+                        ? assets.findByIdAndHouseholdIdForUpdate(assetId, household.id())
+                                .orElseThrow(() -> new NotFoundException("no such asset"))
+                        : require(assetId, household.id());
         if (asset.version() != changes.version()) {
             throw new ConflictException(
                     ErrorCode.STALE_VERSION, "the asset changed since it was read");
@@ -268,6 +287,7 @@ public class AssetService {
                 throw invalid(
                         "only a metal holding has a metal, quantity, unit or purity", "metal");
             }
+            BigDecimal quantityBefore = asset.quantity().orElse(null);
             hold(
                     asset,
                     changes.metal() == null ? asset.metal().orElse(null) : changes.metal(),
@@ -278,6 +298,12 @@ public class AssetService {
                     changes.purity() == null
                             ? asset.purity().map(BigDecimal::toPlainString).orElse(null)
                             : changes.purity());
+            if (quantityBefore == null
+                    || asset.quantity().orElseThrow().compareTo(quantityBefore) != 0) {
+                // The older edit path: the quantity was typed, not entered as a purchase or a
+                // sale. Record the difference as Bought or Sold today so the entries agree (#80).
+                metalEntries.recordDifference(asset);
+            }
         }
         if (changes.valuation() != null && changes.valuation() != asset.valuation()) {
             applyValuation(asset, changes.valuation());

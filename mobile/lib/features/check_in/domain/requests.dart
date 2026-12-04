@@ -57,16 +57,21 @@ Body attach({
 
 /// Where the surplus goes, with the server's own surplus sent back as it was sent. Null when the
 /// choice names no target the server offered.
-Body? allocation(Choice choice, String surplusWire) => switch (choice.choice) {
+///
+/// [accountId] is the account the surplus comes out of (#88, #89), on a debt or a goal only; a
+/// roll-over takes none (`400`). Absent, the answer is the one an older phone sent.
+Body? allocation(Choice choice, String surplusWire, {String? accountId}) => switch (choice.choice) {
   AnswerChoice.debt when choice.debtId != null => {
     'choice': AnswerChoice.debt.wire,
     'debtId': choice.debtId,
     'amount': surplusWire,
+    if (accountId != null && accountId.isNotEmpty) 'accountId': accountId,
   },
   AnswerChoice.goal when choice.goalId != null => {
     'choice': AnswerChoice.goal.wire,
     'goalId': choice.goalId,
     'amount': surplusWire,
+    if (accountId != null && accountId.isNotEmpty) 'accountId': accountId,
   },
   AnswerChoice.rollOver => {'choice': AnswerChoice.rollOver.wire, 'amount': surplusWire},
   _ => null,

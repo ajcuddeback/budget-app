@@ -9,8 +9,12 @@ import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/accounts/data/accounts.dart';
 import 'package:budget_owl/features/accounts/data/cards.dart';
+import 'package:budget_owl/features/accounts/domain/card_payment.dart';
+import 'package:budget_owl/features/accounts/presentation/card_import_rules.dart';
 import 'package:budget_owl/features/bills/data/bills_repository.dart';
 import 'package:budget_owl/features/bills/presentation/schedule_fields.dart';
+import 'package:budget_owl/features/import/data/imports_repository.dart';
+import 'package:budget_owl/features/import/domain/import_questions.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
@@ -42,6 +46,7 @@ class CardScreen extends ConsumerStatefulWidget {
 class _CardScreenState extends ConsumerState<CardScreen> {
   String? _notice;
   AppError? _error;
+  bool _removingRule = false;
 
   Future<void> _sheet(Widget sheet) async {
     setState(() {
@@ -67,6 +72,24 @@ class _CardScreenState extends ConsumerState<CardScreen> {
       if (mounted) setState(() => _notice = l.card_undone(context.money(payment.amount)));
     } on AppError catch (error) {
       if (mounted) setState(() => _error = error);
+    }
+  }
+
+  /// Removes one import rule (#65). The server decides who may; a `VIEWER` is never offered it.
+  Future<void> _removeRule(ImportCardRule rule) async {
+    final l = context.l10n;
+    setState(() {
+      _removingRule = true;
+      _notice = null;
+      _error = null;
+    });
+    try {
+      await ref.read(importsWriterProvider).removeCardRule(widget.accountId, rule.id);
+      if (mounted) setState(() => _notice = l.card_rules_removed);
+    } on AppError catch (error) {
+      if (mounted) setState(() => _error = error);
+    } finally {
+      if (mounted) setState(() => _removingRule = false);
     }
   }
 
@@ -97,6 +120,12 @@ class _CardScreenState extends ConsumerState<CardScreen> {
                   onCharge: (kind) => _sheet(CardChargeSheet(card: card, kind: kind)),
                   onPlan: () => _sheet(AddCardToPlanSheet(card: card)),
                   onUndo: _undo,
+                  rules: CardImportRules(
+                    accountId: widget.accountId,
+                    canWrite: canWrite && !card.archived,
+                    busy: _removingRule,
+                    onRemove: _removeRule,
+                  ),
                 ),
               ),
             ],
@@ -132,6 +161,7 @@ class _CardBody extends ConsumerWidget {
     required this.onCharge,
     required this.onPlan,
     required this.onUndo,
+    required this.rules,
   });
 
   final CardPage card;
@@ -141,6 +171,9 @@ class _CardBody extends ConsumerWidget {
   final void Function(String kind) onCharge;
   final VoidCallback onPlan;
   final void Function(CardPayment payment) onUndo;
+
+  /// The import rules (#65): empty space when the server is a release behind.
+  final Widget rules;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -165,6 +198,9 @@ class _CardBody extends ConsumerWidget {
             ),
             if (card.dueDay != null)
               FigureLine(label: l.card_due, figure: Text(l.card_dayOfMonth('${card.dueDay}'))),
+            if (card.nextDueDate case final next?) CardNote(l.card_nextDue(context.date(next))),
+            if (card.minimumPayment case final minimum?)
+              FigureLine(label: l.card_minimum, figure: AmountText(minimum)),
             if (card.statementDay != null)
               FigureLine(
                 label: l.card_statement,
@@ -172,6 +208,10 @@ class _CardBody extends ConsumerWidget {
               ),
             if (card.apr != null)
               FigureLine(label: l.accounts_apr, figure: Text(l.card_aprValue(_rate(card.apr!)))),
+            if (card.paidThisMonth case final paid?)
+              FigureLine(label: l.card_paidThisMonth, figure: AmountText(paid)),
+            if (card.paidLastMonth case final paid?)
+              FigureLine(label: l.card_paidLastMonth, figure: AmountText(paid)),
           ],
         ),
         if (canWrite)
@@ -220,12 +260,14 @@ class _CardBody extends ConsumerWidget {
                     '${context.date(payment.date)} · '
                     '${payment.itemsPaid == 1 ? l.card_paidOneItem : l.card_paidItems('${payment.itemsPaid}')}',
                 figure: AmountText(payment.amount),
+                tag: payment.groupId == null ? null : l.card_lumpSum,
                 action: canWrite
                     ? TextButton(onPressed: () => onUndo(payment), child: Text(l.card_undo))
                     : null,
               ),
           ],
         ),
+        rules,
         _BillsOnCard(accountId: card.accountId, today: today),
       ],
     );
@@ -292,6 +334,7 @@ class _Line extends StatelessWidget {
     required this.sub,
     required this.figure,
     this.note,
+    this.tag,
     this.action,
   });
 
@@ -299,6 +342,9 @@ class _Line extends StatelessWidget {
   final String sub;
   final Widget figure;
   final String? note;
+
+  /// A short label under [sub], on the text's own side: *Part of a lump sum*.
+  final String? tag;
   final Widget? action;
 
   @override
@@ -316,6 +362,7 @@ class _Line extends StatelessWidget {
               children: [
                 Text(title, style: text.titleSmall),
                 Text(sub, style: muted),
+                if (tag != null) Text(tag!, style: muted),
                 ?action,
               ],
             ),
@@ -389,15 +436,13 @@ class _PayCardSheetState extends ConsumerState<PayCardSheet> {
     final from = _from;
     if (amount is! ValidAmount || from == null) return;
     final l = context.l10n;
-    final said = l.card_paidNotice(
-      context.money(Money(Decimal.parse(amount.text), widget.card.currency)),
-    );
+    final paid = Money(Decimal.parse(amount.text), widget.card.currency);
     setState(() {
       _busy = true;
       _error = null;
     });
     try {
-      await ref
+      final effects = await ref
           .read(cardsWriterProvider)
           .pay(
             widget.card.accountId,
@@ -409,7 +454,11 @@ class _PayCardSheetState extends ConsumerState<PayCardSheet> {
                 if (_ticked.contains(item.transactionId)) item.transactionId,
             ],
           );
-      if (mounted) Navigator.of(context).pop(said);
+      if (mounted) {
+        // The money, then what else it did: the debt plan, a bill (the same lines Pay a card says).
+        final lines = payFromNotice(paid, effects, l: l, money: context.money);
+        Navigator.of(context).pop(lines.join('\n'));
+      }
     } on AppError catch (error) {
       if (error.status == 409) ref.read(dataRevisionProvider.notifier).bump();
       if (mounted) setState(() => _error = error);

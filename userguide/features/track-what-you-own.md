@@ -98,13 +98,13 @@ To link an asset to its loan, the loan needs to be in your debt plan first. See
 3. Select **Save**.
 
    The asset shows the new value and month. The old value is kept, which is how
-   [See your net worth](see-your-net-worth.md) shows what your assets were worth in earlier
+   [See your net worth](see-your-net-worth.md) shows your net worth in earlier
    months.
 
 ## What you'll see
 
 Linked to a loan, the asset shows your **equity**: its value less what the loan still owes. The
-loan's own page in **Debt plan** says the same under its balance.
+loan's own page in **Debt plan** says the same under its balance, on the **Overview** tab.
 
 ![The car loan's page, with the line under its balance saying the Subaru Outback's equity, its value and what the loan owes.](../images/track-what-you-own--debt-equity.png)
 
@@ -137,6 +137,7 @@ Every value you recorded for it goes too. A loan it secured stays in your debt p
 
 ## Related
 
+- [See your metals over time, and record what you bought and sold](see-your-metals-over-time.md)
 - [See your net worth](see-your-net-worth.md)
 - [Add a debt](add-a-debt.md)
 - [Turn on live metal prices](turn-on-live-metal-prices.md)

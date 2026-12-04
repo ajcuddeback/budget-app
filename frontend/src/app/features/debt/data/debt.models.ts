@@ -1,3 +1,4 @@
+import { PlannedExtra } from './planned-extra.models';
 import { MessageKey } from '../../../core/i18n/messages';
 
 /**
@@ -163,6 +164,11 @@ export function projectionReasonKey(reason: string): MessageKey {
  */
 export interface Debt {
   id: string;
+  /**
+   * `YYYY-MM`: the month of the next change of terms already scheduled, or `null`. Absent from a
+   * server a release behind, which reads as none (ADR-0056).
+   */
+  nextTermsChange?: string | null;
   name: string;
   kind: DebtKind;
   type: DebtType;
@@ -384,6 +390,8 @@ export interface ScheduleMonth {
   interest: string;
   principal: string;
   closingBalance: string;
+  /** Of `paid`, what a planned extra added (ADR-0057). Absent or `null` in a month with none. */
+  plannedExtra?: string | null;
 }
 
 /**
@@ -461,7 +469,27 @@ export interface DebtPayment {
    */
   paidFromAccountId: string | null;
   note: string | null;
+  /** The planned extra this payment counts toward, and how much of it does (ADR-0057). */
+  plannedExtraId?: string | null;
+  plannedExtraPart?: string | null;
+  /**
+   * Set when a card payment logged this one (#66, ADR-0058): it is the card payment's, so it has no
+   * Edit and no Delete of its own and the server refuses both (`409 debt-payment-from-card`). Undo
+   * the card payment instead. Absent from a server a release behind.
+   */
+  fromCardPayment?: FromCardPayment | null;
+  /**
+   * True when logging this payment also wrote the money-out transaction (#88), so deleting the
+   * payment deletes it and the paid-from account's balance moves back. Absent from an older server.
+   */
+  recordedTransaction?: boolean;
   version: number;
+}
+
+/** The card payment that logged a debt payment. The name is `null` once its account is gone. */
+export interface FromCardPayment {
+  transferGroupId: string;
+  fromAccountName: string | null;
 }
 
 /**
@@ -626,6 +654,8 @@ export interface Plan {
   version: number;
   /** One per debt type, soonest cleared first. Absent from an older server. */
   groups?: TypeGroup[];
+  /** Planned extras for this month and later, nearest first. Absent from an older server. */
+  plannedExtras?: PlannedExtra[];
 }
 
 /** A solved term set, with the one field that was derived named. */
@@ -726,6 +756,12 @@ export interface UpdateDebtRequest {
   billSplitConfirmed?: boolean;
   originalTermMonths?: number | null;
   noRollOver?: boolean;
+  /**
+   * `YYYY-MM`: the first month a change to the dated terms applies to (ADR-0056). Sent only with
+   * a dated change beside it — the server answers `400` to a month with nothing to date. Absent is
+   * the current month. Earlier months are allowed.
+   */
+  effectiveMonth?: string;
 }
 
 /** The amount a sheet is about to record, asked about before it is. */
@@ -746,7 +782,15 @@ export interface LogPaymentRequest {
   billOccurrenceId?: string;
   /** Where a matching charge will be looked for later. Writes nothing to that account. */
   paidFromAccountId?: string;
+  /**
+   * Also record the money-out transaction on `paidFromAccountId` (#88). Needs the account, and is
+   * never combined with `transactionId` or `billOccurrenceId`. Left out when not asked for.
+   */
+  recordTransaction?: boolean;
   note?: string;
+  /** Both or neither, and only when the household linked the payment (ADR-0057). */
+  plannedExtraId?: string;
+  plannedExtraPart?: string;
 }
 
 /** A correction to a payment. `transactionId` and `note` are three-way. */
@@ -760,6 +804,12 @@ export interface CorrectPaymentRequest {
   paidFromAccountId?: string | null;
   /** Three-way. */
   note?: string | null;
+  /**
+   * The link to a planned extra, set **only when the household touched it**: a correction that does
+   * not mention it keeps it, and the server refuses a link that no longer fits (ADR-0057).
+   */
+  plannedExtraId?: string | null;
+  plannedExtraPart?: string | null;
 }
 
 /** What a statement says is owed, and when that was true. A statement wins. */

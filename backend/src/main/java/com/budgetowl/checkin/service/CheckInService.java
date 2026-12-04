@@ -1,5 +1,7 @@
 package com.budgetowl.checkin.service;
 
+import com.budgetowl.account.domain.Account;
+import com.budgetowl.account.persistence.AccountRepository;
 import com.budgetowl.checkin.domain.AnswerChoice;
 import com.budgetowl.checkin.domain.AnswerShape;
 import com.budgetowl.checkin.domain.CheckIn;
@@ -25,6 +27,7 @@ import com.budgetowl.common.InvalidRequestException;
 import com.budgetowl.common.Money;
 import com.budgetowl.common.NotFoundException;
 import com.budgetowl.common.web.PageResponse;
+import com.budgetowl.goal.persistence.GoalRepository;
 import com.budgetowl.household.domain.Household;
 import com.budgetowl.household.domain.HouseholdMember;
 import com.budgetowl.household.service.MembershipService;
@@ -82,6 +85,8 @@ public class CheckInService {
     private final CheckInPictures pictures;
     private final CheckInCompletion completion;
     private final CheckInOutcomes outcomes;
+    private final AccountRepository accounts;
+    private final GoalRepository goals;
     private final Clock clock;
 
     public CheckInService(
@@ -91,6 +96,8 @@ public class CheckInService {
             CheckInPictures pictures,
             CheckInCompletion completion,
             CheckInOutcomes outcomes,
+            AccountRepository accounts,
+            GoalRepository goals,
             Clock clock) {
         this.memberships = memberships;
         this.checkIns = checkIns;
@@ -98,6 +105,8 @@ public class CheckInService {
         this.pictures = pictures;
         this.completion = completion;
         this.outcomes = outcomes;
+        this.accounts = accounts;
+        this.goals = goals;
         this.clock = clock;
     }
 
@@ -267,7 +276,7 @@ public class CheckInService {
         }
 
         CheckInAnswer answer = existing == null ? blank(checkIn, item) : existing;
-        Resolved resolved = resolve(item, command, picture);
+        Resolved resolved = resolve(household.id(), item, command, picture);
         answer.record(command.choice(), resolved.shape(), resolved.subjectVersion(), actorId);
         answers.saveAndFlush(answer);
         checkIn.touch(Instant.now(clock));
@@ -427,7 +436,7 @@ public class CheckInService {
     /** An answer's shape and subject version, every id resolved among what the picture offers. */
     private record Resolved(AnswerShape shape, Long subjectVersion) {}
 
-    private Resolved resolve(Item item, AnswerCommand command, Picture picture) {
+    private Resolved resolve(UUID householdId, Item item, AnswerCommand command, Picture picture) {
         if (command.choice() == null || !item.kind().accepts(command.choice())) {
             throw invalid("that choice does not answer this item", "choice");
         }
@@ -442,7 +451,8 @@ public class CheckInService {
                         "goalId",
                         "debtId",
                         "amount",
-                        "remember");
+                        "remember",
+                        "accountId");
                 if (command.recordsDebtPayment()
                         && (choice != AnswerChoice.MARK_PAID
                                 || !picture.debtByBill().containsKey(item.billId()))) {
@@ -464,7 +474,8 @@ public class CheckInService {
                         "debtId",
                         "amount",
                         "remember",
-                        "recordDebtPayment");
+                        "recordDebtPayment",
+                        "accountId");
                 if (choice == AnswerChoice.PREPAID) {
                     if (item.multiple() == null || item.target() == null) {
                         throw invalid("this charge cannot be treated as prepaid", "choice");
@@ -485,7 +496,8 @@ public class CheckInService {
                         "goalId",
                         "debtId",
                         "amount",
-                        "recordDebtPayment");
+                        "recordDebtPayment",
+                        "accountId");
                 if (choice == AnswerChoice.LEAVE) {
                     refuseFields(command, "categoryId", "remember");
                     yield new Resolved(AnswerShape.none(), item.subjectVersion());
@@ -505,7 +517,7 @@ public class CheckInService {
                         item.subjectVersion());
             }
             case BILL_CHARGE -> {
-                refuseFields(command, "categoryId", "goalId", "debtId", "amount");
+                refuseFields(command, "categoryId", "goalId", "debtId", "amount", "accountId");
                 if (choice != AnswerChoice.ATTACH) {
                     refuseFields(command, "billId", "dueDate", "remember", "recordDebtPayment");
                     yield new Resolved(AnswerShape.none(), null);
@@ -543,6 +555,9 @@ public class CheckInService {
                 if (choice != AnswerChoice.DEBT) {
                     refuseFields(command, "debtId");
                 }
+                if (choice == AnswerChoice.ROLL_OVER) {
+                    refuseFields(command, "accountId");
+                }
                 if (choice != AnswerChoice.GOAL) {
                     refuseFields(command, "goalId");
                 }
@@ -565,14 +580,61 @@ public class CheckInService {
                                 || !picture.offeredGoals().contains(command.goalId()))) {
                     throw new NotFoundException("no such goal to allocate to");
                 }
+                if (choice == AnswerChoice.GOAL && command.accountId() != null) {
+                    // A goal kept in no account has nowhere to move the money to.
+                    boolean keptSomewhere =
+                            goals.findByIdAndHouseholdId(command.goalId(), householdId)
+                                    .map(goal -> goal.accountId().isPresent())
+                                    .orElse(false);
+                    if (!keptSomewhere) {
+                        throw new InvalidRequestException(
+                                ErrorCode.VALIDATION_FAILED,
+                                "this goal is kept in no account",
+                                Map.of(
+                                        "field",
+                                        "accountId",
+                                        "reason",
+                                        "goal-not-kept-in-an-account"));
+                    }
+                }
+                UUID account =
+                        command.accountId() == null
+                                ? null
+                                : requireSurplusAccount(
+                                        householdId, command.accountId(), surplus.currency());
                 yield new Resolved(
                         AnswerShape.allocation(
                                 choice == AnswerChoice.GOAL ? command.goalId() : null,
                                 choice == AnswerChoice.DEBT ? command.debtId() : null,
-                                surplus.amount()),
+                                surplus.amount(),
+                                account),
                         null);
             }
         };
+    }
+
+    /**
+     * The account a surplus is recorded as leaving: this household's (a {@code 404} otherwise),
+     * open, and in the surplus's currency. Re-checked, under the account's lock, when the check-in
+     * completes — an answer is a statement of intent, never evidence of ownership.
+     */
+    private UUID requireSurplusAccount(
+            UUID householdId, UUID accountId, java.util.Currency currency) {
+        Account account =
+                accounts.findByIdAndHouseholdId(accountId, householdId)
+                        .orElseThrow(() -> new NotFoundException("no such account"));
+        if (account.isArchived()) {
+            throw new ConflictException(
+                    ErrorCode.ACCOUNT_ARCHIVED,
+                    "the account is archived; un-archive it to record against it");
+        }
+        if (!account.currency().equals(currency)) {
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "this account is in a different currency",
+                    Map.of("field", "accountId", "reason", "currency-mismatch"));
+        }
+        return account.id();
     }
 
     /**
@@ -608,6 +670,7 @@ public class CheckInService {
                         case "amount" -> command.amount() != null;
                         case "remember" -> command.remembers();
                         case "recordDebtPayment" -> command.recordsDebtPayment();
+                        case "accountId" -> command.accountId() != null;
                         default -> throw new IllegalArgumentException("unknown field");
                     };
             if (present) {

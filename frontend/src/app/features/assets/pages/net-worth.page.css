@@ -72,3 +72,7 @@
 .trend-table .num {
   text-align: end;
 }
+
+.ranges {
+  margin-block: var(--space-3);
+}

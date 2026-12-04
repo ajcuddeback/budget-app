@@ -51,4 +51,12 @@ class PageResponseTest {
     void treatsANegativePageAsTheFirstOne() {
         assertThat(PageResponse.of(THIRTY, -3, 10).page()).isZero();
     }
+
+    @Test
+    void aPageNumberThatOverflowsTheOffsetIsAnEmptyPage() {
+        PageResponse<String> page = PageResponse.of(THIRTY, Integer.MAX_VALUE, 200);
+
+        assertThat(page.content()).isEmpty();
+        assertThat(page.totalElements()).isEqualTo(30);
+    }
 }

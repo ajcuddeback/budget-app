@@ -10,6 +10,7 @@ import java.util.UUID;
  * @param plannedAmount the plan figure under the terms in effect on {@code payDate}: the low end
  *     for hourly pay
  * @param receivedAmount what arrived, once marked received; null before
+ * @param recordedTransaction true when receiving it wrote {@code transactionId} (#87)
  * @param received false for the common case: no row exists and the paycheck counts its plan
  */
 public record PaycheckView(
@@ -18,7 +19,8 @@ public record PaycheckView(
         Money plannedAmount,
         Money receivedAmount,
         UUID transactionId,
-        boolean received) {
+        boolean received,
+        boolean recordedTransaction) {
 
     /** What the period counts for it: what arrived, else the plan. */
     public Money counted() {

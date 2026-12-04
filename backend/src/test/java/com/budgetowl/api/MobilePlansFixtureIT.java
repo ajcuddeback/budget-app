@@ -214,7 +214,13 @@ class MobilePlansFixtureIT extends ApiTestBase {
                 "bill-edited",
                 "PATCH",
                 bills + plans.id("bil-0002"),
-                "{\"version\":" + phone + ",\"expectedAmount\":\"48\"}");
+                // From the start of the check-in window (ADR-0056): a bill's amount changes from a
+                // date now, and a PATCH that names none starts today, which would leave July's and
+                // August's phone bills at what they were. This edit is the household correcting
+                // the amount it has been paying, so the demo says from when.
+                "{\"version\":"
+                        + phone
+                        + ",\"expectedAmount\":\"48\",\"effectiveFrom\":\"2026-07-01\"}");
         long gym = version(owner, bills + plans.id("bil-0005") + "?period=" + PERIOD);
         billsStep(
                 record,

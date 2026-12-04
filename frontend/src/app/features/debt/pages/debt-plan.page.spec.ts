@@ -19,8 +19,10 @@ import {
 import { AccountsService } from '../../accounts/data/accounts.service';
 import { BillsService } from '../../bills/data/bills.service';
 import { CurrencyGroup, Debt, DebtList, Plan, Rung, StrategyProjection } from '../data/debt.models';
+import { PlanHistory } from '../data/debt-history.models';
 import { DebtPlanService } from '../data/debt-plan.service';
 import { DebtsService } from '../data/debts.service';
+import { extra } from '../../../testing/planned-extras';
 import { DebtPlanPage } from './debt-plan.page';
 
 /**
@@ -221,7 +223,7 @@ describe('DebtPlanPage', () => {
     correctPayment: vi.fn(),
     removePayment: vi.fn(),
   };
-  const plans = { get: vi.fn(), update: vi.fn(), projection: vi.fn() };
+  const plans = { get: vi.fn(), update: vi.fn(), projection: vi.fn(), history: vi.fn() };
   const accountsService = { list: vi.fn() };
   const billsService = { list: vi.fn() };
   /** This month's summary, for the one sentence comparing the plan's extra with what is left. */
@@ -235,6 +237,10 @@ describe('DebtPlanPage', () => {
       projection?: Plan;
       /** The hypothetical is a separate request, and it is allowed to fail on its own. */
       projectionFails?: boolean;
+      /** The plan's history; absent is a server a release behind, which answers 404. */
+      history?: PlanHistory;
+      /** The history request fails some other way. */
+      historyFails?: boolean;
     } = {},
   ): Promise<ComponentFixture<DebtPlanPage>> {
     auth = fakeAuth({
@@ -252,6 +258,11 @@ describe('DebtPlanPage', () => {
 
     const debts = options.debts ?? [CARD, CAR, STUDENT];
     plans.get.mockReturnValue(of(options.plan ?? planOf()));
+    plans.history.mockReturnValue(
+      options.history
+        ? of(options.history)
+        : throwError(() => ({ status: options.historyFails ? 500 : 404 })),
+    );
     if (options.projectionFails) {
       plans.projection.mockReturnValue(throwError(() => ({ status: 500 })));
     } else {
@@ -338,8 +349,8 @@ describe('DebtPlanPage', () => {
     const fixture = await render();
 
     const shown = text(fixture);
-    expect(shown).toContain('Avalanche costs less in interest');
-    expect(shown).toContain('Snowball clears your first debt 3 months sooner');
+    expect(shown).toContain('Avalanche costs less interest');
+    expect(shown).toContain('Snowball clears the first debt 3 months sooner');
     // The difference between the two totals is never computed in the browser: both figures are on
     // the cards, and £780 is nowhere on the page.
     expect(shown).not.toContain('£780');
@@ -550,7 +561,7 @@ describe('DebtPlanPage', () => {
 
     const shown = text(fixture);
     expect(shown).toContain('Does not clear');
-    expect(shown).toContain('the payment is less than the interest this balance builds up');
+    expect(shown).toContain('the payment is below the interest');
     // The plan still renders: a plan that refuses to draw because one debt is underwater is a
     // plan nobody can use to fix it.
     expect(shown).toContain('Visa');
@@ -665,16 +676,16 @@ describe('DebtPlanPage', () => {
       const fixture = await render({ plan: unset, debts, list: listOf(debts) });
 
       const shown = text(fixture);
-      expect(shown.match(/Nothing is put towards these debts each month/g)).toHaveLength(1);
-      expect(shown).toContain('Add an extra with Change the extra');
+      expect(shown.match(/Nothing goes towards these debts/g)).toHaveLength(1);
+      expect(shown).toContain('Add an extra.');
     });
 
     it('tells a VIEWER why, without pointing at a control they do not have', async () => {
       const fixture = await render({ role: 'VIEWER', plan: unset, debts, list: listOf(debts) });
 
       const shown = text(fixture);
-      expect(shown).toContain('each debt is dated on its own payment');
-      expect(shown).not.toContain('Change the extra');
+      expect(shown).toContain("dates use each one's own payment");
+      expect(shown).not.toContain('Add an extra');
     });
 
     it('says nothing about it once the plan dates every debt', async () => {
@@ -694,7 +705,7 @@ describe('DebtPlanPage', () => {
     expect(root.querySelectorAll('polyline')).toHaveLength(1);
     // One key naming both, and the explanation as prose beside it.
     expect(root.querySelector('.chart-legend')?.textContent?.trim()).toBe('Avalanche · Snowball');
-    expect(text(fixture)).toContain('One line here stands for all of these orders');
+    expect(text(fixture)).toContain('One line stands for');
     // And each strategy's own figures are still on the cards and in the text alternative.
     expect(text(fixture)).toContain('£3,120.00');
     expect(text(fixture)).toContain('£3,900.00');
@@ -721,7 +732,7 @@ describe('DebtPlanPage', () => {
     const root = fixture.nativeElement as HTMLElement;
 
     expect(root.querySelectorAll('polyline')).toHaveLength(2);
-    expect(text(fixture)).not.toContain('One line here stands for all of these orders');
+    expect(text(fixture)).not.toContain('One line stands for');
   });
 
   it('shows progress only when there is a starting balance to measure it against', async () => {
@@ -779,9 +790,9 @@ describe('DebtPlanPage', () => {
       'No extra (freed minimums still roll)',
     ]);
     expect(text(fixture)).toContain(
-      '18 months sooner and £1,880.00 less interest than with no extra, where freed minimums still roll.',
+      '18 months sooner and £1,880.00 less interest than with no extra.',
     );
-    expect(text(fixture)).toContain('£645.00 of minimums and £260.00 extra');
+    expect(text(fixture)).toContain('£645.00 minimums + £260.00 extra');
   });
 
   it('draws no minimums-only line and claims no saving when there is no extra', async () => {
@@ -797,7 +808,7 @@ describe('DebtPlanPage', () => {
     const fixture = await render();
 
     expect(plans.projection).toHaveBeenCalledWith({ extraAmount: '310.0000' });
-    expect(text(fixture)).toContain('Adding £50.00 a month would make you debt-free March 2029');
+    expect(text(fixture)).toContain('An extra £50.00 a month: debt-free March 2029');
     expect(text(fixture)).toContain('3 months sooner');
   });
 
@@ -833,7 +844,7 @@ describe('DebtPlanPage', () => {
     });
 
     const shown = text(fixture);
-    expect(shown).toContain('more than one currency');
+    expect(shown).toContain('several currencies');
     expect(shown).toContain('In EUR');
     expect(shown).toContain('€9,650.00');
   });
@@ -855,8 +866,13 @@ describe('DebtPlanPage', () => {
     buttonNamed(root, 'Save').click();
     await settle(fixture);
 
-    expect(debtsService.update).toHaveBeenCalledWith('d1', { version: 3, apr: null });
-    expect(text(fixture)).toContain('now worked out from your other figures');
+    // A change to the rate is dated: with no answer given it goes from this month.
+    expect(debtsService.update).toHaveBeenCalledWith('d1', {
+      version: 3,
+      apr: null,
+      effectiveMonth: expect.stringMatching(/^\d{4}-\d{2}$/),
+    });
+    expect(text(fixture)).toContain('now estimated from your other figures');
   });
 
   it('names each debt by its type and its servicer', async () => {
@@ -1090,7 +1106,7 @@ describe('DebtPlanPage', () => {
     const fixture = await render({ role: 'VIEWER' });
 
     expect(text(fixture)).toContain('a month committed');
-    expect(text(fixture)).not.toContain('Change the extra');
+    expect(text(fixture)).not.toContain('Add an extra');
   });
 
   it('shows the same debts in both structures, so a phone and a desktop agree', async () => {
@@ -1193,12 +1209,11 @@ describe('DebtPlanPage', () => {
     });
 
     expect(text(fixture)).toContain(
-      'From April 2027, when Visa clears, £787.00 a month goes here: its own £342.00 plus' +
-        ' £445.00 freed and your extra.',
+      'From April 2027 (Visa cleared): £787.00 a month = £342.00 own + £445.00 freed + extra.',
     );
-    expect(text(fixture)).toContain('You roll nothing onto this debt');
+    expect(text(fixture)).toContain('Nothing rolls onto this debt');
     expect(text(fixture)).toContain(
-      "From February 2029, £787.00 a month is no longer needed by the plan and stays in What's left.",
+      "From February 2029, £787.00 a month is no longer needed and stays in What's left.",
     );
   });
 
@@ -1275,7 +1290,7 @@ describe('DebtPlanPage', () => {
     expect(text(fixture)).toContain(
       'You save £9,100.00 − £3,120.00 = £5,980.00, and finish 63 months sooner.',
     );
-    expect(text(fixture)).toContain('An estimate');
+    expect(text(fixture)).toContain('Estimate: interest is balance');
   });
 
   it('leaves a debt with no rate out of the totals and says so, never as a saving', async () => {
@@ -1324,11 +1339,334 @@ describe('DebtPlanPage', () => {
       item.textContent?.replace(/\s+/g, ' ').trim(),
     );
     expect(groups.find((group) => group?.includes('Credit card'))).toContain(
-      'Saves £5,980.00 against each at its own minimum (excludes 1 debt with no rate).',
+      'Saves £5,980.00 vs each at its own minimum (1 debt with no rate excluded).',
     );
     expect(groups.find((group) => group?.includes('Personal loan'))).toContain(
       'Add the interest rate to see interest saved.',
     );
     expect(groups.find((group) => group?.includes('Personal loan'))).not.toContain('£0.00');
+  });
+
+  describe('actual progress and the Today line', () => {
+    const HISTORY: PlanHistory = {
+      currency: 'GBP',
+      startsOn: '2026-06-30',
+      startsWith: { part: 'DEBT', name: 'Visa' },
+      points: [
+        { day: '2026-06-30', balance: '28000.0000' },
+        { day: '2026-10-31', balance: '27000.0000' },
+        { day: '2026-11-15', balance: '26480.0000' },
+      ],
+      milestones: [
+        {
+          day: '2026-08-01',
+          kind: 'PLAN_CHANGED',
+          debtName: null,
+          strategy: 'SNOWBALL',
+          monthlyAmount: '905.0000',
+          previousStrategy: 'AVALANCHE',
+          previousMonthlyAmount: '805.0000',
+        },
+        {
+          day: '2026-09-10',
+          kind: 'PAID_OFF',
+          debtName: 'Store card',
+          strategy: null,
+          monthlyAmount: null,
+          previousStrategy: null,
+          previousMonthlyAmount: null,
+        },
+      ],
+      paidByMonth: [
+        { month: '2026-09', paid: '900.0000' },
+        { month: '2026-10', paid: '905.0000' },
+      ],
+    };
+
+    const roots = async (options: Parameters<typeof render>[0] = {}) => {
+      const fixture = await render({ history: HISTORY, ...options });
+      return fixture.nativeElement as HTMLElement;
+    };
+
+    /** Where every drawn line goes: if these match, the chart is the same chart. */
+    const lines = (root: HTMLElement) =>
+      Array.from(root.querySelectorAll('.chart-plot polyline')).map((line) =>
+        line.getAttribute('points'),
+      );
+
+    const legend = (root: HTMLElement) =>
+      Array.from(root.querySelectorAll('.chart-legend li')).map((item) =>
+        item.textContent?.replace(/\s+/g, ' ').trim(),
+      );
+
+    it('draws a solid Actual line before the projections, keyed on its own', async () => {
+      const root = await roots();
+
+      expect(root.querySelector('.chart-plot')?.getAttribute('aria-describedby')).toBeTruthy();
+      expect(legend(root)[0]).toBe('Actual');
+      expect(legend(root)[1]).toContain('Avalanche');
+      // Actual, and the two orders folded into one stroke because they agree in this plan.
+      expect(root.querySelectorAll('.chart-plot polyline')).toHaveLength(2);
+      const said =
+        root.querySelector(
+          `#${root.querySelector('.chart-plot')?.getAttribute('aria-describedby')}`,
+        )?.textContent ?? '';
+      expect(said).toContain('Actual: £28,000.00 on');
+      expect(said).toContain('£26,480.00 on');
+    });
+
+    it('starts the projections at the server’s today, not the first of this month', async () => {
+      const root = await roots();
+
+      // Today is the last point of the history; the projections begin there, so the Actual line
+      // meets them rather than leaving a gap or overlapping them.
+      const actual = root.querySelectorAll('.chart-plot polyline')[0].getAttribute('points') ?? '';
+      const projection =
+        root.querySelectorAll('.chart-plot polyline')[1].getAttribute('points') ?? '';
+      const lastActual = actual.trim().split(' ').pop()?.split(',')[0];
+      const firstProjection = projection.trim().split(' ')[0].split(',')[0];
+      expect(firstProjection).toBe(lastActual);
+    });
+
+    it('marks Today, and lists the milestones worded from the server’s fields', async () => {
+      const root = await roots();
+
+      const labels = Array.from(root.querySelectorAll('.chart-marker-label')).map((label) =>
+        label.textContent?.trim(),
+      );
+      expect(labels).toContain('Today');
+      const listed = Array.from(root.querySelectorAll('.chart-markers li')).map((item) =>
+        item.textContent?.trim(),
+      );
+      expect(listed.some((item) => item?.startsWith('Switched to snowball · Monthly total'))).toBe(
+        true,
+      );
+      expect(listed.some((item) => item?.startsWith('Store card paid off'))).toBe(true);
+      expect(listed).toContain('Today');
+      expect(root.querySelector('.chart-markers')?.getAttribute('aria-label')).toBe(
+        'Today, milestones and payoffs',
+      );
+    });
+
+    it('says where the line starts, and has a range switch that asks the server again', async () => {
+      const fixture = await render({ history: HISTORY });
+      const root = fixture.nativeElement as HTMLElement;
+
+      expect(root.textContent).toContain('Actual progress starts');
+      expect(root.textContent).toContain("when Visa's balance was first recorded");
+      expect(buttonNamed(root, 'All').getAttribute('aria-pressed')).toBe('true');
+      expect(plans.history).toHaveBeenLastCalledWith('all');
+
+      buttonNamed(root, '1 year').click();
+      await settle(fixture);
+
+      expect(plans.history).toHaveBeenLastCalledWith('1y');
+      expect(buttonNamed(root, '1 year').getAttribute('aria-pressed')).toBe('true');
+    });
+
+    it('lists what was paid each month, most recent first', async () => {
+      const root = await roots();
+
+      const rows = Array.from(root.querySelectorAll('.paid-table tbody tr')).map((row) =>
+        Array.from(row.children).map((cell) => cell.textContent?.trim()),
+      );
+      expect(rows).toEqual([
+        ['October 2026', '£905.00'],
+        ['September 2026', '£900.00'],
+      ]);
+      expect(root.querySelector('.paid-toggle')).toBeNull();
+    });
+
+    it('shows twelve months and a show-all when more have passed', async () => {
+      const months = Array.from({ length: 15 }, (_, index) => ({
+        month: `${2025 + Math.floor((index + 6) / 12)}-${String(((index + 6) % 12) + 1).padStart(2, '0')}`,
+        paid: '900.0000',
+      }));
+      const fixture = await render({ history: { ...HISTORY, paidByMonth: months } });
+      const root = fixture.nativeElement as HTMLElement;
+
+      expect(root.querySelectorAll('.paid-table tbody tr')).toHaveLength(12);
+      const more = buttonNamed(root, 'Show all 15 months');
+      expect(more.getAttribute('aria-expanded')).toBe('false');
+      more.click();
+      await settle(fixture);
+
+      expect(root.querySelectorAll('.paid-table tbody tr')).toHaveLength(15);
+      expect(buttonNamed(root, 'Show the last 12 months').getAttribute('aria-expanded')).toBe(
+        'true',
+      );
+    });
+
+    it('with no history yet shows the projections and one hint, never an error', async () => {
+      const root = await roots({
+        history: {
+          currency: 'GBP',
+          startsOn: null,
+          startsWith: null,
+          points: [],
+          milestones: [],
+          paidByMonth: [],
+        },
+      });
+
+      expect(root.textContent).toContain('The progress line appears once the plan has history');
+      expect(root.querySelector('[role="alert"]')).toBeNull();
+      expect(legend(root)).not.toContain('Actual');
+      expect(lines(root)).toEqual(lines(await roots({ history: undefined })));
+      expect(root.querySelector('.ranges')).toBeNull();
+      expect(root.querySelector('.paid-table')).toBeNull();
+    });
+
+    it.each([
+      ['a server a release behind', false],
+      ['a history that fails', true],
+    ])('keeps the old chart exactly as it was for %s', async (_name, fails) => {
+      const root = await roots({ history: undefined, historyFails: fails });
+
+      expect(legend(root)).not.toContain('Actual');
+      expect(root.querySelector('.ranges')).toBeNull();
+      expect(root.querySelector('.paid-table')).toBeNull();
+      const labels = Array.from(root.querySelectorAll('.chart-marker-label')).map((label) =>
+        label.textContent?.trim(),
+      );
+      expect(labels).not.toContain('Today');
+      expect(root.querySelector('[role="alert"]')).toBeNull();
+      expect(root.querySelector('.chart-markers')?.getAttribute('aria-label') ?? '').not.toContain(
+        'Today',
+      );
+    });
+
+    it('draws nothing of the history for a plan in another currency', async () => {
+      const root = await roots({ history: { ...HISTORY, currency: 'EUR' } });
+
+      expect(legend(root)).not.toContain('Actual');
+    });
+  });
+
+  describe('planned extra payments (#68)', () => {
+    const planned = (over: Parameters<typeof extra>[0] = {}) =>
+      extra({ currency: 'GBP', debtId: 'd1', debtName: 'Visa', ...over });
+    const withExtras = (...rows: ReturnType<typeof extra>[]) => planOf({ plannedExtras: rows });
+    const root = (fixture: ComponentFixture<DebtPlanPage>) => fixture.nativeElement as HTMLElement;
+    const upcoming = (fixture: ComponentFixture<DebtPlanPage>) =>
+      Array.from(root(fixture).querySelectorAll('.upcoming li')).map(
+        (row) => row.textContent?.replace(/\s+/g, ' ').trim() ?? '',
+      );
+
+    it('lists the upcoming planned extras under the chart, each with what it is for', async () => {
+      const fixture = await render({
+        plan: withExtras(
+          planned({ paid: '500.0000', remaining: '1500.0000', note: 'bonus' }),
+          planned({
+            id: 'pe-2',
+            month: '2027-01',
+            debtId: null,
+            debtName: null,
+            amount: '300.0000',
+            remaining: '300.0000',
+            target: { debtId: 'd1', name: 'Visa', reason: null },
+          }),
+        ),
+      });
+
+      expect(root(fixture).textContent).toContain('Upcoming planned extras');
+      const rows = upcoming(fixture);
+      expect(rows).toHaveLength(2);
+      expect(rows[0]).toContain('December 2026');
+      expect(rows[0]).toContain('Visa');
+      expect(rows[0]).toContain('Paid £500.00 of £2,000.00');
+      expect(rows[0]).toContain('bonus');
+      expect(rows[0]).toContain('£2,000.00');
+      expect(rows[1]).toContain('Let the plan decide (Visa now)');
+      expect(rows[1]).toContain('Not paid yet');
+    });
+
+    it('says a row no debt can take is not needed, and why', async () => {
+      const fixture = await render({
+        plan: withExtras(
+          planned({
+            debtId: null,
+            debtName: null,
+            notNeeded: true,
+            counted: '0.0000',
+            target: { debtId: null, name: null, reason: 'no-rung' },
+          }),
+        ),
+      });
+
+      expect(upcoming(fixture)[0]).toContain('Let the plan decide');
+      expect(upcoming(fixture)[0]).toContain('Not needed');
+      expect(upcoming(fixture)[0]).toContain('does not count it');
+    });
+
+    it('says where a paid-off debt’s row goes instead', async () => {
+      const fixture = await render({
+        plan: withExtras(
+          planned({ target: { debtId: 'd2', name: 'Car loan', reason: 'paid-off' } }),
+        ),
+      });
+
+      expect(upcoming(fixture)[0]).toContain('Visa is paid off by then, so this goes to Car loan.');
+    });
+
+    it('draws no list with no rows, and none from a server a release behind', async () => {
+      const none = await render({ plan: withExtras() });
+      expect(root(none).textContent).not.toContain('Upcoming planned extras');
+
+      const older = await render();
+      expect(root(older).textContent).not.toContain('Upcoming planned extras');
+    });
+
+    it('shows what part of each month went to a planned extra, only when there was one', async () => {
+      const fixture = await render({
+        history: {
+          currency: 'GBP',
+          startsOn: '2026-08-01',
+          startsWith: { part: 'DEBT', name: 'Visa' },
+          points: [{ day: '2026-08-01', balance: '6180.0000' }],
+          milestones: [],
+          paidByMonth: [
+            { month: '2026-09', paid: '900.0000', plannedExtra: null },
+            { month: '2026-10', paid: '905.0000', plannedExtra: '200.0000' },
+            { month: '2026-11', paid: '905.0000', plannedExtra: '0.0000' },
+            { month: '2026-12', paid: '905.0000' },
+          ],
+        },
+      });
+
+      const rows = Array.from(root(fixture).querySelectorAll('.paid-table tbody tr')).map((row) =>
+        row.textContent?.replace(/\s+/g, ' ').trim(),
+      );
+      expect(rows).toEqual([
+        'December 2026 £905.00',
+        'November 2026 £905.00',
+        'October 2026 £905.00 of which planned extra £200.00',
+        'September 2026 £900.00',
+      ]);
+    });
+
+    it('offers Pay extra on each debt, opening the debt page’s form, to a member only', async () => {
+      const owner = await render();
+      const links = Array.from(
+        root(owner).querySelectorAll<HTMLAnchorElement>('a[aria-label^="Pay extra on"]'),
+      );
+      // The table and the ladder each carry one per debt; only one structure is shown at a time.
+      expect(links.map((link) => link.getAttribute('aria-label'))).toContain('Pay extra on Visa');
+      expect(links[0].getAttribute('href')).toBe('/debt-plan/d1?payExtra=1');
+
+      const viewer = await render({ role: 'VIEWER' });
+      expect(root(viewer).querySelector('a[aria-label^="Pay extra on"]')).toBeNull();
+    });
+
+    it('offers no Pay extra on a debt whose balance is its card’s ledger', async () => {
+      const fromCard: Debt = { ...CARD, balanceFromAccount: true, accountId: 'acct-1' };
+      const fixture = await render({ debts: [fromCard, CAR, STUDENT] });
+
+      const names = Array.from(root(fixture).querySelectorAll('a[aria-label^="Pay extra on"]')).map(
+        (link) => link.getAttribute('aria-label'),
+      );
+      expect(names).not.toContain('Pay extra on Visa');
+      expect(names).toContain('Pay extra on Car loan');
+    });
   });
 });

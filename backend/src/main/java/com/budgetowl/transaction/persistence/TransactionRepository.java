@@ -210,6 +210,22 @@ public interface TransactionRepository extends Repository<Transaction, UUID> {
             @Param("accountIds") Collection<UUID> accountIds);
 
     /**
+     * Every account's transactions summed by the day they are dated, oldest first: one query for
+     * the whole household, however many years it holds. The net worth history rolls each balance
+     * forward from these, so no day needs a query of its own.
+     */
+    @Query(
+            """
+            select new com.budgetowl.transaction.persistence.AccountDayTotal(
+                       t.accountId, t.date, sum(t.amount))
+            from Transaction t
+            where t.householdId = :householdId
+            group by t.accountId, t.date
+            order by t.accountId asc, t.date asc
+            """)
+    List<AccountDayTotal> dayTotals(@Param("householdId") UUID householdId);
+
+    /**
      * Which of these accounts have any transaction at all.
      *
      * <p>Deliberately not derived from {@link #totalsByAccount}: a total of zero is not the same

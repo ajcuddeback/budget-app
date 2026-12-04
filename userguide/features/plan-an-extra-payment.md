@@ -1,0 +1,262 @@
+# Plan an extra payment
+
+December has a third paycheck. A bonus arrives in March. You know money is coming in one month, and
+you want it to go to your debts. Add it as a **planned extra**. Your debt plan counts it in that
+month, and only that month, so your payoff dates move sooner before you have the money in hand.
+
+## Before you start
+
+- You need to be an **owner** or a **member** of your household. A **viewer** can read every planned
+  extra but can't add, change or delete one.
+- The debt must already exist. See [Add a debt](add-a-debt.md).
+- A planned extra goes on top of your minimums and your regular extra. It doesn't replace them.
+
+## Add a planned extra to one debt
+
+1. Select **Debt plan** in the menu across the top, then open the debt.
+
+2. Select the **Payments** tab.
+
+   A card called **Planned extra payments** lists the ones you have already added. Each shows its
+   month, its amount, and either **Not paid yet** or how much of it is paid.
+
+   ![The Payments tab of the Visa. The Planned extra payments card lists August 2026 at $500.00 (Paid $200.00 of $500.00), December 2026 at $2,000.00 (Not paid yet, Third paycheck) and June 2026 at $150.00 (Paid, A month that has passed), with an Add a planned extra button at the top.](../images/plan-an-extra-payment--payments-tab.png)
+
+3. Select **Add a planned extra**.
+
+   A window opens, titled **Add a planned extra payment**.
+
+4. Choose the month in **Which month**.
+
+   It must be this month or a later one. If you choose an earlier month, the window tells you so
+   and nothing is saved.
+
+5. Enter the **Amount**.
+
+   Use digits and a dot, like 2000.00.
+
+6. Enter a **Note**, if you want one.
+
+   The note is only for you. It shows under the month in the list.
+
+   ![The Add a planned extra payment window for the Visa, with Which month set to January 2027, Amount 1000.00 and Note Bonus.](../images/plan-an-extra-payment--add-on-debt.png)
+
+7. Select **Save**.
+
+   The window closes and you see **Planned extra added.** The new row appears in the list.
+
+You can add more than one for the same month. They add up.
+
+## Add one from the Budget page
+
+You can also add one while you are looking at the month's budget. This is where you can choose
+**Let the plan decide**.
+
+1. Select **Budget** in the menu across the top.
+
+2. In the **What's left this month** card, select **Debt payments**.
+
+   The line opens to show each debt's payment. A planned extra for this month is listed as its own
+   row, such as **Planned extra: Visa**.
+
+3. Select **Add a planned extra debt payment**.
+
+   ![The Debt payments line of What's left this month, opened out. Under Visa is a row, Planned extra: Visa, $500.00, and below the list is the Add a planned extra debt payment button.](../images/plan-an-extra-payment--budget-list.png)
+
+   A window opens, titled **Add a planned extra payment**. It says **For August 2026.**, the month
+   on your screen.
+
+4. Choose a debt in **Which debt**.
+
+   The first choice is **Let the plan decide**, with the debt it would go to now, such as **Let the
+   plan decide (Visa now)**. Choose it if you don't mind which debt gets the money. The plan puts
+   it on the debt at the top of your order, and what that debt can't take goes to the next one.
+   The name in brackets can change as your debts get paid off.
+
+5. Enter the **Amount**, and a **Note** if you want one.
+
+   ![The Add a planned extra payment window from the Budget page. Which debt is Let the plan decide (Visa now), with For August 2026 under it and an Amount of 250.](../images/plan-an-extra-payment--budget-add.png)
+
+6. Select **Save**.
+
+   You see **Planned extra added.** and the row appears under **Debt payments**.
+
+The Budget page only adds for the month on your screen, and not for a month that has passed. To
+plan a different month, go to that month first, or add it from the debt's **Payments** tab.
+
+## What the plan does with it
+
+Open **Debt plan**. Under the chart, **Upcoming planned extras** lists this month's and later ones,
+with the debt each goes to. A **Let the plan decide** row says which debt it is going to now.
+
+![The Upcoming planned extras list on the Debt plan page: August 2026, Visa, $500.00, Paid $200.00 of $500.00; November 2026, Let the plan decide (Visa now), $300.00; December 2026, Visa, $2,000.00.](../images/plan-an-extra-payment--plan-upcoming.png)
+
+- **Payoff dates and the chart** are worked out with the extra included. The debt-free date, the
+  date each debt clears and the interest you save all move.
+- **Money that a debt can't take rolls on.** If a planned extra is more than the debt still owes,
+  the rest goes to the next debt that takes roll-over money, the same as money freed when a debt
+  clears.
+- **A row the plan has no use for** says **not needed**. This happens when no debt is left to
+  take it.
+- **Past months don't count.** The payments you logged already moved your balance.
+- **This month counts what is still unpaid.** A planned extra of $500.00 with $200.00 already paid
+  counts $300.00, so the same money is never counted twice.
+- **The Schedule tab** gains a **Planned extra** column for any month that has one.
+- **Paid each month** shows **of which planned extra** under a month's total when a payment counted
+  toward one.
+
+### What's left
+
+A planned extra for the month on your screen is counted in **Debt payments**, and so in **What's
+left this month**, whether you have paid it or not. Logging the payment doesn't move **What's left**
+a second time. This is the same as for the rest of the page: see
+[See what's left this month](see-whats-left-this-month.md).
+
+## Log a payment that counts toward it
+
+When you pay a debt in a month that has a planned extra still unpaid, the payment window offers to
+count it.
+
+1. Open the debt, then select **Log a payment**.
+
+   The window is titled **Log a payment to** and the debt's name.
+
+2. Enter the **Amount paid** and the **Date paid**.
+
+3. Look under **Date paid** for a box called **Counts toward August 2026's planned extra**.
+
+   It is there only when the debt has a planned extra for that month that isn't fully paid. It
+   starts unticked, so a plain payment stays a plain payment. The note under it says how much is
+   still unpaid.
+
+   ![The Log a payment to Visa window with an unticked box, Counts toward August 2026's planned extra. The note says $300.00 of the $500.00 planned is still unpaid, and that counting this payment keeps the plan from counting the same money twice.](../images/plan-an-extra-payment--log-payment.png)
+
+4. Tick the box.
+
+   A box appears: **How much of this payment counts toward it**. It is filled with what is left of
+   the planned extra, or the whole payment if that is smaller. Change it if only part of the
+   payment was the extra.
+
+5. Select **Record it**.
+
+   The payment is saved. The planned extra now says how much is paid, for example **Paid $500.00 of
+   $500.00**.
+
+If you delete the payment later, its share goes back to unpaid. If a **Let the plan decide** row is
+going to this debt, the box is offered for it too.
+
+## Pay extra
+
+**Pay extra** is a shortcut for money on top of your plan. It is the same window as **Log a
+payment**, with the amount empty and the planned extra already counted.
+
+1. Open the debt.
+
+2. Select **Pay extra**, next to **Log a payment**.
+
+   ![The top of the Visa page: Log a payment, Pay extra and Edit terms buttons, with Pay extra circled.](../images/plan-an-extra-payment--pay-extra-button.png)
+
+   You can also select **Pay extra** on the debt's row in the **Debt plan** list.
+
+   ![The Visa row of the Debt plan list, with the Pay extra button circled between Open and Edit terms.](../images/plan-an-extra-payment--plan-pay-extra.png)
+
+   A window opens, titled **Pay extra on Visa**.
+
+3. Check the **Amount paid**.
+
+   If the debt has a planned extra still unpaid this month, the amount is filled with what is left
+   of it. If not, it starts empty. Change it to what you paid.
+
+   ![The Pay extra on Visa window. Amount paid is 300, Counts toward August 2026's planned extra is ticked, and a How much of this payment counts toward it box starts below.](../images/plan-an-extra-payment--pay-extra.png)
+
+4. Leave **Counts toward** ticked if this is the planned money. Untick it if it isn't.
+
+5. If the money left one of your accounts, choose it in **Paid from**.
+
+   ![The Pay extra on Visa window with Everyday Checking chosen in Paid from, and the Take it out of Everyday Checking box under it, ticked.](../images/plan-an-extra-payment--pay-extra-take-it-out.png)
+
+   A box named **Take it out of Everyday Checking** appears under it, ticked. Leave it ticked and the
+   payment is also taken out of that account's balance. Untick it to record the payment against the
+   debt alone. See [Log a payment against a debt](log-a-debt-payment.md).
+
+6. Select **Record it**.
+
+   The payment is saved, the same as any other.
+
+## Change a planned extra
+
+1. Open the debt and select the **Payments** tab.
+
+2. Select **Edit** on the row.
+
+   A window opens, titled **Change a planned extra payment**.
+
+3. Change the **Amount** or the **Note**.
+
+4. Select **Save**.
+
+   The window closes and the row shows the new amount.
+
+A month that has passed has no **Edit**. It stays as history. You can still delete it.
+
+### A row with payments can't move
+
+Once a payment counts toward a planned extra, the window says **Payments are already counted toward
+this one, so it stays on its month and its debt, and it cannot go below what is paid.** The month
+is greyed out. You can change the note, and you can raise the amount. If you try to go below what
+is paid, you see **Payments are counted toward this planned extra, so it can't be less than what
+is paid.**
+
+![The Change a planned extra payment window for August 2026 with the month greyed out and a message that payments are counted toward this planned extra, so it can't be less than what is paid.](../images/plan-an-extra-payment--pinned-edit.png)
+
+To move it to another month, or to take it below what is paid, delete it as below and add a new
+one. Your payments are kept as payments.
+
+## Delete a planned extra
+
+1. Select **Delete** on the row.
+
+   A window asks **Delete this planned extra?**
+
+   ![The Delete this planned extra? window. It says the plan stops counting it, and that payments already logged toward it are not touched. Cancel and Delete are at the foot.](../images/plan-an-extra-payment--delete-confirm.png)
+
+2. Select **Delete**.
+
+   You see **Planned extra deleted.** The plan stops counting it. Payments you logged toward it are
+   kept as payments. They just stop counting toward the planned extra.
+
+## If you are a viewer
+
+You see the **Planned extra payments** card, **Upcoming planned extras** and the rows on the Budget
+page. You don't see **Add a planned extra**, **Edit**, **Delete**, **Pay extra** or **Log a
+payment**.
+
+![The Planned extra payments card as a viewer sees it: August 2026, December 2026 and June 2026 with their amounts and no buttons.](../images/plan-an-extra-payment--viewer.png)
+
+## Things that can go wrong
+
+**"I don't see Planned extra payments."**
+Your server may be a version behind. Upgrade it, as in [Installing Budget Owl](../installing.md).
+A viewer sees the card but no buttons.
+
+**"I can't pick last month."**
+A planned extra is for this month or later. Log a payment for a month that has passed instead. See
+[Log a payment against a debt](log-a-debt-payment.md).
+
+**"I don't see the box that counts a payment toward a planned extra."**
+The debt has no planned extra for the month of the payment, or it is already fully paid. Check the
+**Date paid**: the month must be the planned extra's month.
+
+**"There's no Edit on a row."**
+It is a month that has passed. You can only delete it.
+
+**"The amount won't go lower."**
+Payments count toward it. See [A row with payments can't move](#a-row-with-payments-cant-move).
+
+## Related
+
+- [Log a payment against a debt](log-a-debt-payment.md)
+- [Choose how to clear your debts](choose-how-to-clear-your-debts.md)
+- [See what's left this month](see-whats-left-this-month.md)
+- [Change a bill or debt from a date](change-a-bill-or-debt-from-a-date.md)
+- [Add a debt](add-a-debt.md)

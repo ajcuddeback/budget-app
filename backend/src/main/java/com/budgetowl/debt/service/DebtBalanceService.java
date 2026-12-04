@@ -4,13 +4,18 @@ import com.budgetowl.account.domain.Account;
 import com.budgetowl.account.persistence.AccountRepository;
 import com.budgetowl.bill.domain.Bill;
 import com.budgetowl.bill.persistence.BillRepository;
+import com.budgetowl.bill.service.BillTermsHistoryService;
+import com.budgetowl.bill.service.BillTermsTimeline;
 import com.budgetowl.common.Money;
 import com.budgetowl.debt.domain.BalanceSource;
 import com.budgetowl.debt.domain.Debt;
+import com.budgetowl.debt.domain.DebtTermsRow;
+import com.budgetowl.debt.persistence.DebtAnchorRepository;
 import com.budgetowl.debt.persistence.DebtPaymentRepository;
 import com.budgetowl.debt.persistence.DebtRepository;
 import com.budgetowl.debt.persistence.MonthInterestRow;
 import com.budgetowl.debt.persistence.PaymentActivity;
+import com.budgetowl.debt.persistence.PaymentFact;
 import com.budgetowl.debt.persistence.PrincipalSinceAnchor;
 import com.budgetowl.household.persistence.HouseholdRepository;
 import com.budgetowl.transaction.persistence.CardLedger;
@@ -27,6 +32,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Function;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -83,6 +89,9 @@ public class DebtBalanceService {
     private final AccountRepository accounts;
     private final TransactionRepository transactions;
     private final DebtTermsSolver solver;
+    private final DebtAnchorRepository anchorLog;
+    private final DebtTermsHistoryService termHistory;
+    private final BillTermsHistoryService billTermHistory;
     private final Clock clock;
 
     public DebtBalanceService(
@@ -93,6 +102,9 @@ public class DebtBalanceService {
             AccountRepository accounts,
             TransactionRepository transactions,
             DebtTermsSolver solver,
+            DebtAnchorRepository anchorLog,
+            DebtTermsHistoryService termHistory,
+            BillTermsHistoryService billTermHistory,
             Clock clock) {
         this.debts = debts;
         this.payments = payments;
@@ -101,6 +113,9 @@ public class DebtBalanceService {
         this.accounts = accounts;
         this.transactions = transactions;
         this.solver = solver;
+        this.anchorLog = anchorLog;
+        this.termHistory = termHistory;
+        this.billTermHistory = billTermHistory;
         this.clock = clock;
     }
 
@@ -126,12 +141,25 @@ public class DebtBalanceService {
      * currency is paid its minimum: converting would need a rate the instance may not have
      * (ADR-0022).
      *
+     * <p>Built from one row of the debt's terms and the bill's amounts (ADR-0056). The split shows
+     * the bill's amount on {@code splitDay}; where the bill's amount changes, each date of a month
+     * pays at the amount in force on it.
+     *
+     * @param terms the row of the debt's terms this reads
      * @param bill the linked bill, or null
+     * @param billTerms the household's bill terms, read only when there is a bill
      * @param baseCurrency the household's, which denominates every bill
+     * @param splitDay the day whose bill amount the split names
      */
-    static OwnPayments ownPayments(Debt debt, Bill bill, Currency baseCurrency) {
-        Money minimum = debt.minimumPayment();
-        Money extra = debt.extraPerMonth().orElse(Money.zero(debt.currency()));
+    static OwnPayments ownPayments(
+            Debt debt,
+            DebtTermsInForce terms,
+            Bill bill,
+            BillTermsTimeline billTerms,
+            Currency baseCurrency,
+            LocalDate splitDay) {
+        Money minimum = terms.minimumPayment();
+        Money extra = terms.extraPerMonth().orElse(Money.zero(debt.currency()));
         if (bill == null || !bill.isActive() || !debt.currency().equals(baseCurrency)) {
             return new OwnPayments(minimum, null, null, extra);
         }
@@ -144,13 +172,37 @@ public class DebtBalanceService {
                 new OwnPayments.BillSplit(
                         bill.recurrence().kind(),
                         perYear,
-                        Money.of(bill.expectedAmount(), debt.currency()),
+                        Money.of(
+                                billTerms.inForce(bill.id(), splitDay).expectedAmount(),
+                                debt.currency()),
                         OwnPayments.BillSplit.minimumPerPayment(minimum, perYear),
-                        debt.escrowPerPayment().orElse(zero),
-                        debt.insurancePerPayment().orElse(zero),
-                        debt.feesPerPayment().orElse(zero),
+                        terms.escrowPerPayment().orElse(zero),
+                        terms.insurancePerPayment().orElse(zero),
+                        terms.feesPerPayment().orElse(zero),
                         debt.billSplitConfirmed());
-        return new OwnPayments(minimum, bill.recurrence(), split, extra);
+        // Only a bill whose amount has changed needs a date to ask: with one row it is the same
+        // amount on every date, and the split alone says so.
+        Function<LocalDate, Money> billAmountOn =
+                billTerms.rowsOf(bill.id()).size() > 1
+                        ? date ->
+                                Money.of(
+                                        billTerms.inForce(bill.id(), date).expectedAmount(),
+                                        debt.currency())
+                        : null;
+        // The first change after the split's day that a projection can reach: one far beyond the
+        // months it covers moves nothing, and must not switch off the ladder's early exit.
+        LocalDate reach = splitDay.plusMonths(PayoffLadder.MAX_MONTHS);
+        LocalDate laterChange = null;
+        for (var row : billTerms.rowsOf(bill.id())) {
+            LocalDate from = row.effectiveFrom().orElse(null);
+            if (from != null
+                    && from.isAfter(splitDay)
+                    && !from.isAfter(reach)
+                    && (laterChange == null || from.isBefore(laterChange))) {
+                laterChange = from;
+            }
+        }
+        return new OwnPayments(minimum, bill.recurrence(), split, extra, billAmountOn, laterChange);
     }
 
     private Currency baseCurrencyOf(UUID householdId) {
@@ -208,20 +260,29 @@ public class DebtBalanceService {
         Map<UUID, Bill> linkedBills = linkedBills(householdId, found);
         Currency base = baseCurrencyOf(householdId);
         Map<UUID, Ledger> ledgers = ledgers(householdId, found, thisMonth);
+        // Loaded once for the whole household: every month of every debt reads from these.
+        DebtTermsTimeline debtTerms = termHistory.timeline(householdId);
+        BillTermsTimeline billTerms = billTermHistory.timeline(householdId);
         List<DebtFacts> facts = new ArrayList<>(found.size());
         for (Debt debt : found) {
             Ledger ledger = ledgers.get(debt.id());
             facts.add(
                     ledger != null
-                            ? factsFromLedger(debt, ledger, today, base)
+                            ? factsFromLedger(debt, ledger, today, base, debtTerms, billTerms)
                             : factsFor(
                                     debt,
+                                    debtTerms.rowsOf(debt.id()),
+                                    billTerms,
                                     principalPaid.get(debt.id()),
                                     activity.get(debt.id()),
                                     linkedBills.get(debt.billId().orElse(null)),
                                     thisMonthsRows,
                                     today,
-                                    base));
+                                    base,
+                                    debt.isPaidOff(),
+                                    null,
+                                    debt.anchorBalance(),
+                                    debt.anchorDate()));
         }
         return List.copyOf(facts);
     }
@@ -243,9 +304,14 @@ public class DebtBalanceService {
     @Transactional(readOnly = true)
     public DebtFacts factsFor(Debt debt) {
         UUID householdId = debt.householdId();
+        DebtTermsTimeline debtTerms = termHistory.timeline(householdId, List.of(debt.id()));
+        BillTermsTimeline billTerms =
+                billTermHistory.timeline(
+                        householdId, debt.billId().map(List::of).orElse(List.of()));
         Ledger ledger = ledgers(householdId, List.of(debt), YearMonth.from(today())).get(debt.id());
         if (ledger != null) {
-            return factsFromLedger(debt, ledger, today(), baseCurrencyOf(householdId));
+            return factsFromLedger(
+                    debt, ledger, today(), baseCurrencyOf(householdId), debtTerms, billTerms);
         }
         BigDecimal principalPaid = null;
         for (PrincipalSinceAnchor rollup : payments.principalPaidSinceAnchor(householdId)) {
@@ -270,12 +336,129 @@ public class DebtBalanceService {
                         householdId, debt.id(), thisMonth.atDay(1), thisMonth.atEndOfMonth());
         return factsFor(
                 debt,
+                debtTerms.rowsOf(debt.id()),
+                billTerms,
                 principalPaid,
                 activity,
                 bill,
                 thisMonthsRows,
                 today,
-                baseCurrencyOf(householdId));
+                baseCurrencyOf(householdId),
+                debt.isPaidOff(),
+                null,
+                debt.anchorBalance(),
+                debt.anchorDate());
+    }
+
+    /**
+     * A household's debts and their payments, loaded once so {@link #balanceOn} can read any debt
+     * on any day without another query: what the net worth history needs to read years of days.
+     * Archived and settled debts are included — they held a balance on the days before.
+     *
+     * <p>Read-only; the caller has resolved {@code householdId}.
+     */
+    @Transactional(readOnly = true)
+    public DebtTimeline timeline(UUID householdId) {
+        List<Debt> all = debts.findAllForHousehold(householdId, true);
+        Map<UUID, List<PaymentFact>> byDebt = new HashMap<>();
+        for (PaymentFact fact : payments.paymentFacts(householdId)) {
+            byDebt.computeIfAbsent(fact.debtId(), id -> new ArrayList<>()).add(fact);
+        }
+        Map<UUID, List<DebtAnchorRepository.Anchor>> anchorsByDebt = new HashMap<>();
+        for (DebtAnchorRepository.Anchor anchor : anchorLog.findAll(householdId)) {
+            anchorsByDebt.computeIfAbsent(anchor.debtId(), id -> new ArrayList<>()).add(anchor);
+        }
+        return new DebtTimeline(
+                baseCurrencyOf(householdId),
+                all,
+                byDebt,
+                linkedBills(householdId, all),
+                anchorsByDebt,
+                termHistory.timeline(householdId),
+                billTermHistory.timeline(householdId));
+    }
+
+    /**
+     * What the debt's page would have shown as its balance on {@code day}: the anchor, rolled
+     * forward by the payments on or before that day, and by the months estimated on top of them,
+     * <b>never past that day</b>, by the same rules and the same formula as {@link #factsFor}. It
+     * is {@code factsFor} with "today" set to {@code day} and the payments after it left out.
+     *
+     * <p>A debt is read as unsettled whatever it is now: the caller says whether it was settled by
+     * {@code day}. A debt that reads its balance from a card is not read here — its balance is the
+     * card's on that day ({@link #readsFromItsCard}). Meaningless before the debt's anchor date,
+     * which is the first day anything is known about it.
+     */
+    public Money balanceOn(DebtTimeline timeline, Debt debt, LocalDate day) {
+        YearMonth month = YearMonth.from(day);
+        // The anchor in force that day: the latest kept on or before it. A debt with none kept
+        // (it cannot happen once V47 has backfilled) reads its current one.
+        Money anchorBalance = debt.anchorBalance();
+        LocalDate anchorDate = debt.anchorDate();
+        DebtAnchorRepository.Anchor kept = timeline.anchorOn(debt.id(), day);
+        if (kept != null) {
+            anchorBalance = Money.of(kept.balance(), debt.currency());
+            anchorDate = kept.anchorDate();
+        }
+        List<PaymentFact> all = timeline.paymentsOf(debt.id());
+        DebtTimeline.Cursor cursor = timeline.cursorOf(debt.id());
+        if (cursor.day != null && day.isBefore(cursor.day)) {
+            cursor.reset();
+        }
+        cursor.day = day;
+        while (cursor.paid < all.size() && !all.get(cursor.paid).paidDate().isAfter(day)) {
+            cursor.paid++;
+        }
+        if (!anchorDate.equals(cursor.summedFor)) {
+            cursor.summedFor = anchorDate;
+            cursor.summed = 0;
+            cursor.principal = null;
+        }
+        while (cursor.summed < cursor.paid) {
+            PaymentFact payment = all.get(cursor.summed++);
+            if (payment.countsAgainstAnchor(anchorDate)) {
+                cursor.principal =
+                        cursor.principal == null
+                                ? payment.principal()
+                                : cursor.principal.add(payment.principal());
+            }
+        }
+        while (cursor.monthStart < cursor.paid
+                && YearMonth.from(all.get(cursor.monthStart).paidDate()).isBefore(month)) {
+            cursor.monthStart++;
+        }
+        BigDecimal principalPaid = cursor.principal;
+        long paymentCount = cursor.paid;
+        LocalDate lastPaid = paymentCount == 0 ? null : all.get(cursor.paid - 1).paidDate();
+        List<MonthInterestRow> thisMonthsRows = new ArrayList<>();
+        for (int i = cursor.monthStart; i < cursor.paid; i++) {
+            PaymentFact payment = all.get(i);
+            thisMonthsRows.add(
+                    new MonthInterestRow(
+                            payment.id(),
+                            debt.id(),
+                            payment.paidDate(),
+                            payment.amount(),
+                            payment.interest(),
+                            payment.provenance()));
+        }
+        PaymentActivity activity =
+                paymentCount == 0 ? null : new PaymentActivity(debt.id(), lastPaid, paymentCount);
+        return factsFor(
+                        debt,
+                        timeline.debtTerms().rowsOf(debt.id()),
+                        timeline.billTerms(),
+                        principalPaid,
+                        activity,
+                        debt.billId().map(timeline::billOf).orElse(null),
+                        thisMonthsRows,
+                        day,
+                        timeline.base(),
+                        false,
+                        timeline.rates(),
+                        anchorBalance,
+                        anchorDate)
+                .balance();
     }
 
     // ------------------------------------------------------------------------------- internals
@@ -287,16 +470,35 @@ public class DebtBalanceService {
      * linked bill, so it pays its minimum and any extra of its own.
      */
     private DebtFacts factsFromLedger(
-            Debt debt, Ledger ledger, LocalDate today, Currency baseCurrency) {
+            Debt debt,
+            Ledger ledger,
+            LocalDate today,
+            Currency baseCurrency,
+            DebtTermsTimeline debtTerms,
+            BillTermsTimeline billTerms) {
         YearMonth thisMonth = YearMonth.from(today);
         YearMonth firstPaymentMonth = firstPaymentMonth(null, ledger.lastPaid(), today);
         FirstMonth first =
                 firstPaymentMonth.equals(thisMonth)
                         ? new FirstMonth(ledger.interestBooked(), ledger.paidThisMonth())
                         : FirstMonth.untouched(debt.currency());
-        Rate rate = rate(debt, ledger.owed(), firstPaymentMonth, first);
+        MonthlyTerms monthly =
+                monthlyTerms(
+                        debt,
+                        debtTerms.rowsOf(debt.id()),
+                        null,
+                        billTerms,
+                        baseCurrency,
+                        today,
+                        ledger.owed(),
+                        firstPaymentMonth,
+                        first,
+                        null);
+        Rate rate = monthly.rateIn(thisMonth);
         return new DebtFacts(
                 debt,
+                debtTerms.inMonth(debt, thisMonth),
+                monthly,
                 ledger.owed(),
                 ledger.owed(),
                 BalanceSource.CONFIRMED,
@@ -313,7 +515,7 @@ public class DebtBalanceService {
                 ledger.interestBooked(),
                 ledger.paidThisMonth(),
                 null,
-                ownPayments(debt, null, baseCurrency));
+                monthly.ownIn(thisMonth));
     }
 
     /**
@@ -350,7 +552,7 @@ public class DebtBalanceService {
         Map<UUID, Ledger> ledgers = new HashMap<>();
         for (Debt debt : found) {
             Account card = cards.get(accountOfDebt.get(debt.id()));
-            if (card == null || !card.currency().equals(debt.currency())) {
+            if (!readsFromItsCard(debt, card)) {
                 continue;
             }
             CardLedger row = rows.get(card.id());
@@ -370,6 +572,17 @@ public class DebtBalanceService {
         return ledgers;
     }
 
+    /**
+     * Whether a debt that takes its balance from an account really reads it from {@code card}: the
+     * account exists and is in the debt's currency. The one definition, shared by the balances read
+     * today and by the net worth history, so a day in the past reads a card exactly as today does.
+     *
+     * @param card the account the debt names, or null when it is gone
+     */
+    public static boolean readsFromItsCard(Debt debt, Account card) {
+        return card != null && card.currency().equals(debt.currency());
+    }
+
     private static Money orZero(BigDecimal amount, Currency currency) {
         return amount == null ? Money.zero(currency) : Money.of(amount, currency);
     }
@@ -383,16 +596,22 @@ public class DebtBalanceService {
 
     private DebtFacts factsFor(
             Debt debt,
+            List<DebtTermsRow> termRows,
+            BillTermsTimeline billTerms,
             BigDecimal principalPaid,
             PaymentActivity activity,
             Bill linkedBill,
             List<MonthInterestRow> thisMonthsRows,
             LocalDate today,
-            Currency baseCurrency) {
+            Currency baseCurrency,
+            boolean settled,
+            Map<RateKey, Rate> rates,
+            Money anchorBalance,
+            LocalDate anchorDate) {
         Money anchored =
                 principalPaid == null
-                        ? debt.anchorBalance()
-                        : debt.anchorBalance().minus(Money.of(principalPaid, debt.currency()));
+                        ? anchorBalance
+                        : anchorBalance.minus(Money.of(principalPaid, debt.currency()));
 
         LocalDate lastPaid = activity == null ? null : activity.latestPaidDate();
         long paymentCount = activity == null ? 0L : activity.paymentCount();
@@ -407,11 +626,25 @@ public class DebtBalanceService {
                         ? new FirstMonth(booked, paid)
                         : FirstMonth.untouched(debt.currency());
 
-        Rate rate = rate(debt, anchored, firstPaymentMonth, first);
-        Estimate estimate = estimate(debt, anchored, rate.apr(), lastPaid, today);
+        MonthlyTerms monthly =
+                monthlyTerms(
+                        debt,
+                        termRows,
+                        linkedBill,
+                        billTerms,
+                        baseCurrency,
+                        today,
+                        anchored,
+                        firstPaymentMonth,
+                        first,
+                        rates);
+        Rate rate = monthly.rateIn(thisMonth);
+        Estimate estimate = estimate(debt, settled, anchored, anchorDate, monthly, lastPaid, today);
 
         return new DebtFacts(
                 debt,
+                new DebtTermsInForce(debt.currency(), DebtTermsRow.inEffectIn(termRows, thisMonth)),
+                monthly,
                 estimate.balance(),
                 anchored,
                 estimate.source(),
@@ -430,7 +663,45 @@ public class DebtBalanceService {
                 estimate.clearedOn() == null
                         ? null
                         : estimate.clearedOn().atStartOfDay(clock.getZone()).toInstant(),
-                ownPayments(debt, linkedBill, baseCurrency));
+                monthly.ownIn(thisMonth));
+    }
+
+    /**
+     * What the arithmetic uses in each month of a debt (ADR-0056): the rate, the minimum, and what
+     * it pays on its own. One row means the same in every month, resolved now; several mean each
+     * month reads the row in force in it, resolved as it is asked for.
+     */
+    private MonthlyTerms monthlyTerms(
+            Debt debt,
+            List<DebtTermsRow> termRows,
+            Bill linkedBill,
+            BillTermsTimeline billTerms,
+            Currency baseCurrency,
+            LocalDate today,
+            Money anchored,
+            YearMonth firstPaymentMonth,
+            FirstMonth first,
+            Map<RateKey, Rate> memo) {
+        Function<DebtTermsRow, MonthlyTerms.Resolved> resolve =
+                row -> {
+                    DebtTermsInForce terms = new DebtTermsInForce(debt.currency(), row);
+                    // The bill's amount the split names: today's, or the day a later row starts.
+                    LocalDate splitDay =
+                            row.effectiveMonth()
+                                    .map(month -> month.atDay(1))
+                                    .filter(start -> start.isAfter(today))
+                                    .orElse(today);
+                    return new MonthlyTerms.Resolved(
+                            rate(row.id(), terms, anchored, firstPaymentMonth, first, memo),
+                            terms.minimumPayment(),
+                            ownPayments(debt, terms, linkedBill, billTerms, baseCurrency, splitDay),
+                            terms.payment().orElse(null));
+                };
+        if (termRows.size() == 1) {
+            MonthlyTerms.Resolved only = resolve.apply(termRows.getFirst());
+            return MonthlyTerms.constant(only.rate(), only.minimum(), only.own(), only.payment());
+        }
+        return MonthlyTerms.dated(termRows, resolve);
     }
 
     /**
@@ -445,21 +716,42 @@ public class DebtBalanceService {
      * available and <b>zero is used for ranking only</b>, so the debt keeps its minimum and its
      * place in the ladder rather than vanishing from the plan. Ranking it as 0% puts it last under
      * avalanche, which is recorded as a known gap rather than hidden.
+     *
+     * @param rowId the terms row the rate is read from, which with the balance and the month is
+     *     what a solved rate depends on
      */
-    private Rate rate(Debt debt, Money anchored, YearMonth firstPaymentMonth, FirstMonth first) {
-        Optional<BigDecimal> entered = debt.apr();
+    private Rate rate(
+            UUID rowId,
+            DebtTermsInForce terms,
+            Money anchored,
+            YearMonth firstPaymentMonth,
+            FirstMonth first,
+            Map<RateKey, Rate> memo) {
+        if (memo == null) {
+            return rate(terms, anchored, firstPaymentMonth, first);
+        }
+        // Solving a rate is the one expensive step, and its inputs only change when a payment is
+        // logged: a history reading a debt on every day of years solves it once per distinct input.
+        return memo.computeIfAbsent(
+                new RateKey(rowId, anchored, firstPaymentMonth, first),
+                key -> rate(terms, anchored, firstPaymentMonth, first));
+    }
+
+    private Rate rate(
+            DebtTermsInForce terms, Money anchored, YearMonth firstPaymentMonth, FirstMonth first) {
+        Optional<BigDecimal> entered = terms.apr();
         if (entered.isPresent()) {
             return new Rate(entered.get(), TermSource.ENTERED, true);
         }
-        Horizon horizon = horizonOf(debt, firstPaymentMonth);
-        if (debt.payment().isEmpty() || horizon == null || !anchored.isPositive()) {
+        Horizon horizon = horizonOf(terms, firstPaymentMonth);
+        if (terms.payment().isEmpty() || horizon == null || !anchored.isPositive()) {
             return new Rate(BigDecimal.ZERO, TermSource.SOLVED, false);
         }
         TermsSolution solution =
                 solver.solve(
                         DebtTerms.solvingApr(
                                         anchored,
-                                        debt.payment().orElseThrow(),
+                                        terms.payment().orElseThrow(),
                                         horizon,
                                         firstPaymentMonth)
                                 .withFirstMonth(first));
@@ -478,15 +770,15 @@ public class DebtBalanceService {
      * terms-unsolvable} where it <em>arrives</em>, and simply absent here — a stored row that has
      * aged past its own payoff month must not make every read of it throw.
      */
-    static Horizon horizonOf(Debt debt, YearMonth firstPaymentMonth) {
-        if (debt.monthsLeft().isPresent()) {
-            int months = debt.monthsLeft().orElseThrow();
+    static Horizon horizonOf(DebtTermsInForce terms, YearMonth firstPaymentMonth) {
+        if (terms.monthsLeft().isPresent()) {
+            int months = terms.monthsLeft().orElseThrow();
             return months > DebtTermsSolver.MAX_MONTHS ? null : Horizon.ofMonths(months);
         }
         // isSolvableSpan, not merely !isBefore: a payoff month far in the future is as unanswerable
         // as one in the past, and asking the shared predicate is what keeps Horizon.endingIn from
         // being reached with a span it has to throw about.
-        return debt.payoffMonth()
+        return terms.payoffMonth()
                 .filter(month -> Horizon.isSolvableSpan(month, firstPaymentMonth))
                 .map(month -> Horizon.endingIn(month, firstPaymentMonth))
                 .orElse(null);
@@ -500,13 +792,16 @@ public class DebtBalanceService {
      * counting from the last payment achieves without a second query.
      */
     private Estimate estimate(
-            Debt debt, Money anchored, BigDecimal apr, LocalDate lastPaid, LocalDate today) {
-        LocalDate from =
-                lastPaid == null || lastPaid.isBefore(debt.anchorDate())
-                        ? debt.anchorDate()
-                        : lastPaid;
+            Debt debt,
+            boolean settled,
+            Money anchored,
+            LocalDate anchorDate,
+            MonthlyTerms monthly,
+            LocalDate lastPaid,
+            LocalDate today) {
+        LocalDate from = lastPaid == null || lastPaid.isBefore(anchorDate) ? anchorDate : lastPaid;
         long months = ChronoUnit.MONTHS.between(from, today);
-        if (months <= 0 || !anchored.isPositive() || debt.isPaidOff()) {
+        if (months <= 0 || !anchored.isPositive() || settled) {
             return new Estimate(anchored, debt.balanceSource(), from, 0, false, null);
         }
         if (months > MAXIMUM_ESTIMATED_MONTHS) {
@@ -520,10 +815,15 @@ public class DebtBalanceService {
         // width (CodeQL java/comparison-with-wider-type flagged an int counter against a long).
         int monthCount = Math.toIntExact(months);
         Money balance = anchored;
-        Money minimum = debt.minimumPayment();
         LocalDate clearedOn = null;
+        YearMonth fromMonth = YearMonth.from(from);
         for (int month = 1; month <= monthCount; month++) {
-            balance = balance.plus(solver.interestFor(balance, apr)).minus(minimum);
+            // Each assumed month reads the terms in force in it (ADR-0056): a rate that changed
+            // last spring is not charged this winter.
+            YearMonth inMonth = fromMonth.plusMonths(month);
+            balance =
+                    balance.plus(solver.interestFor(balance, monthly.aprIn(inMonth)))
+                            .minus(monthly.minimumIn(inMonth));
             if (!balance.isPositive()) {
                 // The assumed minimums have cleared it. Estimating past zero would invent an
                 // overpayment nobody made.
@@ -600,7 +900,10 @@ public class DebtBalanceService {
         return byId;
     }
 
-    private record Rate(BigDecimal apr, TermSource source, boolean derivable) {}
+    record Rate(BigDecimal apr, TermSource source, boolean derivable) {}
+
+    /** What a solved rate depends on, so a history can reuse it between payments. */
+    record RateKey(UUID rowId, Money anchored, YearMonth firstPaymentMonth, FirstMonth first) {}
 
     /**
      * @param clearedOn the day the assumed minimums reached zero, or null if they did not

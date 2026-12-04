@@ -78,7 +78,7 @@ test.describe('the debt plan, as an owner', () => {
     );
     await expect(card.locator('polyline.is-baseline')).toHaveCount(1);
     await expect(card).toContainText(
-      '18 months sooner and $2,769.40 less interest than with no extra, where freed minimums still roll.',
+      '18 months sooner and $2,769.40 less interest than with no extra.',
     );
 
     // The counted-once rule, which is the whole reason a minimum is not asked for twice.
@@ -173,7 +173,7 @@ test.describe('one debt, as an owner', () => {
     page,
     ui,
   }) => {
-    await page.goto('/debt-plan/deb-0001');
+    await page.goto('/debt-plan/deb-0001?tab=terms');
 
     await expect(page.getByRole('heading', { level: 1, name: 'Visa' })).toBeVisible();
 
@@ -181,11 +181,11 @@ test.describe('one debt, as an owner', () => {
     // Three labels, not two. A figure the app worked out must never be mistaken for one the
     // household asserted, and the count above the panel is derived from the cells themselves.
     await expect(terms).toContainText('entered');
-    await expect(terms).toContainText('solved');
-    await expect(terms).toContainText('Solved');
+    await expect(terms).toContainText('estimated');
+    await expect(terms).toContainText('Estimated');
     await expect(terms).toContainText(/from your plan/i);
     // The balance is never solved, and the panel says so.
-    await expect(terms).toContainText('The balance is never worked out from the other figures');
+    await expect(terms).toContainText('The balance only changes when you confirm it');
 
     await ui.shot('debt-detail-terms');
     expect(await ui.a11y('one debt, terms and payments')).toBe(0);
@@ -214,12 +214,31 @@ test.describe('one debt, as an owner', () => {
     ui.noErrors();
   });
 
+  test('puts the sections in tabs, under a header that stays', async ({ page, ui }) => {
+    await page.goto('/debt-plan/deb-0001');
+
+    const tabs = page.getByRole('tablist', { name: 'Sections of this debt' });
+    await expect(tabs.getByRole('tab', { selected: true })).toHaveText('Overview');
+    await expect(page.getByText(/owed · /).first()).toBeVisible();
+
+    await tabs.getByRole('tab', { name: 'Overview' }).focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(tabs.getByRole('tab', { name: 'Payments', selected: true })).toBeFocused();
+    await expect(page).toHaveURL(/tab=payments/);
+    await expect(page.getByRole('heading', { name: 'Payment history' })).toBeVisible();
+
+    await ui.shot('debt-detail-payments');
+    expect(await ui.a11y('one debt, payments tab')).toBe(0);
+    await ui.noOverflow();
+    ui.noErrors();
+  });
+
   test('asks what a bill above the minimum carries before counting any of it', async ({
     page,
     ui,
   }) => {
     await serveBalanceStates(page);
-    await page.goto('/debt-plan/deb-9003');
+    await page.goto('/debt-plan/deb-9003?tab=terms');
 
     await expect(page.getByText('What is the rest?')).toBeVisible();
     await expect(page.getByLabel('Escrow, each payment')).toBeVisible();
@@ -239,11 +258,11 @@ test.describe('one debt, as an owner', () => {
         body: JSON.stringify(DEMO_DEBT_SPLIT_ANSWERED),
       }),
     );
-    await page.goto('/debt-plan/deb-9003');
+    await page.goto('/debt-plan/deb-9003?tab=terms');
 
     await expect(page.getByText('to the loan')).toBeVisible();
     await expect(page.getByText('What is the rest?')).toHaveCount(0);
-    await expect(page.getByText('The formula gives')).toBeVisible();
+    await expect(page.getByText(/^Formula: /)).toBeVisible();
 
     await ui.shot('debt-detail-split-answered');
     expect(await ui.a11y('the bill split, answered')).toBe(0);
@@ -252,7 +271,7 @@ test.describe('one debt, as an owner', () => {
   });
 
   test('shows interest saved and the schedule, one year at a time', async ({ page, ui }) => {
-    await page.goto('/debt-plan/deb-0001');
+    await page.goto('/debt-plan/deb-0001?tab=schedule');
 
     await expect(page.getByRole('heading', { name: 'Interest: before and after' })).toBeVisible();
     const firstYear = page.locator('details.schedule-year').first();
@@ -272,7 +291,8 @@ test.describe('one debt, as an owner', () => {
   }) => {
     await page.goto('/debt-plan');
 
-    await expect(page.locator('.chart-markers li')).toHaveCount(3);
+    // Three payoffs, then the demo history's two milestones and Today (#73).
+    await expect(page.locator('.chart-markers li')).toHaveCount(6);
     await expect(page.getByRole('heading', { name: 'By type' })).toBeVisible();
     await page.getByRole('heading', { name: 'By type' }).scrollIntoViewIfNeeded();
 
@@ -286,7 +306,7 @@ test.describe('one debt, as an owner', () => {
     page,
     ui,
   }) => {
-    await page.goto('/debt-plan/deb-0001');
+    await page.goto('/debt-plan/deb-0001?tab=payments');
 
     const history = page.getByRole('region', { name: 'Payment history' });
     await expect(history).toContainText('You logged it');
@@ -299,7 +319,7 @@ test.describe('one debt, as an owner', () => {
     // pinned in `debt-detail.page.spec.ts`, where both structures can be inspected at once; here
     // what matters is that the two halves of the screen agree.
     await expect(history).toContainText('$6,180.00');
-    await expect(page.getByRole('region', { name: 'Balance now' })).toContainText('$6,180.00');
+    await expect(page.getByText('$6,180.00 owed')).toBeVisible();
 
     await ui.shot('debt-detail-history');
     await ui.noOverflow();
@@ -307,10 +327,10 @@ test.describe('one debt, as an owner', () => {
   });
 
   test('explains an empty history rather than showing an empty table', async ({ page, ui }) => {
-    await page.goto('/debt-plan/deb-0002');
+    await page.goto('/debt-plan/deb-0002?tab=payments');
 
     await expect(page.getByRole('heading', { level: 1, name: 'Car loan' })).toBeVisible();
-    await expect(page.getByText('Nothing recorded against this one yet')).toBeVisible();
+    await expect(page.getByText('Nothing recorded yet')).toBeVisible();
 
     await ui.shot('debt-detail-no-payments');
     expect(await ui.a11y('one debt with no payments')).toBe(0);
@@ -332,10 +352,37 @@ test.describe('one debt, as an owner', () => {
     await expect(amount).toHaveValue('445');
     await expect(sheet.getByRole('button', { name: /\$495\.00/ })).toBeVisible();
     // "Paid from" is not a transaction and not where the debt is held.
-    await expect(sheet).toContainText('no transaction is created');
+    await expect(sheet).toContainText('Nothing is recorded there');
 
     await ui.shot('debt-detail-log-payment');
     expect(await ui.a11y('the log-a-payment sheet')).toBe(0);
+    ui.noErrors();
+  });
+
+  test('offers Take it out of the account chosen, ticked, and hides it with none (#88)', async ({
+    page,
+    ui,
+  }) => {
+    await page.goto('/debt-plan/deb-0001');
+    await page.getByRole('button', { name: 'Log a payment' }).first().click();
+    const sheet = page.getByRole('dialog');
+
+    await expect(sheet.getByRole('checkbox', { name: /Take it out of/ })).toHaveCount(0);
+    const account = sheet.getByLabel('Paid from');
+    await account.selectOption({ index: 1 });
+    const take = sheet.getByRole('checkbox', { name: /Take it out of/ });
+    await expect(take).toBeChecked();
+    // The old "Nothing is recorded there" hint would be untrue beside a ticked box.
+    await expect(sheet).not.toContainText('Nothing is recorded there');
+
+    await ui.shot('debt-detail-log-payment-take-out');
+    expect(await ui.a11y('the log-a-payment sheet, taking it out of an account')).toBe(0);
+    await ui.noOverflow();
+
+    await take.uncheck();
+    await expect(sheet).toContainText('Nothing is recorded there');
+    await account.selectOption({ index: 0 });
+    await expect(sheet.getByRole('checkbox', { name: /Take it out of/ })).toHaveCount(0);
     ui.noErrors();
   });
 
@@ -351,7 +398,7 @@ test.describe('one debt, as an owner', () => {
     await expect(sheet).toContainText(
       '$0.00 interest · $445.00 principal · balance after $5,735.00',
     );
-    await expect(sheet).toContainText("August 2026's interest was charged on an earlier payment");
+    await expect(sheet).toContainText("August 2026's was charged on an earlier payment");
 
     // One tap for fifty more asks again, immediately: still no interest, and all of it principal.
     await sheet.getByRole('button', { name: /\$495\.00/ }).click();
@@ -372,7 +419,7 @@ test.describe('one debt, as an owner', () => {
     // An amount the generator has no answer for. The preview is a convenience and must never be
     // the thing that stops somebody recording what they paid.
     await sheet.getByLabel('Amount paid').fill('200.00');
-    await expect(sheet).toContainText('could not work out the split just now');
+    await expect(sheet).toContainText('Couldn\'t work out the split');
     await expect(sheet).not.toContainText('interest ·');
     await expect(sheet.getByRole('button', { name: 'Record it' })).toBeEnabled();
 
@@ -403,7 +450,7 @@ test.describe('one debt, as an owner', () => {
 test.describe('one debt, as a viewer', () => {
   test('shows every figure and not one control', async ({ page, ui }) => {
     await mockApi(page, { session: 'viewer' });
-    await page.goto('/debt-plan/deb-0001');
+    await page.goto('/debt-plan/deb-0001?tab=payments');
 
     await expect(page.getByRole('heading', { level: 1, name: 'Visa' })).toBeVisible();
     await expect(page.getByRole('region', { name: 'Payment history' })).toContainText(
@@ -446,10 +493,11 @@ test.describe('the household arranging its own order', () => {
     );
     // All three orders are the same line here, so the chart draws one and keys all three on it
     // rather than offering three keys over a single visible stroke. No extra is not an order, and
-    // keeps its own key.
+    // keeps its own key; so does the Actual line, which is not an order (#73).
     const chart = page.getByRole('region', { name: /Balance to zero/ });
-    await expect(chart.locator('.chart-legend li')).toHaveCount(2);
-    await expect(chart.locator('.chart-legend li').first()).toHaveText(
+    await expect(chart.locator('.chart-legend li')).toHaveCount(3);
+    await expect(chart.locator('.chart-legend li').first()).toHaveText('Actual');
+    await expect(chart.locator('.chart-legend li').nth(1)).toHaveText(
       'Your own order with your extra · Avalanche · Snowball',
     );
     await expect(chart.locator('.chart-legend li').last()).toHaveText(
@@ -522,6 +570,7 @@ test.describe('a balance nobody has confirmed lately', () => {
     await expect(balance).toContainText('$1,196.64');
     await expect(balance).toContainText('estimated — not confirmed');
 
+    await page.getByRole('tab', { name: 'Terms' }).click();
     const terms = page.getByRole('region', { name: 'Loan terms' });
     await expect(terms).toContainText('assuming the minimum was paid and the interest in between');
     await expect(terms).toContainText('$1,240.00');
@@ -582,14 +631,16 @@ test.describe('a balance nobody has confirmed lately', () => {
     await expect(balance).toContainText('$860.00');
     await expect(balance).toContainText('last confirmed over a year ago');
 
-    const terms = page.getByRole('region', { name: 'Loan terms' });
-    await expect(terms).toContainText('rather than a year of guesses');
-    await expect(terms).toContainText('A statement figure would put it right');
-
     // A payment that never covers the interest has no projection, so there is no line — and the
     // card says why rather than drawing an axis around an empty box.
     await expect(page.getByRole('img', { name: 'Balance over time' })).toHaveCount(0);
     await expect(page.getByText(/no line to draw/)).toBeVisible();
+    // The header says the same in one line, whatever tab is open.
+    await expect(page.getByText('$860.00 owed · Never, at this payment')).toBeVisible();
+
+    await page.getByRole('tab', { name: 'Terms' }).click();
+    const terms = page.getByRole('region', { name: 'Loan terms' });
+    await expect(terms).toContainText('Estimated too long');
     await expect(terms).toContainText('Never, at this payment');
 
     await ui.shot('debt-detail-stale');
@@ -664,5 +715,190 @@ test.describe('the debt plan, as a viewer', () => {
     expect(await ui.a11y('the debt plan, read-only')).toBe(0);
     await ui.noOverflow();
     ui.noErrors();
+  });
+});
+
+test.describe('Balance to zero, with what actually happened (#73)', () => {
+  const chartCard = (page: import('@playwright/test').Page) =>
+    page.getByRole('region', { name: /Balance to zero/ });
+
+  test('draws the Actual line, the Today marker and the milestones', async ({ page, ui }) => {
+    await mockApi(page, { session: 'owner' });
+    await page.goto('/debt-plan');
+
+    const card = chartCard(page);
+    await expect(card.locator('.chart-legend')).toContainText('Actual');
+    // A solid line, and the projections after it.
+    await expect(card.locator('polyline.tone-accent-2')).toHaveCount(1);
+    await expect(card.locator('.chart-marker-label', { hasText: 'Today' })).toBeVisible();
+    const listed = card.getByRole('list', { name: 'Today, milestones and payoffs' });
+    await expect(listed).toContainText('Switched to snowball');
+    await expect(listed).toContainText('Monthly total $645.00 → $745.00');
+    await expect(listed).toContainText('Store card paid off');
+    await expect(card).toContainText('Actual progress starts');
+
+    // Paid each month, under the chart, most recent first.
+    const paid = card.getByRole('table', { name: /paid towards the plan/ });
+    await expect(paid).toBeVisible();
+    await expect(paid.locator('tbody tr')).not.toHaveCount(0);
+
+    await ui.shot('debt-plan-actual');
+    expect(await ui.a11y('the debt plan with actual progress')).toBe(0);
+    await ui.noOverflow();
+    ui.noErrors();
+  });
+
+  test('switches between a year and all of it', async ({ page, ui }) => {
+    await mockApi(page, { session: 'owner' });
+    await page.goto('/debt-plan');
+
+    const card = chartCard(page);
+    const ranges = card.getByRole('group', { name: 'Time range' });
+    await expect(ranges.getByRole('button', { name: 'All' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await ranges.getByRole('button', { name: '1 year' }).click();
+    await expect(ranges.getByRole('button', { name: '1 year' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await expect(card.locator('.chart-legend')).toContainText('Actual');
+    await ui.noOverflow();
+    ui.noErrors();
+  });
+
+  test('in the dark theme', async ({ page, ui }) => {
+    await mockApi(page, { session: 'owner' });
+    await page.addInitScript(() => localStorage.setItem('budget-owl.theme', 'dark'));
+    await page.goto('/debt-plan');
+
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(chartCard(page).locator('.chart-legend')).toContainText('Actual');
+    await ui.shot('debt-plan-actual-dark');
+    expect(await ui.a11y('the debt plan with actual progress, dark')).toBe(0);
+    await ui.noOverflow();
+    ui.noErrors();
+  });
+
+  test('with no history yet shows the projections and one hint', async ({ page, ui }) => {
+    await mockApi(page, { session: 'owner', debtPlanHistory: 'empty' });
+    await page.goto('/debt-plan');
+
+    const card = chartCard(page);
+    await expect(card).toContainText('The progress line appears once the plan has history');
+    await expect(card.locator('.chart-legend')).not.toContainText('Actual');
+    await expect(card.locator('polyline')).not.toHaveCount(0);
+    await expect(page.getByRole('alert')).toHaveCount(0);
+    await ui.shot('debt-plan-no-history');
+    expect(await ui.a11y('the debt plan without history')).toBe(0);
+    await ui.noOverflow();
+    ui.noErrors();
+  });
+
+  test('a server a release behind keeps the old chart, with no error', async ({ page, ui }) => {
+    await mockApi(page, { session: 'owner', debtPlanHistory: 'unsupported' });
+    await page.goto('/debt-plan');
+
+    const card = chartCard(page);
+    await expect(card.locator('polyline')).not.toHaveCount(0);
+    await expect(card.locator('.chart-legend')).not.toContainText('Actual');
+    await expect(card.getByRole('group', { name: 'Time range' })).toHaveCount(0);
+    await expect(card.getByRole('table')).toHaveCount(0);
+    await expect(card.locator('.chart-marker-label', { hasText: 'Today' })).toHaveCount(0);
+    await expect(page.getByRole('alert')).toHaveCount(0);
+    await ui.shot('debt-plan-history-unsupported');
+    await ui.noOverflow();
+    // No ui.noErrors(): the browser itself logs the 404 this test provokes on purpose.
+  });
+});
+
+test.describe('old statements on a debt (#73)', () => {
+  test('lists the kept balances and adds an old statement', async ({ page, ui }) => {
+    await mockApi(page, { session: 'owner' });
+    await page.goto('/debt-plan/deb-0001?tab=payments');
+
+    const kept = page.getByRole('region', { name: 'Kept balances' });
+    await expect(kept).toBeVisible();
+    await expect(kept.getByRole('button', { name: /Remove the old statement from/ })).toHaveCount(2);
+    await ui.shot('debt-detail-kept-balances');
+    expect(await ui.a11y('one debt, kept balances')).toBe(0);
+    await ui.noOverflow();
+
+    await kept.getByRole('button', { name: 'Add an old statement' }).click();
+    const sheet = page.getByRole('dialog', { name: /Add an old statement for Visa/ });
+    await expect(sheet).toBeVisible();
+
+    // Mirrors the server before it is asked.
+    await sheet.getByLabel('Statement date').fill('2026-08-20');
+    await sheet.getByLabel('Balance on that date').fill('-5');
+    await sheet.getByRole('button', { name: 'Add statement' }).click();
+    await expect(sheet).toContainText('must be before the current balance');
+    await expect(sheet).toContainText('No minus sign');
+    await ui.shot('debt-detail-old-statement-invalid');
+    expect(await ui.a11y('the old statement sheet, invalid')).toBe(0);
+
+    await sheet.getByLabel('Statement date').fill('2026-05-31');
+    await sheet.getByLabel('Balance on that date').fill('6900.25');
+    await sheet.getByRole('button', { name: 'Add statement' }).click();
+
+    await expect(sheet).toBeHidden();
+    await expect(page.getByText('Old statement added.')).toBeVisible();
+    await expect(kept.getByRole('button', { name: /Remove the old statement from/ })).toHaveCount(3);
+    ui.noErrors();
+  });
+
+  test('asks before removing one', async ({ page, ui }) => {
+    await mockApi(page, { session: 'owner' });
+    await page.goto('/debt-plan/deb-0001?tab=payments');
+
+    const kept = page.getByRole('region', { name: 'Kept balances' });
+    await kept.getByRole('button', { name: /Remove the old statement from/ }).first().click();
+    const sheet = page.getByRole('dialog', { name: 'Remove this old statement?' });
+    await expect(sheet).toBeVisible();
+    await ui.shot('debt-detail-remove-statement');
+    expect(await ui.a11y('the remove old statement sheet')).toBe(0);
+
+    await sheet.getByRole('button', { name: 'Remove' }).click();
+    await expect(sheet).toBeHidden();
+    await expect(page.getByText('Old statement removed.')).toBeVisible();
+    await expect(kept.getByRole('button', { name: /Remove the old statement from/ })).toHaveCount(1);
+    ui.noErrors();
+  });
+
+  test('in the dark theme', async ({ page, ui }) => {
+    await mockApi(page, { session: 'owner' });
+    await page.addInitScript(() => localStorage.setItem('budget-owl.theme', 'dark'));
+    await page.goto('/debt-plan/deb-0001?tab=payments');
+
+    await page.getByRole('button', { name: 'Add an old statement' }).click();
+    await expect(page.getByRole('dialog', { name: /Add an old statement/ })).toBeVisible();
+    await ui.shot('debt-detail-old-statement-dark');
+    expect(await ui.a11y('the old statement sheet, dark')).toBe(0);
+    await ui.noOverflow();
+    ui.noErrors();
+  });
+
+  test('gives a viewer the list and neither Add nor Remove', async ({ page, ui }) => {
+    await mockApi(page, { session: 'viewer' });
+    await page.goto('/debt-plan/deb-0001?tab=payments');
+
+    const kept = page.getByRole('region', { name: 'Kept balances' });
+    await expect(kept).toContainText('Old statement');
+    await expect(kept.getByRole('button')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Add an old statement' })).toHaveCount(0);
+    await ui.shot('debt-detail-kept-balances-viewer');
+    await ui.noOverflow();
+    ui.noErrors();
+  });
+
+  test('a server a release behind has no section, and no error', async ({ page, ui }) => {
+    await mockApi(page, { session: 'owner', debtPlanHistory: 'unsupported' });
+    await page.goto('/debt-plan/deb-0001?tab=payments');
+
+    await expect(page.getByRole('heading', { name: 'Payment history' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Kept balances' })).toHaveCount(0);
+    await expect(page.getByRole('alert')).toHaveCount(0);
+    await ui.noOverflow();
   });
 });

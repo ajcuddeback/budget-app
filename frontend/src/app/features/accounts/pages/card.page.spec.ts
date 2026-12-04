@@ -23,6 +23,7 @@ import { Account } from '../data/account.models';
 import { AccountsService } from '../data/accounts.service';
 import { Card } from '../data/card.models';
 import { CardsService } from '../data/cards.service';
+import { ImportCardRulesService } from '../../import/data/import-card-rules.service';
 import { CardPage } from './card.page';
 
 const TRAVEL: Card = {
@@ -105,13 +106,30 @@ describe('CardPage', () => {
   const accounts = { list: vi.fn() };
   const transfers = { remove: vi.fn() };
   const bills = { list: vi.fn() };
+  const rules = { list: vi.fn(), remove: vi.fn() };
+  const RULE = {
+    id: 'r1',
+    cardAccountId: 'acc-0003',
+    pattern: 'AMEX EPAYMENT',
+    createdAt: '2026-11-03T10:00:00Z',
+  };
 
   async function render(
     options: { role?: HouseholdRole; card?: Card; bills?: BillsPage } = {},
   ): Promise<ComponentFixture<CardPage>> {
-    for (const fn of [...Object.values(cards), accounts.list, transfers.remove, bills.list]) {
+    for (const fn of [
+      ...Object.values(cards),
+      accounts.list,
+      transfers.remove,
+      bills.list,
+      rules.list,
+      rules.remove,
+    ]) {
       fn.mockReset();
     }
+    rules.list.mockReturnValue(
+      of({ content: [RULE], page: 0, size: 50, totalElements: 1, totalPages: 1 }),
+    );
     bills.list.mockReturnValue(
       of(
         options.bills ?? {
@@ -144,6 +162,7 @@ describe('CardPage', () => {
         { provide: AccountsService, useValue: accounts },
         { provide: TransfersService, useValue: transfers },
         { provide: BillsService, useValue: bills },
+        { provide: ImportCardRulesService, useValue: rules },
         {
           provide: ActivatedRoute,
           useValue: { paramMap: of(new Map([['id', 'acc-0003']])) } as unknown as ActivatedRoute,
@@ -215,6 +234,91 @@ describe('CardPage', () => {
     expect(text).toContain('Netflix');
     expect(text).not.toContain('Rent');
     expect(text).toContain('$15.00 this month');
+  });
+
+  it('shows what was paid this and last month, the minimum and the next due date', async () => {
+    const fixture = await render({
+      card: {
+        ...TRAVEL,
+        paidThisMonth: '200.0000',
+        paidLastMonth: '350.5000',
+        minimumPayment: '35.0000',
+        nextDueDate: '2026-08-28',
+      },
+    });
+    const text = root(fixture).textContent ?? '';
+    expect(text).toContain('Paid this month');
+    expect(text).toContain('$200.00');
+    expect(text).toContain('Paid last month');
+    expect(text).toContain('$350.50');
+    expect(text).toContain('Minimum payment');
+    expect(text).toContain('$35.00');
+    expect(text).toContain('Next due');
+  });
+
+  it('draws none of those for a server that does not send them', async () => {
+    const fixture = await render();
+    const text = root(fixture).textContent ?? '';
+    expect(text).not.toContain('Paid this month');
+    expect(text).not.toContain('Minimum payment');
+    expect(text).not.toContain('Next due');
+  });
+
+  it('marks a payment that was part of a lump sum', async () => {
+    const payment = TRAVEL.payments[0]!;
+    const fixture = await render({
+      card: {
+        ...TRAVEL,
+        payments: [
+          { ...payment, groupId: 'grp-1' },
+          { ...payment, transferGroupId: 'tg-2' },
+        ],
+      },
+    });
+    expect(root(fixture).querySelectorAll('.tag').length).toBe(1);
+    expect(root(fixture).textContent).toContain('Part of a lump sum');
+  });
+
+  it('says what Pay from did besides: the plan, and the bill', async () => {
+    const fixture = await render();
+    cards.pay.mockReturnValue(
+      of({
+        ...TRAVEL.payments[0],
+        debtPaymentId: 'dp-1',
+        debtNotUpdated: null,
+        billPaid: { billId: 'b1', name: 'Travel Card payment' },
+      }),
+    );
+    buttonNamed(root(fixture), 'Pay from…').click();
+    await settle(fixture);
+    const dialog = root(fixture).querySelector('app-pay-card') as HTMLElement;
+    choose(dialog, '#pay-card-from', 'acc-0001');
+    type(dialog, '#pay-card-amount', '70');
+    buttonNamed(dialog, 'Record payment').click();
+    await settle(fixture);
+
+    const status = root(fixture).querySelector('[role="status"].alert-success');
+    expect(status?.textContent).toContain('Payment of $200.00 recorded.');
+    expect(status?.textContent).toContain('Counted in your debt plan.');
+    expect(status?.textContent).toContain('Travel Card payment bill marked paid.');
+  });
+
+  it('says why the plan was not updated, in words', async () => {
+    const fixture = await render();
+    cards.pay.mockReturnValue(
+      of({ ...TRAVEL.payments[0], debtPaymentId: null, debtNotUpdated: 'invalid-date' }),
+    );
+    buttonNamed(root(fixture), 'Pay from…').click();
+    await settle(fixture);
+    const dialog = root(fixture).querySelector('app-pay-card') as HTMLElement;
+    choose(dialog, '#pay-card-from', 'acc-0001');
+    type(dialog, '#pay-card-amount', '70');
+    buttonNamed(dialog, 'Record payment').click();
+    await settle(fixture);
+
+    expect(root(fixture).querySelector('.alert-success')?.textContent).toContain(
+      "Your debt plan wasn't updated",
+    );
   });
 
   it('offers a viewer every figure and no action', async () => {
@@ -333,5 +437,36 @@ describe('CardPage', () => {
     const inPlan = await render({ card: { ...TRAVEL, debtId: 'deb-9' } });
     expect(root(inPlan).textContent).toContain('In your debt plan');
     expect(() => buttonNamed(root(inPlan), 'Add to debt plan')).toThrow();
+  });
+
+  it('lists the import rules, and removes one then reads the list again', async () => {
+    const fixture = await render();
+    expect(root(fixture).textContent).toContain('Import rules');
+    expect(root(fixture).textContent).toContain('AMEX EPAYMENT');
+
+    rules.remove.mockReturnValue(of(undefined));
+    rules.list.mockReturnValue(
+      of({ content: [], page: 0, size: 50, totalElements: 0, totalPages: 0 }),
+    );
+    buttonNamed(root(fixture), /Remove/).click();
+    await settle(fixture);
+
+    expect(rules.remove).toHaveBeenCalledWith('acc-0003', 'r1');
+    expect(root(fixture).textContent).toContain('No import rules yet');
+  });
+
+  it('offers a viewer the rules and no Remove', async () => {
+    const fixture = await render({ role: 'VIEWER' });
+    expect(root(fixture).textContent).toContain('AMEX EPAYMENT');
+    expect(() => buttonNamed(root(fixture), /Remove/)).toThrow();
+  });
+
+  it('still shows the card when the rules cannot be read', async () => {
+    const fixture = await render();
+    rules.list.mockReturnValue(throwError(() => apiError(404)));
+    await fixture.componentInstance['load']('acc-0003');
+    await settle(fixture);
+    expect(root(fixture).textContent).toContain('Travel Card');
+    expect(root(fixture).textContent).not.toContain('Import rules');
   });
 });

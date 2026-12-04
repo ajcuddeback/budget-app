@@ -24,9 +24,7 @@
       <p class="page-lede">{{ 'card.lede' | t }}</p>
     </div>
 
-    @if (notice(); as said) {
-      <div class="alert alert-success" role="status">{{ said.key | t: said.params }}</div>
-    }
+    <app-card-payment-notice [lines]="notice()" />
     <app-error-alert [error]="pageError()" />
 
     <!-- 1. What it owes, against its limit, and when. -->
@@ -52,6 +50,9 @@
             @if (one.statementDay !== null) {
               <dd class="small">{{ 'card.statementOn' | t: { day: one.statementDay } }}</dd>
             }
+            @if (one.nextDueDate; as next) {
+              <dd class="small">{{ 'card.nextDue' | t: { date: (next | dateOnly) } }}</dd>
+            }
           </div>
         } @else if (one.statementDay !== null) {
           <div class="figure">
@@ -59,10 +60,28 @@
             <dd class="figure-value">{{ 'card.dayOfMonth' | t: { day: one.statementDay } }}</dd>
           </div>
         }
+        @if (one.minimumPayment; as minimum) {
+          <div class="figure">
+            <dt class="small muted">{{ 'card.minimum' | t }}</dt>
+            <dd class="figure-value amount">{{ minimum | money: one.currency }}</dd>
+          </div>
+        }
         @if (one.apr !== null) {
           <div class="figure">
             <dt class="small muted">{{ 'accounts.apr' | t }}</dt>
             <dd class="figure-value">{{ 'card.aprValue' | t: { apr: (one.apr | rate) } }}</dd>
+          </div>
+        }
+        @if (one.paidThisMonth !== undefined) {
+          <div class="figure">
+            <dt class="small muted">{{ 'card.paidThisMonth' | t }}</dt>
+            <dd class="figure-value amount">{{ one.paidThisMonth | money: one.currency }}</dd>
+          </div>
+        }
+        @if (one.paidLastMonth !== undefined) {
+          <div class="figure">
+            <dt class="small muted">{{ 'card.paidLastMonth' | t }}</dt>
+            <dd class="figure-value amount">{{ one.paidLastMonth | money: one.currency }}</dd>
           </div>
         }
       </dl>
@@ -188,6 +207,12 @@
                       | t: { count: payment.itemsPaid }
                   }}</span
                 >
+                @if (payment.groupId) {
+                  <!-- One of a lump sum: undoing it leaves the others (ADR-0058). -->
+                  <span class="row-sub">
+                    <span class="tag tag-neutral">{{ 'card.lumpSum' | t }}</span>
+                  </span>
+                }
               </div>
               <p class="row-balance">
                 <span class="amount">{{ payment.amount | money: payment.currency }}</span>
@@ -209,6 +234,21 @@
         </ul>
       }
     </section>
+
+    @if (rules(); as list) {
+      <!-- What imports have learned to suggest for this card (#65). -->
+      <app-card-import-rules
+        [rules]="list"
+        [canWrite]="canWrite()"
+        [busy]="rulesBusy()"
+        (removed)="removeRule($event)"
+      />
+      <p class="visually-hidden" role="status" aria-live="polite">
+        @if (rulesNotice()) {
+          {{ 'card.rules.removed' | t }}
+        }
+      </p>
+    }
   }
 </div>
 

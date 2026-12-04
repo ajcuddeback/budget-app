@@ -4,6 +4,7 @@ import com.budgetowl.auth.service.AuthRateLimiter;
 import com.budgetowl.debt.service.TermsSolveRateLimiter;
 import com.budgetowl.imports.service.ImportRateLimiter;
 import com.budgetowl.instance.service.MetaRateLimiter;
+import com.budgetowl.planner.service.ComparisonRateLimiter;
 import com.budgetowl.smoke.PostgresTestBase;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
@@ -69,6 +70,9 @@ public abstract class ApiTestBase extends PostgresTestBase {
     /** {@code GET /api/meta}'s limiter, for the same reason (slice 15): {@code MetaIT} fills it. */
     @Autowired private MetaRateLimiter metaRateLimiter;
 
+    /** The planner's comparison limiter, for the same reason: {@code PlannerLimitsIT} fills it. */
+    @Autowired private ComparisonRateLimiter comparisonRateLimiter;
+
     protected JdbcTemplate jdbc;
 
     @BeforeEach
@@ -78,13 +82,14 @@ public abstract class ApiTestBase extends PostgresTestBase {
         solveRateLimiter.clearAll();
         importRateLimiter.clearAll();
         metaRateLimiter.clearAll();
+        comparisonRateLimiter.clearAll();
         jdbc.execute(
                 """
                 TRUNCATE debt_payments, debts, payoff_plan_snapshots, payoff_plans,
                          envelope_entries, envelopes, transactions, payees, categories, accounts,
                          household_invitations,
                          auth_tokens, household_members, households, users,
-                         spring_session_attributes, spring_session, metal_prices
+                         spring_session_attributes, spring_session, metal_prices, metal_price_readings
                 RESTART IDENTITY CASCADE
                 """);
         // instance_settings is a singleton row that V6 inserts, so it survives the TRUNCATE above
@@ -109,6 +114,35 @@ public abstract class ApiTestBase extends PostgresTestBase {
                        time_zone = NULL,
                        version = 0
                  WHERE id = 1
+                """);
+    }
+
+    /**
+     * Gives every debt and bill that has no terms yet its undated first row, from its columns: what
+     * {@code V49} does for an install that predates it (ADR-0056). For a test that inserts a row
+     * around the application, which writes the first row itself.
+     */
+    protected void backfillTerms() {
+        jdbc.update(
+                """
+                INSERT INTO debt_terms (id, household_id, debt_id, effective_month, apr,
+                                        minimum_payment, payment, months_left, payoff_month,
+                                        original_term_months, escrow_per_payment,
+                                        insurance_per_payment, fees_per_payment, extra_per_month)
+                SELECT gen_random_uuid(), household_id, id, NULL, apr, minimum_payment, payment,
+                       months_left, payoff_month, original_term_months, escrow_per_payment,
+                       insurance_per_payment, fees_per_payment, extra_per_month
+                  FROM debts d
+                 WHERE NOT EXISTS (SELECT 1 FROM debt_terms t WHERE t.debt_id = d.id)
+                """);
+        jdbc.update(
+                """
+                INSERT INTO bill_terms (id, household_id, bill_id, effective_from, expected_amount,
+                                        amount_varies, tolerance)
+                SELECT gen_random_uuid(), household_id, id, NULL, expected_amount, amount_varies,
+                       tolerance
+                  FROM bills b
+                 WHERE NOT EXISTS (SELECT 1 FROM bill_terms t WHERE t.bill_id = b.id)
                 """);
     }
 

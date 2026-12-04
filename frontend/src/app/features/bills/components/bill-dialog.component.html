@@ -269,6 +269,47 @@
       </div>
     }
 
+    @if (asksFromWhen()) {
+      <div class="field">
+        <label for="bill-effective-from">{{ 'terms.bill.fromWhen' | t }}</label>
+        <input
+          id="bill-effective-from"
+          class="input"
+          type="date"
+          min="1900-01-01"
+          max="9999-12-31"
+          formControlName="effectiveFrom"
+          aria-describedby="bill-effective-from-hint bill-effective-from-error"
+          [attr.aria-invalid]="
+            form.controls.effectiveFrom.invalid && form.controls.effectiveFrom.touched
+              ? 'true'
+              : null
+          "
+        />
+        <p class="field-hint" id="bill-effective-from-hint">
+          {{ 'terms.bill.fromWhenHint' | t }}
+        </p>
+        <app-field-error
+          [control]="form.controls.effectiveFrom"
+          errorId="bill-effective-from-error"
+        />
+      </div>
+    }
+
+    @if (showsHistory()) {
+      <section class="stack-tight" aria-labelledby="bill-terms-heading">
+        <h3 class="field-label" id="bill-terms-heading">{{ 'terms.bill.heading' | t }}</h3>
+        <p class="field-hint">{{ 'terms.bill.lede' | t }}</p>
+        <app-terms-history
+          [rows]="terms() ?? []"
+          [label]="'terms.bill.heading' | t"
+          [canRemove]="true"
+          [busy]="busy()"
+          (removed)="termsRemoved.emit($event)"
+        />
+      </section>
+    }
+
     <div class="cluster dialog-actions">
       <button type="submit" class="btn btn-primary" [disabled]="busy()">
         {{ (busy() ? 'common.saving' : 'common.save') | t }}

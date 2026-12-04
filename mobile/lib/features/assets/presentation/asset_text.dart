@@ -2,6 +2,7 @@ import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/core/money/money.dart';
 import 'package:budget_owl/features/assets/domain/asset.dart';
+import 'package:budget_owl/features/assets/domain/metal_history.dart';
 import 'package:budget_owl/l10n/gen/app_localizations.dart';
 import 'package:budget_owl/shared/year_month.dart';
 import 'package:material_ui/material_ui.dart';
@@ -102,3 +103,14 @@ String? debtEquityText(BuildContext context, Asset asset) {
           monthText(asOf.substring(0, 7), context.localeName),
         );
 }
+
+/// "62.2 g" or "1.5 troy oz": a quantity in the holding's unit, trailing zeros trimmed (string
+/// surgery, never a parse).
+String metalQuantityText(AppLocalizations l, String? unit, String quantity) => unit == 'GRAM'
+    ? l.assets_entries_qtyGrams(trimDecimal(quantity))
+    : l.assets_entries_qtyOunces(trimDecimal(quantity));
+
+String entryKindLabel(AppLocalizations l, MetalEntryKind kind) => switch (kind) {
+  MetalEntryKind.bought => l.assets_entries_kind_BOUGHT,
+  MetalEntryKind.sold => l.assets_entries_kind_SOLD,
+};

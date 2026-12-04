@@ -1,6 +1,7 @@
 import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/json/json.dart';
 import 'package:budget_owl/core/money/money.dart';
+import 'package:budget_owl/features/debt/domain/planned_extra.dart' show BreakdownPlannedExtra;
 import 'package:budget_owl/shared/figures.dart';
 
 /// How often something recurs: a small closed set, not a recurrence rule (ADR-0032). Bills and
@@ -119,6 +120,19 @@ enum OccurrenceStatus {
   String get messageKey => 'bills.status.${this == other ? 'unknown' : wire}';
 }
 
+/// The card payment that paid an occurrence: its transfer and its date.
+final class PaidByCardPayment {
+  const PaidByCardPayment({required this.transferGroupId, required this.date});
+
+  factory PaidByCardPayment.fromJson(JsonMap json) => PaidByCardPayment(
+    transferGroupId: json.string('transferGroupId'),
+    date: CalendarDate.parse(json.string('date')),
+  );
+
+  final String transferGroupId;
+  final CalendarDate date;
+}
+
 /// One occurrence of a bill, on one date. Addressed by its **due date**: for most of its life it
 /// has no row at all (ADR-0032). Every amount is the server's string.
 final class BillOccurrence {
@@ -138,10 +152,12 @@ final class BillOccurrence {
     this.paidFromAccountName,
     this.recordedTransaction = false,
     this.beforeStart = false,
+    this.paidByCardPayment,
   });
 
   factory BillOccurrence.fromJson(JsonMap json) {
     final paid = json.stringOrNull('paidDate');
+    final byCard = json.objectOrNull('paidByCardPayment');
     return BillOccurrence(
       billId: json.string('billId'),
       dueDate: CalendarDate.parse(json.string('dueDate')),
@@ -159,8 +175,13 @@ final class BillOccurrence {
       paidFromAccountName: json.stringOrNull('paidFromAccountName'),
       recordedTransaction: json.booleanOr('recordedTransaction', fallback: false),
       beforeStart: json.booleanOr('beforeStart', fallback: false),
+      paidByCardPayment: byCard == null ? null : PaidByCardPayment.fromJson(byCard),
     );
   }
+
+  /// Set while a card payment's automatic match is what marks this paid (#66, ADR-0058). Absent
+  /// from a server a release behind; marking it by hand clears it.
+  final PaidByCardPayment? paidByCardPayment;
 
   /// Recorded before the bill's start date, and kept: a start date never removes a record.
   final bool beforeStart;
@@ -267,6 +288,7 @@ final class Bill {
     this.payUrl,
     this.payAtUrl,
     this.payAtHost,
+    this.nextTermsChange,
   });
 
   factory Bill.fromJson(JsonMap json) {
@@ -285,6 +307,11 @@ final class Bill {
       payUrl: json.stringOrNull('payUrl'),
       payAtUrl: json.stringOrNull('payAtUrl'),
       payAtHost: json.stringOrNull('payAtHost'),
+      // Absent from a server a release behind (ADR-0056): read as none.
+      nextTermsChange: switch (json.stringOrNull('nextTermsChange')) {
+        final String date => CalendarDate.parse(date),
+        null => null,
+      },
       id: json.string('id'),
       name: json.string('name'),
       categoryId: json.stringOrNull('categoryId'),
@@ -342,6 +369,10 @@ final class Bill {
   final String? payUrl;
   final String? payAtUrl;
   final String? payAtHost;
+
+  /// The date of the next change of amount already scheduled, or null (ADR-0056). The amount above
+  /// is today's.
+  final CalendarDate? nextTermsChange;
 
   /// The account Mark paid uses: the bill's own, else [lastUsed]. Null when the bill's own is
   /// archived, so the payment sheet asks for another rather than guessing.
@@ -431,6 +462,8 @@ final class Paycheck {
     required this.plannedAmount,
     required this.received,
     this.receivedAmount,
+    this.transactionId,
+    this.recordedTransaction = false,
   });
 
   factory Paycheck.fromJson(JsonMap json) => Paycheck(
@@ -439,6 +472,9 @@ final class Paycheck {
     plannedAmount: json.amount('plannedAmount'),
     receivedAmount: json.amountOrNull('receivedAmount'),
     received: json.boolean('received'),
+    // Both absent from a server older than #87: read as none, so nothing new is offered or shown.
+    transactionId: json.stringOrNull('transactionId'),
+    recordedTransaction: json.booleanOr('recordedTransaction', fallback: false),
   );
 
   final String incomeSourceId;
@@ -450,6 +486,16 @@ final class Paycheck {
   final String plannedAmount;
   final String? receivedAmount;
   final bool received;
+
+  /// The deposit this paycheck is linked to, if any (#87).
+  final String? transactionId;
+
+  /// True when marking it received wrote that deposit: undoing it deletes it.
+  final bool recordedTransaction;
+
+  /// Received and linked to a transaction it did not record: not this paycheck's to move, so the
+  /// server would refuse a change (`income-deposit-linked`) and the sheet offers no choice.
+  bool get linkedElsewhere => received && transactionId != null && !recordedTransaction;
 
   /// Both figures are worth showing only when what arrived differs from the plan.
   bool get showsBothFigures =>
@@ -684,11 +730,15 @@ final class CommittedLine {
     required this.items,
     required this.notCounted,
     this.planExtra,
+    this.plannedExtras,
   });
 
   factory CommittedLine.fromJson(JsonMap json) => CommittedLine(
     amount: json.amount('amount'),
     planExtra: json.amountOrNull('planExtra'),
+    plannedExtras: json['plannedExtras'] == null
+        ? null
+        : [for (final row in json.objects('plannedExtras')) BreakdownPlannedExtra.fromJson(row)],
     items: [for (final item in json.objects('items')) CommittedItem.fromJson(item)],
     notCounted: [for (final item in json.objects('notCounted')) NotCountedItem.fromJson(item)],
   );
@@ -700,6 +750,11 @@ final class CommittedLine {
   /// The debt payments' own row for the payoff plan's monthly extra (ADR-0052), counted in
   /// [amount] and not one of [items]; null on any other part, and when the plan has no extra.
   final String? planExtra;
+
+  /// The viewed month's planned extras, each its own row, counted whether or not it is paid yet
+  /// (#68). Debt payments only; **null from a server a release behind**, which is how the screen
+  /// knows not to offer *Add a planned extra*.
+  final List<BreakdownPlannedExtra>? plannedExtras;
 }
 
 /// One thing a part adds up. A debt payment made by a bill names the bill.

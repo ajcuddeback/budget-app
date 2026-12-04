@@ -173,6 +173,34 @@ describe('TransactionsPage', () => {
     (fixture.nativeElement as HTMLElement).textContent ?? '';
   const root = (fixture: ComponentFixture<TransactionsPage>): HTMLElement => fixture.nativeElement;
 
+  const AMEX: Account = {
+    ...CURRENT,
+    id: 'c1',
+    name: 'Amex',
+    type: 'CREDIT_CARD',
+    balance: '-300.0000',
+  };
+
+  it('offers Pay a card to an owner when the household has an open card', async () => {
+    const fixture = await render({ accounts: [CURRENT, AMEX] });
+    expect(buttonNamed(root(fixture), 'Pay a card')).toBeTruthy();
+  });
+
+  it('offers no Pay a card without a card, or with only an archived one', async () => {
+    const without = await render();
+    expect(() => buttonNamed(root(without), 'Pay a card')).toThrow();
+  });
+
+  it('offers no Pay a card for an archived card alone', async () => {
+    const archived = await render({ accounts: [CURRENT, { ...AMEX, archived: true }] });
+    expect(() => buttonNamed(root(archived), 'Pay a card')).toThrow();
+  });
+
+  it('gives a viewer no Pay a card, with a card in the household', async () => {
+    const fixture = await render({ role: 'VIEWER', accounts: [CURRENT, AMEX] });
+    expect(() => buttonNamed(root(fixture), 'Pay a card')).toThrow();
+  });
+
   it('lists the ledger with payee, amount and category', async () => {
     const fixture = await render();
 
@@ -361,7 +389,7 @@ describe('TransactionsPage', () => {
     await settle(fixture);
 
     expect(root(fixture).querySelector('dialog [role="alert"]')?.textContent).toContain(
-      'Groceries has no envelope in October 2026. Take this out of the envelope first, or add one to October 2026.',
+      'Groceries has no envelope in October 2026. Take this out of it first, or add one.',
     );
     expect(text(fixture)).toContain('Tesco');
   });

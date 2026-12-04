@@ -7,9 +7,8 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { ApiError, asApiError } from '../../../core/api-error';
@@ -18,8 +17,9 @@ import { DateOnlyPipe, MoneyPipe } from '../../../core/i18n/format.pipes';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { MessageKey, MessageParams } from '../../../core/i18n/messages';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
-import { compareAmounts, trimAmount } from '../../../core/money';
+import { compareAmounts, sameAmount, trimAmount } from '../../../core/money';
 import { currentPeriod } from '../../../core/period';
+import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog.component';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
 import {
   ChartMarker,
@@ -28,6 +28,8 @@ import {
 } from '../../../shared/components/line-chart.component';
 import { NoHouseholdComponent } from '../../../shared/components/no-household.component';
 import { PayLinkComponent } from '../../../shared/components/pay-link.component';
+import { HelpToggleComponent } from '../../../shared/components/help-toggle.component';
+import { TermsHistoryComponent } from '../../../shared/components/terms-history.component';
 import { Account } from '../../accounts/data/account.models';
 import { AccountsService } from '../../accounts/data/accounts.service';
 import { Asset } from '../../assets/data/asset.models';
@@ -38,6 +40,9 @@ import { BillsService } from '../../bills/data/bills.service';
 import { ConfirmEstimateComponent } from '../components/confirm-estimate.component';
 import { DebtDialogComponent } from '../components/debt-dialog.component';
 import { LogPaymentComponent } from '../components/log-payment.component';
+import { PlannedExtraDialogComponent } from '../components/planned-extra-dialog.component';
+import { PlannedExtrasListComponent } from '../components/planned-extras-list.component';
+import { OldStatementComponent } from '../components/old-statement.component';
 import {
   BalanceFormValue,
   DebtFormValue,
@@ -67,7 +72,23 @@ import {
   heldFlat,
   savedReasonKey,
 } from '../data/debt.models';
+import {
+  DebtTermsRow,
+  KeptBalance,
+  KeptBalancePage,
+  PastBalanceRequest,
+} from '../data/debt-history.models';
+import { debtTermsHistory } from '../data/debt-terms-history';
+import { DEBT_TABS, DebtTab, DebtTabService, isDebtTab } from '../data/debt-tab.service';
 import { DebtsService } from '../data/debts.service';
+import {
+  buildCreatePlannedExtra,
+  buildUpdatePlannedExtra,
+  isPastMonth,
+  plannedExtraPatchIsEmpty,
+} from '../data/planned-extra';
+import { PlannedExtra, PlannedExtraFormValue } from '../data/planned-extra.models';
+import { PlannedExtrasService } from '../data/planned-extras.service';
 
 /** A translated sentence waiting for its parameters — the template does no logic. */
 interface Said {
@@ -85,6 +106,8 @@ interface ScheduleYearView {
     readonly interest: string;
     readonly principal: string;
     readonly owed: string;
+    /** What a planned extra added to the month's payment, or `null` in a month with none. */
+    readonly plannedExtra: string | null;
   }[];
 }
 
@@ -110,6 +133,12 @@ interface PaymentRow {
   readonly payment: DebtPayment;
   readonly provenance: MessageKey;
   readonly paidFrom: string | null;
+  /** The account a recorded payment was taken out of (#88), or null. */
+  readonly takenFrom: string | null;
+  /** The account a card payment came from, when one logged this payment: it is undone on the card. */
+  readonly cardPayment: { readonly account: string } | null;
+  /** *"Counts $1,500.00 toward December 2026's planned extra"*, for a linked payment. */
+  readonly plannedExtra: Said | null;
 }
 
 /**
@@ -145,8 +174,14 @@ interface PaymentRow {
     LineChartComponent,
     DebtDialogComponent,
     LogPaymentComponent,
+    PlannedExtraDialogComponent,
+    PlannedExtrasListComponent,
     ConfirmEstimateComponent,
+    OldStatementComponent,
+    ConfirmDialogComponent,
     PayLinkComponent,
+    HelpToggleComponent,
+    TermsHistoryComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './debt-detail.page.html',
@@ -154,16 +189,32 @@ interface PaymentRow {
 })
 export class DebtDetailPage {
   private readonly debtsService = inject(DebtsService);
+  private readonly plannedExtrasService = inject(PlannedExtrasService);
   private readonly assetsService = inject(AssetsService);
   private readonly accountsService = inject(AccountsService);
   private readonly billsService = inject(BillsService);
   private readonly auth = inject(AuthService);
   private readonly i18n = inject(I18nService);
+  private readonly router = inject(Router);
+  private readonly remembered = inject(DebtTabService);
+  private readonly route = inject(ActivatedRoute);
 
   /** The route takes the debt's **id**, not a slug: a slug would leak the name into logs. */
   private readonly id = toSignal(
-    inject(ActivatedRoute).paramMap.pipe(map((params) => params.get('id') ?? '')),
+    this.route.paramMap.pipe(map((params) => params.get('id') ?? '')),
     { initialValue: '' },
+  );
+
+  /** The `tab` query parameter as written in the URL — possibly absent, possibly nonsense. */
+  private readonly tabParam = toSignal(
+    this.route.queryParamMap.pipe(map((params) => params.get('tab'))),
+    { initialValue: null },
+  );
+
+  /** Whether the URL carries `payExtra`: the plan page's *Pay extra* link (#68). */
+  private readonly payExtraAsked = toSignal(
+    this.route.queryParamMap.pipe(map((params) => params.has('payExtra'))),
+    { initialValue: false },
   );
 
   protected readonly loading = signal(true);
@@ -193,7 +244,50 @@ export class DebtDetailPage {
 
   protected readonly editing = signal(false);
   protected readonly logging = signal(false);
+  /** The log-payment sheet is *Pay extra on {name}* (#68). */
+  protected readonly payingExtra = signal(false);
+
+  /**
+   * This debt's own planned extras, past ones too, or `null` from a server that predates them or a
+   * refused read — in which case the card is not drawn (ADR-0057).
+   */
+  private readonly extrasOwn = signal<readonly PlannedExtra[] | null>(null);
+  /** This month's and later ones that a payment to this debt could count toward. */
+  protected readonly extrasOpen = signal<readonly PlannedExtra[]>([]);
+  /** The add or change sheet: `row` is `null` when adding. */
+  protected readonly extraDialog = signal<{ readonly row: PlannedExtra | null } | null>(null);
+  protected readonly removingExtra = signal<PlannedExtra | null>(null);
+  /** A refused delete, said beside the list. */
+  protected readonly extrasError = signal<ApiError | null>(null);
+  protected readonly currentMonth = computed(() => this.today().slice(0, 7));
+
+  /** This month and later first, soonest first; then the months that have passed, latest first. */
+  protected readonly plannedExtraRows = computed<readonly PlannedExtra[] | null>(() => {
+    const rows = this.extrasOwn();
+    if (rows === null) {
+      return null;
+    }
+    const now = this.currentMonth();
+    const ahead = rows.filter((row) => !isPastMonth(row.month, now));
+    const past = rows.filter((row) => isPastMonth(row.month, now)).reverse();
+    return [...ahead, ...past];
+  });
   protected readonly confirming = signal(false);
+  /** The *Add an old statement* sheet, and the old statement waiting to be confirmed removed. */
+  protected readonly addingStatement = signal(false);
+  protected readonly removingStatement = signal<KeptBalance | null>(null);
+  /** The kept balances, or `null` from a server that predates them or a refused read. */
+  private readonly kept = signal<KeptBalancePage | null>(null);
+  /** A refused remove, shown beside the list: the confirm sheet has no room for a sentence. */
+  protected readonly keptError = signal<ApiError | null>(null);
+  /**
+   * The rows this debt's terms have had, oldest first, or `null` from a server that predates them
+   * or a refused read — in which case the *Changes over time* card is not drawn (ADR-0056).
+   */
+  private readonly termsRows = signal<readonly DebtTermsRow[] | null>(null);
+  /** The row waiting on *Remove this change?*, and a refusal said beside the list. */
+  protected readonly removingTerms = signal<string | null>(null);
+  protected readonly termsError = signal<ApiError | null>(null);
   protected readonly preview = signal<PaymentPreview | null>(null);
   protected readonly previewUnavailable = signal(false);
 
@@ -217,6 +311,63 @@ export class DebtDetailPage {
 
   protected readonly debt = computed(() => this.detail()?.debt ?? null);
 
+  /** Kept balances, newest first, as the server sent them. Empty before they arrive. */
+  protected readonly keptBalances = computed<readonly KeptBalance[]>(
+    () => this.kept()?.content ?? [],
+  );
+
+  /** Newest first, each row saying only what changed; `null` when the server keeps no history. */
+  protected readonly termsHistory = computed(() => {
+    const rows = this.termsRows();
+    return rows === null ? null : debtTermsHistory(rows, this.i18n);
+  });
+
+  /** *"January 2027"*: the month of the next change already scheduled; `null` for none. */
+  protected readonly nextChange = computed(() => {
+    const month = this.debt()?.nextTermsChange;
+    return month ? this.i18n.formatMonth(month) : null;
+  });
+
+  /** A paid-off debt's terms are left as they are: the server refuses with `debt-paid-off`. */
+  protected readonly paidOff = computed(() => this.debt()?.paidOffAt != null);
+
+  /** A paid-off debt takes no more money: there is nothing to pay extra on. */
+  protected readonly canPayExtra = computed(
+    () => this.canWrite() && !this.fromCard() && !this.paidOff(),
+  );
+
+  protected readonly canRemoveTerms = computed(() => this.canWrite() && !this.paidOff());
+
+  /** The section exists once the server has answered; a release behind has none to show. */
+  protected readonly hasKept = computed(() => this.kept() !== null);
+
+  protected readonly moreKept = computed(() => {
+    const page = this.kept();
+    return page !== null && page.totalElements > page.content.length;
+  });
+
+  /** An old statement is added to a debt with an anchor of its own: a card's ledger has none. */
+  protected readonly canAddStatement = computed(() => this.canWrite() && !this.fromCard());
+
+  /** What the remove sheet says it will take out. */
+  protected readonly removeBody = computed<Said | null>(() => {
+    const target = this.removingStatement();
+    const debt = this.debt();
+    return target === null || debt === null
+      ? null
+      : said('debt.balances.removeBody', {
+          amount: this.i18n.formatMoney(target.balance, debt.currency),
+          date: this.i18n.formatDate(target.date),
+        });
+  });
+
+  /** The kind's own words: an old statement, or any other kept balance. */
+  protected kindKey(balance: KeptBalance): MessageKey {
+    return balance.source === 'PAST_STATEMENT'
+      ? 'debt.balances.PAST_STATEMENT'
+      : 'debt.balances.other';
+  }
+
   /** The schedule, or null from a server that predates it or a refused read. */
   protected readonly schedule = signal<Schedule | null>(null);
 
@@ -224,6 +375,80 @@ export class DebtDetailPage {
   protected readonly splitEscrow = signal('');
   protected readonly splitInsurance = signal('');
   protected readonly splitFees = signal('');
+
+  /** *"£6,180.00 owed · Gone by May 2052"* — the header's summary, in the debt's own terms. */
+  protected readonly summary = computed<Said | null>(() => {
+    const debt = this.debt();
+    if (!debt) {
+      return null;
+    }
+    const amount = this.i18n.formatMoney(debt.balance, debt.currency);
+    if (debt.payoffMonth) {
+      return said('debt.detail.summary', {
+        amount,
+        month: this.i18n.formatMonth(debt.payoffMonth),
+      });
+    }
+    return debt.projectionReason === 'never-clears'
+      ? said('debt.detail.summaryNever', { amount, reason: this.i18n.t('debt.term.neverClears') })
+      : said('debt.detail.summaryOwed', { amount });
+  });
+
+  /** The Schedule tab exists only when there is something to put in it. */
+  private readonly hasSchedule = computed(
+    () => this.saved().length > 0 || this.scheduleNote() !== null,
+  );
+
+  protected readonly tabs = computed<readonly { id: DebtTab; label: MessageKey }[]>(() =>
+    DEBT_TABS.filter((tab) => tab !== 'schedule' || this.hasSchedule()).map((id) => ({
+      id,
+      label: `debt.detail.tabs.${id}` as MessageKey,
+    })),
+  );
+
+  /** URL first, then the tab last chosen this session, else Overview; hidden or unknown too. */
+  protected readonly tab = computed<DebtTab>(() => {
+    const param = this.tabParam();
+    const wanted = isDebtTab(param) ? param : this.remembered.last();
+    return wanted !== null && this.tabs().some((one) => one.id === wanted) ? wanted : 'overview';
+  });
+
+  protected async selectTab(tab: DebtTab): Promise<void> {
+    this.remembered.last.set(tab);
+    await this.router.navigate([], {
+      queryParams: { tab },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+    // The shell moves focus to <main> after every navigation (so a screen reader lands on the new
+    // page). A tab change is not a new page: put focus back where the person is working.
+    document.getElementById(`debt-tab-${tab}`)?.focus({ preventScroll: true });
+  }
+
+  /** WAI-ARIA tabs: arrows wrap, Home/End jump, and moving focus activates. */
+  protected onTabKey(event: KeyboardEvent): void {
+    const ids = this.tabs().map((one) => one.id);
+    const at = ids.indexOf(this.tab());
+    let to: number;
+    switch (event.key) {
+      case 'ArrowRight':
+        to = (at + 1) % ids.length;
+        break;
+      case 'ArrowLeft':
+        to = (at - 1 + ids.length) % ids.length;
+        break;
+      case 'Home':
+        to = 0;
+        break;
+      case 'End':
+        to = ids.length - 1;
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
+    void this.selectTab(ids[to]);
+  }
 
   /** *"Gone by May 2052 on its own payment · April 2035 in your plan (roll-over from Dec 2030)"*. */
   protected readonly bothDates = computed<Said | null>(() => {
@@ -448,9 +673,19 @@ export class DebtDetailPage {
         interest: money(row.interest),
         principal: money(row.principal),
         owed: money(row.closingBalance),
+        plannedExtra:
+          row.plannedExtra && !sameAmount(row.plannedExtra, '0') ? money(row.plannedExtra) : null,
       })),
     }));
   });
+
+  /** The schedule has a column for planned extras only when one of its months carries one. */
+  protected readonly schedulePlannedExtras = computed(
+    () =>
+      this.schedule()?.years.some((year) =>
+        year.months.some((row) => !!row.plannedExtra && !sameAmount(row.plannedExtra, '0')),
+      ) ?? false,
+  );
 
   private lineFrom(
     id: string,
@@ -513,6 +748,12 @@ export class DebtDetailPage {
     return debt?.balanceFromAccount ? debt.accountId : null;
   });
 
+  /** Where a card payment that logged a payment here is undone: the card this debt is held at. */
+  protected readonly cardPageLink = computed(() => {
+    const accountId = this.debt()?.accountId;
+    return accountId ? ['/accounts', accountId, 'card'] : null;
+  });
+
   /** Today as `YYYY-MM-DD`, in the viewer's own calendar — a date is a calendar question. */
   protected readonly today = computed(() => {
     const now = new Date();
@@ -564,9 +805,9 @@ export class DebtDetailPage {
   /**
    * The solver panel.
    *
-   * Eight cells, and the count above them is derived from these rather than written down: the
-   * designs' own *"4 entered · 3 solved"* only adds up under the reading where the eighth cell
-   * comes from the plan, so a hard-coded count would eventually describe a different panel.
+   * Seven cells (the payoff month lives in the header and Overview, not here), and the count above
+   * them is derived from these rather than written down, so a hard-coded count would eventually
+   * describe a different panel. An entered horizon is still counted, through `monthsLeft`.
    */
   protected readonly terms = computed<readonly TermCell[]>(() => {
     const debt = this.debt();
@@ -625,13 +866,6 @@ export class DebtDetailPage {
         missing: debt.monthsLeft === null ? this.noHorizonKey(debt) : null,
       },
       {
-        id: 'payoffMonth',
-        label: 'debt.term.payoffMonth',
-        value: debt.payoffMonth === null ? '' : this.i18n.formatMonth(debt.payoffMonth),
-        source: debt.payoffMonth === null ? null : debt.horizonSource,
-        missing: debt.payoffMonth === null ? this.noHorizonKey(debt) : null,
-      },
-      {
         id: 'totalInterestLeft',
         label: 'debt.term.totalInterest',
         value: money(debt.totalInterestLeft),
@@ -657,6 +891,12 @@ export class DebtDetailPage {
   });
 
   /** Where the balance came from, named. **No two sources read the same.** */
+  /** An estimated or stale balance is a safety disclosure: a short phrase, and ⓘ for the rest. */
+  protected readonly balanceHasHelp = computed(() => {
+    const debt = this.debt();
+    return !!debt && (debt.balanceStale || debt.balanceSource === 'ESTIMATED');
+  });
+
   protected readonly balanceLine = computed<Said | null>(() => {
     const debt = this.debt();
     if (!debt) {
@@ -849,6 +1089,20 @@ export class DebtDetailPage {
       provenance: provenanceKey(payment.provenance),
       paidFrom:
         payment.paidFromAccountId === null ? null : (names.get(payment.paidFromAccountId) ?? null),
+      takenFrom:
+        payment.recordedTransaction === true && payment.paidFromAccountId !== null
+          ? (names.get(payment.paidFromAccountId) ?? null)
+          : null,
+      cardPayment: payment.fromCardPayment
+        ? { account: payment.fromCardPayment.fromAccountName ?? '' }
+        : null,
+      plannedExtra:
+        payment.plannedExtraId && payment.plannedExtraPart
+          ? said('debt.history.plannedExtra', {
+              part: this.i18n.formatMoney(payment.plannedExtraPart, payment.currency),
+              month: this.i18n.formatMonth(payment.paidDate.slice(0, 7)),
+            })
+          : null,
     }));
   });
 
@@ -897,6 +1151,7 @@ export class DebtDetailPage {
     try {
       await this.read(id);
       this.noHousehold.set(false);
+      this.openPayExtraFromLink();
     } catch (thrown) {
       const error = asApiError(thrown);
       if (error.status === 403) {
@@ -907,6 +1162,25 @@ export class DebtDetailPage {
     } finally {
       this.loading.set(false);
     }
+  }
+
+  /**
+   * *Pay extra* on the plan page arrives here as `?payExtra`: the same form, opened once the debt
+   * is read. The parameter is dropped so a reload does not open it again.
+   */
+  private openPayExtraFromLink(): void {
+    if (!this.payExtraAsked()) {
+      return;
+    }
+    if (this.canPayExtra()) {
+      this.openPayExtra();
+    }
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { payExtra: null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
   }
 
   private async read(id: string): Promise<void> {
@@ -928,6 +1202,32 @@ export class DebtDetailPage {
       await firstValueFrom(this.assetsService.securing(id))
         .then((page) => page.content[0] ?? null)
         .catch((): Asset | null => null),
+    );
+    // Its own request, and never a reason to fail the page: a server a release behind has none.
+    this.kept.set(
+      await firstValueFrom(this.debtsService.keptBalances(id)).catch(
+        (): KeptBalancePage | null => null,
+      ),
+    );
+    // Its own request, and never a reason to fail the page: a server a release behind answers 404.
+    this.termsRows.set(
+      await firstValueFrom(this.debtsService.termsHistory(id)).catch(
+        (): DebtTermsRow[] | null => null,
+      ),
+    );
+    // Its own requests, and never a reason to fail the page: a server a release behind answers 404.
+    const month = this.currentMonth();
+    this.extrasOwn.set(
+      await firstValueFrom(this.plannedExtrasService.list({ debtId: id })).then(
+        (page) => page.content,
+        (): PlannedExtra[] | null => null,
+      ),
+    );
+    this.extrasOpen.set(
+      await firstValueFrom(this.plannedExtrasService.list({ from: month })).then(
+        (page) => page.content,
+        (): PlannedExtra[] => [],
+      ),
     );
     this.payments.set(payments.content);
     this.paymentTotal.set(payments.totalElements);
@@ -954,6 +1254,152 @@ export class DebtDetailPage {
   protected openLog(): void {
     this.resetDialogs();
     this.logging.set(true);
+  }
+
+  /** *Pay extra on {name}*: the same sheet, framed as money on top of the plan. */
+  protected openPayExtra(): void {
+    this.resetDialogs();
+    this.payingExtra.set(true);
+    this.logging.set(true);
+  }
+
+  protected openAddExtra(): void {
+    this.resetDialogs();
+    this.extrasError.set(null);
+    this.extraDialog.set({ row: null });
+  }
+
+  protected openEditExtra(row: PlannedExtra): void {
+    this.resetDialogs();
+    this.extrasError.set(null);
+    this.extraDialog.set({ row });
+  }
+
+  protected askRemoveExtra(row: PlannedExtra): void {
+    this.resetDialogs();
+    this.extrasError.set(null);
+    this.removingExtra.set(row);
+  }
+
+  /** Adds or changes a planned extra. A refusal is said in the sheet, in the server's reasons. */
+  protected async submitExtra(form: PlannedExtraFormValue): Promise<void> {
+    const debt = this.debt();
+    const target = this.extraDialog();
+    if (!debt || !target) {
+      return;
+    }
+    const row = target.row;
+    if (row === null) {
+      await this.run(
+        () =>
+          firstValueFrom(
+            this.plannedExtrasService.create(buildCreatePlannedExtra({ ...form, debtId: debt.id })),
+          ),
+        { key: 'plannedExtra.added' },
+      );
+      return;
+    }
+    const patch = buildUpdatePlannedExtra(row, { ...form, debtId: row.debtId ?? debt.id });
+    if (plannedExtraPatchIsEmpty(patch)) {
+      this.closeDialogs();
+      return;
+    }
+    await this.run(() => firstValueFrom(this.plannedExtrasService.update(row.id, patch)), {
+      key: 'plannedExtra.saved',
+    });
+  }
+
+  /** Deletes the row the household confirmed. Payments linked to it stay, unlinked. */
+  protected async removeExtra(): Promise<void> {
+    const target = this.removingExtra();
+    if (!target || this.dialogBusy()) {
+      return;
+    }
+    this.dialogBusy.set(true);
+    this.extrasError.set(null);
+    try {
+      await firstValueFrom(this.plannedExtrasService.remove(target.id));
+      this.resetDialogs();
+      this.notice.set({ key: 'plannedExtra.removed' });
+      await this.reload();
+    } catch (thrown) {
+      this.removingExtra.set(null);
+      this.extrasError.set(asApiError(thrown));
+    } finally {
+      this.dialogBusy.set(false);
+    }
+  }
+
+  protected openStatement(): void {
+    this.resetDialogs();
+    this.addingStatement.set(true);
+  }
+
+  protected askRemoveStatement(balance: KeptBalance): void {
+    this.resetDialogs();
+    this.keptError.set(null);
+    this.removingStatement.set(balance);
+  }
+
+  protected askRemoveTerms(termsId: string): void {
+    this.resetDialogs();
+    this.termsError.set(null);
+    this.removingTerms.set(termsId);
+  }
+
+  /** Removes the change the household confirmed. A refusal is said beside the list. */
+  protected async removeTerms(): Promise<void> {
+    const debt = this.debt();
+    const target = this.removingTerms();
+    if (!debt || !target || this.dialogBusy()) {
+      return;
+    }
+    this.dialogBusy.set(true);
+    this.termsError.set(null);
+    try {
+      await firstValueFrom(this.debtsService.removeTerms(debt.id, target));
+      this.resetDialogs();
+      this.notice.set({ key: 'terms.removed' });
+      await this.reload();
+    } catch (thrown) {
+      this.removingTerms.set(null);
+      this.termsError.set(asApiError(thrown));
+    } finally {
+      this.dialogBusy.set(false);
+    }
+  }
+
+  protected async submitStatement(request: PastBalanceRequest): Promise<void> {
+    const debt = this.debt();
+    if (!debt) {
+      return;
+    }
+    await this.run(() => firstValueFrom(this.debtsService.addPastBalance(debt.id, request)), {
+      key: 'debt.balances.added',
+      params: { date: this.i18n.formatDate(request.date) },
+    });
+  }
+
+  /** Removes the old statement the household confirmed. A refusal is said beside the list. */
+  protected async removeStatement(): Promise<void> {
+    const debt = this.debt();
+    const target = this.removingStatement();
+    if (!debt || !target || this.dialogBusy()) {
+      return;
+    }
+    this.dialogBusy.set(true);
+    this.keptError.set(null);
+    try {
+      await firstValueFrom(this.debtsService.removePastBalance(debt.id, target.id));
+      this.resetDialogs();
+      this.notice.set({ key: 'debt.balances.removed' });
+      await this.reload();
+    } catch (thrown) {
+      this.removingStatement.set(null);
+      this.keptError.set(asApiError(thrown));
+    } finally {
+      this.dialogBusy.set(false);
+    }
   }
 
   protected openConfirm(): void {
@@ -1096,7 +1542,13 @@ export class DebtDetailPage {
   private resetDialogs(): void {
     this.editing.set(false);
     this.logging.set(false);
+    this.payingExtra.set(false);
+    this.extraDialog.set(null);
+    this.removingExtra.set(null);
     this.confirming.set(false);
+    this.addingStatement.set(false);
+    this.removingStatement.set(null);
+    this.removingTerms.set(null);
     this.dialogBusy.set(false);
     this.dialogError.set(null);
     // A preview belongs to the sheet that asked for it. Leaving it behind would show the next

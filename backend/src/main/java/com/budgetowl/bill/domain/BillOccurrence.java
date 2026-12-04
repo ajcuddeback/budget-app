@@ -86,6 +86,14 @@ public class BillOccurrence implements HouseholdOwned {
     @Column(name = "status_source", nullable = false)
     private StatusSource statusSource = StatusSource.MANUAL;
 
+    /**
+     * The card payment (its transfer's {@code transfer_group_id}) that marked this occurrence paid
+     * automatically (V51, ADR-0058), while the status is still that auto match. Cleared by anything
+     * that sets the status, so undoing the card payment never touches what a person said.
+     */
+    @Column(name = "card_payment_transfer_group_id")
+    private UUID cardPaymentTransferGroupId;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -173,6 +181,11 @@ public class BillOccurrence implements HouseholdOwned {
         return statusSource;
     }
 
+    /** The card payment that auto-matched it paid, while the status is still that match. */
+    public Optional<UUID> cardPaymentTransferGroupId() {
+        return Optional.ofNullable(cardPaymentTransferGroupId);
+    }
+
     public Instant createdAt() {
         return createdAt;
     }
@@ -228,6 +241,19 @@ public class BillOccurrence implements HouseholdOwned {
         this.transactionId = transactionId;
         this.recordedTransaction = recorded;
         this.statusSource = Objects.requireNonNull(source, "statusSource");
+        // Any other way of marking it paid is not the card payment's.
+        this.cardPaymentTransferGroupId = null;
+    }
+
+    /**
+     * A card payment paid this bill's debt: marked paid automatically, and remembered, so undoing
+     * the card payment can return it to unpaid (and only while it is still this).
+     */
+    public void paidByCardPayment(
+            Money actual, LocalDate paidOn, UUID transferGroupId, Currency baseCurrency) {
+        markPaid(actual, paidOn, null, false, StatusSource.AUTO_MATCHED, baseCurrency);
+        this.cardPaymentTransferGroupId =
+                Objects.requireNonNull(transferGroupId, "transferGroupId");
     }
 
     /** The linked transaction was deleted. What the household recorded stands. */
@@ -260,5 +286,6 @@ public class BillOccurrence implements HouseholdOwned {
         this.transactionId = null;
         this.recordedTransaction = false;
         this.statusSource = StatusSource.MANUAL;
+        this.cardPaymentTransferGroupId = null;
     }
 }

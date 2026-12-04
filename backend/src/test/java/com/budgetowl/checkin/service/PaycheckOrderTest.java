@@ -94,6 +94,6 @@ class PaycheckOrderTest {
                         null,
                         0L);
         return new Expected(
-                source, new PaycheckView(sourceId, payDate, planned, null, null, false));
+                source, new PaycheckView(sourceId, payDate, planned, null, null, false, false));
     }
 }

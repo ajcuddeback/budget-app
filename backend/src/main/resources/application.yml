@@ -143,6 +143,11 @@ budgetowl:
     refresh-after: 4h
     connect-timeout: 5s
     request-timeout: 10s
+  # Net worth history (docs/features/net-worth-history.md, ADR-0055). The job rebuilds the days a
+  # change touched, and everything once a day. Off in the test suite.
+  net-worth-history:
+    scheduler-enabled: true
+    check-interval: 3m
 
 logging:
   level:

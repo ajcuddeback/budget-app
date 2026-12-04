@@ -1,0 +1,215 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ActivatedRoute, provideRouter } from '@angular/router';
+import { of, throwError } from 'rxjs';
+import { describe, expect, it, vi } from 'vitest';
+import { HouseholdRole } from '../../../core/auth.models';
+import { AuthService } from '../../../core/auth.service';
+import { I18nService } from '../../../core/i18n/i18n.service';
+import { currentPeriod, shiftPeriod } from '../../../core/period';
+import { change, comparison, scenario } from '../../../testing/planner';
+import {
+  OWNER,
+  OWNER_MEMBERSHIP,
+  FakeAuth,
+  apiError,
+  buttonNamed,
+  fakeAuth,
+  settle,
+  type,
+} from '../../../testing/helpers';
+import { Comparison, RealItem } from '../data/planner.models';
+import { PlannerService } from '../data/planner.service';
+import { RealItemsService } from '../data/real-items.service';
+import { ScenarioPage } from './scenario.page';
+
+const RENT: RealItem = {
+  name: 'Rent',
+  amount: '1450.0000',
+  schedule: { kind: 'MONTHLY', dayOfMonth: 1, month: null, dayOfWeek: null, anchorDate: null },
+  startDate: null,
+  version: 7,
+};
+
+describe('ScenarioPage', () => {
+  let auth: FakeAuth;
+  const service = {
+    get: vi.fn(),
+    comparison: vi.fn(),
+    rename: vi.fn(),
+    addChange: vi.fn(),
+    replaceChange: vi.fn(),
+    removeChange: vi.fn(),
+    apply: vi.fn(),
+  };
+  const real = { read: vi.fn() };
+
+  async function render(
+    options: { role?: HouseholdRole; compared?: Comparison } = {},
+  ): Promise<ComponentFixture<ScenarioPage>> {
+    auth = fakeAuth({
+      ...OWNER,
+      household: { ...OWNER_MEMBERSHIP, role: options.role ?? 'OWNER' },
+    });
+    for (const fn of [...Object.values(service), real.read]) fn.mockReset();
+    service.get.mockReturnValue(of(scenario()));
+    service.comparison.mockReturnValue(of(options.compared ?? comparison()));
+    real.read.mockReturnValue(of(RENT));
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: AuthService, useValue: auth },
+        { provide: PlannerService, useValue: service },
+        { provide: RealItemsService, useValue: real },
+        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: new Map([['id', 's1']]) } } },
+      ],
+    });
+    await TestBed.inject(I18nService).use('en-US');
+    const fixture = TestBed.createComponent(ScenarioPage);
+    await settle(fixture);
+    return fixture;
+  }
+
+  const root = (fixture: ComponentFixture<ScenarioPage>): HTMLElement => fixture.nativeElement;
+  const text = (fixture: ComponentFixture<ScenarioPage>): string =>
+    (root(fixture).textContent ?? '').replace(/\s+/g, ' ');
+
+  it('opens on next month and asks for exactly that month', async () => {
+    await render();
+
+    expect(service.comparison).toHaveBeenCalledWith('s1', shiftPeriod(currentPeriod(), 1));
+  });
+
+  it('shows real, scenario and the difference in words, with the marker on the line', async () => {
+    const fixture = await render();
+
+    const figures = text(fixture);
+    expect(figures).toContain('$1,150.00');
+    expect(figures).toContain('$1,100.00');
+    // The difference is the server's, said with a sign and words: never colour alone.
+    expect(figures).toContain('-$50.00 less left');
+    expect(figures).toContain('+$50.00 more');
+    expect(root(fixture).querySelector('.tag')?.textContent).toContain('Changed');
+  });
+
+  it('says the future-month note as one line', async () => {
+    const fixture = await render({
+      compared: comparison({ note: { code: 'future-month-counts-todays-debts', message: 'x' } }),
+    });
+
+    expect(text(fixture)).toContain("Later months still count today's unpaid debts.");
+  });
+
+  it('gives a viewer the figures and the changes and no control that writes', async () => {
+    const fixture = await render({ role: 'VIEWER' });
+
+    expect(text(fixture)).toContain('Rent');
+    expect(text(fixture)).toContain('You can look, not change.');
+    const buttons = Array.from(root(fixture).querySelectorAll('button')).map((b) => b.textContent);
+    expect(buttons.join(' ')).not.toMatch(/Add|Edit|Remove|Undo|Apply|Rename/);
+  });
+
+  it('keeps the last figures and says when to try again on a 429', async () => {
+    const fixture = await render();
+    const limited = apiError(429, 'rate-limited');
+    service.comparison.mockReturnValue(throwError(() => limited));
+
+    await fixture.componentInstance['pickMonth']({
+      target: { value: shiftPeriod(currentPeriod(), 2) },
+    } as unknown as Event);
+    await settle(fixture);
+
+    expect(root(fixture).querySelector('[role="alert"]')?.textContent).toContain('Too many');
+    expect(text(fixture)).toContain('$1,100.00');
+    expect(buttonNamed(root(fixture), 'Try again')).toBeTruthy();
+  });
+
+  it('sends a bill edit with only the amount that differs, as a string', async () => {
+    const fixture = await render({ compared: comparison({ changes: [] }) });
+    service.addChange.mockReturnValue(of(change()));
+
+    root(fixture).querySelector<HTMLButtonElement>('button[aria-label="Edit Rent"]')!.click();
+    await settle(fixture);
+    type(root(fixture), '#chg-amount', '1500');
+    root(fixture).querySelector<HTMLButtonElement>('dialog button[type="submit"]')!.click();
+    await settle(fixture);
+
+    expect(service.addChange).toHaveBeenCalledWith('s1', {
+      kind: 'EDIT',
+      targetType: 'BILL',
+      targetId: 'b1',
+      payload: { expectedAmount: '1500' },
+    });
+  });
+
+  it('asks before applying, shows real to new, and sends the real version', async () => {
+    const fixture = await render();
+    service.apply.mockReturnValue(of({}));
+
+    buttonNamed(root(fixture), 'Apply to my budget').click();
+    await settle(fixture);
+
+    const dialog = root(fixture).querySelector('dialog')!;
+    expect(dialog.textContent).toContain('Change Rent in your real budget.');
+    expect(dialog.textContent).toContain('$1,450.00');
+    expect(dialog.textContent).toContain('$1,500.00');
+    expect(service.apply).not.toHaveBeenCalled();
+
+    buttonNamed(dialog, 'Apply').click();
+    await settle(fixture);
+
+    expect(service.apply).toHaveBeenCalledWith('s1', 'c1', {
+      targetVersion: 7,
+      today: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+    });
+    expect(text(fixture)).toContain('Applied. Rent is now $1,500.00 in your budget.');
+  });
+
+  it('re-reads the real item on a stale version and asks again, writing nothing more', async () => {
+    const fixture = await render();
+    service.apply.mockReturnValue(throwError(() => apiError(409, 'stale-version')));
+
+    buttonNamed(root(fixture), 'Apply to my budget').click();
+    await settle(fixture);
+    real.read.mockReturnValue(of({ ...RENT, amount: '1475.0000', version: 8 }));
+    buttonNamed(root(fixture).querySelector('dialog')!, 'Apply').click();
+    await settle(fixture);
+
+    const dialog = root(fixture).querySelector('dialog')!;
+    expect(dialog.textContent).toContain('Your real budget changed. Check the new values.');
+    expect(dialog.textContent).toContain('$1,475.00');
+    expect(service.apply).toHaveBeenCalledTimes(1);
+  });
+
+  it('says a gone target is gone and does not offer to apply again', async () => {
+    const fixture = await render();
+    service.apply.mockReturnValue(
+      throwError(() => apiError(422, 'scenario-change-not-applicable')),
+    );
+
+    buttonNamed(root(fixture), 'Apply to my budget').click();
+    await settle(fixture);
+    buttonNamed(root(fixture).querySelector('dialog')!, 'Apply').click();
+    await settle(fixture);
+
+    const dialog = root(fixture).querySelector('dialog')!;
+    expect(dialog.textContent).toContain('This is gone from your real budget.');
+    expect(buttonNamed(dialog, 'Apply').disabled).toBe(true);
+  });
+
+  it('undoes a change from the list', async () => {
+    const fixture = await render();
+    service.removeChange.mockReturnValue(of(undefined));
+
+    root(fixture)
+      .querySelector<HTMLButtonElement>('button[aria-label="Undo change to Rent"]')!
+      .click();
+    await settle(fixture);
+
+    expect(service.removeChange).toHaveBeenCalledWith('s1', 'c1');
+  });
+});

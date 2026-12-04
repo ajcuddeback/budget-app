@@ -1,0 +1,64 @@
+@if (rows().length === 0) {
+  <p class="muted">{{ 'planner.change.none' | t }}</p>
+} @else {
+  <ol class="rows">
+    @for (row of rows(); track row.change.id) {
+      <li class="row">
+        <div class="row-main">
+          <span class="row-title">
+            {{ row.kindKey | t: { name: row.name ?? '' } }}
+            @if (row.statusKey) {
+              <span class="tag">{{ 'planner.mark.STALE' | t }}</span>
+            }
+          </span>
+          @if (row.amount !== null) {
+            <span class="row-sub">{{ row.amount | money: currency() }}</span>
+          }
+          @if (row.statusKey; as key) {
+            <span class="row-sub">{{ key | t: { name: row.name ?? '' } }}</span>
+          }
+        </div>
+        @if (canWrite()) {
+          <div class="row-actions">
+            @if (row.canEdit) {
+              <button
+                type="button"
+                class="btn btn-secondary btn-small"
+                [attr.aria-label]="
+                  'planner.change.editNamed'
+                    | t: { name: row.name ?? ('planner.kind.debtPlan' | t) }
+                "
+                (click)="acted.emit({ action: 'edit', change: row.change })"
+              >
+                {{ 'common.edit' | t }}
+              </button>
+            }
+            @if (row.canApply) {
+              <button
+                type="button"
+                class="btn btn-secondary btn-small"
+                [attr.aria-label]="
+                  'planner.change.applyNamed'
+                    | t: { name: row.name ?? ('planner.kind.debtPlan' | t) }
+                "
+                (click)="acted.emit({ action: 'apply', change: row.change })"
+              >
+                {{ 'planner.change.apply' | t }}
+              </button>
+            }
+            <button
+              type="button"
+              class="btn btn-ghost btn-small"
+              [attr.aria-label]="
+                'planner.change.undoNamed' | t: { name: row.name ?? ('planner.kind.debtPlan' | t) }
+              "
+              (click)="acted.emit({ action: 'undo', change: row.change })"
+            >
+              {{ row.undoKey | t }}
+            </button>
+          </div>
+        }
+      </li>
+    }
+  </ol>
+}

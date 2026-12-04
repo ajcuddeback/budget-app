@@ -1,7 +1,13 @@
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, provideRouter } from '@angular/router';
+import {
+  ActivatedRoute,
+  Router,
+  ParamMap,
+  convertToParamMap,
+  provideRouter,
+} from '@angular/router';
 import { BehaviorSubject, Subject, of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { HouseholdRole } from '../../../core/auth.models';
@@ -11,6 +17,7 @@ import {
   FakeAuth,
   OWNER,
   OWNER_MEMBERSHIP,
+  apiError,
   buttonNamed,
   fakeAuth,
   settle,
@@ -21,7 +28,13 @@ import { Asset } from '../../assets/data/asset.models';
 import { AssetsService } from '../../assets/data/assets.service';
 import { BillsService } from '../../bills/data/bills.service';
 import { Debt, DebtDetail, DebtPayment, Schedule, SeriesPoint } from '../data/debt.models';
+import { DebtTermsRow, KeptBalance } from '../data/debt-history.models';
+import { DebtTabService } from '../data/debt-tab.service';
 import { DebtsService } from '../data/debts.service';
+import { PlannedExtra } from '../data/planned-extra.models';
+import { currentPeriod, shiftPeriod } from '../../../core/period';
+import { extra } from '../../../testing/planned-extras';
+import { PlannedExtrasService } from '../data/planned-extras.service';
 import { DebtDetailPage } from './debt-detail.page';
 
 /** The designs' card: an entered rate, a solved horizon, and a payment the plan assigned. */
@@ -95,6 +108,29 @@ function detailOf(debt: Debt, over: Partial<DebtDetail> = {}): DebtDetail {
   };
 }
 
+/** A mortgage's escrow from the start, and a rise scheduled for January 2027. */
+const FIRST_TERMS: DebtTermsRow = {
+  id: 'tr0',
+  effectiveMonth: null,
+  apr: '22.900',
+  minimumPayment: '185.0000',
+  payment: null,
+  monthsLeft: null,
+  payoffMonth: null,
+  originalTermMonths: null,
+  escrowPerPayment: '600.0000',
+  insurancePerPayment: null,
+  feesPerPayment: null,
+  extraPerMonth: null,
+  currency: 'GBP',
+};
+const ESCROW_RISE: DebtTermsRow = {
+  ...FIRST_TERMS,
+  id: 'tr1',
+  effectiveMonth: '2027-01',
+  escrowPerPayment: '650.0000',
+};
+
 const LOGGED: DebtPayment = {
   id: 'pay-1',
   debtId: 'deb-0001',
@@ -149,6 +185,8 @@ const ACCOUNT = {
 
 describe('DebtDetailPage', () => {
   let auth: FakeAuth;
+  let tabs: BehaviorSubject<ParamMap>;
+  let navigate: ReturnType<typeof vi.spyOn>;
   const debtsService = {
     list: vi.fn(),
     get: vi.fn(),
@@ -164,7 +202,13 @@ describe('DebtDetailPage', () => {
     logPayment: vi.fn(),
     correctPayment: vi.fn(),
     removePayment: vi.fn(),
+    keptBalances: vi.fn(),
+    addPastBalance: vi.fn(),
+    removePastBalance: vi.fn(),
+    termsHistory: vi.fn(),
+    removeTerms: vi.fn(),
   };
+  const plannedExtrasService = { list: vi.fn(), create: vi.fn(), update: vi.fn(), remove: vi.fn() };
   const accountsService = { list: vi.fn() };
   const billsService = { list: vi.fn() };
   const assetsService = { securing: vi.fn() };
@@ -178,18 +222,63 @@ describe('DebtDetailPage', () => {
       schedule?: Schedule | null;
       siblings?: readonly Debt[];
       route?: { paramMap: BehaviorSubject<Map<string, string>> };
+      tab?: string;
+      /** The kept balances; absent is a server a release behind, which answers 404. */
+      kept?: readonly KeptBalance[];
+      /** The terms history, oldest first; absent is a server a release behind, which answers 404. */
+      terms?: readonly DebtTermsRow[];
+      /** The planned extras the server lists, for any filter; `null` is a server a release behind. */
+      extras?: readonly PlannedExtra[] | null;
+      /** The URL's query parameters besides `tab`. */
+      query?: Record<string, string>;
     } = {},
   ): Promise<ComponentFixture<DebtDetailPage>> {
     auth = fakeAuth({
       ...OWNER,
       household: { ...OWNER_MEMBERSHIP, baseCurrency: 'GBP', role: options.role ?? 'OWNER' },
     });
-    for (const fn of [...Object.values(debtsService), accountsService.list, billsService.list]) {
+    for (const fn of [
+      ...Object.values(debtsService),
+      ...Object.values(plannedExtrasService),
+      accountsService.list,
+      billsService.list,
+    ]) {
       fn.mockReset();
     }
+    const extras = options.extras === undefined ? [] : options.extras;
+    plannedExtrasService.list.mockImplementation(
+      (filter: { debtId?: string; from?: string } = {}) =>
+        extras === null
+          ? throwError(() => ({ status: 404 }))
+          : of({
+              content: extras.filter(
+                (row) =>
+                  (filter.debtId === undefined || row.debtId === filter.debtId) &&
+                  (filter.from === undefined || row.month >= filter.from),
+              ),
+              page: 0,
+              size: 100,
+              totalElements: extras.length,
+              totalPages: 1,
+            }),
+    );
 
     const payments = options.payments ?? [LOGGED, CORRECTION];
     debtsService.previewPayment.mockReturnValue(of(PREVIEW));
+    debtsService.keptBalances.mockReturnValue(
+      options.kept
+        ? of({
+            content: [...options.kept],
+            page: 0,
+            size: 50,
+            totalElements: options.kept.length,
+            totalPages: 1,
+          })
+        : throwError(() => ({ status: 404 })),
+    );
+    debtsService.termsHistory.mockReturnValue(
+      options.terms ? of([...options.terms]) : throwError(() => ({ status: 404 })),
+    );
     debtsService.schedule.mockReturnValue(of(options.schedule ?? null));
     debtsService.get.mockReturnValue(of(options.detail ?? detailOf(VISA)));
     debtsService.payments.mockReturnValue(
@@ -222,6 +311,12 @@ describe('DebtDetailPage', () => {
       of({ content: secured, page: 0, size: 1, totalElements: secured.length, totalPages: 1 }),
     );
 
+    // The URL's query string, as the page reads it. Selecting a tab navigates; the fake router
+    // below writes the result back here the way the real one would.
+    tabs = new BehaviorSubject(
+      convertToParamMap({ ...(options.tab ? { tab: options.tab } : {}), ...options.query }),
+    );
+
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [
@@ -230,17 +325,25 @@ describe('DebtDetailPage', () => {
         provideHttpClientTesting(),
         { provide: AuthService, useValue: auth },
         { provide: DebtsService, useValue: debtsService },
+        { provide: PlannedExtrasService, useValue: plannedExtrasService },
         { provide: AccountsService, useValue: accountsService },
         { provide: BillsService, useValue: billsService },
         { provide: AssetsService, useValue: assetsService },
         {
           provide: ActivatedRoute,
-          useValue: (options.route ?? {
-            paramMap: of(new Map([['id', 'deb-0001']])),
-          }) as unknown as ActivatedRoute,
+          useValue: {
+            ...(options.route ?? { paramMap: of(new Map([['id', 'deb-0001']])) }),
+            queryParamMap: tabs,
+          } as unknown as ActivatedRoute,
         },
       ],
     });
+    navigate = vi
+      .spyOn(TestBed.inject(Router), 'navigate')
+      .mockImplementation((_commands, extras) => {
+        tabs.next(convertToParamMap({ tab: String(extras?.queryParams?.['tab']) }));
+        return Promise.resolve(true);
+      });
     await TestBed.inject(I18nService).use('en-GB');
     const fixture = TestBed.createComponent(DebtDetailPage);
     await settle(fixture);
@@ -249,6 +352,18 @@ describe('DebtDetailPage', () => {
 
   const text = (fixture: ComponentFixture<DebtDetailPage>): string =>
     (fixture.nativeElement as HTMLElement).textContent ?? '';
+
+  /** Selects a tab the way a person does: by clicking it. */
+  async function openTab(fixture: ComponentFixture<DebtDetailPage>, name: string): Promise<void> {
+    const tab = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('[role="tab"]'),
+    ).find((one) => one.textContent?.trim() === name);
+    if (!tab) {
+      throw new Error(`no tab named ${name}`);
+    }
+    tab.click();
+    await settle(fixture);
+  }
 
   const cellFor = (fixture: ComponentFixture<DebtDetailPage>, label: string): HTMLElement => {
     const found = Array.from(
@@ -259,6 +374,53 @@ describe('DebtDetailPage', () => {
     }
     return found;
   };
+
+  const termLabels = (fixture: ComponentFixture<DebtDetailPage>): string[] =>
+    Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('.term dt')).map(
+      (dt) => dt.textContent?.trim() ?? '',
+    );
+
+  it('shows the schedule card first and Interest: before and after second', async () => {
+    const fixture = await render({
+      schedule: SCHEDULE,
+      detail: detailOf(VISA, {
+        interestSaved: {
+          baselineInterest: '3000.0000',
+          planInterest: '1000.0000',
+          saved: '2000.0000',
+          baselinePayoffMonth: '2031-02',
+          planPayoffMonth: '2028-01',
+          monthsSooner: 37,
+          reason: null,
+          excludedNoRate: 0,
+        },
+        beforeAfter: null,
+      }),
+    });
+    await openTab(fixture, 'Schedule');
+
+    const headings = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('section.card .card-title'),
+    ).map((h) => h.textContent?.trim());
+    const schedule = headings.indexOf('Schedule');
+    const saved = headings.indexOf('Interest: before and after');
+    expect(schedule).toBeGreaterThanOrEqual(0);
+    expect(saved).toBeGreaterThan(schedule);
+  });
+
+  it('does not repeat Gone by in the loan terms', async () => {
+    const fixture = await render();
+    await openTab(fixture, 'Terms');
+    expect(termLabels(fixture)).toEqual([
+      'What it started at',
+      'Balance now',
+      'Annual rate',
+      'Minimum payment',
+      'What you are paying',
+      'Months left',
+      'Interest still to come',
+    ]);
+  });
 
   it('states the equity in the asset this debt secures, from the server’s figures', async () => {
     const fixture = await render({
@@ -303,18 +465,20 @@ describe('DebtDetailPage', () => {
   it('tags what it worked out, names what the plan assigned, and leaves your own word unmarked', () => {
     // Three labels, not two. This is the whole point of the panel: a figure the app worked out
     // must never be mistaken for one the household asserted.
-    return render().then((fixture) => {
+    return render().then(async (fixture) => {
+      await openTab(fixture, 'Terms');
       expect(cellFor(fixture, 'Annual rate').querySelector('.tag')).toBeNull();
       expect(cellFor(fixture, 'Balance now').querySelector('.tag')).toBeNull();
       expect(cellFor(fixture, 'Minimum payment').querySelector('.tag')).toBeNull();
 
       expect(cellFor(fixture, 'Months left').querySelector('.tag')?.textContent).toContain(
-        'Solved',
+        'Estimated',
       );
-      expect(cellFor(fixture, 'Gone by').querySelector('.tag')?.textContent).toContain('Solved');
+      // Gone by is not a Terms cell any more: the header and Overview carry it.
+      expect(termLabels(fixture)).not.toContain('Gone by');
       expect(
         cellFor(fixture, 'Interest still to come').querySelector('.tag')?.textContent,
-      ).toContain('Solved');
+      ).toContain('Estimated');
 
       expect(cellFor(fixture, 'What you are paying').querySelector('.tag')?.textContent).toMatch(
         /from your plan/i,
@@ -324,22 +488,25 @@ describe('DebtDetailPage', () => {
 
   it('counts the panel from the panel, so the count cannot drift from the cells', async () => {
     const fixture = await render();
+    await openTab(fixture, 'Terms');
 
-    // Entered: original balance, balance, rate, minimum. Solved: months left, payoff, interest.
-    // The eighth cell comes from the plan and is neither — which is what makes the count add up.
-    expect(text(fixture)).toContain('4 entered · 3 solved');
+    // Entered: original balance, balance, rate, minimum. Solved: months left, interest. The
+    // payment comes from the plan and is neither. The horizon is still counted through months left.
+    expect(text(fixture)).toContain('4 entered · 2 estimated');
   });
 
   it('never marks the balance as solved, whatever else is', async () => {
     const fixture = await render();
+    await openTab(fixture, 'Terms');
 
     expect(cellFor(fixture, 'Balance now').querySelector('.tag')).toBeNull();
-    expect(text(fixture)).toContain('The balance is never worked out from the other figures');
+    expect(text(fixture)).toContain('The balance only changes when you confirm it');
   });
 
   it('says a rate is not available rather than printing 0%, and tags it with nothing', async () => {
     const noRate: Debt = { ...VISA, apr: null, aprDerivable: false, aprSource: 'SOLVED' };
     const fixture = await render({ detail: detailOf(noRate) });
+    await openTab(fixture, 'Terms');
 
     const cell = cellFor(fixture, 'Annual rate');
     expect(cell.textContent).toContain('Rate not available');
@@ -366,6 +533,7 @@ describe('DebtDetailPage', () => {
       }),
     });
 
+    await openTab(fixture, 'Schedule');
     expect(text(fixture)).toContain('Add the interest rate to see interest saved.');
     expect(text(fixture)).not.toContain('You save');
   });
@@ -380,9 +548,10 @@ describe('DebtDetailPage', () => {
       }),
     });
 
-    expect(cellFor(fixture, 'What it started at').textContent).toContain('Not recorded');
     expect(text(fixture)).toContain('No starting balance recorded');
     expect(text(fixture)).not.toContain('0% of');
+    await openTab(fixture, 'Terms');
+    expect(cellFor(fixture, 'What it started at').textContent).toContain('Not recorded');
   });
 
   it('labels the second line as the comparison, not as the plan', async () => {
@@ -400,7 +569,7 @@ describe('DebtDetailPage', () => {
     // Both ends read the same way — the month BEFORE the first zero — so the pace side comes back
     // as 2027-12, which is this debt's own `payoffMonth`, and the comparison as 2031-01. Naming
     // the months the series' last points carry would put both a month late.
-    expect(text(fixture)).toContain('£260.00 extra is buying you 37 months');
+    expect(text(fixture)).toContain('£260.00 extra buys 37 months');
     expect(text(fixture)).toContain('December 2027 instead of January 2031');
     // The money difference would be a subtraction of two interest totals, and the API carries
     // only one of them.
@@ -419,6 +588,7 @@ describe('DebtDetailPage', () => {
 
   it('says how every payment got here, and tells a correction from a payment', async () => {
     const fixture = await render();
+    await openTab(fixture, 'Payments');
 
     const shown = text(fixture);
     expect(shown).toContain('You logged it');
@@ -442,6 +612,7 @@ describe('DebtDetailPage', () => {
       amount: '440.0000',
     };
     const fixture = await render({ payments: [CORRECTION, LOGGED, older] });
+    await openTab(fixture, 'Payments');
 
     const paid = Array.from(
       (fixture.nativeElement as HTMLElement).querySelectorAll('.history-table tbody tr'),
@@ -453,8 +624,9 @@ describe('DebtDetailPage', () => {
 
   it('explains an empty history rather than showing an empty table', async () => {
     const fixture = await render({ payments: [] });
+    await openTab(fixture, 'Payments');
 
-    expect(text(fixture)).toContain('Nothing recorded against this one yet');
+    expect(text(fixture)).toContain('Nothing recorded yet');
     expect((fixture.nativeElement as HTMLElement).querySelector('.history-table')).toBeNull();
   });
 
@@ -463,13 +635,17 @@ describe('DebtDetailPage', () => {
     const root = fixture.nativeElement as HTMLElement;
 
     expect(text(fixture)).toContain('£6,180.00');
+    await openTab(fixture, 'Terms');
     expect(text(fixture)).toContain('22.9%');
+    await openTab(fixture, 'Payments');
     expect(text(fixture)).toContain('You logged it');
 
-    // Absent, not disabled-looking.
-    expect(Array.from(root.querySelectorAll('button')).map((b) => b.textContent?.trim())).toEqual(
-      [],
-    );
+    // Absent, not disabled-looking. The tabs are navigation, not controls that change anything.
+    expect(
+      Array.from(root.querySelectorAll('button:not([role="tab"]):not(.help-button)')).map((b) =>
+        b.textContent?.trim(),
+      ),
+    ).toEqual([]);
   });
 
   it('logs a payment with what was paid, the date and the account it left', async () => {
@@ -496,7 +672,42 @@ describe('DebtDetailPage', () => {
       paidDate: expect.any(String),
       amount: '445',
       paidFromAccountId: 'acc-1',
+      recordTransaction: true,
     });
+  });
+
+  it('sends the older body when Take it out of is unticked (#88)', async () => {
+    const fixture = await render();
+    const root = fixture.nativeElement as HTMLElement;
+    debtsService.logPayment.mockReturnValue(of(LOGGED));
+
+    buttonNamed(root, 'Log a payment').click();
+    await settle(fixture);
+    const account = root.querySelector<HTMLSelectElement>('#payment-account');
+    account!.value = 'acc-1';
+    account!.dispatchEvent(new Event('change', { bubbles: true }));
+    await settle(fixture);
+    expect(root.querySelector('#payment-take-from')?.parentElement?.textContent).toContain(
+      'Take it out of Everyday Checking',
+    );
+    root.querySelector<HTMLInputElement>('#payment-take-from')!.click();
+    await settle(fixture);
+    buttonNamed(root, 'Record it').click();
+    await settle(fixture);
+
+    expect(debtsService.logPayment).toHaveBeenCalledWith('deb-0001', {
+      paidDate: expect.any(String),
+      amount: '445',
+      paidFromAccountId: 'acc-1',
+    });
+  });
+
+  it('says a recorded payment was taken out of its account (#88)', async () => {
+    const fixture = await render({ payments: [{ ...LOGGED, recordedTransaction: true }] });
+    await openTab(fixture, 'Payments');
+
+    expect(text(fixture)).toContain('Taken out of Everyday Checking');
+    expect(text(fixture)).not.toContain('Paid from Everyday Checking');
   });
 
   it('shows what the amount would record, asked of the server as the sheet opens', async () => {
@@ -529,7 +740,7 @@ describe('DebtDetailPage', () => {
     await settle(fixture);
 
     expect(root.querySelector('dialog')?.textContent).toContain(
-      "This includes August 2026's interest of £117.94.",
+      "Includes August 2026's interest of £117.94",
     );
 
     debtsService.previewPayment.mockReturnValue(
@@ -546,7 +757,7 @@ describe('DebtDetailPage', () => {
     await settle(fixture);
 
     expect(root.querySelector('dialog')?.textContent).toContain(
-      "No interest on this one: August 2026's interest was charged on an earlier payment",
+      "No interest: August 2026's was charged on an earlier payment",
     );
   });
 
@@ -681,7 +892,7 @@ describe('DebtDetailPage', () => {
     await settle(fixture);
 
     const sheet = root.querySelector('dialog');
-    expect(sheet?.textContent).toContain('could not work out the split just now');
+    expect(sheet?.textContent).toContain("Couldn't work out the split");
     // Not even as a fallback: having two implementations of the formula is what this avoids.
     expect(sheet?.textContent).not.toContain('interest ·');
 
@@ -704,7 +915,7 @@ describe('DebtDetailPage', () => {
 
     // A body merely shaped like JSON would otherwise render as a split with blanks in it.
     const sheet = root.querySelector('dialog');
-    expect(sheet?.textContent).toContain('could not work out the split just now');
+    expect(sheet?.textContent).toContain("Couldn't work out the split");
     expect(sheet?.textContent).not.toContain('interest ·');
   });
 
@@ -755,6 +966,7 @@ describe('DebtDetailPage', () => {
     buttonNamed(root, 'Confirm the balance').click();
     await settle(fixture);
 
+    await openTab(fixture, 'Terms');
     // It says the interest in between was added, which the designs' own figure forgot.
     expect(text(fixture)).toContain('3 months of £185.00 payments');
     expect(text(fixture)).toContain('interest in between was added');
@@ -834,10 +1046,11 @@ describe('DebtDetailPage', () => {
       anchorDate: '2025-06-20',
     };
     const fixture = await render({ detail: detailOf(stale) });
+    expect(text(fixture)).toContain('last confirmed over a year ago');
+    await openTab(fixture, 'Terms');
 
     const shown = text(fixture);
-    expect(shown).toContain('last confirmed over a year ago');
-    expect(shown).toContain('rather than a year of guesses');
+    expect(shown).toContain('Estimated too long');
     expect(shown).not.toMatch(/Confirmed 20 Jun 2025\./);
   });
 
@@ -858,7 +1071,7 @@ describe('DebtDetailPage', () => {
     await settle(fixture);
 
     expect(text(fixture)).toContain('Time for a statement');
-    expect(text(fixture)).toContain('14 months with nothing confirmed');
+    expect(text(fixture)).toContain('14 months unconfirmed');
   });
 
   it('describes an estimate as rolled forward, not as one that only grows', async () => {
@@ -874,6 +1087,7 @@ describe('DebtDetailPage', () => {
       minimumPayment: '45.0000',
     };
     const fixture = await render({ detail: detailOf(estimated) });
+    await openTab(fixture, 'Terms');
 
     const shown = text(fixture);
     expect(shown).toContain('£1,196.64');
@@ -899,10 +1113,11 @@ describe('DebtDetailPage', () => {
     // And no legend keying lines that were not drawn.
     expect(root.querySelector('.chart-legend')).toBeNull();
     expect(text(fixture)).toContain('There is no line to draw');
-    expect(text(fixture)).toContain('the payment is less than the interest');
+    expect(text(fixture)).toContain('the payment is below the interest');
+    await openTab(fixture, 'Terms');
     // The terms panel says the same thing in its own cells rather than leaving them blank — and
     // the interest cell answers "how much", not "when".
-    expect(cellFor(fixture, 'Gone by').textContent).toContain('Never, at this payment');
+    expect(termLabels(fixture)).not.toContain('Gone by');
     expect(cellFor(fixture, 'Months left').textContent).toContain('Never, at this payment');
     expect(cellFor(fixture, 'Interest still to come').textContent).toContain('never clears');
     expect(cellFor(fixture, 'Interest still to come').textContent).not.toContain('Never, at this');
@@ -962,6 +1177,7 @@ describe('DebtDetailPage', () => {
     const fixture = await render({ detail: detailOf({ ...VISA, billPayment: BILL }) });
     const root = fixture.nativeElement as HTMLElement;
     debtsService.update.mockReturnValue(of(detailOf(VISA)));
+    await openTab(fixture, 'Terms');
 
     expect(text(fixture)).toContain(
       'Your £2,100.00 bill is £753.32 more than the £1,346.68 minimum. What is the rest?',
@@ -991,6 +1207,7 @@ describe('DebtDetailPage', () => {
         },
       }),
     });
+    await openTab(fixture, 'Terms');
 
     expect(text(fixture)).toContain('£2,100.00 payment: £1,500.00 to the loan (£153.32 extra).');
     expect(text(fixture)).toContain('The rest of each payment: £600.00 escrow.');
@@ -1015,6 +1232,7 @@ describe('DebtDetailPage', () => {
     });
     const root = fixture.nativeElement as HTMLElement;
 
+    await openTab(fixture, 'Terms');
     expect(text(fixture)).toContain('Extra each month: £160.41 from the bill + £0.00 on your own.');
     buttonNamed(root, 'Edit terms').click();
     await settle(fixture);
@@ -1099,6 +1317,7 @@ describe('DebtDetailPage', () => {
       },
     });
     const root = fixture.nativeElement as HTMLElement;
+    await openTab(fixture, 'Schedule');
 
     const year = root.querySelector('details.schedule-year');
     expect(year?.querySelector('summary')?.textContent).toContain(
@@ -1106,5 +1325,875 @@ describe('DebtDetailPage', () => {
     );
     expect(year?.querySelectorAll('tbody tr')).toHaveLength(2);
     expect(text(fixture)).toContain('£14.10 of interest in all, gone by February 2027.');
+  });
+
+  // ------------------------------------------------------------------------------- tabs (#59)
+
+  const tabButtons = (fixture: ComponentFixture<DebtDetailPage>): HTMLButtonElement[] =>
+    Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('[role="tab"]'),
+    );
+
+  const selectedTab = (fixture: ComponentFixture<DebtDetailPage>): string | undefined =>
+    tabButtons(fixture)
+      .find((tab) => tab.getAttribute('aria-selected') === 'true')
+      ?.textContent?.trim();
+
+  const press = async (
+    fixture: ComponentFixture<DebtDetailPage>,
+    from: string,
+    key: string,
+  ): Promise<void> => {
+    const tab = tabButtons(fixture).find((one) => one.textContent?.trim() === from)!;
+    tab.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+    await settle(fixture);
+  };
+
+  const SCHEDULE: Schedule = {
+    source: 'OWN',
+    currency: 'GBP',
+    payoffMonth: '2027-02',
+    totalInterest: '14.1000',
+    totalPaid: '1014.1000',
+    reason: null,
+    years: [],
+  };
+
+  it('opens on Overview, with the balance and the chart and nothing from the other tabs', async () => {
+    const fixture = await render();
+    const root = fixture.nativeElement as HTMLElement;
+
+    expect(selectedTab(fixture)).toBe('Overview');
+    expect(root.querySelector('#balance-heading')).not.toBeNull();
+    expect(root.querySelector('#over-time-heading')).not.toBeNull();
+    expect(root.querySelector('#history-heading')).toBeNull();
+    expect(root.querySelector('#terms-heading')).toBeNull();
+  });
+
+  it('opens the tab named in the URL', async () => {
+    const fixture = await render({ tab: 'payments' });
+    const root = fixture.nativeElement as HTMLElement;
+
+    expect(selectedTab(fixture)).toBe('Payments');
+    expect(root.querySelector('#history-heading')).not.toBeNull();
+    expect(root.querySelector('#balance-heading')).toBeNull();
+  });
+
+  it('falls back to Overview for a tab it does not know', async () => {
+    const fixture = await render({ tab: 'nonsense' });
+
+    expect(selectedTab(fixture)).toBe('Overview');
+  });
+
+  it('hides the Schedule tab when there is no schedule and nothing saved, and falls back from it', async () => {
+    const fixture = await render({ tab: 'schedule' });
+
+    expect(tabButtons(fixture).map((tab) => tab.textContent?.trim())).toEqual([
+      'Overview',
+      'Payments',
+      'Terms',
+    ]);
+    expect(selectedTab(fixture)).toBe('Overview');
+  });
+
+  it('shows the Schedule tab once there is a schedule', async () => {
+    const fixture = await render({ tab: 'schedule', schedule: SCHEDULE });
+
+    expect(tabButtons(fixture).map((tab) => tab.textContent?.trim())).toContain('Schedule');
+    expect(selectedTab(fixture)).toBe('Schedule');
+  });
+
+  it('writes the chosen tab into the URL by replacing the entry, keeping the rest of the query', async () => {
+    const fixture = await render();
+
+    await openTab(fixture, 'Terms');
+
+    expect(navigate).toHaveBeenCalledWith([], {
+      queryParams: { tab: 'terms' },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+    expect(selectedTab(fixture)).toBe('Terms');
+  });
+
+  it('moves and activates with the arrow keys, wrapping at both ends, and with Home and End', async () => {
+    const fixture = await render({ schedule: SCHEDULE });
+
+    await press(fixture, 'Overview', 'ArrowRight');
+    expect(selectedTab(fixture)).toBe('Payments');
+    await press(fixture, 'Payments', 'End');
+    expect(selectedTab(fixture)).toBe('Terms');
+    await press(fixture, 'Terms', 'ArrowRight');
+    expect(selectedTab(fixture)).toBe('Overview');
+    await press(fixture, 'Overview', 'ArrowLeft');
+    expect(selectedTab(fixture)).toBe('Terms');
+    await press(fixture, 'Terms', 'Home');
+    expect(selectedTab(fixture)).toBe('Overview');
+  });
+
+  it('moves focus with the arrow keys, not only the selection', async () => {
+    const fixture = await render();
+    document.body.appendChild(fixture.nativeElement as HTMLElement);
+
+    await press(fixture, 'Overview', 'ArrowRight');
+
+    expect(document.activeElement?.textContent?.trim()).toBe('Payments');
+    (fixture.nativeElement as HTMLElement).remove();
+  });
+
+  it('wires the tabs to one labelled panel, with a roving tabindex', async () => {
+    const fixture = await render({ tab: 'terms' });
+    const root = fixture.nativeElement as HTMLElement;
+
+    const list = root.querySelector('[role="tablist"]')!;
+    expect(list.getAttribute('aria-label')).toBe('Sections of this debt');
+    const panels = root.querySelectorAll('[role="tabpanel"]');
+    expect(panels).toHaveLength(1);
+    const panel = panels[0];
+    expect(panel.getAttribute('tabindex')).toBe('0');
+    for (const tab of tabButtons(fixture)) {
+      expect(tab.id).toBeTruthy();
+      expect(tab.getAttribute('aria-controls')).toBe(panel.id);
+      const selected = tab.getAttribute('aria-selected') === 'true';
+      expect(tab.getAttribute('tabindex')).toBe(selected ? '0' : '-1');
+    }
+    expect(panel.getAttribute('aria-labelledby')).toBe(
+      tabButtons(fixture).find((tab) => tab.textContent?.trim() === 'Terms')!.id,
+    );
+  });
+
+  it('uses the tab last chosen when the URL names none, and the URL when it does', async () => {
+    const first = await render();
+    await openTab(first, 'Payments');
+
+    // Another debt, same session: the service outlives the page, the URL has no tab.
+    const remembered = TestBed.inject(DebtTabService);
+    expect(remembered.last()).toBe('payments');
+    const second = TestBed.createComponent(DebtDetailPage);
+    await settle(second);
+    expect(selectedTab(second)).toBe('Payments');
+
+    // An explicit tab in the URL beats the remembered one.
+    tabs.next(convertToParamMap({ tab: 'terms' }));
+    await settle(second);
+    expect(selectedTab(second)).toBe('Terms');
+  });
+
+  it('keeps the tab when stepping to another debt', async () => {
+    const fixture = await render();
+    const links = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLAnchorElement>('.switcher a'),
+    );
+
+    // `preserve` carries the query string across, so the link itself names no tab to lose.
+    expect(links).toHaveLength(2);
+    expect(links.every((link) => !link.getAttribute('href')?.includes('tab='))).toBe(true);
+  });
+
+  it('puts the balance and the debt’s own payoff month in the header, whatever the tab', async () => {
+    const fixture = await render({ tab: 'terms' });
+
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('.summary')?.textContent?.trim(),
+    ).toBe('£6,180.00 owed · Gone by December 2027');
+  });
+
+  it('says a debt that never clears never clears, rather than naming a month', async () => {
+    const underwater: Debt = {
+      ...VISA,
+      payoffMonth: null,
+      monthsLeft: null,
+      totalInterestLeft: null,
+      projectionReason: 'never-clears',
+    };
+    const fixture = await render({
+      detail: detailOf(underwater, { pace: [], atMinimum: [], atMinimumIsTheSameLine: true }),
+    });
+
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('.summary')?.textContent?.trim(),
+    ).toBe('£6,180.00 owed · Never, at this payment');
+  });
+
+  it('still opens the log sheet from any tab', async () => {
+    const fixture = await render({ tab: 'terms' });
+    const root = fixture.nativeElement as HTMLElement;
+
+    buttonNamed(root, 'Log a payment').click();
+    await settle(fixture);
+
+    expect(root.querySelector('dialog')).not.toBeNull();
+  });
+
+  it('shows a VIEWER the tabs and still no control', async () => {
+    const fixture = await render({ role: 'VIEWER', tab: 'payments' });
+    const root = fixture.nativeElement as HTMLElement;
+
+    expect(selectedTab(fixture)).toBe('Payments');
+    expect(root.querySelectorAll('button:not([role="tab"]):not(.help-button)')).toHaveLength(0);
+  });
+
+  describe('kept balances and old statements', () => {
+    const KEPT: readonly KeptBalance[] = [
+      {
+        id: 'a3',
+        date: '2026-08-20',
+        balance: '6180.0000',
+        source: 'CONFIRMATION',
+        removable: false,
+      },
+      {
+        id: 'a2',
+        date: '2026-07-31',
+        balance: '6410.0000',
+        source: 'PAST_STATEMENT',
+        removable: true,
+      },
+    ];
+
+    const fillStatement = (root: HTMLElement, date: string, balance: string) => {
+      type(root, '#old-statement-date', date);
+      type(root, '#old-statement-balance', balance);
+    };
+
+    it('lists the kept balances newest first, and Remove only on an old statement', async () => {
+      const fixture = await render({ tab: 'payments', kept: KEPT });
+      const root = fixture.nativeElement as HTMLElement;
+
+      const rows = Array.from(root.querySelectorAll('[aria-label^="Every balance kept"] li'));
+      expect(rows).toHaveLength(2);
+      expect(rows[0].textContent).toContain('£6,180.00');
+      expect(rows[0].textContent).toContain('Confirmed balance');
+      expect(rows[0].querySelector('button')).toBeNull();
+      expect(rows[1].textContent).toContain('Old statement');
+      expect(rows[1].querySelector('button')?.getAttribute('aria-label')).toContain(
+        'Remove the old statement from',
+      );
+    });
+
+    it('is absent from a server a release behind, with no error', async () => {
+      const fixture = await render({ tab: 'payments' });
+      const root = fixture.nativeElement as HTMLElement;
+
+      expect(root.textContent).not.toContain('Kept balances');
+      expect(root.querySelector('[role="alert"]')).toBeNull();
+    });
+
+    it('gives a VIEWER the list and neither Add nor Remove', async () => {
+      const fixture = await render({ role: 'VIEWER', tab: 'payments', kept: KEPT });
+      const root = fixture.nativeElement as HTMLElement;
+
+      expect(root.textContent).toContain('Old statement');
+      expect(root.querySelectorAll('button:not([role="tab"]):not(.help-button)')).toHaveLength(0);
+    });
+
+    it('offers no old statement for a debt that reads its balance from a card', async () => {
+      const fromCard = { ...VISA, balanceFromAccount: true, accountId: 'acct-1' };
+      const fixture = await render({ tab: 'payments', kept: KEPT, detail: detailOf(fromCard) });
+      const root = fixture.nativeElement as HTMLElement;
+
+      expect(root.textContent).toContain('Kept balances');
+      expect(() => buttonNamed(root, 'Add an old statement')).toThrow();
+    });
+
+    it('adds a statement with the balance as typed, then reads the debt again', async () => {
+      const fixture = await render({ tab: 'payments', kept: KEPT });
+      const root = fixture.nativeElement as HTMLElement;
+      debtsService.addPastBalance.mockReturnValue(of(KEPT[1]));
+
+      buttonNamed(root, 'Add an old statement').click();
+      await settle(fixture);
+      fillStatement(root, '2020-01-15', '1200.50');
+      await settle(fixture);
+      buttonNamed(root, 'Add statement').click();
+      await settle(fixture);
+
+      expect(debtsService.addPastBalance).toHaveBeenCalledWith('deb-0001', {
+        date: '2020-01-15',
+        balance: '1200.50',
+      });
+      expect(debtsService.keptBalances).toHaveBeenCalledTimes(2);
+      expect(root.querySelector('dialog')).toBeNull();
+      expect(root.textContent).toContain('Old statement added.');
+    });
+
+    describe('the form mirrors the server’s rules, and sends nothing it would refuse', () => {
+      it.each([
+        ['a date on or after the current balance’s', '2026-08-20', '10', 'must be before'],
+        ['a date before 1900', '1899-12-31', '10', 'before 1900'],
+        ['a date in the future', '2999-01-01', '10', 'future'],
+      ])('refuses %s', async (_name, date, balance, said) => {
+        const fixture = await render({ tab: 'payments', kept: KEPT });
+        const root = fixture.nativeElement as HTMLElement;
+        buttonNamed(root, 'Add an old statement').click();
+        await settle(fixture);
+
+        fillStatement(root, date, balance);
+        buttonNamed(root, 'Add statement').click();
+        await settle(fixture);
+
+        expect(debtsService.addPastBalance).not.toHaveBeenCalled();
+        expect(root.querySelector('#old-statement-date-error')?.textContent).toContain(said);
+      });
+
+      it.each(['-5', '12.34567', 'abc', ''])('refuses the balance %j', async (balance) => {
+        const fixture = await render({ tab: 'payments', kept: KEPT });
+        const root = fixture.nativeElement as HTMLElement;
+        buttonNamed(root, 'Add an old statement').click();
+        await settle(fixture);
+
+        fillStatement(root, '2020-01-15', balance);
+        buttonNamed(root, 'Add statement').click();
+        await settle(fixture);
+
+        expect(debtsService.addPastBalance).not.toHaveBeenCalled();
+        expect(root.querySelector('#old-statement-balance-error')?.textContent?.trim()).not.toBe(
+          '',
+        );
+      });
+
+      it('accepts zero, which is not negative', async () => {
+        const fixture = await render({ tab: 'payments', kept: KEPT });
+        const root = fixture.nativeElement as HTMLElement;
+        debtsService.addPastBalance.mockReturnValue(of(KEPT[1]));
+        buttonNamed(root, 'Add an old statement').click();
+        await settle(fixture);
+
+        fillStatement(root, '2020-01-15', '0');
+        buttonNamed(root, 'Add statement').click();
+        await settle(fixture);
+
+        expect(debtsService.addPastBalance).toHaveBeenCalledOnce();
+      });
+    });
+
+    describe('says what the server refused in the household’s words', () => {
+      it.each([
+        [
+          apiError(409, 'past-balance-limit-reached'),
+          'already has the most old statements it can keep',
+        ],
+        [apiError(409, 'debt-balance-from-account'), 'balance comes from its transactions'],
+        [apiError(400, 'validation-failed', {}, ['date']), 'Some of what you entered is not valid'],
+      ])('%#', async (failure, said) => {
+        const fixture = await render({ tab: 'payments', kept: KEPT });
+        const root = fixture.nativeElement as HTMLElement;
+        debtsService.addPastBalance.mockReturnValue(throwError(() => failure));
+        buttonNamed(root, 'Add an old statement').click();
+        await settle(fixture);
+
+        fillStatement(root, '2020-01-15', '10');
+        buttonNamed(root, 'Add statement').click();
+        await settle(fixture);
+
+        // The sheet stays open, with the sentence in it, and never a raw code.
+        const alert = root.querySelector('dialog [role="alert"]');
+        expect(alert?.textContent).toContain(said);
+        expect(alert?.textContent).not.toContain('past-balance-limit-reached');
+      });
+    });
+
+    it('asks before removing, and removes nothing when told no', async () => {
+      const fixture = await render({ tab: 'payments', kept: KEPT });
+      const root = fixture.nativeElement as HTMLElement;
+
+      buttonNamed(root, 'Remove').click();
+      await settle(fixture);
+      expect(root.querySelector('dialog')?.textContent).toContain('Remove this old statement?');
+      expect(root.querySelector('dialog')?.textContent).toContain('£6,410.00');
+
+      buttonNamed(root.querySelector('dialog') as HTMLElement, 'Cancel').click();
+      await settle(fixture);
+
+      expect(debtsService.removePastBalance).not.toHaveBeenCalled();
+      expect(root.querySelector('dialog')).toBeNull();
+    });
+
+    it('removes the confirmed statement by its id, then reads the debt again', async () => {
+      const fixture = await render({ tab: 'payments', kept: KEPT });
+      const root = fixture.nativeElement as HTMLElement;
+      debtsService.removePastBalance.mockReturnValue(of(undefined));
+
+      buttonNamed(root, 'Remove').click();
+      await settle(fixture);
+      buttonNamed(root.querySelector('dialog') as HTMLElement, 'Remove').click();
+      await settle(fixture);
+
+      expect(debtsService.removePastBalance).toHaveBeenCalledWith('deb-0001', 'a2');
+      expect(debtsService.keptBalances).toHaveBeenCalledTimes(2);
+      expect(root.textContent).toContain('Old statement removed.');
+    });
+
+    it('says a refused remove beside the list, in words', async () => {
+      const fixture = await render({ tab: 'payments', kept: KEPT });
+      const root = fixture.nativeElement as HTMLElement;
+      debtsService.removePastBalance.mockReturnValue(throwError(() => apiError(409, 'conflict')));
+
+      buttonNamed(root, 'Remove').click();
+      await settle(fixture);
+      buttonNamed(root.querySelector('dialog') as HTMLElement, 'Remove').click();
+      await settle(fixture);
+
+      expect(root.querySelector('dialog')).toBeNull();
+      expect(root.querySelector('[role="alert"]')).not.toBeNull();
+    });
+  });
+
+  // ---- terms change from a month (#61, ADR-0056) -------------------------------------------------
+
+  describe('planned extra payments (#68)', () => {
+    const NOW = currentPeriod();
+    const LATER = shiftPeriod(NOW, 3);
+    const BEFORE = shiftPeriod(NOW, -2);
+    const upcoming = extra({
+      id: 'pe-up',
+      currency: 'GBP',
+      month: LATER,
+      note: 'third paycheck',
+    });
+    const thisMonth = extra({
+      id: 'pe-now',
+      currency: 'GBP',
+      month: NOW,
+      amount: '500.0000',
+      paid: '200.0000',
+      remaining: '300.0000',
+    });
+    const past = extra({
+      id: 'pe-old',
+      currency: 'GBP',
+      month: BEFORE,
+      amount: '150.0000',
+      paid: '150.0000',
+      remaining: '0.0000',
+    });
+    const rows = [past, thisMonth, upcoming];
+
+    const items = (root: HTMLElement) =>
+      Array.from(root.querySelectorAll('[aria-label^="Planned extra payments for"] li')).map(
+        (row) => row.textContent?.replace(/\s+/g, ' ').trim() ?? '',
+      );
+
+    it('lists the rows soonest first with the months that have passed after them', async () => {
+      const fixture = await render({ tab: 'payments', extras: rows });
+      const root = fixture.nativeElement as HTMLElement;
+
+      const listed = items(root);
+      expect(listed).toHaveLength(3);
+      expect(listed[0]).toContain('Paid £200.00 of £500.00');
+      expect(listed[1]).toContain('Not paid yet');
+      expect(listed[1]).toContain('third paycheck');
+      expect(listed[2]).toContain('A month that has passed');
+      expect(plannedExtrasService.list).toHaveBeenCalledWith({ debtId: 'deb-0001' });
+    });
+
+    it('is absent from a server a release behind, with no error', async () => {
+      const fixture = await render({ tab: 'payments', extras: null });
+      const root = fixture.nativeElement as HTMLElement;
+
+      expect(root.textContent).not.toContain('Planned extra payments');
+      expect(root.querySelector('[role="alert"]')).toBeNull();
+    });
+
+    it('says so when nothing is planned', async () => {
+      const fixture = await render({ tab: 'payments', extras: [] });
+
+      expect(text(fixture)).toContain('None planned.');
+    });
+
+    it('gives a VIEWER the rows and no control to change them', async () => {
+      const fixture = await render({ role: 'VIEWER', tab: 'payments', extras: rows });
+      const root = fixture.nativeElement as HTMLElement;
+
+      expect(items(root)).toHaveLength(3);
+      expect(root.querySelectorAll('button:not([role="tab"]):not(.help-button)')).toHaveLength(0);
+      expect(() => buttonNamed(root, 'Pay extra')).toThrow();
+    });
+
+    it('adds a row for this debt with the amount as typed, then reads the page again', async () => {
+      const fixture = await render({ tab: 'payments', extras: rows });
+      const root = fixture.nativeElement as HTMLElement;
+      plannedExtrasService.create.mockReturnValue(of(upcoming));
+
+      buttonNamed(root, 'Add a planned extra').click();
+      await settle(fixture);
+      type(root, '#planned-extra-month', LATER);
+      type(root, '#planned-extra-amount', '2000.00');
+      type(root, '#planned-extra-note', 'bonus');
+      await settle(fixture);
+      buttonNamed(root, 'Save').click();
+      await settle(fixture);
+
+      expect(plannedExtrasService.create).toHaveBeenCalledWith({
+        debtId: 'deb-0001',
+        month: LATER,
+        amount: '2000.00',
+        note: 'bonus',
+      });
+      expect(root.querySelector('dialog')).toBeNull();
+      expect(root.textContent).toContain('Planned extra added.');
+      expect(plannedExtrasService.list).toHaveBeenCalledTimes(4);
+    });
+
+    it('changes a row with only what changed and the version that was read', async () => {
+      const fixture = await render({ tab: 'payments', extras: rows });
+      const root = fixture.nativeElement as HTMLElement;
+      plannedExtrasService.update.mockReturnValue(of(upcoming));
+
+      root
+        .querySelector<HTMLButtonElement>('button[aria-label^="Edit the planned extra"]')!
+        .click();
+      await settle(fixture);
+      type(root, '#planned-extra-amount', '2500');
+      await settle(fixture);
+      buttonNamed(root, 'Save').click();
+      await settle(fixture);
+
+      // The first row is this month's (the past one is listed last).
+      expect(plannedExtrasService.update).toHaveBeenCalledWith('pe-now', {
+        version: 3,
+        amount: '2500',
+      });
+    });
+
+    it('shows the server’s reason in the sheet when a row with payments is refused', async () => {
+      const fixture = await render({ tab: 'payments', extras: rows });
+      const root = fixture.nativeElement as HTMLElement;
+      plannedExtrasService.update.mockReturnValue(
+        throwError(() => apiError(422, 'planned-extra-has-payments', { reason: 'below-paid' })),
+      );
+
+      root
+        .querySelector<HTMLButtonElement>('button[aria-label^="Edit the planned extra"]')!
+        .click();
+      await settle(fixture);
+      type(root, '#planned-extra-amount', '100');
+      await settle(fixture);
+      buttonNamed(root, 'Save').click();
+      await settle(fixture);
+
+      const dialog = root.querySelector('dialog')!;
+      expect(dialog.textContent).toContain("can't be less than what is paid");
+    });
+
+    it('deletes a past row after asking', async () => {
+      const fixture = await render({ tab: 'payments', extras: rows });
+      const root = fixture.nativeElement as HTMLElement;
+      plannedExtrasService.remove.mockReturnValue(of(undefined));
+
+      root
+        .querySelectorAll<HTMLButtonElement>('button[aria-label^="Delete the planned extra"]')[2]
+        .click();
+      await settle(fixture);
+      expect(plannedExtrasService.remove).not.toHaveBeenCalled();
+      expect(root.querySelector('dialog')?.textContent).toContain('Delete this planned extra?');
+      buttonNamed(root.querySelector('dialog')!, 'Delete').click();
+      await settle(fixture);
+
+      expect(plannedExtrasService.remove).toHaveBeenCalledWith('pe-old');
+      expect(root.textContent).toContain('Planned extra deleted.');
+    });
+
+    it('says a refused delete beside the list', async () => {
+      const fixture = await render({ tab: 'payments', extras: rows });
+      const root = fixture.nativeElement as HTMLElement;
+      plannedExtrasService.remove.mockReturnValue(throwError(() => apiError(404, 'not-found')));
+
+      root
+        .querySelectorAll<HTMLButtonElement>('button[aria-label^="Delete the planned extra"]')[0]
+        .click();
+      await settle(fixture);
+      buttonNamed(root.querySelector('dialog')!, 'Delete').click();
+      await settle(fixture);
+
+      expect(root.querySelector('dialog')).toBeNull();
+      expect(root.querySelector('[role="alert"]')?.textContent).toContain('could not be found');
+    });
+
+    it('says which payment counts toward a planned extra, in the payment’s own month', async () => {
+      const linked: DebtPayment = {
+        ...LOGGED,
+        plannedExtraId: 'pe-now',
+        plannedExtraPart: '200.0000',
+      };
+      const fixture = await render({ tab: 'payments', payments: [linked, CORRECTION] });
+
+      expect(text(fixture)).toContain("Counts £200.00 toward August 2026's planned extra");
+      expect(text(fixture).match(/planned extra/g)?.length).toBeGreaterThan(0);
+    });
+
+    it('opens the log form with the link offered when this month has a planned extra', async () => {
+      const fixture = await render({ extras: rows });
+      const root = fixture.nativeElement as HTMLElement;
+
+      buttonNamed(root, 'Log a payment').click();
+      await settle(fixture);
+
+      expect(root.querySelector('dialog h2')?.textContent).toContain('Log a payment to Visa');
+      expect(root.querySelector('#payment-link')).not.toBeNull();
+      expect(root.querySelector<HTMLInputElement>('#payment-link')!.checked).toBe(false);
+    });
+
+    it('opens Pay extra as the same form, titled for the debt, with the amount empty', async () => {
+      const fixture = await render({ extras: rows });
+      const root = fixture.nativeElement as HTMLElement;
+
+      buttonNamed(root, 'Pay extra').click();
+      await settle(fixture);
+
+      expect(root.querySelector('dialog h2')?.textContent).toContain('Pay extra on Visa');
+      // What is left of this month's planned extra, never the regular payment.
+      expect(root.querySelector<HTMLInputElement>('#payment-amount')!.value).toBe('300');
+      // This month has a planned extra, so the link is on by default.
+      expect(root.querySelector<HTMLInputElement>('#payment-link')!.checked).toBe(true);
+    });
+
+    it('records a Pay extra payment with the link, as the same payment', async () => {
+      const fixture = await render({ extras: rows });
+      const root = fixture.nativeElement as HTMLElement;
+      debtsService.logPayment.mockReturnValue(of({ ...LOGGED, amount: '300.0000' }));
+
+      buttonNamed(root, 'Pay extra').click();
+      await settle(fixture);
+      type(root, '#payment-amount', '300');
+      await settle(fixture);
+      buttonNamed(root, 'Record it').click();
+      await settle(fixture);
+
+      expect(debtsService.logPayment).toHaveBeenCalledWith(
+        'deb-0001',
+        expect.objectContaining({
+          amount: '300',
+          plannedExtraId: 'pe-now',
+          plannedExtraPart: '300',
+        }),
+      );
+    });
+
+    it('opens Pay extra from the plan page’s link, and drops the parameter', async () => {
+      const fixture = await render({ query: { payExtra: '1' } });
+      const root = fixture.nativeElement as HTMLElement;
+
+      expect(root.querySelector('dialog h2')?.textContent).toContain('Pay extra on Visa');
+      expect(navigate).toHaveBeenCalledWith(
+        [],
+        expect.objectContaining({ queryParams: { payExtra: null }, replaceUrl: true }),
+      );
+    });
+
+    it('offers Pay extra to nobody who cannot pay, a viewer or a debt read from a card', async () => {
+      const viewer = await render({ role: 'VIEWER', query: { payExtra: '1' } });
+      expect((viewer.nativeElement as HTMLElement).querySelector('dialog')).toBeNull();
+
+      const fromCard = { ...VISA, balanceFromAccount: true, accountId: 'acct-1' };
+      const card = await render({ detail: detailOf(fromCard) });
+      expect(() => buttonNamed(card.nativeElement as HTMLElement, 'Pay extra')).toThrow();
+    });
+
+    it('adds a column for planned extras to the schedule, only when a month carries one', async () => {
+      const month = (name: string, plannedExtra: string | null) => ({
+        month: name,
+        openingBalance: '6000.0000',
+        paid: '445.0000',
+        interest: '100.0000',
+        principal: '345.0000',
+        closingBalance: '5655.0000',
+        plannedExtra,
+      });
+      const schedule = (plannedExtra: string | null): Schedule => ({
+        source: 'PLAN',
+        currency: 'GBP',
+        payoffMonth: '2028-01',
+        totalInterest: '1069.3600',
+        totalPaid: '7249.3600',
+        reason: null,
+        years: [
+          {
+            year: 2026,
+            paid: '890.0000',
+            interest: '200.0000',
+            principal: '690.0000',
+            closingBalance: '5655.0000',
+            months: [month('2026-11', null), month('2026-12', plannedExtra)],
+          },
+        ],
+      });
+
+      const withExtra = await render({ tab: 'schedule', schedule: schedule('200.0000') });
+      const headers = Array.from(
+        (withExtra.nativeElement as HTMLElement).querySelectorAll('.schedule-table th'),
+      ).map((th) => th.textContent?.trim());
+      expect(headers).toContain('Planned extra');
+      expect(text(withExtra)).toContain('£200.00');
+
+      const without = await render({ tab: 'schedule', schedule: schedule(null) });
+      expect(text(without)).not.toContain('Planned extra');
+    });
+  });
+
+  describe('changes over time', () => {
+    const historyRows = (root: HTMLElement) =>
+      Array.from(root.querySelectorAll('app-terms-history .row'));
+
+    it('lists the changes newest first, saying only the field that moved', async () => {
+      const fixture = await render({ tab: 'terms', terms: [FIRST_TERMS, ESCROW_RISE] });
+      const root = fixture.nativeElement as HTMLElement;
+
+      expect(root.textContent).toContain('Changes over time');
+      const rows = historyRows(root);
+      expect(rows.map((row) => row.querySelector('.row-title')?.textContent?.trim())).toEqual([
+        'From January 2027',
+        'From the start',
+      ]);
+      expect(rows[0].textContent).toContain('escrow £600.00 → £650.00');
+      // Only what moved: the rate and the minimum did not.
+      expect(rows[0].textContent).not.toContain('rate');
+      expect(rows[1].textContent).toContain('rate 22.9%');
+      // The first row has always applied.
+      expect(rows[1].querySelector('button')).toBeNull();
+      expect(rows[0].querySelector('button')).not.toBeNull();
+    });
+
+    it('asks before removing, then removes by id and reads the debt again', async () => {
+      const fixture = await render({ tab: 'terms', terms: [FIRST_TERMS, ESCROW_RISE] });
+      const root = fixture.nativeElement as HTMLElement;
+      debtsService.removeTerms.mockReturnValue(of(undefined));
+
+      buttonNamed(root.querySelector('app-terms-history') as HTMLElement, 'Remove').click();
+      await settle(fixture);
+      expect(debtsService.removeTerms).not.toHaveBeenCalled();
+      expect(root.querySelector('dialog')?.textContent).toContain('Remove this change?');
+
+      buttonNamed(root.querySelector('dialog') as HTMLElement, 'Remove').click();
+      await settle(fixture);
+
+      expect(debtsService.removeTerms).toHaveBeenCalledWith('deb-0001', 'tr1');
+      expect(debtsService.termsHistory).toHaveBeenCalledTimes(2);
+      expect(root.textContent).toContain('Change removed.');
+    });
+
+    it('says a refusal beside the list in words, never as a code', async () => {
+      const fixture = await render({ tab: 'terms', terms: [FIRST_TERMS, ESCROW_RISE] });
+      const root = fixture.nativeElement as HTMLElement;
+      debtsService.removeTerms.mockReturnValue(
+        throwError(() => apiError(409, 'terms-first-row-required')),
+      );
+
+      buttonNamed(root.querySelector('app-terms-history') as HTMLElement, 'Remove').click();
+      await settle(fixture);
+      buttonNamed(root.querySelector('dialog') as HTMLElement, 'Remove').click();
+      await settle(fixture);
+
+      const alert = root.querySelector(
+        '#changes-heading + * + app-error-alert [role="alert"], [role="alert"]',
+      );
+      expect(alert?.textContent).toContain('The first terms have always applied');
+      expect(alert?.textContent).not.toContain('terms-first-row-required');
+    });
+
+    it('offers no Remove on a paid-off debt, and says why', async () => {
+      const paidOff = { ...VISA, paidOffAt: '2026-11-01T00:00:00Z' };
+      const fixture = await render({
+        tab: 'terms',
+        terms: [FIRST_TERMS, ESCROW_RISE],
+        detail: detailOf(paidOff),
+      });
+      const root = fixture.nativeElement as HTMLElement;
+
+      expect(historyRows(root)).toHaveLength(2);
+      expect(root.querySelector('app-terms-history button')).toBeNull();
+      expect(root.textContent).toContain('This debt is paid off, so its history is kept as it is.');
+    });
+
+    it('gives a viewer the history with no Remove', async () => {
+      const fixture = await render({
+        tab: 'terms',
+        role: 'VIEWER',
+        terms: [FIRST_TERMS, ESCROW_RISE],
+      });
+      const root = fixture.nativeElement as HTMLElement;
+
+      expect(historyRows(root)).toHaveLength(2);
+      expect(root.querySelector('app-terms-history button')).toBeNull();
+    });
+
+    it('draws no section from a server a release behind (404)', async () => {
+      const fixture = await render({ tab: 'terms' });
+      const root = fixture.nativeElement as HTMLElement;
+
+      expect(root.querySelector('app-terms-history')).toBeNull();
+      expect(root.textContent).not.toContain('Changes over time');
+      // And the rest of the tab is untouched.
+      expect(root.textContent).toContain('Annual rate');
+    });
+
+    it('says when a change is already scheduled, and nothing without one', async () => {
+      const scheduled = await render({
+        tab: 'terms',
+        terms: [FIRST_TERMS, ESCROW_RISE],
+        detail: detailOf({ ...VISA, nextTermsChange: '2027-01' }),
+      });
+      expect(scheduled.nativeElement.textContent).toContain('Changes from January 2027');
+
+      const none = await render({ tab: 'terms' });
+      expect(none.nativeElement.textContent).not.toContain('Changes from');
+    });
+
+    it('asks "From which month?" only once a dated field has changed, and sends it with the patch', async () => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(new Date(2026, 11, 2, 9, 0));
+      try {
+        const fixture = await render({ tab: 'terms', terms: [FIRST_TERMS] });
+        const root = fixture.nativeElement as HTMLElement;
+        debtsService.update.mockReturnValue(of(detailOf(VISA)));
+        buttonNamed(root, 'Edit terms').click();
+        await settle(fixture);
+
+        expect(root.querySelector('#debt-effective-month')).toBeNull();
+
+        // A name is not dated.
+        type(root, '#debt-name', 'Visa Platinum');
+        await settle(fixture);
+        expect(root.querySelector('#debt-effective-month')).toBeNull();
+
+        type(root, '#debt-minimum', '200');
+        await settle(fixture);
+        const month = root.querySelector<HTMLInputElement>('#debt-effective-month');
+        expect(month?.value).toBe('2026-12');
+        expect(root.textContent).toContain('From which month?');
+
+        type(root, '#debt-effective-month', '2027-01');
+        await settle(fixture);
+        buttonNamed(root.querySelector('dialog') as HTMLElement, 'Save').click();
+        await settle(fixture);
+
+        expect(debtsService.update).toHaveBeenCalledWith('deb-0001', {
+          version: VISA.version,
+          name: 'Visa Platinum',
+          minimumPayment: '200',
+          effectiveMonth: '2027-01',
+        });
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('sends no month for an edit that changes nothing a debt dates', async () => {
+      const fixture = await render({ tab: 'terms', terms: [FIRST_TERMS] });
+      const root = fixture.nativeElement as HTMLElement;
+      debtsService.update.mockReturnValue(of(detailOf(VISA)));
+      buttonNamed(root, 'Edit terms').click();
+      await settle(fixture);
+
+      type(root, '#debt-name', 'Visa Platinum');
+      await settle(fixture);
+      buttonNamed(root.querySelector('dialog') as HTMLElement, 'Save').click();
+      await settle(fixture);
+
+      expect(debtsService.update).toHaveBeenCalledWith('deb-0001', {
+        version: VISA.version,
+        name: 'Visa Platinum',
+      });
+    });
   });
 });

@@ -222,6 +222,7 @@ final class Contribution {
     this.note,
     this.recordedTransaction = false,
     this.fromAccountName,
+    this.intoAccountName,
   });
 
   factory Contribution.fromJson(JsonMap json) => Contribution(
@@ -233,6 +234,8 @@ final class Contribution {
     // Absent from a server older than money-flow step 3.
     recordedTransaction: json.booleanOr('recordedTransaction', fallback: false),
     fromAccountName: json.stringOrNull('fromAccountName'),
+    // Absent from a server a release behind (#89).
+    intoAccountName: json.stringOrNull('intoAccountName'),
   );
 
   final String id;
@@ -246,6 +249,9 @@ final class Contribution {
 
   /// The account the transfer behind it left: "From Everyday Checking".
   final String? fromAccountName;
+
+  /// The account a withdrawal's money went into: "Into Everyday Checking" (#89).
+  final String? intoAccountName;
 
   bool get withdrawal => isNegativeWire(amount);
 

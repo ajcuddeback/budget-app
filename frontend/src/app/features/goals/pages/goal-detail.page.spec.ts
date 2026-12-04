@@ -205,7 +205,7 @@ describe('GoalDetailPage', () => {
     expect(text(fixture)).toContain('£200.00 a month in August 2026.');
     expect(text(fixture)).toContain('£250.00 a month from September 2026.');
     // No month means no required figure, said in words rather than left blank.
-    expect(text(fixture)).toContain('There is no target month, so there is no monthly figure');
+    expect(text(fixture)).toContain('No target month, so no monthly figure');
   });
 
   // The walk uses the later step, so this month's amount alone did not get the goal there.
@@ -235,7 +235,7 @@ describe('GoalDetailPage', () => {
     await settle(fixture);
     const amount = root(fixture).querySelector<HTMLInputElement>('#contribution-amount');
     expect(amount?.value).toBe('150');
-    expect(text(fixture)).toContain('Filled in with what is still to come for August 2026');
+    expect(text(fixture)).toContain("Filled in with what's still to come for August 2026");
 
     root(fixture).querySelector<HTMLFormElement>('dialog form')?.requestSubmit();
     await settle(fixture);
@@ -262,7 +262,7 @@ describe('GoalDetailPage', () => {
     from.value = 'acc-1';
     from.dispatchEvent(new Event('change'));
     await settle(fixture);
-    expect(text(fixture)).toContain('Records the transfer into');
+    expect(text(fixture)).toContain('Also records the transfer into');
     root(fixture).querySelector<HTMLFormElement>('dialog form')?.requestSubmit();
     await settle(fixture);
 

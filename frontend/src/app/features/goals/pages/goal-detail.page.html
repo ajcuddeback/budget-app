@@ -197,6 +197,11 @@
                   </td>
                   <td class="note">
                     {{ row.note ?? '' }}
+                    @if (row.intoAccountName) {
+                      <span class="from-link">{{
+                        'goals.contribution.into' | t: { account: row.intoAccountName }
+                      }}</span>
+                    }
                     @if (row.transactionId && row.fromAccountName) {
                       <!-- Opens the transfer that moved it, in its account. -->
                       <a

@@ -32,6 +32,16 @@ public interface BillRepository extends Repository<Bill, UUID> {
     Optional<Bill> findByIdAndHouseholdId(UUID id, UUID householdId);
 
     /**
+     * Locked {@code FOR UPDATE} until the transaction ends: what serialises a hand-marked
+     * occurrence and a card payment's automatic match of the same bill.
+     */
+    @org.springframework.data.jpa.repository.Lock(
+            jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("select b from Bill b where b.id = :id and b.householdId = :householdId")
+    Optional<Bill> findByIdAndHouseholdIdForUpdate(
+            @Param("id") UUID id, @Param("householdId") UUID householdId);
+
+    /**
      * One household's bills, retired ones included or not.
      *
      * <p>A retired bill is still listed when asked for: it holds the record of the periods it was

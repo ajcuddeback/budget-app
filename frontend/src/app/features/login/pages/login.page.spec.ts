@@ -95,7 +95,7 @@ describe('LoginPage', () => {
     signIn(fixture.nativeElement);
     await settle(fixture);
     expect(fixture.nativeElement.querySelector('[role=alert]').textContent).toContain(
-      'could not be reached',
+      "couldn't be reached",
     );
   });
 

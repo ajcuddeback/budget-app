@@ -27,6 +27,7 @@ class ImportAuthorizationIT extends ImportApiTestBase {
                     path.replace("{account}", ids.account().toString())
                             .replace("{batch}", ids.batch().toString())
                             .replace("{transaction}", ids.transaction().toString())
+                            .replace("{other}", ids.other().toString())
                             .replace("{transfer}", ids.transfer().toString());
             String body =
                     bodyTemplate == null
@@ -72,6 +73,16 @@ class ImportAuthorizationIT extends ImportApiTestBase {
                         "{\"accountId\":\"{account}\",\"format\":\"OFX\",\"file\":\"{file}\",\"previewDigest\":\""
                                 + "a".repeat(64)
                                 + "\"}"),
+                // Rule 13 (#57, #65): the same commit with its answers, and the card's rules.
+                new Endpoint(
+                        "POST",
+                        "/api/imports",
+                        "{\"accountId\":\"{account}\",\"format\":\"OFX\",\"file\":\"{file}\",\"previewDigest\":\""
+                                + "a".repeat(64)
+                                + "\",\"answers\":[{\"row\":1,\"sameOne\":\"SAME\"}],"
+                                + "\"cardPayments\":[{\"row\":2,\"kind\":\"CARD\",\"cardAccountId\":\"{other}\"}]}"),
+                new Endpoint("GET", "/api/accounts/{account}/import-card-rules", null),
+                new Endpoint("DELETE", "/api/accounts/{account}/import-card-rules/{other}", null),
                 new Endpoint("GET", "/api/imports", null),
                 new Endpoint("GET", "/api/imports/{batch}", null),
                 new Endpoint("DELETE", "/api/imports/{batch}", null),

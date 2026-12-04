@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../goldens/plans_golden_helpers.dart' show below;
+import '../../support/fixture_server.dart';
 import '../../support/harness.dart';
 import '../plans_harness.dart';
 
@@ -18,11 +19,13 @@ void main() {
     String state = 'plans',
     String who = 'owner',
     bool paid = false,
+    void Function(FixtureServer server)? prepare,
   }) => Plans.open(
     tester,
     file: 'bills',
     state: state,
     who: who,
+    prepare: prepare,
     on: (p) async {
       await p.tap('Budget');
       if (paid) await tapVisible(tester, find.textContaining('Paid ('));
@@ -34,6 +37,25 @@ void main() {
     await revealIn(tester, find.text(item));
     await tester.tap(find.text(item).last);
     await settle(tester);
+  }
+
+  /// Answers "From when?" with 1 July 2026, the date the recorded edit was made from.
+  Future<void> fromJuly(WidgetTester tester) async {
+    final field = find.text('From when?');
+    await tester.scrollUntilVisible(
+      field,
+      200,
+      scrollable: find
+          .byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down)
+          .last,
+    );
+    await tester.tap(field);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.edit_outlined));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, '07/01/2026');
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
   }
 
   Future<void> correct(WidgetTester tester, String anchor) =>
@@ -202,6 +224,7 @@ void main() {
       await p.tapTooltip('Actions for Phone');
       await p.tap('Edit');
       await tester.enterText(find.widgetWithText(TextFormField, 'Amount'), '48');
+      await fromJuly(tester);
       await p.tap('Save');
 
       expect(p.writes, ['PATCH /api/bills/bil-0002']);
@@ -212,12 +235,20 @@ void main() {
     testWidgets('an edit somebody beat is a 409, said plainly, and the month re-reads', (
       tester,
     ) async {
-      final p = await bills(tester, paid: true);
+      // The recording of this refusal predates the dated edit, so the same 409 is served by hand.
+      final p = await bills(
+        tester,
+        paid: true,
+        prepare: (s) =>
+            s.intercept = (method, uri, body) =>
+                method == 'PATCH' ? (status: 409, body: {'code': 'stale-version'}) : null,
+      );
       final reads = p.server.served.where((s) => s.startsWith('GET /api/bills?')).length;
 
       await p.tapTooltip('Actions for Phone');
       await p.tap('Edit');
       await tester.enterText(find.widgetWithText(TextFormField, 'Amount'), '48');
+      await fromJuly(tester);
       await p.tap('Save');
 
       expect(
@@ -398,22 +429,58 @@ void main() {
   });
 
   group('paychecks', () {
+    /// The recordings predate `recordDeposit` (#87), so a PUT that carries it is answered by hand:
+    /// the test reads what was sent, and the server moves on as the recorded one did.
+    List<Object?> answerReceives(Plans p) {
+      final sent = <Object?>[];
+      p.server.intercept = (method, uri, body) {
+        if (method != 'PUT' || !uri.path.contains('/paychecks/')) return null;
+        sent.add(body);
+        p.server.state = 'paycheck-received';
+        return (status: 200, body: <String, Object?>{});
+      };
+      return sent;
+    }
+
+    /// Salary's first paycheck, already received: [recorded] says whether that wrote its deposit,
+    /// and [linked] that it is tied to a transaction.
+    void received(FixtureServer server, {required bool recorded, bool linked = true}) {
+      server.transform = (path, body) {
+        if (!path.startsWith('/api/income') || body is! Map<String, Object?>) return null;
+        final content = body['content'];
+        if (content is! List<Object?>) return null;
+        for (final source in content.whereType<Map<String, Object?>>()) {
+          if (source['id'] != 'inc-0001') continue;
+          ((source['paychecks']! as List<Object?>).first! as Map<String, Object?>)
+            ..['received'] = true
+            ..['receivedAmount'] = '1850.0000'
+            ..['transactionId'] = linked ? 'txn-1' : null
+            ..['recordedTransaction'] = recorded;
+        }
+        return body;
+      };
+    }
+
+    Future<void> openSalary(WidgetTester tester) =>
+        tapVisible(tester, below(tester, find.widgetWithText(FilledButton, 'Received'), 'Salary'));
+
     testWidgets('each paycheck is a row; Received asks what arrived, Undo puts the plan back', (
       tester,
     ) async {
       final p = await bills(tester, state: 'unmapped');
+      final sent = answerReceives(p);
 
       // The salary lands on the 14th and the 28th: a row each, both planned.
       expect(find.text('Planned'), findsWidgets);
-      await tapVisible(
-        tester,
-        below(tester, find.widgetWithText(FilledButton, 'Received'), 'Salary'),
-      );
+      await openSalary(tester);
       expect(find.text('Amount that arrived'), findsOneWidget);
       await tester.enterText(find.widgetWithText(TextFormField, 'Amount that arrived'), '1812.40');
       await tapVisible(tester, find.widgetWithText(FilledButton, 'Received').last);
       expect(p.server.state, 'paycheck-received');
       expect(find.text('Paycheck marked received.'), findsOneWidget);
+      expect(sent, [
+        {'receivedAmount': '1812.40', 'recordDeposit': true},
+      ]);
 
       await tapVisible(tester, find.widgetWithText(OutlinedButton, 'Undo'));
       expect(p.server.state, 'paycheck-undone');
@@ -421,6 +488,80 @@ void main() {
         'PUT /api/income/inc-0001/paychecks/2026-08-14',
         'DELETE /api/income/inc-0001/paychecks/2026-08-14',
       ]);
+    });
+
+    testWidgets('a source with an account opens "Add to {account}" ticked, and sends true', (
+      tester,
+    ) async {
+      final p = await bills(tester, state: 'unmapped');
+      final sent = answerReceives(p);
+
+      await openSalary(tester);
+      expect(find.text('Add to Everyday Checking'), findsOneWidget);
+      expect(tester.widget<CheckboxListTile>(find.byType(CheckboxListTile)).value, isTrue);
+      await tapVisible(tester, find.widgetWithText(FilledButton, 'Received').last);
+
+      expect(sent, [
+        {'receivedAmount': '1850', 'recordDeposit': true},
+      ]);
+    });
+
+    testWidgets('unticking sends recordDeposit false: the paycheck alone', (tester) async {
+      final p = await bills(tester, state: 'unmapped');
+      final sent = answerReceives(p);
+
+      await openSalary(tester);
+      await tester.tap(find.text('Add to Everyday Checking'));
+      await settle(tester);
+      expect(tester.widget<CheckboxListTile>(find.byType(CheckboxListTile)).value, isFalse);
+      await tapVisible(tester, find.widgetWithText(FilledButton, 'Received').last);
+
+      expect(sent, [
+        {'receivedAmount': '1850', 'recordDeposit': false},
+      ]);
+    });
+
+    testWidgets('a source with no account offers no box and leaves the field out', (tester) async {
+      final p = await bills(tester, state: 'unmapped');
+      final sent = answerReceives(p);
+
+      await tapVisible(
+        tester,
+        below(tester, find.widgetWithText(FilledButton, 'Received'), 'Freelance'),
+      );
+      expect(find.text('Amount that arrived'), findsOneWidget);
+      expect(find.byType(CheckboxListTile), findsNothing);
+      await tapVisible(tester, find.widgetWithText(FilledButton, 'Received').last);
+
+      expect(
+        sent.single,
+        isA<Map<String, Object?>>().having(
+          (m) => m.containsKey('recordDeposit'),
+          'has recordDeposit',
+          isFalse,
+        ),
+      );
+    });
+
+    testWidgets('a received row whose deposit was recorded says "In {account}"', (tester) async {
+      await bills(tester, state: 'unmapped', prepare: (s) => received(s, recorded: true));
+
+      expect(find.text('In Everyday Checking'), findsOneWidget);
+    });
+
+    testWidgets('a received row that only links a transaction says nothing of an account', (
+      tester,
+    ) async {
+      await bills(tester, state: 'unmapped', prepare: (s) => received(s, recorded: false));
+
+      expect(find.text('In Everyday Checking'), findsNothing);
+      expect(find.text('Received'), findsWidgets);
+    });
+
+    testWidgets('a paycheck with no deposit recorded shows no "In" note', (tester) async {
+      await bills(tester, state: 'unmapped');
+
+      expect(find.textContaining('In Everyday'), findsNothing);
     });
 
     testWidgets('a viewer sees every paycheck and can receive none', (tester) async {

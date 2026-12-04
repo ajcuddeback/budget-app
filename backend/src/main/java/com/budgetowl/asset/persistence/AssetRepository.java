@@ -1,11 +1,13 @@
 package com.budgetowl.asset.persistence;
 
 import com.budgetowl.asset.domain.Asset;
+import jakarta.persistence.LockModeType;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 import org.springframework.data.repository.query.Param;
@@ -24,6 +26,15 @@ public interface AssetRepository extends Repository<Asset, UUID> {
     void delete(Asset asset);
 
     Optional<Asset> findByIdAndHouseholdId(UUID id, UUID householdId);
+
+    /**
+     * The same, taking a row lock for the transaction: two entries added to one holding at once
+     * must not both check the rule against a quantity the other is changing.
+     */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select a from Asset a where a.id = :id and a.householdId = :householdId")
+    Optional<Asset> findByIdAndHouseholdIdForUpdate(
+            @Param("id") UUID id, @Param("householdId") UUID householdId);
 
     long countByHouseholdId(UUID householdId);
 

@@ -19,6 +19,8 @@ import java.util.UUID;
  * @param debt the debt this bill pays off, or null
  * @param payUrl where the bill is paid, as stored, or null
  * @param payAtUrl the address to show: the bill's own, else its debt's
+ * @param nextTermsChange the date of the next change of amount already scheduled, or null, so a
+ *     list can say "changes from 1 January" (ADR-0056)
  */
 public record BillView(
         UUID id,
@@ -39,6 +41,7 @@ public record BillView(
         List<OccurrenceView> occurrences,
         Instant createdAt,
         Instant updatedAt,
+        LocalDate nextTermsChange,
         long version) {
 
     /**

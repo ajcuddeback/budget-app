@@ -1,0 +1,39 @@
+/* Every value here is a design token (design/README.md). */
+
+.holding {
+  margin: 0;
+}
+
+.holding-amount {
+  font-size: 2rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.holding-label {
+  display: block;
+  color: var(--color-muted);
+}
+
+.entry-fields {
+  align-items: flex-start;
+}
+
+.entry-fields > .field {
+  flex: 1 1 10rem;
+}
+
+fieldset.field {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  gap: var(--space-2);
+}
+
+.checkbox input[type='radio'] {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  margin: 0;
+  accent-color: var(--color-primary);
+}

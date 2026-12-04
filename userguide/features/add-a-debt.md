@@ -68,7 +68,7 @@ bank connection.
 
    All three are optional. **What it started at** is only used to show how far you've come; left
    blank, no progress figure appears rather than a misleading 0%. **Held at** links the debt to one
-   of your accounts; **Not an account I track** is the ordinary answer.
+   of your accounts; **Not tracked here** is the ordinary answer.
 
 9. Choose **The bill that pays its minimum**.
 
@@ -99,7 +99,7 @@ and the debt's own page asks:
 
 ![The What the bill pays card: Your $2,100.00 bill is $753.32 more than the $1,346.68 minimum. What is the rest?, with boxes for Escrow, Mortgage insurance and Fees, each payment, and Save what the bill pays.](../images/add-a-debt--split-question.png)
 
-1. Open the debt from **Your debts**.
+1. Open the debt from **Your debts**, then open the **Terms** tab.
 2. Under **What the bill pays**, enter what each payment carries in **Escrow, each payment**,
    **Mortgage insurance, each payment** and **Fees, each payment**. Leave a box empty for none.
 3. Select **Save what the bill pays**.
@@ -113,23 +113,27 @@ reads, with a line below it that adds up your extra each month, here
 A bill paid every two weeks pays 26 times a year, so two months a year have three payments, and
 the plan counts them in the months they fall.
 
-The **Loan terms** card then gives both dates, on the debt's own payment and in your plan:
+The **Overview** tab then gives both dates, on the debt's own payment and in your plan, under
+**Balance now**:
 
-![The Loan terms card for the mortgage, with Gone by February 2047 on its own payment · January 2046 in your plan (roll-over from June 2032), and the line saying the formula gives $1,439.14 for $250,000.00 over 360 months at 5.625%, while your minimum is $1,346.68.](../images/add-a-debt--both-dates.png)
+![The line reading Gone by February 2047 on its own payment · January 2046 in your plan (roll-over from June 2032).](../images/add-a-debt--both-dates.png)
 
-If you entered **Original term, in months** in **Edit terms**, the card also checks your minimum
-against the usual loan formula and says when they differ. Your minimum is always what the plan
-uses.
+If you entered **Original term, in months** in **Edit terms**, the **Loan terms** card on the
+**Terms** tab also checks your minimum against the usual loan formula and says when they differ:
+
+![The Loan terms card for the mortgage, ending with the line saying the formula gives $1,439.14 for $250,000.00 over 360 months at 5.625%, while your minimum is $1,346.68.](../images/add-a-debt--formula.png)
+
+Your minimum is always what the plan uses.
 
 ## Changing a debt's terms later
 
 Select **Edit terms**, on the debt's row in **Your debts** or at the top of its own page. It's the
 same window, with one extra box.
 
-![The Edit terms window with the Work the rate out for me tick box circled, above the annual rate.](../images/add-a-debt--edit-terms.png)
+![The Edit terms window with the Estimate the rate tick box circled, above the annual rate.](../images/add-a-debt--edit-terms.png)
 
-Tick **Work the rate out for me** and Budget Owl works the rate out from your other figures and
-marks it **Solved**. Your own figure is removed. Untick it to go back to entering one yourself.
+Tick **Estimate the rate** and Budget Owl works the rate out from your other figures and
+marks it **Estimated**. Your own figure is removed. Untick it to go back to entering one yourself.
 
 The same window has a few boxes you can leave empty:
 
@@ -144,10 +148,14 @@ The same window has a few boxes you can leave empty:
 - **Don't roll money onto this debt**: the debt keeps its own payment, and money freed by other
   debts goes to the next one instead.
 
+Change the rate, the minimum, the escrow or your own extra, and the window asks **From which
+month?** Earlier months keep the terms they had, which is how you record a refinance or an escrow
+rise. See [Change a bill or debt from a date](change-a-bill-or-debt-from-a-date.md).
+
 ## Things that can go wrong
 
 **"I don't know the rate."**
-Leave **Work the rate out for me** ticked when you edit the debt, and give Budget Owl the payment
+Leave **Estimate the rate** ticked when you edit the debt, and give Budget Owl the payment
 you're making and the date it's due to be gone instead. It works the rate out from those. An
 installment loan statement often prints a payment and a term but never names the rate.
 
@@ -165,6 +173,7 @@ Your role is **Viewer**. You can read the whole plan, and an owner or member add
 ## Related
 
 - [Choose how to clear your debts](choose-how-to-clear-your-debts.md)
+- [Change a bill or debt from a date](change-a-bill-or-debt-from-a-date.md)
 - [Log a payment against a debt](log-a-debt-payment.md)
 - [Confirm what you owe](confirm-what-you-owe.md)
 - [See what's left this month](see-whats-left-this-month.md)

@@ -148,7 +148,23 @@ final List<Scenario> scenarios = [
 
   Scenario('debt-detail-history', bothThemes, (tester, v) async {
     final phone = await detailPhone(tester, v);
+    await tapText(tester, 'Payments');
     await scrollTo(tester, 'Payment history');
+    return phone;
+  }),
+
+  Scenario('debt-detail-terms', bothThemes, (tester, v) async {
+    final phone = await detailPhone(tester, v);
+    await tapText(tester, 'Terms');
+    return phone;
+  }),
+
+  // The ⓘ "How is this worked out?" toggle, opened (the closed state is in every scenario above).
+  Scenario('debt-detail-help-open', bothThemes, (tester, v) async {
+    final phone = await detailPhone(tester, v);
+    await tapText(tester, 'Terms');
+    await tester.tap(find.byIcon(Icons.info_outline).first);
+    await tester.pumpAndSettle();
     return phone;
   }),
 
@@ -164,12 +180,14 @@ final List<Scenario> scenarios = [
 
   Scenario('debt-detail-split-question', everyWay, (tester, v) async {
     final phone = await mortgagePhone(tester, v, state: 'mortgage');
+    await tapText(tester, 'Terms');
     await scrollTo(tester, 'What the bill pays');
     return phone;
   }),
 
   Scenario('debt-detail-split-answered', bothThemes, (tester, v) async {
     final phone = await mortgagePhone(tester, v, state: 'mortgage-answered');
+    await tapText(tester, 'Terms');
     await scrollTo(tester, 'Loan terms');
     return phone;
   }),
@@ -192,6 +210,7 @@ final List<Scenario> scenarios = [
 
   Scenario('debt-detail-schedule', bothThemes, (tester, v) async {
     final phone = await mortgagePhone(tester, v, state: 'mortgage-answered');
+    await tapText(tester, 'Schedule');
     await tapText(tester, 'Show the schedule');
     await tapVisible(tester, find.textContaining('2026: paid').first);
     await scrollTo(tester, 'Schedule');

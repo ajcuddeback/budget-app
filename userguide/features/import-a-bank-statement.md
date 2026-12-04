@@ -84,6 +84,8 @@ first, or download it again without a password.
    - Under **Look like ones you typed**, each row says which transaction it looks like. If it's
      the same purchase, leave it unticked and it isn't added twice. If it really is a second,
      separate purchase, tick it. **Include all** and **Leave all out** do every row at once.
+   - If a row asks **Same one?**, or a payment asks **which card?**, see
+     [Answer the questions an import asks](import-card-payments.md).
    - Under **Couldn't be read**, each line is listed by its line number in the file, with what's
      wrong and what the file actually says there. These aren't imported. If you need one, add it by
      hand — see [Record a transaction](record-a-transaction.md).
@@ -222,6 +224,8 @@ viewer says _Viewers can't import statements_.
 ## Related
 
 - [Give a transaction a category](give-a-transaction-a-category.md) — sort what you imported
+- [Answer the questions an import asks](import-card-payments.md) — Same one, New one or Skip, and
+  payments to a card
 - [Pair two rows into a transfer](pair-two-rows-into-a-transfer.md) — when money moved between two
   of your own accounts
 - [Record a transaction](record-a-transaction.md)

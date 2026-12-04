@@ -149,6 +149,27 @@ describe('goal requests', () => {
     expect(buildContribution(from, 'out')).toEqual({ amount: '-110', date: '2026-08-20' });
   });
 
+  it('sends Into only on a withdrawal, and the older body when none is chosen (#89)', () => {
+    const into = {
+      amount: '110',
+      date: '2026-08-20',
+      note: '',
+      fromAccountId: '',
+      intoAccountId: 'acc-2',
+    };
+
+    expect(buildContribution(into, 'out')).toEqual({
+      amount: '-110',
+      date: '2026-08-20',
+      intoAccountId: 'acc-2',
+    });
+    expect(buildContribution(into, 'in')).toEqual({ amount: '110', date: '2026-08-20' });
+    expect(buildContribution({ ...into, intoAccountId: '' }, 'out')).toEqual({
+      amount: '-110',
+      date: '2026-08-20',
+    });
+  });
+
   it('asks nothing while an amount is half-typed', () => {
     expect(buildDraftPreview({ ...FORM, targetAmount: '35.' })).toBeNull();
     expect(buildEditPreview(JAPAN, { ...FORM, startingAmount: 'abc' })).toBeNull();

@@ -413,7 +413,8 @@
           "weeks" : 0,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -481,7 +482,8 @@
           "amount" : "0.0000",
           "items" : [ ],
           "notCounted" : [ ],
-          "planExtra" : null
+          "planExtra" : null,
+          "plannedExtras" : [ ]
         },
         "goals" : {
           "amount" : "0.0000",
@@ -667,7 +669,8 @@
       "mixedCurrency" : false,
       "currencies" : [ ],
       "version" : 0,
-      "groups" : [ ]
+      "groups" : [ ],
+      "plannedExtras" : [ ]
     }
   }, {
     "state" : "envelopes",
@@ -1210,7 +1213,8 @@
           "amount" : "0.0000",
           "items" : [ ],
           "notCounted" : [ ],
-          "planExtra" : null
+          "planExtra" : null,
+          "plannedExtras" : [ ]
         },
         "goals" : {
           "amount" : "0.0000",
@@ -1651,7 +1655,8 @@
           "weeks" : 0,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -1719,7 +1724,8 @@
           "amount" : "0.0000",
           "items" : [ ],
           "notCounted" : [ ],
-          "planExtra" : null
+          "planExtra" : null,
+          "plannedExtras" : [ ]
         },
         "goals" : {
           "amount" : "0.0000",
@@ -1905,7 +1911,8 @@
       "mixedCurrency" : false,
       "currencies" : [ ],
       "version" : 0,
-      "groups" : [ ]
+      "groups" : [ ],
+      "plannedExtras" : [ ]
     }
   }, {
     "state" : "envelopes-viewer",
@@ -2668,7 +2675,8 @@
           "weeks" : 0,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -2736,7 +2744,8 @@
           "amount" : "0.0000",
           "items" : [ ],
           "notCounted" : [ ],
-          "planExtra" : null
+          "planExtra" : null,
+          "plannedExtras" : [ ]
         },
         "goals" : {
           "amount" : "0.0000",
@@ -2922,7 +2931,8 @@
       "mixedCurrency" : false,
       "currencies" : [ ],
       "version" : 0,
-      "groups" : [ ]
+      "groups" : [ ],
+      "plannedExtras" : [ ]
     }
   }, {
     "state" : "entry-logged",
@@ -3683,7 +3693,8 @@
           "weeks" : 0,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -3751,7 +3762,8 @@
           "amount" : "0.0000",
           "items" : [ ],
           "notCounted" : [ ],
-          "planExtra" : null
+          "planExtra" : null,
+          "plannedExtras" : [ ]
         },
         "goals" : {
           "amount" : "0.0000",
@@ -3937,7 +3949,8 @@
       "mixedCurrency" : false,
       "currencies" : [ ],
       "version" : 0,
-      "groups" : [ ]
+      "groups" : [ ],
+      "plannedExtras" : [ ]
     }
   }, {
     "state" : "entry-edited",
@@ -4678,7 +4691,8 @@
           "weeks" : 0,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -4746,7 +4760,8 @@
           "amount" : "0.0000",
           "items" : [ ],
           "notCounted" : [ ],
-          "planExtra" : null
+          "planExtra" : null,
+          "plannedExtras" : [ ]
         },
         "goals" : {
           "amount" : "0.0000",
@@ -4932,7 +4947,8 @@
       "mixedCurrency" : false,
       "currencies" : [ ],
       "version" : 0,
-      "groups" : [ ]
+      "groups" : [ ],
+      "plannedExtras" : [ ]
     }
   }, {
     "state" : "entry-deleted",
@@ -5679,7 +5695,8 @@
           "weeks" : 0,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -5751,7 +5768,8 @@
           "amount" : "0.0000",
           "items" : [ ],
           "notCounted" : [ ],
-          "planExtra" : null
+          "planExtra" : null,
+          "plannedExtras" : [ ]
         },
         "goals" : {
           "amount" : "0.0000",
@@ -5956,7 +5974,8 @@
       "mixedCurrency" : false,
       "currencies" : [ ],
       "version" : 0,
-      "groups" : [ ]
+      "groups" : [ ],
+      "plannedExtras" : [ ]
     }
   }, {
     "state" : "envelope-added",
@@ -6721,7 +6740,8 @@
           "weeks" : 0,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -6793,7 +6813,8 @@
           "amount" : "0.0000",
           "items" : [ ],
           "notCounted" : [ ],
-          "planExtra" : null
+          "planExtra" : null,
+          "plannedExtras" : [ ]
         },
         "goals" : {
           "amount" : "0.0000",
@@ -6998,7 +7019,8 @@
       "mixedCurrency" : false,
       "currencies" : [ ],
       "version" : 0,
-      "groups" : [ ]
+      "groups" : [ ],
+      "plannedExtras" : [ ]
     }
   }, {
     "state" : "envelope-edited",
@@ -7760,7 +7782,8 @@
           "weeks" : 0,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -7833,7 +7856,8 @@
           "amount" : "0.0000",
           "items" : [ ],
           "notCounted" : [ ],
-          "planExtra" : null
+          "planExtra" : null,
+          "plannedExtras" : [ ]
         },
         "goals" : {
           "amount" : "0.0000",
@@ -8038,7 +8062,8 @@
       "mixedCurrency" : false,
       "currencies" : [ ],
       "version" : 0,
-      "groups" : [ ]
+      "groups" : [ ],
+      "plannedExtras" : [ ]
     }
   }, {
     "state" : "envelope-archived",
@@ -8800,7 +8825,8 @@
           "weeks" : 0,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -8872,7 +8898,8 @@
           "amount" : "0.0000",
           "items" : [ ],
           "notCounted" : [ ],
-          "planExtra" : null
+          "planExtra" : null,
+          "plannedExtras" : [ ]
         },
         "goals" : {
           "amount" : "0.0000",
@@ -9077,7 +9104,8 @@
       "mixedCurrency" : false,
       "currencies" : [ ],
       "version" : 0,
-      "groups" : [ ]
+      "groups" : [ ],
+      "plannedExtras" : [ ]
     }
   }, {
     "state" : "envelope-unarchived",
@@ -9820,7 +9848,8 @@
           "weeks" : 0,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -9888,7 +9917,8 @@
           "amount" : "0.0000",
           "items" : [ ],
           "notCounted" : [ ],
-          "planExtra" : null
+          "planExtra" : null,
+          "plannedExtras" : [ ]
         },
         "goals" : {
           "amount" : "0.0000",
@@ -10074,7 +10104,8 @@
       "mixedCurrency" : false,
       "currencies" : [ ],
       "version" : 0,
-      "groups" : [ ]
+      "groups" : [ ],
+      "plannedExtras" : [ ]
     }
   }, {
     "state" : "envelope-deleted",
@@ -10788,7 +10819,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "NEXT_WEEK",
         "answered" : true,
@@ -10831,7 +10863,8 @@
           "weeks" : 0,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -10899,7 +10932,8 @@
           "amount" : "0.0000",
           "items" : [ ],
           "notCounted" : [ ],
-          "planExtra" : null
+          "planExtra" : null,
+          "plannedExtras" : [ ]
         },
         "goals" : {
           "amount" : "0.0000",
@@ -11085,7 +11119,8 @@
       "mixedCurrency" : false,
       "currencies" : [ ],
       "version" : 0,
-      "groups" : [ ]
+      "groups" : [ ],
+      "plannedExtras" : [ ]
     }
   }, {
     "state" : "money-flow",
@@ -11827,7 +11862,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "NEXT_WEEK",
         "answered" : true,
@@ -11870,7 +11906,8 @@
           "weeks" : 0,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -11938,7 +11975,8 @@
           "amount" : "0.0000",
           "items" : [ ],
           "notCounted" : [ ],
-          "planExtra" : null
+          "planExtra" : null,
+          "plannedExtras" : [ ]
         },
         "goals" : {
           "amount" : "0.0000",
@@ -12124,7 +12162,8 @@
       "mixedCurrency" : false,
       "currencies" : [ ],
       "version" : 0,
-      "groups" : [ ]
+      "groups" : [ ],
+      "plannedExtras" : [ ]
     }
   }, {
     "state" : "paid-with",
@@ -12968,7 +13007,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "NEXT_WEEK",
         "answered" : true,
@@ -13011,7 +13051,8 @@
           "weeks" : 0,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -13079,7 +13120,8 @@
           "amount" : "0.0000",
           "items" : [ ],
           "notCounted" : [ ],
-          "planExtra" : null
+          "planExtra" : null,
+          "plannedExtras" : [ ]
         },
         "goals" : {
           "amount" : "0.0000",
@@ -13265,7 +13307,8 @@
       "mixedCurrency" : false,
       "currencies" : [ ],
       "version" : 0,
-      "groups" : [ ]
+      "groups" : [ ],
+      "plannedExtras" : [ ]
     }
   }, {
     "state" : "put-in",
@@ -14142,7 +14185,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "NEXT_WEEK",
         "answered" : true,
@@ -14185,7 +14229,8 @@
           "weeks" : 0,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -14253,7 +14298,8 @@
           "amount" : "0.0000",
           "items" : [ ],
           "notCounted" : [ ],
-          "planExtra" : null
+          "planExtra" : null,
+          "plannedExtras" : [ ]
         },
         "goals" : {
           "amount" : "0.0000",
@@ -14439,7 +14485,8 @@
       "mixedCurrency" : false,
       "currencies" : [ ],
       "version" : 0,
-      "groups" : [ ]
+      "groups" : [ ],
+      "plannedExtras" : [ ]
     }
   }, {
     "state" : "recorded-in-envelope",
@@ -15266,7 +15313,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "NEXT_WEEK",
         "answered" : true,
@@ -15309,7 +15357,8 @@
           "weeks" : 0,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -15377,7 +15426,8 @@
           "amount" : "0.0000",
           "items" : [ ],
           "notCounted" : [ ],
-          "planExtra" : null
+          "planExtra" : null,
+          "plannedExtras" : [ ]
         },
         "goals" : {
           "amount" : "0.0000",
@@ -15563,7 +15613,8 @@
       "mixedCurrency" : false,
       "currencies" : [ ],
       "version" : 0,
-      "groups" : [ ]
+      "groups" : [ ],
+      "plannedExtras" : [ ]
     }
   }, {
     "state" : "repeating",
@@ -16423,7 +16474,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "NEXT_WEEK",
         "answered" : true,
@@ -16466,7 +16518,8 @@
           "weeks" : 0,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -16538,7 +16591,8 @@
           "amount" : "0.0000",
           "items" : [ ],
           "notCounted" : [ ],
-          "planExtra" : null
+          "planExtra" : null,
+          "plannedExtras" : [ ]
         },
         "goals" : {
           "amount" : "0.0000",
@@ -16743,7 +16797,8 @@
       "mixedCurrency" : false,
       "currencies" : [ ],
       "version" : 0,
-      "groups" : [ ]
+      "groups" : [ ],
+      "plannedExtras" : [ ]
     }
   }, {
     "state" : "repeat-added",
@@ -17714,7 +17769,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "NEXT_WEEK",
         "answered" : true,
@@ -17757,7 +17813,8 @@
           "weeks" : 0,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -17829,7 +17886,8 @@
           "amount" : "0.0000",
           "items" : [ ],
           "notCounted" : [ ],
-          "planExtra" : null
+          "planExtra" : null,
+          "plannedExtras" : [ ]
         },
         "goals" : {
           "amount" : "0.0000",
@@ -18034,7 +18092,8 @@
       "mixedCurrency" : false,
       "currencies" : [ ],
       "version" : 0,
-      "groups" : [ ]
+      "groups" : [ ],
+      "plannedExtras" : [ ]
     }
   }, {
     "state" : "repeat-stopped",

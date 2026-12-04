@@ -330,6 +330,27 @@ export const DEMO_PROBLEMS = {
     code: 'not-found',
     correlationId: 'demo0000000000000000000000000014',
   },
+  validationFailed: {
+    type: 'https://budgetowl.app/errors/validation-failed',
+    title: 'Validation failed',
+    status: 400,
+    code: 'validation-failed',
+    correlationId: 'demo0000000000000000000000000015',
+  },
+  termsFirstRowRequired: {
+    type: 'https://budgetowl.app/errors/terms-first-row-required',
+    title: 'The first terms have always applied and stay',
+    status: 409,
+    code: 'terms-first-row-required',
+    correlationId: 'demo0000000000000000000000000016',
+  },
+  debtPaidOff: {
+    type: 'https://budgetowl.app/errors/debt-paid-off',
+    title: 'This debt is paid off',
+    status: 409,
+    code: 'debt-paid-off',
+    correlationId: 'demo0000000000000000000000000017',
+  },
   invalidIssuerUri: {
     type: 'https://budgetowl.app/errors/validation-failed',
     title: 'Validation failed',

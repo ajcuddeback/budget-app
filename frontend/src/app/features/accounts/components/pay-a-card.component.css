@@ -1,0 +1,29 @@
+/* Every colour, space and radius is a design token (design/README.md). */
+
+.pay-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-sm);
+  min-inline-size: 0;
+}
+
+.choices {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-inline-size: 0;
+}
+
+.pay-figure {
+  margin: var(--space-2) 0 0;
+  font-weight: 700;
+}
+
+.pay-total {
+  margin: 0;
+  font-weight: 700;
+}

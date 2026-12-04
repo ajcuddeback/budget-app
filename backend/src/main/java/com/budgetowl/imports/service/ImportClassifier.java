@@ -7,8 +7,10 @@ import com.budgetowl.imports.domain.ReadRow;
 import com.budgetowl.imports.domain.RowIdentity;
 import com.budgetowl.imports.persistence.ImportLedgerRepository;
 import com.budgetowl.imports.persistence.ImportedRow;
+import com.budgetowl.imports.persistence.LedgerDetail;
 import com.budgetowl.imports.persistence.LedgerRow;
 import com.budgetowl.imports.service.Classified.Classification;
+import com.budgetowl.imports.service.Classified.LikelyMatch;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -47,9 +49,21 @@ public class ImportClassifier {
     private static final int CHUNK = 1000;
 
     private final ImportLedgerRepository ledger;
+    private final CardQuestions cardQuestions;
 
-    public ImportClassifier(ImportLedgerRepository ledger) {
+    public ImportClassifier(ImportLedgerRepository ledger, CardQuestions cardQuestions) {
         this.ledger = ledger;
+        this.cardQuestions = cardQuestions;
+    }
+
+    /**
+     * Which rows ask which card question (rule 13). An interface so the match of tier 2 can be
+     * tested without a ledger of accounts; {@link ImportCardMatcher} is the one implementation.
+     */
+    public interface CardQuestions {
+
+        Map<Integer, Classified.CardQuestion> ask(
+                UUID householdId, Account account, List<ReadRow> rows, Classification[] kinds);
     }
 
     /** The classification, the digest of it, and what the bank's identifiers were worth. */
@@ -73,6 +87,11 @@ public class ImportClassifier {
 
         Map<String, UUID> imported = existing(householdId, ids);
         Set<UUID> claimed = new HashSet<>(imported.values());
+        // A bank line a lump sum over several cards paid (#65) is as imported as a row is. It has
+        // no one row to resemble, so it claims nothing.
+        for (String paid : existingLumpSums(householdId, account.id(), ids)) {
+            imported.putIfAbsent(paid, null);
+        }
 
         Classification[] kinds = new Classification[rows.size()];
         UUID[] resembles = new UUID[rows.size()];
@@ -84,8 +103,9 @@ public class ImportClassifier {
                 case UNREADABLE -> kinds[index] = Classification.UNREADABLE;
                 case ZERO -> kinds[index] = Classification.ZERO;
                 case READY -> {
-                    UUID already = imported.get(ids.get(index));
-                    if (already != null) {
+                    String identity = ids.get(index);
+                    UUID already = identity == null ? null : imported.get(identity);
+                    if (identity != null && imported.containsKey(identity)) {
                         kinds[index] = Classification.DUPLICATE;
                         resembles[index] = already;
                     } else {
@@ -98,6 +118,9 @@ public class ImportClassifier {
 
         markSuspected(
                 householdId, account.id(), rows, fresh, claimed, kinds, resembles, resemblesDate);
+        LikelyMatch[] likely = likelyMatches(householdId, rows, kinds, resembles, resemblesDate);
+        Map<Integer, Classified.CardQuestion> asked =
+                cardQuestions.ask(householdId, account, rows, kinds);
 
         List<Classified> classified = new ArrayList<>(rows.size());
         List<PreviewDigest.Line> lines = new ArrayList<>(rows.size());
@@ -109,7 +132,9 @@ public class ImportClassifier {
                             kinds[index],
                             ids.get(index),
                             resembles[index],
-                            resemblesDate[index]));
+                            resemblesDate[index],
+                            likely[index],
+                            asked.get(index)));
             lines.add(
                     new PreviewDigest.Line(
                             row.record(),
@@ -118,7 +143,8 @@ public class ImportClassifier {
                             row.amount(),
                             row.payee(),
                             row.note(),
-                            ids.get(index)));
+                            ids.get(index),
+                            questionsDigest(likely[index], asked.get(index))));
         }
         String digest = PreviewDigest.of(account.id(), account.currency(), lines);
         return new Result(classified, digest, identities.reusedIdentifier());
@@ -143,6 +169,114 @@ public class ImportClassifier {
             }
         }
         return found;
+    }
+
+    /** The lump sums these bank lines already paid from this account. */
+    private Set<String> existingLumpSums(UUID householdId, UUID accountId, List<String> ids) {
+        List<String> wanted = ids.stream().filter(id -> id != null).distinct().toList();
+        Set<String> found = new HashSet<>();
+        for (int start = 0; start < wanted.size(); start += CHUNK) {
+            List<String> chunk = wanted.subList(start, Math.min(wanted.size(), start + CHUNK));
+            for (ImportedRow row : ledger.findImportedGroups(householdId, accountId, chunk)) {
+                found.add(row.externalId());
+            }
+        }
+        return found;
+    }
+
+    /**
+     * What "Same one?" asks about, for each suspected row: the recorded row, whether the bank's
+     * date may replace its date, and whether it already has a payee. Read in one query per thousand
+     * matches, after the match has chosen them.
+     */
+    private LikelyMatch[] likelyMatches(
+            UUID householdId,
+            List<ReadRow> rows,
+            Classification[] kinds,
+            UUID[] resembles,
+            LocalDate[] resemblesDate) {
+        LikelyMatch[] likely = new LikelyMatch[rows.size()];
+        List<UUID> matched = new ArrayList<>();
+        for (int index = 0; index < rows.size(); index++) {
+            if (kinds[index] == Classification.SUSPECTED) {
+                matched.add(resembles[index]);
+            }
+        }
+        if (matched.isEmpty()) {
+            return likely;
+        }
+        Map<UUID, LedgerDetail> details = new HashMap<>();
+        for (int start = 0; start < matched.size(); start += CHUNK) {
+            List<UUID> chunk = matched.subList(start, Math.min(matched.size(), start + CHUNK));
+            for (LedgerDetail detail : ledger.details(householdId, chunk)) {
+                details.put(detail.transactionId(), detail);
+            }
+        }
+        for (int index = 0; index < rows.size(); index++) {
+            if (kinds[index] != Classification.SUSPECTED) {
+                continue;
+            }
+            LedgerDetail detail = details.get(resembles[index]);
+            likely[index] =
+                    new LikelyMatch(
+                            resembles[index],
+                            resemblesDate[index],
+                            detail == null ? null : detail.payeeName(),
+                            ImportService.scaled(rows.get(index).amount()),
+                            new Classified.Adoptable(
+                                    detail == null || detail.dateAdoptable(),
+                                    detail == null
+                                            || (detail.payeeId() == null
+                                                    && detail.transferGroupId() == null)),
+                            detail == null || detail.sameOffered());
+        }
+        return likely;
+    }
+
+    /**
+     * What the two questions say, as the digest holds it (ADR-0037, rule 13): a row whose likely
+     * match, whose suggested card, or whose card's own row changed since the preview is refused.
+     */
+    static String questionsDigest(LikelyMatch likely, Classified.CardQuestion card) {
+        if (likely == null && card == null) {
+            return null;
+        }
+        StringBuilder text = new StringBuilder();
+        if (likely != null) {
+            text.append("L|")
+                    .append(likely.transactionId())
+                    .append('|')
+                    .append(likely.date())
+                    .append('|')
+                    .append(likely.adoptable().date())
+                    .append('|')
+                    .append(likely.adoptable().payee())
+                    .append('|')
+                    .append(likely.sameOffered())
+                    .append(';');
+        }
+        if (card != null) {
+            text.append("C|")
+                    .append(card.side())
+                    .append('|')
+                    .append(card.why())
+                    .append('|')
+                    .append(card.suggested());
+            appendPair(text, card.pairWith());
+            for (Classified.CardChoice choice : card.cards()) {
+                text.append('|').append(choice.accountId());
+                appendPair(text, choice.pairWith());
+            }
+        }
+        return text.toString();
+    }
+
+    private static void appendPair(StringBuilder text, Classified.PairWith pair) {
+        if (pair == null) {
+            text.append(":-");
+        } else {
+            text.append(':').append(pair.transactionId()).append('@').append(pair.date());
+        }
     }
 
     /** Tier 2, one to one, closest date first; ties broken by file order, then ledger order. */

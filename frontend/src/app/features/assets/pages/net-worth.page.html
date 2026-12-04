@@ -75,39 +75,78 @@
       </section>
     }
 
-    <section class="card" aria-labelledby="net-worth-trend-heading">
-      <h2 class="card-title" id="net-worth-trend-heading">{{ 'netWorth.trend.heading' | t }}</h2>
-      <p class="card-note">{{ 'netWorth.trend.body' | t }}</p>
-      @if (w.trend.length < 2) {
-        <p class="card-note">{{ 'netWorth.trend.notYet' | t }}</p>
-      } @else {
-        <app-line-chart
-          [series]="chart()"
-          [label]="'netWorth.trend.heading' | t"
-          chartId="net-worth-trend"
-        />
-        <table class="trend-table">
-          <caption class="visually-hidden">
-            {{
-              'netWorth.trend.heading' | t
-            }}
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col">{{ 'netWorth.trend.month' | t }}</th>
-              <th scope="col" class="num">{{ 'netWorth.trend.value' | t }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (point of w.trend; track point.month) {
-              <tr>
-                <td>{{ point.month | period }}</td>
-                <td class="num">{{ point.assets | money: w.currency }}</td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      }
-    </section>
+    @if (!historyUnsupported()) {
+      <section class="card" aria-labelledby="net-worth-trend-heading">
+        <h2 class="card-title" id="net-worth-trend-heading">
+          {{ 'netWorth.history.heading' | t }}
+        </h2>
+        <p class="card-note">{{ 'netWorth.history.body' | t }}</p>
+        <div
+          class="cluster ranges"
+          role="group"
+          [attr.aria-label]="'netWorth.history.range.label' | t"
+        >
+          @for (option of ranges; track option) {
+            <button
+              type="button"
+              class="btn btn-small"
+              [class.btn-primary]="option === range()"
+              [class.btn-secondary]="option !== range()"
+              [attr.aria-pressed]="option === range()"
+              (click)="chooseRange(option)"
+            >
+              {{ rangeName(option) | t }}
+            </button>
+          }
+        </div>
+        @if (historyFailure(); as problem) {
+          <app-error-alert [error]="problem" />
+          <div>
+            <button type="button" class="btn btn-secondary" (click)="history.reload()">
+              {{ 'common.retry' | t }}
+            </button>
+          </div>
+        } @else if (!history.hasValue()) {
+          <p role="status">{{ 'common.loading' | t }}</p>
+        } @else {
+          @let h = history.value();
+          @if (startsSaid(); as said) {
+            <p class="card-note">{{ said.key | t: said.params }}</p>
+          }
+          @if (historyEmpty()) {
+            <p class="card-note">{{ 'netWorth.history.empty' | t }}</p>
+          } @else {
+            <app-line-chart
+              [series]="chart()"
+              [label]="'netWorth.history.heading' | t"
+              chartId="net-worth-history"
+              scale="fit"
+              [yFormat]="yFormat"
+            />
+            <table class="trend-table">
+              <caption class="visually-hidden">
+                {{
+                  'netWorth.history.heading' | t
+                }}
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">{{ 'netWorth.history.month' | t }}</th>
+                  <th scope="col" class="num">{{ 'netWorth.history.value' | t }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (point of monthly(); track point.month) {
+                  <tr>
+                    <td>{{ point.month | period }}</td>
+                    <td class="num">{{ point.netWorth | money: h.currency }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+        }
+      </section>
+    }
   }
 </div>

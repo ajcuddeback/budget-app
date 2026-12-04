@@ -142,7 +142,7 @@ void main() {
       await tester.enterText(find.byType(TextField), '$testServerOrigin/join/fixture-invitation');
       await tapText(tester, 'Connect');
 
-      final disclosure = find.textContaining('can see everything you record');
+      final disclosure = find.textContaining('can see everything');
       final button = find.widgetWithText(FilledButton, 'Accept and join');
       expect(tester.getTopLeft(disclosure).dy, lessThan(tester.getTopLeft(button).dy));
       expect(
@@ -191,7 +191,7 @@ void main() {
       );
       await tapVisible(tester, find.widgetWithText(FilledButton, 'Accept and join'));
 
-      expect(find.textContaining('This invitation link cannot be used'), findsOneWidget);
+      expect(find.textContaining("This invitation can't be used"), findsOneWidget);
     });
   });
 
@@ -368,7 +368,7 @@ void main() {
       final (server, _) = await signedIn(tester, state: 'categorised');
 
       await tapText(tester, 'Move money');
-      expect(find.textContaining("isn't spending and isn't income"), findsOneWidget);
+      expect(find.textContaining("isn't spending or income"), findsOneWidget);
       expect(find.text('Category'), findsNothing);
       await tapVisible(tester, find.byType(DropdownButtonFormField<String>).first);
       await tapText(tester, 'Everyday Checking •4417 (USD)');
@@ -395,12 +395,12 @@ void main() {
       await tapVisible(tester, find.byType(DropdownButtonFormField<String>).at(1));
       await tapText(tester, 'Travel Card •8820 (USD)');
 
-      expect(find.textContaining('This is a card payment'), findsOneWidget);
-      expect(find.textContaining("isn't spending and isn't income"), findsNothing);
+      expect(find.textContaining('A card payment settles purchases'), findsOneWidget);
+      expect(find.textContaining("isn't spending or income"), findsNothing);
 
       await tapVisible(tester, find.byType(DropdownButtonFormField<String>).at(1));
       await tapText(tester, 'Emergency Fund (USD)');
-      expect(find.textContaining('This is a card payment'), findsNothing);
+      expect(find.textContaining('A card payment settles purchases'), findsNothing);
     });
 
     testWidgets('the same account twice is refused as it is chosen', (tester) async {
@@ -439,7 +439,7 @@ void main() {
       await tapVisible(tester, find.text('Transfer out').first);
       await tapText(tester, 'Edit');
       expect(find.byType(DropdownButtonFormField<String>), findsNothing);
-      expect(find.textContaining('delete it and make it again'), findsOneWidget);
+      expect(find.textContaining('delete and re-make it'), findsOneWidget);
       await tester.enterText(find.widgetWithText(TextFormField, 'Amount that left'), '250.00');
       await tapVisible(tester, find.widgetWithText(FilledButton, 'Save'));
 
@@ -456,7 +456,7 @@ void main() {
       await tapText(tester, 'Edit');
 
       expect(find.text('That works out at 1 USD = 0.925 EUR.'), findsOneWidget);
-      expect(find.textContaining("It isn't the rate your bank gave you"), findsOneWidget);
+      expect(find.textContaining("Not your bank's rate"), findsOneWidget);
     });
 
     testWidgets('deleting a transfer says both halves go, and deletes the pair', (tester) async {
@@ -476,7 +476,7 @@ void main() {
 
       await tapVisible(tester, find.text('Transfer out').at(1));
       await tapText(tester, 'Split into two rows');
-      expect(find.textContaining('come back with no category'), findsOneWidget);
+      expect(find.textContaining('lose category and payee'), findsOneWidget);
       await tapVisible(tester, find.widgetWithText(FilledButton, 'Split'));
 
       expect(server.state, 'split');
@@ -498,7 +498,7 @@ void main() {
         isNull,
         reason: 'nothing is chosen for the person',
       );
-      expect(find.textContaining('Both rows will lose their category and payee'), findsOneWidget);
+      expect(find.textContaining('Both rows lose category and payee'), findsOneWidget);
       await tapVisible(tester, find.textContaining(r'Emergency Fund · $500.00'));
       await tapVisible(tester, find.widgetWithText(FilledButton, 'Pair these two rows'));
 

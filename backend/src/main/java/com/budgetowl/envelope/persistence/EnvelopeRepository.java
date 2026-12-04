@@ -39,6 +39,18 @@ public interface EnvelopeRepository extends Repository<Envelope, UUID> {
 
     Optional<Envelope> findByIdAndHouseholdId(UUID id, UUID householdId);
 
+    /** The envelope, held for the rest of the transaction, so a version read now is still true. */
+    @org.springframework.data.jpa.repository.Lock(
+            jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("select e from Envelope e where e.id = :id and e.householdId = :householdId")
+    Optional<Envelope> findByIdAndHouseholdIdForUpdate(
+            @Param("id") UUID id, @Param("householdId") UUID householdId);
+
+    /** These envelopes, in any month, that belong to the household. Others' ids match nothing. */
+    @Query("select e from Envelope e where e.householdId = :householdId and e.id in :ids")
+    List<Envelope> findAllByHouseholdIdAndIdIn(
+            @Param("householdId") UUID householdId, @Param("ids") Collection<UUID> ids);
+
     /**
      * One household's envelopes for one month.
      *

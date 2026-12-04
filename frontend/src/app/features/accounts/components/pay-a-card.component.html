@@ -1,0 +1,183 @@
+<dialog appModal class="dialog" aria-labelledby="pay-a-card-title" (dismissed)="closed.emit()">
+  <form [formGroup]="form" (ngSubmit)="submit()" class="stack" novalidate>
+    <h2 class="dialog-title" id="pay-a-card-title">{{ 'cardPay.title' | t }}</h2>
+
+    <app-error-alert [error]="error()" />
+
+    <div formArrayName="rows" class="stack">
+      @for (view of views(); track view.index; let i = $index) {
+        <fieldset class="pay-row" [formGroupName]="i">
+          <legend class="field-label">
+            @if (many()) {
+              {{ 'cardPay.cardN' | t: { number: i + 1 } }}
+            } @else {
+              {{ 'cardPay.card' | t }}
+            }
+          </legend>
+
+          <div class="field">
+            <label [for]="'pay-a-card-card-' + i">{{ 'cardPay.card' | t }}</label>
+            <select
+              [id]="'pay-a-card-card-' + i"
+              class="input"
+              formControlName="accountId"
+              (change)="cardChosen(i)"
+            >
+              @for (option of view.options; track option.id) {
+                <option [value]="option.id">
+                  @if (option.lastFour) {
+                    {{
+                      'accounts.nameWithDigits' | t: { name: option.name, digits: option.lastFour }
+                    }}
+                  } @else {
+                    {{ option.name }}
+                  }
+                </option>
+              }
+            </select>
+            @if (view.card; as card) {
+              <p class="field-hint">
+                @if (view.canBalance) {
+                  {{ 'cardPay.owes' | t: { owed: (view.owed | money: card.currency) } }}
+                } @else {
+                  {{ 'cardPay.owesNothing' | t }}
+                }
+              </p>
+            }
+          </div>
+
+          @if (view.card; as card) {
+            <fieldset class="field choices">
+              <legend class="field-label">{{ 'cardPay.amount' | t }}</legend>
+              <div class="cluster">
+                @if (view.canBalance) {
+                  <label class="checkbox">
+                    <input
+                      type="radio"
+                      formControlName="choice"
+                      value="balance"
+                      (change)="choose(view, 'balance')"
+                    />
+                    {{ 'cardPay.balance' | t }}
+                  </label>
+                }
+                @if (view.minimum; as minimum) {
+                  <label class="checkbox">
+                    <input
+                      type="radio"
+                      formControlName="choice"
+                      value="minimum"
+                      (change)="choose(view, 'minimum')"
+                    />
+                    {{ 'cardPay.minimum' | t }}
+                  </label>
+                }
+                <label class="checkbox">
+                  <input
+                    type="radio"
+                    formControlName="choice"
+                    value="other"
+                    (change)="choose(view, 'other')"
+                  />
+                  {{ 'cardPay.other' | t }}
+                </label>
+              </div>
+
+              @if (view.choice === 'other') {
+                <!-- type="text" with inputmode="decimal": a number input hands back a double (ADR-0006). -->
+                <label class="visually-hidden" [for]="'pay-a-card-amount-' + i">{{
+                  'cardPay.otherAmount' | t
+                }}</label>
+                <input
+                  [id]="'pay-a-card-amount-' + i"
+                  class="input"
+                  type="text"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  spellcheck="false"
+                  dir="ltr"
+                  formControlName="amount"
+                  [attr.aria-describedby]="'pay-a-card-amount-error-' + i"
+                  [attr.aria-invalid]="amountInvalid(i) ? 'true' : null"
+                />
+                <app-field-error
+                  [control]="amountControl(i)"
+                  [errorId]="'pay-a-card-amount-error-' + i"
+                />
+              } @else if (view.amount) {
+                <p class="amount pay-figure" aria-live="polite">
+                  {{ view.amount | money: card.currency }}
+                </p>
+              }
+            </fieldset>
+          }
+
+          @if (many()) {
+            <div>
+              <button type="button" class="btn btn-secondary btn-small" (click)="removeCard(i)">
+                {{ 'cardPay.remove' | t }}
+                <span class="visually-hidden">{{ view.card?.name }}</span>
+              </button>
+            </div>
+          }
+        </fieldset>
+      }
+    </div>
+
+    @if (canAdd()) {
+      <div>
+        <button type="button" class="btn btn-secondary btn-small" (click)="addCard()">
+          {{ 'cardPay.addAnother' | t }}
+        </button>
+      </div>
+    }
+
+    <div class="field">
+      <label for="pay-a-card-from">{{ 'cardPay.from' | t }}</label>
+      <select
+        id="pay-a-card-from"
+        class="input"
+        formControlName="fromAccountId"
+        aria-describedby="pay-a-card-from-hint pay-a-card-from-error"
+      >
+        <option value="" disabled>{{ 'card.chooseAccount' | t }}</option>
+        @for (account of sources(); track account.id) {
+          <option [value]="account.id">{{ account.name }}</option>
+        }
+      </select>
+      <p class="field-hint" id="pay-a-card-from-hint">{{ 'cardPay.fromHint' | t }}</p>
+      <app-field-error [control]="form.controls.fromAccountId" errorId="pay-a-card-from-error" />
+    </div>
+
+    <div class="field">
+      <label for="pay-a-card-date">{{ 'card.payDate' | t }}</label>
+      <input
+        id="pay-a-card-date"
+        class="input"
+        type="date"
+        formControlName="date"
+        aria-describedby="pay-a-card-date-error"
+      />
+      <app-field-error [control]="form.controls.date" errorId="pay-a-card-date-error" />
+    </div>
+
+    @if (many()) {
+      <p class="pay-total" aria-live="polite">
+        @if (total(); as sum) {
+          {{ 'cardPay.total' | t: { total: (sum | money: currency()) } }}
+        } @else {
+          {{ 'cardPay.totalPending' | t }}
+        }
+      </p>
+    }
+
+    <div class="cluster dialog-actions">
+      <button type="submit" class="btn btn-primary" [disabled]="busy()">
+        {{ (busy() ? 'common.saving' : 'cardPay.save') | t }}
+      </button>
+      <button type="button" class="btn btn-secondary" [disabled]="busy()" (click)="closed.emit()">
+        {{ 'common.cancel' | t }}
+      </button>
+    </div>
+  </form>
+</dialog>

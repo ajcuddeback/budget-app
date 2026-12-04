@@ -242,10 +242,16 @@ public final class IncomeRequests {
      *
      * @param receivedAmount what arrived; absent means the plan figure
      * @param transactionId the deposit it arrived as, optionally
+     * @param recordDeposit optional (#87). {@code true} records the deposit in the source's own
+     *     account in the same save; {@code false} removes one this paycheck recorded; absent leaves
+     *     things as an older client expects (a recorded deposit follows the amount, nothing new is
+     *     written). Never together with {@code transactionId}. The account is never sent: it is the
+     *     source's.
      */
     public record ReceivePaycheckRequest(
             @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String receivedAmount,
-            UUID transactionId) {
+            UUID transactionId,
+            Boolean recordDeposit) {
 
         /** Redacted — see the class Javadoc. */
         @Override

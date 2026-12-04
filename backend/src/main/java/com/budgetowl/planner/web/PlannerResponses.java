@@ -1,0 +1,202 @@
+package com.budgetowl.planner.web;
+
+import com.budgetowl.common.Money;
+import com.budgetowl.planner.service.ApplyService;
+import com.budgetowl.planner.service.ChangeView;
+import com.budgetowl.planner.service.Comparison;
+import com.budgetowl.planner.service.ScenarioView;
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.List;
+import java.util.UUID;
+import tools.jackson.databind.JsonNode;
+
+/** The planner's response bodies. Amounts are strings (ADR-0006); no entity crosses this edge. */
+public final class PlannerResponses {
+
+    private PlannerResponses() {}
+
+    /**
+     * @param createdBy the member who made it, or null once they have been removed
+     * @param needsLookCount how many changes are not applying cleanly: the real item changed since,
+     *     is gone, or the payload no longer reads
+     * @param changes in the order made; empty in a list
+     */
+    public record ScenarioResponse(
+            UUID id,
+            String name,
+            UUID createdBy,
+            int changeCount,
+            int needsLookCount,
+            Instant createdAt,
+            Instant updatedAt,
+            long version,
+            List<ChangeResponse> changes) {
+
+        static ScenarioResponse of(ScenarioView view) {
+            return new ScenarioResponse(
+                    view.id(),
+                    view.name(),
+                    view.createdBy(),
+                    view.changeCount(),
+                    view.needsLookCount(),
+                    view.createdAt(),
+                    view.updatedAt(),
+                    view.version(),
+                    view.changes().stream().map(ChangeResponse::of).toList());
+        }
+
+        @Override
+        public String toString() {
+            return "ScenarioResponse[id=" + id + "]";
+        }
+    }
+
+    /**
+     * @param status {@code APPLIES}, {@code TARGET_CHANGED}, {@code TARGET_GONE} or {@code
+     *     UNREADABLE}
+     * @param payload what the change sets; amounts are strings
+     */
+    public record ChangeResponse(
+            UUID id,
+            int seq,
+            String kind,
+            String targetType,
+            UUID targetId,
+            String targetName,
+            String status,
+            JsonNode payload,
+            Instant createdAt) {
+
+        static ChangeResponse of(ChangeView view) {
+            return new ChangeResponse(
+                    view.id(),
+                    view.seq(),
+                    view.kind().name(),
+                    view.targetType().name(),
+                    view.targetId(),
+                    view.targetName(),
+                    view.status().name(),
+                    view.payload(),
+                    view.createdAt());
+        }
+
+        @Override
+        public String toString() {
+            return "ChangeResponse[id=" + id + "]";
+        }
+    }
+
+    /**
+     * @param targetId the real item the change made or changed; null for the debt plan
+     * @param scenario the scenario now, without the change
+     */
+    public record AppliedResponse(
+            String kind, String targetType, UUID targetId, ScenarioResponse scenario) {
+
+        static AppliedResponse of(ApplyService.Applied applied, ScenarioView scenario) {
+            return new AppliedResponse(
+                    applied.kind().name(),
+                    applied.targetType().name(),
+                    applied.targetId(),
+                    ScenarioResponse.of(scenario));
+        }
+    }
+
+    /** One month, real beside scenario, with scenario less real worked out on the server. */
+    public record ComparisonResponse(
+            String month,
+            String currency,
+            FiguresResponse real,
+            FiguresResponse scenario,
+            FiguresResponse difference,
+            List<LineResponse> bills,
+            List<LineResponse> income,
+            List<LineResponse> envelopes,
+            PlanLineResponse debtPlanExtra,
+            List<ChangeResponse> changes,
+            NoteResponse note) {
+
+        public static ComparisonResponse of(Comparison comparison) {
+            return new ComparisonResponse(
+                    comparison.month().toString(),
+                    comparison.currency().getCurrencyCode(),
+                    FiguresResponse.of(comparison.real()),
+                    FiguresResponse.of(comparison.scenario()),
+                    FiguresResponse.of(comparison.difference()),
+                    comparison.bills().stream().map(LineResponse::of).toList(),
+                    comparison.income().stream().map(LineResponse::of).toList(),
+                    comparison.envelopes().stream().map(LineResponse::of).toList(),
+                    PlanLineResponse.of(comparison.debtPlanExtra()),
+                    comparison.changes().stream().map(ChangeResponse::of).toList(),
+                    comparison.note() == null
+                            ? null
+                            : new NoteResponse(
+                                    comparison.note().code(), comparison.note().message()));
+        }
+
+        @Override
+        public String toString() {
+            return "ComparisonResponse[month=" + month + "]";
+        }
+    }
+
+    public record FiguresResponse(
+            BigDecimal income,
+            BigDecimal billsExcludingDebts,
+            BigDecimal envelopesAllocated,
+            BigDecimal debtPayments,
+            BigDecimal goalsSetAside,
+            BigDecimal committed,
+            BigDecimal left) {
+
+        static FiguresResponse of(Comparison.Figures figures) {
+            return new FiguresResponse(
+                    figures.income().amount(),
+                    figures.billsExcludingDebts().amount(),
+                    figures.envelopesAllocated().amount(),
+                    figures.debtPayments().amount(),
+                    figures.goalsSetAside().amount(),
+                    figures.committed().amount(),
+                    figures.left().amount());
+        }
+    }
+
+    /**
+     * @param mark {@code ADDED}, {@code EDITED}, {@code REMOVED}, {@code STALE}, or null
+     */
+    public record LineResponse(
+            UUID id, String name, BigDecimal real, BigDecimal scenario, String mark) {
+
+        static LineResponse of(Comparison.Line line) {
+            return new LineResponse(
+                    line.id(),
+                    line.name(),
+                    amount(line.real()),
+                    amount(line.scenario()),
+                    line.mark() == null ? null : line.mark().name());
+        }
+
+        @Override
+        public String toString() {
+            return "LineResponse[id=" + id + "]";
+        }
+    }
+
+    public record PlanLineResponse(BigDecimal real, BigDecimal scenario, String mark) {
+
+        static PlanLineResponse of(Comparison.PlanLine line) {
+            return new PlanLineResponse(
+                    amount(line.real()),
+                    amount(line.scenario()),
+                    line.mark() == null ? null : line.mark().name());
+        }
+    }
+
+    /** A code the client words (ADR-0023), with an English fallback for logs. */
+    public record NoteResponse(String code, String message) {}
+
+    private static BigDecimal amount(Money money) {
+        return money == null ? null : money.amount();
+    }
+}

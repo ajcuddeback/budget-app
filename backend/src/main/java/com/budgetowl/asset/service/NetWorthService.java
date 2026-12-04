@@ -11,8 +11,6 @@ import com.budgetowl.asset.persistence.AssetValueRepository;
 import com.budgetowl.asset.service.AssetValuer.Valued;
 import com.budgetowl.asset.service.AssetViews.KindTotal;
 import com.budgetowl.asset.service.AssetViews.NetWorthView;
-import com.budgetowl.asset.service.AssetViews.NotInTotal;
-import com.budgetowl.asset.service.AssetViews.Part;
 import com.budgetowl.asset.service.AssetViews.TrendPoint;
 import com.budgetowl.common.Money;
 import com.budgetowl.common.web.PageResponse;
@@ -31,10 +29,8 @@ import java.util.ArrayList;
 import java.util.Currency;
 import java.util.EnumMap;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -95,70 +91,78 @@ public class NetWorthService {
     /** A {@code VIEWER} may read it, as everything. */
     @Transactional(readOnly = true)
     public NetWorthView netWorth(UUID actorId) {
+        Today today = today(actorId);
+        NetWorthRules.Counted counted = today.counted();
+        List<KindTotal> kinds = new ArrayList<>();
+        for (Map.Entry<AssetKind, Money> kind : counted.assetsByKind().entrySet()) {
+            kinds.add(
+                    new KindTotal(
+                            kind.getKey(),
+                            kind.getValue(),
+                            counted.assetCountByKind().get(kind.getKey())));
+        }
+        return new NetWorthView(
+                counted.base().getCurrencyCode(),
+                counted.netWorth(),
+                counted.assets(),
+                counted.accounts(),
+                counted.debts(),
+                kinds,
+                counted.notInTotal(),
+                trend(today.householdId(), counted.base(), today.owned()),
+                today.owned().size());
+    }
+
+    /**
+     * Today's figures and their breakdown by type, without the trend: the live point the net worth
+     * history appends to its cached days, so the line always ends where Home says it does.
+     */
+    @Transactional(readOnly = true)
+    public NetWorthRules.Counted current(UUID actorId) {
+        return today(actorId).counted();
+    }
+
+    private record Today(UUID householdId, List<Asset> owned, NetWorthRules.Counted counted) {}
+
+    private Today today(UUID actorId) {
         Household household = memberships.requireMembership(actorId).household();
         Currency base = household.baseCurrency();
-        List<NotInTotal> notInTotal = new ArrayList<>();
 
         List<Asset> owned = assets.findAllForHousehold(household.id());
         Map<UUID, Valued> valued = valuer.valueAll(household.id(), owned);
-        Money assetTotal = Money.zero(base);
-        Map<AssetKind, Money> byKind = new EnumMap<>(AssetKind.class);
-        Map<AssetKind, Integer> countByKind = new EnumMap<>(AssetKind.class);
+        List<NetWorthRules.AssetItem> assetItems = new ArrayList<>();
         for (Asset asset : owned) {
-            Money value = valued.get(asset.id()).value();
-            if (value == null) {
-                continue;
-            }
-            if (!value.currency().equals(base)) {
-                notInTotal.add(new NotInTotal(Part.ASSET, asset.id(), asset.name(), value));
-                continue;
-            }
-            assetTotal = assetTotal.plus(value);
-            byKind.merge(asset.kind(), value, Money::plus);
-            countByKind.merge(asset.kind(), 1, Integer::sum);
+            assetItems.add(
+                    new NetWorthRules.AssetItem(
+                            asset.id(),
+                            asset.name(),
+                            asset.kind(),
+                            valued.get(asset.id()).value()));
         }
 
-        Money accountTotal = Money.zero(base);
-        Set<UUID> openAccounts = new HashSet<>();
+        List<NetWorthRules.AccountItem> accountItems = new ArrayList<>();
         for (AccountView account : openAccounts(actorId)) {
-            openAccounts.add(account.id());
-            if (!account.balance().currency().equals(base)) {
-                notInTotal.add(
-                        new NotInTotal(
-                                Part.ACCOUNT, account.id(), account.name(), account.balance()));
-                continue;
-            }
-            accountTotal = accountTotal.plus(account.balance());
+            accountItems.add(
+                    new NetWorthRules.AccountItem(
+                            account.id(), account.name(), account.type(), account.balance()));
         }
 
-        Money debtTotal = Money.zero(base);
+        List<NetWorthRules.DebtItem> debtItems = new ArrayList<>();
         for (DebtFacts facts : debtBalances.factsFor(household.id(), false)) {
             Debt debt = facts.debt();
-            if (debt.isPaidOff() || debt.accountId().map(openAccounts::contains).orElse(false)) {
-                continue;
-            }
-            if (!facts.balance().currency().equals(base)) {
-                notInTotal.add(new NotInTotal(Part.DEBT, debt.id(), debt.name(), facts.balance()));
-                continue;
-            }
-            debtTotal = debtTotal.plus(facts.balance());
+            debtItems.add(
+                    new NetWorthRules.DebtItem(
+                            debt.id(),
+                            debt.name(),
+                            debt.type(),
+                            debt.accountId().orElse(null),
+                            debt.isPaidOff(),
+                            facts.balance()));
         }
-
-        List<KindTotal> kinds = new ArrayList<>();
-        for (Map.Entry<AssetKind, Money> kind : byKind.entrySet()) {
-            kinds.add(
-                    new KindTotal(kind.getKey(), kind.getValue(), countByKind.get(kind.getKey())));
-        }
-        return new NetWorthView(
-                base.getCurrencyCode(),
-                assetTotal.plus(accountTotal).minus(debtTotal),
-                assetTotal,
-                accountTotal,
-                debtTotal,
-                kinds,
-                notInTotal,
-                trend(household.id(), base, owned),
-                owned.size());
+        return new Today(
+                household.id(),
+                owned,
+                NetWorthRules.count(base, assetItems, accountItems, debtItems));
     }
 
     /** Every open account, a page of the largest size at a time. */
@@ -204,7 +208,7 @@ public class NetWorthService {
             Money total = Money.zero(base);
             boolean any = false;
             for (Asset asset : counted) {
-                Money value = valueOn(asset, asOf, manual, spot);
+                Money value = AssetValuer.valueOn(asset, asOf, manual, spot);
                 if (value != null) {
                     total = total.plus(value);
                     any = true;
@@ -215,28 +219,5 @@ public class NetWorthService {
             }
         }
         return List.copyOf(points);
-    }
-
-    private static Money valueOn(
-            Asset asset,
-            LocalDate day,
-            Map<UUID, List<AssetValue>> manual,
-            Map<Metal, List<MetalPrice>> spot) {
-        if (asset.isLivePriced()) {
-            MetalPrice latest = null;
-            for (MetalPrice row : spot.getOrDefault(asset.metal().orElseThrow(), List.of())) {
-                if (!row.day().isAfter(day)) {
-                    latest = row;
-                }
-            }
-            return latest == null ? null : asset.valueAt(latest.price());
-        }
-        AssetValue latest = null;
-        for (AssetValue row : manual.getOrDefault(asset.id(), List.of())) {
-            if (!row.valueAsOf().isAfter(day)) {
-                latest = row;
-            }
-        }
-        return latest == null ? null : Money.of(latest.value(), asset.currency());
     }
 }

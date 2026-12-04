@@ -78,6 +78,45 @@ public interface DebtPaymentRepository extends Repository<DebtPayment, UUID> {
 
     long countByHouseholdIdAndDebtId(UUID householdId, UUID debtId);
 
+    /** The debt a card payment logged a payment for, if it did: the key for its undo. */
+    @Query(
+            """
+            select p.debtId from DebtPayment p
+            where p.householdId = :householdId
+              and p.cardPaymentTransferGroupId = :transferGroupId
+            """)
+    Optional<UUID> findDebtIdLoggedByCardPayment(
+            @Param("householdId") UUID householdId, @Param("transferGroupId") UUID transferGroupId);
+
+    /**
+     * Deletes the payment a card payment logged. A statement rather than a loaded entity, so it
+     * runs now, before the transfer's own rows go, and is no failure when the trigger got there
+     * first.
+     */
+    @org.springframework.data.jpa.repository.Modifying(flushAutomatically = true)
+    @Query(
+            """
+            delete from DebtPayment p
+            where p.householdId = :householdId
+              and p.debtId = :debtId
+              and p.cardPaymentTransferGroupId = :transferGroupId
+            """)
+    int deleteLoggedByCardPayment(
+            @Param("householdId") UUID householdId,
+            @Param("debtId") UUID debtId,
+            @Param("transferGroupId") UUID transferGroupId);
+
+    /** The payments a card payment logged, with the card they were paid from, for the history. */
+    @Query(
+            """
+            select p from DebtPayment p
+            where p.householdId = :householdId
+              and p.cardPaymentTransferGroupId in :transferGroupIds
+            """)
+    List<DebtPayment> findLoggedByCardPayments(
+            @Param("householdId") UUID householdId,
+            @Param("transferGroupIds") java.util.Collection<UUID> transferGroupIds);
+
     /**
      * Rolls every anchor in the household forward in <b>one</b> query, rather than one query per
      * debt on the two screens that list them all.
@@ -198,6 +237,21 @@ public interface DebtPaymentRepository extends Repository<DebtPayment, UUID> {
             @Param("from") java.time.LocalDate from,
             @Param("to") java.time.LocalDate to);
 
+    /**
+     * Every payment of every debt in the household, oldest first: what the net worth history reads
+     * once to evaluate each debt on each day. Bounded by {@code
+     * DebtService.MAXIMUM_PAYMENTS_PER_DEBT} per debt.
+     */
+    @Query(
+            """
+            select new com.budgetowl.debt.persistence.PaymentFact(
+                       p.id, p.debtId, p.paidDate, p.amount, p.interest, p.principal, p.provenance)
+            from DebtPayment p
+            where p.householdId = :householdId
+            order by p.paidDate asc, p.createdAt asc, p.id asc
+            """)
+    List<PaymentFact> paymentFacts(@Param("householdId") UUID householdId);
+
     /** When each debt was last paid, and how many times, for every debt at once. */
     @Query(
             """
@@ -227,4 +281,80 @@ public interface DebtPaymentRepository extends Repository<DebtPayment, UUID> {
             @Param("householdId") UUID householdId,
             @Param("transactionId") UUID transactionId,
             @Param("exceptPaymentId") UUID exceptPaymentId);
+
+    /**
+     * Whether a debt payment recorded this transaction (#88). One plan item per recorded
+     * transaction: deleting the payment deletes it, so nothing else may be attached to it.
+     */
+    @Query(
+            """
+            select count(p) > 0 from DebtPayment p
+            where p.householdId = :householdId
+              and p.transactionId = :transactionId
+              and p.recordedTransaction = true
+            """)
+    boolean existsRecordedBy(
+            @Param("householdId") UUID householdId, @Param("transactionId") UUID transactionId);
+
+    /**
+     * How much of each planned extra has been paid: the parts of the payments linked to it, for
+     * every planned extra of the household at once (ADR-0057).
+     */
+    @Query(
+            """
+            select new com.budgetowl.debt.persistence.PlannedExtraPaid(
+                       p.plannedExtraId, sum(p.plannedExtraPart))
+            from DebtPayment p
+            where p.householdId = :householdId
+              and p.plannedExtraId is not null
+            group by p.plannedExtraId
+            """)
+    List<PlannedExtraPaid> plannedExtraPaid(@Param("householdId") UUID householdId);
+
+    /**
+     * What the other payments linked to one planned extra already carry: the sum a new link is
+     * checked against, taken while the planned extra's row is locked. Null for none.
+     */
+    @Query(
+            """
+            select sum(p.plannedExtraPart) from DebtPayment p
+            where p.householdId = :householdId
+              and p.plannedExtraId = :plannedExtraId
+              and p.id <> :exceptPaymentId
+            """)
+    java.math.BigDecimal plannedExtraPaidExcept(
+            @Param("householdId") UUID householdId,
+            @Param("plannedExtraId") UUID plannedExtraId,
+            @Param("exceptPaymentId") UUID exceptPaymentId);
+
+    /** How many payments are linked to a planned extra: a row with any cannot move or retarget. */
+    @Query(
+            """
+            select count(p) from DebtPayment p
+            where p.householdId = :householdId
+              and p.plannedExtraId = :plannedExtraId
+            """)
+    long countLinkedToPlannedExtra(
+            @Param("householdId") UUID householdId, @Param("plannedExtraId") UUID plannedExtraId);
+
+    /**
+     * What payments dated in a range carry of planned extras, per debt: the current month's already
+     * paid, which the projection takes out of what the plan treats as spent from the regular month,
+     * because the planned extra accounts for it (ADR-0057).
+     */
+    @Query(
+            """
+            select new com.budgetowl.debt.persistence.DebtPlannedPart(
+                       p.debtId, sum(p.plannedExtraPart))
+            from DebtPayment p
+            where p.householdId = :householdId
+              and p.plannedExtraId is not null
+              and p.paidDate >= :from
+              and p.paidDate <= :to
+            group by p.debtId
+            """)
+    List<DebtPlannedPart> plannedPartsByDebt(
+            @Param("householdId") UUID householdId,
+            @Param("from") java.time.LocalDate from,
+            @Param("to") java.time.LocalDate to);
 }

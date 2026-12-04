@@ -121,6 +121,13 @@ Amounts arrive from the API as **strings** (ADR-0006). Do not `parseFloat` them.
 - **Never** `[innerHTML]` with user content, and never `bypassSecurityTrust*`. Angular escapes
   by default — keep it that way.
 
+## Copy
+
+Hints are one short sentence; no string over 90 characters. A longer explanation of how a figure
+is worked out goes under a key ending in `.help` and is shown with `<app-help-toggle key="…">`
+(`shared/components/help-toggle.component.ts`). The rules are in `design/README.md`, "Copy", and
+`tools/copy-check.sh` enforces the length.
+
 ## Accessibility
 
 Not optional. Semantic elements, labels tied to inputs, keyboard reachability, visible focus,

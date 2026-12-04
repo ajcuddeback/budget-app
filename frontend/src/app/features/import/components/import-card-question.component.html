@@ -1,0 +1,176 @@
+@let r = row();
+@let q = question();
+
+@if (isBank()) {
+  <fieldset class="choice-group" [attr.data-testid]="'card-question-' + r.row">
+    <legend class="field-label">
+      {{
+        'import.card.legend'
+          | t: { amount: (shown() | money: currency()), date: (r.date | dateOnly) }
+      }}
+    </legend>
+    @if (r.payeeName) {
+      <p class="field-hint">
+        <bdi dir="auto">{{ r.payeeName }}</bdi>
+      </p>
+    }
+    <div class="choices stacked">
+      @for (card of q.cards; track card.accountId) {
+        <label class="choice">
+          <input
+            type="radio"
+            [name]="'card-' + r.row"
+            [checked]="selected() === 'card:' + card.accountId"
+            (change)="pickCard(card)"
+          />
+          <span>
+            {{
+              card.lastFour
+                ? ('accounts.nameWithDigits' | t: { name: card.name, digits: card.lastFour })
+                : card.name
+            }}
+            @if (q.suggested === card.accountId) {
+              <span class="suggested">· {{ 'import.card.suggested' | t }}</span>
+            }
+          </span>
+        </label>
+      }
+      @if (canSplit()) {
+        <label class="choice">
+          <input
+            type="radio"
+            [name]="'card-' + r.row"
+            [checked]="selected() === 'split'"
+            (change)="pickSplit()"
+          />
+          <span>{{ 'import.card.split' | t }}</span>
+        </label>
+      }
+      <label class="choice">
+        <input
+          type="radio"
+          [name]="'card-' + r.row"
+          [checked]="selected() === 'not'"
+          (change)="pickNot()"
+        />
+        <span>{{ 'import.card.notCard' | t }}</span>
+      </label>
+    </div>
+
+    @if (pairing(); as pair) {
+      <label class="choice">
+        <input type="checkbox" [checked]="pair.yes" (change)="setPair(!pair.yes)" />
+        <span>
+          {{
+            'import.card.pairWith' | t: { date: (pair.with.date | dateOnly), card: pair.card.name }
+          }}
+        </span>
+      </label>
+    }
+
+    @if (selected() === 'split') {
+      <div class="parts">
+        @for (part of parts(); track $index) {
+          <div class="part">
+            <div class="field part-card">
+              <label [for]="'part-card-' + r.row + '-' + $index">{{
+                'import.card.partCard' | t: { n: $index + 1 }
+              }}</label>
+              <select
+                class="input"
+                [id]="'part-card-' + r.row + '-' + $index"
+                (change)="setPartCard($index, $any($event.target).value)"
+              >
+                @for (card of optionsFor($index); track card.accountId) {
+                  <option
+                    [value]="card.accountId"
+                    [selected]="card.accountId === part.cardAccountId"
+                  >
+                    {{ card.name }}
+                  </option>
+                }
+              </select>
+            </div>
+            <div class="field">
+              <label [for]="'part-amount-' + r.row + '-' + $index">{{
+                'import.card.partAmount' | t: { n: $index + 1 }
+              }}</label>
+              <input
+                class="input"
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
+                [id]="'part-amount-' + r.row + '-' + $index"
+                [value]="part.amount"
+                (input)="setPartAmount($index, $any($event.target).value)"
+              />
+            </div>
+            @if (parts().length > minParts) {
+              <button
+                type="button"
+                class="btn btn-secondary btn-small"
+                (click)="removePart($index)"
+              >
+                {{ 'import.card.removePart' | t }}
+                <span class="visually-hidden">{{ $index + 1 }}</span>
+              </button>
+            }
+          </div>
+        }
+        @if (canAddPart()) {
+          <div>
+            <button type="button" class="btn btn-secondary btn-small" (click)="addPart()">
+              {{ 'import.card.addPart' | t }}
+            </button>
+          </div>
+        }
+        <p class="remaining" role="status" aria-live="polite" [class.is-short]="!summary().exact">
+          @if (summary().remaining; as left) {
+            @if (summary().exact) {
+              {{ 'import.card.addsUp' | t }}
+            } @else {
+              {{ 'import.card.remaining' | t: { amount: (left | money: currency()) } }}
+            }
+          }
+        </p>
+      </div>
+    }
+  </fieldset>
+} @else if (q.pairWith; as other) {
+  <fieldset class="choice-group" [attr.data-testid]="'card-question-' + r.row">
+    <legend class="field-label">
+      {{
+        'import.card.pairLegend'
+          | t
+            : {
+                account: other.accountName ?? '',
+                date: (other.date | dateOnly),
+              }
+      }}
+    </legend>
+    <p class="field-hint">
+      <span class="nowrap">{{ r.date | dateOnly }}</span> ·
+      <span class="amount nowrap">{{ r.amount | money: currency() }}</span>
+    </p>
+    <div class="choices">
+      <label class="choice">
+        <input
+          type="radio"
+          [name]="'card-' + r.row"
+          [checked]="sideIsYes()"
+          (change)="pairYes(true)"
+        />
+        <span>{{ 'import.card.pairYes' | t }}</span>
+      </label>
+      <label class="choice">
+        <input
+          type="radio"
+          [name]="'card-' + r.row"
+          [checked]="!sideIsYes()"
+          (change)="pairYes(false)"
+        />
+        <span>{{ 'import.card.pairNo' | t }}</span>
+      </label>
+    </div>
+  </fieldset>
+}

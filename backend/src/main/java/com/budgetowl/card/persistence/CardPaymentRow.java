@@ -14,7 +14,8 @@ public record CardPaymentRow(
         LocalDate date,
         BigDecimal amount,
         UUID fromAccountId,
-        Long itemsPaid) {
+        Long itemsPaid,
+        UUID groupId) {
 
     @Override
     public String toString() {

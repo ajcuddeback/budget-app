@@ -110,6 +110,7 @@ public class TransactionService {
     private final BillOccurrenceRepository billOccurrences;
     private final CardItemPaymentRepository cardItems;
     private final GoalContributionRepository goalContributions;
+    private final SettledTransactionGuard settledGuard;
 
     public TransactionService(
             TransactionRepository transactions,
@@ -122,7 +123,8 @@ public class TransactionService {
             EntryPlacement placement,
             BillOccurrenceRepository billOccurrences,
             CardItemPaymentRepository cardItems,
-            GoalContributionRepository goalContributions) {
+            GoalContributionRepository goalContributions,
+            SettledTransactionGuard settledGuard) {
         this.transactions = transactions;
         this.accounts = accounts;
         this.categories = categories;
@@ -134,6 +136,7 @@ public class TransactionService {
         this.billOccurrences = billOccurrences;
         this.cardItems = cardItems;
         this.goalContributions = goalContributions;
+        this.settledGuard = settledGuard;
     }
 
     /** The ledger, newest first, narrowed by whichever filters were supplied. */
@@ -429,19 +432,7 @@ public class TransactionService {
     @Transactional
     public Transaction recordSpending(Household household, PlannedSpending spending, String field) {
         Account account =
-                accounts.findByIdAndHouseholdId(spending.accountId(), household.id())
-                        .orElseThrow(() -> new NotFoundException("no such account"));
-        if (account.isArchived()) {
-            throw new ConflictException(
-                    ErrorCode.ACCOUNT_ARCHIVED,
-                    "the account is archived; un-archive it to record against it");
-        }
-        if (!account.currency().equals(spending.spent().currency())) {
-            throw new InvalidRequestException(
-                    ErrorCode.VALIDATION_FAILED,
-                    "this account is in a different currency",
-                    Map.of("field", field, "reason", "currency-mismatch"));
-        }
+                requireOpenAccountIn(household, spending.accountId(), spending.spent(), field);
         Transaction transaction =
                 Transaction.of(
                         account,
@@ -458,6 +449,187 @@ public class TransactionService {
                 saved.id(),
                 account.id());
         return saved;
+    }
+
+    /**
+     * Records the money-in transaction a paycheck marked received writes in its own save (#87),
+     * under the same rules as {@link #recordSpending}: the account is re-read through the
+     * household, open, and in the amount's currency.
+     *
+     * @param field the request field that asked for it, for the error
+     */
+    @Transactional
+    public Transaction recordDeposit(Household household, PlannedDeposit deposit, String field) {
+        Account account =
+                requireOpenAccountIn(household, deposit.accountId(), deposit.received(), field);
+        Transaction transaction =
+                Transaction.of(
+                        account, deposit.date(), deposit.received(), TransactionStatus.CLEARED);
+        transaction.payTo(deposit.payeeId());
+
+        Transaction saved = transactions.saveAndFlush(transaction);
+        log.info(
+                "deposit recorded by a paycheck householdId={} transactionId={} accountId={}",
+                household.id(),
+                saved.id(),
+                account.id());
+        return saved;
+    }
+
+    /**
+     * Records the money-out transaction a debt payment writes in its own save (#88): {@link
+     * #recordSpending}'s rules, with the account <b>re-read under its row lock</b>, so a payment
+     * and the account's archiving, deletion or another write queue instead of racing.
+     */
+    @Transactional
+    public Transaction recordSpendingLocked(
+            Household household, PlannedSpending spending, String field) {
+        Account account =
+                requireOpenAccountIn(
+                        household, spending.accountId(), spending.spent(), field, true);
+        Transaction transaction =
+                Transaction.of(
+                        account,
+                        spending.date(),
+                        spending.spent().negated(),
+                        TransactionStatus.CLEARED);
+        transaction.payTo(spending.payeeId());
+        transaction.fileUnder(spending.categoryId());
+        Transaction saved = transactions.saveAndFlush(transaction);
+        log.info(
+                "spending recorded by a debt payment householdId={} transactionId={}"
+                        + " accountId={}",
+                household.id(),
+                saved.id(),
+                account.id());
+        return saved;
+    }
+
+    /**
+     * Records the money-in transaction a goal withdrawal writes in its own save (#89), with the
+     * account re-read under its row lock.
+     */
+    @Transactional
+    public Transaction recordDepositLocked(
+            Household household, PlannedDeposit deposit, String field) {
+        Account account =
+                requireOpenAccountIn(
+                        household, deposit.accountId(), deposit.received(), field, true);
+        Transaction transaction =
+                Transaction.of(
+                        account, deposit.date(), deposit.received(), TransactionStatus.CLEARED);
+        transaction.payTo(deposit.payeeId());
+        Transaction saved = transactions.saveAndFlush(transaction);
+        log.info(
+                "deposit recorded by a goal withdrawal householdId={} transactionId={}"
+                        + " accountId={}",
+                household.id(),
+                saved.id(),
+                account.id());
+        return saved;
+    }
+
+    /**
+     * Keeps a transaction a plan item recorded in step with the plan item, <b>conservatively</b>:
+     * the bank's or a statement close's word on a row is not the plan item's to rewrite.
+     *
+     * <p>Nothing is written when the amount and date already match. An amount that would change on
+     * a {@code RECONCILED} row or one with an {@code external_id} (an import's bank identity, e.g.
+     * after <i>Same one</i>) is refused with {@code refusal}; an unchanged amount on such a row is
+     * left alone, date included.
+     *
+     * @param signed negative for money out, positive for money in, in the account's currency
+     * @throws ConflictException {@code refusal}, or {@code transfer-leg-not-separate} for half of a
+     *     transfer
+     */
+    @Transactional
+    public void amendRecordedConservatively(
+            UUID householdId,
+            UUID transactionId,
+            LocalDate date,
+            Money signed,
+            UUID payeeId,
+            ErrorCode refusal) {
+        Transaction transaction = require(transactionId, householdId);
+        requireNotHalfOfATransfer(transaction);
+        Account account = requireAccount(transaction.accountId(), householdId);
+        Money corrected = Money.of(signed.amount(), account.currency());
+        boolean sameAmount = transaction.amount().compareTo(corrected.amount()) == 0;
+        boolean settled =
+                transaction.status() == TransactionStatus.RECONCILED
+                        || transaction.externalId().isPresent();
+        if (sameAmount && (settled || transaction.date().equals(date))) {
+            return;
+        }
+        if (!sameAmount && settled) {
+            throw new ConflictException(
+                    refusal,
+                    "this transaction is reconciled or matched to a statement; undo the record"
+                            + " that wrote it first");
+        }
+        transaction.on(date);
+        transaction.correctAmount(corrected, account.currency());
+        transaction.payTo(payeeId);
+        transactions.saveAndFlush(transaction);
+    }
+
+    /** The account must be the household's, not archived, and in the plan item's currency. */
+    private Account requireOpenAccountIn(
+            Household household, UUID accountId, Money amount, String field) {
+        return requireOpenAccountIn(household, accountId, amount, field, false);
+    }
+
+    private Account requireOpenAccountIn(
+            Household household, UUID accountId, Money amount, String field, boolean lock) {
+        Account account =
+                (lock
+                                ? accounts.findByIdAndHouseholdIdForUpdate(
+                                        accountId, household.id())
+                                : accounts.findByIdAndHouseholdId(accountId, household.id()))
+                        .orElseThrow(() -> new NotFoundException("no such account"));
+        if (account.isArchived()) {
+            throw new ConflictException(
+                    ErrorCode.ACCOUNT_ARCHIVED,
+                    "the account is archived; un-archive it to record against it");
+        }
+        if (!account.currency().equals(amount.currency())) {
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "this account is in a different currency",
+                    Map.of("field", field, "reason", "currency-mismatch"));
+        }
+        return account;
+    }
+
+    /**
+     * Keeps a deposit a paycheck recorded in step with the paycheck after it changed.
+     *
+     * @throws ConflictException {@code transfer-leg-not-separate} for half of a transfer
+     */
+    @Transactional
+    public void amendRecordedDeposit(
+            UUID householdId, UUID transactionId, LocalDate date, Money received, UUID payeeId) {
+        Transaction transaction = require(transactionId, householdId);
+        requireNotHalfOfATransfer(transaction);
+        Account account = requireAccount(transaction.accountId(), householdId);
+        Money corrected = Money.of(received.amount(), account.currency());
+        boolean sameAmount = transaction.amount().compareTo(corrected.amount()) == 0;
+        // The bank's or a statement close's word on a row is not the paycheck's to rewrite.
+        boolean settled =
+                transaction.status() == TransactionStatus.RECONCILED
+                        || transaction.externalId().isPresent();
+        if (sameAmount && (settled || transaction.date().equals(date))) {
+            return;
+        }
+        if (!sameAmount && settled) {
+            throw new ConflictException(
+                    ErrorCode.INCOME_DEPOSIT_LINKED,
+                    "this deposit is reconciled or matched to a statement; undo the paycheck first");
+        }
+        transaction.on(date);
+        transaction.correctAmount(corrected, account.currency());
+        transaction.payTo(payeeId);
+        transactions.saveAndFlush(transaction);
     }
 
     /**
@@ -505,6 +677,24 @@ public class TransactionService {
                 "transaction deleted with its plan item householdId={} transactionId={}",
                 householdId,
                 transactionId);
+    }
+
+    /**
+     * Deletes a transaction a plan item recorded, <b>consistently with {@link
+     * #amendRecordedConservatively}</b>: a row that is {@code RECONCILED} or matched to a bank line
+     * (an {@code external_id}, e.g. after <i>Same one</i>) carries the bank's word, so it is not
+     * the plan item's to delete either. Undoing the plan item is refused with {@code refusal}; the
+     * person deletes the transaction themselves, which says what they mean.
+     *
+     * @throws ConflictException {@code refusal}, or {@code transfer-leg-not-separate} for half of a
+     *     transfer
+     */
+    @Transactional
+    public void deleteRecordedUnlessSettled(
+            UUID householdId, UUID transactionId, ErrorCode refusal) {
+        Transaction transaction = require(transactionId, householdId);
+        settledGuard.lockAndRequireNotSettled(transaction, refusal);
+        deleteRecorded(householdId, transactionId);
     }
 
     /** The account each of these transactions is in, keyed by transaction id. One query. */

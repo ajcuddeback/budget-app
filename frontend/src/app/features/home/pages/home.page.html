@@ -105,7 +105,10 @@
             (retry)="netWorth.reload()"
           >
             @if (netWorth.hasValue()) {
-              <app-net-worth-card [worth]="netWorth.value()" />
+              <app-net-worth-card
+                [worth]="netWorth.value()"
+                [history]="history.hasValue() ? history.value() : null"
+              />
             }
           </app-home-card>
         }

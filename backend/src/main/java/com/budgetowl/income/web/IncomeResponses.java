@@ -102,7 +102,8 @@ public final class IncomeResponses {
             BigDecimal receivedAmount,
             String currency,
             UUID transactionId,
-            boolean received) {
+            boolean received,
+            boolean recordedTransaction) {
 
         /** Redacted: a generated one would put somebody's pay into any log line. */
         @Override
@@ -118,7 +119,8 @@ public final class IncomeResponses {
                     view.receivedAmount() == null ? null : view.receivedAmount().amount(),
                     view.plannedAmount().currency().getCurrencyCode(),
                     view.transactionId(),
-                    view.received());
+                    view.received(),
+                    view.recordedTransaction());
         }
     }
 

@@ -14,6 +14,7 @@ import 'package:budget_owl/features/household/presentation/household_screen.dart
 import 'package:budget_owl/features/import/presentation/import_screen.dart';
 import 'package:budget_owl/features/insights/presentation/insights_screen.dart';
 import 'package:budget_owl/features/more/presentation/about_screen.dart';
+import 'package:budget_owl/features/planner/presentation/planner_screen.dart';
 import 'package:budget_owl/features/preferences/presentation/preferences_screen.dart';
 import 'package:budget_owl/features/transactions/presentation/transactions_screen.dart';
 import 'package:budget_owl/features/whats_new/presentation/whats_new_screen.dart';
@@ -83,6 +84,14 @@ final List<Destination> moreEntries = [
     label: (l) => l.nav_checkIn,
     icon: Icons.task_alt_outlined,
     screen: (_) => const CheckInScreen(),
+  ),
+
+  // Planner: the web puts it after Budget, which on the phone is a tab, so it leads the rest.
+  Destination(
+    path: '/more/planner',
+    label: (l) => l.nav_planner,
+    icon: Icons.science_outlined,
+    screen: (_) => const PlannerScreen(),
   ),
 
   Destination(

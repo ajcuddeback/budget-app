@@ -1,0 +1,119 @@
+/* Every value here is a design token (design/README.md). */
+
+.figures-wrap {
+  overflow-x: auto;
+}
+
+.figures {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.figures {
+  font-size: 0.875rem;
+}
+
+.figures th,
+.figures td {
+  padding: var(--space-2) var(--space-1);
+  text-align: start;
+  border-block-end: 1px solid var(--color-divider);
+}
+
+.figures thead th {
+  color: var(--color-muted);
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+.figures tbody th {
+  font-weight: 400;
+}
+
+.num {
+  text-align: end !important;
+}
+
+/* Money stays on one line; the difference is words and may wrap, so the table fits its card. */
+td.num:not(.diff) {
+  white-space: nowrap;
+}
+
+.part th {
+  padding-inline-start: var(--space-4);
+  color: var(--color-muted);
+}
+
+.part td {
+  color: var(--color-muted);
+}
+
+.headline th,
+.headline td {
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+/* A negative What's left is shown negative, in the accent text colour, as on Budget. */
+.negative {
+  color: var(--color-accent-text);
+}
+
+/* A difference is highlighted by a tinted ground and a bar on its edge as well as by its words and
+   sign, so it never rests on colour alone. */
+.figures .diff.tone-good,
+.figures .diff.tone-worse {
+  color: var(--color-text);
+}
+
+.diff.tone-good {
+  background: color-mix(in srgb, var(--color-accent-2) 16%, transparent);
+  border-inline-end: 3px solid var(--color-accent-2);
+  font-weight: 600;
+}
+
+.diff.tone-worse {
+  background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+  border-inline-end: 3px solid var(--color-accent);
+  font-weight: 600;
+}
+
+/* On a narrow screen each figure is a small block of three, labelled, so the difference is never
+   scrolled out of sight. */
+@media (max-width: 40rem) {
+  .figures thead {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .figures tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-block-end: 1px solid var(--color-divider);
+  }
+
+  .figures th,
+  .figures td {
+    border-block-end: 0;
+  }
+
+  .figures tbody th {
+    grid-column: 1 / -1;
+    padding-block-end: 0;
+  }
+
+  .figures td::before {
+    content: attr(data-label);
+    display: block;
+    color: var(--color-muted);
+    font-size: 0.75rem;
+  }
+
+  .figures td.num {
+    text-align: start !important;
+  }
+}

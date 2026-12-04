@@ -5,9 +5,12 @@ import com.budgetowl.common.schedule.Recurrence;
 import com.budgetowl.common.schedule.ScheduleKind;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.Currency;
+import java.util.List;
 import java.util.Objects;
+import java.util.function.Function;
 
 /**
  * What a debt pays on its own in a month: its floor in the ladder and the payment its own
@@ -22,8 +25,35 @@ import java.util.Objects;
  *     can use: none linked, retired, yearly, irregular, or in another currency
  * @param split what one bill payment is made of, or null without a cadence
  * @param extraPerMonth the household's own regular extra, zero for none
+ * @param billAmountOn what one payment of the bill is on a date, when the bill's amount is dated
+ *     (ADR-0056) and changes in the months this covers; null for the one {@code split.billAmount}
+ *     on every date. A month whose dates straddle a change pays each date at its own amount
+ * @param laterBillChange the first date after the split's day on which the bill's amount changes,
+ *     within the months a projection covers; null when it does not. A change beyond them cannot
+ *     move a projection, so it is not recorded here (ADR-0056)
  */
-public record OwnPayments(Money minimum, Recurrence cadence, BillSplit split, Money extraPerMonth) {
+public record OwnPayments(
+        Money minimum,
+        Recurrence cadence,
+        BillSplit split,
+        Money extraPerMonth,
+        Function<LocalDate, Money> billAmountOn,
+        LocalDate laterBillChange) {
+
+    /** A bill amount that is dated, with no change of it known to fall in the projection window. */
+    public OwnPayments(
+            Money minimum,
+            Recurrence cadence,
+            BillSplit split,
+            Money extraPerMonth,
+            Function<LocalDate, Money> billAmountOn) {
+        this(minimum, cadence, split, extraPerMonth, billAmountOn, null);
+    }
+
+    /** Paid at one bill amount on every date: every debt before the bill's amount was dated. */
+    public OwnPayments(Money minimum, Recurrence cadence, BillSplit split, Money extraPerMonth) {
+        this(minimum, cadence, split, extraPerMonth, null, null);
+    }
 
     public OwnPayments {
         Objects.requireNonNull(minimum, "minimum");
@@ -47,8 +77,17 @@ public record OwnPayments(Money minimum, Recurrence cadence, BillSplit split, Mo
     public Money paymentIn(YearMonth month) {
         Money base = minimum;
         if (cadence != null) {
-            int dates = cadence.datesIn(month).size();
-            base = split.towardTheLoan().times(dates);
+            List<LocalDate> dates = cadence.datesIn(month);
+            if (billAmountOn == null) {
+                base = split.towardTheLoan().times(dates.size());
+            } else {
+                base = Money.zero(minimum.currency());
+                for (LocalDate date : dates) {
+                    base =
+                            base.plus(
+                                    split.withBillAmount(billAmountOn.apply(date)).towardTheLoan());
+                }
+            }
         }
         return base.plus(extraPerMonth);
     }
@@ -148,6 +187,19 @@ public record OwnPayments(Money minimum, Recurrence cadence, BillSplit split, Mo
                                     scale,
                                     RoundingMode.HALF_EVEN);
             return Money.of(each, currency);
+        }
+
+        /** The same split with one payment of the bill at another amount. */
+        public BillSplit withBillAmount(Money amount) {
+            return new BillSplit(
+                    kind,
+                    paymentsPerYear,
+                    amount,
+                    minimumPerPayment,
+                    escrow,
+                    insurance,
+                    fees,
+                    confirmed);
         }
 
         public Money parts() {

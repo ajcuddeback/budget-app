@@ -1,6 +1,7 @@
 import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/money/money.dart';
 import 'package:budget_owl/features/debt/domain/debt.dart';
+import 'package:budget_owl/features/debt/domain/terms.dart' show debtPatchChangesTerms;
 import 'package:budget_owl/shared/figures.dart';
 import 'package:budget_owl/shared/year_month.dart';
 
@@ -83,6 +84,7 @@ final class DebtForm {
     this.extraPerMonth = '',
     this.originalTermMonths = '',
     this.noRollOver = false,
+    this.effectiveMonth,
   });
 
   /// The server's debt, for an edit. A solved rate opens empty with the box ticked, so the field
@@ -106,6 +108,11 @@ final class DebtForm {
     originalTermMonths: debt.originalTermMonths?.toString() ?? '',
     noRollOver: debt.noRollOver,
   );
+
+  /// "From which month?": the first month changed terms apply to (ADR-0056). Sent only beside a
+  /// change to a dated field, because the server refuses a month with nothing to date; null sends
+  /// nothing, which the server reads as the current month.
+  final YearMonth? effectiveMonth;
 
   /// The household's own regular extra on this debt; empty means none.
   final String extraPerMonth;
@@ -225,6 +232,11 @@ Map<String, Object?> debtPatch(Debt original, DebtForm form) {
   final term = int.tryParse(form.originalTermMonths.trim());
   if (term != original.originalTermMonths) patch['originalTermMonths'] = term;
   if (form.noRollOver != original.noRollOver) patch['noRollOver'] = form.noRollOver;
+  // A stale month left in a hidden control must never reach the body: the server answers 400 to a
+  // month with no dated change beside it.
+  if (debtPatchChangesTerms(patch) && form.effectiveMonth != null) {
+    patch['effectiveMonth'] = form.effectiveMonth!.wire;
+  }
   return patch;
 }
 
@@ -247,14 +259,27 @@ final class PaymentForm {
     required this.paidDate,
     required this.amount,
     this.paidFromAccountId,
+    this.recordTransaction = false,
     this.note = '',
+    this.plannedExtraId,
+    this.plannedExtraPart = '',
   });
 
   final CalendarDate paidDate;
   final String amount;
 
+  /// The planned extra this payment counts toward, and how much of it does, as typed (ADR-0057).
+  /// Null or empty is not linked. A link with no part is what is left of the row, capped at the
+  /// payment, by the server.
+  final String? plannedExtraId;
+  final String plannedExtraPart;
+
   /// Where the money left — **not** a transaction, and not where the debt is held.
   final String? paidFromAccountId;
+
+  /// "Take it out of {account}" (#88): also record the money-out transaction. Only meaningful with
+  /// [paidFromAccountId] (the server refuses it otherwise), so the body drops it without one.
+  final bool recordTransaction;
   final String note;
 }
 
@@ -264,7 +289,14 @@ Map<String, Object?> logPaymentBody(PaymentForm form) => {
   'paidDate': form.paidDate.iso,
   'amount': form.amount.trim(),
   if (form.paidFromAccountId != null) 'paidFromAccountId': form.paidFromAccountId,
+  // Absent unless ticked, so an unticked box sends exactly the body an older phone sent.
+  if (form.paidFromAccountId != null && form.recordTransaction) 'recordTransaction': true,
   if (form.note.trim().isNotEmpty) 'note': form.note.trim(),
+  // Only when the household linked it, and a part never without its id (that is a 400).
+  if (form.plannedExtraId != null && form.plannedExtraId!.isNotEmpty) ...{
+    'plannedExtraId': form.plannedExtraId,
+    if (form.plannedExtraPart.trim().isNotEmpty) 'plannedExtraPart': form.plannedExtraPart.trim(),
+  },
 };
 
 /// `POST /api/debts/{id}/payments/preview`: the amount in a body, never a URL, and the date the
@@ -324,5 +356,55 @@ String? clearedMonth(List<SeriesPoint> points) {
   for (final point in points) {
     if (signOf(point.balance) == 0) return YearMonth.tryParse(point.month)?.shift(-1).wire;
   }
+  return null;
+}
+
+/// What the *Add an old statement* sheet holds: what the debt owed on an earlier date.
+final class PastBalanceForm {
+  const PastBalanceForm({required this.date, required this.balance});
+
+  final CalendarDate date;
+
+  /// The figure as typed. It stays a string from the keystroke to the server (ADR-0006).
+  final String balance;
+}
+
+/// `POST /api/debts/{id}/past-balances`: the web's body, with the balance a trimmed string.
+Map<String, Object?> pastBalanceBody(PastBalanceForm form) => {
+  'date': form.date.iso,
+  'balance': form.balance.trim(),
+};
+
+/// The server's floor for any debt date (`DebtDates.requirePlausible`).
+final CalendarDate earliestStatement = CalendarDate(1900, 1, 1);
+
+/// `2026-09-01` → `2026-08-31`. A calendar question, not money.
+CalendarDate dayBefore(CalendarDate date) {
+  final before = DateTime.utc(date.year, date.month, date.day - 1);
+  return CalendarDate(before.year, before.month, before.day);
+}
+
+/// The newest date an old statement may carry: the day before the current balance's, and never
+/// later than today.
+CalendarDate latestStatement(CalendarDate currentBalanceOn, CalendarDate today) {
+  final before = dayBefore(currentBalanceOn);
+  return before.compareTo(today) < 0 ? before : today;
+}
+
+/// Why a statement date cannot be sent.
+enum StatementDateProblem { required, tooEarly, future, tooLate }
+
+/// The statement's date rules, mirroring the server's so the person finds out before submitting:
+/// not before 1900, not in the future, and before the debt's current balance date. The server still
+/// decides. Checked in that order, as the web's `statementDate` does.
+StatementDateProblem? statementDateProblem(
+  CalendarDate? date, {
+  required CalendarDate currentBalanceOn,
+  required CalendarDate today,
+}) {
+  if (date == null) return StatementDateProblem.required;
+  if (date.compareTo(earliestStatement) < 0) return StatementDateProblem.tooEarly;
+  if (date.compareTo(today) > 0) return StatementDateProblem.future;
+  if (date.compareTo(dayBefore(currentBalanceOn)) > 0) return StatementDateProblem.tooLate;
   return null;
 }

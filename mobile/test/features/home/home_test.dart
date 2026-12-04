@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:budget_owl/core/money/money.dart';
 import 'package:budget_owl/core/routing/router.dart';
+import 'package:budget_owl/shared/widgets/months_line_chart.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../support/fixture_server.dart';
 import '../../support/harness.dart';
+import '../../support/net_worth_history_shape.dart';
 
 /// Home, through the widget tree, against what the real API recorded: every card's figures are the
 /// endpoint's own to the cent, each card has its empty state, a failed read stays in its card, and
@@ -344,6 +346,76 @@ void main() {
 
       expect(find.text("What's left this month"), findsOneWidget);
       expect(find.text(heading), findsNothing);
+    });
+  });
+
+  group("the net worth card's sparkline", () {
+    Future<FixtureServer> openWith(
+      WidgetTester tester,
+      HistoryAnswer Function(String range)? history, {
+      String state = 'plans',
+    }) async {
+      final server = FixtureServer.load('assets', state: state)..history = history;
+      await pumpApp(tester, TestPhone(server: server)..signedIn('owner'));
+      return server;
+    }
+
+    Finder sparkline() => find.bySemanticsLabel(RegExp('Net worth over the past year'));
+
+    testWidgets('is one year of the line, named by its two ends', (tester) async {
+      final handle = tester.ensureSemantics();
+      final server = await openWith(tester, historyShape(crossesZero: true));
+      await reveal(tester, find.text('Net worth'));
+
+      expect(server.historyRanges, ['1y']);
+      expect(sparkline(), findsOneWidget);
+      final said = tester.getSemantics(sparkline()).label;
+      expect(said, contains('in January 2026 to'));
+      expect(said, contains(r'$2,071.58 in August 2026'));
+      expect(said, contains(r'$2,968.42'), reason: 'the first value, below zero');
+      // A picture, not a control: it adds no tap target of its own.
+      expect(find.byType(MonthsLineChart), findsOneWidget);
+      expect(server.misses, isEmpty);
+      handle.dispose();
+    });
+
+    testWidgets('is left out with fewer than two points', (tester) async {
+      final handle = tester.ensureSemantics();
+      await openWith(tester, historyShape(onlyToday: true));
+      await reveal(tester, find.text('Net worth'));
+
+      expect(sparkline(), findsNothing);
+      expect(find.byType(MonthsLineChart), findsNothing);
+      expect(find.textContaining(r'Assets $26,211.58'), findsOneWidget);
+      handle.dispose();
+    });
+
+    testWidgets('is left out without a word on a server a release behind', (tester) async {
+      final handle = tester.ensureSemantics();
+      await openWith(tester, null);
+      await reveal(tester, find.text('Net worth'));
+
+      expect(sparkline(), findsNothing);
+      expect(find.textContaining(r'Assets $26,211.58'), findsOneWidget);
+      expect(find.text('Try again', skipOffstage: false), findsNothing);
+      handle.dispose();
+    });
+
+    testWidgets('is left out without a word when the read fails', (tester) async {
+      final handle = tester.ensureSemantics();
+      await openWith(tester, (range) => (status: 500, body: {'code': 'internal-error'}));
+      await reveal(tester, find.text('Net worth'));
+
+      expect(sparkline(), findsNothing);
+      expect(find.text(r'$2,071.58'), findsOneWidget);
+      expect(find.text('Try again', skipOffstage: false), findsNothing);
+      handle.dispose();
+    });
+
+    testWidgets('is not asked for while the card is not shown', (tester) async {
+      final server = await openWith(tester, historyShape(), state: 'empty');
+
+      expect(server.historyRanges, isEmpty);
     });
   });
 

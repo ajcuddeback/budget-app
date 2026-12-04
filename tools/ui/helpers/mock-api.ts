@@ -30,6 +30,7 @@ import {
   DEMO_DEBT_WHAT_IF_PLUS_FIFTY,
   DEMO_DEBT_DETAIL,
   DEMO_DEBT_STATE_DETAIL,
+  DEMO_DEBT_SPLIT_ANSWERED,
   DEMO_DEBT_PAYMENTS,
   DEMO_DEBT_SCHEDULES,
   DEMO_GOALS,
@@ -56,7 +57,47 @@ import {
   DEMO_REPORT_STATES,
 } from '../fixtures/demo-data.js';
 import { DEBT_API } from '../fixtures/debt-api.generated.js';
+import { createPlannerMock, type PlannerMode } from '../fixtures/planner.js';
+import {
+  type PlannedExtraRow,
+  breakdownPlannedExtras,
+  demoPlannedExtras,
+  historyWithPlannedExtras,
+  paymentsWithLinks,
+  plannedExtraView,
+  scheduleWithPlannedExtras,
+  upcomingPlannedExtras,
+} from '../fixtures/planned-extras.js';
+import {
+  AMEX_ACCOUNT,
+  AMEX_CARD,
+  CARDS_DUE,
+  FROM_CARD_PAYMENT,
+  LUMP_SUM_PAYMENT,
+  PAY_A_CARD_TODAY,
+  TRAVEL_CARD_EFFECTS,
+  TRAVEL_CARD_FIGURES,
+  lumpSumResponse,
+  travelCardBill,
+} from '../fixtures/pay-a-card.js';
 import { ASSET_API } from '../fixtures/asset-api.generated.js';
+import { demoMetalEntries, demoMetalHistory, MetalHistoryMode } from '../fixtures/metal-history.js';
+import { demoNetWorthHistory } from '../fixtures/net-worth-history.js';
+import {
+  demoKeptBalances,
+  demoPlanHistory,
+  emptyPlanHistory,
+} from '../fixtures/debt-plan-history.js';
+import {
+  BillTermsFixture,
+  DEMO_TERMS_TODAY,
+  DebtTermsFixture,
+  billRowInForce,
+  demoBillTerms,
+  demoMortgageTerms,
+  nextBillChange,
+  nextDebtChange,
+} from '../fixtures/terms-history.js';
 import { GOAL_API } from '../fixtures/goal-api.generated.js';
 import { CHECK_IN_API } from '../fixtures/check-in-api.generated.js';
 
@@ -75,6 +116,43 @@ function fromCents(value: bigint): string {
   const magnitude = value < 0n ? -value : value;
   const fraction = (magnitude % 100n).toString().padStart(2, '0');
   return `${value < 0n ? '-' : ''}${magnitude / 100n}.${fraction}`;
+}
+
+/** The debt fields a debt dates (#61): a `PATCH` naming none of them has nothing for a month to date. */
+const DEBT_DATED_FIELDS = [
+  'apr',
+  'minimumPayment',
+  'payment',
+  'monthsLeft',
+  'payoffMonth',
+  'originalTermMonths',
+  'escrowPerPayment',
+  'insurancePerPayment',
+  'feesPerPayment',
+  'extraPerMonth',
+] as const;
+
+/** A debt's one starting row, read from what its detail says today. */
+function startingDebtRow(id: string, debt: Record<string, unknown>): DebtTermsFixture {
+  const text = (key: string): string | null =>
+    typeof debt[key] === 'string' ? (debt[key] as string) : null;
+  const whole = (key: string): number | null =>
+    typeof debt[key] === 'number' ? (debt[key] as number) : null;
+  return {
+    id: `dt-${id}-0`,
+    effectiveMonth: null,
+    apr: text('apr'),
+    minimumPayment: text('minimumPayment') ?? '0.0000',
+    payment: text('payment'),
+    monthsLeft: whole('monthsLeft'),
+    payoffMonth: text('payoffMonth'),
+    originalTermMonths: whole('originalTermMonths'),
+    escrowPerPayment: text('escrowPerPayment'),
+    insurancePerPayment: text('insurancePerPayment'),
+    feesPerPayment: text('feesPerPayment'),
+    extraPerMonth: text('extraPerMonth'),
+    currency: text('currency') ?? 'USD',
+  };
 }
 
 /** A generated check-in response by its key, or undefined. */
@@ -301,6 +379,60 @@ export type MockOptions = {
   session?: MockSession;
   /** A fresh instance with no users: `/api/setup/status` says setup is not complete. */
   freshInstance?: boolean;
+  /**
+   * `GET /api/net-worth/history`: `demo` (default) climbs from a positive start; `below-zero`
+   * starts in debt and crosses zero; `unsupported` answers 404, as a server a release behind does.
+   */
+  netWorthHistory?: 'demo' | 'below-zero' | 'unsupported';
+  /**
+   * `GET /api/assets/metals/history` (#80): `demo` (default) has gold and silver; `live-off`
+   * answers `livePrices: false` with daily points; `empty` has no series; `unpriced` adds a metal
+   * held with no stored price; `error` answers 500; `unsupported` answers 404, as a server a
+   * release behind does (the chart is then not drawn). A holding's Bought and Sold entries are
+   * kept per page, so an add or a delete shows when the screen reads it back.
+   */
+  metalHistory?: MetalHistoryMode;
+  /**
+   * `GET /api/debt-plan/history` and a debt's kept balances (#73): `demo` (default) has a line, a
+   * plan change and a paid-off debt; `empty` has no history yet; `unsupported` answers 404, as a
+   * server a release behind does (the chart is then what it always was).
+   */
+  debtPlanHistory?: 'demo' | 'empty' | 'unsupported';
+  /**
+   * `GET /api/bills/{id}/terms` and `GET /api/debts/{id}/terms` (#61). `demo` has history, kept
+   * per page so a remove or a dated edit shows when the screen reads it back; `unsupported`
+   * answers 404, as a server a release behind does (the history sections are then not drawn).
+   */
+  termsHistory?: 'demo' | 'unsupported';
+  /**
+   * Gives Rent an amount change scheduled for 1 January 2027, and serves the mortgage (`deb-9003`)
+   * with its escrow answered and a rise scheduled for January 2027. Off by default, so the lists
+   * the user guide is captured from say nothing about a change that is not there.
+   */
+  scheduledTerms?: boolean;
+  /**
+   * Planned extra payments (#68, ADR-0057). `unsupported` (default) answers 404 and sends none of
+   * the new fields, as a server a release behind does, so the captures the user guide is made from
+   * never see one; `empty` has the feature and no rows; `demo` has four (see
+   * `fixtures/planned-extras.ts`), kept per page so an add, a change or a delete shows when the
+   * screen reads it back.
+   */
+  plannedExtras?: 'demo' | 'empty' | 'unsupported';
+  /**
+   * The Planner (#54, ADR-0061). `unsupported` (default) leaves every `/api/scenarios` call
+   * unanswered, so the captures the user guide is made from never see it; `empty` has the feature
+   * and no scenarios; `demo` has two (see `fixtures/planner.ts`), kept per page so a change, an undo
+   * or an apply shows when the screen reads it back.
+   */
+  planner?: PlannerMode;
+  /**
+   * Pay a card (#66, ADR-0058). `unsupported` (default) sends none of the new fields and answers
+   * `POST /api/card-payments` with 404, as a server a release behind does, so the captures the user
+   * guide is made from never see any of it; `demo` has a second card, the card page's new figures,
+   * a debt payment and a bill that a card payment made, and the check-in's *Did you pay …?* (see
+   * `fixtures/pay-a-card.ts`).
+   */
+  payACard?: 'demo' | 'unsupported';
   /** Where the admin console's settings start. Merged over `DEMO_INSTANCE_SETTINGS`. */
   adminSettings?: Partial<AdminSettingsState>;
   /**
@@ -408,6 +540,116 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
   // language and reading the profile back shows the language applying. Per page, never shared.
   let ownPreferences: { displayCurrency: unknown; locale: unknown } | null = null;
 
+  // Each bill's amount history and each debt's terms history, oldest first, as this run's dated
+  // edits and removes leave them (#61). Per page, never shared. A bill or debt with no entry has
+  // had no change, and `GET .../terms` then answers its one starting row.
+  const termsOn = options.termsHistory !== 'unsupported';
+  // Each metal holding's Bought and Sold entries (#80). Per page, never shared.
+  const metalEntries = demoMetalEntries();
+  const billTerms = new Map<string, BillTermsFixture[]>();
+  const debtTerms = new Map<string, DebtTermsFixture[]>();
+  if (termsOn) {
+    for (const bill of DEMO_BILLS) {
+      const rows = demoBillTerms(bill.id, options.scheduledTerms === true);
+      if (rows) {
+        billTerms.set(bill.id, rows);
+      }
+    }
+    if (options.scheduledTerms) {
+      debtTerms.set('deb-9003', demoMortgageTerms(true));
+    }
+  }
+  /** A debt's detail by id; the scheduled mortgage is the answered one, escrow and all. */
+  const debtDetailOf = (id: string): { debt: Record<string, unknown> } | undefined =>
+    (id === 'deb-9003' && options.scheduledTerms
+      ? DEMO_DEBT_SPLIT_ANSWERED
+      : (DEMO_DEBT_DETAIL[id as keyof typeof DEMO_DEBT_DETAIL] ??
+        DEMO_DEBT_STATE_DETAIL[id as keyof typeof DEMO_DEBT_STATE_DETAIL])) as
+      | { debt: Record<string, unknown> }
+      | undefined;
+  /** A bill as the list reads it: today's row in force, and the next change already scheduled. */
+  const billAsOfToday = <T extends { id: string }>(bill: T): T => {
+    const rows = billTerms.get(bill.id);
+    if (!rows) {
+      return termsOn ? { ...bill, nextTermsChange: null } : bill;
+    }
+    const now = billRowInForce(rows, DEMO_TERMS_TODAY);
+    return {
+      ...bill,
+      expectedAmount: now.expectedAmount,
+      amountVaries: now.amountVaries,
+      tolerance: now.tolerance,
+      nextTermsChange: nextBillChange(rows, DEMO_TERMS_TODAY),
+    };
+  };
+  /** A debt detail as it reads once its terms have a history: the next change, said. */
+  const debtWithNextChange = (detail: { debt: Record<string, unknown> }, id: string) => {
+    const rows = debtTerms.get(id);
+    return rows
+      ? {
+          ...detail,
+          debt: {
+            ...detail.debt,
+            nextTermsChange: nextDebtChange(rows, DEMO_TERMS_TODAY.slice(0, 7)),
+          },
+        }
+      : detail;
+  };
+
+  // The Planner's scenarios and the real plan they are compared with (#54). Per page.
+  const planner = createPlannerMock(
+    options.planner ?? 'unsupported',
+    options.today ?? DEMO_TERMS_TODAY,
+    () => (session === 'viewer' ? 'VIEWER' : session === 'member' ? 'MEMBER' : 'OWNER'),
+    '100.0000',
+  );
+
+  // Planned extras, as this run's adds, changes and deletes leave them (#68). Per page.
+  const extrasMode = options.plannedExtras ?? 'unsupported';
+  const extraRows: PlannedExtraRow[] = extrasMode === 'demo' ? demoPlannedExtras() : [];
+  let extraCount = extraRows.length;
+  /** A summary with the month's planned extras in it: each its own row, all counted in `left`. */
+  const summaryWithExtras = <
+    T extends {
+      left: string;
+      committed: string;
+      debtPayments: string;
+      breakdown: { debtPayments: { amount: string } };
+    },
+  >(
+    summary: T,
+    period: string,
+  ): T => {
+    if (extrasMode === 'unsupported') {
+      return summary;
+    }
+    const listed = breakdownPlannedExtras(extraRows, period);
+    const added = listed.reduce((sum, row) => sum + (minorUnits(row.counted) ?? 0n), 0n);
+    const moved = (amount: string, by: bigint) => decimalString((minorUnits(amount) ?? 0n) + by);
+    return {
+      ...summary,
+      left: moved(summary.left, -added),
+      committed: moved(summary.committed, added),
+      debtPayments: moved(summary.debtPayments, added),
+      breakdown: {
+        ...summary.breakdown,
+        debtPayments: {
+          ...summary.breakdown.debtPayments,
+          amount: moved(summary.breakdown.debtPayments.amount, added),
+          plannedExtras: listed,
+        },
+      },
+    };
+  };
+  /** The plan with its upcoming planned extras. */
+  const planWithExtras = (plan: unknown): unknown =>
+    extrasMode === 'unsupported'
+      ? plan
+      : { ...(plan as object), plannedExtras: upcomingPlannedExtras(extraRows) };
+
+  // The Visa's kept balances, as this run's adds and removes leave them. Per page, never shared.
+  const keptBalances: Record<string, unknown>[] = demoKeptBalances();
+
   // The household's own debt order, once a PUT has chosen one — the ids rung 1 first, joined. The
   // plan and the debt list are then served for THAT order, from the six the generator produced,
   // so a move on screen shows the figures the real application computes for the order it sent.
@@ -451,6 +693,39 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
 
   /** The Travel Card's page, moved by Pay from, a logged charge and Add to debt plan. */
   const card = structuredClone(DEMO_CARD);
+  const payACard = options.payACard ?? 'unsupported';
+  /** Pay a card, once the Travel Card's page has been moved by a payment in this run. */
+  const amexCard = structuredClone(AMEX_CARD);
+  /** What this run paid into each card, so the card page's *Paid this month* follows it. */
+  let paidNow = 0n;
+  /** Cards the check-in no longer asks about, because this run paid them. */
+  const cardsPaid = new Set<string>();
+  if (payACard === 'demo') {
+    (card.payments as unknown[]).unshift({ ...LUMP_SUM_PAYMENT });
+  }
+  const travelPage = () =>
+    payACard === 'demo'
+      ? {
+          ...card,
+          ...TRAVEL_CARD_FIGURES,
+          paidThisMonth: fromCents(cents(TRAVEL_CARD_FIGURES.paidThisMonth) + paidNow),
+        }
+      : card;
+  /** The Bills step with the cards still to ask about; every other step as it was. */
+  const withCardQuestions = (week: unknown): unknown => {
+    if (payACard !== 'demo' || typeof week !== 'object' || week === null) {
+      return week;
+    }
+    const steps = (week as { steps?: { step: string }[] }).steps ?? [];
+    return {
+      ...week,
+      steps: steps.map((one) =>
+        one.step === 'BILLS'
+          ? { ...one, cardsDue: CARDS_DUE.filter((due) => !cardsPaid.has(due.accountId)) }
+          : one,
+      ),
+    };
+  };
 
   /** The server's rule, not a setting: nothing may hide password login until a provider works. */
   const passwordLoginLocked = (): boolean =>
@@ -534,6 +809,20 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         ? (body as Record<string, unknown>)[name]
         : undefined;
 
+    // ---- the Planner (#54, ADR-0061) --------------------------------------------------------
+    // Registered first, ahead of the real bills, income and envelopes it also reads, so a write
+    // changes what the screen reads back.
+    const planned = planner.handle(method, url.pathname, url.searchParams, body);
+    if (planned) {
+      return planned.status === 204
+        ? route.fulfill({ status: 204 })
+        : json(
+            route,
+            planned.status,
+            planned.body,
+            planned.status >= 400 ? 'application/problem+json' : 'application/json',
+          );
+    }
     // ---- setup and sign-in ----------------------------------------------------------------
     if (at === 'GET /api/setup/status') {
       return json(route, 200, { ...(DEMO_API['/api/setup/status'] as object), setupComplete });
@@ -672,7 +961,8 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
     // so the screen's own re-render is exercised instead of being skipped.
     if (at === 'GET /api/accounts') {
       const all = url.searchParams.get('includeArchived') === 'true';
-      const rows = all ? DEMO_ACCOUNTS : DEMO_ACCOUNTS_ACTIVE;
+      const listed = all ? DEMO_ACCOUNTS : DEMO_ACCOUNTS_ACTIVE;
+      const rows = payACard === 'demo' ? [...listed, AMEX_ACCOUNT] : listed;
       return json(route, 200, {
         content: rows,
         page: 0,
@@ -725,6 +1015,52 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
     // The Travel Card's items and payments (docs/features/money-flow.md, "Card items"). Pay from
     // pays the ticked items in full and the rest to the oldest, as the server does, so the page's
     // reload after a write shows what the write did. Any other account is not a card: 404.
+    if (payACard === 'unsupported' && at === 'POST /api/card-payments') {
+      // A server a release behind has no such route.
+      return problem(route, DEMO_PROBLEMS.notFound);
+    }
+    if (payACard === 'demo') {
+      if (at === `GET /api/accounts/${AMEX_ACCOUNT.id}/card`) {
+        return json(route, 200, amexCard);
+      }
+      if (at === 'POST /api/card-payments') {
+        const asked = ((field('cards') as { accountId: string; amount: string }[]) ?? []).map(
+          (one) => ({ accountId: String(one.accountId), amount: String(one.amount) }),
+        );
+        const total = asked.reduce((sum, one) => sum + cents(one.amount), 0n);
+        const from = DEMO_ACCOUNTS.find((one) => one.id === field('fromAccountId'));
+        if (asked.length === 0 || asked.length > 5 || from === undefined) {
+          return json(
+            route,
+            asked.length === 0 || asked.length > 5 ? 400 : 404,
+            asked.length === 0 || asked.length > 5
+              ? {
+                  title: 'Invalid',
+                  status: 400,
+                  code: 'validation-failed',
+                  params: { field: 'cards', reason: 'card-count' },
+                }
+              : DEMO_PROBLEMS.notFound,
+            'application/problem+json',
+          );
+        }
+        for (const one of asked) {
+          if (one.accountId === card.accountId) {
+            paidNow += cents(one.amount);
+            card.owed = fromCents(cents(card.owed) - cents(one.amount));
+            (card.payments as unknown[]).unshift({
+              ...LUMP_SUM_PAYMENT,
+              transferGroupId: 'tg-card-new-1',
+              date: String(field('date') ?? PAY_A_CARD_TODAY),
+              amount: one.amount,
+              groupId: asked.length > 1 ? 'grp-new-0001' : null,
+            });
+          }
+          cardsPaid.add(one.accountId);
+        }
+        return json(route, 201, lumpSumResponse(asked, fromCents(total)));
+      }
+    }
     const cardPath = /^\/api\/accounts\/([^/]+)\/(card|card-payments|card-charges|debt)$/.exec(
       url.pathname,
     );
@@ -733,7 +1069,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         return problem(route, DEMO_PROBLEMS.notFound);
       }
       if (method === 'GET' && cardPath[2] === 'card') {
-        return json(route, 200, card);
+        return json(route, 200, travelPage());
       }
       if (method === 'POST' && cardPath[2] === 'card-payments') {
         const amount = cents(String(field('amount') ?? '0'));
@@ -767,6 +1103,10 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
           itemsPaid: paid,
         };
         card.payments = [payment, ...card.payments];
+        if (payACard === 'demo') {
+          paidNow += amount;
+          return json(route, 201, { ...payment, groupId: null, ...TRAVEL_CARD_EFFECTS });
+        }
         return json(route, 201, payment);
       }
       if (method === 'POST' && cardPath[2] === 'card-charges') {
@@ -1085,6 +1425,10 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       }
       return json(route, 200, importedBatches[index]);
     }
+    // No card has an import rule in the fixture household; a spec that needs some routes them in.
+    if (/^\/api\/accounts\/[^/]+\/import-card-rules$/.test(url.pathname) && method === 'GET') {
+      return json(route, 200, { content: [], page: 0, size: 50, totalElements: 0, totalPages: 0 });
+    }
     if (/^\/api\/accounts\/[^/]+\/import-mapping$/.test(url.pathname)) {
       // No account in the fixture household has a saved mapping yet.
       return method === 'GET'
@@ -1139,8 +1483,14 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
     if (at === 'GET /api/bills') {
       const all = url.searchParams.get('includeInactive') === 'true';
       const period = url.searchParams.get('period') ?? '2026-08';
-      const rows = (all ? DEMO_BILLS : DEMO_BILLS_ACTIVE).map((bill) => ({
-        ...bill,
+      const phone = DEMO_BILLS.find((bill) => bill.id === 'bil-0003');
+      const listed = all ? DEMO_BILLS : DEMO_BILLS_ACTIVE;
+      const withCardBill =
+        payACard === 'demo' && phone
+          ? [...listed, travelCardBill(phone) as unknown as (typeof DEMO_BILLS)[number]]
+          : listed;
+      const rows = withCardBill.map((bill) => ({
+        ...billAsOfToday(bill),
         occurrences: occurrencesIn(bill, period, recordedOccurrences, options.today),
       }));
       return json(route, 200, {
@@ -1207,6 +1557,41 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       recordedOccurrences.set(`${billId}|${dueDate}`, written);
       return json(route, 200, written);
     }
+    // ---- a bill's amount history (#61, ADR-0056) -------------------------------------------
+    const billTermsList = /^\/api\/bills\/([^/]+)\/terms$/.exec(url.pathname);
+    if (billTermsList && method === 'GET') {
+      const bill = DEMO_BILLS.find((one) => one.id === billTermsList[1]);
+      if (!termsOn || !bill) {
+        return problem(route, DEMO_PROBLEMS.notFound);
+      }
+      return json(
+        route,
+        200,
+        billTerms.get(bill.id) ?? [
+          {
+            id: `bt-${bill.id}-0`,
+            effectiveFrom: null,
+            expectedAmount: bill.expectedAmount,
+            currency: bill.currency,
+            amountVaries: bill.amountVaries,
+            tolerance: bill.tolerance,
+          },
+        ],
+      );
+    }
+    const billTermsRow = /^\/api\/bills\/([^/]+)\/terms\/([^/]+)$/.exec(url.pathname);
+    if (billTermsRow && method === 'DELETE') {
+      const rows = billTerms.get(billTermsRow[1]);
+      const at = rows?.findIndex((row) => row.id === billTermsRow[2]) ?? -1;
+      if (!termsOn || !rows || at < 0) {
+        return problem(route, DEMO_PROBLEMS.notFound);
+      }
+      if (at === 0) {
+        return problem(route, DEMO_PROBLEMS.termsFirstRowRequired);
+      }
+      rows.splice(at, 1);
+      return route.fulfill({ status: 204 });
+    }
     const billRoute = /^\/api\/bills\/([^/]+)$/.exec(url.pathname);
     if (billRoute) {
       const found = DEMO_BILLS.find((one) => one.id === billRoute[1]) ?? DEMO_BILLS[0];
@@ -1219,9 +1604,46 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         const changes = { ...sent };
         delete changes['version'];
         delete changes['schedule'];
-        return json(route, 200, { ...found, ...changes, version: found.version + 1 });
+        delete changes['effectiveFrom'];
+        const dated = ['expectedAmount', 'amountVaries', 'tolerance'].some((key) => key in sent);
+        // The server's rule: a date with nothing to date is a 400, not something to ignore.
+        if ('effectiveFrom' in sent && !dated) {
+          return problem(route, DEMO_PROBLEMS.validationFailed);
+        }
+        if (dated && termsOn) {
+          const rows = billTerms.get(found.id) ?? [
+            {
+              id: `bt-${found.id}-0`,
+              effectiveFrom: null,
+              expectedAmount: found.expectedAmount,
+              currency: found.currency,
+              amountVaries: found.amountVaries,
+              tolerance: found.tolerance,
+            },
+          ];
+          const from = String(sent['effectiveFrom'] ?? DEMO_TERMS_TODAY);
+          const before = billRowInForce(rows, from);
+          // A change from a date replaces every row that starts on or after it.
+          const kept = rows.filter((row) => row.effectiveFrom === null || row.effectiveFrom < from);
+          kept.push({
+            id: `bt-${found.id}-${rows.length}-${from}`,
+            effectiveFrom: from,
+            currency: found.currency,
+            expectedAmount: String(sent['expectedAmount'] ?? before.expectedAmount),
+            amountVaries: Boolean(sent['amountVaries'] ?? before.amountVaries),
+            tolerance:
+              String(sent['amountVaries']) === 'false'
+                ? null
+                : ((sent['tolerance'] as string | undefined) ?? before.tolerance),
+          });
+          billTerms.set(found.id, kept);
+        }
+        return json(route, 200, {
+          ...billAsOfToday({ ...found, ...changes }),
+          version: found.version + 1,
+        });
       }
-      return json(route, 200, found);
+      return json(route, 200, billAsOfToday(found));
     }
 
     // Any month, answered with August's figures. The screen opens on the CURRENT month — right
@@ -1233,7 +1655,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       // says when the repeat starts. Its committed figure and what is left move by exactly that.
       if (summaryRoute[1] === '2026-07') {
         const allocated = Number(DEMO_PERIOD_SUMMARY.envelopesAllocated);
-        return json(route, 200, {
+        return json(route, 200, summaryWithExtras({
           ...DEMO_PERIOD_SUMMARY,
           period: '2026-07',
           envelopesAllocated: '0.0000',
@@ -1254,9 +1676,13 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
               ],
             },
           },
-        });
+        }, '2026-07'));
       }
-      return json(route, 200, { ...DEMO_PERIOD_SUMMARY, period: summaryRoute[1] });
+      return json(
+        route,
+        200,
+        summaryWithExtras({ ...DEMO_PERIOD_SUMMARY, period: summaryRoute[1] }, summaryRoute[1]),
+      );
     }
 
     if (at === 'GET /api/income') {
@@ -1326,6 +1752,8 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         currency: 'USD',
         transactionId: field('transactionId') ?? null,
         received: true,
+        // #87: a deposit the receipt recorded, so the row can say where it went.
+        recordedTransaction: field('recordDeposit') === true,
       };
       recordedPaychecks.set(key, written);
       return json(route, 200, written);
@@ -1507,10 +1935,16 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         }
         const key = `${at} VIEWER`;
         const answer = generatedCheckIn(key) ?? generatedCheckIn(at);
-        return answer === undefined ? notGenerated(key) : json(route, 200, answer);
+        return answer === undefined
+          ? notGenerated(key)
+          : json(route, 200, withCardQuestions(answer));
       }
       if (at === 'GET /api/check-ins/current' || at === 'GET /api/check-ins/2026-W34') {
-        return json(route, 200, checkInWeek ?? generatedCheckIn('GET /api/check-ins/current'));
+        return json(
+          route,
+          200,
+          withCardQuestions(checkInWeek ?? generatedCheckIn('GET /api/check-ins/current')),
+        );
       }
       if (at === 'PUT /api/check-ins/2026-W34') {
         const created = checkInWeek === null;
@@ -1576,6 +2010,266 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       }
       return json(route, 200, { ...found, role: field('role') });
     }
+    // ---- planned extra payments (#68, ADR-0057) ---------------------------------------------
+    // Registered ahead of the catch-alls, so a write changes what the screen reads back.
+    const extrasRoute = /^\/api\/debt-plan\/planned-extras(?:\/([^/]+))?$/.exec(url.pathname);
+    if (extrasRoute) {
+      if (extrasMode === 'unsupported') {
+        return json(route, 404, DEMO_PROBLEMS.notFound, 'application/problem+json');
+      }
+      const thisMonth = DEMO_TERMS_TODAY.slice(0, 7);
+      const row = extraRows.find((one) => one.id === extrasRoute[1]);
+      if (method === 'GET' && extrasRoute[1] === undefined) {
+        const debtId = url.searchParams.get('debtId');
+        const from = url.searchParams.get('from');
+        const month = url.searchParams.get('month');
+        const content = extraRows
+          .filter(
+            (one) =>
+              (debtId === null || one.debtId === debtId) &&
+              (from === null || one.month >= from) &&
+              (month === null || one.month === month),
+          )
+          .sort((a, b) => a.month.localeCompare(b.month))
+          .map(plannedExtraView);
+        return json(route, 200, {
+          content,
+          page: 0,
+          size: 100,
+          totalElements: content.length,
+          totalPages: 1,
+        });
+      }
+      if (method === 'POST') {
+        const month = String(field('month') ?? '');
+        if (month < thisMonth) {
+          return json(
+            route,
+            422,
+            { title: 'Unprocessable', status: 422, code: 'planned-extra-month-past' },
+            'application/problem+json',
+          );
+        }
+        const debtId = (field('debtId') as string | undefined) ?? null;
+        const debt = debtId === null ? null : debtDetailOf(debtId)?.debt;
+        if (debtId !== null && !debt) {
+          return json(route, 404, DEMO_PROBLEMS.notFound, 'application/problem+json');
+        }
+        extraCount += 1;
+        const created: PlannedExtraRow = {
+          id: `pe-${String(extraCount).padStart(4, '0')}`,
+          debtId,
+          debtName: debt ? String(debt['name']) : null,
+          month,
+          currency: 'USD',
+          amount: canonicalAmount(String(field('amount') ?? '0')),
+          note: (field('note') as string | undefined) ?? null,
+          paid: '0.0000',
+          version: 0,
+        };
+        extraRows.push(created);
+        return json(route, 201, plannedExtraView(created));
+      }
+      if (!row) {
+        return json(route, 404, DEMO_PROBLEMS.notFound, 'application/problem+json');
+      }
+      if (method === 'PATCH') {
+        const sent =
+          typeof body === 'object' && body !== null ? (body as Record<string, unknown>) : {};
+        const pinned = row.paid !== '0.0000';
+        const moves =
+          ('month' in sent && sent['month'] !== row.month) ||
+          ('debtId' in sent && sent['debtId'] !== row.debtId);
+        if (row.month < thisMonth) {
+          return json(
+            route,
+            422,
+            { title: 'Unprocessable', status: 422, code: 'planned-extra-month-past' },
+            'application/problem+json',
+          );
+        }
+        if (pinned && moves) {
+          return json(
+            route,
+            422,
+            {
+              title: 'Unprocessable',
+              status: 422,
+              code: 'planned-extra-has-payments',
+              params: { reason: 'has-payments' },
+            },
+            'application/problem+json',
+          );
+        }
+        const amount = 'amount' in sent ? canonicalAmount(String(field('amount'))) : null;
+        if (pinned && amount !== null && (minorUnits(amount) ?? 0n) < (minorUnits(row.paid) ?? 0n)) {
+          return json(
+            route,
+            422,
+            {
+              title: 'Unprocessable',
+              status: 422,
+              code: 'planned-extra-has-payments',
+              params: { reason: 'below-paid' },
+            },
+            'application/problem+json',
+          );
+        }
+        if (amount !== null) {
+          row.amount = amount;
+        }
+        if ('month' in sent) {
+          row.month = String(field('month'));
+        }
+        if ('note' in sent) {
+          row.note = (field('note') as string | null) ?? null;
+        }
+        row.version += 1;
+        return json(route, 200, plannedExtraView(row));
+      }
+      if (method === 'DELETE') {
+        extraRows.splice(extraRows.indexOf(row), 1);
+        return route.fulfill({ status: 204 });
+      }
+    }
+    // ---- metals over time, and a holding's Bought and Sold entries (#80) ------------------
+    // Ahead of the catch-all DELETE below, so a delete changes what the list reads back.
+    if (at === 'GET /api/assets/metals/history') {
+      if (options.metalHistory === 'unsupported') {
+        return json(route, 404, DEMO_PROBLEMS.notFound, 'application/problem+json');
+      }
+      if (options.metalHistory === 'error') {
+        return problem(route, DEMO_PROBLEMS.internal);
+      }
+      return json(
+        route,
+        200,
+        demoMetalHistory(url.searchParams.get('range'), new Date(), options.metalHistory ?? 'demo'),
+      );
+    }
+    const metalEntriesPath = url.pathname.match(
+      /^\/api\/assets\/([^/]+)\/metal-entries(?:\/([^/]+))?$/,
+    );
+    if (metalEntriesPath) {
+      const [, holding, entryId] = metalEntriesPath;
+      if (!metalEntries.has(holding)) {
+        return json(route, 404, DEMO_PROBLEMS.notFound, 'application/problem+json');
+      }
+      const negative = (date: string) =>
+        json(
+          route,
+          400,
+          {
+            type: 'https://budgetowl.app/errors/metal-quantity-negative',
+            title: 'Metal quantity would be negative',
+            status: 400,
+            code: 'metal-quantity-negative',
+            params: { field: 'quantity', date },
+            correlationId: 'demo0000000000000000000000000002',
+          },
+          'application/problem+json',
+        );
+      if (method === 'GET' && entryId === undefined) {
+        const content = metalEntries.list(holding);
+        return json(route, 200, {
+          content,
+          page: 0,
+          size: 200,
+          totalElements: content.length,
+          totalPages: 1,
+        });
+      }
+      if (session === 'viewer' && method !== 'GET') {
+        return problem(route, DEMO_PROBLEMS.notAMember);
+      }
+      if (method === 'POST' && entryId === undefined) {
+        const recorded = metalEntries.add(holding, {
+          kind: field('kind') === 'SOLD' ? 'SOLD' : 'BOUGHT',
+          date: String(field('date')),
+          quantity: String(field('quantity')),
+        });
+        return 'negativeOn' in recorded
+          ? negative(recorded.negativeOn)
+          : json(route, 201, { ...recorded.entry, holdingQuantity: recorded.holdingQuantity });
+      }
+      if (method === 'DELETE' && entryId !== undefined) {
+        const refused = metalEntries.remove(holding, entryId);
+        return refused ? negative(refused.negativeOn) : route.fulfill({ status: 204 });
+      }
+    }
+    // ---- the plan's history and a debt's kept balances (#73) --------------------------------
+    // Registered ahead of the catch-all DELETE below, so a remove changes what the list reads back.
+    if (at === 'GET /api/debt-plan/history') {
+      if (options.debtPlanHistory === 'unsupported') {
+        return json(route, 404, DEMO_PROBLEMS.notFound, 'application/problem+json');
+      }
+      const history =
+        options.debtPlanHistory === 'empty'
+          ? emptyPlanHistory()
+          : demoPlanHistory(url.searchParams.get('range'));
+      return json(route, 200, extrasMode === 'demo' ? historyWithPlannedExtras(history) : history);
+    }
+    const keptList = /^\/api\/debts\/([^/]+)\/balances$/.exec(url.pathname);
+    if (method === 'GET' && keptList) {
+      if (options.debtPlanHistory === 'unsupported') {
+        return json(route, 404, DEMO_PROBLEMS.notFound, 'application/problem+json');
+      }
+      const content = keptList[1] === 'deb-0001' ? keptBalances : [];
+      return json(route, 200, {
+        content,
+        page: 0,
+        size: 50,
+        totalElements: content.length,
+        totalPages: content.length === 0 ? 0 : 1,
+      });
+    }
+    if (method === 'POST' && /^\/api\/debts\/[^/]+\/past-balances$/.test(url.pathname)) {
+      const added = {
+        id: `anc-new-${keptBalances.length}`,
+        date: String(field('date') ?? ''),
+        balance: String(field('balance') ?? '0'),
+        source: 'PAST_STATEMENT',
+        removable: true,
+      };
+      keptBalances.push(added);
+      keptBalances.sort((a, b) => String(b['date']).localeCompare(String(a['date'])));
+      return json(route, 201, added);
+    }
+    const pastBalance = /^\/api\/debts\/[^/]+\/past-balances\/([^/]+)$/.exec(url.pathname);
+    if (method === 'DELETE' && pastBalance) {
+      const index = keptBalances.findIndex((kept) => kept['id'] === pastBalance[1]);
+      if (index >= 0) {
+        keptBalances.splice(index, 1);
+      }
+      return route.fulfill({ status: 204 });
+    }
+    // ---- a debt's history of terms (#61, ADR-0056) ----------------------------------------
+    const debtTermsList = /^\/api\/debts\/([^/]+)\/terms$/.exec(url.pathname);
+    if (debtTermsList && method === 'GET') {
+      const id = debtTermsList[1];
+      const known = debtDetailOf(id);
+      if (!termsOn || !known) {
+        return problem(route, DEMO_PROBLEMS.notFound);
+      }
+      return json(route, 200, debtTerms.get(id) ?? [startingDebtRow(id, known.debt)]);
+    }
+    const debtTermsRow = /^\/api\/debts\/([^/]+)\/terms\/([^/]+)$/.exec(url.pathname);
+    if (debtTermsRow && method === 'DELETE') {
+      const id = debtTermsRow[1];
+      const rows = debtTerms.get(id);
+      const at = rows?.findIndex((row) => row.id === debtTermsRow[2]) ?? -1;
+      if (!termsOn || !rows || at < 0) {
+        return problem(route, DEMO_PROBLEMS.notFound);
+      }
+      if (debtDetailOf(id)?.debt['paidOffAt']) {
+        return problem(route, DEMO_PROBLEMS.debtPaidOff);
+      }
+      if (at === 0) {
+        return problem(route, DEMO_PROBLEMS.termsFirstRowRequired);
+      }
+      rows.splice(at, 1);
+      return route.fulfill({ status: 204 });
+    }
     if (method === 'DELETE') {
       return route.fulfill({ status: 204 });
     }
@@ -1596,7 +2290,9 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       return json(
         route,
         200,
-        customOrder ? generated(`PUT /api/debt-plan CUSTOM ${customOrder}`) : DEMO_DEBT_PLAN,
+        planWithExtras(
+          customOrder ? generated(`PUT /api/debt-plan CUSTOM ${customOrder}`) : DEMO_DEBT_PLAN,
+        ),
       );
     }
     if (at === 'PUT /api/debt-plan' && field('strategy') === 'CUSTOM') {
@@ -1633,6 +2329,11 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       // split is a screenshot of arithmetic the application never did.
       const amount = canonicalAmount(String(field('amount') ?? ''));
       const answer = generated(`POST /api/debts/${preview[1]}/payments/preview ${amount}`);
+      if (answer === undefined && extrasMode === 'demo') {
+        // Pay extra opens on what is left of a planned extra, an amount nobody generated a split
+        // for. The sheet treats a refused preview as a convenience that failed, which is the point.
+        return json(route, 404, DEMO_PROBLEMS.notFound, 'application/problem+json');
+      }
       return answer === undefined
         ? json(
             route,
@@ -1681,7 +2382,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         return json(route, 200, DEMO_DEBT_WHAT_IF);
       }
       if (extraAmount === null || extraAmount === DEMO_DEBT_PLAN.extraAmount) {
-        return json(route, 200, DEMO_DEBT_PLAN);
+        return json(route, 200, planWithExtras(DEMO_DEBT_PLAN));
       }
       return json(
         route,
@@ -1699,23 +2400,89 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       const schedule = DEMO_DEBT_SCHEDULES[debtSchedule[1] as keyof typeof DEMO_DEBT_SCHEDULES];
       return schedule === undefined
         ? json(route, 404, DEMO_PROBLEMS.notFound, 'application/problem+json')
-        : json(route, 200, schedule);
+        : json(
+            route,
+            200,
+            extrasMode === 'demo' && debtSchedule[1] === 'deb-0001'
+              ? scheduleWithPlannedExtras(schedule)
+              : schedule,
+          );
     }
     const debtPayments = url.pathname.match(/^\/api\/debts\/([^/]+)\/payments$/);
     if (method === 'GET' && debtPayments) {
       const page = DEMO_DEBT_PAYMENTS[debtPayments[1] as keyof typeof DEMO_DEBT_PAYMENTS];
       return page === undefined
         ? json(route, 404, DEMO_PROBLEMS.notFound, 'application/problem+json')
-        : json(route, 200, page);
+        : json(
+            route,
+            200,
+            payACard === 'demo' && debtPayments[1] === 'deb-0001'
+              ? {
+                  ...page,
+                  content: (extrasMode === 'demo' ? paymentsWithLinks(page) : page).content.map(
+                    (payment) =>
+                      payment.id === 'gen-0002'
+                        ? {
+                            ...payment,
+                            paidFromAccountId: 'acc-0001',
+                            fromCardPayment: { ...FROM_CARD_PAYMENT },
+                          }
+                        : payment,
+                  ),
+                }
+              : extrasMode === 'demo' && debtPayments[1] === 'deb-0001'
+                ? paymentsWithLinks(page)
+                : page,
+          );
     }
     const debtId = url.pathname.match(/^\/api\/debts\/([^/]+)$/);
     if (method === 'GET' && debtId) {
-      const detail =
-        DEMO_DEBT_DETAIL[debtId[1] as keyof typeof DEMO_DEBT_DETAIL] ??
-        DEMO_DEBT_STATE_DETAIL[debtId[1] as keyof typeof DEMO_DEBT_STATE_DETAIL];
+      const detail = debtDetailOf(debtId[1]);
       return detail === undefined
         ? json(route, 404, DEMO_PROBLEMS.notFound, 'application/problem+json')
-        : json(route, 200, detail);
+        : json(
+            route,
+            200,
+            payACard === 'demo' && debtId[1] === 'deb-0001'
+              ? // Held at the Travel Card: a manually tracked debt linked to it (ADR-0058).
+                { ...detail, debt: { ...detail.debt, accountId: card.accountId } }
+              : termsOn
+                ? debtWithNextChange(detail, debtId[1])
+                : detail,
+          );
+    }
+    if (method === 'PATCH' && debtId) {
+      const detail = debtDetailOf(debtId[1]);
+      if (detail === undefined) {
+        return json(route, 404, DEMO_PROBLEMS.notFound, 'application/problem+json');
+      }
+      const sent =
+        typeof body === 'object' && body !== null ? (body as Record<string, unknown>) : {};
+      const dated = DEBT_DATED_FIELDS.filter((key) => key in sent);
+      // The server's rule: a month with nothing to date is a 400, not something to ignore.
+      if ('effectiveMonth' in sent && dated.length === 0) {
+        return problem(route, DEMO_PROBLEMS.validationFailed);
+      }
+      if (dated.length > 0 && termsOn) {
+        const rows = debtTerms.get(debtId[1]) ?? [startingDebtRow(debtId[1], detail.debt)];
+        const from = String(sent['effectiveMonth'] ?? DEMO_TERMS_TODAY.slice(0, 7));
+        const before = [...rows]
+          .reverse()
+          .find((row) => row.effectiveMonth === null || row.effectiveMonth <= from)!;
+        const next: DebtTermsFixture = {
+          ...before,
+          id: `dt-${debtId[1]}-${rows.length}-${from}`,
+          effectiveMonth: from,
+        };
+        for (const key of dated) {
+          (next as unknown as Record<string, unknown>)[key] = sent[key];
+        }
+        // A change from a month replaces every row that starts on or after it.
+        const kept = rows.filter((row) => row.effectiveMonth === null || row.effectiveMonth < from);
+        kept.push(next);
+        debtTerms.set(debtId[1], kept);
+      }
+      return json(route, 200, termsOn ? debtWithNextChange(detail, debtId[1]) : detail);
     }
 
     // ---- reports (Insights) -----------------------------------------------------------------
@@ -1786,13 +2553,35 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
     if (at === 'GET /api/assets') {
       const debtId = url.searchParams.get('debtId');
       if (debtId === null) {
-        return json(route, 200, ASSET_API['GET /api/assets']);
+        const list = ASSET_API['GET /api/assets'];
+        return json(route, 200, {
+          ...list,
+          content: list.content.map((asset) =>
+            metalEntries.has(asset.id)
+              ? { ...asset, quantity: metalEntries.quantityOf(asset.id) }
+              : asset,
+          ),
+        });
       }
       const secured = (ASSET_API as Record<string, unknown>)[`GET /api/assets?debtId=${debtId}`];
       return json(
         route,
         200,
         secured ?? { content: [], page: 0, size: 1, totalElements: 0, totalPages: 0 },
+      );
+    }
+    if (at === 'GET /api/net-worth/history') {
+      if (options.netWorthHistory === 'unsupported') {
+        return json(route, 404, DEMO_PROBLEMS.notFound, 'application/problem+json');
+      }
+      return json(
+        route,
+        200,
+        demoNetWorthHistory(
+          url.searchParams.get('range'),
+          new Date(),
+          options.netWorthHistory === 'below-zero',
+        ),
       );
     }
     if (at === 'GET /api/net-worth') {

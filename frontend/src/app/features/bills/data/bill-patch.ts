@@ -1,4 +1,5 @@
 import { sameAmount } from '../../../core/money';
+import { billPatchChangesAmount } from './bill-terms';
 import {
   Bill,
   CreateBillRequest,
@@ -56,6 +57,12 @@ export interface BillFormValue {
   payUrl?: string;
   /** "This bill pays off a debt". Optional so a caller with no debt section leaves it out. */
   debt?: BillDebtFormValue;
+  /**
+   * "From when?", `YYYY-MM-DD`: the first due date a changed amount applies to (ADR-0056). Only
+   * sent beside an amount change, because the server refuses a date with nothing to date. `''` or
+   * absent sends nothing, which the server reads as today.
+   */
+  effectiveFrom?: string;
 }
 
 /** The debt part of the bill form. Amounts and the rate stay strings (ADR-0006). */
@@ -332,6 +339,12 @@ export function buildBillPatch(original: Bill, form: BillFormValue): UpdateBillR
   const debt = original.debtId ? undefined : buildPaysOffDebt(form.debt);
   if (debt) {
     patch.paysOffDebt = debt;
+  }
+
+  // "From when?" travels only with a change to a dated field: the server answers `400` to a date
+  // with nothing to date, so a stale value left in a hidden control must never reach the body.
+  if (billPatchChangesAmount(patch) && (form.effectiveFrom ?? '') !== '') {
+    patch.effectiveFrom = form.effectiveFrom;
   }
 
   return patch;

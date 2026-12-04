@@ -28,7 +28,8 @@ public record PageResponse<T>(
     public static <T> PageResponse<T> of(List<T> all, int requestedPage, int requestedSize) {
         int size = Math.clamp(requestedSize <= 0 ? DEFAULT_SIZE : requestedSize, 1, MAXIMUM_SIZE);
         int page = Math.max(requestedPage, 0);
-        int from = Math.min(page * size, all.size());
+        // In long: page * size overflows an int for a large ?page=, and a negative offset is a 500.
+        int from = (int) Math.min((long) page * size, all.size());
         int to = Math.min(from + size, all.size());
         // Integer ceiling. ADR-0006 bans floating point from this codebase, and a page
         // count computed with a double is the same mistake in a smaller place.

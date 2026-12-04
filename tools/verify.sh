@@ -94,6 +94,11 @@ fi
 run "workflows: actions pinned, signing secrets in one release-only job" tools/workflow-check.sh
 run "workflow rules refuse each sabotage (tools/workflow-check.sh --selfcheck)" tools/workflow-check.sh --selfcheck
 
+# The wording rule (design/README.md, "Copy"): no on-screen string over 90 characters unless it is a
+# `.help` text behind an ⓘ toggle, or on the commented allowlist in tools/copy-check.mjs.
+run "copy rule: no on-screen string over 90 characters (tools/copy-check.sh)" tools/copy-check.sh
+run "copy rule refuses a long string (tools/copy-check.sh --selfcheck)" tools/copy-check.sh --selfcheck
+
 # The release build runs with the signing key on disk, so every Gradle artifact is hash-checked
 # (ADR-0048). Gradle verifies, strictly, whenever this file exists; nothing may turn that off.
 if [ -d mobile/android ]; then

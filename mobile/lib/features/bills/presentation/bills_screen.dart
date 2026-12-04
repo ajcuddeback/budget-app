@@ -1,6 +1,7 @@
 import 'package:budget_owl/core/cache/cached_resource.dart';
 import 'package:budget_owl/core/config/environment.dart';
 import 'package:budget_owl/core/errors/app_error.dart';
+import 'package:budget_owl/core/help_toggle.dart';
 import 'package:budget_owl/core/http/reachability.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/core/money/money.dart';
@@ -13,6 +14,7 @@ import 'package:budget_owl/features/accounts/presentation/account_choice.dart';
 import 'package:budget_owl/features/bills/data/bills_repository.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
 import 'package:budget_owl/features/bills/domain/requests.dart';
+import 'package:budget_owl/features/bills/presentation/bill_history_sheet.dart';
 import 'package:budget_owl/features/bills/presentation/bill_sheet.dart';
 import 'package:budget_owl/features/bills/presentation/committed_parts.dart';
 import 'package:budget_owl/features/bills/presentation/income_sheet.dart';
@@ -20,6 +22,7 @@ import 'package:budget_owl/features/bills/presentation/paycheck_sheet.dart';
 import 'package:budget_owl/features/bills/presentation/record_payment_sheet.dart';
 import 'package:budget_owl/features/bills/presentation/schedule_fields.dart';
 import 'package:budget_owl/features/categories/data/categories.dart';
+import 'package:budget_owl/features/debt/presentation/planned_extra_sheet.dart';
 import 'package:budget_owl/features/transactions/presentation/ledger_focus.dart';
 import 'package:budget_owl/features/transactions/presentation/transactions_screen.dart'
     show canWriteNowFrom;
@@ -140,6 +143,30 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
     _said(await openSheet(context, sheet));
   }
 
+  /// *Add a planned extra debt payment* for the month on screen: a debt or *Let the plan decide*, and
+  /// an amount (#68, ADR-0057). The month is the one shown, so it is stated and not chosen.
+  Future<void> _addPlannedExtra(PeriodSummary summary) async {
+    if (_offline()) return;
+    setState(() => _notice = null);
+    _said(
+      await openSheet(
+        context,
+        PlannedExtraSheet(
+          month: _period.wire,
+          monthLocked: true,
+          pickDebt: true,
+          currency: summary.currency,
+        ),
+      ),
+    );
+  }
+
+  /// A `VIEWER`'s read-only *Amount history*. Not through [_openSheet]: it writes nothing, so it
+  /// opens offline too, from the cached copy.
+  Future<void> _openHistory(Bill bill) async {
+    await openSheet(context, BillHistorySheet(bill: bill));
+  }
+
   /// The account one-tap Mark paid records the payment in: the one this person last paid a bill
   /// from, while it is still open and in the bill's currency; else none.
   String _lastPaidFrom(Bill bill) =>
@@ -218,7 +245,17 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (stale != null) Gutter(child: stale),
-                _LeftCard(summary: data.summary),
+                _LeftCard(
+                  summary: data.summary,
+                  // #68: this month or a later one, members only, and only from a server that sends
+                  // the planned extras (a release behind sends none, and there is nothing to add to).
+                  onAddExtra:
+                      canWrite &&
+                          data.summary.breakdown?.debtPayments.plannedExtras != null &&
+                          _period.compareTo(currentPeriod(ref.read(clockProvider)())) >= 0
+                      ? () => _addPlannedExtra(data.summary)
+                      : null,
+                ),
                 _IncomeCard(
                   income: data.income,
                   canWrite: canWrite,
@@ -231,6 +268,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
                       name: source.name,
                       currency: source.currency,
                       paycheck: paycheck,
+                      accountName: source.accountName,
                     ),
                   ),
                   onUndo: (source, paycheck) => _run(
@@ -258,6 +296,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
                     ),
                   ),
                   onBillActions: (bill) => _billActions(bill, categories, accounts),
+                  onHistory: _openHistory,
                   onMarkPaid: _markPaid,
                   onCorrect: _correct,
                   onUnmap: (bill, mapping) => _run(
@@ -501,9 +540,12 @@ class _PeriodBar extends StatelessWidget {
 
 /// 1. What's left — the one figure the page is for, what it is made of, and what it means.
 class _LeftCard extends StatelessWidget {
-  const _LeftCard({required this.summary});
+  const _LeftCard({required this.summary, this.onAddExtra});
 
   final PeriodSummary summary;
+
+  /// *Add a planned extra debt payment* for the month on screen; null offers nothing.
+  final VoidCallback? onAddExtra;
 
   @override
   Widget build(BuildContext context) {
@@ -537,6 +579,11 @@ class _LeftCard extends StatelessWidget {
           // ADR-0049: income less one committed figure, whose four parts open their items.
           FigureLine(label: l.bills_committed, figure: AmountText(s.money(s.committed!))),
           CommittedParts(summary: s),
+          if (onAddExtra != null)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: OutlinedButton(onPressed: onAddExtra, child: Text(l.plannedExtra_budget_add)),
+            ),
         ] else ...[
           // A server older than 0.5.0: the terms beside the figure, so a plan counted twice is
           // visible, not hidden.
@@ -752,6 +799,13 @@ class _PaycheckRow extends StatelessWidget {
               ],
             ),
             const SizedBox(height: SpaceTokens.s1),
+            if (p.recordedTransaction && source.accountName != null) ...[
+              Text(
+                l.bills_income_inAccount(source.accountName!),
+                style: text.bodySmall?.copyWith(color: c.muted),
+              ),
+              const SizedBox(height: SpaceTokens.s1),
+            ],
             Wrap(
               spacing: SpaceTokens.s2,
               runSpacing: SpaceTokens.s1,
@@ -786,6 +840,7 @@ class _BillsCard extends StatelessWidget {
     required this.busy,
     required this.onAdd,
     required this.onBillActions,
+    required this.onHistory,
     required this.onMarkPaid,
     required this.onCorrect,
     required this.onUnmap,
@@ -800,6 +855,7 @@ class _BillsCard extends StatelessWidget {
   final String? busy;
   final VoidCallback onAdd;
   final void Function(Bill bill) onBillActions;
+  final void Function(Bill bill) onHistory;
   final void Function(Bill bill, BillOccurrence occurrence) onMarkPaid;
   final void Function(Bill bill, BillOccurrence occurrence) onCorrect;
   final void Function(Bill bill, BillMapping mapping) onUnmap;
@@ -832,6 +888,7 @@ class _BillsCard extends StatelessWidget {
       busy: busy,
       locale: locale,
       onActions: () => onBillActions(bill),
+      onHistory: () => onHistory(bill),
       onMarkPaid: (o) => onMarkPaid(bill, o),
       onCorrect: (o) => onCorrect(bill, o),
       onUnmap: (m) => onUnmap(bill, m),
@@ -1010,6 +1067,7 @@ class _BillBlock extends StatelessWidget {
     required this.busy,
     required this.locale,
     required this.onActions,
+    required this.onHistory,
     required this.onMarkPaid,
     required this.onCorrect,
     required this.onUnmap,
@@ -1020,6 +1078,7 @@ class _BillBlock extends StatelessWidget {
   final String? busy;
   final String locale;
   final VoidCallback onActions;
+  final VoidCallback onHistory;
   final void Function(BillOccurrence occurrence) onMarkPaid;
   final void Function(BillOccurrence occurrence) onCorrect;
   final void Function(BillMapping mapping) onUnmap;
@@ -1054,9 +1113,23 @@ class _BillBlock extends StatelessWidget {
                 l.transactions_categoryTrail(bill.categoryParentName!, bill.categoryName!),
               if (bill.amountVaries && bill.tolerance != null)
                 '${l.bills_variesBy} ${context.money(bill.money(bill.tolerance!))}',
+              // A change already scheduled (ADR-0056); the amount above is today's.
+              if (bill.nextTermsChange != null)
+                l.terms_bill_changesFrom(context.date(bill.nextTermsChange!)),
             ],
             figure: AmountText(bill.money(bill.expectedAmount)),
             note: l.bills_expectedLabel,
+            // A VIEWER reads the history and has nothing to edit; the server refuses a write anyway.
+            trailing: canWrite
+                ? const []
+                : [
+                    Semantics(
+                      button: true,
+                      excludeSemantics: true,
+                      label: l.terms_historyOpen(bill.name),
+                      child: OutlinedButton(onPressed: onHistory, child: Text(l.terms_bill_open)),
+                    ),
+                  ],
             onActions: canWrite ? onActions : null,
             actionsLabel: l.transactions_actionsFor(bill.name),
           ),
@@ -1238,6 +1311,16 @@ class _OccurrenceRow extends StatelessWidget {
                 style: text.bodySmall?.copyWith(color: c.muted),
               ),
             ),
+          if (o.paidByCardPayment case final byCard?)
+            // The card payment that paid it, found by the app and not by hand; its "Matched
+            // automatically" tag is the row's status source above (#66).
+            Padding(
+              padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s1),
+              child: Text(
+                l.bills_paidByCardPayment(context.date(byCard.date)),
+                style: text.bodySmall?.copyWith(color: c.muted),
+              ),
+            ),
           if (o.transactionId != null && o.paidFromAccountName != null)
             PaidFromLink(account: o.paidFromAccountName!, transactionId: o.transactionId!),
           if (canWrite)
@@ -1306,6 +1389,7 @@ class _OwedCard extends StatelessWidget {
           // Not period-scoped: today's balances, whatever month is shown — said out loud.
           CardNote(l.bills_owed_asOfToday),
           CardNote(l.bills_owed_body),
+          HelpToggle(text: l.bills_owed_help, label: l.common_helpToggle),
           CardNote(l.bills_owed_notInBills(context.money(s.money(s.debtMinimumsNotInBills)))),
           CardNote(l.bills_owed_mixedCurrency(s.currency)),
         ],

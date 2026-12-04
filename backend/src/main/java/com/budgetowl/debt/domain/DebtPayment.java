@@ -25,9 +25,12 @@ import org.hibernate.annotations.UpdateTimestamp;
 /**
  * A payment recorded against a debt — <b>a plan record, not a transaction</b> (ADR-0035).
  *
- * <p>Writing one moves no account balance and creates no ledger row. {@link #transactionId()} names
- * the real movement when the household knows it, and that link is <b>evidence, not authority</b>:
- * deleting the transaction clears the link and leaves the balance exactly where it was.
+ * <p>Writing one moves no account balance and creates no ledger row <b>unless the person asked for
+ * it</b>: with "Paid from" and the payment recorded (#88, ADR-0045, which amends ADR-0035) the same
+ * save also writes the money-out transaction, flagged {@link #recordedTransaction()}. {@link
+ * #transactionId()} names the real movement when there is one, and that link is <b>evidence, not
+ * authority</b>: deleting the transaction clears the link and leaves the balance exactly where it
+ * was.
  *
  * <p><b>The split is stored</b>, which looks like the opposite of the rule above it and is not.
  * {@link #interest()} and {@link #principal()} are what was true under the rate in force on {@link
@@ -76,6 +79,14 @@ public class DebtPayment implements HouseholdOwned {
     @Column(name = "transaction_id")
     private UUID transactionId;
 
+    /**
+     * True when logging this payment also wrote the money-out transaction {@link #transactionId}
+     * names (V56, #88): the two are one movement, and deleting the payment deletes it. False for a
+     * transaction the payment was merely linked to.
+     */
+    @Column(name = "recorded_transaction", nullable = false)
+    private boolean recordedTransaction;
+
     @Column(name = "bill_occurrence_id")
     private UUID billOccurrenceId;
 
@@ -84,14 +95,30 @@ public class DebtPayment implements HouseholdOwned {
      *
      * <p><b>Not the account the debt is held at</b> ({@code Debt.accountId}): a card at Chase is
      * paid from checking, and conflating the two would send slice 16's matching to the wrong
-     * ledger. Nothing is written to this account and no transaction is created (ADR-0035) — it
-     * records where a real charge will eventually be looked for.
+     * ledger. On its own it writes nothing to the account; with {@link #recordedTransaction} the
+     * same save also wrote the spending there (#88, ADR-0045).
      */
     @Column(name = "paid_from_account_id")
     private UUID paidFromAccountId;
 
     @Column(name = "note")
     private String note;
+
+    /** The planned extra this payment fulfils (ADR-0057), with {@link #plannedExtraPart}. */
+    @Column(name = "planned_extra_id")
+    private UUID plannedExtraId;
+
+    /** How much of the payment counts toward {@link #plannedExtraId}: at most its amount. */
+    @Column(name = "planned_extra_part")
+    private BigDecimal plannedExtraPart;
+
+    /**
+     * The {@code transfer_group_id} of the card payment that logged this payment (V51, "Pay a
+     * card"), or null for every payment a person or a check-in recorded. Set once, when it is
+     * written; such a payment is changed only by undoing the card payment.
+     */
+    @Column(name = "card_payment_transfer_group_id", updatable = false)
+    private UUID cardPaymentTransferGroupId;
 
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
@@ -194,6 +221,19 @@ public class DebtPayment implements HouseholdOwned {
         return Optional.ofNullable(note);
     }
 
+    public Optional<UUID> plannedExtraId() {
+        return Optional.ofNullable(plannedExtraId);
+    }
+
+    public Optional<BigDecimal> plannedExtraPart() {
+        return Optional.ofNullable(plannedExtraPart);
+    }
+
+    /** The card payment that logged this one, by its transfer's group id; empty for any other. */
+    public Optional<UUID> cardPaymentTransferGroupId() {
+        return Optional.ofNullable(cardPaymentTransferGroupId);
+    }
+
     public Instant createdAt() {
         return createdAt;
     }
@@ -248,6 +288,29 @@ public class DebtPayment implements HouseholdOwned {
     /** Links the payment to the real movement, or clears the link. Evidence, not authority. */
     public void settledBy(UUID newTransactionId) {
         this.transactionId = newTransactionId;
+        this.recordedTransaction = false;
+    }
+
+    /**
+     * Links the payment to the money-out transaction recorded in the same save: the payment owns
+     * it, and deleting the payment deletes it (#88).
+     */
+    public void recordedWith(UUID newTransactionId) {
+        this.transactionId = Objects.requireNonNull(newTransactionId, "transactionId");
+        this.recordedTransaction = true;
+    }
+
+    /** Whether this payment wrote the transaction it names. */
+    public boolean recordedTransaction() {
+        return recordedTransaction && transactionId != null;
+    }
+
+    /**
+     * Marks the payment as logged by the card payment whose transfer is {@code transferGroupId}.
+     */
+    public void loggedByCardPayment(UUID transferGroupId) {
+        this.cardPaymentTransferGroupId =
+                Objects.requireNonNull(transferGroupId, "transferGroupId");
     }
 
     /** Links the payment to the bill occurrence that wrote it, or clears the link. */
@@ -264,6 +327,21 @@ public class DebtPayment implements HouseholdOwned {
      */
     public void paidFrom(UUID newPaidFromAccountId) {
         this.paidFromAccountId = newPaidFromAccountId;
+    }
+
+    /**
+     * Says which planned extra this payment fulfils and how much of it, or clears both with nulls.
+     *
+     * <p>Whether the link is allowed is the service's decision, taken under the planned extra's
+     * lock; the table's checks are the backstop for the part being positive and at most the amount.
+     */
+    public void fulfils(UUID newPlannedExtraId, Money part) {
+        if ((newPlannedExtraId == null) != (part == null)) {
+            throw new IllegalArgumentException(
+                    "a planned extra link has an id and a part, or neither");
+        }
+        this.plannedExtraId = newPlannedExtraId;
+        this.plannedExtraPart = part == null ? null : part.amount();
     }
 
     /** A blank note is cleared rather than stored: {@code ck_debt_payments_note} refuses one. */

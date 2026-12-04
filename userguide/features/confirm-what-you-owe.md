@@ -19,9 +19,9 @@ The label under the figure is the whole story. **owed now** means you confirmed 
 not confirmed** means Budget Owl rolled your last figure forward, and **last confirmed over a year
 ago** means it stopped doing that.
 
-The sentence explaining the estimate sits at the foot of **Loan terms**:
+The sentence explaining the estimate sits at the foot of **Loan terms**, on the **Terms** tab:
 
-![The Loan terms card, with Balance now $1,196.64, and ending with: An estimate: 3 months rolled forward from the $1,240.00 you confirmed on May 20, 2026, assuming the minimum was paid and the interest in between was added.](../images/confirm-what-you-owe--estimate-line.png)
+![The Loan terms card, with Balance now $1,196.64, and ending with: Estimate: 3 months on from the $1,240.00 confirmed May 20, 2026, with an ⓘ that explains how it is worked out.](../images/confirm-what-you-owe--estimate-line.png)
 
 **An estimate is usually lower than the figure it started from**, not higher. Budget Owl assumes the
 minimum was paid each month and adds the interest in between, so here $1,240.00 becomes $1,196.64.
@@ -37,11 +37,12 @@ It's an assumption, which is exactly why it asks.
 
    ![The buttons under the debt's name — Log a payment, Edit terms and Confirm the balance — with Confirm the balance circled.](../images/confirm-what-you-owe--confirm-button.png)
 
-   There's one on the **Balance now** card too. Either opens the same window.
+   There's one on the **Balance now** card too, on the **Overview** tab. Either opens the same
+   window. The one at the top is there whichever tab you're on.
 
 4. Read what the estimate assumed.
 
-   ![The Is this still right? window: $1,196.64 labelled my estimate of what is owed now, the 3 months of $45.00 payments it assumed, Last confirmed: $1,240.00 on May 20, 2026, and the buttons Confirm $1,196.64, Correct it and Cancel.](../images/confirm-what-you-owe--sheet.png)
+   ![The Is this still right? window: $1,196.64 labelled estimated balance now, the 3 months of $45.00 payments it assumed, Last confirmed: $1,240.00 on May 20, 2026, and the buttons Confirm $1,196.64, Correct it and Cancel.](../images/confirm-what-you-owe--sheet.png)
 
    It tells you the months it assumed, the payment it assumed, and the figure and date you last
    confirmed.
@@ -66,7 +67,7 @@ It's an assumption, which is exactly why it asks.
 9. Select **Save the balance**.
 
    Your figure becomes the balance, and the difference between it and Budget Owl's arithmetic is
-   written into **Payment history** as a **Statement correction**.
+   written into **Payment history** as a **Statement correction**. Open the **Payments** tab to see it.
 
 **Nothing already recorded is quietly changed.** A correction is a row of its own, so next month you
 can still see what was assumed, what was true, and the gap between them. Budget Owl never edits
@@ -90,13 +91,15 @@ the honest answer.
 
 Under the main buttons:
 
-- **Stop estimating — use the last figure I confirmed** — puts the balance back to the number you
+- **Stop estimating; use the last confirmed figure** — puts the balance back to the number you
   last gave and dates it today. Use it when the estimate has wandered and you'd rather have a figure
   you recognise than one Budget Owl worked out.
 - **Log a payment instead** — if what's actually missing is a payment nobody wrote down, this takes
   you straight to [logging it](log-a-debt-payment.md). The balance follows from the payments.
 
 ## When a debt has no forecast
+
+On the **Overview** tab:
 
 ![The Balance over time card with no chart, saying there is no line to draw because the payment is less than the interest this balance builds up, so it grows.](../images/confirm-what-you-owe--no-line.png)
 

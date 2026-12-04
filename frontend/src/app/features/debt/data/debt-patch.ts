@@ -1,6 +1,7 @@
 import { sameAmount, trimAmount } from '../../../core/money';
 import {
   ConfirmBalanceRequest,
+  CorrectPaymentRequest,
   CreateDebtRequest,
   Debt,
   DebtType,
@@ -8,6 +9,7 @@ import {
   UpdateDebtRequest,
   kindOfType,
 } from './debt.models';
+import { debtPatchChangesTerms } from './debt-terms-history';
 
 /**
  * Building the debt requests — and in particular **the three-way `PATCH`**.
@@ -139,6 +141,12 @@ export interface DebtFormValue {
   /** `''` means no original term. */
   originalTermMonths: string;
   noRollOver: boolean;
+  /**
+   * "From which month?", `YYYY-MM`: the first month changed terms apply to (ADR-0056). Only sent
+   * beside a change to a dated field, because the server refuses a month with nothing to date.
+   * `''` or absent sends nothing, which the server reads as the current month.
+   */
+  effectiveMonth?: string;
 }
 
 /** A blank form for a debt that does not exist yet. */
@@ -347,6 +355,12 @@ export function buildDebtPatch(original: Debt, form: DebtFormValue): UpdateDebtR
     patch.noRollOver = form.noRollOver;
   }
 
+  // A stale month left in a hidden control must never reach the body: the server answers `400` to
+  // a month with no dated change beside it.
+  if (debtPatchChangesTerms(patch) && (form.effectiveMonth ?? '') !== '') {
+    patch.effectiveMonth = form.effectiveMonth;
+  }
+
   return patch;
 }
 
@@ -404,11 +418,47 @@ export function buildLogPayment(form: PaymentFormValue): LogPaymentRequest {
   if (form.paidFromAccountId !== '') {
     request.paidFromAccountId = form.paidFromAccountId;
   }
+  // Only with a paid-from account and without a linked transaction: the server refuses the other
+  // combinations, and a body without it is exactly what an older client sent.
+  if (
+    form.recordTransaction === true &&
+    form.paidFromAccountId !== '' &&
+    form.transactionId === ''
+  ) {
+    request.recordTransaction = true;
+  }
   const note = form.note.trim();
   if (note !== '') {
     request.note = note;
   }
+  // Only when the household linked it, and a part never without its id (that is a 400). A link
+  // with no part is what is left of the planned extra, capped at the payment, by the server.
+  const link = form.plannedExtraId ?? '';
+  if (link !== '') {
+    request.plannedExtraId = link;
+    const part = (form.plannedExtraPart ?? '').trim();
+    if (part !== '') {
+      request.plannedExtraPart = part;
+    }
+  }
   return request;
+}
+
+/**
+ * The link fields of a payment correction. A correction **mentions the link only when the
+ * household touched it**: the server keeps an unmentioned link (capping the part at a lowered
+ * amount) and refuses one that has stopped fitting only when the client sets it.
+ */
+export function buildCorrectionLink(
+  touched: boolean,
+  link: { plannedExtraId: string; plannedExtraPart: string } | null,
+): Pick<CorrectPaymentRequest, 'plannedExtraId' | 'plannedExtraPart'> {
+  if (!touched) {
+    return {};
+  }
+  return link === null
+    ? { plannedExtraId: null, plannedExtraPart: null }
+    : { plannedExtraId: link.plannedExtraId, plannedExtraPart: link.plannedExtraPart.trim() };
 }
 
 /** What the "log a payment" sheet holds. */
@@ -420,7 +470,13 @@ export interface PaymentFormValue {
   paidFromAccountId: string;
   /** Reserved for the ledger picker, which arrives with import or matching. */
   transactionId: string;
+  /** Take the payment out of the paid-from account (#88). Absent is the same as off. */
+  recordTransaction?: boolean;
   note: string;
+  /** The planned extra this payment counts toward, `''` or absent for none (ADR-0057). */
+  plannedExtraId?: string;
+  /** How much of the payment counts toward it, as typed. Sent only with `plannedExtraId`. */
+  plannedExtraPart?: string;
 }
 
 /** What the confirm-or-correct sheet holds. */

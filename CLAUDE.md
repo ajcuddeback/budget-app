@@ -102,6 +102,11 @@ than digging through git history.
 12. **A user-visible feature ships with its user guide.** `userguide/` is written from the
     running UI, never from the feature doc — see ADR-0012. Captures render against the demo
     fixtures in `tools/ui/fixtures/demo-data.ts` and refuse any non-local target (ADR-0013).
+13. **Money that moves, moves an account.** Any action that says money arrived, left, or moved
+    (a paycheck received, a debt or card payment, a goal set-aside or withdrawal, a check-in
+    surplus) records the transaction or transfer that changes the account's balance, following
+    ADR-0045: the item owns what it recorded, and undo removes only that. A test asserts the
+    account balance, not only the item. A planning figure that moves no money says so on screen.
 
 ## Working agreement
 

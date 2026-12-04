@@ -3,6 +3,9 @@ import 'package:budget_owl/core/money/money.dart';
 import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/import/domain/import.dart';
+import 'package:budget_owl/features/import/domain/import_answers.dart';
+import 'package:budget_owl/features/import/domain/import_questions.dart';
+import 'package:budget_owl/features/import/presentation/import_questions_view.dart';
 import 'package:budget_owl/l10n/gen/app_localizations.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:intl/intl.dart';
@@ -25,6 +28,11 @@ class ImportPreviewView extends StatelessWidget {
     required this.onToggle,
     required this.onIncludeAll,
     required this.onExcludeAll,
+    this.answers = const {},
+    this.cardChoices = const {},
+    this.unresolved = 0,
+    this.onAnswer,
+    this.onCardChosen,
     super.key,
   });
 
@@ -35,12 +43,29 @@ class ImportPreviewView extends StatelessWidget {
   final VoidCallback onIncludeAll;
   final VoidCallback onExcludeAll;
 
+  /// #57: the answer per likely match; a row not here is Skip.
+  final Map<int, SameOne> answers;
+
+  /// #65: the choice per card question, the server's suggestion included.
+  final Map<int, CardChoice> cardChoices;
+
+  /// How many card questions still need an answer before the commit.
+  final int unresolved;
+  final void Function(int row, SameOne answer)? onAnswer;
+  final void Function(int row, CardChoice? choice)? onCardChosen;
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final text = Theme.of(context).textTheme;
     final counts = preview.counts;
-    final suspected = preview.attention.where((a) => a.kind == AttentionKind.suspected).toList();
+    // A suspected row that names the recorded row it resembles is asked Same one / New one / Skip.
+    final likely = likelyRows(preview.attention);
+    final suspected = [
+      for (final a in preview.attention)
+        if (a.kind == AttentionKind.suspected && a.likelyMatch == null) a,
+    ];
+    final cardRows = activeCardRows(preview.cardPayments, preview.attention, answers);
     final duplicates = preview.attention.where((a) => a.kind == AttentionKind.duplicate).toList();
     final unreadable = preview.attention.where((a) => a.kind == AttentionKind.unreadable).toList();
     final numbers = NumberFormat.decimalPattern(context.localeName);
@@ -102,9 +127,41 @@ class ImportPreviewView extends StatelessWidget {
         ],
         if (preview.reusedIdentifier) _Muted(l.import_reusedIdentifier),
         if (preview.textCut) _Muted(l.import_textCut),
+        if (cardRows.isNotEmpty) ...[
+          gap,
+          _Heading(l.import_cards_heading),
+          _Muted(l.import_cards_intro),
+          for (final row in cardRows)
+            CardQuestion(
+              key: ValueKey('card-question-${row.row}'),
+              row: row,
+              choice: cardChoices[row.row],
+              onChosen: (choice) => onCardChosen?.call(row.row, choice),
+            ),
+          if (preview.cardPaymentsTruncated) _Muted(l.import_cards_truncated),
+          if (unresolved > 0)
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                l.import_cards_unresolved(numbers.format(unresolved)),
+                style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+              ),
+            ),
+        ],
         if (preview.attention.isNotEmpty) ...[
           gap,
           _Heading(l.import_attention),
+          if (likely.isNotEmpty) ...[
+            Text(l.import_same_heading, style: text.titleSmall),
+            _Muted(l.import_same_intro),
+            for (final item in likely)
+              SameOneQuestion(
+                key: ValueKey('same-one-${item.row}'),
+                item: item,
+                answer: effectiveAnswer(item, answers),
+                onAnswer: (answer) => onAnswer?.call(item.row, answer),
+              ),
+          ],
           if (suspected.isNotEmpty) ...[
             Text(l.import_count_suspected, style: text.titleSmall),
             _Muted(l.import_suspectedIntro),

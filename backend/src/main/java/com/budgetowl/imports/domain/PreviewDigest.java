@@ -14,9 +14,11 @@ import java.util.UUID;
  *
  * <p>SHA-256 over a canonical, length-prefixed serialisation of the target account id, the
  * account's currency, and for every row in file order its record number, classification, date,
- * amount at scale 4, payee, note and {@code external_id}. The account's balance is deliberately not
- * in it, so a member typing an unrelated transaction between preview and commit does not make the
- * preview stale; the classification is, so a row somebody else imported in the meantime does.
+ * amount at scale 4, payee, note and {@code external_id}, and for a row that is asked "Same one?"
+ * or which card it paid, what it was asked (the recorded row, the suggested card, the cards' own
+ * rows). The account's balance is deliberately not in it, so a member typing an unrelated
+ * transaction between preview and commit does not make the preview stale; the classification is, so
+ * a row somebody else imported in the meantime does.
  *
  * <p><b>An integrity check for an honest screen, not a security boundary.</b> It has no key and
  * needs none: a client that forges it can only cause the server to write what the server itself
@@ -37,7 +39,20 @@ public final class PreviewDigest {
             java.math.BigDecimal amount,
             String payee,
             String note,
-            String externalId) {
+            String externalId,
+            String questions) {
+
+        /** A row with no question asked of it. */
+        public Line(
+                int record,
+                String classification,
+                java.time.LocalDate date,
+                java.math.BigDecimal amount,
+                String payee,
+                String note,
+                String externalId) {
+            this(record, classification, date, amount, payee, note, externalId, null);
+        }
 
         @Override
         public String toString() {
@@ -61,6 +76,12 @@ public final class PreviewDigest {
             update(digest, line.payee() == null ? "" : line.payee());
             update(digest, line.note() == null ? "" : line.note());
             update(digest, line.externalId() == null ? "" : line.externalId());
+            // What "Same one?" and the card questions asked of the row (rule 13). Written only for
+            // a row that has one, so a statement with neither question digests as it always did.
+            if (line.questions() != null) {
+                update(digest, "q");
+                update(digest, line.questions());
+            }
         }
         return HexFormat.of().formatHex(digest.digest());
     }

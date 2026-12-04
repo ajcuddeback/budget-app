@@ -10,6 +10,7 @@ import com.budgetowl.config.MetalPriceProperties;
 import com.budgetowl.household.service.MembershipService;
 import com.budgetowl.instance.domain.Metal;
 import com.budgetowl.instance.persistence.InstanceSettingsRepository;
+import com.budgetowl.instance.persistence.MetalPriceReadingRepository;
 import com.budgetowl.instance.persistence.MetalPriceRepository;
 import com.budgetowl.instance.service.MetalPriceService;
 import com.budgetowl.instance.service.MetalPriceSource;
@@ -49,6 +50,7 @@ class AssetDisclosureIT extends ApiTestBase {
     private static final String TODAY = LocalDate.now(ZoneOffset.UTC).toString();
 
     @Autowired private MetalPriceRepository prices;
+    @Autowired private MetalPriceReadingRepository readings;
     @Autowired private InstanceSettingsRepository settings;
     @Autowired private MembershipService memberships;
     @Autowired private MetalPriceProperties properties;
@@ -106,7 +108,8 @@ class AssetDisclosureIT extends ApiTestBase {
                         stub,
                         properties,
                         transactionManager,
-                        Clock.systemUTC())
+                        Clock.systemUTC(),
+                        readings)
                 .refreshIfDue();
 
         ApiResponse created =

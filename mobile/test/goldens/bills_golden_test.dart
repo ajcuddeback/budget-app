@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../support/fixture_server.dart';
 import '../support/harness.dart';
 import 'golden_harness.dart';
 import 'plans_golden_helpers.dart';
@@ -151,6 +152,40 @@ final List<Scenario> scenarios = [
 
   Scenario('bills-paycheck-received', bothThemes, (tester, v) async {
     final phone = await billsPhone(tester, v, state: 'paycheck-received');
+    await scrollTo(tester, 'Salary');
+    return phone;
+  }),
+
+  // Received, with "Add to {account}" ticked (#87): the account, and the choice not to.
+  Scenario('bills-paycheck-receive-sheet', bothThemes, (tester, v) async {
+    final phone = await billsPhone(tester, v);
+    await scrollTo(tester, 'Salary');
+    await tapVisible(
+      tester,
+      below(tester, find.widgetWithText(FilledButton, 'Received'), 'Salary'),
+    );
+    return phone;
+  }),
+
+  // A received row whose deposit was recorded reads "In {account}" (#87).
+  Scenario('bills-paycheck-recorded', bothThemes, (tester, v) async {
+    final phone = await signedInPhone(tester, v, file: 'bills', state: 'plans');
+    (phone.server as FixtureServer).transform = (path, body) {
+      if (!path.startsWith('/api/income') || body is! Map<String, Object?>) return null;
+      final content = body['content'];
+      if (content is! List<Object?>) return null;
+      for (final source in content.whereType<Map<String, Object?>>().where(
+        (s) => s['id'] == 'inc-0001',
+      )) {
+        ((source['paychecks']! as List<Object?>).first! as Map<String, Object?>)
+          ..['received'] = true
+          ..['receivedAmount'] = '1850.0000'
+          ..['transactionId'] = 'txn-1'
+          ..['recordedTransaction'] = true;
+      }
+      return body;
+    };
+    await _openBills(tester);
     await scrollTo(tester, 'Salary');
     return phone;
   }),

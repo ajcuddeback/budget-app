@@ -329,6 +329,40 @@ describe('debtFormFrom', () => {
 });
 
 describe('buildLogPayment', () => {
+  const base = {
+    paidDate: '2026-09-15',
+    amount: '118.00',
+    paidFromAccountId: 'acc-9',
+    transactionId: '',
+    note: '',
+  };
+
+  it('sends recordTransaction only when ticked, with an account and no linked transaction (#88)', () => {
+    expect(buildLogPayment({ ...base, recordTransaction: true })).toEqual({
+      paidDate: '2026-09-15',
+      amount: '118.00',
+      paidFromAccountId: 'acc-9',
+      recordTransaction: true,
+    });
+    // Unticked: the body is exactly the one an older client sent.
+    const unticked = buildLogPayment({ ...base, recordTransaction: false });
+    expect(unticked).toEqual({
+      paidDate: '2026-09-15',
+      amount: '118.00',
+      paidFromAccountId: 'acc-9',
+    });
+    expect('recordTransaction' in unticked).toBe(false);
+    // No account, or a linked transaction: the server would refuse, so it is never sent.
+    expect(
+      'recordTransaction' in
+        buildLogPayment({ ...base, paidFromAccountId: '', recordTransaction: true }),
+    ).toBe(false);
+    expect(
+      'recordTransaction' in
+        buildLogPayment({ ...base, transactionId: 't7', recordTransaction: true }),
+    ).toBe(false);
+  });
+
   it('sends the date and the amount, and never a split it worked out itself', () => {
     const request = buildLogPayment({
       paidDate: '2026-09-15',

@@ -6,6 +6,7 @@ import 'package:budget_owl/core/json/json.dart';
 import 'package:budget_owl/core/money/money.dart';
 import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/features/accounts/data/accounts.dart';
+import 'package:budget_owl/features/accounts/domain/card_payment.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -57,6 +58,7 @@ final class CardPayment {
     required this.amount,
     required this.fromAccountName,
     required this.itemsPaid,
+    this.groupId,
   });
 
   factory CardPayment.fromJson(JsonMap json) {
@@ -67,6 +69,7 @@ final class CardPayment {
       amount: wireMoney(json.string('amount'), currency, 'amount'),
       fromAccountName: json.stringOrNull('fromAccountName'),
       itemsPaid: json.integer('itemsPaid'),
+      groupId: json.stringOrNull('groupId'),
     );
   }
 
@@ -75,6 +78,10 @@ final class CardPayment {
   final Money amount;
   final String? fromAccountName;
   final int itemsPaid;
+
+  /// The lump sum this payment was part of (#66), or null for a payment of one card. Absent from
+  /// a server a release behind, which has no lump sums.
+  final String? groupId;
 }
 
 /// A card's page (money-flow.md, "Card items"). Every figure is the server's.
@@ -96,6 +103,10 @@ final class CardPage {
     required this.items,
     required this.payments,
     required this.debtId,
+    this.paidThisMonth,
+    this.paidLastMonth,
+    this.minimumPayment,
+    this.nextDueDate,
   });
 
   factory CardPage.fromJson(JsonMap json) {
@@ -118,6 +129,10 @@ final class CardPage {
       items: [for (final item in json.objects('items')) CardItem.fromJson(item, currency)],
       payments: [for (final payment in json.objects('payments')) CardPayment.fromJson(payment)],
       debtId: json.stringOrNull('debtId'),
+      paidThisMonth: _moneyOrNull(json, 'paidThisMonth', currency),
+      paidLastMonth: _moneyOrNull(json, 'paidLastMonth', currency),
+      minimumPayment: _moneyOrNull(json, 'minimumPayment', currency),
+      nextDueDate: _dateOrNull(json, 'nextDueDate'),
     );
   }
 
@@ -141,6 +156,29 @@ final class CardPage {
   final List<CardItem> items;
   final List<CardPayment> payments;
   final String? debtId;
+
+  /// What arrived in this and last calendar month, the minimum and the next due date (#66). All
+  /// null from a server a release behind, where the figures are simply not drawn; the minimum and
+  /// the date are also null when the card has none known.
+  final Money? paidThisMonth;
+  final Money? paidLastMonth;
+  final Money? minimumPayment;
+  final CalendarDate? nextDueDate;
+}
+
+Money? _moneyOrNull(JsonMap json, String key, String currency) {
+  final wire = json.stringOrNull(key);
+  return wire == null ? null : wireMoney(wire, currency, key);
+}
+
+CalendarDate? _dateOrNull(JsonMap json, String key) {
+  final wire = json.stringOrNull(key);
+  if (wire == null) return null;
+  try {
+    return CalendarDate.parse(wire);
+  } on FormatException {
+    throw UnexpectedJson(key);
+  }
 }
 
 int? _day(JsonMap json, String key) {
@@ -199,29 +237,56 @@ final class CardsWriter {
 
   final Ref _ref;
 
-  Future<void> _send(String method, String path, Object? body) async {
+  Future<JsonMap?> _send(String method, String path, Object? body) async {
     if (!_ref.read(reachabilityProvider).canWrite) throw const AppError.offline();
     final api = _ref.read(apiClientProvider);
     if (api == null) throw const AppError.unexpected();
-    await api.write(method, path, body: body);
+    final answer = await api.write(method, path, body: body);
     _ref.read(dataRevisionProvider.notifier).bump();
+    return answer;
   }
 
   static String _card(String id) => '/api/accounts/${Uri.encodeComponent(id)}';
 
-  /// **Pay from**: one transfer into the card, paying the ticked items.
-  Future<void> pay(
+  /// **Pay from**: one transfer into the card, paying the ticked items. Returns what else the
+  /// payment did (the debt plan, a bill), empty from a server a release behind.
+  Future<CardPaymentEffects> pay(
     String cardId, {
     required String fromAccountId,
     required String amount,
     required CalendarDate date,
     required List<String> itemIds,
-  }) => _send('POST', '${_card(cardId)}/card-payments', {
-    'fromAccountId': fromAccountId,
-    'amount': amount,
-    'date': date.iso,
-    'itemIds': itemIds,
-  });
+  }) async {
+    final answer = await _send('POST', '${_card(cardId)}/card-payments', {
+      'fromAccountId': fromAccountId,
+      'amount': amount,
+      'date': date.iso,
+      'itemIds': itemIds,
+    });
+    return answer == null ? const CardPaymentEffects() : CardPaymentEffects.fromJson(answer);
+  }
+
+  /// **Pay a card** (#66): one account's money into one to five cards, all or nothing. Nothing is
+  /// ticked: each card's amount pays its unpaid items oldest first.
+  Future<CardPaymentsResponse> payCards({
+    required String fromAccountId,
+    required CalendarDate date,
+    required List<CardAmount> cards,
+  }) async {
+    final answer = await _send(
+      'POST',
+      '/api/card-payments',
+      cardPaymentsBody(fromAccountId: fromAccountId, date: date.iso, cards: cards),
+    );
+    if (answer == null) throw const AppError.unexpected();
+    try {
+      return CardPaymentsResponse.fromJson(answer);
+    } on UnexpectedJson {
+      // Recorded, but not in a shape this phone can tell the person about: say so plainly, and
+      // every screen re-reads (the revision was bumped when the request was sent).
+      throw const AppError.unexpected();
+    }
+  }
 
   /// **Log interest** (`INTEREST`) or **Log annual fee** (`ANNUAL_FEE`).
   Future<void> charge(
@@ -245,3 +310,22 @@ final class CardsWriter {
 }
 
 final cardsWriterProvider = Provider<CardsWriter>(CardsWriter.new);
+
+/// Whether this server has no `POST /api/card-payments` (a `404` on it): one a release behind,
+/// where **Pay a card** is hidden from Transactions and the card's own **Pay from** is the way.
+///
+/// Held for this sign-in only, and never persisted: upgrading the server needs nothing more than
+/// signing in again. The sheet says what happened in words; this only stops offering it.
+final class CardPaymentsUnsupported extends Notifier<bool> {
+  @override
+  bool build() {
+    ref.watch(signedInProvider.select((session) => session?.user.id));
+    return false;
+  }
+
+  void markUnsupported() => state = true;
+}
+
+final cardPaymentsUnsupportedProvider = NotifierProvider<CardPaymentsUnsupported, bool>(
+  CardPaymentsUnsupported.new,
+);

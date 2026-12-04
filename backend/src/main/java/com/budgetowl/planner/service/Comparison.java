@@ -1,0 +1,98 @@
+package com.budgetowl.planner.service;
+
+import com.budgetowl.common.Money;
+import java.time.YearMonth;
+import java.util.List;
+import java.util.UUID;
+
+/**
+ * One month of the real plan beside the same month with a scenario's changes laid over it.
+ *
+ * <p>Both sides come from one load and the same compute. {@code difference} is scenario less real,
+ * worked out here: a client never subtracts money.
+ *
+ * @param bills each bill's amount for the month, on each side
+ * @param income each source's expected income for the month
+ * @param envelopes each envelope that counts in the month
+ * @param debtPlanExtra the debt plan's extra on each side
+ * @param changes the scenario's changes with what each comes to
+ * @param note why a figure should be read with care, or null
+ */
+public record Comparison(
+        YearMonth month,
+        java.util.Currency currency,
+        Figures real,
+        Figures scenario,
+        Figures difference,
+        List<Line> bills,
+        List<Line> income,
+        List<Line> envelopes,
+        PlanLine debtPlanExtra,
+        List<ChangeView> changes,
+        Note note) {
+
+    public Comparison {
+        bills = List.copyOf(bills);
+        income = List.copyOf(income);
+        envelopes = List.copyOf(envelopes);
+        changes = List.copyOf(changes);
+    }
+
+    /**
+     * What a month comes to. {@code committed} is its four parts; {@code left} is income less it.
+     */
+    public record Figures(
+            Money income,
+            Money billsExcludingDebts,
+            Money envelopesAllocated,
+            Money debtPayments,
+            Money goalsSetAside,
+            Money committed,
+            Money left) {
+
+        Figures minus(Figures other) {
+            return new Figures(
+                    income.minus(other.income),
+                    billsExcludingDebts.minus(other.billsExcludingDebts),
+                    envelopesAllocated.minus(other.envelopesAllocated),
+                    debtPayments.minus(other.debtPayments),
+                    goalsSetAside.minus(other.goalsSetAside),
+                    committed.minus(other.committed),
+                    left.minus(other.left));
+        }
+    }
+
+    /**
+     * How a change shows on a line. {@code STALE}: its target is gone or its payload unreadable.
+     */
+    public enum Mark {
+        ADDED,
+        EDITED,
+        REMOVED,
+        STALE
+    }
+
+    /**
+     * One item's amount in the month on each side. A side the item is not on is null: an added bill
+     * has no real amount, a removed one no scenario amount, and a stale change neither.
+     *
+     * @param id the item's id; for a stale change the id it had
+     * @param name for a stale change, what it was called when the change was made
+     */
+    public record Line(UUID id, String name, Money real, Money scenario, Mark mark) {
+
+        @Override
+        public String toString() {
+            return "Line[id=" + id + ", mark=" + mark + "]";
+        }
+    }
+
+    /** The debt plan's extra on each side. */
+    public record PlanLine(Money real, Money scenario, Mark mark) {}
+
+    /**
+     * A one-line note for the month, as a code the client words (ADR-0023), with an English
+     * fallback.
+     */
+    public record Note(String code, String message) {}
+}

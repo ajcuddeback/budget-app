@@ -4,9 +4,9 @@ When you've paid a lender, write it down here. Budget Owl works out how much of 
 and how much actually came off the balance, and shows you that before you record it. It keeps a row
 for every payment, so the balance has a history rather than being a figure somebody typed.
 
-**Logging a payment doesn't touch your accounts.** It moves no money and creates no transaction —
-Budget Owl never claims money moved on your behalf. If you want the payment in your own records as
-well, [record it as a transaction](record-a-transaction.md).
+**You choose whether it touches your accounts.** If you say which account the money left, Budget
+Owl can take the payment out of that account for you, so you don't enter it twice. If you leave
+that out, the payment is only written down against the debt and no account changes.
 
 ## Before you start
 
@@ -46,11 +46,10 @@ well, [record it as a transaction](record-a-transaction.md).
    **Interest is charged once a month, on the first payment dated in that month.** This card
    already has a payment on August 20, and that one carried August's interest. So for $445.00 the
    line reads **$0.00 interest · $445.00 principal · balance after $5,735.00**, and the note under
-   it says why: _"No interest on this one: August 2026's interest was charged on an earlier
-   payment, so all of it comes off the balance."_
+   it says why: _"No interest: August 2026's was charged on an earlier payment."_
 
    For the first payment in a month, the note says how much of it is that month's interest
-   instead: _"This includes September 2026's interest of …"_. If that first payment is smaller than
+   instead: _"Includes September 2026's interest of …"_. If that first payment is smaller than
    the month's interest, the balance after it is higher than before. That's expected: the
    month's interest is charged once, and everything else you pay that month comes off the balance
    in full.
@@ -68,22 +67,33 @@ well, [record it as a transaction](record-a-transaction.md).
 
 6. Choose the account the money left, in **Paid from**.
 
-   ![The Paid from box circled, set to Somewhere I do not track, with the note that nothing is recorded against that account and no transaction is created.](../images/log-a-debt-payment--paid-from.png)
+   ![The Paid from box circled, set to Not tracked here, with the note that nothing is recorded against that account.](../images/log-a-debt-payment--paid-from.png)
 
-   **Nothing is written to that account.** Its balance does not move, and no transaction appears in
-   your ledger. All this does is remember where the money came from, so that a real charge can be
-   matched to this payment later. **Somewhere I do not track** is a perfectly good answer.
+   **Not tracked here** is a perfectly good answer. With it, nothing is written to any account: no
+   balance moves, and no transaction appears in your ledger.
 
-7. Add a **Note** if you want one.
+7. Leave **Take it out of** ticked if the payment should come out of that account.
+
+   ![The Log a payment window with Everyday Checking chosen in Paid from, and the Take it out of Everyday Checking box under it, ticked.](../images/log-a-debt-payment--take-it-out.png)
+
+   The box appears once you choose an account, and it starts ticked. It's named for the account,
+   here **Take it out of Everyday Checking**. With it ticked, the payment is also entered as a
+   transaction in that account, so the account's balance goes down by the amount paid. Untick it
+   to record the payment against the debt alone. The account is then only remembered, so that a
+   real charge can be matched to this payment later.
+
+8. Add a **Note** if you want one.
 
    ![The Note box circled, with the split line underneath it and Record it and Cancel at the foot of the window.](../images/log-a-debt-payment--note.png)
 
-8. Select **Record it**.
+9. Select **Record it**.
 
    ![A banner reading Payment recorded: $0.00 interest · $445.00 principal. Balance now $5,735.00.](../images/log-a-debt-payment--recorded.png)
 
    The banner gives you the same split you saw in step 4, and the balance now. The payment appears
-   at the top of **Payment history**, and the balance on the page has already changed to match.
+   at the top of **Payment history**, on the **Payments** tab, and the balance on the page has
+   already changed to match. If you took the payment out of an account, that account's balance
+   has gone down too.
 
 ## What you'll see
 
@@ -95,12 +105,16 @@ are always the same.
 the split out in time — for example, if the connection to your server drops for a moment. The
 window then says so in place of the figures:
 
-![The Log a payment window with the note I could not work out the split just now. You can still record the payment — the interest and the principal will be shown on it once it is., circled, and Record it below it.](../images/log-a-debt-payment--preview-unavailable.png)
+![The Log a payment window with the note Couldn't work out the split. You can still record the payment., circled, and Record it below it.](../images/log-a-debt-payment--preview-unavailable.png)
 
 Select **Record it** as usual. The split is worked out when the payment is recorded, and you'll see
 it in the banner and in **Payment history**.
 
 ![The Payment history table: date, paid, interest, principal, balance after, and how each row got here — six You logged it rows and one Statement correction.](../images/log-a-debt-payment--history.png)
+
+Open the **Payments** tab to see it. A payment you took out of an account says so under its row:
+
+![The Payment history table with one August payment marked Taken out of Everyday Checking.](../images/log-a-debt-payment--history-taken-out.png)
 
 Every row says **how it got here**, so a figure a person entered is never mixed up with one Budget
 Owl worked out:
@@ -119,25 +133,32 @@ your lender will charge to the penny."_
 
 ## Recording a payment you made a while ago
 
-**Add a past payment**, at the top of **Payment history**, opens the same window. Set **Date paid**
+Open the **Payments** tab. **Add a past payment**, at the top of **Payment history**, opens the same window. Set **Date paid**
 to the day it went, and Budget Owl works the split out against the balance as it stood then.
+
+Below **Payment history** is **Kept balances**, the balances your history is built from. See
+[Add an old statement](add-an-old-statement.md).
 
 ## What the rest of the page tells you
 
-![The whole page for one debt: the name and lender, the rung switcher, Log a payment and Edit terms, then Loan terms, Balance now, Balance over time, Interest: before and after, Schedule and Payment history.](../images/log-a-debt-payment--page.png)
+![The page for one debt: the name and lender, a line reading $6,180.00 owed · Gone by January 2028, the links between debts, Log a payment and Edit terms, then four tabs — Overview, Payments, Schedule and Terms — with Overview open.](../images/log-a-debt-payment--page.png)
 
-Six cards, top to bottom, and the buttons at the top work on whichever debt you're looking at. The
-row of links above them — **1 Visa**, **2 Car loan**, **3 Student loan** — steps between your debts
-in the order your plan is paying them.
+The top of the page stays put whichever tab you're on: the debt's name, how much is owed and when
+it's gone, and the buttons, which work on the debt you're looking at. The row of links —
+**1 Visa**, **2 Car loan**, **3 Student loan** — steps between your debts in the order your plan is
+paying them, and keeps the tab you're on. Under it, four tabs: **Overview**, **Payments**,
+**Schedule** and **Terms**. **Overview** opens first.
 
-![The Loan terms card: what it started at, the balance now, the annual rate, the minimum payment, what you are paying, months left, when it is gone and the interest still to come.](../images/log-a-debt-payment--terms.png)
+Open the **Terms** tab for **Loan terms**.
 
-**Loan terms** is the whole debt in eight figures, and it labels each one so you always know who
+![The Loan terms card: what it started at, the balance now, the annual rate, the minimum payment, what you are paying, months left and the interest still to come.](../images/log-a-debt-payment--terms.png)
+
+**Loan terms** is the whole debt in seven figures, and it labels each one so you always know who
 said it:
 
 - **No tag** — you entered it. The balance, the rate and the minimum are yours.
-- **Solved** — Budget Owl worked it out. **Months left**, **Gone by** and **Interest still to come**
-  are arithmetic, not promises.
+- **Estimated** — Budget Owl worked it out. **Months left** and **Interest still to come** are
+  arithmetic, not promises. The month it's gone is in the line at the top of the page.
 - **From your plan** — **What you are paying** is what the ladder on the
   [debt plan](choose-how-to-clear-your-debts.md) allocates to this debt.
 
@@ -145,9 +166,11 @@ What you've already paid this month counts as paid. This card's August payment i
 the figures plan nothing more for August and start again in September: **Months left** reads 18
 because it counts August, which has nothing left to pay.
 
-The card says it in its own words at the top: _"Give me any three of the rate, the payment and the
-horizon and I will work out the fourth."_ **The balance is never one of them** — it's the one number
+The card says it in its own words at the top: _"Enter any three of rate, payment and horizon; the
+fourth is estimated."_ **The balance is never one of them** — it's the one number
 you can read off a statement, so it only changes when you say so.
+
+On **Overview**, **Balance now** comes first.
 
 ![The Balance now card: $6,180.00 owed now, and $4,470.00 paid off, 42% of $10,650.00.](../images/log-a-debt-payment--balance.png)
 
@@ -161,11 +184,7 @@ what the difference buys: _"Paying $260.00 extra is buying you 37 months: gone b
 instead of February 2031."_ The dashed line is kinder than reality, and the card says so — a real
 card minimum falls as the balance falls, which stretches it out further still.
 
-![The Interest: before and after card for the Visa: $3,750.71 of interest at its own minimum, gone by February 2031; $1,069.36 in your plan, gone by January 2028; and the chart of interest paid so far.](../images/log-a-debt-payment--saved.png)
-
-**Interest: before and after** puts the same comparison in interest, with the subtraction written
-out: _"You save $3,750.71 − $1,069.36 = $2,681.35, and finish 37 months sooner."_ It's an estimate on
-the same rule as everything else here.
+Open the **Schedule** tab for the schedule and **Interest: before and after**.
 
 ![The Schedule card with 2026 open: August with nothing left to pay, then September to December at $445.00 each, with the interest, principal and what is owed after each one; 2027 and 2028 folded under their totals.](../images/log-a-debt-payment--schedule.png)
 
@@ -173,12 +192,22 @@ the same rule as everything else here.
 what is paid, how much of it is interest, and what is owed at the end; select it to see the months.
 The last month ends at $0.00, in the month the plan says the debt clears.
 
+![The Interest: before and after card for the Visa: $3,750.71 of interest at its own minimum, gone by February 2031; $1,069.36 in your plan, gone by January 2028; and the chart of interest paid so far.](../images/log-a-debt-payment--saved.png)
+
+**Interest: before and after** puts the same comparison in interest, with the subtraction written
+out: _"You save $3,750.71 − $1,069.36 = $2,681.35, and finish 37 months sooner."_ It's an estimate on
+the same rule as everything else here.
+
 ## Things that can go wrong
 
 **"I logged a payment and my account balance didn't change."**
-That's how it works. A debt payment is a statement about a balance a lender holds, not a movement in
-your own ledger. **Paid from** only records where the money came from. To change an account's
-balance, [record a transaction](record-a-transaction.md).
+Check that **Take it out of** was ticked. It only appears once you've chosen an account in
+**Paid from**; with **Not tracked here**, nothing is taken out. A payment recorded without it stays
+that way. To put it in your account, [record a transaction](record-a-transaction.md).
+
+**"It won't let me delete a payment I took out of an account."**
+If your bank has matched or reconciled that payment's transaction, Budget Owl won't delete the
+payment from here. Delete the transaction from **Transactions** first, then delete the payment.
 
 **"The balance went down by less than I paid."**
 The rest went on interest. The **Interest** and **Principal** columns in the history show the split
@@ -216,6 +245,9 @@ Your role is **Viewer**. You can read every payment, and an owner or member reco
 ## Related
 
 - [Confirm what you owe](confirm-what-you-owe.md)
+- [Add an old statement](add-an-old-statement.md) — push your history further back
+- [Pay a card](pay-a-card.md) — a card payment logs the debt payment for you
+- [Plan an extra payment](plan-an-extra-payment.md) — count a payment toward money you planned, or use Pay extra
 - [Choose how to clear your debts](choose-how-to-clear-your-debts.md)
 - [Add a debt](add-a-debt.md)
 - [Record a transaction](record-a-transaction.md) — the money that actually moved

@@ -325,13 +325,232 @@ an optional start date, and the account it lands in. It carries a `sourceOfTruth
 - **Income projects paychecks**, as a bill projects occurrences (ADR-0032): one per date the
   schedule implies, within the start date and, once retired, the end date. Nothing is written
   until a paycheck is marked **received** with what really arrived — pre-filled with the plan
-  figure, optionally linked to the deposit transaction. **Undo** forgets it.
+  figure, and either linked to a deposit transaction that already exists or **recording the
+  deposit** itself (below). **Undo** forgets it, and deletes a deposit it recorded.
 - **A period's income is received amounts plus the plan figure of every paycheck not yet
   received.** So a past month shows what came in.
 - **Retiring takes an end date** (today when none is sent); the source keeps its paychecks on or
   before it. Restoring clears it. A source retired with no end date counts in no period.
 - **A received paycheck stays inside the source's dates.** An end date before one, or a start date
   after one, is a `409 income-receipt-outside-dates` naming its `payDate`: undo it first.
+
+### Receiving a paycheck records its deposit (#87, 0.6.0)
+
+ADR-0045: every real movement of money is a transaction in the account it touched, and the plan
+item links to it. Bills did this first ("Paid from"); income now does the same.
+
+- **Received records the deposit.** `PUT /api/income/{id}/paychecks/{date}` with `recordDeposit:
+  true` writes a money-in transaction in the same save: into **the source's own account**, dated
+  the pay date, for the received amount, payee the source's name, `CLEARED`, uncategorised (an
+  income source has no category). It is linked through `transactionId` and flagged
+  `recordedTransaction`. The account is never sent: it is read from the source under the source's
+  lock, so a request cannot choose, and cannot reach another household's.
+- **The option not to record it** is simply leaving `recordDeposit` out, or sending `false`, for
+  people who import statements. The web and the phone default it on when the source has an account
+  (the weekly check-in's *Mark received* is this same request, so it records too).
+- **Refused:** a source with no account (`400 validation-failed`, `reason: no-account`), an
+  archived account (`409 account-archived`), an account whose currency is not the household's
+  (`400`, `reason: currency-mismatch`), a received amount of zero (`400`), and `transactionId` sent
+  together with `recordDeposit: true` (`400`, `reason: one-or-the-other`). A paycheck already
+  linked to a transaction it did not record, or whose deposit is now half of a transfer, is
+  `409 income-deposit-linked`: undo it first.
+- **Re-stating a received paycheck** keeps the deposit in step, as a bill payment does. With
+  `recordDeposit: true`, a changed amount updates the recorded transaction (and re-records it if
+  the source's account has changed). With the field absent (an older phone), the link stays and
+  the recorded deposit follows the amount. With `false`, a deposit this receipt recorded is deleted.
+- **Undo** deletes a deposit the receipt recorded, and never one it was merely linked to or one
+  that is now half of a transfer. Consistently with re-stating the amount, a deposit the bank has
+  had its say in (`RECONCILED`, or matched by an import's *Same one*, i.e. with an `external_id`) is
+  not the receipt's to delete: undo is `409 income-deposit-linked` and nothing changes (delete the
+  deposit from the ledger first). Un-paying a *bill* is unchanged.
+- **Deleting the deposit from the ledger** leaves the paycheck received and unlinked (the database
+  clears `recorded_transaction` with the link).
+- **A later statement import** offers the recorded deposit as *Same one?* (#57), so nothing is
+  counted twice.
+- **Existing receipts are not backfilled**: a deposit may already have been imported. Undo and
+  re-mark records one.
+
+### Bill and debt terms change from a date (#61, 0.6.0)
+
+ADR-0056. Income already kept its history (ADR-0044); this section applies the same model to bills
+and debts. Past months keep what was true then.
+
+**What is dated**
+
+- **Bill, by day:** `expectedAmount`, `amountVaries`, `tolerance`.
+- **Debt, by month:** `apr`, `minimumPayment`, `payment`, `monthsLeft` / `payoffMonth`,
+  `originalTermMonths`, `escrowPerPayment`, `insurancePerPayment`, `feesPerPayment`,
+  `extraPerMonth`.
+- **Not dated:** name, schedule, start date, account, category, servicer, type, bill link and
+  anchor. A schedule change still re-projects unrecorded occurrences (ADR-0032), as before.
+
+**Which row a figure uses**
+
+- An occurrence uses the bill row in force on its **due date**. A paid occurrence keeps its stored
+  `expectedAmount`, as before.
+- Debt month *m* uses the debt row in force in *m* in every place a month is computed:
+  - Bills & income's past and present summaries (`debtMinimumsNotInBills`, `debtPayments`,
+    `committed`, `planExtra`);
+  - the linked-bill split (ADR-0047);
+  - the interest the rebuilt histories estimate (ADR-0055: net worth and #73's Actual line);
+  - **projections, month by month**: a change scheduled for January 2027 starts in January's
+    projected month. "Today's terms" on the debt list, the detail and the ladder headline are the
+    current month's row.
+- A refinance is a terms change from a month: new APR, minimum and term.
+
+**Changing terms**
+
+- The form asks **From when?** only when a dated field changed.
+  - A bill offers a date, defaulting to today, so the next occurrence and everything after it.
+  - A debt offers a month, defaulting to this month.
+  - Earlier dates and months are allowed.
+- A change from *d* replaces every row starting on or after *d*. The first row (no date, has
+  always applied) is replaced only by a change with no date, which only upgrades write.
+- **Without `effectiveFrom` / `effectiveMonth`**, an older phone's edit applies from today (bill)
+  or the current month (debt). Months before it are never touched.
+- Rows for a debt solved for APR (`apr` null) keep the degrees-of-freedom rule per row.
+- Any row except the first can be **removed**. The figures fall back to the row before it.
+- A change or removal marks the rebuilt histories dirty from its first day.
+
+**Seeing the history**
+
+- **Debt:** the Terms tab (#59) gains **Changes over time**, newest first. Each row reads like
+  *"From January 2027 · escrow $600.00 → $650.00"*: only the fields that changed, then **Remove**.
+- **Bill:** the edit dialog gains **Amount history** in the same shape.
+- A **VIEWER** sees the history but never the form or **Remove**.
+
+**API (grows only)**
+
+- `PATCH /api/bills/{id}` takes an optional `effectiveFrom` (`YYYY-MM-DD`, 1900 to 9999).
+- `PATCH /api/debts/{id}` takes an optional `effectiveMonth` (`YYYY-MM`).
+- `GET /api/bills/{id}/terms` and `GET /api/debts/{id}/terms` list the rows, oldest first, each
+  with `id`, its date or month (null for the first) and every dated field.
+- `DELETE /api/bills/{id}/terms/{termsId}` and `DELETE /api/debts/{id}/terms/{termsId}` remove a
+  row. Removing the first row is `409`.
+- All of these are household-scoped and refuse a VIEWER's write. An id from another bill, debt or
+  household is `404`.
+- Existing response fields report the row in force **today**. Each bill and debt response gains
+  `nextTermsChange` (null, or the date or month of the next scheduled row), so a list can say
+  *"Changes from January 2027"*.
+
+**Storage and upgrade**
+
+- `V49` adds `bill_terms` and `debt_terms`. Every foreign key is composite on
+  `(id, household_id)`, and deletes cascade from the bill or debt.
+- It backfills one undated row per existing bill and debt from today's columns, so every figure an
+  existing install shows is unchanged.
+- The `bills` and `debts` columns stay. They are written on every change as a mirror of the row in
+  force that day, for a release that reads them. This release reads terms only through the terms
+  services, and an architecture test enforces that.
+- It also marks a full history rebuild, which is harmless and proves nothing moved.
+
+**Tests the change must ship with**
+
+- Escrow from next January on the owner-shaped mortgage. Every earlier month's Bills & income
+  summary, plan ladder, net worth and debt plan history stays **identical to the cent**. January
+  onward changes by exactly the escrow difference.
+- A bill amount change from a date. Unpaid occurrences before it keep the old amount, those on
+  or after it take the new one, and paid occurrences never move.
+- An APR change from a month changes estimated interest from that month only.
+- Replacement and removal rules. An older client's PATCH (no date) applies from today or this
+  month.
+- Isolation (another household's terms id is `404`), VIEWER, CSRF, and an upgrade IT on demo data:
+  V48 data, then V49, then every summary identical.
+
+**As built (backend)**
+
+The server half of #61 is in; the web and phone halves land later in the same ticket. A client
+that ignores everything below keeps working, because every addition is optional or a new field.
+
+- **One place answers the question.** `BillTermsHistoryService` answers "the terms of bill B on day
+  D" and `DebtTermsHistoryService` "the terms of debt X in month M", from a timeline loaded once per
+  request or rebuild (`BillTermsTimeline`, `DebtTermsTimeline`). Nothing else reads the dated
+  getters of `Bill` and `Debt`: `TermsArchitectureTest` fails the build if anything does. The
+  entities are `BillTerms` (`bill_terms.effective_from`) and `DebtTermsRow`
+  (`debt_terms.effective_month`, always the first of the month).
+- **Readers moved onto them:** the bill list and occurrence projection (each occurrence reads the
+  row on its due date; a recorded one keeps what it stored), the bill's `surprising` flag, Bills &
+  income (`debtMinimums`, `debtMinimumsNotInBills`, `debtPlanExtra` and the debt payments line,
+  each from the row in force in the *period asked about*), the linked-bill split and its bill
+  amount (per date inside a month), recorded bill payments split by the month they are dated in,
+  the interest a payment is split with, the balance estimate (each assumed month at its own rate
+  and minimum), a single debt's projection, the minimum baseline, the payoff ladder (each month's
+  interest and own payment from that month's row; the plan's total, its ranking and "today's
+  terms" stay the current month's), the plan's freed minimums, the net worth and debt plan
+  histories (they read the same estimate, one day at a time), and the weekly check-in's charge
+  matching (the terms on the charge's date and on the occurrence's due date).
+- **API as specified, plus:** `GET /api/bills/{id}/terms` and `GET /api/debts/{id}/terms` answer a
+  plain JSON array, oldest first. A bill row is `id`, `effectiveFrom`, `expectedAmount`,
+  `currency`, `amountVaries`, `tolerance`; a debt row is `id`, `effectiveMonth`, `apr`,
+  `minimumPayment`, `payment`, `monthsLeft`, `payoffMonth`, `originalTermMonths`,
+  `escrowPerPayment`, `insurancePerPayment`, `feesPerPayment`, `extraPerMonth`, `currency`.
+  `nextTermsChange` is `"2027-01-01"` on a bill and `"2027-01"` on a debt, or null.
+- **Replacement and refusals.** A change whose figures equal the row in force on its date writes
+  nothing, so an older client that resends today's figures with every edit adds no row and drops no
+  scheduled change. `effectiveFrom` or `effectiveMonth` with no dated field beside it is
+  `400 validation-failed`. Removing the first row is `409 terms-first-row-required`. A bill may
+  have 1,000 rows and a debt 600, then `409 conflict`.
+- **Marks.** A change or removal publishes a history change from its first day (the month's first
+  day for a debt). The history watch no longer marks for a write of the mirrored columns, so a
+  change scheduled for next January does not rebuild last year.
+- **A scheduled row's solved rate.** A row with no rate is solved against today's balance, with its
+  entered horizon counted from the debt's next payment month, as today's row is. Solvability
+  (`terms-unsolvable`) is checked only for a change that applies now, because a later month's
+  balance is not known.
+- **The plan's early exit** ("nothing is ever paid, so never clears") is skipped while any debt has
+  a later change or a dated bill amount, because it reasons about one month's terms.
+- **Demo data.** The demo phone bill's amount edit now says `effectiveFrom` (2026-07-01) in the
+  fixture seeding. An edit with no date starts today, so without it July's and August's phone bill
+  would stay at their old amount in the committed fixtures. Every response fixture gained
+  `nextTermsChange: null`.
+
+**As built (web)**
+
+- **Bill edit dialog.** *From when?* (date, default today, 1900+) appears only while the amount,
+  *amount varies* or the tolerance differs from the bill; it is sent as `effectiveFrom` only then
+  (`buildBillPatch`). **Amount history** lists rows newest first, each with only what changed
+  (*"From Jan 1, 2027 · $45.00 → $48.00"*), the first as *From the start*, Remove (confirmed) on
+  the others; shown from two rows up. A VIEWER gets an **Amount history** button on each bill that
+  opens a read-only dialog (no form, no Remove).
+- **Debt dialog** (detail page and plan page share it). *From which month?* (month input, default
+  this month) appears while any of rate, minimum, parts, extra or original term changed; sent as
+  `effectiveMonth` only then. The Terms tab gains **Changes over time**, same shape, Remove
+  confirmed; no Remove (and a note) on a paid-off debt. The unconfirmed-split answer on the Terms
+  tab still sends no month, so it applies from the current month.
+- **Lists** say *Changes from Jan 1, 2027* (bills), *Changes from January 2027* (debt plan rows and
+  the detail header) when `nextTermsChange` is set; nothing when absent.
+- **Older server:** a failed `GET .../terms` hides the history sections; absent `nextTermsChange`
+  shows nothing. `terms-first-row-required` and `debt-paid-off` have their own sentences.
+- Shared pieces: `shared/components/terms-history.component.ts`, `shared/terms-history.ts`,
+  `bills/data/bill-terms.ts`, `debt/data/debt-terms-history.ts`. UI harness: mock `/terms` routes
+  (stateful remove, dated PATCH), options `termsHistory` and `scheduledTerms`,
+  `tools/ui/fixtures/terms-history.ts`, `tools/ui/specs/app/terms-history.spec.ts`.
+
+**As built (phone)**
+
+Same behaviour and wording as the web, from the same keys. A phone build that reads
+`nextTermsChange` and the `/terms` routes needs the server upgraded first; against an older server
+every new part is simply absent.
+
+- **Bill sheet.** *From when?* (date picker, default today, 1900+) is asked only while the amount,
+  *amount varies* or the tolerance differs from the bill, and `effectiveFrom` is sent only then
+  (`billPatch`). **Amount history** (newest first, changed fields only, *From the start*) shows from
+  two rows up; Remove asks first and, once done, closes the sheet with *Change removed.* rather than
+  leaving a form open on an amount that has just changed. A VIEWER gets an **Amount history**
+  button on each bill that opens a read-only sheet, which also opens offline from the cache.
+- **Debt sheet.** *From which month?* (month and year pickers from 1900, default this month) is
+  asked while rate, minimum, extra or original term changed; `effectiveMonth` is sent only then. The
+  Terms tab gains **Changes over time**; Remove is confirmed, and absent (with the web's note) on a
+  paid-off debt (`paidOffAt`).
+- **Lists.** *Changes from …* under a bill, and under a debt on the plan and its detail header.
+- **Errors.** A refused date or month is said under its field (the server's `effectiveFrom` /
+  `effectiveMonth` field error); `terms-first-row-required` and `debt-paid-off` have their sentences.
+  A 404 on `/terms` hides the sections. A sheet now scrolls to its banner when a save is refused.
+- Code: `bills/domain/terms.dart`, `debt/domain/terms.dart`, `shared/terms_history.dart`,
+  `shared/widgets/terms_history_list.dart`, `shared/widgets/month_picker.dart`. The terms lists are
+  bare JSON arrays, so `CachedResource` gained a `decodeBody` hook. Tests: `terms_history_test.dart`,
+  `terms_screens_test.dart`, `goldens/terms_golden_test.dart`; the terms routes are hand-written in
+  `test/support/terms_shape.dart` until the fixture generator records them.
 
 ## Data model
 
@@ -347,7 +566,13 @@ an optional start date, and the account it lands in. It carries a `sourceOfTruth
   latest terms' plan paycheck, for an older client.
 - `income_terms`: per source, `effectiveFrom` (null for the first, which has always applied) and
   `FIXED` `amount` or `HOURLY` `hourlyRate`, `minHours`, `maxHours`.
-- `income_receipts`: `(incomeSourceId, payDate)` unique, `receivedAmount`, `transactionId`.
+- `income_receipts`: `(incomeSourceId, payDate)` unique, `receivedAmount`, `transactionId`,
+  `recordedTransaction` (`V54`, #87).
+- `bill_terms` and `debt_terms` (`V49`, #61): per bill, `effectiveFrom` (null for the first) and
+  `expectedAmount`, `amountVaries`, `tolerance`; per debt, `effectiveMonth` (the first of a month,
+  null for the first) and `apr`, `minimumPayment`, `payment`, `monthsLeft`, `payoffMonth`,
+  `originalTermMonths`, the three per-payment parts and `extraPerMonth`. The `bills` and `debts`
+  columns mirror the row in force on the day of the last write.
 
 Scoping is declarative throughout, as in slices 5 and 6: every foreign key is composite on
 `(id, household_id)`.
@@ -363,9 +588,12 @@ settle two bills, for the reason ADR-0031 gives about envelope entries.
 | `POST` · `PATCH` · `DELETE`         | `/api/bills[/{id}]`                  |                                               |
 | `PUT`                               | `/api/bills/{id}/occurrences/{date}` | Record a status; `PAID` takes `paidFromAccountId` |
 | `DELETE`                            | `/api/bills/{id}/occurrences/{date}` | Back to projected — forget what was recorded  |
+| `PATCH`                             | `/api/bills/{id}`                    | A changed amount takes `effectiveFrom` (#61)  |
+| `GET`                               | `/api/bills/{id}/terms`              | The amount history, oldest first (#61)        |
+| `DELETE`                            | `/api/bills/{id}/terms/{termsId}`    | Remove a row; the first stays (#61)           |
 | `GET` · `POST` · `PATCH` · `DELETE` | `/api/income[/{id}]`                 | `PATCH` with terms takes `effectiveFrom`      |
-| `PUT`                               | `/api/income/{id}/paychecks/{date}`  | Mark received. Idempotent; creates the row    |
-| `DELETE`                            | `/api/income/{id}/paychecks/{date}`  | Undo — back to the plan figure                |
+| `PUT`                               | `/api/income/{id}/paychecks/{date}`  | Mark received. Idempotent; creates the row; `recordDeposit` records the deposit (#87) |
+| `DELETE`                            | `/api/income/{id}/paychecks/{date}`  | Undo — back to the plan figure; removes a deposit it recorded |
 | `GET`                               | `/api/periods/{period}/summary`      | Income, bills, envelopes, debts and what is left |
 
 `PUT` rather than `POST` for an occurrence: the URL is valid before anything exists at it, and
@@ -536,3 +764,75 @@ as **Retire** with **Restore** beside the retired list; deleting is separate, de
   bill as four independently markable rows, Mark paid reaching the tapped date and no other,
   overdue and surprising, Forget offered only on a recorded occurrence, and a `VIEWER` with every
   figure and no button.
+
+**As built (backend, #87)**
+
+- `V54` adds `income_receipts.recorded_transaction` (default false, so every existing receipt keeps
+  meaning "linked or nothing"), a CHECK that a recorded receipt has a `transaction_id`, and a
+  `BEFORE UPDATE OF transaction_id` trigger that clears the flag when the foreign key's `ON DELETE
+  SET NULL` removes the link, so deleting a deposit, its account or an import batch never trips the
+  CHECK.
+- Request: `ReceivePaycheckRequest.recordDeposit` (`Boolean`, optional). Response and the period's
+  paychecks: `PaycheckResponse.recordedTransaction` (boolean). Both additive. Upgrade the server
+  before the phone.
+- `IncomeService.receive` and `undo` lock the source row (`findByIdAndHouseholdIdForUpdate`), so a
+  double `PUT` queues and the second amends the first's deposit. The writes go through
+  `TransactionService.recordDeposit` / `amendRecordedDeposit` / `deleteRecorded`, which join the
+  caller's transaction.
+- The weekly check-in only reads paychecks; its *Mark received* calls the same endpoint, so there is
+  no second write path.
+- **A deposit that is now half of a transfer** is not the receipt's alone, so, as for a bill
+  payment, any re-PUT of that paycheck is `409 income-deposit-linked` whatever `recordDeposit` or
+  `transactionId` say. Undo still works and leaves the transfer's legs.
+- **Amending is conservative.** A re-PUT whose amount and date already match writes nothing. If the
+  amount would change and the deposit is `RECONCILED` or carries an `external_id` (an import's
+  bank identity, e.g. after *Same one*), it is `409 income-deposit-linked` rather than rewritten:
+  undo the paycheck first. An unchanged amount on such a row is left alone, date included.
+- **One plan item per recorded transaction.** A transaction a receipt recorded cannot be attached
+  to a goal contribution, a debt payment or an envelope entry (`409 transaction-recorded-by-income`,
+  the bill guard's twin), checked in `GoalService`, `DebtLinks` and `EnvelopeService` through
+  `IncomeReceiptRepository.existsRecordedBy`.
+- Undo after *Same one* is refused (`409 income-deposit-linked`): the statement has matched the
+  deposit, so it stays until it is deleted from the ledger.
+
+**As built (web, #87)**
+
+- The Received dialog (`paycheck-dialog.component`) takes `accountName`; with one it shows an
+  *Add to {account}* checkbox, ticked for a new receipt and, for a received paycheck, reflecting
+  `recordedTransaction`. It sends `recordDeposit: true` or `false`; with no account the box is
+  hidden and the field is left out. A received paycheck linked to a transaction it did not record
+  offers no box (the server would refuse it as `income-deposit-linked`).
+- The weekly check-in's *Mark received* reuses the dialog. The check-in line's account is the
+  matched hint's, not the source's, so the page reads the source (`GET /api/income/{id}`) for its
+  `accountName`; if that read fails the box is simply not offered.
+- A received row with `recordedTransaction` reads *In {account}*. Errors `no-account`,
+  `one-or-the-other`, `income-deposit-linked` and `transaction-recorded-by-income` have short
+  messages in `en.json`; the shared `currency-mismatch` text was made neutral.
+- Checked by `paycheck-dialog.component.spec.ts`, the page specs, and
+  `tools/ui/specs/app/paycheck-deposit.spec.ts` (both viewports, both themes).
+
+**As built (phone, #87)**
+
+Same behaviour and wording as the web, from the same keys (`bills.income.addToAccount`,
+`bills.income.inAccount`, the four new error keys). Needs the server upgraded first; against an
+older server every new field is simply absent and the request is as it was.
+
+- `Paycheck` reads `transactionId` and `recordedTransaction` leniently. `ReceivePaycheckSheet`
+  takes `accountName`; with one it shows an *Add to {account}* checkbox, ticked for a new receipt,
+  and sends `recordDeposit` true or false (`receiveBody`). With no account, or a received paycheck
+  linked to a transaction it did not record (`Paycheck.linkedElsewhere`), no box shows and the
+  field is left out. A received row has no *Received* button, so the sheet only opens on an
+  unreceived paycheck today; the linked rule is kept for parity and covered at the model.
+- The weekly check-in's *Mark received* reads the source (`GET /api/income/{id}?period=`,
+  `readIncomeSource`) for its own `accountName`: the line's account is the matched hint's. A failed
+  or 404 read means no box and no `recordDeposit`.
+- A received row with `recordedTransaction` reads *In {account}* under its date and figure.
+- Errors resolve by code through the generated lookup, so `no-account`, `one-or-the-other`,
+  `income-deposit-linked` and `transaction-recorded-by-income` need no screen code.
+- Checked by `bills_screen_test.dart` (ticked, unticked, no account, the note, no note when only
+  linked), `check_in_test.dart` (the source's account, none, older server),
+  `bills_requests_test.dart` (body, older-server parse), and the goldens
+  `bills-paycheck-receive-sheet` and `bills-paycheck-recorded`, light and dark. The recordings
+  predate `recordDeposit`, so those tests answer the PUT by hand (`intercept`) and the check-in's
+  source read through `FixtureServer.incomeSource`; regenerate with `DemoFixtureIT` when the
+  fixtures are next refreshed.

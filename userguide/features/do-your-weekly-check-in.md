@@ -45,6 +45,16 @@ a goal, you still make that payment or move that money at your bank.
    looks like the paycheck, it's named under it to help you check. A paycheck you've already marked
    received just says so.
 
+   ![The window opened by Mark received, with 2620 in Amount that arrived and Add to Everyday Checking ticked and circled.](../images/do-your-weekly-check-in--mark-received.png)
+
+   The window has an **Add to** box with your account's name, such as **Add to Everyday Checking**.
+   It's ticked already, so the money is added to that account. Untick it if you import that deposit
+   from a bank statement instead. Once received, the paycheck says **In Everyday Checking**. To take
+   the money back out, select **Undo** on **Budget**.
+
+   Paychecks you marked received before this update didn't add money. On **Budget**, select
+   **Undo**, then mark them **Received** again.
+
 4. In **Categorize**, choose a category for each charge.
 
    ![Step 2, Categorize: three charges given a category, Always file this payee here ticked for SQ *BLUE BOTTLE, and the week in one line: spent $487.00 so far.](../images/do-your-weekly-check-in--categorize.png)
@@ -68,6 +78,14 @@ a goal, you still make that payment or move that money at your bank.
    Nothing is chosen for you. Each choice says what it does: paying down a debt says whether it
    moves the month you'll be clear of it, a goal shows its new total, and **Roll it into next
    week** shows next week's bigger figure. **Next week you can spend** changes as you choose.
+
+   When you choose a debt, or a goal that's kept in an account, a **From** box appears under it.
+   It's optional. Choose an account, such as Everyday Checking, and the line under the choice
+   changes to say what will be recorded: _"Records $63.00 set aside for Emergency fund today, from
+   Everyday Checking."_ For a debt it reads _"… taken out of"_ the account instead. Leave **From**
+   alone and the line says Budget Owl moves no money, so you move it yourself.
+
+   ![Step 4, Next week, with Emergency fund chosen, From set to Everyday Checking, and the line Records $63.00 set aside for Emergency fund today, from Everyday Checking.](../images/do-your-weekly-check-in--surplus-from.png)
 
    Interest on a debt is charged once a month, on the first payment dated in that month. If the
    leftover would be the debt's first payment this month, the choice says so: here, _"It would be
@@ -109,12 +127,12 @@ A bill Budget Owl remembers a payee for shows **Mapped** under its name on **Bud
 
 ## Things that can go wrong
 
-- **"Something changed while you were answering, so nothing was recorded."** Someone else changed
+- **"Something changed, so nothing was recorded."** Someone else changed
   the ledger, a bill or a goal after you answered. Nothing was saved. The items that need another
   look are marked with what changed. Answer them again and select **Finish check-in**.
 - **"Someone else answered this first."** Another member of your household answered the same
   question. Their answer is shown, with their name under it.
-- **"There's an unfinished check-in for 2026-W33."** Only one check-in can be in progress at a
+- **"A check-in for 2026-W33 is unfinished."** Only one check-in can be in progress at a
   time. Select **Open it** to finish that one, or **Discard it** to throw its answers away.
 - **"Choose where this week's surplus goes before you finish."** Pick one of the choices in
   **Next week**. **Roll it into next week** always works.
@@ -125,6 +143,7 @@ A bill Budget Owl remembers a payee for shows **Mapped** under its name on **Bud
 
 - [Give a transaction a category](give-a-transaction-a-category.md)
 - [Mark a bill paid](mark-a-bill-paid.md)
+- [Pay a card](pay-a-card.md) — the **Did you pay …?** question
 - [Save towards a goal](save-towards-a-goal.md)
 - [Log a payment against a debt](log-a-debt-payment.md)
 - [See what's left this month](see-whats-left-this-month.md)

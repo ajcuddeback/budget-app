@@ -440,6 +440,11 @@ class _GoalDetailScreenState extends ConsumerState<GoalDetailScreen> {
                                       l.moneyFlow_from(from),
                                       style: text.bodySmall?.copyWith(color: c.muted),
                                     ),
+                                  if (row.intoAccountName case final String into)
+                                    Text(
+                                      l.goals_contribution_into(into),
+                                      style: text.bodySmall?.copyWith(color: c.muted),
+                                    ),
                                 ],
                               ),
                             ),

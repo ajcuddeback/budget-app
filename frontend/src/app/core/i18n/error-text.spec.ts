@@ -15,10 +15,30 @@ describe('errorMessage', () => {
     i18n = TestBed.inject(I18nService);
   });
 
+  it('names the date a metal entry would take the holding below zero', () => {
+    const text = errorMessage(
+      i18n,
+      apiError(400, 'metal-quantity-negative', { field: 'quantity', date: '2026-11-15' }),
+    );
+    expect(text).toContain('less than zero on');
+    expect(text).toContain('2026');
+    expect(text).not.toContain('metal-quantity-negative');
+  });
+
   it('renders the sentence for a known code', () => {
     expect(errorMessage(i18n, apiError(401, 'authentication-failed'))).toBe(
       'The email address or password is not right.',
     );
+  });
+
+  it('words the two refusals of #61 and never shows their codes', () => {
+    const first = errorMessage(i18n, apiError(409, 'terms-first-row-required'));
+    expect(first).toContain('The first terms have always applied');
+    expect(first).not.toContain('terms-first-row-required');
+
+    const paidOff = errorMessage(i18n, apiError(409, 'debt-paid-off'));
+    expect(paidOff).toContain('paid off');
+    expect(paidOff).not.toContain('debt-paid-off');
   });
 
   it('prefers the more specific code-and-reason sentence, and fills its numbers', () => {
@@ -51,7 +71,7 @@ describe('errorMessage', () => {
     });
 
     expect(errorMessage(i18n, error)).toBe(
-      'Groceries has no envelope in November 2026. Take this out of the envelope first, or add one to November 2026.',
+      'Groceries has no envelope in November 2026. Take this out of it first, or add one.',
     );
   });
 
@@ -63,7 +83,7 @@ describe('errorMessage', () => {
   });
 
   it('says the server could not be reached for status 0', () => {
-    expect(errorMessage(i18n, apiError(0))).toContain('could not be reached');
+    expect(errorMessage(i18n, apiError(0))).toContain("couldn't be reached");
   });
 
   it('is available as a pipe', () => {

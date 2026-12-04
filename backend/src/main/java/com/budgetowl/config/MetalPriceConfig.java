@@ -1,6 +1,7 @@
 package com.budgetowl.config;
 
 import com.budgetowl.instance.service.GoldApiPriceSource;
+import com.budgetowl.instance.service.MetalPriceCompression;
 import com.budgetowl.instance.service.MetalPriceService;
 import com.budgetowl.instance.service.MetalPriceSource;
 import java.net.ProxySelector;
@@ -55,11 +56,21 @@ public class MetalPriceConfig {
         /** A minute after start-up, so a restart loop does not become a request loop. */
         private static final Duration FIRST_CHECK = Duration.ofMinutes(1);
 
+        /** Compression is housekeeping and idempotent, so it simply runs a few times a day. */
+        private static final Duration COMPRESS_EVERY = Duration.ofHours(6);
+
+        private static final Duration FIRST_COMPRESSION = Duration.ofMinutes(10);
+
         private final MetalPriceService prices;
+        private final MetalPriceCompression compression;
         private final MetalPriceProperties properties;
 
-        Scheduler(MetalPriceService prices, MetalPriceProperties properties) {
+        Scheduler(
+                MetalPriceService prices,
+                MetalPriceCompression compression,
+                MetalPriceProperties properties) {
             this.prices = prices;
+            this.compression = compression;
             this.properties = properties;
         }
 
@@ -68,6 +79,8 @@ public class MetalPriceConfig {
             registrar.addFixedDelayTask(
                     new FixedDelayTask(
                             prices::refreshIfDue, properties.checkInterval(), FIRST_CHECK));
+            registrar.addFixedDelayTask(
+                    new FixedDelayTask(compression::compress, COMPRESS_EVERY, FIRST_COMPRESSION));
         }
     }
 }

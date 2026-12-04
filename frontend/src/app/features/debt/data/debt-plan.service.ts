@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Plan, UpdatePlanRequest } from './debt.models';
+import { PlanHistory, PlanHistoryRange } from './debt-history.models';
 
 const BASE = '/api/debt-plan';
 
@@ -48,5 +49,14 @@ export class DebtPlanService {
       params['extraAmount'] = options.extraAmount;
     }
     return this.http.get<Plan>(`${BASE}/projection`, { params });
+  }
+
+  /**
+   * *Balance to zero* as it actually went: the Actual line, its milestones and what was paid each
+   * month (`GET /api/debt-plan/history`, #73). No household id; the server takes it from the
+   * session. A server a release behind answers 404 and the caller keeps the old chart.
+   */
+  history(range: PlanHistoryRange): Observable<PlanHistory> {
+    return this.http.get<PlanHistory>(`${BASE}/history`, { params: { range } });
   }
 }

@@ -15,8 +15,10 @@ void main() {
     WidgetTester tester, {
     String state = 'card',
     String who = 'owner',
+    void Function(FixtureServer server)? setup,
   }) async {
     final server = FixtureServer.load('cards', state: state);
+    setup?.call(server);
     await pumpApp(tester, TestPhone(server: server)..signedIn(who));
     await tapVisible(tester, find.text('Accounts').last);
     await tapVisible(tester, find.text('Travel Card •8820').last);
@@ -116,6 +118,122 @@ void main() {
 
     expect(writes(server), [startsWith('DELETE /api/transfers/')]);
     expect(server.state, 'card-undone');
+  });
+
+  group('import rules (#65)', () {
+    Map<String, Object?> rule(String id, String pattern) => {
+      'id': id,
+      'cardAccountId': 'acc-travel-card',
+      'pattern': pattern,
+      'createdAt': '2026-08-10T12:00:00Z',
+    };
+
+    /// A server that has the route: the list, and a Remove that takes the rule off it.
+    List<Map<String, Object?>> serve(FixtureServer server, List<Map<String, Object?>> rules) {
+      server.cardRules = (method, accountId, ruleId, body) {
+        if (method == 'DELETE') {
+          rules.removeWhere((r) => r['id'] == ruleId);
+          return (status: 204, body: null);
+        }
+        return (
+          status: 200,
+          body: {
+            'content': rules,
+            'page': 0,
+            'size': 200,
+            'totalElements': rules.length,
+            'totalPages': 1,
+          },
+        );
+      };
+      return rules;
+    }
+
+    testWidgets('lists what an import has learned, with Remove, and removing sends the DELETE', (
+      tester,
+    ) async {
+      final server = await open(
+        tester,
+        setup: (s) => serve(s, [rule('r-1', 'AMEX EPAYMENT'), rule('r-2', 'CHASE AUTOPAY')]),
+      );
+
+      await tester.scrollUntilVisible(find.text('Import rules'), 200);
+      expect(find.text('AMEX EPAYMENT'), findsOneWidget);
+      expect(find.text('CHASE AUTOPAY'), findsOneWidget);
+      expect(find.textContaining('Saved Aug 10, 2026'), findsNWidgets(2));
+      expect(find.text('Remove'), findsNWidgets(2));
+      expect(find.bySemanticsLabel('Remove AMEX EPAYMENT'), findsOneWidget);
+
+      await tapVisible(tester, find.text('Remove').first);
+
+      expect(writes(server), ['DELETE /api/accounts/acc-travel-card/import-card-rules/r-1']);
+      // The notice is at the top of the page.
+      await tester.drag(find.byType(Scrollable).last, const Offset(0, 3000));
+      await settle(tester);
+      expect(find.text('Rule removed.'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('Import rules'), 200);
+      expect(find.text('AMEX EPAYMENT'), findsNothing, reason: 'the list is read again');
+      expect(find.text('CHASE AUTOPAY'), findsOneWidget);
+    });
+
+    testWidgets('says so when there are none', (tester) async {
+      await open(tester, setup: (s) => serve(s, []));
+
+      await tester.scrollUntilVisible(find.text('Import rules'), 200);
+      expect(
+        find.text(
+          'No import rules yet. One is saved when you choose this card for a payment in an import.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Remove'), findsNothing);
+    });
+
+    testWidgets('a viewer reads the rules and is offered no Remove', (tester) async {
+      final server = await open(
+        tester,
+        state: 'card-viewer',
+        who: 'viewer',
+        setup: (s) => serve(s, [rule('r-1', 'AMEX EPAYMENT')]),
+      );
+
+      await tester.scrollUntilVisible(find.text('Import rules'), 200);
+      expect(find.text('AMEX EPAYMENT'), findsOneWidget);
+      expect(find.text('Remove'), findsNothing);
+      expect(writes(server), isEmpty);
+    });
+
+    testWidgets('a server a release behind has no such list: no section, and the page loads', (
+      tester,
+    ) async {
+      await open(tester);
+
+      expect(find.text(r'$318.44'), findsOneWidget);
+      expect(find.text('Pay from…'), findsOneWidget);
+      expect(find.text('Import rules', skipOffstage: false), findsNothing);
+    });
+
+    testWidgets('a rule the server will not remove says why, and stays', (tester) async {
+      await open(
+        tester,
+        setup: (s) {
+          serve(s, [rule('r-1', 'AMEX EPAYMENT')]);
+          final list = s.cardRules!;
+          s.cardRules = (method, accountId, ruleId, body) => method == 'DELETE'
+              ? (status: 403, body: {'code': 'read-only-role', 'status': 403})
+              : list(method, accountId, ruleId, body);
+        },
+      );
+
+      await tester.scrollUntilVisible(find.text('Import rules'), 200);
+      await tapVisible(tester, find.text('Remove'));
+
+      await tester.drag(find.byType(Scrollable).last, const Offset(0, 3000));
+      await settle(tester);
+      expect(find.text('Your role in this household is read-only.'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('Import rules'), 200);
+      expect(find.text('AMEX EPAYMENT'), findsOneWidget);
+    });
   });
 
   test('ticks the oldest items the amount covers, and stops at the first it cannot', () {

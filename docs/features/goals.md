@@ -106,8 +106,8 @@ ADR-0035 gives for debt payments, which carry over unchanged:
 - Logging a contribution **writes no transaction and no transfer, and moves no account balance**,
   unless the person names the account it came **From**. Then the same save records the transfer into
   the account the goal is kept in, linked to the contribution (`money-flow.md`, "Goals: From an
-  account"). A transfer can likewise be marked **Counts toward a goal**. Nothing is ever recorded
-  without somebody choosing it.
+  account"). A transfer can likewise be marked **Counts toward a goal**. A **withdrawal** can name
+  the account it went **Into** (#89, below). Nothing is ever recorded without somebody choosing it.
 - If logging wrote a transfer into savings, every contribution would turn into two rows the moment
   file import (12) or bank connections (16) brought the real transfer in. That is ADR-0035's
   double-counting argument, word for word.
@@ -126,6 +126,40 @@ ADR-0035 gives for debt payments, which carry over unchanged:
 
 `saved = startingAmount + Σ contributions`, **derived on read and never stored**. `remaining =
 targetAmount − saved`, also derived, and it may be zero or negative.
+
+**Taking money out, Into an account (#89, 0.6.0).** `POST /api/goals/{id}/contributions` with a
+negative `amount` takes an optional `intoAccountId`, the mirror of a set-aside's `fromAccountId`
+(V44). Absent means the withdrawal alone, as every client before it sends. When it is given, the
+same save records where the money went:
+
+| The goal is kept in | `intoAccountId` is | Recorded | Linked to |
+|---|---|---|---|
+| an account K | another account | one **transfer** from K into it (both legs), dated the withdrawal's date | the leg that left K |
+| an account K | K itself | nothing more: the money never left, the earmark is released | nothing |
+| no account | any open account | one **money-in transaction** in it, uncategorised, `CLEARED` | that transaction |
+
+The contribution owns what it recorded (`recordedTransaction`, the V44 column; no migration):
+removing it removes the transfer or the deposit (a deposit that is `RECONCILED` or matched to a
+statement line is the bank's word, so removing the withdrawal is `409 conflict` until it is deleted
+from the ledger), and removing or undoing the transfer removes the
+withdrawal; editing the transfer's amount or date moves the withdrawal (and the contribution can't be
+edited directly, `409`). A transaction it was only linked to (`transactionId`) is never deleted.
+Deleting the deposit from the ledger leaves the withdrawal standing, unlinked.
+
+Refused: `intoAccountId` with a positive amount (`400`, reason `not-a-withdrawal`), together with
+`fromAccountId` (`400`, `one-or-the-other`) or with `transactionId` (`400`), an archived account
+(`409 account-archived`), an account in another currency than the goal (`400`, `currency-mismatch`),
+another household's account (`404`), a `VIEWER` (`403`). Accounts are re-read through the household
+under their row locks (the named one and the goal's own, in id order). A contribution's response
+adds `intoAccountId` and `intoAccountName` (null otherwise, and `fromAccountId` is null for a
+withdrawal). A transaction a contribution recorded cannot be linked to a debt payment, envelope
+entry, paycheck, bill or another contribution (`409 transaction-recorded-by-goal`), nor paired into
+a transfer.
+
+**The weekly check-in's surplus to a goal** takes the same optional `accountId` as a debt does (see
+`weekly-check-in.md`): the surplus is recorded as a transfer from that account into the goal's
+account when the check-in completes, or nothing more when it is the goal's own. A goal kept in no
+account refuses it at answer time (`400`, `goal-not-kept-in-an-account`).
 
 A contribution is **signed and non-zero** (decision 6). A negative contribution is a
 **withdrawal** and is shown as one. `saved` is **not clamped**: an over-funded goal reads over
@@ -386,7 +420,7 @@ page envelope from `../guides/api-style.md`.
 | `GET` | `/api/goals/{id}/contribution-plan` | The steps, paginated, oldest first | any member |
 | `PUT` | `/api/goals/{id}/contribution-plan/{fromPeriod}` | `{"monthlyAmount": "165.00", "version": 4}`. From that month on, the plan is this amount, replacing later steps. Idempotent. `422 goal-plan-period-past` before the current period. Uses the goal's `version` | `OWNER` / `MEMBER` |
 | `GET` | `/api/goals/{id}/contributions` | Paginated, newest first, ties broken by `created_at` then `id`. The order is the server's, as the debt payment history is | any member |
-| `POST` | `/api/goals/{id}/contributions` | `{"amount": "110.00", "date": "2026-11-25", "note"?, "transactionId"?}`. `201` | `OWNER` / `MEMBER` |
+| `POST` | `/api/goals/{id}/contributions` | `{"amount": "110.00", "date": "2026-11-25", "note"?, "transactionId"?, "fromAccountId"?, "intoAccountId"?}`. `fromAccountId` records the transfer in (set-aside), `intoAccountId` the money out to an account (withdrawal, #89). `201` | `OWNER` / `MEMBER` |
 | `PATCH` · `DELETE` | `/api/goals/{id}/contributions/{contributionId}` | Correct · remove. `PATCH` needs the contribution's `version`. Three-way on `note` and `transactionId`. A contribution of the right household but the wrong goal is `404`, the envelope-entry rule | `OWNER` / `MEMBER` |
 | `POST` | `/api/goals/{id}/projection-preview` | `{"monthlyAmount": "165.00"}`. What the projection and required-monthly **would** be with that plan from the current period, computed from this goal's stored figures. Writes nothing | `OWNER` / `MEMBER` |
 | `POST` | `/api/goals/projection-preview` | Pure arithmetic over `{currency, targetAmount, startingAmount?, targetMonth?, monthlyAmount?}`, for the add form, before a goal exists. Reads no household data and writes nothing | `OWNER` / `MEMBER` |
@@ -949,6 +983,49 @@ answer. Each is the smallest change that fixed it, and each is tested.
     **A list row always uses the plan wording**, because `GET /api/goals` does not return the steps.
     A boolean on the goal response would let the list name the amount again. It was left out to keep
     the API as the spec states it; see Known gaps.
+
+## As built (backend, #89)
+
+- No migration for goals: `goal_contributions.recorded_transaction` (V44) already says "this
+  contribution owns its transaction". `V56` adds `check_in_answers.account_id` for the check-in's
+  surplus (see `debt-plan.md`, "As built (backend, #88)").
+- Request `CreateContributionRequest.intoAccountId`; response `ContributionResponse.intoAccountId` /
+  `intoAccountName`. Both additive. Upgrade the server before the phone.
+- `removeContribution` takes the accounts of the recorded movement first, in id order, and then the
+  contribution, the order a transfer's edit takes them.
+- `GoalService.contribute` → `recordInto` (withdrawals) beside `recordFrom`; `contributeFromCheckIn`
+  takes an optional `fromAccountId` and calls `recordFrom`. `removeContribution` locks the
+  contribution row (`findInGoalForUpdate`), so a double `DELETE` is a `204` then a `404`.
+- The transfer's edit follows a withdrawal through the leaving leg
+  (`GoalContribution.followWithdrawal`), as it follows a set-aside through the arriving one.
+- `TransferService.pair` refuses a row a goal contribution recorded (`409
+  transaction-recorded-by-goal`): pairing a plain deposit would let removing the withdrawal delete
+  half of someone's transfer.
+- Existing contributions keep `recordedTransaction` as they had it; nothing is backfilled.
+- Removing a withdrawal whose recorded deposit, or either leg of its recorded transfer, is
+  `RECONCILED` or carries an `external_id` is refused with `409 goal-contribution-transaction-linked`
+  (not the generic `conflict`); nothing is deleted. Delete the transaction from the ledger yourself.
+  Same rule as `TransactionService.deleteRecordedUnlessSettled`.
+
+## As built (web, #89)
+
+- The withdrawal dialog has an **Into** picker (`goals.withdraw.into`): open accounts in the goal's
+  currency, defaulting to the goal's own account when it has one, else *Not into an account*.
+  Choosing the goal's own account records nothing on the server, and the dialog's "nothing moves"
+  note stays. It sends `intoAccountId` only on a withdrawal and only when one is chosen.
+- A withdrawal's history row shows *Into {account}* from `intoAccountName`.
+- The check-in's surplus to a goal takes an optional **From** account; see `weekly-check-in.md`.
+
+## As built (phone, #89)
+
+- The **Take money out** sheet has an **Into** picker (open accounts in the goal's currency, *Not into an
+  account* first). A goal kept in an account opens on that account; a goal kept in no account opens on *Not
+  into an account*, and the picker is optional. The body carries `intoAccountId` only on a withdrawal and only
+  when an account is chosen; *Set money aside* never offers it (the server refuses it, `400 not-a-withdrawal`).
+- The history says **Into {account}** from the response's `intoAccountName`.
+- The check-in's surplus to a goal takes an optional **From** account when the goal is kept in an account, and
+  hides the picker when it is kept in none (see `weekly-check-in.md`).
+- Needs the server upgraded first.
 
 ## What slice 11 has built
 

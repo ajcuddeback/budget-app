@@ -117,11 +117,32 @@ public class ImportService {
 
     /** The person's decisions at commit. */
     public record CommitChoices(
-            String previewDigest, boolean includeSuspected, Map<Integer, Boolean> overrides) {
+            String previewDigest,
+            boolean includeSuspected,
+            Map<Integer, Boolean> overrides,
+            List<ImportDecisions.RowAnswer> answers,
+            List<ImportDecisions.RowCard> cardPayments) {
+
+        public CommitChoices {
+            answers = answers == null ? List.of() : List.copyOf(answers);
+            cardPayments = cardPayments == null ? List.of() : List.copyOf(cardPayments);
+        }
+
+        /** What a client that knows only the old flags sends (it behaves exactly as before). */
+        public CommitChoices(
+                String previewDigest, boolean includeSuspected, Map<Integer, Boolean> overrides) {
+            this(previewDigest, includeSuspected, overrides, List.of(), List.of());
+        }
 
         @Override
         public String toString() {
-            return "CommitChoices[overrides=" + overrides.size() + "]";
+            return "CommitChoices[overrides="
+                    + overrides.size()
+                    + ", answers="
+                    + answers.size()
+                    + ", cardPayments="
+                    + cardPayments.size()
+                    + "]";
         }
     }
 
@@ -244,6 +265,8 @@ public class ImportService {
                                         choices.previewDigest(),
                                         choices.includeSuspected(),
                                         choices.overrides(),
+                                        choices.answers(),
+                                        choices.cardPayments(),
                                         saveMapping
                                                 ? options.mapping()
                                                         .withDateFormat(reading.dateFormat())
@@ -355,7 +378,9 @@ public class ImportService {
                 false,
                 false,
                 reading.csv(),
-                matchesSaved);
+                matchesSaved,
+                List.of(),
+                false);
     }
 
     private static ImportPreview preview(
@@ -373,10 +398,24 @@ public class ImportService {
         Map<String, ImportPreview.Identical> identical = new LinkedHashMap<>();
         Map<String, Integer> identicalCounts = new HashMap<>();
         boolean textCut = false;
+        List<ImportPreview.CardPaymentRow> cardRows = new ArrayList<>();
+        int cardRowsSeen = 0;
 
         for (Classified classified : result.rows()) {
             ReadRow row = classified.row();
             textCut = textCut || row.payeeCut() || row.noteCut();
+            if (classified.card() != null) {
+                cardRowsSeen++;
+                if (cardRows.size() < ATTENTION_LIMIT) {
+                    cardRows.add(
+                            new ImportPreview.CardPaymentRow(
+                                    row.record(),
+                                    row.date(),
+                                    scaled(row.amount()),
+                                    row.payee(),
+                                    classified.card()));
+                }
+            }
             switch (classified.classification()) {
                 case NEW -> {
                     if (row.amount().signum() > 0) {
@@ -436,6 +475,7 @@ public class ImportService {
                                         row.problem().code(),
                                         row.column(),
                                         row.text(),
+                                        null,
                                         null));
                     }
                 }
@@ -479,7 +519,9 @@ public class ImportService {
                 result.reusedIdentifier(),
                 textCut,
                 reading.csv(),
-                matchesSaved);
+                matchesSaved,
+                cardRows,
+                cardRowsSeen > cardRows.size());
     }
 
     private static ImportPreview.Attention attentionOf(
@@ -497,7 +539,8 @@ public class ImportService {
                 classified.resembles() == null
                         ? null
                         : new ImportPreview.Resembles(
-                                classified.resembles(), classified.resemblesDate()));
+                                classified.resembles(), classified.resemblesDate()),
+                classified.likelyMatch());
     }
 
     static ImportPreview.Counts counts(List<Classified> rows) {

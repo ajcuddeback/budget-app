@@ -245,6 +245,21 @@ public final class DebtRequests {
             this.originalTermMonthsMentioned = true;
         }
 
+        /**
+         * The first month a change to the dated terms applies to (ADR-0056). Absent is the current
+         * month, so an app that predates it never changes an earlier month. Earlier months are
+         * allowed; the years are bounded in the service.
+         */
+        private YearMonth effectiveMonth;
+
+        public void setEffectiveMonth(YearMonth effectiveMonth) {
+            this.effectiveMonth = effectiveMonth;
+        }
+
+        public YearMonth effectiveMonth() {
+            return effectiveMonth;
+        }
+
         /** Required: optimistic locking only works if the caller says which version it read. */
         @NotNull private Long version;
 
@@ -457,14 +472,28 @@ public final class DebtRequests {
         }
     }
 
-    /** A payment to log. {@code transactionId} is evidence of a real movement, not authority. */
+    /**
+     * A payment to log. {@code transactionId} is evidence of a real movement, not authority.
+     *
+     * @param plannedExtraId the planned extra this payment fulfils, or absent (ADR-0057)
+     * @param plannedExtraPart how much of the payment counts toward it. Absent with a {@code
+     *     plannedExtraId}, it is what is left of the planned extra, capped at the payment; without
+     *     a {@code plannedExtraId} it is refused
+     * @param recordTransaction optional (#88): {@code true} also records the money-out transaction
+     *     in {@code paidFromAccountId}, in the same save. Absent or {@code false} records the
+     *     payment alone, as every client before it does. The web and the phone send {@code true}
+     *     whenever the person names an account
+     */
     public record LogPaymentRequest(
             @NotNull LocalDate paidDate,
             @NotNull @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String amount,
             UUID transactionId,
             UUID billOccurrenceId,
             UUID paidFromAccountId,
-            @Size(max = DebtPayment.NOTE_MAX_LENGTH) String note) {
+            @Size(max = DebtPayment.NOTE_MAX_LENGTH) String note,
+            UUID plannedExtraId,
+            @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String plannedExtraPart,
+            Boolean recordTransaction) {
 
         /** Redacted — the amount is a payment somebody made. */
         @Override
@@ -499,7 +528,34 @@ public final class DebtRequests {
 
         private boolean noteMentioned;
 
+        private UUID plannedExtraId;
+
+        private boolean plannedExtraIdMentioned;
+
+        @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE)
+        private String plannedExtraPart;
+
+        private boolean plannedExtraPartMentioned;
+
         @NotNull private Long version;
+
+        public void setPlannedExtraId(UUID plannedExtraId) {
+            this.plannedExtraId = plannedExtraId;
+            this.plannedExtraIdMentioned = true;
+        }
+
+        public void setPlannedExtraPart(String plannedExtraPart) {
+            this.plannedExtraPart = plannedExtraPart;
+            this.plannedExtraPartMentioned = true;
+        }
+
+        public Change<UUID> plannedExtraIdChange() {
+            return Change.of(plannedExtraId, plannedExtraIdMentioned);
+        }
+
+        public Change<String> plannedExtraPartChange() {
+            return Change.of(plannedExtraPart, plannedExtraPartMentioned);
+        }
 
         public void setPaidDate(LocalDate paidDate) {
             this.paidDate = paidDate;
@@ -572,6 +628,22 @@ public final class DebtRequests {
         @Override
         public String toString() {
             return "ConfirmBalanceRequest[balanceDate=" + balanceDate + "]";
+        }
+    }
+
+    /**
+     * An old statement: what the debt owed on an earlier date (#73). It follows the balance
+     * confirmation's rules for the amount, and the service refuses a date that is not before the
+     * debt's current balance date.
+     */
+    public record PastBalanceRequest(
+            @NotNull @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String balance,
+            @NotNull LocalDate date) {
+
+        /** Redacted — the balance is what somebody owed. */
+        @Override
+        public String toString() {
+            return "PastBalanceRequest[date=" + date + "]";
         }
     }
 

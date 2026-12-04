@@ -110,6 +110,7 @@ describe('App', () => {
       'Check-in',
       'Accounts',
       'Budget',
+      'Planner',
       'Debt plan',
       'Goals',
       'Assets',

@@ -18,7 +18,12 @@ import java.util.Optional;
  * of "what rate applies" — the two figures every screen, the ladder and the period summary share. A
  * second derivation would be a second answer.
  *
- * @param debt the row. Carries only what the household entered
+ * @param debt the row. Carries only what the household entered, and none of the terms that change
+ *     over time (ADR-0056): those are {@code terms} and {@code monthly}
+ * @param terms the debt's terms in force in {@code currentMonth}: what "today's terms" means on the
+ *     list, the detail and the ladder's headline
+ * @param monthly what the arithmetic uses in each month, which differs from {@code terms} only in
+ *     months where a different row is in force
  * @param balance what is owed <b>now</b>: the anchor rolled forward by the payments after it, and
  *     then by the months estimated on top of that. The figure the headline shows
  * @param anchoredBalance the same roll-forward <b>without</b> estimation — the last figure somebody
@@ -59,6 +64,8 @@ import java.util.Optional;
  */
 public record DebtFacts(
         Debt debt,
+        DebtTermsInForce terms,
+        MonthlyTerms monthly,
         Money balance,
         Money anchoredBalance,
         BalanceSource balanceSource,
@@ -79,6 +86,8 @@ public record DebtFacts(
 
     public DebtFacts {
         Objects.requireNonNull(debt, "debt");
+        Objects.requireNonNull(terms, "terms");
+        Objects.requireNonNull(monthly, "monthly");
         Objects.requireNonNull(balance, "balance");
         Objects.requireNonNull(anchoredBalance, "anchoredBalance");
         Objects.requireNonNull(balanceSource, "balanceSource");
@@ -116,6 +125,8 @@ public record DebtFacts(
     public DebtFacts afterCheckInPayment(Money newBalance, boolean booksTheMonth) {
         return new DebtFacts(
                 debt,
+                terms,
+                monthly,
                 newBalance,
                 anchoredBalance,
                 balanceSource,

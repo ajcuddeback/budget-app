@@ -70,6 +70,10 @@ abstract class CachedResource<T> extends Notifier<Snapshot<T>> {
   /// The body as a typed model. Throw [UnexpectedJson] for a shape this client cannot read.
   T decode(JsonMap json);
 
+  /// The body as text. Override only for a response that is not a JSON object — a bare array, as
+  /// the terms histories are; then [decode] is never reached.
+  T decodeBody(String body) => decode(decodeObject(body));
+
   ({int epoch, String? household})? _scope;
 
   @override
@@ -100,11 +104,7 @@ abstract class CachedResource<T> extends Notifier<Snapshot<T>> {
         final cache = await ref.read(cacheHolderProvider).obtain();
         final entry = await cache.read(cacheKey);
         if (entry != null && ref.mounted && _scope == scope) {
-          state = Snapshot(
-            data: decode(decodeObject(entry.body)),
-            fetchedAt: entry.fetchedAt,
-            loading: true,
-          );
+          state = Snapshot(data: decodeBody(entry.body), fetchedAt: entry.fetchedAt, loading: true);
         }
       } on Object {
         // An unreadable cache entry is a cache miss; the API is asked next either way.
@@ -131,7 +131,7 @@ abstract class CachedResource<T> extends Notifier<Snapshot<T>> {
     try {
       body = await api.getText(path, query: query);
       try {
-        value = decode(decodeObject(body));
+        value = decodeBody(body);
       } on Object {
         // UnexpectedJson, or anything else a decode throws (a FormatException from a date, say).
         throw const AppError.unexpected();

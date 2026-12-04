@@ -174,6 +174,9 @@ class AuthorizationIT extends ApiTestBase {
                         "/api/bills/" + any + "/occurrences/2099-03-15",
                         "{\"status\":\"PAID\"}"),
                 new Endpoint("DELETE", "/api/bills/" + any + "/occurrences/2099-03-15", null),
+                // The history of a bill's amount (ADR-0056).
+                new Endpoint("GET", "/api/bills/" + any + "/terms", null),
+                new Endpoint("DELETE", "/api/bills/" + any + "/terms/" + any, null),
                 new Endpoint("GET", "/api/income?period=2099-03", null),
                 new Endpoint(
                         "POST",

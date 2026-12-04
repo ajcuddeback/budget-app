@@ -1,0 +1,160 @@
+/**
+ * Planned extra payments for the UI harness (#68, ADR-0057), written by hand.
+ *
+ * Like `terms-history.ts`, a *shape* fixture and not read back from the backend: `DemoFixtureIT`
+ * has not been taught the `/api/debt-plan/planned-extras` routes, and nothing here is a claim about
+ * the application's arithmetic. It exists so the harness can render the screens and so the checks
+ * can hold the rules in place. Its screenshots are never committed (the user guide's captures keep
+ * the default, `unsupported`, and so never see a planned extra).
+ *
+ * The frozen demo day is 2026-08-20, so "this month" is August 2026:
+ *
+ * - `pe-0001`  Visa, August 2026, $500.00, $200.00 paid (the payment `gen-0002` counts toward it).
+ * - `pe-0002`  Visa, December 2026, $2,000.00: the household's third paycheck.
+ * - `pe-0003`  Visa, June 2026, $150.00, all paid (`gen-0004`): a month that has passed.
+ * - `pe-0004`  *Let the plan decide*, November 2026, $300.00, going to the Visa now.
+ */
+
+/** The demo's frozen today. */
+export const PLANNED_EXTRAS_TODAY = '2026-08-20';
+
+/** The month "now" is in, for the plan's own `counted`. */
+const THIS_MONTH = PLANNED_EXTRAS_TODAY.slice(0, 7);
+
+/** The debt a *Let the plan decide* row goes to now: the top rung that takes roll-over. */
+export const PLAN_TARGET = { debtId: 'deb-0001', name: 'Visa' } as const;
+
+export interface PlannedExtraRow {
+  id: string;
+  debtId: string | null;
+  debtName: string | null;
+  month: string;
+  currency: string;
+  amount: string;
+  note: string | null;
+  /** The parts of linked payments. Held as the server sends it. */
+  paid: string;
+  version: number;
+}
+
+/** A payment that counts toward a row, and how much of it does. */
+export const PAYMENT_LINKS: Record<string, { plannedExtraId: string; plannedExtraPart: string }> = {
+  'gen-0002': { plannedExtraId: 'pe-0001', plannedExtraPart: '200.0000' },
+  'gen-0004': { plannedExtraId: 'pe-0003', plannedExtraPart: '150.0000' },
+};
+
+export function demoPlannedExtras(): PlannedExtraRow[] {
+  const visa = { debtId: 'deb-0001', debtName: 'Visa', currency: 'USD', version: 0 };
+  return [
+    { ...visa, id: 'pe-0003', month: '2026-06', amount: '150.0000', note: 'Tax refund', paid: '150.0000' },
+    { ...visa, id: 'pe-0001', month: '2026-08', amount: '500.0000', note: null, paid: '200.0000' },
+    {
+      id: 'pe-0004',
+      debtId: null,
+      debtName: null,
+      month: '2026-11',
+      currency: 'USD',
+      amount: '300.0000',
+      note: 'Bonus',
+      paid: '0.0000',
+      version: 0,
+    },
+    { ...visa, id: 'pe-0002', month: '2026-12', amount: '2000.0000', note: 'Third paycheck', paid: '0.0000' },
+  ];
+}
+
+/** `'500.0000' - '200.0000'` at the server's scale, never below zero: bigint minor units. */
+function minus(amount: string, paid: string): string {
+  const minor = (value: string): bigint => {
+    const [whole, fraction = ''] = value.split('.');
+    return BigInt(whole + fraction.padEnd(4, '0').slice(0, 4));
+  };
+  const left = minor(amount) - minor(paid);
+  const kept = left < 0n ? 0n : left;
+  const digits = kept.toString().padStart(5, '0');
+  return `${digits.slice(0, -4)}.${digits.slice(-4)}`;
+}
+
+/** One row as `GET /api/debt-plan/planned-extras` reads it. */
+export function plannedExtraView(row: PlannedExtraRow) {
+  const remaining = minus(row.amount, row.paid);
+  const past = row.month < THIS_MONTH;
+  return {
+    ...row,
+    remaining,
+    // The plan's own reading: nothing for a past month, what is left this month, all of a later one.
+    counted: past ? '0.0000' : row.month === THIS_MONTH ? remaining : row.amount,
+    target:
+      row.debtId === null
+        ? { debtId: PLAN_TARGET.debtId, name: PLAN_TARGET.name, reason: null }
+        : { debtId: row.debtId, name: row.debtName, reason: null },
+  };
+}
+
+/** The plan's *Upcoming planned extras*: this month and later. */
+export function upcomingPlannedExtras(rows: readonly PlannedExtraRow[]) {
+  return rows
+    .filter((row) => row.month >= THIS_MONTH)
+    .map((row) => ({ ...plannedExtraView(row), notNeeded: false }));
+}
+
+/** One month's rows as the Budget page's breakdown carries them: the whole amount, paid or not. */
+export function breakdownPlannedExtras(rows: readonly PlannedExtraRow[], period: string) {
+  if (period < THIS_MONTH) {
+    return [];
+  }
+  return rows
+    .filter((row) => row.month === period)
+    .map((row) => {
+      const view = plannedExtraView(row);
+      return {
+        id: row.id,
+        debtId: row.debtId,
+        debtName: row.debtName,
+        target: view.target,
+        amount: row.amount,
+        counted: row.amount,
+      };
+    });
+}
+
+/** The Visa's schedule with December carrying the planned extra: its paid amount, a part of it. */
+export function scheduleWithPlannedExtras<
+  T extends { years: readonly { months: readonly { month: string; paid: string }[] }[] },
+>(schedule: T) {
+  return {
+    ...schedule,
+    years: schedule.years.map((year) => ({
+      ...year,
+      months: year.months.map((row) => ({
+        ...row,
+        plannedExtra: row.month === '2026-12' ? '200.0000' : null,
+      })),
+    })),
+  };
+}
+
+/** The Visa's payments with the two that count toward a planned extra saying so. */
+export function paymentsWithLinks<T extends { content: readonly { id: string }[] }>(page: T) {
+  return {
+    ...page,
+    content: page.content.map((payment) => ({
+      ...payment,
+      ...(PAYMENT_LINKS[payment.id] ?? {}),
+    })),
+  };
+}
+
+/** The history's last month saying part of it went to a planned extra. */
+export function historyWithPlannedExtras<T extends { paidByMonth: readonly { month: string }[] }>(
+  history: T,
+) {
+  const last = history.paidByMonth.length - 1;
+  return {
+    ...history,
+    paidByMonth: history.paidByMonth.map((row, index) => ({
+      ...row,
+      plannedExtra: index === last ? '200.0000' : null,
+    })),
+  };
+}

@@ -95,6 +95,8 @@ public final class CheckInViews {
      * @param questions items that need an answer (a rule's pre-answer is not one)
      * @param answeredCount of those, how many have one
      * @param more uncategorised rows beyond the 200 shown (step 2)
+     * @param cardsDue the Bills step's <em>Did you pay Amex?</em> questions: null on every other
+     *     step. Nothing is stored for them, and they are not part of the week's basis
      */
     public record StepView(
             Step step,
@@ -111,7 +113,8 @@ public final class CheckInViews {
             FiguresView figures,
             List<ChoiceView> choices,
             List<DueLine> dueNextWeek,
-            StreakView streak) {
+            StreakView streak,
+            List<CardDue> cardsDue) {
 
         public StepView {
             items = items == null ? List.of() : List.copyOf(items);
@@ -120,6 +123,7 @@ public final class CheckInViews {
             billChoices = billChoices == null ? null : List.copyOf(billChoices);
             choices = choices == null ? null : List.copyOf(choices);
             dueNextWeek = dueNextWeek == null ? null : List.copyOf(dueNextWeek);
+            cardsDue = cardsDue == null ? null : List.copyOf(cardsDue);
         }
 
         @Override
@@ -210,7 +214,8 @@ public final class CheckInViews {
             boolean recordDebtPayment,
             boolean byRule,
             Person answeredBy,
-            long version) {
+            long version,
+            UUID accountId) {
 
         @Override
         public String toString() {
@@ -334,6 +339,21 @@ public final class CheckInViews {
         @Override
         public String toString() {
             return "ChoiceView[choice=" + choice + "]";
+        }
+    }
+
+    /** A card whose payment is due about now and has not been paid. */
+    public record CardDue(
+            UUID accountId,
+            String name,
+            LocalDate dueDate,
+            Money owed,
+            Money minimumPayment,
+            String currency) {
+
+        @Override
+        public String toString() {
+            return "CardDue[accountId=" + accountId + ", dueDate=" + dueDate + "]";
         }
     }
 

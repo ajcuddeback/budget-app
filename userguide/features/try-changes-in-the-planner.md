@@ -1,0 +1,189 @@
+# Try changes in the Planner
+
+Ask "what if?" without touching your real budget. What if the rent goes up, you take a new job, or
+you put more towards a debt? The Planner shows what your month would look like, side by side with
+what it looks like now. When you like one change, you can apply just that one to your real budget.
+
+These steps are for the web app. On the phone, go to **More**, then **Planner**.
+
+## Before you start
+
+To make scenarios and changes, your role needs to be **Owner** or **Member**. A **Viewer** can
+open every scenario and read every figure, but can't change anything. They see
+_"You can look, not change."_
+
+Everyone in your household sees the same scenarios.
+
+## What a scenario is
+
+A scenario is your real plan, plus a list of changes you've tried. Nothing in a scenario changes
+your real bills, income, envelopes or debt plan. A scenario can:
+
+- add, change or remove a bill
+- add, change or retire income
+- add, change or remove an envelope for a month
+- change the extra you put towards your debts each month
+
+You can keep up to 10 scenarios, and each can hold up to 100 changes.
+
+## Make a scenario
+
+1. Select **Planner** in the menu across the top.
+
+   You'll see your scenarios, each with how many changes it has. If a scenario has changes that
+   need your attention, the list says so, like _"Changes: 6 · Needs a look: 2"_.
+
+   ![The Planner page, with Planner highlighted in the menu, listing two scenarios and how many changes each has.](../images/try-changes-in-the-planner--list.png)
+
+2. Select **New scenario**.
+
+   A window opens asking for a **Name**.
+
+3. Enter a name in **Name**, like **Raise in October**.
+
+   ![The New scenario window with the name Raise in October typed in.](../images/try-changes-in-the-planner--new.png)
+
+4. Select **Save**.
+
+   The scenario opens. It says _"No changes yet. This matches your real plan."_ The **Real** and
+   **Scenario** columns show the same figures, because you haven't changed anything.
+
+   ![The new scenario, with no changes yet.](../images/try-changes-in-the-planner--opened.png)
+
+You can also select **Duplicate** beside a scenario to copy it, **Rename** to change its name, or
+**Delete** to remove it. Deleting asks you first, and says _"Your real budget isn't affected."_
+
+## Compare a month
+
+The scenario page shows one month at a time. It opens on next month.
+
+1. Open a scenario from the Planner list, and find **Month**.
+
+   Choose any month from this one to 24 months ahead.
+
+   ![The Month box above the figures, showing September 2026.](../images/try-changes-in-the-planner--month.png)
+
+2. Read the table under **One month**.
+
+   ![The table of Income, Committed and What's left, with Real, Scenario and Difference columns.](../images/try-changes-in-the-planner--figures.png)
+
+   - **Real** is your budget as it is now.
+   - **Scenario** is your budget with the scenario's changes.
+   - **Difference** says how far apart they are, in words: _"+$900.00 more"_ or _"-$300.00 less left"_.
+
+   **Income** is what arrives. **Committed** is what's already spoken for: your bills, envelopes,
+   debt payments and goals. **What's left** is what remains after that. It's the figure to watch.
+
+   A line under the table says _"Later months still count today's unpaid debts."_ It appears when
+   you look at a month after this one.
+
+3. Look at the lists below the table: **Bills**, **Income**, **Envelopes** and **Debt plan**.
+
+   Each shows the real amount and the scenario's amount. A small label says what the scenario
+   did to it:
+
+   ![The Bills list with Changed, Removed, Added and Needs a look labels.](../images/try-changes-in-the-planner--markers.png)
+
+   - **Added**: the scenario adds it. It isn't in your real budget.
+   - **Changed**: the scenario uses a different amount.
+   - **Removed**: the scenario leaves it out.
+   - **Needs a look**: something in your real budget moved since you made the change. See below.
+
+For the whole page on one screen, here is a scenario with every kind of change:
+
+![A scenario with changes: the Changes list on the left, and the comparison and lists on the right.](../images/try-changes-in-the-planner--comparison.png)
+
+## Add a change
+
+1. Open a scenario, then select **Add a bill** in the **Bills** list.
+
+   The same list has **Add income**, **Add an envelope** and, under **Debt plan**, an **Edit**
+   button for **Extra each month**.
+
+   ![The Add a bill button in the Bills list.](../images/try-changes-in-the-planner--add-button.png)
+
+2. Fill in the window.
+
+   It says _"Scenario: your real budget won't change."_ Enter a **Name**, an **Amount**, and when
+   it's due.
+
+   ![The Add a bill window for a scenario, with Streaming, 15.99 and the 3rd of the month filled in.](../images/try-changes-in-the-planner--add-bill.png)
+
+3. Select **Save**.
+
+   The window closes. The bill joins the **Bills** list marked **Added**, and a line like
+   _"Add bill Streaming"_ joins the **Changes** list. The table updates straight away.
+
+   ![The scenario after saving: Streaming is marked Added, and What's left has gone down.](../images/try-changes-in-the-planner--added.png)
+
+To change something you already have, select **Edit** beside it. Only the things you change are
+saved in the scenario. If you select **Save** without changing anything, you'll see
+_"Change something first."_
+
+To take something out of the scenario, select **Remove** beside it. It stays in the list marked
+**Removed**, so you can select **Put back**. Retiring income asks for a **Last pay date**.
+
+To drop a change you made, select **Undo** beside it, or **Undo change** in the **Changes** list.
+
+## Apply a change to your real budget
+
+When you decide a change is right, you can make it real. You apply one change at a time.
+
+1. Find the change in the **Changes** list and select **Apply to my budget…**
+
+   ![The Apply to my budget button beside the change to Rent.](../images/try-changes-in-the-planner--apply-button.png)
+
+   A window asks **Apply to my budget?** and shows what will change, with the real value first
+   and the new one after it, like _"$1,450.00 → $1,500.00"_.
+
+2. Check it, then select **Apply**.
+
+   ![The Apply to my budget window showing Amount going from $1,450.00 to $1,500.00, with Apply highlighted.](../images/try-changes-in-the-planner--apply-confirm.png)
+
+   You'll see _"Applied. Rent is now $1,500.00 in your budget."_ The change leaves the **Changes**
+   list, because it's real now. Your **Real** column moves to match.
+
+   ![The message Applied. Rent is now $1,500.00 in your budget.](../images/try-changes-in-the-planner--applied.png)
+
+To leave without changing anything, select **Cancel**. Nothing is written until you select **Apply**.
+
+Applying a removal retires the bill or income, and keeps the months already paid.
+
+## If you're a Viewer
+
+You can read every scenario, but there are no buttons to change anything.
+
+![A scenario opened by a Viewer, with the note You can look, not change.](../images/try-changes-in-the-planner--viewer.png)
+
+## Things that can go wrong
+
+**It says "You already have a scenario with that name."**
+Names can't repeat, even in different capital letters. Choose another.
+
+**It says "You have 10 scenarios. Delete one to add more."**
+That's the most you can keep. Delete one you're done with.
+
+**It says "This scenario has 100 changes, the most it keeps."**
+Undo one before you add another.
+
+**A change is marked "Needs a look".**
+Your real budget moved since you made the change. For example, _"Rent changed in your real plan.
+The scenario keeps its value."_ Select **Use real value** to go back to what your real budget says,
+or **Edit** to set a new value. If it says the item _"is gone from your real plan"_, select
+**Remove** to drop the change. You can't apply it.
+
+**Applying says "Your real budget changed. Check the new values."**
+Someone changed it while you were looking. The window shows the new real value. Check it, then
+select **Apply** again.
+
+**Applying says "This is gone from your real budget. Remove the change."**
+There's nothing left to change. Remove the change from the scenario.
+
+**It says "Too many attempts. Wait".**
+The figures you were looking at stay on screen. Wait the time it says, then select **Try again**.
+
+## Related
+
+- [See what's left this month](see-whats-left-this-month.md)
+- [Add a bill](add-a-bill.md)
+- [Choose how to clear your debts](choose-how-to-clear-your-debts.md)

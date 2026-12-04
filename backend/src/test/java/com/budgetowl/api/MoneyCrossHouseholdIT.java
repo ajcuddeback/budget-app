@@ -314,7 +314,9 @@ class MoneyCrossHouseholdIT extends ApiTestBase {
                 .isEqualTo(404);
         assertThat(us.delete("/api/income/" + theirs.income()).status()).isEqualTo(404);
         assertThat(
-                        us.put("/api/income/" + theirs.income() + "/paychecks/2099-03-28", "{}")
+                        us.put(
+                                        "/api/income/" + theirs.income() + "/paychecks/2099-03-28",
+                                        "{\"recordDeposit\":true}")
                                 .status())
                 .isEqualTo(404);
         assertThat(us.delete("/api/income/" + theirs.income() + "/paychecks/2099-03-28").status())

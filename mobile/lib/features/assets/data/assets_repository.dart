@@ -4,6 +4,7 @@ import 'package:budget_owl/core/http/reachability.dart';
 import 'package:budget_owl/core/json/json.dart';
 import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/features/assets/domain/asset.dart';
+import 'package:budget_owl/features/assets/domain/net_worth_history.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// `GET /api/assets?page=0&size=200` — every asset; at most 100 per household. No household id:
@@ -103,3 +104,28 @@ final class AssetsWriter {
 }
 
 final assetsWriterProvider = Provider<AssetsWriter>(AssetsWriter.new);
+
+/// `GET /api/net-worth/history?range=3m|1y|all` — net worth on each day. A server a release behind
+/// answers 404, which the screen reads as "no history to show", not as a failure.
+final class NetWorthHistoryResource extends CachedResource<NetWorthHistory> {
+  NetWorthHistoryResource(this.range);
+
+  final HistoryRange range;
+
+  @override
+  String get path => '/api/net-worth/history';
+
+  @override
+  Map<String, String> get query => {'range': range.wire};
+
+  @override
+  NetWorthHistory decode(JsonMap json) => NetWorthHistory.fromJson(json);
+}
+
+final netWorthHistoryProvider = NotifierProvider.autoDispose
+    .family<NetWorthHistoryResource, Snapshot<NetWorthHistory>, HistoryRange>(
+      NetWorthHistoryResource.new,
+    );
+
+/// Whether the server has no history endpoint (a release behind): the section is simply absent.
+bool historyUnsupported(Snapshot<NetWorthHistory> snapshot) => snapshot.error?.status == 404;

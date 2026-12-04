@@ -1,5 +1,6 @@
 import 'package:budget_owl/core/routing/destinations.dart';
 import 'package:budget_owl/core/session/session.dart';
+import 'package:budget_owl/features/assets/presentation/metal_entries_screen.dart';
 import 'package:budget_owl/features/auth/presentation/no_household_screen.dart';
 import 'package:budget_owl/features/auth/presentation/sign_in_screen.dart';
 import 'package:budget_owl/features/connect/presentation/connect_screen.dart';
@@ -9,6 +10,7 @@ import 'package:budget_owl/features/connect/presentation/starting_screen.dart';
 import 'package:budget_owl/features/debt/presentation/debt_detail_screen.dart';
 import 'package:budget_owl/features/goals/presentation/goal_detail_screen.dart';
 import 'package:budget_owl/features/more/presentation/more_screen.dart';
+import 'package:budget_owl/features/planner/presentation/scenario_screen.dart';
 import 'package:budget_owl/l10n/gen/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -70,7 +72,25 @@ final Map<String, List<RouteBase>> _detailRoutes = {
       // Keyed by the id: stepping to a sibling debt is a new page, never the last one's state.
       builder: (_, state) {
         final id = state.pathParameters['id']!;
-        return DebtDetailScreen(key: ValueKey(id), id: id);
+        return DebtDetailScreen(key: ValueKey(id), id: id, tab: state.uri.queryParameters['tab']);
+      },
+    ),
+  ],
+  '/more/assets': [
+    GoRoute(
+      path: ':id/entries',
+      builder: (_, state) {
+        final id = state.pathParameters['id']!;
+        return MetalEntriesScreen(key: ValueKey(id), id: id);
+      },
+    ),
+  ],
+  '/more/planner': [
+    GoRoute(
+      path: ':id',
+      builder: (_, state) {
+        final id = state.pathParameters['id']!;
+        return ScenarioScreen(key: ValueKey(id), id: id);
       },
     ),
   ],

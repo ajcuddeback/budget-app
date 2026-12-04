@@ -314,6 +314,33 @@
       <p class="field-hint" id="debt-no-roll-hint">{{ 'debt.field.noRollOverHint' | t }}</p>
     </div>
 
+    @if (asksFromWhen()) {
+      <div class="field">
+        <label for="debt-effective-month">{{ 'terms.debt.fromWhich' | t }}</label>
+        <input
+          id="debt-effective-month"
+          class="input"
+          type="month"
+          min="1900-01"
+          max="9999-12"
+          formControlName="effectiveMonth"
+          aria-describedby="debt-effective-month-hint debt-effective-month-error"
+          [attr.aria-invalid]="
+            form.controls.effectiveMonth.invalid && form.controls.effectiveMonth.touched
+              ? 'true'
+              : null
+          "
+        />
+        <p class="field-hint" id="debt-effective-month-hint">
+          {{ 'terms.debt.fromWhichHint' | t }}
+        </p>
+        <app-field-error
+          [control]="form.controls.effectiveMonth"
+          errorId="debt-effective-month-error"
+        />
+      </div>
+    }
+
     <div class="cluster dialog-actions">
       <button type="submit" class="btn btn-primary" [disabled]="busy()">
         {{ (busy() ? 'common.saving' : 'common.save') | t }}

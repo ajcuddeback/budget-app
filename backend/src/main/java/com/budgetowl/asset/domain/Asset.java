@@ -226,8 +226,15 @@ public class Asset implements HouseholdOwned {
         }
         Objects.requireNonNull(newMetal, "metal");
         Objects.requireNonNull(newUnit, "unit");
+        // A holding sold down to nothing (#80) keeps a quantity of zero, and may be renamed or have
+        // its purity edited while it does; but nobody can type a zero in.
+        boolean stillNothing =
+                newQuantity != null
+                        && newQuantity.signum() == 0
+                        && quantity != null
+                        && quantity.signum() == 0;
         if (newQuantity == null
-                || newQuantity.signum() <= 0
+                || (newQuantity.signum() <= 0 && !stillNothing)
                 || newQuantity.compareTo(MAXIMUM_QUANTITY) >= 0
                 || newQuantity.stripTrailingZeros().scale() > 6) {
             throw new IllegalArgumentException("a quantity is above zero, with at most 6 decimals");
@@ -243,6 +250,27 @@ public class Asset implements HouseholdOwned {
         this.quantity = newQuantity;
         this.unit = newUnit;
         this.purity = newPurity;
+    }
+
+    /**
+     * Keeps the current quantity in step with the sum of the holding's entries (#80). Unlike {@link
+     * #holding}, zero is allowed: a holding can be sold down to nothing.
+     *
+     * @throws IllegalArgumentException if the total is negative, too large or too precise
+     * @throws IllegalStateException for anything that is not a metal holding
+     */
+    public void followEntries(BigDecimal total) {
+        if (kind != AssetKind.PRECIOUS_METAL || metal == null) {
+            throw new IllegalStateException("only a metal holding has entries");
+        }
+        if (total == null
+                || total.signum() < 0
+                || total.compareTo(MAXIMUM_QUANTITY) >= 0
+                || total.stripTrailingZeros().scale() > 6) {
+            throw new IllegalArgumentException(
+                    "a quantity is zero or more, with at most 6 decimals");
+        }
+        this.quantity = total.setScale(6, RoundingMode.UNNECESSARY);
     }
 
     /** Valued by what the household types. */

@@ -163,6 +163,59 @@ public enum ErrorCode {
     TRANSACTION_RECORDED_BY_BILL(
             "transaction-recorded-by-bill", 409, "A bill payment recorded this transaction"),
 
+    /**
+     * A paycheck's receipt recorded this transaction ("Record the deposit"), so it is that
+     * paycheck's. Undoing the receipt deletes it, and a goal contribution, debt payment or envelope
+     * entry attached to it would go on counting money nothing records (#87).
+     */
+    TRANSACTION_RECORDED_BY_INCOME(
+            "transaction-recorded-by-income", 409, "A paycheck recorded this transaction"),
+
+    /**
+     * A paycheck's deposit is not the paycheck's alone — a transaction it was merely linked to, or
+     * one half of a transfer — so recording the deposit would write a second one and count the
+     * paycheck twice. Undo the receipt first (#87).
+     */
+    INCOME_DEPOSIT_LINKED(
+            "income-deposit-linked", 409, "This paycheck's deposit is not the paycheck's alone"),
+
+    /**
+     * A debt payment recorded this transaction ("Paid from", with the payment recorded), so it is
+     * that payment's. Deleting the payment deletes it, and a plan item attached to it would go on
+     * counting money nothing records (#88).
+     */
+    TRANSACTION_RECORDED_BY_DEBT_PAYMENT(
+            "transaction-recorded-by-debt-payment",
+            409,
+            "A debt payment recorded this transaction"),
+
+    /**
+     * A goal contribution recorded this transaction (a transfer from "From", or the money a
+     * withdrawal's "Into" put back), so it is that contribution's (#89).
+     */
+    TRANSACTION_RECORDED_BY_GOAL(
+            "transaction-recorded-by-goal", 409, "A goal contribution recorded this transaction"),
+
+    /**
+     * A debt payment's transaction is not the payment's alone — reconciled, matched to a statement
+     * line, or now half of a transfer — so an edit of the payment would rewrite the bank's word.
+     * Delete the payment first (#88).
+     */
+    DEBT_PAYMENT_TRANSACTION_LINKED(
+            "debt-payment-transaction-linked",
+            409,
+            "This debt payment's transaction is not the payment's alone"),
+
+    /**
+     * A goal withdrawal's recorded deposit or transfer is reconciled or matched to a statement
+     * line, so removing the contribution would delete the bank's word. Delete the transaction from
+     * the ledger yourself first (#89).
+     */
+    GOAL_CONTRIBUTION_TRANSACTION_LINKED(
+            "goal-contribution-transaction-linked",
+            409,
+            "This contribution's transaction is reconciled or matched to a statement"),
+
     /** Two income sources with the same name, for the reason {@link #BILL_NAME_TAKEN} gives. */
     INCOME_NAME_TAKEN("income-name-taken", 409, "An income source with this name already exists"),
 
@@ -179,6 +232,14 @@ public enum ErrorCode {
      * would replace the hourly terms with a fixed amount without knowing they were there.
      */
     INCOME_PAY_KIND_REQUIRED("income-pay-kind-required", 409, "Update the app to change this pay"),
+
+    /**
+     * The first row of a bill's or debt's terms has no date and has always applied (ADR-0056).
+     * Removing it would leave dates and months with no terms at all, so it is refused; a change
+     * from a date is how its figures are superseded.
+     */
+    TERMS_FIRST_ROW_REQUIRED(
+            "terms-first-row-required", 409, "The first terms have always applied and stay"),
 
     /**
      * A transfer is a pair and is changed as one (ADR-0033). Editing or deleting a single leg would
@@ -198,6 +259,48 @@ public enum ErrorCode {
     PASSWORD_LOGIN_LOCKED("password-login-locked", 409, "Password login cannot be turned off yet"),
 
     /**
+     * A planned extra can only be set for the current month or a later one (ADR-0057). A past month
+     * is history: its logged payments already moved the balance, so a row there would count for
+     * nothing.
+     */
+    PLANNED_EXTRA_MONTH_PAST(
+            "planned-extra-month-past", 422, "A planned extra needs this month or a later one"),
+
+    /**
+     * A payment's link to a planned extra is refused (ADR-0057). {@code params.reason} says why:
+     * {@code month-differs} (the payment is dated in another month than the row), {@code
+     * other-debt} (the row is for a different debt), {@code currency-differs} (a
+     * Let-the-plan-decide row is in the base currency and the debt is not), {@code
+     * part-exceeds-payment} or {@code exceeds-planned-extra} (the parts linked to the row would be
+     * more than its amount).
+     */
+    PLANNED_EXTRA_LINK_INVALID(
+            "planned-extra-link-invalid", 422, "This payment cannot fulfil that planned extra"),
+
+    /**
+     * A planned extra with payments linked to it cannot move to another month or debt, and cannot
+     * be lowered below what is already paid against it (ADR-0057). {@code params.reason} is {@code
+     * has-payments} or {@code below-paid}.
+     */
+    PLANNED_EXTRA_HAS_PAYMENTS(
+            "planned-extra-has-payments", 422, "Payments are already linked to this planned extra"),
+
+    /**
+     * Pointing a planned extra at a debt in another currency needs the amount said again: the old
+     * figure was in the old currency and is never silently reread in the new one.
+     */
+    PLANNED_EXTRA_AMOUNT_REQUIRED(
+            "planned-extra-amount-required", 422, "Say the amount again in the new currency"),
+
+    /**
+     * A household is capped at {@code PlannedExtraService.MAXIMUM_PER_HOUSEHOLD} planned extras.
+     * Not tidiness: the plan reads them on every projection, so an unbounded number turns a loop of
+     * cheap writes into an expensive read.
+     */
+    PLANNED_EXTRA_LIMIT_REACHED(
+            "planned-extra-limit-reached", 409, "This household has too many planned extras"),
+
+    /**
      * A household is capped at {@code DebtService.MAXIMUM_PER_HOUSEHOLD} debts.
      *
      * <p>Not a tidiness rule: {@code GET /api/debt-plan} projects <b>both</b> strategies over every
@@ -205,6 +308,14 @@ public enum ErrorCode {
      * {@code GET} (docs/features/debt-plan.md, Security considerations).
      */
     DEBT_LIMIT_REACHED("debt-limit-reached", 409, "This household has too many debts"),
+
+    /**
+     * A debt is capped at {@code DebtPastBalanceService.MAXIMUM_PER_DEBT} old statements. Every one
+     * is read on each rebuild of the household's history, so an unbounded number would turn a loop
+     * of cheap {@code POST}s into an expensive rebuild.
+     */
+    PAST_BALANCE_LIMIT_REACHED(
+            "past-balance-limit-reached", 409, "This debt has too many old statements"),
 
     /**
      * A debt whose balance has reached zero takes no new payments and no new terms. Confirming a
@@ -234,6 +345,24 @@ public enum ErrorCode {
      * its items would be paid by nothing. Deleting it is the undo.
      */
     CARD_PAYMENT_ALLOCATED("card-payment-allocated", 409, "This payment has paid card items"),
+
+    /**
+     * A debt payment that a card payment logged is changed only by undoing the card payment (the
+     * transfer): editing or deleting it alone would leave the two disagreeing (ADR-0058).
+     */
+    CARD_PAYMENT_HAS_EFFECTS(
+            "card-payment-has-effects",
+            409,
+            "This card payment logged a debt payment or marked a bill paid"),
+
+    /**
+     * A card is tracked by one debt at a time: its own ledger (Add to debt plan) or a manually
+     * tracked debt held at it, never both, or a payment would be counted twice (ADR-0058).
+     */
+    CARD_HAS_DEBT("card-has-debt", 409, "This card is already tracked by a debt"),
+
+    DEBT_PAYMENT_FROM_CARD(
+            "debt-payment-from-card", 409, "This payment was logged by a card payment"),
 
     /**
      * A household is capped at {@code GoalService.MAXIMUM_PER_HOUSEHOLD} goals, and a goal at
@@ -297,6 +426,15 @@ public enum ErrorCode {
      * prices switched on (ADR-0050). A manual value is always available.
      */
     METAL_PRICES_OFF("metal-prices-off", 422, "Live metal prices are switched off"),
+
+    /**
+     * A Bought or Sold entry, added or deleted, would take a metal holding below zero on some date
+     * (#80): selling what had not been bought yet, or removing a purchase a later sale relies on.
+     * Params: {@code field} ({@code quantity}) and {@code date}, the first date it would go
+     * negative.
+     */
+    METAL_QUANTITY_NEGATIVE(
+            "metal-quantity-negative", 400, "A holding cannot go below zero on any date"),
 
     /** Optimistic lock conflict: somebody else saved first and the caller's copy is stale. */
     STALE_VERSION("stale-version", 409, "This record changed while you were editing it"),
@@ -389,6 +527,13 @@ public enum ErrorCode {
     IMPORT_PREVIEW_STALE("import-preview-stale", 409, "The preview is out of date"),
 
     /**
+     * Undoing an import would take back a card payment that was changed since the import made it
+     * (file-import.md rule 13): somebody added a card item allocation to it.
+     */
+    IMPORT_UNDO_BLOCKED(
+            "import-undo-blocked", 409, "A card payment this import made was changed since"),
+
+    /**
      * Two rows that cannot be one transfer (file-import.md rule 12). {@code params.reason} is
      * {@code same-account}, {@code same-sign} or {@code amounts-differ}.
      */
@@ -434,6 +579,18 @@ public enum ErrorCode {
             "payee-rule-limit-reached", 409, "This household has too many payee rules"),
     CHARGE_RULE_LIMIT_REACHED(
             "charge-rule-limit-reached", 409, "This household has too many charge rules"),
+
+    /** The planner (ADR-0061, docs/features/planner.md). */
+    SCENARIO_LIMIT_REACHED("scenario-limit-reached", 409, "This household has too many scenarios"),
+    SCENARIO_CHANGE_LIMIT_REACHED(
+            "scenario-change-limit-reached", 409, "This scenario has too many changes"),
+    SCENARIO_NAME_TAKEN("scenario-name-taken", 409, "A scenario with this name already exists"),
+    /** The scenario already changes that item; the response carries {@code changeId}. */
+    SCENARIO_CHANGE_EXISTS(
+            "scenario-change-exists", 409, "This scenario already changes that item"),
+    /** The change's target is gone, or its payload no longer reads: it cannot be applied. */
+    SCENARIO_CHANGE_NOT_APPLICABLE(
+            "scenario-change-not-applicable", 422, "This change can no longer be applied"),
 
     RATE_LIMITED("rate-limited", 429, "Too many attempts"),
     INTERNAL_ERROR("internal-error", 500, "Internal error");

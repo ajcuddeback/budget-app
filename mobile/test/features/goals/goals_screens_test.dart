@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../goldens/plans_golden_helpers.dart' show settlePreview;
+import '../../support/fixture_server.dart';
 import '../../support/harness.dart';
 import '../plans_harness.dart';
 
@@ -13,17 +14,22 @@ import '../plans_harness.dart';
 /// starts in the state the fixture chain recorded it from and must leave the server where the real
 /// API was left.
 void main() {
-  Future<Plans> goals(WidgetTester tester, {String state = 'plans', String who = 'owner'}) =>
-      Plans.open(
-        tester,
-        file: 'goals',
-        state: state,
-        who: who,
-        on: (p) async {
-          await p.tap('More');
-          await p.tap('Goals');
-        },
-      );
+  Future<Plans> goals(
+    WidgetTester tester, {
+    String state = 'plans',
+    String who = 'owner',
+    void Function(FixtureServer server)? prepare,
+  }) => Plans.open(
+    tester,
+    file: 'goals',
+    state: state,
+    who: who,
+    prepare: prepare,
+    on: (p) async {
+      await p.tap('More');
+      await p.tap('Goals');
+    },
+  );
 
   Finder openGoal(String name) =>
       find.byWidgetPredicate((w) => w is Semantics && w.properties.label == 'Open $name');
@@ -33,8 +39,9 @@ void main() {
     String name, {
     String state = 'plans',
     String who = 'owner',
+    void Function(FixtureServer server)? prepare,
   }) async {
-    final p = await goals(tester, state: state, who: who);
+    final p = await goals(tester, state: state, who: who, prepare: prepare);
     await tapVisible(tester, openGoal(name));
     return p;
   }
@@ -161,11 +168,97 @@ void main() {
       await p.tap('Take money out');
       await type(tester, 'Amount', '50');
       await type(tester, 'Note (optional)', 'Vet');
+      // The recording is of the body before #89; "Into" opens on the goal's account and would send
+      // intoAccountId, which the next group reads.
+      await tapVisible(tester, find.textContaining('Emergency Fund').first);
+      await tapVisible(tester, find.text('Not into an account').last);
       await p.tap('Take out');
 
       expect(p.writes, ['POST /api/goals/gol-0002/contributions']);
       expect(p.server.state, 'taken-out');
       expect(find.text('Money taken out.'), findsOneWidget);
+    });
+
+    group('a withdrawal goes into an account (#89)', () {
+      /// Answers the contribution by hand — the recording predates `intoAccountId` — and keeps
+      /// what was sent.
+      List<Map<String, Object?>> answerContribution(Plans p) {
+        final sent = <Map<String, Object?>>[];
+        p.server.intercept = (method, uri, body) {
+          if (method != 'POST' || !uri.path.endsWith('/contributions')) return null;
+          sent.add(body! as Map<String, Object?>);
+          return (status: 201, body: <String, Object?>{});
+        };
+        return sent;
+      }
+
+      testWidgets('a goal kept in an account opens "Into" on it, and sends it', (tester) async {
+        final p = await goalPage(tester, 'Emergency fund', state: 'set-aside');
+        final sent = answerContribution(p);
+
+        await p.tap('Take money out');
+        await type(tester, 'Amount', '50');
+        expect(find.text('Into'), findsOneWidget);
+        await p.tap('Take out');
+
+        expect(sent.single['amount'], '-50');
+        expect(sent.single['intoAccountId'], 'acc-0002');
+        expect(sent.single.containsKey('fromAccountId'), isFalse);
+      });
+
+      testWidgets('choosing "Not into an account" sends the old body', (tester) async {
+        final p = await goalPage(tester, 'Emergency fund', state: 'set-aside');
+        final sent = answerContribution(p);
+
+        await p.tap('Take money out');
+        await type(tester, 'Amount', '50');
+        await tapVisible(tester, find.textContaining('Emergency Fund').first);
+        await tapVisible(tester, find.text('Not into an account').last);
+        await p.tap('Take out');
+
+        expect(sent.single.containsKey('intoAccountId'), isFalse);
+      });
+
+      testWidgets('a goal kept in no account defaults to none, and may still pick one', (
+        tester,
+      ) async {
+        final p = await goalPage(tester, 'Japan', state: 'set-aside');
+        final sent = answerContribution(p);
+
+        await p.tap('Take money out');
+        await type(tester, 'Amount', '20');
+        expect(find.text('Not into an account'), findsWidgets);
+        await p.tap('Take out');
+        expect(sent.single.containsKey('intoAccountId'), isFalse);
+      });
+
+      testWidgets('setting money aside never offers "Into"', (tester) async {
+        final p = await goalPage(tester, 'Emergency fund', state: 'set-aside');
+
+        await p.tap('Set money aside');
+
+        expect(find.text('Into'), findsNothing);
+      });
+
+      testWidgets('the history says "Into {account}" on a withdrawal that landed in one', (
+        tester,
+      ) async {
+        final p = await goalPage(
+          tester,
+          'Emergency fund',
+          state: 'taken-out',
+          prepare: (server) => server.transform = (path, body) {
+            if (!path.endsWith('/contributions') || body is! Map<String, Object?>) return null;
+            final rows = body['content'];
+            if (rows is! List<Object?> || rows.isEmpty) return null;
+            (rows.first! as Map<String, Object?>)['intoAccountName'] = 'Everyday Checking';
+            return body;
+          },
+        );
+        expect(p.writes, isEmpty);
+
+        expect(find.text('Into Everyday Checking', skipOffstage: false), findsOneWidget);
+      });
     });
 
     testWidgets('an edit previews, then sends only the target', (tester) async {

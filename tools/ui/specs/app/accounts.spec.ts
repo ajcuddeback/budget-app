@@ -167,7 +167,7 @@ test.describe('accounts, as an owner', () => {
 
         const confirm = page.getByRole('dialog', { name: 'Archive Everyday Checking?' });
         await expect(confirm).toBeVisible();
-        await expect(confirm.getByText(/keeps its history, hides it from lists/)).toBeVisible();
+        await expect(confirm.getByText(/History is kept, but it leaves lists/)).toBeVisible();
         await ui.shot('accounts-archive-confirm');
         expect(await ui.a11y('accounts, archive confirm')).toBe(0);
         await ui.noOverflow();
@@ -188,7 +188,7 @@ test.describe('accounts, as an owner', () => {
 
         const confirm = page.getByRole('dialog', { name: 'Delete Berlin Savings?' });
         await expect(confirm).toBeVisible();
-        await expect(confirm.getByText(/permanently/)).toBeVisible();
+        await expect(confirm.getByText(/Permanently/)).toBeVisible();
         await expect(confirm.getByText(/archive it instead/i)).toBeVisible();
         await ui.shot('accounts-delete-confirm');
         expect(await ui.a11y('accounts, delete confirm')).toBe(0);
@@ -259,7 +259,7 @@ test.describe('accounts, as an owner', () => {
         const dialog = page.getByRole('dialog', { name: 'Edit account' });
         // Disabled with the reason beside it, never hidden: the person learns why.
         await expect(dialog.getByLabel('Currency')).toBeDisabled();
-        await expect(dialog.getByText(/currency cannot be changed once an account has transactions/)).toBeVisible();
+        await expect(dialog.getByText(/Currency can't change once there are transactions/)).toBeVisible();
 
         await ui.shot('accounts-currency-locked');
         expect(await ui.a11y('accounts, currency locked')).toBe(0);

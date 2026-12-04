@@ -75,6 +75,20 @@ export class ContributionDialogComponent {
     date: ['', [Validators.required]],
     note: [''],
     fromAccountId: [''],
+    intoAccountId: [''],
+  });
+
+  /** "Into" (#89): taking money out, on any goal; the picker is optional. */
+  protected readonly offersInto = computed(() => this.direction() === 'out');
+  protected readonly into = toSignal(this.form.controls.intoAccountId.valueChanges, {
+    initialValue: '',
+  });
+  /** The goal's own account is the default, and choosing it records nothing: it is already there. */
+  protected readonly intoDefault = computed(() => {
+    const kept = this.keptIn();
+    return kept !== null && this.accounts().some((account) => account.id === kept.id)
+      ? kept.id
+      : '';
   });
 
   /** "From" (docs/features/money-flow.md, step 3): setting aside, on a goal kept in an account. */
@@ -88,6 +102,15 @@ export class ContributionDialogComponent {
   protected readonly earmark = computed(() => {
     const kept = this.keptIn();
     return kept !== null && this.from() === kept.id;
+  });
+
+  /** Nothing moves: no account chosen, or the goal's own account, where the money already is. */
+  protected readonly noLedger = computed(() => {
+    if (this.direction() === 'in') {
+      return this.from() === '';
+    }
+    const into = this.into();
+    return into === '' || into === this.keptIn()?.id;
   });
 
   protected readonly title = computed<MessageKey>(() =>
@@ -118,6 +141,7 @@ export class ContributionDialogComponent {
         date: this.today(),
         note: '',
         fromAccountId: this.offersFrom() ? this.defaultAccountId() : '',
+        intoAccountId: this.offersInto() ? this.intoDefault() : '',
       });
     });
 

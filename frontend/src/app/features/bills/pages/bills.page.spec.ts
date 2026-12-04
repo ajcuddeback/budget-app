@@ -17,12 +17,16 @@ import {
 } from '../../../testing/helpers';
 import { AccountsService } from '../../accounts/data/accounts.service';
 import { DebtsService } from '../../debt/data/debts.service';
+import { DebtPlanService } from '../../debt/data/debt-plan.service';
+import { PlannedExtrasService } from '../../debt/data/planned-extras.service';
+import { currentPeriod } from '../../../core/period';
 import { CheckInService } from '../../check-in/data/check-in.service';
 import { CategoriesService } from '../../categories/data/categories.service';
 import {
   Bill,
   BillOccurrence,
   BillsPage,
+  BillTermsRow,
   IncomeList,
   IncomeSource,
   Paycheck,
@@ -189,6 +193,22 @@ const SHORT: PeriodSummary = {
   currency: 'GBP',
 };
 
+/** The amount history of RENT: £1,200 from the start, £1,250 from 1 January 2027. */
+const START: BillTermsRow = {
+  id: 't0',
+  effectiveFrom: null,
+  expectedAmount: '1200.0000',
+  currency: 'GBP',
+  amountVaries: false,
+  tolerance: null,
+};
+const RAISE: BillTermsRow = {
+  ...START,
+  id: 't1',
+  effectiveFrom: '2027-01-01',
+  expectedAmount: '1250.0000',
+};
+
 describe('BillsPage', () => {
   let auth: FakeAuth;
   const bills = {
@@ -199,6 +219,8 @@ describe('BillsPage', () => {
     remove: vi.fn(),
     record: vi.fn(),
     forget: vi.fn(),
+    termsHistory: vi.fn(),
+    removeTerms: vi.fn(),
   };
   const income = {
     list: vi.fn(),
@@ -210,6 +232,8 @@ describe('BillsPage', () => {
     undo: vi.fn(),
   };
   const summaries = { get: vi.fn() };
+  const debtPlan = { get: vi.fn(() => throwError(() => ({ status: 404 }))) };
+  const plannedExtras = { create: vi.fn() };
   const categoriesService = { list: vi.fn() };
   const accountsService = { list: vi.fn() };
   const debtsService = {
@@ -231,6 +255,8 @@ describe('BillsPage', () => {
       bills?: readonly Bill[];
       income?: readonly IncomeSource[];
       summary?: PeriodSummary;
+      /** What `GET /api/bills/{id}/terms` answers; `null` is a server a release behind (404). */
+      terms?: readonly BillTermsRow[] | null;
       /** Open the folded Paid line, for tests about a bill whose rows are all settled. */
       paidOpen?: boolean;
     } = {},
@@ -250,6 +276,11 @@ describe('BillsPage', () => {
     }
 
     bills.list.mockReturnValue(of(billsPage(options.bills ?? [RENT])));
+    bills.termsHistory.mockReturnValue(
+      options.terms === null
+        ? throwError(() => apiError(404, 'not-found'))
+        : of(options.terms ?? [START]),
+    );
     income.list.mockReturnValue(of(incomeList(options.income ?? [SALARY])));
     summaries.get.mockReturnValue(of(options.summary ?? SHORT));
     categoriesService.list.mockReturnValue(
@@ -273,6 +304,8 @@ describe('BillsPage', () => {
         { provide: CategoriesService, useValue: categoriesService },
         { provide: AccountsService, useValue: accountsService },
         { provide: DebtsService, useValue: debtsService },
+        { provide: DebtPlanService, useValue: debtPlan },
+        { provide: PlannedExtrasService, useValue: plannedExtras },
       ],
     });
     await TestBed.inject(I18nService).use('en-GB');
@@ -368,7 +401,7 @@ describe('BillsPage', () => {
     // same debts (ADR-0022). The card says so rather than letting them look like a pair.
     const owed = root(fixture).querySelector('section[aria-labelledby="owed-heading"]');
     expect(owed?.textContent).toContain('Across 3 debts');
-    expect(owed?.textContent).toContain('The count covers debts in every currency');
+    expect(owed?.textContent).toContain('Count covers every currency');
     expect(owed?.textContent).toContain('GBP only');
   });
 
@@ -453,6 +486,77 @@ describe('BillsPage', () => {
     expect(income.receive).toHaveBeenCalledWith('i1', '2026-08-19', { receivedAmount: '1062.40' });
   });
 
+  describe('recording the deposit (#87)', () => {
+    const withAccount = { ...SALARY, accountId: 'a1', accountName: 'SoFi' };
+
+    async function openDialog(source: IncomeSource) {
+      const fixture = await render({ income: [source] });
+      income.receive.mockReturnValue(of(paycheck('2026-08-19', { received: true })));
+      buttonNamed(root(fixture).querySelectorAll<HTMLElement>('.paycheck')[1], /Received/).click();
+      await settle(fixture);
+      return fixture;
+    }
+
+    async function submit(fixture: ComponentFixture<BillsPageComponent>) {
+      buttonNamed(root(fixture).querySelector('dialog')!, /Received/).click();
+      await settle(fixture);
+    }
+
+    it('offers Add to the account, ticked, and sends recordDeposit true', async () => {
+      const fixture = await openDialog(withAccount);
+
+      const box = root(fixture).querySelector<HTMLInputElement>('#paycheck-record-deposit')!;
+      expect(box.checked).toBe(true);
+      expect(root(fixture).querySelector('dialog')?.textContent).toContain('Add to SoFi');
+      await submit(fixture);
+
+      expect(income.receive).toHaveBeenCalledWith('i1', '2026-08-19', {
+        receivedAmount: '1100',
+        recordDeposit: true,
+      });
+    });
+
+    it('sends recordDeposit false when it is unticked', async () => {
+      const fixture = await openDialog(withAccount);
+
+      root(fixture).querySelector<HTMLInputElement>('#paycheck-record-deposit')!.click();
+      await settle(fixture);
+      await submit(fixture);
+
+      expect(income.receive).toHaveBeenCalledWith('i1', '2026-08-19', {
+        receivedAmount: '1100',
+        recordDeposit: false,
+      });
+    });
+
+    it('hides the box, and sends no recordDeposit, when the source has no account', async () => {
+      const fixture = await openDialog(SALARY);
+
+      expect(root(fixture).querySelector('#paycheck-record-deposit')).toBeNull();
+      await submit(fixture);
+
+      expect(income.receive).toHaveBeenCalledWith('i1', '2026-08-19', { receivedAmount: '1100' });
+    });
+
+    it('notes where a recorded deposit went, and nothing for a plain receipt', async () => {
+      const fixture = await render({
+        income: [
+          {
+            ...withAccount,
+            paychecks: [
+              paycheck('2026-08-05', { received: true, recordedTransaction: true }),
+              paycheck('2026-08-19', { received: true }),
+            ],
+          },
+        ],
+      });
+
+      const rows = Array.from(root(fixture).querySelectorAll<HTMLElement>('.paycheck'));
+      expect(rows[0].textContent).toContain('In SoFi');
+      expect(rows[1].textContent).not.toContain('In SoFi');
+    });
+  });
+
   it('shows what arrived beside the plan, with Undo', async () => {
     const received = {
       ...SALARY,
@@ -513,7 +617,7 @@ describe('BillsPage', () => {
   it('explains what an income source is when there are none', async () => {
     const fixture = await render({ income: [] });
 
-    expect(text(fixture)).toContain('money arriving on a schedule');
+    expect(text(fixture)).toContain('Money arriving on a schedule');
     expect(buttonNamedOrNull(root(fixture), /Add your first income source/)).not.toBeNull();
   });
 
@@ -756,7 +860,7 @@ describe('BillsPage', () => {
     const fixture = await render();
 
     // The one thing people get wrong about this figure. Left to the guide, it was two sections.
-    expect(text(fixture)).toMatch(/whether or not you have paid/i);
+    expect(text(fixture)).toMatch(/whether or not they're paid/i);
   });
 
   it('says what forgetting is, and is not, before doing it', async () => {
@@ -770,7 +874,7 @@ describe('BillsPage', () => {
     await settle(fixture);
 
     const dialog = root(fixture).querySelector('dialog');
-    expect(dialog?.textContent).toContain('not the same as marking it due');
+    expect(dialog?.textContent).toContain('reads as planned again');
 
     root(fixture).querySelector<HTMLButtonElement>('dialog .btn-danger')!.click();
     await settle(fixture);
@@ -858,7 +962,7 @@ describe('BillsPage', () => {
     await settle(fixture);
 
     const dialog = root(fixture).querySelector('dialog');
-    expect(dialog?.textContent).toContain('keeps every payment you have already recorded');
+    expect(dialog?.textContent).toContain('Recorded payments are kept');
 
     root(fixture).querySelector<HTMLButtonElement>('dialog .btn-danger')!.click();
     await settle(fixture);
@@ -971,7 +1075,7 @@ describe('BillsPage', () => {
   it('explains what a bill is when there are none', async () => {
     const fixture = await render({ bills: [] });
 
-    expect(text(fixture)).toContain('something that leaves on a date');
+    expect(text(fixture)).toContain('A bill leaves on a date');
     expect(buttonNamedOrNull(root(fixture), /Add your first bill/)).not.toBeNull();
   });
 
@@ -1140,7 +1244,7 @@ describe('BillsPage', () => {
     await settle(fixture);
 
     expect(remove).toHaveBeenCalledWith('rule-1');
-    expect(text(fixture)).toContain('The mapping was removed.');
+    expect(text(fixture)).toContain('Mapping removed.');
   });
 
   it('gives a viewer the mapping with no Unmap', async () => {
@@ -1148,5 +1252,326 @@ describe('BillsPage', () => {
 
     expect(text(fixture)).toContain('Mapped');
     expect(buttonNamedOrNull(root(fixture), /Unmap/)).toBeNull();
+  });
+
+  // ---- effective-dated amounts (#61, ADR-0056) ---------------------------------------------------
+
+  async function openEdit(fixture: ComponentFixture<BillsPageComponent>): Promise<void> {
+    const section = root(fixture).querySelector<HTMLElement>(
+      'section[aria-labelledby="bills-heading"]',
+    )!;
+    buttonNamed(section, /Edit/).click();
+    await settle(fixture);
+  }
+
+  const field = (fixture: ComponentFixture<BillsPageComponent>, selector: string) =>
+    root(fixture).querySelector<HTMLInputElement>(selector);
+
+  function enter(
+    fixture: ComponentFixture<BillsPageComponent>,
+    selector: string,
+    value: string,
+  ): void {
+    const input = field(fixture, selector)!;
+    input.value = value;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  it('asks "From when?" only once the amount has changed, and puts the date in the patch', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 11, 2, 9, 0));
+    try {
+      const fixture = await render();
+      bills.update.mockReturnValue(of({ ...RENT, version: 2 }));
+      await openEdit(fixture);
+
+      // Nothing dated has changed, so there is nothing to ask.
+      expect(field(fixture, '#bill-effective-from')).toBeNull();
+
+      enter(fixture, '#bill-amount', '1250');
+      await settle(fixture);
+      const from = field(fixture, '#bill-effective-from');
+      expect(from).not.toBeNull();
+      // Defaults to today, which an earlier date may replace.
+      expect(from?.value).toBe('2026-12-02');
+      expect(text(fixture)).toContain('From when?');
+
+      // Changing it back takes the question away again.
+      enter(fixture, '#bill-amount', '1200');
+      await settle(fixture);
+      expect(field(fixture, '#bill-effective-from')).toBeNull();
+
+      enter(fixture, '#bill-amount', '1250');
+      await settle(fixture);
+      enter(fixture, '#bill-effective-from', '2026-06-01');
+      await settle(fixture);
+      buttonNamed(root(fixture), /^\s*Save\s*$/).click();
+      await settle(fixture);
+
+      expect(bills.update).toHaveBeenCalledWith('b1', {
+        version: 1,
+        expectedAmount: '1250',
+        effectiveFrom: '2026-06-01',
+      });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('sends no date for an edit that changes nothing a bill dates', async () => {
+    const fixture = await render();
+    bills.update.mockReturnValue(of({ ...RENT, name: 'Flat rent', version: 2 }));
+    await openEdit(fixture);
+
+    enter(fixture, '#bill-name', 'Flat rent');
+    await settle(fixture);
+    buttonNamed(root(fixture), /^\s*Save\s*$/).click();
+    await settle(fixture);
+
+    expect(bills.update).toHaveBeenCalledWith('b1', { version: 1, name: 'Flat rent' });
+  });
+
+  it('refuses a date before 1900 rather than sending it', async () => {
+    const fixture = await render();
+    await openEdit(fixture);
+
+    enter(fixture, '#bill-amount', '1250');
+    await settle(fixture);
+    enter(fixture, '#bill-effective-from', '1899-12-31');
+    await settle(fixture);
+    buttonNamed(root(fixture), /^\s*Save\s*$/).click();
+    await settle(fixture);
+
+    expect(bills.update).not.toHaveBeenCalled();
+    expect(text(fixture)).toContain('Choose a date from 1900 on.');
+  });
+
+  it('lists the amount history newest first, each row saying only what changed', async () => {
+    const later: BillTermsRow = {
+      ...RAISE,
+      id: 't2',
+      effectiveFrom: '2028-01-01',
+      expectedAmount: '1300.0000',
+    };
+    const fixture = await render({ terms: [START, RAISE, later] });
+    await openEdit(fixture);
+
+    const rows = Array.from(root(fixture).querySelectorAll('app-terms-history .row'));
+    expect(rows.map((row) => row.querySelector('.row-title')?.textContent?.trim())).toEqual([
+      'From 1 Jan 2028',
+      'From 1 Jan 2027',
+      'From the start',
+    ]);
+    expect(rows[0].textContent).toContain('£1,250.00 → £1,300.00');
+    expect(rows[1].textContent).toContain('£1,200.00 → £1,250.00');
+    expect(rows[2].textContent).toContain('£1,200.00');
+    // The first row has always applied: nothing to remove.
+    expect(rows[2].querySelector('button')).toBeNull();
+    expect(rows[0].querySelector('button')).not.toBeNull();
+  });
+
+  it('removes a change only after a confirmation, then re-reads the bill and its history', async () => {
+    const fixture = await render({ terms: [START, RAISE] });
+    bills.removeTerms.mockReturnValue(of(undefined));
+    await openEdit(fixture);
+    bills.termsHistory.mockReturnValue(of([START]));
+
+    buttonNamed(root(fixture), /^\s*Remove\s*$/).click();
+    await settle(fixture);
+    expect(bills.removeTerms).not.toHaveBeenCalled();
+    expect(text(fixture)).toContain('Remove this change?');
+
+    const confirm = Array.from(root(fixture).querySelectorAll('app-confirm-dialog button')).find(
+      (button) => /Remove/.test(button.textContent ?? ''),
+    ) as HTMLButtonElement;
+    confirm.click();
+    await settle(fixture);
+
+    expect(bills.removeTerms).toHaveBeenCalledWith('b1', 't1');
+    // The list is read again, and with one row left the section goes.
+    expect(bills.termsHistory).toHaveBeenCalledTimes(2);
+    expect(root(fixture).querySelector('app-terms-history')).toBeNull();
+  });
+
+  it('says a refused removal inside the dialog', async () => {
+    const fixture = await render({ terms: [START, RAISE] });
+    bills.removeTerms.mockReturnValue(throwError(() => apiError(409, 'terms-first-row-required')));
+    await openEdit(fixture);
+
+    buttonNamed(root(fixture), /^\s*Remove\s*$/).click();
+    await settle(fixture);
+    (
+      Array.from(root(fixture).querySelectorAll('app-confirm-dialog button')).find((button) =>
+        /Remove/.test(button.textContent ?? ''),
+      ) as HTMLButtonElement
+    ).click();
+    await settle(fixture);
+
+    expect(text(fixture)).toContain('The first terms have always applied');
+  });
+
+  it('shows no history when the server is a release behind (404)', async () => {
+    const fixture = await render({ terms: null });
+    await openEdit(fixture);
+
+    expect(root(fixture).querySelector('app-terms-history')).toBeNull();
+    expect(text(fixture)).not.toContain('Amount history');
+    // The form itself is untouched by the missing history.
+    expect(field(fixture, '#bill-amount')?.value).toBe('1200');
+  });
+
+  it('says when a change of amount is already scheduled, and says nothing without one', async () => {
+    const fixture = await render({
+      bills: [
+        { ...RENT, nextTermsChange: '2027-01-01' },
+        { ...CLEANER, nextTermsChange: null },
+      ],
+    });
+    expect(text(fixture)).toContain('Changes from 1 Jan 2027');
+    expect(text(fixture).match(/Changes from/g)?.length).toBe(1);
+
+    const older = await render({ bills: [RENT] });
+    expect(text(older)).not.toContain('Changes from');
+  });
+
+  it('gives a viewer the history to read, with no form and no Remove', async () => {
+    const fixture = await render({ role: 'VIEWER', terms: [START, RAISE] });
+
+    buttonNamed(root(fixture), /Amount history/).click();
+    await settle(fixture);
+
+    const dialog = root(fixture).querySelector('app-bill-history-dialog')!;
+    expect(dialog.textContent).toContain('£1,200.00 → £1,250.00');
+    expect(dialog.querySelector('button.btn-small')).toBeNull();
+    expect(field(fixture, '#bill-amount')).toBeNull();
+    expect(buttonNamedOrNull(root(fixture), /Edit/)).toBeNull();
+  });
+
+  describe('planned extra debt payments (#68)', () => {
+    /** A month's summary that reaches the breakdown, as a server that has planned extras sends it. */
+    const withBreakdown = (plannedExtras?: unknown[]): PeriodSummary =>
+      ({
+        ...SHORT,
+        period: currentPeriod(),
+        committed: '2380.0000',
+        breakdown: {
+          bills: { amount: '2000.0000', items: [], notCounted: [] },
+          envelopes: { amount: '380.0000', items: [], notCounted: [] },
+          debtPayments: {
+            amount: '0.0000',
+            items: [],
+            notCounted: [],
+            ...(plannedExtras === undefined ? {} : { plannedExtras }),
+          },
+          goals: { amount: '0.0000', items: [], notCounted: [] },
+        },
+      }) as unknown as PeriodSummary;
+
+    const addButton = (fixture: ComponentFixture<BillsPageComponent>) =>
+      buttonNamedOrNull(root(fixture), /Add a planned extra debt payment/);
+
+    it('offers to add one for the month on screen, to a member', async () => {
+      const fixture = await render({ summary: withBreakdown([]) });
+
+      expect(addButton(fixture)).not.toBeNull();
+    });
+
+    it('offers it to nobody who cannot write, and not for a month that has passed', async () => {
+      const viewer = await render({ role: 'VIEWER', summary: withBreakdown([]) });
+      expect(addButton(viewer)).toBeNull();
+
+      const fixture = await render({ summary: withBreakdown([]) });
+      buttonNamedOrNull(root(fixture), /Previous month/)!.click();
+      await settle(fixture);
+      expect(addButton(fixture)).toBeNull();
+    });
+
+    it('offers it only to a server that has them', async () => {
+      const fixture = await render({ summary: withBreakdown() });
+
+      expect(addButton(fixture)).toBeNull();
+    });
+
+    it('lists the month’s planned extras as their own rows under Debt payments', async () => {
+      const fixture = await render({
+        summary: withBreakdown([
+          {
+            id: 'pe-1',
+            debtId: 'd1',
+            debtName: 'Visa',
+            target: { debtId: 'd1', name: 'Visa', reason: null },
+            amount: '500.0000',
+            counted: '500.0000',
+          },
+          {
+            id: 'pe-2',
+            debtId: null,
+            debtName: null,
+            target: { debtId: 'd2', name: 'Car loan', reason: null },
+            amount: '300.0000',
+            counted: '300.0000',
+          },
+        ]),
+      });
+
+      buttonNamedOrNull(root(fixture), /Debt payments/)!.click();
+      await settle(fixture);
+
+      const detail = root(fixture).querySelector('#committed-debtPayments')!;
+      const rows = Array.from(detail.querySelectorAll('.item')).map((row) =>
+        row.textContent?.replace(/\s+/g, ' ').trim(),
+      );
+      expect(rows).toEqual([
+        'Planned extra: Visa £500.00',
+        'Planned extra: let the plan decide (Car loan now) £300.00',
+      ]);
+    });
+
+    it('adds one for the viewed month, with the amount as typed and Let the plan decide chosen', async () => {
+      const fixture = await render({ summary: withBreakdown([]) });
+      plannedExtras.create.mockReturnValue(of({}));
+
+      addButton(fixture)!.click();
+      await settle(fixture);
+      const dialog = root(fixture).querySelector('dialog')!;
+      expect(dialog.textContent).toContain('Let the plan decide');
+      expect(dialog.querySelector('#planned-extra-month')).toBeNull();
+
+      const amount = dialog.querySelector<HTMLInputElement>('#planned-extra-amount')!;
+      amount.value = '2000.00';
+      amount.dispatchEvent(new Event('input', { bubbles: true }));
+      await settle(fixture);
+      buttonNamedOrNull(dialog as HTMLElement, /^\s*Save\s*$/)!.click();
+      await settle(fixture);
+
+      expect(plannedExtras.create).toHaveBeenCalledWith({
+        month: currentPeriod(),
+        amount: '2000.00',
+      });
+      expect(root(fixture).querySelector('dialog')).toBeNull();
+      expect(text(fixture)).toContain('Planned extra added.');
+      expect(summaries.get).toHaveBeenCalledTimes(2);
+    });
+
+    it('says why a past month was refused, in the sheet', async () => {
+      const fixture = await render({ summary: withBreakdown([]) });
+      plannedExtras.create.mockReturnValue(
+        throwError(() => apiError(422, 'planned-extra-month-past')),
+      );
+
+      addButton(fixture)!.click();
+      await settle(fixture);
+      const dialog = root(fixture).querySelector('dialog')!;
+      const amount = dialog.querySelector<HTMLInputElement>('#planned-extra-amount')!;
+      amount.value = '50';
+      amount.dispatchEvent(new Event('input', { bubbles: true }));
+      await settle(fixture);
+      buttonNamedOrNull(dialog as HTMLElement, /^\s*Save\s*$/)!.click();
+      await settle(fixture);
+
+      expect(root(fixture).querySelector('dialog [role="alert"]')?.textContent).toContain(
+        'this month or a later one',
+      );
+    });
   });
 });

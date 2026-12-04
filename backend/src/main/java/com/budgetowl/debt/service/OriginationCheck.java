@@ -27,13 +27,13 @@ public record OriginationCheck(
 
     /** The check, or null when the debt lacks a term, an original balance or a usable rate. */
     public static OriginationCheck of(DebtFacts facts) {
-        Integer term = facts.debt().originalTermMonths().orElse(null);
+        Integer term = facts.terms().originalTermMonths().orElse(null);
         Money original = facts.debt().originalBalance().orElse(null);
         if (term == null || original == null || !facts.aprDerivable()) {
             return null;
         }
         Money formula = annuity(original, facts.apr(), term);
-        Money minimum = facts.debt().minimumPayment();
+        Money minimum = facts.terms().minimumPayment();
         BigDecimal unit = BigDecimal.ONE.movePointLeft(scale(original.currency()));
         boolean agrees = formula.minus(minimum).amount().abs().compareTo(unit) <= 0;
         return new OriginationCheck(original, facts.apr(), term, formula, minimum, agrees);

@@ -350,7 +350,13 @@ export function answeredBy(item: Item): Said | null {
 // ---------------------------------------------------------------------------------- step 4
 
 /** The line under each choice: what it does, from the server's own preview figures. */
-export function choiceEffect(choice: Choice, figures: Figures, f: Formatters): Said[] {
+export function choiceEffect(
+  choice: Choice,
+  figures: Figures,
+  f: Formatters,
+  /** The account the surplus is taken from (#88, #89), when the answer names one. */
+  accountName: string | null = null,
+): Said[] {
   const surplus = figures.surplus ? f.money(figures.surplus) : '';
   switch (choice.choice) {
     case 'DEBT': {
@@ -368,10 +374,15 @@ export function choiceEffect(choice: Choice, figures: Figures, f: Formatters): S
                 },
               }
           : { key: 'checkIn.choice.debtNoDate', params: { debt } };
-      const never: Said = {
-        key: 'checkIn.choice.debtNeverMoves',
-        params: { amount: surplus, debt },
-      };
+      // With a From account the payment is recorded as money out of it; "never moves money" is
+      // true only without one.
+      const never: Said =
+        accountName === null
+          ? { key: 'checkIn.choice.debtNeverMoves', params: { amount: surplus, debt } }
+          : {
+              key: 'checkIn.choice.debtTakenFrom',
+              params: { amount: surplus, debt, account: accountName },
+            };
       // The server says when the surplus would carry the month's interest (ADR-0043); the page
       // only words it. Without the sentence a payment that leaves the balance higher reads wrong.
       return choice.monthInterest
@@ -396,10 +407,15 @@ export function choiceEffect(choice: Choice, figures: Figures, f: Formatters): S
             target: choice.target ? f.money(choice.target) : '',
           },
         },
-        {
-          key: 'checkIn.choice.goalNeverMoves',
-          params: { amount: surplus, goal: choice.goalName ?? '' },
-        },
+        accountName === null
+          ? {
+              key: 'checkIn.choice.goalNeverMoves',
+              params: { amount: surplus, goal: choice.goalName ?? '' },
+            }
+          : {
+              key: 'checkIn.choice.goalSetAsideFrom',
+              params: { amount: surplus, goal: choice.goalName ?? '', account: accountName },
+            },
       ];
     case 'ROLL_OVER':
       return [

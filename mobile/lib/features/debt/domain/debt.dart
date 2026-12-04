@@ -1,6 +1,7 @@
 import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/json/json.dart';
 import 'package:budget_owl/core/money/money.dart';
+import 'package:budget_owl/features/debt/domain/planned_extra.dart';
 import 'package:budget_owl/shared/figures.dart';
 
 /// The wire shapes of the debt API, as `DebtResponses.java` sends them (debt-plan.md).
@@ -151,6 +152,8 @@ final class Debt {
     this.noRollOver = false,
     this.planPayoffMonth,
     this.rollOver,
+    this.nextTermsChange,
+    this.paidOffAt,
   });
 
   factory Debt.fromJson(JsonMap json) => Debt(
@@ -218,6 +221,9 @@ final class Debt {
       final JsonMap rollOver => RollOver.fromJson(rollOver),
       null => null,
     },
+    // Absent from a server a release behind (ADR-0056): read as none.
+    nextTermsChange: json.monthOrNull('nextTermsChange'),
+    paidOffAt: json.stringOrNull('paidOffAt'),
   );
 
   final String id;
@@ -246,6 +252,15 @@ final class Debt {
 
   /// When the plan's money starts rolling onto it.
   final RollOver? rollOver;
+
+  /// `YYYY-MM`: the month of the next change of terms already scheduled, or null (ADR-0056). The
+  /// terms above are today's.
+  final String? nextTermsChange;
+
+  /// When the debt was paid off, or null. A paid-off debt's terms are left as they are.
+  final String? paidOffAt;
+
+  bool get paidOff => paidOffAt != null;
 
   /// The wire kind: a newer server's kind is still a debt.
   final String kind;
@@ -592,9 +607,11 @@ final class ScheduleMonth {
     required this.interest,
     required this.principal,
     required this.closingBalance,
+    this.plannedExtra,
   });
 
   factory ScheduleMonth.fromJson(JsonMap json) => ScheduleMonth(
+    plannedExtra: json.amountOrNull('plannedExtra'),
     month: json.month('month'),
     paid: json.amount('paid'),
     interest: json.amount('interest'),
@@ -607,6 +624,12 @@ final class ScheduleMonth {
   final String interest;
   final String principal;
   final String closingBalance;
+
+  /// Of [paid], what a planned extra added (ADR-0057). Null in a month with none.
+  final String? plannedExtra;
+
+  /// Whether a planned extra added anything: absent and zero say nothing.
+  bool get hasPlannedExtra => plannedExtra != null && !sameAmount(plannedExtra!, '0');
 }
 
 /// Every debt, with the totals Bills & income shares. Not a page: the plan ranks every debt, and
@@ -694,6 +717,19 @@ final class DebtDetail {
   final bool atMinimumIsTheSameLine;
 }
 
+/// The card payment that logged a debt payment. The name is null once its account is gone.
+final class FromCardPayment {
+  const FromCardPayment({required this.transferGroupId, required this.fromAccountName});
+
+  factory FromCardPayment.fromJson(JsonMap json) => FromCardPayment(
+    transferGroupId: json.string('transferGroupId'),
+    fromAccountName: json.stringOrNull('fromAccountName'),
+  );
+
+  final String transferGroupId;
+  final String? fromAccountName;
+}
+
 /// One payment, with the split as it was recorded and how the row got here.
 final class DebtPayment {
   const DebtPayment({
@@ -707,6 +743,10 @@ final class DebtPayment {
     required this.provenance,
     this.paidFromAccountId,
     this.note,
+    this.plannedExtraId,
+    this.plannedExtraPart,
+    this.fromCardPayment,
+    this.recordedTransaction = false,
   });
 
   factory DebtPayment.fromJson(JsonMap json) => DebtPayment(
@@ -719,8 +759,25 @@ final class DebtPayment {
     balanceAfter: json.amount('balanceAfter'),
     provenance: json.string('provenance'),
     paidFromAccountId: json.stringOrNull('paidFromAccountId'),
+    // Absent from a server a release behind (#88): nothing was recorded then.
+    recordedTransaction: json.booleanOr('recordedTransaction', fallback: false),
     note: json.stringOrNull('note'),
+    plannedExtraId: json.stringOrNull('plannedExtraId'),
+    plannedExtraPart: json.amountOrNull('plannedExtraPart'),
+    fromCardPayment: json.objectOrNull('fromCardPayment') == null
+        ? null
+        : FromCardPayment.fromJson(json.object('fromCardPayment')),
   );
+
+  /// Set when a card payment logged this one (#66, ADR-0058): it is the card payment's, so it is
+  /// undone there and the server refuses to edit or delete it (`409 debt-payment-from-card`).
+  /// Absent from a server a release behind.
+  final FromCardPayment? fromCardPayment;
+
+  /// The planned extra this payment counts toward, and how much of it does (ADR-0057). Both or
+  /// neither; absent from a server a release behind.
+  final String? plannedExtraId;
+  final String? plannedExtraPart;
 
   final String id;
   final CalendarDate paidDate;
@@ -733,6 +790,10 @@ final class DebtPayment {
 
   /// Where the money left — **not** where the debt is held. Nothing is written to it.
   final String? paidFromAccountId;
+
+  /// This payment also wrote the money-out transaction in [paidFromAccountId] (#88): deleting it
+  /// takes the transaction with it.
+  final bool recordedTransaction;
   final String? note;
 
   Money money(String wire) => Money.fromWire(wire, currency);
@@ -983,6 +1044,7 @@ final class Plan {
     this.freedFrom = const [],
     this.knowsExtra = true,
     this.groups = const [],
+    this.plannedExtras = const [],
   });
 
   /// Lenient about the extra: a server a release behind sends none, and its `monthlyAmount` is the
@@ -1010,8 +1072,15 @@ final class Plan {
         if (json['groups'] != null)
           for (final g in json.objects('groups')) TypeGroup.fromJson(g),
       ],
+      plannedExtras: [
+        if (json['plannedExtras'] != null)
+          for (final row in json.objects('plannedExtras')) PlannedExtra.fromJson(row),
+      ],
     );
   }
+
+  /// Planned extras for this month and later, nearest first (ADR-0057). Empty from an older server.
+  final List<PlannedExtra> plannedExtras;
 
   /// One per debt type, soonest cleared first. Empty from an older server.
   final List<TypeGroup> groups;

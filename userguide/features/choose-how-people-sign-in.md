@@ -138,10 +138,8 @@ identifier.
 
 Under the tick box, Budget Owl tracks whether anyone has actually arrived this way:
 
-- **No owner has signed in through your provider yet. Until one has, email and password sign-in
-  stays on.**
-- Once one has: **An owner signed in through your provider on …, so email and password sign-in
-  can now be turned off.**
+- **No owner has signed in via your provider yet, so password sign-in stays on.**
+- Once one has: **An owner signed in via your provider on …; password sign-in can be turned off.**
 
 ![The Single sign-on group on a server where an owner has signed in through the provider, with the date they did it.](../images/choose-how-people-sign-in--provider-proven.png)
 
@@ -174,7 +172,7 @@ This is the one thing on this screen most likely to look like a fault. It is not
 
    **Saved.** appears — and the **Email and password** group changes. It now reads **Email and
    password sign-in is on.**, with **This cannot be turned off yet** beneath it, and the line
-   under the single sign-on tick box goes back to **No owner has signed in through your provider
+   under the single sign-on tick box goes back to **No owner has signed in via your provider
    yet.**
 
    ![The Signing in block after replacing the client secret: email and password sign-in is on and cannot be turned off, and no owner has signed in through the provider yet.](../images/choose-how-people-sign-in--secret-rotated.png)

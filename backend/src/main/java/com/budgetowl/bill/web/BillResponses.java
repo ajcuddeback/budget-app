@@ -2,6 +2,7 @@ package com.budgetowl.bill.web;
 
 import com.budgetowl.bill.domain.OccurrenceStatus;
 import com.budgetowl.bill.domain.StatusSource;
+import com.budgetowl.bill.service.BillTermsView;
 import com.budgetowl.bill.service.BillView;
 import com.budgetowl.bill.service.BillView.LinkedDebt;
 import com.budgetowl.bill.service.BillsForPeriod;
@@ -21,6 +22,38 @@ public final class BillResponses {
     private BillResponses() {}
 
     /**
+     * One row of a bill's amount history (ADR-0056).
+     *
+     * @param effectiveFrom the first due date these apply to; null for the first row, which has
+     *     always applied
+     * @param tolerance null unless the amount varies
+     */
+    public record BillTermsResponse(
+            UUID id,
+            LocalDate effectiveFrom,
+            BigDecimal expectedAmount,
+            String currency,
+            boolean amountVaries,
+            BigDecimal tolerance) {
+
+        static BillTermsResponse of(BillTermsView view) {
+            return new BillTermsResponse(
+                    view.id(),
+                    view.effectiveFrom(),
+                    view.expectedAmount().amount(),
+                    view.expectedAmount().currency().getCurrencyCode(),
+                    view.amountVaries(),
+                    view.tolerance());
+        }
+
+        /** Redacted: an amount is somebody's rent. */
+        @Override
+        public String toString() {
+            return "BillTermsResponse[id=" + id + "]";
+        }
+    }
+
+    /**
      * One occurrence.
      *
      * @param recorded false for the common case: no row exists, and the occurrence is {@code DUE}
@@ -30,6 +63,8 @@ public final class BillResponses {
      *     is unremarkable
      * @param beforeStart recorded before the bill's start date, and kept
      * @param version null for a projected occurrence, which has no row to be stale against
+     * @param paidByCardPayment {@code {transferGroupId, date}} while a card payment's automatic
+     *     match is what marks it paid (ADR-0058); null otherwise
      */
     public record OccurrenceResponse(
             UUID billId,
@@ -47,7 +82,8 @@ public final class BillResponses {
             boolean overdue,
             boolean surprising,
             boolean beforeStart,
-            Long version) {
+            Long version,
+            OccurrenceView.PaidByCardPayment paidByCardPayment) {
 
         /** Redacted: a generated one would put what somebody pays for their home into a log. */
         @Override
@@ -72,7 +108,8 @@ public final class BillResponses {
                     view.overdue(),
                     view.surprising(),
                     view.beforeStart(),
-                    view.version());
+                    view.version(),
+                    view.paidByCardPayment());
         }
     }
 
@@ -81,6 +118,9 @@ public final class BillResponses {
      *
      * @param occurrences empty on a write: which month the client is looking at is the client's
      *     question, and the list endpoint is where it asks
+     * @param nextTermsChange the date of the next change of amount already scheduled, or null: so a
+     *     list can say "changes from 1 January" (ADR-0056). The fields above are the terms in force
+     *     today
      */
     public record BillResponse(
             UUID id,
@@ -108,6 +148,7 @@ public final class BillResponses {
             List<MappingResponse> mappings,
             Instant createdAt,
             Instant updatedAt,
+            LocalDate nextTermsChange,
             long version) {
 
         /** Redacted — amounts are financial data. */
@@ -153,6 +194,7 @@ public final class BillResponses {
                     List.copyOf(mappings),
                     view.createdAt(),
                     view.updatedAt(),
+                    view.nextTermsChange(),
                     view.version());
         }
     }

@@ -61,7 +61,10 @@ public final class GoalViews {
      * @param period the month it counts towards
      * @param recordedTransaction whether it and its transfer were recorded together: removing one
      *     removes both
-     * @param fromAccountId the account its transfer left, or null with no transfer behind it
+     * @param fromAccountId the account its transfer left, or null with no transfer behind it. Null
+     *     for a withdrawal
+     * @param intoAccountId for a withdrawal that recorded its movement (#89): the account the money
+     *     arrived in, or null
      */
     public record ContributionView(
             UUID id,
@@ -76,7 +79,9 @@ public final class GoalViews {
             long version,
             boolean recordedTransaction,
             UUID fromAccountId,
-            String fromAccountName) {
+            String fromAccountName,
+            UUID intoAccountId,
+            String intoAccountName) {
 
         @Override
         public String toString() {

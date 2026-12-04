@@ -5,7 +5,7 @@
   the **Owed** card, the demo fixtures and the user guide have all shipped. See
   [What slice 10 has built](#what-slice-10-has-built) and [Known gaps](#known-gaps)
 - **Owner:** Repository owner
-- **Last updated:** 2026-11-29 (a bill pays its debt on its cadence; groups by type; interest saved; roll-over in words; no saving without a rate; the baseline starts at the next payment month)
+- **Last updated:** 2026-12-02 (actual progress, Today line and old statements, #73; the detail page's sections are tabs, #59; a bill pays its debt on its cadence; groups by type; interest saved; roll-over in words; no saving without a rate; the baseline starts at the next payment month)
 - **Depends on:** accounts (3), transactions (5), bills & income (7)
 - **Related:** ADR-0006 (money), ADR-0017 (households), ADR-0022 (currency), ADR-0025 (a plan
   record is not a transaction), ADR-0031 (one transaction, one entry), ADR-0032 (projected, not
@@ -35,7 +35,7 @@ three months sooner, which some people need to keep going. Either is a good answ
 sentence is the feature's posture: compute both, show both, let the household choose.
 
 The detail page answers the second with a **terms solver** — the household supplies the numbers it
-can read off a statement and Budget Owl derives the rest, labelling every derived field `Solved` so
+can read off a statement and Budget Owl derives the rest, labelling every derived field `Solved` (shown on screen as **Estimated**, #60) so
 a figure the app worked out is never mistaken for one the household asserted. It is the same
 discipline `statusSource` gives a bill occurrence and `balanceSource` gives a balance, applied to
 arithmetic.
@@ -109,7 +109,8 @@ Three fields in the designs' *Loan terms* panel look like solver inputs and are 
 plan*. That is what makes the artboard's own count — *"4 entered · 3 solved"* over eight cells —
 add up: entered are original balance, APR, current balance and minimum; solved are months left,
 payoff date and total interest left; and *"Payment I'm making $445.00 / mo"* is the eighth, which
-comes from the plan and is neither.
+comes from the plan and is neither. (Since #59's follow-up the payoff date is not a Terms cell, so
+the panel shows seven and reads *"4 entered · 2 solved"*.)
 
 **Why the balance is never solved.** It is the one number a household can read off a statement, and
 it is the number `balanceSource` exists to qualify. An app that *derives* what you owe from a rate
@@ -490,6 +491,159 @@ formula gives $1,342.05 for $250,000.00 over 360 months at 5%; your minimum is $
 replaces the minimum, which stays what the household entered. A debt has one rate, so the check
 uses it; an adjustable rate is out of scope.
 
+### Actual progress and the Today line (#73, 0.6.0)
+
+The owner asked for *Balance to zero* to carry its own history: from the month the plan started, what
+actually happened, then a **Today** line, then the projections. Answers on #73 and in the 0.6.0
+session:
+
+- **The Actual line is the real total debt balance**, the same figure the plan's headline shows
+  today: interest and new card spending included. Paying $500 on a card and spending $300 on it moves
+  the line $200.
+- **Never reset.** Changing the strategy, the extra or the order keeps everything already done. Each
+  such change is a small marker on the timeline (*"Switched to snowball"*, *"Extra $500 → $700"*),
+  from `payoff_plan_snapshots`, ignoring snapshots where none of the three changed.
+- **No original-plan line and no ahead/behind sentence.** Months that have passed show what happened;
+  the rest shows the projection from today.
+- **Old statements** (owner, 0.6.0 session): a debt can be given an old statement balance so its
+  history reaches further back, without changing today's balance or the plan.
+
+**Where the line starts.** At the later of the plan's start (the day of the household's first
+`payoff_plan_snapshots` row, in the instance time zone) and the debts' history start (the latest first
+known day among the plan's debts held today, the rule in `net-worth-history.md`). With no snapshot
+there is no plan, and no Actual line. The response names what set the start, as net worth does.
+
+**Which debts.** Every unarchived debt the plan counts, in the plan's currency (one line per currency
+the plan shows, as the projection is drawn today). A debt paid off counts until it is paid, then 0;
+its payoff day is a milestone marker (*"Visa paid off"*). A debt read from a card's ledger is the
+card's balance, as on the plan. Archived debts are left out on every day (no archive date is
+stored; the known gap in `net-worth-history.md`).
+
+**How it is computed.** The net worth history engine (ADR-0055) already rebuilds each debt's balance
+as of any day. Its rebuild also writes `debt_plan_points (household_id, day, currency, balance)`, so
+the plan's history is rebuilt by the same dirty marks and the same nightly safety net. Today's point
+is live: the plan's own total.
+
+**Paid each month.** Under the chart, a compact table of passed months: total paid toward the plan's
+debts that month, from `debt_payments`. The split into minimum and extra waits for #68, whose planned
+extra part is the honest source of "extra"; until then the table shows the total.
+
+**The API** grows: `GET /api/debt-plan/history?range=1y|all` (default `all`): `currency`, `startsOn`,
+`startsWith`, `points[]` of `{ day, balance }` (daily for the last year, month ends before it, plus
+today), `milestones[]` of `{ day, kind: PAID_OFF | PLAN_CHANGED, debtName?, strategy?, extra? }`, and
+`paidByMonth[]` of `{ month, paid }`. Any member; household from the session.
+
+**The chart.** The Actual line is solid and day-placed; the projection lines start at today and are
+day-placed on each month's first day; a labelled vertical **Today** marker; milestones are small
+markers listed under the chart like the payoff markers. Before history exists (fewer than 2 points)
+the chart is as it was, with the Today marker only. Web and phone, both viewports, dark mode.
+
+**Old statements.** `POST /api/debts/{id}/past-balances` `{ date, balance }` (members; household from
+the session; the debt must be the household's). The date must be before the debt's current anchor
+date and not before 1900; the balance follows the anchor's rules. It appends to `debt_anchors` with
+source `PAST_STATEMENT`. **It never changes the debt's current anchor, `/api/debts`, or the plan.**
+The as-of rule becomes: drop every anchor superseded by a later-written confirmation dated on or
+before it; of the rest, take the latest dated on or before the day. A past statement supersedes
+nothing. On the debt's **Payments** tab: **Add an old statement**, and the list of kept balances,
+each removable if it is a past statement (a confirmation is not removable here). Removing marks the
+history dirty. Web and phone.
+
+#### As built (backend, #73)
+
+- **Storage.** V48 adds `debt_plan_points (household_id, day, currency, balance)` (a cache, ADR-0055)
+  and `debt_plan_starts` (the start, and what set it: `PLAN`, or `DEBT` with the debt's id; the
+  name is read when asked for). Both are household-scoped with `ON DELETE CASCADE`. V48 marks every
+  household for a full rebuild, so the first run of the net worth job is the backfill. `debt_anchors.source`
+  needed no change (its check bounds the length only).
+- **One pass.** `NetWorthHistoryRebuilder` writes both caches in the same oldest-first walk of the
+  days. Net worth and the plan read each debt through one reader that remembers the day it last
+  answered (`NetWorthHistoryEngine.sameDayOnce`), so a debt's payments are walked once. Each cache is
+  replaced from its own start. No second job.
+- **A day's figure** (`DebtPlanSweep`) is the plan's own rule: per currency, the sum over unarchived
+  debts known by that day of what each owed, counting 0 once paid off and 0 when at or below zero
+  (the plan does not rank a debt with nothing owed). A card-ledger debt is the card's balance. A day
+  with no debt known in a currency has no row for it. `DebtPlanHistoryIT` pins every sampled day
+  against `PayoffPlanService.plan` run with the clock at that day (rows dated after it removed, rolled
+  back).
+- **The start.** The later of the first snapshot's day (in the instance zone) and the latest first
+  known day among the household's unarchived, unpaid debts (any currency; a debt at or below zero
+  today still counts, because it was owed before). A tie names the plan. No snapshot, or a held
+  debt with no known day: no start, no points. A new snapshot marks the history from its day, so
+  saving the plan the first time starts the line at the next run of the job.
+- **`GET /api/debt-plan/history?range=1y|all`** (default `all`; `3m` or anything else is `400
+  validation-failed`, field `range`). It reports the **household's base currency** only, which is the
+  plan's own currency; the other currencies are cached and not yet served. `startsWith` is `{ part:
+  PLAN | DEBT, name }` (name null for the plan). With no start: `startsOn` null and empty lists, with
+  no point for today. `points`: `1y` is every day from a year ago; `all` adds each month's last day
+  before that, and the start day, then today live. `milestones` and `paidByMonth` start where the
+  line is drawn from.
+- **Milestones.** `PAID_OFF` is the day of each unarchived base-currency debt's `paid_off_at` (instance
+  zone). `PLAN_CHANGED` comes from the base-currency snapshots after the first (which is the plan's
+  start). **A snapshot stores `strategy` and `monthly_amount` (minimums, freed minimums and extra) but
+  neither the extra nor the custom order**, so no extra is reported. A change is reported when the
+  strategy or the monthly total differs from the snapshot before it, and when the strategy is `CUSTOM`
+  with neither moved (a snapshot is only written when something changed, so that can only be the
+  order). A change to the order of a plan that is not custom shows nothing on the timeline and is
+  skipped. The marker carries `strategy`, `monthlyAmount`, `previousStrategy`, `previousMonthlyAmount`; the
+  clients word the change from those. The *"Extra $500 → $700"* wording in this doc needs the extra
+  recorded in the snapshot (a future change; it cannot be backfilled).
+- **Paid each month.** Per completed month from the month the line is drawn from (the month in
+  progress is left out, months with no payment read 0): the sum of `debt_payments.amount` for
+  unarchived debts in the plan currency, never a `STATEMENT_CORRECTION`. Whole calendar months.
+- **Old statements.** `POST /api/debts/{id}/past-balances` (`201`, `{ id, date, balance, source,
+  removable }`), `DELETE /api/debts/{id}/past-balances/{anchorId}` (`204`) and `GET
+  /api/debts/{id}/balances` (paginated, newest date first, every kept balance with `removable`).
+  Members write, a `VIEWER` reads (`403 read-only-role`); a debt that is not the household's is
+  `404`. The date must be before the debt's current balance date, not before 1900 and not in the
+  future; the balance is a non-negative decimal string. **The statement is stored as typed**: unlike a
+  confirmation it is not adjusted for payments dated on its own day, so that day reads the figure less
+  that day's principal. A card-ledger debt is refused (`409 debt-balance-from-account`); a debt takes at
+  most 240 (`409 past-balance-limit-reached`). Only a `PAST_STATEMENT` row is removable; any other kept
+  balance is `409 conflict`, one that is not the debt's is `404`. Both writes take the debt's row lock
+  (as a confirmation does) and mark the history from the statement's date, in the same transaction.
+- **The as-of rule** is `DebtTimeline.notSuperseded` + `anchorOn`. The net worth history reads the
+  same one.
+
+#### As built (phone, #73)
+
+Rule for rule the web's (`debt-history.models.ts`); the phone's own code is `features/debt/domain/history.dart`
+(the shapes) and `history_view.dart` (the composition, with the unit tests in `debt_history_test.dart`).
+
+- **Reads are failure-tolerant.** `GET /api/debt-plan/history` and `GET /api/debts/{id}/balances` are their own
+  cached reads, never part of the page's. A `404` (a server a release behind), a read that fails with nothing
+  cached, or a body the phone cannot read leaves *Balance to zero* exactly as it was: no Actual line, no range
+  switch, no *Paid each month*, no *Today* marker, and no error. A cached copy is still shown stale. While a
+  range loads the last answer stays drawn, so the chart does not jump. The history is drawn only for the
+  currency it reports (the plan's), as on the web.
+- **The chart.** The Actual line is solid, day-placed, in the second accent (`accent-2`, the role the web
+  uses), kept *apart*: never folded into projections that coincide, and keyed on its own. Once it is drawn,
+  every projection is day-placed from today (`projectionPoints`: months already over are dropped, only the
+  latest past month is kept, and only when no point opens this month, and nothing is placed before today).
+  *Today*, then each milestone, then the payoff markers are listed under the chart as *"Today, milestones and
+  payoffs"*; *Today* is written on the plot, the others are numbered. With no line yet (fewer than two points)
+  the chart is as it was, with the *Today* marker only and one hint.
+- **1 year | All** defaults to *All*, is offered once there is a line to range over, and asks the server again.
+  *Paid each month* is most recent first, capped at twelve with *Show all N months*.
+- **Kept balances** is on the debt's **Payments** tab, absent when the balances `404`. *Add an old statement*
+  is hidden for a `VIEWER` and for a debt read from a card's ledger, and so is *Remove*, which only an old
+  statement the server marked `removable` has, after a confirm. The sheet mirrors the server's date rules
+  (not before 1900, not in the future, before the current balance's date) and the balance rule (digits and a
+  dot, four decimals, zero allowed), and sends the balance as the string typed. What the server refuses is said
+  in words (`past-balance-limit-reached`, `debt-balance-from-account`, a `validation-failed` field).
+- **The chart widget grew** a series `apart` and `accent2`, a marker's `short` label, and a marker band whose
+  rows grow with the text size (two rows of labels overlapped at 2x type).
+- **A phone build with this relies on the server having `/api/debt-plan/history` and the balances routes**,
+  and shows nothing of them from a server that does not: upgrade the server first.
+- **Tests.** The history routes are hand-written shape fixtures (`test/support/debt_history_shape.dart`)
+  because the backend's fixture generator has not been taught them, as for net worth history.
+
+### Terms change from a month (#61, 0.6.0)
+
+A debt's terms (APR, minimum, payment and term, escrow, insurance, fees, own extra) are dated by
+month (ADR-0056). Month *m* uses the row in force in *m*, in past summaries, the rebuilt histories
+and projections alike. The rules, the API and the tests are in `bills-and-income.md`,
+"Bill and debt terms change from a date".
+
 ### Payoff markers on *Balance to zero*
 
 The plan's chart draws a vertical marker at each rung's payoff month, listed under the chart as *"Visa · Jan 2028"*
@@ -501,13 +655,327 @@ the plot, in two alternating rows, so no label covers a line. Under the headline
 force is not snowball and snowball's debt-free month is the same as the plan's, the page says
 *"Snowball gives the same date"*; under snowball there is nothing to compare it with.
 
+### Planned extra payments and Pay extra (#68, 0.6.0)
+
+ADR-0057. The issue #68 proposal, with the owner's answers, is the source. This section is the
+contract.
+
+**What a planned extra is**
+
+- A planned extra is an amount for one **month**, either for one debt or for
+  **Let the plan decide** (`debt_id` null). It sits on top of the minimums and the regular extra,
+  for that month only. For example: "December has a third paycheck: $2,000 more to debt".
+- Rows live in `debt_planned_extras`:
+  - `household_id`, `debt_id` (nullable), `month` (the first of the month), `amount` (positive,
+    `NUMERIC(19,4)`), `note` (optional), `version`;
+  - foreign keys are composite on `(id, household_id)`;
+  - deleting a debt deletes its rows (cascade);
+  - several rows may share a month, and they add up.
+- Currency: a debt's row is in that debt's currency. A *Let the plan decide* row is in the base
+  currency.
+- `debt_payments` gains two nullable columns:
+  - `planned_extra_id`, with `ON DELETE SET NULL (planned_extra_id)` in the column-list form;
+  - `planned_extra_part`: how much of the payment fulfils the planned extra. It is positive and no
+    more than the payment amount.
+- The server refuses a link (`422`) when:
+  - the payment's month is not the row's month;
+  - the row names a different debt (a *Let the plan decide* row accepts any debt in the plan in
+    its currency);
+  - the parts linked to one row would sum above its amount.
+- Creating a row for a month before the current one is `422`. Rows that are already past stay,
+  as history.
+
+**How the plan uses it**
+
+The projection keeps starting from today's balance.
+
+- **Past months** are ignored: the logged payments already moved the balance.
+- **The current month** counts `max(0, amount − Σ linked parts)`. That is what prevents counting
+  a planned extra and a logged payment twice.
+- **Future months** count the whole amount.
+- **A debt's row** is added to that debt's payment in its month. Anything beyond the balance rolls
+  to the next rung that takes roll-over, like freed money. If the debt has cleared by then, the
+  whole amount rolls on.
+- **A *Let the plan decide* row** joins the month's pool with the plan's extra and goes to the top
+  rung, with overflow rolling down. The target is derived on read, never stored, and is shown as
+  *"Let the plan decide (Visa now)"*.
+- **Archived debts** don't count their rows until they are unarchived.
+- **No rung left to take it:** the row is not committed, and the plan says *"not needed"*.
+- **Everything follows from that one projection:** payoff dates, interest saved, *Balance to zero*,
+  the schedule (a new planned-extra column) and the roll-over sentences.
+- Adding, changing or deleting a row writes a plan snapshot.
+  - #73's `PLAN_CHANGED` milestones stay limited to a change of strategy or monthly total.
+  - A snapshot that only reflects planned extras adds no marker.
+
+**Budget** (extends ADR-0052 and ADR-0049)
+
+- Each planned extra in the viewed month is its own row under Debt payments, in
+  `breakdown.debtPayments.plannedExtras[]`: `{ id, debtId|null, debtName|null, target, amount,
+  counted }`.
+- `counted` is the part the plan can spend, and it is the only part counted.
+  - It is counted in `debtPayments`, `committed` and `left`, whether paid yet or not, because
+    logging a payment never moves What's left.
+  - Base currency only, the same rule the plan's extra follows.
+  - Other months are unaffected.
+- An older phone shows the new totals without the new row.
+
+**Logging a payment, and Pay extra**
+
+- When the debt has an unpaid planned extra in the payment's month (its own, or a *Let the plan
+  decide* row whose derived target is this debt), the log form shows *"This includes December's
+  planned extra"*.
+  - The part is pre-filled with what's left of the planned extra, capped at the payment, and can
+    be edited.
+  - The request carries optional `plannedExtraId` and `plannedExtraPart`.
+- Deleting a payment returns its part to unpaid. Deleting a planned extra keeps its payments and
+  clears their link.
+- **Pay extra** is a quick action on the debt page and on each debt row of the plan, on the web and
+  the phone.
+  - It opens the same log-a-payment form, titled *"Pay extra on Visa"*, with the amount empty.
+  - It writes the same `DebtPayment`; no new table or column.
+  - With a planned extra in the month, the link is pre-filled as above.
+
+**#73's Paid each month**
+
+- Each row gains an optional `plannedExtra`: the sum of linked `planned_extra_part` in that month.
+- The table shows it as *"of which planned extra"* when it is non-zero.
+- This replaces the split between minimum and extra that #73 deferred.
+- Payments logged before this release have no link, so they show the total only.
+
+**Screens (web and phone)**
+
+1. **Debt page, Planned extra payments** card (on the Payments tab, beside Kept balances):
+   - each row is *"Dec 2026 · $2,000.00"*, then *Not paid yet*, *Paid $1,500.00 of $2,000.00* or
+     *Paid*; past rows are shown as history;
+   - add, edit and delete, with a month picker that starts at the current month;
+   - a warning when the amount is more than the debt will owe: *"Visa is paid off with $340.00 to
+     spare; that goes to Amex."*
+2. **Budget page:** *Add a planned extra debt payment* for the viewed month, when it is the current
+   month or a later one. It asks for a debt, with *Let the plan decide (Visa now)* listed first,
+   and an amount.
+3. **Debt plan page:**
+   - the chart dips in those months;
+   - the schedule has a planned-extra column;
+   - an *Upcoming planned extras* list sits under the chart.
+4. **Log a payment / Pay extra:** as described above.
+
+A VIEWER reads everything and writes nothing.
+
+**API (grows only)**
+
+- `GET` / `POST` `/api/debt-plan/planned-extras`, with `?debtId=&month=&from=` filters. `PATCH` and
+  `DELETE` `/api/debt-plan/planned-extras/{id}`.
+  - Household-scoped; members write.
+  - Each row carries its `paid` and `remaining` and the derived `target` (`{debtId, name}` or null
+    with a reason).
+- The payment request gains optional `plannedExtraId` and `plannedExtraPart`, and the payment
+  response gains the same two fields.
+- Plan, period summary and history responses gain only optional fields.
+- Upgrade: V50 is additive. No plan, date or What's left moves until somebody adds a planned extra.
+
+**Edge cases:** more than the remaining balance; a past month; an archived or deleted debt; a debt
+paid off before the month; several rows in one month for the same debt or for different debts; a
+payment deleted; a planned extra deleted; no rung left. Each behaves as the issue's edge-case table
+says.
+
+**Tests:**
+
+- The December $2,000 example moves the payoff date, interest saved and the chart in December
+  only, and every other month's figures stay identical to the cent.
+- Current month: a partly paid row counts only what's left, and a payment plus the planned extra
+  is never counted twice.
+- Overflow past payoff rolls to the next rung. *Let the plan decide* follows avalanche and snowball.
+- Budget row and totals: only the viewed month changes, and only the counted part counts.
+- Link refusals.
+- Isolation, VIEWER, CSRF, and an upgrade IT on demo data proving nothing moves.
+
+#### As built (backend, #68)
+
+The server half is in; the web and phone halves land later in the same ticket. A client that
+ignores everything below keeps working: every addition is a new route or a new optional field, and
+the server upgrades first.
+
+- **Storage (V50).** Additive. `debt_planned_extras` (`household_id`, nullable `debt_id`, `month`,
+  `amount`, `note`, `version`) with composite foreign keys, cascade from the debt, `amount > 0`, the
+  first of a month between 1900 and 9999, and indexes on `(household_id, month)` and
+  `(household_id, debt_id)` (plus one led by `debt_id`, which the foreign key needs). `debt_payments`
+  gains `planned_extra_id` and `planned_extra_part` with the column-list `ON DELETE SET NULL
+  (planned_extra_id)`, a check that the part is positive and at most the amount, and a check that
+  both are set or neither is. Those two checks forbid the state a bare `SET NULL` would leave (an id
+  cleared, a part kept), so a `BEFORE DELETE` trigger on the planned extras clears both, and bumps
+  the payment's `version`; the foreign key's own action is the backstop that then finds nothing.
+  `payoff_plan_snapshots.cause` (`PLAN` default, or `PLANNED_EXTRA`) is the one new column on an
+  existing table. **A household holds at most 600 rows**, past ones included (`409
+  planned-extra-limit-reached`).
+- **Where the projection reads them.** `PlannedExtraLedger` reads the household's rows and what has
+  been paid against them once per request (one query with no rows) into a `PlannedExtraBook`, and
+  `PlannedExtras` hands one currency's ladder a month-indexed map: one hash probe per projected
+  month, never a scan. Past months are dropped, an archived debt's rows are dropped, a row for a
+  debt that has cleared joins the pool (it rolls on), and a *Let the plan decide* row is in the
+  base currency only. `PayoffLadder.project(…, plannedExtras)` runs the one allocation it always
+  did and, in a month with rows, a second with the planned money added, so each rung's row says how
+  much of its payment a planned extra added (`ProjectionMonth.plannedExtra`, the schedule's new
+  column). A debt's row is given to that debt first, up to what it owes, and what it cannot take
+  rolls down with the pool; a debt that takes no roll-over still takes a row that names it. What no
+  rung can take stays unspent, which is the plan's *not needed*, and is never handed back as
+  `returned`. The regular extra, the standing allocation and `rollOver` are computed without
+  planned extras, so none of them moves.
+- **The early exit stays a bound.** `clearsNothingEver` adds the fullest month of planned extras
+  inside the 600 months to the most a month can pay, rather than switching off when any row exists,
+  so a row beyond the window changes nothing and scheduling rows cannot make a plan unbounded.
+- **The current month, and the double count.** A current-month row counts `max(0, amount − Σ linked
+  parts)`, as specified. The payments that carry those parts are also taken out of what month 1
+  treats as already spent from the regular month (`firstMonthOf` in `PayoffPlanService`): they are
+  the row's money, and leaving them in would charge the month's regular amount for a payment the
+  row already accounts for. A $2,000 row with $1,500 linked adds $500 and the month keeps its whole
+  regular amount; deleting the payment returns the month to the regular amount plus $2,000.
+- **Two readings of "counted".** `counted` on a planned extra (the CRUD list, the plan's upcoming
+  list) is the plan's: what is left in the current month. What the budget counts is the whole
+  `amount` for the current month or a later one, paid or not, because logging a payment never
+  moves What's left; it is `breakdown.debtPayments.plannedExtras[].counted`. Both are nothing for a
+  past month, for an archived debt, and where no base-currency debt in the plan can take the money
+  (a *Let the plan decide* row, or a row for a debt that has cleared). The budget does not run a
+  projection to find how much of a row the ladder can absorb, as `extraFor` does not: a row is
+  counted whole, and a row bigger than everything the plan still owes is therefore counted whole.
+- **Budget.** `breakdown.debtPayments.plannedExtras[]` is `{ id, debtId, debtName, target, amount,
+  counted }` for the viewed month, base currency only, always present (empty with none). It is
+  counted in `debtPayments.amount`, `debtPayments`, `committed` and `left`, from the same objects
+  that are listed, so a row and a total cannot disagree. The weekly check-in's figure is derived
+  from `left` (ADR-0040), so it falls by the same amount in that month and in no other.
+- **`target`** is `{ debtId, name, reason }`: the debt that takes the money now (a debt's own row,
+  or the top rung that takes roll-over for a *Let the plan decide* row), or no `debtId` with
+  `reason` `no-rung`; a debt's row carries `archived` or `paid-off` (it rolls on to the top rung).
+  Never stored.
+- **Routes.** `GET /api/debt-plan/planned-extras` (`debtId`, `month`, `from`, `page`, `size`; the
+  usual page envelope, the read bounded by the 600-row cap), `POST`, `PATCH /{id}` (with `version`;
+  `debtId` and `note` may be set to null), `DELETE /{id}`. Each row: `id`, `debtId`, `debtName`,
+  `month`, `currency`, `amount`, `note`, `paid`, `remaining`, `counted`, `target`, `notNeeded`
+  (only on the plan's upcoming list), `version`. A past month on create or move is `422
+  planned-extra-month-past`; a row already past is history: listed, not editable, deletable; a row
+  with payments linked to it cannot move month or debt or go below what is paid (`422
+  planned-extra-has-payments`, `params.reason` `has-payments` or `below-paid`); an archived debt
+  is `409 conflict`.
+- **Payments.** `plannedExtraId` and `plannedExtraPart` are optional on the log and on the edit
+  request, and on the response. With an id and no part the part is what is left of the row, capped
+  at the payment. A refusal is `422 planned-extra-link-invalid` with `params.reason`: `month-differs`,
+  `other-debt`, `currency-differs` (a *Let the plan decide* row is in the base currency),
+  `part-exceeds-payment` or `exceeds-planned-extra`; a part with no id is `400`; an id that is not
+  this household's is `404`. The check runs with the debt's row lock held and then the planned
+  extra's (`DebtLocks.lockPlannedExtra`, always in that order, so two writers wait and never
+  deadlock): a *Let the plan decide* row takes payments to any debt, so the debt's lock alone would
+  let two payments to two debts both fit. An edit releases the old link before it moves anything and
+  sets the new one last, because deciding it runs a query and a query flushes the lowered amount
+  against a part still recorded.
+- **Snapshots and the history (#73).** Every write writes a `PLANNED_EXTRA` snapshot (one per
+  currency per instant). The history reads plan snapshots only: a planned extra neither starts a
+  plan's history, nor adds a `PLAN_CHANGED` marker (even under `CUSTOM`, where every plan snapshot
+  is one), nor marks the history dirty, because nothing a rebuilt history reads changed (past
+  balances do not move). `paidByMonth[].plannedExtra` is the sum of linked parts in the month, or
+  null with none.
+- **The plan response** gains `plannedExtras[]` (this month and later, for debts still in the plan
+  and for *Let the plan decide*), and a schedule month gains `plannedExtra`. Nothing else moves:
+  with no rows, `GET /api/debt-plan`, the schedule and the summary differ from the previous release
+  by those empty or null fields only.
+- **Decisions made building it.**
+  1. Linked parts leave month 1's already-paid, so a payment and its row are not counted twice.
+  2. A `BEFORE DELETE` trigger clears a payment's link and part together (bumping `version`), so the
+     both-or-neither check holds on a row or debt delete.
+  3. `payoff_plan_snapshots.cause`: planned-extra snapshots neither start a plan's history, nor mark
+     it, nor add a milestone; the history query filters `Cause.PLAN` in SQL.
+  4. The plan's `counted` is what is left of the current month; the budget's is the whole amount.
+  5. The link is validated under the debt's lock, then the planned extra's `FOR UPDATE` lock.
+  6. The 600-row cap is now race-free: create locks the household row (`FOR NO KEY UPDATE`) first.
+  7. Past rows are read-only and deletable; a row with payments cannot move, retarget or drop
+     below what is paid; an archived debt takes no new row.
+  8. New fields are always present (`plannedExtras: []`, `plannedExtra: null`).
+- **Review fixes.**
+  - A note-only or no-change `PATCH` saves the row but takes no snapshot.
+  - A retarget into another currency without an `amount` is `422 planned-extra-amount-required`.
+  - A payment edit that does not mention the link keeps it (part capped at a lowered amount) or
+    drops it (payment moved to another month); only a client that sets the link is refused.
+  - `PageResponse.of` computes the offset in `long`: a huge `?page=` is an empty page, not a 500.
+  - Isolation tests: another household's debt or row, on create, retarget and payment edit, is a
+    `404` identical to an id that is nobody's; `?debtId=theirs` is an empty page.
+- **Tests.** `PayoffLadderPlannedExtrasTest` (the ladder, and a seeded property that no rows
+  computes what it did), `PlannedExtrasIT` (the December example with every other month identical,
+  the current month and no double count, overflow, both strategies, the budget, every link
+  refusal, concurrency, archived and deleted rows, isolation, VIEWER, CSRF and the bearer
+  transport, the history) and `PlannedExtrasUpgradeIT`, whose expected figures were recorded from
+  the release before this one on the same data. The committed fixtures were regenerated: only the
+  new optional fields were added.
+
+#### As built (web, #68)
+
+- **Payments tab:** a *Planned extra payments* card beside Kept balances, from `GET
+  /api/debt-plan/planned-extras?debtId=`. Rows this month and later come first, then past months
+  as history. A past row is deletable and never editable. A row with payments linked has its month
+  and debt locked in the sheet, and the server's `planned-extra-has-payments` reason is shown. A
+  VIEWER sees the rows and no control. A server a release behind (404) draws no card.
+- **Budget page:** *Add a planned extra debt payment* for the viewed month (this month or later,
+  members only, only when the breakdown carries `plannedExtras`). The picker lists *Let the plan
+  decide (Visa now)* first; the name is the first base-currency rung that takes roll-over, read
+  from the plan. Each `breakdown.debtPayments.plannedExtras[]` row is its own line under Debt
+  payments, at its `counted`.
+- **Plan page:** an *Upcoming planned extras* list under the chart, per currency, with *Not needed*
+  where `notNeeded`. *Paid each month* says *of which planned extra* when non-zero. The planned-extra
+  column is on the debt's Schedule tab (the only schedule there is), shown only when a month has one.
+- **Log a payment / Pay extra:** the link *Counts toward {Month}'s planned extra* appears when the
+  debt has an unpaid row in the payment's month (own, or *Let the plan decide* targeting it). A plain
+  payment leaves it off; Pay extra turns it on. The part is pre-filled with what is left, capped at
+  the payment, and follows the amount until edited. `plannedExtraId` and `plannedExtraPart` are sent
+  only when linked. Pay extra on the plan opens the debt page with `?payExtra`. The web has no
+  payment-edit screen; the correction request types carry the link fields for it.
+- **Not built:** the *"Visa is paid off with $X to spare"* warning, as no API field carries it.
+
+#### As built (phone, #68)
+
+The same screens as the web, in `mobile/lib/features/debt/` (`domain/planned_extra*.dart`,
+`presentation/planned_extra_sheet.dart`) with the web's strings. Needs a server with the #68 routes;
+against a release behind (404) every part below is simply absent.
+
+- **Payments tab:** a *Planned extra payments* card from `GET /api/debt-plan/planned-extras?debtId=`,
+  rows this month and later first, then past months as history. A past row has Delete and no Edit. A
+  row with payments linked has its month and debt locked in the sheet. The server's `422` reasons
+  (`planned-extra-has-payments`, `planned-extra-month-past`, the link reasons) are shown through the
+  usual `error.<code>.<reason>` lookup. A VIEWER sees the rows and no control. The sheet's month is
+  a drop-down of this month and the next sixty (the row's own month is added if it lies outside).
+- **Budget:** each `breakdown.debtPayments.plannedExtras[]` row is its own line under Debt payments
+  at its `counted`, with *"No debt can take it, so it is not counted."* at zero. *Add a planned
+  extra debt payment* is offered to members for this month or a later one, only when the breakdown
+  carries `plannedExtras`. The sheet names the month; the picker lists *Let the plan decide (Visa
+  now)* first.
+- **Plan and schedule:** *Upcoming planned extras* per currency under the chart (*Not needed* where
+  `notNeeded`), *of which planned extra* under a month of Paid each month, and on the debt's
+  Schedule tab a *Planned extra: $X* line in the months that have one (the phone's rows stand in
+  for the web's column).
+- **Log a payment / Pay extra:** one sheet, `LogPaymentSheet(payExtra:)`. The link *Counts toward
+  {Month}'s planned extra* is off in a plain payment and on in Pay extra; the part is pre-filled
+  with what is left, capped at the payment, and follows the amount until edited. Pay extra starts
+  from what is left of the month's open row, else blank, never the regular payment, and offers
+  neither one-tap amount. `plannedExtraId` and `plannedExtraPart` are sent only when linked.
+- **Pay extra** is on the debt page and on each plan row (titled *"Pay extra on Visa"*); hidden for
+  a VIEWER and for a card-ledger debt, and on the debt page for a paid-off one. From the plan it
+  opens the sheet in place, where the web navigates to the debt page with `?payExtra`.
+- **Not built:** the *"paid off with $X to spare"* warning (no API field), and a payment-edit screen
+  (the phone has none; the web has none either).
+
 ### Payments
 
-**A `DebtPayment` is a plan record, not a transaction.** ADR-0025's reasoning carries over
-unchanged: only a real `Transaction` is ever income or expense, and the app must not become the
-authority on whether money moved. So logging a payment **writes no transaction and moves no account
-balance**, and it carries a nullable `transactionId` naming the real movement when one is known —
-the same shape, and the same optionality, as `bill_occurrences.transaction_id`.
+**A `DebtPayment` is a plan record that can record its own transaction** (ADR-0035, amended by
+ADR-0045 in #88). Only a real `Transaction` is ever income or expense, and the app must not become
+the authority on whether money moved without the person saying so. So logging a payment **writes no
+transaction and moves no account balance by default**, and it carries a nullable `transactionId`
+naming the real movement when one is known — the same shape, and the same optionality, as
+`bill_occurrences.transaction_id`. **When the person names the account it was paid from and asks for
+it to be recorded** (`recordTransaction: true`, see *Recording the payment* below), the same save
+also writes the money-out transaction in that account, exactly as a bill's *Paid from* does; the
+payment owns that transaction (`recorded_transaction`) and deleting the payment deletes it.
+
+This used to read "a deliberate departure from `transfers.md`": a debt payment is a statement about
+a balance held by a third party, of which the money leaving the account is only one half, and that
+half is very often already in the ledger or about to arrive by import. That is still why recording
+is opt-in per payment, why a payment that names an existing `transactionId` records nothing, and
+why a later import offers the recorded row as *Same one* rather than adding a second.
 
 This is a deliberate departure from `transfers.md`, where creating a transfer *does* write two
 transactions (ADR-0033). The difference is what the household asked for: a transfer is an
@@ -519,9 +987,10 @@ its own ADR; see [Open questions](#open-questions).
 
 Consequences, stated so nobody rediscovers them:
 
-- **The debt's balance derives from its payments; the account's balance does not.** A household that
-  logs a debt payment and records no transaction has a correct debt balance and an account balance
-  that is too high. The same gap bills have, for the same reason.
+- **The debt's balance derives from its payments; the account's balance moves only if the payment
+  was recorded.** A household that logs a debt payment without recording it (an older client, or a
+  household that imports statements) has a correct debt balance and an account balance that is too
+  high. The same gap bills have, for the same reason, and the same fix: *Record the payment*.
 - **A transaction settles at most one debt payment, ever**, enforced by a unique index — ADR-0031's
   argument about one transaction and one envelope entry, and the same rule bills apply across
   occurrences. Counting one charge against two debts would understate both balances plausibly.
@@ -1072,6 +1541,41 @@ are `type="text"` with `inputmode="decimal"`, never `type="number"` (ADR-0006).
 
 ### `/debt-plan/{id}` — the detail
 
+#### Tabs (#59, 0.6.0)
+
+The owner found seven stacked cards too much at once. The detail page is now a **header that always
+shows** and **four tabs**, the same on web and phone. Layout only: no API or data change.
+
+- **Header (always shown):** the name, the type line, Where to pay, the rung switcher / stepper,
+  a summary line *"$6,180.00 owed · Gone by May 2052"* (the balance, then the debt's own *Gone by*;
+  a debt that never clears says so instead of a month), the actions (**Log a payment**, **Edit
+  terms**, **Confirm balance**), and notices.
+- **Overview** (default): *Balance now* (progress, equity, confirm) with the both-dates sentence
+  (*"Gone by … on its own payment · … in your plan"*) moved here from the terms card, then
+  *Balance over time*.
+- **Payments:** the payment history and its add/older controls.
+- **Schedule:** the schedule, then *Interest saved* (the owner asked for this order in #59
+  follow-up; the tab keeps its name). Hidden when the debt has neither (no rate), so
+  there is never an empty tab.
+- **Terms:** the loan terms card and the bill split. The card is **seven cells**: it no longer
+  repeats *Gone by* (the header and Overview carry it), and *Months left* keeps the horizon and its
+  `Solved` tag. The count is still derived from the cells, so it now reads *"4 entered · 2 solved"*;
+  an entered horizon is still counted, through *Months left*.
+
+**Linking and remembering.** The selected tab is in the URL as `?tab=overview|payments|schedule|terms`
+on web (replace-navigation, so tabs don't pile up in history) and as the same query parameter on the
+phone route. Opening a debt without `tab` uses the tab last chosen this session (web: in memory for
+the app's lifetime; phone: in memory), else Overview. An unknown or hidden tab falls back to Overview.
+Moving to the next/previous debt keeps the tab.
+
+**Accessibility.** Web follows the WAI-ARIA tabs pattern: `role="tablist"` with a label, `role="tab"`
+buttons with `aria-selected` and `aria-controls`, roving `tabindex`, Left/Right/Home/End move and
+activate, and one `role="tabpanel"` labelled by its tab. Phone uses a Material `TabBar` under the
+header with the panels in the same scroll, not a fixed-height `TabBarView`, so long panels still
+scroll as one page. Colours, spacing, radii and type come from tokens; the selected tab is marked by
+more than colour (an underline of `--border-strong` weight or the token the design system gives).
+
+
 The canvas shows a slug (`/debt-plan/visa-8823`); the route takes the debt's **id**, like every
 other detail route in the app. A slug would need a second unique key per household and would leak
 the debt's name into browser history and server logs.
@@ -1212,9 +1716,10 @@ which become dialogs on desktop with identical fields in identical order:
    as though the household had asserted it. So the action confirms `anchorBalance` at today's date:
    it stops the extrapolation using the number they themselves last gave, and says so.
 
-**"Paid from" is not a transaction.** It records which account the household paid from, which is
-where a matching charge will be looked for later. Logging a payment writes no ledger row — see the
-payments rule above, and the open question.
+**"Paid from" names the account; recording it is a separate, default-on choice** (#88). On its own
+it records which account the household paid from. With `recordTransaction: true` (the web and the
+phone send it whenever an account is chosen) the same save writes the money-out transaction there —
+see *Recording the payment* below.
 
 It is `debt_payments.paid_from_account_id`, nullable, resolved through the household like every
 other id in a request body, and `ON DELETE SET NULL` in the column-list form so an empty account
@@ -1225,9 +1730,103 @@ two would send slice 16's matching to the wrong ledger.
 The first implementation of the API dropped this field, and it was worth adding rather than
 deferring to slice 16 — not because anything reads it yet, but because nothing will be able to
 match a charge against a payment logged before the column existed. A field whose only value is
-historical has to be collected from the first payment onwards or not at all. Nothing is written to
-the named account (ADR-0035), and `DebtIT` asserts that: the account's balance after logging a
-payment from it is still its opening balance, and the ledger has no rows.
+historical has to be collected from the first payment onwards or not at all. **Without
+`recordTransaction` nothing is written to the named account**, and `DebtIT` asserts that: the
+account's balance after logging a payment from it is still its opening balance, and the ledger has
+no rows. That is the older request shape, and it is unchanged.
+
+### Recording the payment (#88, 0.6.0)
+
+ADR-0045: every real movement of money is a transaction in the account it touched, and the plan
+item links to it. Bills, envelopes and paychecks did this first; manual debt payments now do.
+
+- **Request.** `POST /api/debts/{id}/payments` takes an optional `recordTransaction` (boolean).
+  **Absent means the old behaviour** — the payment alone, a `paidFromAccountId` only naming the
+  account — so a phone a release behind keeps working. `true` records; `false` is the same as
+  absent. The web and the phone default it **on** whenever the person picks *Paid from*.
+- **What is recorded.** A money-out transaction in `paidFromAccountId`, dated `paidDate`, for the
+  payment's amount, `CLEARED`, payee the debt's name, category the category of the bill that pays
+  the debt (`debts.bill_id`) when it has one and none otherwise (a debt has no category of its own).
+  Linked through `transactionId` and flagged `recordedTransaction` on the response. **Pay extra** is
+  the same `POST`; the check-in's *surplus to a debt* is below.
+- **Refused.** `recordTransaction: true` with no `paidFromAccountId` (`400 validation-failed`,
+  reason `needs-paid-from`), with a `transactionId` or a `billOccurrenceId` (reason
+  `one-or-the-other`: those already say what recorded the movement), an archived account (`409
+  account-archived`), an account in another currency (`400`, `currency-mismatch`), another
+  household's account or debt (`404`), a `VIEWER` (`403`). A card (ledger) debt takes no manual
+  payment at all, so it is unaffected: its payments are the transfers of *Pay a card*.
+- **Locks.** The debt is locked, then the account is **re-read through the household under its row
+  lock** when the transaction is written, so two payments and an archive queue.
+- **Delete (undo)** removes the payment and **only a transaction it recorded**. Consistently with an
+  edit, a transaction the bank has had its say in (`RECONCILED`, or matched to a statement line by
+  an import's *Same one*, i.e. with an `external_id`) is not the payment's to delete: the delete is
+  `409 debt-payment-transaction-linked` and nothing changes; delete that transaction from the ledger
+  first. A transaction it was merely linked to, or one that is now half of a transfer, is left
+  alone. Deleting the transaction
+  from the ledger instead leaves the payment standing and unlinked (the database clears
+  `recorded_transaction` with the link).
+- **Edit.** An amount or date edit of a payment amends the transaction it recorded. As for a
+  paycheck's deposit, it is conservative: nothing is written when amount and date already match; a
+  changed amount on a `RECONCILED` row or one with an `external_id` is `409
+  debt-payment-transaction-linked` (delete the payment first); a payment whose transaction is now
+  half of a transfer edits only itself. A recorded payment's `transactionId` and `paidFromAccountId`
+  cannot be changed or cleared (the same `409`); naming the account it already has is allowed.
+  There is no way to record a payment after the fact: delete it and log it again.
+- **One plan item per recorded transaction.** A transaction a payment recorded cannot be linked to
+  a goal contribution, an envelope entry, a bill occurrence from a check-in, a paycheck or another
+  debt payment (`409 transaction-recorded-by-debt-payment`), and the reverse for goals (`409
+  transaction-recorded-by-goal`), checked through `RecordedTransactionGuard`.
+- **A later statement import** offers the recorded transaction as *Same one?* (#57), so nothing is
+  counted twice.
+- **The check-in's surplus to a debt** takes an optional `accountId` on the `alloc` answer (see
+  `weekly-check-in.md`). Completing the check-in records the payment and, when the answer names an
+  account, the money-out transaction in the same database transaction.
+- **Existing payments are not backfilled**: a charge may already have been imported. They keep
+  `recordedTransaction: false`, so deleting one never deletes a transaction.
+
+**As built (web, #88)**
+
+- *Log a payment* and *Pay extra* (one component, `LogPaymentComponent`) show a checkbox *Take it
+  out of {account}* (`debt.payment.takeFrom`), ticked, as soon as *Paid from* names an account. It
+  is hidden with no account, and while a transaction is linked. Ticked sends `recordTransaction:
+  true` beside `paidFromAccountId`; unticked sends the body an older client sent. The old hint
+  "no transaction is created" is hidden while the box is ticked, since it would be untrue.
+- A payment whose `recordedTransaction` is true reads *Taken out of {account}* in the history,
+  instead of *Paid from*. The plan page's *Pay extra* rows open the same sheet.
+- New refusals have strings: `transaction-recorded-by-debt-payment`, `debt-payment-transaction-linked`,
+  and the reasons `needs-paid-from` and `not-a-withdrawal`.
+
+**As built (backend, #88)**
+
+- `V56` adds `debt_payments.recorded_transaction` (default false), a CHECK that a recorded payment
+  has a `transaction_id`, and a `BEFORE UPDATE OF transaction_id` trigger that clears the flag when
+  the foreign key's `ON DELETE SET NULL` removes the link. It also adds `check_in_answers.account_id`
+  (composite FK, `ON DELETE CASCADE`, only on a debt or goal allocation).
+- Request `LogPaymentRequest.recordTransaction`; response `PaymentResponse.recordedTransaction`.
+  Both additive. Upgrade the server before the phone.
+- Lock order is accounts, then debts, then bills: `log` and the check-in's surplus lock the
+  `paidFrom` account **before** the debt (a card is locked too, never refused). A deadlock PostgreSQL
+  breaks is `409 record-busy`, as a lock timeout is.
+- `DebtPaymentService.log`, `logFromCheckIn(…, paidFromAccountId)`, `correct` and `delete` go through
+  `TransactionService.recordSpendingLocked` / `amendRecordedConservatively` / `deleteRecorded`,
+  which join the caller's transaction.
+
+**As built (phone, #88)**
+
+- *Log a payment* and *Pay extra* (one sheet) show a **Take it out of {account}** box under *Paid from*,
+  ticked by default and **only once an account is chosen**. Ticked, the body carries
+  `recordTransaction: true`; unticked, or with no account, the key is absent and the body is exactly what an
+  older phone sent. The phone has no *link an existing transaction* control, so the box is never hidden for
+  that reason; the server's own refusal (`400 needs-paid-from`, `409 transaction-recorded-by-debt-payment`,
+  `409 debt-payment-transaction-linked`) is shown through the ordinary error mapping.
+- The history says **Taken out of {account}** instead of *Paid from {account}* when the payment's
+  `recordedTransaction` is true (absent from an older server, read as false).
+- The weekly check-in's surplus to a debt takes the same optional account: see `weekly-check-in.md`,
+  "As built (phone, #88/#89)".
+- Needs the server upgraded first; a phone on an older server never sees the key and behaves as before.
+- Known drift to settle with the web: the *Paid from* hint (`debt.payment.paidFromHint`) still says no
+  transaction is created. With the box ticked that is no longer true; its wording is the web's to change, and
+  the phone follows the shared string.
 
 A `VIEWER` sees the plan, both strategies, the table, every balance, every term, the chart and the
 full payment history, and **no write control anywhere** — no strategy tab that saves, no
