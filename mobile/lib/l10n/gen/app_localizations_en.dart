@@ -5498,7 +5498,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get error_income_deposit_linked =>
-      'This paycheck\'s deposit is linked elsewhere. Undo the paycheck, then mark it received again.';
+      'This deposit is linked elsewhere. Undo the paycheck, then mark it received again.';
 
   @override
   String get error_income_name_taken => 'You already have an income source with that name.';
@@ -5612,7 +5612,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get error_planned_extra_limit_reached =>
-      'You have as many planned extras as Budget Owl keeps (600). Delete some old ones to add more.';
+      'You have the most planned extras Budget Owl keeps (600). Delete old ones to add more.';
 
   @override
   String get error_planned_extra_link_invalid =>
@@ -5704,7 +5704,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get error_transaction_recorded_by_income =>
-      'A paycheck recorded this deposit, so it already counts as that paycheck. It can\'t be linked to anything else.';
+      'A paycheck recorded this deposit, so it can\'t be linked to anything else.';
 
   @override
   String get error_transfer_leg_in_envelope =>

@@ -8442,7 +8442,7 @@
   "@error_import_too_many_rows": {
     "description": "Web en.json \"error.import-too-many-rows\"."
   },
-  "error_income_deposit_linked": "This paycheck's deposit is linked elsewhere. Undo the paycheck, then mark it received again.",
+  "error_income_deposit_linked": "This deposit is linked elsewhere. Undo the paycheck, then mark it received again.",
   "@error_income_deposit_linked": {
     "description": "Web en.json \"error.income-deposit-linked\"."
   },
@@ -8577,7 +8577,7 @@
   "@error_planned_extra_has_payments_has_payments": {
     "description": "Web en.json \"error.planned-extra-has-payments.has-payments\"."
   },
-  "error_planned_extra_limit_reached": "You have as many planned extras as Budget Owl keeps (600). Delete some old ones to add more.",
+  "error_planned_extra_limit_reached": "You have the most planned extras Budget Owl keeps (600). Delete old ones to add more.",
   "@error_planned_extra_limit_reached": {
     "description": "Web en.json \"error.planned-extra-limit-reached\"."
   },
@@ -8684,7 +8684,7 @@
   "@error_transaction_recorded_by_bill": {
     "description": "Web en.json \"error.transaction-recorded-by-bill\"."
   },
-  "error_transaction_recorded_by_income": "A paycheck recorded this deposit, so it already counts as that paycheck. It can't be linked to anything else.",
+  "error_transaction_recorded_by_income": "A paycheck recorded this deposit, so it can't be linked to anything else.",
   "@error_transaction_recorded_by_income": {
     "description": "Web en.json \"error.transaction-recorded-by-income\"."
   },

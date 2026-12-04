@@ -9107,7 +9107,7 @@ abstract class AppLocalizations {
   /// Web en.json "error.income-deposit-linked".
   ///
   /// In en, this message translates to:
-  /// **'This paycheck\'s deposit is linked elsewhere. Undo the paycheck, then mark it received again.'**
+  /// **'This deposit is linked elsewhere. Undo the paycheck, then mark it received again.'**
   String get error_income_deposit_linked;
 
   /// Web en.json "error.income-name-taken".
@@ -9287,7 +9287,7 @@ abstract class AppLocalizations {
   /// Web en.json "error.planned-extra-limit-reached".
   ///
   /// In en, this message translates to:
-  /// **'You have as many planned extras as Budget Owl keeps (600). Delete some old ones to add more.'**
+  /// **'You have the most planned extras Budget Owl keeps (600). Delete old ones to add more.'**
   String get error_planned_extra_limit_reached;
 
   /// Web en.json "error.planned-extra-link-invalid".
@@ -9425,7 +9425,7 @@ abstract class AppLocalizations {
   /// Web en.json "error.transaction-recorded-by-income".
   ///
   /// In en, this message translates to:
-  /// **'A paycheck recorded this deposit, so it already counts as that paycheck. It can\'t be linked to anything else.'**
+  /// **'A paycheck recorded this deposit, so it can\'t be linked to anything else.'**
   String get error_transaction_recorded_by_income;
 
   /// Web en.json "error.transfer-leg-in-envelope".
