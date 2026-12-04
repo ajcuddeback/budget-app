@@ -54,6 +54,13 @@ public final class PlannerRequests {
         }
     }
 
+    /**
+     * @param targetVersion the real item's version the confirmation showed; required for an edit or
+     *     a removal, ignored for an add
+     * @param today the client's date, for a write the real plan dates by today
+     */
+    public record ApplyChangeRequest(Long targetVersion, java.time.LocalDate today) {}
+
     public record ReplaceChangeRequest(@NotNull JsonNode payload) {
 
         @Override

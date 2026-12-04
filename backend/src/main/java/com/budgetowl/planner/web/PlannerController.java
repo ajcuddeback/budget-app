@@ -2,12 +2,15 @@ package com.budgetowl.planner.web;
 
 import com.budgetowl.auth.service.TransportAuthentication;
 import com.budgetowl.common.web.PageResponse;
+import com.budgetowl.planner.service.ApplyService;
 import com.budgetowl.planner.service.ComparisonService;
 import com.budgetowl.planner.service.PlannerService;
+import com.budgetowl.planner.web.PlannerRequests.ApplyChangeRequest;
 import com.budgetowl.planner.web.PlannerRequests.CreateChangeRequest;
 import com.budgetowl.planner.web.PlannerRequests.CreateScenarioRequest;
 import com.budgetowl.planner.web.PlannerRequests.RenameScenarioRequest;
 import com.budgetowl.planner.web.PlannerRequests.ReplaceChangeRequest;
+import com.budgetowl.planner.web.PlannerResponses.AppliedResponse;
 import com.budgetowl.planner.web.PlannerResponses.ChangeResponse;
 import com.budgetowl.planner.web.PlannerResponses.ComparisonResponse;
 import com.budgetowl.planner.web.PlannerResponses.ScenarioResponse;
@@ -40,10 +43,13 @@ public class PlannerController {
 
     private final PlannerService planner;
     private final ComparisonService comparisons;
+    private final ApplyService applier;
 
-    public PlannerController(PlannerService planner, ComparisonService comparisons) {
+    public PlannerController(
+            PlannerService planner, ComparisonService comparisons, ApplyService applier) {
         this.planner = planner;
         this.comparisons = comparisons;
+        this.applier = applier;
     }
 
     @GetMapping
@@ -133,5 +139,25 @@ public class PlannerController {
             @PathVariable UUID id,
             @RequestParam(required = false) YearMonth month) {
         return ComparisonResponse.of(comparisons.compare(caller.userId(), id, month));
+    }
+
+    /**
+     * Applies this one change to the real plan, through the real write. {@code OWNER} or {@code
+     * MEMBER}, enforced in the service and again by the live write. A retry is a {@code 404}: the
+     * change is consumed in the same transaction.
+     */
+    @PostMapping("/{id}/changes/{changeId}/apply")
+    AppliedResponse apply(
+            TransportAuthentication caller,
+            @PathVariable UUID id,
+            @PathVariable UUID changeId,
+            @Valid @RequestBody(required = false) ApplyChangeRequest body) {
+        return AppliedResponse.of(
+                applier.apply(
+                        caller.userId(),
+                        id,
+                        changeId,
+                        body == null ? null : body.targetVersion(),
+                        body == null ? null : body.today()));
     }
 }

@@ -1,6 +1,7 @@
 package com.budgetowl.planner.web;
 
 import com.budgetowl.common.Money;
+import com.budgetowl.planner.service.ApplyService;
 import com.budgetowl.planner.service.ChangeView;
 import com.budgetowl.planner.service.Comparison;
 import com.budgetowl.planner.service.ScenarioView;
@@ -83,6 +84,22 @@ public final class PlannerResponses {
         @Override
         public String toString() {
             return "ChangeResponse[id=" + id + "]";
+        }
+    }
+
+    /**
+     * @param targetId the real item the change made or changed; null for the debt plan
+     * @param scenario the scenario now, without the change
+     */
+    public record AppliedResponse(
+            String kind, String targetType, UUID targetId, ScenarioResponse scenario) {
+
+        static AppliedResponse of(ApplyService.Applied applied) {
+            return new AppliedResponse(
+                    applied.kind().name(),
+                    applied.targetType().name(),
+                    applied.targetId(),
+                    ScenarioResponse.of(applied.scenario()));
         }
     }
 
