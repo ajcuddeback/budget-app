@@ -1002,6 +1002,10 @@ answer. Each is the smallest change that fixed it, and each is tested.
   transaction-recorded-by-goal`): pairing a plain deposit would let removing the withdrawal delete
   half of someone's transfer.
 - Existing contributions keep `recordedTransaction` as they had it; nothing is backfilled.
+- Removing a withdrawal whose recorded deposit, or either leg of its recorded transfer, is
+  `RECONCILED` or carries an `external_id` is refused with `409 goal-contribution-transaction-linked`
+  (not the generic `conflict`); nothing is deleted. Delete the transaction from the ledger yourself.
+  Same rule as `TransactionService.deleteRecordedUnlessSettled`.
 
 ## As built (web, #89)
 

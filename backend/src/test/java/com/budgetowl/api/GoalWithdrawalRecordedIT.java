@@ -281,15 +281,51 @@ class GoalWithdrawalRecordedIT extends ImportApiTestBase {
         String path = "/api/goals/" + goal + "/contributions/" + id;
 
         jdbc.update("UPDATE transactions SET status = 'RECONCILED'");
-        assertThat(household.owner().delete(path).status()).isEqualTo(409);
+        ApiResponse reconciled = household.owner().delete(path);
+        assertThat(reconciled.status()).isEqualTo(409);
+        assertThat(reconciled.body()).contains("goal-contribution-transaction-linked");
         jdbc.update("UPDATE transactions SET status = 'CLEARED', external_id = 'bank-line-1'");
-        assertThat(household.owner().delete(path).status()).isEqualTo(409);
+        ApiResponse matched = household.owner().delete(path);
+        assertThat(matched.status()).isEqualTo(409);
+        assertThat(matched.body()).contains("goal-contribution-transaction-linked");
 
         assertThat(transactions()).isEqualTo(1);
         assertThat(contributions()).isEqualTo(2);
+        assertThat(balanceOf(household.owner(), checking)).isEqualTo("200.0000");
         jdbc.update("UPDATE transactions SET external_id = NULL");
         assertThat(household.owner().delete(path).status()).isEqualTo(204);
         assertThat(transactions()).isZero();
+    }
+
+    @Test
+    void removing_a_withdrawal_is_refused_while_the_bank_has_a_say_in_its_transfer() {
+        Household household = seedHousehold();
+        UUID checking = createAccount(household.owner(), "Checking", "1111");
+        UUID savings = createAccount(household.owner(), "Savings", "2222");
+        UUID goal = goalKeptIn(household.owner(), savings);
+        setAside(household.owner(), goal, "300.00", savings);
+        String id = withdraw(household.owner(), goal, "-100.00", checking).stringField("id");
+        String path = "/api/goals/" + goal + "/contributions/" + id;
+
+        jdbc.update(
+                "UPDATE transactions SET status = 'RECONCILED' WHERE amount > 0"
+                        + " AND transfer_group_id IS NOT NULL");
+        ApiResponse reconciled = household.owner().delete(path);
+        assertThat(reconciled.status()).isEqualTo(409);
+        assertThat(reconciled.body()).contains("goal-contribution-transaction-linked");
+        jdbc.update("UPDATE transactions SET status = 'CLEARED'");
+        jdbc.update(
+                "UPDATE transactions SET external_id = 'bank-line-1' WHERE amount < 0"
+                        + " AND transfer_group_id IS NOT NULL");
+        ApiResponse matched = household.owner().delete(path);
+        assertThat(matched.status()).isEqualTo(409);
+        assertThat(matched.body()).contains("goal-contribution-transaction-linked");
+
+        assertThat(contributions()).isEqualTo(2);
+        assertThat(balanceOf(household.owner(), checking)).isEqualTo("200.0000");
+        jdbc.update("UPDATE transactions SET external_id = NULL");
+        assertThat(household.owner().delete(path).status()).isEqualTo(204);
+        assertThat(balanceOf(household.owner(), checking)).isEqualTo("100.0000");
     }
 
     // ------------------------------------------------------------------------------- refusals

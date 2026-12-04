@@ -206,6 +206,16 @@ public enum ErrorCode {
             409,
             "This debt payment's transaction is not the payment's alone"),
 
+    /**
+     * A goal withdrawal's recorded deposit or transfer is reconciled or matched to a statement
+     * line, so removing the contribution would delete the bank's word. Delete the transaction from
+     * the ledger yourself first (#89).
+     */
+    GOAL_CONTRIBUTION_TRANSACTION_LINKED(
+            "goal-contribution-transaction-linked",
+            409,
+            "This contribution's transaction is reconciled or matched to a statement"),
+
     /** Two income sources with the same name, for the reason {@link #BILL_NAME_TAKEN} gives. */
     INCOME_NAME_TAKEN("income-name-taken", 409, "An income source with this name already exists"),
 

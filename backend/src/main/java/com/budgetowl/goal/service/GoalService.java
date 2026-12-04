@@ -35,6 +35,7 @@ import com.budgetowl.household.domain.HouseholdMember;
 import com.budgetowl.household.service.MembershipService;
 import com.budgetowl.income.persistence.IncomeReceiptRepository;
 import com.budgetowl.transaction.domain.Transaction;
+import com.budgetowl.transaction.domain.TransactionStatus;
 import com.budgetowl.transaction.persistence.TransactionAccount;
 import com.budgetowl.transaction.persistence.TransactionRepository;
 import com.budgetowl.transaction.service.PlannedDeposit;
@@ -868,12 +869,26 @@ public class GoalService {
                                 .orElse(null)
                         : null;
         UUID recordedTransfer = recorded == null ? null : recorded.transferGroupId().orElse(null);
+        if (recordedTransfer != null) {
+            // Consistent with deleteRecordedUnlessSettled: a leg the bank has had its say in
+            // (reconciled, or matched to a statement line) is not the goal's to delete.
+            for (Transaction leg :
+                    transactions.findTransferLegs(household.id(), recordedTransfer)) {
+                if (leg.status() == TransactionStatus.RECONCILED || leg.externalId().isPresent()) {
+                    throw new ConflictException(
+                            ErrorCode.GOAL_CONTRIBUTION_TRANSACTION_LINKED,
+                            "this transfer is reconciled or matched to a statement; delete it"
+                                    + " from the ledger yourself");
+                }
+            }
+        }
         contributions.delete(contribution);
         if (recordedTransfer != null) {
             transfers.delete(actorId, recordedTransfer);
         } else if (recorded != null) {
             // A money-in transaction a withdrawal recorded (#89): the same movement, so it goes.
-            ledger.deleteRecordedUnlessSettled(household.id(), recorded.id(), ErrorCode.CONFLICT);
+            ledger.deleteRecordedUnlessSettled(
+                    household.id(), recorded.id(), ErrorCode.GOAL_CONTRIBUTION_TRANSACTION_LINKED);
         }
         log.info(
                 "goal contribution removed householdId={} goalId={} contributionId={}"
