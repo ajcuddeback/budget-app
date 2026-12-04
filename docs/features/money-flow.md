@@ -538,6 +538,8 @@ with the same amount and a date within 3 days. **It never merges on its own:** e
 shown as a question — *"Looks like the $120.00 payment to AMEX you recorded on Nov 3. Same one?"* —
 with **Same** (one record: the bank's date and payee text fill in, the links stay) and **Different,
 keep both** (for a payment that really was made twice). Rows with no likely match import as new.
+Built in 0.6.0 as **Same one / New one / Skip**, with card payments in statements attributed to a
+card: `file-import.md`, rule 13 (#57, #65).
 
 ## What each screen says about the others
 

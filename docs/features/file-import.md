@@ -611,6 +611,96 @@ ADR-0033 never required a shared date. Rejected: writing one date to both legs, 
 the ledger disagree with the bank statement the row came from. (Decided 2026-11-25. The owner
 accepted the doc's recommendations, and this is the secure, truthful default.)
 
+### 13. Same one or a new one, and card payments (#57, #65, 0.6.0)
+
+Two questions the review now asks, per row, never answered silently (ADR-0059). They replace the
+tier-2 checkbox (rule 9) and lift rule 10's "never creates a transfer" for card payments only.
+
+#### #57: "Same one?" for a likely match
+
+- A **likely match** is tier 2 as today: same account, same amount, a date within 3 days, matched
+  one to one, closest date first. Each one is asked: *"Looks like the $120.00 to AMEX you recorded
+  on Nov 3. Same one?"* with three answers:
+  - **Same one**: nothing new is written. The recorded row **adopts** the bank's line: it takes the
+    bank's `external_id` (so the next import of that statement treats it as a tier-1 duplicate),
+    becomes `CLEARED`, takes the bank's **date** and, only when it has no payee, the bank's **payee
+    text**. Its category, note, envelope, bill, debt-payment, goal and card links all stay. The date
+    is **kept** when the row is a transfer leg, a paid or part-paid card item, or a card payment
+    allocated to items (moving it would break what those rules protect); the response says so.
+  - **New one**: imported as a new row, as an included tier-2 row is today.
+  - **Skip**: not imported (today's default).
+- An unanswered likely match is **skipped**, exactly as today, so an older client that knows only
+  `suspectedDuplicates`/`overrides` keeps working: `INCLUDE` means **New one** for every row.
+- The transaction a row may adopt is **re-derived on commit** from the server's own match; the
+  client sends only the row number and the answer, never a transaction id. A row whose match has
+  changed since the preview is refused by the digest (`409 import-preview-stale`).
+- **Undo** of the import restores each adopted row exactly: its previous date, payee, status and no
+  `external_id`. Nothing else about it changes.
+
+#### #65: card payments in a statement
+
+- A **card payment** row is an outgoing row in a **non-card** account whose payee or note text
+  names a card. It is recognised, in this order:
+  1. a **card payment rule** the household saved (below) matching the row's payee text;
+  2. the text contains an open card's **last four** digits (`accounts.last_four`), as a whole word;
+  3. the text contains a known card-payment phrase (`EPAYMENT`, `AUTOPAY`, `CARD PMT`, `CRCARDPMT`,
+     `PAYMENT THANK YOU`, `CREDIT CARD`, and an issuer word: `AMEX`, `AMERICAN EXPRESS`, `CHASE`,
+     `CITI`, `DISCOVER`, `CAPITAL ONE`, `BARCLAYCARD`, `SYNCHRONY`, `WELLS FARGO CARD`, `US BANK`)
+     **and** the household has an open card in the row's currency. An issuer word that also
+     appears in exactly one open card's **name** suggests that card.
+- The review shows each one as *"Card payment, $300.00 on Nov 3: which card?"*:
+  - **One card** when rule 1 or 2 gives one, or rule 3's issuer word names exactly one card. It is
+    shown **pre-selected**, never applied unseen; the person can change it.
+  - **Choose** otherwise: the household's open cards in the row's currency, **Split across cards**,
+    and **Not a card payment** (import as an ordinary row, as today).
+  - **Split across cards**: an amount per card (2–5 cards) that must add up to the row exactly.
+- **Already on the card's own statement:** when the chosen card already has an incoming row of
+  the same amount within 3 days that is not a transfer leg (the card's statement was imported
+  first, or the payment was typed), the two are **paired** into one transfer (rule 12's pairing)
+  instead of writing a new card row. A split never pairs.
+- Otherwise committing writes what **Pay a card** writes (`money-flow.md`, "Pay a card"): one
+  transfer per card from the statement's account, paying that card's unpaid items oldest first,
+  with the same effects on a manual debt and the card's bill. A split shares a
+  `card_payment_groups` row, which stores the bank line's `external_id`, so re-importing the
+  statement finds it (tier 1 checks groups as well as rows).
+- **The card's own statement:** an incoming row on a card that matches an outgoing row of the
+  same amount within 3 days in another account (not a leg) is offered as **"Payment from <account>
+  on Nov 3: same payment?"** and paired on **Yes**. Without a match it imports as today.
+- **Remembered:** choosing a card for a row saves a **card payment rule**: the row's payee text
+  with digit runs of 5 or more and punctuation removed, upper-cased, mapped to that card. A rule is
+  only ever a pre-selection. Rules are listed and removable on the card's page. A split or **Not a
+  card payment** saves nothing.
+- Undo of the import deletes the transfers it wrote (as Pay a card's undo, with its effects) and
+  splits the pairs it made back into rows; pairs and adoptions are recorded per batch so undo knows.
+
+#### Request (commit), only grows
+
+`answers: [{row, sameOne: "SAME" | "NEW" | "SKIP"}]` and `cardPayments: [{row, kind: "CARD" |
+"SPLIT" | "NOT_CARD" | "PAIR", cardAccountId?, parts?: [{cardAccountId, amount}]}]`. Every row
+named must be one the preview offered that question for; an id must be one of the cards the
+preview listed for that row, resolved through the household. Preview rows add `likelyMatch`
+(`transactionId`, `date`, `payeeName`, `amount`, `adoptable: {date: boolean}`) and `cardPayment`
+(`suggested: accountId | null`, `why: RULE | LAST_FOUR | ISSUER`, `cards: [...]`, `pairWith:
+{transactionId, date} | null`).
+
+#### Data (`V52`, additive)
+
+- `import_card_rules`: `id`, `household_id`, `pattern text` (≤ 200), `card_account_id`, `created_at`;
+  unique `(household_id, pattern)`; composite foreign keys; a cap of 500 per household.
+- `import_adoptions`: `batch_id`, `transaction_id`, `previous_date`, `previous_payee_id`,
+  `previous_status`, household-scoped; undo reads it.
+- `import_pairs`: `batch_id`, `transfer_group_id`, household-scoped; undo splits them.
+- `card_payment_groups.external_id` (nullable, unique per household and account) and
+  `import_batch_id` on the transfers an import writes.
+
+#### Security
+
+- Every id resolves through the household; a `VIEWER` is refused before parsing (as today).
+- The adopted row and every card are locked (cards in id order, then rows in id order) inside the
+  commit transaction; pairing keeps rule 12's guards (envelope, bill, versions).
+- No new data leaves the parser: last-four matching uses `accounts.last_four`, which is already
+  stored; rules store normalised payee text, which is already stored as payees.
+
 ## Data model
 
 Migration `V<next>__file_import.sql`. The number is whatever is free when this is implemented:
