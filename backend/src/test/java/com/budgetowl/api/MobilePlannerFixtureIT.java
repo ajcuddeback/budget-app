@@ -159,7 +159,8 @@ class MobilePlannerFixtureIT extends ApiTestBase {
         readScenario(record, owner, scenario);
         record.send(owner, "GET", "/api/scenarios/" + scenario + "/comparison?month=2026-10", null);
 
-        // The real items a change is about, as an edit's sheet and the apply confirmation read them.
+        // The real items a change is about, as an edit's sheet and the apply confirmation read
+        // them.
         record.send(owner, "GET", "/api/income/" + salary + "?period=2026-09", null);
         record.send(owner, "GET", "/api/bills/" + rent + "?period=2026-09", null);
         record.send(owner, "GET", "/api/envelopes/" + groceries, null);
@@ -191,7 +192,8 @@ class MobilePlannerFixtureIT extends ApiTestBase {
                 "{\"targetVersion\":%d,\"today\":\"2026-08-20\"}".formatted(version + 1));
 
         // What the phone's list and scenario screens write, last: nothing is read after them.
-        // A name taken, and a rename carrying the version the phone read (nothing has changed since).
+        // A name taken, and a rename carrying the version the phone read (nothing has changed
+        // since).
         record.send(owner, "POST", "/api/scenarios", "{\"name\":\"Raise in October\"}");
         long scenarioVersion =
                 ok(admin.get("/api/scenarios/" + scenario), 200).numberField("version");
