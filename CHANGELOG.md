@@ -11,6 +11,10 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+### Fixed
+
+- The phone app's release build fetches its build tools through the same Maven Central mirror as CI, so a busy Maven Central no longer stops the APK being attached to a Release. Nothing changes in the app.
+
 ## [0.6.0] - 2026-12-04
 
 ### What's new

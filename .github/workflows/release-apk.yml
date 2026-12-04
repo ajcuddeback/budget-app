@@ -163,6 +163,13 @@ jobs:
           java-version: ${{ env.JAVA_VERSION }}
           distribution: temurin
 
+      # Central rate-limits shared runners (429), which failed the 0.6.0 APK build. Ask Google's
+      # Central mirror first, as ci.yml does; Gradle falls back to Central. The mirror is a cache,
+      # not a trust anchor: verification-metadata.xml still checks every artifact's SHA-256
+      # before anything runs beside the key (ADR-0048). No Gradle cache here, deliberately.
+      - name: Use the Maven Central mirror
+        run: tools/ci/use-central-mirror.sh
+
       - name: Install Flutter
         # As in ci.yml: Flutter's own release archive, checked against the pinned hash.
         run: |
@@ -217,7 +224,11 @@ jobs:
           # mobile/android/gradle/verification-metadata.xml (strict, Gradle's default once the
           # file exists): nothing whose bytes changed runs beside the key (ADR-0048).
           # No Gradle daemon outlives this step holding the passwords in its environment.
-          GRADLE_OPTS: -Dorg.gradle.daemon=false
+          # Retry a failed download with backoff (Gradle's default is three tries 125 ms apart).
+          GRADLE_OPTS: >-
+            -Dorg.gradle.daemon=false
+            -Dorg.gradle.internal.repository.max.retries=8
+            -Dorg.gradle.internal.repository.initial.backoff=2000
         run: flutter build apk --release --no-pub
 
       - name: Delete the keystore

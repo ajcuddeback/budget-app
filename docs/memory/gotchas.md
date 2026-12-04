@@ -1618,3 +1618,5 @@ _Added 2026-11-30 — the fixture recorders that broke CI the day after they wer
   `--strict-checksums` only catches corruption: the `.sha1` comes from the same host, so for the
   backend the mirror is a trusted party, as Central was. Accepted for CI only. Release builds and
   the owner's server (`MAVEN_MIRROR_URL` unset) still fetch from Central.
+
+- **Every workflow that runs Gradle or Maven needs `tools/ci/use-central-mirror.sh`, the release APK build included.** The 0.6.0 APK build failed on a Maven Central 429 because only `ci.yml` had the mirror. A workflow dispatched on a tag runs the workflow file *at that tag*, so a fix to the workflow cannot rescue a release already tagged: re-run its failed job, or ship the next patch.
