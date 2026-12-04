@@ -49,6 +49,16 @@ export function addAmounts(amounts: readonly string[]): string | null {
 }
 
 /**
+ * `later − earlier`, exactly, at the server's scale: how far a figure moved. Display arithmetic on
+ * two figures the server computed (ADR-0022); `null` when either is not an amount.
+ */
+export function subtractAmounts(later: string, earlier: string): string | null {
+  const a = toMinorUnits(later);
+  const b = toMinorUnits(earlier);
+  return a === null || b === null ? null : fromMinorUnits(a - b);
+}
+
+/**
  * Whether two amounts are the same figure, whatever their scale: `-400` and `-400.0000` are the
  * same money and a form that reports one as a change to the other would patch for no reason.
  */

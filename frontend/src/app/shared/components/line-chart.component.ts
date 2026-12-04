@@ -15,6 +15,12 @@ export interface ChartPoint {
    * day across the span instead of by month, so a daily series is drawn as it was recorded.
    */
   readonly day?: string;
+  /**
+   * The instant itself (ISO 8601), for a series with several points a day. When a point has one
+   * and the chart is placed by day, the point sits at that moment of the day instead of at its
+   * midnight, so a week of price readings is a week-long line and not a column of stacked points.
+   */
+  readonly at?: string;
   readonly label: string;
   /** A decimal string, as the API sent it. Never parsed into a figure — see the class notes. */
   readonly amount: string;
@@ -799,7 +805,7 @@ export class LineChartComponent {
       lines.every((line) => line.points.every((point) => dayOrdinal(point.day) !== null));
     for (const line of lines) {
       for (const point of line.points) {
-        const ordinal = day ? dayOrdinal(point.day) : monthOrdinal(point.month);
+        const ordinal = day ? pointOrdinal(point) : monthOrdinal(point.month);
         if (ordinal === null) {
           continue;
         }
@@ -986,7 +992,7 @@ export class LineChartComponent {
     const drawn: string[] = [];
     points.forEach((point) => {
       const y = yOf(point.amount);
-      const ordinal = span.day ? dayOrdinal(point.day) : monthOrdinal(point.month);
+      const ordinal = span.day ? pointOrdinal(point) : monthOrdinal(point.month);
       if (y === null || ordinal === null) {
         return;
       }
@@ -1033,6 +1039,16 @@ function dayOrdinal(day: string | undefined): number | null {
   }
   const [year, month, date] = day.split('-').map(Number);
   return Math.round(Date.UTC(year, month - 1, date) / 86_400_000);
+}
+
+/** A point's place on a day axis: its instant, in fractional days, when it has one. */
+function pointOrdinal(point: ChartPoint): number | null {
+  const whole = dayOrdinal(point.day);
+  if (whole === null || point.at === undefined) {
+    return whole;
+  }
+  const instant = Date.parse(point.at);
+  return Number.isNaN(instant) ? whole : instant / 86_400_000;
 }
 
 /** A marker's place on whichever axis the chart uses: its day if it has one, else its month's first. */

@@ -19,6 +19,7 @@ import {
 import { DebtsService } from '../../debt/data/debts.service';
 import { Asset } from '../data/asset.models';
 import { AssetsService } from '../data/assets.service';
+import { MetalHistoryService } from '../data/metal-history.service';
 import { AssetsPage } from './assets.page';
 
 export const HOME: Asset = {
@@ -71,6 +72,8 @@ export const COINS: Asset = {
   equityReason: 'no-debt',
 };
 
+const EMPTY_HISTORY = { resolution: 'daily', livePrices: true, currency: 'USD', series: [] };
+
 describe('AssetsPage', () => {
   const assetsService = {
     list: vi.fn(),
@@ -80,11 +83,17 @@ describe('AssetsPage', () => {
     metalPrices: vi.fn(),
   };
   const debtsService = { list: vi.fn() };
+  const historyService = { history: vi.fn() };
 
   async function render(
-    options: { assets?: readonly Asset[]; role?: HouseholdRole; live?: boolean } = {},
+    options: {
+      assets?: readonly Asset[];
+      role?: HouseholdRole;
+      live?: boolean;
+      history?: unknown;
+    } = {},
   ): Promise<ComponentFixture<AssetsPage>> {
-    for (const fn of [...Object.values(assetsService), debtsService.list]) {
+    for (const fn of [...Object.values(assetsService), debtsService.list, historyService.history]) {
       fn.mockReset();
     }
     const assets = options.assets ?? [HOME, COINS];
@@ -93,6 +102,11 @@ describe('AssetsPage', () => {
     );
     assetsService.metalPrices.mockReturnValue(
       of({ enabled: options.live ?? true, source: 'api.gold-api.com', prices: [] }),
+    );
+    historyService.history.mockReturnValue(
+      options.history instanceof Error
+        ? throwError(() => options.history)
+        : of(options.history ?? EMPTY_HISTORY),
     );
     debtsService.list.mockReturnValue(
       of({
@@ -120,6 +134,7 @@ describe('AssetsPage', () => {
         },
         { provide: AssetsService, useValue: assetsService },
         { provide: DebtsService, useValue: debtsService },
+        { provide: MetalHistoryService, useValue: historyService },
       ],
     });
     await TestBed.inject(I18nService).use('en-US');
@@ -195,7 +210,64 @@ describe('AssetsPage', () => {
     const fixture = await render({ role: 'VIEWER' });
 
     expect(text(fixture)).toContain('$410,000.00');
-    expect(root(fixture).querySelectorAll('button')).toHaveLength(0);
+    // The range switch is a reading control, not a write: every other button is.
+    const writes = [...root(fixture).querySelectorAll('button')].filter(
+      (button) => !button.closest('.ranges'),
+    );
+    expect(writes).toHaveLength(0);
+  });
+
+  describe('metals over time', () => {
+    const HISTORY = {
+      resolution: 'daily',
+      livePrices: true,
+      currency: 'USD',
+      series: [
+        {
+          metal: 'GOLD',
+          points: [
+            { at: '2026-11-03T20:00:00Z', value: '4200.00' },
+            { at: '2026-12-03T20:00:00Z', value: '4292.17' },
+          ],
+        },
+      ],
+    };
+
+    it('asks for a month first, shows the chart under the holdings, and re-asks on a new range', async () => {
+      const fixture = await render({ assets: [HOME, COINS], history: HISTORY });
+
+      expect(historyService.history).toHaveBeenLastCalledWith('1m');
+      expect(text(fixture)).toContain('Metals over time');
+      expect(text(fixture)).toContain('+$92.17');
+
+      buttonNamed(root(fixture), '1 year').click();
+      await settle(fixture);
+      expect(historyService.history).toHaveBeenLastCalledWith('1y');
+    });
+
+    it('asks nothing and shows nothing when no metal is held', async () => {
+      const fixture = await render({ assets: [HOME] });
+
+      expect(historyService.history).not.toHaveBeenCalled();
+      expect(text(fixture)).not.toContain('Metals over time');
+    });
+
+    it('hides the chart, without an error, on a server a release behind', async () => {
+      const fixture = await render({ assets: [COINS], history: apiError(404, 'not-found') });
+
+      expect(text(fixture)).not.toContain('Metals over time');
+      expect(root(fixture).querySelector('[role="alert"]')).toBeNull();
+    });
+
+    it('links each metal holding to its Bought and Sold entries, for a viewer too', async () => {
+      const fixture = await render({ assets: [HOME, COINS], role: 'VIEWER' });
+
+      const links = [...root(fixture).querySelectorAll('a')].filter((a) =>
+        a.textContent?.includes('Bought and sold'),
+      );
+      expect(links).toHaveLength(1);
+      expect(links[0].getAttribute('href')).toBe('/assets/ast-0002/entries');
+    });
   });
 
   it('explains assets when there are none', async () => {

@@ -124,7 +124,7 @@ debt balances have no stored history, so the trend is of assets, and says so.
 
 ## Value history (#80, 0.6.0)
 
-**Status:** the server is built (this section); the web chart, the phone chart and the user guide
+**Status:** the server and the web are built (this section); the phone chart and the user guide
 are the next slices of #80. The owner's decisions are on issue #80 (3 Dec 2026) and are final.
 
 ### What it is
@@ -327,7 +327,25 @@ may rely on these routes only once the server has them. `deploy/upgrade.sh` back
   metal; a client can add the series).
 - The net worth history and the assets trend still value a metal at its **current** quantity, as
   before; teaching them the entries is its own piece of work.
-- The web chart, the phone chart and the user guide.
+- The phone chart and the user guide.
+
+### As built (web, #80)
+
+- **Metals over time** card at the foot of `/assets`, shown only when a metal is held (`app-metal-history`,
+  `MetalHistoryService`). One `app-line-chart` line per series, fitted scale, told apart by weight and dash as
+  well as colour. Range switch 1 week to All (default 1 month). Beneath: the resolution and currency in one
+  muted line, a one-line note when `livePrices` is false, and a table of each metal's value now and change over
+  the range, with a total. The change is last point less first, and the total is the sum of the changes
+  (display arithmetic on the server's strings). A metal with no stored price reads *No price yet*; no series at
+  all reads *No price history yet*; a failed read shows the error with Try again; a 404 hides the card.
+- **`/assets/:id/entries`**, linked as *Bought and sold* from each metal row (readable by a `VIEWER`, who
+  sees no form and no Delete). Shows the holding now, the entries newest first, and an add form (Bought/Sold,
+  date up to tomorrow, weight above zero). After an add the page states the holding from the response's
+  `holdingQuantity`; after a delete it re-reads. `400 metal-quantity-negative` is worded with its `date`
+  (`error.metal-quantity-negative`), `409 asset-limit-reached` has its own line.
+- `ChartPoint` gained an optional `at` (instant): with it, readings are placed at their time of day, so a
+  week of readings is a line and not a column per day. Existing charts are unchanged.
+- The older edit dialog is untouched. Entries are never edited, only deleted and re-entered.
 
 ## Data model
 

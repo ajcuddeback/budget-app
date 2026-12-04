@@ -27,6 +27,7 @@ export function errorMessage(i18n: I18nService, error: ApiError): string {
     maximumBytes: numberParam(error, 'maximumBytes'),
     envelope: stringParam(error, 'envelope'),
     month: i18n.formatMonth(stringParam(error, 'period')),
+    date: i18n.formatDate(stringParam(error, 'date')),
     minutes: i18n.duration(error.retryAfterSeconds ?? numberParam(error, 'retryAfterSeconds')),
   });
 }

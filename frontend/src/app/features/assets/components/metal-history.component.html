@@ -1,0 +1,84 @@
+<section class="card" aria-labelledby="metal-history-heading">
+  <h2 class="card-title" id="metal-history-heading">{{ 'assets.history.heading' | t }}</h2>
+  <div class="cluster ranges" role="group" [attr.aria-label]="'assets.history.range.label' | t">
+    @for (option of ranges; track option) {
+      <button
+        type="button"
+        class="btn btn-small"
+        [class.btn-primary]="option === range()"
+        [class.btn-secondary]="option !== range()"
+        [attr.aria-pressed]="option === range()"
+        (click)="rangeChange.emit(option)"
+      >
+        {{ rangeKey[option] | t }}
+      </button>
+    }
+  </div>
+
+  @if (failure(); as problem) {
+    <app-error-alert [error]="problem" />
+    <div>
+      <button type="button" class="btn btn-secondary" (click)="retry.emit()">
+        {{ 'common.retry' | t }}
+      </button>
+    </div>
+  } @else if (history(); as h) {
+    @if (lines().length === 0) {
+      <p class="card-note">{{ 'assets.history.empty' | t }}</p>
+    } @else {
+      <app-line-chart
+        [series]="lines()"
+        [label]="'assets.history.heading' | t"
+        chartId="metal-history"
+        scale="fit"
+        [yFormat]="yFormat"
+      />
+      <p class="card-note" data-testid="metal-history-meta">
+        {{ resolutionKey()! | t }} · {{ 'assets.history.currency' | t: { currency: h.currency } }}
+      </p>
+      @if (!h.livePrices) {
+        <p class="card-note">{{ 'assets.history.liveOff' | t }}</p>
+      }
+      <table class="history-table">
+        <caption class="visually-hidden">
+          {{
+            'assets.history.heading' | t
+          }}
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">{{ 'assets.field.metal' | t }}</th>
+            <th scope="col" class="num">{{ 'assets.history.now' | t }}</th>
+            <th scope="col" class="num">{{ 'assets.history.change' | t }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of figures().rows; track row.metal) {
+            <tr>
+              <th scope="row">{{ metalKey[row.metal] | t }}</th>
+              @if (row.now !== null) {
+                <td class="num">{{ money(row.now) }}</td>
+              } @else {
+                <td class="num muted">{{ 'assets.history.noPrice' | t }}</td>
+              }
+              <td class="num">{{ row.change === null ? '—' : move(row.change) }}</td>
+            </tr>
+          }
+        </tbody>
+        @if (figures().rows.length > 1) {
+          <tfoot>
+            <tr>
+              <th scope="row">{{ 'assets.history.total' | t }}</th>
+              <td class="num">{{ money(figures().total.now) }}</td>
+              <td class="num">
+                {{ figures().total.change === null ? '—' : move(figures().total.change) }}
+              </td>
+            </tr>
+          </tfoot>
+        }
+      </table>
+    }
+  } @else {
+    <p role="status">{{ 'common.loading' | t }}</p>
+  }
+</section>
