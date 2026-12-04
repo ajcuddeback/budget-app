@@ -123,7 +123,7 @@ test.describe('a debt’s planned extras, as an owner', () => {
       .click();
     await expect(dialog(page)).toContainText('Change a planned extra payment');
     await expect(dialog(page).getByLabel('Which month')).toBeDisabled();
-    await expect(dialog(page)).toContainText('it stays on its month and its debt');
+    await expect(dialog(page)).toContainText('its month and debt are fixed');
     await expect(dialog(page)).toContainText('$200.00 is already paid toward this');
 
     await dialog(page).getByLabel('Amount').fill('100');
@@ -189,7 +189,7 @@ test.describe('logging a payment and Pay extra', () => {
     await expect(dialog(page)).toContainText('Log a payment to Visa');
     const link = dialog(page).getByLabel("Counts toward August 2026's planned extra");
     await expect(link).not.toBeChecked();
-    await expect(dialog(page)).toContainText('$300.00 of the $500.00 planned is still unpaid');
+    await expect(dialog(page)).toContainText('$300.00 of the $500.00 planned is unpaid');
     await expect(dialog(page).getByLabel('How much of this payment counts toward it')).toHaveCount(0);
 
     await ui.shot('planned-extras-log-payment');

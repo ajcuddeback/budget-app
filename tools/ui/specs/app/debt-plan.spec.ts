@@ -78,7 +78,7 @@ test.describe('the debt plan, as an owner', () => {
     );
     await expect(card.locator('polyline.is-baseline')).toHaveCount(1);
     await expect(card).toContainText(
-      '18 months sooner and $2,769.40 less interest than with no extra, where freed minimums still roll.',
+      '18 months sooner and $2,769.40 less interest than with no extra.',
     );
 
     // The counted-once rule, which is the whole reason a minimum is not asked for twice.
@@ -262,7 +262,7 @@ test.describe('one debt, as an owner', () => {
 
     await expect(page.getByText('to the loan')).toBeVisible();
     await expect(page.getByText('What is the rest?')).toHaveCount(0);
-    await expect(page.getByText('Formula gives')).toBeVisible();
+    await expect(page.getByText(/^Formula: /)).toBeVisible();
 
     await ui.shot('debt-detail-split-answered');
     expect(await ui.a11y('the bill split, answered')).toBe(0);
@@ -371,7 +371,7 @@ test.describe('one debt, as an owner', () => {
     await expect(sheet).toContainText(
       '$0.00 interest · $445.00 principal · balance after $5,735.00',
     );
-    await expect(sheet).toContainText("August 2026's interest was charged on an earlier payment");
+    await expect(sheet).toContainText("August 2026's was charged on an earlier payment");
 
     // One tap for fifty more asks again, immediately: still no interest, and all of it principal.
     await sheet.getByRole('button', { name: /\$495\.00/ }).click();
@@ -759,7 +759,7 @@ test.describe('Balance to zero, with what actually happened (#73)', () => {
     await page.goto('/debt-plan');
 
     const card = chartCard(page);
-    await expect(card).toContainText('Your progress line appears once the plan has some history');
+    await expect(card).toContainText('The progress line appears once the plan has history');
     await expect(card.locator('.chart-legend')).not.toContainText('Actual');
     await expect(card.locator('polyline')).not.toHaveCount(0);
     await expect(page.getByRole('alert')).toHaveCount(0);
