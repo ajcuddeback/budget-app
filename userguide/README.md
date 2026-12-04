@@ -56,6 +56,7 @@ account to seeing your first month's budget.
 | [Save towards a goal](features/save-towards-a-goal.md)                          | Add a goal, set money aside or take it out, and why your savings account and the goal can differ                 |
 | [Change what you set aside each month](features/change-what-you-set-aside.md)   | Put more or less towards a goal from this month or next, and what that does to what's left                       |
 | [Track what you own](features/track-what-you-own.md)                            | Add your home, car, gold or silver at a value, link it to its loan, and see your equity                          |
+| [See your metals over time, and record what you bought and sold](features/see-your-metals-over-time.md) | A chart for each metal you hold, and dated Bought and Sold entries so the charts follow what you really held |
 | [See your net worth](features/see-your-net-worth.md)                            | What you own minus what you owe, each thing counted once, and how it has changed over time                       |
 | [Turn on live metal prices](features/turn-on-live-metal-prices.md)              | For whoever runs the server: let it look up gold and silver prices, and exactly what that sends where            |
 | [Do your weekly check-in](features/do-your-weekly-check-in.md)                  | Four short steps on a Sunday: what's new, what needs a category, which bills cleared, and what next week can hold |

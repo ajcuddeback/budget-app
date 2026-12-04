@@ -137,6 +137,7 @@ Every value you recorded for it goes too. A loan it secured stays in your debt p
 
 ## Related
 
+- [See your metals over time, and record what you bought and sold](see-your-metals-over-time.md)
 - [See your net worth](see-your-net-worth.md)
 - [Add a debt](add-a-debt.md)
 - [Turn on live metal prices](turn-on-live-metal-prices.md)

@@ -3009,6 +3009,105 @@
     "viewport": "1280x720"
   },
   {
+    "name": "see-your-metals-over-time--entries",
+    "file": "userguide/images/see-your-metals-over-time--entries.png",
+    "guide": "see-your-metals-over-time",
+    "caption": "The Bought and sold page for the gold sovereigns: 79.88 g held, a form to add an entry, and the list of entries, a sale of 3 g and a purchase of 82.88 g.",
+    "capturedAt": "2026-12-04",
+    "commit": "a0e43f2",
+    "viewport": "1280x900"
+  },
+  {
+    "name": "see-your-metals-over-time--entries-added",
+    "file": "userguide/images/see-your-metals-over-time--entries-added.png",
+    "guide": "see-your-metals-over-time",
+    "caption": "The confirmation \"Added. You now hold 84.88 g.\" with the new entry at the top of the list.",
+    "capturedAt": "2026-12-04",
+    "commit": "a0e43f2",
+    "viewport": "1280x900"
+  },
+  {
+    "name": "see-your-metals-over-time--entries-delete",
+    "file": "userguide/images/see-your-metals-over-time--entries-delete.png",
+    "guide": "see-your-metals-over-time",
+    "caption": "The Delete this entry window asking you to confirm.",
+    "capturedAt": "2026-12-04",
+    "commit": "a0e43f2",
+    "viewport": "1280x900"
+  },
+  {
+    "name": "see-your-metals-over-time--entries-form",
+    "file": "userguide/images/see-your-metals-over-time--entries-form.png",
+    "guide": "see-your-metals-over-time",
+    "caption": "The Add an entry form with Bought chosen and a weight of 5 g typed in.",
+    "capturedAt": "2026-12-04",
+    "commit": "a0e43f2",
+    "viewport": "1280x900"
+  },
+  {
+    "name": "see-your-metals-over-time--entries-link",
+    "file": "userguide/images/see-your-metals-over-time--entries-link.png",
+    "guide": "see-your-metals-over-time",
+    "caption": "The Bought and sold link under the gold sovereigns.",
+    "capturedAt": "2026-12-04",
+    "commit": "a0e43f2",
+    "viewport": "1280x900"
+  },
+  {
+    "name": "see-your-metals-over-time--entries-refused",
+    "file": "userguide/images/see-your-metals-over-time--entries-refused.png",
+    "guide": "see-your-metals-over-time",
+    "caption": "The message after a sale that is too large: you would hold less than zero on a date, which it names.",
+    "capturedAt": "2026-12-04",
+    "commit": "a0e43f2",
+    "viewport": "1280x900"
+  },
+  {
+    "name": "see-your-metals-over-time--entries-single",
+    "file": "userguide/images/see-your-metals-over-time--entries-single.png",
+    "guide": "see-your-metals-over-time",
+    "caption": "The Entries list for the silver bars: a single Bought entry.",
+    "capturedAt": "2026-12-04",
+    "commit": "a0e43f2",
+    "viewport": "1280x900"
+  },
+  {
+    "name": "see-your-metals-over-time--history",
+    "file": "userguide/images/see-your-metals-over-time--history.png",
+    "guide": "see-your-metals-over-time",
+    "caption": "The Metals over time card on the Assets page: a range switch, one chart each for gold and silver with what each is worth now, and a table of the metals and a total.",
+    "capturedAt": "2026-12-04",
+    "commit": "a0e43f2",
+    "viewport": "1280x900"
+  },
+  {
+    "name": "see-your-metals-over-time--live-off",
+    "file": "userguide/images/see-your-metals-over-time--live-off.png",
+    "guide": "see-your-metals-over-time",
+    "caption": "The note under the charts saying live prices are off, so the charts use the daily prices stored.",
+    "capturedAt": "2026-12-04",
+    "commit": "a0e43f2",
+    "viewport": "1280x900"
+  },
+  {
+    "name": "see-your-metals-over-time--range",
+    "file": "userguide/images/see-your-metals-over-time--range.png",
+    "guide": "see-your-metals-over-time",
+    "caption": "The range switch with 1 year chosen.",
+    "capturedAt": "2026-12-04",
+    "commit": "a0e43f2",
+    "viewport": "1280x900"
+  },
+  {
+    "name": "see-your-metals-over-time--table",
+    "file": "userguide/images/see-your-metals-over-time--table.png",
+    "guide": "see-your-metals-over-time",
+    "caption": "The table under the charts: each metal, what it is worth now, and the change over the range, with a total.",
+    "capturedAt": "2026-12-04",
+    "commit": "a0e43f2",
+    "viewport": "1280x900"
+  },
+  {
     "name": "see-your-net-worth--below-zero",
     "file": "userguide/images/see-your-net-worth--below-zero.png",
     "guide": "see-your-net-worth",
