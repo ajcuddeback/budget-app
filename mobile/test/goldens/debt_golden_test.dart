@@ -163,7 +163,7 @@ final List<Scenario> scenarios = [
   Scenario('debt-detail-help-open', bothThemes, (tester, v) async {
     final phone = await detailPhone(tester, v);
     await tapText(tester, 'Terms');
-    await tester.tap(find.text('ⓘ').first);
+    await tester.tap(find.byIcon(Icons.info_outline).first);
     await tester.pumpAndSettle();
     return phone;
   }),

@@ -42,10 +42,7 @@ class _HelpToggleState extends State<HelpToggle> {
               constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
               child: Center(
                 widthFactor: 1,
-                child: Text(
-                  'ⓘ',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(color: c.accentText),
-                ),
+                child: Icon(Icons.info_outline, color: c.accentText),
               ),
             ),
           ),

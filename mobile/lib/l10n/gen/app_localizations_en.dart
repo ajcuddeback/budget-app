@@ -2119,7 +2119,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cardPay_fromHint =>
-      'The money leaves this account and arrives on each card, as one transfer a card. It isn\'t spending.';
+      'The money leaves this account and reaches each card as one transfer. Not spending.';
 
   @override
   String get cardPay_minimum => 'Minimum';
@@ -2496,8 +2496,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String checkIn_choice_debtCarriesInterest(String interest) {
-    return 'First payment this month: carries $interest interest. Later ones come off the balance.';
+  String checkIn_choice_debtCarriesInterest(String debt, String interest) {
+    return '$debt\'s first payment this month: $interest interest. Later ones come off the balance.';
   }
 
   @override
@@ -3382,7 +3382,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get debt_balances_lede =>
-      'The balances this debt\'s history is built from. An old statement extends the history back without changing today\'s balance or the plan.';
+      'The balances this debt\'s history is built from. An old statement extends it back.';
 
   @override
   String get debt_balances_loadFailed => 'The kept balances could not be loaded.';
@@ -3400,7 +3400,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String debt_balances_removeBody(String amount, String date) {
-    return 'The balance of $amount on $date will be taken out of this debt\'s history. Today\'s balance and the plan do not change.';
+    return 'The balance of $amount on $date leaves this history. Today\'s balance is unchanged.';
   }
 
   @override
@@ -4087,8 +4087,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get debt_history_noHistory =>
-      'Your progress line appears once the plan has some history. Until then the chart shows where each order is heading.';
+  String get debt_history_noHistory => 'The progress line appears once the plan has history.';
 
   @override
   String get debt_history_orderChanged => 'Your own order changed';
@@ -4261,7 +4260,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String debt_oldStatement_lede(String name) {
-    return 'What $name owed on an earlier date, from a statement you have. It extends the history; it never changes today\'s balance.';
+    return 'What $name owed on an earlier date. It extends the history, not today\'s balance.';
   }
 
   @override
@@ -4292,8 +4291,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String debt_origination_differs(String formula, String minimum) {
-    return 'Formula gives $formula; your minimum, $minimum, is what the plan uses.';
+  String debt_origination_differs(
+    String formula,
+    String original,
+    String term,
+    String rate,
+    String minimum,
+  ) {
+    return 'Formula: $formula for $original, $term months at $rate%. Plan uses your $minimum.';
   }
 
   @override
@@ -4364,7 +4369,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String debt_payment_countsTowardHint(String remaining, String amount) {
-    return '$remaining of the $amount planned is still unpaid. Counting this payment toward it keeps the plan from counting the same money twice.';
+    return '$remaining of the $amount planned is unpaid. Counting this keeps it from counting twice.';
   }
 
   @override
@@ -4372,7 +4377,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get debt_payment_extraPartHint =>
-      'Filled in with what is left of the planned extra, up to the payment. Change it if only part of this payment is the planned money.';
+      'Prefilled with what\'s left of the planned extra. Lower it if only part is planned money.';
 
   @override
   String get debt_payment_lede =>
@@ -5295,7 +5300,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get error_card_has_debt =>
-      'This card\'s balance is already tracked by a debt in your plan, and a second one would count its payments twice. Remove the other debt first.';
+      'A debt in your plan already tracks this card. Remove it first to avoid double counting.';
 
   @override
   String get error_card_in_debt_plan => 'This card is already in your debt plan.';
@@ -5310,7 +5315,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get error_card_payment_has_effects =>
-      'This card payment has already updated your debt plan or marked a bill paid, so its amount and date can\'t change. Undo it on the card\'s page and pay again.';
+      'This card payment already updated your plan or a bill. Undo it on the card\'s page first.';
 
   @override
   String get error_charge_rule_limit_reached =>
@@ -5356,7 +5361,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get error_debt_payment_from_card =>
-      'This payment was logged by a card payment. Undo the card payment on the card\'s page instead.';
+      'A card payment logged this. Undo the card payment on the card\'s page.';
 
   @override
   String get error_envelope_limit_reached =>
@@ -5603,7 +5608,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get error_planned_extra_has_payments_has_payments =>
-      'Payments are counted toward this planned extra, so it can\'t move to another month or another debt.';
+      'Payments count toward this planned extra, so it can\'t move month or debt.';
 
   @override
   String get error_planned_extra_limit_reached =>
@@ -5757,7 +5762,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get error_validation_failed_not_a_card =>
-      'That account isn\'t a credit card. Only a card has a limit, a statement day, a due day and an APR, and only a card can be paid this way.';
+      'That account isn\'t a credit card. Only cards can be paid this way.';
 
   @override
   String get error_validation_failed_not_a_card_item => 'That isn\'t spending on this card.';
@@ -5768,7 +5773,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get error_validation_failed_pay_the_card =>
-      'This bill pays off a credit card, so it is paid by paying the card. Use Pay a card on the Transactions page.';
+      'This bill pays a credit card. Use Pay a card on the Transactions page.';
 
   @override
   String get error_validation_failed_same_account => 'A card can\'t be paid from itself.';
@@ -8018,11 +8023,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get plannedExtra_dialog_lede =>
-      'Extra money you know is coming this month, for a debt or for the plan to place. It goes on top of your minimums and your regular extra, for that month only.';
+      'Extra money coming this month, for a debt or for the plan to place. This month only.';
 
   @override
   String plannedExtra_dialog_ledeDebt(String name) {
-    return 'Extra money for $name in one month, on top of your minimums and your regular extra. It counts for that month only.';
+    return 'Extra money for $name in one month, on top of your minimums and extra.';
   }
 
   @override
@@ -8033,7 +8038,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get plannedExtra_dialog_pinned =>
-      'Payments are already counted toward this one, so it stays on its month and its debt, and it cannot go below what is paid.';
+      'Payments count toward this, so its month and debt are fixed.';
 
   @override
   String get plannedExtra_dialog_save => 'Save';
@@ -8060,7 +8065,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get plannedExtra_lede =>
-      'Extra money you know is coming for one month, such as a third paycheck or a bonus. It goes on top of your minimums and your regular extra, for that month only.';
+      'Extra money you know is coming one month, like a bonus. Goes on top of your extra.';
 
   @override
   String get plannedExtra_letThePlanDecide => 'Let the plan decide';
@@ -8090,7 +8095,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get plannedExtra_removeBody =>
-      'The plan stops counting it. Payments you have already logged toward it are not touched; they just stop counting toward it.';
+      'The plan stops counting it. Payments already logged toward it are untouched.';
 
   @override
   String get plannedExtra_removeTitle => 'Delete this planned extra?';
@@ -8784,7 +8789,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get terms_bill_removeBody =>
-      'The amount goes back to what the row before it said. Payments you have already recorded are not touched.';
+      'The amount reverts to the row before it. Recorded payments are untouched.';
 
   @override
   String get terms_bill_removeTitle => 'Remove this change?';
@@ -8831,7 +8836,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get terms_debt_removeBody =>
-      'The terms go back to what the row before it said. Payments you have already logged are not touched.';
+      'The terms revert to the row before it. Logged payments are untouched.';
 
   @override
   String get terms_debt_removeTitle => 'Remove this change?';

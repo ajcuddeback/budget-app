@@ -22,11 +22,11 @@ void main() {
     await pump(tester);
     expect(find.text(text), findsNothing);
 
-    await tester.tap(find.text('ⓘ'));
+    await tester.tap(find.byIcon(Icons.info_outline));
     await tester.pump();
     expect(find.text(text), findsOneWidget);
 
-    await tester.tap(find.text('ⓘ'));
+    await tester.tap(find.byIcon(Icons.info_outline));
     await tester.pump();
     expect(find.text(text), findsNothing);
   });
@@ -38,7 +38,7 @@ void main() {
     final closed = tester.getSemantics(find.bySemanticsLabel(label));
     expect(closed.label, label);
 
-    await tester.tap(find.text('ⓘ'));
+    await tester.tap(find.byIcon(Icons.info_outline));
     await tester.pump();
     expect(tester.getSemantics(find.bySemanticsLabel(label)).label, label);
     handle.dispose();

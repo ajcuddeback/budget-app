@@ -3713,7 +3713,7 @@ abstract class AppLocalizations {
   /// Web en.json "cardPay.fromHint".
   ///
   /// In en, this message translates to:
-  /// **'The money leaves this account and arrives on each card, as one transfer a card. It isn\'t spending.'**
+  /// **'The money leaves this account and reaches each card as one transfer. Not spending.'**
   String get cardPay_fromHint;
 
   /// Web en.json "cardPay.minimum".
@@ -4331,8 +4331,8 @@ abstract class AppLocalizations {
   /// Web en.json "checkIn.choice.debtCarriesInterest".
   ///
   /// In en, this message translates to:
-  /// **'First payment this month: carries {interest} interest. Later ones come off the balance.'**
-  String checkIn_choice_debtCarriesInterest(String interest);
+  /// **'{debt}\'s first payment this month: {interest} interest. Later ones come off the balance.'**
+  String checkIn_choice_debtCarriesInterest(String debt, String interest);
 
   /// Web en.json "checkIn.choice.debtMoves".
   ///
@@ -5741,7 +5741,7 @@ abstract class AppLocalizations {
   /// Web en.json "debt.balances.lede".
   ///
   /// In en, this message translates to:
-  /// **'The balances this debt\'s history is built from. An old statement extends the history back without changing today\'s balance or the plan.'**
+  /// **'The balances this debt\'s history is built from. An old statement extends it back.'**
   String get debt_balances_lede;
 
   /// Web en.json "debt.balances.loadFailed".
@@ -5771,7 +5771,7 @@ abstract class AppLocalizations {
   /// Web en.json "debt.balances.removeBody".
   ///
   /// In en, this message translates to:
-  /// **'The balance of {amount} on {date} will be taken out of this debt\'s history. Today\'s balance and the plan do not change.'**
+  /// **'The balance of {amount} on {date} leaves this history. Today\'s balance is unchanged.'**
   String debt_balances_removeBody(String amount, String date);
 
   /// Web en.json "debt.balances.removeLabel".
@@ -6845,7 +6845,7 @@ abstract class AppLocalizations {
   /// Web en.json "debt.history.noHistory".
   ///
   /// In en, this message translates to:
-  /// **'Your progress line appears once the plan has some history. Until then the chart shows where each order is heading.'**
+  /// **'The progress line appears once the plan has history.'**
   String get debt_history_noHistory;
 
   /// Web en.json "debt.history.orderChanged".
@@ -7121,7 +7121,7 @@ abstract class AppLocalizations {
   /// Web en.json "debt.oldStatement.lede".
   ///
   /// In en, this message translates to:
-  /// **'What {name} owed on an earlier date, from a statement you have. It extends the history; it never changes today\'s balance.'**
+  /// **'What {name} owed on an earlier date. It extends the history, not today\'s balance.'**
   String debt_oldStatement_lede(String name);
 
   /// Web en.json "debt.oldStatement.save".
@@ -7169,8 +7169,14 @@ abstract class AppLocalizations {
   /// Web en.json "debt.origination.differs".
   ///
   /// In en, this message translates to:
-  /// **'Formula gives {formula}; your minimum, {minimum}, is what the plan uses.'**
-  String debt_origination_differs(String formula, String minimum);
+  /// **'Formula: {formula} for {original}, {term} months at {rate}%. Plan uses your {minimum}.'**
+  String debt_origination_differs(
+    String formula,
+    String original,
+    String term,
+    String rate,
+    String minimum,
+  );
 
   /// Web en.json "debt.ownDatesNoteNothingPaid".
   ///
@@ -7265,7 +7271,7 @@ abstract class AppLocalizations {
   /// Web en.json "debt.payment.countsTowardHint".
   ///
   /// In en, this message translates to:
-  /// **'{remaining} of the {amount} planned is still unpaid. Counting this payment toward it keeps the plan from counting the same money twice.'**
+  /// **'{remaining} of the {amount} planned is unpaid. Counting this keeps it from counting twice.'**
   String debt_payment_countsTowardHint(String remaining, String amount);
 
   /// Web en.json "debt.payment.extraPart".
@@ -7277,7 +7283,7 @@ abstract class AppLocalizations {
   /// Web en.json "debt.payment.extraPartHint".
   ///
   /// In en, this message translates to:
-  /// **'Filled in with what is left of the planned extra, up to the payment. Change it if only part of this payment is the planned money.'**
+  /// **'Prefilled with what\'s left of the planned extra. Lower it if only part is planned money.'**
   String get debt_payment_extraPartHint;
 
   /// Web en.json "debt.payment.lede".
@@ -8795,7 +8801,7 @@ abstract class AppLocalizations {
   /// Web en.json "error.card-has-debt".
   ///
   /// In en, this message translates to:
-  /// **'This card\'s balance is already tracked by a debt in your plan, and a second one would count its payments twice. Remove the other debt first.'**
+  /// **'A debt in your plan already tracks this card. Remove it first to avoid double counting.'**
   String get error_card_has_debt;
 
   /// Web en.json "error.card-in-debt-plan".
@@ -8819,7 +8825,7 @@ abstract class AppLocalizations {
   /// Web en.json "error.card-payment-has-effects".
   ///
   /// In en, this message translates to:
-  /// **'This card payment has already updated your debt plan or marked a bill paid, so its amount and date can\'t change. Undo it on the card\'s page and pay again.'**
+  /// **'This card payment already updated your plan or a bill. Undo it on the card\'s page first.'**
   String get error_card_payment_has_effects;
 
   /// Web en.json "error.charge-rule-limit-reached".
@@ -8891,7 +8897,7 @@ abstract class AppLocalizations {
   /// Web en.json "error.debt-payment-from-card".
   ///
   /// In en, this message translates to:
-  /// **'This payment was logged by a card payment. Undo the card payment on the card\'s page instead.'**
+  /// **'A card payment logged this. Undo the card payment on the card\'s page.'**
   String get error_debt_payment_from_card;
 
   /// Web en.json "error.envelope-limit-reached".
@@ -9275,7 +9281,7 @@ abstract class AppLocalizations {
   /// Web en.json "error.planned-extra-has-payments.has-payments".
   ///
   /// In en, this message translates to:
-  /// **'Payments are counted toward this planned extra, so it can\'t move to another month or another debt.'**
+  /// **'Payments count toward this planned extra, so it can\'t move month or debt.'**
   String get error_planned_extra_has_payments_has_payments;
 
   /// Web en.json "error.planned-extra-limit-reached".
@@ -9509,7 +9515,7 @@ abstract class AppLocalizations {
   /// Web en.json "error.validation-failed.not-a-card".
   ///
   /// In en, this message translates to:
-  /// **'That account isn\'t a credit card. Only a card has a limit, a statement day, a due day and an APR, and only a card can be paid this way.'**
+  /// **'That account isn\'t a credit card. Only cards can be paid this way.'**
   String get error_validation_failed_not_a_card;
 
   /// Web en.json "error.validation-failed.not-a-card-item".
@@ -9527,7 +9533,7 @@ abstract class AppLocalizations {
   /// Web en.json "error.validation-failed.pay-the-card".
   ///
   /// In en, this message translates to:
-  /// **'This bill pays off a credit card, so it is paid by paying the card. Use Pay a card on the Transactions page.'**
+  /// **'This bill pays a credit card. Use Pay a card on the Transactions page.'**
   String get error_validation_failed_pay_the_card;
 
   /// Web en.json "error.validation-failed.same-account".
@@ -13270,13 +13276,13 @@ abstract class AppLocalizations {
   /// Web en.json "plannedExtra.dialog.lede".
   ///
   /// In en, this message translates to:
-  /// **'Extra money you know is coming this month, for a debt or for the plan to place. It goes on top of your minimums and your regular extra, for that month only.'**
+  /// **'Extra money coming this month, for a debt or for the plan to place. This month only.'**
   String get plannedExtra_dialog_lede;
 
   /// Web en.json "plannedExtra.dialog.ledeDebt".
   ///
   /// In en, this message translates to:
-  /// **'Extra money for {name} in one month, on top of your minimums and your regular extra. It counts for that month only.'**
+  /// **'Extra money for {name} in one month, on top of your minimums and extra.'**
   String plannedExtra_dialog_ledeDebt(String name);
 
   /// Web en.json "plannedExtra.dialog.month".
@@ -13294,7 +13300,7 @@ abstract class AppLocalizations {
   /// Web en.json "plannedExtra.dialog.pinned".
   ///
   /// In en, this message translates to:
-  /// **'Payments are already counted toward this one, so it stays on its month and its debt, and it cannot go below what is paid.'**
+  /// **'Payments count toward this, so its month and debt are fixed.'**
   String get plannedExtra_dialog_pinned;
 
   /// Web en.json "plannedExtra.dialog.save".
@@ -13336,7 +13342,7 @@ abstract class AppLocalizations {
   /// Web en.json "plannedExtra.lede".
   ///
   /// In en, this message translates to:
-  /// **'Extra money you know is coming for one month, such as a third paycheck or a bonus. It goes on top of your minimums and your regular extra, for that month only.'**
+  /// **'Extra money you know is coming one month, like a bonus. Goes on top of your extra.'**
   String get plannedExtra_lede;
 
   /// Web en.json "plannedExtra.letThePlanDecide".
@@ -13384,7 +13390,7 @@ abstract class AppLocalizations {
   /// Web en.json "plannedExtra.removeBody".
   ///
   /// In en, this message translates to:
-  /// **'The plan stops counting it. Payments you have already logged toward it are not touched; they just stop counting toward it.'**
+  /// **'The plan stops counting it. Payments already logged toward it are untouched.'**
   String get plannedExtra_removeBody;
 
   /// Web en.json "plannedExtra.removeTitle".
@@ -14548,7 +14554,7 @@ abstract class AppLocalizations {
   /// Web en.json "terms.bill.removeBody".
   ///
   /// In en, this message translates to:
-  /// **'The amount goes back to what the row before it said. Payments you have already recorded are not touched.'**
+  /// **'The amount reverts to the row before it. Recorded payments are untouched.'**
   String get terms_bill_removeBody;
 
   /// Web en.json "terms.bill.removeTitle".
@@ -14620,7 +14626,7 @@ abstract class AppLocalizations {
   /// Web en.json "terms.debt.removeBody".
   ///
   /// In en, this message translates to:
-  /// **'The terms go back to what the row before it said. Payments you have already logged are not touched.'**
+  /// **'The terms revert to the row before it. Logged payments are untouched.'**
   String get terms_debt_removeBody;
 
   /// Web en.json "terms.debt.removeTitle".
