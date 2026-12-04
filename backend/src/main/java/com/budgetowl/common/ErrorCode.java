@@ -543,6 +543,18 @@ public enum ErrorCode {
     CHARGE_RULE_LIMIT_REACHED(
             "charge-rule-limit-reached", 409, "This household has too many charge rules"),
 
+    /** The planner (ADR-0061, docs/features/planner.md). */
+    SCENARIO_LIMIT_REACHED("scenario-limit-reached", 409, "This household has too many scenarios"),
+    SCENARIO_CHANGE_LIMIT_REACHED(
+            "scenario-change-limit-reached", 409, "This scenario has too many changes"),
+    SCENARIO_NAME_TAKEN("scenario-name-taken", 409, "A scenario with this name already exists"),
+    /** The scenario already changes that item; the response carries {@code changeId}. */
+    SCENARIO_CHANGE_EXISTS(
+            "scenario-change-exists", 409, "This scenario already changes that item"),
+    /** The change's target is gone, or its payload no longer reads: it cannot be applied. */
+    SCENARIO_CHANGE_NOT_APPLICABLE(
+            "scenario-change-not-applicable", 422, "This change can no longer be applied"),
+
     RATE_LIMITED("rate-limited", 429, "Too many attempts"),
     INTERNAL_ERROR("internal-error", 500, "Internal error");
 

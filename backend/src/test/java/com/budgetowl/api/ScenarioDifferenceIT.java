@@ -1,0 +1,240 @@
+package com.budgetowl.api;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.time.YearMonth;
+import java.util.UUID;
+import org.junit.jupiter.api.DisplayNameGeneration;
+import org.junit.jupiter.api.DisplayNameGenerator;
+import org.junit.jupiter.api.Test;
+import tools.jackson.databind.JsonNode;
+
+/**
+ * What a change does to one month, with the figures worked out by hand from the demo plan ({@link
+ * PlannerTestBase#seedPlan}): income 2,400; bills 900 + 30 + 342; groceries 400; the Visa's 185; a
+ * goal's 110; so What's left is 433 in every month the groceries envelope exists.
+ */
+@DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
+class ScenarioDifferenceIT extends PlannerTestBase {
+
+    @Test
+    void a_new_income_source_raises_what_is_left_and_is_marked_added() {
+        ApiClient owner = seedHousehold().owner();
+        seedPlan(owner);
+        UUID scenario = scenario(owner, "Side gig");
+        change(
+                owner,
+                scenario,
+                "ADD",
+                "INCOME",
+                null,
+                "{\"name\":\"Side gig\",\"amount\":\"500.00\",\"schedule\":" + MONTHLY_1 + "}");
+
+        JsonNode compared = comparison(owner, scenario, NOW.plusMonths(1));
+
+        assertThat(compared.get("real").get("left").asString()).isEqualTo("433.0000");
+        assertThat(compared.get("scenario").get("left").asString()).isEqualTo("933.0000");
+        assertThat(compared.get("scenario").get("income").asString()).isEqualTo("2900.0000");
+        assertThat(compared.get("difference").get("left").asString()).isEqualTo("500.0000");
+        JsonNode line = line(compared.get("income"), "Side gig");
+        assertThat(line.get("real").isNull()).isTrue();
+        assertThat(line.get("scenario").asString()).isEqualTo("500.0000");
+        assertThat(line.get("mark").asString()).isEqualTo("ADDED");
+    }
+
+    @Test
+    void a_raise_from_a_month_changes_that_month_and_after_and_not_the_months_before() {
+        ApiClient owner = seedHousehold().owner();
+        Plan plan = seedPlan(owner);
+        UUID scenario = scenario(owner, "A raise");
+        change(
+                owner,
+                scenario,
+                "EDIT",
+                "INCOME",
+                plan.salary(),
+                "{\"amount\":\"3000.00\",\"effectiveFrom\":\"%s-01\"}"
+                        .formatted(NOW.plusMonths(3)));
+
+        assertThat(difference(owner, scenario, NOW.plusMonths(2))).isEqualTo("0.0000");
+        assertThat(difference(owner, scenario, NOW.plusMonths(3))).isEqualTo("600.0000");
+        assertThat(difference(owner, scenario, NOW.plusMonths(4))).isEqualTo("600.0000");
+        JsonNode line =
+                line(comparison(owner, scenario, NOW.plusMonths(3)).get("income"), "Salary");
+        assertThat(line.get("real").asString()).isEqualTo("2400.0000");
+        assertThat(line.get("scenario").asString()).isEqualTo("3000.0000");
+        assertThat(line.get("mark").asString()).isEqualTo("EDITED");
+    }
+
+    @Test
+    void a_new_bill_lowers_what_is_left_by_its_amount_and_is_marked_added() {
+        ApiClient owner = seedHousehold().owner();
+        seedPlan(owner);
+        UUID scenario = scenario(owner, "Gym");
+        change(
+                owner,
+                scenario,
+                "ADD",
+                "BILL",
+                null,
+                "{\"name\":\"Gym\",\"expectedAmount\":\"40.00\",\"schedule\":{\"kind\":\"MONTHLY\","
+                        + "\"dayOfMonth\":10}}");
+
+        JsonNode compared = comparison(owner, scenario, NOW.plusMonths(1));
+
+        assertThat(compared.get("difference").get("left").asString()).isEqualTo("-40.0000");
+        assertThat(compared.get("difference").get("committed").asString()).isEqualTo("40.0000");
+        assertThat(compared.get("difference").get("billsExcludingDebts").asString())
+                .isEqualTo("40.0000");
+        JsonNode line = line(compared.get("bills"), "Gym");
+        assertThat(line.get("real").isNull()).isTrue();
+        assertThat(line.get("mark").asString()).isEqualTo("ADDED");
+    }
+
+    @Test
+    void a_bill_that_starts_next_month_changes_nothing_this_month() {
+        ApiClient owner = seedHousehold().owner();
+        seedPlan(owner);
+        UUID scenario = scenario(owner, "Starts next month");
+        change(
+                owner,
+                scenario,
+                "ADD",
+                "BILL",
+                null,
+                "{\"name\":\"Course\",\"expectedAmount\":\"80.00\",\"schedule\":"
+                        + MONTHLY_15
+                        + ",\"startDate\":\"%s-01\"}".formatted(NOW.plusMonths(1)));
+
+        assertThat(difference(owner, scenario, NOW)).isEqualTo("0.0000");
+        assertThat(difference(owner, scenario, NOW.plusMonths(1))).isEqualTo("-80.0000");
+    }
+
+    @Test
+    void removing_a_bill_retires_it_and_frees_its_amount() {
+        ApiClient owner = seedHousehold().owner();
+        Plan plan = seedPlan(owner);
+        UUID scenario = scenario(owner, "No phone");
+        change(owner, scenario, "REMOVE", "BILL", plan.phone(), "{}");
+
+        JsonNode compared = comparison(owner, scenario, NOW.plusMonths(1));
+
+        assertThat(compared.get("difference").get("left").asString()).isEqualTo("30.0000");
+        JsonNode line = line(compared.get("bills"), "Phone");
+        assertThat(line.get("real").asString()).isEqualTo("30.0000");
+        assertThat(line.get("scenario").isNull()).isTrue();
+        assertThat(line.get("mark").asString()).isEqualTo("REMOVED");
+    }
+
+    @Test
+    void editing_a_bill_amount_moves_what_is_left_by_the_difference() {
+        ApiClient owner = seedHousehold().owner();
+        Plan plan = seedPlan(owner);
+        UUID scenario = scenario(owner, "Rent up");
+        change(owner, scenario, "EDIT", "BILL", plan.rent(), "{\"expectedAmount\":\"1500.00\"}");
+
+        assertThat(difference(owner, scenario, NOW.plusMonths(2))).isEqualTo("-600.0000");
+    }
+
+    @Test
+    void an_envelope_edit_changes_its_own_month_only() {
+        ApiClient owner = seedHousehold().owner();
+        Plan plan = seedPlan(owner);
+        UUID scenario = scenario(owner, "More groceries");
+        change(owner, scenario, "EDIT", "ENVELOPE", plan.groceries(), "{\"amount\":\"500.00\"}");
+
+        assertThat(difference(owner, scenario, NOW)).isEqualTo("-100.0000");
+        assertThat(difference(owner, scenario, NOW.plusMonths(1))).isEqualTo("0.0000");
+    }
+
+    @Test
+    void a_new_envelope_in_a_month_lowers_what_is_left_in_that_month() {
+        ApiClient owner = seedHousehold().owner();
+        seedPlan(owner);
+        UUID scenario = scenario(owner, "Holiday");
+        change(
+                owner,
+                scenario,
+                "ADD",
+                "ENVELOPE",
+                null,
+                "{\"name\":\"Holiday\",\"month\":\"%s\",\"amount\":\"250.00\"}"
+                        .formatted(NOW.plusMonths(2)));
+
+        assertThat(difference(owner, scenario, NOW.plusMonths(2))).isEqualTo("-250.0000");
+        assertThat(difference(owner, scenario, NOW.plusMonths(3))).isEqualTo("0.0000");
+    }
+
+    @Test
+    void a_debt_extra_is_committed_money_and_comes_off_what_is_left() {
+        ApiClient owner = seedHousehold().owner();
+        seedPlan(owner);
+        UUID scenario = scenario(owner, "Pay the card off early");
+        change(owner, scenario, "EDIT", "DEBT_PLAN", null, "{\"extraAmount\":\"200.00\"}");
+
+        JsonNode compared = comparison(owner, scenario, NOW.plusMonths(1));
+
+        assertThat(compared.get("difference").get("debtPayments").asString()).isEqualTo("200.0000");
+        assertThat(compared.get("difference").get("left").asString()).isEqualTo("-200.0000");
+        assertThat(compared.get("debtPlanExtra").get("real").asString()).isEqualTo("0.0000");
+        assertThat(compared.get("debtPlanExtra").get("scenario").asString()).isEqualTo("200.0000");
+        assertThat(compared.get("debtPlanExtra").get("mark").asString()).isEqualTo("EDITED");
+    }
+
+    @Test
+    void a_bill_that_changed_in_the_real_plan_since_is_still_applied_and_says_so() {
+        ApiClient owner = seedHousehold().owner();
+        Plan plan = seedPlan(owner);
+        UUID scenario = scenario(owner, "Rent up");
+        change(owner, scenario, "EDIT", "BILL", plan.rent(), "{\"expectedAmount\":\"1500.00\"}");
+        long version =
+                owner.get("/api/bills/" + plan.rent() + "?period=" + NOW).numberField("version");
+        assertThat(
+                        owner.patch(
+                                        "/api/bills/" + plan.rent(),
+                                        "{\"name\":\"Rent (flat)\",\"version\":%d}"
+                                                .formatted(version))
+                                .status())
+                .isEqualTo(200);
+
+        JsonNode compared = comparison(owner, scenario, NOW.plusMonths(1));
+
+        assertThat(compared.get("changes").get(0).get("status").asString())
+                .isEqualTo("TARGET_CHANGED");
+        assertThat(compared.get("difference").get("left").asString()).isEqualTo("-600.0000");
+    }
+
+    @Test
+    void a_month_after_this_one_carries_the_note_about_todays_debts_and_this_month_does_not() {
+        ApiClient owner = seedHousehold().owner();
+        seedPlan(owner);
+        UUID scenario = scenario(owner, "Nothing changed");
+
+        assertThat(comparison(owner, scenario, NOW).get("note").isNull()).isTrue();
+        JsonNode note = comparison(owner, scenario, NOW.plusMonths(1)).get("note");
+        assertThat(note.get("code").asString()).isEqualTo("future-month-counts-todays-debts");
+    }
+
+    @Test
+    void with_no_month_the_comparison_is_next_month() {
+        ApiClient owner = seedHousehold().owner();
+        UUID scenario = scenario(owner, "Nothing changed");
+
+        JsonNode compared = ok(owner.get("/api/scenarios/" + scenario + "/comparison"));
+
+        assertThat(compared.get("month").asString()).isEqualTo(NOW.plusMonths(1).toString());
+    }
+
+    private String difference(ApiClient client, UUID scenario, YearMonth month) {
+        return comparison(client, scenario, month).get("difference").get("left").asString();
+    }
+
+    private static JsonNode line(JsonNode lines, String name) {
+        for (JsonNode line : lines) {
+            if (name.equals(line.get("name").asString())) {
+                return line;
+            }
+        }
+        throw new AssertionError("no line named " + name + " in " + lines);
+    }
+}

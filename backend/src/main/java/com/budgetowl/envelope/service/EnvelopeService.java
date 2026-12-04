@@ -284,6 +284,28 @@ public class EnvelopeService {
                 List.copyOf(earlier));
     }
 
+    /** What the planner needs to know of an envelope it targets: its name and its version. */
+    public record EnvelopeTarget(UUID id, String name, long version) {}
+
+    /**
+     * The household's envelopes among {@code ids}, in whatever month they are. An id that is not
+     * this household's, or no longer exists, is simply absent.
+     */
+    @Transactional(readOnly = true)
+    public Map<UUID, EnvelopeTarget> targetsOf(UUID actorId, java.util.Collection<UUID> ids) {
+        if (ids.isEmpty()) {
+            return Map.of();
+        }
+        UUID householdId = memberships.requireMembership(actorId).household().id();
+        Map<UUID, EnvelopeTarget> found = new HashMap<>();
+        for (Envelope envelope : envelopes.findAllByHouseholdIdAndIdIn(householdId, ids)) {
+            found.put(
+                    envelope.id(),
+                    new EnvelopeTarget(envelope.id(), envelope.name(), envelope.version()));
+        }
+        return found;
+    }
+
     private static EnvelopeInputs.EnvelopeRow rowOf(Envelope envelope) {
         return new EnvelopeInputs.EnvelopeRow(
                 envelope.id(), envelope.name(), envelope.amount(), envelope.isArchived());
