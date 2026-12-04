@@ -63,6 +63,13 @@ extension JsonRead on JsonMap {
     throw UnexpectedJson('$key is not an integer');
   }
 
+  int integerOr(String key, {required int fallback}) {
+    final value = this[key];
+    if (value == null) return fallback;
+    if (value is int) return value;
+    throw UnexpectedJson('$key is not an integer');
+  }
+
   bool boolean(String key) {
     final value = this[key];
     if (value is bool) return value;

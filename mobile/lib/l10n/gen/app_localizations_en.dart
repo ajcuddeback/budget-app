@@ -1829,6 +1829,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get card_paymentsHeading => 'Recent payments';
 
   @override
+  String get card_rules_empty =>
+      'No import rules yet. One is saved when you choose this card for a payment in an import.';
+
+  @override
+  String get card_rules_heading => 'Import rules';
+
+  @override
+  String get card_rules_intro =>
+      'When an import sees this text, it suggests this card. You still confirm each one.';
+
+  @override
+  String get card_rules_remove => 'Remove';
+
+  @override
+  String get card_rules_removed => 'Rule removed.';
+
+  @override
+  String card_rules_saved(String date) {
+    return 'Saved $date';
+  }
+
+  @override
   String get card_statement => 'Statement';
 
   @override
@@ -6250,6 +6272,76 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get import_card_addPart => 'Add a card';
+
+  @override
+  String get import_card_addsUp => 'The parts add up.';
+
+  @override
+  String import_card_legend(String amount, String date) {
+    return 'Card payment, $amount on $date: which card?';
+  }
+
+  @override
+  String get import_card_notCard => 'Not a card payment';
+
+  @override
+  String import_card_pairLegend(String account, String date) {
+    return 'Payment from $account on $date: same payment?';
+  }
+
+  @override
+  String get import_card_pairNo => 'Not the same';
+
+  @override
+  String import_card_pairWith(String card, String date) {
+    return 'Same payment as the one on $card on $date';
+  }
+
+  @override
+  String get import_card_pairYes => 'Same payment';
+
+  @override
+  String import_card_partAmount(String n) {
+    return 'Amount for part $n';
+  }
+
+  @override
+  String import_card_partCard(String n) {
+    return 'Card for part $n';
+  }
+
+  @override
+  String import_card_remaining(String amount) {
+    return 'Left to assign: $amount';
+  }
+
+  @override
+  String get import_card_removePart => 'Remove part';
+
+  @override
+  String get import_card_split => 'Split across cards';
+
+  @override
+  String get import_card_suggested => 'suggested';
+
+  @override
+  String get import_cards_heading => 'Card payments';
+
+  @override
+  String get import_cards_intro =>
+      'These look like payments to a card. Choose where each one goes.';
+
+  @override
+  String get import_cards_truncated =>
+      'Only the first 500 card payments are asked about. The rest import as ordinary rows.';
+
+  @override
+  String import_cards_unresolved(String count) {
+    return 'Answer $count more to import.';
+  }
+
+  @override
   String get import_cellSays => 'It says:';
 
   @override
@@ -6415,6 +6507,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String import_done(String count, String account) {
     return 'Imported $count transactions into $account.';
+  }
+
+  @override
+  String import_doneAdopted(String count) {
+    return '$count matched rows you\'d already recorded.';
+  }
+
+  @override
+  String import_doneCardPayments(String count) {
+    return '$count card payments recorded.';
   }
 
   @override
@@ -6684,6 +6786,42 @@ class AppLocalizationsEn extends AppLocalizations {
   String get import_row_unknown => 'It can\'t be read.';
 
   @override
+  String get import_same_NEW => 'New one';
+
+  @override
+  String get import_same_SAME => 'Same one';
+
+  @override
+  String get import_same_SKIP => 'Skip';
+
+  @override
+  String get import_same_bank => 'On the statement';
+
+  @override
+  String get import_same_heading => 'Same one?';
+
+  @override
+  String get import_same_intro =>
+      'These look like rows you already recorded. Anything you leave on Skip isn\'t imported.';
+
+  @override
+  String get import_same_keepsDate => 'Your row keeps its category, note and date.';
+
+  @override
+  String get import_same_legend => 'Is this the one you recorded?';
+
+  @override
+  String get import_same_notOffered =>
+      'The recorded row came from a statement, so it can\'t be matched again.';
+
+  @override
+  String get import_same_recorded => 'You recorded';
+
+  @override
+  String get import_same_takesDate =>
+      'Your row keeps its category and note, and takes the statement\'s date.';
+
+  @override
   String get import_sample => 'The first rows to be added';
 
   @override
@@ -6734,6 +6872,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get import_undo => 'Undo this import';
+
+  @override
+  String get import_undoBlocked =>
+      'Can\'t undo this import. A card payment it wrote has since been used to pay other items. Undo that first, then try again.';
 
   @override
   String get import_undoHeading => 'Undo this import?';

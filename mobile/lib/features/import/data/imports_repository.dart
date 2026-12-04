@@ -5,6 +5,7 @@ import 'package:budget_owl/core/http/reachability.dart';
 import 'package:budget_owl/core/json/json.dart';
 import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/features/import/domain/import.dart';
+import 'package:budget_owl/features/import/domain/import_questions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// `GET /api/imports`, first page, newest first. Counts only: no file name is kept to list.
@@ -24,6 +25,28 @@ final class ImportHistoryResource extends CachedResource<List<ImportBatch>> {
 final importHistoryProvider =
     NotifierProvider.autoDispose<ImportHistoryResource, Snapshot<List<ImportBatch>>>(
       ImportHistoryResource.new,
+    );
+
+/// `GET /api/accounts/{id}/import-card-rules` (#65): the payee text an import has learned to
+/// suggest this card for. A server a release behind has no such route, so the read fails and the
+/// card's page simply leaves the section out.
+final class ImportCardRulesResource extends CachedResource<List<ImportCardRule>> {
+  ImportCardRulesResource(this.accountId);
+
+  final String accountId;
+
+  @override
+  String get path => '/api/accounts/${Uri.encodeComponent(accountId)}/import-card-rules';
+
+  @override
+  List<ImportCardRule> decode(JsonMap json) => [
+    for (final rule in json.objects('content')) ImportCardRule.fromJson(rule),
+  ];
+}
+
+final importCardRulesProvider = NotifierProvider.autoDispose
+    .family<ImportCardRulesResource, Snapshot<List<ImportCardRule>>, String>(
+      ImportCardRulesResource.new,
     );
 
 /// Import over HTTP, every request only when the last one reached the server.
@@ -66,6 +89,17 @@ final class ImportsWriter {
     _ref.read(dataRevisionProvider.notifier).bump();
     final batch = _decode(() => ImportBatch.fromJson(body));
     return batch;
+  }
+
+  /// Removes one card payment rule. The server refuses a `VIEWER` whatever the phone offered.
+  Future<void> removeCardRule(String accountId, String ruleId) async {
+    _online();
+    await _api.write(
+      'DELETE',
+      '/api/accounts/${Uri.encodeComponent(accountId)}/import-card-rules/'
+          '${Uri.encodeComponent(ruleId)}',
+    );
+    _ref.read(dataRevisionProvider.notifier).bump();
   }
 
   /// Undo: removes the batch's rows that are not transfer legs.

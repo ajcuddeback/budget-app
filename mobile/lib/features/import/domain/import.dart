@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/json/json.dart';
 import 'package:budget_owl/core/money/money.dart';
+import 'package:budget_owl/features/import/domain/import_questions.dart';
 
 /// File import as the API speaks it (file-import.md, ADR-0037, ADR-0038), and the web's
 /// `import-data.ts` rules for what is sent.
@@ -201,19 +202,45 @@ ImportRequest commitRequestFor(
       'overrides': [
         for (final o in decisions.overrides) {'row': o.row, 'include': o.include},
       ],
+    // Only what was asked: a server a release behind is never sent a field it does not know.
+    if (decisions.answers.isNotEmpty) 'answers': decisions.answers,
+    if (decisions.cardPayments.isNotEmpty) 'cardPayments': decisions.cardPayments,
   };
 }
 
 /// The default for suspected duplicates, and each suspected row flipped away from it.
 final class Decisions {
-  const Decisions({required this.includeAll, this.overrides = const []});
+  const Decisions({
+    required this.includeAll,
+    this.overrides = const [],
+    this.answers = const [],
+    this.cardPayments = const [],
+  });
 
   final bool includeAll;
   final List<({int row, bool include})> overrides;
+
+  /// #57: `[{row, sameOne}]`, one per likely match (Skip included).
+  final List<Map<String, Object?>> answers;
+
+  /// #65: `[{row, kind, cardAccountId?, parts?}]`.
+  final List<Map<String, Object?>> cardPayments;
+
+  Decisions withAnswers({
+    required List<Map<String, Object?>> answers,
+    required List<Map<String, Object?>> cardPayments,
+  }) => Decisions(
+    includeAll: includeAll,
+    overrides: overrides,
+    answers: answers,
+    cardPayments: cardPayments,
+  );
 }
 
 /// **Overrides are only ever for suspected rows**: an exact duplicate is already in the ledger and
-/// an unreadable row has nothing to write; naming either is a `400`, so neither is sent.
+/// an unreadable row has nothing to write; naming either is a `400`, so neither is sent. A row that
+/// names the recorded row it resembles (`likelyMatch`, #57) is answered Same one / New one / Skip
+/// instead, so it is never here: it would otherwise be both ticked and asked.
 Decisions decisionsFor(List<Attention> attention, Set<int> included, {required bool includeAll}) =>
     Decisions(
       includeAll: includeAll,
@@ -225,7 +252,7 @@ Decisions decisionsFor(List<Attention> attention, Set<int> included, {required b
 
 List<int> suspectedRows(List<Attention> attention) => [
   for (final item in attention)
-    if (item.kind == AttentionKind.suspected) item.row,
+    if (item.kind == AttentionKind.suspected && item.likelyMatch == null) item.row,
 ];
 
 /// How many rows the confirm button will import, from the server's counts and the choices.
@@ -295,6 +322,7 @@ final class Attention {
     this.column,
     this.text,
     this.resemblesDate,
+    this.likelyMatch,
   });
 
   factory Attention.fromJson(JsonMap json, String currency) => Attention(
@@ -314,6 +342,9 @@ final class Attention {
     resemblesDate: json.objectOrNull('resembles') == null
         ? null
         : _dateOrNull(json.object('resembles'), 'date'),
+    likelyMatch: json.objectOrNull('likelyMatch') == null
+        ? null
+        : LikelyMatch.fromJson(json.object('likelyMatch'), currency),
   );
 
   final int row;
@@ -331,6 +362,9 @@ final class Attention {
   /// The offending cell, cut to 64 characters: the person's own data, never logged or kept.
   final String? text;
   final CalendarDate? resemblesDate;
+
+  /// #57: the recorded row this line resembles. Absent from a server a release behind.
+  final LikelyMatch? likelyMatch;
 }
 
 final class SampleRow {
@@ -494,6 +528,8 @@ final class ImportPreview {
     this.balanceAfter,
     this.balanceAfterWithSuspected,
     this.csv,
+    this.cardPayments = const [],
+    this.cardPaymentsTruncated = false,
   });
 
   factory ImportPreview.fromJson(JsonMap json) {
@@ -542,6 +578,12 @@ final class ImportPreview {
       reusedIdentifier: json.boolean('reusedIdentifier'),
       textCut: json.boolean('textCut'),
       csv: json.objectOrNull('csv') == null ? null : CsvInfo.fromJson(json.object('csv')),
+      // #65, absent from a server a release behind: no card question is asked.
+      cardPayments: [
+        if (json['cardPayments'] != null)
+          for (final row in json.objects('cardPayments')) CardPaymentRow.fromJson(row, currency),
+      ],
+      cardPaymentsTruncated: json.booleanOr('cardPaymentsTruncated', fallback: false),
     );
   }
 
@@ -576,6 +618,10 @@ final class ImportPreview {
   final bool textCut;
   final CsvInfo? csv;
 
+  /// #65: every row asked a card question (at most 500), new rows included.
+  final List<CardPaymentRow> cardPayments;
+  final bool cardPaymentsTruncated;
+
   /// Whether the bank's balance and ours after the import are the same figure.
   bool? get balancesMatch {
     final bank = bankClosingBalance;
@@ -598,6 +644,8 @@ final class ImportBatch {
     required this.unreadable,
     required this.createdAt,
     required this.removable,
+    this.adopted = 0,
+    this.cardPayments = 0,
   });
 
   factory ImportBatch.fromJson(JsonMap json) => ImportBatch(
@@ -613,6 +661,9 @@ final class ImportBatch {
         DateTime.tryParse(json.string('createdAt')) ??
         (throw const UnexpectedJson('createdAt is not a moment')),
     removable: json.integer('removable'),
+    // #57 and #65: absent from a server a release behind, which adopts and pairs nothing.
+    adopted: json.integerOr('adopted', fallback: 0),
+    cardPayments: json.integerOr('cardPayments', fallback: 0),
   );
 
   final String id;
@@ -627,6 +678,12 @@ final class ImportBatch {
 
   /// How many rows an undo would remove now.
   final int removable;
+
+  /// #57: rows that took a bank line over (Same one).
+  final int adopted;
+
+  /// #65: card transfers written plus pairs made.
+  final int cardPayments;
 }
 
 /// An account's saved CSV mapping.

@@ -1,3 +1,4 @@
+import 'package:budget_owl/core/json/json.dart';
 import 'package:budget_owl/features/import/data/imports_repository.dart';
 import 'package:budget_owl/features/import/data/statement_file.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,10 +8,13 @@ import 'package:material_ui/material_ui.dart';
 import '../features/import/import_test.dart' show FakePicker, recordedFile;
 import '../support/fixture_server.dart';
 import '../support/harness.dart';
+import '../support/import_questions_shape.dart';
 import 'golden_harness.dart';
 
 /// Import a statement, from the exchanges the real API recorded (MobileWeeklyFixtureIT), with the
-/// platform picker stood in for. `tools/mobile-check.sh` renders them; **read them**.
+/// platform picker stood in for. The questions of #57 and #65 (Same one, card payments) and the
+/// commit that answers them are written by hand (import_questions_shape.dart): the recordings are
+/// the older protocol's. `tools/mobile-check.sh` renders them; **read them**.
 void main() => runGoldens(scenarios);
 
 Future<TestPhone> _import(
@@ -20,9 +24,13 @@ Future<TestPhone> _import(
   String who = 'owner',
   String? format,
   FixtureServer? server,
+  Object? Function(String path, Object? body)? shape,
+  bool commits = false,
 }) async {
-  final phone = TestPhone(server: server ?? FixtureServer.load('import', state: state))
-    ..signedIn(who);
+  final served = server ?? FixtureServer.load('import', state: state);
+  if (shape != null) served.transform = shape;
+  if (commits) ImportCommits(served);
+  final phone = TestPhone(server: served)..signedIn(who);
   await pumpApp(
     tester,
     phone,
@@ -60,6 +68,44 @@ Future<void> _show(WidgetTester tester, Finder target) async {
   await settle(tester);
 }
 
+/// The Travel Card's page with its import rules (#65), by hand: the recordings predate the route.
+Future<TestPhone> _cardRules(
+  WidgetTester tester,
+  Variant v, {
+  required List<String> patterns,
+  String state = 'card',
+  String who = 'owner',
+}) async {
+  final server = FixtureServer.load('cards', state: state)
+    ..cardRules = (method, accountId, ruleId, body) => (
+      status: 200,
+      body: {
+        'content': [
+          for (final (i, pattern) in patterns.indexed)
+            {
+              'id': 'r-$i',
+              'cardAccountId': accountId,
+              'pattern': pattern,
+              'createdAt': '2026-08-1${i + 1}T12:00:00Z',
+            },
+        ],
+        'page': 0,
+        'size': 200,
+        'totalElements': patterns.length,
+        'totalPages': 1,
+      },
+    );
+  final phone = TestPhone(server: server)..signedIn(who);
+  await pumpPhone(tester, v, phone);
+  await tapVisible(tester, find.text('Accounts').last);
+  await tapVisible(tester, find.text('Travel Card •8820').last);
+  if (who != 'viewer') await tapVisible(tester, find.text('Open the card').last);
+  await revealIn(tester, find.text('Import rules'));
+  await tester.drag(find.byType(Scrollable).last, const Offset(0, -330));
+  await settle(tester);
+  return phone;
+}
+
 final List<Scenario> scenarios = [
   const Scenario('import', everyWay, _import),
 
@@ -81,8 +127,92 @@ final List<Scenario> scenarios = [
   Scenario('import-preview-attention', bothThemes, (tester, v) async {
     final phone = await _import(tester, v, format: 'OFX');
     await _pickAndPreview(tester);
-    await tapVisible(tester, find.byType(CheckboxListTile).first);
+    await tapVisible(tester, find.text('Same one'));
     await _show(tester, find.text('Needs a look'));
+    return phone;
+  }),
+
+  // #57: Skip is chosen, Same one is offered.
+  Scenario('import-same-one', bothThemes, (tester, v) async {
+    final phone = await _import(tester, v, format: 'OFX');
+    await _pickAndPreview(tester);
+    await _show(tester, find.text('Same one?').first);
+    return phone;
+  }),
+
+  // #57: the recorded row came from a statement, so Same one is not offered.
+  Scenario('import-same-one-not-offered', bothThemes, (tester, v) async {
+    final phone = await _import(tester, v, format: 'OFX', shape: previewWith(sameOffered: false));
+    await _pickAndPreview(tester);
+    await tapVisible(tester, find.text('New one'));
+    await _show(tester, find.text('Same one?').first);
+    return phone;
+  }),
+
+  // #65: a suggested card, pre-selected; a card with its own matching row, so "same payment?".
+  Scenario('import-cards', bothThemes, (tester, v) async {
+    final phone = await _import(
+      tester,
+      v,
+      format: 'OFX',
+      shape: previewWith(
+        cardPayments: [
+          bankCardRow(row: 3, amount: '-300.0000', suggested: 'acc-visa'),
+          bankCardRow(row: 4, amount: '-85.2000', payee: 'CHASE CRCARDPMT'),
+        ],
+        truncated: true,
+      ),
+    );
+    await _pickAndPreview(tester);
+    await _show(tester, find.text('Card payments'));
+    return phone;
+  }),
+
+  // #65: a question with no suggestion holds the commit, and the notice about the cut-off list.
+  Scenario('import-cards-unresolved', bothThemes, (tester, v) async {
+    final phone = await _import(
+      tester,
+      v,
+      format: 'OFX',
+      shape: previewWith(
+        cardPayments: [bankCardRow(row: 4, amount: '-85.2000', payee: 'CHASE CRCARDPMT')],
+        truncated: true,
+      ),
+    );
+    await _pickAndPreview(tester);
+    await _show(tester, find.text('Answer 1 more to import.'));
+    return phone;
+  }),
+
+  // #65: a split being filled in: what is left to assign, and the commit waiting.
+  Scenario('import-cards-split', bothThemes, (tester, v) async {
+    final phone = await _import(
+      tester,
+      v,
+      format: 'OFX',
+      shape: previewWith(
+        cardPayments: [bankCardRow(row: 3, amount: '-300.0000', suggested: 'acc-travel-card')],
+      ),
+    );
+    await _pickAndPreview(tester);
+    await tapVisible(tester, find.text('Split across cards'));
+    await tester.enterText(find.widgetWithText(TextField, 'Amount for part 1'), '120.50');
+    await tester.pump();
+    await _show(tester, find.text('Split across cards'));
+    return phone;
+  }),
+
+  // #65: a card's own statement asks "same payment?" and nothing else.
+  Scenario('import-cards-card-side', bothThemes, (tester, v) async {
+    final phone = await _import(
+      tester,
+      v,
+      format: 'OFX',
+      shape: previewWith(cardPayments: [cardSideRow(row: 3, amount: '300.0000')]),
+    );
+    await _pickAndPreview(tester);
+    await tapVisible(tester, find.text('Same payment'));
+    await _show(tester, find.text('Card payments'));
     return phone;
   }),
 
@@ -94,10 +224,47 @@ final List<Scenario> scenarios = [
   }),
 
   Scenario('import-done', bothThemes, (tester, v) async {
-    final phone = await _import(tester, v, format: 'OFX');
+    final phone = await _import(tester, v, format: 'OFX', commits: true);
     await _pickAndPreview(tester);
-    await tapVisible(tester, find.byType(CheckboxListTile).first);
+    await tapVisible(tester, find.text('New one'));
     await tapVisible(tester, find.text('Import 4 transactions into Everyday Checking •4417'));
+    await tester.drag(find.text('Import a statement').first, const Offset(0, 3000));
+    await settle(tester);
+    return phone;
+  }),
+
+  // #57 and #65: a statement that matched a row and recorded card payments says so.
+  Scenario('import-done-counts', bothThemes, (tester, v) async {
+    final server = FixtureServer.load('import', state: 'ready')
+      ..transform = previewWith(
+        cardPayments: [bankCardRow(row: 3, amount: '-300.0000', suggested: 'acc-travel-card')],
+      );
+    ImportCommits(
+      server,
+      batch: {
+        ...recordedBody(state: 'ready', method: 'POST', path: '/api/imports')! as JsonMap,
+        'adopted': 1,
+        'cardPayments': 2,
+      },
+    );
+    final phone = await _import(tester, v, format: 'OFX', server: server);
+    await _pickAndPreview(tester);
+    await tapVisible(tester, find.text('Same one'));
+    await tapVisible(tester, find.text('Import 3 transactions into Everyday Checking •4417'));
+    await tester.drag(find.text('Import a statement').first, const Offset(0, 3000));
+    await settle(tester);
+    return phone;
+  }),
+
+  // #65: undoing is refused because a card payment it wrote has since paid other items.
+  Scenario('import-undo-blocked', bothThemes, (tester, v) async {
+    final server = FixtureServer.load('import', state: 'ready');
+    ImportCommits(server, undoStatus: 409);
+    final phone = await _import(tester, v, format: 'OFX', server: server);
+    await _pickAndPreview(tester);
+    await tapVisible(tester, find.text('Import 3 transactions into Everyday Checking •4417'));
+    await tapVisible(tester, find.text('Undo this import').first);
+    await tapVisible(tester, find.widgetWithText(OutlinedButton, 'Undo this import').last);
     await tester.drag(find.text('Import a statement').first, const Offset(0, 3000));
     await settle(tester);
     return phone;
@@ -110,7 +277,9 @@ final List<Scenario> scenarios = [
   }),
 
   Scenario('import-stale', bothThemes, (tester, v) async {
-    final phone = await _import(tester, v, state: 'undone', format: 'OFX');
+    final server = FixtureServer.load('import', state: 'undone');
+    ImportCommits(server, status: 409, then: 'stale');
+    final phone = await _import(tester, v, format: 'OFX', server: server);
     await _pickAndPreview(tester);
     await tapVisible(tester, find.text('Import 3 transactions into Everyday Checking •4417'));
     await _show(tester, find.text('What will be added'));
@@ -135,5 +304,19 @@ final List<Scenario> scenarios = [
     final server = FixtureServer.load('import', state: 'ready')
       ..offlineAfter = 'GET /api/transactions';
     return _import(tester, v, server: server);
+  }),
+
+  // #65: the card's page lists what an import has learned, each with Remove.
+  Scenario('card-import-rules', bothThemes, (tester, v) {
+    return _cardRules(tester, v, patterns: ['AMEX EPAYMENT', 'CHASE CRCARDPMT']);
+  }),
+
+  Scenario('card-import-rules-empty', bothThemes, (tester, v) {
+    return _cardRules(tester, v, patterns: []);
+  }),
+
+  // A viewer reads the rules and is offered no Remove.
+  Scenario('card-import-rules-viewer', bothThemes, (tester, v) {
+    return _cardRules(tester, v, patterns: ['AMEX EPAYMENT'], state: 'card-viewer', who: 'viewer');
   }),
 ];

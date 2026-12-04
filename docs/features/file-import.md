@@ -839,6 +839,45 @@ old behaviour; a new phone build may rely on the new fields only once the server
   (`DELETE`), hidden for a `VIEWER`, with an empty state. If the list cannot be read (older server)
   the section is hidden and the page still loads.
 
+#### As built (phone, #57 #65)
+
+The web's behaviour, on iOS and Android (`mobile/lib/features/import/`), against the same wire
+shapes. Only the differences and the choices the spec left open are listed.
+
+- **Same wording, same rules.** Every string is the web's key (`import.same.*`, `import.card.*`,
+  `import.cards.*`, `card.rules.*`, `import.undoBlocked`, `import.doneAdopted`,
+  `import.doneCardPayments`) carried over by `tools/mobile-l10n.sh`; the phone adds none.
+  `domain/import_answers.dart` is `import-answers.ts` line for line: `answersFor`,
+  `activeCardRows`, `effectiveChoices`, `splitSummary`, `unresolvedCount`, `cardPaymentsFor`.
+- **Money is never a `double`.** Row amounts are `Money` from the wire string. The split's parts
+  stay the strings the person typed (trimmed, sent as typed) and "Left to assign" is `Decimal`
+  arithmetic, so `0.1 + 0.2` against `0.30` is exact. A part must match
+  `^\d{1,15}(\.\d{1,4})?$` and be above zero, the cards must differ, and there are 2 to 5 parts;
+  the confirm button stays off until the sum is exact, and `_commit` re-checks.
+- **Older server.** Every new field is optional when parsing (`likelyMatch`, `sameOffered`,
+  `cardPayments`, `cardPaymentsTruncated`, `adopted`, `cardPayments` on the batch): such a preview
+  asks nothing, shows the tick-box for suspected rows, and sends the request it always sent.
+  `answers` and `cardPayments` are sent only when non-empty. A likely match is never also in
+  `overrides`.
+- **Phone layout.** Each question is a framed block of radio tiles (48 dp, wraps at large text),
+  the split is a card dropdown and a decimal keypad field per part, and the pairing is a checkbox
+  tile. Card questions sit above "Needs a look", as on the web. The state lives in the import
+  screen (`_answers`, `_cardOverrides`, `_cardCleared`), is cleared by every new preview, and the
+  question widgets (`import_questions_view.dart`) only report choices.
+- **Undo blocked.** `409 import-undo-blocked` shows the web's sentence under the Undo (the done
+  card, or Recent imports) and leaves the import as it was.
+- **Card page, Import rules.** `ImportCardRulesResource` reads
+  `GET /api/accounts/{id}/import-card-rules` through the encrypted cache; Remove is
+  `DELETE .../{ruleId}` through `ImportsWriter` (online only, never queued). The section is absent
+  while there is no data (loading, or an older server's `404`), so the page loads either way; a
+  viewer sees the list and no Remove. The pattern is laid out in its own text direction.
+- **Tests.** The recordings of `import.generated.json` are the older protocol's (its commits carry
+  `overrides`, its previews no card question), so the new previews and the commit are answered by
+  hand in `test/support/import_questions_shape.dart` and the card rules by `FixtureServer.cardRules`;
+  the older-server test sends the recorded commit unchanged and matches it exactly.
+- **Upgrade order.** A new phone build may rely on the new fields only once the
+  server has them; on an older server it simply shows no question.
+
 
 ## Data model
 

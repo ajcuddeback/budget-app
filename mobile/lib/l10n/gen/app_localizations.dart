@@ -3218,6 +3218,42 @@ abstract class AppLocalizations {
   /// **'Recent payments'**
   String get card_paymentsHeading;
 
+  /// Web en.json "card.rules.empty".
+  ///
+  /// In en, this message translates to:
+  /// **'No import rules yet. One is saved when you choose this card for a payment in an import.'**
+  String get card_rules_empty;
+
+  /// Web en.json "card.rules.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Import rules'**
+  String get card_rules_heading;
+
+  /// Web en.json "card.rules.intro".
+  ///
+  /// In en, this message translates to:
+  /// **'When an import sees this text, it suggests this card. You still confirm each one.'**
+  String get card_rules_intro;
+
+  /// Web en.json "card.rules.remove".
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get card_rules_remove;
+
+  /// Web en.json "card.rules.removed".
+  ///
+  /// In en, this message translates to:
+  /// **'Rule removed.'**
+  String get card_rules_removed;
+
+  /// Web en.json "card.rules.saved".
+  ///
+  /// In en, this message translates to:
+  /// **'Saved {date}'**
+  String card_rules_saved(String date);
+
   /// Web en.json "card.statement".
   ///
   /// In en, this message translates to:
@@ -10232,6 +10268,114 @@ abstract class AppLocalizations {
   /// **'Your bank says the balance is {bank}. After this import, Budget Owl will say {after}.'**
   String import_bankSays(String bank, String after);
 
+  /// Web en.json "import.card.addPart".
+  ///
+  /// In en, this message translates to:
+  /// **'Add a card'**
+  String get import_card_addPart;
+
+  /// Web en.json "import.card.addsUp".
+  ///
+  /// In en, this message translates to:
+  /// **'The parts add up.'**
+  String get import_card_addsUp;
+
+  /// Web en.json "import.card.legend".
+  ///
+  /// In en, this message translates to:
+  /// **'Card payment, {amount} on {date}: which card?'**
+  String import_card_legend(String amount, String date);
+
+  /// Web en.json "import.card.notCard".
+  ///
+  /// In en, this message translates to:
+  /// **'Not a card payment'**
+  String get import_card_notCard;
+
+  /// Web en.json "import.card.pairLegend".
+  ///
+  /// In en, this message translates to:
+  /// **'Payment from {account} on {date}: same payment?'**
+  String import_card_pairLegend(String account, String date);
+
+  /// Web en.json "import.card.pairNo".
+  ///
+  /// In en, this message translates to:
+  /// **'Not the same'**
+  String get import_card_pairNo;
+
+  /// Web en.json "import.card.pairWith".
+  ///
+  /// In en, this message translates to:
+  /// **'Same payment as the one on {card} on {date}'**
+  String import_card_pairWith(String card, String date);
+
+  /// Web en.json "import.card.pairYes".
+  ///
+  /// In en, this message translates to:
+  /// **'Same payment'**
+  String get import_card_pairYes;
+
+  /// Web en.json "import.card.partAmount".
+  ///
+  /// In en, this message translates to:
+  /// **'Amount for part {n}'**
+  String import_card_partAmount(String n);
+
+  /// Web en.json "import.card.partCard".
+  ///
+  /// In en, this message translates to:
+  /// **'Card for part {n}'**
+  String import_card_partCard(String n);
+
+  /// Web en.json "import.card.remaining".
+  ///
+  /// In en, this message translates to:
+  /// **'Left to assign: {amount}'**
+  String import_card_remaining(String amount);
+
+  /// Web en.json "import.card.removePart".
+  ///
+  /// In en, this message translates to:
+  /// **'Remove part'**
+  String get import_card_removePart;
+
+  /// Web en.json "import.card.split".
+  ///
+  /// In en, this message translates to:
+  /// **'Split across cards'**
+  String get import_card_split;
+
+  /// Web en.json "import.card.suggested".
+  ///
+  /// In en, this message translates to:
+  /// **'suggested'**
+  String get import_card_suggested;
+
+  /// Web en.json "import.cards.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Card payments'**
+  String get import_cards_heading;
+
+  /// Web en.json "import.cards.intro".
+  ///
+  /// In en, this message translates to:
+  /// **'These look like payments to a card. Choose where each one goes.'**
+  String get import_cards_intro;
+
+  /// Web en.json "import.cards.truncated".
+  ///
+  /// In en, this message translates to:
+  /// **'Only the first 500 card payments are asked about. The rest import as ordinary rows.'**
+  String get import_cards_truncated;
+
+  /// Web en.json "import.cards.unresolved".
+  ///
+  /// In en, this message translates to:
+  /// **'Answer {count} more to import.'**
+  String import_cards_unresolved(String count);
+
   /// Web en.json "import.cellSays".
   ///
   /// In en, this message translates to:
@@ -10531,6 +10675,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Imported {count} transactions into {account}.'**
   String import_done(String count, String account);
+
+  /// Web en.json "import.doneAdopted".
+  ///
+  /// In en, this message translates to:
+  /// **'{count} matched rows you\'d already recorded.'**
+  String import_doneAdopted(String count);
+
+  /// Web en.json "import.doneCardPayments".
+  ///
+  /// In en, this message translates to:
+  /// **'{count} card payments recorded.'**
+  String import_doneCardPayments(String count);
 
   /// Web en.json "import.doneDetail".
   ///
@@ -11005,6 +11161,72 @@ abstract class AppLocalizations {
   /// **'It can\'t be read.'**
   String get import_row_unknown;
 
+  /// Web en.json "import.same.NEW".
+  ///
+  /// In en, this message translates to:
+  /// **'New one'**
+  String get import_same_NEW;
+
+  /// Web en.json "import.same.SAME".
+  ///
+  /// In en, this message translates to:
+  /// **'Same one'**
+  String get import_same_SAME;
+
+  /// Web en.json "import.same.SKIP".
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get import_same_SKIP;
+
+  /// Web en.json "import.same.bank".
+  ///
+  /// In en, this message translates to:
+  /// **'On the statement'**
+  String get import_same_bank;
+
+  /// Web en.json "import.same.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Same one?'**
+  String get import_same_heading;
+
+  /// Web en.json "import.same.intro".
+  ///
+  /// In en, this message translates to:
+  /// **'These look like rows you already recorded. Anything you leave on Skip isn\'t imported.'**
+  String get import_same_intro;
+
+  /// Web en.json "import.same.keepsDate".
+  ///
+  /// In en, this message translates to:
+  /// **'Your row keeps its category, note and date.'**
+  String get import_same_keepsDate;
+
+  /// Web en.json "import.same.legend".
+  ///
+  /// In en, this message translates to:
+  /// **'Is this the one you recorded?'**
+  String get import_same_legend;
+
+  /// Web en.json "import.same.notOffered".
+  ///
+  /// In en, this message translates to:
+  /// **'The recorded row came from a statement, so it can\'t be matched again.'**
+  String get import_same_notOffered;
+
+  /// Web en.json "import.same.recorded".
+  ///
+  /// In en, this message translates to:
+  /// **'You recorded'**
+  String get import_same_recorded;
+
+  /// Web en.json "import.same.takesDate".
+  ///
+  /// In en, this message translates to:
+  /// **'Your row keeps its category and note, and takes the statement\'s date.'**
+  String get import_same_takesDate;
+
   /// Web en.json "import.sample".
   ///
   /// In en, this message translates to:
@@ -11094,6 +11316,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Undo this import'**
   String get import_undo;
+
+  /// Web en.json "import.undoBlocked".
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t undo this import. A card payment it wrote has since been used to pay other items. Undo that first, then try again.'**
+  String get import_undoBlocked;
 
   /// Web en.json "import.undoHeading".
   ///

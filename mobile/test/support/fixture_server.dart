@@ -121,6 +121,13 @@ final class FixtureServer implements HttpClientAdapter {
   /// how every other screen's test stays what it was, and is not counted as a miss.
   HistoryAnswer Function(String method, String? id, Uri uri, Object? body)? plannedExtras;
 
+  /// `GET /api/accounts/{id}/import-card-rules` and `DELETE .../{ruleId}` (#65, file-import.md rule
+  /// 13), **written by hand** for the same reason: the recordings predate them. Called with the
+  /// method, the account's id, the rule's id (null on the list) and the request's body. Unset, it
+  /// answers 404 as a release-behind server does, which is how every other card test stays what it
+  /// was, and is not counted as a miss.
+  HistoryAnswer Function(String method, String accountId, String? ruleId, Object? body)? cardRules;
+
   /// A test's own answer to any one request, taken before the recordings: for a body the backend's
   /// generator has never recorded (a dated change, #61), so the test can still read what was sent.
   /// Returns null to leave the request to the recordings. An answer is counted in [served] and its
@@ -267,6 +274,11 @@ final class FixtureServer implements HttpClientAdapter {
       'debts' => debtTerms,
       _ => null,
     };
+    final isCardRules =
+        (segments.length == 4 || segments.length == 5) &&
+        segments[0] == 'api' &&
+        segments[1] == 'accounts' &&
+        segments[3] == 'import-card-rules';
     final isPlannedExtras =
         (segments.length == 3 || segments.length == 4) &&
         segments[0] == 'api' &&
@@ -277,7 +289,11 @@ final class FixtureServer implements HttpClientAdapter {
         segments[0] == 'api' &&
         (segments[1] == 'bills' || segments[1] == 'debts') &&
         segments[3] == 'terms';
-    if (isPlannedExtras) {
+    if (isCardRules) {
+      final shape = cardRules;
+      serve = () =>
+          shape?.call(method, segments[2], segments.length == 5 ? segments[4] : null, body);
+    } else if (isPlannedExtras) {
       final shape = plannedExtras;
       serve = () => shape?.call(method, segments.length == 4 ? segments[3] : null, uri, body);
     } else if (isTerms &&

@@ -2596,6 +2596,35 @@
   "@card_paymentsHeading": {
     "description": "Web en.json \"card.paymentsHeading\"."
   },
+  "card_rules_empty": "No import rules yet. One is saved when you choose this card for a payment in an import.",
+  "@card_rules_empty": {
+    "description": "Web en.json \"card.rules.empty\"."
+  },
+  "card_rules_heading": "Import rules",
+  "@card_rules_heading": {
+    "description": "Web en.json \"card.rules.heading\"."
+  },
+  "card_rules_intro": "When an import sees this text, it suggests this card. You still confirm each one.",
+  "@card_rules_intro": {
+    "description": "Web en.json \"card.rules.intro\"."
+  },
+  "card_rules_remove": "Remove",
+  "@card_rules_remove": {
+    "description": "Web en.json \"card.rules.remove\"."
+  },
+  "card_rules_removed": "Rule removed.",
+  "@card_rules_removed": {
+    "description": "Web en.json \"card.rules.removed\"."
+  },
+  "card_rules_saved": "Saved {date}",
+  "@card_rules_saved": {
+    "description": "Web en.json \"card.rules.saved\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "card_statement": "Statement",
   "@card_statement": {
     "description": "Web en.json \"card.statement\"."
@@ -9532,6 +9561,122 @@
       }
     }
   },
+  "import_card_addPart": "Add a card",
+  "@import_card_addPart": {
+    "description": "Web en.json \"import.card.addPart\"."
+  },
+  "import_card_addsUp": "The parts add up.",
+  "@import_card_addsUp": {
+    "description": "Web en.json \"import.card.addsUp\"."
+  },
+  "import_card_legend": "Card payment, {amount} on {date}: which card?",
+  "@import_card_legend": {
+    "description": "Web en.json \"import.card.legend\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "import_card_notCard": "Not a card payment",
+  "@import_card_notCard": {
+    "description": "Web en.json \"import.card.notCard\"."
+  },
+  "import_card_pairLegend": "Payment from {account} on {date}: same payment?",
+  "@import_card_pairLegend": {
+    "description": "Web en.json \"import.card.pairLegend\".",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "import_card_pairNo": "Not the same",
+  "@import_card_pairNo": {
+    "description": "Web en.json \"import.card.pairNo\"."
+  },
+  "import_card_pairWith": "Same payment as the one on {card} on {date}",
+  "@import_card_pairWith": {
+    "description": "Web en.json \"import.card.pairWith\".",
+    "placeholders": {
+      "card": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "import_card_pairYes": "Same payment",
+  "@import_card_pairYes": {
+    "description": "Web en.json \"import.card.pairYes\"."
+  },
+  "import_card_partAmount": "Amount for part {n}",
+  "@import_card_partAmount": {
+    "description": "Web en.json \"import.card.partAmount\".",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "import_card_partCard": "Card for part {n}",
+  "@import_card_partCard": {
+    "description": "Web en.json \"import.card.partCard\".",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "import_card_remaining": "Left to assign: {amount}",
+  "@import_card_remaining": {
+    "description": "Web en.json \"import.card.remaining\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "import_card_removePart": "Remove part",
+  "@import_card_removePart": {
+    "description": "Web en.json \"import.card.removePart\"."
+  },
+  "import_card_split": "Split across cards",
+  "@import_card_split": {
+    "description": "Web en.json \"import.card.split\"."
+  },
+  "import_card_suggested": "suggested",
+  "@import_card_suggested": {
+    "description": "Web en.json \"import.card.suggested\"."
+  },
+  "import_cards_heading": "Card payments",
+  "@import_cards_heading": {
+    "description": "Web en.json \"import.cards.heading\"."
+  },
+  "import_cards_intro": "These look like payments to a card. Choose where each one goes.",
+  "@import_cards_intro": {
+    "description": "Web en.json \"import.cards.intro\"."
+  },
+  "import_cards_truncated": "Only the first 500 card payments are asked about. The rest import as ordinary rows.",
+  "@import_cards_truncated": {
+    "description": "Web en.json \"import.cards.truncated\"."
+  },
+  "import_cards_unresolved": "Answer {count} more to import.",
+  "@import_cards_unresolved": {
+    "description": "Web en.json \"import.cards.unresolved\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "import_cellSays": "It says:",
   "@import_cellSays": {
     "description": "Web en.json \"import.cellSays\"."
@@ -9780,6 +9925,24 @@
         "type": "String"
       },
       "account": {
+        "type": "String"
+      }
+    }
+  },
+  "import_doneAdopted": "{count} matched rows you'd already recorded.",
+  "@import_doneAdopted": {
+    "description": "Web en.json \"import.doneAdopted\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "import_doneCardPayments": "{count} card payments recorded.",
+  "@import_doneCardPayments": {
+    "description": "Web en.json \"import.doneCardPayments\".",
+    "placeholders": {
+      "count": {
         "type": "String"
       }
     }
@@ -10149,6 +10312,50 @@
   "@import_row_unknown": {
     "description": "Web en.json \"import.row.unknown\"."
   },
+  "import_same_NEW": "New one",
+  "@import_same_NEW": {
+    "description": "Web en.json \"import.same.NEW\"."
+  },
+  "import_same_SAME": "Same one",
+  "@import_same_SAME": {
+    "description": "Web en.json \"import.same.SAME\"."
+  },
+  "import_same_SKIP": "Skip",
+  "@import_same_SKIP": {
+    "description": "Web en.json \"import.same.SKIP\"."
+  },
+  "import_same_bank": "On the statement",
+  "@import_same_bank": {
+    "description": "Web en.json \"import.same.bank\"."
+  },
+  "import_same_heading": "Same one?",
+  "@import_same_heading": {
+    "description": "Web en.json \"import.same.heading\"."
+  },
+  "import_same_intro": "These look like rows you already recorded. Anything you leave on Skip isn't imported.",
+  "@import_same_intro": {
+    "description": "Web en.json \"import.same.intro\"."
+  },
+  "import_same_keepsDate": "Your row keeps its category, note and date.",
+  "@import_same_keepsDate": {
+    "description": "Web en.json \"import.same.keepsDate\"."
+  },
+  "import_same_legend": "Is this the one you recorded?",
+  "@import_same_legend": {
+    "description": "Web en.json \"import.same.legend\"."
+  },
+  "import_same_notOffered": "The recorded row came from a statement, so it can't be matched again.",
+  "@import_same_notOffered": {
+    "description": "Web en.json \"import.same.notOffered\"."
+  },
+  "import_same_recorded": "You recorded",
+  "@import_same_recorded": {
+    "description": "Web en.json \"import.same.recorded\"."
+  },
+  "import_same_takesDate": "Your row keeps its category and note, and takes the statement's date.",
+  "@import_same_takesDate": {
+    "description": "Web en.json \"import.same.takesDate\"."
+  },
   "import_sample": "The first rows to be added",
   "@import_sample": {
     "description": "Web en.json \"import.sample\"."
@@ -10213,6 +10420,10 @@
   "import_undo": "Undo this import",
   "@import_undo": {
     "description": "Web en.json \"import.undo\"."
+  },
+  "import_undoBlocked": "Can't undo this import. A card payment it wrote has since been used to pay other items. Undo that first, then try again.",
+  "@import_undoBlocked": {
+    "description": "Web en.json \"import.undoBlocked\"."
   },
   "import_undoHeading": "Undo this import?",
   "@import_undoHeading": {

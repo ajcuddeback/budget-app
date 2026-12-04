@@ -10,8 +10,11 @@ import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/accounts/data/accounts.dart';
 import 'package:budget_owl/features/accounts/data/cards.dart';
 import 'package:budget_owl/features/accounts/domain/card_payment.dart';
+import 'package:budget_owl/features/accounts/presentation/card_import_rules.dart';
 import 'package:budget_owl/features/bills/data/bills_repository.dart';
 import 'package:budget_owl/features/bills/presentation/schedule_fields.dart';
+import 'package:budget_owl/features/import/data/imports_repository.dart';
+import 'package:budget_owl/features/import/domain/import_questions.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
@@ -43,6 +46,7 @@ class CardScreen extends ConsumerStatefulWidget {
 class _CardScreenState extends ConsumerState<CardScreen> {
   String? _notice;
   AppError? _error;
+  bool _removingRule = false;
 
   Future<void> _sheet(Widget sheet) async {
     setState(() {
@@ -68,6 +72,24 @@ class _CardScreenState extends ConsumerState<CardScreen> {
       if (mounted) setState(() => _notice = l.card_undone(context.money(payment.amount)));
     } on AppError catch (error) {
       if (mounted) setState(() => _error = error);
+    }
+  }
+
+  /// Removes one import rule (#65). The server decides who may; a `VIEWER` is never offered it.
+  Future<void> _removeRule(ImportCardRule rule) async {
+    final l = context.l10n;
+    setState(() {
+      _removingRule = true;
+      _notice = null;
+      _error = null;
+    });
+    try {
+      await ref.read(importsWriterProvider).removeCardRule(widget.accountId, rule.id);
+      if (mounted) setState(() => _notice = l.card_rules_removed);
+    } on AppError catch (error) {
+      if (mounted) setState(() => _error = error);
+    } finally {
+      if (mounted) setState(() => _removingRule = false);
     }
   }
 
@@ -98,6 +120,12 @@ class _CardScreenState extends ConsumerState<CardScreen> {
                   onCharge: (kind) => _sheet(CardChargeSheet(card: card, kind: kind)),
                   onPlan: () => _sheet(AddCardToPlanSheet(card: card)),
                   onUndo: _undo,
+                  rules: CardImportRules(
+                    accountId: widget.accountId,
+                    canWrite: canWrite && !card.archived,
+                    busy: _removingRule,
+                    onRemove: _removeRule,
+                  ),
                 ),
               ),
             ],
@@ -133,6 +161,7 @@ class _CardBody extends ConsumerWidget {
     required this.onCharge,
     required this.onPlan,
     required this.onUndo,
+    required this.rules,
   });
 
   final CardPage card;
@@ -142,6 +171,9 @@ class _CardBody extends ConsumerWidget {
   final void Function(String kind) onCharge;
   final VoidCallback onPlan;
   final void Function(CardPayment payment) onUndo;
+
+  /// The import rules (#65): empty space when the server is a release behind.
+  final Widget rules;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -235,6 +267,7 @@ class _CardBody extends ConsumerWidget {
               ),
           ],
         ),
+        rules,
         _BillsOnCard(accountId: card.accountId, today: today),
       ],
     );
