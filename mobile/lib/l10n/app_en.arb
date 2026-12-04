@@ -8620,6 +8620,26 @@
       }
     }
   },
+  "error_scenario_change_exists": "This item already has a change. Edit that one.",
+  "@error_scenario_change_exists": {
+    "description": "Web en.json \"error.scenario-change-exists\"."
+  },
+  "error_scenario_change_limit_reached": "This scenario has 100 changes, the most it keeps.",
+  "@error_scenario_change_limit_reached": {
+    "description": "Web en.json \"error.scenario-change-limit-reached\"."
+  },
+  "error_scenario_change_not_applicable": "This change can't be applied. Its item is gone or unreadable.",
+  "@error_scenario_change_not_applicable": {
+    "description": "Web en.json \"error.scenario-change-not-applicable\"."
+  },
+  "error_scenario_limit_reached": "You have 10 scenarios, the most Budget Owl keeps. Delete one first.",
+  "@error_scenario_limit_reached": {
+    "description": "Web en.json \"error.scenario-limit-reached\"."
+  },
+  "error_scenario_name_taken": "You already have a scenario with that name.",
+  "@error_scenario_name_taken": {
+    "description": "Web en.json \"error.scenario-name-taken\"."
+  },
   "error_setup_already_complete": "This instance has already been set up. Sign in instead.",
   "@error_setup_already_complete": {
     "description": "Web en.json \"error.setup-already-complete\"."
@@ -11736,6 +11756,10 @@
   "@nav_more": {
     "description": "Mobile only (l10n/mobile.en.json \"nav.more\")."
   },
+  "nav_planner": "Planner",
+  "@nav_planner": {
+    "description": "Web en.json \"nav.planner\"."
+  },
   "nav_preferences": "Preferences",
   "@nav_preferences": {
     "description": "Web en.json \"nav.preferences\"."
@@ -12309,6 +12333,799 @@
   "@plannedExtra_upcoming_heading": {
     "description": "Web en.json \"plannedExtra.upcoming.heading\"."
   },
+  "planner_apply_already": "That change was already applied or removed.",
+  "@planner_apply_already": {
+    "description": "Web en.json \"planner.apply.already\"."
+  },
+  "planner_apply_confirm": "Apply",
+  "@planner_apply_confirm": {
+    "description": "Web en.json \"planner.apply.confirm\"."
+  },
+  "planner_apply_done": "Applied. {name} is updated in your budget.",
+  "@planner_apply_done": {
+    "description": "Web en.json \"planner.apply.done\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_apply_doneAmount": "Applied. {name} is now {amount} in your budget.",
+  "@planner_apply_doneAmount": {
+    "description": "Web en.json \"planner.apply.doneAmount\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_apply_field_amount": "Amount",
+  "@planner_apply_field_amount": {
+    "description": "Web en.json \"planner.apply.field.amount\"."
+  },
+  "planner_apply_field_effectiveFrom": "Amount from",
+  "@planner_apply_field_effectiveFrom": {
+    "description": "Web en.json \"planner.apply.field.effectiveFrom\"."
+  },
+  "planner_apply_field_endDate": "Last pay date",
+  "@planner_apply_field_endDate": {
+    "description": "Web en.json \"planner.apply.field.endDate\"."
+  },
+  "planner_apply_field_month": "Month",
+  "@planner_apply_field_month": {
+    "description": "Web en.json \"planner.apply.field.month\"."
+  },
+  "planner_apply_field_name": "Name",
+  "@planner_apply_field_name": {
+    "description": "Web en.json \"planner.apply.field.name\"."
+  },
+  "planner_apply_field_schedule": "Schedule",
+  "@planner_apply_field_schedule": {
+    "description": "Web en.json \"planner.apply.field.schedule\"."
+  },
+  "planner_apply_field_startDate": "Starts on",
+  "@planner_apply_field_startDate": {
+    "description": "Web en.json \"planner.apply.field.startDate\"."
+  },
+  "planner_apply_gone": "This is gone from your real budget. Remove the change.",
+  "@planner_apply_gone": {
+    "description": "Web en.json \"planner.apply.gone\"."
+  },
+  "planner_apply_heading": "Apply to my budget?",
+  "@planner_apply_heading": {
+    "description": "Web en.json \"planner.apply.heading\"."
+  },
+  "planner_apply_stale": "Your real budget changed. Check the new values.",
+  "@planner_apply_stale": {
+    "description": "Web en.json \"planner.apply.stale\"."
+  },
+  "planner_apply_sum_ADD_BILL": "Add {name} to your real budget.",
+  "@planner_apply_sum_ADD_BILL": {
+    "description": "Web en.json \"planner.apply.sum.ADD.BILL\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_apply_sum_ADD_ENVELOPE": "Add {name} for {month} to your real budget.",
+  "@planner_apply_sum_ADD_ENVELOPE": {
+    "description": "Web en.json \"planner.apply.sum.ADD.ENVELOPE\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_apply_sum_ADD_INCOME": "Add {name} to your real budget.",
+  "@planner_apply_sum_ADD_INCOME": {
+    "description": "Web en.json \"planner.apply.sum.ADD.INCOME\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_apply_sum_EDIT_BILL": "Change {name} in your real budget.",
+  "@planner_apply_sum_EDIT_BILL": {
+    "description": "Web en.json \"planner.apply.sum.EDIT.BILL\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_apply_sum_EDIT_DEBT_PLAN": "Change the debt plan's extra in your real budget.",
+  "@planner_apply_sum_EDIT_DEBT_PLAN": {
+    "description": "Web en.json \"planner.apply.sum.EDIT.DEBT_PLAN\"."
+  },
+  "planner_apply_sum_EDIT_ENVELOPE": "Change {name} for {month} in your real budget.",
+  "@planner_apply_sum_EDIT_ENVELOPE": {
+    "description": "Web en.json \"planner.apply.sum.EDIT.ENVELOPE\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_apply_sum_EDIT_INCOME": "Change {name} in your real budget.",
+  "@planner_apply_sum_EDIT_INCOME": {
+    "description": "Web en.json \"planner.apply.sum.EDIT.INCOME\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_apply_sum_REMOVE_BILL": "Retire {name} in your real budget. Its paid months are kept.",
+  "@planner_apply_sum_REMOVE_BILL": {
+    "description": "Web en.json \"planner.apply.sum.REMOVE.BILL\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_apply_sum_REMOVE_ENVELOPE": "Delete {name} for {month} from your real budget.",
+  "@planner_apply_sum_REMOVE_ENVELOPE": {
+    "description": "Web en.json \"planner.apply.sum.REMOVE.ENVELOPE\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_apply_sum_REMOVE_INCOME": "Retire {name} in your real budget. Its paid months are kept.",
+  "@planner_apply_sum_REMOVE_INCOME": {
+    "description": "Web en.json \"planner.apply.sum.REMOVE.INCOME\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_apply_to": "becomes",
+  "@planner_apply_to": {
+    "description": "Web en.json \"planner.apply.to\"."
+  },
+  "planner_back": "All scenarios",
+  "@planner_back": {
+    "description": "Web en.json \"planner.back\"."
+  },
+  "planner_banner": "Scenario: your real budget won't change.",
+  "@planner_banner": {
+    "description": "Web en.json \"planner.banner\"."
+  },
+  "planner_bills_add": "Add a bill",
+  "@planner_bills_add": {
+    "description": "Web en.json \"planner.bills.add\"."
+  },
+  "planner_bills_heading": "Bills",
+  "@planner_bills_heading": {
+    "description": "Web en.json \"planner.bills.heading\"."
+  },
+  "planner_change_apply": "Apply to my budget…",
+  "@planner_change_apply": {
+    "description": "Web en.json \"planner.change.apply\"."
+  },
+  "planner_change_applyNamed": "Apply {name} to my budget",
+  "@planner_change_applyNamed": {
+    "description": "Web en.json \"planner.change.applyNamed\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_change_editNamed": "Edit change to {name}",
+  "@planner_change_editNamed": {
+    "description": "Web en.json \"planner.change.editNamed\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_change_none": "No changes yet. This matches your real plan.",
+  "@planner_change_none": {
+    "description": "Web en.json \"planner.change.none\"."
+  },
+  "planner_change_remove": "Remove",
+  "@planner_change_remove": {
+    "description": "Web en.json \"planner.change.remove\"."
+  },
+  "planner_change_undo": "Undo change",
+  "@planner_change_undo": {
+    "description": "Web en.json \"planner.change.undo\"."
+  },
+  "planner_change_undoNamed": "Undo change to {name}",
+  "@planner_change_undoNamed": {
+    "description": "Web en.json \"planner.change.undoNamed\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_change_useReal": "Use real value",
+  "@planner_change_useReal": {
+    "description": "Web en.json \"planner.change.useReal\"."
+  },
+  "planner_changes_full": "This scenario has {count} changes, the most it keeps.",
+  "@planner_changes_full": {
+    "description": "Web en.json \"planner.changes.full\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_changes_heading": "Changes",
+  "@planner_changes_heading": {
+    "description": "Web en.json \"planner.changes.heading\"."
+  },
+  "planner_debt_heading": "Debt plan",
+  "@planner_debt_heading": {
+    "description": "Web en.json \"planner.debt.heading\"."
+  },
+  "planner_debtExtra": "Extra each month",
+  "@planner_debtExtra": {
+    "description": "Web en.json \"planner.debtExtra\"."
+  },
+  "planner_delete_done": "Deleted.",
+  "@planner_delete_done": {
+    "description": "Web en.json \"planner.delete.done\"."
+  },
+  "planner_delete_heading": "Delete {name}?",
+  "@planner_delete_heading": {
+    "description": "Web en.json \"planner.delete.heading\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_delete_message": "Your real budget isn't affected.",
+  "@planner_delete_message": {
+    "description": "Web en.json \"planner.delete.message\"."
+  },
+  "planner_dialog_addBill": "Add a bill",
+  "@planner_dialog_addBill": {
+    "description": "Web en.json \"planner.dialog.addBill\"."
+  },
+  "planner_dialog_addEnvelope": "Add an envelope",
+  "@planner_dialog_addEnvelope": {
+    "description": "Web en.json \"planner.dialog.addEnvelope\"."
+  },
+  "planner_dialog_addIncome": "Add income",
+  "@planner_dialog_addIncome": {
+    "description": "Web en.json \"planner.dialog.addIncome\"."
+  },
+  "planner_dialog_amount": "Amount",
+  "@planner_dialog_amount": {
+    "description": "Web en.json \"planner.dialog.amount\"."
+  },
+  "planner_dialog_debtPlan": "Change the debt plan's extra",
+  "@planner_dialog_debtPlan": {
+    "description": "Web en.json \"planner.dialog.debtPlan\"."
+  },
+  "planner_dialog_editBill": "Change a bill",
+  "@planner_dialog_editBill": {
+    "description": "Web en.json \"planner.dialog.editBill\"."
+  },
+  "planner_dialog_editEnvelope": "Change an envelope",
+  "@planner_dialog_editEnvelope": {
+    "description": "Web en.json \"planner.dialog.editEnvelope\"."
+  },
+  "planner_dialog_editIncome": "Change income",
+  "@planner_dialog_editIncome": {
+    "description": "Web en.json \"planner.dialog.editIncome\"."
+  },
+  "planner_dialog_extra": "Extra each month",
+  "@planner_dialog_extra": {
+    "description": "Web en.json \"planner.dialog.extra\"."
+  },
+  "planner_dialog_forMonth": "For {month}.",
+  "@planner_dialog_forMonth": {
+    "description": "Web en.json \"planner.dialog.forMonth\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_dialog_from": "Amount applies from",
+  "@planner_dialog_from": {
+    "description": "Web en.json \"planner.dialog.from\"."
+  },
+  "planner_dialog_fromHint": "Only used when the amount changes.",
+  "@planner_dialog_fromHint": {
+    "description": "Web en.json \"planner.dialog.fromHint\"."
+  },
+  "planner_dialog_lastPay": "Last pay date",
+  "@planner_dialog_lastPay": {
+    "description": "Web en.json \"planner.dialog.lastPay\"."
+  },
+  "planner_dialog_lastPayHint": "Paychecks up to this day still count.",
+  "@planner_dialog_lastPayHint": {
+    "description": "Web en.json \"planner.dialog.lastPayHint\"."
+  },
+  "planner_dialog_name": "Name",
+  "@planner_dialog_name": {
+    "description": "Web en.json \"planner.dialog.name\"."
+  },
+  "planner_dialog_nothingChanged": "Change something first.",
+  "@planner_dialog_nothingChanged": {
+    "description": "Web en.json \"planner.dialog.nothingChanged\"."
+  },
+  "planner_dialog_retireIncome": "Retire income",
+  "@planner_dialog_retireIncome": {
+    "description": "Web en.json \"planner.dialog.retireIncome\"."
+  },
+  "planner_dialog_start": "Starts on (optional)",
+  "@planner_dialog_start": {
+    "description": "Web en.json \"planner.dialog.start\"."
+  },
+  "planner_diff_less": "-{amount} less",
+  "@planner_diff_less": {
+    "description": "Web en.json \"planner.diff.less\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_diff_lessLeft": "-{amount} less left",
+  "@planner_diff_lessLeft": {
+    "description": "Web en.json \"planner.diff.lessLeft\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_diff_more": "+{amount} more",
+  "@planner_diff_more": {
+    "description": "Web en.json \"planner.diff.more\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_diff_moreLeft": "+{amount} more left",
+  "@planner_diff_moreLeft": {
+    "description": "Web en.json \"planner.diff.moreLeft\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_diff_same": "No change",
+  "@planner_diff_same": {
+    "description": "Web en.json \"planner.diff.same\"."
+  },
+  "planner_duplicate_done": "Duplicated.",
+  "@planner_duplicate_done": {
+    "description": "Web en.json \"planner.duplicate.done\"."
+  },
+  "planner_duplicate_name": "{name} copy",
+  "@planner_duplicate_name": {
+    "description": "Web en.json \"planner.duplicate.name\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_duplicate_title": "Duplicate scenario",
+  "@planner_duplicate_title": {
+    "description": "Web en.json \"planner.duplicate.title\"."
+  },
+  "planner_empty": "No scenarios yet. A new one starts as your real plan.",
+  "@planner_empty": {
+    "description": "Web en.json \"planner.empty\"."
+  },
+  "planner_envelopes_add": "Add an envelope",
+  "@planner_envelopes_add": {
+    "description": "Web en.json \"planner.envelopes.add\"."
+  },
+  "planner_envelopes_heading": "Envelopes in {month}",
+  "@planner_envelopes_heading": {
+    "description": "Web en.json \"planner.envelopes.heading\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_figures_bills": "Bills",
+  "@planner_figures_bills": {
+    "description": "Web en.json \"planner.figures.bills\"."
+  },
+  "planner_figures_caption": "Real and scenario figures for {month}",
+  "@planner_figures_caption": {
+    "description": "Web en.json \"planner.figures.caption\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_figures_committed": "Committed",
+  "@planner_figures_committed": {
+    "description": "Web en.json \"planner.figures.committed\"."
+  },
+  "planner_figures_debt": "Debt payments",
+  "@planner_figures_debt": {
+    "description": "Web en.json \"planner.figures.debt\"."
+  },
+  "planner_figures_difference": "Difference",
+  "@planner_figures_difference": {
+    "description": "Web en.json \"planner.figures.difference\"."
+  },
+  "planner_figures_envelopes": "Envelopes",
+  "@planner_figures_envelopes": {
+    "description": "Web en.json \"planner.figures.envelopes\"."
+  },
+  "planner_figures_goals": "Goals",
+  "@planner_figures_goals": {
+    "description": "Web en.json \"planner.figures.goals\"."
+  },
+  "planner_figures_income": "Income",
+  "@planner_figures_income": {
+    "description": "Web en.json \"planner.figures.income\"."
+  },
+  "planner_figures_item": "Figure",
+  "@planner_figures_item": {
+    "description": "Web en.json \"planner.figures.item\"."
+  },
+  "planner_figures_left": "What's left",
+  "@planner_figures_left": {
+    "description": "Web en.json \"planner.figures.left\"."
+  },
+  "planner_figures_real": "Real",
+  "@planner_figures_real": {
+    "description": "Web en.json \"planner.figures.real\"."
+  },
+  "planner_figures_scenario": "Scenario",
+  "@planner_figures_scenario": {
+    "description": "Web en.json \"planner.figures.scenario\"."
+  },
+  "planner_heading": "Scenarios",
+  "@planner_heading": {
+    "description": "Web en.json \"planner.heading\"."
+  },
+  "planner_income_add": "Add income",
+  "@planner_income_add": {
+    "description": "Web en.json \"planner.income.add\"."
+  },
+  "planner_income_heading": "Income",
+  "@planner_income_heading": {
+    "description": "Web en.json \"planner.income.heading\"."
+  },
+  "planner_kind_ADD_BILL": "Add bill {name}",
+  "@planner_kind_ADD_BILL": {
+    "description": "Web en.json \"planner.kind.ADD.BILL\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_kind_ADD_ENVELOPE": "Add envelope {name}",
+  "@planner_kind_ADD_ENVELOPE": {
+    "description": "Web en.json \"planner.kind.ADD.ENVELOPE\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_kind_ADD_INCOME": "Add income {name}",
+  "@planner_kind_ADD_INCOME": {
+    "description": "Web en.json \"planner.kind.ADD.INCOME\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_kind_EDIT_BILL": "Change bill {name}",
+  "@planner_kind_EDIT_BILL": {
+    "description": "Web en.json \"planner.kind.EDIT.BILL\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_kind_EDIT_DEBT_PLAN": "Change the debt plan's extra",
+  "@planner_kind_EDIT_DEBT_PLAN": {
+    "description": "Web en.json \"planner.kind.EDIT.DEBT_PLAN\"."
+  },
+  "planner_kind_EDIT_ENVELOPE": "Change envelope {name}",
+  "@planner_kind_EDIT_ENVELOPE": {
+    "description": "Web en.json \"planner.kind.EDIT.ENVELOPE\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_kind_EDIT_INCOME": "Change income {name}",
+  "@planner_kind_EDIT_INCOME": {
+    "description": "Web en.json \"planner.kind.EDIT.INCOME\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_kind_REMOVE_BILL": "Remove bill {name}",
+  "@planner_kind_REMOVE_BILL": {
+    "description": "Web en.json \"planner.kind.REMOVE.BILL\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_kind_REMOVE_ENVELOPE": "Remove envelope {name}",
+  "@planner_kind_REMOVE_ENVELOPE": {
+    "description": "Web en.json \"planner.kind.REMOVE.ENVELOPE\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_kind_REMOVE_INCOME": "Retire income {name}",
+  "@planner_kind_REMOVE_INCOME": {
+    "description": "Web en.json \"planner.kind.REMOVE.INCOME\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_kind_debtPlan": "debt plan",
+  "@planner_kind_debtPlan": {
+    "description": "Web en.json \"planner.kind.debtPlan\"."
+  },
+  "planner_lede": "Try changes without touching your real budget.",
+  "@planner_lede": {
+    "description": "Web en.json \"planner.lede\"."
+  },
+  "planner_limit": "You have {count} scenarios. Delete one to add more.",
+  "@planner_limit": {
+    "description": "Web en.json \"planner.limit\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_line_editNamed": "Edit {name}",
+  "@planner_line_editNamed": {
+    "description": "Web en.json \"planner.line.editNamed\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_line_noAmount": "none",
+  "@planner_line_noAmount": {
+    "description": "Web en.json \"planner.line.noAmount\"."
+  },
+  "planner_line_none": "Nothing this month.",
+  "@planner_line_none": {
+    "description": "Web en.json \"planner.line.none\"."
+  },
+  "planner_line_putBack": "Put back",
+  "@planner_line_putBack": {
+    "description": "Web en.json \"planner.line.putBack\"."
+  },
+  "planner_line_putBackNamed": "Put back {name}",
+  "@planner_line_putBackNamed": {
+    "description": "Web en.json \"planner.line.putBackNamed\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_line_real": "Real",
+  "@planner_line_real": {
+    "description": "Web en.json \"planner.line.real\"."
+  },
+  "planner_line_remove": "Remove",
+  "@planner_line_remove": {
+    "description": "Web en.json \"planner.line.remove\"."
+  },
+  "planner_line_removeNamed": "Remove {name} from this scenario",
+  "@planner_line_removeNamed": {
+    "description": "Web en.json \"planner.line.removeNamed\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_line_scenario": "Scenario",
+  "@planner_line_scenario": {
+    "description": "Web en.json \"planner.line.scenario\"."
+  },
+  "planner_line_undo": "Undo",
+  "@planner_line_undo": {
+    "description": "Web en.json \"planner.line.undo\"."
+  },
+  "planner_line_undoNamed": "Undo change to {name}",
+  "@planner_line_undoNamed": {
+    "description": "Web en.json \"planner.line.undoNamed\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_mark_ADDED": "Added",
+  "@planner_mark_ADDED": {
+    "description": "Web en.json \"planner.mark.ADDED\"."
+  },
+  "planner_mark_EDITED": "Changed",
+  "@planner_mark_EDITED": {
+    "description": "Web en.json \"planner.mark.EDITED\"."
+  },
+  "planner_mark_REMOVED": "Removed",
+  "@planner_mark_REMOVED": {
+    "description": "Web en.json \"planner.mark.REMOVED\"."
+  },
+  "planner_mark_STALE": "Needs a look",
+  "@planner_mark_STALE": {
+    "description": "Web en.json \"planner.mark.STALE\"."
+  },
+  "planner_month_heading": "One month",
+  "@planner_month_heading": {
+    "description": "Web en.json \"planner.month.heading\"."
+  },
+  "planner_month_hint": "This month to 24 months ahead.",
+  "@planner_month_hint": {
+    "description": "Web en.json \"planner.month.hint\"."
+  },
+  "planner_month_label": "Month",
+  "@planner_month_label": {
+    "description": "Web en.json \"planner.month.label\"."
+  },
+  "planner_name": "Name",
+  "@planner_name": {
+    "description": "Web en.json \"planner.name\"."
+  },
+  "planner_new": "New scenario",
+  "@planner_new": {
+    "description": "Web en.json \"planner.new\"."
+  },
+  "planner_new_title": "New scenario",
+  "@planner_new_title": {
+    "description": "Web en.json \"planner.new.title\"."
+  },
+  "planner_notFound": "That scenario could not be found.",
+  "@planner_notFound": {
+    "description": "Web en.json \"planner.notFound\"."
+  },
+  "planner_note_future_month_counts_todays_debts": "Later months still count today's unpaid debts.",
+  "@planner_note_future_month_counts_todays_debts": {
+    "description": "Web en.json \"planner.note.future-month-counts-todays-debts\"."
+  },
+  "planner_rename_done": "Renamed.",
+  "@planner_rename_done": {
+    "description": "Web en.json \"planner.rename.done\"."
+  },
+  "planner_rename_title": "Rename scenario",
+  "@planner_rename_title": {
+    "description": "Web en.json \"planner.rename.title\"."
+  },
+  "planner_row_changes": "Changes: {count}",
+  "@planner_row_changes": {
+    "description": "Web en.json \"planner.row.changes\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_row_deleteNamed": "Delete {name}",
+  "@planner_row_deleteNamed": {
+    "description": "Web en.json \"planner.row.deleteNamed\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_row_duplicate": "Duplicate",
+  "@planner_row_duplicate": {
+    "description": "Web en.json \"planner.row.duplicate\"."
+  },
+  "planner_row_duplicateNamed": "Duplicate {name}",
+  "@planner_row_duplicateNamed": {
+    "description": "Web en.json \"planner.row.duplicateNamed\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_row_needsLook": "Needs a look: {count}",
+  "@planner_row_needsLook": {
+    "description": "Web en.json \"planner.row.needsLook\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_row_rename": "Rename",
+  "@planner_row_rename": {
+    "description": "Web en.json \"planner.row.rename\"."
+  },
+  "planner_row_renameNamed": "Rename {name}",
+  "@planner_row_renameNamed": {
+    "description": "Web en.json \"planner.row.renameNamed\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_scenarioLede": "Your real plan, plus the changes below.",
+  "@planner_scenarioLede": {
+    "description": "Web en.json \"planner.scenarioLede\"."
+  },
+  "planner_status_TARGET_CHANGED": "{name} changed in your real plan. The scenario keeps its value.",
+  "@planner_status_TARGET_CHANGED": {
+    "description": "Web en.json \"planner.status.TARGET_CHANGED\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_status_TARGET_GONE": "{name} is gone from your real plan.",
+  "@planner_status_TARGET_GONE": {
+    "description": "Web en.json \"planner.status.TARGET_GONE\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_status_UNREADABLE": "Made by a newer version of Budget Owl.",
+  "@planner_status_UNREADABLE": {
+    "description": "Web en.json \"planner.status.UNREADABLE\"."
+  },
+  "planner_title": "Planner",
+  "@planner_title": {
+    "description": "Web en.json \"planner.title\"."
+  },
+  "planner_viewer": "You can look, not change.",
+  "@planner_viewer": {
+    "description": "Web en.json \"planner.viewer\"."
+  },
   "preferences_currency": "Show amounts in",
   "@preferences_currency": {
     "description": "Web en.json \"preferences.currency\"."
@@ -12795,9 +13612,17 @@
   "@title_netWorth": {
     "description": "Web en.json \"title.netWorth\"."
   },
+  "title_planner": "Planner",
+  "@title_planner": {
+    "description": "Web en.json \"title.planner\"."
+  },
   "title_preferences": "Preferences",
   "@title_preferences": {
     "description": "Web en.json \"title.preferences\"."
+  },
+  "title_scenario": "Scenario",
+  "@title_scenario": {
+    "description": "Web en.json \"title.scenario\"."
   },
   "title_setup": "Set up",
   "@title_setup": {

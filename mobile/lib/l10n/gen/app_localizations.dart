@@ -9326,6 +9326,36 @@ abstract class AppLocalizations {
   /// **'Insights can show at most {maximumMonths} months at a time.'**
   String error_report_range_too_long(String maximumMonths);
 
+  /// Web en.json "error.scenario-change-exists".
+  ///
+  /// In en, this message translates to:
+  /// **'This item already has a change. Edit that one.'**
+  String get error_scenario_change_exists;
+
+  /// Web en.json "error.scenario-change-limit-reached".
+  ///
+  /// In en, this message translates to:
+  /// **'This scenario has 100 changes, the most it keeps.'**
+  String get error_scenario_change_limit_reached;
+
+  /// Web en.json "error.scenario-change-not-applicable".
+  ///
+  /// In en, this message translates to:
+  /// **'This change can\'t be applied. Its item is gone or unreadable.'**
+  String get error_scenario_change_not_applicable;
+
+  /// Web en.json "error.scenario-limit-reached".
+  ///
+  /// In en, this message translates to:
+  /// **'You have 10 scenarios, the most Budget Owl keeps. Delete one first.'**
+  String get error_scenario_limit_reached;
+
+  /// Web en.json "error.scenario-name-taken".
+  ///
+  /// In en, this message translates to:
+  /// **'You already have a scenario with that name.'**
+  String get error_scenario_name_taken;
+
   /// Web en.json "error.setup-already-complete".
   ///
   /// In en, this message translates to:
@@ -12703,6 +12733,12 @@ abstract class AppLocalizations {
   /// **'More'**
   String get nav_more;
 
+  /// Web en.json "nav.planner".
+  ///
+  /// In en, this message translates to:
+  /// **'Planner'**
+  String get nav_planner;
+
   /// Web en.json "nav.preferences".
   ///
   /// In en, this message translates to:
@@ -13351,6 +13387,840 @@ abstract class AppLocalizations {
   /// **'Upcoming planned extras'**
   String get plannedExtra_upcoming_heading;
 
+  /// Web en.json "planner.apply.already".
+  ///
+  /// In en, this message translates to:
+  /// **'That change was already applied or removed.'**
+  String get planner_apply_already;
+
+  /// Web en.json "planner.apply.confirm".
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get planner_apply_confirm;
+
+  /// Web en.json "planner.apply.done".
+  ///
+  /// In en, this message translates to:
+  /// **'Applied. {name} is updated in your budget.'**
+  String planner_apply_done(String name);
+
+  /// Web en.json "planner.apply.doneAmount".
+  ///
+  /// In en, this message translates to:
+  /// **'Applied. {name} is now {amount} in your budget.'**
+  String planner_apply_doneAmount(String name, String amount);
+
+  /// Web en.json "planner.apply.field.amount".
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get planner_apply_field_amount;
+
+  /// Web en.json "planner.apply.field.effectiveFrom".
+  ///
+  /// In en, this message translates to:
+  /// **'Amount from'**
+  String get planner_apply_field_effectiveFrom;
+
+  /// Web en.json "planner.apply.field.endDate".
+  ///
+  /// In en, this message translates to:
+  /// **'Last pay date'**
+  String get planner_apply_field_endDate;
+
+  /// Web en.json "planner.apply.field.month".
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get planner_apply_field_month;
+
+  /// Web en.json "planner.apply.field.name".
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get planner_apply_field_name;
+
+  /// Web en.json "planner.apply.field.schedule".
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule'**
+  String get planner_apply_field_schedule;
+
+  /// Web en.json "planner.apply.field.startDate".
+  ///
+  /// In en, this message translates to:
+  /// **'Starts on'**
+  String get planner_apply_field_startDate;
+
+  /// Web en.json "planner.apply.gone".
+  ///
+  /// In en, this message translates to:
+  /// **'This is gone from your real budget. Remove the change.'**
+  String get planner_apply_gone;
+
+  /// Web en.json "planner.apply.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Apply to my budget?'**
+  String get planner_apply_heading;
+
+  /// Web en.json "planner.apply.stale".
+  ///
+  /// In en, this message translates to:
+  /// **'Your real budget changed. Check the new values.'**
+  String get planner_apply_stale;
+
+  /// Web en.json "planner.apply.sum.ADD.BILL".
+  ///
+  /// In en, this message translates to:
+  /// **'Add {name} to your real budget.'**
+  String planner_apply_sum_ADD_BILL(String name);
+
+  /// Web en.json "planner.apply.sum.ADD.ENVELOPE".
+  ///
+  /// In en, this message translates to:
+  /// **'Add {name} for {month} to your real budget.'**
+  String planner_apply_sum_ADD_ENVELOPE(String name, String month);
+
+  /// Web en.json "planner.apply.sum.ADD.INCOME".
+  ///
+  /// In en, this message translates to:
+  /// **'Add {name} to your real budget.'**
+  String planner_apply_sum_ADD_INCOME(String name);
+
+  /// Web en.json "planner.apply.sum.EDIT.BILL".
+  ///
+  /// In en, this message translates to:
+  /// **'Change {name} in your real budget.'**
+  String planner_apply_sum_EDIT_BILL(String name);
+
+  /// Web en.json "planner.apply.sum.EDIT.DEBT_PLAN".
+  ///
+  /// In en, this message translates to:
+  /// **'Change the debt plan\'s extra in your real budget.'**
+  String get planner_apply_sum_EDIT_DEBT_PLAN;
+
+  /// Web en.json "planner.apply.sum.EDIT.ENVELOPE".
+  ///
+  /// In en, this message translates to:
+  /// **'Change {name} for {month} in your real budget.'**
+  String planner_apply_sum_EDIT_ENVELOPE(String name, String month);
+
+  /// Web en.json "planner.apply.sum.EDIT.INCOME".
+  ///
+  /// In en, this message translates to:
+  /// **'Change {name} in your real budget.'**
+  String planner_apply_sum_EDIT_INCOME(String name);
+
+  /// Web en.json "planner.apply.sum.REMOVE.BILL".
+  ///
+  /// In en, this message translates to:
+  /// **'Retire {name} in your real budget. Its paid months are kept.'**
+  String planner_apply_sum_REMOVE_BILL(String name);
+
+  /// Web en.json "planner.apply.sum.REMOVE.ENVELOPE".
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name} for {month} from your real budget.'**
+  String planner_apply_sum_REMOVE_ENVELOPE(String name, String month);
+
+  /// Web en.json "planner.apply.sum.REMOVE.INCOME".
+  ///
+  /// In en, this message translates to:
+  /// **'Retire {name} in your real budget. Its paid months are kept.'**
+  String planner_apply_sum_REMOVE_INCOME(String name);
+
+  /// Web en.json "planner.apply.to".
+  ///
+  /// In en, this message translates to:
+  /// **'becomes'**
+  String get planner_apply_to;
+
+  /// Web en.json "planner.back".
+  ///
+  /// In en, this message translates to:
+  /// **'All scenarios'**
+  String get planner_back;
+
+  /// Web en.json "planner.banner".
+  ///
+  /// In en, this message translates to:
+  /// **'Scenario: your real budget won\'t change.'**
+  String get planner_banner;
+
+  /// Web en.json "planner.bills.add".
+  ///
+  /// In en, this message translates to:
+  /// **'Add a bill'**
+  String get planner_bills_add;
+
+  /// Web en.json "planner.bills.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Bills'**
+  String get planner_bills_heading;
+
+  /// Web en.json "planner.change.apply".
+  ///
+  /// In en, this message translates to:
+  /// **'Apply to my budget…'**
+  String get planner_change_apply;
+
+  /// Web en.json "planner.change.applyNamed".
+  ///
+  /// In en, this message translates to:
+  /// **'Apply {name} to my budget'**
+  String planner_change_applyNamed(String name);
+
+  /// Web en.json "planner.change.editNamed".
+  ///
+  /// In en, this message translates to:
+  /// **'Edit change to {name}'**
+  String planner_change_editNamed(String name);
+
+  /// Web en.json "planner.change.none".
+  ///
+  /// In en, this message translates to:
+  /// **'No changes yet. This matches your real plan.'**
+  String get planner_change_none;
+
+  /// Web en.json "planner.change.remove".
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get planner_change_remove;
+
+  /// Web en.json "planner.change.undo".
+  ///
+  /// In en, this message translates to:
+  /// **'Undo change'**
+  String get planner_change_undo;
+
+  /// Web en.json "planner.change.undoNamed".
+  ///
+  /// In en, this message translates to:
+  /// **'Undo change to {name}'**
+  String planner_change_undoNamed(String name);
+
+  /// Web en.json "planner.change.useReal".
+  ///
+  /// In en, this message translates to:
+  /// **'Use real value'**
+  String get planner_change_useReal;
+
+  /// Web en.json "planner.changes.full".
+  ///
+  /// In en, this message translates to:
+  /// **'This scenario has {count} changes, the most it keeps.'**
+  String planner_changes_full(String count);
+
+  /// Web en.json "planner.changes.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Changes'**
+  String get planner_changes_heading;
+
+  /// Web en.json "planner.debt.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Debt plan'**
+  String get planner_debt_heading;
+
+  /// Web en.json "planner.debtExtra".
+  ///
+  /// In en, this message translates to:
+  /// **'Extra each month'**
+  String get planner_debtExtra;
+
+  /// Web en.json "planner.delete.done".
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted.'**
+  String get planner_delete_done;
+
+  /// Web en.json "planner.delete.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}?'**
+  String planner_delete_heading(String name);
+
+  /// Web en.json "planner.delete.message".
+  ///
+  /// In en, this message translates to:
+  /// **'Your real budget isn\'t affected.'**
+  String get planner_delete_message;
+
+  /// Web en.json "planner.dialog.addBill".
+  ///
+  /// In en, this message translates to:
+  /// **'Add a bill'**
+  String get planner_dialog_addBill;
+
+  /// Web en.json "planner.dialog.addEnvelope".
+  ///
+  /// In en, this message translates to:
+  /// **'Add an envelope'**
+  String get planner_dialog_addEnvelope;
+
+  /// Web en.json "planner.dialog.addIncome".
+  ///
+  /// In en, this message translates to:
+  /// **'Add income'**
+  String get planner_dialog_addIncome;
+
+  /// Web en.json "planner.dialog.amount".
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get planner_dialog_amount;
+
+  /// Web en.json "planner.dialog.debtPlan".
+  ///
+  /// In en, this message translates to:
+  /// **'Change the debt plan\'s extra'**
+  String get planner_dialog_debtPlan;
+
+  /// Web en.json "planner.dialog.editBill".
+  ///
+  /// In en, this message translates to:
+  /// **'Change a bill'**
+  String get planner_dialog_editBill;
+
+  /// Web en.json "planner.dialog.editEnvelope".
+  ///
+  /// In en, this message translates to:
+  /// **'Change an envelope'**
+  String get planner_dialog_editEnvelope;
+
+  /// Web en.json "planner.dialog.editIncome".
+  ///
+  /// In en, this message translates to:
+  /// **'Change income'**
+  String get planner_dialog_editIncome;
+
+  /// Web en.json "planner.dialog.extra".
+  ///
+  /// In en, this message translates to:
+  /// **'Extra each month'**
+  String get planner_dialog_extra;
+
+  /// Web en.json "planner.dialog.forMonth".
+  ///
+  /// In en, this message translates to:
+  /// **'For {month}.'**
+  String planner_dialog_forMonth(String month);
+
+  /// Web en.json "planner.dialog.from".
+  ///
+  /// In en, this message translates to:
+  /// **'Amount applies from'**
+  String get planner_dialog_from;
+
+  /// Web en.json "planner.dialog.fromHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Only used when the amount changes.'**
+  String get planner_dialog_fromHint;
+
+  /// Web en.json "planner.dialog.lastPay".
+  ///
+  /// In en, this message translates to:
+  /// **'Last pay date'**
+  String get planner_dialog_lastPay;
+
+  /// Web en.json "planner.dialog.lastPayHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Paychecks up to this day still count.'**
+  String get planner_dialog_lastPayHint;
+
+  /// Web en.json "planner.dialog.name".
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get planner_dialog_name;
+
+  /// Web en.json "planner.dialog.nothingChanged".
+  ///
+  /// In en, this message translates to:
+  /// **'Change something first.'**
+  String get planner_dialog_nothingChanged;
+
+  /// Web en.json "planner.dialog.retireIncome".
+  ///
+  /// In en, this message translates to:
+  /// **'Retire income'**
+  String get planner_dialog_retireIncome;
+
+  /// Web en.json "planner.dialog.start".
+  ///
+  /// In en, this message translates to:
+  /// **'Starts on (optional)'**
+  String get planner_dialog_start;
+
+  /// Web en.json "planner.diff.less".
+  ///
+  /// In en, this message translates to:
+  /// **'-{amount} less'**
+  String planner_diff_less(String amount);
+
+  /// Web en.json "planner.diff.lessLeft".
+  ///
+  /// In en, this message translates to:
+  /// **'-{amount} less left'**
+  String planner_diff_lessLeft(String amount);
+
+  /// Web en.json "planner.diff.more".
+  ///
+  /// In en, this message translates to:
+  /// **'+{amount} more'**
+  String planner_diff_more(String amount);
+
+  /// Web en.json "planner.diff.moreLeft".
+  ///
+  /// In en, this message translates to:
+  /// **'+{amount} more left'**
+  String planner_diff_moreLeft(String amount);
+
+  /// Web en.json "planner.diff.same".
+  ///
+  /// In en, this message translates to:
+  /// **'No change'**
+  String get planner_diff_same;
+
+  /// Web en.json "planner.duplicate.done".
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicated.'**
+  String get planner_duplicate_done;
+
+  /// Web en.json "planner.duplicate.name".
+  ///
+  /// In en, this message translates to:
+  /// **'{name} copy'**
+  String planner_duplicate_name(String name);
+
+  /// Web en.json "planner.duplicate.title".
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate scenario'**
+  String get planner_duplicate_title;
+
+  /// Web en.json "planner.empty".
+  ///
+  /// In en, this message translates to:
+  /// **'No scenarios yet. A new one starts as your real plan.'**
+  String get planner_empty;
+
+  /// Web en.json "planner.envelopes.add".
+  ///
+  /// In en, this message translates to:
+  /// **'Add an envelope'**
+  String get planner_envelopes_add;
+
+  /// Web en.json "planner.envelopes.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Envelopes in {month}'**
+  String planner_envelopes_heading(String month);
+
+  /// Web en.json "planner.figures.bills".
+  ///
+  /// In en, this message translates to:
+  /// **'Bills'**
+  String get planner_figures_bills;
+
+  /// Web en.json "planner.figures.caption".
+  ///
+  /// In en, this message translates to:
+  /// **'Real and scenario figures for {month}'**
+  String planner_figures_caption(String month);
+
+  /// Web en.json "planner.figures.committed".
+  ///
+  /// In en, this message translates to:
+  /// **'Committed'**
+  String get planner_figures_committed;
+
+  /// Web en.json "planner.figures.debt".
+  ///
+  /// In en, this message translates to:
+  /// **'Debt payments'**
+  String get planner_figures_debt;
+
+  /// Web en.json "planner.figures.difference".
+  ///
+  /// In en, this message translates to:
+  /// **'Difference'**
+  String get planner_figures_difference;
+
+  /// Web en.json "planner.figures.envelopes".
+  ///
+  /// In en, this message translates to:
+  /// **'Envelopes'**
+  String get planner_figures_envelopes;
+
+  /// Web en.json "planner.figures.goals".
+  ///
+  /// In en, this message translates to:
+  /// **'Goals'**
+  String get planner_figures_goals;
+
+  /// Web en.json "planner.figures.income".
+  ///
+  /// In en, this message translates to:
+  /// **'Income'**
+  String get planner_figures_income;
+
+  /// Web en.json "planner.figures.item".
+  ///
+  /// In en, this message translates to:
+  /// **'Figure'**
+  String get planner_figures_item;
+
+  /// Web en.json "planner.figures.left".
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s left'**
+  String get planner_figures_left;
+
+  /// Web en.json "planner.figures.real".
+  ///
+  /// In en, this message translates to:
+  /// **'Real'**
+  String get planner_figures_real;
+
+  /// Web en.json "planner.figures.scenario".
+  ///
+  /// In en, this message translates to:
+  /// **'Scenario'**
+  String get planner_figures_scenario;
+
+  /// Web en.json "planner.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Scenarios'**
+  String get planner_heading;
+
+  /// Web en.json "planner.income.add".
+  ///
+  /// In en, this message translates to:
+  /// **'Add income'**
+  String get planner_income_add;
+
+  /// Web en.json "planner.income.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Income'**
+  String get planner_income_heading;
+
+  /// Web en.json "planner.kind.ADD.BILL".
+  ///
+  /// In en, this message translates to:
+  /// **'Add bill {name}'**
+  String planner_kind_ADD_BILL(String name);
+
+  /// Web en.json "planner.kind.ADD.ENVELOPE".
+  ///
+  /// In en, this message translates to:
+  /// **'Add envelope {name}'**
+  String planner_kind_ADD_ENVELOPE(String name);
+
+  /// Web en.json "planner.kind.ADD.INCOME".
+  ///
+  /// In en, this message translates to:
+  /// **'Add income {name}'**
+  String planner_kind_ADD_INCOME(String name);
+
+  /// Web en.json "planner.kind.EDIT.BILL".
+  ///
+  /// In en, this message translates to:
+  /// **'Change bill {name}'**
+  String planner_kind_EDIT_BILL(String name);
+
+  /// Web en.json "planner.kind.EDIT.DEBT_PLAN".
+  ///
+  /// In en, this message translates to:
+  /// **'Change the debt plan\'s extra'**
+  String get planner_kind_EDIT_DEBT_PLAN;
+
+  /// Web en.json "planner.kind.EDIT.ENVELOPE".
+  ///
+  /// In en, this message translates to:
+  /// **'Change envelope {name}'**
+  String planner_kind_EDIT_ENVELOPE(String name);
+
+  /// Web en.json "planner.kind.EDIT.INCOME".
+  ///
+  /// In en, this message translates to:
+  /// **'Change income {name}'**
+  String planner_kind_EDIT_INCOME(String name);
+
+  /// Web en.json "planner.kind.REMOVE.BILL".
+  ///
+  /// In en, this message translates to:
+  /// **'Remove bill {name}'**
+  String planner_kind_REMOVE_BILL(String name);
+
+  /// Web en.json "planner.kind.REMOVE.ENVELOPE".
+  ///
+  /// In en, this message translates to:
+  /// **'Remove envelope {name}'**
+  String planner_kind_REMOVE_ENVELOPE(String name);
+
+  /// Web en.json "planner.kind.REMOVE.INCOME".
+  ///
+  /// In en, this message translates to:
+  /// **'Retire income {name}'**
+  String planner_kind_REMOVE_INCOME(String name);
+
+  /// Web en.json "planner.kind.debtPlan".
+  ///
+  /// In en, this message translates to:
+  /// **'debt plan'**
+  String get planner_kind_debtPlan;
+
+  /// Web en.json "planner.lede".
+  ///
+  /// In en, this message translates to:
+  /// **'Try changes without touching your real budget.'**
+  String get planner_lede;
+
+  /// Web en.json "planner.limit".
+  ///
+  /// In en, this message translates to:
+  /// **'You have {count} scenarios. Delete one to add more.'**
+  String planner_limit(String count);
+
+  /// Web en.json "planner.line.editNamed".
+  ///
+  /// In en, this message translates to:
+  /// **'Edit {name}'**
+  String planner_line_editNamed(String name);
+
+  /// Web en.json "planner.line.noAmount".
+  ///
+  /// In en, this message translates to:
+  /// **'none'**
+  String get planner_line_noAmount;
+
+  /// Web en.json "planner.line.none".
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing this month.'**
+  String get planner_line_none;
+
+  /// Web en.json "planner.line.putBack".
+  ///
+  /// In en, this message translates to:
+  /// **'Put back'**
+  String get planner_line_putBack;
+
+  /// Web en.json "planner.line.putBackNamed".
+  ///
+  /// In en, this message translates to:
+  /// **'Put back {name}'**
+  String planner_line_putBackNamed(String name);
+
+  /// Web en.json "planner.line.real".
+  ///
+  /// In en, this message translates to:
+  /// **'Real'**
+  String get planner_line_real;
+
+  /// Web en.json "planner.line.remove".
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get planner_line_remove;
+
+  /// Web en.json "planner.line.removeNamed".
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name} from this scenario'**
+  String planner_line_removeNamed(String name);
+
+  /// Web en.json "planner.line.scenario".
+  ///
+  /// In en, this message translates to:
+  /// **'Scenario'**
+  String get planner_line_scenario;
+
+  /// Web en.json "planner.line.undo".
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get planner_line_undo;
+
+  /// Web en.json "planner.line.undoNamed".
+  ///
+  /// In en, this message translates to:
+  /// **'Undo change to {name}'**
+  String planner_line_undoNamed(String name);
+
+  /// Web en.json "planner.mark.ADDED".
+  ///
+  /// In en, this message translates to:
+  /// **'Added'**
+  String get planner_mark_ADDED;
+
+  /// Web en.json "planner.mark.EDITED".
+  ///
+  /// In en, this message translates to:
+  /// **'Changed'**
+  String get planner_mark_EDITED;
+
+  /// Web en.json "planner.mark.REMOVED".
+  ///
+  /// In en, this message translates to:
+  /// **'Removed'**
+  String get planner_mark_REMOVED;
+
+  /// Web en.json "planner.mark.STALE".
+  ///
+  /// In en, this message translates to:
+  /// **'Needs a look'**
+  String get planner_mark_STALE;
+
+  /// Web en.json "planner.month.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'One month'**
+  String get planner_month_heading;
+
+  /// Web en.json "planner.month.hint".
+  ///
+  /// In en, this message translates to:
+  /// **'This month to 24 months ahead.'**
+  String get planner_month_hint;
+
+  /// Web en.json "planner.month.label".
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get planner_month_label;
+
+  /// Web en.json "planner.name".
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get planner_name;
+
+  /// Web en.json "planner.new".
+  ///
+  /// In en, this message translates to:
+  /// **'New scenario'**
+  String get planner_new;
+
+  /// Web en.json "planner.new.title".
+  ///
+  /// In en, this message translates to:
+  /// **'New scenario'**
+  String get planner_new_title;
+
+  /// Web en.json "planner.notFound".
+  ///
+  /// In en, this message translates to:
+  /// **'That scenario could not be found.'**
+  String get planner_notFound;
+
+  /// Web en.json "planner.note.future-month-counts-todays-debts".
+  ///
+  /// In en, this message translates to:
+  /// **'Later months still count today\'s unpaid debts.'**
+  String get planner_note_future_month_counts_todays_debts;
+
+  /// Web en.json "planner.rename.done".
+  ///
+  /// In en, this message translates to:
+  /// **'Renamed.'**
+  String get planner_rename_done;
+
+  /// Web en.json "planner.rename.title".
+  ///
+  /// In en, this message translates to:
+  /// **'Rename scenario'**
+  String get planner_rename_title;
+
+  /// Web en.json "planner.row.changes".
+  ///
+  /// In en, this message translates to:
+  /// **'Changes: {count}'**
+  String planner_row_changes(String count);
+
+  /// Web en.json "planner.row.deleteNamed".
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}'**
+  String planner_row_deleteNamed(String name);
+
+  /// Web en.json "planner.row.duplicate".
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate'**
+  String get planner_row_duplicate;
+
+  /// Web en.json "planner.row.duplicateNamed".
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate {name}'**
+  String planner_row_duplicateNamed(String name);
+
+  /// Web en.json "planner.row.needsLook".
+  ///
+  /// In en, this message translates to:
+  /// **'Needs a look: {count}'**
+  String planner_row_needsLook(String count);
+
+  /// Web en.json "planner.row.rename".
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get planner_row_rename;
+
+  /// Web en.json "planner.row.renameNamed".
+  ///
+  /// In en, this message translates to:
+  /// **'Rename {name}'**
+  String planner_row_renameNamed(String name);
+
+  /// Web en.json "planner.scenarioLede".
+  ///
+  /// In en, this message translates to:
+  /// **'Your real plan, plus the changes below.'**
+  String get planner_scenarioLede;
+
+  /// Web en.json "planner.status.TARGET_CHANGED".
+  ///
+  /// In en, this message translates to:
+  /// **'{name} changed in your real plan. The scenario keeps its value.'**
+  String planner_status_TARGET_CHANGED(String name);
+
+  /// Web en.json "planner.status.TARGET_GONE".
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is gone from your real plan.'**
+  String planner_status_TARGET_GONE(String name);
+
+  /// Web en.json "planner.status.UNREADABLE".
+  ///
+  /// In en, this message translates to:
+  /// **'Made by a newer version of Budget Owl.'**
+  String get planner_status_UNREADABLE;
+
+  /// Web en.json "planner.title".
+  ///
+  /// In en, this message translates to:
+  /// **'Planner'**
+  String get planner_title;
+
+  /// Web en.json "planner.viewer".
+  ///
+  /// In en, this message translates to:
+  /// **'You can look, not change.'**
+  String get planner_viewer;
+
   /// Web en.json "preferences.currency".
   ///
   /// In en, this message translates to:
@@ -13981,11 +14851,23 @@ abstract class AppLocalizations {
   /// **'Net worth'**
   String get title_netWorth;
 
+  /// Web en.json "title.planner".
+  ///
+  /// In en, this message translates to:
+  /// **'Planner'**
+  String get title_planner;
+
   /// Web en.json "title.preferences".
   ///
   /// In en, this message translates to:
   /// **'Preferences'**
   String get title_preferences;
+
+  /// Web en.json "title.scenario".
+  ///
+  /// In en, this message translates to:
+  /// **'Scenario'**
+  String get title_scenario;
 
   /// Web en.json "title.setup".
   ///

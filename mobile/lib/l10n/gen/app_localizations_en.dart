@@ -5667,6 +5667,24 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get error_scenario_change_exists => 'This item already has a change. Edit that one.';
+
+  @override
+  String get error_scenario_change_limit_reached =>
+      'This scenario has 100 changes, the most it keeps.';
+
+  @override
+  String get error_scenario_change_not_applicable =>
+      'This change can\'t be applied. Its item is gone or unreadable.';
+
+  @override
+  String get error_scenario_limit_reached =>
+      'You have 10 scenarios, the most Budget Owl keeps. Delete one first.';
+
+  @override
+  String get error_scenario_name_taken => 'You already have a scenario with that name.';
+
+  @override
   String get error_setup_already_complete =>
       'This instance has already been set up. Sign in instead.';
 
@@ -7716,6 +7734,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nav_more => 'More';
 
   @override
+  String get nav_planner => 'Planner';
+
+  @override
   String get nav_preferences => 'Preferences';
 
   @override
@@ -8099,6 +8120,515 @@ class AppLocalizationsEn extends AppLocalizations {
   String get plannedExtra_upcoming_heading => 'Upcoming planned extras';
 
   @override
+  String get planner_apply_already => 'That change was already applied or removed.';
+
+  @override
+  String get planner_apply_confirm => 'Apply';
+
+  @override
+  String planner_apply_done(String name) {
+    return 'Applied. $name is updated in your budget.';
+  }
+
+  @override
+  String planner_apply_doneAmount(String name, String amount) {
+    return 'Applied. $name is now $amount in your budget.';
+  }
+
+  @override
+  String get planner_apply_field_amount => 'Amount';
+
+  @override
+  String get planner_apply_field_effectiveFrom => 'Amount from';
+
+  @override
+  String get planner_apply_field_endDate => 'Last pay date';
+
+  @override
+  String get planner_apply_field_month => 'Month';
+
+  @override
+  String get planner_apply_field_name => 'Name';
+
+  @override
+  String get planner_apply_field_schedule => 'Schedule';
+
+  @override
+  String get planner_apply_field_startDate => 'Starts on';
+
+  @override
+  String get planner_apply_gone => 'This is gone from your real budget. Remove the change.';
+
+  @override
+  String get planner_apply_heading => 'Apply to my budget?';
+
+  @override
+  String get planner_apply_stale => 'Your real budget changed. Check the new values.';
+
+  @override
+  String planner_apply_sum_ADD_BILL(String name) {
+    return 'Add $name to your real budget.';
+  }
+
+  @override
+  String planner_apply_sum_ADD_ENVELOPE(String name, String month) {
+    return 'Add $name for $month to your real budget.';
+  }
+
+  @override
+  String planner_apply_sum_ADD_INCOME(String name) {
+    return 'Add $name to your real budget.';
+  }
+
+  @override
+  String planner_apply_sum_EDIT_BILL(String name) {
+    return 'Change $name in your real budget.';
+  }
+
+  @override
+  String get planner_apply_sum_EDIT_DEBT_PLAN =>
+      'Change the debt plan\'s extra in your real budget.';
+
+  @override
+  String planner_apply_sum_EDIT_ENVELOPE(String name, String month) {
+    return 'Change $name for $month in your real budget.';
+  }
+
+  @override
+  String planner_apply_sum_EDIT_INCOME(String name) {
+    return 'Change $name in your real budget.';
+  }
+
+  @override
+  String planner_apply_sum_REMOVE_BILL(String name) {
+    return 'Retire $name in your real budget. Its paid months are kept.';
+  }
+
+  @override
+  String planner_apply_sum_REMOVE_ENVELOPE(String name, String month) {
+    return 'Delete $name for $month from your real budget.';
+  }
+
+  @override
+  String planner_apply_sum_REMOVE_INCOME(String name) {
+    return 'Retire $name in your real budget. Its paid months are kept.';
+  }
+
+  @override
+  String get planner_apply_to => 'becomes';
+
+  @override
+  String get planner_back => 'All scenarios';
+
+  @override
+  String get planner_banner => 'Scenario: your real budget won\'t change.';
+
+  @override
+  String get planner_bills_add => 'Add a bill';
+
+  @override
+  String get planner_bills_heading => 'Bills';
+
+  @override
+  String get planner_change_apply => 'Apply to my budget…';
+
+  @override
+  String planner_change_applyNamed(String name) {
+    return 'Apply $name to my budget';
+  }
+
+  @override
+  String planner_change_editNamed(String name) {
+    return 'Edit change to $name';
+  }
+
+  @override
+  String get planner_change_none => 'No changes yet. This matches your real plan.';
+
+  @override
+  String get planner_change_remove => 'Remove';
+
+  @override
+  String get planner_change_undo => 'Undo change';
+
+  @override
+  String planner_change_undoNamed(String name) {
+    return 'Undo change to $name';
+  }
+
+  @override
+  String get planner_change_useReal => 'Use real value';
+
+  @override
+  String planner_changes_full(String count) {
+    return 'This scenario has $count changes, the most it keeps.';
+  }
+
+  @override
+  String get planner_changes_heading => 'Changes';
+
+  @override
+  String get planner_debt_heading => 'Debt plan';
+
+  @override
+  String get planner_debtExtra => 'Extra each month';
+
+  @override
+  String get planner_delete_done => 'Deleted.';
+
+  @override
+  String planner_delete_heading(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String get planner_delete_message => 'Your real budget isn\'t affected.';
+
+  @override
+  String get planner_dialog_addBill => 'Add a bill';
+
+  @override
+  String get planner_dialog_addEnvelope => 'Add an envelope';
+
+  @override
+  String get planner_dialog_addIncome => 'Add income';
+
+  @override
+  String get planner_dialog_amount => 'Amount';
+
+  @override
+  String get planner_dialog_debtPlan => 'Change the debt plan\'s extra';
+
+  @override
+  String get planner_dialog_editBill => 'Change a bill';
+
+  @override
+  String get planner_dialog_editEnvelope => 'Change an envelope';
+
+  @override
+  String get planner_dialog_editIncome => 'Change income';
+
+  @override
+  String get planner_dialog_extra => 'Extra each month';
+
+  @override
+  String planner_dialog_forMonth(String month) {
+    return 'For $month.';
+  }
+
+  @override
+  String get planner_dialog_from => 'Amount applies from';
+
+  @override
+  String get planner_dialog_fromHint => 'Only used when the amount changes.';
+
+  @override
+  String get planner_dialog_lastPay => 'Last pay date';
+
+  @override
+  String get planner_dialog_lastPayHint => 'Paychecks up to this day still count.';
+
+  @override
+  String get planner_dialog_name => 'Name';
+
+  @override
+  String get planner_dialog_nothingChanged => 'Change something first.';
+
+  @override
+  String get planner_dialog_retireIncome => 'Retire income';
+
+  @override
+  String get planner_dialog_start => 'Starts on (optional)';
+
+  @override
+  String planner_diff_less(String amount) {
+    return '-$amount less';
+  }
+
+  @override
+  String planner_diff_lessLeft(String amount) {
+    return '-$amount less left';
+  }
+
+  @override
+  String planner_diff_more(String amount) {
+    return '+$amount more';
+  }
+
+  @override
+  String planner_diff_moreLeft(String amount) {
+    return '+$amount more left';
+  }
+
+  @override
+  String get planner_diff_same => 'No change';
+
+  @override
+  String get planner_duplicate_done => 'Duplicated.';
+
+  @override
+  String planner_duplicate_name(String name) {
+    return '$name copy';
+  }
+
+  @override
+  String get planner_duplicate_title => 'Duplicate scenario';
+
+  @override
+  String get planner_empty => 'No scenarios yet. A new one starts as your real plan.';
+
+  @override
+  String get planner_envelopes_add => 'Add an envelope';
+
+  @override
+  String planner_envelopes_heading(String month) {
+    return 'Envelopes in $month';
+  }
+
+  @override
+  String get planner_figures_bills => 'Bills';
+
+  @override
+  String planner_figures_caption(String month) {
+    return 'Real and scenario figures for $month';
+  }
+
+  @override
+  String get planner_figures_committed => 'Committed';
+
+  @override
+  String get planner_figures_debt => 'Debt payments';
+
+  @override
+  String get planner_figures_difference => 'Difference';
+
+  @override
+  String get planner_figures_envelopes => 'Envelopes';
+
+  @override
+  String get planner_figures_goals => 'Goals';
+
+  @override
+  String get planner_figures_income => 'Income';
+
+  @override
+  String get planner_figures_item => 'Figure';
+
+  @override
+  String get planner_figures_left => 'What\'s left';
+
+  @override
+  String get planner_figures_real => 'Real';
+
+  @override
+  String get planner_figures_scenario => 'Scenario';
+
+  @override
+  String get planner_heading => 'Scenarios';
+
+  @override
+  String get planner_income_add => 'Add income';
+
+  @override
+  String get planner_income_heading => 'Income';
+
+  @override
+  String planner_kind_ADD_BILL(String name) {
+    return 'Add bill $name';
+  }
+
+  @override
+  String planner_kind_ADD_ENVELOPE(String name) {
+    return 'Add envelope $name';
+  }
+
+  @override
+  String planner_kind_ADD_INCOME(String name) {
+    return 'Add income $name';
+  }
+
+  @override
+  String planner_kind_EDIT_BILL(String name) {
+    return 'Change bill $name';
+  }
+
+  @override
+  String get planner_kind_EDIT_DEBT_PLAN => 'Change the debt plan\'s extra';
+
+  @override
+  String planner_kind_EDIT_ENVELOPE(String name) {
+    return 'Change envelope $name';
+  }
+
+  @override
+  String planner_kind_EDIT_INCOME(String name) {
+    return 'Change income $name';
+  }
+
+  @override
+  String planner_kind_REMOVE_BILL(String name) {
+    return 'Remove bill $name';
+  }
+
+  @override
+  String planner_kind_REMOVE_ENVELOPE(String name) {
+    return 'Remove envelope $name';
+  }
+
+  @override
+  String planner_kind_REMOVE_INCOME(String name) {
+    return 'Retire income $name';
+  }
+
+  @override
+  String get planner_kind_debtPlan => 'debt plan';
+
+  @override
+  String get planner_lede => 'Try changes without touching your real budget.';
+
+  @override
+  String planner_limit(String count) {
+    return 'You have $count scenarios. Delete one to add more.';
+  }
+
+  @override
+  String planner_line_editNamed(String name) {
+    return 'Edit $name';
+  }
+
+  @override
+  String get planner_line_noAmount => 'none';
+
+  @override
+  String get planner_line_none => 'Nothing this month.';
+
+  @override
+  String get planner_line_putBack => 'Put back';
+
+  @override
+  String planner_line_putBackNamed(String name) {
+    return 'Put back $name';
+  }
+
+  @override
+  String get planner_line_real => 'Real';
+
+  @override
+  String get planner_line_remove => 'Remove';
+
+  @override
+  String planner_line_removeNamed(String name) {
+    return 'Remove $name from this scenario';
+  }
+
+  @override
+  String get planner_line_scenario => 'Scenario';
+
+  @override
+  String get planner_line_undo => 'Undo';
+
+  @override
+  String planner_line_undoNamed(String name) {
+    return 'Undo change to $name';
+  }
+
+  @override
+  String get planner_mark_ADDED => 'Added';
+
+  @override
+  String get planner_mark_EDITED => 'Changed';
+
+  @override
+  String get planner_mark_REMOVED => 'Removed';
+
+  @override
+  String get planner_mark_STALE => 'Needs a look';
+
+  @override
+  String get planner_month_heading => 'One month';
+
+  @override
+  String get planner_month_hint => 'This month to 24 months ahead.';
+
+  @override
+  String get planner_month_label => 'Month';
+
+  @override
+  String get planner_name => 'Name';
+
+  @override
+  String get planner_new => 'New scenario';
+
+  @override
+  String get planner_new_title => 'New scenario';
+
+  @override
+  String get planner_notFound => 'That scenario could not be found.';
+
+  @override
+  String get planner_note_future_month_counts_todays_debts =>
+      'Later months still count today\'s unpaid debts.';
+
+  @override
+  String get planner_rename_done => 'Renamed.';
+
+  @override
+  String get planner_rename_title => 'Rename scenario';
+
+  @override
+  String planner_row_changes(String count) {
+    return 'Changes: $count';
+  }
+
+  @override
+  String planner_row_deleteNamed(String name) {
+    return 'Delete $name';
+  }
+
+  @override
+  String get planner_row_duplicate => 'Duplicate';
+
+  @override
+  String planner_row_duplicateNamed(String name) {
+    return 'Duplicate $name';
+  }
+
+  @override
+  String planner_row_needsLook(String count) {
+    return 'Needs a look: $count';
+  }
+
+  @override
+  String get planner_row_rename => 'Rename';
+
+  @override
+  String planner_row_renameNamed(String name) {
+    return 'Rename $name';
+  }
+
+  @override
+  String get planner_scenarioLede => 'Your real plan, plus the changes below.';
+
+  @override
+  String planner_status_TARGET_CHANGED(String name) {
+    return '$name changed in your real plan. The scenario keeps its value.';
+  }
+
+  @override
+  String planner_status_TARGET_GONE(String name) {
+    return '$name is gone from your real plan.';
+  }
+
+  @override
+  String get planner_status_UNREADABLE => 'Made by a newer version of Budget Owl.';
+
+  @override
+  String get planner_title => 'Planner';
+
+  @override
+  String get planner_viewer => 'You can look, not change.';
+
+  @override
   String get preferences_currency => 'Show amounts in';
 
   @override
@@ -8453,7 +8983,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get title_netWorth => 'Net worth';
 
   @override
+  String get title_planner => 'Planner';
+
+  @override
   String get title_preferences => 'Preferences';
+
+  @override
+  String get title_scenario => 'Scenario';
 
   @override
   String get title_setup => 'Set up';
