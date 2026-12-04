@@ -975,7 +975,13 @@ export class CheckInPage {
   }
 
   protected choiceEffectOf(step: Step, choice: Choice): Said[] {
-    return step.figures ? choiceEffect(choice, step.figures, this.formatters) : [];
+    if (!step.figures) {
+      return [];
+    }
+    // Only the chosen debt or goal is taken from an account.
+    const accountId = this.allocated(step, choice) ? this.fromOf(step) : '';
+    const account = this.accounts().find((one) => one.id === accountId);
+    return choiceEffect(choice, step.figures, this.formatters, account?.name ?? null);
   }
 
   protected offersAllocation(step: Step): boolean {

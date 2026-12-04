@@ -372,15 +372,15 @@ test.describe('one debt, as an owner', () => {
     await account.selectOption({ index: 1 });
     const take = sheet.getByRole('checkbox', { name: /Take it out of/ });
     await expect(take).toBeChecked();
-    // The old "no transaction is created" hint would be untrue beside a ticked box.
-    await expect(sheet).not.toContainText('no transaction is created');
+    // The old "Nothing is recorded there" hint would be untrue beside a ticked box.
+    await expect(sheet).not.toContainText('Nothing is recorded there');
 
     await ui.shot('debt-detail-log-payment-take-out');
     expect(await ui.a11y('the log-a-payment sheet, taking it out of an account')).toBe(0);
     await ui.noOverflow();
 
     await take.uncheck();
-    await expect(sheet).toContainText('no transaction is created');
+    await expect(sheet).toContainText('Nothing is recorded there');
     await account.selectOption({ index: 0 });
     await expect(sheet.getByRole('checkbox', { name: /Take it out of/ })).toHaveCount(0);
     ui.noErrors();

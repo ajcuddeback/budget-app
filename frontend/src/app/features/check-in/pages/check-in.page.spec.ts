@@ -440,6 +440,29 @@ describe('CheckInPage', () => {
       expect(root(fixture).querySelector('#surplus-from')).toBeNull();
     });
 
+    it('stops saying it moves no money once an account is chosen', async () => {
+      const fixture = await render({
+        accounts: [account('a1', 'Checking')],
+        goals: [{ id: 'g1', accountId: 'a9' }],
+        week: answeredWith('a1'),
+      });
+
+      expect(text(fixture)).toContain(
+        'Records $63.00 set aside for Emergency fund today, from Checking.',
+      );
+      expect(text(fixture)).not.toContain('Move the money yourself');
+    });
+
+    it('still says it moves no money while no account is chosen', async () => {
+      const fixture = await render({
+        accounts: [account('a1', 'Checking')],
+        goals: [{ id: 'g1', accountId: 'a9' }],
+        week: answeredWith(null),
+      });
+
+      expect(text(fixture)).toContain('Move the money yourself');
+    });
+
     it('offers no picker to a viewer', async () => {
       const fixture = await render({
         role: 'VIEWER',
