@@ -514,6 +514,23 @@ test('@doc adding an income source on the bills page', async ({ page, doc }) => 
     { focus: weekend },
   );
 
+  const salary = page.locator('.row').filter({ hasText: 'Salary' }).first();
+  await salary.locator('.paycheck').first().getByRole('button', { name: 'Received' }).click();
+  const deposit = page.getByRole('dialog').getByLabel('Add to Everyday Checking');
+  await expect(deposit).toBeChecked();
+  await doc.capture(
+    'add-to-account',
+    'The window that marks the Salary paycheck received, with Add to Everyday Checking ticked.',
+    { highlight: deposit },
+  );
+  await page.getByRole('dialog').getByRole('button', { name: 'Received' }).click();
+  await expect(salary.getByText('In Everyday Checking')).toBeVisible();
+  await doc.capture(
+    'in-account',
+    'The Salary paycheck tagged Received, with In Everyday Checking beside it and an Undo button.',
+    { focus: salary },
+  );
+
   await page
     .locator('.row')
     .filter({ hasText: 'Salary' })

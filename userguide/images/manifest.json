@@ -407,6 +407,15 @@
     "viewport": "1280x720"
   },
   {
+    "name": "add-your-income--add-to-account",
+    "file": "userguide/images/add-your-income--add-to-account.png",
+    "guide": "add-your-income",
+    "caption": "The window that marks the Salary paycheck received, with Add to Everyday Checking ticked.",
+    "capturedAt": "2026-12-04",
+    "commit": "513b484",
+    "viewport": "1280x720"
+  },
+  {
     "name": "add-your-income--arrivals",
     "file": "userguide/images/add-your-income--arrivals.png",
     "guide": "add-your-income",
@@ -440,6 +449,15 @@
     "caption": "The Add an income source window set to Hourly, with take-home per hour and the fewest and most hours a week.",
     "capturedAt": "2026-12-01",
     "commit": "3a8c552",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "add-your-income--in-account",
+    "file": "userguide/images/add-your-income--in-account.png",
+    "guide": "add-your-income",
+    "caption": "The Salary paycheck tagged Received, with In Everyday Checking beside it and an Undo button.",
+    "capturedAt": "2026-12-04",
+    "commit": "513b484",
     "viewport": "1280x720"
   },
   {
@@ -1179,6 +1197,15 @@
     "caption": "The Finish check-in button at the foot of Next week.",
     "capturedAt": "2026-12-02",
     "commit": "ff1bfda",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "do-your-weekly-check-in--mark-received",
+    "file": "userguide/images/do-your-weekly-check-in--mark-received.png",
+    "guide": "do-your-weekly-check-in",
+    "caption": "The window opened by Mark received, with the amount that arrived and the Add to account box ticked.",
+    "capturedAt": "2026-12-04",
+    "commit": "513b484",
     "viewport": "1280x720"
   },
   {

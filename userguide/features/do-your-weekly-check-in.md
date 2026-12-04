@@ -45,6 +45,16 @@ a goal, you still make that payment or move that money at your bank.
    looks like the paycheck, it's named under it to help you check. A paycheck you've already marked
    received just says so.
 
+   ![The window opened by Mark received, with 2620 in Amount that arrived and Add to Everyday Checking ticked and circled.](../images/do-your-weekly-check-in--mark-received.png)
+
+   The window has an **Add to** box with your account's name, such as **Add to Everyday Checking**.
+   It's ticked already, so the money is added to that account. Untick it if you import that deposit
+   from a bank statement instead. Once received, the paycheck says **In Everyday Checking**. To take
+   the money back out, select **Undo** on **Budget**.
+
+   Paychecks you marked received before this update didn't add money. On **Budget**, select
+   **Undo**, then mark them **Received** again.
+
 4. In **Categorize**, choose a category for each charge.
 
    ![Step 2, Categorize: three charges given a category, Always file this payee here ticked for SQ *BLUE BOTTLE, and the week in one line: spent $487.00 so far.](../images/do-your-weekly-check-in--categorize.png)
