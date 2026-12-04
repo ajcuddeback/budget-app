@@ -28,6 +28,7 @@ import {
 } from '../../../shared/components/line-chart.component';
 import { NoHouseholdComponent } from '../../../shared/components/no-household.component';
 import { PayLinkComponent } from '../../../shared/components/pay-link.component';
+import { HelpToggleComponent } from '../../../shared/components/help-toggle.component';
 import { TermsHistoryComponent } from '../../../shared/components/terms-history.component';
 import { Account } from '../../accounts/data/account.models';
 import { AccountsService } from '../../accounts/data/accounts.service';
@@ -177,6 +178,7 @@ interface PaymentRow {
     OldStatementComponent,
     ConfirmDialogComponent,
     PayLinkComponent,
+    HelpToggleComponent,
     TermsHistoryComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -887,6 +889,12 @@ export class DebtDetailPage {
   });
 
   /** Where the balance came from, named. **No two sources read the same.** */
+  /** An estimated or stale balance is a safety disclosure: a short phrase, and ⓘ for the rest. */
+  protected readonly balanceHasHelp = computed(() => {
+    const debt = this.debt();
+    return !!debt && (debt.balanceStale || debt.balanceSource === 'ESTIMATED');
+  });
+
   protected readonly balanceLine = computed<Said | null>(() => {
     const debt = this.debt();
     if (!debt) {

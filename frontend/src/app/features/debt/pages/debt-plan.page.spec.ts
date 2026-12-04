@@ -349,8 +349,8 @@ describe('DebtPlanPage', () => {
     const fixture = await render();
 
     const shown = text(fixture);
-    expect(shown).toContain('Avalanche costs less in interest');
-    expect(shown).toContain('Snowball clears your first debt 3 months sooner');
+    expect(shown).toContain('Avalanche costs less interest');
+    expect(shown).toContain('Snowball clears the first debt 3 months sooner');
     // The difference between the two totals is never computed in the browser: both figures are on
     // the cards, and £780 is nowhere on the page.
     expect(shown).not.toContain('£780');
@@ -561,7 +561,7 @@ describe('DebtPlanPage', () => {
 
     const shown = text(fixture);
     expect(shown).toContain('Does not clear');
-    expect(shown).toContain('the payment is less than the interest this balance builds up');
+    expect(shown).toContain('the payment is below the interest');
     // The plan still renders: a plan that refuses to draw because one debt is underwater is a
     // plan nobody can use to fix it.
     expect(shown).toContain('Visa');
@@ -676,16 +676,16 @@ describe('DebtPlanPage', () => {
       const fixture = await render({ plan: unset, debts, list: listOf(debts) });
 
       const shown = text(fixture);
-      expect(shown.match(/Nothing is put towards these debts each month/g)).toHaveLength(1);
-      expect(shown).toContain('Add an extra with Change the extra');
+      expect(shown.match(/Nothing goes towards these debts/g)).toHaveLength(1);
+      expect(shown).toContain('Add an extra.');
     });
 
     it('tells a VIEWER why, without pointing at a control they do not have', async () => {
       const fixture = await render({ role: 'VIEWER', plan: unset, debts, list: listOf(debts) });
 
       const shown = text(fixture);
-      expect(shown).toContain('each debt is dated on its own payment');
-      expect(shown).not.toContain('Change the extra');
+      expect(shown).toContain("dates use each one's own payment");
+      expect(shown).not.toContain('Add an extra');
     });
 
     it('says nothing about it once the plan dates every debt', async () => {
@@ -705,7 +705,7 @@ describe('DebtPlanPage', () => {
     expect(root.querySelectorAll('polyline')).toHaveLength(1);
     // One key naming both, and the explanation as prose beside it.
     expect(root.querySelector('.chart-legend')?.textContent?.trim()).toBe('Avalanche · Snowball');
-    expect(text(fixture)).toContain('One line here stands for all of these orders');
+    expect(text(fixture)).toContain('One line stands for');
     // And each strategy's own figures are still on the cards and in the text alternative.
     expect(text(fixture)).toContain('£3,120.00');
     expect(text(fixture)).toContain('£3,900.00');
@@ -732,7 +732,7 @@ describe('DebtPlanPage', () => {
     const root = fixture.nativeElement as HTMLElement;
 
     expect(root.querySelectorAll('polyline')).toHaveLength(2);
-    expect(text(fixture)).not.toContain('One line here stands for all of these orders');
+    expect(text(fixture)).not.toContain('One line stands for');
   });
 
   it('shows progress only when there is a starting balance to measure it against', async () => {
@@ -790,9 +790,9 @@ describe('DebtPlanPage', () => {
       'No extra (freed minimums still roll)',
     ]);
     expect(text(fixture)).toContain(
-      '18 months sooner and £1,880.00 less interest than with no extra, where freed minimums still roll.',
+      '18 months sooner and £1,880.00 less interest than with no extra.',
     );
-    expect(text(fixture)).toContain('£645.00 of minimums and £260.00 extra');
+    expect(text(fixture)).toContain('£645.00 minimums + £260.00 extra');
   });
 
   it('draws no minimums-only line and claims no saving when there is no extra', async () => {
@@ -808,7 +808,7 @@ describe('DebtPlanPage', () => {
     const fixture = await render();
 
     expect(plans.projection).toHaveBeenCalledWith({ extraAmount: '310.0000' });
-    expect(text(fixture)).toContain('Adding £50.00 a month would make you debt-free March 2029');
+    expect(text(fixture)).toContain('An extra £50.00 a month: debt-free March 2029');
     expect(text(fixture)).toContain('3 months sooner');
   });
 
@@ -844,7 +844,7 @@ describe('DebtPlanPage', () => {
     });
 
     const shown = text(fixture);
-    expect(shown).toContain('more than one currency');
+    expect(shown).toContain('several currencies');
     expect(shown).toContain('In EUR');
     expect(shown).toContain('€9,650.00');
   });
@@ -872,7 +872,7 @@ describe('DebtPlanPage', () => {
       apr: null,
       effectiveMonth: expect.stringMatching(/^\d{4}-\d{2}$/),
     });
-    expect(text(fixture)).toContain('now worked out from your other figures');
+    expect(text(fixture)).toContain('now estimated from your other figures');
   });
 
   it('names each debt by its type and its servicer', async () => {
@@ -1106,7 +1106,7 @@ describe('DebtPlanPage', () => {
     const fixture = await render({ role: 'VIEWER' });
 
     expect(text(fixture)).toContain('a month committed');
-    expect(text(fixture)).not.toContain('Change the extra');
+    expect(text(fixture)).not.toContain('Add an extra');
   });
 
   it('shows the same debts in both structures, so a phone and a desktop agree', async () => {
@@ -1209,12 +1209,11 @@ describe('DebtPlanPage', () => {
     });
 
     expect(text(fixture)).toContain(
-      'From April 2027, when Visa clears, £787.00 a month goes here: its own £342.00 plus' +
-        ' £445.00 freed and your extra.',
+      'From April 2027 (Visa cleared): £787.00 a month = £342.00 own + £445.00 freed + extra.',
     );
-    expect(text(fixture)).toContain('You roll nothing onto this debt');
+    expect(text(fixture)).toContain('Nothing rolls onto this debt');
     expect(text(fixture)).toContain(
-      "From February 2029, £787.00 a month is no longer needed by the plan and stays in What's left.",
+      "From February 2029, £787.00 a month is no longer needed and stays in What's left.",
     );
   });
 
@@ -1291,7 +1290,7 @@ describe('DebtPlanPage', () => {
     expect(text(fixture)).toContain(
       'You save £9,100.00 − £3,120.00 = £5,980.00, and finish 63 months sooner.',
     );
-    expect(text(fixture)).toContain('An estimate');
+    expect(text(fixture)).toContain('Estimate: interest is balance');
   });
 
   it('leaves a debt with no rate out of the totals and says so, never as a saving', async () => {
@@ -1340,7 +1339,7 @@ describe('DebtPlanPage', () => {
       item.textContent?.replace(/\s+/g, ' ').trim(),
     );
     expect(groups.find((group) => group?.includes('Credit card'))).toContain(
-      'Saves £5,980.00 against each at its own minimum (excludes 1 debt with no rate).',
+      'Saves £5,980.00 vs each at its own minimum (1 debt with no rate excluded).',
     );
     expect(groups.find((group) => group?.includes('Personal loan'))).toContain(
       'Add the interest rate to see interest saved.',
@@ -1510,9 +1509,7 @@ describe('DebtPlanPage', () => {
         },
       });
 
-      expect(root.textContent).toContain(
-        'Your progress line appears once the plan has some history',
-      );
+      expect(root.textContent).toContain('The progress line appears once the plan has history');
       expect(root.querySelector('[role="alert"]')).toBeNull();
       expect(legend(root)).not.toContain('Actual');
       expect(lines(root)).toEqual(lines(await roots({ history: undefined })));

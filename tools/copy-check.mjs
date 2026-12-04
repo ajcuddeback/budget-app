@@ -53,6 +53,7 @@ export const ALLOWLIST = new Set([
   'import.stale',
   'import.suspectedIntro',
   'import.tooLarge',
+  'import.undoBlocked',
   'import.undoMessage',
   'import.unreadableIntro',
   'import.viewerBody',

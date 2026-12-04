@@ -191,7 +191,7 @@ void main() {
       );
       await tapVisible(tester, find.widgetWithText(FilledButton, 'Accept and join'));
 
-      expect(find.textContaining('This invitation can\'t be used'), findsOneWidget);
+      expect(find.textContaining("This invitation can't be used"), findsOneWidget);
     });
   });
 

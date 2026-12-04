@@ -68,7 +68,7 @@ describe('LogPaymentComponent, as a plain payment', () => {
       "Counts toward December 2026's planned extra",
     );
     expect(root.querySelector('#payment-link-hint')?.textContent).toContain(
-      '$500.00 of the $2,000.00 planned is still unpaid',
+      '$500.00 of the $2,000.00 planned is unpaid',
     );
     expect(link(root)!.checked).toBe(false);
     expect(part(root)).toBeNull();

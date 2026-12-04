@@ -472,13 +472,13 @@ describe('DebtDetailPage', () => {
       expect(cellFor(fixture, 'Minimum payment').querySelector('.tag')).toBeNull();
 
       expect(cellFor(fixture, 'Months left').querySelector('.tag')?.textContent).toContain(
-        'Solved',
+        'Estimated',
       );
       // Gone by is not a Terms cell any more: the header and Overview carry it.
       expect(termLabels(fixture)).not.toContain('Gone by');
       expect(
         cellFor(fixture, 'Interest still to come').querySelector('.tag')?.textContent,
-      ).toContain('Solved');
+      ).toContain('Estimated');
 
       expect(cellFor(fixture, 'What you are paying').querySelector('.tag')?.textContent).toMatch(
         /from your plan/i,
@@ -492,7 +492,7 @@ describe('DebtDetailPage', () => {
 
     // Entered: original balance, balance, rate, minimum. Solved: months left, interest. The
     // payment comes from the plan and is neither. The horizon is still counted through months left.
-    expect(text(fixture)).toContain('4 entered · 2 solved');
+    expect(text(fixture)).toContain('4 entered · 2 estimated');
   });
 
   it('never marks the balance as solved, whatever else is', async () => {
@@ -500,7 +500,7 @@ describe('DebtDetailPage', () => {
     await openTab(fixture, 'Terms');
 
     expect(cellFor(fixture, 'Balance now').querySelector('.tag')).toBeNull();
-    expect(text(fixture)).toContain('The balance is never worked out from the other figures');
+    expect(text(fixture)).toContain('The balance only changes when you confirm it');
   });
 
   it('says a rate is not available rather than printing 0%, and tags it with nothing', async () => {
@@ -569,7 +569,7 @@ describe('DebtDetailPage', () => {
     // Both ends read the same way — the month BEFORE the first zero — so the pace side comes back
     // as 2027-12, which is this debt's own `payoffMonth`, and the comparison as 2031-01. Naming
     // the months the series' last points carry would put both a month late.
-    expect(text(fixture)).toContain('£260.00 extra is buying you 37 months');
+    expect(text(fixture)).toContain('£260.00 extra buys 37 months');
     expect(text(fixture)).toContain('December 2027 instead of January 2031');
     // The money difference would be a subtraction of two interest totals, and the API carries
     // only one of them.
@@ -626,7 +626,7 @@ describe('DebtDetailPage', () => {
     const fixture = await render({ payments: [] });
     await openTab(fixture, 'Payments');
 
-    expect(text(fixture)).toContain('Nothing recorded against this one yet');
+    expect(text(fixture)).toContain('Nothing recorded yet');
     expect((fixture.nativeElement as HTMLElement).querySelector('.history-table')).toBeNull();
   });
 
@@ -642,7 +642,7 @@ describe('DebtDetailPage', () => {
 
     // Absent, not disabled-looking. The tabs are navigation, not controls that change anything.
     expect(
-      Array.from(root.querySelectorAll('button:not([role="tab"])')).map((b) =>
+      Array.from(root.querySelectorAll('button:not([role="tab"]):not(.help-button)')).map((b) =>
         b.textContent?.trim(),
       ),
     ).toEqual([]);
@@ -705,7 +705,7 @@ describe('DebtDetailPage', () => {
     await settle(fixture);
 
     expect(root.querySelector('dialog')?.textContent).toContain(
-      "This includes August 2026's interest of £117.94.",
+      "Includes August 2026's interest of £117.94",
     );
 
     debtsService.previewPayment.mockReturnValue(
@@ -722,7 +722,7 @@ describe('DebtDetailPage', () => {
     await settle(fixture);
 
     expect(root.querySelector('dialog')?.textContent).toContain(
-      "No interest on this one: August 2026's interest was charged on an earlier payment",
+      "No interest: August 2026's was charged on an earlier payment",
     );
   });
 
@@ -857,7 +857,7 @@ describe('DebtDetailPage', () => {
     await settle(fixture);
 
     const sheet = root.querySelector('dialog');
-    expect(sheet?.textContent).toContain('could not work out the split just now');
+    expect(sheet?.textContent).toContain("Couldn't work out the split");
     // Not even as a fallback: having two implementations of the formula is what this avoids.
     expect(sheet?.textContent).not.toContain('interest ·');
 
@@ -880,7 +880,7 @@ describe('DebtDetailPage', () => {
 
     // A body merely shaped like JSON would otherwise render as a split with blanks in it.
     const sheet = root.querySelector('dialog');
-    expect(sheet?.textContent).toContain('could not work out the split just now');
+    expect(sheet?.textContent).toContain("Couldn't work out the split");
     expect(sheet?.textContent).not.toContain('interest ·');
   });
 
@@ -1015,7 +1015,7 @@ describe('DebtDetailPage', () => {
     await openTab(fixture, 'Terms');
 
     const shown = text(fixture);
-    expect(shown).toContain('rather than a year of guesses');
+    expect(shown).toContain('Estimated too long');
     expect(shown).not.toMatch(/Confirmed 20 Jun 2025\./);
   });
 
@@ -1036,7 +1036,7 @@ describe('DebtDetailPage', () => {
     await settle(fixture);
 
     expect(text(fixture)).toContain('Time for a statement');
-    expect(text(fixture)).toContain('14 months with nothing confirmed');
+    expect(text(fixture)).toContain('14 months unconfirmed');
   });
 
   it('describes an estimate as rolled forward, not as one that only grows', async () => {
@@ -1078,7 +1078,7 @@ describe('DebtDetailPage', () => {
     // And no legend keying lines that were not drawn.
     expect(root.querySelector('.chart-legend')).toBeNull();
     expect(text(fixture)).toContain('There is no line to draw');
-    expect(text(fixture)).toContain('the payment is less than the interest');
+    expect(text(fixture)).toContain('the payment is below the interest');
     await openTab(fixture, 'Terms');
     // The terms panel says the same thing in its own cells rather than leaving them blank — and
     // the interest cell answers "how much", not "when".
@@ -1495,7 +1495,7 @@ describe('DebtDetailPage', () => {
     const root = fixture.nativeElement as HTMLElement;
 
     expect(selectedTab(fixture)).toBe('Payments');
-    expect(root.querySelectorAll('button:not([role="tab"])')).toHaveLength(0);
+    expect(root.querySelectorAll('button:not([role="tab"]):not(.help-button)')).toHaveLength(0);
   });
 
   describe('kept balances and old statements', () => {
@@ -1549,7 +1549,7 @@ describe('DebtDetailPage', () => {
       const root = fixture.nativeElement as HTMLElement;
 
       expect(root.textContent).toContain('Old statement');
-      expect(root.querySelectorAll('button:not([role="tab"])')).toHaveLength(0);
+      expect(root.querySelectorAll('button:not([role="tab"]):not(.help-button)')).toHaveLength(0);
     });
 
     it('offers no old statement for a debt that reads its balance from a card', async () => {
@@ -1771,7 +1771,7 @@ describe('DebtDetailPage', () => {
       const root = fixture.nativeElement as HTMLElement;
 
       expect(items(root)).toHaveLength(3);
-      expect(root.querySelectorAll('button:not([role="tab"])')).toHaveLength(0);
+      expect(root.querySelectorAll('button:not([role="tab"]):not(.help-button)')).toHaveLength(0);
       expect(() => buttonNamed(root, 'Pay extra')).toThrow();
     });
 

@@ -121,5 +121,4 @@ String readOnlyText(AppError error) => errorText(AppLocalizationsEn(), error, 'e
 
 const offlineSentence = "You're offline — this needs a connection";
 
-const unconfirmedSentence =
-    'Changes are off until the server confirms a compatible version.';
+const unconfirmedSentence = 'Changes are off until the server confirms a compatible version.';

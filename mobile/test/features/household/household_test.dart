@@ -168,7 +168,7 @@ void main() {
         find.text('Share this link with edsger@example.com. This is the only time it is shown.'),
         findsOneWidget,
       );
-      expect(find.textContaining('anyone who has it can join this household as Viewer'), findsOne);
+      expect(find.textContaining('anyone with it joins as Viewer'), findsOne);
       // Nothing reached the clipboard until the owner asked.
       expect(clipboard.text, isNull);
       await tapVisible(tester, find.text('Copy link'));

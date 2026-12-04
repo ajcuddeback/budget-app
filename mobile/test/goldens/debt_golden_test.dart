@@ -159,6 +159,15 @@ final List<Scenario> scenarios = [
     return phone;
   }),
 
+  // The ⓘ "How is this worked out?" toggle, opened (the closed state is in every scenario above).
+  Scenario('debt-detail-help-open', bothThemes, (tester, v) async {
+    final phone = await detailPhone(tester, v);
+    await tapText(tester, 'Terms');
+    await tester.tap(find.text('ⓘ').first);
+    await tester.pumpAndSettle();
+    return phone;
+  }),
+
   Scenario('debt-detail-estimated', bothThemes, (tester, v) {
     return detailPhone(tester, v, state: 'debt-added');
   }),

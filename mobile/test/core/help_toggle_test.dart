@@ -10,7 +10,9 @@ void main() {
 
   Future<void> pump(WidgetTester tester) => tester.pumpWidget(
     const MaterialApp(
-      home: Scaffold(body: HelpToggle(text: text, label: label)),
+      home: Scaffold(
+        body: HelpToggle(text: text, label: label),
+      ),
     ),
   );
 

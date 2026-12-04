@@ -46,11 +46,10 @@ well, [record it as a transaction](record-a-transaction.md).
    **Interest is charged once a month, on the first payment dated in that month.** This card
    already has a payment on August 20, and that one carried August's interest. So for $445.00 the
    line reads **$0.00 interest · $445.00 principal · balance after $5,735.00**, and the note under
-   it says why: _"No interest on this one: August 2026's interest was charged on an earlier
-   payment, so all of it comes off the balance."_
+   it says why: _"No interest: August 2026's was charged on an earlier payment."_
 
    For the first payment in a month, the note says how much of it is that month's interest
-   instead: _"This includes September 2026's interest of …"_. If that first payment is smaller than
+   instead: _"Includes September 2026's interest of …"_. If that first payment is smaller than
    the month's interest, the balance after it is higher than before. That's expected: the
    month's interest is charged once, and everything else you pay that month comes off the balance
    in full.
@@ -68,11 +67,11 @@ well, [record it as a transaction](record-a-transaction.md).
 
 6. Choose the account the money left, in **Paid from**.
 
-   ![The Paid from box circled, set to Somewhere I do not track, with the note that nothing is recorded against that account and no transaction is created.](../images/log-a-debt-payment--paid-from.png)
+   ![The Paid from box circled, set to Not tracked here, with the note that nothing is recorded against that account.](../images/log-a-debt-payment--paid-from.png)
 
    **Nothing is written to that account.** Its balance does not move, and no transaction appears in
    your ledger. All this does is remember where the money came from, so that a real charge can be
-   matched to this payment later. **Somewhere I do not track** is a perfectly good answer.
+   matched to this payment later. **Not tracked here** is a perfectly good answer.
 
 7. Add a **Note** if you want one.
 
@@ -96,7 +95,7 @@ are always the same.
 the split out in time — for example, if the connection to your server drops for a moment. The
 window then says so in place of the figures:
 
-![The Log a payment window with the note I could not work out the split just now. You can still record the payment — the interest and the principal will be shown on it once it is., circled, and Record it below it.](../images/log-a-debt-payment--preview-unavailable.png)
+![The Log a payment window with the note Couldn't work out the split. You can still record the payment., circled, and Record it below it.](../images/log-a-debt-payment--preview-unavailable.png)
 
 Select **Record it** as usual. The split is worked out when the payment is recorded, and you'll see
 it in the banner and in **Payment history**.
@@ -144,7 +143,7 @@ Open the **Terms** tab for **Loan terms**.
 said it:
 
 - **No tag** — you entered it. The balance, the rate and the minimum are yours.
-- **Solved** — Budget Owl worked it out. **Months left** and **Interest still to come** are
+- **Estimated** — Budget Owl worked it out. **Months left** and **Interest still to come** are
   arithmetic, not promises. The month it's gone is in the line at the top of the page.
 - **From your plan** — **What you are paying** is what the ladder on the
   [debt plan](choose-how-to-clear-your-debts.md) allocates to this debt.
@@ -153,8 +152,8 @@ What you've already paid this month counts as paid. This card's August payment i
 the figures plan nothing more for August and start again in September: **Months left** reads 18
 because it counts August, which has nothing left to pay.
 
-The card says it in its own words at the top: _"Give me any three of the rate, the payment and the
-horizon and I will work out the fourth."_ **The balance is never one of them** — it's the one number
+The card says it in its own words at the top: _"Enter any three of rate, payment and horizon; the
+fourth is estimated."_ **The balance is never one of them** — it's the one number
 you can read off a statement, so it only changes when you say so.
 
 On **Overview**, **Balance now** comes first.

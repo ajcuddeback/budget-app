@@ -111,7 +111,7 @@ void main() {
       expect(p.writes, ['POST /api/debts/deb-0001/payments/preview'], reason: 'the scheduled 445');
       // The demo Visa's August interest is already charged, and the server says so (ADR-0043).
       expect(
-        find.textContaining("August 2026's interest was charged on an earlier payment"),
+        find.textContaining("August 2026's was charged on an earlier payment"),
         findsOneWidget,
       );
       await p.tap(r'$495.00');
@@ -153,7 +153,7 @@ void main() {
       await p.tap('Log a payment');
       await settlePreview(tester);
       // The sheet opens on Aug 20, and August's interest is already charged (ADR-0043).
-      expect(find.textContaining("August 2026's interest was charged"), findsOneWidget);
+      expect(find.textContaining("August 2026's was charged"), findsOneWidget);
 
       // Pick February 25th: no payment was made in February, so a payment dated then would carry
       // February's interest — the server is asked about February, not this month.
@@ -479,10 +479,7 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.textContaining(
-          'less interest than with no extra',
-          skipOffstage: false,
-        ),
+        find.textContaining('less interest than with no extra', skipOffstage: false),
         findsOneWidget,
       );
     });
@@ -515,7 +512,7 @@ void main() {
     testWidgets('says when the roll-over reaches each lower rung', (tester) async {
       await plan(tester);
 
-      expect(find.textContaining(', when Visa clears, ', skipOffstage: false), findsOneWidget);
+      expect(find.textContaining(' (Visa cleared)', skipOffstage: false), findsOneWidget);
     });
 
     testWidgets('names the paid-off debt whose minimum the plan kept', (tester) async {

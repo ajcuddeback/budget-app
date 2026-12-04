@@ -384,7 +384,7 @@ void main() {
 
       expect(
         f.message(none.note!),
-        startsWith('Your progress line appears once the plan has some history'),
+        startsWith('The progress line appears once the plan has history'),
       );
       expect(none.ranges, isFalse);
     });

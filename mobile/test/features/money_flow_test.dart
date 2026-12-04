@@ -196,8 +196,7 @@ void main() {
       expect(writes(server), ['PATCH /api/transactions/txn-2026-08-18-everyday-checking-23-8000']);
       expect(
         find.text(
-          'Eating Out has no envelope in June 2026. Take this out of the envelope first, or add '
-          'one to June 2026.',
+          'Eating Out has no envelope in June 2026. Take this out of it first, or add one.',
         ),
         findsOneWidget,
       );

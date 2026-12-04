@@ -237,9 +237,7 @@ void main() {
       await tapVisible(tester, removeOf('Remove the change — From Jan 15, 2027'));
       expect(find.text('Remove this change?'), findsOneWidget);
       expect(
-        find.text(
-          'The amount goes back to what the row before it said. Payments you have already recorded are not touched.',
-        ),
+        find.text('The amount reverts to the row before it. Recorded payments are untouched.'),
         findsOneWidget,
       );
       await tapVisible(tester, find.text('Cancel'));

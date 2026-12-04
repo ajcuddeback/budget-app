@@ -119,8 +119,7 @@ void main() {
 
   group('S1, T1, T3: the screens say which CA, and only when there is one', () {
     const lead = 'Trusted through a certificate authority installed on this phone:';
-    const gone =
-        'The authority this server was trusted through is no longer on this phone:';
+    const gone = 'The authority this server was trusted through is no longer on this phone:';
     final fsi = String.fromCharCode(0x2068);
     final pdi = String.fromCharCode(0x2069);
     final nameLine = '${fsi}Rivera Household CA$pdi  ${fsi}C1:C1:C1:C1$pdi';
@@ -193,9 +192,7 @@ void main() {
       await pumpApp(tester, phone);
 
       expect(
-        find.text(
-          'Trusted via an unnamed authority on this phone. Fingerprint begins:',
-        ),
+        find.text('Trusted via an unnamed authority on this phone. Fingerprint begins:'),
         findsOneWidget,
       );
       expect(richText('${fsi}C1:C1:C1:C1:C1:C1:C1:C1…$pdi'), findsOneWidget);
@@ -219,7 +216,7 @@ void main() {
       expect(richText(nameLine), findsOneWidget, reason: 'which one, so it can be put back');
       expect(
         find.text(
-          'Connections fail until it\'s installed again, or you use “Use a different server” below.',
+          "Connections fail until it's installed again, or you use “Use a different server” below.",
         ),
         findsOneWidget,
       );

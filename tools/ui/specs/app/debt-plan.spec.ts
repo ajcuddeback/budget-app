@@ -181,11 +181,11 @@ test.describe('one debt, as an owner', () => {
     // Three labels, not two. A figure the app worked out must never be mistaken for one the
     // household asserted, and the count above the panel is derived from the cells themselves.
     await expect(terms).toContainText('entered');
-    await expect(terms).toContainText('solved');
-    await expect(terms).toContainText('Solved');
+    await expect(terms).toContainText('estimated');
+    await expect(terms).toContainText('Estimated');
     await expect(terms).toContainText(/from your plan/i);
     // The balance is never solved, and the panel says so.
-    await expect(terms).toContainText('The balance is never worked out from the other figures');
+    await expect(terms).toContainText('The balance only changes when you confirm it');
 
     await ui.shot('debt-detail-terms');
     expect(await ui.a11y('one debt, terms and payments')).toBe(0);
@@ -262,7 +262,7 @@ test.describe('one debt, as an owner', () => {
 
     await expect(page.getByText('to the loan')).toBeVisible();
     await expect(page.getByText('What is the rest?')).toHaveCount(0);
-    await expect(page.getByText('The formula gives')).toBeVisible();
+    await expect(page.getByText('Formula gives')).toBeVisible();
 
     await ui.shot('debt-detail-split-answered');
     expect(await ui.a11y('the bill split, answered')).toBe(0);
@@ -330,7 +330,7 @@ test.describe('one debt, as an owner', () => {
     await page.goto('/debt-plan/deb-0002?tab=payments');
 
     await expect(page.getByRole('heading', { level: 1, name: 'Car loan' })).toBeVisible();
-    await expect(page.getByText('Nothing recorded against this one yet')).toBeVisible();
+    await expect(page.getByText('Nothing recorded yet')).toBeVisible();
 
     await ui.shot('debt-detail-no-payments');
     expect(await ui.a11y('one debt with no payments')).toBe(0);
@@ -352,7 +352,7 @@ test.describe('one debt, as an owner', () => {
     await expect(amount).toHaveValue('445');
     await expect(sheet.getByRole('button', { name: /\$495\.00/ })).toBeVisible();
     // "Paid from" is not a transaction and not where the debt is held.
-    await expect(sheet).toContainText('no transaction is created');
+    await expect(sheet).toContainText('Nothing is recorded there');
 
     await ui.shot('debt-detail-log-payment');
     expect(await ui.a11y('the log-a-payment sheet')).toBe(0);
@@ -392,7 +392,7 @@ test.describe('one debt, as an owner', () => {
     // An amount the generator has no answer for. The preview is a convenience and must never be
     // the thing that stops somebody recording what they paid.
     await sheet.getByLabel('Amount paid').fill('200.00');
-    await expect(sheet).toContainText('could not work out the split just now');
+    await expect(sheet).toContainText('Couldn\'t work out the split');
     await expect(sheet).not.toContainText('interest ·');
     await expect(sheet.getByRole('button', { name: 'Record it' })).toBeEnabled();
 
@@ -613,8 +613,7 @@ test.describe('a balance nobody has confirmed lately', () => {
 
     await page.getByRole('tab', { name: 'Terms' }).click();
     const terms = page.getByRole('region', { name: 'Loan terms' });
-    await expect(terms).toContainText('rather than a year of guesses');
-    await expect(terms).toContainText('A statement figure would put it right');
+    await expect(terms).toContainText('Estimated too long');
     await expect(terms).toContainText('Never, at this payment');
 
     await ui.shot('debt-detail-stale');

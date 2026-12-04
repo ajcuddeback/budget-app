@@ -175,7 +175,9 @@
                falls, which stretches the payoff well beyond what a flat figure projects. Said only
                where that line was actually drawn. -->
             @if (comparisonDrawn()) {
-              <p class="card-note">{{ 'debt.chart.atMinimumNote' | t }}</p>
+              <p class="card-note">
+                {{ 'debt.chart.atMinimumNote' | t }} <app-help-toggle key="debt.chart.help" />
+              </p>
             }
           </section>
         }
@@ -319,7 +321,9 @@
             }
 
             <!-- The compounding rule in plain words, where somebody reading the splits will meet it. -->
-            <p class="card-note">{{ 'debt.history.compounding' | t }}</p>
+            <p class="card-note">
+              {{ 'debt.history.compounding' | t }} <app-help-toggle key="debt.history.help" />
+            </p>
           </section>
           <!-- Planned extra payments (#68, ADR-0057): money known in advance for one month. Absent
                from a server a release behind. A VIEWER reads the rows and has no control. -->
@@ -502,6 +506,7 @@
             <h2 class="card-title" id="terms-heading">{{ 'debt.terms.heading' | t }}</h2>
             <p class="card-note">
               {{ termCount().key | t: termCount().params }} {{ 'debt.terms.promise' | t }}
+              <app-help-toggle key="debt.terms.help" />
             </p>
 
             <dl class="terms-grid">
@@ -528,7 +533,12 @@
             </dl>
 
             @if (balanceLine(); as said) {
-              <p class="card-note">{{ said.key | t: said.params }}</p>
+              <p class="card-note">
+                {{ said.key | t: said.params }}
+                @if (balanceHasHelp()) {
+                  <app-help-toggle key="debt.balance.help" />
+                }
+              </p>
             }
             <p class="card-note">{{ 'debt.terms.balanceNeverSolved' | t }}</p>
             @if (origination(); as said) {

@@ -153,7 +153,7 @@ void main() {
       final p = await plan(tester, prepare: (s) => s.planHistory = planHistoryShape(empty: true));
 
       expect(
-        find.textContaining('Your progress line appears once the plan has some history'),
+        find.textContaining('The progress line appears once the plan has history'),
         findsOneWidget,
       );
       expect(find.textContaining('Actual progress starts'), findsNothing);
@@ -311,7 +311,7 @@ void main() {
         final p = await payments(tester, prepare: withKept);
 
         await p.tap('Add an old statement');
-        expect(find.textContaining("it never changes today's balance"), findsOneWidget);
+        expect(find.textContaining("not today's balance"), findsOneWidget);
         expect(find.textContaining('Before Aug 20, 2026'), findsOneWidget);
         await pickDate(tester, '01/15/2020');
         await typeBalance(tester, '1200.50');

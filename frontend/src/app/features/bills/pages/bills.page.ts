@@ -15,6 +15,7 @@ import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialo
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
 import { NoHouseholdComponent } from '../../../shared/components/no-household.component';
 import { PayLinkComponent } from '../../../shared/components/pay-link.component';
+import { HelpToggleComponent } from '../../../shared/components/help-toggle.component';
 import { TermsHistoryRow } from '../../../shared/terms-history';
 import { AccountsService } from '../../accounts/data/accounts.service';
 import { Account } from '../../accounts/data/account.models';
@@ -137,6 +138,7 @@ type PendingAction =
     DateOnlyPipe,
     ErrorAlertComponent,
     NoHouseholdComponent,
+    HelpToggleComponent,
     ConfirmDialogComponent,
     BillDialogComponent,
     BillHistoryDialogComponent,

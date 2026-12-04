@@ -212,7 +212,7 @@ void main() {
       final p = await payments(tester);
 
       await tapLabelled(tester, 'Edit the planned extra for August 2026');
-      expect(find.textContaining('Payments are already counted toward this one'), findsOneWidget);
+      expect(find.textContaining('Payments count toward this'), findsOneWidget);
       expect(find.textContaining(r'$200.00 is already paid toward this'), findsOneWidget);
       shape.refuse = (
         status: 422,

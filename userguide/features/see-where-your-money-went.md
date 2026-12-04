@@ -104,7 +104,7 @@ doesn't send it anywhere.
 
 ## Things that can go wrong
 
-**"1 transaction needs a category, so $92.15 isn't counted as income or spending."**
+**"1 transaction needs a category; $92.15 out and $0.00 in aren't counted."**
 Some of your transactions haven't been filed under a category yet, so Insights can't tell whether
 they're income or spending. They still count towards **Kept**. Select **Give them a category** to
 open your **Transactions** page with only those transactions showing, and file each one. See

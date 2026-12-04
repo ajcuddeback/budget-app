@@ -99,10 +99,7 @@ void main() {
       for (final refused in [read, write]) {
         expect(refused?.status, 403);
         expect(refused?.code, 'not-instance-admin');
-        expect(
-          english(refused!),
-          'Only the instance administrator can do that.',
-        );
+        expect(english(refused!), 'Only the instance administrator can do that.');
       }
     });
   });
@@ -116,7 +113,10 @@ void main() {
       expect(find.text('0.2.0+1a2b3c4'), findsOneWidget);
       expect(find.text('ada@example.com'), findsWidgets);
       expect(find.text('3'), findsOneWidget);
-      expect(find.textContaining('Anyone who can reach this server can make an account'), findsOneWidget);
+      expect(
+        find.textContaining('Anyone who can reach this server can make an account'),
+        findsOneWidget,
+      );
       // Locked: the rule, and no switch that would answer 409.
       expect(find.text('Email and password sign-in is on.'), findsOneWidget);
       expect(switchFor('Offer sign-in with an email address and a password'), findsNothing);
@@ -176,10 +176,7 @@ void main() {
       await save(tester);
       // Refused here, before anything is sent, and for the issuer alone: over http:// the client
       // secret would cross the network in clear.
-      expect(
-        find.textContaining('http:// only on this machine'),
-        findsOneWidget,
-      );
+      expect(find.textContaining('http:// only on this machine'), findsOneWidget);
       expect(find.text('This field is required.'), findsNothing);
       expect(writes(server), ['PATCH /api/admin/settings']);
 
@@ -321,7 +318,10 @@ void main() {
       await save(tester);
 
       expect(server.state, 'locked-refused');
-      expect(find.textContaining('Can\'t turn off password sign-in until an owner signs in'), findsOne);
+      expect(
+        find.textContaining("Can't turn off password sign-in until an owner signs in"),
+        findsOne,
+      );
       expect(switchFor('Offer sign-in with an email address and a password'), findsNothing);
       expect(find.text('Email and password sign-in is on.'), findsOneWidget);
     });

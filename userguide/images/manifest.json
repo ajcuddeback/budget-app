@@ -174,7 +174,7 @@
     "name": "add-a-debt--edit-terms",
     "file": "userguide/images/add-a-debt--edit-terms.png",
     "guide": "add-a-debt",
-    "caption": "The Edit terms window for a debt that already exists, with the Work the rate out for me tick box and its note above the annual rate.",
+    "caption": "The Edit terms window for a debt that already exists, with the Estimate the rate tick box and its note above the annual rate.",
     "capturedAt": "2026-12-02",
     "commit": "ff1bfda",
     "viewport": "1280x720"
@@ -1788,7 +1788,7 @@
     "name": "log-a-debt-payment--terms",
     "file": "userguide/images/log-a-debt-payment--terms.png",
     "guide": "log-a-debt-payment",
-    "caption": "The Loan terms card: what it started at, the balance now, the annual rate, the minimum payment, what you are paying, months left, when it is gone and the interest still to come, with Solved and From your plan tags.",
+    "caption": "The Loan terms card: what it started at, the balance now, the annual rate, the minimum payment, what you are paying, months left, when it is gone and the interest still to come, with Estimated and From your plan tags.",
     "capturedAt": "2026-12-02",
     "commit": "ff1bfda",
     "viewport": "1280x720"

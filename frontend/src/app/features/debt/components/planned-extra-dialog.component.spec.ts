@@ -116,7 +116,7 @@ describe('PlannedExtraDialogComponent', () => {
 
     expect(root.querySelector<HTMLInputElement>('#planned-extra-month')!.disabled).toBe(true);
     expect(root.querySelector<HTMLSelectElement>('#planned-extra-debt')!.disabled).toBe(true);
-    expect(root.textContent).toContain('it stays on its month and its debt');
+    expect(root.textContent).toContain('its month and debt are fixed');
     expect(root.querySelector('#planned-extra-amount-hint')?.textContent).toContain(
       '$1,500.00 is already paid toward this',
     );

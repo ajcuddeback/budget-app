@@ -270,10 +270,7 @@ void main() {
       }
       // The server says the surplus would be the Visa's first payment in August, so it would carry
       // August's interest (ADR-0043); the phone words the server's figure and works nothing out.
-      expect(
-        find.textContaining(r"so it carries this month's interest of $128.70"),
-        findsOneWidget,
-      );
+      expect(find.textContaining(r"first payment this month: $128.70 interest"), findsOneWidget);
 
       await tapText(tester, 'Roll it into next week');
 
@@ -343,9 +340,7 @@ void main() {
 
       await tapText(tester, 'Start check-in');
       expect(
-        find.text(
-          'A check-in for 2026-W34 is unfinished. Finish or discard it first.',
-        ),
+        find.text('A check-in for 2026-W34 is unfinished. Finish or discard it first.'),
         findsOneWidget,
       );
       await tapText(tester, 'Open it');
