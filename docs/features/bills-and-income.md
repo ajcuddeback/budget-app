@@ -359,9 +359,10 @@ item links to it. Bills did this first ("Paid from"); income now does the same.
   the source's account has changed). With the field absent (an older phone), the link stays and
   the recorded deposit follows the amount. With `false`, a deposit this receipt recorded is deleted.
 - **Undo** deletes a deposit the receipt recorded, and never one it was merely linked to or one
-  that is now half of a transfer. Like un-paying a bill, it deletes the recorded deposit whatever
-  has happened to it since (reconciled, or taken over by an import's *Same one*); the import's
-  adoption record goes with it.
+  that is now half of a transfer. Consistently with re-stating the amount, a deposit the bank has
+  had its say in (`RECONCILED`, or matched by an import's *Same one*, i.e. with an `external_id`) is
+  not the receipt's to delete: undo is `409 income-deposit-linked` and nothing changes (delete the
+  deposit from the ledger first). Un-paying a *bill* is unchanged.
 - **Deleting the deposit from the ledger** leaves the paycheck received and unlinked (the database
   clears `recorded_transaction` with the link).
 - **A later statement import** offers the recorded deposit as *Same one?* (#57), so nothing is
@@ -791,8 +792,8 @@ as **Retire** with **Restore** beside the retired list; deleting is separate, de
   to a goal contribution, a debt payment or an envelope entry (`409 transaction-recorded-by-income`,
   the bill guard's twin), checked in `GoalService`, `DebtLinks` and `EnvelopeService` through
   `IncomeReceiptRepository.existsRecordedBy`.
-- Undo after *Same one* deletes the adopted deposit; its `import_adoptions` row cascades away and
-  undoing that import later still succeeds.
+- Undo after *Same one* is refused (`409 income-deposit-linked`): the statement has matched the
+  deposit, so it stays until it is deleted from the ledger.
 
 **As built (web, #87)**
 

@@ -676,6 +676,30 @@ public class TransactionService {
                 transactionId);
     }
 
+    /**
+     * Deletes a transaction a plan item recorded, <b>consistently with {@link
+     * #amendRecordedConservatively}</b>: a row that is {@code RECONCILED} or matched to a bank line
+     * (an {@code external_id}, e.g. after <i>Same one</i>) carries the bank's word, so it is not
+     * the plan item's to delete either. Undoing the plan item is refused with {@code refusal}; the
+     * person deletes the transaction themselves, which says what they mean.
+     *
+     * @throws ConflictException {@code refusal}, or {@code transfer-leg-not-separate} for half of a
+     *     transfer
+     */
+    @Transactional
+    public void deleteRecordedUnlessSettled(
+            UUID householdId, UUID transactionId, ErrorCode refusal) {
+        Transaction transaction = require(transactionId, householdId);
+        if (transaction.status() == TransactionStatus.RECONCILED
+                || transaction.externalId().isPresent()) {
+            throw new ConflictException(
+                    refusal,
+                    "this transaction is reconciled or matched to a statement; delete it from the"
+                            + " ledger yourself");
+        }
+        deleteRecorded(householdId, transactionId);
+    }
+
     /** The account each of these transactions is in, keyed by transaction id. One query. */
     @Transactional(readOnly = true)
     public Map<UUID, TransactionAccount> accountsOf(

@@ -139,7 +139,9 @@ same save records where the money went:
 | no account | any open account | one **money-in transaction** in it, uncategorised, `CLEARED` | that transaction |
 
 The contribution owns what it recorded (`recordedTransaction`, the V44 column; no migration):
-removing it removes the transfer or the deposit, and removing or undoing the transfer removes the
+removing it removes the transfer or the deposit (a deposit that is `RECONCILED` or matched to a
+statement line is the bank's word, so removing the withdrawal is `409 conflict` until it is deleted
+from the ledger), and removing or undoing the transfer removes the
 withdrawal; editing the transfer's amount or date moves the withdrawal (and the contribution can't be
 edited directly, `409`). A transaction it was only linked to (`transactionId`) is never deleted.
 Deleting the deposit from the ledger leaves the withdrawal standing, unlinked.
@@ -989,6 +991,8 @@ answer. Each is the smallest change that fixed it, and each is tested.
   surplus (see `debt-plan.md`, "As built (backend, #88)").
 - Request `CreateContributionRequest.intoAccountId`; response `ContributionResponse.intoAccountId` /
   `intoAccountName`. Both additive. Upgrade the server before the phone.
+- `removeContribution` takes the accounts of the recorded movement first, in id order, and then the
+  contribution, the order a transfer's edit takes them.
 - `GoalService.contribute` → `recordInto` (withdrawals) beside `recordFrom`; `contributeFromCheckIn`
   takes an optional `fromAccountId` and calls `recordFrom`. `removeContribution` locks the
   contribution row (`findInGoalForUpdate`), so a double `DELETE` is a `204` then a `404`.

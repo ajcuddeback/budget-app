@@ -271,6 +271,27 @@ class GoalWithdrawalRecordedIT extends ImportApiTestBase {
                 .isEqualTo(204);
     }
 
+    @Test
+    void removing_a_withdrawal_is_refused_while_the_bank_has_a_say_in_its_deposit() {
+        Household household = seedHousehold();
+        UUID checking = createAccount(household.owner(), "Checking", "1111");
+        UUID goal = goal(household.owner(), "Holiday", null);
+        contribute(household.owner(), goal, "300.00", null);
+        String id = withdraw(household.owner(), goal, "-100.00", checking).stringField("id");
+        String path = "/api/goals/" + goal + "/contributions/" + id;
+
+        jdbc.update("UPDATE transactions SET status = 'RECONCILED'");
+        assertThat(household.owner().delete(path).status()).isEqualTo(409);
+        jdbc.update("UPDATE transactions SET status = 'CLEARED', external_id = 'bank-line-1'");
+        assertThat(household.owner().delete(path).status()).isEqualTo(409);
+
+        assertThat(transactions()).isEqualTo(1);
+        assertThat(contributions()).isEqualTo(2);
+        jdbc.update("UPDATE transactions SET external_id = NULL");
+        assertThat(household.owner().delete(path).status()).isEqualTo(204);
+        assertThat(transactions()).isZero();
+    }
+
     // ------------------------------------------------------------------------------- refusals
 
     @Test

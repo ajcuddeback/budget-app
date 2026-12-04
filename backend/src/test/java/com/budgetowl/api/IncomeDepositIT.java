@@ -565,7 +565,7 @@ class IncomeDepositIT extends ImportApiTestBase {
     // ------------------------------------------------------------------------------- imports
 
     @Test
-    void undo_after_same_one_removes_the_deposit_and_a_later_import_undo_still_succeeds() {
+    void undo_after_same_one_is_refused_because_the_bank_has_matched_the_deposit() {
         Household household = seedHousehold();
         UUID sofi = createAccount(household.owner(), "SoFi", "2211");
         UUID wages = income(household.owner(), "Northwind", "2620.00", sofi);
@@ -590,13 +590,15 @@ class IncomeDepositIT extends ImportApiTestBase {
         assertThat(count("import_adoptions")).isEqualTo(1);
         UUID batch = UUID.fromString(committed.stringField("id"));
 
-        // The paycheck's own deposit amount is unchanged, so undo is what takes it away.
-        assertThat(household.owner().delete("/api/income/" + wages + PAYCHECK).status())
-                .isEqualTo(204);
+        // The statement has matched the deposit, so undoing the paycheck may not delete it.
+        ApiResponse refused = household.owner().delete("/api/income/" + wages + PAYCHECK);
 
-        assertThat(count("transactions")).isZero();
-        assertThat(count("import_adoptions")).as("cascaded with the transaction").isZero();
-        assertThat(household.owner().delete("/api/imports/" + batch).status()).isEqualTo(204);
+        assertThat(refused.status()).isEqualTo(409);
+        assertThat(refused.stringField("code")).isEqualTo("income-deposit-linked");
+        assertThat(count("transactions")).isEqualTo(1);
+        assertThat(count("income_receipts")).isEqualTo(1);
+        assertThat(count("import_adoptions")).isEqualTo(1);
+        assertThat(batch).isNotNull();
     }
 
     // ------------------------------------------------------------------------------- trigger

@@ -554,10 +554,11 @@ public class DebtPaymentService {
         payments.delete(payment);
         settleOrReopen(debt);
         if (owns) {
-            // Undoing the payment takes back the spending it wrote, whatever has happened to it
-            // since (reconciled, or taken over by an import's Same one); never one it was merely
-            // linked to, and never one that is now half of a transfer.
-            transactions.deleteRecorded(householdId, recorded);
+            // Undoing the payment takes back the spending it wrote, unless the bank has had its
+            // say since (reconciled, or taken over by an import's Same one: 409, as an edit is);
+            // never one it was merely linked to, and never one that is now half of a transfer.
+            transactions.deleteRecordedUnlessSettled(
+                    householdId, recorded, ErrorCode.DEBT_PAYMENT_TRANSACTION_LINKED);
         }
         log.info(
                 "debt payment deleted householdId={} debtId={} paymentId={} byUserId={}"

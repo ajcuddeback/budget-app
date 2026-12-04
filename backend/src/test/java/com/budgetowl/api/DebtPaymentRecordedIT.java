@@ -186,24 +186,27 @@ class DebtPaymentRecordedIT extends ImportApiTestBase {
     }
 
     @Test
-    void deleting_the_payment_takes_back_a_recorded_row_an_import_has_since_matched() {
+    void deleting_the_payment_is_refused_while_the_bank_has_a_say_in_its_transaction() {
         Household household = seedHousehold();
         UUID checking = createAccount(household.owner(), "Current", "2211");
         UUID visa = createDebt(household.owner(), "Visa", "6180.00", "22.900", "118.00", null);
         ApiResponse logged = pay(household.owner(), visa, checking, "50.00", "true");
-        jdbc.update("UPDATE transactions SET external_id = 'bank-line-1', status = 'RECONCILED'");
+        String path = "/api/debts/" + visa + "/payments/" + logged.stringField("id");
 
-        assertThat(
-                        household
-                                .owner()
-                                .delete(
-                                        "/api/debts/"
-                                                + visa
-                                                + "/payments/"
-                                                + logged.stringField("id"))
-                                .status())
-                .isEqualTo(204);
+        for (String settled :
+                List.of(
+                        "UPDATE transactions SET status = 'RECONCILED'",
+                        "UPDATE transactions SET status = 'CLEARED', external_id = 'bank-line-1'")) {
+            jdbc.update(settled);
+            ApiResponse refused = household.owner().delete(path);
+            assertThat(refused.status()).as(settled).isEqualTo(409);
+            assertThat(refused.stringField("code")).isEqualTo("debt-payment-transaction-linked");
+            assertThat(count("transactions")).isEqualTo(1);
+            assertThat(count("debt_payments")).isEqualTo(1);
+        }
 
+        jdbc.update("UPDATE transactions SET status = 'CLEARED', external_id = NULL");
+        assertThat(household.owner().delete(path).status()).isEqualTo(204);
         assertThat(count("transactions")).isZero();
     }
 

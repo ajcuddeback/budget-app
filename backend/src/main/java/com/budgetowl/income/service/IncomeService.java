@@ -473,7 +473,8 @@ public class IncomeService {
             UUID payeeId = payeeFor(household, source);
             if (recordedHere && !accountId.equals(accountOf(householdId, current))) {
                 // The source's account changed since: record it afresh where the source pays now.
-                transactions.deleteRecorded(householdId, current);
+                transactions.deleteRecordedUnlessSettled(
+                        householdId, current, ErrorCode.INCOME_DEPOSIT_LINKED);
                 recordedHere = false;
             }
             if (recordedHere) {
@@ -504,7 +505,8 @@ public class IncomeService {
         }
         if (recordedHere) {
             // recordDeposit=false: take back what this receipt wrote.
-            transactions.deleteRecorded(householdId, current);
+            transactions.deleteRecordedUnlessSettled(
+                    householdId, current, ErrorCode.INCOME_DEPOSIT_LINKED);
             return new Deposit(requireDepositOrNull(requestedTransactionId, householdId), false);
         }
         return new Deposit(requireDepositOrNull(requestedTransactionId, householdId), false);
@@ -559,7 +561,8 @@ public class IncomeService {
         // The receipt first, so the deposit's delete has no row left to detach.
         receipts.delete(receipt);
         if (ownsDeposit) {
-            transactions.deleteRecorded(householdId, deposit);
+            transactions.deleteRecordedUnlessSettled(
+                    householdId, deposit, ErrorCode.INCOME_DEPOSIT_LINKED);
         }
         log.info(
                 "paycheck receipt undone householdId={} incomeSourceId={} payDate={}"

@@ -854,6 +854,10 @@ public class GoalService {
     public void removeContribution(UUID actorId, UUID goalId, UUID contributionId) {
         Household household = memberships.requireWriteAccess(actorId).household();
         Goal goal = require(goalId, household.id());
+        // Accounts first, in id order, then the contribution: a transfer's edit takes the accounts
+        // and then the contribution it follows, so taking them the other way round would deadlock.
+        lockAccountsOfRecordedMovement(
+                requireContribution(contributionId, goal, household.id()), household.id());
         GoalContribution contribution =
                 requireContributionLocked(contributionId, goal, household.id());
         Transaction recorded =
@@ -869,7 +873,7 @@ public class GoalService {
             transfers.delete(actorId, recordedTransfer);
         } else if (recorded != null) {
             // A money-in transaction a withdrawal recorded (#89): the same movement, so it goes.
-            ledger.deleteRecorded(household.id(), recorded.id());
+            ledger.deleteRecordedUnlessSettled(household.id(), recorded.id(), ErrorCode.CONFLICT);
         }
         log.info(
                 "goal contribution removed householdId={} goalId={} contributionId={}"
@@ -1201,6 +1205,35 @@ public class GoalService {
     private Goal require(UUID goalId, UUID householdId) {
         return goals.findByIdAndHouseholdId(goalId, householdId)
                 .orElseThrow(() -> new NotFoundException("no such goal"));
+    }
+
+    /**
+     * Locks, in id order, every account the movement this contribution recorded touches: both legs
+     * of its transfer, or the one account of its deposit. Nothing is locked for a contribution that
+     * only linked a transaction.
+     */
+    private void lockAccountsOfRecordedMovement(GoalContribution peeked, UUID householdId) {
+        if (!peeked.recordedTransaction()) {
+            return;
+        }
+        Transaction recorded =
+                transactions
+                        .findByIdAndHouseholdId(peeked.transactionId().orElseThrow(), householdId)
+                        .orElse(null);
+        if (recorded == null) {
+            return;
+        }
+        java.util.SortedSet<UUID> ids = new java.util.TreeSet<>();
+        ids.add(recorded.accountId());
+        if (recorded.transferGroupId().isPresent()) {
+            for (Transaction leg :
+                    transactions.findTransferLegs(householdId, recorded.transferGroupId().get())) {
+                ids.add(leg.accountId());
+            }
+        }
+        for (UUID id : ids) {
+            accounts.findByIdAndHouseholdIdForUpdate(id, householdId);
+        }
     }
 
     /** The same, locked: a removal queues behind any other write to the contribution. */

@@ -1757,9 +1757,12 @@ item links to it. Bills, envelopes and paychecks did this first; manual debt pay
   payment at all, so it is unaffected: its payments are the transfers of *Pay a card*.
 - **Locks.** The debt is locked, then the account is **re-read through the household under its row
   lock** when the transaction is written, so two payments and an archive queue.
-- **Delete (undo)** removes the payment and **only a transaction it recorded**, whatever has
-  happened to it since (reconciled, or adopted by an import's *Same one*). A transaction it was
-  merely linked to, or one that is now half of a transfer, is left alone. Deleting the transaction
+- **Delete (undo)** removes the payment and **only a transaction it recorded**. Consistently with an
+  edit, a transaction the bank has had its say in (`RECONCILED`, or matched to a statement line by
+  an import's *Same one*, i.e. with an `external_id`) is not the payment's to delete: the delete is
+  `409 debt-payment-transaction-linked` and nothing changes; delete that transaction from the ledger
+  first. A transaction it was merely linked to, or one that is now half of a transfer, is left
+  alone. Deleting the transaction
   from the ledger instead leaves the payment standing and unlinked (the database clears
   `recorded_transaction` with the link).
 - **Edit.** An amount or date edit of a payment amends the transaction it recorded. As for a
@@ -1789,6 +1792,9 @@ item links to it. Bills, envelopes and paychecks did this first; manual debt pay
   (composite FK, `ON DELETE CASCADE`, only on a debt or goal allocation).
 - Request `LogPaymentRequest.recordTransaction`; response `PaymentResponse.recordedTransaction`.
   Both additive. Upgrade the server before the phone.
+- Lock order is accounts, then debts, then bills: `log` and the check-in's surplus lock the
+  `paidFrom` account **before** the debt (a card is locked too, never refused). A deadlock PostgreSQL
+  breaks is `409 record-busy`, as a lock timeout is.
 - `DebtPaymentService.log`, `logFromCheckIn(…, paidFromAccountId)`, `correct` and `delete` go through
   `TransactionService.recordSpendingLocked` / `amendRecordedConservatively` / `deleteRecorded`,
   which join the caller's transaction.
