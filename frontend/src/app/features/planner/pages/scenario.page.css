@@ -1,0 +1,31 @@
+/* Every value here is a design token (design/README.md). */
+
+.scenario-head {
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+/* Two columns from 1024px, stacked below. */
+.scenario-grid {
+  display: grid;
+  gap: var(--space-6);
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .scenario-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  }
+}
+
+.month-select {
+  max-inline-size: 18rem;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.25rem;
+  font-size: 0.875rem;
+}

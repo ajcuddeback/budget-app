@@ -1,0 +1,53 @@
+<div
+  class="figures-wrap"
+  role="region"
+  tabindex="0"
+  [attr.aria-label]="'planner.figures.caption' | t: { month: monthName() }"
+>
+  <table class="figures">
+    <caption class="visually-hidden">
+      {{
+        'planner.figures.caption' | t: { month: monthName() }
+      }}
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col">
+          <span class="visually-hidden">{{ 'planner.figures.item' | t }}</span>
+        </th>
+        <th scope="col" class="num">{{ 'planner.figures.real' | t }}</th>
+        <th scope="col" class="num">{{ 'planner.figures.scenario' | t }}</th>
+        <th scope="col" class="num">{{ 'planner.figures.difference' | t }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of rows(); track row.name) {
+        <tr [class.part]="row.part" [class.headline]="row.headline">
+          <th scope="row">{{ row.labelKey | t }}</th>
+          <td
+            class="num"
+            [class.negative]="row.realNegative"
+            [attr.data-label]="'planner.figures.real' | t"
+          >
+            {{ row.real | money: comparison().currency }}
+          </td>
+          <td
+            class="num"
+            [class.negative]="row.negative"
+            [attr.data-label]="'planner.figures.scenario' | t"
+          >
+            {{ row.scenario | money: comparison().currency }}
+          </td>
+          <td
+            class="num diff"
+            [attr.data-label]="'planner.figures.difference' | t"
+            [class.tone-good]="row.tone === 'good'"
+            [class.tone-worse]="row.tone === 'worse'"
+          >
+            {{ row.diffKey | t: { amount: (row.amount | money: comparison().currency) } }}
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,188 @@
+<div class="stack">
+  <div>
+    <a class="link back" routerLink="/planner">{{ 'planner.back' | t }}</a>
+    <h1 class="page-title">{{ scenario()?.name ?? ('planner.title' | t) }}</h1>
+    <p class="page-lede">{{ 'planner.scenarioLede' | t }}</p>
+  </div>
+
+  @if (loading()) {
+    <p role="status">{{ 'common.loading' | t }}</p>
+  } @else if (noHousehold()) {
+    <app-no-household />
+  } @else if (notFound()) {
+    <section class="card">
+      <p>{{ 'planner.notFound' | t }}</p>
+      <p>
+        <a class="link" routerLink="/planner">{{ 'planner.back' | t }}</a>
+      </p>
+    </section>
+  } @else if (loadError(); as failure) {
+    <app-error-alert [error]="failure" />
+    <div>
+      <button type="button" class="btn btn-secondary" (click)="load()">
+        {{ 'common.retry' | t }}
+      </button>
+    </div>
+  } @else {
+    <div class="cluster scenario-head">
+      @if (canWrite()) {
+        <button type="button" class="btn btn-secondary btn-small" (click)="openRename()">
+          {{ 'planner.row.rename' | t }}
+        </button>
+      } @else {
+        <p class="card-note" role="note">{{ 'planner.viewer' | t }}</p>
+      }
+    </div>
+
+    <app-error-alert [error]="actionError()" />
+    @if (notice(); as said) {
+      <div class="alert alert-success" role="status">
+        <p>{{ said }}</p>
+      </div>
+    }
+
+    <div class="scenario-grid">
+      <section class="card" aria-labelledby="changes-heading">
+        <div class="stack">
+          <div class="cluster section-head">
+            <h2 class="card-title" id="changes-heading">{{ 'planner.changes.heading' | t }}</h2>
+          </div>
+          @if (full()) {
+            <p class="card-note">{{ 'planner.changes.full' | t: { count: maxChanges } }}</p>
+          }
+          <app-change-list
+            [changes]="changes()"
+            [currency]="currency()"
+            [canWrite]="canWrite()"
+            (acted)="onChange($event)"
+          />
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="month-heading">
+        <div class="stack">
+          <div class="cluster section-head">
+            <h2 class="card-title" id="month-heading">{{ 'planner.month.heading' | t }}</h2>
+          </div>
+
+          <div class="field">
+            <label for="planner-month">{{ 'planner.month.label' | t }}</label>
+            <select
+              id="planner-month"
+              class="input month-select"
+              [value]="month()"
+              aria-describedby="planner-month-hint"
+              (change)="pickMonth($event)"
+            >
+              @for (choice of monthChoices(); track choice.value) {
+                <option [value]="choice.value" [selected]="choice.value === month()">
+                  {{ choice.name }}
+                </option>
+              }
+            </select>
+            <p class="field-hint" id="planner-month-hint">{{ 'planner.month.hint' | t }}</p>
+          </div>
+
+          <app-error-alert [error]="comparisonError()" />
+          @if (comparisonError(); as failure) {
+            <div>
+              <button type="button" class="btn btn-secondary btn-small" (click)="refresh()">
+                {{ 'common.retry' | t }}
+              </button>
+            </div>
+          }
+
+          @if (comparison(); as figures) {
+            <div class="stack" [attr.aria-busy]="refreshing()">
+              <app-comparison-figures [comparison]="figures" [monthName]="monthName()" />
+              @if (noteText(); as note) {
+                <p class="card-note" role="note">{{ note }}</p>
+              }
+
+              <app-comparison-lines
+                [heading]="'planner.bills.heading' | t"
+                [lines]="figures.bills"
+                [currency]="figures.currency"
+                [canWrite]="canWrite()"
+                [full]="full()"
+                [addLabel]="'planner.bills.add' | t"
+                (added)="openAdd('BILL')"
+                (acted)="onLine('BILL', $event)"
+              />
+              <app-comparison-lines
+                [heading]="'planner.income.heading' | t"
+                [lines]="figures.income"
+                [currency]="figures.currency"
+                [canWrite]="canWrite()"
+                [full]="full()"
+                [addLabel]="'planner.income.add' | t"
+                (added)="openAdd('INCOME')"
+                (acted)="onLine('INCOME', $event)"
+              />
+              <app-comparison-lines
+                [heading]="'planner.envelopes.heading' | t: { month: monthName() }"
+                [lines]="figures.envelopes"
+                [currency]="figures.currency"
+                [canWrite]="canWrite()"
+                [full]="full()"
+                [addLabel]="'planner.envelopes.add' | t"
+                (added)="openAdd('ENVELOPE')"
+                (acted)="onLine('ENVELOPE', $event)"
+              />
+              <app-comparison-lines
+                [heading]="'planner.debt.heading' | t"
+                [lines]="debtLines()"
+                [currency]="figures.currency"
+                [canWrite]="canWrite()"
+                [full]="full()"
+                [removable]="false"
+                (acted)="onLine('DEBT_PLAN', $event)"
+              />
+            </div>
+          }
+        </div>
+      </section>
+    </div>
+  }
+</div>
+
+@if (changeTarget(); as target) {
+  <app-change-dialog
+    [targetType]="target.targetType"
+    [kind]="target.kind"
+    [base]="target.base"
+    [subject]="target.subject"
+    [monthName]="monthName()"
+    [today]="today"
+    [busy]="changeBusy()"
+    [error]="changeError()"
+    [nothingChanged]="nothingChanged()"
+    (submitted)="submitChange($event)"
+    (closed)="closeChange()"
+  />
+}
+
+@if (renaming()) {
+  <app-scenario-name-dialog
+    titleKey="planner.rename.title"
+    [name]="scenario()?.name ?? ''"
+    [busy]="changeBusy()"
+    [error]="changeError()"
+    (submitted)="rename($event)"
+    (closed)="renaming.set(false)"
+  />
+}
+
+@if (applying(); as target) {
+  <app-apply-dialog
+    [heading]="applyHeading()"
+    [summary]="applySummary()"
+    [rows]="applyRows()"
+    [notice]="target.notice ? (target.notice | t) : null"
+    [canConfirm]="target.canConfirm"
+    [busy]="applyBusy()"
+    [error]="applyError()"
+    (confirmed)="confirmApply()"
+    (closed)="closeApply()"
+  />
+}

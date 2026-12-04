@@ -57,6 +57,7 @@ import {
   DEMO_REPORT_STATES,
 } from '../fixtures/demo-data.js';
 import { DEBT_API } from '../fixtures/debt-api.generated.js';
+import { createPlannerMock, type PlannerMode } from '../fixtures/planner.js';
 import {
   type PlannedExtraRow,
   breakdownPlannedExtras,
@@ -418,6 +419,13 @@ export type MockOptions = {
    */
   plannedExtras?: 'demo' | 'empty' | 'unsupported';
   /**
+   * The Planner (#54, ADR-0061). `unsupported` (default) leaves every `/api/scenarios` call
+   * unanswered, so the captures the user guide is made from never see it; `empty` has the feature
+   * and no scenarios; `demo` has two (see `fixtures/planner.ts`), kept per page so a change, an undo
+   * or an apply shows when the screen reads it back.
+   */
+  planner?: PlannerMode;
+  /**
    * Pay a card (#66, ADR-0058). `unsupported` (default) sends none of the new fields and answers
    * `POST /api/card-payments` with 404, as a server a release behind does, so the captures the user
    * guide is made from never see any of it; `demo` has a second card, the card page's new figures,
@@ -587,6 +595,14 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         }
       : detail;
   };
+
+  // The Planner's scenarios and the real plan they are compared with (#54). Per page.
+  const planner = createPlannerMock(
+    options.planner ?? 'unsupported',
+    options.today ?? DEMO_TERMS_TODAY,
+    () => (session === 'viewer' ? 'VIEWER' : session === 'member' ? 'MEMBER' : 'OWNER'),
+    '100.0000',
+  );
 
   // Planned extras, as this run's adds, changes and deletes leave them (#68). Per page.
   const extrasMode = options.plannedExtras ?? 'unsupported';
@@ -793,6 +809,20 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         ? (body as Record<string, unknown>)[name]
         : undefined;
 
+    // ---- the Planner (#54, ADR-0061) --------------------------------------------------------
+    // Registered first, ahead of the real bills, income and envelopes it also reads, so a write
+    // changes what the screen reads back.
+    const planned = planner.handle(method, url.pathname, url.searchParams, body);
+    if (planned) {
+      return planned.status === 204
+        ? route.fulfill({ status: 204 })
+        : json(
+            route,
+            planned.status,
+            planned.body,
+            planned.status >= 400 ? 'application/problem+json' : 'application/json',
+          );
+    }
     // ---- setup and sign-in ----------------------------------------------------------------
     if (at === 'GET /api/setup/status') {
       return json(route, 200, { ...(DEMO_API['/api/setup/status'] as object), setupComplete });

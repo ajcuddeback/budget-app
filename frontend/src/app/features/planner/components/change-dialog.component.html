@@ -1,0 +1,99 @@
+<dialog appModal class="dialog" aria-labelledby="change-title" (dismissed)="closed.emit()">
+  <form [formGroup]="form" (ngSubmit)="submit()" class="stack">
+    <h2 class="card-title" id="change-title">{{ titleKey() | t }}</h2>
+
+    <p class="card-note" role="note">{{ 'planner.banner' | t }}</p>
+
+    @if (subject()) {
+      <p class="card-note">{{ subject() }}</p>
+    }
+    @if (monthName() && targetType() === 'ENVELOPE') {
+      <p class="card-note">{{ 'planner.dialog.forMonth' | t: { month: monthName() } }}</p>
+    }
+
+    <app-error-alert [error]="error()" />
+    @if (nothingChanged()) {
+      <div class="alert" role="alert">
+        <p>{{ 'planner.dialog.nothingChanged' | t }}</p>
+      </div>
+    }
+
+    @if (hasName() && !nameLocked()) {
+      <div class="field">
+        <label for="chg-name">{{ 'planner.dialog.name' | t }}</label>
+        <input
+          id="chg-name"
+          class="input"
+          type="text"
+          maxlength="80"
+          autocomplete="off"
+          formControlName="name"
+          aria-describedby="chg-name-error"
+          [attr.aria-invalid]="
+            form.controls.name.invalid && form.controls.name.touched ? 'true' : null
+          "
+        />
+        <app-field-error [control]="form.controls.name" errorId="chg-name-error" />
+      </div>
+    }
+
+    @if (hasAmount()) {
+      <div class="field">
+        <label for="chg-amount">{{ amountLabelKey() | t }}</label>
+        <!-- type="text" with inputmode="decimal", never type="number" (ADR-0006). -->
+        <input
+          id="chg-amount"
+          class="input"
+          type="text"
+          inputmode="decimal"
+          autocomplete="off"
+          formControlName="amount"
+          aria-describedby="chg-amount-error"
+          [attr.aria-invalid]="
+            form.controls.amount.invalid && form.controls.amount.touched ? 'true' : null
+          "
+        />
+        <app-field-error [control]="form.controls.amount" errorId="chg-amount-error" />
+      </div>
+    }
+
+    @if (hasSchedule()) {
+      <app-schedule-fields
+        [form]="form.controls.schedule"
+        idPrefix="chg-schedule"
+        [legendKey]="scheduleLegendKey()"
+      />
+    }
+
+    @if (hasStart()) {
+      <div class="field">
+        <label for="chg-start">{{ 'planner.dialog.start' | t }}</label>
+        <input id="chg-start" class="input" type="date" formControlName="startDate" />
+      </div>
+    }
+
+    @if (hasDate()) {
+      <div class="field">
+        <label for="chg-date">{{ dateLabelKey() | t }}</label>
+        <input
+          id="chg-date"
+          class="input"
+          type="date"
+          formControlName="date"
+          aria-describedby="chg-date-hint chg-date-error"
+        />
+        <p class="field-hint" id="chg-date-hint">{{ dateHintKey() | t }}</p>
+        <app-field-error [control]="form.controls.date" errorId="chg-date-error" />
+      </div>
+    }
+
+    <div class="cluster dialog-actions">
+      <button type="submit" class="btn btn-primary" [disabled]="busy()">
+        {{ (busy() ? 'common.saving' : 'common.save') | t }}
+      </button>
+      <button type="button" class="btn btn-secondary" [disabled]="busy()" (click)="closed.emit()">
+        {{ 'common.cancel' | t }}
+      </button>
+    </div>
+  </form>
+</dialog>

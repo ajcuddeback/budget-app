@@ -49,7 +49,7 @@ A feature doc is the answer to "what is this supposed to do, and what did we alr
 | Assets and net worth, with opt-in live metal prices | Shipped — API, web, phone and user guide (#36); value history (#80): server only so far | [assets.md](assets.md) |
 | Net worth history: a daily line rebuilt from the data | Shipped — API, web, phone and user guide (#69, 0.6.0) | [net-worth-history.md](net-worth-history.md) |
 | What's new (release notes from `CHANGELOG.md`), web and phone | Shipped — API, web, phone and user guide | [whats-new.md](whats-new.md) |
-| Planner: what-if scenarios over the real plan, web and phone | Backend built (#54, 0.6.0): scenarios, one-month comparison, apply-back. Web and phone not built | [planner.md](planner.md) |
+| Planner: what-if scenarios over the real plan, web and phone | Backend and web built (#54, 0.6.0): scenarios, one-month comparison, apply-back, `/planner`. Phone not built | [planner.md](planner.md) |
 | Owl chat (AI insights) | Planned | _not written_ |
 
 Keep this table current — it is the index an agent scans first.

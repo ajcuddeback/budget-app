@@ -1,8 +1,9 @@
 # Feature: Planner (what-if scenarios)
 
-- **Status:** Backend built (#54, target 0.6.0): the load/compute seam, scenarios and their changes,
-  the one-month comparison, and apply-back. The web and the phone are not built. What exactly shipped,
-  and what did not, is under [As built](#as-built).
+- **Status:** Backend and web built (#54, target 0.6.0): the load/compute seam, scenarios and their
+  changes, the one-month comparison, apply-back, and the web `/planner`. The phone is not built. What
+  exactly shipped, and what did not, is under [As built](#as-built) and [As built (web,
+  #54)](#as-built-web-54).
 - **Owner:** Repository owner
 - **Last updated:** 2026-12-04 (owner decisions applied; backend built)
 - **Related:** ADR-0032 (occurrences are projected), ADR-0044 (income is effective-dated),
@@ -578,9 +579,9 @@ Each slice ships on its own with its tests. `security-auditor` reviews slices 2 
 1. **Backend: the load/compute seam.** Done. No migration and no visible change.
 2. **Backend: scenarios, changes, overlay, one-month comparison.** Done (`V55`).
 3. **Backend: apply-back.** Done.
-4. **Web.** Not built: `/planner` list, scenario page with a month picker, change dialogs through the
-   existing editors, comparison, apply confirmation; `tools/ui-check.sh` at both viewports, light and
-   dark; the `VIEWER` view.
+4. **Web.** Done (see [As built (web, #54)](#as-built-web-54)): `/planner` list, scenario page with a
+   month picker, change dialogs, comparison, apply confirmation; `tools/ui-check.sh` at both
+   viewports, light and dark; the `VIEWER` view.
 5. **Phone.** Not built: More -> Planner, Changes and Month segments, online-only writes, the cached
    read-only comparison, goldens. Ships in the same release as the web.
 6. **User guide.** Not written: from the running UI (ADR-0012), with a demo scenario added to
@@ -684,3 +685,55 @@ item is a `409` naming the first, and `PATCH` replaces it. The target's name is 
 so a stale one can say what it was. A `PATCH` re-makes the change against the real item as it is now,
 so it stops reading as stale. Apply needs the real item's version for an edit or removal and nothing
 for an add. The comparison always runs the summary compute twice, even for an empty scenario.
+
+## As built (web, #54)
+
+`/planner` (the list) and `/planner/:id` (a scenario), lazy, in `frontend/src/app/features/planner/`.
+**Planner** is in the main menu after Budget (the menu is flat, and the debt plan, goals and the other
+secondary pages are reached the same way). Strings are `planner.*` in `en.json`.
+
+- **The list.** Name, *Changes: n* and *Needs a look: n*, and per row **Duplicate**, **Rename** and
+  **Delete** (confirmed, *"Your real budget isn't affected."*). **New scenario** asks for a name and
+  opens it. Both stop at 10 with one line saying so; the server's `409`s are said from their codes.
+  *Made by* is not shown: the API returns the member's id, not a name (see As built above).
+- **A scenario.** Two columns from 1024 px, stacked below. *Changes* on the left, one month on the
+  right. The month picker lists this month and the 24 after it and opens on next month.
+- **Figures.** Real, Scenario and Difference for Income, Committed (with its four parts) and What's
+  left. The difference is the server's and is said as *"+$525.00 more left"* or *"-$50.00 less"*, with
+  a tinted ground and an edge bar as well, so colour is never the only signal. A negative What's left
+  uses `--color-accent-text`. The browser adds and subtracts no money.
+- **Lines.** Bills, income, the month's envelopes and the debt plan's extra, each with its real and
+  scenario amount and a word: *Added*, *Changed*, *Removed*, *Needs a look* (the `STALE` mark). A removed
+  line offers **Put back**. The `note` is one line under the figures, worded from its code
+  (`planner.note.<code>`); an unknown code shows nothing.
+- **Changes.**
+  - **Reused:** the shared schedule editor (`app-schedule-fields`) and its form helpers. The real bill
+    and income dialogs are **not** reused: they carry a category, a paying account, a pay link, a debt
+    and hourly pay, none of which a scenario can express, so showing them would promise what is not
+    kept. The planner has one small dialog for add, change and retire.
+  - **Sends only what differs.** An edit starts from the real item (read through the real services)
+    and sends the fields that differ from it, so the rest keeps following the real plan. If nothing
+    differs the dialog says *"Change something first."* An income amount goes with a *from when* date.
+    Retiring income asks for the last pay date; removing a bill or an envelope is one tap, undone with
+    **Undo** or **Put back**.
+  - **One change per item.** Editing an item that already has a change replaces it (`PATCH`). Switching
+    between an edit and a removal removes the earlier change first, then adds the new one (two calls,
+    not atomic; a failure between them leaves the item unchanged in the scenario).
+  - **Validation** comes from the server's problem details, by code, in the dialog.
+  - **Limits.** At 100 changes the add, edit and remove controls are disabled and a line says so.
+- **Apply to my budget...** reads the real item first and shows each field it will write, real value
+  then new (*"Change Rent in your real budget."*). Confirming sends `{targetVersion, today}`. A `409
+  stale-version` re-reads the item and asks again (*"Your real budget changed. Check the new values."*).
+  A `422` (target gone) says so and disables Apply. A `404` (already applied) closes with a note. On
+  success: *"Applied. Rent is now $1,500.00 in your budget."* and the change leaves the list.
+- **Rate limit.** A `429` on a month read keeps the last figures on screen, says when to try
+  again, and offers **Try again**.
+- **A viewer** gets the list, every figure and every change, and no control that writes.
+- **Not in the web slice.** Repeating envelopes, goal steps and changes to a debt itself (the API does
+  not offer them).
+
+**Tests.** Vitest: `planner-data.spec.ts` (payload builders, month range, request shapes),
+`planner.page.spec.ts`, `scenario.page.spec.ts` (viewer, 429, edit, apply, stale, gone, undo).
+`tools/ui/specs/app/planner.spec.ts` with the mock in `tools/ui/fixtures/planner.ts` (option
+`planner: 'demo' | 'empty'`, off by default so the user-guide captures never see it) covers every state
+above in both viewports and both themes.
