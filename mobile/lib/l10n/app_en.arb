@@ -3690,21 +3690,6 @@
       }
     }
   },
-  "checkIn_choice_debtMovesFrom": "Records {amount} paid to {debt} today, taken out of {account}.",
-  "@checkIn_choice_debtMovesFrom": {
-    "description": "Web en.json \"checkIn.choice.debtMovesFrom\".",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "debt": {
-        "type": "String"
-      },
-      "account": {
-        "type": "String"
-      }
-    }
-  },
   "checkIn_choice_debtNeverMoves": "Records {amount} paid to {debt} today. Pay at your bank; Budget Owl moves no money.",
   "@checkIn_choice_debtNeverMoves": {
     "description": "Web en.json \"checkIn.choice.debtNeverMoves\".",
@@ -3731,6 +3716,21 @@
     "description": "Web en.json \"checkIn.choice.debtSameMonth\".",
     "placeholders": {
       "debt": {
+        "type": "String"
+      }
+    }
+  },
+  "checkIn_choice_debtTakenFrom": "Records {amount} paid to {debt} today, taken out of {account}.",
+  "@checkIn_choice_debtTakenFrom": {
+    "description": "Web en.json \"checkIn.choice.debtTakenFrom\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "debt": {
+        "type": "String"
+      },
+      "account": {
         "type": "String"
       }
     }
@@ -3762,21 +3762,6 @@
       }
     }
   },
-  "checkIn_choice_goalMovesFrom": "Records {amount} set aside for {goal} today, from {account}.",
-  "@checkIn_choice_goalMovesFrom": {
-    "description": "Web en.json \"checkIn.choice.goalMovesFrom\".",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "goal": {
-        "type": "String"
-      },
-      "account": {
-        "type": "String"
-      }
-    }
-  },
   "checkIn_choice_goalMovesPhone": "{goal} · {from} › {to} of {target}",
   "@checkIn_choice_goalMovesPhone": {
     "description": "Mobile only (l10n/mobile.en.json \"checkIn.choice.goalMovesPhone\").",
@@ -3803,6 +3788,21 @@
         "type": "String"
       },
       "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "checkIn_choice_goalSetAsideFrom": "Records {amount} set aside for {goal} today, from {account}.",
+  "@checkIn_choice_goalSetAsideFrom": {
+    "description": "Web en.json \"checkIn.choice.goalSetAsideFrom\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      },
+      "account": {
         "type": "String"
       }
     }

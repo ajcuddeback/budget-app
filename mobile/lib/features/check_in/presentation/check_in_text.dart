@@ -267,7 +267,7 @@ final class CheckInWords {
           if (account == null)
             l.checkIn_choice_debtNeverMoves(surplus, debt)
           else
-            l.checkIn_choice_debtMovesFrom(surplus, debt, account),
+            l.checkIn_choice_debtTakenFrom(surplus, debt, account),
         ];
       case AnswerChoice.goal:
         final goal = choice.goalName ?? '';
@@ -281,7 +281,7 @@ final class CheckInWords {
           if (account == null)
             l.checkIn_choice_goalNeverMoves(surplus, goal)
           else
-            l.checkIn_choice_goalMovesFrom(surplus, goal, account),
+            l.checkIn_choice_goalSetAsideFrom(surplus, goal, account),
         ];
       case AnswerChoice.rollOver:
         return [

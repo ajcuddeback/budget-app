@@ -2506,11 +2506,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String checkIn_choice_debtMovesFrom(String amount, String debt, String account) {
-    return 'Records $amount paid to $debt today, taken out of $account.';
-  }
-
-  @override
   String checkIn_choice_debtNeverMoves(String amount, String debt) {
     return 'Records $amount paid to $debt today. Pay at your bank; Budget Owl moves no money.';
   }
@@ -2526,6 +2521,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String checkIn_choice_debtTakenFrom(String amount, String debt, String account) {
+    return 'Records $amount paid to $debt today, taken out of $account.';
+  }
+
+  @override
   String checkIn_choice_goal(String goal) {
     return 'Put it towards $goal';
   }
@@ -2536,11 +2536,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String checkIn_choice_goalMovesFrom(String amount, String goal, String account) {
-    return 'Records $amount set aside for $goal today, from $account.';
-  }
-
-  @override
   String checkIn_choice_goalMovesPhone(String goal, String from, String to, String target) {
     return '$goal · $from › $to of $target';
   }
@@ -2548,6 +2543,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String checkIn_choice_goalNeverMoves(String amount, String goal) {
     return 'Records $amount set aside for $goal today. Move the money yourself.';
+  }
+
+  @override
+  String checkIn_choice_goalSetAsideFrom(String amount, String goal, String account) {
+    return 'Records $amount set aside for $goal today, from $account.';
   }
 
   @override

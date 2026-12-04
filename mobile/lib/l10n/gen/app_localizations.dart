@@ -4340,12 +4340,6 @@ abstract class AppLocalizations {
   /// **'Moves {debt} from {from} to {to}.'**
   String checkIn_choice_debtMoves(String debt, String from, String to);
 
-  /// Web en.json "checkIn.choice.debtMovesFrom".
-  ///
-  /// In en, this message translates to:
-  /// **'Records {amount} paid to {debt} today, taken out of {account}.'**
-  String checkIn_choice_debtMovesFrom(String amount, String debt, String account);
-
   /// Web en.json "checkIn.choice.debtNeverMoves".
   ///
   /// In en, this message translates to:
@@ -4364,6 +4358,12 @@ abstract class AppLocalizations {
   /// **'Doesn\'t move {debt}\'s payoff month.'**
   String checkIn_choice_debtSameMonth(String debt);
 
+  /// Web en.json "checkIn.choice.debtTakenFrom".
+  ///
+  /// In en, this message translates to:
+  /// **'Records {amount} paid to {debt} today, taken out of {account}.'**
+  String checkIn_choice_debtTakenFrom(String amount, String debt, String account);
+
   /// Web en.json "checkIn.choice.goal".
   ///
   /// In en, this message translates to:
@@ -4376,12 +4376,6 @@ abstract class AppLocalizations {
   /// **'{goal} · {from} → {to} of {target}'**
   String checkIn_choice_goalMoves(String goal, String from, String to, String target);
 
-  /// Web en.json "checkIn.choice.goalMovesFrom".
-  ///
-  /// In en, this message translates to:
-  /// **'Records {amount} set aside for {goal} today, from {account}.'**
-  String checkIn_choice_goalMovesFrom(String amount, String goal, String account);
-
   /// Mobile only (l10n/mobile.en.json "checkIn.choice.goalMovesPhone").
   ///
   /// In en, this message translates to:
@@ -4393,6 +4387,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Records {amount} set aside for {goal} today. Move the money yourself.'**
   String checkIn_choice_goalNeverMoves(String amount, String goal);
+
+  /// Web en.json "checkIn.choice.goalSetAsideFrom".
+  ///
+  /// In en, this message translates to:
+  /// **'Records {amount} set aside for {goal} today, from {account}.'**
+  String checkIn_choice_goalSetAsideFrom(String amount, String goal, String account);
 
   /// Web en.json "checkIn.choice.rollOver".
   ///
