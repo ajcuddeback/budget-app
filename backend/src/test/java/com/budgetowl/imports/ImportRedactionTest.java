@@ -9,11 +9,19 @@ import com.budgetowl.imports.domain.ImportFormat;
 import com.budgetowl.imports.domain.RawRow;
 import com.budgetowl.imports.domain.ReadRow;
 import com.budgetowl.imports.domain.RowProblem;
+import com.budgetowl.imports.service.Classified;
+import com.budgetowl.imports.service.ImportDecisions;
 import com.budgetowl.imports.service.ImportPreview;
+import com.budgetowl.imports.service.ImportService;
+import com.budgetowl.imports.web.ImportRequests.AnswerRequest;
+import com.budgetowl.imports.web.ImportRequests.CardPartRequest;
+import com.budgetowl.imports.web.ImportRequests.CardPaymentKind;
+import com.budgetowl.imports.web.ImportRequests.CardPaymentRequest;
 import com.budgetowl.imports.web.ImportRequests.CommitImportRequest;
 import com.budgetowl.imports.web.ImportRequests.ImportOptionsRequest;
 import com.budgetowl.imports.web.ImportRequests.OverrideRequest;
 import com.budgetowl.imports.web.ImportRequests.PreviewImportRequest;
+import com.budgetowl.imports.web.ImportRequests.SameOneChoice;
 import com.budgetowl.imports.web.ImportRequests.SaveMappingRequest;
 import com.budgetowl.imports.web.ImportRequests.SuspectedChoice;
 import java.math.BigDecimal;
@@ -75,7 +83,14 @@ class ImportRedactionTest {
                         options,
                         "a".repeat(64),
                         SuspectedChoice.EXCLUDE,
-                        List.of(new OverrideRequest(3, true))));
+                        List.of(new OverrideRequest(3, true)),
+                        List.of(new AnswerRequest(3, SameOneChoice.SAME)),
+                        List.of(
+                                new CardPaymentRequest(
+                                        4,
+                                        CardPaymentKind.SPLIT,
+                                        null,
+                                        List.of(new CardPartRequest(UUID.randomUUID(), AMOUNT))))));
         assertRedacted(options);
         assertRedacted(
                 new SaveMappingRequest(
@@ -147,7 +162,46 @@ class ImportRedactionTest {
                         "row-date-unreadable",
                         1,
                         "Debit RX9",
+                        null,
                         null));
+        assertRedacted(
+                new Classified.LikelyMatch(
+                        UUID.randomUUID(),
+                        day,
+                        PAYEE,
+                        amount,
+                        new Classified.Adoptable(true, true),
+                        true));
+        assertRedacted(new Classified.PairWith(UUID.randomUUID(), day, UUID.randomUUID(), PAYEE));
+        assertRedacted(new Classified.CardChoice(UUID.randomUUID(), PAYEE, "2211", null));
+        assertRedacted(
+                new Classified.CardQuestion(
+                        Classified.CardSide.BANK,
+                        UUID.randomUUID(),
+                        Classified.CardWhy.RULE,
+                        List.of(),
+                        null));
+        assertRedacted(new ImportPreview.CardPaymentRow(5, day, amount, PAYEE, null));
+        assertRedacted(new ImportDecisions.CardPart(UUID.randomUUID(), AMOUNT));
+        assertRedacted(
+                new ImportDecisions.RowCard(
+                        2,
+                        ImportDecisions.CardKind.SPLIT,
+                        null,
+                        List.of(new ImportDecisions.CardPart(UUID.randomUUID(), AMOUNT))));
+        assertRedacted(
+                new ImportService.CommitChoices(
+                        "a".repeat(64),
+                        false,
+                        Map.of(1, true),
+                        List.of(new ImportDecisions.RowAnswer(1, ImportDecisions.Same.SAME)),
+                        List.of()));
+        assertRedacted(
+                new com.budgetowl.imports.persistence.LedgerDetail(
+                        UUID.randomUUID(), null, PAYEE, null, null, false, false, 0, 0));
+        assertRedacted(
+                new com.budgetowl.imports.persistence.PairCandidate(
+                        UUID.randomUUID(), UUID.randomUUID(), day, amount));
         assertRedacted(new ImportPreview.Sample(4, day, amount, "GBP", PAYEE, NOTE, false, false));
         assertRedacted(new ImportPreview.Identical(day, amount, PAYEE, 2));
     }

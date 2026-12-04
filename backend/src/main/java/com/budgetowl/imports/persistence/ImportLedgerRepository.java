@@ -82,6 +82,119 @@ public interface ImportLedgerRepository extends Repository<Transaction, UUID> {
             """)
     int deleteRemovable(@Param("householdId") UUID householdId, @Param("batchId") UUID batchId);
 
+    /**
+     * The lump sums a bank line already paid (#65, tier 1): by the line's {@code external_id}, from
+     * this account. The id returned is the group's, not a transaction's.
+     */
+    @Query(
+            """
+            select new com.budgetowl.imports.persistence.ImportedRow(g.id, g.externalId)
+            from CardPaymentGroup g
+            where g.householdId = :householdId
+              and g.fromAccountId = :accountId
+              and g.externalId in :externalIds
+            """)
+    List<ImportedRow> findImportedGroups(
+            @Param("householdId") UUID householdId,
+            @Param("accountId") UUID accountId,
+            @Param("externalIds") Collection<String> externalIds);
+
+    /** What these recorded rows are, for the ones a statement line resembles. */
+    @Query(
+            """
+            select new com.budgetowl.imports.persistence.LedgerDetail(
+                       t.id, t.payeeId, p.name, t.status, t.transferGroupId,
+                       (t.externalId is not null), (t.importBatchId is not null),
+                       (select count(a) from CardItemPayment a
+                         where a.householdId = :householdId
+                           and (a.itemId = t.id or a.paymentId = t.id)),
+                       (select count(n) from EnvelopeEntry n
+                         where n.householdId = :householdId and n.transactionId = t.id))
+            from Transaction t
+            left join Payee p on p.id = t.payeeId and p.householdId = :householdId
+            where t.householdId = :householdId
+              and t.id in :ids
+            """)
+    List<LedgerDetail> details(
+            @Param("householdId") UUID householdId, @Param("ids") Collection<UUID> ids);
+
+    /**
+     * Rows that could be paired (rule 12) with a statement line: money one way in these accounts
+     * between two dates, not yet half of a transfer, and not logged against an envelope or a bill
+     * (the two things pairing refuses). Each is locked and read again before it is used.
+     *
+     * @param positive true for money in, false for money out
+     */
+    @Query(
+            """
+            select new com.budgetowl.imports.persistence.PairCandidate(
+                       t.id, t.accountId, t.date, t.amount)
+            from Transaction t
+            where t.householdId = :householdId
+              and t.accountId in :accountIds
+              and t.transferGroupId is null
+              and ((:positive = true and t.amount > 0) or (:positive = false and t.amount < 0))
+              and t.date >= :from
+              and t.date <= :to
+              and not exists (select 1 from EnvelopeEntry n
+                               where n.householdId = :householdId and n.transactionId = t.id)
+              and not exists (select 1 from BillOccurrence b
+                               where b.householdId = :householdId and b.transactionId = t.id)
+            order by t.date asc, t.createdAt asc, t.id asc
+            """)
+    List<PairCandidate> findUnpairedBetween(
+            @Param("householdId") UUID householdId,
+            @Param("accountIds") Collection<UUID> accountIds,
+            @Param("positive") boolean positive,
+            @Param("from") LocalDate from,
+            @Param("to") LocalDate to);
+
+    /**
+     * Gives a recorded row the bank's identity. A bulk statement, because {@code external_id} is
+     * never updated through the entity ({@code updatable = false}: nothing else may change it).
+     * Neither clears the session nor touches the version: the caller's own changes to the row move
+     * it, and the managed copy's {@code external_id} is never read again. Returns 1, or 0 for a row
+     * that is not this household's or already has an identity.
+     */
+    @Modifying(flushAutomatically = true)
+    @Query(
+            """
+            update Transaction t
+            set t.externalId = :externalId
+            where t.householdId = :householdId and t.id = :id and t.externalId is null
+            """)
+    int adoptExternalId(
+            @Param("householdId") UUID householdId,
+            @Param("id") UUID id,
+            @Param("externalId") String externalId);
+
+    /** Undo of {@link #adoptExternalId}: a recorded row has no identity of its own before one. */
+    @Modifying(flushAutomatically = true)
+    @Query(
+            """
+            update Transaction t
+            set t.externalId = null
+            where t.householdId = :householdId and t.id = :id and t.externalId is not null
+            """)
+    int releaseExternalId(@Param("householdId") UUID householdId, @Param("id") UUID id);
+
+    /**
+     * The transfers an import wrote, as opposed to rows it wrote that someone paired since: a
+     * transfer whose two legs both carry the batch.
+     */
+    @Query(
+            """
+            select t.transferGroupId from Transaction t
+            where t.householdId = :householdId
+              and t.importBatchId = :batchId
+              and t.transferGroupId is not null
+            group by t.transferGroupId
+            having count(t) = 2
+            order by t.transferGroupId asc
+            """)
+    List<UUID> findWrittenTransfers(
+            @Param("householdId") UUID householdId, @Param("batchId") UUID batchId);
+
     /** The account's balance as the ledger has it: opening balance aside, the sum of its rows. */
     @Query(
             """

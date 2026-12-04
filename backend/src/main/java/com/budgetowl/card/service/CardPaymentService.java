@@ -150,14 +150,19 @@ public class CardPaymentService {
             total = total == null ? amount : total.plus(amount);
         }
 
+        NewLumpSum.Origin origin = requested.origin();
         UUID groupId = null;
         if (lines.size() >= 2) {
-            groupId =
-                    groups.saveAndFlush(
-                                    CardPaymentGroup.of(
-                                            householdId, from.id(), requested.date(), total))
-                            .id();
+            CardPaymentGroup group =
+                    CardPaymentGroup.of(householdId, from.id(), requested.date(), total);
+            if (origin != null) {
+                group.importedAs(origin.externalId());
+            }
+            groupId = groups.saveAndFlush(group).id();
         }
+        // The bank line is the first leaving leg's own identity, so the unique index on a
+        // household's external ids covers a split too; a lump sum over several cards also stores
+        // it on the group (the other legs cannot share it).
 
         List<CardPaymentEffects.Paid> paid = new ArrayList<>(lines.size());
         for (int i = 0; i < lines.size(); i++) {
@@ -171,7 +176,9 @@ public class CardPaymentService {
                             amounts.get(i),
                             requested.date(),
                             List.of(),
-                            requested.note());
+                            requested.note(),
+                            origin == null ? null : origin.batchId(),
+                            origin != null && i == 0 ? origin.externalId() : null);
             if (groupId != null) {
                 for (Transaction leg :
                         transactions.findTransferLegs(householdId, payment.transferGroupId())) {

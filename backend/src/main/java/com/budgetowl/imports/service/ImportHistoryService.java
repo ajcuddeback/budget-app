@@ -7,8 +7,10 @@ import com.budgetowl.common.web.PageResponse;
 import com.budgetowl.household.domain.HouseholdMember;
 import com.budgetowl.household.service.MembershipService;
 import com.budgetowl.imports.domain.ImportBatch;
+import com.budgetowl.imports.persistence.ImportAdoptionRepository;
 import com.budgetowl.imports.persistence.ImportBatchRepository;
 import com.budgetowl.imports.persistence.ImportLedgerRepository;
+import com.budgetowl.imports.persistence.ImportPairRepository;
 import com.budgetowl.networth.service.NetWorthHistoryChanged;
 import java.util.HashMap;
 import java.util.List;
@@ -40,18 +42,27 @@ public class ImportHistoryService {
     private final AccountRepository accounts;
     private final MembershipService memberships;
     private final ApplicationEventPublisher events;
+    private final ImportUndoEffects undoEffects;
+    private final ImportAdoptionRepository adoptions;
+    private final ImportPairRepository pairs;
 
     public ImportHistoryService(
             ImportBatchRepository batches,
             ImportLedgerRepository ledger,
             AccountRepository accounts,
             MembershipService memberships,
-            ApplicationEventPublisher events) {
+            ApplicationEventPublisher events,
+            ImportUndoEffects undoEffects,
+            ImportAdoptionRepository adoptions,
+            ImportPairRepository pairs) {
         this.batches = batches;
         this.ledger = ledger;
         this.accounts = accounts;
         this.memberships = memberships;
         this.events = events;
+        this.undoEffects = undoEffects;
+        this.adoptions = adoptions;
+        this.pairs = pairs;
     }
 
     /** A page of history, newest first. */
@@ -117,7 +128,14 @@ public class ImportHistoryService {
     public void undo(UUID actorId, UUID batchId) {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
         UUID householdId = membership.household().id();
-        ImportBatch batch = requireBatch(batchId, householdId);
+        // The batch first, locked: an undo and a retried commit of it queue here.
+        ImportBatch batch =
+                batches.findByIdAndHouseholdIdForUpdate(batchId, householdId)
+                        .orElseThrow(() -> new NotFoundException("no such import"));
+        // What the import did beyond inserting rows (rule 13): the card transfers it wrote, the
+        // pairs it made, the rows it adopted. Before its own rows go, because a pair's bank row is
+        // an ordinary row again only once the pair is split.
+        undoEffects.undo(actorId, householdId, batch.id());
         int removed = ledger.deleteRemovable(householdId, batch.id());
         // A bulk delete never reaches the session, so nothing watching the flush sees it
         // (NetWorthHistoryWatch): the days those rows were dated on are rebuilt because this says
@@ -138,10 +156,11 @@ public class ImportHistoryService {
     }
 
     /** The batch a retried commit already wrote, if this digest names one for this account. */
-    @Transactional(readOnly = true)
+    @Transactional
     public Optional<ImportBatchView> alreadyWritten(
             UUID householdId, Account account, String previewDigest) {
-        return batches.findByHouseholdIdAndPreviewDigest(householdId, previewDigest)
+        // Locked (not read-only: FOR UPDATE is refused there), so a retry waits for an undo.
+        return batches.findByHouseholdIdAndPreviewDigestForUpdate(householdId, previewDigest)
                 .filter(batch -> batch.accountId().equals(account.id()))
                 .map(batch -> view(batch, account, false));
     }
@@ -157,6 +176,9 @@ public class ImportHistoryService {
                 batch.importedBy().orElse(null),
                 batch.createdAt(),
                 ledger.countRemovable(batch.householdId(), batch.id()),
+                adoptions.countByHouseholdIdAndBatchId(batch.householdId(), batch.id()),
+                pairs.countByHouseholdIdAndBatchId(batch.householdId(), batch.id())
+                        + ledger.findWrittenTransfers(batch.householdId(), batch.id()).size(),
                 created);
     }
 

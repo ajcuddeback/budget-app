@@ -465,6 +465,13 @@ public enum ErrorCode {
     IMPORT_PREVIEW_STALE("import-preview-stale", 409, "The preview is out of date"),
 
     /**
+     * Undoing an import would take back a card payment that was changed since the import made it
+     * (file-import.md rule 13): somebody added a card item allocation to it.
+     */
+    IMPORT_UNDO_BLOCKED(
+            "import-undo-blocked", 409, "A card payment this import made was changed since"),
+
+    /**
      * Two rows that cannot be one transfer (file-import.md rule 12). {@code params.reason} is
      * {@code same-account}, {@code same-sign} or {@code amounts-differ}.
      */

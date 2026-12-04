@@ -103,12 +103,77 @@ public final class ImportRequests {
     /** One suspected duplicate, flipped from the default. */
     public record OverrideRequest(@NotNull @Min(1) Integer row, @NotNull Boolean include) {}
 
+    /** The answer to "Same one?" for a likely match (rule 13). */
+    public enum SameOneChoice {
+        /** The recorded row adopts the bank's line. */
+        SAME,
+        /** Imported as a new row. */
+        NEW,
+        /** Not imported. */
+        SKIP
+    }
+
+    /**
+     * One likely match answered. Names the row of the file and nothing else: the recorded row it
+     * may adopt is the server's own match (ADR-0059), never an id from the client.
+     */
+    public record AnswerRequest(@NotNull @Min(1) Integer row, @NotNull SameOneChoice sameOne) {}
+
+    /** What a card payment in the statement is (rule 13). */
+    public enum CardPaymentKind {
+        /** One card, paid as Pay a card pays it. */
+        CARD,
+        /** Several cards, 2 to 5, paid as one lump sum. */
+        SPLIT,
+        /** Not a card payment: an ordinary row. */
+        NOT_CARD,
+        /** The same payment as the card's own recorded row: the two become one transfer. */
+        PAIR
+    }
+
+    /** One card's share of a split. */
+    public record CardPartRequest(
+            @NotNull UUID cardAccountId,
+            @NotNull @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String amount) {
+
+        @Override
+        public String toString() {
+            return "CardPartRequest[cardAccountId=" + cardAccountId + "]";
+        }
+    }
+
+    /**
+     * One card payment answered. A card is an id the preview listed for the row, resolved through
+     * the household; the transaction it pairs with is the server's own match.
+     *
+     * @param cardAccountId for {@code CARD}, and for {@code PAIR} on a bank line; not for the
+     *     others
+     * @param parts for {@code SPLIT}: two to five, adding up to the row exactly
+     */
+    public record CardPaymentRequest(
+            @NotNull @Min(1) Integer row,
+            @NotNull CardPaymentKind kind,
+            UUID cardAccountId,
+            @Size(max = 5) List<@Valid @NotNull CardPartRequest> parts) {
+
+        @Override
+        public String toString() {
+            return "CardPaymentRequest[row=" + row + ", kind=" + kind + "]";
+        }
+    }
+
+    private static final String AMOUNT = "^\\d{1,15}(\\.\\d{1,4})?$";
+    private static final String AMOUNT_MESSAGE = "must be a positive decimal such as 12.50";
+
     /**
      * The same file and options again, plus the decisions and the digest of the preview the person
      * saw (ADR-0037).
      *
      * @param overrides at most the row cap, and only for suspected rows — naming an exact duplicate
-     *     or an unreadable row is {@code 400}
+     *     or an unreadable row is {@code 400}. {@code include} means "New one" (rule 13)
+     * @param answers "Same one?" per likely match; a likely match left unanswered is skipped
+     * @param cardPayments the card question per recognised card payment; one left unanswered is an
+     *     ordinary row
      */
     public record CommitImportRequest(
             @NotNull UUID accountId,
@@ -121,7 +186,9 @@ public final class ImportRequests {
                             message = "must be 64 lowercase hex characters")
                     String previewDigest,
             SuspectedChoice suspectedDuplicates,
-            @Size(max = 10_000) List<@Valid @NotNull OverrideRequest> overrides) {
+            @Size(max = 10_000) List<@Valid @NotNull OverrideRequest> overrides,
+            @Size(max = 10_000) List<@Valid @NotNull AnswerRequest> answers,
+            @Size(max = 10_000) List<@Valid @NotNull CardPaymentRequest> cardPayments) {
 
         @Override
         public String toString() {
@@ -131,6 +198,10 @@ public final class ImportRequests {
                     + (file == null ? 0 : file.length())
                     + ", overrides="
                     + (overrides == null ? 0 : overrides.size())
+                    + ", answers="
+                    + (answers == null ? 0 : answers.size())
+                    + ", cardPayments="
+                    + (cardPayments == null ? 0 : cardPayments.size())
                     + "]";
         }
     }

@@ -55,7 +55,9 @@ public record ImportPreview(
         boolean reusedIdentifier,
         boolean textCut,
         CsvShape csv,
-        Boolean mappingMatchesSaved) {
+        Boolean mappingMatchesSaved,
+        List<CardPaymentRow> cardPayments,
+        boolean cardPaymentsTruncated) {
 
     /** The account, as the confirm button names it. */
     public record AccountSummary(UUID id, String name, String lastFour, String currency) {
@@ -117,7 +119,8 @@ public record ImportPreview(
             String code,
             Integer column,
             String text,
-            Resembles resembles) {
+            Resembles resembles,
+            Classified.LikelyMatch likelyMatch) {
 
         @Override
         public String toString() {
@@ -126,6 +129,24 @@ public record ImportPreview(
     }
 
     public record Resembles(UUID transactionId, LocalDate date) {}
+
+    /**
+     * A row the review asks a card question about (rule 13, #65): which card a payment in a bank
+     * account paid, or whether a payment arriving on a card is one another account recorded.
+     * Bounded like {@code attention}.
+     */
+    public record CardPaymentRow(
+            int row,
+            LocalDate date,
+            BigDecimal amount,
+            String payeeName,
+            Classified.CardQuestion cardPayment) {
+
+        @Override
+        public String toString() {
+            return "CardPaymentRow[row=" + row + "]";
+        }
+    }
 
     /** A new row, in the ledger's own shape so the screen can lay it out the same way. */
     public record Sample(

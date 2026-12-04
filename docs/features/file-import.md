@@ -701,6 +701,121 @@ preview listed for that row, resolved through the household. Preview rows add `l
 - No new data leaves the parser: last-four matching uses `accounts.last_four`, which is already
   stored; rules store normalised payee text, which is already stored as payees.
 
+#### As built (backend, #57 #65)
+
+What the server does, and the choices made where the spec left room. Web and phone are separate
+changes; the shapes below are what they build against.
+
+**Wire shapes (all additive).**
+
+- **Preview.** Each `attention` row of a suspected duplicate gains `likelyMatch`:
+  `{transactionId, date, payeeName, amount, adoptable: {date, payee}, sameOffered}`. `adoptable.date` is false
+  when the date would be kept (below); `adoptable.payee` is true when the bank's payee text would be
+  taken (the recorded row has no payee and is not a transfer leg). The response gains
+  `cardPayments: [{row, date, amount, payeeName, cardPayment}]` (at most 500, with
+  `cardPaymentsTruncated`) listing every row that is asked a card question, new rows included, which
+  `attention` and the 20-row `sample` do not hold. `cardPayment` is `{side, suggested, why, cards,
+  pairWith}`:
+  - `side: "BANK"` is an outgoing line in a non-card account. `cards` lists every open card in the
+    row's currency as `{accountId, name, lastFour, pairWith}`, where `pairWith` is
+    `{transactionId, date, accountId, accountName}` for that card's own matching incoming row, or
+    null. `suggested` is the pre-selected card or null, `why` is `RULE`, `LAST_FOUR` or `ISSUER`.
+  - `side: "CARD"` is an incoming line on a card that matches another account's outgoing row:
+    `cards` is empty, `suggested` and `why` are null and `pairWith` is the other account's row.
+- **Commit.** `answers: [{row, sameOne}]` and `cardPayments: [{row, kind, cardAccountId?, parts?}]`
+  as specified. `row` is the preview's `row` number (for CSV the first data row after a one-line
+  header is 2). `PAIR` on a `BANK` line names `cardAccountId` and needs that card's `pairWith`;
+  `PAIR` on a `CARD` line names nothing; `NOT_CARD` names nothing. `parts[].amount` is a decimal
+  string (`^\d{1,15}(\.\d{1,4})?$`); lists are capped at 10,000 and `parts` at 5.
+- **Batch** (`GET /api/imports`, `POST /api/imports`) gains `adopted` (rows that adopted a line) and
+  `cardPayments` (card transfers written plus pairs made). An adopted row counts in `duplicate`; a
+  card transfer or pair counts in `imported`.
+
+**Recognition** (`CardPaymentText`, `ImportCardMatcher`). Text is the payee and note, upper-cased,
+punctuation turned into spaces, so a word is only found when it is not inside a longer run of
+letters or digits (a last four of `1234` is not found in `991234`, `12345` or `A1234B`). Rule 3 reads
+the brief literally: **a phrase and an issuer word must both be present** (`AUTOPAY` alone, or `AMEX
+GROCERY` alone, asks nothing). `AMEX` and `AMERICAN EXPRESS` are one issuer, so a card named either
+way is the one an `AMEX` line suggests. A card in another currency, or archived, is never offered.
+A last four shared by two cards, or an issuer naming none or two, asks without suggesting.
+Recognition applies to new rows and to likely matches (a card answer on a likely match counts only
+if that row is written as New one).
+
+**Who may be adopted.** `likelyMatch.sameOffered` is false when the recorded row already carries
+a bank identity (`external_id`) or was written by an import (`import_batch_id`): it is a statement
+line of its own and never adopts another. Such a row stays a suspected duplicate asking only
+*New one* or *Skip*; a `SAME` answer for it is `400` (`answers`). `sameOffered` is in the digest, so
+a row that gained an identity since the preview is `409 import-preview-stale`.
+
+**Same one.** Adoption sets the bank's `external_id` with a bulk update (the column is never updated
+through the entity), takes `CLEARED` from `PENDING` (a `RECONCILED` row stays), and takes the bank's
+date and payee as specified. **The date is also kept for a row logged against an envelope** (moving
+it could move the entry into a month with no copy of its envelope) **and for a reconciled row**, in
+addition to the cases in the rule; the preview says so in `adoptable.date`. The payee is never taken
+by a transfer leg (`ck_transactions_transfer_has_no_payee`). The adopted row is not given the
+batch's id, so undoing the import can never delete it. `import_adoptions` stores what the row was
+and what the import set; **undo restores only what the import set** (a date, payee or status
+somebody changed since is left alone) and removes the identity. **The date is restored only when the
+row is still date-adoptable** (read under the row's lock): a row an envelope entry, a transfer, a
+paid card item or a reconciled period holds since keeps its date, so undo never moves a date around
+what keeps those in step. A row answered Same one counts in
+`duplicate`.
+
+**Card payments.**
+- `CARD` and `SPLIT` go through `CardPaymentService.pay`, so items, the debt payment and the bill
+  are Pay a card's. The transfer's legs carry `import_batch_id`; the bank line's `external_id` is on
+  the first leaving leg (so `ux_transactions_household_external_id` covers a split too), and a split
+  also stores it on `card_payment_groups.external_id` (unique per household and account).
+- `PAIR` writes the line as an ordinary row (with its `external_id` and batch), then pairs it with
+  the card's row through `TransferService.pair`, so rule 12's guards (envelope, bill, versions,
+  archived accounts) apply. **After pairing the end state is a Pay a card payment's:** the card leg
+  pays the card's unpaid items oldest first (`CardService.payItemsOldestFirst`, the allocation
+  Pay a card uses) and the debt payment and bill follow through `CardPaymentEffects.apply`, dated
+  on the card leg. Each leg keeps its own date. The pair is recorded in `import_pairs`, and the allocations it made in
+  `import_pair_allocations`. **Undo deletes only those**; if the payment holds any other allocation
+  (a person paid more items with it since) undo is refused with `409 import-undo-blocked` and
+  nothing is undone. Undo releases the items (a payment that paid items cannot be split), splits the pair (which takes back
+  the debt payment and the bill) and then removes the bank row with the batch's other rows.
+- Pairing candidates are rows pairing would accept: not a transfer leg, not in an envelope, not
+  paying a bill, in an open account in the same currency. On a `CARD` line they must also be in a
+  non-card account (a card's own spending is not a payment).
+- Matching is one to one, closest date first, within 3 days, per card.
+- A rule is saved for `CARD` and for a bank-side `PAIR`, upserted by pattern (choosing another card
+  moves the rule). Nothing is saved without payee text, for `SPLIT`, for `NOT_CARD`, or once the
+  household has 500 rules (the commit is never refused for a convenience).
+
+**Digest.** Each row's line carries what it was asked: the likely match's id, date and `adoptable`
+flags, and the card question's side, why, suggestion, and each card's `pairWith`. A row asked
+nothing digests as before. A new card, an archived one, a changed pairing candidate or a deleted
+likely match all make the preview stale.
+
+**Locks, in one order inside the commit transaction.** The **import account first, always** (two
+commits of one statement queue there, so the second finds the line written and is stale, and a
+`SPLIT` racing a `NOT_CARD` writes the line once), then the cards the answers name, in id order,
+each lock taken once, resolved through the household (another
+household's is `404`); then the digest check; then the adopted and pair-partner rows, in id order,
+re-read under the lock (a row that no longer matches what the preview showed is
+`409 import-preview-stale`). Pay a card, pairing and undo lock cards before rows too, so the race in
+the tests queues rather than deadlocks and pays no item twice. The limits and admission gates
+(role, rate limit, concurrency slot before parsing) are unchanged.
+
+**Undo and retry lock the batch.** The first step of an undo, and of the commit-retry path that
+finds a batch by its digest, takes the `import_batches` row `FOR UPDATE`, so the two queue.
+
+**Pairing re-check.** Under the partner row's lock the commit also checks its date equals the
+`pairWith.date` the digest covered; a row moved meanwhile is `409 import-preview-stale`.
+
+**Undo order** (`ImportUndoEffects`): batch locked; cards locked in id order; the transfers the import wrote
+(both legs carry the batch) are deleted as Pay a card's undo deletes them; the pairs are split;
+adoptions restored; then the batch's removable rows and the batch. A transfer or pair somebody has
+already deleted or split is skipped.
+
+**Migration `V52`** is additive: four new tables, a unique constraint on `card_item_payments (id, household_id)` and `card_payment_groups.external_id`; nothing
+is backfilled and an older release never reads them. `ImportCardsUpgradeIT` upgrades demo-shaped
+data across it. A phone a release behind sends no `answers` or `cardPayments` and gets exactly the
+old behaviour; a new phone build may rely on the new fields only once the server has them.
+
+
 ## Data model
 
 Migration `V<next>__file_import.sql`. The number is whatever is free when this is implemented:
@@ -769,7 +884,9 @@ and not a `404`, and a refused caller costs no parsing (the ordering is from
 | `POST` | `/api/imports` | Re-parse, verify the digest, write the batch and its rows atomically. `201` + `Location: /api/imports/{id}`; `200` with the existing batch on a retried commit | `OWNER` / `MEMBER` |
 | `GET` | `/api/imports?accountId=` | Import history, newest first, paginated | any member |
 | `GET` | `/api/imports/{id}` | One batch | any member |
-| `DELETE` | `/api/imports/{id}` | Undo (decision 5). Removes the batch's rows that are not transfer legs, in one transaction. `204` | `OWNER` / `MEMBER` |
+| `DELETE` | `/api/imports/{id}` | Undo (decision 5). Removes the batch's rows that are not transfer legs, in one transaction; since #57/#65 it also deletes the card transfers the import wrote, splits the pairs it made and restores the rows it adopted (rule 13). `204` | `OWNER` / `MEMBER` |
+| `GET` | `/api/accounts/{id}/import-card-rules` | The card payment rules saved for this card (rule 13), paginated. `404` if the account is not a card | any member |
+| `DELETE` | `/api/accounts/{id}/import-card-rules/{ruleId}` | Forget one. `204`; `404` for a rule of another card or household | `OWNER` / `MEMBER` |
 | `GET` | `/api/accounts/{id}/import-mapping` | The saved CSV mapping, `404` if none | any member |
 | `PUT` | `/api/accounts/{id}/import-mapping` | Save or replace it. Requires `version` when replacing | `OWNER` / `MEMBER` |
 | `DELETE` | `/api/accounts/{id}/import-mapping` | Forget it. `204` | `OWNER` / `MEMBER` |
@@ -1033,9 +1150,10 @@ them.
 
 `POST /api/imports/preview`, `POST /api/imports`, `GET /api/imports`, `GET /api/imports/{id}`,
 `DELETE /api/imports/{id}`, `GET|PUT|DELETE /api/accounts/{id}/import-mapping`,
+`GET /api/accounts/{id}/import-card-rules`, `DELETE /api/accounts/{id}/import-card-rules/{ruleId}`,
 `POST /api/transactions/{id}/pair` and `POST /api/transfers/{id}/split`. Inside
-the first two, every byte of `file` and every field of `options`, `overrides`, `previewDigest` and
-`suspectedDuplicates`. The `Content-Length` and `Content-Encoding` headers. The OFX header block, the
+the first two, every byte of `file` and every field of `options`, `overrides`, `answers`,
+`cardPayments`, `previewDigest` and `suspectedDuplicates`. The `Content-Length` and `Content-Encoding` headers. The OFX header block, the
 XML prolog, and every element and attribute. Every CSV cell and every QIF line. There is no
 background job, because parsing happens inside the request.
 

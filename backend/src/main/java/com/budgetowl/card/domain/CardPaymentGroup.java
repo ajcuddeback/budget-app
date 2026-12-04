@@ -48,6 +48,10 @@ public class CardPaymentGroup implements HouseholdOwned {
     @Column(name = "currency", nullable = false, updatable = false)
     private String currency;
 
+    /** The bank line an import matched this lump sum to (V52), or null. Set once, at creation. */
+    @Column(name = "external_id", updatable = false)
+    private String externalId;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -77,6 +81,15 @@ public class CardPaymentGroup implements HouseholdOwned {
 
     public UUID id() {
         return id;
+    }
+
+    /** Set by an import, before the group is first saved. */
+    public void importedAs(String sourceId) {
+        this.externalId = sourceId;
+    }
+
+    public java.util.Optional<String> externalId() {
+        return java.util.Optional.ofNullable(externalId);
     }
 
     @Override

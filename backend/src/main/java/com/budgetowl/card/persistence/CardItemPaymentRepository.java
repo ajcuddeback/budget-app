@@ -22,6 +22,24 @@ public interface CardItemPaymentRepository extends Repository<CardItemPayment, U
 
     CardItemPayment saveAndFlush(CardItemPayment payment);
 
+    /** The allocations a payment made, as ids. */
+    @Query(
+            """
+            select a.id from CardItemPayment a
+            where a.householdId = :householdId and a.paymentId = :paymentId
+            """)
+    List<UUID> allocationIdsOf(
+            @Param("householdId") UUID householdId, @Param("paymentId") UUID paymentId);
+
+    /** These allocations, gone: the items they paid return to unpaid. */
+    @org.springframework.data.jpa.repository.Modifying(flushAutomatically = true)
+    @Query(
+            """
+            delete from CardItemPayment a
+            where a.householdId = :householdId and a.id in :ids
+            """)
+    int deleteByIds(@Param("householdId") UUID householdId, @Param("ids") Collection<UUID> ids);
+
     /** The card's unpaid items, oldest first and then in the order they were recorded. */
     @Query(
             """

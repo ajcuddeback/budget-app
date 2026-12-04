@@ -345,6 +345,26 @@ public class CardService {
             LocalDate date,
             List<UUID> itemIds,
             String note) {
+        return recordPayment(
+                actorId, householdId, card, from, amount, date, itemIds, note, null, null);
+    }
+
+    /**
+     * The same, written by an import (docs/features/file-import.md rule 13): the transfer's legs
+     * carry the batch, and the leaving leg the bank line's identity when it is not null.
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public CardPaymentView recordPayment(
+            UUID actorId,
+            UUID householdId,
+            Account card,
+            Account from,
+            Money amount,
+            LocalDate date,
+            List<UUID> itemIds,
+            String note,
+            UUID importBatchId,
+            String externalId) {
         List<CardItemRow> ticked = ticked(householdId, card, itemIds);
         BigDecimal tickedOwed = BigDecimal.ZERO;
         for (CardItemRow row : ticked) {
@@ -363,7 +383,9 @@ public class CardService {
                                 date,
                                 amount.amount().toPlainString(),
                                 null,
-                                note));
+                                note,
+                                importBatchId,
+                                externalId));
         Transaction leg = cardLeg(householdId, transfer.id(), card.id());
 
         long itemsPaid = 0;
@@ -371,24 +393,10 @@ public class CardService {
             cardItems.saveAndFlush(CardItemPayment.of(householdId, row.id(), leg.id(), row.owed()));
             itemsPaid++;
         }
-        BigDecimal left = amount.amount().subtract(tickedOwed);
-        if (left.signum() > 0) {
-            // After the ticks are written, so the ticked items are no longer unpaid here.
-            for (CardItemRow row :
-                    cardItems.unpaidItems(
-                            householdId,
-                            card.id(),
-                            CardItems.since(card),
-                            PageRequest.of(0, MAXIMUM_ITEMS))) {
-                if (left.signum() <= 0) {
-                    break;
-                }
-                BigDecimal part = row.owed().min(left);
-                cardItems.saveAndFlush(CardItemPayment.of(householdId, row.id(), leg.id(), part));
-                left = left.subtract(part);
-                itemsPaid++;
-            }
-        }
+        itemsPaid +=
+                allocateOldestFirst(
+                                householdId, card, leg.id(), amount.amount().subtract(tickedOwed))
+                        .size();
 
         log.info(
                 "card paid householdId={} accountId={} transferGroupId={} byUserId={} items={}",
@@ -406,6 +414,71 @@ public class CardService {
                 from.name(),
                 itemsPaid,
                 null);
+    }
+
+    /**
+     * What Pay a card does with the money of a payment that already exists as the card's own row:
+     * pays the card's unpaid items oldest first with {@code leg}, the card's leg of a transfer that
+     * has just been made by pairing (docs/features/file-import.md rule 13). The allocation is the
+     * one {@link #recordPayment} makes, so the card ends up as if Pay a card had made the payment.
+     *
+     * <p>The caller holds the card's row lock and has paired the rows, which is what lets {@code
+     * card_item_payments_enforce} accept a payment that was a plain row a moment ago.
+     *
+     * @return the ids of the allocations it made, one per item it paid any part of
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public List<UUID> payItemsOldestFirst(UUID householdId, Account card, Transaction leg) {
+        return allocateOldestFirst(householdId, card, leg.id(), leg.amount());
+    }
+
+    /**
+     * Takes back what {@link #payItemsOldestFirst} allocated, before the pair is split: a card
+     * payment that paid items cannot be turned back into two rows ({@code
+     * ck_card_payment_allocated}). Only {@code made} is deleted.
+     *
+     * @param made the allocations the import recorded for this payment
+     * @throws ConflictException {@code import-undo-blocked} when the payment holds an allocation
+     *     that is not in {@code made}: somebody changed it since, and it is theirs
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void releaseItems(UUID householdId, UUID paymentId, java.util.Collection<UUID> made) {
+        List<UUID> held = cardItems.allocationIdsOf(householdId, paymentId);
+        if (!made.containsAll(held)) {
+            throw new ConflictException(
+                    ErrorCode.IMPORT_UNDO_BLOCKED,
+                    "the card payment was changed since the import made it");
+        }
+        if (!held.isEmpty()) {
+            cardItems.deleteByIds(householdId, held);
+        }
+    }
+
+    private List<UUID> allocateOldestFirst(
+            UUID householdId, Account card, UUID legId, BigDecimal amount) {
+        List<UUID> made = new ArrayList<>();
+        BigDecimal left = amount;
+        if (left.signum() > 0) {
+            // After any ticks are written, so the ticked items are no longer unpaid here.
+            for (CardItemRow row :
+                    cardItems.unpaidItems(
+                            householdId,
+                            card.id(),
+                            CardItems.since(card),
+                            PageRequest.of(0, MAXIMUM_ITEMS))) {
+                if (left.signum() <= 0) {
+                    break;
+                }
+                BigDecimal part = row.owed().min(left);
+                made.add(
+                        cardItems
+                                .saveAndFlush(
+                                        CardItemPayment.of(householdId, row.id(), legId, part))
+                                .id());
+                left = left.subtract(part);
+            }
+        }
+        return made;
     }
 
     /**

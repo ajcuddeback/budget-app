@@ -1289,6 +1289,17 @@
         "resembles" : {
           "transactionId" : "row-2026-08-04-everyday-checking-out-4.5",
           "date" : "2026-08-04"
+        },
+        "likelyMatch" : {
+          "transactionId" : "row-2026-08-04-everyday-checking-out-4.5",
+          "date" : "2026-08-04",
+          "payeeName" : "Corner Kitchen",
+          "amount" : "-4.5000",
+          "adoptable" : {
+            "date" : true,
+            "payee" : false
+          },
+          "sameOffered" : true
         }
       } ],
       "attentionTruncated" : false,
@@ -1323,7 +1334,9 @@
       "identical" : [ ],
       "reusedIdentifier" : false,
       "textCut" : false,
-      "csv" : null
+      "csv" : null,
+      "cardPayments" : [ ],
+      "cardPaymentsTruncated" : false
     }
   }, {
     "state" : "ready",
@@ -1385,7 +1398,9 @@
           }
         },
         "mappingMatchesSaved" : null
-      }
+      },
+      "cardPayments" : [ ],
+      "cardPaymentsTruncated" : false
     }
   }, {
     "state" : "ready",
@@ -1517,7 +1532,9 @@
           }
         },
         "mappingMatchesSaved" : null
-      }
+      },
+      "cardPayments" : [ ],
+      "cardPaymentsTruncated" : false
     }
   }, {
     "state" : "ready",
@@ -1548,7 +1565,9 @@
       "zero" : 0,
       "importedBy" : "user-ada",
       "createdAt" : "2026-08-20T12:00:00Z",
-      "removable" : 4
+      "removable" : 4,
+      "adopted" : 0,
+      "cardPayments" : 0
     },
     "then" : "imported"
   }, {
@@ -2395,7 +2414,9 @@
         "zero" : 0,
         "importedBy" : "user-ada",
         "createdAt" : "2026-08-20T12:00:00Z",
-        "removable" : 4
+        "removable" : 4,
+        "adopted" : 0,
+        "cardPayments" : 0
       } ],
       "page" : 0,
       "size" : 10,
@@ -3077,6 +3098,17 @@
         "resembles" : {
           "transactionId" : "row-2026-08-04-everyday-checking-out-4.5",
           "date" : "2026-08-04"
+        },
+        "likelyMatch" : {
+          "transactionId" : "row-2026-08-04-everyday-checking-out-4.5",
+          "date" : "2026-08-04",
+          "payeeName" : "Corner Kitchen",
+          "amount" : "-4.5000",
+          "adoptable" : {
+            "date" : true,
+            "payee" : false
+          },
+          "sameOffered" : true
         }
       } ],
       "attentionTruncated" : false,
@@ -3111,7 +3143,9 @@
       "identical" : [ ],
       "reusedIdentifier" : false,
       "textCut" : false,
-      "csv" : null
+      "csv" : null,
+      "cardPayments" : [ ],
+      "cardPaymentsTruncated" : false
     }
   }, {
     "state" : "undone",
@@ -3872,7 +3906,9 @@
         "zero" : 0,
         "importedBy" : "user-ada",
         "createdAt" : "2026-08-20T12:00:00Z",
-        "removable" : 2
+        "removable" : 2,
+        "adopted" : 0,
+        "cardPayments" : 0
       } ],
       "page" : 0,
       "size" : 10,
@@ -3943,7 +3979,8 @@
         "resembles" : {
           "transactionId" : "row-2026-08-03-everyday-checking-out-86.4",
           "date" : null
-        }
+        },
+        "likelyMatch" : null
       }, {
         "row" : 2,
         "kind" : "SUSPECTED_DUPLICATE",
@@ -3956,6 +3993,17 @@
         "resembles" : {
           "transactionId" : "row-2026-08-04-everyday-checking-out-4.5",
           "date" : "2026-08-04"
+        },
+        "likelyMatch" : {
+          "transactionId" : "row-2026-08-04-everyday-checking-out-4.5",
+          "date" : "2026-08-04",
+          "payeeName" : "Corner Kitchen",
+          "amount" : "-4.5000",
+          "adoptable" : {
+            "date" : true,
+            "payee" : false
+          },
+          "sameOffered" : true
         }
       }, {
         "row" : 3,
@@ -3969,7 +4017,8 @@
         "resembles" : {
           "transactionId" : "row-2026-08-15-everyday-checking-out-128.3",
           "date" : null
-        }
+        },
+        "likelyMatch" : null
       } ],
       "attentionTruncated" : false,
       "sample" : [ {
@@ -3985,7 +4034,9 @@
       "identical" : [ ],
       "reusedIdentifier" : false,
       "textCut" : false,
-      "csv" : null
+      "csv" : null,
+      "cardPayments" : [ ],
+      "cardPaymentsTruncated" : false
     }
   } ]
 }

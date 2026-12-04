@@ -1,0 +1,160 @@
+package com.budgetowl.imports.service;
+
+import com.budgetowl.imports.domain.ImportAdoption;
+import com.budgetowl.imports.persistence.ImportAdoptionRepository;
+import com.budgetowl.imports.persistence.ImportLedgerRepository;
+import com.budgetowl.imports.persistence.LedgerDetail;
+import com.budgetowl.imports.service.Classified.LikelyMatch;
+import com.budgetowl.transaction.domain.Transaction;
+import com.budgetowl.transaction.domain.TransactionStatus;
+import com.budgetowl.transaction.persistence.TransactionRepository;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * "Same one": a recorded row adopts the bank's line, and undoing the import gives it back
+ * (docs/features/file-import.md rule 13, ADR-0059).
+ *
+ * <p><b>What it takes from the line</b>: the {@code external_id} (so the next import of the
+ * statement finds a tier-1 duplicate), {@code CLEARED} (unless the row is already cleared or
+ * reconciled), the bank's date unless something holds the row's date ({@link
+ * LedgerDetail#dateAdoptable}), and the payee only when the row has none. <b>Nothing else
+ * moves</b>: category, note, envelope, bill, debt payment, goal and card links all stay.
+ *
+ * <p>Always inside the commit's own transaction, with the row's lock held by the caller. What is
+ * adopted is the row the server matched, read again here under that lock; if it is no longer what
+ * the preview showed, nothing is written and the commit is stale.
+ */
+@Service
+public class ImportAdopter {
+
+    private static final Logger log = LoggerFactory.getLogger(ImportAdopter.class);
+
+    private final TransactionRepository transactions;
+    private final ImportLedgerRepository ledger;
+    private final ImportAdoptionRepository adoptions;
+
+    public ImportAdopter(
+            TransactionRepository transactions,
+            ImportLedgerRepository ledger,
+            ImportAdoptionRepository adoptions) {
+        this.transactions = transactions;
+        this.ledger = ledger;
+        this.adoptions = adoptions;
+    }
+
+    /**
+     * @param recorded the matched row, locked by the caller
+     * @param now what the row is now, read after the lock
+     * @param payeeIds the payees the commit made or found, by the line's payee text
+     * @throws com.budgetowl.common.ConflictException {@code import-preview-stale} when the row is
+     *     no longer what the preview matched
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void adopt(
+            UUID householdId,
+            UUID batchId,
+            Transaction recorded,
+            LedgerDetail now,
+            Classified line,
+            Map<String, UUID> payeeIds) {
+        LikelyMatch asked = line.likelyMatch();
+        if (asked == null
+                || now == null
+                || !asked.sameOffered()
+                || !now.sameOffered()
+                || recorded.externalId().isPresent()
+                || recorded.importBatchId().isPresent()
+                || recorded.amount().compareTo(line.row().amount()) != 0
+                || !recorded.date().equals(asked.date())
+                || now.dateAdoptable() != asked.adoptable().date()
+                || (now.payeeId() == null && now.transferGroupId() == null)
+                        != asked.adoptable().payee()) {
+            throw ImportWriter.stale();
+        }
+        if (ledger.adoptExternalId(householdId, recorded.id(), line.externalId()) != 1) {
+            throw ImportWriter.stale();
+        }
+        var previousDate = recorded.date();
+        UUID previousPayee = recorded.payeeId().orElse(null);
+        TransactionStatus previousStatus = recorded.status();
+
+        if (now.dateAdoptable() && !line.row().date().equals(recorded.date())) {
+            recorded.on(line.row().date());
+        }
+        // A transfer has no payee (ck_transactions_transfer_has_no_payee), whatever the line says.
+        if (previousPayee == null && now.transferGroupId() == null && line.row().payee() != null) {
+            recorded.payTo(payeeIds.get(line.row().payee()));
+        }
+        if (recorded.status() == TransactionStatus.PENDING) {
+            recorded.markAs(TransactionStatus.CLEARED);
+        }
+        transactions.saveAndFlush(recorded);
+        adoptions.save(
+                ImportAdoption.of(
+                        householdId,
+                        batchId,
+                        recorded.id(),
+                        previousDate,
+                        previousPayee,
+                        previousStatus,
+                        recorded.date(),
+                        recorded.payeeId().orElse(null),
+                        recorded.status()));
+        log.info(
+                "import adopted householdId={} importBatchId={} transactionId={}",
+                householdId,
+                batchId,
+                recorded.id());
+    }
+
+    /**
+     * Undo: gives every row the batch adopted back what it was. Only what the import set is
+     * restored — a date, payee or status somebody changed since stays as they left it — and the row
+     * loses the bank's identity, so the statement offers it again.
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public int restore(UUID householdId, UUID batchId) {
+        List<ImportAdoption> taken =
+                adoptions.findAllByHouseholdIdAndBatchIdOrderByTransactionIdAsc(
+                        householdId, batchId);
+        int restored = 0;
+        for (ImportAdoption adoption : taken) {
+            Transaction row =
+                    transactions
+                            .findByIdAndHouseholdIdForUpdate(adoption.transactionId(), householdId)
+                            .orElse(null);
+            if (row == null) {
+                continue;
+            }
+            ledger.releaseExternalId(householdId, row.id());
+            // Read under the lock, as it is now. A row something holds the date of since (an
+            // envelope entry, a transfer, a paid card item, a reconciled period) keeps its date:
+            // moving it here would bypass what keeps those in step, so it is left alone.
+            boolean dateFree =
+                    ledger.details(householdId, List.of(row.id())).stream()
+                            .findFirst()
+                            .map(LedgerDetail::dateAdoptable)
+                            .orElse(false);
+            if (dateFree && row.date().equals(adoption.adoptedDate())) {
+                row.on(adoption.previousDate());
+            }
+            if (adoption.adoptedPayeeId() != null
+                    && row.payeeId().filter(adoption.adoptedPayeeId()::equals).isPresent()) {
+                row.payTo(adoption.previousPayeeId());
+            }
+            if (row.status() == adoption.adoptedStatus()) {
+                row.markAs(adoption.previousStatus());
+            }
+            transactions.saveAndFlush(row);
+            restored++;
+        }
+        return restored;
+    }
+}

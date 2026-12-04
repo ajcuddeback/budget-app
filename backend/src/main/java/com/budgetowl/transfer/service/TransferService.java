@@ -154,6 +154,13 @@ public class TransferService {
         UUID groupId = UUID.randomUUID();
         Transaction out = leg(from, requested.date(), sent.negated(), groupId, requested.note());
         Transaction in = leg(to, requested.date(), received, groupId, requested.note());
+        if (requested.importBatchId() != null) {
+            // Written by an import (rule 13): both legs say so, the leaving one also says which
+            // bank line it is.
+            out.importedIn(requested.importBatchId());
+            in.importedIn(requested.importBatchId());
+            out.importedAs(requested.externalId());
+        }
 
         // Flushed, and safe to flush one at a time: the pair rule is DEFERRABLE INITIALLY
         // DEFERRED and is judged at COMMIT, so a half-written pair mid-transaction is expected
