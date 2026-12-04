@@ -103,8 +103,7 @@ class ScenarioReader {
         envelopes
                 .targetsOf(actorId, envelopeIds)
                 .forEach((id, target) -> versions.put(id, target.version()));
-        return ScenarioOverlay.apply(
-                real, found, payloads(found), versions, membership.household(), clock.instant());
+        return ScenarioOverlay.apply(real, found, payloads(found), versions, clock.instant());
     }
 
     YearMonth currentMonth() {

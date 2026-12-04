@@ -156,8 +156,8 @@ public class ScenarioChange implements HouseholdOwned {
 
     public void replacePayload(String json) {
         String text = Objects.requireNonNull(json, "payload");
-        if (text.length() > MAXIMUM_PAYLOAD_LENGTH) {
-            throw new IllegalArgumentException("a change payload is at most 8192 characters");
+        if (utf8Length(text) > MAXIMUM_PAYLOAD_LENGTH) {
+            throw new IllegalArgumentException("a change payload is at most 8192 bytes");
         }
         this.payload = text;
     }
@@ -166,6 +166,11 @@ public class ScenarioChange implements HouseholdOwned {
     public void retarget(Long version, String name) {
         this.targetVersion = version;
         this.targetName = clip(name);
+    }
+
+    /** The size the database's {@code octet_length} measures: UTF-8 bytes, not characters. */
+    public static int utf8Length(String text) {
+        return text.getBytes(java.nio.charset.StandardCharsets.UTF_8).length;
     }
 
     private static String clip(String name) {

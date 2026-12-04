@@ -121,6 +121,11 @@ public class PayoffPlan implements HouseholdOwned {
         return strategy;
     }
 
+    /** The extra as stored, with no currency: for the value record the planner reads. */
+    public BigDecimal extraAmountValue() {
+        return extraAmount;
+    }
+
     /** What the household puts towards debt each month on top of the minimums. */
     public Money extraAmount(Currency currency) {
         return Money.of(extraAmount, currency);

@@ -152,12 +152,14 @@ public class PlannerController {
             @PathVariable UUID id,
             @PathVariable UUID changeId,
             @Valid @RequestBody(required = false) ApplyChangeRequest body) {
-        return AppliedResponse.of(
+        ApplyService.Applied applied =
                 applier.apply(
                         caller.userId(),
                         id,
                         changeId,
                         body == null ? null : body.targetVersion(),
-                        body == null ? null : body.today()));
+                        body == null ? null : body.today());
+        // The write has committed; the scenario is read in a transaction of its own.
+        return AppliedResponse.of(applied, planner.readAfterWrite(caller.userId(), id));
     }
 }

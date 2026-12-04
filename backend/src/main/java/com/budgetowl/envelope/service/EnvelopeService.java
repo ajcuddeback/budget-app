@@ -595,6 +595,30 @@ public class EnvelopeService {
                 actorId);
     }
 
+    /**
+     * Deletes an envelope only if it is still at {@code version}, with its row locked first so
+     * nothing can change it between the check and the delete. For the planner's apply-back, which
+     * confirmed one version with the person.
+     *
+     * @throws ConflictException {@code stale-version}
+     */
+    @Transactional
+    public void deleteAtVersion(UUID actorId, UUID envelopeId, long version) {
+        HouseholdMember membership = memberships.requireWriteAccess(actorId);
+        UUID householdId = membership.household().id();
+        Envelope envelope =
+                envelopes
+                        .findByIdAndHouseholdIdForUpdate(envelopeId, householdId)
+                        .orElseThrow(() -> new NotFoundException("no such envelope"));
+        requireCurrentVersion(envelope.version(), version, "envelope");
+        envelopes.delete(envelope);
+        log.info(
+                "envelope deleted householdId={} envelopeId={} byUserId={}",
+                householdId,
+                envelopeId,
+                actorId);
+    }
+
     // --------------------------------------------------------------------------------- entries
 
     @Transactional(readOnly = true)

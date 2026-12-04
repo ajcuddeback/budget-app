@@ -221,7 +221,7 @@ public class DebtService {
                 household.baseCurrency(),
                 List.copyOf(facts),
                 List.copyOf(archived),
-                plans.planOf(household.id()).orElse(null),
+                plans.planOf(household.id()).map(PlanRow::of).orElse(null),
                 plannedExtras.book(household.id(), YearMonth.from(balances.today())));
     }
 

@@ -256,4 +256,36 @@ class PlannerLimitsIT extends PlannerTestBase {
 
         assertThat(other.get("month").asString()).isEqualTo(NOW.plusMonths(1).toString());
     }
+
+    @Test
+    void the_list_and_one_scenario_are_under_the_same_limit_as_the_comparison() {
+        ApiClient owner = seedHousehold().owner();
+        UUID scenario = scenario(owner, "Busy");
+        for (int read = 1; read <= 10; read++) {
+            assertThat(owner.get("/api/scenarios/" + scenario + "/comparison").status())
+                    .isEqualTo(200);
+            assertThat(owner.get("/api/scenarios").status()).isEqualTo(200);
+            assertThat(owner.get("/api/scenarios/" + scenario).status()).isEqualTo(200);
+        }
+
+        assertThat(owner.get("/api/scenarios").status()).isEqualTo(429);
+        ApiResponse one = owner.get("/api/scenarios/" + scenario);
+        assertThat(one.status()).isEqualTo(429);
+        assertThat(one.header("Retry-After")).isPresent();
+        assertThat(owner.get("/api/scenarios/" + scenario + "/comparison").status()).isEqualTo(429);
+    }
+
+    @Test
+    void a_write_is_not_counted_as_a_read_of_its_own_answer() {
+        ApiClient owner = seedHousehold().owner();
+        for (int number = 1; number <= 9; number++) {
+            scenario(owner, "Scenario " + number);
+        }
+        UUID last = scenario(owner, "Last");
+        for (int read = 1; read <= 30; read++) {
+            assertThat(owner.get("/api/scenarios/" + last).status())
+                    .as("read %d", read)
+                    .isEqualTo(200);
+        }
+    }
 }

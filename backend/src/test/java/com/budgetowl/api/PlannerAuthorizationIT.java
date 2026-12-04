@@ -275,6 +275,13 @@ class PlannerAuthorizationIT extends PlannerTestBase {
                 .isEqualTo(400);
         assertThat(addChange(owner, scenario, "EDIT", "BILL", null, PAYLOAD).status())
                 .isEqualTo(400);
+        assertThat(
+                        owner.post(
+                                        "/api/scenarios/" + scenario + "/changes",
+                                        "{\"kind\":0,\"targetType\":\"BILL\",\"payload\":{}}")
+                                .status())
+                .as("an enum is never its ordinal")
+                .isEqualTo(400);
         assertThat(addChange(owner, scenario, "ADD", "DEBT_PLAN", null, "{}").status())
                 .isEqualTo(400);
         assertThat(

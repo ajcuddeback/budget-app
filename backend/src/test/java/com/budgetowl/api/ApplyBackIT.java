@@ -2,6 +2,8 @@ package com.budgetowl.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.budgetowl.common.ConflictException;
+import com.budgetowl.envelope.service.EnvelopeService;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.Callable;
@@ -11,6 +13,7 @@ import java.util.concurrent.Future;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
 
 /**
@@ -19,6 +22,8 @@ import tools.jackson.databind.JsonNode;
  */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 class ApplyBackIT extends PlannerTestBase {
+
+    @Autowired private EnvelopeService envelopeService;
 
     private static final String NEXT = NOW.plusMonths(1).toString();
 
@@ -503,6 +508,28 @@ class ApplyBackIT extends PlannerTestBase {
                 .isEqualTo("900.0000");
         assertThat(jdbc.queryForObject("SELECT count(*) FROM scenario_changes", Long.class))
                 .isEqualTo(1L);
+    }
+
+    @Test
+    void deleting_an_envelope_re_checks_its_version_under_a_lock_and_deletes_nothing_when_stale() {
+        ApiClient owner = seedHousehold().owner();
+        UUID envelope = envelope(owner, "Misc", NOW.toString(), "50.00");
+        UUID actor = userIdOf(OWNER_EMAIL);
+        long version = envelopeVersion(owner, envelope);
+        assertThat(
+                        owner.patch(
+                                        "/api/envelopes/" + envelope,
+                                        "{\"version\":%d,\"amount\":\"60.00\"}".formatted(version))
+                                .status())
+                .isEqualTo(200);
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(
+                        () -> envelopeService.deleteAtVersion(actor, envelope, version))
+                .isInstanceOf(ConflictException.class);
+
+        assertThat(owner.get("/api/envelopes/" + envelope).status()).isEqualTo(200);
+        envelopeService.deleteAtVersion(actor, envelope, envelopeVersion(owner, envelope));
+        assertThat(owner.get("/api/envelopes/" + envelope).status()).isEqualTo(404);
     }
 
     // ------------------------------------------------------------------------------- helpers

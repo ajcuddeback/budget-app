@@ -22,8 +22,14 @@ real plan, and compares **one chosen month** (this month up to 24 months ahead),
 2. **The seam is load / compute.** Each read service is split into a *load* (repositories, by
    household) that returns an immutable input record, and a *compute* over that record. The live
    endpoints are load then compute, so every existing test exercises the function the planner
-   uses. Inputs are records, never JPA entities, so a scenario edit cannot be flushed into a live
-   row by dirty checking.
+   uses. **What is a value and what is not, exactly.** What the overlay replaces is a value
+   record: bills and bill terms (`BillRow`, `BillTermRow`), income sources and terms, one month's
+   envelopes and repeats, and the payoff plan (`PlanRow`). What it only reads is not all records:
+   recorded bill occurrences, received paychecks, categories, accounts and each debt's `DebtFacts`
+   (which carries its `Debt`) are loaded entities, read and never changed. The overlay builds, holds
+   and mutates no entity, and a scenario value is never stored in one, so dirty checking has nothing
+   to flush. An architecture rule (`PlannerArchitectureTest`) refuses a void call or a factory on a
+   domain type from the overlay.
 3. **A change's payload is stored in the shape of the live request DTO**, with money as strings.
    The API only grows, so a payload saved by one release parses in every later one, and no future
    migration has to know scenarios exist.

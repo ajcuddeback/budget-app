@@ -69,6 +69,7 @@ public class PlannerService {
     private final EnvelopeService envelopes;
     private final PayoffPlanService plans;
     private final Validator validator;
+    private final ComparisonRateLimiter limiter;
 
     public PlannerService(
             MembershipService memberships,
@@ -79,7 +80,8 @@ public class PlannerService {
             IncomeService income,
             EnvelopeService envelopes,
             PayoffPlanService plans,
-            Validator validator) {
+            Validator validator,
+            ComparisonRateLimiter limiter) {
         this.memberships = memberships;
         this.scenarios = scenarios;
         this.changes = changes;
@@ -89,6 +91,7 @@ public class PlannerService {
         this.envelopes = envelopes;
         this.plans = plans;
         this.validator = validator;
+        this.limiter = limiter;
     }
 
     /** What a caller asks to add. */
@@ -113,6 +116,7 @@ public class PlannerService {
     @Transactional(readOnly = true)
     public List<ScenarioView> list(UUID actorId) {
         HouseholdMember membership = memberships.requireMembership(actorId);
+        limiter.requireAllowed(actorId.toString());
         UUID householdId = membership.household().id();
         List<Scenario> found = scenarios.findAllForHousehold(householdId);
         if (found.isEmpty()) {
@@ -134,9 +138,27 @@ public class PlannerService {
         return List.copyOf(views);
     }
 
-    /** One scenario with its changes and what each comes to now. */
+    /**
+     * One scenario with its changes and what each comes to now. It loads the whole plan, so it is
+     * under the same per-person limit as the comparison.
+     */
     @Transactional(readOnly = true)
     public ScenarioView get(UUID actorId, UUID scenarioId) {
+        memberships.requireMembership(actorId);
+        limiter.requireAllowed(actorId.toString());
+        return read(actorId, scenarioId);
+    }
+
+    /**
+     * The same read for a write's own answer, which is not a read the person asked for. Called
+     * <b>after</b> the write has committed, in a read-only transaction of its own.
+     */
+    @Transactional(readOnly = true)
+    public ScenarioView readAfterWrite(UUID actorId, UUID scenarioId) {
+        return read(actorId, scenarioId);
+    }
+
+    private ScenarioView read(UUID actorId, UUID scenarioId) {
         HouseholdMember membership = memberships.requireMembership(actorId);
         ScenarioReader.Loaded loaded = reader.load(membership, scenarioId, false);
         ScenarioOverlay.Result result =
@@ -192,7 +214,7 @@ public class PlannerService {
                 scenario.id(),
                 copies.size(),
                 actorId);
-        return get(actorId, scenario.id());
+        return read(actorId, scenario.id());
     }
 
     /**
@@ -214,7 +236,7 @@ public class PlannerService {
                 membership.household().id(),
                 scenario.id(),
                 actorId);
-        return get(actorId, scenarioId);
+        return read(actorId, scenarioId);
     }
 
     /** Deletes the scenario and its changes. Nothing live is touched. */
@@ -379,7 +401,7 @@ public class PlannerService {
             throw refuse("payload", "the payload is an object");
         }
         String text = payload.toString();
-        if (text.length() > ScenarioChange.MAXIMUM_PAYLOAD_LENGTH) {
+        if (ScenarioChange.utf8Length(text) > ScenarioChange.MAXIMUM_PAYLOAD_LENGTH) {
             throw refuse("payload", "the payload is too large");
         }
         return ChangePayloads.parseForWrite(type, kind, text, validator);

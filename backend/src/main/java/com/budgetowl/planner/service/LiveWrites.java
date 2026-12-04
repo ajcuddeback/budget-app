@@ -235,7 +235,7 @@ class LiveWrites {
                                     null,
                                     version),
                             null);
-            case ENVELOPE -> envelopes.delete(actorId, targetId);
+            case ENVELOPE -> envelopes.deleteAtVersion(actorId, targetId, version);
             default -> throw new IllegalStateException("no removal without a payload for " + type);
         }
         return targetId;

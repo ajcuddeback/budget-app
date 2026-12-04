@@ -113,4 +113,14 @@ class ScenarioTest {
                 name,
                 payload);
     }
+
+    @Test
+    void the_payload_limit_is_in_utf8_bytes_as_the_database_measures_it() {
+        ScenarioChange change = aChange("{}", "Rent");
+
+        // 4096 two-byte characters are exactly 8192 bytes; one more is over, at half the length.
+        change.replacePayload("\u00e9".repeat(4096));
+        assertThatThrownBy(() -> change.replacePayload("\u00e9".repeat(4097)))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
 }

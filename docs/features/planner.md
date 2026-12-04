@@ -292,10 +292,10 @@ would be the second copy of the maths. #84 changes the real rule, and the planne
 |---|---|---|
 | Scenarios per household | 10 | `409 scenario-limit-reached` |
 | Changes per scenario | 100 | `409 scenario-change-limit-reached` |
-| Payload size per change | 8 KB (service, and `octet_length(payload::text)` in the database) | `400 validation-failed`, field `payload` |
+| Payload size per change | 8,192 UTF-8 bytes (measured as bytes in the service, as `octet_length(payload::text)` does in the database) | `400 validation-failed`, field `payload` |
 | Name | 1–80 characters, trimmed, unique per household ignoring case | `400` / `409 scenario-name-taken` |
 | Comparison month | this month to 24 months ahead; default next month | `400 validation-failed`, field `month` |
-| Comparison reads | 30 per caller per minute | `429` with `Retry-After` |
+| Reads that load the plan | 30 per caller per minute, shared by the list, one scenario and the comparison | `429` with `Retry-After` |
 
 The household's counts are taken under a lock on the household row, as repeating envelopes are, so
 two racing requests can't pass 10 or 100. The rate limit is `ComparisonRateLimiter`, the
@@ -353,11 +353,11 @@ the caller's membership. Something that is not the household's is `404`. Collect
 
 | Method | Path | Purpose | Auth |
 |---|---|---|---|
-| `GET` | `/api/scenarios` | List: `id`, `name`, `createdBy`, `changeCount`, `needsLookCount`, `updatedAt`, `version` | any member |
+| `GET` | `/api/scenarios` | List (rate-limited): `id`, `name`, `createdBy`, `changeCount`, `needsLookCount`, `updatedAt`, `version` | any member |
 | `POST` | `/api/scenarios` | `{name, copyOf?}` -> `201`. Empty means "the real plan". `copyOf` duplicates another scenario's changes | `OWNER`, `MEMBER` |
 | `PATCH` | `/api/scenarios/{id}` | `{name, version}` rename | `OWNER`, `MEMBER` |
 | `DELETE` | `/api/scenarios/{id}` | delete it and its changes. Nothing live is touched. `204` | `OWNER`, `MEMBER` |
-| `GET` | `/api/scenarios/{id}` | the scenario and its changes. Each change has `kind`, `targetType`, `targetId`, `targetName`, `status`, `payload` | any member |
+| `GET` | `/api/scenarios/{id}` | (rate-limited) the scenario and its changes. Each change has `kind`, `targetType`, `targetId`, `targetName`, `status`, `payload` | any member |
 | `POST` | `/api/scenarios/{id}/changes` | `{kind, targetType, targetId?, payload}` -> `201`. A second change to one item is `409 scenario-change-exists` with `params.changeId` | `OWNER`, `MEMBER` |
 | `PATCH` | `/api/scenarios/{id}/changes/{changeId}` | `{payload}` replace the payload; re-made against the real item as it is now | `OWNER`, `MEMBER` |
 | `DELETE` | `/api/scenarios/{id}/changes/{changeId}` | undo that change in the scenario. `204` | `OWNER`, `MEMBER` |
@@ -481,7 +481,8 @@ The ten endpoints above. Only `POST .../apply` writes to live tables.
      summary computes. There is no series and no debt-ladder projection in it.
    - 10 scenarios and 100 changes cap stored data and the work per computation. 8 KB caps each
      payload, in the database as well as the service.
-   - A comparison is rate-limited per caller (30/minute) on the `TermsSolveRateLimiter` pattern: a
+   - The list, one scenario and a comparison each load the household's plan, so they share one
+     limit per caller (30/minute) on the `TermsSolveRateLimiter` pattern: a
      fixed window, in memory, keyed by the authenticated user id, accepted for one household on one
      box (ADR-0026).
 7. **Floats.** Amounts are strings in payloads, `BigDecimal`/`Money` in compute, `NUMERIC(19,4)`
@@ -650,8 +651,9 @@ The existing suite passes unchanged, which is the proof that no response moved. 
 "records, never entities": the bills, bill terms, income sources and terms are values, which is what
 the overlay replaces. Facts the overlay never changes (recorded occurrences, received paychecks,
 categories, accounts, each debt's `DebtFacts` with its `Debt`) are read-only references. The debt
-plan's overlay is a **transient** `PayoffPlan` that is never saved or managed. Isolation does not rest
-on that: it rests on the architecture rules and on `PlannerIsolationIT`.
+plan's overlay is a value (`PlanRow`): the overlay builds, holds and mutates no entity, which an
+architecture rule checks. The apply response's scenario is read after the write commits, in a
+read-only transaction of its own. Isolation rests on those rules and on `PlannerIsolationIT`.
 
 **Where this differs from the plan above.**
 

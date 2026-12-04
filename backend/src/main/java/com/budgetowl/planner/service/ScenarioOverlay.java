@@ -3,12 +3,10 @@ package com.budgetowl.planner.service;
 import com.budgetowl.bill.service.BillInputs;
 import com.budgetowl.bill.service.BillRow;
 import com.budgetowl.bill.service.BillTermRow;
-import com.budgetowl.common.Money;
 import com.budgetowl.common.schedule.Recurrence;
-import com.budgetowl.debt.domain.PayoffPlan;
 import com.budgetowl.debt.service.DebtInputs;
+import com.budgetowl.debt.service.PlanRow;
 import com.budgetowl.envelope.service.EnvelopeInputs;
-import com.budgetowl.household.domain.Household;
 import com.budgetowl.income.domain.SourceOfTruth;
 import com.budgetowl.income.service.IncomeInputs;
 import com.budgetowl.income.service.IncomeSourceRow;
@@ -75,7 +73,6 @@ final class ScenarioOverlay {
             List<ScenarioChange> changes,
             Map<UUID, Optional<Payload>> payloads,
             Map<UUID, Long> envelopeVersions,
-            Household household,
             Instant now) {
         if (changes.isEmpty()) {
             return new Result(real, List.of());
@@ -83,7 +80,7 @@ final class ScenarioOverlay {
         BillState bills = new BillState(real.bills());
         IncomeState income = new IncomeState(real.income(), real.bills().today());
         EnvelopeState envelopes = new EnvelopeState(real.envelopes());
-        PayoffPlan plan = real.debts().plan();
+        PlanRow plan = real.debts().plan();
         boolean planChanged = false;
         List<Resolved> resolved = new ArrayList<>(changes.size());
         for (ScenarioChange change : changes) {
@@ -105,13 +102,7 @@ final class ScenarioOverlay {
                     };
             resolved.add(outcome);
             if (outcome.applied() && change.targetType() == TargetType.DEBT_PLAN) {
-                plan =
-                        planWithExtra(
-                                plan,
-                                (ChangePayloads.DebtPlanEdit) payload.get(),
-                                real,
-                                household,
-                                now);
+                plan = planWithExtra(plan, (ChangePayloads.DebtPlanEdit) payload.get(), now);
                 planChanged = true;
             }
         }
@@ -132,23 +123,11 @@ final class ScenarioOverlay {
         return made == null || made == live ? ChangeStatus.APPLIES : ChangeStatus.TARGET_CHANGED;
     }
 
-    /** A transient copy of the plan with another extra; never saved, never managed. */
-    private static PayoffPlan planWithExtra(
-            PayoffPlan real,
-            ChangePayloads.DebtPlanEdit edit,
-            PlanInputs inputs,
-            Household household,
-            Instant now) {
-        java.util.Currency base = inputs.debts().base();
-        Money zero = Money.zero(base);
-        PayoffPlan copy =
-                PayoffPlan.of(
-                        household,
-                        real == null ? "AVALANCHE" : real.strategy(),
-                        zero,
-                        real == null ? now : real.freedSince());
-        copy.commit(Money.of(new BigDecimal(edit.extraAmount()), base), zero);
-        return copy;
+    /** The plan with another extra: a value, so there is no plan entity to build or to leak. */
+    private static PlanRow planWithExtra(
+            PlanRow real, ChangePayloads.DebtPlanEdit edit, Instant now) {
+        BigDecimal extra = new BigDecimal(edit.extraAmount());
+        return real == null ? new PlanRow("AVALANCHE", extra, now, 0) : real.withExtra(extra);
     }
 
     // ------------------------------------------------------------------------------------ bills

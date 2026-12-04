@@ -48,7 +48,6 @@ public class ApplyService {
     private final ScenarioRepository scenarios;
     private final ScenarioChangeRepository changes;
     private final LiveWrites live;
-    private final PlannerService planner;
     private final Validator validator;
 
     public ApplyService(
@@ -57,24 +56,23 @@ public class ApplyService {
             ScenarioRepository scenarios,
             ScenarioChangeRepository changes,
             LiveWrites live,
-            PlannerService planner,
             Validator validator) {
         this.memberships = memberships;
         this.reader = reader;
         this.scenarios = scenarios;
         this.changes = changes;
         this.live = live;
-        this.planner = planner;
         this.validator = validator;
     }
 
     /**
-     * What was applied: the real item it made or changed, and the scenario now.
+     * What was applied: the real item it made or changed. The scenario's own view is read after
+     * this commits (see {@code PlannerService.readAfterWrite}), never inside the writing
+     * transaction.
      *
      * @param targetId the real item's id; null for the debt plan
      */
-    public record Applied(
-            ChangeKind kind, TargetType targetType, UUID targetId, ScenarioView scenario) {}
+    public record Applied(ChangeKind kind, TargetType targetType, UUID targetId) {}
 
     /**
      * @param targetVersion the real item's version the confirmation showed; required for an edit or
@@ -141,8 +139,7 @@ public class ApplyService {
                 change.kind(),
                 change.targetType(),
                 actorId);
-        return new Applied(
-                change.kind(), change.targetType(), appliedId, planner.get(actorId, scenarioId));
+        return new Applied(change.kind(), change.targetType(), appliedId);
     }
 
     private static InvalidRequestException notApplicable(String detail) {

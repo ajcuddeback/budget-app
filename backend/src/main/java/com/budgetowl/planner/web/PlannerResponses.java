@@ -94,12 +94,12 @@ public final class PlannerResponses {
     public record AppliedResponse(
             String kind, String targetType, UUID targetId, ScenarioResponse scenario) {
 
-        static AppliedResponse of(ApplyService.Applied applied) {
+        static AppliedResponse of(ApplyService.Applied applied, ScenarioView scenario) {
             return new AppliedResponse(
                     applied.kind().name(),
                     applied.targetType().name(),
                     applied.targetId(),
-                    ScenarioResponse.of(applied.scenario()));
+                    ScenarioResponse.of(scenario));
         }
     }
 

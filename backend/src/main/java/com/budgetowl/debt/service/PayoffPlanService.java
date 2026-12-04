@@ -300,7 +300,7 @@ public class PayoffPlanService {
     @Transactional(readOnly = true)
     public Optional<Money> extraFor(Household household, List<DebtFacts> facts, YearMonth month) {
         return extraFor(
-                plans.findByHouseholdId(household.id()).orElse(null),
+                plans.findByHouseholdId(household.id()).map(PlanRow::of).orElse(null),
                 household.baseCurrency(),
                 facts,
                 month);
@@ -311,7 +311,7 @@ public class PayoffPlanService {
      * half the planner shares (ADR-0061). It reads no repository.
      */
     public Optional<Money> extraFor(
-            PayoffPlan plan, Currency base, List<DebtFacts> facts, YearMonth month) {
+            PlanRow plan, Currency base, List<DebtFacts> facts, YearMonth month) {
         Money own = ownExtras(facts, base, month);
         // With no ranked debt left that takes roll-over, the plan spends neither its extra nor
         // what was freed: that money is back in What's left.
@@ -328,7 +328,12 @@ public class PayoffPlanService {
                                 .map(
                                         row ->
                                                 row.extraAmount(base)
-                                                        .plus(freedIn(row, facts, base, month)))
+                                                        .plus(
+                                                                freedIn(
+                                                                        row.freedSince(),
+                                                                        facts,
+                                                                        base,
+                                                                        month)))
                         : Optional.empty();
         // A debt's own regular extra is paid outside any bill whether or not there is a plan row
         // (ADR-0047), so it is reported beside `left` as the plan's extra is.
@@ -1255,15 +1260,17 @@ public class PayoffPlanService {
     public Optional<PlannedExtraView.Target> topRungNow(
             Household household, List<DebtFacts> facts) {
         return topRungNow(
-                plans.findByHouseholdId(household.id()).orElse(null),
+                plans.findByHouseholdId(household.id()).map(PlanRow::of).orElse(null),
                 household.baseCurrency(),
                 facts);
     }
 
     /** The same over a plan row already loaded (ADR-0061). */
     public Optional<PlannedExtraView.Target> topRungNow(
-            PayoffPlan plan, Currency base, List<DebtFacts> facts) {
-        return topRung(strategyOf(plan), base, facts, PlannedExtraBook.empty(firstMonth()));
+            PlanRow plan, Currency base, List<DebtFacts> facts) {
+        PayoffStrategy strategy =
+                plan == null ? PayoffStrategy.AVALANCHE : strategyNamed(plan.strategy());
+        return topRung(strategy, base, facts, PlannedExtraBook.empty(firstMonth()));
     }
 
     private Optional<PlannedExtraView.Target> topRung(
@@ -1350,7 +1357,13 @@ public class PayoffPlanService {
      */
     private static List<DebtFacts> freedBy(
             PayoffPlan plan, List<DebtFacts> facts, Currency currency) {
-        if (plan == null) {
+        return freedBy(plan == null ? null : plan.freedSince(), facts, currency);
+    }
+
+    /** {@code freedSince} is null for a household with no plan row, which frees nothing. */
+    private static List<DebtFacts> freedBy(
+            Instant freedSince, List<DebtFacts> facts, Currency currency) {
+        if (freedSince == null) {
             return List.of();
         }
         List<DebtFacts> freed = new ArrayList<>();
@@ -1360,7 +1373,7 @@ public class PayoffPlanService {
                     && !debt.debt().isArchived()
                     && debt.debt().currency().equals(currency)
                     && clearedAt.isPresent()
-                    && !clearedAt.get().isBefore(plan.freedSince())) {
+                    && !clearedAt.get().isBefore(freedSince)) {
                 freed.add(debt);
             }
         }
@@ -1382,9 +1395,14 @@ public class PayoffPlanService {
      */
     private static Money freedIn(
             PayoffPlan plan, List<DebtFacts> facts, Currency currency, YearMonth month) {
+        return freedIn(plan == null ? null : plan.freedSince(), facts, currency, month);
+    }
+
+    private static Money freedIn(
+            Instant freedSince, List<DebtFacts> facts, Currency currency, YearMonth month) {
         for (DebtFacts debt : facts) {
             if (debt.isInThePlan() && debt.debt().currency().equals(currency)) {
-                return minimumsOf(freedBy(plan, facts, currency), currency, month);
+                return minimumsOf(freedBy(freedSince, facts, currency), currency, month);
             }
         }
         return Money.zero(currency);

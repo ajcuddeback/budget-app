@@ -11,6 +11,7 @@ import com.budgetowl.income.service.IncomeInputs;
 import com.budgetowl.period.service.PeriodSummaryService;
 import com.budgetowl.period.service.PlanInputs;
 import com.tngtech.archunit.base.DescribedPredicate;
+import com.tngtech.archunit.core.domain.JavaConstructorCall;
 import com.tngtech.archunit.core.domain.JavaMethodCall;
 import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.junit.AnalyzeClasses;
@@ -98,6 +99,38 @@ class PlannerArchitectureTest {
                     .because(
                             "an input with other rows in it is a scenario, and a live reader that"
                                     + " built one would show scenario data as the real plan");
+
+    @ArchTest
+    static final ArchRule the_overlay_never_mutates_or_builds_a_domain_type =
+            noClasses()
+                    .that()
+                    .haveNameMatching("com\\.budgetowl\\.planner\\.service\\.ScenarioOverlay.*")
+                    .should()
+                    .callMethodWhere(mutatesADomainType())
+                    .orShould()
+                    .callConstructorWhere(buildsADomainType())
+                    .because(
+                            "the overlay reads domain objects and returns new records; a void call"
+                                    + " (a rename, a commit, a setter) or a factory on an entity is"
+                                    + " how a scenario value would reach a live row (ADR-0061)");
+
+    /**
+     * A void method, or a static {@code of} factory, on anything in a {@code ..domain..} package.
+     */
+    private static DescribedPredicate<JavaMethodCall> mutatesADomainType() {
+        return DescribedPredicate.describe(
+                "mutates or builds a domain type",
+                call ->
+                        call.getTargetOwner().getPackageName().contains(".domain")
+                                && (call.getTarget().getRawReturnType().getName().equals("void")
+                                        || call.getName().equals("of")));
+    }
+
+    private static DescribedPredicate<JavaConstructorCall> buildsADomainType() {
+        return DescribedPredicate.describe(
+                "builds a domain type",
+                call -> call.getTargetOwner().getPackageName().contains(".domain"));
+    }
 
     private static DescribedPredicate<JavaMethodCall> changesAnInput() {
         return DescribedPredicate.describe(
