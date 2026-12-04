@@ -80,6 +80,7 @@ import {
   travelCardBill,
 } from '../fixtures/pay-a-card.js';
 import { ASSET_API } from '../fixtures/asset-api.generated.js';
+import { demoMetalEntries, demoMetalHistory, MetalHistoryMode } from '../fixtures/metal-history.js';
 import { demoNetWorthHistory } from '../fixtures/net-worth-history.js';
 import {
   demoKeptBalances,
@@ -383,6 +384,14 @@ export type MockOptions = {
    */
   netWorthHistory?: 'demo' | 'below-zero' | 'unsupported';
   /**
+   * `GET /api/assets/metals/history` (#80): `demo` (default) has gold and silver; `live-off`
+   * answers `livePrices: false` with daily points; `empty` has no series; `unpriced` adds a metal
+   * held with no stored price; `error` answers 500; `unsupported` answers 404, as a server a
+   * release behind does (the chart is then not drawn). A holding's Bought and Sold entries are
+   * kept per page, so an add or a delete shows when the screen reads it back.
+   */
+  metalHistory?: MetalHistoryMode;
+  /**
    * `GET /api/debt-plan/history` and a debt's kept balances (#73): `demo` (default) has a line, a
    * plan change and a paid-off debt; `empty` has no history yet; `unsupported` answers 404, as a
    * server a release behind does (the chart is then what it always was).
@@ -527,6 +536,8 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
   // edits and removes leave them (#61). Per page, never shared. A bill or debt with no entry has
   // had no change, and `GET .../terms` then answers its one starting row.
   const termsOn = options.termsHistory !== 'unsupported';
+  // Each metal holding's Bought and Sold entries (#80). Per page, never shared.
+  const metalEntries = demoMetalEntries();
   const billTerms = new Map<string, BillTermsFixture[]>();
   const debtTerms = new Map<string, DebtTermsFixture[]>();
   if (termsOn) {
@@ -2091,6 +2102,71 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         return route.fulfill({ status: 204 });
       }
     }
+    // ---- metals over time, and a holding's Bought and Sold entries (#80) ------------------
+    // Ahead of the catch-all DELETE below, so a delete changes what the list reads back.
+    if (at === 'GET /api/assets/metals/history') {
+      if (options.metalHistory === 'unsupported') {
+        return json(route, 404, DEMO_PROBLEMS.notFound, 'application/problem+json');
+      }
+      if (options.metalHistory === 'error') {
+        return problem(route, DEMO_PROBLEMS.internal);
+      }
+      return json(
+        route,
+        200,
+        demoMetalHistory(url.searchParams.get('range'), new Date(), options.metalHistory ?? 'demo'),
+      );
+    }
+    const metalEntriesPath = url.pathname.match(
+      /^\/api\/assets\/([^/]+)\/metal-entries(?:\/([^/]+))?$/,
+    );
+    if (metalEntriesPath) {
+      const [, holding, entryId] = metalEntriesPath;
+      if (!metalEntries.has(holding)) {
+        return json(route, 404, DEMO_PROBLEMS.notFound, 'application/problem+json');
+      }
+      const negative = (date: string) =>
+        json(
+          route,
+          400,
+          {
+            type: 'https://budgetowl.app/errors/metal-quantity-negative',
+            title: 'Metal quantity would be negative',
+            status: 400,
+            code: 'metal-quantity-negative',
+            params: { field: 'quantity', date },
+            correlationId: 'demo0000000000000000000000000002',
+          },
+          'application/problem+json',
+        );
+      if (method === 'GET' && entryId === undefined) {
+        const content = metalEntries.list(holding);
+        return json(route, 200, {
+          content,
+          page: 0,
+          size: 200,
+          totalElements: content.length,
+          totalPages: 1,
+        });
+      }
+      if (session === 'viewer' && method !== 'GET') {
+        return problem(route, DEMO_PROBLEMS.notAMember);
+      }
+      if (method === 'POST' && entryId === undefined) {
+        const recorded = metalEntries.add(holding, {
+          kind: field('kind') === 'SOLD' ? 'SOLD' : 'BOUGHT',
+          date: String(field('date')),
+          quantity: String(field('quantity')),
+        });
+        return 'negativeOn' in recorded
+          ? negative(recorded.negativeOn)
+          : json(route, 201, { ...recorded.entry, holdingQuantity: recorded.holdingQuantity });
+      }
+      if (method === 'DELETE' && entryId !== undefined) {
+        const refused = metalEntries.remove(holding, entryId);
+        return refused ? negative(refused.negativeOn) : route.fulfill({ status: 204 });
+      }
+    }
     // ---- the plan's history and a debt's kept balances (#73) --------------------------------
     // Registered ahead of the catch-all DELETE below, so a remove changes what the list reads back.
     if (at === 'GET /api/debt-plan/history') {
@@ -2447,7 +2523,15 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
     if (at === 'GET /api/assets') {
       const debtId = url.searchParams.get('debtId');
       if (debtId === null) {
-        return json(route, 200, ASSET_API['GET /api/assets']);
+        const list = ASSET_API['GET /api/assets'];
+        return json(route, 200, {
+          ...list,
+          content: list.content.map((asset) =>
+            metalEntries.has(asset.id)
+              ? { ...asset, quantity: metalEntries.quantityOf(asset.id) }
+              : asset,
+          ),
+        });
       }
       const secured = (ASSET_API as Record<string, unknown>)[`GET /api/assets?debtId=${debtId}`];
       return json(

@@ -84,3 +84,4 @@ in `memory/gotchas.md`. Reach for an ADR when the _reasoning_ is what needs pres
 | [0057](0057-planned-extra-payments-are-month-rows-the-projection-reads.md) | Planned extra payments are month rows the projection reads | Accepted      | 2026-12-03 |
 | [0058](0058-a-card-payment-stays-a-transfer-and-tells-the-plan-and-the-bill.md) | A card payment stays a transfer and tells the plan and the bill | Accepted      | 2026-12-03 |
 | [0059](0059-an-import-acts-on-a-recorded-row-only-on-a-per-row-answer.md) | An import acts on a recorded row only on a per-row answer | Accepted      | 2026-12-04 |
+| [0061](0061-a-planner-scenario-is-an-overlay-of-changes-not-a-copy.md) | A planner scenario is an overlay of changes, not a copy | Accepted      | 2026-12-04 |

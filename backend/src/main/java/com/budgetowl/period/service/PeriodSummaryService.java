@@ -1,6 +1,7 @@
 package com.budgetowl.period.service;
 
 import com.budgetowl.bill.domain.OccurrenceStatus;
+import com.budgetowl.bill.service.BillPlan;
 import com.budgetowl.bill.service.BillService;
 import com.budgetowl.bill.service.BillView;
 import com.budgetowl.bill.service.BillsForPeriod;
@@ -10,10 +11,13 @@ import com.budgetowl.common.MonthTerm;
 import com.budgetowl.debt.service.DebtFigures;
 import com.budgetowl.debt.service.DebtService;
 import com.budgetowl.debt.service.PlannedExtraView;
+import com.budgetowl.envelope.service.EnvelopePlan;
 import com.budgetowl.envelope.service.EnvelopeService;
+import com.budgetowl.goal.service.GoalPlan;
 import com.budgetowl.goal.service.GoalService;
 import com.budgetowl.goal.service.GoalViews.SetAside;
 import com.budgetowl.income.service.IncomeForPeriod;
+import com.budgetowl.income.service.IncomePlan;
 import com.budgetowl.income.service.IncomeService;
 import java.time.YearMonth;
 import java.util.ArrayList;
@@ -109,13 +113,38 @@ public class PeriodSummaryService {
      */
     @Transactional(readOnly = true)
     public PeriodSummary summarise(UUID actorId, YearMonth period) {
-        IncomeForPeriod expected = income.list(actorId, period, false);
-        BillsForPeriod due = bills.list(actorId, period, false);
-        MonthTerm envelopesTerm = envelopes.termFor(actorId, period);
+        return summarise(load(actorId, period));
+    }
+
+    /**
+     * The load half: everything the month's figures read, once, for the caller's household
+     * (ADR-0061). The live endpoints compute from it as it is; the planner computes from it twice,
+     * once as it is and once with a scenario's changes laid over it.
+     */
+    @Transactional(readOnly = true)
+    public PlanInputs load(UUID actorId, YearMonth period) {
+        return new PlanInputs(
+                period,
+                bills.inputsFor(actorId, period),
+                income.inputsFor(actorId, period),
+                envelopes.inputsFor(actorId, period),
+                debts.inputsFor(actorId),
+                goals.inputsFor(actorId));
+    }
+
+    /**
+     * The compute half. It reads no repository and writes nothing, so it can be run on inputs a
+     * scenario has changed and give the answer the real plan would give for them.
+     */
+    public PeriodSummary summarise(PlanInputs inputs) {
+        YearMonth period = inputs.period();
+        IncomeForPeriod expected = IncomePlan.forPeriod(inputs.income(), false);
+        BillsForPeriod due = BillPlan.forPeriod(inputs.bills(), false);
+        MonthTerm envelopesTerm = EnvelopePlan.term(inputs.envelopes());
         Money allocated = envelopesTerm.amount();
         Set<UUID> carried = billsThisTermCarries(due);
-        DebtFigures owed = debts.figuresFor(actorId, period, carried);
-        SetAside goalsTerm = goals.setAsideFor(actorId, period);
+        DebtFigures owed = debts.figuresFor(inputs.debts(), period, carried);
+        SetAside goalsTerm = GoalPlan.setAside(inputs.goals(), period);
 
         // The fourth term is the minimums NOT already carried by a bill row. Subtracting
         // `minimums` instead would count the car payment twice — once as its bill and once as its
@@ -157,7 +186,12 @@ public class PeriodSummaryService {
             }
         }
         MonthTerm billsLine =
-                billsLine(due, carried, moved, due.total().minus(movedAmount), actorId);
+                billsLine(
+                        due,
+                        carried,
+                        moved,
+                        due.total().minus(movedAmount),
+                        BillPlan.retired(inputs.bills().bills()));
         // The same terms as `left`, regrouped: the moved bills leave one part for another.
         Money committed =
                 billsLine.amount().plus(allocated).plus(debtLine.amount()).plus(goalsTerm.total());
@@ -234,7 +268,11 @@ public class PeriodSummaryService {
 
     /** The bills no debt claims, and the listed and retired ones that add nothing this month. */
     private MonthTerm billsLine(
-            BillsForPeriod due, Set<UUID> carried, Set<UUID> moved, Money amount, UUID actorId) {
+            BillsForPeriod due,
+            Set<UUID> carried,
+            Set<UUID> moved,
+            Money amount,
+            List<MonthTerm.NotCounted> retired) {
         List<MonthTerm.Item> items = new ArrayList<>();
         List<MonthTerm.NotCounted> notCounted = new ArrayList<>();
         for (BillView bill : due.bills()) {
@@ -251,7 +289,7 @@ public class PeriodSummaryService {
                                 bill.id(), bill.name(), MonthTerm.Reason.NOTHING_THIS_MONTH));
             }
         }
-        notCounted.addAll(bills.retired(actorId));
+        notCounted.addAll(retired);
         return new MonthTerm(amount, items, notCounted);
     }
 }

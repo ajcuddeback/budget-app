@@ -15,6 +15,16 @@ describe('errorMessage', () => {
     i18n = TestBed.inject(I18nService);
   });
 
+  it('names the date a metal entry would take the holding below zero', () => {
+    const text = errorMessage(
+      i18n,
+      apiError(400, 'metal-quantity-negative', { field: 'quantity', date: '2026-11-15' }),
+    );
+    expect(text).toContain('less than zero on');
+    expect(text).toContain('2026');
+    expect(text).not.toContain('metal-quantity-negative');
+  });
+
   it('renders the sentence for a known code', () => {
     expect(errorMessage(i18n, apiError(401, 'authentication-failed'))).toBe(
       'The email address or password is not right.',

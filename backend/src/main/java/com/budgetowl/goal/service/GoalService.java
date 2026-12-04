@@ -9,7 +9,6 @@ import com.budgetowl.common.ConflictException;
 import com.budgetowl.common.ErrorCode;
 import com.budgetowl.common.InvalidRequestException;
 import com.budgetowl.common.Money;
-import com.budgetowl.common.MonthTerm;
 import com.budgetowl.common.NotFoundException;
 import com.budgetowl.common.web.PageResponse;
 import com.budgetowl.goal.domain.ContributionProvenance;
@@ -186,39 +185,36 @@ public class GoalService {
      */
     @Transactional(readOnly = true)
     public SetAside setAsideFor(UUID actorId, YearMonth period) {
+        return GoalPlan.setAside(inputsFor(actorId), period);
+    }
+
+    /**
+     * The load half of the goals term: every goal with the ledger of each one that counts
+     * (ADR-0061). The live term and the planner both compute from it.
+     */
+    @Transactional(readOnly = true)
+    public GoalInputs inputsFor(UUID actorId) {
         Household household = memberships.requireMembership(actorId).household();
         Currency base = household.baseCurrency();
         List<Goal> all = goals.findAllForHousehold(household.id());
         List<Goal> counted = new ArrayList<>();
-        List<MonthTerm.NotCounted> notCounted = new ArrayList<>();
         for (Goal goal : all) {
-            if (goal.isArchived()) {
-                notCounted.add(
-                        new MonthTerm.NotCounted(
-                                goal.id(), goal.name(), MonthTerm.Reason.ARCHIVED));
-            } else if (!goal.currency().equals(base)) {
-                notCounted.add(
-                        new MonthTerm.NotCounted(
-                                goal.id(), goal.name(), MonthTerm.Reason.OTHER_CURRENCY));
-            } else {
+            if (!goal.isArchived() && goal.currency().equals(base)) {
                 counted.add(goal);
             }
         }
         Map<UUID, GoalLedger> ledgers = ledgers(household.id(), counted);
-        Money total = Money.zero(base);
-        List<MonthTerm.Item> items = new ArrayList<>();
-        for (Goal goal : counted) {
-            Money share = ledgers.get(goal.id()).monthContribution(period);
-            total = total.plus(share);
-            if (share.isZero()) {
-                notCounted.add(
-                        new MonthTerm.NotCounted(
-                                goal.id(), goal.name(), MonthTerm.Reason.NOTHING_THIS_MONTH));
-            } else {
-                items.add(new MonthTerm.Item(goal.id(), goal.name(), share));
-            }
+        List<GoalInputs.GoalRow> rows = new ArrayList<>(all.size());
+        for (Goal goal : all) {
+            rows.add(
+                    new GoalInputs.GoalRow(
+                            goal.id(),
+                            goal.name(),
+                            goal.currency(),
+                            goal.isArchived(),
+                            ledgers.get(goal.id())));
         }
-        return new SetAside(total, counted.size(), new MonthTerm(total, items, notCounted));
+        return new GoalInputs(base, List.copyOf(rows));
     }
 
     /** The plan's steps, oldest first. A {@code VIEWER} may read. */

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { ApiError, asApiError } from '../../../core/api-error';
@@ -14,6 +15,7 @@ import { NoHouseholdComponent } from '../../../shared/components/no-household.co
 import { Debt } from '../../debt/data/debt.models';
 import { DebtsService } from '../../debt/data/debts.service';
 import { AssetDialogComponent } from '../components/asset-dialog.component';
+import { MetalHistoryComponent } from '../components/metal-history.component';
 import { ASSET_KINDS, Asset, AssetKind, METALS, Metal } from '../data/asset.models';
 import {
   AssetFormValue,
@@ -28,6 +30,8 @@ import {
   valueSource,
 } from '../data/asset-text';
 import { AssetsService } from '../data/assets.service';
+import { MetalRange } from '../data/metal-history.models';
+import { MetalHistoryService } from '../data/metal-history.service';
 
 /** One asset on the list, with its sentences already chosen. */
 interface AssetRow {
@@ -72,6 +76,7 @@ interface KindGroup {
     NoHouseholdComponent,
     ConfirmDialogComponent,
     AssetDialogComponent,
+    MetalHistoryComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './assets.page.html',
@@ -80,6 +85,7 @@ interface KindGroup {
 export class AssetsPage {
   private readonly assetsService = inject(AssetsService);
   private readonly debtsService = inject(DebtsService);
+  private readonly historyService = inject(MetalHistoryService);
   private readonly auth = inject(AuthService);
   private readonly i18n = inject(I18nService);
 
@@ -135,6 +141,29 @@ export class AssetsPage {
           : [{ metal: null, total: null, rows: rowsOf(kind) }],
     })).filter((group) => group.sections.some((section) => section.rows.length > 0));
   });
+
+  /** Only a household that holds a metal has a value history to show. */
+  private readonly holdsMetal = computed(() =>
+    this.assets().some((asset) => asset.kind === 'PRECIOUS_METAL'),
+  );
+
+  protected readonly historyRange = signal<MetalRange>('1m');
+
+  protected readonly history = rxResource({
+    params: () => (this.holdsMetal() && !this.loading() ? this.historyRange() : undefined),
+    stream: ({ params }) => this.historyService.history(params),
+  });
+
+  /** A 404 is a server a release behind: no chart, and no error. */
+  protected readonly historyShown = computed(
+    () =>
+      this.holdsMetal() &&
+      !(this.history.status() === 'error' && asApiError(this.history.error()).status === 404),
+  );
+
+  protected readonly historyFailure = computed(() =>
+    this.history.status() === 'error' ? asApiError(this.history.error()) : null,
+  );
 
   protected readonly deleteText = computed(() => {
     const asset = this.deleting();

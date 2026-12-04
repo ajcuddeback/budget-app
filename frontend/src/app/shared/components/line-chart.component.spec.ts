@@ -577,4 +577,32 @@ describe('LineChartComponent', () => {
       expect(lines).toEqual(['0', '50']);
     });
   });
+
+  it('places points by their instant when they have one, so a day of readings is not a column', () => {
+    const at = (iso: string, amount: string) => ({
+      month: iso.slice(0, 7),
+      day: iso.slice(0, 10),
+      at: iso,
+      label: iso,
+      amount,
+    });
+    const root = render([
+      {
+        id: 'gold',
+        name: 'Gold',
+        said: 'Gold',
+        role: 'selected',
+        points: [
+          at('2027-01-01T00:00:00Z', '100'),
+          at('2027-01-01T12:00:00Z', '110'),
+          at('2027-01-02T00:00:00Z', '120'),
+        ],
+      },
+    ]);
+
+    const xs = (root.querySelector('polyline')?.getAttribute('points') ?? '')
+      .split(' ')
+      .map((pair) => pair.split(',')[0]);
+    expect(xs).toEqual(['0', '50', '100']);
+  });
 });

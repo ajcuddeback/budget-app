@@ -4,6 +4,7 @@ import {
   compareAmounts,
   isAmount,
   sameAmount,
+  subtractAmounts,
   trimAmount,
 } from './money';
 
@@ -15,6 +16,13 @@ import {
  * than one happy-path sum.
  */
 describe('money', () => {
+  it('subtracts exactly, signed, and refuses what is not an amount', () => {
+    expect(subtractAmounts('0.3', '0.1')).toBe('0.2000');
+    expect(subtractAmounts('571.83', '580.00')).toBe('-8.1700');
+    expect(subtractAmounts('100000000000000.0000', '0.0001')).toBe('99999999999999.9999');
+    expect(subtractAmounts('x', '1')).toBeNull();
+  });
+
   it('adds the sum a double cannot', () => {
     // Number('0.1') + Number('0.2') === 0.30000000000000004.
     expect(addAmounts(['0.1', '0.2'])).toBe('0.3000');
