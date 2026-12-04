@@ -4,7 +4,9 @@ import com.budgetowl.config.MetalPriceProperties;
 import com.budgetowl.household.service.MembershipService;
 import com.budgetowl.instance.domain.Metal;
 import com.budgetowl.instance.domain.MetalPrice;
+import com.budgetowl.instance.domain.MetalPriceReading;
 import com.budgetowl.instance.persistence.InstanceSettingsRepository;
+import com.budgetowl.instance.persistence.MetalPriceReadingRepository;
 import com.budgetowl.instance.persistence.MetalPriceRepository;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -12,10 +14,14 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.EnumMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import org.slf4j.Logger;
@@ -56,6 +62,7 @@ public class MetalPriceService {
     private static final Logger log = LoggerFactory.getLogger(MetalPriceService.class);
 
     private final MetalPriceRepository prices;
+    private final MetalPriceReadingRepository readings;
     private final InstanceSettingsRepository settings;
     private final MembershipService memberships;
     private final MetalPriceSource source;
@@ -73,8 +80,10 @@ public class MetalPriceService {
             MetalPriceSource source,
             MetalPriceProperties properties,
             PlatformTransactionManager transactionManager,
-            Clock clock) {
+            Clock clock,
+            MetalPriceReadingRepository readings) {
         this.prices = prices;
+        this.readings = readings;
         this.settings = settings;
         this.memberships = memberships;
         this.source = source;
@@ -115,6 +124,51 @@ public class MetalPriceService {
     @Transactional(readOnly = true)
     public List<MetalPrice> historyFrom(LocalDate from) {
         return prices.findHistoryFrom(from);
+    }
+
+    /**
+     * One stored spot price, whichever table it came from.
+     *
+     * @param at when the provider said it was true
+     */
+    public record SpotReading(Metal metal, Instant at, BigDecimal price) {}
+
+    /**
+     * Every stored price taken at or after {@code from}, oldest first (#80).
+     *
+     * @param detailed whether the full-detail readings are used as well as the daily rows. Off,
+     *     only the daily rows are: the history of an instance with live prices switched off is
+     *     daily.
+     */
+    @Transactional(readOnly = true)
+    public List<SpotReading> spotReadings(Instant from, boolean detailed) {
+        List<MetalPriceReading> raw =
+                detailed
+                        ? readings.findByKeyTakenAtGreaterThanEqualOrderByKeyTakenAtAsc(from)
+                        : List.of();
+        return merge(prices.findByTakenAtGreaterThanEqualOrderByTakenAtAsc(from), raw);
+    }
+
+    /**
+     * The daily rows and the readings as one list, oldest first. A daily row is the last reading of
+     * its day, so where a reading was taken at the same moment the row is that reading and is
+     * counted once. A row with no reading is a price from before readings were kept, or one that
+     * was compressed, and stands alone.
+     */
+    static List<SpotReading> merge(List<MetalPrice> daily, List<MetalPriceReading> raw) {
+        Set<MetalPriceReading.Key> seen = new HashSet<>();
+        List<SpotReading> merged = new ArrayList<>(daily.size() + raw.size());
+        for (MetalPriceReading reading : raw) {
+            seen.add(new MetalPriceReading.Key(reading.metal(), reading.takenAt()));
+            merged.add(new SpotReading(reading.metal(), reading.takenAt(), reading.price()));
+        }
+        for (MetalPrice row : daily) {
+            if (!seen.contains(new MetalPriceReading.Key(row.metal(), row.takenAt()))) {
+                merged.add(new SpotReading(row.metal(), row.takenAt(), row.price()));
+            }
+        }
+        merged.sort(Comparator.comparing(SpotReading::at).thenComparing(SpotReading::metal));
+        return List.copyOf(merged);
     }
 
     /**
@@ -191,6 +245,16 @@ public class MetalPriceService {
         } else {
             prices.save(
                     MetalPrice.of(quote.metal(), day, quote.pricePerOunce(), quote.takenAt(), now));
+        }
+        // Every accepted price is kept in full detail (#80); the daily row above stays what the
+        // rest
+        // of the app reads. The same moment fetched twice is one reading.
+        MetalPriceReading.Key readingKey =
+                new MetalPriceReading.Key(quote.metal(), quote.takenAt());
+        if (!readings.existsByKey(readingKey)) {
+            readings.save(
+                    MetalPriceReading.of(
+                            quote.metal(), quote.takenAt(), quote.pricePerOunce(), now));
         }
         log.info("metal price stored metal={} day={}", quote.metal(), day);
         return true;

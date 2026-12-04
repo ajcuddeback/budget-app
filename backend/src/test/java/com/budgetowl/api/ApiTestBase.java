@@ -84,7 +84,7 @@ public abstract class ApiTestBase extends PostgresTestBase {
                          envelope_entries, envelopes, transactions, payees, categories, accounts,
                          household_invitations,
                          auth_tokens, household_members, households, users,
-                         spring_session_attributes, spring_session, metal_prices
+                         spring_session_attributes, spring_session, metal_prices, metal_price_readings
                 RESTART IDENTITY CASCADE
                 """);
         // instance_settings is a singleton row that V6 inserts, so it survives the TRUNCATE above

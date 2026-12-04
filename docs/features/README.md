@@ -46,7 +46,7 @@ A feature doc is the answer to "what is this supposed to do, and what did we alr
 | Deployment: install, back up, restore, upgrade | Done — slice 15b; running live on the owner's Proxmox VM | [deployment.md](deployment.md) |
 | Money flow: how plans and accounts connect | Agreed — steps 1 and 2 shipped; step 3 next | [money-flow.md](money-flow.md) |
 | Home (dashboard): the month at a glance, web and phone | Agreed 2026-11-29 — first version, not built (#40) | [dashboard.md](dashboard.md) |
-| Assets and net worth, with opt-in live metal prices | Shipped — API, web, phone and user guide (#36) | [assets.md](assets.md) |
+| Assets and net worth, with opt-in live metal prices | Shipped — API, web, phone and user guide (#36); value history (#80): server only so far | [assets.md](assets.md) |
 | Net worth history: a daily line rebuilt from the data | Shipped — API, web, phone and user guide (#69, 0.6.0) | [net-worth-history.md](net-worth-history.md) |
 | What's new (release notes from `CHANGELOG.md`), web and phone | Shipped — API, web, phone and user guide | [whats-new.md](whats-new.md) |
 | Planner: what-if scenarios over the real plan, web and phone | Planned — proposal awaiting owner answers, not built (#54, 0.6.0) | [planner.md](planner.md) |

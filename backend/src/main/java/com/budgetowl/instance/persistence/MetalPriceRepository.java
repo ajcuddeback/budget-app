@@ -2,6 +2,7 @@ package com.budgetowl.instance.persistence;
 
 import com.budgetowl.instance.domain.Metal;
 import com.budgetowl.instance.domain.MetalPrice;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -18,6 +19,9 @@ public interface MetalPriceRepository extends Repository<MetalPrice, MetalPrice.
 
     /** The most recent stored price for one metal. */
     Optional<MetalPrice> findFirstByKeyMetalOrderByKeyDayDesc(Metal metal);
+
+    /** Every daily row whose price was taken at or after {@code from}, oldest first. */
+    List<MetalPrice> findByTakenAtGreaterThanEqualOrderByTakenAtAsc(Instant from);
 
     /** The latest row for each metal that has any. Four rows at most. */
     @Query(

@@ -374,6 +374,15 @@ public enum ErrorCode {
      */
     METAL_PRICES_OFF("metal-prices-off", 422, "Live metal prices are switched off"),
 
+    /**
+     * A Bought or Sold entry, added or deleted, would take a metal holding below zero on some date
+     * (#80): selling what had not been bought yet, or removing a purchase a later sale relies on.
+     * Params: {@code field} ({@code quantity}) and {@code date}, the first date it would go
+     * negative.
+     */
+    METAL_QUANTITY_NEGATIVE(
+            "metal-quantity-negative", 400, "A holding cannot go below zero on any date"),
+
     /** Optimistic lock conflict: somebody else saved first and the caller's copy is stale. */
     STALE_VERSION("stale-version", 409, "This record changed while you were editing it"),
 

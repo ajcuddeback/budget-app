@@ -6,6 +6,7 @@ import com.budgetowl.config.MetalPriceProperties;
 import com.budgetowl.household.service.MembershipService;
 import com.budgetowl.instance.domain.Metal;
 import com.budgetowl.instance.persistence.InstanceSettingsRepository;
+import com.budgetowl.instance.persistence.MetalPriceReadingRepository;
 import com.budgetowl.instance.persistence.MetalPriceRepository;
 import com.budgetowl.instance.service.GoldApiPriceSource;
 import com.budgetowl.instance.service.MetalPriceService;
@@ -45,6 +46,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 class MetalPriceRefreshIT extends ApiTestBase {
 
     @Autowired private MetalPriceRepository prices;
+    @Autowired private MetalPriceReadingRepository readings;
     @Autowired private InstanceSettingsRepository settings;
     @Autowired private MembershipService memberships;
     @Autowired private MetalPriceProperties properties;
@@ -64,7 +66,8 @@ class MetalPriceRefreshIT extends ApiTestBase {
                         provider,
                         properties,
                         transactionManager,
-                        clock);
+                        clock,
+                        readings);
         for (Metal metal : Metal.values()) {
             provider.prices.put(metal, new BigDecimal("100.00"));
         }
@@ -99,6 +102,68 @@ class MetalPriceRefreshIT extends ApiTestBase {
         assertThat(service.refreshIfDue()).isZero();
         clock.advance(Duration.ofHours(1));
         assertThat(service.refreshIfDue()).isEqualTo(4);
+    }
+
+    @Test
+    void every_fetched_price_is_kept_as_a_reading_beside_the_days_row() {
+        clock.moveTo(Instant.parse("2026-12-01T06:00:00Z"));
+        switchOn();
+        service.refreshIfDue();
+        provider.prices.put(Metal.GOLD, new BigDecimal("2350.00"));
+        clock.advance(Duration.ofHours(4));
+        service.refreshIfDue();
+
+        assertThat(readings.count()).isEqualTo(8);
+        assertThat(
+                        service.spotReadings(Instant.EPOCH, true).stream()
+                                .filter(reading -> reading.metal() == Metal.GOLD)
+                                .map(reading -> reading.price().toPlainString()))
+                .containsExactly("2341.1000", "2350.0000");
+        // The day's row is still one row, holding the day's last price.
+        assertThat(service.latest().get(Metal.GOLD).price()).isEqualByComparingTo("2350.00");
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT count(*) FROM metal_prices WHERE metal = 'GOLD'",
+                                Long.class))
+                .isEqualTo(1);
+    }
+
+    @Test
+    void a_refused_price_leaves_no_reading() {
+        switchOn();
+        provider.prices.put(Metal.GOLD, new BigDecimal("0"));
+
+        service.refreshIfDue();
+
+        assertThat(readings.count()).isEqualTo(3);
+    }
+
+    @Test
+    void the_same_moment_fetched_twice_is_one_reading() {
+        switchOn();
+        provider.prices.put(Metal.GOLD, new BigDecimal("2341.10"));
+        service.refreshIfDue();
+        clock.advance(Duration.ofHours(5));
+        provider.takenAgo = Duration.ofHours(5);
+        service.refreshIfDue();
+
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT count(*) FROM metal_price_readings WHERE metal = 'GOLD'",
+                                Long.class))
+                .isEqualTo(1);
+    }
+
+    @Test
+    void with_live_prices_off_the_history_uses_only_the_daily_rows() {
+        clock.moveTo(Instant.parse("2026-12-01T06:00:00Z"));
+        switchOn();
+        service.refreshIfDue();
+        clock.advance(Duration.ofHours(4));
+        service.refreshIfDue();
+
+        assertThat(service.spotReadings(Instant.EPOCH, false)).hasSize(4);
+        assertThat(service.spotReadings(Instant.EPOCH, true)).hasSize(8);
     }
 
     @Test
@@ -202,7 +267,8 @@ class MetalPriceRefreshIT extends ApiTestBase {
                             slow,
                             properties,
                             transactionManager,
-                            clock);
+                            clock,
+                            readings);
             switchOn();
             long started = System.nanoTime();
 
@@ -259,6 +325,10 @@ class MetalPriceRefreshIT extends ApiTestBase {
 
         void advance(Duration by) {
             now = now.plus(by);
+        }
+
+        void moveTo(Instant instant) {
+            now = instant;
         }
 
         @Override
