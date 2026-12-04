@@ -479,6 +479,10 @@ public final class DebtRequests {
      * @param plannedExtraPart how much of the payment counts toward it. Absent with a {@code
      *     plannedExtraId}, it is what is left of the planned extra, capped at the payment; without
      *     a {@code plannedExtraId} it is refused
+     * @param recordTransaction optional (#88): {@code true} also records the money-out transaction
+     *     in {@code paidFromAccountId}, in the same save. Absent or {@code false} records the
+     *     payment alone, as every client before it does. The web and the phone send {@code true}
+     *     whenever the person names an account
      */
     public record LogPaymentRequest(
             @NotNull LocalDate paidDate,
@@ -488,7 +492,8 @@ public final class DebtRequests {
             UUID paidFromAccountId,
             @Size(max = DebtPayment.NOTE_MAX_LENGTH) String note,
             UUID plannedExtraId,
-            @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String plannedExtraPart) {
+            @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String plannedExtraPart,
+            Boolean recordTransaction) {
 
         /** Redacted — the amount is a payment somebody made. */
         @Override

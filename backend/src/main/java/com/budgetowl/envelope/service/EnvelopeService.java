@@ -35,6 +35,7 @@ import com.budgetowl.transaction.persistence.TransactionAccount;
 import com.budgetowl.transaction.persistence.TransactionRepository;
 import com.budgetowl.transaction.service.NewTransaction;
 import com.budgetowl.transaction.service.PlannedSpending;
+import com.budgetowl.transaction.service.RecordedTransactionGuard;
 import com.budgetowl.transaction.service.TransactionService;
 import com.budgetowl.transaction.service.TransactionView;
 import java.time.Clock;
@@ -109,6 +110,7 @@ public class EnvelopeService {
     private final MembershipService memberships;
     private final BillOccurrenceRepository billOccurrences;
     private final IncomeReceiptRepository incomeReceipts;
+    private final RecordedTransactionGuard recordedElsewhere;
     private final EntryPlacement placement;
     private final Clock clock;
 
@@ -125,6 +127,7 @@ public class EnvelopeService {
             MembershipService memberships,
             BillOccurrenceRepository billOccurrences,
             IncomeReceiptRepository incomeReceipts,
+            RecordedTransactionGuard recordedElsewhere,
             EntryPlacement placement,
             Clock clock) {
         this.envelopes = envelopes;
@@ -139,6 +142,7 @@ public class EnvelopeService {
         this.memberships = memberships;
         this.billOccurrences = billOccurrences;
         this.incomeReceipts = incomeReceipts;
+        this.recordedElsewhere = recordedElsewhere;
         this.placement = placement;
         this.clock = clock;
     }
@@ -854,6 +858,7 @@ public class EnvelopeService {
                     ErrorCode.TRANSACTION_RECORDED_BY_INCOME,
                     "a paycheck recorded this transaction");
         }
+        recordedElsewhere.requireNotRecordedByDebtPaymentOrGoal(household.id(), transaction.id());
 
         // A TRANSFER IS NOT SPENDING. Moving £250 from Current to Savings produces a negative
         // leg that looks exactly like a purchase, so without this the envelope's spent total

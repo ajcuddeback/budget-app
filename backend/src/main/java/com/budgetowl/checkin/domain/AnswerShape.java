@@ -19,7 +19,30 @@ public record AnswerShape(
         UUID debtId,
         BigDecimal amount,
         boolean remember,
-        boolean recordDebtPayment) {
+        boolean recordDebtPayment,
+        UUID accountId) {
+
+    /** A shape that names no account: every answer but a surplus paid from one. */
+    public AnswerShape(
+            UUID categoryId,
+            UUID billId,
+            LocalDate dueDate,
+            UUID goalId,
+            UUID debtId,
+            BigDecimal amount,
+            boolean remember,
+            boolean recordDebtPayment) {
+        this(
+                categoryId,
+                billId,
+                dueDate,
+                goalId,
+                debtId,
+                amount,
+                remember,
+                recordDebtPayment,
+                null);
+    }
 
     public static AnswerShape none() {
         return new AnswerShape(null, null, null, null, null, null, false, false);
@@ -40,13 +63,23 @@ public record AnswerShape(
     }
 
     public static AnswerShape allocation(UUID goalId, UUID debtId, BigDecimal amount) {
-        return new AnswerShape(null, null, null, goalId, debtId, amount, false, false);
+        return new AnswerShape(null, null, null, goalId, debtId, amount, false, false, null);
+    }
+
+    /** The surplus answer, with the account it comes out of (#88, #89), or null for none. */
+    public static AnswerShape allocation(
+            UUID goalId, UUID debtId, BigDecimal amount, UUID accountId) {
+        return new AnswerShape(null, null, null, goalId, debtId, amount, false, false, accountId);
     }
 
     /**
      * @throws IllegalArgumentException when the shape is not one this kind and choice may carry
      */
     void requireFits(ItemKind kind, AnswerChoice choice) {
+        if (accountId != null
+                && (kind != ItemKind.ALLOCATION || choice == AnswerChoice.ROLL_OVER)) {
+            throw new IllegalArgumentException("that answer does not fit this kind of item");
+        }
         boolean fits =
                 switch (kind) {
                     case OVERDUE_BILL ->

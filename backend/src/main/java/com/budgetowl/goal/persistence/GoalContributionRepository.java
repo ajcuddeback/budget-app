@@ -97,6 +97,21 @@ public interface GoalContributionRepository extends Repository<GoalContribution,
     Optional<GoalContribution> findByTransaction(
             @Param("householdId") UUID householdId, @Param("transactionId") UUID transactionId);
 
+    /**
+     * Whether a contribution recorded this transaction (#89, and V44's transfers). One plan item
+     * per recorded transaction: removing the contribution deletes it, so nothing else may be
+     * attached to it.
+     */
+    @Query(
+            """
+            select count(c) > 0 from GoalContribution c
+            where c.householdId = :householdId
+              and c.transactionId = :transactionId
+              and c.recordedTransaction = true
+            """)
+    boolean existsRecordedBy(
+            @Param("householdId") UUID householdId, @Param("transactionId") UUID transactionId);
+
     /** The contributions linked to any of these transactions: a transfer's two legs, say. */
     @Query(
             """

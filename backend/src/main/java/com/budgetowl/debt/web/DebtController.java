@@ -242,8 +242,10 @@ public class DebtController {
     /**
      * Logs a payment.
      *
-     * <p><b>Writes no transaction and moves no account balance</b> (ADR-0035). An optional {@code
-     * transactionId} names the real movement the household already recorded.
+     * <p>Writes no transaction and moves no account balance, <b>unless {@code recordTransaction} is
+     * true</b> with a {@code paidFromAccountId}, which records the spending in the same save (#88,
+     * ADR-0045). An optional {@code transactionId} names the real movement the household already
+     * recorded.
      */
     @PostMapping("/{id}/payments")
     ResponseEntity<PaymentResponse> logPayment(
@@ -263,7 +265,8 @@ public class DebtController {
                                         body.paidFromAccountId(),
                                         body.note(),
                                         body.plannedExtraId(),
-                                        body.plannedExtraPart())));
+                                        body.plannedExtraPart(),
+                                        body.recordTransaction())));
         return ResponseEntity.created(URI.create("/api/debts/" + id + "/payments/" + logged.id()))
                 .body(logged);
     }
@@ -294,7 +297,10 @@ public class DebtController {
                                 body.version())));
     }
 
-    /** Removes a payment. The balance moves back; nothing in the ledger is touched. */
+    /**
+     * Removes a payment. The balance moves back; a transaction the payment recorded goes with it,
+     * and one it was merely linked to is left alone.
+     */
     @DeleteMapping("/{id}/payments/{paymentId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void deletePayment(

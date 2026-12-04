@@ -69,7 +69,7 @@ types look like money moving and are not ledger entries:
 | `transactions`, any `status`           | **Yes**  | The ledger. `PENDING` is included because an account's balance includes it (`TransactionRepository.totalsByAccount` has no status filter). The two must agree |
 | `envelope_entries` with no transaction | No       | A `MANUAL` entry is an amount somebody logged against a plan, not a ledger row. *Decision 5*                                                                 |
 | `bill_occurrences` marked `PAID`       | No       | ADR-0025: "only the real `Transaction` it matched contributes to income and expense. Counting both is the obvious bug this model invites"                    |
-| `debt_payments`                        | No       | ADR-0035: a plan record that writes no transaction                                                                                                           |
+| `debt_payments`                        | No       | ADR-0035: a plan record; a transaction it recorded (#88) counts as that transaction, never as the payment                                                                                                           |
 | An account's `openingBalance`          | No       | It has no date and is not a movement. Counting it would turn every new account into a month of income                                                       |
 
 ### Transfers are excluded, both legs, never netted

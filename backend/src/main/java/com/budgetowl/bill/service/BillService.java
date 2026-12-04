@@ -30,6 +30,7 @@ import com.budgetowl.household.service.MembershipService;
 import com.budgetowl.payee.service.PayeeService;
 import com.budgetowl.transaction.persistence.TransactionAccount;
 import com.budgetowl.transaction.service.PlannedSpending;
+import com.budgetowl.transaction.service.RecordedTransactionGuard;
 import com.budgetowl.transaction.service.TransactionService;
 import java.math.BigDecimal;
 import java.time.Clock;
@@ -112,6 +113,7 @@ public class BillService {
     private final DebtRepository debts;
     private final MembershipService memberships;
     private final TransactionService transactions;
+    private final RecordedTransactionGuard recordedElsewhere;
     private final PayeeService payees;
     private final BillTermsHistoryService termHistory;
     private final Clock clock;
@@ -124,6 +126,7 @@ public class BillService {
             DebtRepository debts,
             MembershipService memberships,
             TransactionService transactions,
+            RecordedTransactionGuard recordedElsewhere,
             PayeeService payees,
             BillTermsHistoryService termHistory,
             Clock clock) {
@@ -134,6 +137,7 @@ public class BillService {
         this.debts = debts;
         this.memberships = memberships;
         this.transactions = transactions;
+        this.recordedElsewhere = recordedElsewhere;
         this.payees = payees;
         this.termHistory = termHistory;
         this.clock = clock;
@@ -589,6 +593,9 @@ public class BillService {
         BillOccurrence occurrence = occurrenceToRecord(household, bill, dueDate);
         if (occurrence.status() != OccurrenceStatus.DUE) {
             throw new ConflictException(ErrorCode.CONFLICT, "this occurrence is already recorded");
+        }
+        if (transactionId != null) {
+            recordedElsewhere.requireNotRecordedByDebtPaymentOrGoal(household.id(), transactionId);
         }
         switch (status) {
             case SKIPPED -> occurrence.markSkipped();

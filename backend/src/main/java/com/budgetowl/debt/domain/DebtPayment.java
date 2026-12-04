@@ -25,9 +25,12 @@ import org.hibernate.annotations.UpdateTimestamp;
 /**
  * A payment recorded against a debt — <b>a plan record, not a transaction</b> (ADR-0035).
  *
- * <p>Writing one moves no account balance and creates no ledger row. {@link #transactionId()} names
- * the real movement when the household knows it, and that link is <b>evidence, not authority</b>:
- * deleting the transaction clears the link and leaves the balance exactly where it was.
+ * <p>Writing one moves no account balance and creates no ledger row <b>unless the person asked for
+ * it</b>: with "Paid from" and the payment recorded (#88, ADR-0045, which amends ADR-0035) the same
+ * save also writes the money-out transaction, flagged {@link #recordedTransaction()}. {@link
+ * #transactionId()} names the real movement when there is one, and that link is <b>evidence, not
+ * authority</b>: deleting the transaction clears the link and leaves the balance exactly where it
+ * was.
  *
  * <p><b>The split is stored</b>, which looks like the opposite of the rule above it and is not.
  * {@link #interest()} and {@link #principal()} are what was true under the rate in force on {@link
@@ -76,6 +79,14 @@ public class DebtPayment implements HouseholdOwned {
     @Column(name = "transaction_id")
     private UUID transactionId;
 
+    /**
+     * True when logging this payment also wrote the money-out transaction {@link #transactionId}
+     * names (V56, #88): the two are one movement, and deleting the payment deletes it. False for a
+     * transaction the payment was merely linked to.
+     */
+    @Column(name = "recorded_transaction", nullable = false)
+    private boolean recordedTransaction;
+
     @Column(name = "bill_occurrence_id")
     private UUID billOccurrenceId;
 
@@ -84,8 +95,8 @@ public class DebtPayment implements HouseholdOwned {
      *
      * <p><b>Not the account the debt is held at</b> ({@code Debt.accountId}): a card at Chase is
      * paid from checking, and conflating the two would send slice 16's matching to the wrong
-     * ledger. Nothing is written to this account and no transaction is created (ADR-0035) — it
-     * records where a real charge will eventually be looked for.
+     * ledger. On its own it writes nothing to the account; with {@link #recordedTransaction} the
+     * same save also wrote the spending there (#88, ADR-0045).
      */
     @Column(name = "paid_from_account_id")
     private UUID paidFromAccountId;
@@ -277,6 +288,21 @@ public class DebtPayment implements HouseholdOwned {
     /** Links the payment to the real movement, or clears the link. Evidence, not authority. */
     public void settledBy(UUID newTransactionId) {
         this.transactionId = newTransactionId;
+        this.recordedTransaction = false;
+    }
+
+    /**
+     * Links the payment to the money-out transaction recorded in the same save: the payment owns
+     * it, and deleting the payment deletes it (#88).
+     */
+    public void recordedWith(UUID newTransactionId) {
+        this.transactionId = Objects.requireNonNull(newTransactionId, "transactionId");
+        this.recordedTransaction = true;
+    }
+
+    /** Whether this payment wrote the transaction it names. */
+    public boolean recordedTransaction() {
+        return recordedTransaction && transactionId != null;
     }
 
     /**

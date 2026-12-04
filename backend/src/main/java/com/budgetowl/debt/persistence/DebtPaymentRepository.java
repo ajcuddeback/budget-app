@@ -283,6 +283,20 @@ public interface DebtPaymentRepository extends Repository<DebtPayment, UUID> {
             @Param("exceptPaymentId") UUID exceptPaymentId);
 
     /**
+     * Whether a debt payment recorded this transaction (#88). One plan item per recorded
+     * transaction: deleting the payment deletes it, so nothing else may be attached to it.
+     */
+    @Query(
+            """
+            select count(p) > 0 from DebtPayment p
+            where p.householdId = :householdId
+              and p.transactionId = :transactionId
+              and p.recordedTransaction = true
+            """)
+    boolean existsRecordedBy(
+            @Param("householdId") UUID householdId, @Param("transactionId") UUID transactionId);
+
+    /**
      * How much of each planned extra has been paid: the parts of the payments linked to it, for
      * every planned extra of the household at once (ADR-0057).
      */

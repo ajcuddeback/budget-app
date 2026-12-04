@@ -476,7 +476,8 @@ public class CheckInCompletion {
                                             writers.debtPayments.logFromCheckIn(
                                                     actorId,
                                                     allocation.debtId().orElseThrow(),
-                                                    surplus));
+                                                    surplus,
+                                                    allocation.accountId().orElse(null)));
                     case GOAL ->
                             guarded(
                                     ItemKeys.ALLOCATION,

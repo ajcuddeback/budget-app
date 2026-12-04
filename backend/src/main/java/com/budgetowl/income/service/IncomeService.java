@@ -28,6 +28,7 @@ import com.budgetowl.transaction.domain.Transaction;
 import com.budgetowl.transaction.persistence.TransactionAccount;
 import com.budgetowl.transaction.persistence.TransactionRepository;
 import com.budgetowl.transaction.service.PlannedDeposit;
+import com.budgetowl.transaction.service.RecordedTransactionGuard;
 import com.budgetowl.transaction.service.TransactionService;
 import java.math.BigDecimal;
 import java.time.Clock;
@@ -91,6 +92,7 @@ public class IncomeService {
     private final AccountRepository accounts;
     private final TransactionRepository deposits;
     private final TransactionService transactions;
+    private final RecordedTransactionGuard recordedElsewhere;
     private final PayeeService payees;
     private final MembershipService memberships;
     private final Clock clock;
@@ -102,6 +104,7 @@ public class IncomeService {
             AccountRepository accounts,
             TransactionRepository deposits,
             TransactionService transactions,
+            RecordedTransactionGuard recordedElsewhere,
             PayeeService payees,
             MembershipService memberships,
             Clock clock) {
@@ -111,6 +114,7 @@ public class IncomeService {
         this.accounts = accounts;
         this.deposits = deposits;
         this.transactions = transactions;
+        this.recordedElsewhere = recordedElsewhere;
         this.payees = payees;
         this.memberships = memberships;
         this.clock = clock;
@@ -803,6 +807,7 @@ public class IncomeService {
         if (deposit.amount().signum() <= 0) {
             throw refuse("a paycheck is recorded against money in", "transactionId");
         }
+        recordedElsewhere.requireNotRecordedByDebtPaymentOrGoal(householdId, deposit.id());
         return deposit.id();
     }
 

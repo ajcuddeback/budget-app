@@ -77,6 +77,10 @@ public class CheckInAnswer implements HouseholdOwned {
     @Column(name = "amount")
     private BigDecimal amount;
 
+    /** The account a surplus comes out of (V56, #88/#89); null for everything else. */
+    @Column(name = "account_id")
+    private UUID accountId;
+
     @Column(name = "remember", nullable = false)
     private boolean remember;
 
@@ -167,6 +171,7 @@ public class CheckInAnswer implements HouseholdOwned {
         this.goalId = shape.goalId();
         this.debtId = shape.debtId();
         this.amount = shape.amount();
+        this.accountId = shape.accountId();
         this.remember = shape.remember();
         this.recordDebtPayment = shape.recordDebtPayment();
         this.subjectVersion = newSubjectVersion;
@@ -236,6 +241,11 @@ public class CheckInAnswer implements HouseholdOwned {
 
     public Optional<BigDecimal> amount() {
         return Optional.ofNullable(amount);
+    }
+
+    /** The account the surplus comes out of, if the person named one. */
+    public Optional<UUID> accountId() {
+        return Optional.ofNullable(accountId);
     }
 
     public boolean remember() {

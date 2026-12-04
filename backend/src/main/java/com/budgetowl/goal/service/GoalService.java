@@ -37,6 +37,7 @@ import com.budgetowl.income.persistence.IncomeReceiptRepository;
 import com.budgetowl.transaction.domain.Transaction;
 import com.budgetowl.transaction.persistence.TransactionAccount;
 import com.budgetowl.transaction.persistence.TransactionRepository;
+import com.budgetowl.transaction.service.RecordedTransactionGuard;
 import com.budgetowl.transfer.service.NewTransfer;
 import com.budgetowl.transfer.service.TransferService;
 import com.budgetowl.transfer.service.TransferView;
@@ -121,6 +122,7 @@ public class GoalService {
     private final AccountRepository accounts;
     private final TransactionRepository transactions;
     private final IncomeReceiptRepository incomeReceipts;
+    private final RecordedTransactionGuard recordedElsewhere;
     private final TransferService transfers;
     private final Clock clock;
 
@@ -132,6 +134,7 @@ public class GoalService {
             AccountRepository accounts,
             TransactionRepository transactions,
             IncomeReceiptRepository incomeReceipts,
+            RecordedTransactionGuard recordedElsewhere,
             TransferService transfers,
             Clock clock) {
         this.memberships = memberships;
@@ -141,6 +144,7 @@ public class GoalService {
         this.accounts = accounts;
         this.transactions = transactions;
         this.incomeReceipts = incomeReceipts;
+        this.recordedElsewhere = recordedElsewhere;
         this.transfers = transfers;
         this.clock = clock;
     }
@@ -1063,6 +1067,7 @@ public class GoalService {
                     ErrorCode.TRANSACTION_RECORDED_BY_INCOME,
                     "a paycheck recorded this transaction");
         }
+        recordedElsewhere.requireNotRecordedByDebtPayment(householdId, named.id());
         List<UUID> movement = new ArrayList<>(List.of(named.id()));
         if (named.transferGroupId().isPresent()) {
             for (Transaction leg :

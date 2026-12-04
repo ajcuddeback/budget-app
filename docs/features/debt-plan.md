@@ -961,11 +961,21 @@ against a release behind (404) every part below is simply absent.
 
 ### Payments
 
-**A `DebtPayment` is a plan record, not a transaction.** ADR-0025's reasoning carries over
-unchanged: only a real `Transaction` is ever income or expense, and the app must not become the
-authority on whether money moved. So logging a payment **writes no transaction and moves no account
-balance**, and it carries a nullable `transactionId` naming the real movement when one is known —
-the same shape, and the same optionality, as `bill_occurrences.transaction_id`.
+**A `DebtPayment` is a plan record that can record its own transaction** (ADR-0035, amended by
+ADR-0045 in #88). Only a real `Transaction` is ever income or expense, and the app must not become
+the authority on whether money moved without the person saying so. So logging a payment **writes no
+transaction and moves no account balance by default**, and it carries a nullable `transactionId`
+naming the real movement when one is known — the same shape, and the same optionality, as
+`bill_occurrences.transaction_id`. **When the person names the account it was paid from and asks for
+it to be recorded** (`recordTransaction: true`, see *Recording the payment* below), the same save
+also writes the money-out transaction in that account, exactly as a bill's *Paid from* does; the
+payment owns that transaction (`recorded_transaction`) and deleting the payment deletes it.
+
+This used to read "a deliberate departure from `transfers.md`": a debt payment is a statement about
+a balance held by a third party, of which the money leaving the account is only one half, and that
+half is very often already in the ledger or about to arrive by import. That is still why recording
+is opt-in per payment, why a payment that names an existing `transactionId` records nothing, and
+why a later import offers the recorded row as *Same one* rather than adding a second.
 
 This is a deliberate departure from `transfers.md`, where creating a transfer *does* write two
 transactions (ADR-0033). The difference is what the household asked for: a transfer is an
@@ -977,9 +987,10 @@ its own ADR; see [Open questions](#open-questions).
 
 Consequences, stated so nobody rediscovers them:
 
-- **The debt's balance derives from its payments; the account's balance does not.** A household that
-  logs a debt payment and records no transaction has a correct debt balance and an account balance
-  that is too high. The same gap bills have, for the same reason.
+- **The debt's balance derives from its payments; the account's balance moves only if the payment
+  was recorded.** A household that logs a debt payment without recording it (an older client, or a
+  household that imports statements) has a correct debt balance and an account balance that is too
+  high. The same gap bills have, for the same reason, and the same fix: *Record the payment*.
 - **A transaction settles at most one debt payment, ever**, enforced by a unique index — ADR-0031's
   argument about one transaction and one envelope entry, and the same rule bills apply across
   occurrences. Counting one charge against two debts would understate both balances plausibly.
@@ -1705,9 +1716,10 @@ which become dialogs on desktop with identical fields in identical order:
    as though the household had asserted it. So the action confirms `anchorBalance` at today's date:
    it stops the extrapolation using the number they themselves last gave, and says so.
 
-**"Paid from" is not a transaction.** It records which account the household paid from, which is
-where a matching charge will be looked for later. Logging a payment writes no ledger row — see the
-payments rule above, and the open question.
+**"Paid from" names the account; recording it is a separate, default-on choice** (#88). On its own
+it records which account the household paid from. With `recordTransaction: true` (the web and the
+phone send it whenever an account is chosen) the same save writes the money-out transaction there —
+see *Recording the payment* below.
 
 It is `debt_payments.paid_from_account_id`, nullable, resolved through the household like every
 other id in a request body, and `ON DELETE SET NULL` in the column-list form so an empty account
@@ -1718,9 +1730,68 @@ two would send slice 16's matching to the wrong ledger.
 The first implementation of the API dropped this field, and it was worth adding rather than
 deferring to slice 16 — not because anything reads it yet, but because nothing will be able to
 match a charge against a payment logged before the column existed. A field whose only value is
-historical has to be collected from the first payment onwards or not at all. Nothing is written to
-the named account (ADR-0035), and `DebtIT` asserts that: the account's balance after logging a
-payment from it is still its opening balance, and the ledger has no rows.
+historical has to be collected from the first payment onwards or not at all. **Without
+`recordTransaction` nothing is written to the named account**, and `DebtIT` asserts that: the
+account's balance after logging a payment from it is still its opening balance, and the ledger has
+no rows. That is the older request shape, and it is unchanged.
+
+### Recording the payment (#88, 0.6.0)
+
+ADR-0045: every real movement of money is a transaction in the account it touched, and the plan
+item links to it. Bills, envelopes and paychecks did this first; manual debt payments now do.
+
+- **Request.** `POST /api/debts/{id}/payments` takes an optional `recordTransaction` (boolean).
+  **Absent means the old behaviour** — the payment alone, a `paidFromAccountId` only naming the
+  account — so a phone a release behind keeps working. `true` records; `false` is the same as
+  absent. The web and the phone default it **on** whenever the person picks *Paid from*.
+- **What is recorded.** A money-out transaction in `paidFromAccountId`, dated `paidDate`, for the
+  payment's amount, `CLEARED`, payee the debt's name, category the category of the bill that pays
+  the debt (`debts.bill_id`) when it has one and none otherwise (a debt has no category of its own).
+  Linked through `transactionId` and flagged `recordedTransaction` on the response. **Pay extra** is
+  the same `POST`; the check-in's *surplus to a debt* is below.
+- **Refused.** `recordTransaction: true` with no `paidFromAccountId` (`400 validation-failed`,
+  reason `needs-paid-from`), with a `transactionId` or a `billOccurrenceId` (reason
+  `one-or-the-other`: those already say what recorded the movement), an archived account (`409
+  account-archived`), an account in another currency (`400`, `currency-mismatch`), another
+  household's account or debt (`404`), a `VIEWER` (`403`). A card (ledger) debt takes no manual
+  payment at all, so it is unaffected: its payments are the transfers of *Pay a card*.
+- **Locks.** The debt is locked, then the account is **re-read through the household under its row
+  lock** when the transaction is written, so two payments and an archive queue.
+- **Delete (undo)** removes the payment and **only a transaction it recorded**, whatever has
+  happened to it since (reconciled, or adopted by an import's *Same one*). A transaction it was
+  merely linked to, or one that is now half of a transfer, is left alone. Deleting the transaction
+  from the ledger instead leaves the payment standing and unlinked (the database clears
+  `recorded_transaction` with the link).
+- **Edit.** An amount or date edit of a payment amends the transaction it recorded. As for a
+  paycheck's deposit, it is conservative: nothing is written when amount and date already match; a
+  changed amount on a `RECONCILED` row or one with an `external_id` is `409
+  debt-payment-transaction-linked` (delete the payment first); a payment whose transaction is now
+  half of a transfer edits only itself. A recorded payment's `transactionId` and `paidFromAccountId`
+  cannot be changed or cleared (the same `409`); naming the account it already has is allowed.
+  There is no way to record a payment after the fact: delete it and log it again.
+- **One plan item per recorded transaction.** A transaction a payment recorded cannot be linked to
+  a goal contribution, an envelope entry, a bill occurrence from a check-in, a paycheck or another
+  debt payment (`409 transaction-recorded-by-debt-payment`), and the reverse for goals (`409
+  transaction-recorded-by-goal`), checked through `RecordedTransactionGuard`.
+- **A later statement import** offers the recorded transaction as *Same one?* (#57), so nothing is
+  counted twice.
+- **The check-in's surplus to a debt** takes an optional `accountId` on the `alloc` answer (see
+  `weekly-check-in.md`). Completing the check-in records the payment and, when the answer names an
+  account, the money-out transaction in the same database transaction.
+- **Existing payments are not backfilled**: a charge may already have been imported. They keep
+  `recordedTransaction: false`, so deleting one never deletes a transaction.
+
+**As built (backend, #88)**
+
+- `V56` adds `debt_payments.recorded_transaction` (default false), a CHECK that a recorded payment
+  has a `transaction_id`, and a `BEFORE UPDATE OF transaction_id` trigger that clears the flag when
+  the foreign key's `ON DELETE SET NULL` removes the link. It also adds `check_in_answers.account_id`
+  (composite FK, `ON DELETE CASCADE`, only on a debt or goal allocation).
+- Request `LogPaymentRequest.recordTransaction`; response `PaymentResponse.recordedTransaction`.
+  Both additive. Upgrade the server before the phone.
+- `DebtPaymentService.log`, `logFromCheckIn(…, paidFromAccountId)`, `correct` and `delete` go through
+  `TransactionService.recordSpendingLocked` / `amendRecordedConservatively` / `deleteRecorded`,
+  which join the caller's transaction.
 
 A `VIEWER` sees the plan, both strategies, the table, every balance, every term, the chart and the
 full payment history, and **no write control anywhere** — no strategy tab that saves, no

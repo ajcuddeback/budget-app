@@ -366,6 +366,15 @@ decision for the person. The whole surplus goes to one place. Splitting it is ou
 | **A goal** | Unarchived base-currency goals that are not yet reached, in `/goals` order. Only when `free(M) ≥ surplus` | *"Emergency fund · $2,340 → $2,403 of $6,000"* | A goal contribution of `surplus`, dated the completion day, provenance `CHECK_IN`, through the `POST /api/goals/{id}/contributions` path |
 | **Roll into next week** | Always | *"Weekly target becomes $543"* | Nothing outside the check-in. `rolled_over = surplus` and `next_week_target = base + surplus` on the check-in row |
 
+- **From an account (#88).** The `alloc` answer for **A debt** takes an optional `accountId`: the
+  account the surplus comes out of. It is resolved through the household when the answer is saved
+  (`404` otherwise, `409 account-archived`, `400` `currency-mismatch`) and **re-read under its row
+  lock when the check-in completes**, which then records the `CHECK_IN` debt payment and a money-out
+  transaction in that account, flagged as the payment's own, in the one database transaction. With no
+  `accountId` (an older client) the payment alone is recorded, exactly as before. A roll-over, a
+  category, a bill answer or any other item takes no account (`400`). The answer's `accountId` is
+  echoed on `AnswerView`; deleting the account deletes the answer (`ON DELETE CASCADE`), which the
+  basis shows. The goal choice takes the same field from #89.
 - **The figures for each choice come from the server**, computed by running the real write path
   with a hypothetical record and discarding it. This is the debt payment preview's and the goal
   preview's pattern, so a preview cannot disagree with what completing records. The browser does

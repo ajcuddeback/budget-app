@@ -6,7 +6,8 @@
 - **Amended by:**
   [ADR-0045](0045-every-real-movement-is-a-transaction-and-plan-items-link-to-it.md) — logging a
   payment against a debt still writes no transaction until a later money-flow step; envelope
-  entries and bill payments may now record one
+  entries and bill payments may now record one. **Done in #88:** a manual debt payment with *Paid
+  from* records its money-out transaction when the request asks (`recordTransaction`)
 
 ## Context
 

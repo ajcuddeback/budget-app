@@ -1431,7 +1431,8 @@ public class CheckInPictures {
                     answer.recordDebtPayment(),
                     answer.isByRule(),
                     person(answer.answeredBy().orElse(null), names),
-                    answer.version());
+                    answer.version(),
+                    answer.accountId().orElse(null));
         }
 
         // ------------------------------------------------------------------------- helpers

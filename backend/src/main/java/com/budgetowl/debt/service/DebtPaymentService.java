@@ -17,6 +17,9 @@ import com.budgetowl.debt.persistence.MonthInterestRow;
 import com.budgetowl.household.domain.Household;
 import com.budgetowl.household.domain.HouseholdMember;
 import com.budgetowl.household.service.MembershipService;
+import com.budgetowl.payee.service.PayeeService;
+import com.budgetowl.transaction.service.PlannedSpending;
+import com.budgetowl.transaction.service.TransactionService;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -39,12 +42,15 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * The payments recorded against a debt — the audit trail its balance is derived from.
  *
- * <p><b>A payment is a plan record, not a transaction</b> (ADR-0035). Logging one writes no ledger
- * row and moves no account balance; it carries a nullable {@code transactionId} naming the real
- * movement when the household knows it, and that link is evidence rather than authority. A
- * household that logs a payment and records no transaction has a correct debt balance and an
- * account balance that is too high — the same gap bills have, for the same reason, and it is
- * visible rather than hidden.
+ * <p><b>A payment is a plan record that can record its own transaction</b> (ADR-0035, amended by
+ * ADR-0045). Logging one writes no ledger row and moves no account balance <em>unless the person
+ * names the account it was paid from and asks for it to be recorded</em> ({@code
+ * recordTransaction}, #88): then the same save writes the money-out transaction in that account,
+ * flagged as the payment's own, exactly as a bill's "Paid from" does. Without it — an older client,
+ * or a person who imports statements — the payment carries only a nullable {@code transactionId}
+ * naming the real movement when the household knows it, and that link is evidence rather than
+ * authority. A transaction the payment recorded is deleted with it; one it was merely linked to
+ * never is.
  *
  * <p>Five rules are specific to this service:
  *
@@ -86,6 +92,8 @@ public class DebtPaymentService {
     private final DebtBalanceService balances;
     private final DebtLinks links;
     private final DebtLocks locks;
+    private final TransactionService transactions;
+    private final PayeeService payees;
 
     public DebtPaymentService(
             MembershipService memberships,
@@ -93,13 +101,17 @@ public class DebtPaymentService {
             DebtPaymentRepository payments,
             DebtBalanceService balances,
             DebtLinks links,
-            DebtLocks locks) {
+            DebtLocks locks,
+            TransactionService transactions,
+            PayeeService payees) {
         this.memberships = memberships;
         this.debts = debts;
         this.payments = payments;
         this.balances = balances;
         this.links = links;
         this.locks = locks;
+        this.transactions = transactions;
+        this.payees = payees;
     }
 
     /**
@@ -169,6 +181,10 @@ public class DebtPaymentService {
             throw new IllegalArgumentException("the amount is not in the debt's currency");
         }
         requireNotSettled(debt);
+        boolean record = Boolean.TRUE.equals(requested.recordTransaction());
+        if (record) {
+            requireRecordable(requested);
+        }
 
         requireRoomForAPayment(payments, household.id(), debt.id());
 
@@ -203,10 +219,12 @@ public class DebtPaymentService {
         }
         if (requested.paidFromAccountId() != null) {
             // Resolved through the household like every other id in the body, so another
-            // household's account is a 404 rather than a constraint violation. Nothing is written
-            // to the account itself (ADR-0035).
+            // household's account is a 404 rather than a constraint violation.
             payment.paidFrom(
                     links.requireAccount(requested.paidFromAccountId(), household.id()).id());
+        }
+        if (record) {
+            recordSpending(household, debt, payment);
         }
         if (requested.plannedExtraPart() != null && requested.plannedExtraId() == null) {
             throw new InvalidRequestException(
@@ -236,12 +254,14 @@ public class DebtPaymentService {
         DebtPayment saved = save(payment);
         settleOrReopen(debt);
         log.info(
-                "debt payment logged householdId={} debtId={} paymentId={} byUserId={} linked={}",
+                "debt payment logged householdId={} debtId={} paymentId={} byUserId={} linked={}"
+                        + " recorded={}",
                 household.id(),
                 debtId,
                 saved.id(),
                 actorId,
-                saved.transactionId().isPresent());
+                saved.transactionId().isPresent(),
+                saved.recordedTransaction());
         return view(saved, currency);
     }
 
@@ -263,6 +283,20 @@ public class DebtPaymentService {
      */
     @Transactional
     public DebtPaymentView logFromCheckIn(UUID actorId, UUID debtId, Money amount) {
+        return logFromCheckIn(actorId, debtId, amount, null);
+    }
+
+    /**
+     * The same, <b>paid from an account</b> (#88): with {@code paidFromAccountId} the surplus is
+     * also recorded as money leaving that account, in the same database transaction. The account is
+     * the one the person named when answering, re-read through the household and under its row lock
+     * here, never trusted because the answer once held it.
+     *
+     * @param paidFromAccountId the account the surplus comes from, or null for the payment alone
+     */
+    @Transactional
+    public DebtPaymentView logFromCheckIn(
+            UUID actorId, UUID debtId, Money amount, UUID paidFromAccountId) {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
         Household household = membership.household();
         Debt debt = lock(debtId, household.id());
@@ -271,8 +305,13 @@ public class DebtPaymentService {
         if (!amount.currency().equals(debt.currency()) || !amount.isPositive()) {
             throw new IllegalArgumentException("a check-in pays a positive amount in the debt's");
         }
-        DebtPayment saved =
-                save(draft(debt, balances.today(), amount, PaymentProvenance.CHECK_IN).row());
+        DebtPayment drafted =
+                draft(debt, balances.today(), amount, PaymentProvenance.CHECK_IN).row();
+        if (paidFromAccountId != null) {
+            drafted.paidFrom(links.requireAccount(paidFromAccountId, household.id()).id());
+            recordSpending(household, debt, drafted);
+        }
+        DebtPayment saved = save(drafted);
         settleOrReopen(debt);
         log.info(
                 "debt payment recorded from a check-in householdId={} debtId={} paymentId={}"
@@ -346,6 +385,10 @@ public class DebtPaymentService {
         Currency currency = debt.currency();
 
         requireCurrentVersion(payment.version(), changes.version());
+        // A transaction the payment recorded, or is now one half of a transfer, is not repointed
+        // from here: it is the payment's own, and moving it would leave the old account debited.
+        requireRecordedLinkUntouched(payment, changes);
+        boolean owns = ownsTransaction(household.id(), payment);
 
         // The planned extra link is decided first and written last (ADR-0057). Deciding it needs a
         // query, and a query flushes whatever this method has changed so far: with the amount
@@ -430,6 +473,16 @@ public class DebtPaymentService {
             case Change.Cleared<String> ignored -> payment.annotate(null);
             case Change.SetTo<String> written -> payment.annotate(written.value());
         }
+        if (owns && (changes.amount() != null || changes.paidDate() != null)) {
+            // The spending follows the payment's amount and date, unless the bank has had its say.
+            transactions.amendRecordedConservatively(
+                    household.id(),
+                    payment.transactionId().orElseThrow(),
+                    payment.paidDate(),
+                    Money.of(payment.amount(), currency).negated(),
+                    payees.getOrCreate(household, debt.name()).id(),
+                    ErrorCode.DEBT_PAYMENT_TRANSACTION_LINKED);
+        }
 
         if (extra != null) {
             payment.fulfils(
@@ -458,8 +511,9 @@ public class DebtPaymentService {
     /**
      * Removes a payment.
      *
-     * <p>The balance moves back, because it was derived from this row and no other. Nothing in the
-     * ledger is touched: a payment that named a transaction was pointing at it, not owning it.
+     * <p>The balance moves back, because it was derived from this row and no other. A transaction
+     * the payment <b>recorded</b> (#88) is deleted with it; one it merely named was pointed at, not
+     * owned, and is left alone.
      *
      * <p><b>Deleting the payment that carried a month's interest un-books that month</b>
      * (ADR-0043). The other payments in it keep their stored principal-only splits — history is not
@@ -474,14 +528,24 @@ public class DebtPaymentService {
         Debt debt = lock(debtId, householdId);
         DebtPayment payment = requirePayment(householdId, debt.id(), paymentId);
         requireNotFromACardPayment(payment);
+        boolean owns = ownsTransaction(householdId, payment);
+        UUID recorded = payment.transactionId().orElse(null);
         payments.delete(payment);
         settleOrReopen(debt);
+        if (owns) {
+            // Undoing the payment takes back the spending it wrote, whatever has happened to it
+            // since (reconciled, or taken over by an import's Same one); never one it was merely
+            // linked to, and never one that is now half of a transfer.
+            transactions.deleteRecorded(householdId, recorded);
+        }
         log.info(
-                "debt payment deleted householdId={} debtId={} paymentId={} byUserId={}",
+                "debt payment deleted householdId={} debtId={} paymentId={} byUserId={}"
+                        + " deletedRecordedTransaction={}",
                 householdId,
                 debtId,
                 paymentId,
-                actorId);
+                actorId,
+                owns);
     }
 
     /**
@@ -689,6 +753,77 @@ public class DebtPaymentService {
                 decision);
     }
 
+    /**
+     * Refuses a {@code recordTransaction} that has nothing to record it against, or that would
+     * count the movement twice.
+     */
+    private static void requireRecordable(NewDebtPayment requested) {
+        if (requested.paidFromAccountId() == null) {
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "recording the payment needs the account it was paid from",
+                    Map.of("field", "paidFromAccountId", "reason", "needs-paid-from"));
+        }
+        if (requested.transactionId() != null || requested.billOccurrenceId() != null) {
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "a payment that names its transaction or its bill records nothing more",
+                    Map.of("field", "recordTransaction", "reason", "one-or-the-other"));
+        }
+    }
+
+    /**
+     * Writes the money-out transaction for a payment, in the account it names, paid to the debt by
+     * name and filed under the category of the bill that pays the debt, when it has one (a debt has
+     * no category of its own). The account is re-read through the household under its row lock.
+     * Links it and flags it as the payment's own.
+     */
+    private void recordSpending(Household household, Debt debt, DebtPayment payment) {
+        UUID transactionId =
+                transactions
+                        .recordSpendingLocked(
+                                household,
+                                new PlannedSpending(
+                                        payment.paidFromAccountId().orElseThrow(),
+                                        payment.paidDate(),
+                                        Money.of(payment.amount(), debt.currency()),
+                                        payees.getOrCreate(household, debt.name()).id(),
+                                        links.categoryOf(debt)),
+                                "paidFromAccountId")
+                        .id();
+        payment.recordedWith(transactionId);
+    }
+
+    /** Whether the payment still owns the transaction it recorded: not half of a transfer. */
+    private boolean ownsTransaction(UUID householdId, DebtPayment payment) {
+        return payment.recordedTransaction()
+                && !transactions.isTransferHalf(householdId, payment.transactionId().orElseThrow());
+    }
+
+    /**
+     * A recorded payment's link and account are not edited from the payment: the spending is in the
+     * account it names, and re-pointing either would leave it there, or unlink a row the payment
+     * would still delete.
+     */
+    private static void requireRecordedLinkUntouched(DebtPayment payment, PaymentChanges changes) {
+        if (!payment.recordedTransaction()) {
+            return;
+        }
+        boolean linkTouched = !(changes.transactionId() instanceof Change.Unchanged<UUID>);
+        boolean accountTouched =
+                switch (changes.paidFromAccountId()) {
+                    case Change.Unchanged<UUID> ignored -> false;
+                    case Change.Cleared<UUID> ignored -> true;
+                    case Change.SetTo<UUID> to ->
+                            !to.value().equals(payment.paidFromAccountId().orElse(null));
+                };
+        if (linkTouched || accountTouched) {
+            throw new ConflictException(
+                    ErrorCode.DEBT_PAYMENT_TRANSACTION_LINKED,
+                    "this payment recorded its transaction; delete the payment to change it");
+        }
+    }
+
     /** A drafted row and the interest decision it was built from. */
     private record Drafted(DebtPayment row, MonthInterest.Decision decision) {}
 
@@ -739,12 +874,21 @@ public class DebtPaymentService {
      */
     private UUID link(UUID transactionId, UUID householdId, UUID paymentId) {
         UUID resolved = links.requireTransaction(transactionId, householdId);
+        if (recordedBySomeone(householdId, resolved)) {
+            throw new ConflictException(
+                    ErrorCode.TRANSACTION_RECORDED_BY_DEBT_PAYMENT,
+                    "a debt payment recorded this transaction");
+        }
         UUID except = paymentId == null ? new UUID(0L, 0L) : paymentId;
         if (payments.countOtherPaymentsSettledBy(householdId, resolved, except) > 0) {
             throw new ConflictException(
                     ErrorCode.CONFLICT, "this transaction already settles a debt payment");
         }
         return resolved;
+    }
+
+    private boolean recordedBySomeone(UUID householdId, UUID transactionId) {
+        return payments.existsRecordedBy(householdId, transactionId);
     }
 
     /**
@@ -805,7 +949,8 @@ public class DebtPaymentService {
                 payment.plannedExtraId().orElse(null),
                 payment.plannedExtraPart().map(part -> Money.of(part, currency)).orElse(null),
                 payment.version(),
-                fromCard);
+                fromCard,
+                payment.recordedTransaction());
     }
 
     /** The names of the accounts card payments paid from, for the payments they logged. */

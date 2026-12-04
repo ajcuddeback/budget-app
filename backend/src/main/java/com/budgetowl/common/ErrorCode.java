@@ -179,6 +179,33 @@ public enum ErrorCode {
     INCOME_DEPOSIT_LINKED(
             "income-deposit-linked", 409, "This paycheck's deposit is not the paycheck's alone"),
 
+    /**
+     * A debt payment recorded this transaction ("Paid from", with the payment recorded), so it is
+     * that payment's. Deleting the payment deletes it, and a plan item attached to it would go on
+     * counting money nothing records (#88).
+     */
+    TRANSACTION_RECORDED_BY_DEBT_PAYMENT(
+            "transaction-recorded-by-debt-payment",
+            409,
+            "A debt payment recorded this transaction"),
+
+    /**
+     * A goal contribution recorded this transaction (a transfer from "From", or the money a
+     * withdrawal's "Into" put back), so it is that contribution's (#89).
+     */
+    TRANSACTION_RECORDED_BY_GOAL(
+            "transaction-recorded-by-goal", 409, "A goal contribution recorded this transaction"),
+
+    /**
+     * A debt payment's transaction is not the payment's alone — reconciled, matched to a statement
+     * line, or now half of a transfer — so an edit of the payment would rewrite the bank's word.
+     * Delete the payment first (#88).
+     */
+    DEBT_PAYMENT_TRANSACTION_LINKED(
+            "debt-payment-transaction-linked",
+            409,
+            "This debt payment's transaction is not the payment's alone"),
+
     /** Two income sources with the same name, for the reason {@link #BILL_NAME_TAKEN} gives. */
     INCOME_NAME_TAKEN("income-name-taken", 409, "An income source with this name already exists"),
 

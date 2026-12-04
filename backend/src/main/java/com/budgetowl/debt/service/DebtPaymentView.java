@@ -22,7 +22,9 @@ import java.util.UUID;
  * @param fromCardPayment set when a card payment logged this payment (ADR-0058): it is changed only
  *     by undoing that payment, and {@code transferGroupId} names it. Null for every other
  * @param paidFromAccountId which account the household says paid this, or null. A figure the screen
- *     shows as a name; nothing was written to that account
+ *     shows as a name
+ * @param recordedTransaction true when logging this payment also wrote the spending {@code
+ *     transactionId} names (#88): deleting the payment deletes it
  */
 public record DebtPaymentView(
         UUID id,
@@ -40,7 +42,8 @@ public record DebtPaymentView(
         UUID plannedExtraId,
         Money plannedExtraPart,
         long version,
-        FromCard fromCardPayment) {
+        FromCard fromCardPayment,
+        boolean recordedTransaction) {
 
     /** The card payment that logged a payment, and the account it was paid from. */
     public record FromCard(UUID transferGroupId, String fromAccountName) {

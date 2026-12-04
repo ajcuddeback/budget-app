@@ -308,8 +308,10 @@ when tracking began, a currency fixed at creation, and an optional `accountId` t
 of progress.
 
 Progress comes from **contributions**: dated, signed, non-zero plan records the household logs. A
-negative one is a withdrawal. Like a debt payment (ADR-0035), a contribution writes no transaction
-and moves no account balance; a nullable `transactionId` attaches the real movement as evidence.
+negative one is a withdrawal. Like a debt payment (ADR-0035, amended by ADR-0045), a contribution
+writes no transaction and moves no account balance unless the person names an account (a
+contribution's *From*, a withdrawal's *Into*, #89); a nullable `transactionId` attaches the real
+movement as evidence, or links the one the contribution recorded.
 `saved = startingAmount + Σ contributions`, and `remaining` and `reached` follow from it; all three
 are derived and never stored.
 

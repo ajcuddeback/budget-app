@@ -8633,7 +8633,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0005",
         "debtId" : "deb-0001",
@@ -8651,7 +8652,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0006",
         "debtId" : "deb-0001",
@@ -8669,7 +8671,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0007",
         "debtId" : "deb-0001",
@@ -8687,7 +8690,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0008",
         "debtId" : "deb-0001",
@@ -8705,7 +8709,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0009",
         "debtId" : "deb-0001",
@@ -8723,7 +8728,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0010",
         "debtId" : "deb-0001",
@@ -8741,7 +8747,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       } ],
       "page" : 0,
       "size" : 50,
@@ -18665,7 +18672,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0005",
         "debtId" : "deb-0001",
@@ -18683,7 +18691,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0006",
         "debtId" : "deb-0001",
@@ -18701,7 +18710,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0007",
         "debtId" : "deb-0001",
@@ -18719,7 +18729,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0008",
         "debtId" : "deb-0001",
@@ -18737,7 +18748,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0009",
         "debtId" : "deb-0001",
@@ -18755,7 +18767,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0010",
         "debtId" : "deb-0001",
@@ -18773,7 +18786,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       } ],
       "page" : 0,
       "size" : 50,
@@ -20486,7 +20500,8 @@
       "plannedExtraId" : null,
       "plannedExtraPart" : null,
       "version" : 0,
-      "fromCardPayment" : null
+      "fromCardPayment" : null,
+      "recordedTransaction" : false
     },
     "then" : "payment-logged"
   }, {
@@ -28367,7 +28382,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0004",
         "debtId" : "deb-0001",
@@ -28385,7 +28401,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0005",
         "debtId" : "deb-0001",
@@ -28403,7 +28420,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0006",
         "debtId" : "deb-0001",
@@ -28421,7 +28439,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0007",
         "debtId" : "deb-0001",
@@ -28439,7 +28458,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0008",
         "debtId" : "deb-0001",
@@ -28457,7 +28477,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0009",
         "debtId" : "deb-0001",
@@ -28475,7 +28496,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0010",
         "debtId" : "deb-0001",
@@ -28493,7 +28515,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       } ],
       "page" : 0,
       "size" : 50,
@@ -38714,7 +38737,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0004",
         "debtId" : "deb-0001",
@@ -38732,7 +38756,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0005",
         "debtId" : "deb-0001",
@@ -38750,7 +38775,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0006",
         "debtId" : "deb-0001",
@@ -38768,7 +38794,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0007",
         "debtId" : "deb-0001",
@@ -38786,7 +38813,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0008",
         "debtId" : "deb-0001",
@@ -38804,7 +38832,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0009",
         "debtId" : "deb-0001",
@@ -38822,7 +38851,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0010",
         "debtId" : "deb-0001",
@@ -38840,7 +38870,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       } ],
       "page" : 0,
       "size" : 50,
@@ -49258,7 +49289,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0004",
         "debtId" : "deb-0001",
@@ -49276,7 +49308,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0005",
         "debtId" : "deb-0001",
@@ -49294,7 +49327,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0006",
         "debtId" : "deb-0001",
@@ -49312,7 +49346,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0007",
         "debtId" : "deb-0001",
@@ -49330,7 +49365,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0008",
         "debtId" : "deb-0001",
@@ -49348,7 +49384,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0009",
         "debtId" : "deb-0001",
@@ -49366,7 +49403,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0010",
         "debtId" : "deb-0001",
@@ -49384,7 +49422,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       } ],
       "page" : 0,
       "size" : 50,
@@ -51869,7 +51908,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0004",
         "debtId" : "deb-0001",
@@ -51887,7 +51927,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0005",
         "debtId" : "deb-0001",
@@ -51905,7 +51946,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0006",
         "debtId" : "deb-0001",
@@ -51923,7 +51965,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0007",
         "debtId" : "deb-0001",
@@ -51941,7 +51984,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0008",
         "debtId" : "deb-0001",
@@ -51959,7 +52003,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0009",
         "debtId" : "deb-0001",
@@ -51977,7 +52022,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0010",
         "debtId" : "deb-0001",
@@ -51995,7 +52041,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       } ],
       "page" : 0,
       "size" : 50,
@@ -62991,7 +63038,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0004",
         "debtId" : "deb-0001",
@@ -63009,7 +63057,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0005",
         "debtId" : "deb-0001",
@@ -63027,7 +63076,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0006",
         "debtId" : "deb-0001",
@@ -63045,7 +63095,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0007",
         "debtId" : "deb-0001",
@@ -63063,7 +63114,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0008",
         "debtId" : "deb-0001",
@@ -63081,7 +63133,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0009",
         "debtId" : "deb-0001",
@@ -63099,7 +63152,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0010",
         "debtId" : "deb-0001",
@@ -63117,7 +63171,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       } ],
       "page" : 0,
       "size" : 50,
@@ -65358,7 +65413,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       } ],
       "page" : 0,
       "size" : 50,
@@ -72359,7 +72415,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0004",
         "debtId" : "deb-0001",
@@ -72377,7 +72434,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0005",
         "debtId" : "deb-0001",
@@ -72395,7 +72453,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0006",
         "debtId" : "deb-0001",
@@ -72413,7 +72472,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0007",
         "debtId" : "deb-0001",
@@ -72431,7 +72491,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0008",
         "debtId" : "deb-0001",
@@ -72449,7 +72510,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0009",
         "debtId" : "deb-0001",
@@ -72467,7 +72529,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0010",
         "debtId" : "deb-0001",
@@ -72485,7 +72548,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       } ],
       "page" : 0,
       "size" : 50,
@@ -74862,7 +74926,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       } ],
       "page" : 0,
       "size" : 50,
@@ -75708,7 +75773,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0004",
         "debtId" : "deb-0001",
@@ -75726,7 +75792,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0005",
         "debtId" : "deb-0001",
@@ -75744,7 +75811,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0006",
         "debtId" : "deb-0001",
@@ -75762,7 +75830,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0007",
         "debtId" : "deb-0001",
@@ -75780,7 +75849,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0008",
         "debtId" : "deb-0001",
@@ -75798,7 +75868,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0009",
         "debtId" : "deb-0001",
@@ -75816,7 +75887,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0010",
         "debtId" : "deb-0001",
@@ -75834,7 +75906,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       } ],
       "page" : 0,
       "size" : 50,
@@ -78211,7 +78284,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       } ],
       "page" : 0,
       "size" : 50,
@@ -85328,7 +85402,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0004",
         "debtId" : "deb-0001",
@@ -85346,7 +85421,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0005",
         "debtId" : "deb-0001",
@@ -85364,7 +85440,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0006",
         "debtId" : "deb-0001",
@@ -85382,7 +85459,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0007",
         "debtId" : "deb-0001",
@@ -85400,7 +85478,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0008",
         "debtId" : "deb-0001",
@@ -85418,7 +85497,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0009",
         "debtId" : "deb-0001",
@@ -85436,7 +85516,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0010",
         "debtId" : "deb-0001",
@@ -85454,7 +85535,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       } ],
       "page" : 0,
       "size" : 50,
@@ -87831,7 +87913,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       } ],
       "page" : 0,
       "size" : 50,
@@ -95953,7 +96036,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0004",
         "debtId" : "deb-0001",
@@ -95971,7 +96055,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0005",
         "debtId" : "deb-0001",
@@ -95989,7 +96074,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0006",
         "debtId" : "deb-0001",
@@ -96007,7 +96093,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0007",
         "debtId" : "deb-0001",
@@ -96025,7 +96112,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0008",
         "debtId" : "deb-0001",
@@ -96043,7 +96131,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0009",
         "debtId" : "deb-0001",
@@ -96061,7 +96150,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0010",
         "debtId" : "deb-0001",
@@ -96079,7 +96169,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       } ],
       "page" : 0,
       "size" : 50,
@@ -98504,7 +98595,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       } ],
       "page" : 0,
       "size" : 50,
@@ -106536,7 +106628,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0004",
         "debtId" : "deb-0001",
@@ -106554,7 +106647,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0005",
         "debtId" : "deb-0001",
@@ -106572,7 +106666,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0006",
         "debtId" : "deb-0001",
@@ -106590,7 +106685,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0007",
         "debtId" : "deb-0001",
@@ -106608,7 +106704,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0008",
         "debtId" : "deb-0001",
@@ -106626,7 +106723,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0009",
         "debtId" : "deb-0001",
@@ -106644,7 +106742,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0010",
         "debtId" : "deb-0001",
@@ -106662,7 +106761,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       } ],
       "page" : 0,
       "size" : 50,
@@ -109039,7 +109139,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       } ],
       "page" : 0,
       "size" : 50,
@@ -117072,7 +117173,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0004",
         "debtId" : "deb-0001",
@@ -117090,7 +117192,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0005",
         "debtId" : "deb-0001",
@@ -117108,7 +117211,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0006",
         "debtId" : "deb-0001",
@@ -117126,7 +117230,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0007",
         "debtId" : "deb-0001",
@@ -117144,7 +117249,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0008",
         "debtId" : "deb-0001",
@@ -117162,7 +117268,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0009",
         "debtId" : "deb-0001",
@@ -117180,7 +117287,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0010",
         "debtId" : "deb-0001",
@@ -117198,7 +117306,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       } ],
       "page" : 0,
       "size" : 50,
@@ -119575,7 +119684,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       } ],
       "page" : 0,
       "size" : 50,
@@ -127623,7 +127733,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0004",
         "debtId" : "deb-0001",
@@ -127641,7 +127752,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0005",
         "debtId" : "deb-0001",
@@ -127659,7 +127771,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0006",
         "debtId" : "deb-0001",
@@ -127677,7 +127790,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0007",
         "debtId" : "deb-0001",
@@ -127695,7 +127809,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0008",
         "debtId" : "deb-0001",
@@ -127713,7 +127828,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0009",
         "debtId" : "deb-0001",
@@ -127731,7 +127847,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0010",
         "debtId" : "deb-0001",
@@ -127749,7 +127866,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       } ],
       "page" : 0,
       "size" : 50,
@@ -129990,7 +130108,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       } ],
       "page" : 0,
       "size" : 50,
@@ -136778,7 +136897,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0004",
         "debtId" : "deb-0001",
@@ -136796,7 +136916,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0005",
         "debtId" : "deb-0001",
@@ -136814,7 +136935,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0006",
         "debtId" : "deb-0001",
@@ -136832,7 +136954,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0007",
         "debtId" : "deb-0001",
@@ -136850,7 +136973,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0008",
         "debtId" : "deb-0001",
@@ -136868,7 +136992,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0009",
         "debtId" : "deb-0001",
@@ -136886,7 +137011,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0010",
         "debtId" : "deb-0001",
@@ -136904,7 +137030,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       } ],
       "page" : 0,
       "size" : 50,
@@ -138917,7 +139044,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       } ],
       "page" : 0,
       "size" : 50,
@@ -148701,7 +148829,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0004",
         "debtId" : "deb-0001",
@@ -148719,7 +148848,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0005",
         "debtId" : "deb-0001",
@@ -148737,7 +148867,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0006",
         "debtId" : "deb-0001",
@@ -148755,7 +148886,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0007",
         "debtId" : "deb-0001",
@@ -148773,7 +148905,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0008",
         "debtId" : "deb-0001",
@@ -148791,7 +148924,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0009",
         "debtId" : "deb-0001",
@@ -148809,7 +148943,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0010",
         "debtId" : "deb-0001",
@@ -148827,7 +148962,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       } ],
       "page" : 0,
       "size" : 50,
@@ -151520,7 +151656,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       } ],
       "page" : 0,
       "size" : 50,
@@ -152394,7 +152531,8 @@
       "plannedExtraId" : null,
       "plannedExtraPart" : null,
       "version" : 0,
-      "fromCardPayment" : null
+      "fromCardPayment" : null,
+      "recordedTransaction" : false
     },
     "then" : "paid-off"
   }, {
@@ -159875,7 +160013,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0004",
         "debtId" : "deb-0001",
@@ -159893,7 +160032,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0005",
         "debtId" : "deb-0001",
@@ -159911,7 +160051,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0006",
         "debtId" : "deb-0001",
@@ -159929,7 +160070,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0007",
         "debtId" : "deb-0001",
@@ -159947,7 +160089,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0008",
         "debtId" : "deb-0001",
@@ -159965,7 +160108,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0009",
         "debtId" : "deb-0001",
@@ -159983,7 +160127,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0010",
         "debtId" : "deb-0001",
@@ -160001,7 +160146,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       } ],
       "page" : 0,
       "size" : 50,
@@ -161887,7 +162033,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0014",
         "debtId" : "deb-0004",
@@ -161905,7 +162052,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       } ],
       "page" : 0,
       "size" : 50,
@@ -170221,7 +170369,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0004",
         "debtId" : "deb-0001",
@@ -170239,7 +170388,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0005",
         "debtId" : "deb-0001",
@@ -170257,7 +170407,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0006",
         "debtId" : "deb-0001",
@@ -170275,7 +170426,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0007",
         "debtId" : "deb-0001",
@@ -170293,7 +170445,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0008",
         "debtId" : "deb-0001",
@@ -170311,7 +170464,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0009",
         "debtId" : "deb-0001",
@@ -170329,7 +170483,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0010",
         "debtId" : "deb-0001",
@@ -170347,7 +170502,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       } ],
       "page" : 0,
       "size" : 50,
@@ -172162,7 +172318,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       }, {
         "id" : "gen-0014",
         "debtId" : "deb-0004",
@@ -172180,7 +172337,8 @@
         "plannedExtraId" : null,
         "plannedExtraPart" : null,
         "version" : 0,
-        "fromCardPayment" : null
+        "fromCardPayment" : null,
+        "recordedTransaction" : false
       } ],
       "page" : 0,
       "size" : 50,

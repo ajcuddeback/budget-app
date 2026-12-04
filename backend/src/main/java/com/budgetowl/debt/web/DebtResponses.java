@@ -421,6 +421,9 @@ public final class DebtResponses {
     /**
      * One payment, with the split as it was recorded and how the row got here.
      *
+     * @param recordedTransaction true when this payment also wrote the spending {@code
+     *     transactionId} names (#88); deleting the payment deletes it. Additive: absent for a
+     *     client before it means false
      * @param fromCardPayment {@code {transferGroupId, fromAccountName}} when a card payment logged
      *     it (ADR-0058): it is changed only by undoing that payment, and {@code PATCH} and {@code
      *     DELETE} are {@code 409 debt-payment-from-card}. Null for every other payment
@@ -442,7 +445,8 @@ public final class DebtResponses {
             UUID plannedExtraId,
             BigDecimal plannedExtraPart,
             long version,
-            DebtPaymentView.FromCard fromCardPayment) {
+            DebtPaymentView.FromCard fromCardPayment,
+            boolean recordedTransaction) {
 
         static PaymentResponse of(DebtPaymentView payment) {
             return new PaymentResponse(
@@ -462,7 +466,8 @@ public final class DebtResponses {
                     payment.plannedExtraId(),
                     plainAmount(payment.plannedExtraPart()),
                     payment.version(),
-                    payment.fromCardPayment());
+                    payment.fromCardPayment(),
+                    payment.recordedTransaction());
         }
 
         /** Redacted: a payment history is a behavioural record. */
