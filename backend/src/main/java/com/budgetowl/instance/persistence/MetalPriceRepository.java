@@ -20,6 +20,9 @@ public interface MetalPriceRepository extends Repository<MetalPrice, MetalPrice.
     /** The most recent stored price for one metal. */
     Optional<MetalPrice> findFirstByKeyMetalOrderByKeyDayDesc(Metal metal);
 
+    /** The daily row that holds the reading taken at exactly this moment, if one does. */
+    Optional<MetalPrice> findByKeyMetalAndTakenAt(Metal metal, Instant takenAt);
+
     /** Every daily row whose price was taken at or after {@code from}, oldest first. */
     List<MetalPrice> findByTakenAtGreaterThanEqualOrderByTakenAtAsc(Instant from);
 

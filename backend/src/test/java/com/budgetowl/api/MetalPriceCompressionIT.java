@@ -24,6 +24,9 @@ class MetalPriceCompressionIT extends ApiTestBase {
     private static final LocalDate TODAY = LocalDate.of(2026, 12, 4);
 
     @Autowired private MetalPriceCompression compression;
+    @Autowired private com.budgetowl.instance.persistence.MetalPriceRepository prices;
+    @Autowired private com.budgetowl.instance.persistence.MetalPriceReadingRepository readingRepo;
+    @Autowired private org.springframework.transaction.PlatformTransactionManager transactions;
 
     private void reading(String metal, String at, String price) {
         jdbc.update(
@@ -177,5 +180,26 @@ class MetalPriceCompressionIT extends ApiTestBase {
         reading("GOLD", Instant.now().atOffset(ZoneOffset.UTC).minusYears(2).toString(), "1.00");
 
         assertThat(compression.compress()).isEqualTo(1);
+    }
+
+    @Test
+    void after_a_time_zone_change_a_reading_stays_on_the_day_of_the_row_that_holds_it() {
+        // Filed under UTC: the 23:30Z reading is the 30th's last, and its row says the 30th.
+        reading("GOLD", "2025-11-30T01:00:00Z", "2000.00");
+        reading("GOLD", "2025-11-30T23:30:00Z", "2020.00");
+        dailyRow("GOLD", "2025-11-30", "2025-11-30T23:30:00Z", "2020.00");
+        // The instance is now in Auckland (UTC+13), where 23:30Z is already 1 December.
+        java.time.Clock auckland = java.time.Clock.system(java.time.ZoneId.of("Pacific/Auckland"));
+        MetalPriceCompression elsewhere =
+                new MetalPriceCompression(prices, readingRepo, transactions, auckland);
+
+        elsewhere.compress(TODAY);
+        int again = elsewhere.compress(TODAY);
+
+        assertThat(again).isZero();
+        assertThat(readings()).isZero();
+        assertThat(dailyRows())
+                .extracting(row -> row.get("price_day") + "=" + row.get("price"))
+                .containsExactly("2025-11-30=2020.0000");
     }
 }

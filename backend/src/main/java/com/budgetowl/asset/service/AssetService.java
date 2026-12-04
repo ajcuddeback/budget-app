@@ -241,7 +241,19 @@ public class AssetService {
     @Transactional
     public AssetView update(UUID actorId, UUID assetId, AssetChanges changes) {
         Household household = memberships.requireWriteAccess(actorId).household();
-        Asset asset = require(assetId, household.id());
+        // A metal fact can write entries, so it takes the same row lock as the entry routes (#80):
+        // an edit and an entry racing cannot both check the rule against a quantity the other is
+        // changing.
+        boolean metalFact =
+                changes.metal() != null
+                        || changes.quantity() != null
+                        || changes.unit() != null
+                        || changes.purity() != null;
+        Asset asset =
+                metalFact
+                        ? assets.findByIdAndHouseholdIdForUpdate(assetId, household.id())
+                                .orElseThrow(() -> new NotFoundException("no such asset"))
+                        : require(assetId, household.id());
         if (asset.version() != changes.version()) {
             throw new ConflictException(
                     ErrorCode.STALE_VERSION, "the asset changed since it was read");

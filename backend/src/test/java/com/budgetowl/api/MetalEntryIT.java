@@ -98,16 +98,42 @@ class MetalEntryIT extends ApiTestBase {
                 .isEqualTo(401);
     }
 
-    @ParameterizedTest(name = "{0}")
-    @MethodSource("everyWrite")
-    void a_viewer_may_write_nothing_whether_or_not_the_ids_exist(Endpoint endpoint) {
+    enum Transport {
+        COOKIE,
+        BEARER
+    }
+
+    static java.util.stream.Stream<org.junit.jupiter.params.provider.Arguments> writesOnBoth() {
+        return everyWrite().stream()
+                .flatMap(
+                        endpoint ->
+                                java.util.Arrays.stream(Transport.values())
+                                        .map(
+                                                transport ->
+                                                        org.junit.jupiter.params.provider.Arguments
+                                                                .of(endpoint, transport)));
+    }
+
+    private ApiClient caller(Household household, Transport transport, boolean viewer) {
+        if (transport == Transport.COOKIE) {
+            return viewer ? household.viewer() : household.owner();
+        }
+        return viewer
+                ? mobile(VIEWER_EMAIL, VIEWER_SECRET, "Alan's phone")
+                : mobile(OWNER_EMAIL, OWNER_SECRET, "Ada's phone");
+    }
+
+    @ParameterizedTest(name = "{0} over {1}")
+    @MethodSource("writesOnBoth")
+    void a_viewer_may_write_nothing_whether_or_not_the_ids_exist(
+            Endpoint endpoint, Transport transport) {
         Household household = seedHousehold();
         UUID gold = create(household.owner(), GOLD);
         UUID entry = onlyEntry(household.owner(), gold);
+        ApiClient viewer = caller(household, transport, true);
 
-        ApiResponse real = endpoint.callWith(household.viewer(), gold, entry);
-        ApiResponse unknown =
-                endpoint.callWith(household.viewer(), UUID.randomUUID(), UUID.randomUUID());
+        ApiResponse real = endpoint.callWith(viewer, gold, entry);
+        ApiResponse unknown = endpoint.callWith(viewer, UUID.randomUUID(), UUID.randomUUID());
 
         assertThat(real.status()).isEqualTo(403);
         assertThat(real.stringField("code")).isEqualTo("read-only-role");
@@ -214,10 +240,13 @@ class MetalEntryIT extends ApiTestBase {
 
     // ------------------------------------------------------------------- another household's data
 
-    @Test
-    void another_households_holding_and_entries_are_indistinguishable_from_nothing() {
+    @ParameterizedTest(name = "over {0}")
+    @org.junit.jupiter.params.provider.EnumSource(Transport.class)
+    void another_households_holding_and_entries_are_indistinguishable_from_nothing(
+            Transport transport) {
         Household household = seedHousehold();
-        UUID mine = create(household.owner(), GOLD);
+        ApiClient owner = caller(household, transport, false);
+        UUID mine = create(owner, GOLD);
         UUID theirs = seedTheirGold();
         UUID theirEntry =
                 jdbc.queryForObject(
@@ -227,7 +256,7 @@ class MetalEntryIT extends ApiTestBase {
             if (!endpoint.path().contains("{id}")) {
                 continue;
             }
-            ApiResponse response = endpoint.callWith(household.owner(), theirs, theirEntry);
+            ApiResponse response = endpoint.callWith(owner, theirs, theirEntry);
             assertThat(response.status()).as("%s", endpoint).isEqualTo(404);
             assertThat(response.stringField("code")).isEqualTo("not-found");
         }
@@ -238,8 +267,7 @@ class MetalEntryIT extends ApiTestBase {
                                 .delete("/api/assets/" + mine + "/metal-entries/" + theirEntry)
                                 .status())
                 .isEqualTo(404);
-        ApiClient phone = mobile(OWNER_EMAIL, OWNER_SECRET, "Ada's phone");
-        assertThat(phone.post("/api/assets/" + theirs + "/metal-entries", bought("1")).status())
+        assertThat(owner.post("/api/assets/" + theirs + "/metal-entries", bought("1")).status())
                 .isEqualTo(404);
         assertThat(
                         jdbc.queryForObject(

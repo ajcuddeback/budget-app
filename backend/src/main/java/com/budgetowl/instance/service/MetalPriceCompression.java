@@ -10,7 +10,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.Period;
 import java.time.ZoneId;
-import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -85,6 +85,8 @@ public class MetalPriceCompression {
         return removed;
     }
 
+    private record Filing(Metal metal, LocalDate day) {}
+
     private int settleOldestDay(Instant cutoff, ZoneId zone) {
         Optional<MetalPriceReading> oldest =
                 readings.findFirstByKeyTakenAtLessThanOrderByKeyTakenAtAsc(cutoff);
@@ -96,15 +98,24 @@ public class MetalPriceCompression {
         Instant to = day.plusDays(1).atStartOfDay(zone).toInstant();
         List<MetalPriceReading> window = readings.findBetween(from, to);
 
-        Map<Metal, MetalPriceReading> last = new EnumMap<>(Metal.class);
+        // A reading is filed on the day of the daily row that already holds it, if one does: the
+        // instance's time zone may have been changed since, and that row's day was read in the
+        // zone of its time. Any other reading is filed on its day in the current zone.
+        Map<Filing, MetalPriceReading> last = new HashMap<>();
         for (MetalPriceReading reading : window) {
+            Filing filing =
+                    new Filing(
+                            reading.metal(),
+                            prices.findByKeyMetalAndTakenAt(reading.metal(), reading.takenAt())
+                                    .map(MetalPrice::day)
+                                    .orElseGet(() -> LocalDate.ofInstant(reading.takenAt(), zone)));
             last.merge(
-                    reading.metal(),
+                    filing,
                     reading,
                     (kept, next) -> next.takenAt().isAfter(kept.takenAt()) ? next : kept);
         }
-        for (MetalPriceReading reading : last.values()) {
-            keepAsTheDaysPrice(reading, day);
+        for (Map.Entry<Filing, MetalPriceReading> filed : last.entrySet()) {
+            keepAsTheDaysPrice(filed.getValue(), filed.getKey().day());
         }
         return readings.deleteBetween(from, to);
     }
