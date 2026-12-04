@@ -708,9 +708,11 @@ describe('ImportPage', () => {
     await previewOfx(root);
     buttonNamed(root, /Import 2 transactions/).click();
     await stable();
-    expect(root.querySelector('[data-testid="done-adopted"]')?.textContent).toContain('2 matched');
+    expect(root.querySelector('[data-testid="done-adopted"]')?.textContent).toContain(
+      "Matched to rows you'd recorded: 2",
+    );
     expect(root.querySelector('[data-testid="done-cards"]')?.textContent).toContain(
-      '1 card payments recorded',
+      'Card payments recorded: 1',
     );
   });
 

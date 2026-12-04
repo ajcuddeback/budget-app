@@ -1362,6 +1362,150 @@
     "viewport": "1280x720"
   },
   {
+    "name": "import-card-payments--attention-section",
+    "file": "userguide/images/import-card-payments--attention-section.png",
+    "guide": "import-card-payments",
+    "caption": "The Needs a look section, with its Same one? group.",
+    "capturedAt": "2026-12-04",
+    "commit": "f1ba813",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "import-card-payments--card-choose",
+    "file": "userguide/images/import-card-payments--card-choose.png",
+    "guide": "import-card-payments",
+    "caption": "A card payment with no card chosen.",
+    "capturedAt": "2026-12-04",
+    "commit": "f1ba813",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "import-card-payments--card-split",
+    "file": "userguide/images/import-card-payments--card-split.png",
+    "guide": "import-card-payments",
+    "caption": "Split across cards, with an amount short.",
+    "capturedAt": "2026-12-04",
+    "commit": "f1ba813",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "import-card-payments--card-split-done",
+    "file": "userguide/images/import-card-payments--card-split-done.png",
+    "guide": "import-card-payments",
+    "caption": "Split across cards, adding up.",
+    "capturedAt": "2026-12-04",
+    "commit": "f1ba813",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "import-card-payments--card-suggested",
+    "file": "userguide/images/import-card-payments--card-suggested.png",
+    "guide": "import-card-payments",
+    "caption": "A card payment with the Travel Card chosen already.",
+    "capturedAt": "2026-12-04",
+    "commit": "f1ba813",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "import-card-payments--cards-section",
+    "file": "userguide/images/import-card-payments--cards-section.png",
+    "guide": "import-card-payments",
+    "caption": "The Card payments section, with its note about answering.",
+    "capturedAt": "2026-12-04",
+    "commit": "f1ba813",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "import-card-payments--confirm",
+    "file": "userguide/images/import-card-payments--confirm.png",
+    "guide": "import-card-payments",
+    "caption": "The import button at the bottom of the preview.",
+    "capturedAt": "2026-12-04",
+    "commit": "f1ba813",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "import-card-payments--no-same-one",
+    "file": "userguide/images/import-card-payments--no-same-one.png",
+    "guide": "import-card-payments",
+    "caption": "A likely match with only New one and Skip.",
+    "capturedAt": "2026-12-04",
+    "commit": "f1ba813",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "import-card-payments--pair-bank",
+    "file": "userguide/images/import-card-payments--pair-bank.png",
+    "guide": "import-card-payments",
+    "caption": "A card payment that is already on the card.",
+    "capturedAt": "2026-12-04",
+    "commit": "f1ba813",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "import-card-payments--rules",
+    "file": "userguide/images/import-card-payments--rules.png",
+    "guide": "import-card-payments",
+    "caption": "The Import rules section of a card.",
+    "capturedAt": "2026-12-04",
+    "commit": "f1ba813",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "import-card-payments--rules-empty",
+    "file": "userguide/images/import-card-payments--rules-empty.png",
+    "guide": "import-card-payments",
+    "caption": "No rules left.",
+    "capturedAt": "2026-12-04",
+    "commit": "f1ba813",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "import-card-payments--rules-removed",
+    "file": "userguide/images/import-card-payments--rules-removed.png",
+    "guide": "import-card-payments",
+    "caption": "One rule left after removing one.",
+    "capturedAt": "2026-12-04",
+    "commit": "f1ba813",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "import-card-payments--same-one",
+    "file": "userguide/images/import-card-payments--same-one.png",
+    "guide": "import-card-payments",
+    "caption": "The question for a likely match, with Same one, New one and Skip.",
+    "capturedAt": "2026-12-04",
+    "commit": "f1ba813",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "import-card-payments--same-one-chosen",
+    "file": "userguide/images/import-card-payments--same-one-chosen.png",
+    "guide": "import-card-payments",
+    "caption": "Same one chosen, with the note under it.",
+    "capturedAt": "2026-12-04",
+    "commit": "f1ba813",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "import-card-payments--same-payment",
+    "file": "userguide/images/import-card-payments--same-payment.png",
+    "guide": "import-card-payments",
+    "caption": "The card statement asks Same payment.",
+    "capturedAt": "2026-12-04",
+    "commit": "f1ba813",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "import-card-payments--undo-blocked",
+    "file": "userguide/images/import-card-payments--undo-blocked.png",
+    "guide": "import-card-payments",
+    "caption": "The message when an import cannot be undone.",
+    "capturedAt": "2026-12-04",
+    "commit": "f1ba813",
+    "viewport": "1280x720"
+  },
+  {
     "name": "invite-someone--household",
     "file": "userguide/images/invite-someone--household.png",
     "guide": "invite-someone",

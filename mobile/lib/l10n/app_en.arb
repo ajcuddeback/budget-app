@@ -9929,7 +9929,7 @@
       }
     }
   },
-  "import_doneAdopted": "{count} matched rows you'd already recorded.",
+  "import_doneAdopted": "Matched to rows you'd recorded: {count}.",
   "@import_doneAdopted": {
     "description": "Web en.json \"import.doneAdopted\".",
     "placeholders": {
@@ -9938,7 +9938,7 @@
       }
     }
   },
-  "import_doneCardPayments": "{count} card payments recorded.",
+  "import_doneCardPayments": "Card payments recorded: {count}.",
   "@import_doneCardPayments": {
     "description": "Web en.json \"import.doneCardPayments\".",
     "placeholders": {

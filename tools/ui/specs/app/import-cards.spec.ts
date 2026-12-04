@@ -98,8 +98,10 @@ for (const theme of ['light', 'dark'] as const) {
         });
       });
       await confirm.click();
-      await expect(page.getByTestId('done-adopted')).toContainText('1 matched');
-      await expect(page.getByTestId('done-cards')).toContainText('2 card payments recorded');
+      await expect(page.getByTestId('done-adopted')).toContainText(
+        "Matched to rows you'd recorded: 1",
+      );
+      await expect(page.getByTestId('done-cards')).toContainText('Card payments recorded: 2');
 
       expect(sent).toMatchObject({
         answers: [

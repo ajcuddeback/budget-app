@@ -442,8 +442,8 @@ void main() {
 
       await tapText(tester, confirm3);
 
-      expect(find.textContaining("1 matched rows you'd already recorded."), findsOneWidget);
-      expect(find.textContaining('2 card payments recorded.'), findsOneWidget);
+      expect(find.textContaining("Matched to rows you'd recorded: 1."), findsOneWidget);
+      expect(find.textContaining('Card payments recorded: 2.'), findsOneWidget);
     });
 
     testWidgets('a batch from an older server has neither count', (tester) async {
@@ -452,7 +452,7 @@ void main() {
       await tapText(tester, confirm3);
 
       expect(find.textContaining('matched rows'), findsNothing);
-      expect(find.textContaining('card payments recorded'), findsNothing);
+      expect(find.textContaining('Card payments recorded'), findsNothing);
     });
 
     testWidgets('an undo the server blocks says why, and the import stays', (tester) async {

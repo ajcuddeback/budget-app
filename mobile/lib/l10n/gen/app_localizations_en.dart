@@ -6511,12 +6511,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String import_doneAdopted(String count) {
-    return '$count matched rows you\'d already recorded.';
+    return 'Matched to rows you\'d recorded: $count.';
   }
 
   @override
   String import_doneCardPayments(String count) {
-    return '$count card payments recorded.';
+    return 'Card payments recorded: $count.';
   }
 
   @override

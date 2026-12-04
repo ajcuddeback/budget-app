@@ -10679,13 +10679,13 @@ abstract class AppLocalizations {
   /// Web en.json "import.doneAdopted".
   ///
   /// In en, this message translates to:
-  /// **'{count} matched rows you\'d already recorded.'**
+  /// **'Matched to rows you\'d recorded: {count}.'**
   String import_doneAdopted(String count);
 
   /// Web en.json "import.doneCardPayments".
   ///
   /// In en, this message translates to:
-  /// **'{count} card payments recorded.'**
+  /// **'Card payments recorded: {count}.'**
   String import_doneCardPayments(String count);
 
   /// Web en.json "import.doneDetail".
