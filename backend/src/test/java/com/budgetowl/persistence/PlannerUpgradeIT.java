@@ -39,8 +39,8 @@ import tools.jackson.databind.json.JsonMapper;
  *
  * <p>The database is migrated to {@code V46} and given the demo household as an instance from
  * before the planner held it (a Visa, a car loan and a student loan, logged payments, a plan with
- * an extra and two snapshots), taken through {@code V52} by Flyway, and {@code V53} to {@code V55} are applied by
- * the application's own start-up on a clock fixed in the middle of August 2026.
+ * an extra and two snapshots), taken through {@code V52} by Flyway, and {@code V53} to {@code V55}
+ * are applied by the application's own start-up on a clock fixed in the middle of August 2026.
  *
  * <p>{@link #EXPECTED} is the budget <b>recorded from the release before the planner</b> on exactly
  * this data ({@code PlannedExtrasUpgradeIT} pins the same lines). Nothing here is computed by the
