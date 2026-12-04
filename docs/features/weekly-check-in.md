@@ -1034,6 +1034,18 @@ that reads the week.
 - **A busy household's draft is refused more often.** Every import or ledger edit to the window
   changes the `basis`. That is the price of decision 9, and it is a re-read and a tap.
 
+## As built (phone, #88/#89)
+
+- On the last step, once a **debt** or a **goal** is chosen, an optional **From** picker appears under the
+  choices (open accounts in the surplus's currency; *Choose an account* is the empty choice). It is
+  **preselected when exactly one open account matches**, so choosing the debt sends that account at once;
+  otherwise the first answer carries none and choosing one **replaces the answer** (at its version) with
+  `accountId`. Choosing *Choose an account* again sends the answer without it.
+- **A goal kept in no account hides the picker** (the server would refuse it, `400
+  goal-not-kept-in-an-account`). The goal's account comes from the goals list; while that is unread the phone
+  offers nothing rather than guessing. A roll-over never carries an account. A `VIEWER` sees no picker.
+- The answer's `accountId` is read back; an older server omits it and the phone behaves as before.
+
 ## Edge cases
 
 - **The first check-in ever.** There is no target, so there is no surplus line and nothing to

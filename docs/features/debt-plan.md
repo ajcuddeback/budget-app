@@ -1811,6 +1811,23 @@ item links to it. Bills, envelopes and paychecks did this first; manual debt pay
   `TransactionService.recordSpendingLocked` / `amendRecordedConservatively` / `deleteRecorded`,
   which join the caller's transaction.
 
+**As built (phone, #88)**
+
+- *Log a payment* and *Pay extra* (one sheet) show a **Take it out of {account}** box under *Paid from*,
+  ticked by default and **only once an account is chosen**. Ticked, the body carries
+  `recordTransaction: true`; unticked, or with no account, the key is absent and the body is exactly what an
+  older phone sent. The phone has no *link an existing transaction* control, so the box is never hidden for
+  that reason; the server's own refusal (`400 needs-paid-from`, `409 transaction-recorded-by-debt-payment`,
+  `409 debt-payment-transaction-linked`) is shown through the ordinary error mapping.
+- The history says **Taken out of {account}** instead of *Paid from {account}* when the payment's
+  `recordedTransaction` is true (absent from an older server, read as false).
+- The weekly check-in's surplus to a debt takes the same optional account: see `weekly-check-in.md`,
+  "As built (phone, #88/#89)".
+- Needs the server upgraded first; a phone on an older server never sees the key and behaves as before.
+- Known drift to settle with the web: the *Paid from* hint (`debt.payment.paidFromHint`) still says no
+  transaction is created. With the box ticked that is no longer true; its wording is the web's to change, and
+  the phone follows the shared string.
+
 A `VIEWER` sees the plan, both strategies, the table, every balance, every term, the chart and the
 full payment history, and **no write control anywhere** — no strategy tab that saves, no
 *Use avalanche*, no *Log a payment*, no *Confirm*.

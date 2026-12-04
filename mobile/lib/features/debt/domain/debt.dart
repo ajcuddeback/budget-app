@@ -746,6 +746,7 @@ final class DebtPayment {
     this.plannedExtraId,
     this.plannedExtraPart,
     this.fromCardPayment,
+    this.recordedTransaction = false,
   });
 
   factory DebtPayment.fromJson(JsonMap json) => DebtPayment(
@@ -758,6 +759,8 @@ final class DebtPayment {
     balanceAfter: json.amount('balanceAfter'),
     provenance: json.string('provenance'),
     paidFromAccountId: json.stringOrNull('paidFromAccountId'),
+    // Absent from a server a release behind (#88): nothing was recorded then.
+    recordedTransaction: json.booleanOr('recordedTransaction', fallback: false),
     note: json.stringOrNull('note'),
     plannedExtraId: json.stringOrNull('plannedExtraId'),
     plannedExtraPart: json.amountOrNull('plannedExtraPart'),
@@ -787,6 +790,10 @@ final class DebtPayment {
 
   /// Where the money left — **not** where the debt is held. Nothing is written to it.
   final String? paidFromAccountId;
+
+  /// This payment also wrote the money-out transaction in [paidFromAccountId] (#88): deleting it
+  /// takes the transaction with it.
+  final bool recordedTransaction;
   final String? note;
 
   Money money(String wire) => Money.fromWire(wire, currency);

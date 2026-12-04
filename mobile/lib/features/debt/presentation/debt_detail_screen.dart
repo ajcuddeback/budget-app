@@ -1496,7 +1496,13 @@ class _HistoryCard extends StatelessWidget {
                           style: muted,
                         ),
                         if (p.paidFromAccountId != null && names[p.paidFromAccountId] != null)
-                          Text(l.debt_history_paidFrom(names[p.paidFromAccountId]!), style: muted),
+                          // A payment that also wrote its transaction says the stronger thing (#88).
+                          Text(
+                            p.recordedTransaction
+                                ? l.debt_payment_takenFrom(names[p.paidFromAccountId]!)
+                                : l.debt_history_paidFrom(names[p.paidFromAccountId]!),
+                            style: muted,
+                          ),
                         if (linkedPaymentSaid(p, f) case final said?)
                           Sentence(context.said(said), style: muted),
                         if (p.note != null) Text(p.note!, style: muted),

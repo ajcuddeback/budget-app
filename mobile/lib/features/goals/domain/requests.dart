@@ -111,6 +111,7 @@ Map<String, Object?> contributionBody({
   required ContributionDirection direction,
   String note = '',
   String fromAccountId = '',
+  String intoAccountId = '',
 }) => {
   'amount': direction == ContributionDirection.out ? '-${amount.trim()}' : amount.trim(),
   'date': date.iso,
@@ -118,6 +119,9 @@ Map<String, Object?> contributionBody({
   // "From": setting aside only; the transfer into the goal's account is recorded with it.
   if (direction == ContributionDirection.into && fromAccountId.isNotEmpty)
     'fromAccountId': fromAccountId,
+  // "Into": a withdrawal only (the server refuses it on a deposit).
+  if (direction == ContributionDirection.out && intoAccountId.isNotEmpty)
+    'intoAccountId': intoAccountId,
 };
 
 /// `PUT /api/goals/{id}/contribution-plan/{fromPeriod}`: from that month on, this amount. Uses the

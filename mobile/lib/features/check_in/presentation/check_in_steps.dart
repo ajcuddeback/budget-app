@@ -2,6 +2,7 @@ import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/core/money/money.dart';
 import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
+import 'package:budget_owl/features/accounts/data/accounts.dart';
 import 'package:budget_owl/features/check_in/domain/check_in.dart';
 import 'package:budget_owl/features/check_in/domain/requests.dart';
 import 'package:budget_owl/features/check_in/presentation/check_in_text.dart';
@@ -35,6 +36,13 @@ abstract interface class CheckInActions {
   void receive(IncomeLine line);
 
   void allocate(Choice choice);
+
+  /// Saves the same allocation with [accountId] as the account it comes out of; `''` is none.
+  void allocateFrom(Choice choice, String accountId);
+
+  /// The accounts the surplus may come out of for [choice]: empty for a roll-over, for a goal kept
+  /// in no account, and while the accounts or goals are unread. The server still decides.
+  List<Account> surplusAccounts(Choice choice);
 
   /// Whether **Pay it now** and **Not yet** are offered: a role that may write, online, and
   /// nothing else being saved. Not tied to the draft: paying a card is not an answer (#66).
@@ -436,7 +444,12 @@ class StepSection extends StatelessWidget {
                     subtitle: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        for (final effect in words.choiceEffect(choice, figures)) Text(effect),
+                        for (final effect in words.choiceEffect(
+                          choice,
+                          figures,
+                          account: _sourceName(allocation, choice),
+                        ))
+                          Text(effect),
                       ],
                     ),
                   ),
@@ -444,6 +457,7 @@ class StepSection extends StatelessWidget {
             ],
           ),
         ),
+        ?_from(context, _allocated(allocation, step.choices ?? const [])),
       ],
       if (figure != null && perDay != null)
         // Replaced from the server's answer after each save, never worked out here; announced
@@ -492,6 +506,42 @@ class StepSection extends StatelessWidget {
         ),
       ],
     ];
+  }
+
+  /// The name of the account the saved answer takes the surplus from, when it is this [choice]'s.
+  String? _sourceName(Item? allocation, Choice choice) {
+    final answer = allocation?.answer;
+    final id = answer?.accountId;
+    if (id == null || _allocated(allocation, [choice]) == null) return null;
+    for (final account in actions.surplusAccounts(choice)) {
+      if (account.id == id) return account.name;
+    }
+    return null;
+  }
+
+  /// "From": the optional account the surplus comes out of, under the choice made (#88, #89).
+  Widget? _from(BuildContext context, Choice? chosen) {
+    if (chosen == null || !actions.editable) return null;
+    final accounts = actions.surplusAccounts(chosen);
+    if (accounts.isEmpty) return null;
+    final l = context.l10n;
+    final saved = step.allocation?.answer?.accountId;
+    final value = accounts.any((a) => a.id == saved) ? saved! : '';
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),
+      child: DropdownButtonFormField<String>(
+        key: ValueKey('surplus-from-$value'),
+        initialValue: value,
+        isExpanded: true,
+        decoration: InputDecoration(labelText: l.checkIn_surplus_from),
+        items: [
+          DropdownMenuItem(value: '', child: Text(l.checkIn_surplus_fromNone)),
+          for (final account in accounts)
+            DropdownMenuItem(value: account.id, child: Text(account.label)),
+        ],
+        onChanged: actions.enabled ? (id) => actions.allocateFrom(chosen, id ?? '') : null,
+      ),
+    );
   }
 
   Choice? _allocated(Item? allocation, List<Choice> choices) {

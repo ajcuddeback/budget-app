@@ -72,6 +72,9 @@ class _LogPaymentSheetState extends ConsumerState<LogPaymentSheet> {
   final _part = TextEditingController();
   late CalendarDate _paidDate = CalendarDate.of(ref.read(clockProvider)());
   String? _paidFrom;
+
+  /// "Take it out of {account}": ticked by default whenever an account is chosen (#88).
+  bool _takeOut = true;
   Timer? _settle;
 
   /// The household typed or tapped an amount: Pay extra stops pre-filling it.
@@ -248,6 +251,7 @@ class _LogPaymentSheetState extends ConsumerState<LogPaymentSheet> {
               paidDate: _paidDate,
               amount: _amount.text,
               paidFromAccountId: _paidFrom,
+              recordTransaction: _paidFrom != null && _takeOut,
               note: _note.text,
               plannedExtraId: link ? offered.id : null,
               plannedExtraPart: link ? _part.text : '',
@@ -417,6 +421,15 @@ class _LogPaymentSheetState extends ConsumerState<LogPaymentSheet> {
           ],
           onChanged: (id) => setState(() => _paidFrom = id),
         ),
+        // Only once an account is chosen: the server refuses it without one (#88).
+        if (open.where((a) => a.id == _paidFrom).firstOrNull case final account?)
+          CheckboxListTile(
+            value: _takeOut,
+            contentPadding: EdgeInsetsDirectional.zero,
+            controlAffinity: ListTileControlAffinity.leading,
+            title: Text(l.debt_payment_takeFrom(account.name)),
+            onChanged: _busy ? null : (on) => setState(() => _takeOut = on ?? false),
+          ),
         fieldGap,
         TextFormField(
           controller: _note,

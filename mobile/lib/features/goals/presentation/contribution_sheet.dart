@@ -53,6 +53,19 @@ class _ContributionSheetState extends ConsumerState<ContributionSheet> {
 
   bool get _into => widget.direction == ContributionDirection.into;
 
+  /// "Into", once chosen (`''` is none); until then the goal's own account when it has one (#89).
+  String? _intoId;
+
+  /// "Into" is offered on every withdrawal; a goal kept in no account simply defaults to none.
+  bool get _offersInto => !_into;
+
+  String _intoNow(List<Account> choices) {
+    final chosen = _intoId;
+    if (chosen != null) return choices.any((a) => a.id == chosen) ? chosen : '';
+    final keptIn = widget.goal.accountId;
+    return keptIn != null && choices.any((a) => a.id == keptIn) ? keptIn : '';
+  }
+
   /// "From" is offered when setting aside for a goal kept in an account (money-flow.md, step 3).
   bool get _offersFrom => _into && widget.goal.accountId != null;
 
@@ -89,9 +102,9 @@ class _ContributionSheetState extends ConsumerState<ContributionSheet> {
       _busy = true;
       _error = null;
     });
-    final from = _offersFrom
-        ? _fromNow(_fromChoices(ref.read(accountsProvider).data ?? const <Account>[]))
-        : '';
+    final known = ref.read(accountsProvider).data ?? const <Account>[];
+    final from = _offersFrom ? _fromNow(_fromChoices(known)) : '';
+    final into = _offersInto ? _intoNow(_fromChoices(known)) : '';
     try {
       await ref
           .read(goalsWriterProvider)
@@ -103,6 +116,7 @@ class _ContributionSheetState extends ConsumerState<ContributionSheet> {
               direction: widget.direction,
               note: _note.text,
               fromAccountId: from,
+              intoAccountId: into,
             ),
           );
       if (_offersFrom) {
@@ -123,6 +137,29 @@ class _ContributionSheetState extends ConsumerState<ContributionSheet> {
   /// The household's accounts, watched only when "From" is offered.
   List<Account> _accounts() =>
       _offersFrom ? ref.watch(accountsProvider).data ?? const <Account>[] : const <Account>[];
+
+  /// "Into": where a withdrawal's money goes (#89). Optional, and defaulted to the goal's own account.
+  List<Widget> _intoField(BuildContext context) {
+    if (!_offersInto) return const [];
+    final l = context.l10n;
+    final choices = _fromChoices(ref.watch(accountsProvider).data ?? const <Account>[]);
+    final chosen = _intoNow(choices);
+    return [
+      DropdownButtonFormField<String>(
+        key: ValueKey('into-$chosen'),
+        initialValue: chosen,
+        isExpanded: true,
+        decoration: InputDecoration(labelText: l.goals_withdraw_into),
+        items: [
+          DropdownMenuItem(value: '', child: Text(l.goals_withdraw_intoNone)),
+          for (final account in choices)
+            DropdownMenuItem(value: account.id, child: Text(account.label)),
+        ],
+        onChanged: (value) => setState(() => _intoId = value ?? ''),
+      ),
+      fieldGap,
+    ];
+  }
 
   List<Widget> _fromField(BuildContext context) {
     if (!_offersFrom) return const [];
@@ -203,7 +240,10 @@ class _ContributionSheetState extends ConsumerState<ContributionSheet> {
           decoration: InputDecoration(labelText: l.goals_contribute_note),
         ),
         ..._fromField(context),
-        if (!_offersFrom || _fromNow(_fromChoices(_accounts())).isEmpty)
+        ..._intoField(context),
+        if (_offersInto
+            ? _intoNow(_fromChoices(ref.watch(accountsProvider).data ?? const <Account>[])).isEmpty
+            : (!_offersFrom || _fromNow(_fromChoices(_accounts())).isEmpty))
           CardNote(l.goals_contribute_noLedger),
         fieldGap,
         FilledButton(

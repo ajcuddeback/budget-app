@@ -4340,6 +4340,12 @@ abstract class AppLocalizations {
   /// **'Moves {debt} from {from} to {to}.'**
   String checkIn_choice_debtMoves(String debt, String from, String to);
 
+  /// Web en.json "checkIn.choice.debtMovesFrom".
+  ///
+  /// In en, this message translates to:
+  /// **'Records {amount} paid to {debt} today, taken out of {account}.'**
+  String checkIn_choice_debtMovesFrom(String amount, String debt, String account);
+
   /// Web en.json "checkIn.choice.debtNeverMoves".
   ///
   /// In en, this message translates to:
@@ -4369,6 +4375,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{goal} · {from} → {to} of {target}'**
   String checkIn_choice_goalMoves(String goal, String from, String to, String target);
+
+  /// Web en.json "checkIn.choice.goalMovesFrom".
+  ///
+  /// In en, this message translates to:
+  /// **'Records {amount} set aside for {goal} today, from {account}.'**
+  String checkIn_choice_goalMovesFrom(String amount, String goal, String account);
 
   /// Mobile only (l10n/mobile.en.json "checkIn.choice.goalMovesPhone").
   ///
@@ -5263,6 +5275,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Skipped {bill} this month.'**
   String checkIn_summary_skipped(String bill);
+
+  /// Web en.json "checkIn.surplus.from".
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get checkIn_surplus_from;
+
+  /// Web en.json "checkIn.surplus.fromNone".
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an account'**
+  String get checkIn_surplus_fromNone;
 
   /// Web en.json "checkIn.title".
   ///
@@ -7358,6 +7382,18 @@ abstract class AppLocalizations {
   /// **'Interest and principal are worked out using the rate in force that day.'**
   String get debt_payment_splitNote;
 
+  /// Web en.json "debt.payment.takeFrom".
+  ///
+  /// In en, this message translates to:
+  /// **'Take it out of {account}'**
+  String debt_payment_takeFrom(String account);
+
+  /// Web en.json "debt.payment.takenFrom".
+  ///
+  /// In en, this message translates to:
+  /// **'Taken out of {account}'**
+  String debt_payment_takenFrom(String account);
+
   /// Web en.json "debt.payment.title".
   ///
   /// In en, this message translates to:
@@ -8900,6 +8936,12 @@ abstract class AppLocalizations {
   /// **'A card payment logged this. Undo the card payment on the card\'s page.'**
   String get error_debt_payment_from_card;
 
+  /// Web en.json "error.debt-payment-transaction-linked".
+  ///
+  /// In en, this message translates to:
+  /// **'This payment\'s transaction is matched to your bank, so it can\'t change here.'**
+  String get error_debt_payment_transaction_linked;
+
   /// Web en.json "error.envelope-limit-reached".
   ///
   /// In en, this message translates to:
@@ -8935,6 +8977,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This goal is archived. Restore it to set money aside or change its plan.'**
   String get error_goal_archived;
+
+  /// Web en.json "error.goal-contribution-transaction-linked".
+  ///
+  /// In en, this message translates to:
+  /// **'This withdrawal\'s transaction is matched to your bank, so it can\'t be removed here.'**
+  String get error_goal_contribution_transaction_linked;
 
   /// Web en.json "error.goal-currency-mismatch".
   ///
@@ -9107,7 +9155,7 @@ abstract class AppLocalizations {
   /// Web en.json "error.income-deposit-linked".
   ///
   /// In en, this message translates to:
-  /// **'This deposit is linked elsewhere. Undo the paycheck, then mark it received again.'**
+  /// **'This deposit is matched to your bank or linked elsewhere, so it can\'t change here.'**
   String get error_income_deposit_linked;
 
   /// Web en.json "error.income-name-taken".
@@ -9422,6 +9470,18 @@ abstract class AppLocalizations {
   /// **'A bill payment recorded this, so it can\'t also go in an envelope.'**
   String get error_transaction_recorded_by_bill;
 
+  /// Web en.json "error.transaction-recorded-by-debt-payment".
+  ///
+  /// In en, this message translates to:
+  /// **'A debt payment recorded this transaction, so it can\'t be linked to anything else.'**
+  String get error_transaction_recorded_by_debt_payment;
+
+  /// Web en.json "error.transaction-recorded-by-goal".
+  ///
+  /// In en, this message translates to:
+  /// **'A goal recorded this transaction, so it can\'t be linked to anything else.'**
+  String get error_transaction_recorded_by_goal;
+
   /// Web en.json "error.transaction-recorded-by-income".
   ///
   /// In en, this message translates to:
@@ -9506,6 +9566,12 @@ abstract class AppLocalizations {
   /// **'The ticked items come to more than the amount.'**
   String get error_validation_failed_items_exceed_amount;
 
+  /// Web en.json "error.validation-failed.needs-paid-from".
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the account it was paid from first.'**
+  String get error_validation_failed_needs_paid_from;
+
   /// Web en.json "error.validation-failed.no-account".
   ///
   /// In en, this message translates to:
@@ -9523,6 +9589,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'That isn\'t spending on this card.'**
   String get error_validation_failed_not_a_card_item;
+
+  /// Web en.json "error.validation-failed.not-a-withdrawal".
+  ///
+  /// In en, this message translates to:
+  /// **'Into an account is only for money taken out of a goal.'**
+  String get error_validation_failed_not_a_withdrawal;
 
   /// Web en.json "error.validation-failed.one-or-the-other".
   ///
@@ -9715,6 +9787,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Money taken out.'**
   String get goals_contribute_recordedOut;
+
+  /// Web en.json "goals.contribution.into".
+  ///
+  /// In en, this message translates to:
+  /// **'Into {account}'**
+  String goals_contribution_into(String account);
 
   /// Web en.json "goals.countsTowardsLeft".
   ///
@@ -10333,6 +10411,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The goal is updated.'**
   String get goals_updated;
+
+  /// Web en.json "goals.withdraw.into".
+  ///
+  /// In en, this message translates to:
+  /// **'Into'**
+  String get goals_withdraw_into;
+
+  /// Web en.json "goals.withdraw.intoNone".
+  ///
+  /// In en, this message translates to:
+  /// **'Not into an account'**
+  String get goals_withdraw_intoNone;
 
   /// Web en.json "home.accounts.all".
   ///

@@ -245,7 +245,7 @@ final class CheckInWords {
   };
 
   /// The lines under each choice: what it does, from the server's own preview figures.
-  List<String> choiceEffect(Choice choice, Figures figures) {
+  List<String> choiceEffect(Choice choice, Figures figures, {String? account}) {
     final surplus = figures.surplus == null ? '' : money(figures.surplus!);
     switch (choice.choice) {
       case AnswerChoice.debt:
@@ -263,7 +263,11 @@ final class CheckInWords {
         return [
           moved,
           if (interest != null) l.checkIn_choice_debtCarriesInterest(debt, money(interest)),
-          l.checkIn_choice_debtNeverMoves(surplus, debt),
+          // With a From account the answer does move a balance, and says so (#88).
+          if (account == null)
+            l.checkIn_choice_debtNeverMoves(surplus, debt)
+          else
+            l.checkIn_choice_debtMovesFrom(surplus, debt, account),
         ];
       case AnswerChoice.goal:
         final goal = choice.goalName ?? '';
@@ -274,7 +278,10 @@ final class CheckInWords {
             choice.savedWith == null ? '' : money(choice.savedWith!),
             choice.target == null ? '' : money(choice.target!),
           ),
-          l.checkIn_choice_goalNeverMoves(surplus, goal),
+          if (account == null)
+            l.checkIn_choice_goalNeverMoves(surplus, goal)
+          else
+            l.checkIn_choice_goalMovesFrom(surplus, goal, account),
         ];
       case AnswerChoice.rollOver:
         return [

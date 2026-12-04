@@ -118,6 +118,9 @@ void main() {
       await settlePreview(tester);
       await tapVisible(tester, find.text('Not tracked here'));
       await tapVisible(tester, find.textContaining('Everyday Checking').last);
+      // The recording is of the body before #88 (the box is ticked by default and would send
+      // recordTransaction); the ticked body is the next group's.
+      await tapVisible(tester, find.text('Take it out of Everyday Checking'));
       await p.tap('Record it');
 
       expect(p.writes, [
@@ -127,6 +130,114 @@ void main() {
       ]);
       expect(p.server.state, 'payment-logged');
       expect(find.textContaining('Payment recorded'), findsOneWidget);
+    });
+
+    group('taking the payment out of an account (#88)', () {
+      /// Answers the payment by hand — the recording predates `recordTransaction` — and keeps
+      /// what was sent.
+      List<Map<String, Object?>> answerPayment(Plans p) {
+        final sent = <Map<String, Object?>>[];
+        p.server.intercept = (method, uri, body) {
+          if (method != 'POST' || uri.path != '/api/debts/deb-0001/payments') return null;
+          final b = body! as Map<String, Object?>;
+          sent.add(b);
+          return (
+            status: 201,
+            body: {
+              'id': 'pay-new',
+              'debtId': 'deb-0001',
+              'paidDate': b['paidDate'],
+              'currency': 'USD',
+              'amount': '${b['amount']}.0000',
+              'interest': '0.0000',
+              'principal': '${b['amount']}.0000',
+              'balanceAfter': '5000.0000',
+              'provenance': 'USER_LOGGED',
+              'paidFromAccountId': b['paidFromAccountId'],
+              'recordedTransaction': b['recordTransaction'] ?? false,
+              'version': 0,
+            },
+          );
+        };
+        return sent;
+      }
+
+      Future<void> payFromEverydayChecking(WidgetTester tester) async {
+        await tapVisible(tester, find.text('Somewhere I do not track'));
+        await tapVisible(tester, find.textContaining('Everyday Checking').last);
+      }
+
+      testWidgets('is offered ticked once an account is chosen, and sends recordTransaction', (
+        tester,
+      ) async {
+        final p = await detail(tester);
+        final sent = answerPayment(p);
+
+        await p.tap('Log a payment');
+        await settlePreview(tester);
+        expect(find.textContaining('Take it out of'), findsNothing, reason: 'no account yet');
+        await payFromEverydayChecking(tester);
+
+        expect(find.text('Take it out of Everyday Checking'), findsOneWidget);
+        expect(tester.widget<CheckboxListTile>(find.byType(CheckboxListTile)).value, isTrue);
+        await p.tap('Record it');
+
+        expect(sent.single['paidFromAccountId'], isNotNull);
+        expect(sent.single['recordTransaction'], isTrue);
+      });
+
+      testWidgets('unticked sends the body an older phone sent: no recordTransaction', (
+        tester,
+      ) async {
+        final p = await detail(tester);
+        final sent = answerPayment(p);
+
+        await p.tap('Log a payment');
+        await settlePreview(tester);
+        await payFromEverydayChecking(tester);
+        await tester.tap(find.text('Take it out of Everyday Checking'));
+        await settle(tester);
+        expect(tester.widget<CheckboxListTile>(find.byType(CheckboxListTile)).value, isFalse);
+        await p.tap('Record it');
+
+        expect(sent.single['paidFromAccountId'], isNotNull);
+        expect(sent.single.containsKey('recordTransaction'), isFalse);
+      });
+
+      testWidgets('without Paid from there is no box and no field', (tester) async {
+        final p = await detail(tester);
+        final sent = answerPayment(p);
+
+        await p.tap('Log a payment');
+        await settlePreview(tester);
+        expect(find.byType(CheckboxListTile), findsNothing);
+        await p.tap('Record it');
+
+        expect(sent.single.containsKey('recordTransaction'), isFalse);
+        expect(sent.single.containsKey('paidFromAccountId'), isFalse);
+      });
+
+      testWidgets('a payment that recorded its transaction says "Taken out of {account}"', (
+        tester,
+      ) async {
+        final p = await plan(tester);
+        p.server.transform = (path, body) {
+          if (!path.startsWith('/api/debts/deb-0001/payments') || body is! Map<String, Object?>) {
+            return null;
+          }
+          final rows = body['content'];
+          if (rows is! List<Object?> || rows.isEmpty) return null;
+          (rows.first! as Map<String, Object?>)
+            ..['paidFromAccountId'] = 'acc-0001'
+            ..['recordedTransaction'] = true;
+          return body;
+        };
+        await tapVisible(tester, below(tester, find.text('Open'), 'RUNG 1'));
+        await p.tap('Payments');
+
+        expect(find.textContaining('Taken out of', skipOffstage: false), findsOneWidget);
+        expect(find.textContaining('Paid from', skipOffstage: false), findsNothing);
+      });
     });
 
     testWidgets("fifty more is offered on the plan's first rung only", (tester) async {

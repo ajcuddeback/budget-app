@@ -330,6 +330,23 @@ void main() {
       expect(sent['plannedExtraPart'], '300');
     });
 
+    testWidgets('Pay extra offers "Take it out of {account}" too, ticked, once one is chosen', (
+      tester,
+    ) async {
+      final p = await detail(tester);
+
+      await p.tap('Pay extra');
+      await settlePreview(tester);
+      await tapVisible(tester, find.text('Somewhere I do not track'));
+      await tapVisible(tester, find.textContaining('Everyday Checking').last);
+      expect(find.text('Take it out of Everyday Checking'), findsOneWidget);
+      await p.tap('Record it');
+
+      final sent = p.server.handBodies.last! as Map<String, Object?>;
+      expect(sent['recordTransaction'], isTrue);
+      expect(sent['paidFromAccountId'], isNotNull);
+    });
+
     testWidgets('the part follows the amount, capped at the payment, until it is edited', (
       tester,
     ) async {

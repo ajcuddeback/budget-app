@@ -259,6 +259,7 @@ final class PaymentForm {
     required this.paidDate,
     required this.amount,
     this.paidFromAccountId,
+    this.recordTransaction = false,
     this.note = '',
     this.plannedExtraId,
     this.plannedExtraPart = '',
@@ -275,6 +276,10 @@ final class PaymentForm {
 
   /// Where the money left — **not** a transaction, and not where the debt is held.
   final String? paidFromAccountId;
+
+  /// "Take it out of {account}" (#88): also record the money-out transaction. Only meaningful with
+  /// [paidFromAccountId] (the server refuses it otherwise), so the body drops it without one.
+  final bool recordTransaction;
   final String note;
 }
 
@@ -284,6 +289,8 @@ Map<String, Object?> logPaymentBody(PaymentForm form) => {
   'paidDate': form.paidDate.iso,
   'amount': form.amount.trim(),
   if (form.paidFromAccountId != null) 'paidFromAccountId': form.paidFromAccountId,
+  // Absent unless ticked, so an unticked box sends exactly the body an older phone sent.
+  if (form.paidFromAccountId != null && form.recordTransaction) 'recordTransaction': true,
   if (form.note.trim().isNotEmpty) 'note': form.note.trim(),
   // Only when the household linked it, and a part never without its id (that is a 400).
   if (form.plannedExtraId != null && form.plannedExtraId!.isNotEmpty) ...{

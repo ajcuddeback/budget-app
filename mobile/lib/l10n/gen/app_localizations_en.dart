@@ -2506,6 +2506,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String checkIn_choice_debtMovesFrom(String amount, String debt, String account) {
+    return 'Records $amount paid to $debt today, taken out of $account.';
+  }
+
+  @override
   String checkIn_choice_debtNeverMoves(String amount, String debt) {
     return 'Records $amount paid to $debt today. Pay at your bank; Budget Owl moves no money.';
   }
@@ -2528,6 +2533,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String checkIn_choice_goalMoves(String goal, String from, String to, String target) {
     return '$goal · $from → $to of $target';
+  }
+
+  @override
+  String checkIn_choice_goalMovesFrom(String amount, String goal, String account) {
+    return 'Records $amount set aside for $goal today, from $account.';
   }
 
   @override
@@ -3096,6 +3106,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String checkIn_summary_skipped(String bill) {
     return 'Skipped $bill this month.';
   }
+
+  @override
+  String get checkIn_surplus_from => 'From';
+
+  @override
+  String get checkIn_surplus_fromNone => 'Choose an account';
 
   @override
   String checkIn_title(String week) {
@@ -4426,6 +4442,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Interest and principal are worked out using the rate in force that day.';
 
   @override
+  String debt_payment_takeFrom(String account) {
+    return 'Take it out of $account';
+  }
+
+  @override
+  String debt_payment_takenFrom(String account) {
+    return 'Taken out of $account';
+  }
+
+  @override
   String debt_payment_title(String name) {
     return 'Log a payment to $name';
   }
@@ -5364,6 +5390,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'A card payment logged this. Undo the card payment on the card\'s page.';
 
   @override
+  String get error_debt_payment_transaction_linked =>
+      'This payment\'s transaction is matched to your bank, so it can\'t change here.';
+
+  @override
   String get error_envelope_limit_reached =>
       'As many envelopes repeat every month as a household can hold. Stop one repeating first.';
 
@@ -5385,6 +5415,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get error_goal_archived =>
       'This goal is archived. Restore it to set money aside or change its plan.';
+
+  @override
+  String get error_goal_contribution_transaction_linked =>
+      'This withdrawal\'s transaction is matched to your bank, so it can\'t be removed here.';
 
   @override
   String get error_goal_currency_mismatch =>
@@ -5498,7 +5532,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get error_income_deposit_linked =>
-      'This deposit is linked elsewhere. Undo the paycheck, then mark it received again.';
+      'This deposit is matched to your bank or linked elsewhere, so it can\'t change here.';
 
   @override
   String get error_income_name_taken => 'You already have an income source with that name.';
@@ -5703,6 +5737,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'A bill payment recorded this, so it can\'t also go in an envelope.';
 
   @override
+  String get error_transaction_recorded_by_debt_payment =>
+      'A debt payment recorded this transaction, so it can\'t be linked to anything else.';
+
+  @override
+  String get error_transaction_recorded_by_goal =>
+      'A goal recorded this transaction, so it can\'t be linked to anything else.';
+
+  @override
   String get error_transaction_recorded_by_income =>
       'A paycheck recorded this deposit, so it can\'t be linked to anything else.';
 
@@ -5757,6 +5799,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The ticked items come to more than the amount.';
 
   @override
+  String get error_validation_failed_needs_paid_from =>
+      'Choose the account it was paid from first.';
+
+  @override
   String get error_validation_failed_no_account =>
       'This income has no account to add the deposit to. Untick the box, or set an account first.';
 
@@ -5766,6 +5812,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get error_validation_failed_not_a_card_item => 'That isn\'t spending on this card.';
+
+  @override
+  String get error_validation_failed_not_a_withdrawal =>
+      'Into an account is only for money taken out of a goal.';
 
   @override
   String get error_validation_failed_one_or_the_other =>
@@ -5881,6 +5931,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get goals_contribute_recordedOut => 'Money taken out.';
+
+  @override
+  String goals_contribution_into(String account) {
+    return 'Into $account';
+  }
 
   @override
   String get goals_countsTowardsLeft =>
@@ -6278,6 +6333,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get goals_updated => 'The goal is updated.';
+
+  @override
+  String get goals_withdraw_into => 'Into';
+
+  @override
+  String get goals_withdraw_intoNone => 'Not into an account';
 
   @override
   String home_accounts_all(String count) {

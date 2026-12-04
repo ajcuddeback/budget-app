@@ -1012,6 +1012,17 @@ answer. Each is the smallest change that fixed it, and each is tested.
 - A withdrawal's history row shows *Into {account}* from `intoAccountName`.
 - The check-in's surplus to a goal takes an optional **From** account; see `weekly-check-in.md`.
 
+## As built (phone, #89)
+
+- The **Take money out** sheet has an **Into** picker (open accounts in the goal's currency, *Not into an
+  account* first). A goal kept in an account opens on that account; a goal kept in no account opens on *Not
+  into an account*, and the picker is optional. The body carries `intoAccountId` only on a withdrawal and only
+  when an account is chosen; *Set money aside* never offers it (the server refuses it, `400 not-a-withdrawal`).
+- The history says **Into {account}** from the response's `intoAccountName`.
+- The check-in's surplus to a goal takes an optional **From** account when the goal is kept in an account, and
+  hides the picker when it is kept in none (see `weekly-check-in.md`).
+- Needs the server upgraded first.
+
 ## What slice 11 has built
 
 **Schema.** `V18__goals.sql`: `goals`, `goal_contribution_steps` and `goal_contributions`, with

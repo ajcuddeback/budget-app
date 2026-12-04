@@ -169,6 +169,7 @@ final class Answer {
     this.debtId,
     this.amount,
     this.answeredBy,
+    this.accountId,
   });
 
   factory Answer.fromJson(JsonMap json) => Answer(
@@ -188,6 +189,7 @@ final class Answer {
         ? null
         : Person.fromJson(json.object('answeredBy')),
     version: json.integer('version'),
+    accountId: json.stringOrNull('accountId'),
   );
 
   final AnswerChoice choice;
@@ -203,6 +205,9 @@ final class Answer {
   final bool recordDebtPayment;
   final bool byRule;
   final Person? answeredBy;
+
+  /// A debt or goal surplus's source account (#88, #89); absent from a server a release behind.
+  final String? accountId;
 
   /// Sent back when this answer is replaced, so a race with another member is a `409`.
   final int version;
