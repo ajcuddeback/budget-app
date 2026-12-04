@@ -1,50 +1,68 @@
 # Feature: Planner (what-if scenarios)
 
-- **Status:** Planned, not built (#54, target 0.6.0). This is the agent's proposal and has not been
-  agreed. It waits on the owner's answers under [Questions for the owner](#questions-for-the-owner).
+- **Status:** Backend built (#54, target 0.6.0): the load/compute seam, scenarios and their changes,
+  the one-month comparison, and apply-back. The web and the phone are not built. What exactly shipped,
+  and what did not, is under [As built](#as-built).
 - **Owner:** Repository owner
-- **Last updated:** 2026-12-04
+- **Last updated:** 2026-12-04 (owner decisions applied; backend built)
 - **Related:** ADR-0032 (occurrences are projected), ADR-0044 (income is effective-dated),
   ADR-0049 (What's left is income less committed), ADR-0051 (repeating envelopes), ADR-0052 (the
   plan's extra is committed), ADR-0036 / ADR-0043 / ADR-0046 / ADR-0047 (the ladder's rules),
   ADR-0053 (today in the instance's time zone), ADR-0006 (money), ADR-0017 / ADR-0026 (household
   scoping), `bills-and-income.md`, `envelopes.md`, `goals.md`, `debt-plan.md`, `money-flow.md`,
-  `dashboard.md`, `mobile-app.md`
+  `dashboard.md`, `mobile-app.md`, ADR-0061 (a scenario is an overlay of changes)
 - **Designs:** none. The canvas has no Planner artboard. The screens below are built from
   components that already exist (the What's left card and its committed breakdown, the debt plan's
   group rows) and use only tokens (`design/README.md`).
 
 ## Purpose
-
 *"I need a simulator/playground. It's autopopulated with bills and income, allows me to
 add/edit/remove bills and income, which allows me to better plan future months and money moves."*
 (owner, #54)
 
 A **scenario** starts as the household's real plan. You change it freely: a new job in March, a
-bill that starts next month, an extra $200 a month on the Tesla, Netflix moved to the AMEX. You
-then see, month by month for the next 12 or 24 months, what that does to What's left and to what is
-committed, and what it does to each debt's and each type's debt-free date and to interest saved. The
-scenario is shown beside the real plan with the differences marked. Nothing you do in a scenario
-touches the real budget. When one change turns out to be right, you can apply that change to the
-real plan, one at a time, confirming each.
+bill that starts next month, an extra $200 a month on the Tesla. You then pick **one month**, this
+month or up to 24 months ahead, and see that month's What's left, what is committed and what comes
+in, **real beside scenario**, with the bills, income and envelopes that changed marked. Nothing you
+do in a scenario touches the real budget. When one change turns out to be right, you can apply that
+change to the real plan, one at a time, confirming each.
 
+The planner looks at **one month at a time**. It does not draw a 12- or 24-month series, and it
+does not give debt-free dates or interest saved: those stay on `/debt-plan`, which has its own
+what-if (`GET /api/debt-plan/projection`). A debt extra in a scenario shows only as what it does to
+the chosen month's money.
 ## User stories
-
-- As a member, I want to open a planner that already has my real bills, income, envelopes, goals
-  and debts in it, so I don't type my budget a second time.
+- As a member, I want to open a planner that already has my real bills, income, envelopes and
+  debts in it, so I don't type my budget a second time.
 - As a member, I want to add, edit or remove a bill or income source in a scenario without the real
   budget changing.
-- As a member, I want to see What's left and committed for each of the next 12–24 months, scenario
-  beside real, with the differences marked.
-- As a member paying off debt, I want to see how a change moves each debt's debt-free month, each
-  type's debt-free month and the interest I save.
+- As a member, I want to pick a month and see What's left and committed for it, scenario beside
+  real, with the differences marked.
+- As a member paying off debt, I want to try a bigger monthly extra and see what it does to a
+  month's What's left.
 - As a member, I want to keep a few named scenarios ("Pay Tesla off early", "New job in March"),
-  rename them, and compare them.
+  rename them, and duplicate one to try a variant.
 - As a member, I want to apply one change from a scenario to my real plan, see what it will change
   first, and confirm it.
 - As a viewer, I want to see the household's scenarios and their comparisons, knowing I can't
   change anything.
+## Decisions (owner, #54)
+Final. The model options below were weighed before these; the choices are recorded in ADR-0061.
 
+- **A scenario is shared with the household.** Every member reads every scenario. A `VIEWER` reads
+  and never writes.
+- **A scenario follows the real plan.** It stores only its changes, an overlay applied in memory at
+  read time. An untouched scenario equals the real plan at every moment.
+- **One month at a time.** The comparison takes a `month` (`YYYY-MM`), this month or up to 24
+  months ahead, and defaults to next month. No series, no per-debt debt-free dates, no interest
+  saved.
+- **Future What's left keeps today's rule.** A month after this one still counts the debts that
+  are unpaid today, in the real plan and in the scenario. The comparison carries a `note` for it
+  so a client can show one line. Changing the rule is #84.
+- **Dated bill changes are out of scope** (#85): "rent goes up in March" and "the gym stops in June"
+  need the bill model first.
+- **Limits:** 10 scenarios per household, 100 changes per scenario, 30 comparison reads a minute
+  per person.
 ## The model: what a scenario is
 
 ### Requirements the model is judged on
@@ -156,54 +174,48 @@ copies of the maths, which is the drift the issue forbids.
 **Option B, on the load/compute seam.** It is the only option where "unedited equals real" is true
 at every moment, not only at the moment of copying. Its isolation comes from code structure. Its
 upgrade safety comes from a rule the API already follows. The refactor it needs is needed by
-Option A as well. Once the owner agrees, record the choice as an ADR. It has reversal cost and two
-real rejected alternatives. Until then it is a proposal and has no ADR.
+Option A as well. The owner agreed it, and it is recorded
+as ADR-0061.
 
 ## Rules and behaviour
 
 ### What a scenario can change
-
 A scenario can express **only what the real plan can express**, through the real model's own
 fields and operations. That is what makes the maths the same and apply-back exact.
 
 | Target | Add | Edit (any of) | Remove means |
 |---|---|---|---|
-| Bill | as `POST /api/bills` | name, amount, schedule, `startDate` (#47), `amountVaries`/`tolerance`, category, `paidFromAccountId` (#52) | **retire** (`active: false`): no projected occurrences; rows already recorded still count, as live |
-| Income source | as `POST /api/income` | name, schedule, start date, terms **with `effectiveFrom`** (ADR-0044), account | **retire with an end date** |
-| Repeating envelope (series) | repeat from a month | amount for "this month and later" from a month | **stop repeating** from a month |
-| Envelope (one month) | in a month of the horizon | amount | delete that month's envelope |
-| Goal | as `POST /api/goals` | a plan step `(fromPeriod, monthlyAmount)` | **archive** |
-| Debt | as `POST /api/debts` (balance as of today) | minimum, APR, `extraPerMonth`, escrow/insurance/fees (#46), linked bill, `noRollOver` | **archive** |
-| Debt plan (one per scenario) | — | strategy, `extraAmount`, custom order | — |
+| Bill | a name, an amount, a schedule, a start date | name, amount, schedule, start date | **retire** (`active: false`): no projected occurrences; rows already recorded still count, as live |
+| Income source | a name, a fixed amount, a schedule, a start date | name, schedule, amount **from a date** (ADR-0044) | **retire with a last pay date** |
+| Envelope (one month) | a name and an amount in a month | amount | delete that month's envelope |
+| Debt plan (one per household) | n/a | the extra on top of the minimums | n/a |
+
+Built: those four. **Not built:** repeating envelopes (series), goal plan steps, and changes to a
+debt itself (its minimum, APR, extra per month, a new or archived debt). They need an input record
+the overlay can replace (a `DebtFacts` is derived from payments and terms) and are listed under
+[Out of scope](#out-of-scope).
 
 - **Recorded facts are never scenario data.** A scenario can't mark a bill paid, receive a
   paycheck, log a debt payment or contribution, or add a transaction. Those are things that
   happened, and they come through from the live data in every scenario. This month's paid rent
   counts at what was paid, as on the Budget page.
+- **A scenario amount for a bill replaces its dated history.** The real bill can have amounts from
+  a date (ADR-0056); a scenario's amount is one figure for every date, because dated bill changes
+  are out of scope (#85).
 - **Moving a bill to a card changes no figure.** What's left counts a bill once whatever account
-  pays it (`bills-and-income.md`), so the comparison shows no difference. The scenario's change
-  list says so: *"Paying Netflix from AMEX doesn't change What's left. It counts once as a bill
-  wherever it's paid from."*
-- **One change per target.** Editing a target that already has an edit updates that change, and
-  removing it replaces the edit. Removing something the scenario added deletes the add. A scenario
-  is a list of at most one change per item, which is what the change list and apply-back show.
+  pays it (`bills-and-income.md`), so paying a bill from another account is not a scenario change.
+- **One change per target.** A scenario holds at most one change per item: a second change to the
+  same item is `409 scenario-change-exists` naming the first, which is replaced with `PATCH`.
 - **Fields left alone follow the real plan.** An edit stores only the fields it set. If the real
   Rent's category changes later, the scenario's Rent follows it.
-- **Changes apply in the order they were made** (`seq`). An added debt may link to an added bill.
-  Items added by the scenario get server-generated UUIDs when the change is created, so later
-  changes can refer to them.
-- **Validation is the live endpoint's.** A payload is bound to the same request DTO with the same
-  Bean Validation, and checked against the same rules (amount strings, schedule parameters, a
-  `paysOffDebt` refusal, currency). A request the live endpoint would refuse, the planner refuses
-  with the same problem code. The one difference is that ids may name an item this scenario added.
-- **Totals stay within the live maxima.** Live plus added minus removed must not pass
-  `BillService.MAXIMUM_PER_HOUSEHOLD` (200), income (200), debts (50), goals (50) or repeating
-  envelopes (100). Past one, the refusal is the live limit's `409`, with `params.scenario`. These
-  maxima are what bound the compute cost, and a scenario must not get around them.
-- **Not offered in a scenario:** the bill form's *Create the debt now* shortcut (add the debt, then
-  link it), and card terms. Bill end dates and dated bill amounts don't exist in the real model
-  (see [Out of scope](#out-of-scope)).
-
+- **Changes apply in the order they were made** (`seq`). Items added by the scenario get
+  server-generated UUIDs when the change is made.
+- **Validation is the live endpoint's rules.** A payload is the planner's own closed record per kind
+  of change (below), with the same amount pattern, the same schedule coherence check
+  (`ScheduleRequest.toRecurrence`) and Bean Validation. Unknown fields are refused, and an amount
+  that is a JSON number is refused: money is a string (ADR-0006).
+- **Not checked in a scenario:** the live maxima (200 bills, 200 income sources). A scenario holds
+  at most 100 changes, which bounds the work per comparison.
 ### Stale changes
 
 Each edit or remove records the target's live `version` when it was made. When a scenario is
@@ -217,53 +229,43 @@ read, each change has a `status`:
 | `UNREADABLE` | the payload no longer binds (only after a **rollback** to an older release, whose DTOs reject newer fields) | skipped, listed as *"Made by a newer version of Budget Owl"*, never a `500` |
 
 ### The comparison
+`GET /api/scenarios/{id}/comparison?month=2027-03` computes, from **one** `load(household)`:
 
-`GET /api/scenarios/{id}/comparison?months=12` computes, from **one** `load(household)`:
-
-- **Months.** From this month (the household's today, ADR-0053) for `months` months (1–24,
-  default 12). For each month, **real** and **scenario** `PeriodSummary` from the same
-  `summarise(PlanInputs, YearMonth)`, reduced to `income`, `committed`, `left` and the four
-  committed parts (`billsExcludingDebts`, `envelopesAllocated`, `debtPayments`, `goalsSetAside`).
-  Each figure also has a `difference` (scenario − real), computed on the server: the client never
-  subtracts money (`goals.md`). Each month's `breakdown` is included for the scenario side only
-  when asked (`?breakdown=2027-03`), so the response stays small.
-- **Debts.** Real and scenario `PlanView` from the same `planFor(PlanInputs)`, reduced per currency
-  group to:
-  - the debt-free month;
-  - each debt's payoff month;
-  - each type group's debt-free month (#48);
-  - total plan interest;
-  - **interest saved** against each debt at its own minimum (#50), with its `reason` when there is
-    none (`rate-unknown`, `baseline-never-clears`) and `excludedNoRate`.
-
-  It also gives the differences: months sooner or later, and interest (real − scenario). Debt dates
-  aren't limited by `months`. They come from the ladder and its 600-month cap, as on `/debt-plan`.
-  A debt only one side has is listed with the other side `null`.
-- **Against.** `?against=real` (default) or `?against=<scenarioId>` compares two scenarios of the
-  household. Both sides run through the same function.
+- **The month.** `month` is this month (the household's today, ADR-0053) or up to 24 months ahead.
+  It defaults to **next month**: the current month is mixed with what has already been paid, and the
+  point of the planner is the months to come. Outside that range is `400 validation-failed`, field
+  `month`.
+- **Figures.** For the month, **real** and **scenario** `PeriodSummary` from the same
+  `summarise(PlanInputs)`, reduced to `income`, `committed`, `left` and the four committed parts
+  (`billsExcludingDebts`, `envelopesAllocated`, `debtPayments`, `goalsSetAside`). `difference` is
+  scenario less real, computed on the server: the client never subtracts money. With no changes the
+  scenario column is still computed, from inputs the overlay rebuilt, so the identity is a fact about
+  the compute and not a shortcut.
+- **Lines.** The month's bills, income sources and envelopes, each with its amount on each side
+  (`real`, `scenario`; null where the item is not on that side) and a `mark`: `ADDED`, `EDITED`,
+  `REMOVED`, or `STALE` (a change whose target is gone or whose payload no longer reads, shown with
+  the name it had). The debt plan's extra is a line of its own (`debtPlanExtra`). A debt extra is
+  shown only as what it does to the month's money.
+- **Changes.** Every change with its `status` ([Stale changes](#stale-changes)).
+- **Note.** For a month after this one, in a plan with a debt, `note` is `{code:
+  "future-month-counts-todays-debts", message}`. The client words it (ADR-0023). Otherwise null.
 - **The planner never calls `EnvelopeService.fill`.** The live summary endpoint writes repeating
-  envelope copies into the month it reads (ADR-0051). The planner reads 24 months and must write
-  nothing. `allocatedFor` already counts unfilled repeats, so the figure is the same without the
-  write.
+  envelope copies into the month it reads (ADR-0051). The planner reads months ahead and must write
+  nothing. The envelope compute counts the repeats the month has not been given, as the live
+  figure does, without the write. An architecture rule and `PlannerIsolationIT` hold this.
 
 **Future months count today's debts, as the real plan does.** The live summary's debt term
 (`DebtService.figuresFor`) has no month. In March 2027 it counts every debt that is unpaid today,
-even one the ladder clears in January. So a scenario that pays the Tesla off early shows an earlier
-debt-free month but no rise in What's left after it. The planner shows the real rule, because a
-planner-only rule would be the second copy of the maths. The scenario's debt card says it in words:
-*"From Aug 2027 the Tesla's $412.00 minimum is free. What's left doesn't count that yet, in your
-real plan or here."* See owner question 2.
-
+even one the ladder clears in January. The planner shows the real rule, because a planner-only rule
+would be the second copy of the maths. #84 changes the real rule, and the planner inherits it.
 ### Apply one change back
 
 - **One change at a time, each confirmed.** No endpoint applies more than one change, and there is
   no *apply all*.
 - **Apply-back is a call to the real write.** Each kind maps to the public service method the live
-  endpoint calls, with the caller's own identity: `BillService.create` / `update` / `update(active:
-  false)`, `IncomeService.create` / `update` (terms with their `effectiveFrom`, or retire with the
-  end date), `EnvelopeService.create` / `repeat` / `update(this month and later)` /
-  `stopRepeating`, `GoalService.create` / `setPlan` / `archive`, `DebtService.create` / `update` /
-  `archive`, `PayoffPlanService.update`. So authorization, validation, locks, limits and every
+  endpoint calls, with the caller's own identity: `BillDebts.create` / `update` (the web's own path for a bill; `update(active: false)` retires),
+  `IncomeService.create` / `update` (terms with their `effectiveFrom`, or retire with the end
+  date), `EnvelopeService.create` / `update` / `delete`, and `PayoffPlanService.update`. So authorization, validation, locks, limits and every
   `409` are the live ones. There is no new way of writing into live tables.
 - **The confirmation shows exactly what will be written**, real value → new value per field, from
   the scenario's change list, e.g. *"Change Rent in your real budget: $1,400.00 → $1,450.00 a
@@ -273,102 +275,116 @@ real plan or here."* See owner question 2.
   different live version is `409 stale-version` and nothing is written. The client re-reads and
   asks again. An add carries no version.
 - **The change is consumed.** In the same database transaction as the live write, the change is
-  deleted from the scenario, because the real plan now carries it. Any later change in the scenario
-  that refers to an item it added is rewritten to the new real id. The scenario's own column is
+  deleted from the scenario, because the real plan now carries it. The scenario's own column is
   unchanged. The real column moves to meet it. A retried request finds no change and gets `404`, so
   a timeout can't apply a change twice. The scenario row is locked (`FOR UPDATE`) first, so two
   taps are serialised.
-- **Order is enforced.** A change that refers to an item another change adds is refused
-  until that one is applied: `409 scenario-change-depends`, with `params.changeId`.
+- **No change refers to another** in the built kinds (a payload names no id), so there is no
+  `scenario-change-depends` and no id rewriting.
+- The version is required for an edit or a removal (`400` field `targetVersion` when absent) and
+  ignored for an add. A change whose target is gone or whose payload no longer reads is `422
+  scenario-change-not-applicable`.
 - Only an `APPLIES` or `TARGET_CHANGED` change can be applied. A `TARGET_CHANGED` change's
   confirmation shows the **current** real value on the left.
 
 ### Limits
-
 | Limit | Value | Refusal |
 |---|---|---|
 | Scenarios per household | 10 | `409 scenario-limit-reached` |
 | Changes per scenario | 100 | `409 scenario-change-limit-reached` |
-| Payload size per change | 8 KB (`octet_length(payload::text)`) | `400 validation-failed`, field `payload` |
+| Payload size per change | 8 KB (service, and `octet_length(payload::text)` in the database) | `400 validation-failed`, field `payload` |
 | Name | 1–80 characters, trimmed, unique per household ignoring case | `400` / `409 scenario-name-taken` |
-| Comparison horizon | 1–24 months | `400 validation-failed`, field `months` |
+| Comparison month | this month to 24 months ahead; default next month | `400 validation-failed`, field `month` |
 | Comparison reads | 30 per caller per minute | `429` with `Retry-After` |
 
 The household's counts are taken under a lock on the household row, as repeating envelopes are, so
-two racing requests can't pass 10 or 100.
-
+two racing requests can't pass 10 or 100. The rate limit is `ComparisonRateLimiter`, the
+`TermsSolveRateLimiter` pattern: a fixed window, in memory, per authenticated user id.
 ### Isolation
 
 - Scenario tables are read and written only through `planner.persistence`, and that package is used
   only by `planner.service` (ArchUnit).
-- `ScenarioOverlay` is package-private to `planner.service`. No class outside it can build a
-  modified `PlanInputs`. `PlanInputs` has no public "with" methods, and the overlay builds a new
-  record.
+- `ScenarioOverlay` is package-private to `planner.service`, and an architecture rule
+  (`PlannerArchitectureTest`) allows only `PeriodSummaryService` and the overlay to construct a
+  `PlanInputs`, and only `planner.service` to call the inputs' `with` methods. The overlay builds new
+  records and never changes the ones it was given.
 - Home, the check-in, reports, imports, the Budget page and `/debt-plan` keep calling their live
   methods, which call `load(household)` with no overlay. No live endpoint takes a scenario id.
 - The only write the planner makes to live tables is apply-back, through the live services.
 
 ## Data model
-
-Migration: `V<next free>__scenarios.sql`. Two new tables. No existing table or row changes.
+Migration: `V60__scenarios.sql`. The number leaves a gap after `V53` so branches adding migrations in
+parallel do not collide; renumber at merge if they land first. Two new tables. No existing table or
+row changes, and nothing is backfilled.
 
 - `scenarios`: `id uuid`, `household_id` (FK, `ON DELETE CASCADE`), `name varchar(80)`,
-  `created_by uuid` (FK users, `ON DELETE SET NULL`, shown as *"Made by Sam"*), `created_at`,
-  `updated_at`, `version bigint`. `UNIQUE (household_id, lower(name))`,
-  `UNIQUE (id, household_id)`.
+  `created_by uuid` (FK users, `ON DELETE SET NULL`), `created_at`, `updated_at`, `version bigint`.
+  `UNIQUE (household_id, lower(name))`, `UNIQUE (id, household_id)`, a `CHECK` that the name is
+  trimmed and 1 to 80 characters.
 - `scenario_changes`: `id uuid`, `household_id`, `scenario_id` (composite FK
-  `(scenario_id, household_id)` → `scenarios`, `ON DELETE CASCADE`), `seq int`, `kind`
-  (`ADD | EDIT | REMOVE`), `target_type` (`BILL | INCOME | ENVELOPE_SERIES | ENVELOPE | GOAL | DEBT
-  | DEBT_PLAN`), `target_id uuid` (null for `DEBT_PLAN`; for `ADD`, the id given to the added
-  item), `target_version bigint` (live version at the time of an edit or remove), `payload jsonb NOT
+  `(scenario_id, household_id)` to `scenarios`, `ON DELETE CASCADE`), `seq int`, `kind`
+  (`ADD | EDIT | REMOVE`), `target_type` (`BILL | INCOME | ENVELOPE | DEBT_PLAN`), `target_id uuid`
+  (null for `DEBT_PLAN`; for `ADD`, the id given to the added item), `target_version bigint` (the
+  live version when an edit or removal was made), `target_name varchar(120)` (what the item was
+  called then, so a change whose target is gone can still say what it was about), `payload jsonb NOT
   NULL`, `created_at`, `updated_at`.
   - `CHECK (jsonb_typeof(payload) = 'object')`, `CHECK (octet_length(payload::text) <= 8192)`, the
     V19 `import_mappings` pattern.
   - `UNIQUE (scenario_id, seq)`. A partial unique index on `(scenario_id, target_type, target_id)`
-    for one change per target, and one on `(scenario_id)` where `target_type = 'DEBT_PLAN'`.
-  - `CHECK` that `ADD` has no `target_version` and `EDIT`/`REMOVE` on a live item has one.
+    for one change per item, and one on `(scenario_id)` where `target_type = 'DEBT_PLAN'`.
+  - `CHECK`s that `DEBT_PLAN` has no `target_id` and every other type has one, and that an edit or
+    removal of an item has a `target_version`.
 - **No foreign key from `target_id` to the target**, on purpose. A deleted target must leave the
   change in place, marked `TARGET_GONE`, not silently cascade the household's edit away.
   Ownership is checked when the change is written (the target must resolve in the caller's
-  household) and again on every read (the overlay looks ids up only in this household's
-  `PlanInputs`, so another household's id matches nothing).
-- **Money in payloads is a JSON string**, as on the wire (ADR-0006), parsed to `BigDecimal`. A JSON
-  number in an amount field is refused at binding, as the live API refuses it. The mapper that
-  reads payloads back turns on `USE_BIG_DECIMAL_FOR_FLOATS`, which is not set anywhere in the app
-  today, so even a stray number is never read through a `double`.
+  household) and again on every read (the overlay looks ids up only in this household's inputs, so
+  another household's id matches nothing).
+- **Money in payloads is a JSON string**, as on the wire (ADR-0006). The payload mapper refuses a
+  JSON number where an amount belongs, refuses unknown fields, and reads decimals as `BigDecimal`.
 
 **Upgrade:** an existing install gets two empty tables and an empty Planner. No figure on any
-existing screen changes. The load/compute split (slice 1) ships before the migration and changes
-no response, which is shown by the existing suite passing unchanged against the demo fixtures.
-
+existing screen changes. The load/compute split ships first and changes no response, which is shown
+by the existing suite passing unchanged; `PlannerUpgradeIT` then upgrades demo-shaped data across
+`V60` and pins the budget to figures recorded before the planner existed.
 ## API
-
 All under `/api/scenarios`. Session or bearer, CSRF on the session. The household always comes from
-the caller's membership. Another household's scenario or change is `404`.
+the caller's membership. Something that is not the household's is `404`. Collections are paginated
+(`page`, `size`) like the rest of the API; at most 10 scenarios exist.
 
 | Method | Path | Purpose | Auth |
 |---|---|---|---|
-| `GET` | `/api/scenarios` | List: `id`, `name`, `createdByName`, `changeCount`, `staleCount`, `updatedAt`, `version` | any member |
-| `POST` | `/api/scenarios` | `{name, copyOf?}` → `201`. Empty means "the real plan". `copyOf` duplicates another scenario's changes | `OWNER`, `MEMBER` |
+| `GET` | `/api/scenarios` | List: `id`, `name`, `createdBy`, `changeCount`, `needsLookCount`, `updatedAt`, `version` | any member |
+| `POST` | `/api/scenarios` | `{name, copyOf?}` -> `201`. Empty means "the real plan". `copyOf` duplicates another scenario's changes | `OWNER`, `MEMBER` |
 | `PATCH` | `/api/scenarios/{id}` | `{name, version}` rename | `OWNER`, `MEMBER` |
-| `DELETE` | `/api/scenarios/{id}` | delete it and its changes. Nothing live is touched | `OWNER`, `MEMBER` |
-| `GET` | `/api/scenarios/{id}` | the scenario and its changes. Each change has `kind`, `targetType`, `targetId`, `targetName`, `status`, and per field `real` → `scenario` values | any member |
-| `GET` | `/api/scenarios/{id}/items` | the scenario's bills, income, envelope series, goals, debts and plan settings in the **live list endpoints' response DTOs** (period-less, as a write response is), each marked `ADDED`, `EDITED`, `REMOVED` or null, so the clients reuse their rows | any member |
-| `POST` | `/api/scenarios/{id}/changes` | `{kind, targetType, targetId?, payload}` → `201`. A second edit of one target is `409 scenario-change-exists` with `params.changeId` | `OWNER`, `MEMBER` |
-| `PATCH` | `/api/scenarios/{id}/changes/{changeId}` | replace the payload | `OWNER`, `MEMBER` |
-| `DELETE` | `/api/scenarios/{id}/changes/{changeId}` | undo that change in the scenario | `OWNER`, `MEMBER` |
-| `GET` | `/api/scenarios/{id}/comparison?months=&against=&breakdown=` | the side-by-side ([The comparison](#the-comparison)). Rate-limited | any member |
-| `POST` | `/api/scenarios/{id}/changes/{changeId}/apply` | `{targetVersion?, today?}` → `200` `{applied: <the live endpoint's response>, scenario}` | `OWNER`, `MEMBER` |
+| `DELETE` | `/api/scenarios/{id}` | delete it and its changes. Nothing live is touched. `204` | `OWNER`, `MEMBER` |
+| `GET` | `/api/scenarios/{id}` | the scenario and its changes. Each change has `kind`, `targetType`, `targetId`, `targetName`, `status`, `payload` | any member |
+| `POST` | `/api/scenarios/{id}/changes` | `{kind, targetType, targetId?, payload}` -> `201`. A second change to one item is `409 scenario-change-exists` with `params.changeId` | `OWNER`, `MEMBER` |
+| `PATCH` | `/api/scenarios/{id}/changes/{changeId}` | `{payload}` replace the payload; re-made against the real item as it is now | `OWNER`, `MEMBER` |
+| `DELETE` | `/api/scenarios/{id}/changes/{changeId}` | undo that change in the scenario. `204` | `OWNER`, `MEMBER` |
+| `GET` | `/api/scenarios/{id}/comparison?month=` | one month, real beside scenario ([The comparison](#the-comparison)). Rate-limited | any member |
+| `POST` | `/api/scenarios/{id}/changes/{changeId}/apply` | `{targetVersion?, today?}` -> `200` `{kind, targetType, targetId, scenario}` | `OWNER`, `MEMBER` |
 
-- Amounts are strings everywhere, with their currency. Months are `YearMonth` strings (`"2027-03"`).
+- **The payload of a change**, by `targetType` and `kind` (all amounts are strings, schedules are
+  the bill and income endpoints' `schedule` object):
+
+  | Target | `ADD` | `EDIT` (at least one) | `REMOVE` |
+  |---|---|---|---|
+  | `BILL` | `{name, expectedAmount, schedule, startDate?}` | `{name?, expectedAmount?, schedule?, startDate?}` | `{}` (retire) |
+  | `INCOME` | `{name, amount, schedule, startDate?}` | `{name?, amount?, effectiveFrom?, schedule?}` (a date goes with an amount) | `{endDate}` (retire) |
+  | `ENVELOPE` | `{name, month, amount}` | `{amount}` (that envelope's month) | `{}` (delete) |
+  | `DEBT_PLAN` | not offered | `{extraAmount}` (no `targetId`) | not offered |
+
+- Amounts are strings everywhere. Months are `YearMonth` strings (`"2027-03"`).
 - `today` on apply is the client's date, through `HouseholdDay`, as on every live write that dates
   something by today.
-- Refusals: the live ones on apply and on change payloads, and `409 scenario-limit-reached`,
-  `scenario-change-limit-reached`, `scenario-name-taken`, `scenario-change-exists`,
-  `scenario-change-depends`, `stale-version`, and `422 scenario-change-not-applicable` (applying a
-  `TARGET_GONE` or `UNREADABLE` change).
-- The API is new. An older phone doesn't know it exists and is unaffected.
-
+- Refusals: the live ones on apply, and `409 scenario-limit-reached`, `scenario-change-limit-reached`,
+  `scenario-name-taken`, `scenario-change-exists`, `stale-version`, `422
+  scenario-change-not-applicable` (applying a `TARGET_GONE` or `UNREADABLE` change), `400
+  validation-failed` naming `payload`, `kind`, `targetId`, `targetVersion` or `month`, and `429`.
+- **Not built:** `GET /api/scenarios/{id}/items` (the scenario's items in the live list DTOs) and
+  `?against=<scenarioId>` on the comparison. Neither was in the owner's cut.
+- The API is new. An older phone doesn't know it exists and is unaffected. The server upgrades
+  first: a phone build that shows the Planner needs these endpoints.
 ## UI
 
 Both clients ship in 0.6.0, together. CLAUDE.md says web and phone never drift, and nothing here
@@ -376,48 +392,39 @@ needs a capability the phone lacks. Every figure is computed on the server, so t
 maths. Both viewports, light and dark.
 
 ### Web: `/planner`
-
 - **Nav entry "Planner"** after Budget. The page opens with one line: *"Try changes to your plan
   without touching your real budget."*
 - **The list**: each scenario's name, who made it, *"3 changes · 1 needs a look"* (the stale count),
-  and **New scenario** (name, then created). Rename and Delete are in a row menu, and Delete is
-  confirmed with *"Your real budget isn't affected."* Empty state: *"No scenarios yet. A new one
-  starts as a copy of your real plan."*
+  and **New scenario** (name, then created), **Duplicate**. Rename and Delete are in a row menu, and
+  Delete is confirmed with *"Your real budget isn't affected."* Empty state: *"No scenarios yet. A
+  new one starts as your real plan."*
 - **A scenario** (`/planner/{id}`), two columns from 1024 px and stacked below:
-  - **Plan** (left): the scenario's Bills, Income, Envelopes, Goals, Debts and Debt plan, as
-    compact versions of their real rows. Each item has a chip, *Added*, *Changed* or *Removed*,
-    and an **Edit / Remove / Undo change** menu. Editing opens the **same dialog** the real page
-    uses (the shared schedule editor, the income terms dialog with *from when*, the debt form), with
-    a banner: *"Scenario: your real budget won't change."*
-  - **Comparison** (right): a month table. Rows are months. For What's left and Committed, columns
-    are **Real**, **Scenario** and **Difference**. A non-zero difference is shown with a sign and
+  - **Changes** (left): the scenario's changes, each with its kind, its target's name and its
+    status, and an **Edit / Undo change** menu. Adding or editing opens the **same dialog** the real
+    page uses (the shared schedule editor, the income terms dialog with *from when*), with a banner:
+    *"Scenario: your real budget won't change."*
+  - **One month** (right): a **month picker** (this month to 24 months ahead, next month first).
+    Below it, What's left and Committed as **Real**, **Scenario** and **Difference** columns for
+    the one month, with the four committed parts. A non-zero difference is shown with a sign and
     words (*"+$120.00 more left"*), never by colour alone. A negative What's left uses
-    `--color-accent-text`, as on Budget. A row expands to the four committed parts. **12 months /
-    24 months** toggle. **Compare with** chooses *Real plan* or another scenario.
-  - **Debt card** under the table, per currency: debt-free month real → scenario (*"Mar 2031 → Aug
-    2029 · 19 months sooner"*), each type group's line, interest saved real → scenario and the
-    difference, and per debt its payoff month on each side. The sentence about freed minimums (see
-    [The comparison](#the-comparison)) is here.
-  - **Changes**: the list of changes with real → scenario values and status. Each has **Apply to
-    my budget…**, which opens the confirmation in [Apply one change back](#apply-one-change-back).
-    On success: *"Applied. Rent is now $1,450.00 in your budget."*
+    `--color-accent-text`, as on Budget. Under it the month's bills, income and envelopes, one row
+    per item with its real and scenario amount and a chip *Added*, *Changed*, *Removed* or *Needs a
+    look*. The `note` is one line under the figures.
+  - Each change has **Apply to my budget...**, which opens the confirmation in [Apply one change
+    back](#apply-one-change-back). On success: *"Applied. Rent is now $1,500.00 in your budget."*
 - A `VIEWER` sees the list, every scenario, every figure and every change, and gets no New, Edit,
   Remove, Rename, Delete or Apply control.
-
 ### Phone: More → Planner
-
-- Same list, same create, rename and delete.
-- A scenario has three segments: **Plan**, **Months**, **Debts**.
-  - *Plan* is the item list with chips. Editing opens the real sheets with the scenario banner.
-  - *Months* has one card per month: What's left real → scenario with the difference in words,
-    committed the same, and a tap expands the four parts. 12/24 toggle.
-  - *Debts* is the debt card.
-- **Changes** opens from a header button, with **Apply to my budget…** on each.
+- Same list, same create, duplicate, rename and delete.
+- A scenario has two segments: **Changes** and **Month**.
+  - *Changes* is the change list with chips. Adding and editing open the real sheets with the
+    scenario banner, and each change has **Apply to my budget...**.
+  - *Month* has the month picker, then one card: What's left real -> scenario with the difference in
+    words, committed the same, a tap expands the four parts, then the item rows with chips.
 - **Online only for writes**, as every phone write is (`mobile-app.md`, decision 3). Editing,
   creating and applying say *"Needs a connection"* rather than queueing. A queued apply-back would
   confirm against a view that may be stale. The last comparison read is cached (encrypted, as all
   cached data) and shown read-only with its age.
-
 ### Wording
 
 The screen says **Scenario** and **your real budget** (the screen name for the plan is Budget).
@@ -437,12 +444,12 @@ the comparison spends.
 
 ### Entry points
 
-The eleven endpoints above. Only `POST .../apply` writes to live tables.
+The ten endpoints above. Only `POST .../apply` writes to live tables.
 
 ### Attacks considered
 
-1. **Another household's ids in a path, a target or a payload** (a category, account, bill or debt
-   id inside an edit). The scenario and change resolve through the caller's household (`404`
+1. **Another household's ids in a path, a target or a payload** (a bill, income source or
+   envelope id as an edit's or removal's target; a payload names no other id). The scenario and change resolve through the caller's household (`404`
    otherwise). On write, `targetId` and every id inside the payload must resolve in the caller's
    household, or in this scenario's own adds, else `404`, as the live endpoint would. On read, the
    overlay looks up only in this household's `PlanInputs`, so even a row that got past the write
@@ -470,17 +477,13 @@ The eleven endpoints above. Only `POST .../apply` writes to live tables.
    `FAIL_ON_UNKNOWN_PROPERTIES`. `kind` and `targetType` are closed enums. `household_id`,
    `created_by` and `seq` never come from the request.
 6. **DoS through horizons, counts and loops.**
-   - `months` is capped at 24.
-   - Debt projection is capped at 600 months by the ladder.
-   - The scenario's item counts are capped at the live maxima, which bound the work per
-     computation.
-   - 10 scenarios and 100 changes cap stored data. 8 KB caps each payload, in the database as
-     well as the service.
-   - The comparison is about 2 × 24 period summaries from one load, plus two plan views (both
-     strategies and both baselines each), and it is rate-limited per caller (30/minute) on the
-     `TermsSolveRateLimiter` pattern: a fixed window, in memory, accepted for one household on one
+   - A comparison is **one month** (this month to 24 months ahead), so it is one load and two
+     summary computes. There is no series and no debt-ladder projection in it.
+   - 10 scenarios and 100 changes cap stored data and the work per computation. 8 KB caps each
+     payload, in the database as well as the service.
+   - A comparison is rate-limited per caller (30/minute) on the `TermsSolveRateLimiter` pattern: a
+     fixed window, in memory, keyed by the authenticated user id, accepted for one household on one
      box (ADR-0026).
-   - `against` takes only a scenario id of the household, so it can't fan out.
 7. **Floats.** Amounts are strings in payloads, `BigDecimal`/`Money` in compute, `NUMERIC(19,4)`
    in every live table apply-back writes. Differences are computed on the server. No client
    subtracts money.
@@ -495,9 +498,9 @@ The eleven endpoints above. Only `POST .../apply` writes to live tables.
 |---|---|
 | Household scoping | `PlannerService` via membership; composite FKs on `(id, household_id)` |
 | `VIEWER` refused | `requireWriteAccess` in `PlannerService`, then again in the live service on apply |
-| Payload validity | the live request DTO + Bean Validation, on write and on apply; jsonb `CHECK`s |
+| Payload validity | the planner's own closed records + Bean Validation + the live amount and schedule rules, on write, on read and on apply; jsonb `CHECK`s |
 | Limits | `PlannerService` under the household lock; `CHECK`s on size |
-| Isolation | package structure + ArchUnit; `PlanInputs` records; `IsolationIT` |
+| Isolation | package structure + ArchUnit (`PlannerArchitectureTest`); input records; `PlannerIsolationIT` |
 | Rate limit | `ComparisonRateLimiter` (per caller, fixed window) |
 
 ### Accepted risks
@@ -510,7 +513,8 @@ The eleven endpoints above. Only `POST .../apply` writes to live tables.
 
 - **No bills, income, debts or goals:** the comparison renders zeros. The debt card says *"No debts
   in your plan"*, as `/debt-plan` does.
-- **The month turns over** between two reads: the comparison starts from the new month. Changes
+- **The month turns over** between two reads: the default month and the allowed range move with
+  it, and a month that has become past is refused. Changes
   are not dated by the month they were made, except where the real model dates them (income terms
   `effectiveFrom`, goal steps `fromPeriod`, envelope series months). A step dated in a month that
   is now past follows the live rule for past dates (`goal-plan-period-past` etc.) **only on
@@ -521,8 +525,8 @@ The eleven endpoints above. Only `POST .../apply` writes to live tables.
   between the bills and debt payments lines exactly as on the Budget page.
 - **A card that takes its balance from its ledger** (`balance_from_account`): its balance is live
   and can't be edited in a scenario. Its terms can be edited only where the debt form allows.
-- **Debts in another currency:** grouped per currency on the debt card. The month figures are base
-  currency, as the summary is (ADR-0022, ADR-0039).
+- **Debts in another currency:** the month figures are base currency, as the summary is (ADR-0022,
+  ADR-0039).
 - **A scenario whose every change is stale:** it equals the real plan, and the list says *"Nothing
   in this scenario applies any more."*
 - **Deleting a scenario** never touches live data. Deleting the household cascades it. Deleting
@@ -551,115 +555,131 @@ The eleven endpoints above. Only `POST .../apply` writes to live tables.
 - **Replacing `/debt-plan`'s own what-if** (`GET /api/debt-plan/projection`). It stays: it's the
   one-number preview on that page, and the planner is the whole-plan version.
 - **Writing repeating-envelope copies** for planned months (see `fill` above).
+- **A series of months, debt-free dates and interest saved** (owner's scope change, #54). One month at
+  a time. Those stay on `/debt-plan`.
+- **Goal plan steps, repeating envelopes and changes to a debt itself** (its minimum, APR, extra per
+  month, a new or archived debt) in a scenario. The overlay replaces input records, and a debt's
+  figures are derived (`DebtFacts`) from payments and dated terms; replacing them is its own piece
+  of work. A debt's extra is expressed through the debt plan's extra.
+- **Comparing two scenarios** (`against`) and the `/items` endpoint.
+## Questions for the owner (answered)
+All five were answered on the issue (#54). The answers are under [Decisions](#decisions-owner-54).
 
-## Questions for the owner
-
-1. **Shared or private?** Should every member see every scenario, or only the person who made it?
-   *Recommended: shared with the household*, as the issue's "household data, stored and
-   household-scoped like the rest" says. A plan for "new job in March" is usually a two-person
-   conversation, and per-member hiding would be a new access rule inside a household for no
-   security gain (they share the real data already). A `VIEWER` reads and never writes.
-2. **Future What's left and cleared debts.** In the real plan and here, March 2027's What's left
-   still counts a debt the ladder clears in January. Should it stop? *Recommended: not in 0.6.0
-   and not in the planner alone.* Ship the planner on the real rule, with the sentence that says
-   so. Open a follow-up ticket to make the **real** summary for a future month drop debts the
-   ladder has cleared by then (an ADR, since it changes a shipped figure). The planner inherits
-   it with no planner change.
-3. **Bills that change or stop on a date.** "Rent goes up in March" and "the gym stops in June"
-   can't be expressed, because the real bill model can't. *Recommended: a separate ticket adding
-   an end date and effective-dated amounts to real bills* (the ADR-0044 pattern). The planner then
-   gets them, and apply-back works. A planner-only end date would be a second copy of the
-   projection rules.
-4. **Does a scenario follow the real plan or freeze it?** The issue says "a private copy". This
-   design stores only changes, so an untouched scenario always equals today's real plan, and
-   paying a bill in real life shows in every scenario. *Recommended: follow the real plan.* It is
-   the only way "unedited equals real" is true after day one, and a frozen copy would show
-   differences nobody made. Duplicating a scenario (`copyOf`) covers keeping a variant.
-5. **Limits and horizon.** *Recommended: 10 scenarios per household, 100 changes per scenario, a
-   12-month default with a 24-month toggle.* More scenarios cost only storage. More months cost CPU
-   on every comparison read, and 24 is what the issue asks for.
-
+1. **Shared or private?** Shared with the household. A `VIEWER` reads and never writes.
+2. **Future What's left and cleared debts.** Keep today's rule; the comparison carries a `note`.
+   Changing the rule is #84.
+3. **Bills that change or stop on a date.** Out of scope (#85).
+4. **Follow the real plan or freeze it?** Follow it: a scenario stores only its changes.
+5. **Limits and horizon.** 10 scenarios, 100 changes, 30 comparison reads a minute. The horizon
+   became one chosen month, this month to 24 ahead.
 ## Build plan
+Each slice ships on its own with its tests. `security-auditor` reviews slices 2 and 3.
 
-The migration is `V<next free>__scenarios.sql`. Take the next number at merge time, because other
-tickets are adding migrations in parallel. Each slice ships on its own with its tests, and only the
-last three are user-visible. `security-auditor` reviews slices 2 and 3.
-
-1. **Backend: the load/compute seam.** No migration and no visible change.
-   - `PlanInputs` and its loader.
-   - Each read service gets a pure compute over it: bills, income, envelopes (`SUM` into Java),
-     goals, debt figures, the payoff plan (`DebtFacts` on a debt value record, not the entity), and
-     `PeriodSummaryService.summarise(PlanInputs, YearMonth)`.
-   - Live methods become load → compute.
-   - Done when the whole existing suite passes **unchanged** and a new `SeamIdentityIT` shows that
-     every live response for 24 months on the demo fixtures is byte-equal before and after. This is
-     the risky slice, so it ships alone.
-2. **Backend: scenarios, changes, overlay, comparison.**
-   - The migration, `planner` package, CRUD, `/items`, `ScenarioOverlay`, stale statuses,
-     `/comparison` with `against` and the rate limiter, limits, and ArchUnit rules.
-   - `ScenarioIdentityIT` and `IsolationIT` (below).
-   - CHANGELOG under Unreleased.
-3. **Backend: apply-back.** The per-kind mapping to live service methods, version check,
-   consumption, id rewriting, `scenario-change-depends`, and one IT per kind.
-4. **Web.**
-   - `/planner` list, scenario page, item editing through the existing dialogs, comparison table,
-     debt card, change list, and apply confirmation.
-   - `tools/ui-check.sh` at both viewports, light and dark, with the screenshots read.
-   - The `VIEWER` view.
-5. **Phone.** More → Planner, the three segments, the real sheets with the banner, online-only
-   writes, the cached read-only comparison, goldens (light, dark, RTL, text 2×). It can be built
-   alongside slice 4 once slice 2 has merged, and ships in the same release.
-6. **User guide.**
-   - A Planner page written from the running UI (ADR-0012), with captures against the demo
-     fixtures (ADR-0013). That needs a demo scenario added to `tools/ui/fixtures/demo-data.ts`,
-     for example "Pay the car off early".
-   - How a scenario follows the real plan, what apply does, and the freed-minimum sentence in
-     plain words.
-
-When the owner agrees the model, record it as an ADR (overlay on a load/compute seam, rejecting
-copy tables and the shadow household). Add **Scenario** and **Change (scenario)** to the glossary
-in slice 2, when the code uses them.
-
+1. **Backend: the load/compute seam.** Done. No migration and no visible change.
+2. **Backend: scenarios, changes, overlay, one-month comparison.** Done (`V60`).
+3. **Backend: apply-back.** Done.
+4. **Web.** Not built: `/planner` list, scenario page with a month picker, change dialogs through the
+   existing editors, comparison, apply confirmation; `tools/ui-check.sh` at both viewports, light and
+   dark; the `VIEWER` view.
+5. **Phone.** Not built: More -> Planner, Changes and Month segments, online-only writes, the cached
+   read-only comparison, goldens. Ships in the same release as the web.
+6. **User guide.** Not written: from the running UI (ADR-0012), with a demo scenario added to
+   `tools/ui/fixtures/demo-data.ts`.
 ## Testing notes
+- **`ScenarioIdentityIT`**: the pin the issue asks for. An empty scenario's real and scenario
+  columns equal `GET /api/periods/{p}/summary` to the cent in seven months from this month to 24
+  ahead, with two debts and a bill-linked debt in the plan. A scenario whose changes are all
+  `TARGET_GONE` equals it too. Adding a change and undoing it restores the identity. The scenario
+  column is always computed, never shortcut.
+- **`PlannerIsolationIT`**: every live read (summary for five months, `/debt-plan`, debts, bills,
+  income, envelopes, goals, net worth, the check-in, a report) is byte-equal before and after a
+  scenario holding every kind of change is read, changed, duplicated and deleted. A separate test
+  hashes every table of the real plan, with a repeating envelope present, so a planner read that
+  wrote a repeat copy (the envelope fill) fails it.
+- **`PlannerArchitectureTest`**: only `planner.service` uses `planner.persistence`; nothing outside
+  the planner depends on it; the planner never calls `EnvelopeService.fill` or `periods`; only
+  `PeriodSummaryService` and `ScenarioOverlay` build a `PlanInputs`; only `planner.service` changes
+  a plan input.
+- **`ScenarioDifferenceIT`**, figures checked by hand on the demo plan: a new income source; a raise
+  from a month (the months before are unchanged); a new bill; a bill that starts next month (nothing
+  this month); a removed bill; an edited bill; an envelope edit (its own month only); a new envelope;
+  the debt plan's extra (committed, off What's left); a bill that changed in the real plan since is
+  still applied and says so; the `note`; the default month.
+- **`ApplyBackIT`**, one case per kind: the real result equals the live endpoint's for the same
+  payload; the change is gone and the scenario's own column is unchanged; a wrong `targetVersion` is
+  `409` and writes nothing; a missing one is `400`; a replay is `404`; two concurrent applies write
+  once; a gone target is `422`; a real refusal comes back as it is and the change stays; a `VIEWER`
+  gets `403` under both transports; CSRF is required on the session.
+- **`PlannerAuthorizationIT`**: `401` on every route; a `VIEWER` reads and never writes, session and
+  bearer; a member writes with either transport; CSRF; ids that belong to nothing, or to another
+  kind of item, give `404`; malformed requests give `400`, including an unknown field and an amount
+  that is a JSON number. There is no second household to plant a row in (ADR-0026,
+  `uq_households_singleton`), so another household's id is tested as an id that belongs to nothing.
+- **`PlannerLimitsIT`**: the 11th scenario, the 101st change, an 8 KB payload (service and
+  database), the month range, the 31st comparison in a minute (`429`, `Retry-After`) and that the
+  limit is per person, unique names, stale rename.
+- **`ChangePayloadsTest`**: the strict mapper (unknown field, number for an amount, negative,
+  over-precise, empty edit, incoherent schedule) and that a stored payload that no longer binds reads
+  as unreadable and never throws.
+- **`PlannerUpgradeIT`**: demo-shaped data migrated to `V52`, upgraded across `V60` on a fixed
+  clock: the budget equals figures recorded before the planner, the new tables are empty, what
+  existed is untouched, and an empty scenario on that data equals the real budget.
+- **Not yet**: `PlannerDisclosureIT` (no name, amount or payload in logs at `INFO` and `DEBUG`); the
+  logging was written to carry ids, kinds and types only. **Clients**: request builders send
+  amounts as strings; a difference is rendered with words; a `VIEWER` sees no control; the phone
+  refuses writes offline without queueing.
 
-- **`ScenarioIdentityIT`**: the pin the issue asks for.
-  - On the demo fixtures, an empty scenario's comparison has scenario = real = `GET
-    /api/periods/{p}/summary` for each of 24 months (every figure and breakdown item, to the
-    cent), and scenario = real = `GET /api/debt-plan` (debt-free month, every payoff month, every
-    group, interest saved, `excludedNoRate`).
-  - For every change kind, adding a change and then undoing it restores identity.
-  - A scenario whose changes are all `TARGET_GONE` equals real.
-- **`IsolationIT`**:
-  - Record every live read: summary × 24 months, `/debt-plan`, `/bills`, `/income`,
-    `/envelopes`, `/goals`, the check-in's read, Home's endpoints, the reports, and an import
-    preview.
-  - Create a scenario holding every change kind and read its comparison and items.
-  - Read every live endpoint again. Every response must be byte-equal. Assert the row counts of
-    every live table are unchanged too.
-- **`ScenarioDifferenceIT`**, with figures checked by hand on the demo data:
-  - an income source from March raises March onwards and not February;
-  - a bill starting next month changes nothing this month;
-  - a $200 `extraPerMonth` on the car loan moves its payoff month and interest saved by the
-    amounts `/debt-plan/projection` gives for the same extra;
-  - a bill moved to a card shows a difference of zero.
-- **`ApplyBackIT`**, one case per kind:
-  - The live result equals calling the live endpoint with the same payload.
-  - The change is gone, and the scenario's column is unchanged.
-  - A wrong `targetVersion` is `409` and writes nothing.
-  - A replay is `404`.
-  - Two concurrent applies of one change write once.
-  - A dependent change is `409 scenario-change-depends`.
-- **Roles**: a `VIEWER` gets `403` on every write, apply included, under both transports, and
-  `200` on every read. CSRF is required on the session.
-- **Scoping**: another household's scenario, change, target id and payload id each give `404`.
-- **Limits**: the 11th scenario, the 101st change, an 8,193-byte payload, `months=25`, the 31st
-  comparison in a minute (`429`), and a scenario adding the 201st bill.
-- **`PlannerDisclosureIT`**: no name, amount or payload in logs at `INFO` and `DEBUG`.
-- **Architecture**: only `planner.service` uses `planner.persistence` and `ScenarioOverlay`.
-  Compute functions take no `@Entity` type. The planner never calls `EnvelopeService.fill`.
-- **Upgrade**: the migration on the demo fixture database leaves every existing table's rows and
-  every live response unchanged (`SchemaMigrationIT` plus the identity read). Also a payload
-  holding a field this release doesn't know is `UNREADABLE`, not a `500`.
-- **Clients**: request builders send amounts as strings and only the fields changed. A difference
-  is rendered with words, not colour alone. A negative What's left is shown negative. A `VIEWER`
-  sees no control. The phone refuses writes offline without queueing.
+## As built
+
+Backend slices 1 to 3 (the load/compute seam, scenarios with the one-month comparison, apply-back).
+Migration `V60__scenarios.sql` (a gap after `V53` on purpose), ADR-0061.
+
+**The seam.** Each read service is split into a load that returns an immutable input record and a
+compute over it, and the live endpoints are load then compute:
+
+| Term | Load | Compute |
+|---|---|---|
+| Bills | `BillService.inputsFor` -> `BillInputs` (`BillRow`, `BillTermRow` values) | `BillPlan.forPeriod` |
+| Income | `IncomeService.inputsFor` -> `IncomeInputs` (`IncomeSourceRow`, `IncomeTermRow`) | `IncomePlan.forPeriod` |
+| Envelopes | `EnvelopeService.inputsFor` -> `EnvelopeInputs` | `EnvelopePlan.allocated` / `term` (the `SUM` moved into Java) |
+| Goals | `GoalService.inputsFor` -> `GoalInputs` (`GoalLedger` was already a record) | `GoalPlan.setAside` |
+| Debts | `DebtService.inputsFor` -> `DebtInputs` | `DebtService.figuresFor(DebtInputs, ...)`, `PayoffPlanService.extraFor(plan, ...)` |
+| Month | `PeriodSummaryService.load` -> `PlanInputs` | `PeriodSummaryService.summarise(PlanInputs)` |
+
+The existing suite passes unchanged, which is the proof that no response moved. Where the doc said
+"records, never entities": the bills, bill terms, income sources and terms are values, which is what
+the overlay replaces. Facts the overlay never changes (recorded occurrences, received paychecks,
+categories, accounts, each debt's `DebtFacts` with its `Debt`) are read-only references. The debt
+plan's overlay is a **transient** `PayoffPlan` that is never saved or managed. Isolation does not rest
+on that: it rests on the architecture rules and on `PlannerIsolationIT`.
+
+**Where this differs from the plan above.**
+
+- The payload of a change is the planner's own closed record per kind (the table in [API](#api)), not
+  the live request DTO. The live DTOs bind "mentioned" flags through setters, which is awkward to
+  store and to read back strictly; the planner's records keep the live amount pattern and the live
+  schedule check and refuse unknown fields.
+- **Targets built:** bills, income sources, one month's envelope, and the debt plan's extra. Not built:
+  repeating envelopes, goal plan steps, changes to a debt itself ([Out of scope](#out-of-scope)).
+- **Not built:** `/items`, `?against=`, `scenario-change-depends` (no payload names another change's
+  item), the id rewriting that went with it, the live-maximum check on a scenario's adds (100 changes
+  bound it), and the real value beside the scenario's value per field in a change (a client has the
+  payload and the live item).
+- A scenario amount for a bill replaces the bill's dated history with one figure (#85).
+- An income edit with an amount takes effect from `effectiveFrom`, or from today, replacing terms from
+  that date on: the live write's own rule.
+- An added envelope counts only in the month it names, and an edited or removed one only in its own
+  month. A repeat the added envelope's name replaces stops counting, as the live query does.
+- A scenario's `createdBy` is the member's id, not a name.
+- Editing a bill that is also a debt's minimum changes the bills and debt payments lines through the
+  bill, as it does live, but does not re-derive the debt's own minimum.
+- `SeamIdentityIT` (24 months of every live response byte-equal across the refactor) was not written;
+  the existing suite, `PlannerUpgradeIT` and `ScenarioIdentityIT` carry that claim.
+- The mobile fixtures for the planner's responses are generated by `MobilePlannerFixtureIT`
+  (`mobile/test/fixtures/planner.generated.json`), ahead of the phone screens.
+
+**Decisions made where the spec was open.** The default month is next month. A second change to one
+item is a `409` naming the first, and `PATCH` replaces it. The target's name is stored with the change
+so a stale one can say what it was. A `PATCH` re-makes the change against the real item as it is now,
+so it stops reading as stale. Apply needs the real item's version for an edit or removal and nothing
+for an add. The comparison always runs the summary compute twice, even for an empty scenario.
