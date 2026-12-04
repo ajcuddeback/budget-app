@@ -1,0 +1,45 @@
+@if (match(); as m) {
+  <fieldset class="choice-group" [attr.data-testid]="'same-one-' + item().row">
+    <legend class="field-label">{{ 'import.same.legend' | t }}</legend>
+    <dl class="pair">
+      <div>
+        <dt>{{ 'import.same.bank' | t }}</dt>
+        <dd>
+          <span class="nowrap">{{ item().date | dateOnly }}</span> ·
+          <bdi dir="auto">{{ item().payeeName ?? ('transactions.noPayee' | t) }}</bdi> ·
+          <span class="amount nowrap">{{ item().amount | money: currency() }}</span>
+        </dd>
+      </div>
+      <div>
+        <dt>{{ 'import.same.recorded' | t }}</dt>
+        <dd>
+          <span class="nowrap">{{ m.date | dateOnly }}</span> ·
+          <bdi dir="auto">{{ m.payeeName ?? ('transactions.noPayee' | t) }}</bdi> ·
+          <span class="amount nowrap">{{ m.amount | money: currency() }}</span>
+        </dd>
+      </div>
+    </dl>
+    <div class="choices">
+      @for (choice of choices(); track choice.value) {
+        <label class="choice">
+          <input
+            type="radio"
+            [name]="'same-' + item().row"
+            [value]="choice.value"
+            [checked]="answer() === choice.value"
+            (change)="pick(choice.value)"
+          />
+          <span>{{ choice.label | t }}</span>
+        </label>
+      }
+    </div>
+    @if (answer() === 'SAME') {
+      <p class="field-hint">
+        {{ (m.adoptable.date ? 'import.same.takesDate' : 'import.same.keepsDate') | t }}
+      </p>
+    }
+    @if (!m.sameOffered) {
+      <p class="field-hint">{{ 'import.same.notOffered' | t }}</p>
+    }
+  </fieldset>
+}

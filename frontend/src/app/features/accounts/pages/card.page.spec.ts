@@ -23,6 +23,7 @@ import { Account } from '../data/account.models';
 import { AccountsService } from '../data/accounts.service';
 import { Card } from '../data/card.models';
 import { CardsService } from '../data/cards.service';
+import { ImportCardRulesService } from '../../import/data/import-card-rules.service';
 import { CardPage } from './card.page';
 
 const TRAVEL: Card = {
@@ -105,13 +106,30 @@ describe('CardPage', () => {
   const accounts = { list: vi.fn() };
   const transfers = { remove: vi.fn() };
   const bills = { list: vi.fn() };
+  const rules = { list: vi.fn(), remove: vi.fn() };
+  const RULE = {
+    id: 'r1',
+    cardAccountId: 'acc-0003',
+    pattern: 'AMEX EPAYMENT',
+    createdAt: '2026-11-03T10:00:00Z',
+  };
 
   async function render(
     options: { role?: HouseholdRole; card?: Card; bills?: BillsPage } = {},
   ): Promise<ComponentFixture<CardPage>> {
-    for (const fn of [...Object.values(cards), accounts.list, transfers.remove, bills.list]) {
+    for (const fn of [
+      ...Object.values(cards),
+      accounts.list,
+      transfers.remove,
+      bills.list,
+      rules.list,
+      rules.remove,
+    ]) {
       fn.mockReset();
     }
+    rules.list.mockReturnValue(
+      of({ content: [RULE], page: 0, size: 50, totalElements: 1, totalPages: 1 }),
+    );
     bills.list.mockReturnValue(
       of(
         options.bills ?? {
@@ -144,6 +162,7 @@ describe('CardPage', () => {
         { provide: AccountsService, useValue: accounts },
         { provide: TransfersService, useValue: transfers },
         { provide: BillsService, useValue: bills },
+        { provide: ImportCardRulesService, useValue: rules },
         {
           provide: ActivatedRoute,
           useValue: { paramMap: of(new Map([['id', 'acc-0003']])) } as unknown as ActivatedRoute,
@@ -418,5 +437,36 @@ describe('CardPage', () => {
     const inPlan = await render({ card: { ...TRAVEL, debtId: 'deb-9' } });
     expect(root(inPlan).textContent).toContain('In your debt plan');
     expect(() => buttonNamed(root(inPlan), 'Add to debt plan')).toThrow();
+  });
+
+  it('lists the import rules, and removes one then reads the list again', async () => {
+    const fixture = await render();
+    expect(root(fixture).textContent).toContain('Import rules');
+    expect(root(fixture).textContent).toContain('AMEX EPAYMENT');
+
+    rules.remove.mockReturnValue(of(undefined));
+    rules.list.mockReturnValue(
+      of({ content: [], page: 0, size: 50, totalElements: 0, totalPages: 0 }),
+    );
+    buttonNamed(root(fixture), /Remove/).click();
+    await settle(fixture);
+
+    expect(rules.remove).toHaveBeenCalledWith('acc-0003', 'r1');
+    expect(root(fixture).textContent).toContain('No import rules yet');
+  });
+
+  it('offers a viewer the rules and no Remove', async () => {
+    const fixture = await render({ role: 'VIEWER' });
+    expect(root(fixture).textContent).toContain('AMEX EPAYMENT');
+    expect(() => buttonNamed(root(fixture), /Remove/)).toThrow();
+  });
+
+  it('still shows the card when the rules cannot be read', async () => {
+    const fixture = await render();
+    rules.list.mockReturnValue(throwError(() => apiError(404)));
+    await fixture.componentInstance['load']('acc-0003');
+    await settle(fixture);
+    expect(root(fixture).textContent).toContain('Travel Card');
+    expect(root(fixture).textContent).not.toContain('Import rules');
   });
 });

@@ -15,6 +15,15 @@ import { AccountsService } from '../../accounts/data/accounts.service';
 import { ImportMappingComponent } from '../components/import-mapping.component';
 import { ImportPreviewComponent } from '../components/import-preview.component';
 import {
+  CardChoice,
+  activeCardRows,
+  answersFor,
+  cardPaymentsFor,
+  effectiveChoices,
+  newOnesCount,
+  unresolvedCount,
+} from '../data/import-answers';
+import {
   ImportSettings,
   MAX_FILE_BYTES,
   commitRequestFor,
@@ -27,7 +36,13 @@ import {
   settingsFrom,
   suspectedRows,
 } from '../data/import-data';
-import { ImportBatch, ImportFormat, ImportPreview, ImportRequest } from '../data/import.models';
+import {
+  ImportBatch,
+  ImportFormat,
+  ImportPreview,
+  ImportRequest,
+  SameOne,
+} from '../data/import.models';
 import { ImportsService } from '../data/imports.service';
 
 /** The file, in memory only. Never written to any browser storage (rule 11, ADR-0038). */
@@ -133,6 +148,12 @@ export class ImportPage {
 
   protected readonly included = signal<ReadonlySet<number>>(new Set());
   private readonly includeAllByDefault = signal(false);
+  /** #57: what the person answered per likely match. A row not here is Skip. */
+  protected readonly answers = signal<ReadonlyMap<number, SameOne>>(new Map());
+  /** #65: what the person chose per card question. Beyond it, the server's suggestion stands. */
+  private readonly cardOverrides = signal<ReadonlyMap<number, CardChoice>>(new Map());
+  /** A card's own statement, answered No: nothing is sent for it. */
+  private readonly cardCleared = signal<ReadonlySet<number>>(new Set());
   protected readonly saveMapping = signal(false);
 
   protected readonly busy = signal<'preview' | 'commit' | null>(null);
@@ -146,6 +167,12 @@ export class ImportPage {
   protected readonly undoBusy = signal(false);
   protected readonly undoError = signal<ApiError | null>(null);
   protected readonly undone = signal<number | null>(null);
+  /** `409 import-undo-blocked`: a payment this import wrote has since paid something else. */
+  protected readonly undoBlocked = computed(() => this.undoError()?.code === 'import-undo-blocked');
+  /** Any other undo failure; the blocked one has a sentence of its own. */
+  protected readonly undoOtherError = computed(() =>
+    this.undoBlocked() ? null : this.undoError(),
+  );
 
   protected readonly history = signal<readonly ImportBatch[]>([]);
 
@@ -184,8 +211,33 @@ export class ImportPage {
     if (!preview?.counts) {
       return 0;
     }
-    return rowsToImport(preview.counts.new, preview.attention, this.included());
+    return (
+      rowsToImport(preview.counts.new, preview.attention, this.included()) +
+      newOnesCount(preview.attention, this.answers())
+    );
   });
+
+  /** The card questions that count now, and the choice for each (the suggestion if untouched). */
+  private readonly cardRows = computed(() => {
+    const preview = this.preview();
+    return preview
+      ? activeCardRows(preview.cardPayments ?? [], preview.attention, this.answers())
+      : [];
+  });
+
+  protected readonly cardChoices = computed(() => {
+    const merged = new Map(this.cardOverrides());
+    const choices = effectiveChoices(this.cardRows(), merged);
+    for (const row of this.cardCleared()) {
+      choices.delete(row);
+    }
+    return choices;
+  });
+
+  /** Card questions with no answer yet, or a split that does not add up: the commit waits. */
+  protected readonly unresolved = computed(() =>
+    unresolvedCount(this.cardRows(), this.cardChoices()),
+  );
 
   protected readonly accountLabel = computed(() => {
     const account = this.preview()?.account ?? this.selectedAccount();
@@ -374,6 +426,7 @@ export class ImportPage {
       this.outOfDate.set(false);
       this.included.set(new Set());
       this.includeAllByDefault.set(false);
+      this.clearAnswers();
       this.status.set('import.ready');
       if (after?.counts && preview.counts) {
         this.stale.set({
@@ -427,6 +480,32 @@ export class ImportPage {
     this.included.set(next);
   }
 
+  protected answer(row: number, answer: SameOne): void {
+    const next = new Map(this.answers());
+    next.set(row, answer);
+    this.answers.set(next);
+  }
+
+  protected chooseCard(row: number, choice: CardChoice | null): void {
+    const overrides = new Map(this.cardOverrides());
+    const cleared = new Set(this.cardCleared());
+    if (choice === null) {
+      overrides.delete(row);
+      cleared.add(row);
+    } else {
+      overrides.set(row, choice);
+      cleared.delete(row);
+    }
+    this.cardOverrides.set(overrides);
+    this.cardCleared.set(cleared);
+  }
+
+  private clearAnswers(): void {
+    this.answers.set(new Map());
+    this.cardOverrides.set(new Map());
+    this.cardCleared.set(new Set());
+  }
+
   protected includeAll(): void {
     const preview = this.preview();
     this.included.set(new Set(preview ? suspectedRows(preview.attention) : []));
@@ -443,13 +522,20 @@ export class ImportPage {
   protected async commit(): Promise<void> {
     const preview = this.preview();
     const previewed = this.previewed();
-    if (!this.ready() || !preview?.previewDigest || !previewed) {
+    if (!this.ready() || !preview?.previewDigest || !previewed || this.unresolved() > 0) {
       return;
     }
+    const answers = answersFor(preview.attention, this.answers());
+    const cardPayments = cardPaymentsFor(this.cardRows(), this.cardChoices());
     const request = commitRequestFor(
       previewed,
       preview.previewDigest,
-      decisionsFor(preview.attention, this.included(), this.includeAllByDefault()),
+      {
+        ...decisionsFor(preview.attention, this.included(), this.includeAllByDefault()),
+        // Only what was asked: a server a release behind is never sent a field it does not know.
+        ...(answers.length > 0 ? { answers } : {}),
+        ...(cardPayments.length > 0 ? { cardPayments } : {}),
+      },
       this.saveMapping(),
     );
     this.busy.set('commit');
@@ -540,6 +626,7 @@ export class ImportPage {
     this.fromSaved.set(false);
     this.included.set(new Set());
     this.includeAllByDefault.set(false);
+    this.clearAnswers();
     this.saveMapping.set(false);
     this.error.set(null);
     this.stale.set(null);

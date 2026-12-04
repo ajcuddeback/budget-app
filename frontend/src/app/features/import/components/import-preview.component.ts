@@ -1,8 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { DateOnlyPipe, MoneyPipe } from '../../../core/i18n/format.pipes';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
+import { CardChoice, activeCardRows, likelyRows } from '../data/import-answers';
 import { rowProblemKey, sameAmount } from '../data/import-data';
-import { ImportAttention, ImportPreview } from '../data/import.models';
+import { ImportAttention, ImportPreview, SameOne } from '../data/import.models';
+import { ImportCardQuestionComponent } from './import-card-question.component';
+import { ImportSameOneComponent } from './import-same-one.component';
 
 /**
  * What a preview says will happen: the counts, the money, the rows that need a look, and the first
@@ -22,7 +25,13 @@ import { ImportAttention, ImportPreview } from '../data/import.models';
  */
 @Component({
   selector: 'app-import-preview',
-  imports: [TranslatePipe, MoneyPipe, DateOnlyPipe],
+  imports: [
+    TranslatePipe,
+    MoneyPipe,
+    DateOnlyPipe,
+    ImportSameOneComponent,
+    ImportCardQuestionComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './import-preview.component.html',
   styleUrl: './import-preview.component.css',
@@ -34,7 +43,16 @@ export class ImportPreviewComponent {
   /** `name •1234`, already composed by the page. */
   readonly accountLabel = input.required<string>();
 
+  /** #57: the answer per likely match; a row not here is Skip. */
+  readonly answers = input<ReadonlyMap<number, SameOne>>(new Map());
+  /** #65: the choice per card question, the server's suggestion included. */
+  readonly cardChoices = input<ReadonlyMap<number, CardChoice>>(new Map());
+  /** How many card questions still need an answer before the commit. */
+  readonly unresolved = input(0);
+
   readonly toggled = output<number>();
+  readonly answered = output<{ row: number; answer: SameOne }>();
+  readonly cardChosen = output<{ row: number; choice: CardChoice | null }>();
   readonly includeAllRequested = output<void>();
   readonly excludeAllRequested = output<void>();
 
@@ -42,7 +60,15 @@ export class ImportPreviewComponent {
 
   protected readonly currency = computed(() => this.preview().account.currency);
 
-  protected readonly suspected = computed(() => this.byKind('SUSPECTED_DUPLICATE'));
+  protected readonly suspected = computed(() =>
+    this.byKind('SUSPECTED_DUPLICATE').filter((item) => (item.likelyMatch ?? null) === null),
+  );
+  /** Suspected rows that name the recorded row they resemble: asked Same one / New one / Skip. */
+  protected readonly likely = computed(() => likelyRows(this.preview().attention));
+  /** The card questions that count: a likely match not written as a new row is not asked one. */
+  protected readonly cardRows = computed(() =>
+    activeCardRows(this.preview().cardPayments ?? [], this.preview().attention, this.answers()),
+  );
   protected readonly duplicates = computed(() => this.byKind('DUPLICATE'));
   protected readonly unreadable = computed(() => this.byKind('UNREADABLE'));
 
@@ -59,6 +85,10 @@ export class ImportPreviewComponent {
       matches: sameAmount(bankBalance, preview.balanceAfter),
     };
   });
+
+  protected answerOf(row: number): SameOne {
+    return this.answers().get(row) ?? 'SKIP';
+  }
 
   protected outgoing(amount: string | null): boolean {
     return (amount ?? '').trimStart().startsWith('-');

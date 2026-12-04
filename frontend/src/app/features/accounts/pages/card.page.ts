@@ -26,6 +26,9 @@ import { TransfersService } from '../../transactions/data/transfers.service';
 import { Bill } from '../../bills/data/bills.models';
 import { BillsService } from '../../bills/data/bills.service';
 import { currentPeriod } from '../../../core/period';
+import { ImportCardRule } from '../../import/data/import.models';
+import { ImportCardRulesService } from '../../import/data/import-card-rules.service';
+import { CardImportRulesComponent } from '../components/card-import-rules.component';
 import { AddCardToPlanComponent } from '../components/add-card-to-plan.component';
 import { CardChargeComponent } from '../components/card-charge.component';
 import { CardPaymentNoticeComponent } from '../components/card-payment-notice.component';
@@ -71,6 +74,7 @@ interface Said {
     CardPaymentNoticeComponent,
     CardChargeComponent,
     AddCardToPlanComponent,
+    CardImportRulesComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './card.page.html',
@@ -78,6 +82,7 @@ interface Said {
 })
 export class CardPage {
   private readonly cards = inject(CardsService);
+  private readonly importRules = inject(ImportCardRulesService);
   private readonly accountsService = inject(AccountsService);
   private readonly billsService = inject(BillsService);
   private readonly transfers = inject(TransfersService);
@@ -98,6 +103,10 @@ export class CardPage {
   /** This month's bills whose Paid from is this card, and what they come to. */
   protected readonly bills = signal<readonly Bill[]>([]);
   protected readonly billsTotal = signal<string | null>(null);
+  /** The import rules for this card, or `null` when they could not be read (a server behind). */
+  protected readonly rules = signal<readonly ImportCardRule[] | null>(null);
+  protected readonly rulesBusy = signal(false);
+  protected readonly rulesNotice = signal(false);
 
   protected readonly paying = signal(false);
   protected readonly charging = signal<CardCharge | null>(null);
@@ -209,6 +218,36 @@ export class CardPage {
     this.billsTotal.set(
       (bills.byAccount ?? []).find((group) => group.accountId === id)?.total ?? null,
     );
+    // Not awaited: the rules are a convenience beside the card, and never hold the page up.
+    void this.readRules(id);
+  }
+
+  /** A convenience beside the card: failing to read it never fails the page. */
+  private async readRules(id: string): Promise<void> {
+    try {
+      this.rules.set((await firstValueFrom(this.importRules.list(id))).content);
+    } catch {
+      this.rules.set(null);
+    }
+  }
+
+  protected async removeRule(rule: ImportCardRule): Promise<void> {
+    const card = this.card();
+    if (!card) {
+      return;
+    }
+    this.rulesBusy.set(true);
+    this.rulesNotice.set(false);
+    this.pageError.set(null);
+    try {
+      await firstValueFrom(this.importRules.remove(card.accountId, rule.id));
+      await this.readRules(card.accountId);
+      this.rulesNotice.set(true);
+    } catch (thrown) {
+      this.pageError.set(asApiError(thrown));
+    } finally {
+      this.rulesBusy.set(false);
+    }
   }
 
   // ---------------------------------------------------------------------------- the actions

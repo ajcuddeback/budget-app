@@ -14,6 +14,7 @@ import {
   apiError,
   buttonNamed,
   fakeAuth,
+  type,
 } from '../../../testing/helpers';
 import { Account } from '../../accounts/data/account.models';
 import { AccountsService } from '../../accounts/data/accounts.service';
@@ -559,5 +560,174 @@ describe('ImportPage', () => {
     await stable();
 
     expect(text(root)).toContain('contains a document type declaration');
+  });
+
+  // -------------------------------------------------------------- same one, and card payments
+
+  const LIKELY: ImportPreview = {
+    ...PREVIEW,
+    counts: { ...PREVIEW.counts!, suspected: 1 },
+    attention: [
+      {
+        ...PREVIEW.attention[0],
+        likelyMatch: {
+          transactionId: 't9',
+          date: '2026-08-02',
+          payeeName: 'Blue Bottle Coffee',
+          amount: '-3.5000',
+          adoptable: { date: true, payee: false },
+          sameOffered: true,
+        },
+      },
+    ],
+    cardPayments: [
+      {
+        row: 6,
+        date: '2026-08-05',
+        amount: '-300.0000',
+        payeeName: 'EPAYMENT',
+        cardPayment: {
+          side: 'BANK',
+          suggested: null,
+          why: null,
+          pairWith: null,
+          cards: [
+            { accountId: 'amex', name: 'Amex', lastFour: '1234', pairWith: null },
+            { accountId: 'visa', name: 'Visa', lastFour: null, pairWith: null },
+          ],
+        },
+      },
+    ],
+    cardPaymentsTruncated: true,
+  };
+
+  const radioNamed = (root: HTMLElement, name: RegExp): HTMLInputElement => {
+    const found = Array.from(root.querySelectorAll<HTMLInputElement>('input[type="radio"]')).find(
+      (input) => name.test(input.labels?.[0]?.textContent ?? ''),
+    );
+    if (!found) {
+      throw new Error(`no choice named ${name}`);
+    }
+    return found;
+  };
+
+  it('asks Same one / New one / Skip for a likely match, Skip by default, never an override', async () => {
+    const root = await render();
+    imports.commit.mockReturnValue(of(BATCH));
+    await previewOfx(root, { ...LIKELY, cardPayments: [], cardPaymentsTruncated: false });
+
+    expect(root.querySelector('input[type="checkbox"]')).toBeNull();
+    expect(text(root)).toContain('Blue Bottle Coffee');
+    expect(radioNamed(root, /Skip/).checked).toBe(true);
+    expect(buttonNamed(root, /Import 2 transactions/)).toBeTruthy();
+
+    radioNamed(root, /Same one/).click();
+    await stable();
+    buttonNamed(root, /Import 2 transactions/).click();
+    await stable();
+    let [request] = imports.commit.mock.lastCall as [Record<string, unknown>];
+    expect(request['answers']).toEqual([{ row: 3, sameOne: 'SAME' }]);
+    expect(request['overrides']).toBeUndefined();
+    expect(request['cardPayments']).toBeUndefined();
+
+    // New one counts as a row to import.
+    const again = await render();
+    imports.commit.mockReturnValue(of(BATCH));
+    await previewOfx(again, { ...LIKELY, cardPayments: [] });
+    radioNamed(again, /New one/).click();
+    await stable();
+    buttonNamed(again, /Import 3 transactions/).click();
+    await stable();
+    [request] = imports.commit.mock.lastCall as [Record<string, unknown>];
+    expect(request['answers']).toEqual([{ row: 3, sameOne: 'NEW' }]);
+  });
+
+  it('holds the commit until a card question is answered, and sends the split', async () => {
+    const root = await render();
+    imports.commit.mockReturnValue(of(BATCH));
+    await previewOfx(root, LIKELY);
+
+    expect(text(root)).toContain('Only the first 500 card payments');
+    const confirm = () => buttonNamed(root, /Import 2 transactions/);
+    expect(confirm().disabled).toBe(true);
+    expect(text(root)).toContain('Answer 1 more to import');
+
+    radioNamed(root, /Split across cards/).click();
+    await stable();
+    expect(confirm().disabled).toBe(true);
+    type(root, '#part-amount-6-0', '100');
+    await stable();
+    expect(text(root)).toContain('Left to assign: £200.00');
+    type(root, '#part-amount-6-1', '150');
+    await stable();
+    expect(confirm().disabled).toBe(true);
+    type(root, '#part-amount-6-1', '200');
+    await stable();
+    expect(text(root)).toContain('The parts add up');
+    expect(confirm().disabled).toBe(false);
+
+    confirm().click();
+    await stable();
+    const [request] = imports.commit.mock.lastCall as [Record<string, unknown>];
+    expect(request['cardPayments']).toEqual([
+      {
+        row: 6,
+        kind: 'SPLIT',
+        parts: [
+          { cardAccountId: 'amex', amount: '100' },
+          { cardAccountId: 'visa', amount: '200' },
+        ],
+      },
+    ]);
+    // Skip was never changed: the likely match is still answered, explicitly.
+    expect(request['answers']).toEqual([{ row: 3, sameOne: 'SKIP' }]);
+  });
+
+  it('pre-selects the suggested card and sends it as the person saw it', async () => {
+    const root = await render();
+    imports.commit.mockReturnValue(of(BATCH));
+    const row = LIKELY.cardPayments![0];
+    await previewOfx(root, {
+      ...LIKELY,
+      cardPaymentsTruncated: false,
+      cardPayments: [
+        { ...row, cardPayment: { ...row.cardPayment, suggested: 'visa', why: 'RULE' } },
+      ],
+    });
+    expect(radioNamed(root, /Visa/).checked).toBe(true);
+    expect(text(root)).toContain('suggested');
+    buttonNamed(root, /Import 2 transactions/).click();
+    await stable();
+    const [request] = imports.commit.mock.lastCall as [Record<string, unknown>];
+    expect(request['cardPayments']).toEqual([{ row: 6, kind: 'CARD', cardAccountId: 'visa' }]);
+  });
+
+  it('shows the new counts when a commit adopted rows and wrote card payments', async () => {
+    const root = await render();
+    imports.commit.mockReturnValue(of({ ...BATCH, adopted: 2, cardPayments: 1 }));
+    await previewOfx(root);
+    buttonNamed(root, /Import 2 transactions/).click();
+    await stable();
+    expect(root.querySelector('[data-testid="done-adopted"]')?.textContent).toContain('2 matched');
+    expect(root.querySelector('[data-testid="done-cards"]')?.textContent).toContain(
+      '1 card payments recorded',
+    );
+  });
+
+  it('says plainly when an undo is blocked, and keeps the import', async () => {
+    const root = await render();
+    imports.commit.mockReturnValue(of(BATCH));
+    imports.undo.mockReturnValue(throwError(() => apiError(409, 'import-undo-blocked')));
+    await previewOfx(root);
+    buttonNamed(root, /Import 2 transactions/).click();
+    await stable();
+    buttonNamed(root, /Undo this import/).click();
+    await stable();
+    buttonNamed(document.querySelector('dialog') as HTMLElement, /Undo this import/).click();
+    await stable();
+
+    const blocked = root.querySelector('[data-testid="undo-blocked"]');
+    expect(blocked?.textContent).toContain("Can't undo this import");
+    expect(text(root)).not.toContain('Import undone');
   });
 });

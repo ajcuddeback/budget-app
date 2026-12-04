@@ -50,6 +50,16 @@
             </strong>
           </p>
           <p>{{ 'import.doneDetail' | t }}</p>
+          @if ((batch.adopted ?? 0) > 0) {
+            <p data-testid="done-adopted">
+              {{ 'import.doneAdopted' | t: { count: batch.adopted ?? 0 } }}
+            </p>
+          }
+          @if ((batch.cardPayments ?? 0) > 0) {
+            <p data-testid="done-cards">
+              {{ 'import.doneCardPayments' | t: { count: batch.cardPayments ?? 0 } }}
+            </p>
+          }
         </div>
         <div class="cluster">
           <a
@@ -68,7 +78,12 @@
             </button>
           }
         </div>
-        <app-error-alert [error]="undoError()" />
+        @if (undoBlocked()) {
+          <div class="alert" role="alert" data-testid="undo-blocked">
+            <p>{{ 'import.undoBlocked' | t }}</p>
+          </div>
+        }
+        <app-error-alert [error]="undoOtherError()" />
       </div>
     </section>
   } @else {
@@ -212,6 +227,11 @@
               [preview]="current"
               [included]="included()"
               [accountLabel]="accountLabel()"
+              [answers]="answers()"
+              [cardChoices]="cardChoices()"
+              [unresolved]="unresolved()"
+              (answered)="answer($event.row, $event.answer)"
+              (cardChosen)="chooseCard($event.row, $event.choice)"
               (toggled)="toggle($event)"
               (includeAllRequested)="includeAll()"
               (excludeAllRequested)="excludeAll()"
@@ -247,7 +267,7 @@
                 type="button"
                 class="btn btn-primary"
                 data-testid="import-confirm"
-                [disabled]="!ready() || toImport() === 0 || busy() !== null"
+                [disabled]="!ready() || toImport() === 0 || unresolved() > 0 || busy() !== null"
                 (click)="commit()"
               >
                 @if (busy() === 'commit') {
@@ -267,7 +287,12 @@
 
     <section class="card" aria-labelledby="import-history-heading">
       <h2 class="card-title" id="import-history-heading">{{ 'import.history' | t }}</h2>
-      <app-error-alert [error]="undoError()" />
+      @if (undoBlocked()) {
+        <div class="alert" role="alert" data-testid="undo-blocked">
+          <p>{{ 'import.undoBlocked' | t }}</p>
+        </div>
+      }
+      <app-error-alert [error]="undoOtherError()" />
       @if (history().length === 0) {
         <p class="card-note">{{ 'import.historyEmpty' | t }}</p>
       } @else {

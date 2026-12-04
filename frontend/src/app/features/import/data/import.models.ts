@@ -78,6 +78,83 @@ export interface CommitRequest extends ImportRequest {
   suspectedDuplicates: 'EXCLUDE' | 'INCLUDE';
   /** Only ever names suspected rows; naming any other kind is a `400`. */
   overrides?: { row: number; include: boolean }[];
+  /** #57: one answer per likely match. Absent for an older server, which skips them. */
+  answers?: SameOneAnswerRequest[];
+  /** #65: one answer per card question the person was asked. */
+  cardPayments?: CardPaymentAnswerRequest[];
+}
+
+export type SameOne = 'SAME' | 'NEW' | 'SKIP';
+
+export interface SameOneAnswerRequest {
+  row: number;
+  sameOne: SameOne;
+}
+
+export type CardAnswerKind = 'CARD' | 'SPLIT' | 'NOT_CARD' | 'PAIR';
+
+export interface CardPart {
+  cardAccountId: string;
+  /** A decimal string (ADR-0006). */
+  amount: string;
+}
+
+export interface CardPaymentAnswerRequest {
+  row: number;
+  kind: CardAnswerKind;
+  cardAccountId?: string;
+  parts?: CardPart[];
+}
+
+/** The recorded row a suspected line resembles (#57). */
+export interface LikelyMatch {
+  transactionId: string;
+  date: string;
+  payeeName: string | null;
+  amount: string;
+  adoptable: { date: boolean; payee: boolean };
+  /** False when the recorded row is a statement line of its own: only New one or Skip. */
+  sameOffered: boolean;
+}
+
+export interface CardPairWith {
+  transactionId: string;
+  date: string;
+  accountId?: string;
+  accountName?: string;
+}
+
+export interface OfferedCard {
+  accountId: string;
+  name: string;
+  lastFour: string | null;
+  pairWith: CardPairWith | null;
+}
+
+/** `BANK`: an outgoing line in a non-card account. `CARD`: an incoming line on a card. */
+export interface CardPaymentQuestion {
+  side: 'BANK' | 'CARD';
+  suggested: string | null;
+  why: 'RULE' | 'LAST_FOUR' | 'ISSUER' | null;
+  cards: OfferedCard[];
+  pairWith: CardPairWith | null;
+}
+
+/** A row asked a card question; new rows included. */
+export interface CardPaymentRow {
+  row: number;
+  date: string;
+  amount: string;
+  payeeName: string | null;
+  cardPayment: CardPaymentQuestion;
+}
+
+/** A card payment rule: the payee text that suggests a card. */
+export interface ImportCardRule {
+  id: string;
+  cardAccountId: string;
+  pattern: string;
+  createdAt: string;
 }
 
 export type ImportNeed = 'CHARSET' | 'MAPPING' | 'DATE_FORMAT';
@@ -94,6 +171,8 @@ export interface ImportAttention {
   /** The offending cell, cut to 64 characters — the person's own data, so they can find it. */
   text: string | null;
   resembles: { transactionId: string; date: string } | null;
+  /** #57. Absent from a server a release behind. */
+  likelyMatch?: LikelyMatch | null;
 }
 
 export interface ImportSample {
@@ -167,6 +246,9 @@ export interface ImportPreview {
   reusedIdentifier: boolean;
   textCut: boolean;
   csv: CsvInfo | null;
+  /** #65: every row asked a card question (at most 500). Absent from an older server. */
+  cardPayments?: CardPaymentRow[];
+  cardPaymentsTruncated?: boolean;
 }
 
 /** One committed import. No file name: none is kept. */
@@ -184,6 +266,10 @@ export interface ImportBatch {
   createdAt: string;
   /** How many rows an undo would remove now. */
   removable: number;
+  /** #57: rows that took a bank line over. Absent from an older server. */
+  adopted?: number;
+  /** #65: card transfers written plus pairs made. Absent from an older server. */
+  cardPayments?: number;
 }
 
 export interface ImportHistory {

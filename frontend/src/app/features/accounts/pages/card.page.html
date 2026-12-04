@@ -234,6 +234,21 @@
         </ul>
       }
     </section>
+
+    @if (rules(); as list) {
+      <!-- What imports have learned to suggest for this card (#65). -->
+      <app-card-import-rules
+        [rules]="list"
+        [canWrite]="canWrite()"
+        [busy]="rulesBusy()"
+        (removed)="removeRule($event)"
+      />
+      <p class="visually-hidden" role="status" aria-live="polite">
+        @if (rulesNotice()) {
+          {{ 'card.rules.removed' | t }}
+        }
+      </p>
+    }
   }
 </div>
 

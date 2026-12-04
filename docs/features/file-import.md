@@ -816,6 +816,30 @@ data across it. A phone a release behind sends no `answers` or `cardPayments` an
 old behaviour; a new phone build may rely on the new fields only once the server has them.
 
 
+#### As built (web, #57 #65)
+
+- **Likely match** (`likelyMatch` on a suspected row): the statement line and the recorded row it
+  resembles, then **Same one / New one / Skip**, Skip chosen. Without `sameOffered` only New one and
+  Skip are shown. Every likely match is sent in `answers` (Skip included), and such a row is never
+  also an `overrides` entry. Rows without `likelyMatch` keep the older checkbox and
+  `suspectedDuplicates`.
+- **Card questions** (`cardPayments[]`) sit above "Needs a look". A suggestion is pre-selected and
+  marked "suggested". With none, nothing is selected and **the commit waits** ("Answer N more").
+  Choices: each offered card, **Split across cards**, **Not a card payment**. A split is 2 to 5
+  different cards with decimal-string amounts; the live "Left to assign" is exact (`core/money`) and
+  the commit waits until the parts sum to the row. When the chosen card has its own matching row
+  (`pairWith`), "Same payment as the one on <card> on <date>" is ticked by default and sends `PAIR`
+  with the card; unticking sends `CARD`. On a card's own statement the row asks "same payment?",
+  default Not the same (nothing sent); Yes sends `PAIR`. A card question on a likely match is only
+  asked, and only sent, once that row is answered New one.
+- `cardPaymentsTruncated` shows a short notice. The done card adds "N matched rows you'd already
+  recorded" and "N card payments recorded" when `adopted` / `cardPayments` are above zero.
+- **Undo** `409 import-undo-blocked` shows its own sentence; the import stays.
+- **Card page, Import rules**: `GET /api/accounts/{id}/import-card-rules`, each with Remove
+  (`DELETE`), hidden for a `VIEWER`, with an empty state. If the list cannot be read (older server)
+  the section is hidden and the page still loads.
+
+
 ## Data model
 
 Migration `V<next>__file_import.sql`. The number is whatever is free when this is implemented:

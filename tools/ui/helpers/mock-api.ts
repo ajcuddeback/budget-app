@@ -1384,6 +1384,10 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       }
       return json(route, 200, importedBatches[index]);
     }
+    // No card has an import rule in the fixture household; a spec that needs some routes them in.
+    if (/^\/api\/accounts\/[^/]+\/import-card-rules$/.test(url.pathname) && method === 'GET') {
+      return json(route, 200, { content: [], page: 0, size: 50, totalElements: 0, totalPages: 0 });
+    }
     if (/^\/api\/accounts\/[^/]+\/import-mapping$/.test(url.pathname)) {
       // No account in the fixture household has a saved mapping yet.
       return method === 'GET'
