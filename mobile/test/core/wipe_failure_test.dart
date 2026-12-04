@@ -473,8 +473,7 @@ void main() {
 
     expect(
       find.text(
-        'This phone could not clear what it held for the previous server, so nothing was '
-        'connected. Try again.',
+        "This phone couldn't clear the previous server's data, so nothing connected. Try again.",
       ),
       findsOneWidget,
     );

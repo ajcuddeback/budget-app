@@ -1,6 +1,6 @@
 # Add your income
 
-An income source is money arriving on a schedule — a salary, a pension, a regular payment from a
+Income is money arriving on a schedule — a salary, a pension, a regular payment from a
 tenant. Add one and Budget Owl can say what's left once the predictable things are accounted for.
 
 Like a bill, an income source is a **plan**. It doesn't create a transaction. Each paycheck is

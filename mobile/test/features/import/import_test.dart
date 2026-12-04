@@ -250,8 +250,7 @@ void main() {
     ('offline', "You're offline — this needs a connection"),
     (
       "the server's version is not confirmed",
-      'Changes are off until the server confirms it runs a version this app works with. '
-          'Refresh to check again.',
+      'Changes are off until the server confirms a compatible version. Refresh to check.',
     ),
   ]) {
     testWidgets('$why, nothing is previewed and the reason is said', (tester) async {

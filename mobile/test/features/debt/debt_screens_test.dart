@@ -116,7 +116,7 @@ void main() {
       );
       await p.tap(r'$495.00');
       await settlePreview(tester);
-      await tapVisible(tester, find.text('Somewhere I do not track'));
+      await tapVisible(tester, find.text('Not tracked here'));
       await tapVisible(tester, find.textContaining('Everyday Checking').last);
       await p.tap('Record it');
 
@@ -166,7 +166,7 @@ void main() {
       await settlePreview(tester);
 
       expect(p.writes.last, 'POST /api/debts/deb-0001/payments/preview');
-      expect(find.textContaining("This includes February 2026's interest of"), findsOneWidget);
+      expect(find.textContaining("Includes February 2026's interest of"), findsOneWidget);
     });
 
     testWidgets('editing the terms sends only what changed', (tester) async {
@@ -480,7 +480,7 @@ void main() {
       );
       expect(
         find.textContaining(
-          'less interest than with no extra, where freed minimums still roll',
+          'less interest than with no extra',
           skipOffstage: false,
         ),
         findsOneWidget,

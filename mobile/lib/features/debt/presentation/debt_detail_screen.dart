@@ -4,6 +4,7 @@ import 'package:budget_owl/core/cache/cached_resource.dart';
 import 'package:budget_owl/core/config/environment.dart';
 import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/errors/app_error.dart';
+import 'package:budget_owl/core/help_toggle.dart';
 import 'package:budget_owl/core/http/reachability.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/core/money/money.dart';
@@ -744,6 +745,7 @@ class _TermsCard extends StatelessWidget {
       title: l.debt_terms_heading,
       children: [
         CardNote('${context.said(termCountOf(cells, f))} ${l.debt_terms_promise}'),
+        HelpToggle(text: l.debt_terms_help, label: l.common_helpToggle),
         const SizedBox(height: SpaceTokens.s2),
         // The condensed grid of the mobile artboard: two cells a row, one at large text.
         LayoutBuilder(
@@ -1125,7 +1127,10 @@ class _OverTimeCard extends StatelessWidget {
           Sentence(context.said(buying), style: Theme.of(context).textTheme.titleSmall),
         ],
         // Kinder than reality — said only where that line was drawn.
-        if (drawn > 1) CardNote(l.debt_chart_atMinimumNote),
+        if (drawn > 1) ...[
+          CardNote(l.debt_chart_atMinimumNote),
+          HelpToggle(text: l.debt_chart_help, label: l.common_helpToggle),
+        ],
       ],
     );
   }
@@ -1508,6 +1513,7 @@ class _HistoryCard extends StatelessWidget {
         ],
         // The compounding rule in plain words, where somebody reading the splits meets it.
         CardNote(l.debt_history_compounding),
+        HelpToggle(text: l.debt_history_help, label: l.common_helpToggle),
       ],
     );
   }

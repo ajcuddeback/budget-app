@@ -260,7 +260,7 @@ With option 3, the authority isn't installed, or isn't fully trusted. On an iPho
 certificate**, not a different kind of certificate. With options 1 and 2, open the address in a
 browser on the phone; if the browser warns too, the certificate is wrong on the server.
 
-**The app says "The server's certificate is for a different name than the one you entered."**
+**The app says "The certificate is for a different name. Use that name, or fix the certificate."**
 The address in the app must be exactly the name in your Caddyfile, or the name `tailscale serve`
 printed.
 

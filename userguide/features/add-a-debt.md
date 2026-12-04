@@ -68,7 +68,7 @@ bank connection.
 
    All three are optional. **What it started at** is only used to show how far you've come; left
    blank, no progress figure appears rather than a misleading 0%. **Held at** links the debt to one
-   of your accounts; **Not an account I track** is the ordinary answer.
+   of your accounts; **Not tracked here** is the ordinary answer.
 
 9. Choose **The bill that pays its minimum**.
 
@@ -130,10 +130,10 @@ Your minimum is always what the plan uses.
 Select **Edit terms**, on the debt's row in **Your debts** or at the top of its own page. It's the
 same window, with one extra box.
 
-![The Edit terms window with the Work the rate out for me tick box circled, above the annual rate.](../images/add-a-debt--edit-terms.png)
+![The Edit terms window with the Estimate the rate tick box circled, above the annual rate.](../images/add-a-debt--edit-terms.png)
 
-Tick **Work the rate out for me** and Budget Owl works the rate out from your other figures and
-marks it **Solved**. Your own figure is removed. Untick it to go back to entering one yourself.
+Tick **Estimate the rate** and Budget Owl works the rate out from your other figures and
+marks it **Estimated**. Your own figure is removed. Untick it to go back to entering one yourself.
 
 The same window has a few boxes you can leave empty:
 
@@ -155,7 +155,7 @@ rise. See [Change a bill or debt from a date](change-a-bill-or-debt-from-a-date.
 ## Things that can go wrong
 
 **"I don't know the rate."**
-Leave **Work the rate out for me** ticked when you edit the debt, and give Budget Owl the payment
+Leave **Estimate the rate** ticked when you edit the debt, and give Budget Owl the payment
 you're making and the date it's due to be gone instead. It works the rate out from those. An
 installment loan statement often prints a payment and a term but never names the rate.
 

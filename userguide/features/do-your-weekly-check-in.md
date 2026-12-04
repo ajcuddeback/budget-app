@@ -119,12 +119,12 @@ A bill Budget Owl remembers a payee for shows **Mapped** under its name on **Bud
 
 ## Things that can go wrong
 
-- **"Something changed while you were answering, so nothing was recorded."** Someone else changed
+- **"Something changed, so nothing was recorded."** Someone else changed
   the ledger, a bill or a goal after you answered. Nothing was saved. The items that need another
   look are marked with what changed. Answer them again and select **Finish check-in**.
 - **"Someone else answered this first."** Another member of your household answered the same
   question. Their answer is shown, with their name under it.
-- **"There's an unfinished check-in for 2026-W33."** Only one check-in can be in progress at a
+- **"A check-in for 2026-W33 is unfinished."** Only one check-in can be in progress at a
   time. Select **Open it** to finish that one, or **Discard it** to throw its answers away.
 - **"Choose where this week's surplus goes before you finish."** Pick one of the choices in
   **Next week**. **Roll it into next week** always works.

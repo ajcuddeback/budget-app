@@ -385,7 +385,7 @@ describe('EnvelopesPage', () => {
     buttonNamed(root(fixture).querySelector('.log')!, /Delete/).click();
     await settle(fixture);
     expect(root(fixture).querySelector('dialog')?.textContent).toContain(
-      'the transaction it recorded in Current is deleted with it',
+      'the transaction it recorded in Current is deleted',
     );
   });
 
@@ -408,9 +408,9 @@ describe('EnvelopesPage', () => {
     await settle(fixture);
 
     const dialog = root(fixture).querySelector('dialog');
-    expect(dialog?.textContent).toContain('2 logged entries');
+    expect(dialog?.textContent).toContain('Its 2 entries');
     // The thing somebody is actually afraid of, answered before they commit.
-    expect(dialog?.textContent).toContain('Your transactions are kept');
+    expect(dialog?.textContent).toContain('Transactions stay');
   });
 
   it('offers a viewer nothing to click but still shows the figures', async () => {
@@ -441,7 +441,7 @@ describe('EnvelopesPage', () => {
   it('explains what an envelope is when there are none', async () => {
     const fixture = await render({ envelopes: [] });
 
-    expect(text(fixture)).toContain('an amount you decide on');
+    expect(text(fixture)).toContain('An amount you decide on');
     expect(buttonNamedOrNull(root(fixture), /Add your first envelope/)).not.toBeNull();
   });
 

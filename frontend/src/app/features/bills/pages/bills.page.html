@@ -912,7 +912,9 @@
                service for today's balances whatever month the page is showing, and a past month's
                heading over today's balance would be the wrong one (debt-plan.md, Known gaps). -->
           <p class="card-note">{{ 'bills.owed.asOfToday' | t }}</p>
-          <p class="card-note">{{ 'bills.owed.body' | t }}</p>
+          <p class="card-note">
+            {{ 'bills.owed.body' | t }} <app-help-toggle key="bills.owed.help" />
+          </p>
           <!-- Says which part of the minimums actually comes off, so the headline's fourth term is
                explainable from this card. -->
           <p class="card-note">

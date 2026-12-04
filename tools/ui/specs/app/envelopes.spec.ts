@@ -131,7 +131,7 @@ test.describe('envelopes, as an owner', () => {
       .click();
 
     const dialog = page.getByRole('dialog');
-    await expect(dialog.getByText(/Your transactions are kept/)).toBeVisible();
+    await expect(dialog.getByText(/Transactions stay/)).toBeVisible();
 
     await ui.shot('envelopes-delete-confirm');
     expect(await ui.a11y('envelope delete confirmation')).toBe(0);
@@ -144,7 +144,7 @@ test.describe('envelopes, as an owner', () => {
     await page.getByRole('button', { name: 'Previous month' }).click();
 
     // July has no fixtures, so this is also the empty state — the one most people see first.
-    await expect(page.getByText(/an amount you decide on/)).toBeVisible();
+    await expect(page.getByText(/An amount you decide on/)).toBeVisible();
     await expect(page.getByRole('button', { name: 'Add your first envelope' })).toBeVisible();
 
     await ui.shot('envelopes-empty');

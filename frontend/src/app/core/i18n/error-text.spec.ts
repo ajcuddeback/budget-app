@@ -71,7 +71,7 @@ describe('errorMessage', () => {
     });
 
     expect(errorMessage(i18n, error)).toBe(
-      'Groceries has no envelope in November 2026. Take this out of the envelope first, or add one to November 2026.',
+      'Groceries has no envelope in November 2026. Take this out of it first, or add one.',
     );
   });
 
@@ -83,7 +83,7 @@ describe('errorMessage', () => {
   });
 
   it('says the server could not be reached for status 0', () => {
-    expect(errorMessage(i18n, apiError(0))).toContain('could not be reached');
+    expect(errorMessage(i18n, apiError(0))).toContain("couldn't be reached");
   });
 
   it('is available as a pipe', () => {

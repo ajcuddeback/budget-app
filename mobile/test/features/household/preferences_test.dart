@@ -75,9 +75,9 @@ void main() {
 
   testWidgets('says plainly that this app is in English for now', (tester) async {
     await openPreferences(tester);
-    expect(find.textContaining('This app is in English for now'), findsOneWidget);
+    expect(find.textContaining('This app is English-only for now'), findsOneWidget);
     // Not the web's hint, which promises formatting this app does not do yet.
-    expect(find.textContaining('Dates and numbers always follow your choice'), findsNothing);
+    expect(find.textContaining('Dates and numbers follow it'), findsNothing);
   });
 
   testWidgets('offline, saving is disabled and the theme still changes', (tester) async {

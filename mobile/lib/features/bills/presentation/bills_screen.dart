@@ -1,6 +1,7 @@
 import 'package:budget_owl/core/cache/cached_resource.dart';
 import 'package:budget_owl/core/config/environment.dart';
 import 'package:budget_owl/core/errors/app_error.dart';
+import 'package:budget_owl/core/help_toggle.dart';
 import 'package:budget_owl/core/http/reachability.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/core/money/money.dart';
@@ -1388,6 +1389,7 @@ class _OwedCard extends StatelessWidget {
           // Not period-scoped: today's balances, whatever month is shown — said out loud.
           CardNote(l.bills_owed_asOfToday),
           CardNote(l.bills_owed_body),
+          HelpToggle(text: l.bills_owed_help, label: l.common_helpToggle),
           CardNote(l.bills_owed_notInBills(context.money(s.money(s.debtMinimumsNotInBills)))),
           CardNote(l.bills_owed_mixedCurrency(s.currency)),
         ],

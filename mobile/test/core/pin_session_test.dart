@@ -120,8 +120,7 @@ void main() {
   group('S1, T1, T3: the screens say which CA, and only when there is one', () {
     const lead = 'Trusted through a certificate authority installed on this phone:';
     const gone =
-        'The certificate authority this server was trusted through is no longer installed on '
-        'this phone:';
+        'The authority this server was trusted through is no longer on this phone:';
     final fsi = String.fromCharCode(0x2068);
     final pdi = String.fromCharCode(0x2069);
     final nameLine = '${fsi}Rivera Household CA$pdi  ${fsi}C1:C1:C1:C1$pdi';
@@ -195,8 +194,7 @@ void main() {
 
       expect(
         find.text(
-          'Trusted through a certificate authority installed on this phone. It has no name; its '
-          'fingerprint begins:',
+          'Trusted via an unnamed authority on this phone. Fingerprint begins:',
         ),
         findsOneWidget,
       );
@@ -221,8 +219,7 @@ void main() {
       expect(richText(nameLine), findsOneWidget, reason: 'which one, so it can be put back');
       expect(
         find.text(
-          'Connections to the server will fail until it is installed again, or until you use '
-          '“Use a different server” below.',
+          'Connections fail until it\'s installed again, or you use “Use a different server” below.',
         ),
         findsOneWidget,
       );

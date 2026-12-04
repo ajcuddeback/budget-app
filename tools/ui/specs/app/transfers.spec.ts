@@ -89,8 +89,8 @@ test.describe('moving money, as an owner', () => {
     await dialog.getByLabel(/Into/).selectOption({ label: 'Travel Card (USD)' });
 
     // The purchases were counted as spending when they were made; this only settles them.
-    await expect(dialog.getByText(/This is a card payment/)).toBeVisible();
-    await expect(dialog.getByText(/isn't spending and isn't income/)).toHaveCount(0);
+    await expect(dialog.getByText(/A card payment settles purchases/)).toBeVisible();
+    await expect(dialog.getByText(/isn't spending or income/)).toHaveCount(0);
 
     await ui.shot('transfers-card-payment');
     ui.noErrors();

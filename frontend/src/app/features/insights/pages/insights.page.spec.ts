@@ -217,7 +217,7 @@ describe('InsightsPage', () => {
 
     expect(squash(text(fixture))).toContain('Avg kept £906.00/mo');
     expect(squash(text(fixture))).toContain(
-      'Kept an average of £906.00 a month over the 2 complete months. Best month was June 2026, at £1,410.00.',
+      'Kept £906.00 a month on average over 2 complete months. Best: June 2026, £1,410.00.',
     );
   });
 
@@ -261,7 +261,7 @@ describe('InsightsPage', () => {
 
     const july = Array.from(root(fixture).querySelectorAll('tbody tr'))[1];
     expect(july.textContent).toContain('-£50.00');
-    expect(text(fixture)).toContain('is drawn at zero');
+    expect(text(fixture)).toContain('drawn at zero');
   });
 
   it('draws income and spending as peers that differ by dash as well as colour', async () => {
@@ -370,7 +370,7 @@ describe('InsightsPage', () => {
       income: { ...INCOME, currencies: [{ ...GBP, transactionCount: 0 }] },
     });
 
-    expect(text(fixture)).toContain("Amounts logged straight into an envelope don't appear here.");
+    expect(text(fixture)).toContain("Amounts logged straight into an envelope aren't included.");
   });
 
   it('offers a currency switcher when there are several, and never a combined figure', async () => {

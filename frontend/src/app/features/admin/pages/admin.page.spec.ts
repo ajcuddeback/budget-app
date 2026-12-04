@@ -276,7 +276,7 @@ describe('AdminPage', () => {
     await save(fixture);
 
     expect(admin.updateSettings).not.toHaveBeenCalled();
-    expect(text(fixture)).toContain('starting with https://');
+    expect(text(fixture)).toContain('starting https://');
 
     typeInto(root(fixture), '#admin-oidc-issuer', 'http://localhost:8080/realms/owl');
     admin.updateSettings.mockReturnValue(of({ ...OIDC_ON, version: 8 }));
@@ -294,7 +294,7 @@ describe('AdminPage', () => {
     // it governs (security-model.md).
     expect(field(fixture, '#admin-password-login')).toBeNull();
     expect(text(fixture)).toContain('This cannot be turned off yet');
-    expect(text(fixture)).toContain('An owner has to complete a sign-in through your provider');
+    expect(text(fixture)).toContain('An owner must first sign in through your provider');
     expect(text(fixture)).toContain('Email and password sign-in is on.');
   });
 
@@ -302,7 +302,7 @@ describe('AdminPage', () => {
     const fixture = await render({ settings: OIDC_ON });
 
     expect(field(fixture, '#admin-password-login')).not.toBeNull();
-    expect(text(fixture)).toContain('An owner signed in through your provider on');
+    expect(text(fixture)).toContain('An owner signed in via your provider on');
     expect(text(fixture)).not.toContain('This cannot be turned off yet');
   });
 
@@ -311,7 +311,7 @@ describe('AdminPage', () => {
       settings: { ...OIDC_ON, passwordLoginLocked: true, oidcOwnerLoginAt: null },
     });
 
-    expect(text(fixture)).toContain('No owner has signed in through your provider yet');
+    expect(text(fixture)).toContain('No owner has signed in via your provider yet');
     expect(field(fixture, '#admin-password-login')).toBeNull();
   });
 
@@ -348,16 +348,14 @@ describe('AdminPage', () => {
     await settle(fixture);
 
     // Said as soon as the box is cleared, before anything is submitted.
-    expect(text(fixture)).toContain(
-      'Turning this off also switches email and password sign-in back on',
-    );
+    expect(text(fixture)).toContain('Turning this off turns email and password sign-in back on');
 
     await save(fixture);
 
     // Nothing has been sent: the consequence is confirmed first.
     expect(admin.updateSettings).not.toHaveBeenCalled();
     expect(dialog(fixture).textContent).toContain('Turn off single sign-on?');
-    expect(dialog(fixture).textContent).toContain('will be switched back on');
+    expect(dialog(fixture).textContent).toContain('turns back on');
 
     admin.updateSettings.mockReturnValue(of({ ...FRESH, version: 8 }));
     buttonNamed(dialog(fixture), 'Turn it off').click();
@@ -386,7 +384,7 @@ describe('AdminPage', () => {
     // configuration, and the next Save re-opened the confirmation that had just been declined.
     const box = root(fixture).querySelector<HTMLInputElement>('#admin-oidc');
     expect(box?.checked).toBe(true);
-    expect(text(fixture)).not.toContain('switches email and password sign-in back on');
+    expect(text(fixture)).not.toContain('turns email and password sign-in back on');
 
     // And only that control moved: cancelling one thing does not discard the other.
     const clientId = root(fixture).querySelector<HTMLInputElement>('#admin-oidc-client-id');
@@ -399,9 +397,7 @@ describe('AdminPage', () => {
     const fixture = await render();
 
     const note = root(fixture).querySelector('#admin-registration-note');
-    expect(note?.textContent).toContain(
-      'anybody who can reach this server over the network can create themselves an account',
-    );
+    expect(note?.textContent).toContain('Anyone who can reach this server can make an account');
     // Beside the control, and the control points at it for a screen reader.
     expect(field(fixture, '#admin-registration')?.getAttribute('aria-describedby')).toBe(
       'admin-registration-note',
@@ -425,7 +421,7 @@ describe('AdminPage', () => {
     await save(fixture);
 
     expect(text(fixture)).toContain('Somebody else saved first');
-    expect(text(fixture)).toContain('nothing has been saved');
+    expect(text(fixture)).toContain('Nothing was saved');
     // The field's name, never its value: a conflict notice is the last place a secret should be.
     expect(text(fixture)).toContain('What changed:');
     expect(text(fixture)).toContain('Client secret');
@@ -517,7 +513,7 @@ describe('AdminPage', () => {
 
     // The guard and the nav both hide this screen, but the API is what refuses it — and a refusal
     // is a sentence, not a blank page.
-    expect(text(fixture)).toContain('Only the person who administers this instance');
+    expect(text(fixture)).toContain('Only the instance administrator');
 
     admin.instance.mockReturnValue(of(INSTANCE));
     buttonNamed(root(fixture), 'Try again').click();

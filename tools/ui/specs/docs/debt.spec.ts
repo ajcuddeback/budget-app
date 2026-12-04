@@ -253,8 +253,8 @@ test("@doc changing a debt's terms", async ({ page, doc }) => {
   const dialog = page.getByRole('dialog');
   await doc.capture(
     'edit-terms',
-    'The Edit terms window for a debt that already exists, with the Work the rate out for me tick box and its note above the annual rate.',
-    { highlight: dialog.getByLabel('Work the rate out for me'), step: 3 },
+    'The Edit terms window for a debt that already exists, with the Estimate the rate tick box and its note above the annual rate.',
+    { highlight: dialog.getByLabel('Estimate the rate'), step: 3 },
   );
 });
 
@@ -274,7 +274,7 @@ test('@doc one debt in detail', async ({ page, doc }) => {
   await expect(region(page, 'terms-heading')).toBeVisible();
   await doc.capture(
     'terms',
-    'The Loan terms card: what it started at, the balance now, the annual rate, the minimum payment, what you are paying, months left, when it is gone and the interest still to come, with Solved and From your plan tags.',
+    'The Loan terms card: what it started at, the balance now, the annual rate, the minimum payment, what you are paying, months left, when it is gone and the interest still to come, with Estimated and From your plan tags.',
     { focus: region(page, 'terms-heading') },
   );
 
@@ -475,13 +475,13 @@ test('@doc when the split cannot be shown', async ({ page, doc }) => {
   await page.goto('/debt-plan/deb-0001');
   await page.getByRole('button', { name: 'Log a payment' }).click();
   const dialog = page.getByRole('dialog');
-  await expect(dialog.getByText('I could not work out the split', { exact: false })).toBeVisible();
+  await expect(dialog.getByText('Couldn\'t work out the split', { exact: false })).toBeVisible();
   await doc.capture(
     'preview-unavailable',
     'The Log a payment window with the note that the split could not be worked out just now, and Record it still there.',
     {
       focus: dialog,
-      highlight: dialog.getByText('I could not work out the split', { exact: false }),
+      highlight: dialog.getByText('Couldn\'t work out the split', { exact: false }),
     },
   );
 });

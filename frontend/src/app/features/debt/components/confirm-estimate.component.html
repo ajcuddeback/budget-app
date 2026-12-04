@@ -92,7 +92,9 @@
 
     <!-- A statement that disagrees with the arithmetic is recorded as a correction row rather
          than adjusting history silently. -->
-    <p class="card-note">{{ 'debt.estimate.correctionNote' | t }}</p>
+    <p class="card-note">
+      {{ 'debt.estimate.correctionNote' | t }} <app-help-toggle key="debt.estimate.help" />
+    </p>
 
     <div class="cluster dialog-actions">
       @if (editing()) {

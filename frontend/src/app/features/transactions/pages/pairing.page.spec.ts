@@ -276,7 +276,7 @@ describe('TransactionsPage — pairing two rows into a transfer', () => {
 
     const loss = sheet.querySelector('[data-testid="pair-loss"]');
     const confirm = sheet.querySelector('[data-testid="pair-confirm"]');
-    expect(loss?.textContent).toContain('lose their category and payee');
+    expect(loss?.textContent).toContain('lose category and payee');
     expect(loss?.textContent).toContain('stop counting as income or spending');
     // Earlier in the document than the button, so it is read before the button is reached.
     expect(loss!.compareDocumentPosition(confirm!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -335,7 +335,7 @@ describe('TransactionsPage — pairing two rows into a transfer', () => {
     await settle(fixture);
 
     expect(root(fixture).querySelector('app-pair-dialog')?.textContent).toContain(
-      "The two amounts aren't equal",
+      'The amounts differ',
     );
   });
 
@@ -351,7 +351,7 @@ describe('TransactionsPage — pairing two rows into a transfer', () => {
     await settle(fixture);
 
     const sheet = root(fixture).querySelector<HTMLElement>('app-transfer-dialog')!;
-    expect(sheet.textContent).toContain('The two halves are dated 3 Aug 2026 and 5 Aug 2026');
+    expect(sheet.textContent).toContain('The halves are dated 3 Aug 2026 and 5 Aug 2026');
     // Untouched, the date is not sent: each leg keeps the day its own bank gave it.
     expect(sheet.querySelector<HTMLInputElement>('#transfer-date')?.value).toBe('2026-08-03');
   });
@@ -371,7 +371,7 @@ describe('TransactionsPage — pairing two rows into a transfer', () => {
 
     expect(transfers.get).toHaveBeenCalledWith('g9');
     const dialog = root(fixture).querySelector('app-confirm-dialog');
-    expect(dialog?.textContent).toContain('no category and no payee');
+    expect(dialog?.textContent).toContain('lose category and payee');
     expect(transfers.split).not.toHaveBeenCalled();
 
     buttonNamed(dialog as HTMLElement, /^\s*Split\s*$/).click();

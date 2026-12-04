@@ -424,7 +424,7 @@ describe('CheckInPage', () => {
     await settle(fixture);
 
     expect(service.current).toHaveBeenCalledTimes(2);
-    expect(text(fixture)).toContain('Something changed while you were answering');
+    expect(text(fixture)).toContain('Something changed, so nothing was recorded');
     const item = root(fixture).querySelector('#item-cat-t1');
     expect(item?.classList).toContain('is-stale');
     expect(item?.textContent).toContain('This changed in the ledger after you answered.');
@@ -439,9 +439,7 @@ describe('CheckInPage', () => {
     buttonNamed(root(fixture), 'Start check-in').click();
     await settle(fixture);
 
-    expect(text(fixture)).toContain(
-      'There’s an unfinished check-in for 2026-W33'.replace('’', "'"),
-    );
+    expect(text(fixture)).toContain('A check-in for 2026-W33 is unfinished');
     expect(buttonNamed(root(fixture), 'Discard it')).toBeTruthy();
   });
 

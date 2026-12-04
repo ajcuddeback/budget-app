@@ -51,7 +51,7 @@ describe('SetupPage', () => {
     const fixture = await render();
 
     expect(fixture.nativeElement.textContent).toContain(
-      'you will be able to see everything anyone in your household records',
+      'you can see everything your household records',
     );
   });
 

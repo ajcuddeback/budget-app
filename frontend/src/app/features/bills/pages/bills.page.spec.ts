@@ -401,7 +401,7 @@ describe('BillsPage', () => {
     // same debts (ADR-0022). The card says so rather than letting them look like a pair.
     const owed = root(fixture).querySelector('section[aria-labelledby="owed-heading"]');
     expect(owed?.textContent).toContain('Across 3 debts');
-    expect(owed?.textContent).toContain('The count covers debts in every currency');
+    expect(owed?.textContent).toContain('Count covers every currency');
     expect(owed?.textContent).toContain('GBP only');
   });
 
@@ -617,7 +617,7 @@ describe('BillsPage', () => {
   it('explains what an income source is when there are none', async () => {
     const fixture = await render({ income: [] });
 
-    expect(text(fixture)).toContain('money arriving on a schedule');
+    expect(text(fixture)).toContain('Money arriving on a schedule');
     expect(buttonNamedOrNull(root(fixture), /Add your first income source/)).not.toBeNull();
   });
 
@@ -860,7 +860,7 @@ describe('BillsPage', () => {
     const fixture = await render();
 
     // The one thing people get wrong about this figure. Left to the guide, it was two sections.
-    expect(text(fixture)).toMatch(/whether or not you have paid/i);
+    expect(text(fixture)).toMatch(/whether or not they're paid/i);
   });
 
   it('says what forgetting is, and is not, before doing it', async () => {
@@ -874,7 +874,7 @@ describe('BillsPage', () => {
     await settle(fixture);
 
     const dialog = root(fixture).querySelector('dialog');
-    expect(dialog?.textContent).toContain('not the same as marking it due');
+    expect(dialog?.textContent).toContain('reads as planned again');
 
     root(fixture).querySelector<HTMLButtonElement>('dialog .btn-danger')!.click();
     await settle(fixture);
@@ -962,7 +962,7 @@ describe('BillsPage', () => {
     await settle(fixture);
 
     const dialog = root(fixture).querySelector('dialog');
-    expect(dialog?.textContent).toContain('keeps every payment you have already recorded');
+    expect(dialog?.textContent).toContain('Recorded payments are kept');
 
     root(fixture).querySelector<HTMLButtonElement>('dialog .btn-danger')!.click();
     await settle(fixture);
@@ -1075,7 +1075,7 @@ describe('BillsPage', () => {
   it('explains what a bill is when there are none', async () => {
     const fixture = await render({ bills: [] });
 
-    expect(text(fixture)).toContain('something that leaves on a date');
+    expect(text(fixture)).toContain('A bill leaves on a date');
     expect(buttonNamedOrNull(root(fixture), /Add your first bill/)).not.toBeNull();
   });
 
@@ -1244,7 +1244,7 @@ describe('BillsPage', () => {
     await settle(fixture);
 
     expect(remove).toHaveBeenCalledWith('rule-1');
-    expect(text(fixture)).toContain('The mapping was removed.');
+    expect(text(fixture)).toContain('Mapping removed.');
   });
 
   it('gives a viewer the mapping with no Unmap', async () => {

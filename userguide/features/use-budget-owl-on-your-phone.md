@@ -276,8 +276,7 @@ a change can never land on top of something your partner changed in the meantime
 
 When you have a signal again, pull the screen down to refresh it.
 
-Now and then you might see **Changes are off until the server confirms it runs a version this app
-works with. Refresh to check again.** The app reached your server but hasn't yet confirmed it can
+Now and then you might see **Changes are off until the server confirms a compatible version. Refresh to check.** The app reached your server but hasn't yet confirmed it can
 work with it, so it shows you your figures but changes nothing. Pull the screen down to refresh.
 If the message stays, tell the person who runs your server.
 
@@ -442,12 +441,12 @@ attacker's server would show you the same message, and a button would be the att
 | --- | --- |
 | **No server answers to that name.** | Check the spelling, and that your phone is on a network that can reach your server. If your server is on Tailscale, turn Tailscale on. |
 | **The server didn't answer.** | Your server may be switched off, or not reachable from where you are. Try again at home, or ask the person who runs it. |
-| **The server's certificate is for a different name than the one you entered.** | Type the address exactly as the person who runs your server gave it to you. |
+| **The certificate is for a different name. Use that name, or fix the certificate.** | Type the address exactly as the person who runs your server gave it to you. |
 | **Something answered at that address, but it isn't a Budget Owl server.** | Check the address with the person who runs your server. |
-| **This server's API is version …, and this app needs version …** | The app and your server are out of step. Ask the person who runs your server to update whichever is older. |
+| **Server API is version …; this app needs …. Update the older one.** | The app and your server are out of step. Ask the person who runs your server to update whichever is older. |
 | **The server is busy. Try again in a minute.** | Wait a minute, then select **Connect** again. |
 
-**"That invitation is for … not the server you entered."**
+**"That invitation is for … not your server."**
 The link you pasted belongs to a different server from the one you connected to. If it names
 `localhost`, the link was made on the server itself: ask the person who invited you for a new one,
 made from the server's `https://` address. Otherwise, select **Cancel**, then **Use a different

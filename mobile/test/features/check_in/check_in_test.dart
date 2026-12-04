@@ -74,7 +74,7 @@ void main() {
     testWidgets('a VIEWER reads the week, is told so, and is offered no start', (tester) async {
       final server = await openCheckIn(tester, state: 'viewer-not-started', who: 'viewer');
 
-      expect(find.textContaining('only an owner or a member can answer it'), findsOneWidget);
+      expect(find.textContaining('Only an owner or member can answer it'), findsOneWidget);
       expect(find.text('Start check-in'), findsNothing);
       expect(find.text('Mountain Strength Co'), findsOneWidget);
       expect(writes(server), isEmpty);
@@ -297,12 +297,12 @@ void main() {
       await tapText(tester, 'Done for the week');
 
       expect(server.state, 'stale');
-      expect(find.textContaining('Something changed while you were answering'), findsOneWidget);
+      expect(find.textContaining('Something changed, so nothing was recorded'), findsOneWidget);
       expect(find.textContaining('new rows, a rule, a bill or a goal'), findsOneWidget);
       // The first marked item's step is opened.
       expect(find.text('3 charges need a category'), findsOneWidget);
       expect(
-        find.text('This changed in the ledger after you answered. Check it and answer again.'),
+        find.text('This changed in the ledger after you answered. Check it again.'),
         findsOneWidget,
       );
 
@@ -344,8 +344,7 @@ void main() {
       await tapText(tester, 'Start check-in');
       expect(
         find.text(
-          "There's an unfinished check-in for 2026-W34. Finish it or discard it before "
-          'starting this one.',
+          'A check-in for 2026-W34 is unfinished. Finish or discard it first.',
         ),
         findsOneWidget,
       );
@@ -406,8 +405,7 @@ void main() {
       ('offline', "You're offline — this needs a connection"),
       (
         "the server's version is not confirmed",
-        'Changes are off until the server confirms it runs a version this app works with. '
-            'Refresh to check again.',
+        'Changes are off until the server confirms a compatible version. Refresh to check.',
       ),
     ]) {
       testWidgets('$why, every answer is disabled, said, and nothing is sent', (tester) async {

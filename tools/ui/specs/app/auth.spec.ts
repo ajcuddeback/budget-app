@@ -15,7 +15,7 @@ test.describe('first-run setup', () => {
     await expect(page.getByRole('heading', { name: 'Set up Budget Owl', level: 1 })).toBeVisible();
     // The operator is told what the operator can see — the other half of the join disclosure.
     await expect(
-      page.getByText(/you will be able to see everything anyone in your household records/i),
+      page.getByText(/you can see everything your household records/i),
     ).toBeVisible();
 
     await ui.shot('setup-empty');
@@ -121,7 +121,7 @@ test.describe('sign in', () => {
     await page.getByLabel('Password').fill('anything');
     await page.getByRole('button', { name: 'Sign in' }).click();
 
-    await expect(page.getByRole('alert')).toHaveText(/could not be reached/);
+    await expect(page.getByRole('alert')).toHaveText(/couldn't be reached/);
     await ui.shot('login-unreachable');
   });
 

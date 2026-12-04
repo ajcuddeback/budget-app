@@ -32,8 +32,8 @@ Everyone in your household can read this page, whatever their role.
 
    The solid line is your **income** each month and the dashed line is your **spending**. The
    sentence above them says how much you **kept** on average, and your best month:
-   *Kept an average of $1,078.65 a month over the 11 complete months. Best month was December
-   2025, at $1,490.05.*
+   *Kept $1,078.65 a month on average over 11 complete months. Best: December
+   2025, $1,490.05.*
 
    This month isn't over yet, so it isn't in the average or the best month. That's why the
    sentence says **11 complete months** when you're looking at 12. On a phone, the card shows

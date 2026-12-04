@@ -111,7 +111,7 @@ test.describe('household settings, as an owner', () => {
         await expect(link).toHaveValue(
           `${new URL(page.url()).origin}/join/DEMO-TOKEN-NOT-A-REAL-CREDENTIAL`,
         );
-        await expect(dialog.getByText(/Treat this link like a password/)).toBeVisible();
+        await expect(dialog.getByText(/Like a password/)).toBeVisible();
         await ui.shot('invite-link');
         expect(await ui.a11y('invite, link')).toBe(0);
 

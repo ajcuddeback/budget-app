@@ -289,7 +289,7 @@ test.describe('import: pairing two rows into a transfer', () => {
       await expect(radio).not.toBeChecked();
     }
     await expect(dialog.getByRole('button', { name: 'Pair these two rows' })).toBeDisabled();
-    await expect(dialog).toContainText('lose their category and payee');
+    await expect(dialog).toContainText('lose category and payee');
 
     await ui.shot('import-pair-sheet');
     expect(await ui.a11y('the pairing sheet')).toBe(0);
@@ -315,7 +315,7 @@ test.describe('import: pairing two rows into a transfer', () => {
     await leg.getByRole('button', { name: 'Split into two rows' }).click();
 
     const dialog = page.getByRole('dialog', { name: 'Split this transfer into two rows?' });
-    await expect(dialog).toContainText('no category and no payee');
+    await expect(dialog).toContainText('lose category and payee');
     await ui.shot('import-split-confirm');
     expect(await ui.a11y('the split confirmation')).toBe(0);
 

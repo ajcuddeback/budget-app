@@ -106,7 +106,7 @@ for (const theme of THEMES) {
       await expect(page.getByText('Email and password sign-in is on.')).toBeVisible();
       await expect(page.getByText('This cannot be turned off yet')).toBeVisible();
       await expect(
-        page.getByText(/An owner has to complete a sign-in through your provider first/),
+        page.getByText(/An owner must first sign in through your provider/),
       ).toBeVisible();
 
       await ui.shot(`admin-password-locked-${theme}`);
@@ -246,7 +246,7 @@ for (const theme of THEMES) {
 
       await page.getByLabel('Offer sign-in through my provider').uncheck();
       await expect(
-        page.getByText(/Turning this off also switches email and password sign-in back on/),
+        page.getByText(/Turning this off turns email and password sign-in back on/),
       ).toBeVisible();
       await ui.shot(`admin-oidc-off-warning-${theme}`);
 
@@ -254,7 +254,7 @@ for (const theme of THEMES) {
 
       const dialog = page.getByRole('dialog', { name: 'Turn off single sign-on?' });
       await expect(dialog).toBeVisible();
-      await expect(dialog).toContainText('Email and password sign-in will be switched back on');
+      await expect(dialog).toContainText('Password sign-in turns back on');
       await ui.shot(`admin-oidc-off-confirm-${theme}`);
       expect(await ui.a11y(`admin, provider off confirmation, ${theme}`)).toBe(0);
 
@@ -315,7 +315,7 @@ for (const theme of THEMES) {
 
       await expect(consequence).toBeVisible();
       await expect(consequence).toContainText(
-        'anybody who can reach this server over the network can create themselves an account',
+        'Anyone who can reach this server can make an account',
       );
       // Not a tooltip: no hover needed, nothing hidden in a title attribute, and it is a block
       // below the control rather than a bubble beside it.

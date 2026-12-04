@@ -49,7 +49,7 @@ test.describe('the weekly check-in, as an owner', () => {
     await page.goto('/check-in');
     await page.getByRole('button', { name: 'Start check-in' }).click();
     await expect(page.getByText('In progress')).toBeVisible();
-    await expect(page.getByText('Your answers are kept as you go, on any device.')).toBeVisible();
+    await expect(page.getByText('Answers are kept as you go, on any device.')).toBeVisible();
 
     // Step 1: the gym charge three times its usual size.
     await expect(page.getByText('Mountain Strength Co')).toHaveAttribute('dir', 'auto');
@@ -105,7 +105,7 @@ test.describe('the weekly check-in, as an owner', () => {
       page.getByText('Emergency fund · $2,340.00 → $2,403.00 of $6,000.00'),
     ).toBeVisible();
     await expect(page.getByText('Weekly target becomes $543.00.')).toBeVisible();
-    await expect(page.getByText(/Budget Owl never moves money/).first()).toBeVisible();
+    await expect(page.getByText(/Budget Owl moves no money/).first()).toBeVisible();
 
     await page.getByRole('radio', { name: /Emergency fund/ }).check();
     await expect(page.getByRole('radio', { name: /Emergency fund/ })).toBeChecked();

@@ -21,8 +21,8 @@ test.describe('accepting an invitation', () => {
 
         const disclosure = page.locator('#join-disclosure');
         await expect(disclosure).toBeVisible();
-        await expect(disclosure).toContainText('The person who runs this instance can see everything you record');
-        await expect(disclosure).toContainText('every transaction, every balance, every note');
+        await expect(disclosure).toContainText('Whoever runs this instance can see everything');
+        await expect(disclosure).toContainText('every transaction, balance and note');
 
         // Above the button — in vertical position, not merely in the source.
         const button = page.getByRole('button', { name: 'Accept and join' });
@@ -92,7 +92,7 @@ test.describe('accepting an invitation', () => {
 
         await expect(page.getByRole('heading', { name: 'This invitation cannot be used' })).toBeVisible();
         const alert = page.getByRole('alert');
-        await expect(alert).toContainText('expired, been used already, or been cancelled');
+        await expect(alert).toContainText('expired, used, or cancelled');
         await ui.shot('join-unusable');
         expect(await ui.a11y('join, unusable')).toBe(0);
         await ui.noOverflow();

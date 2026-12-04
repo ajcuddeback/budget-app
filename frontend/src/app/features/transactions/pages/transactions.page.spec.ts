@@ -389,7 +389,7 @@ describe('TransactionsPage', () => {
     await settle(fixture);
 
     expect(root(fixture).querySelector('dialog [role="alert"]')?.textContent).toContain(
-      'Groceries has no envelope in October 2026. Take this out of the envelope first, or add one to October 2026.',
+      'Groceries has no envelope in October 2026. Take this out of it first, or add one.',
     );
     expect(text(fixture)).toContain('Tesco');
   });

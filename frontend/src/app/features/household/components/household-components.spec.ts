@@ -268,7 +268,7 @@ describe('InviteDialogComponent', () => {
     expect((root.querySelector('#invite-link') as HTMLTextAreaElement).value).toBe(
       'https://budget.home.test/join/T',
     );
-    expect(root.textContent).toContain('Treat this link like a password');
+    expect(root.textContent).toContain('Like a password');
     expect(root.textContent).toContain('Viewer');
     buttonNamed(root, 'Revoke link').click();
 

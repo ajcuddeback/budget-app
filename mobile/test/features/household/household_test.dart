@@ -105,8 +105,7 @@ void main() {
       expect(find.text('Remove Grace?'), findsOneWidget);
       expect(
         find.text(
-          'Grace will lose access to this household straight away and be signed out '
-          'everywhere. What they recorded stays in the household.',
+          'Grace loses access straight away and is signed out everywhere. Their records stay.',
         ),
         findsOneWidget,
       );

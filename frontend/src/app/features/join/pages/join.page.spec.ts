@@ -53,10 +53,10 @@ describe('JoinPage', () => {
    */
   describe('the join-time disclosure (ADR-0026)', () => {
     const REQUIRED_WORDS = [
-      'The person who runs this instance can see everything you record',
+      'Whoever runs this instance can see everything',
       'every transaction',
-      'every balance',
-      'every note',
+      'balance',
+      'note',
     ];
 
     function disclosure(root: HTMLElement): HTMLElement {
@@ -259,7 +259,7 @@ describe('JoinPage', () => {
     await settle(fixture);
 
     expect(root.querySelector('[role=alert]')?.textContent).toContain(
-      'may have expired, been used already, or been cancelled',
+      'expired, used, or cancelled',
     );
     expect(root.querySelector('form')).toBeNull();
     expect(root.querySelector('a[href="/login"]')).not.toBeNull();

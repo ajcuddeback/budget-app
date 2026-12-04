@@ -297,7 +297,7 @@ test('@doc Admin: turn single sign-on off again', async ({ page, doc }) => {
 
   await page.getByLabel('Offer sign-in through my provider').uncheck();
   await expect(
-    page.getByText(/Turning this off also switches email and password sign-in back on/),
+    page.getByText(/Turning this off turns email and password sign-in back on/),
   ).toBeVisible();
   await doc.capture(
     'sso-turning-off',

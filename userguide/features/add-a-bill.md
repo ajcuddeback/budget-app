@@ -1,6 +1,6 @@
 # Add a bill
 
-A bill is something that leaves on a date — rent, a phone contract, a season ticket. Add it once
+A bill leaves on a date — rent, a phone contract, a season ticket. Add it once
 and Budget Owl lists it in every month it falls in, before it's due, so nothing catches you out.
 
 **A bill is a plan, not a payment.** Adding one doesn't move any money and doesn't create a

@@ -80,7 +80,7 @@ test.describe('categories, as an owner', () => {
       .first()
       .click();
 
-    await expect(page.getByRole('dialog').getByText(/sub-categories are deleted too/)).toBeVisible();
+    await expect(page.getByRole('dialog').getByText(/sub-categories go too/)).toBeVisible();
   });
 
   test('adds a sub-category with its parent already chosen', async ({ page, ui }) => {

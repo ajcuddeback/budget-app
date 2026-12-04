@@ -101,8 +101,7 @@ void main() {
         expect(refused?.code, 'not-instance-admin');
         expect(
           english(refused!),
-          'Only the person who administers this instance can do that. On a self-hosted Budget '
-          'Owl that is whoever set it up.',
+          'Only the instance administrator can do that.',
         );
       }
     });
@@ -117,7 +116,7 @@ void main() {
       expect(find.text('0.2.0+1a2b3c4'), findsOneWidget);
       expect(find.text('ada@example.com'), findsWidgets);
       expect(find.text('3'), findsOneWidget);
-      expect(find.textContaining('anybody who can reach this server'), findsOneWidget);
+      expect(find.textContaining('Anyone who can reach this server can make an account'), findsOneWidget);
       // Locked: the rule, and no switch that would answer 409.
       expect(find.text('Email and password sign-in is on.'), findsOneWidget);
       expect(switchFor('Offer sign-in with an email address and a password'), findsNothing);
@@ -178,7 +177,7 @@ void main() {
       // Refused here, before anything is sent, and for the issuer alone: over http:// the client
       // secret would cross the network in clear.
       expect(
-        find.textContaining('or http:// only if it runs on this same machine'),
+        find.textContaining('http:// only on this machine'),
         findsOneWidget,
       );
       expect(find.text('This field is required.'), findsNothing);
@@ -219,7 +218,7 @@ void main() {
       final (server, _) = await openConsole(tester, state: 'oidc-on');
 
       await tapVisible(tester, switchFor('Offer sign-in through my provider'));
-      expect(find.textContaining('also switches email and password sign-in back on'), findsOne);
+      expect(find.textContaining('turns email and password sign-in back on'), findsOne);
       await save(tester);
       expect(find.text('Turn off single sign-on?'), findsOneWidget);
       await tapVisible(tester, find.text('Cancel'));
@@ -322,7 +321,7 @@ void main() {
       await save(tester);
 
       expect(server.state, 'locked-refused');
-      expect(find.textContaining('cannot be turned off yet. An owner has to complete'), findsOne);
+      expect(find.textContaining('Can\'t turn off password sign-in until an owner signs in'), findsOne);
       expect(switchFor('Offer sign-in with an email address and a password'), findsNothing);
       expect(find.text('Email and password sign-in is on.'), findsOneWidget);
     });

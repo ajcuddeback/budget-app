@@ -35,7 +35,7 @@ three months sooner, which some people need to keep going. Either is a good answ
 sentence is the feature's posture: compute both, show both, let the household choose.
 
 The detail page answers the second with a **terms solver** — the household supplies the numbers it
-can read off a statement and Budget Owl derives the rest, labelling every derived field `Solved` so
+can read off a statement and Budget Owl derives the rest, labelling every derived field `Solved` (shown on screen as **Estimated**, #60) so
 a figure the app worked out is never mistaken for one the household asserted. It is the same
 discipline `statusSource` gives a bill occurrence and `balanceSource` gives a balance, applied to
 arithmetic.

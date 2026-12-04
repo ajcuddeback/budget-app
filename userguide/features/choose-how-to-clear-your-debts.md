@@ -238,7 +238,7 @@ the plan: it changes no order and no payment.
 **Interest: before and after** compares your plan with paying each debt only its own minimum, with
 nothing rolling over from one debt to the next:
 
-- _"Each debt at its own minimum, nothing rolling over: $6,674.69 of interest, gone by September
+- _"Minimums only, nothing rolling over: $6,674.69 interest, gone by September
   2034."_
 - _"Your plan: $2,880.41 of interest, gone by April 2029."_
 - _"You save $6,674.69 − $2,880.41 = $3,794.28, and finish 65 months sooner."_
