@@ -4712,7 +4712,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         } ],
         "expectedForPeriod" : "102.4000",
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -4778,7 +4779,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         }, {
           "incomeSourceId" : "inc-0001",
           "payDate" : "2026-08-28",
@@ -4786,7 +4788,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         } ],
         "expectedForPeriod" : "3700.0000",
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -5447,7 +5450,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         } ],
         "expectedForPeriod" : "102.4000",
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -5484,7 +5488,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         } ],
         "expectedForPeriod" : "300.0000",
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -5521,7 +5526,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         }, {
           "incomeSourceId" : "inc-0001",
           "payDate" : "2026-07-17",
@@ -5529,7 +5535,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         }, {
           "incomeSourceId" : "inc-0001",
           "payDate" : "2026-07-31",
@@ -5537,7 +5544,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         } ],
         "expectedForPeriod" : "5550.0000",
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -6197,7 +6205,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         } ],
         "expectedForPeriod" : "102.4000",
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -6263,7 +6272,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         }, {
           "incomeSourceId" : "inc-0001",
           "payDate" : "2026-09-25",
@@ -6271,7 +6281,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         } ],
         "expectedForPeriod" : "3700.0000",
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -10509,7 +10520,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         } ],
         "expectedForPeriod" : "102.4000",
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -10575,7 +10587,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         }, {
           "incomeSourceId" : "inc-0001",
           "payDate" : "2026-08-28",
@@ -10583,7 +10596,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         } ],
         "expectedForPeriod" : "3700.0000",
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -14840,7 +14854,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         } ],
         "expectedForPeriod" : "102.4000",
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -14906,7 +14921,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         }, {
           "incomeSourceId" : "inc-0001",
           "payDate" : "2026-08-28",
@@ -14914,7 +14930,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         } ],
         "expectedForPeriod" : "3700.0000",
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -19123,7 +19140,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         } ],
         "expectedForPeriod" : "102.4000",
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -19189,7 +19207,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         }, {
           "incomeSourceId" : "inc-0001",
           "payDate" : "2026-08-28",
@@ -19197,7 +19216,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         } ],
         "expectedForPeriod" : "3700.0000",
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -23401,7 +23421,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         } ],
         "expectedForPeriod" : "102.4000",
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -23467,7 +23488,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         }, {
           "incomeSourceId" : "inc-0001",
           "payDate" : "2026-08-28",
@@ -23475,7 +23497,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         } ],
         "expectedForPeriod" : "3700.0000",
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -27710,7 +27733,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         } ],
         "expectedForPeriod" : "102.4000",
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -27776,7 +27800,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         }, {
           "incomeSourceId" : "inc-0001",
           "payDate" : "2026-08-28",
@@ -27784,7 +27809,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         } ],
         "expectedForPeriod" : "3700.0000",
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -32029,7 +32055,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         } ],
         "expectedForPeriod" : "102.4000",
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -32095,7 +32122,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         }, {
           "incomeSourceId" : "inc-0001",
           "payDate" : "2026-08-28",
@@ -32103,7 +32131,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         } ],
         "expectedForPeriod" : "3700.0000",
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -36405,7 +36434,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         } ],
         "expectedForPeriod" : "102.4000",
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -36471,7 +36501,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         }, {
           "incomeSourceId" : "inc-0001",
           "payDate" : "2026-08-28",
@@ -36479,7 +36510,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         } ],
         "expectedForPeriod" : "3700.0000",
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -40989,7 +41021,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         } ],
         "expectedForPeriod" : "102.4000",
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -41055,7 +41088,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         }, {
           "incomeSourceId" : "inc-0001",
           "payDate" : "2026-08-28",
@@ -41063,7 +41097,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         } ],
         "expectedForPeriod" : "3700.0000",
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -45574,7 +45609,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         } ],
         "expectedForPeriod" : "102.4000",
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -45640,7 +45676,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         }, {
           "incomeSourceId" : "inc-0001",
           "payDate" : "2026-08-28",
@@ -45648,7 +45685,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         } ],
         "expectedForPeriod" : "3700.0000",
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -49891,7 +49929,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         } ],
         "expectedForPeriod" : "102.4000",
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -49957,7 +49996,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         }, {
           "incomeSourceId" : "inc-0001",
           "payDate" : "2026-08-28",
@@ -49965,7 +50005,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         } ],
         "expectedForPeriod" : "3700.0000",
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -54322,7 +54363,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         } ],
         "expectedForPeriod" : "102.4000",
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -54388,7 +54430,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         }, {
           "incomeSourceId" : "inc-0001",
           "payDate" : "2026-08-28",
@@ -54396,7 +54439,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         } ],
         "expectedForPeriod" : "3700.0000",
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -58608,7 +58652,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         } ],
         "expectedForPeriod" : "102.4000",
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -58674,7 +58719,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         }, {
           "incomeSourceId" : "inc-0001",
           "payDate" : "2026-08-28",
@@ -58682,7 +58728,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         } ],
         "expectedForPeriod" : "3700.0000",
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -62990,7 +63037,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         } ],
         "expectedForPeriod" : "102.4000",
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -63056,7 +63104,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         }, {
           "incomeSourceId" : "inc-0001",
           "payDate" : "2026-08-28",
@@ -63064,7 +63113,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         } ],
         "expectedForPeriod" : "3700.0000",
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -63101,7 +63151,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         }, {
           "incomeSourceId" : "inc-0004",
           "payDate" : "2026-08-08",
@@ -63109,7 +63160,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         }, {
           "incomeSourceId" : "inc-0004",
           "payDate" : "2026-08-15",
@@ -63117,7 +63169,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         }, {
           "incomeSourceId" : "inc-0004",
           "payDate" : "2026-08-22",
@@ -63125,7 +63178,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         }, {
           "incomeSourceId" : "inc-0004",
           "payDate" : "2026-08-29",
@@ -63133,7 +63187,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         } ],
         "expectedForPeriod" : "300.0000",
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -67438,7 +67493,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         } ],
         "expectedForPeriod" : "102.4000",
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -67504,7 +67560,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         }, {
           "incomeSourceId" : "inc-0001",
           "payDate" : "2026-08-28",
@@ -67512,7 +67569,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         } ],
         "expectedForPeriod" : "3700.0000",
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -67549,7 +67607,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         }, {
           "incomeSourceId" : "inc-0004",
           "payDate" : "2026-08-08",
@@ -67557,7 +67616,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         }, {
           "incomeSourceId" : "inc-0004",
           "payDate" : "2026-08-15",
@@ -67565,7 +67625,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         }, {
           "incomeSourceId" : "inc-0004",
           "payDate" : "2026-08-22",
@@ -67573,7 +67634,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         }, {
           "incomeSourceId" : "inc-0004",
           "payDate" : "2026-08-29",
@@ -67581,7 +67643,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         } ],
         "expectedForPeriod" : "310.0000",
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -71927,7 +71990,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         }, {
           "incomeSourceId" : "inc-0001",
           "payDate" : "2026-08-28",
@@ -71935,7 +71999,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         } ],
         "expectedForPeriod" : "3700.0000",
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -71972,7 +72037,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         }, {
           "incomeSourceId" : "inc-0004",
           "payDate" : "2026-08-08",
@@ -71980,7 +72046,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         }, {
           "incomeSourceId" : "inc-0004",
           "payDate" : "2026-08-15",
@@ -71988,7 +72055,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         }, {
           "incomeSourceId" : "inc-0004",
           "payDate" : "2026-08-22",
@@ -71996,7 +72064,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         }, {
           "incomeSourceId" : "inc-0004",
           "payDate" : "2026-08-29",
@@ -72004,7 +72073,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         } ],
         "expectedForPeriod" : "310.0000",
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -76336,7 +76406,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         } ],
         "expectedForPeriod" : "300.0000",
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -76373,7 +76444,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         }, {
           "incomeSourceId" : "inc-0001",
           "payDate" : "2026-08-28",
@@ -76381,7 +76453,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         } ],
         "expectedForPeriod" : "3700.0000",
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -76418,7 +76491,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         }, {
           "incomeSourceId" : "inc-0004",
           "payDate" : "2026-08-08",
@@ -76426,7 +76500,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         }, {
           "incomeSourceId" : "inc-0004",
           "payDate" : "2026-08-15",
@@ -76434,7 +76509,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         }, {
           "incomeSourceId" : "inc-0004",
           "payDate" : "2026-08-22",
@@ -76442,7 +76518,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         }, {
           "incomeSourceId" : "inc-0004",
           "payDate" : "2026-08-29",
@@ -76450,7 +76527,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         } ],
         "expectedForPeriod" : "310.0000",
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -80686,7 +80764,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         } ],
         "expectedForPeriod" : "300.0000",
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -80723,7 +80802,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         }, {
           "incomeSourceId" : "inc-0001",
           "payDate" : "2026-08-28",
@@ -80731,7 +80811,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         } ],
         "expectedForPeriod" : "3700.0000",
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -84949,7 +85030,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         } ],
         "expectedForPeriod" : "300.0000",
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -84986,7 +85068,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         }, {
           "incomeSourceId" : "inc-0001",
           "payDate" : "2026-08-28",
@@ -84994,7 +85077,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         } ],
         "expectedForPeriod" : "3700.0000",
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -85142,7 +85226,8 @@
       "receivedAmount" : "1812.4000",
       "currency" : "USD",
       "transactionId" : null,
-      "received" : true
+      "received" : true,
+      "recordedTransaction" : false
     },
     "then" : "paycheck-received"
   }, {
@@ -89225,7 +89310,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         } ],
         "expectedForPeriod" : "300.0000",
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -89262,7 +89348,8 @@
           "receivedAmount" : "1812.4000",
           "currency" : "USD",
           "transactionId" : null,
-          "received" : true
+          "received" : true,
+          "recordedTransaction" : false
         }, {
           "incomeSourceId" : "inc-0001",
           "payDate" : "2026-08-28",
@@ -89270,7 +89357,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         } ],
         "expectedForPeriod" : "3662.4000",
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -93488,7 +93576,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         } ],
         "expectedForPeriod" : "300.0000",
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -93525,7 +93614,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         }, {
           "incomeSourceId" : "inc-0001",
           "payDate" : "2026-08-28",
@@ -93533,7 +93623,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         } ],
         "expectedForPeriod" : "3700.0000",
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -97841,7 +97932,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         } ],
         "expectedForPeriod" : "300.0000",
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -97878,7 +97970,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         }, {
           "incomeSourceId" : "inc-0001",
           "payDate" : "2026-08-28",
@@ -97886,7 +97979,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         } ],
         "expectedForPeriod" : "3700.0000",
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -102282,7 +102376,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         } ],
         "expectedForPeriod" : "300.0000",
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -102319,7 +102414,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         }, {
           "incomeSourceId" : "inc-0001",
           "payDate" : "2026-08-28",
@@ -102327,7 +102423,8 @@
           "receivedAmount" : null,
           "currency" : "USD",
           "transactionId" : null,
-          "received" : false
+          "received" : false,
+          "recordedTransaction" : false
         } ],
         "expectedForPeriod" : "3700.0000",
         "createdAt" : "2026-08-20T12:00:00Z",

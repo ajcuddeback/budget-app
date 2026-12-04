@@ -429,19 +429,7 @@ public class TransactionService {
     @Transactional
     public Transaction recordSpending(Household household, PlannedSpending spending, String field) {
         Account account =
-                accounts.findByIdAndHouseholdId(spending.accountId(), household.id())
-                        .orElseThrow(() -> new NotFoundException("no such account"));
-        if (account.isArchived()) {
-            throw new ConflictException(
-                    ErrorCode.ACCOUNT_ARCHIVED,
-                    "the account is archived; un-archive it to record against it");
-        }
-        if (!account.currency().equals(spending.spent().currency())) {
-            throw new InvalidRequestException(
-                    ErrorCode.VALIDATION_FAILED,
-                    "this account is in a different currency",
-                    Map.of("field", field, "reason", "currency-mismatch"));
-        }
+                requireOpenAccountIn(household, spending.accountId(), spending.spent(), field);
         Transaction transaction =
                 Transaction.of(
                         account,
@@ -458,6 +446,82 @@ public class TransactionService {
                 saved.id(),
                 account.id());
         return saved;
+    }
+
+    /**
+     * Records the money-in transaction a paycheck marked received writes in its own save (#87),
+     * under the same rules as {@link #recordSpending}: the account is re-read through the
+     * household, open, and in the amount's currency.
+     *
+     * @param field the request field that asked for it, for the error
+     */
+    @Transactional
+    public Transaction recordDeposit(Household household, PlannedDeposit deposit, String field) {
+        Account account =
+                requireOpenAccountIn(household, deposit.accountId(), deposit.received(), field);
+        Transaction transaction =
+                Transaction.of(
+                        account, deposit.date(), deposit.received(), TransactionStatus.CLEARED);
+        transaction.payTo(deposit.payeeId());
+
+        Transaction saved = transactions.saveAndFlush(transaction);
+        log.info(
+                "deposit recorded by a paycheck householdId={} transactionId={} accountId={}",
+                household.id(),
+                saved.id(),
+                account.id());
+        return saved;
+    }
+
+    /** The account must be the household's, not archived, and in the plan item's currency. */
+    private Account requireOpenAccountIn(
+            Household household, UUID accountId, Money amount, String field) {
+        Account account =
+                accounts.findByIdAndHouseholdId(accountId, household.id())
+                        .orElseThrow(() -> new NotFoundException("no such account"));
+        if (account.isArchived()) {
+            throw new ConflictException(
+                    ErrorCode.ACCOUNT_ARCHIVED,
+                    "the account is archived; un-archive it to record against it");
+        }
+        if (!account.currency().equals(amount.currency())) {
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "this account is in a different currency",
+                    Map.of("field", field, "reason", "currency-mismatch"));
+        }
+        return account;
+    }
+
+    /**
+     * Keeps a deposit a paycheck recorded in step with the paycheck after it changed.
+     *
+     * @throws ConflictException {@code transfer-leg-not-separate} for half of a transfer
+     */
+    @Transactional
+    public void amendRecordedDeposit(
+            UUID householdId, UUID transactionId, LocalDate date, Money received, UUID payeeId) {
+        Transaction transaction = require(transactionId, householdId);
+        requireNotHalfOfATransfer(transaction);
+        Account account = requireAccount(transaction.accountId(), householdId);
+        Money corrected = Money.of(received.amount(), account.currency());
+        boolean sameAmount = transaction.amount().compareTo(corrected.amount()) == 0;
+        // The bank's or a statement close's word on a row is not the paycheck's to rewrite.
+        boolean settled =
+                transaction.status() == TransactionStatus.RECONCILED
+                        || transaction.externalId().isPresent();
+        if (sameAmount && (settled || transaction.date().equals(date))) {
+            return;
+        }
+        if (!sameAmount && settled) {
+            throw new ConflictException(
+                    ErrorCode.INCOME_DEPOSIT_LINKED,
+                    "this deposit is reconciled or matched to a statement; undo the paycheck first");
+        }
+        transaction.on(date);
+        transaction.correctAmount(corrected, account.currency());
+        transaction.payTo(payeeId);
+        transactions.saveAndFlush(transaction);
     }
 
     /**

@@ -71,4 +71,18 @@ public interface IncomeReceiptRepository extends Repository<IncomeReceipt, UUID>
             """)
     Optional<LocalDate> latestPayDate(
             @Param("householdId") UUID householdId, @Param("sourceId") UUID sourceId);
+
+    /**
+     * Whether a paycheck's receipt recorded this transaction (#87). One plan item per recorded
+     * transaction: undoing the receipt deletes it, so nothing else may be attached to it.
+     */
+    @Query(
+            """
+            select count(r) > 0 from IncomeReceipt r
+            where r.householdId = :householdId
+              and r.transactionId = :transactionId
+              and r.recordedTransaction = true
+            """)
+    boolean existsRecordedBy(
+            @Param("householdId") UUID householdId, @Param("transactionId") UUID transactionId);
 }

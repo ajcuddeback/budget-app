@@ -34,6 +34,7 @@ import com.budgetowl.goal.service.GoalViews.SetAside;
 import com.budgetowl.household.domain.Household;
 import com.budgetowl.household.domain.HouseholdMember;
 import com.budgetowl.household.service.MembershipService;
+import com.budgetowl.income.persistence.IncomeReceiptRepository;
 import com.budgetowl.transaction.domain.Transaction;
 import com.budgetowl.transaction.persistence.TransactionAccount;
 import com.budgetowl.transaction.persistence.TransactionRepository;
@@ -120,6 +121,7 @@ public class GoalService {
     private final GoalContributionRepository contributions;
     private final AccountRepository accounts;
     private final TransactionRepository transactions;
+    private final IncomeReceiptRepository incomeReceipts;
     private final TransferService transfers;
     private final Clock clock;
 
@@ -130,6 +132,7 @@ public class GoalService {
             GoalContributionRepository contributions,
             AccountRepository accounts,
             TransactionRepository transactions,
+            IncomeReceiptRepository incomeReceipts,
             TransferService transfers,
             Clock clock) {
         this.memberships = memberships;
@@ -138,6 +141,7 @@ public class GoalService {
         this.contributions = contributions;
         this.accounts = accounts;
         this.transactions = transactions;
+        this.incomeReceipts = incomeReceipts;
         this.transfers = transfers;
         this.clock = clock;
     }
@@ -1058,6 +1062,11 @@ public class GoalService {
                 transactions
                         .findByIdAndHouseholdIdForUpdate(transactionId, householdId)
                         .orElseThrow(() -> new NotFoundException("no such transaction"));
+        if (incomeReceipts.existsRecordedBy(householdId, named.id())) {
+            throw new ConflictException(
+                    ErrorCode.TRANSACTION_RECORDED_BY_INCOME,
+                    "a paycheck recorded this transaction");
+        }
         List<UUID> movement = new ArrayList<>(List.of(named.id()));
         if (named.transferGroupId().isPresent()) {
             for (Transaction leg :

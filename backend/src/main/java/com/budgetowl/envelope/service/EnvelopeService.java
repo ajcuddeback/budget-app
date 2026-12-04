@@ -26,6 +26,7 @@ import com.budgetowl.envelope.persistence.EnvelopeSpent;
 import com.budgetowl.household.domain.Household;
 import com.budgetowl.household.domain.HouseholdMember;
 import com.budgetowl.household.service.MembershipService;
+import com.budgetowl.income.persistence.IncomeReceiptRepository;
 import com.budgetowl.payee.domain.Payee;
 import com.budgetowl.payee.persistence.PayeeRepository;
 import com.budgetowl.payee.service.PayeeService;
@@ -108,6 +109,7 @@ public class EnvelopeService {
     private final TransactionService transactionService;
     private final MembershipService memberships;
     private final BillOccurrenceRepository billOccurrences;
+    private final IncomeReceiptRepository incomeReceipts;
     private final EntryPlacement placement;
     private final Clock clock;
 
@@ -123,6 +125,7 @@ public class EnvelopeService {
             TransactionService transactionService,
             MembershipService memberships,
             BillOccurrenceRepository billOccurrences,
+            IncomeReceiptRepository incomeReceipts,
             EntryPlacement placement,
             Clock clock) {
         this.envelopes = envelopes;
@@ -136,6 +139,7 @@ public class EnvelopeService {
         this.transactionService = transactionService;
         this.memberships = memberships;
         this.billOccurrences = billOccurrences;
+        this.incomeReceipts = incomeReceipts;
         this.placement = placement;
         this.clock = clock;
     }
@@ -823,6 +827,11 @@ public class EnvelopeService {
             throw new ConflictException(
                     ErrorCode.TRANSACTION_RECORDED_BY_BILL,
                     "a bill payment recorded this transaction");
+        }
+        if (incomeReceipts.existsRecordedBy(household.id(), transaction.id())) {
+            throw new ConflictException(
+                    ErrorCode.TRANSACTION_RECORDED_BY_INCOME,
+                    "a paycheck recorded this transaction");
         }
 
         // A TRANSFER IS NOT SPENDING. Moving £250 from Current to Savings produces a negative

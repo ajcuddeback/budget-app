@@ -325,13 +325,49 @@ an optional start date, and the account it lands in. It carries a `sourceOfTruth
 - **Income projects paychecks**, as a bill projects occurrences (ADR-0032): one per date the
   schedule implies, within the start date and, once retired, the end date. Nothing is written
   until a paycheck is marked **received** with what really arrived — pre-filled with the plan
-  figure, optionally linked to the deposit transaction. **Undo** forgets it.
+  figure, and either linked to a deposit transaction that already exists or **recording the
+  deposit** itself (below). **Undo** forgets it, and deletes a deposit it recorded.
 - **A period's income is received amounts plus the plan figure of every paycheck not yet
   received.** So a past month shows what came in.
 - **Retiring takes an end date** (today when none is sent); the source keeps its paychecks on or
   before it. Restoring clears it. A source retired with no end date counts in no period.
 - **A received paycheck stays inside the source's dates.** An end date before one, or a start date
   after one, is a `409 income-receipt-outside-dates` naming its `payDate`: undo it first.
+
+### Receiving a paycheck records its deposit (#87, 0.6.0)
+
+ADR-0045: every real movement of money is a transaction in the account it touched, and the plan
+item links to it. Bills did this first ("Paid from"); income now does the same.
+
+- **Received records the deposit.** `PUT /api/income/{id}/paychecks/{date}` with `recordDeposit:
+  true` writes a money-in transaction in the same save: into **the source's own account**, dated
+  the pay date, for the received amount, payee the source's name, `CLEARED`, uncategorised (an
+  income source has no category). It is linked through `transactionId` and flagged
+  `recordedTransaction`. The account is never sent: it is read from the source under the source's
+  lock, so a request cannot choose, and cannot reach another household's.
+- **The option not to record it** is simply leaving `recordDeposit` out, or sending `false`, for
+  people who import statements. The web and the phone default it on when the source has an account
+  (the weekly check-in's *Mark received* is this same request, so it records too).
+- **Refused:** a source with no account (`400 validation-failed`, `reason: no-account`), an
+  archived account (`409 account-archived`), an account whose currency is not the household's
+  (`400`, `reason: currency-mismatch`), a received amount of zero (`400`), and `transactionId` sent
+  together with `recordDeposit: true` (`400`, `reason: one-or-the-other`). A paycheck already
+  linked to a transaction it did not record, or whose deposit is now half of a transfer, is
+  `409 income-deposit-linked`: undo it first.
+- **Re-stating a received paycheck** keeps the deposit in step, as a bill payment does. With
+  `recordDeposit: true`, a changed amount updates the recorded transaction (and re-records it if
+  the source's account has changed). With the field absent (an older phone), the link stays and
+  the recorded deposit follows the amount. With `false`, a deposit this receipt recorded is deleted.
+- **Undo** deletes a deposit the receipt recorded, and never one it was merely linked to or one
+  that is now half of a transfer. Like un-paying a bill, it deletes the recorded deposit whatever
+  has happened to it since (reconciled, or taken over by an import's *Same one*); the import's
+  adoption record goes with it.
+- **Deleting the deposit from the ledger** leaves the paycheck received and unlinked (the database
+  clears `recorded_transaction` with the link).
+- **A later statement import** offers the recorded deposit as *Same one?* (#57), so nothing is
+  counted twice.
+- **Existing receipts are not backfilled**: a deposit may already have been imported. Undo and
+  re-mark records one.
 
 ### Bill and debt terms change from a date (#61, 0.6.0)
 
@@ -529,7 +565,8 @@ every new part is simply absent.
   latest terms' plan paycheck, for an older client.
 - `income_terms`: per source, `effectiveFrom` (null for the first, which has always applied) and
   `FIXED` `amount` or `HOURLY` `hourlyRate`, `minHours`, `maxHours`.
-- `income_receipts`: `(incomeSourceId, payDate)` unique, `receivedAmount`, `transactionId`.
+- `income_receipts`: `(incomeSourceId, payDate)` unique, `receivedAmount`, `transactionId`,
+  `recordedTransaction` (`V54`, #87).
 - `bill_terms` and `debt_terms` (`V49`, #61): per bill, `effectiveFrom` (null for the first) and
   `expectedAmount`, `amountVaries`, `tolerance`; per debt, `effectiveMonth` (the first of a month,
   null for the first) and `apr`, `minimumPayment`, `payment`, `monthsLeft`, `payoffMonth`,
@@ -554,8 +591,8 @@ settle two bills, for the reason ADR-0031 gives about envelope entries.
 | `GET`                               | `/api/bills/{id}/terms`              | The amount history, oldest first (#61)        |
 | `DELETE`                            | `/api/bills/{id}/terms/{termsId}`    | Remove a row; the first stays (#61)           |
 | `GET` · `POST` · `PATCH` · `DELETE` | `/api/income[/{id}]`                 | `PATCH` with terms takes `effectiveFrom`      |
-| `PUT`                               | `/api/income/{id}/paychecks/{date}`  | Mark received. Idempotent; creates the row    |
-| `DELETE`                            | `/api/income/{id}/paychecks/{date}`  | Undo — back to the plan figure                |
+| `PUT`                               | `/api/income/{id}/paychecks/{date}`  | Mark received. Idempotent; creates the row; `recordDeposit` records the deposit (#87) |
+| `DELETE`                            | `/api/income/{id}/paychecks/{date}`  | Undo — back to the plan figure; removes a deposit it recorded |
 | `GET`                               | `/api/periods/{period}/summary`      | Income, bills, envelopes, debts and what is left |
 
 `PUT` rather than `POST` for an occurrence: the URL is valid before anything exists at it, and
@@ -726,3 +763,33 @@ as **Retire** with **Restore** beside the retired list; deleting is separate, de
   bill as four independently markable rows, Mark paid reaching the tapped date and no other,
   overdue and surprising, Forget offered only on a recorded occurrence, and a `VIEWER` with every
   figure and no button.
+
+**As built (backend, #87)**
+
+- `V54` adds `income_receipts.recorded_transaction` (default false, so every existing receipt keeps
+  meaning "linked or nothing"), a CHECK that a recorded receipt has a `transaction_id`, and a
+  `BEFORE UPDATE OF transaction_id` trigger that clears the flag when the foreign key's `ON DELETE
+  SET NULL` removes the link, so deleting a deposit, its account or an import batch never trips the
+  CHECK.
+- Request: `ReceivePaycheckRequest.recordDeposit` (`Boolean`, optional). Response and the period's
+  paychecks: `PaycheckResponse.recordedTransaction` (boolean). Both additive. Upgrade the server
+  before the phone.
+- `IncomeService.receive` and `undo` lock the source row (`findByIdAndHouseholdIdForUpdate`), so a
+  double `PUT` queues and the second amends the first's deposit. The writes go through
+  `TransactionService.recordDeposit` / `amendRecordedDeposit` / `deleteRecorded`, which join the
+  caller's transaction.
+- The weekly check-in only reads paychecks; its *Mark received* calls the same endpoint, so there is
+  no second write path.
+- **A deposit that is now half of a transfer** is not the receipt's alone, so, as for a bill
+  payment, any re-PUT of that paycheck is `409 income-deposit-linked` whatever `recordDeposit` or
+  `transactionId` say. Undo still works and leaves the transfer's legs.
+- **Amending is conservative.** A re-PUT whose amount and date already match writes nothing. If the
+  amount would change and the deposit is `RECONCILED` or carries an `external_id` (an import's
+  bank identity, e.g. after *Same one*), it is `409 income-deposit-linked` rather than rewritten:
+  undo the paycheck first. An unchanged amount on such a row is left alone, date included.
+- **One plan item per recorded transaction.** A transaction a receipt recorded cannot be attached
+  to a goal contribution, a debt payment or an envelope entry (`409 transaction-recorded-by-income`,
+  the bill guard's twin), checked in `GoalService`, `DebtLinks` and `EnvelopeService` through
+  `IncomeReceiptRepository.existsRecordedBy`.
+- Undo after *Same one* deletes the adopted deposit; its `import_adoptions` row cascades away and
+  undoing that import later still succeeds.

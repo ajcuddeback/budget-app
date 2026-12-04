@@ -121,7 +121,12 @@ public class IncomeController {
             @Valid @RequestBody ReceivePaycheckRequest body) {
         return PaycheckResponse.of(
                 income.receive(
-                        caller.userId(), id, payDate, body.receivedAmount(), body.transactionId()));
+                        caller.userId(),
+                        id,
+                        payDate,
+                        body.receivedAmount(),
+                        body.transactionId(),
+                        body.recordDeposit()));
     }
 
     /** Undoes a receipt: the paycheck counts its plan figure again. */

@@ -163,6 +163,22 @@ public enum ErrorCode {
     TRANSACTION_RECORDED_BY_BILL(
             "transaction-recorded-by-bill", 409, "A bill payment recorded this transaction"),
 
+    /**
+     * A paycheck's receipt recorded this transaction ("Record the deposit"), so it is that
+     * paycheck's. Undoing the receipt deletes it, and a goal contribution, debt payment or envelope
+     * entry attached to it would go on counting money nothing records (#87).
+     */
+    TRANSACTION_RECORDED_BY_INCOME(
+            "transaction-recorded-by-income", 409, "A paycheck recorded this transaction"),
+
+    /**
+     * A paycheck's deposit is not the paycheck's alone — a transaction it was merely linked to, or
+     * one half of a transfer — so recording the deposit would write a second one and count the
+     * paycheck twice. Undo the receipt first (#87).
+     */
+    INCOME_DEPOSIT_LINKED(
+            "income-deposit-linked", 409, "This paycheck's deposit is not the paycheck's alone"),
+
     /** Two income sources with the same name, for the reason {@link #BILL_NAME_TAKEN} gives. */
     INCOME_NAME_TAKEN("income-name-taken", 409, "An income source with this name already exists"),
 

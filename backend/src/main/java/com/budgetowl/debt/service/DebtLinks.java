@@ -6,7 +6,10 @@ import com.budgetowl.bill.domain.Bill;
 import com.budgetowl.bill.domain.BillOccurrence;
 import com.budgetowl.bill.persistence.BillOccurrenceRepository;
 import com.budgetowl.bill.persistence.BillRepository;
+import com.budgetowl.common.ConflictException;
+import com.budgetowl.common.ErrorCode;
 import com.budgetowl.common.NotFoundException;
+import com.budgetowl.income.persistence.IncomeReceiptRepository;
 import com.budgetowl.transaction.persistence.TransactionRepository;
 import java.util.Optional;
 import java.util.UUID;
@@ -36,16 +39,19 @@ public class DebtLinks {
     private final BillRepository bills;
     private final TransactionRepository transactions;
     private final BillOccurrenceRepository occurrences;
+    private final IncomeReceiptRepository incomeReceipts;
 
     public DebtLinks(
             AccountRepository accounts,
             BillRepository bills,
             TransactionRepository transactions,
-            BillOccurrenceRepository occurrences) {
+            BillOccurrenceRepository occurrences,
+            IncomeReceiptRepository incomeReceipts) {
         this.accounts = accounts;
         this.bills = bills;
         this.transactions = transactions;
         this.occurrences = occurrences;
+        this.incomeReceipts = incomeReceipts;
     }
 
     /**
@@ -102,10 +108,17 @@ public class DebtLinks {
      * attack in the feature doc's threat model.
      */
     public UUID requireTransaction(UUID transactionId, UUID householdId) {
-        return transactions
-                .findByIdAndHouseholdId(transactionId, householdId)
-                .orElseThrow(() -> new NotFoundException("no such transaction"))
-                .id();
+        UUID resolved =
+                transactions
+                        .findByIdAndHouseholdId(transactionId, householdId)
+                        .orElseThrow(() -> new NotFoundException("no such transaction"))
+                        .id();
+        if (incomeReceipts.existsRecordedBy(householdId, resolved)) {
+            throw new ConflictException(
+                    ErrorCode.TRANSACTION_RECORDED_BY_INCOME,
+                    "a paycheck recorded this transaction");
+        }
+        return resolved;
     }
 
     /** The bill occurrence a payment was recorded from. Same resolution, same reason. */

@@ -151,6 +151,7 @@ Northwind Systems · due Aug 20, 2026 · $2,620.00 planned"* and offers **Mark r
 Income's own action and dialog (`PUT /api/income/{id}/paychecks/{payDate}`, opened on the plan
 figure), to an `OWNER` or `MEMBER` on a draft. It writes at once, outside the draft, as it does on
 Bills & Income, and the screen says so; the week is then read again for the figures it moves.
+When the source has an account it records the deposit there as well (`recordDeposit`, bills-and-income.md, #87), so the balance moves.
 The lines are in pay-date order, and paychecks on one day by source name with case ignored
 (*Freelance* before *tutoring*), then by source id, so the order is the same on every read and
 every install.

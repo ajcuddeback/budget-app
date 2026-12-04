@@ -52,6 +52,10 @@ public class IncomeReceipt implements HouseholdOwned {
     @Column(name = "transaction_id")
     private UUID transactionId;
 
+    /** True when marking it received wrote {@code transactionId} (#87); false for a mere link. */
+    @Column(name = "recorded_transaction", nullable = false)
+    private boolean recordedTransaction;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -103,6 +107,14 @@ public class IncomeReceipt implements HouseholdOwned {
         return Optional.ofNullable(transactionId);
     }
 
+    /**
+     * Whether receiving this paycheck wrote its deposit, so undoing it deletes that transaction. A
+     * deposit deleted from the ledger takes the flag with it (the database clears it).
+     */
+    public boolean recordedTransaction() {
+        return recordedTransaction && transactionId != null;
+    }
+
     public long version() {
         return version;
     }
@@ -110,8 +122,9 @@ public class IncomeReceipt implements HouseholdOwned {
     /**
      * @param transactionId the deposit, or null. {@code ux_income_receipts_transaction_id} refuses
      *     one that already records another paycheck
+     * @param recorded whether this receipt wrote that deposit itself (never true without one)
      */
-    public void receive(Money amount, UUID transactionId, Currency baseCurrency) {
+    public void receive(Money amount, UUID transactionId, boolean recorded, Currency baseCurrency) {
         Objects.requireNonNull(amount, "receivedAmount");
         if (!amount.currency().equals(baseCurrency)) {
             throw new IllegalArgumentException(
@@ -120,7 +133,11 @@ public class IncomeReceipt implements HouseholdOwned {
         if (amount.isNegative()) {
             throw new IllegalArgumentException("a received amount cannot be negative");
         }
+        if (recorded && transactionId == null) {
+            throw new IllegalArgumentException("a recorded deposit names its transaction");
+        }
         this.receivedAmount = amount.amount();
         this.transactionId = transactionId;
+        this.recordedTransaction = recorded;
     }
 }
