@@ -1,5 +1,7 @@
 import { expect, test } from '../../helpers/doc-capture.js';
 import { mockApi } from '../../helpers/mock-api.js';
+import { GOAL_API } from '../../fixtures/goal-api.generated.js';
+import { CHECK_IN_API } from '../../fixtures/check-in-api.generated.js';
 
 /**
  * Screens for the slice 14 guide: do-your-weekly-check-in.
@@ -18,6 +20,17 @@ test.beforeEach(async ({ page }) => {
 
 test('@doc the weekly check-in, start to finish', async ({ page, doc }) => {
   doc.guide('do-your-weekly-check-in');
+  // The generated week names the Emergency fund goal gen-0016, and the goals list calls it
+  // gol-0002. The page matches them by id to know the goal is kept in an account, so the list is
+  // answered here with the goal under the week's id.
+  await page.route(/\/api\/goals(\?.*)?$/, (route) => {
+    if (route.request().method() !== 'GET') return route.fallback();
+    const list = structuredClone(GOAL_API['GET /api/goals']) as unknown as {
+      content: Array<{ id: string }>;
+    };
+    for (const goal of list.content) if (goal.id === 'gol-0002') goal.id = 'gen-0016';
+    return route.fulfill({ json: list });
+  });
 
   // Home names the month: the demo's week 34, so the capture is the same every run.
   await page.clock.setFixedTime(new Date('2026-08-20T12:00:00Z'));
@@ -96,9 +109,35 @@ test('@doc the weekly check-in, start to finish', async ({ page, doc }) => {
   const nextWeek = page.locator('#step-next-week');
   await page.getByRole('radio', { name: /Emergency fund/ }).check();
   await expect(page.getByRole('radio', { name: /Emergency fund/ })).toBeChecked();
+  // The optional From box appears under the chosen goal once the accounts have loaded (#88, #89).
+  const from = page.locator('#surplus-from');
+  await expect(from).toBeVisible();
   await doc.capture(
     'next-week',
     'Step 4, Next week: you came in $63.00 under, the surplus put towards Emergency fund ($2,340.00 → $2,403.00 of $6,000.00), and next week you can spend $480.00, about $68.57 a day.',
+    { focus: nextWeek },
+  );
+
+  // The generated answers have no "From" variant, so the week is answered with the same
+  // allocation, its answer now naming the account. The server fills in nothing else.
+  const week = structuredClone(
+    (CHECK_IN_API as Record<string, unknown>)[
+      'PUT /api/check-ins/2026-W34/answers/alloc amount=63.00&choice=GOAL&goalId=gen-0016'
+    ],
+  ) as unknown as { steps: Array<{ items: Array<{ kind: string; answer?: Record<string, unknown> | null }> }> };
+  for (const step of week.steps) {
+    for (const item of step.items) {
+      if (item.kind === 'ALLOCATION' && item.answer) item.answer.accountId = 'acc-0001';
+    }
+  }
+  await page.route(/\/api\/check-ins\/2026-W34\/answers\/alloc$/, (route) =>
+    route.request().method() === 'PUT' ? route.fulfill({ json: week }) : route.fallback(),
+  );
+  await from.selectOption({ label: 'Everyday Checking' });
+  await expect(nextWeek).toContainText('from Everyday Checking');
+  await doc.capture(
+    'surplus-from',
+    'Step 4, Next week, with Everyday Checking chosen in From under Emergency fund, and the line under the goal reading Records $63.00 set aside for Emergency fund today, from Everyday Checking.',
     { focus: nextWeek },
   );
 

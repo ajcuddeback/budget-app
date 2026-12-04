@@ -116,9 +116,25 @@ Sometimes you need some of it back, such as for a vet bill out of your emergency
 
 3. Add a **Note (optional)** to remind yourself what it was for.
 
-4. Select **Take out**.
+4. Check **Into**, the account the money is going to.
+
+   ![The Take money out window with the Into box circled, set to the goal's own account, Emergency Fund.](../images/save-towards-a-goal--take-out-into.png)
+
+   It starts on the goal's own account, because that's where the money already is. With that
+   choice, or **Not into an account**, only the goal's figure changes, and the window says so.
+   Choose a different account, such as Everyday Checking, and Budget Owl records the money as going
+   into that account too.
+
+5. Select **Take out**.
 
    You'll see **Money taken out.** The goal's figure goes down by that amount.
+
+In **History**, the withdrawal says **Into** and the account's name, for example **Into Everyday Checking**.
+
+![The History card with the vet bill withdrawal marked Into Everyday Checking.](../images/save-towards-a-goal--history-into.png)
+
+If your bank has matched or reconciled the transaction recorded with a withdrawal, **Remove** is
+refused. Delete the transaction under **Transactions** first, then remove the withdrawal.
 
 ## What you'll see
 

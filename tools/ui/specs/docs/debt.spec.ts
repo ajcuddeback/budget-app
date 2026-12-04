@@ -401,11 +401,21 @@ test('@doc logging a debt payment', async ({ page, doc }) => {
     { highlight: dialog.getByLabel('Paid from'), step: 6 },
   );
 
+  // Choosing an account offers "Take it out of {account}", ticked (#88).
+  await dialog.getByLabel('Paid from').selectOption({ label: 'Everyday Checking' });
+  const takeIt = dialog.getByLabel('Take it out of Everyday Checking');
+  await expect(takeIt).toBeChecked();
+  await doc.capture(
+    'take-it-out',
+    'The Log a payment window with Everyday Checking chosen in Paid from, and the Take it out of Everyday Checking box under it, ticked.',
+    { highlight: takeIt, step: 7 },
+  );
+
   // The line that used to sit here — "Budget Owl works out how much went on interest…" — is shown
   // only while there is no split to show, so with the preview answering it is not on screen.
   await doc.capture('note', 'The Note box at the foot of the window, above Record it and Cancel.', {
     highlight: dialog.getByLabel('Note'),
-    step: 7,
+    step: 8,
   });
 
   // The banner reports the SERVER's split, and the shared mock answers every write with
@@ -438,6 +448,38 @@ test('@doc logging a debt payment', async ({ page, doc }) => {
     'recorded',
     'The banner after recording a payment, naming how much went on interest, how much came off the balance, and the balance now.',
     { focus: page.locator('.alert-success') },
+  );
+});
+
+test('@doc a payment that was taken out of an account', async ({ page, doc }) => {
+  doc.guide('log-a-debt-payment');
+  const rows = DEMO_DEBT_PAYMENTS['deb-0001'];
+  await page.route(/\/api\/debts\/deb-0001\/payments(\?.*)?$/, async (route) => {
+    if (route.request().method() !== 'GET') return route.fallback();
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        ...rows,
+        content: rows.content.map((row, index) =>
+          index === 1
+            ? {
+                ...row,
+                paidFromAccountId: 'acc-0001',
+                recordedTransaction: true,
+                transactionId: 'txn-0003',
+              }
+            : row,
+        ),
+      }),
+    });
+  });
+  await page.goto('/debt-plan/deb-0001?tab=payments');
+  await expect(region(page, 'history-heading')).toContainText('Taken out of Everyday Checking');
+  await doc.capture(
+    'history-taken-out',
+    'The Payment history table with one August payment marked Taken out of Everyday Checking.',
+    { focus: region(page, 'history-heading') },
   );
 });
 
@@ -715,7 +757,7 @@ test('@doc the chart before there is any history', async ({ page, doc }) => {
 
   await page.goto('/debt-plan');
   const chart = card(page, 'Balance to zero');
-  await expect(chart).toContainText('Your progress line appears');
+  await expect(chart).toContainText('The progress line appears once the plan has history');
   await doc.capture(
     'no-history',
     'The Balance to zero card with no Actual line, and the note that the progress line appears once the plan has some history.',

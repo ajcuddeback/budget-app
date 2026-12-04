@@ -79,6 +79,14 @@ a goal, you still make that payment or move that money at your bank.
    moves the month you'll be clear of it, a goal shows its new total, and **Roll it into next
    week** shows next week's bigger figure. **Next week you can spend** changes as you choose.
 
+   When you choose a debt, or a goal that's kept in an account, a **From** box appears under it.
+   It's optional. Choose an account, such as Everyday Checking, and the line under the choice
+   changes to say what will be recorded: _"Records $63.00 set aside for Emergency fund today, from
+   Everyday Checking."_ For a debt it reads _"… taken out of"_ the account instead. Leave **From**
+   alone and the line says Budget Owl moves no money, so you move it yourself.
+
+   ![Step 4, Next week, with Emergency fund chosen, From set to Everyday Checking, and the line Records $63.00 set aside for Emergency fund today, from Everyday Checking.](../images/do-your-weekly-check-in--surplus-from.png)
+
    Interest on a debt is charged once a month, on the first payment dated in that month. If the
    leftover would be the debt's first payment this month, the choice says so: here, _"It would be
    Visa •8823's first payment this month, so it carries this month's interest of $128.70."_ The

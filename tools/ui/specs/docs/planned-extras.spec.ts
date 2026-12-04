@@ -136,6 +136,14 @@ test('@doc logging a payment and Pay extra', async ({ page, doc }) => {
     'The Pay extra on Visa window: the amount is filled with 300, what is left of the planned extra, and the box that counts it toward the planned extra is ticked.',
     { highlight: dialog(page).getByLabel('Amount paid'), step: 1 },
   );
+  await dialog(page).getByLabel('Paid from').selectOption({ label: 'Everyday Checking' });
+  const takeIt = dialog(page).getByLabel('Take it out of Everyday Checking');
+  await expect(takeIt).toBeChecked();
+  await doc.capture(
+    'pay-extra-take-it-out',
+    'The Pay extra on Visa window with Everyday Checking chosen in Paid from, and the Take it out of Everyday Checking box under it, ticked.',
+    { highlight: takeIt, step: 2 },
+  );
 });
 
 test('@doc a viewer and planned extras', async ({ page, doc }) => {

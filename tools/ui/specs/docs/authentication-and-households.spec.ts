@@ -108,7 +108,7 @@ test('@doc invite someone to your household', async ({ page, doc }) => {
     await dialog.getByRole('button', { name: 'Create link' }).click();
     await expect(dialog.getByLabel('Invitation link')).toBeVisible();
     await doc.capture('invite-link', 'The invitation link, with the warning to treat it like a password.', {
-        highlight: dialog.getByText(/Treat this link like a password/),
+        highlight: dialog.getByText(/Like a password: anyone with it joins as/),
     });
 
     await dialog.getByRole('button', { name: 'Copy link' }).click();
