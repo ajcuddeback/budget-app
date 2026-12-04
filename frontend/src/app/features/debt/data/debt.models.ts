@@ -478,6 +478,11 @@ export interface DebtPayment {
    * the card payment instead. Absent from a server a release behind.
    */
   fromCardPayment?: FromCardPayment | null;
+  /**
+   * True when logging this payment also wrote the money-out transaction (#88), so deleting the
+   * payment deletes it and the paid-from account's balance moves back. Absent from an older server.
+   */
+  recordedTransaction?: boolean;
   version: number;
 }
 
@@ -777,6 +782,11 @@ export interface LogPaymentRequest {
   billOccurrenceId?: string;
   /** Where a matching charge will be looked for later. Writes nothing to that account. */
   paidFromAccountId?: string;
+  /**
+   * Also record the money-out transaction on `paidFromAccountId` (#88). Needs the account, and is
+   * never combined with `transactionId` or `billOccurrenceId`. Left out when not asked for.
+   */
+  recordTransaction?: boolean;
   note?: string;
   /** Both or neither, and only when the household linked the payment (ADR-0057). */
   plannedExtraId?: string;

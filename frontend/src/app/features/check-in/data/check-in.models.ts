@@ -70,6 +70,8 @@ export interface Answer {
   byRule: boolean;
   answeredBy: Person | null;
   version: number;
+  /** The account a debt or goal surplus comes out of (#88, #89). Absent from an older server. */
+  accountId?: string | null;
 }
 
 export interface DebtPrompt {
@@ -316,8 +318,8 @@ export type AnswerBody =
       recordDebtPayment: boolean;
       version?: number;
     }
-  | { choice: 'DEBT'; debtId: string; amount: string; version?: number }
-  | { choice: 'GOAL'; goalId: string; amount: string; version?: number }
+  | { choice: 'DEBT'; debtId: string; amount: string; accountId?: string; version?: number }
+  | { choice: 'GOAL'; goalId: string; amount: string; accountId?: string; version?: number }
   | { choice: 'ROLL_OVER'; amount: string; version?: number };
 
 export interface PayeeRule {

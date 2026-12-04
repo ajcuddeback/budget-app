@@ -98,7 +98,21 @@
       }
     }
 
-    @if (from() === '') {
+    @if (offersInto()) {
+      <div class="field">
+        <label for="contribution-into">{{ 'goals.withdraw.into' | t }}</label>
+        <select id="contribution-into" class="input" formControlName="intoAccountId">
+          <option value="">{{ 'goals.withdraw.intoNone' | t }}</option>
+          @for (account of accounts(); track account.id) {
+            <option [value]="account.id" [selected]="account.id === into()">
+              {{ account.name }}
+            </option>
+          }
+        </select>
+      </div>
+    }
+
+    @if (noLedger()) {
       <!-- Said in the dialog because a household that expects its savings balance to move will
            otherwise think the app is broken (ADR-0035). -->
       <p class="card-note">{{ 'goals.contribute.noLedger' | t }}</p>

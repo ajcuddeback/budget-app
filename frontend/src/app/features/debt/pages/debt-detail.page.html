@@ -246,7 +246,11 @@
                           } @else {
                             {{ row.provenance | t }}
                           }
-                          @if (row.paidFrom; as account) {
+                          @if (row.takenFrom; as account) {
+                            <span class="row-sub">{{
+                              'debt.payment.takenFrom' | t: { account: account }
+                            }}</span>
+                          } @else if (row.paidFrom; as account) {
                             <span class="row-sub">{{
                               'debt.history.paidFrom' | t: { account: account }
                             }}</span>
@@ -297,7 +301,11 @@
                         'debt.history.after'
                           | t: { amount: row.payment.balanceAfter | money: row.payment.currency }
                       }}</span>
-                      @if (row.paidFrom; as account) {
+                      @if (row.takenFrom; as account) {
+                        <span class="row-sub">{{
+                          'debt.payment.takenFrom' | t: { account: account }
+                        }}</span>
+                      } @else if (row.paidFrom; as account) {
                         <span class="row-sub">{{
                           'debt.history.paidFrom' | t: { account: account }
                         }}</span>

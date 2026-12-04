@@ -147,6 +147,8 @@ export class LogPaymentComponent {
     amount: ['', [Validators.required, Validators.pattern(AMOUNT)]],
     paidFromAccountId: [''],
     transactionId: [''],
+    /** Take it out of the paid-from account (#88). Ticked whenever an account is chosen. */
+    recordTransaction: [true],
     note: [''],
     /** Counts toward the planned extra, when the sheet offers one. */
     linked: [false],
@@ -165,6 +167,28 @@ export class LogPaymentComponent {
   );
 
   protected readonly linked = signal(false);
+
+  private readonly paidFromId = signal('');
+  private readonly linkedTransactionId = signal('');
+
+  /**
+   * "Take it out of {account}" (#88): offered with a paid-from account, and not when the payment
+   * is linked to a transaction that already exists, which the server would refuse.
+   */
+  protected readonly offersTakeFrom = computed(
+    () => this.paidFromId() !== '' && this.linkedTransactionId() === '',
+  );
+
+  private readonly takeFromTicked = signal(true);
+
+  /** The "nothing is recorded" hint would be untrue beside a ticked "Take it out of". */
+  protected readonly showsNothingRecorded = computed(
+    () => !(this.offersTakeFrom() && this.takeFromTicked()),
+  );
+
+  protected readonly paidFromName = computed(
+    () => this.openAccounts().find((account) => account.id === this.paidFromId())?.name ?? '',
+  );
 
   /** Which planned extra the link was last settled for, so a change of date settles it once. */
   private offeredId: string | null = null;
@@ -225,6 +249,15 @@ export class LogPaymentComponent {
       this.paidDate.set(date);
       this.ask(this.form.controls.amount.value);
     });
+    this.form.controls.paidFromAccountId.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe((id) => this.paidFromId.set(id));
+    this.form.controls.recordTransaction.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe((on) => this.takeFromTicked.set(on));
+    this.form.controls.transactionId.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe((id) => this.linkedTransactionId.set(id));
     this.form.controls.linked.valueChanges
       .pipe(takeUntilDestroyed())
       .subscribe((on) => this.linked.set(on));
@@ -237,6 +270,7 @@ export class LogPaymentComponent {
           amount: scheduled,
           paidFromAccountId: '',
           transactionId: '',
+          recordTransaction: true,
           note: '',
           linked: false,
           plannedExtraPart: '',
@@ -244,6 +278,9 @@ export class LogPaymentComponent {
         { emitEvent: false },
       );
       this.offeredId = null;
+      this.paidFromId.set('');
+      this.takeFromTicked.set(true);
+      this.linkedTransactionId.set('');
       this.paidDate.set(this.today());
       this.amountTyped.set(scheduled);
       this.linked.set(false);
@@ -337,7 +374,8 @@ export class LogPaymentComponent {
       this.form.markAllAsTouched();
       return;
     }
-    const { linked, plannedExtraPart, ...value } = this.form.getRawValue();
+    const { linked, plannedExtraPart, recordTransaction, ...rest } = this.form.getRawValue();
+    const value: PaymentFormValue = this.offersTakeFrom() ? { ...rest, recordTransaction } : rest;
     const offered = this.extra();
     this.submitted.emit(
       linked && offered !== null

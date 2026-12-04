@@ -1784,6 +1784,18 @@ item links to it. Bills, envelopes and paychecks did this first; manual debt pay
 - **Existing payments are not backfilled**: a charge may already have been imported. They keep
   `recordedTransaction: false`, so deleting one never deletes a transaction.
 
+**As built (web, #88)**
+
+- *Log a payment* and *Pay extra* (one component, `LogPaymentComponent`) show a checkbox *Take it
+  out of {account}* (`debt.payment.takeFrom`), ticked, as soon as *Paid from* names an account. It
+  is hidden with no account, and while a transaction is linked. Ticked sends `recordTransaction:
+  true` beside `paidFromAccountId`; unticked sends the body an older client sent. The old hint
+  "no transaction is created" is hidden while the box is ticked, since it would be untrue.
+- A payment whose `recordedTransaction` is true reads *Taken out of {account}* in the history,
+  instead of *Paid from*. The plan page's *Pay extra* rows open the same sheet.
+- New refusals have strings: `transaction-recorded-by-debt-payment`, `debt-payment-transaction-linked`,
+  and the reasons `needs-paid-from` and `not-a-withdrawal`.
+
 **As built (backend, #88)**
 
 - `V56` adds `debt_payments.recorded_transaction` (default false), a CHECK that a recorded payment

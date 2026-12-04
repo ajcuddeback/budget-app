@@ -672,7 +672,42 @@ describe('DebtDetailPage', () => {
       paidDate: expect.any(String),
       amount: '445',
       paidFromAccountId: 'acc-1',
+      recordTransaction: true,
     });
+  });
+
+  it('sends the older body when Take it out of is unticked (#88)', async () => {
+    const fixture = await render();
+    const root = fixture.nativeElement as HTMLElement;
+    debtsService.logPayment.mockReturnValue(of(LOGGED));
+
+    buttonNamed(root, 'Log a payment').click();
+    await settle(fixture);
+    const account = root.querySelector<HTMLSelectElement>('#payment-account');
+    account!.value = 'acc-1';
+    account!.dispatchEvent(new Event('change', { bubbles: true }));
+    await settle(fixture);
+    expect(root.querySelector('#payment-take-from')?.parentElement?.textContent).toContain(
+      'Take it out of Everyday Checking',
+    );
+    root.querySelector<HTMLInputElement>('#payment-take-from')!.click();
+    await settle(fixture);
+    buttonNamed(root, 'Record it').click();
+    await settle(fixture);
+
+    expect(debtsService.logPayment).toHaveBeenCalledWith('deb-0001', {
+      paidDate: expect.any(String),
+      amount: '445',
+      paidFromAccountId: 'acc-1',
+    });
+  });
+
+  it('says a recorded payment was taken out of its account (#88)', async () => {
+    const fixture = await render({ payments: [{ ...LOGGED, recordedTransaction: true }] });
+    await openTab(fixture, 'Payments');
+
+    expect(text(fixture)).toContain('Taken out of Everyday Checking');
+    expect(text(fixture)).not.toContain('Paid from Everyday Checking');
   });
 
   it('shows what the amount would record, asked of the server as the sheet opens', async () => {

@@ -130,6 +130,64 @@ test.describe('the weekly check-in, as an owner', () => {
     ui.noErrors();
   });
 
+  test('offers a From account under the goal chosen for the surplus (#88, #89)', async ({
+    page,
+    ui,
+    viewport,
+  }) => {
+    const phone = (viewport?.width ?? 1280) < 640;
+    // The generated check-in names its own goal; say where that goal is kept.
+    await page.route('**/api/goals?*', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          content: [{ id: 'gen-0016', accountId: 'acc-0002', archived: false }],
+          page: 0,
+          size: 200,
+          totalElements: 1,
+          totalPages: 1,
+        }),
+      }),
+    );
+    await page.goto('/check-in');
+    await page.getByRole('button', { name: 'Start check-in' }).click();
+    await expect(page.getByText('In progress')).toBeVisible();
+    // Steps 1 to 3 as the canvas week answers them, so that step 4 is asked.
+    await page.getByRole('button', { name: 'Yes, prepaid' }).click();
+    if (phone) {
+      await page.getByRole('button', { name: 'Next: categorize' }).click();
+    }
+    const blueBottle = page.locator('li', { hasText: 'SQ *BLUE BOTTLE' });
+    await blueBottle.getByRole('combobox').selectOption({ label: 'Eating Out' });
+    await page
+      .locator('li', { hasText: 'Whole Foods' })
+      .getByRole('combobox')
+      .selectOption({ label: 'Groceries' });
+    await page
+      .locator('li', { hasText: 'UBER *TRIP' })
+      .getByRole('combobox')
+      .selectOption({ label: 'Transport' });
+    await expect(page.getByText('Spent $487.00 so far this week')).toBeVisible();
+    if (phone) {
+      await page.getByRole('button', { name: 'Next: bills' }).click();
+    }
+    await page.getByRole('button', { name: 'Yes, map it' }).click();
+    await expect(page.getByText(/Attached to Internet/)).toBeVisible();
+    if (phone) {
+      await page.getByRole('button', { name: 'Next: next week' }).click();
+    }
+
+    await page.getByRole('radio', { name: /Emergency fund/ }).check();
+    const from = page.getByLabel('From', { exact: true });
+    await expect(from).toBeVisible();
+    await expect(from).toContainText('Choose an account');
+    await ui.shot('check-in-surplus-from');
+    expect(await ui.a11y('check-in, the surplus From account')).toBe(0);
+    await ui.noOverflow();
+    ui.noErrors();
+  });
+
   test('shows every step on one page on a wide screen, one per screen on a phone', async ({
     page,
     ui,

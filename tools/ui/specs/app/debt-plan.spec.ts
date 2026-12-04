@@ -359,6 +359,33 @@ test.describe('one debt, as an owner', () => {
     ui.noErrors();
   });
 
+  test('offers Take it out of the account chosen, ticked, and hides it with none (#88)', async ({
+    page,
+    ui,
+  }) => {
+    await page.goto('/debt-plan/deb-0001');
+    await page.getByRole('button', { name: 'Log a payment' }).first().click();
+    const sheet = page.getByRole('dialog');
+
+    await expect(sheet.getByRole('checkbox', { name: /Take it out of/ })).toHaveCount(0);
+    const account = sheet.getByLabel('Paid from');
+    await account.selectOption({ index: 1 });
+    const take = sheet.getByRole('checkbox', { name: /Take it out of/ });
+    await expect(take).toBeChecked();
+    // The old "no transaction is created" hint would be untrue beside a ticked box.
+    await expect(sheet).not.toContainText('no transaction is created');
+
+    await ui.shot('debt-detail-log-payment-take-out');
+    expect(await ui.a11y('the log-a-payment sheet, taking it out of an account')).toBe(0);
+    await ui.noOverflow();
+
+    await take.uncheck();
+    await expect(sheet).toContainText('no transaction is created');
+    await account.selectOption({ index: 0 });
+    await expect(sheet.getByRole('checkbox', { name: /Take it out of/ })).toHaveCount(0);
+    ui.noErrors();
+  });
+
   test('shows what the amount would record before it is recorded', async ({ page, ui }) => {
     await page.goto('/debt-plan/deb-0001');
     await page.getByRole('button', { name: 'Log a payment' }).first().click();

@@ -379,6 +379,12 @@ decision for the person. The whole surplus goes to one place. Splitting it is ou
   an account is named, the transfer from it into the goal's account, as a contribution's *From*
   does (V44), or nothing more when it is the goal's own account. A goal kept in no account refuses
   it when the answer is saved (`400`, `goal-not-kept-in-an-account`).
+- **As built (web, #88/#89).** Under the chosen debt or goal, step 4 shows a *From* picker
+  (`checkIn.surplus.from`) of open accounts in the surplus's currency. With exactly one such account
+  it is preselected when the choice is made; with several the picker reads *Choose an account* and
+  the answer carries no `accountId` until one is picked. A goal kept in no account (read from
+  `GET /api/goals`) shows no picker. The picker is for owners and members of a draft only. Accounts
+  and goals are read after the week and never block it.
 - **The figures for each choice come from the server**, computed by running the real write path
   with a hypothetical record and discarding it. This is the debt payment preview's and the goal
   preview's pattern, so a preview cannot disagree with what completing records. The browser does

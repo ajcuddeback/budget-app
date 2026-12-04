@@ -27,6 +27,9 @@ import {
   receiveRequest,
 } from '../../bills/components/paycheck-dialog.component';
 import { Paycheck } from '../../bills/data/bills.models';
+import { AccountsService } from '../../accounts/data/accounts.service';
+import { Account } from '../../accounts/data/account.models';
+import { GoalsService } from '../../goals/data/goals.service';
 import { IncomeService } from '../../bills/data/income.service';
 import { CategoriesService } from '../../categories/data/categories.service';
 import { Category } from '../../categories/data/category.models';
@@ -152,6 +155,8 @@ export class CheckInPage {
   private readonly service = inject(CheckInService);
   private readonly categoriesService = inject(CategoriesService);
   private readonly income = inject(IncomeService);
+  private readonly accountsService = inject(AccountsService);
+  private readonly goalsService = inject(GoalsService);
   private readonly auth = inject(AuthService);
   private readonly i18n = inject(I18nService);
 
@@ -161,6 +166,9 @@ export class CheckInPage {
 
   protected readonly week = signal<Week | null>(null);
   private readonly categories = signal<readonly Category[]>([]);
+  /** For the surplus's "From" picker (#88, #89). Read after the week, and only to offer a choice. */
+  private readonly accounts = signal<readonly Account[]>([]);
+  private readonly goalAccounts = signal<ReadonlyMap<string, string | null>>(new Map());
 
   /** The item being saved, or `finish` / `start` / `discard`. One write at a time. */
   protected readonly busy = signal<string | null>(null);
@@ -302,6 +310,7 @@ export class CheckInPage {
       this.week.set(week);
       this.categories.set(categories.content);
       this.noHousehold.set(false);
+      void this.loadSurplusSources();
     } catch (thrown) {
       const error = asApiError(thrown);
       if (error.status === 403 && error.code !== 'read-only-role') {
@@ -311,6 +320,27 @@ export class CheckInPage {
       }
     } finally {
       this.loading.set(false);
+    }
+  }
+
+  /**
+   * The accounts and goals the surplus's "From" picker needs. Best effort and never awaited by the
+   * page: a convenience that failed leaves the picker out, and the surplus is still allocated.
+   */
+  private async loadSurplusSources(): Promise<void> {
+    if (!this.canWrite()) {
+      return;
+    }
+    try {
+      const [accounts, goals] = await Promise.all([
+        firstValueFrom(this.accountsService.list(false)),
+        firstValueFrom(this.goalsService.list(false, 0, 200)),
+      ]);
+      this.accounts.set(accounts.content);
+      this.goalAccounts.set(new Map(goals.content.map((goal) => [goal.id, goal.accountId])));
+    } catch {
+      this.accounts.set([]);
+      this.goalAccounts.set(new Map());
     }
   }
 
@@ -740,13 +770,66 @@ export class CheckInPage {
     // The amount is the server's own surplus, sent back so it can tell the person saw the same
     // figure. It is never typed and never worked out here.
     const amount = surplus.amount;
+    // The one open account in the right currency is preselected; with several, the person chooses.
+    const only = this.surplusAccountsFor(surplus.currency);
+    const accountId = only.length === 1 && this.keptIn(choice) ? only[0].id : null;
+    const from = accountId === null ? {} : { accountId };
     if (choice.choice === 'DEBT' && choice.debtId) {
-      void this.answer(item, { choice: 'DEBT', debtId: choice.debtId, amount });
+      void this.answer(item, { choice: 'DEBT', debtId: choice.debtId, amount, ...from });
     } else if (choice.choice === 'GOAL' && choice.goalId) {
-      void this.answer(item, { choice: 'GOAL', goalId: choice.goalId, amount });
+      void this.answer(item, { choice: 'GOAL', goalId: choice.goalId, amount, ...from });
     } else if (choice.choice === 'ROLL_OVER') {
       void this.answer(item, { choice: 'ROLL_OVER', amount });
     }
+  }
+
+  /** A new choice of account for the surplus already allocated; `''` is none. */
+  protected chooseFrom(step: Step, choice: Choice, accountId: string): void {
+    const item = this.allocationItem(step);
+    const surplus = step.figures?.surplus;
+    if (!item || !surplus) {
+      return;
+    }
+    const from = accountId === '' ? {} : { accountId };
+    const amount = surplus.amount;
+    if (choice.choice === 'DEBT' && choice.debtId) {
+      void this.answer(item, { choice: 'DEBT', debtId: choice.debtId, amount, ...from });
+    } else if (choice.choice === 'GOAL' && choice.goalId) {
+      void this.answer(item, { choice: 'GOAL', goalId: choice.goalId, amount, ...from });
+    }
+  }
+
+  /** Open accounts in the surplus's currency: where it could come from. */
+  private surplusAccountsFor(currency: string): readonly Account[] {
+    return this.accounts().filter((account) => !account.archived && account.currency === currency);
+  }
+
+  /** A debt always can; a goal only when it is kept in an account (the server refuses otherwise). */
+  private keptIn(choice: Choice): boolean {
+    if (choice.choice === 'DEBT') {
+      return true;
+    }
+    return choice.goalId !== null && (this.goalAccounts().get(choice.goalId) ?? null) !== null;
+  }
+
+  /** The "From" picker, under the debt or goal that is chosen. */
+  protected offersFrom(step: Step, choice: Choice): boolean {
+    return (
+      this.editable() &&
+      this.allocated(step, choice) &&
+      (choice.choice === 'DEBT' || choice.choice === 'GOAL') &&
+      this.keptIn(choice) &&
+      this.fromChoices(step).length > 0
+    );
+  }
+
+  protected fromChoices(step: Step): readonly Account[] {
+    const currency = step.figures?.surplus?.currency;
+    return currency === undefined ? [] : this.surplusAccountsFor(currency);
+  }
+
+  protected fromOf(step: Step): string {
+    return this.allocationItem(step)?.answer?.accountId ?? '';
   }
 
   // ------------------------------------------------------------------------- navigation

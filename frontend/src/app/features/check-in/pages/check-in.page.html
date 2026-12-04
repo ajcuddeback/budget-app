@@ -762,6 +762,26 @@
                         }
                       </span>
                     </label>
+                    @if (offersFrom(step, choice)) {
+                      <div class="field surplus-from">
+                        <label for="surplus-from">{{ 'checkIn.surplus.from' | t }}</label>
+                        <select
+                          id="surplus-from"
+                          class="input"
+                          [disabled]="busy() !== null"
+                          (change)="chooseFrom(step, choice, $any($event.target).value)"
+                        >
+                          <option value="" [selected]="fromOf(step) === ''">
+                            {{ 'checkIn.surplus.fromNone' | t }}
+                          </option>
+                          @for (account of fromChoices(step); track account.id) {
+                            <option [value]="account.id" [selected]="account.id === fromOf(step)">
+                              {{ account.name }}
+                            </option>
+                          }
+                        </select>
+                      </div>
+                    }
                   }
                 </fieldset>
               }

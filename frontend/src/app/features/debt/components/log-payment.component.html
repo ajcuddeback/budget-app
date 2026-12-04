@@ -168,8 +168,19 @@
       </select>
       <!-- Not a transaction, and not where the debt is held: it is where the money left, which is
            where a matching charge will be looked for later. Nothing is written to it. -->
-      <p class="field-hint">{{ 'debt.payment.paidFromHint' | t }}</p>
+      @if (showsNothingRecorded()) {
+        <p class="field-hint">{{ 'debt.payment.paidFromHint' | t }}</p>
+      }
     </div>
+
+    @if (offersTakeFrom()) {
+      <div class="field">
+        <label class="checkbox" for="payment-take-from">
+          <input id="payment-take-from" type="checkbox" formControlName="recordTransaction" />
+          <span>{{ 'debt.payment.takeFrom' | t: { account: paidFromName() } }}</span>
+        </label>
+      </div>
+    }
 
     <div class="field">
       <label for="payment-note">{{ 'debt.payment.note' | t }}</label>

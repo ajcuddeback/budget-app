@@ -418,6 +418,15 @@ export function buildLogPayment(form: PaymentFormValue): LogPaymentRequest {
   if (form.paidFromAccountId !== '') {
     request.paidFromAccountId = form.paidFromAccountId;
   }
+  // Only with a paid-from account and without a linked transaction: the server refuses the other
+  // combinations, and a body without it is exactly what an older client sent.
+  if (
+    form.recordTransaction === true &&
+    form.paidFromAccountId !== '' &&
+    form.transactionId === ''
+  ) {
+    request.recordTransaction = true;
+  }
   const note = form.note.trim();
   if (note !== '') {
     request.note = note;
@@ -461,6 +470,8 @@ export interface PaymentFormValue {
   paidFromAccountId: string;
   /** Reserved for the ledger picker, which arrives with import or matching. */
   transactionId: string;
+  /** Take the payment out of the paid-from account (#88). Absent is the same as off. */
+  recordTransaction?: boolean;
   note: string;
   /** The planned extra this payment counts toward, `''` or absent for none (ADR-0057). */
   plannedExtraId?: string;

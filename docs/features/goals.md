@@ -1003,6 +1003,15 @@ answer. Each is the smallest change that fixed it, and each is tested.
   half of someone's transfer.
 - Existing contributions keep `recordedTransaction` as they had it; nothing is backfilled.
 
+## As built (web, #89)
+
+- The withdrawal dialog has an **Into** picker (`goals.withdraw.into`): open accounts in the goal's
+  currency, defaulting to the goal's own account when it has one, else *Not into an account*.
+  Choosing the goal's own account records nothing on the server, and the dialog's "nothing moves"
+  note stays. It sends `intoAccountId` only on a withdrawal and only when one is chosen.
+- A withdrawal's history row shows *Into {account}* from `intoAccountName`.
+- The check-in's surplus to a goal takes an optional **From** account; see `weekly-check-in.md`.
+
 ## What slice 11 has built
 
 **Schema.** `V18__goals.sql`: `goals`, `goal_contribution_steps` and `goal_contributions`, with

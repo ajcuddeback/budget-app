@@ -3,8 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { type } from '../../../testing/helpers';
 import { extra } from '../../../testing/planned-extras';
+import { Account } from '../../accounts/data/account.models';
 import { Debt } from '../data/debt.models';
-import { PaymentFormValue } from '../data/debt-patch';
+import { PaymentFormValue, buildLogPayment } from '../data/debt-patch';
 import { PlannedExtra } from '../data/planned-extra.models';
 import { LogPaymentComponent } from './log-payment.component';
 
@@ -22,6 +23,7 @@ interface Options {
   mode?: 'log' | 'extra';
   extras?: readonly PlannedExtra[];
   today?: string;
+  accounts?: readonly Account[];
 }
 
 async function render(options: Options = {}) {
@@ -29,7 +31,7 @@ async function render(options: Options = {}) {
   await TestBed.inject(I18nService).use('en-US');
   const fixture = TestBed.createComponent(LogPaymentComponent);
   fixture.componentRef.setInput('debt', VISA);
-  fixture.componentRef.setInput('accounts', []);
+  fixture.componentRef.setInput('accounts', options.accounts ?? []);
   fixture.componentRef.setInput('today', options.today ?? '2026-12-10');
   fixture.componentRef.setInput('mode', options.mode ?? 'log');
   fixture.componentRef.setInput('plannedExtras', options.extras ?? []);
@@ -217,5 +219,67 @@ describe('LogPaymentComponent, as Pay extra', () => {
     type(none.root, '#payment-amount', '100');
     submit(none.root);
     expect(none.submitted[0].plannedExtraId).toBeUndefined();
+  });
+});
+
+describe('LogPaymentComponent, taking the payment out of an account (#88)', () => {
+  const CHECKING = { id: 'acc-1', name: 'Checking', archived: false } as Account;
+  const take = (root: HTMLElement) => root.querySelector<HTMLInputElement>('#payment-take-from');
+  const choose = (root: HTMLElement, id: string) => {
+    const select = root.querySelector<HTMLSelectElement>('#payment-account')!;
+    select.value = id;
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+  };
+
+  for (const mode of ['log', 'extra'] as const) {
+    it(`offers it ticked once an account is chosen, and sends it (${mode})`, async () => {
+      const { root, submitted, settle } = await render({ mode, accounts: [CHECKING] });
+      type(root, '#payment-amount', '100');
+      expect(take(root)).toBeNull();
+
+      choose(root, 'acc-1');
+      settle();
+
+      expect(take(root)!.checked).toBe(true);
+      expect(take(root)!.parentElement?.textContent).toContain('Take it out of Checking');
+
+      submit(root);
+      expect(buildLogPayment(submitted[0]).recordTransaction).toBe(true);
+    });
+  }
+
+  it('sends the older body when the box is unticked', async () => {
+    const { root, submitted, settle } = await render({ accounts: [CHECKING] });
+    choose(root, 'acc-1');
+    settle();
+    take(root)!.click();
+    settle();
+
+    submit(root);
+
+    const request = buildLogPayment(submitted[0]);
+    expect(request.paidFromAccountId).toBe('acc-1');
+    expect('recordTransaction' in request).toBe(false);
+  });
+
+  it('is hidden again, and not sent, when the account goes back to none', async () => {
+    const { root, submitted, settle } = await render({ accounts: [CHECKING] });
+    choose(root, 'acc-1');
+    settle();
+    choose(root, '');
+    settle();
+
+    expect(take(root)).toBeNull();
+    submit(root);
+    expect(submitted[0].recordTransaction).toBeUndefined();
+  });
+
+  it('is hidden while the payment is linked to an existing transaction', async () => {
+    const { fixture, root, settle } = await render({ accounts: [CHECKING] });
+    choose(root, 'acc-1');
+    fixture.componentInstance.form.controls.transactionId.setValue('t7');
+    settle();
+
+    expect(take(root)).toBeNull();
   });
 });

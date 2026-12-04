@@ -155,6 +155,9 @@ test.describe('goals, as an owner', () => {
 
         await expect(dialog.getByLabel('Amount')).toHaveValue('');
         await dialog.getByLabel('Amount').fill('250');
+        // Into (#89): the goal's own account by default, which records nothing more.
+        await expect(dialog.getByLabel('Into')).toContainText('Not into an account');
+        await expect(dialog.getByLabel('Into')).toHaveValue(/.+/);
         await ui.shot('goal-take-out');
         expect(await ui.a11y('goals, take money out')).toBe(0);
         ui.noErrors();
