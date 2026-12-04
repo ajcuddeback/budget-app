@@ -27,6 +27,7 @@ import com.budgetowl.common.InvalidRequestException;
 import com.budgetowl.common.Money;
 import com.budgetowl.common.NotFoundException;
 import com.budgetowl.common.web.PageResponse;
+import com.budgetowl.goal.persistence.GoalRepository;
 import com.budgetowl.household.domain.Household;
 import com.budgetowl.household.domain.HouseholdMember;
 import com.budgetowl.household.service.MembershipService;
@@ -85,6 +86,7 @@ public class CheckInService {
     private final CheckInCompletion completion;
     private final CheckInOutcomes outcomes;
     private final AccountRepository accounts;
+    private final GoalRepository goals;
     private final Clock clock;
 
     public CheckInService(
@@ -95,6 +97,7 @@ public class CheckInService {
             CheckInCompletion completion,
             CheckInOutcomes outcomes,
             AccountRepository accounts,
+            GoalRepository goals,
             Clock clock) {
         this.memberships = memberships;
         this.checkIns = checkIns;
@@ -103,6 +106,7 @@ public class CheckInService {
         this.completion = completion;
         this.outcomes = outcomes;
         this.accounts = accounts;
+        this.goals = goals;
         this.clock = clock;
     }
 
@@ -551,8 +555,7 @@ public class CheckInService {
                 if (choice != AnswerChoice.DEBT) {
                     refuseFields(command, "debtId");
                 }
-                if (choice != AnswerChoice.DEBT) {
-                    // A goal's "From" arrives with #89; until then only a debt takes an account.
+                if (choice == AnswerChoice.ROLL_OVER) {
                     refuseFields(command, "accountId");
                 }
                 if (choice != AnswerChoice.GOAL) {
@@ -576,6 +579,23 @@ public class CheckInService {
                         && (command.goalId() == null
                                 || !picture.offeredGoals().contains(command.goalId()))) {
                     throw new NotFoundException("no such goal to allocate to");
+                }
+                if (choice == AnswerChoice.GOAL && command.accountId() != null) {
+                    // A goal kept in no account has nowhere to move the money to.
+                    boolean keptSomewhere =
+                            goals.findByIdAndHouseholdId(command.goalId(), householdId)
+                                    .map(goal -> goal.accountId().isPresent())
+                                    .orElse(false);
+                    if (!keptSomewhere) {
+                        throw new InvalidRequestException(
+                                ErrorCode.VALIDATION_FAILED,
+                                "this goal is kept in no account",
+                                Map.of(
+                                        "field",
+                                        "accountId",
+                                        "reason",
+                                        "goal-not-kept-in-an-account"));
+                    }
                 }
                 UUID account =
                         command.accountId() == null

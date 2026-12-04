@@ -5,6 +5,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.budgetowl.debt.service.DebtPaymentService;
 import com.budgetowl.debt.service.DebtPaymentView;
 import com.budgetowl.debt.service.NewDebtPayment;
+import com.budgetowl.goal.service.GoalCommands.NewContribution;
+import com.budgetowl.goal.service.GoalService;
+import com.budgetowl.goal.service.GoalViews.ContributionView;
 import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -47,6 +50,9 @@ class DebtPaymentRecordedUpgradeIT {
     private static final UUID VISA = UUID.fromString("00000000-0000-0000-0000-0000000000d1");
     private static final UUID IMPORTED_CHARGE =
             UUID.fromString("00000000-0000-0000-0000-0000000000e1");
+    private static final UUID FUND = UUID.fromString("00000000-0000-0000-0000-0000000000aa");
+    private static final UUID LINKED_CONTRIBUTION =
+            UUID.fromString("00000000-0000-0000-0000-0000000000ab");
     private static final UUID LINKED_PAYMENT =
             UUID.fromString("00000000-0000-0000-0000-0000000000f1");
     private static final UUID NAMED_PAYMENT =
@@ -64,6 +70,8 @@ class DebtPaymentRecordedUpgradeIT {
     }
 
     @Autowired private DebtPaymentService payments;
+
+    @Autowired private GoalService goals;
 
     @Autowired private DataSource dataSource;
 
@@ -160,6 +168,59 @@ class DebtPaymentRecordedUpgradeIT {
                 .isFalse();
     }
 
+    @Test
+    void anExistingGoalContributionKeepsItsLinkAndAWithdrawalNowRecordsItsMoney() {
+        JdbcTemplate jdbc = new JdbcTemplate(dataSource);
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT recorded_transaction FROM goal_contributions WHERE id = ?",
+                                Boolean.class,
+                                LINKED_CONTRIBUTION))
+                .as("a contribution linked to a transaction before this release only links it")
+                .isFalse();
+        BigDecimal before =
+                jdbc.queryForObject(
+                        "SELECT sum(amount) FROM transactions WHERE account_id = ?",
+                        BigDecimal.class,
+                        CHECKING);
+
+        ContributionView taken =
+                goals.contribute(
+                        OWNER,
+                        FUND,
+                        new NewContribution(
+                                "-60.00",
+                                LocalDate.now(ZoneOffset.UTC),
+                                null,
+                                null,
+                                null,
+                                CHECKING));
+
+        assertThat(taken.recordedTransaction()).isTrue();
+        assertThat(taken.intoAccountId()).isEqualTo(CHECKING);
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT sum(amount) FROM transactions WHERE account_id = ?",
+                                BigDecimal.class,
+                                CHECKING))
+                .isEqualByComparingTo(before.add(new BigDecimal("60.00")));
+        goals.removeContribution(OWNER, FUND, taken.id());
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT sum(amount) FROM transactions WHERE account_id = ?",
+                                BigDecimal.class,
+                                CHECKING))
+                .isEqualByComparingTo(before);
+        // Removing the old linked contribution never touches the transaction it linked.
+        goals.removeContribution(OWNER, FUND, LINKED_CONTRIBUTION);
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT count(*) FROM transactions WHERE id = ?",
+                                Long.class,
+                                IMPORTED_CHARGE))
+                .isEqualTo(1L);
+    }
+
     private static void seedAsVersion55StoredIt() {
         try (Connection owner =
                 DriverManager.getConnection(
@@ -228,6 +289,21 @@ class DebtPaymentRecordedUpgradeIT {
                     HOUSEHOLD,
                     VISA,
                     CHECKING);
+            insert(
+                    owner,
+                    "INSERT INTO goals (id, household_id, name, currency, target_amount)"
+                            + " VALUES (?, ?, 'Emergency fund', 'USD', 6000.0000)",
+                    FUND,
+                    HOUSEHOLD);
+            insert(
+                    owner,
+                    "INSERT INTO goal_contributions (id, household_id, goal_id, contributed_on,"
+                            + " period, amount, transaction_id) VALUES (?, ?, ?,"
+                            + " DATE '2026-08-20', DATE '2026-08-01', 185.0000, ?)",
+                    LINKED_CONTRIBUTION,
+                    HOUSEHOLD,
+                    FUND,
+                    IMPORTED_CHARGE);
             owner.commit();
         } catch (SQLException e) {
             throw new IllegalStateException("could not seed the V55 database", e);

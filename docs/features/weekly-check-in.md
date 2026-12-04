@@ -374,7 +374,11 @@ decision for the person. The whole surplus goes to one place. Splitting it is ou
   `accountId` (an older client) the payment alone is recorded, exactly as before. A roll-over, a
   category, a bill answer or any other item takes no account (`400`). The answer's `accountId` is
   echoed on `AnswerView`; deleting the account deletes the answer (`ON DELETE CASCADE`), which the
-  basis shows. The goal choice takes the same field from #89.
+  basis shows.
+- **The goal choice takes the same `accountId` (#89).** Completing records the contribution and, when
+  an account is named, the transfer from it into the goal's account, as a contribution's *From*
+  does (V44), or nothing more when it is the goal's own account. A goal kept in no account refuses
+  it when the answer is saved (`400`, `goal-not-kept-in-an-account`).
 - **The figures for each choice come from the server**, computed by running the real write path
   with a hypothetical record and discarding it. This is the debt payment preview's and the goal
   preview's pattern, so a preview cannot disagree with what completing records. The browser does

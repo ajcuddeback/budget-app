@@ -121,6 +121,12 @@ public class TransferService {
         return requireLegs(transferGroupId, householdId).get(1);
     }
 
+    /** The leg that left, which a goal withdrawal links to (#89). Same rules as the arriving. */
+    @Transactional(readOnly = true)
+    public Transaction leavingLeg(UUID householdId, UUID transferGroupId) {
+        return requireLegs(transferGroupId, householdId).get(0);
+    }
+
     @Transactional(readOnly = true)
     public TransferView get(UUID actorId, UUID transferGroupId) {
         HouseholdMember membership = memberships.requireMembership(actorId);
@@ -253,6 +259,15 @@ public class TransferService {
                 .ifPresent(
                         contribution -> {
                             contribution.follow(in.date(), in.amount());
+                            goalContributions.saveAndFlush(contribution);
+                        });
+        // And a withdrawal recorded with it counts what left, when it left.
+        goalContributions
+                .findByTransaction(household.id(), out.id())
+                .filter(GoalContribution::recordedTransaction)
+                .ifPresent(
+                        contribution -> {
+                            contribution.followWithdrawal(out.date(), out.amount());
                             goalContributions.saveAndFlush(contribution);
                         });
 
@@ -401,6 +416,13 @@ public class TransferService {
                 throw new ConflictException(
                         ErrorCode.TRANSFER_LEG_IN_ENVELOPE,
                         "one of these rows is logged against an envelope");
+            }
+            // A goal withdrawal that recorded the row as a plain deposit owns it alone: undoing
+            // the withdrawal would take one leg of the pair with it (#89).
+            if (goalContributions.existsRecordedBy(householdId, leg.id())) {
+                throw new ConflictException(
+                        ErrorCode.TRANSACTION_RECORDED_BY_GOAL,
+                        "a goal contribution recorded one of these rows");
             }
             // A bill payment that recorded the row would later move or delete one leg of the
             // pair, or record the payment a second time beside it.

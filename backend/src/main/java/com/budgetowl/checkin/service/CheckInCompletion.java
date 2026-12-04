@@ -485,7 +485,8 @@ public class CheckInCompletion {
                                             writers.goals.contributeFromCheckIn(
                                                     actorId,
                                                     allocation.goalId().orElseThrow(),
-                                                    surplus));
+                                                    surplus,
+                                                    allocation.accountId().orElse(null)));
                     default -> {
                         // Roll over: nothing outside the check-in.
                     }

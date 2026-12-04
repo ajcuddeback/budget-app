@@ -37,7 +37,9 @@ import com.budgetowl.income.persistence.IncomeReceiptRepository;
 import com.budgetowl.transaction.domain.Transaction;
 import com.budgetowl.transaction.persistence.TransactionAccount;
 import com.budgetowl.transaction.persistence.TransactionRepository;
+import com.budgetowl.transaction.service.PlannedDeposit;
 import com.budgetowl.transaction.service.RecordedTransactionGuard;
+import com.budgetowl.transaction.service.TransactionService;
 import com.budgetowl.transfer.service.NewTransfer;
 import com.budgetowl.transfer.service.TransferService;
 import com.budgetowl.transfer.service.TransferView;
@@ -123,6 +125,7 @@ public class GoalService {
     private final TransactionRepository transactions;
     private final IncomeReceiptRepository incomeReceipts;
     private final RecordedTransactionGuard recordedElsewhere;
+    private final TransactionService ledger;
     private final TransferService transfers;
     private final Clock clock;
 
@@ -135,6 +138,7 @@ public class GoalService {
             TransactionRepository transactions,
             IncomeReceiptRepository incomeReceipts,
             RecordedTransactionGuard recordedElsewhere,
+            TransactionService ledger,
             TransferService transfers,
             Clock clock) {
         this.memberships = memberships;
@@ -145,6 +149,7 @@ public class GoalService {
         this.transactions = transactions;
         this.incomeReceipts = incomeReceipts;
         this.recordedElsewhere = recordedElsewhere;
+        this.ledger = ledger;
         this.transfers = transfers;
         this.clock = clock;
     }
@@ -485,6 +490,12 @@ public class GoalService {
     /**
      * Records money set aside, or — negative — taken out.
      *
+     * <p>With {@code fromAccountId} (set aside) the transfer into the goal's account is recorded
+     * with it; with {@code intoAccountId} (taken out, #89) the money arriving in that account is: a
+     * transfer out of the goal's own account, or a money-in transaction for a goal kept in no
+     * account, or nothing more when it is the account the goal is kept in. Either way the
+     * contribution owns what it recorded and removing it removes that.
+     *
      * @throws ConflictException {@code goal-archived}, {@code goal-limit-reached}, {@code conflict}
      *     for a transaction already attached to a contribution
      * @throws NotFoundException if the transaction is not this household's
@@ -506,15 +517,27 @@ public class GoalService {
                                 AmountText.Sign.NON_ZERO,
                                 "amount"));
         contribution.annotate(requested.note());
+        if (requested.fromAccountId() != null && requested.intoAccountId() != null) {
+            throw refused(
+                    "money is set aside from an account or taken out into one",
+                    "one-or-the-other",
+                    "intoAccountId");
+        }
         if (requested.transactionId() != null) {
             if (requested.fromAccountId() != null) {
                 throw invalid("a linked transaction is already in its account", "fromAccountId");
+            }
+            if (requested.intoAccountId() != null) {
+                throw invalid("a linked transaction is already in its account", "intoAccountId");
             }
             contribution.evidencedBy(
                     requireUnattachedTransaction(requested.transactionId(), household.id(), null));
         }
         if (requested.fromAccountId() != null) {
-            recordFrom(actorId, household.id(), goal, contribution, requested);
+            recordFrom(actorId, household.id(), goal, contribution, requested.fromAccountId());
+        }
+        if (requested.intoAccountId() != null) {
+            recordInto(actorId, household, goal, contribution, requested.intoAccountId());
         }
 
         GoalContribution saved = saveContribution(contribution);
@@ -539,7 +562,7 @@ public class GoalService {
             UUID householdId,
             Goal goal,
             GoalContribution contribution,
-            NewContribution requested) {
+            UUID fromAccountId) {
         if (contribution.amount().signum() < 0) {
             throw refused("money taken out is not set aside from an account", "withdrawal");
         }
@@ -550,7 +573,7 @@ public class GoalService {
                                         refused(
                                                 "this goal is kept in no account",
                                                 "goal-not-kept-in-an-account"));
-        Account from = requireAccount(requested.fromAccountId(), householdId);
+        Account from = lockedPair(householdId, fromAccountId, keptIn);
         if (from.isArchived()) {
             throw new ConflictException(
                     ErrorCode.ACCOUNT_ARCHIVED,
@@ -569,10 +592,89 @@ public class GoalService {
                                 from.id(),
                                 keptIn,
                                 contribution.contributedOn(),
-                                requested.amount(),
+                                plain(contribution.amount()),
                                 null,
                                 null));
         contribution.recordedWith(transfers.arrivingLeg(householdId, moved.id()).id());
+    }
+
+    /**
+     * "Take money out, Into an account" (#89): the mirror of {@link #recordFrom}. A transfer out of
+     * the account the goal is kept in into it, recorded with the withdrawal and linked to the
+     * leaving leg; for a goal kept in no account, a money-in transaction in it; nothing more when
+     * it is the account the goal is kept in — the money never left.
+     *
+     * <p>The account is re-read through the household <b>under its row lock</b> (and the goal's own
+     * account with it, in id order), never trusted because a request named it.
+     */
+    private void recordInto(
+            UUID actorId,
+            Household household,
+            Goal goal,
+            GoalContribution contribution,
+            UUID intoAccountId) {
+        UUID householdId = household.id();
+        if (contribution.amount().signum() > 0) {
+            throw refused(
+                    "money set aside is not taken out into an account",
+                    "not-a-withdrawal",
+                    "intoAccountId");
+        }
+        UUID keptIn = goal.accountId().orElse(null);
+        Account into = lockedPair(householdId, intoAccountId, keptIn);
+        if (into.isArchived()) {
+            throw new ConflictException(
+                    ErrorCode.ACCOUNT_ARCHIVED,
+                    "the account is archived; un-archive it to record against it");
+        }
+        if (!into.currency().equals(goal.currency())) {
+            throw refused(
+                    "this account is in a different currency",
+                    "currency-mismatch",
+                    "intoAccountId");
+        }
+        if (into.id().equals(keptIn)) {
+            return;
+        }
+        Money taken = Money.of(contribution.amount().negate(), goal.currency());
+        if (keptIn != null) {
+            TransferView moved =
+                    transfers.create(
+                            actorId,
+                            new NewTransfer(
+                                    keptIn,
+                                    into.id(),
+                                    contribution.contributedOn(),
+                                    plain(taken.amount()),
+                                    null,
+                                    null));
+            contribution.recordedWith(transfers.leavingLeg(householdId, moved.id()).id());
+            return;
+        }
+        contribution.recordedWith(
+                ledger.recordDepositLocked(
+                                household,
+                                new PlannedDeposit(
+                                        into.id(), contribution.contributedOn(), taken, null),
+                                "intoAccountId")
+                        .id());
+    }
+
+    /**
+     * Locks the named account and, when there is one, the goal's own, in id order, and returns the
+     * named one fresh. Two writers taking the same pair take them in the same order.
+     */
+    private Account lockedPair(UUID householdId, UUID named, UUID keptIn) {
+        if (keptIn == null || keptIn.equals(named)) {
+            return requireAccountLocked(named, householdId);
+        }
+        if (named.compareTo(keptIn) < 0) {
+            Account locked = requireAccountLocked(named, householdId);
+            accounts.findByIdAndHouseholdIdForUpdate(keptIn, householdId);
+            return locked;
+        }
+        accounts.findByIdAndHouseholdIdForUpdate(keptIn, householdId);
+        return requireAccountLocked(named, householdId);
     }
 
     /**
@@ -632,6 +734,23 @@ public class GoalService {
      */
     @Transactional
     public ContributionView contributeFromCheckIn(UUID actorId, UUID goalId, Money amount) {
+        return contributeFromCheckIn(actorId, goalId, amount, null);
+    }
+
+    /**
+     * The same, <b>from an account</b> (#89): with {@code fromAccountId} the surplus is also
+     * recorded as a transfer into the goal's account, as a contribution's <i>From</i> records it,
+     * in the same database transaction (or nothing more when it is the goal's own account). The
+     * account is the one the person named when answering, re-read through the household and under
+     * its row lock here.
+     *
+     * @param fromAccountId the account the surplus comes from, or null for the contribution alone
+     * @throws InvalidRequestException {@code goal-not-kept-in-an-account} for a goal with nowhere
+     *     to move the money to
+     */
+    @Transactional
+    public ContributionView contributeFromCheckIn(
+            UUID actorId, UUID goalId, Money amount, UUID fromAccountId) {
         Household household = memberships.requireWriteAccess(actorId).household();
         Goal goal = require(goalId, household.id());
         requireNotArchived(goal);
@@ -641,15 +760,19 @@ public class GoalService {
                     ErrorCode.GOAL_LIMIT_REACHED,
                     "a goal is limited to " + MAXIMUM_CONTRIBUTIONS_PER_GOAL + " contributions");
         }
-        GoalContribution saved =
-                saveContribution(GoalContribution.fromCheckIn(goal, LocalDate.now(clock), amount));
+        GoalContribution drafted = GoalContribution.fromCheckIn(goal, LocalDate.now(clock), amount);
+        if (fromAccountId != null) {
+            recordFrom(actorId, household.id(), goal, drafted, fromAccountId);
+        }
+        GoalContribution saved = saveContribution(drafted);
         log.info(
                 "goal contribution recorded from a check-in householdId={} goalId={}"
-                        + " contributionId={} byUserId={}",
+                        + " contributionId={} byUserId={} recordedTransfer={}",
                 household.id(),
                 goalId,
                 saved.id(),
-                actorId);
+                actorId,
+                saved.recordedTransaction());
         return contributionView(goal, saved);
     }
 
@@ -718,18 +841,22 @@ public class GoalService {
     public void removeContribution(UUID actorId, UUID goalId, UUID contributionId) {
         Household household = memberships.requireWriteAccess(actorId).household();
         Goal goal = require(goalId, household.id());
-        GoalContribution contribution = requireContribution(contributionId, goal, household.id());
-        UUID recordedTransfer =
+        GoalContribution contribution =
+                requireContributionLocked(contributionId, goal, household.id());
+        Transaction recorded =
                 contribution.recordedTransaction()
                         ? transactions
                                 .findByIdAndHouseholdId(
                                         contribution.transactionId().orElseThrow(), household.id())
-                                .flatMap(Transaction::transferGroupId)
                                 .orElse(null)
                         : null;
+        UUID recordedTransfer = recorded == null ? null : recorded.transferGroupId().orElse(null);
         contributions.delete(contribution);
         if (recordedTransfer != null) {
             transfers.delete(actorId, recordedTransfer);
+        } else if (recorded != null) {
+            // A money-in transaction a withdrawal recorded (#89): the same movement, so it goes.
+            ledger.deleteRecorded(household.id(), recorded.id());
         }
         log.info(
                 "goal contribution removed householdId={} goalId={} contributionId={}"
@@ -999,16 +1126,42 @@ public class GoalService {
                 from.put(other.transactionId(), other);
             }
         }
+        // A withdrawal that recorded a plain deposit has no other leg: the account is its own.
+        List<UUID> deposits = new ArrayList<>();
+        for (GoalContribution contribution : found) {
+            if (contribution.recordedTransaction()
+                    && contribution.amount().signum() < 0
+                    && !from.containsKey(contribution.transactionId().orElseThrow())) {
+                deposits.add(contribution.transactionId().orElseThrow());
+            }
+        }
+        Map<UUID, TransactionAccount> own =
+                deposits.isEmpty()
+                        ? Map.of()
+                        : transactions.accountsOf(goal.householdId(), deposits).stream()
+                                .collect(
+                                        java.util.stream.Collectors.toMap(
+                                                TransactionAccount::transactionId, row -> row));
         List<ContributionView> views = new ArrayList<>(found.size());
         for (GoalContribution contribution : found) {
-            TransactionAccount source = contribution.transactionId().map(from::get).orElse(null);
-            views.add(contributionView(goal, contribution, source));
+            TransactionAccount other = contribution.transactionId().map(from::get).orElse(null);
+            boolean withdrawal = contribution.amount().signum() < 0;
+            TransactionAccount into =
+                    !withdrawal || !contribution.recordedTransaction()
+                            ? null
+                            : other != null
+                                    ? other
+                                    : contribution.transactionId().map(own::get).orElse(null);
+            views.add(contributionView(goal, contribution, withdrawal ? null : other, into));
         }
         return views;
     }
 
     private static ContributionView contributionView(
-            Goal goal, GoalContribution contribution, TransactionAccount from) {
+            Goal goal,
+            GoalContribution contribution,
+            TransactionAccount from,
+            TransactionAccount into) {
         return new ContributionView(
                 contribution.id(),
                 contribution.goalId(),
@@ -1022,12 +1175,27 @@ public class GoalService {
                 contribution.version(),
                 contribution.recordedTransaction(),
                 from == null ? null : from.accountId(),
-                from == null ? null : from.accountName());
+                from == null ? null : from.accountName(),
+                into == null ? null : into.accountId(),
+                into == null ? null : into.accountName());
+    }
+
+    /** A decimal string for a transfer's amount: no exponent, no trailing zeros. */
+    private static String plain(java.math.BigDecimal amount) {
+        return amount.stripTrailingZeros().toPlainString();
     }
 
     private Goal require(UUID goalId, UUID householdId) {
         return goals.findByIdAndHouseholdId(goalId, householdId)
                 .orElseThrow(() -> new NotFoundException("no such goal"));
+    }
+
+    /** The same, locked: a removal queues behind any other write to the contribution. */
+    private GoalContribution requireContributionLocked(
+            UUID contributionId, Goal goal, UUID householdId) {
+        return contributions
+                .findInGoalForUpdate(contributionId, goal.id(), householdId)
+                .orElseThrow(() -> new NotFoundException("no such contribution"));
     }
 
     private GoalContribution requireContribution(UUID contributionId, Goal goal, UUID householdId) {
@@ -1042,6 +1210,12 @@ public class GoalService {
      */
     private Account requireAccount(UUID accountId, UUID householdId) {
         return accounts.findByIdAndHouseholdId(accountId, householdId)
+                .orElseThrow(() -> new NotFoundException("no such account"));
+    }
+
+    /** The same, held until the transaction ends: what a recorded movement is written against. */
+    private Account requireAccountLocked(UUID accountId, UUID householdId) {
+        return accounts.findByIdAndHouseholdIdForUpdate(accountId, householdId)
                 .orElseThrow(() -> new NotFoundException("no such account"));
     }
 
@@ -1098,6 +1272,12 @@ public class GoalService {
                     ErrorCode.GOAL_LIMIT_REACHED,
                     "a goal is limited to " + MAXIMUM_CONTRIBUTIONS_PER_GOAL + " contributions");
         }
+    }
+
+    /** The named account field refused for a reason the client words. */
+    private static InvalidRequestException refused(String detail, String reason, String field) {
+        return new InvalidRequestException(
+                ErrorCode.VALIDATION_FAILED, detail, Map.of("field", field, "reason", reason));
     }
 
     /** {@code fromAccountId} refused for a reason the client words. */

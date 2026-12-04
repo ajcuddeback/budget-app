@@ -182,6 +182,10 @@ public final class GoalRequests {
      *
      * @param transactionId the real movement, usually one leg of a transfer into savings. Evidence
      *     only: nothing is written to the ledger either way
+     * @param fromAccountId optional, set-aside only: record the transfer from this account
+     * @param intoAccountId optional (#89), withdrawals only: record the money arriving in this
+     *     account, as a transfer out of the goal's own account or a money-in transaction. Absent
+     *     records the withdrawal alone, as every client before it does
      */
     public record CreateContributionRequest(
             @NotNull @Pattern(regexp = SIGNED_AMOUNT, message = SIGNED_AMOUNT_MESSAGE)
@@ -189,7 +193,8 @@ public final class GoalRequests {
             @NotNull LocalDate date,
             @Size(max = GoalContribution.NOTE_MAX_LENGTH) String note,
             UUID transactionId,
-            UUID fromAccountId) {
+            UUID fromAccountId,
+            UUID intoAccountId) {
 
         @Override
         public String toString() {
@@ -199,6 +204,8 @@ public final class GoalRequests {
                     + (transactionId != null)
                     + ", fromAccountId="
                     + fromAccountId
+                    + ", intoAccountId="
+                    + intoAccountId
                     + "]";
         }
     }

@@ -199,7 +199,9 @@ public final class GoalResponses {
             long version,
             boolean recordedTransaction,
             UUID fromAccountId,
-            String fromAccountName) {
+            String fromAccountName,
+            UUID intoAccountId,
+            String intoAccountName) {
 
         static ContributionResponse of(ContributionView contribution) {
             return new ContributionResponse(
@@ -216,7 +218,9 @@ public final class GoalResponses {
                     contribution.version(),
                     contribution.recordedTransaction(),
                     contribution.fromAccountId(),
-                    contribution.fromAccountName());
+                    contribution.fromAccountName(),
+                    contribution.intoAccountId(),
+                    contribution.intoAccountName());
         }
 
         @Override

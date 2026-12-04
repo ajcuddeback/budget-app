@@ -235,6 +235,18 @@ public class GoalContribution implements HouseholdOwned {
         this.recordedTransaction = true;
     }
 
+    /**
+     * Follows the transfer a withdrawal recorded after that was changed: the leaving leg's date and
+     * amount (negative), in the goal's currency by construction.
+     */
+    public void followWithdrawal(LocalDate legDate, BigDecimal left) {
+        on(legDate);
+        if (Objects.requireNonNull(left, "left").signum() >= 0) {
+            throw new IllegalArgumentException("a transfer's leaving leg is negative");
+        }
+        this.amount = left;
+    }
+
     /** Whether this contribution and its transfer were recorded together. */
     public boolean recordedTransaction() {
         return recordedTransaction && transactionId != null;
