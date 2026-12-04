@@ -235,16 +235,26 @@ jobs:
           apk=mobile/build/app/outputs/flutter-apk/app-release.apk
           tools_dir="$ANDROID_HOME/build-tools/$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -printf '%f\n' | sort -V | tail -1)"
           certs=$("$tools_dir/apksigner" verify --verbose --print-certs "$apk")
-          printf '%s\n' "$certs" | grep -E '^(Verifies|Verified using|Signer #1 certificate (DN|SHA-256))'
-          if [ "$(printf '%s\n' "$certs" | grep -c '^Signer #[0-9]* certificate DN')" -ne 1 ]; then
+          # Build-tools before 37 print "Signer #1 certificate …"; 37 and later print one block per
+          # scheme, "V2 Signer: certificate …". Both are read; anything else finds no certificate
+          # and fails below, rather than passing.
+          signer='^(Signer #1|V[0-9.]+ Signer:) certificate'
+          printf '%s\n' "$certs" | grep -E "^(Verifies|Verified using|Number of signers)|$signer (DN|SHA-256)"
+          if [ "$(printf '%s\n' "$certs" | sed -n 's/^Number of signers: //p')" != "1" ]; then
             echo "::error::Expected exactly one signer." >&2
             exit 1
           fi
-          if printf '%s\n' "$certs" | grep -q '^Signer #1 certificate DN: .*CN=Android Debug'; then
+          if printf '%s\n' "$certs" | grep -Eq "$signer DN: .*CN=Android Debug"; then
             echo "::error::The APK is signed with a debug key." >&2
             exit 1
           fi
-          actual=$(printf '%s\n' "$certs" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')
+          # Every scheme's block must name the same certificate.
+          digests=$(printf '%s\n' "$certs" | sed -En "s/$signer SHA-256 digest: //p" | sort -u)
+          if [ -z "$digests" ] || [ "$(printf '%s\n' "$digests" | wc -l)" -ne 1 ]; then
+            echo "::error::Could not read exactly one signing certificate from apksigner." >&2
+            exit 1
+          fi
+          actual=$digests
           expected=$(printf '%s' "$EXPECTED_CERT_SHA256" | tr -d ': ' | tr '[:upper:]' '[:lower:]')
           if [ -z "$expected" ]; then
             echo "::error::Set the ANDROID_CERT_SHA256 repository variable to the release certificate's SHA-256 (docs/guides/android-release-signing.md, step 6). This APK is signed by $actual." >&2

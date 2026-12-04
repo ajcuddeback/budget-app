@@ -34,6 +34,22 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 - Releases are cut by CI: when the owner merges a version bump, the tag, the GitHub Release with its notes and the signed phone app appear, after you approve the build in Actions. Nothing to do on upgrade.
 - Much less text on the screens. Hints are one short line, and the explanations of how a figure is worked out sit behind a small ⓘ button ("How is this worked out?") on the web and the phone. "Solved" now reads "Estimated". (#60)
 
+## [0.5.4] - 2026-12-03
+
+### What's new
+
+- Releases are cut by CI: when the owner merges a version bump, the tag, the GitHub Release with its notes and the signed phone app appear, after the owner approves the build in Actions.
+- The phone app is signed with the owner's release key. Its certificate fingerprint is in the Android release signing guide.
+
+### Fixed
+
+- The release build read the APK's signer with the older Android build tools' wording only. With build-tools 37 it found no signer and refused the APK, so 0.5.3 has no phone app attached. 0.5.4 is the first release with one.
+
+### Upgrading
+
+- On the phone, uninstall the app once and install 0.5.4 from the Release (or through Obtainium), then sign in again. Earlier APKs were signed with a different key, so this one can't install over them. Your data is on the server, so nothing is lost.
+- The server has no changes beyond 0.5.3.
+
 ## [0.5.3] - 2026-12-01
 
 ### What's new
