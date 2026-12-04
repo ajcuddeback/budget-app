@@ -34,12 +34,12 @@ import org.testcontainers.containers.PostgreSQLContainer;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * An instance upgrading across {@code V60} (ADR-0061, docs/features/planner.md, #54): nothing moves
+ * An instance upgrading across {@code V55} (ADR-0061, docs/features/planner.md, #54): nothing moves
  * until somebody makes a scenario.
  *
  * <p>The database is migrated to {@code V46} and given the demo household as an instance from
  * before the planner held it (a Visa, a car loan and a student loan, logged payments, a plan with
- * an extra and two snapshots), taken through {@code V52} by Flyway, and {@code V60} is applied by
+ * an extra and two snapshots), taken through {@code V52} by Flyway, and {@code V53} to {@code V55} are applied by
  * the application's own start-up on a clock fixed in the middle of August 2026.
  *
  * <p>{@link #EXPECTED} is the budget <b>recorded from the release before the planner</b> on exactly

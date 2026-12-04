@@ -313,8 +313,7 @@ two racing requests can't pass 10 or 100. The rate limit is `ComparisonRateLimit
 - The only write the planner makes to live tables is apply-back, through the live services.
 
 ## Data model
-Migration: `V60__scenarios.sql`. The number leaves a gap after `V53` so branches adding migrations in
-parallel do not collide; renumber at merge if they land first. Two new tables. No existing table or
+Migration: `V55__scenarios.sql`. Two new tables. No existing table or
 row changes, and nothing is backfilled.
 
 - `scenarios`: `id uuid`, `household_id` (FK, `ON DELETE CASCADE`), `name varchar(80)`,
@@ -345,7 +344,7 @@ row changes, and nothing is backfilled.
 **Upgrade:** an existing install gets two empty tables and an empty Planner. No figure on any
 existing screen changes. The load/compute split ships first and changes no response, which is shown
 by the existing suite passing unchanged; `PlannerUpgradeIT` then upgrades demo-shaped data across
-`V60` and pins the budget to figures recorded before the planner existed.
+`V55` and pins the budget to figures recorded before the planner existed.
 ## API
 All under `/api/scenarios`. Session or bearer, CSRF on the session. The household always comes from
 the caller's membership. Something that is not the household's is `404`. Collections are paginated
@@ -577,7 +576,7 @@ All five were answered on the issue (#54). The answers are under [Decisions](#de
 Each slice ships on its own with its tests. `security-auditor` reviews slices 2 and 3.
 
 1. **Backend: the load/compute seam.** Done. No migration and no visible change.
-2. **Backend: scenarios, changes, overlay, one-month comparison.** Done (`V60`).
+2. **Backend: scenarios, changes, overlay, one-month comparison.** Done (`V55`).
 3. **Backend: apply-back.** Done.
 4. **Web.** Not built: `/planner` list, scenario page with a month picker, change dialogs through the
    existing editors, comparison, apply confirmation; `tools/ui-check.sh` at both viewports, light and
@@ -622,7 +621,7 @@ Each slice ships on its own with its tests. `security-auditor` reviews slices 2 
 - **`ChangePayloadsTest`**: the strict mapper (unknown field, number for an amount, negative,
   over-precise, empty edit, incoherent schedule) and that a stored payload that no longer binds reads
   as unreadable and never throws.
-- **`PlannerUpgradeIT`**: demo-shaped data migrated to `V52`, upgraded across `V60` on a fixed
+- **`PlannerUpgradeIT`**: demo-shaped data migrated to `V52`, upgraded across `V55` on a fixed
   clock: the budget equals figures recorded before the planner, the new tables are empty, what
   existed is untouched, and an empty scenario on that data equals the real budget.
 - **Not yet**: `PlannerDisclosureIT` (no name, amount or payload in logs at `INFO` and `DEBUG`); the
@@ -633,7 +632,7 @@ Each slice ships on its own with its tests. `security-auditor` reviews slices 2 
 ## As built
 
 Backend slices 1 to 3 (the load/compute seam, scenarios with the one-month comparison, apply-back).
-Migration `V60__scenarios.sql` (a gap after `V53` on purpose), ADR-0061.
+Migration `V55__scenarios.sql`, ADR-0061.
 
 **The seam.** Each read service is split into a load that returns an immutable input record and a
 compute over it, and the live endpoints are load then compute:

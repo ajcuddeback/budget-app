@@ -1,9 +1,8 @@
--- V60 — planner scenarios (ADR-0061, docs/features/planner.md, issue #54).
+-- V55 — planner scenarios (ADR-0061, docs/features/planner.md, issue #54).
 --
 -- Two NEW tables and nothing else. No existing table, column or row changes, and nothing is
 -- backfilled: an upgraded install gets an empty Planner, and no figure on any existing screen
--- moves. The number leaves a gap after V53 so that branches adding migrations in parallel do not
--- collide; Flyway runs a migration in version order, not file-count order.
+-- moves.
 --
 --   scenarios         a household's named what-if. It stores NO plan data: a scenario follows the
 --                     real plan and holds only the changes made to it.
