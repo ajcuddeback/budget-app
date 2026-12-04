@@ -599,6 +599,19 @@ public class GoalService {
     }
 
     /**
+     * Locks the accounts a check-in's surplus to this goal will touch, in the order every goal
+     * writer takes them, <b>before</b> the check-in locks any debt (accounts, debts, bills).
+     *
+     * @throws NotFoundException for a goal or account that is not this household's
+     */
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY)
+    public void lockAccountsFirst(UUID actorId, UUID goalId, UUID accountId) {
+        Household household = memberships.requireWriteAccess(actorId).household();
+        Goal goal = require(goalId, household.id());
+        lockedPair(household.id(), accountId, goal.accountId().orElse(null));
+    }
+
+    /**
      * "Take money out, Into an account" (#89): the mirror of {@link #recordFrom}. A transfer out of
      * the account the goal is kept in into it, recorded with the withdrawal and linked to the
      * leaving leg; for a goal kept in no account, a money-in transaction in it; nothing more when

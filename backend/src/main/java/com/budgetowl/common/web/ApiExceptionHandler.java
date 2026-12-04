@@ -222,6 +222,11 @@ public class ApiExceptionHandler {
      */
     @ExceptionHandler({
         org.springframework.dao.PessimisticLockingFailureException.class,
+        // A deadlock PostgreSQL broke (SQLSTATE 40P01) by rolling this transaction back: the same
+        // retryable answer as a lock timeout. Spring's class is a PessimisticLockingFailure
+        // already; Hibernate's is listed for a failure that is not translated.
+        org.springframework.dao.DeadlockLoserDataAccessException.class,
+        org.hibernate.exception.LockAcquisitionException.class,
         jakarta.persistence.PessimisticLockException.class,
         jakarta.persistence.LockTimeoutException.class
     })

@@ -155,6 +155,36 @@ class ApiExceptionHandlerTest {
                 "could not execute statement [" + serverError.getMessage() + "]", psql);
     }
 
+    @Test
+    void aBrokenDeadlockIsTheSameRetryable409AsALockTimeout() throws Exception {
+        java.lang.reflect.Method method =
+                ApiExceptionHandler.class.getDeclaredMethod(
+                        "handleLockNotGranted",
+                        RuntimeException.class,
+                        jakarta.servlet.http.HttpServletRequest.class);
+        Class<?>[] mapped =
+                method.getAnnotation(org.springframework.web.bind.annotation.ExceptionHandler.class)
+                        .value();
+        for (RuntimeException failure :
+                java.util.List.<RuntimeException>of(
+                        new org.springframework.dao.CannotAcquireLockException("timeout"),
+                        new org.springframework.dao.DeadlockLoserDataAccessException(
+                                "deadlock",
+                                new PSQLException(
+                                        "deadlock detected",
+                                        org.postgresql.util.PSQLState.DEADLOCK_DETECTED)),
+                        new org.hibernate.exception.LockAcquisitionException(
+                                "deadlock", new SQLException("deadlock", "40P01")))) {
+            assertThat(java.util.Arrays.stream(mapped).anyMatch(type -> type.isInstance(failure)))
+                    .as(failure.getClass().getName())
+                    .isTrue();
+            ResponseEntity<Map<String, Object>> response =
+                    handler.handleLockNotGranted(failure, request("/api/debts/x/payments"));
+            assertThat(response.getStatusCode().value()).isEqualTo(409);
+            assertThat(response.getBody()).containsEntry("code", "record-busy");
+        }
+    }
+
     private String everythingLogged() {
         return captured.list.stream()
                 .map(

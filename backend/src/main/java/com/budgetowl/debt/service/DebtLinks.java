@@ -86,6 +86,15 @@ public class DebtLinks {
                 .orElse(null);
     }
 
+    /**
+     * The account, read through the household <b>and held</b> until the transaction ends. Taken
+     * before a debt's lock by every writer that records a payment (accounts, debts, bills).
+     */
+    public Account lockAccount(UUID accountId, UUID householdId) {
+        return accounts.findByIdAndHouseholdIdForUpdate(accountId, householdId)
+                .orElseThrow(() -> new NotFoundException("no such account"));
+    }
+
     /** The names of these accounts, for the ones that are this household's. */
     public java.util.Map<UUID, String> accountNames(
             UUID householdId, java.util.Collection<UUID> accountIds) {

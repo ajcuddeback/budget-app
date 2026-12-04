@@ -176,6 +176,13 @@ public class DebtPaymentService {
             UUID actorId, UUID debtId, NewDebtPayment requested, Currency expected) {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
         Household household = membership.household();
+        if (Boolean.TRUE.equals(requested.recordTransaction())
+                && requested.paidFromAccountId() != null) {
+            // The documented order: accounts, then debts, then bills. The account is taken before
+            // the debt, so a card payment (which holds the card first) and this queue, not
+            // deadlock.
+            links.lockAccount(requested.paidFromAccountId(), household.id());
+        }
         Debt debt = lock(debtId, household.id());
         if (expected != null && !expected.equals(debt.currency())) {
             throw new IllegalArgumentException("the amount is not in the debt's currency");
@@ -299,6 +306,9 @@ public class DebtPaymentService {
             UUID actorId, UUID debtId, Money amount, UUID paidFromAccountId) {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
         Household household = membership.household();
+        if (paidFromAccountId != null) {
+            links.lockAccount(paidFromAccountId, household.id());
+        }
         Debt debt = lock(debtId, household.id());
         requireNotSettled(debt);
         requireRoomForAPayment(payments, household.id(), debt.id());
@@ -341,6 +351,17 @@ public class DebtPaymentService {
     @Transactional(propagation = Propagation.MANDATORY)
     public void lockInOrder(UUID actorId, Collection<UUID> debtIds) {
         locks.lockInOrder(memberships.requireWriteAccess(actorId).household().id(), debtIds);
+    }
+
+    /**
+     * Locks the account a check-in's surplus will be recorded from, <b>before</b> any debt is
+     * locked: the order is accounts, then debts, then bills (CardPaymentEffects).
+     *
+     * @throws NotFoundException if the account is not this household's
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void lockAccountFirst(UUID actorId, UUID accountId) {
+        links.lockAccount(accountId, memberships.requireWriteAccess(actorId).household().id());
     }
 
     /**
