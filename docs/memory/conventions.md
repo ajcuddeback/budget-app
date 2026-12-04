@@ -41,6 +41,11 @@ Small agreed choices. Add with `/remember`. Newest at the bottom of each section
 - **Optional integrations default to off** — OIDC, bank connections, AI. A fresh instance does
   nothing the user did not ask for.
 
+- **Every money action moves an account** (CLAUDE.md #13). Income originally wrote no
+  transaction, so marking a paycheck received left the account unchanged (#87); debt payments and
+  goal withdrawals had the same gap (#88, #89). No test checked a balance. Every write path that
+  represents money moving now has a test asserting the account balance after it and after undo.
+
 ## Self-hosted constraints that recur
 
 These bite every feature, not just authentication. Design against them from the start rather than
