@@ -54,6 +54,8 @@ services:
         # The version the app reports. deploy/upgrade.sh sets it from VERSION and the commit; a
         # plain `docker compose build` without it reports the release in VERSION alone.
         BUILD_VERSION: ${BUDGET_OWL_BUILD_VERSION:-}
+        # Optional Maven Central mirror (https). Empty means Central itself. Set by CI only.
+        MAVEN_MIRROR_URL: ${MAVEN_MIRROR_URL:-}
     restart: unless-stopped
     depends_on:
       db:

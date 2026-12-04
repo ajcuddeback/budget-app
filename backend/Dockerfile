@@ -7,6 +7,19 @@ FROM maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /build
 # Dependencies first, so a source change does not re-download the internet.
 COPY backend/pom.xml .
+# Optional Maven Central mirror, for CI only: Central answers shared runners with 429. Empty (the
+# default) means plain Central, exactly as before, so a home-server build is unaffected. When set
+# it must be https; it is written as a settings file passed with -s (not into ~/.m2, which the
+# base image declares a VOLUME), and Maven is told to fail on a checksum mismatch, not warn.
+ARG MAVEN_MIRROR_URL=""
+RUN if [ -n "$MAVEN_MIRROR_URL" ]; then \
+      [ "$(printf '%s' "$MAVEN_MIRROR_URL" | wc -l)" -eq 0 ] \
+        && printf '%s' "$MAVEN_MIRROR_URL" | grep -Eqx 'https://[A-Za-z0-9._~:/-]+' \
+        || { echo "MAVEN_MIRROR_URL must be an https URL: $MAVEN_MIRROR_URL" >&2; exit 1; }; \
+      printf '<settings><mirrors><mirror><id>central-mirror</id><mirrorOf>central</mirrorOf><url>%s</url></mirror></mirrors></settings>\n' \
+        "$MAVEN_MIRROR_URL" > /mirror-settings.xml; \
+    fi
+ENV MAVEN_ARGS=${MAVEN_MIRROR_URL:+"-s /mirror-settings.xml --strict-checksums"}
 RUN mvn -B -q dependency:go-offline
 COPY backend/src ./src
 # The app shows this file as "What's new". The pom reads it from one level above itself.
