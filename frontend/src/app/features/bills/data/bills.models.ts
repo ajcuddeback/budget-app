@@ -307,6 +307,8 @@ export interface Paycheck {
   currency: string;
   transactionId: string | null;
   received: boolean;
+  /** The deposit was written by this receipt (#87), so Undo removes it. Absent from an older server. */
+  recordedTransaction?: boolean;
 }
 
 /**
@@ -391,6 +393,8 @@ export interface UpdateIncomeRequest extends Partial<PayTermsRequest> {
 export interface ReceivePaycheckRequest {
   receivedAmount?: string;
   transactionId?: string;
+  /** Record the deposit in the source's account (#87). Never sent with `transactionId`. */
+  recordDeposit?: boolean;
 }
 
 /**

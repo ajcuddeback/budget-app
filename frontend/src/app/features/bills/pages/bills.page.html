@@ -253,6 +253,11 @@
                             : 'bills.income.plannedTag'
                           ) | t
                         }}</span>
+                        @if (paycheck.recordedTransaction && source.accountName) {
+                          <span class="field-hint">{{
+                            'bills.income.inAccount' | t: { account: source.accountName }
+                          }}</span>
+                        }
                       </span>
                       <span class="occurrence-figures">
                         @if (receivedDiffers(paycheck)) {
@@ -351,6 +356,11 @@
                             : 'bills.income.plannedTag'
                           ) | t
                         }}</span>
+                        @if (paycheck.recordedTransaction && source.accountName) {
+                          <span class="field-hint">{{
+                            'bills.income.inAccount' | t: { account: source.accountName }
+                          }}</span>
+                        }
                       </span>
                       <span class="occurrence-figures">
                         @if (receivedDiffers(paycheck)) {
@@ -981,6 +991,7 @@
   <app-paycheck-dialog
     [name]="target.source.name"
     [paycheck]="target.paycheck"
+    [accountName]="target.source.accountName"
     [busy]="dialogBusy()"
     [error]="dialogError()"
     (submitted)="submitReceive($event)"

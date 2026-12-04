@@ -148,12 +148,12 @@ describe('CheckInPage', () => {
     discard: vi.fn(),
   };
   const categories = { list: vi.fn() };
-  const income = { receive: vi.fn() };
+  const income = { receive: vi.fn(), get: vi.fn() };
 
   async function render(
     options: { week?: Week; role?: HouseholdRole } = {},
   ): Promise<ComponentFixture<CheckInPage>> {
-    for (const fn of [...Object.values(service), categories.list, income.receive]) {
+    for (const fn of [...Object.values(service), categories.list, income.receive, income.get]) {
       fn.mockReset();
     }
     service.current.mockReturnValue(of(options.week ?? DRAFT));
@@ -353,6 +353,7 @@ describe('CheckInPage', () => {
     it('marks a paycheck received through Bills & Income’s action, then reads the week again', async () => {
       const fixture = await render({ week: whatsNew([paycheck]) });
       income.receive.mockReturnValue(of({}));
+      income.get.mockReturnValue(of({ accountName: 'SoFi' }));
       service.current.mockReturnValue(
         of(whatsNew([{ ...paycheck, received: true, receivedAmount: usd('2620.0000') }])),
       );
@@ -364,11 +365,29 @@ describe('CheckInPage', () => {
       dialog?.dispatchEvent(new Event('submit'));
       await settle(fixture);
 
+      // The source's own account decides the box, and it opens ticked.
+      expect(dialog?.textContent).toContain('Add to SoFi');
       expect(income.receive).toHaveBeenCalledWith('i1', '2026-08-20', {
         receivedAmount: '2620',
+        recordDeposit: true,
       });
       expect(service.current).toHaveBeenCalledTimes(2);
       expect(text(fixture)).toContain('Paycheck received');
+    });
+
+    it('offers no deposit when the source has no account', async () => {
+      const fixture = await render({ week: whatsNew([paycheck]) });
+      income.receive.mockReturnValue(of({}));
+      income.get.mockReturnValue(of({ accountName: null }));
+
+      buttonNamed(root(fixture), 'Mark received').click();
+      await settle(fixture);
+      const dialog = root(fixture).querySelector('app-paycheck-dialog form');
+      expect(dialog?.querySelector('#paycheck-record-deposit')).toBeNull();
+      dialog?.dispatchEvent(new Event('submit'));
+      await settle(fixture);
+
+      expect(income.receive).toHaveBeenCalledWith('i1', '2026-08-20', { receivedAmount: '2620' });
     });
 
     it('gives a viewer the paychecks and no Mark received', async () => {

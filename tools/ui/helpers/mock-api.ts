@@ -1711,6 +1711,8 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         currency: 'USD',
         transactionId: field('transactionId') ?? null,
         received: true,
+        // #87: a deposit the receipt recorded, so the row can say where it went.
+        recordedTransaction: field('recordDeposit') === true,
       };
       recordedPaychecks.set(key, written);
       return json(route, 200, written);

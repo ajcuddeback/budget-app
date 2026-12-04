@@ -29,6 +29,15 @@
       <app-field-error [control]="form.controls.receivedAmount" errorId="paycheck-amount-error" />
     </div>
 
+    @if (offersDeposit()) {
+      <div class="field">
+        <label class="checkbox" for="paycheck-record-deposit">
+          <input id="paycheck-record-deposit" type="checkbox" formControlName="recordDeposit" />
+          <span>{{ 'bills.income.addToAccount' | t: { account: accountName() ?? '' } }}</span>
+        </label>
+      </div>
+    }
+
     <div class="cluster dialog-actions">
       <button type="submit" class="btn btn-primary" [disabled]="busy()">
         {{ (busy() ? 'common.saving' : 'bills.income.receive') | t }}

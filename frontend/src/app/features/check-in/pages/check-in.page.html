@@ -859,6 +859,7 @@
   <app-paycheck-dialog
     [name]="target.name"
     [paycheck]="target.paycheck"
+    [accountName]="receiveAccount()"
     [busy]="busy() === 'receive'"
     [error]="receiveError()"
     (submitted)="submitReceive($event)"

@@ -486,6 +486,77 @@ describe('BillsPage', () => {
     expect(income.receive).toHaveBeenCalledWith('i1', '2026-08-19', { receivedAmount: '1062.40' });
   });
 
+  describe('recording the deposit (#87)', () => {
+    const withAccount = { ...SALARY, accountId: 'a1', accountName: 'SoFi' };
+
+    async function openDialog(source: IncomeSource) {
+      const fixture = await render({ income: [source] });
+      income.receive.mockReturnValue(of(paycheck('2026-08-19', { received: true })));
+      buttonNamed(root(fixture).querySelectorAll<HTMLElement>('.paycheck')[1], /Received/).click();
+      await settle(fixture);
+      return fixture;
+    }
+
+    async function submit(fixture: ComponentFixture<BillsPageComponent>) {
+      buttonNamed(root(fixture).querySelector('dialog')!, /Received/).click();
+      await settle(fixture);
+    }
+
+    it('offers Add to the account, ticked, and sends recordDeposit true', async () => {
+      const fixture = await openDialog(withAccount);
+
+      const box = root(fixture).querySelector<HTMLInputElement>('#paycheck-record-deposit')!;
+      expect(box.checked).toBe(true);
+      expect(root(fixture).querySelector('dialog')?.textContent).toContain('Add to SoFi');
+      await submit(fixture);
+
+      expect(income.receive).toHaveBeenCalledWith('i1', '2026-08-19', {
+        receivedAmount: '1100',
+        recordDeposit: true,
+      });
+    });
+
+    it('sends recordDeposit false when it is unticked', async () => {
+      const fixture = await openDialog(withAccount);
+
+      root(fixture).querySelector<HTMLInputElement>('#paycheck-record-deposit')!.click();
+      await settle(fixture);
+      await submit(fixture);
+
+      expect(income.receive).toHaveBeenCalledWith('i1', '2026-08-19', {
+        receivedAmount: '1100',
+        recordDeposit: false,
+      });
+    });
+
+    it('hides the box, and sends no recordDeposit, when the source has no account', async () => {
+      const fixture = await openDialog(SALARY);
+
+      expect(root(fixture).querySelector('#paycheck-record-deposit')).toBeNull();
+      await submit(fixture);
+
+      expect(income.receive).toHaveBeenCalledWith('i1', '2026-08-19', { receivedAmount: '1100' });
+    });
+
+    it('notes where a recorded deposit went, and nothing for a plain receipt', async () => {
+      const fixture = await render({
+        income: [
+          {
+            ...withAccount,
+            paychecks: [
+              paycheck('2026-08-05', { received: true, recordedTransaction: true }),
+              paycheck('2026-08-19', { received: true }),
+            ],
+          },
+        ],
+      });
+
+      const rows = Array.from(root(fixture).querySelectorAll<HTMLElement>('.paycheck'));
+      expect(rows[0].textContent).toContain('In SoFi');
+      expect(rows[1].textContent).not.toContain('In SoFi');
+    });
+  });
+
   it('shows what arrived beside the plan, with Undo', async () => {
     const received = {
       ...SALARY,

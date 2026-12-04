@@ -35,7 +35,11 @@ import { BillDialogComponent } from '../components/bill-dialog.component';
 import { BillHistoryDialogComponent } from '../components/bill-history-dialog.component';
 import { CommittedPartsComponent } from '../components/committed-parts.component';
 import { IncomeDialogComponent } from '../components/income-dialog.component';
-import { PaycheckDialogComponent } from '../components/paycheck-dialog.component';
+import {
+  PaycheckDialogComponent,
+  PaycheckSubmission,
+  receiveRequest,
+} from '../components/paycheck-dialog.component';
 import { RecordPaymentComponent } from '../components/record-payment.component';
 import { RetireIncomeComponent } from '../components/retire-income.component';
 import {
@@ -753,7 +757,7 @@ export class BillsPage {
     this.resetDialogState();
   }
 
-  protected async submitReceive(receivedAmount: string): Promise<void> {
+  protected async submitReceive(submission: PaycheckSubmission): Promise<void> {
     const target = this.paycheckDialog();
     if (!target) {
       return;
@@ -762,7 +766,7 @@ export class BillsPage {
     this.dialogError.set(null);
     try {
       await firstValueFrom(
-        this.income.receive(target.source.id, target.paycheck.payDate, { receivedAmount }),
+        this.income.receive(target.source.id, target.paycheck.payDate, receiveRequest(submission)),
       );
       this.notice.set('bills.income.receivedDone');
       this.paycheckDialog.set(null);

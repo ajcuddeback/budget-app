@@ -21,7 +21,11 @@ import { NoHouseholdComponent } from '../../../shared/components/no-household.co
 import { PayLinkComponent } from '../../../shared/components/pay-link.component';
 import { CardPaymentNoticeComponent } from '../../accounts/components/card-payment-notice.component';
 import { PayACardSheetComponent } from '../../accounts/pages/pay-a-card-sheet.component';
-import { PaycheckDialogComponent } from '../../bills/components/paycheck-dialog.component';
+import {
+  PaycheckDialogComponent,
+  PaycheckSubmission,
+  receiveRequest,
+} from '../../bills/components/paycheck-dialog.component';
 import { Paycheck } from '../../bills/data/bills.models';
 import { IncomeService } from '../../bills/data/income.service';
 import { CategoriesService } from '../../categories/data/categories.service';
@@ -169,6 +173,8 @@ export class CheckInPage {
   /** The paycheck the "Mark received" dialog is about, with its source's name. */
   protected readonly receiving = signal<{ name: string; paycheck: Paycheck } | null>(null);
   protected readonly receiveError = signal<ApiError | null>(null);
+  /** The source's own account (not the matched hint's), so the dialog can offer the deposit. */
+  protected readonly receiveAccount = signal<string | null>(null);
 
   /**
    * Cards the person said *Not yet* to, for as long as this page is open. Nothing is stored: the
@@ -481,8 +487,9 @@ export class CheckInPage {
    * Bills & Income's "Received", offered on a paycheck not yet received (ADR-0044). It writes at
    * once, outside the draft, and the week is re-read for the figures it moves.
    */
-  protected openReceive(line: IncomeLine): void {
+  protected async openReceive(line: IncomeLine): Promise<void> {
     this.receiveError.set(null);
+    this.receiveAccount.set(await this.sourceAccount(line));
     this.receiving.set({
       name: line.name,
       paycheck: {
@@ -501,7 +508,23 @@ export class CheckInPage {
     this.receiving.set(null);
   }
 
-  protected async submitReceive(receivedAmount: string): Promise<void> {
+  /**
+   * The income source's account name, or null when it has none or cannot be read. The line's own
+   * account is the deposit it was matched to, which is not the source's. Null means the dialog
+   * offers no deposit and the request leaves `recordDeposit` out, as before.
+   */
+  private async sourceAccount(line: IncomeLine): Promise<string | null> {
+    try {
+      const source = await firstValueFrom(
+        this.income.get(line.incomeSourceId, line.expectedDate.slice(0, 7)),
+      );
+      return source.accountName;
+    } catch {
+      return null;
+    }
+  }
+
+  protected async submitReceive(submission: PaycheckSubmission): Promise<void> {
     const target = this.receiving();
     if (!target || !this.editable()) {
       return;
@@ -510,9 +533,11 @@ export class CheckInPage {
     this.receiveError.set(null);
     try {
       await firstValueFrom(
-        this.income.receive(target.paycheck.incomeSourceId, target.paycheck.payDate, {
-          receivedAmount,
-        }),
+        this.income.receive(
+          target.paycheck.incomeSourceId,
+          target.paycheck.payDate,
+          receiveRequest(submission),
+        ),
       );
       this.receiving.set(null);
       this.notice.set({ key: 'bills.income.receivedDone' });

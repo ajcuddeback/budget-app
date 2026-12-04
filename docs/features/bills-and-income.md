@@ -793,3 +793,19 @@ as **Retire** with **Restore** beside the retired list; deleting is separate, de
   `IncomeReceiptRepository.existsRecordedBy`.
 - Undo after *Same one* deletes the adopted deposit; its `import_adoptions` row cascades away and
   undoing that import later still succeeds.
+
+**As built (web, #87)**
+
+- The Received dialog (`paycheck-dialog.component`) takes `accountName`; with one it shows an
+  *Add to {account}* checkbox, ticked for a new receipt and, for a received paycheck, reflecting
+  `recordedTransaction`. It sends `recordDeposit: true` or `false`; with no account the box is
+  hidden and the field is left out. A received paycheck linked to a transaction it did not record
+  offers no box (the server would refuse it as `income-deposit-linked`).
+- The weekly check-in's *Mark received* reuses the dialog. The check-in line's account is the
+  matched hint's, not the source's, so the page reads the source (`GET /api/income/{id}`) for its
+  `accountName`; if that read fails the box is simply not offered.
+- A received row with `recordedTransaction` reads *In {account}*. Errors `no-account`,
+  `one-or-the-other`, `income-deposit-linked` and `transaction-recorded-by-income` have short
+  messages in `en.json`; the shared `currency-mismatch` text was made neutral.
+- Checked by `paycheck-dialog.component.spec.ts`, the page specs, and
+  `tools/ui/specs/app/paycheck-deposit.spec.ts` (both viewports, both themes).

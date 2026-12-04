@@ -293,7 +293,8 @@ test.describe('bills and income, as an owner', () => {
       .toBe(true);
     const put = calls.find((call) => call.method === 'PUT')!;
     expect(put.path).toMatch(/\/api\/income\/inc-0001\/paychecks\/\d{4}-\d{2}-28$/);
-    expect(put.body).toEqual({ receivedAmount: '3150.00' });
+    // The source has an account, so the box opens ticked and the deposit is recorded (#87).
+    expect(put.body).toEqual({ receivedAmount: '3150.00', recordDeposit: true });
 
     // What arrived, beside the plan it replaced, with the way back.
     await expect(paycheck).toContainText('$3,150.00');
