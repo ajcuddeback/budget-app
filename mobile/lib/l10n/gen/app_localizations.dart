@@ -1100,6 +1100,156 @@ abstract class AppLocalizations {
   /// **'No assets yet'**
   String get assets_empty_heading;
 
+  /// Web en.json "assets.entries.add".
+  ///
+  /// In en, this message translates to:
+  /// **'Add an entry'**
+  String get assets_entries_add;
+
+  /// Web en.json "assets.entries.added".
+  ///
+  /// In en, this message translates to:
+  /// **'Added. You now hold {quantity}.'**
+  String assets_entries_added(String quantity);
+
+  /// Web en.json "assets.entries.back".
+  ///
+  /// In en, this message translates to:
+  /// **'Assets'**
+  String get assets_entries_back;
+
+  /// Web en.json "assets.entries.date".
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get assets_entries_date;
+
+  /// Web en.json "assets.entries.delete.confirm".
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get assets_entries_delete_confirm;
+
+  /// Web en.json "assets.entries.delete.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this entry?'**
+  String get assets_entries_delete_heading;
+
+  /// Web en.json "assets.entries.delete.message".
+  ///
+  /// In en, this message translates to:
+  /// **'{kind} {quantity} on {date} will be deleted.'**
+  String assets_entries_delete_message(String kind, String quantity, String date);
+
+  /// Mobile only (l10n/mobile.en.json "assets.entries.deleteFor").
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {kind} {quantity}, {date}'**
+  String assets_entries_deleteFor(String kind, String quantity, String date);
+
+  /// Web en.json "assets.entries.empty".
+  ///
+  /// In en, this message translates to:
+  /// **'No entries yet.'**
+  String get assets_entries_empty;
+
+  /// Web en.json "assets.entries.holding".
+  ///
+  /// In en, this message translates to:
+  /// **'You hold'**
+  String get assets_entries_holding;
+
+  /// Web en.json "assets.entries.kind".
+  ///
+  /// In en, this message translates to:
+  /// **'What happened'**
+  String get assets_entries_kind;
+
+  /// Web en.json "assets.entries.kind.BOUGHT".
+  ///
+  /// In en, this message translates to:
+  /// **'Bought'**
+  String get assets_entries_kind_BOUGHT;
+
+  /// Web en.json "assets.entries.kind.SOLD".
+  ///
+  /// In en, this message translates to:
+  /// **'Sold'**
+  String get assets_entries_kind_SOLD;
+
+  /// Web en.json "assets.entries.limit".
+  ///
+  /// In en, this message translates to:
+  /// **'This holding has 1,000 entries, the most it can have. Delete one first.'**
+  String get assets_entries_limit;
+
+  /// Web en.json "assets.entries.link".
+  ///
+  /// In en, this message translates to:
+  /// **'Bought and sold'**
+  String get assets_entries_link;
+
+  /// Mobile only (l10n/mobile.en.json "assets.entries.linkFor").
+  ///
+  /// In en, this message translates to:
+  /// **'Bought and sold, {name}'**
+  String assets_entries_linkFor(String name);
+
+  /// Web en.json "assets.entries.list".
+  ///
+  /// In en, this message translates to:
+  /// **'Entries'**
+  String get assets_entries_list;
+
+  /// Web en.json "assets.entries.notFound".
+  ///
+  /// In en, this message translates to:
+  /// **'That metal holding isn\'t here. It may have been deleted.'**
+  String get assets_entries_notFound;
+
+  /// Web en.json "assets.entries.qtyGrams".
+  ///
+  /// In en, this message translates to:
+  /// **'{quantity} g'**
+  String assets_entries_qtyGrams(String quantity);
+
+  /// Web en.json "assets.entries.qtyOunces".
+  ///
+  /// In en, this message translates to:
+  /// **'{quantity} troy oz'**
+  String assets_entries_qtyOunces(String quantity);
+
+  /// Web en.json "assets.entries.quantity".
+  ///
+  /// In en, this message translates to:
+  /// **'Weight'**
+  String get assets_entries_quantity;
+
+  /// Mobile only (l10n/mobile.en.json "assets.entries.quantityProblem").
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a weight above zero, using digits and a dot, with up to 6 decimals.'**
+  String get assets_entries_quantityProblem;
+
+  /// Web en.json "assets.entries.removed".
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted. You now hold {quantity}.'**
+  String assets_entries_removed(String quantity);
+
+  /// Web en.json "assets.entries.save".
+  ///
+  /// In en, this message translates to:
+  /// **'Add entry'**
+  String get assets_entries_save;
+
+  /// Web en.json "assets.entries.title".
+  ///
+  /// In en, this message translates to:
+  /// **'Bought and sold'**
+  String get assets_entries_title;
+
   /// Web en.json "assets.equity".
   ///
   /// In en, this message translates to:
@@ -1237,6 +1387,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Value as of'**
   String get assets_field_valueAsOf;
+
+  /// Web en.json "assets.history.change".
+  ///
+  /// In en, this message translates to:
+  /// **'Over this range'**
+  String get assets_history_change;
+
+  /// Web en.json "assets.history.chartLabel".
+  ///
+  /// In en, this message translates to:
+  /// **'{metal} value over time'**
+  String assets_history_chartLabel(String metal);
+
+  /// Web en.json "assets.history.currency".
+  ///
+  /// In en, this message translates to:
+  /// **'Values in {currency}'**
+  String assets_history_currency(String currency);
+
+  /// Web en.json "assets.history.empty".
+  ///
+  /// In en, this message translates to:
+  /// **'No price history yet. It builds as prices come in.'**
+  String get assets_history_empty;
+
+  /// Web en.json "assets.history.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Metals over time'**
+  String get assets_history_heading;
+
+  /// Web en.json "assets.history.liveOff".
+  ///
+  /// In en, this message translates to:
+  /// **'Live prices are off, so this uses the daily prices stored.'**
+  String get assets_history_liveOff;
+
+  /// Web en.json "assets.history.noPrice".
+  ///
+  /// In en, this message translates to:
+  /// **'No price yet'**
+  String get assets_history_noPrice;
+
+  /// Web en.json "assets.history.now".
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get assets_history_now;
+
+  /// Web en.json "assets.history.range.1m".
+  ///
+  /// In en, this message translates to:
+  /// **'1 month'**
+  String get assets_history_range_1m;
+
+  /// Web en.json "assets.history.range.1w".
+  ///
+  /// In en, this message translates to:
+  /// **'1 week'**
+  String get assets_history_range_1w;
+
+  /// Web en.json "assets.history.range.1y".
+  ///
+  /// In en, this message translates to:
+  /// **'1 year'**
+  String get assets_history_range_1y;
+
+  /// Web en.json "assets.history.range.3m".
+  ///
+  /// In en, this message translates to:
+  /// **'3 months'**
+  String get assets_history_range_3m;
+
+  /// Web en.json "assets.history.range.all".
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get assets_history_range_all;
+
+  /// Web en.json "assets.history.range.label".
+  ///
+  /// In en, this message translates to:
+  /// **'Time range'**
+  String get assets_history_range_label;
+
+  /// Web en.json "assets.history.resolution.daily".
+  ///
+  /// In en, this message translates to:
+  /// **'One point a day'**
+  String get assets_history_resolution_daily;
+
+  /// Web en.json "assets.history.resolution.four-hourly".
+  ///
+  /// In en, this message translates to:
+  /// **'One point every 4 hours'**
+  String get assets_history_resolution_four_hourly;
+
+  /// Web en.json "assets.history.resolution.monthly".
+  ///
+  /// In en, this message translates to:
+  /// **'One point a month'**
+  String get assets_history_resolution_monthly;
+
+  /// Web en.json "assets.history.resolution.readings".
+  ///
+  /// In en, this message translates to:
+  /// **'Every price update'**
+  String get assets_history_resolution_readings;
+
+  /// Web en.json "assets.history.resolution.weekly".
+  ///
+  /// In en, this message translates to:
+  /// **'One point a week'**
+  String get assets_history_resolution_weekly;
+
+  /// Web en.json "assets.history.said".
+  ///
+  /// In en, this message translates to:
+  /// **'{metal}: {from} on {fromDate} to {to} on {toDate}'**
+  String assets_history_said(String metal, String from, String fromDate, String to, String toDate);
+
+  /// Web en.json "assets.history.total".
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get assets_history_total;
 
   /// Web en.json "assets.holdingGrams".
   ///
@@ -8851,6 +9127,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Live metal prices are switched off on this server. Type a value instead, or ask your administrator to turn them on.'**
   String get error_metal_prices_off;
+
+  /// Web en.json "error.metal-quantity-negative".
+  ///
+  /// In en, this message translates to:
+  /// **'You\'d hold less than zero on {date}. Check the dates and weights.'**
+  String error_metal_quantity_negative(String date);
 
   /// Web en.json "error.network".
   ///

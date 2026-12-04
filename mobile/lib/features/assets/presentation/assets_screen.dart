@@ -12,6 +12,7 @@ import 'package:budget_owl/features/assets/data/assets_repository.dart';
 import 'package:budget_owl/features/assets/domain/asset.dart';
 import 'package:budget_owl/features/assets/presentation/asset_sheet.dart';
 import 'package:budget_owl/features/assets/presentation/asset_text.dart';
+import 'package:budget_owl/features/assets/presentation/metal_history_card.dart';
 import 'package:budget_owl/features/debt/data/debt_repository.dart';
 import 'package:budget_owl/features/transactions/presentation/transactions_screen.dart'
     show canWriteNowFrom;
@@ -192,6 +193,7 @@ class _AssetsScreenState extends ConsumerState<AssetsScreen> {
                             ],
                           ],
                         ),
+                    if (all.any((a) => a.kind == 'PRECIOUS_METAL')) const MetalHistoryCard(),
                     Gutter(child: CardNote(l.assets_notSpendable)),
                   ],
                 ],
@@ -286,26 +288,39 @@ class _AssetRow extends StatelessWidget {
               child: Sentence(equity),
             ),
           if (otherCurrency) CardNote(l.assets_notInTotal(asset.currency)),
-          if (canWrite)
+          if (canWrite || asset.metal != null)
             Wrap(
               spacing: SpaceTokens.s2,
               children: [
-                TextButton(
-                  onPressed: onEdit,
-                  child: Semantics(
-                    label: '${l.common_edit} ${asset.name}',
-                    excludeSemantics: true,
-                    child: Text(l.common_edit),
+                // A metal's Bought and Sold entries, readable by a VIEWER too.
+                if (asset.metal != null)
+                  TextButton(
+                    onPressed: () =>
+                        context.go('/more/assets/${Uri.encodeComponent(asset.id)}/entries'),
+                    child: Semantics(
+                      label: l.assets_entries_linkFor(asset.name),
+                      excludeSemantics: true,
+                      child: Text(l.assets_entries_link),
+                    ),
                   ),
-                ),
-                TextButton(
-                  onPressed: onDelete,
-                  child: Semantics(
-                    label: '${l.common_delete} ${asset.name}',
-                    excludeSemantics: true,
-                    child: Text(l.common_delete),
+                if (canWrite) ...[
+                  TextButton(
+                    onPressed: onEdit,
+                    child: Semantics(
+                      label: '${l.common_edit} ${asset.name}',
+                      excludeSemantics: true,
+                      child: Text(l.common_edit),
+                    ),
                   ),
-                ),
+                  TextButton(
+                    onPressed: onDelete,
+                    child: Semantics(
+                      label: '${l.common_delete} ${asset.name}',
+                      excludeSemantics: true,
+                      child: Text(l.common_delete),
+                    ),
+                  ),
+                ],
               ],
             ),
         ],

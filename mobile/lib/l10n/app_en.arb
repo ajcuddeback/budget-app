@@ -743,6 +743,153 @@
   "@assets_empty_heading": {
     "description": "Web en.json \"assets.empty.heading\"."
   },
+  "assets_entries_add": "Add an entry",
+  "@assets_entries_add": {
+    "description": "Web en.json \"assets.entries.add\"."
+  },
+  "assets_entries_added": "Added. You now hold {quantity}.",
+  "@assets_entries_added": {
+    "description": "Web en.json \"assets.entries.added\".",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_entries_back": "Assets",
+  "@assets_entries_back": {
+    "description": "Web en.json \"assets.entries.back\"."
+  },
+  "assets_entries_date": "Date",
+  "@assets_entries_date": {
+    "description": "Web en.json \"assets.entries.date\"."
+  },
+  "assets_entries_delete_confirm": "Delete",
+  "@assets_entries_delete_confirm": {
+    "description": "Web en.json \"assets.entries.delete.confirm\"."
+  },
+  "assets_entries_delete_heading": "Delete this entry?",
+  "@assets_entries_delete_heading": {
+    "description": "Web en.json \"assets.entries.delete.heading\"."
+  },
+  "assets_entries_delete_message": "{kind} {quantity} on {date} will be deleted.",
+  "@assets_entries_delete_message": {
+    "description": "Web en.json \"assets.entries.delete.message\".",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "quantity": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_entries_deleteFor": "Delete {kind} {quantity}, {date}",
+  "@assets_entries_deleteFor": {
+    "description": "Mobile only (l10n/mobile.en.json \"assets.entries.deleteFor\").",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "quantity": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_entries_empty": "No entries yet.",
+  "@assets_entries_empty": {
+    "description": "Web en.json \"assets.entries.empty\"."
+  },
+  "assets_entries_holding": "You hold",
+  "@assets_entries_holding": {
+    "description": "Web en.json \"assets.entries.holding\"."
+  },
+  "assets_entries_kind": "What happened",
+  "@assets_entries_kind": {
+    "description": "Web en.json \"assets.entries.kind\"."
+  },
+  "assets_entries_kind_BOUGHT": "Bought",
+  "@assets_entries_kind_BOUGHT": {
+    "description": "Web en.json \"assets.entries.kind.BOUGHT\"."
+  },
+  "assets_entries_kind_SOLD": "Sold",
+  "@assets_entries_kind_SOLD": {
+    "description": "Web en.json \"assets.entries.kind.SOLD\"."
+  },
+  "assets_entries_limit": "This holding has 1,000 entries, the most it can have. Delete one first.",
+  "@assets_entries_limit": {
+    "description": "Web en.json \"assets.entries.limit\"."
+  },
+  "assets_entries_link": "Bought and sold",
+  "@assets_entries_link": {
+    "description": "Web en.json \"assets.entries.link\"."
+  },
+  "assets_entries_linkFor": "Bought and sold, {name}",
+  "@assets_entries_linkFor": {
+    "description": "Mobile only (l10n/mobile.en.json \"assets.entries.linkFor\").",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_entries_list": "Entries",
+  "@assets_entries_list": {
+    "description": "Web en.json \"assets.entries.list\"."
+  },
+  "assets_entries_notFound": "That metal holding isn't here. It may have been deleted.",
+  "@assets_entries_notFound": {
+    "description": "Web en.json \"assets.entries.notFound\"."
+  },
+  "assets_entries_qtyGrams": "{quantity} g",
+  "@assets_entries_qtyGrams": {
+    "description": "Web en.json \"assets.entries.qtyGrams\".",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_entries_qtyOunces": "{quantity} troy oz",
+  "@assets_entries_qtyOunces": {
+    "description": "Web en.json \"assets.entries.qtyOunces\".",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_entries_quantity": "Weight",
+  "@assets_entries_quantity": {
+    "description": "Web en.json \"assets.entries.quantity\"."
+  },
+  "assets_entries_quantityProblem": "Enter a weight above zero, using digits and a dot, with up to 6 decimals.",
+  "@assets_entries_quantityProblem": {
+    "description": "Mobile only (l10n/mobile.en.json \"assets.entries.quantityProblem\")."
+  },
+  "assets_entries_removed": "Deleted. You now hold {quantity}.",
+  "@assets_entries_removed": {
+    "description": "Web en.json \"assets.entries.removed\".",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_entries_save": "Add entry",
+  "@assets_entries_save": {
+    "description": "Web en.json \"assets.entries.save\"."
+  },
+  "assets_entries_title": "Bought and sold",
+  "@assets_entries_title": {
+    "description": "Web en.json \"assets.entries.title\"."
+  },
   "assets_equity": "Equity {equity} · owes {owed} on {debt}",
   "@assets_equity": {
     "description": "Web en.json \"assets.equity\".",
@@ -866,6 +1013,117 @@
   "assets_field_valueAsOf": "Value as of",
   "@assets_field_valueAsOf": {
     "description": "Web en.json \"assets.field.valueAsOf\"."
+  },
+  "assets_history_change": "Over this range",
+  "@assets_history_change": {
+    "description": "Web en.json \"assets.history.change\"."
+  },
+  "assets_history_chartLabel": "{metal} value over time",
+  "@assets_history_chartLabel": {
+    "description": "Web en.json \"assets.history.chartLabel\".",
+    "placeholders": {
+      "metal": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_history_currency": "Values in {currency}",
+  "@assets_history_currency": {
+    "description": "Web en.json \"assets.history.currency\".",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_history_empty": "No price history yet. It builds as prices come in.",
+  "@assets_history_empty": {
+    "description": "Web en.json \"assets.history.empty\"."
+  },
+  "assets_history_heading": "Metals over time",
+  "@assets_history_heading": {
+    "description": "Web en.json \"assets.history.heading\"."
+  },
+  "assets_history_liveOff": "Live prices are off, so this uses the daily prices stored.",
+  "@assets_history_liveOff": {
+    "description": "Web en.json \"assets.history.liveOff\"."
+  },
+  "assets_history_noPrice": "No price yet",
+  "@assets_history_noPrice": {
+    "description": "Web en.json \"assets.history.noPrice\"."
+  },
+  "assets_history_now": "Now",
+  "@assets_history_now": {
+    "description": "Web en.json \"assets.history.now\"."
+  },
+  "assets_history_range_1m": "1 month",
+  "@assets_history_range_1m": {
+    "description": "Web en.json \"assets.history.range.1m\"."
+  },
+  "assets_history_range_1w": "1 week",
+  "@assets_history_range_1w": {
+    "description": "Web en.json \"assets.history.range.1w\"."
+  },
+  "assets_history_range_1y": "1 year",
+  "@assets_history_range_1y": {
+    "description": "Web en.json \"assets.history.range.1y\"."
+  },
+  "assets_history_range_3m": "3 months",
+  "@assets_history_range_3m": {
+    "description": "Web en.json \"assets.history.range.3m\"."
+  },
+  "assets_history_range_all": "All",
+  "@assets_history_range_all": {
+    "description": "Web en.json \"assets.history.range.all\"."
+  },
+  "assets_history_range_label": "Time range",
+  "@assets_history_range_label": {
+    "description": "Web en.json \"assets.history.range.label\"."
+  },
+  "assets_history_resolution_daily": "One point a day",
+  "@assets_history_resolution_daily": {
+    "description": "Web en.json \"assets.history.resolution.daily\"."
+  },
+  "assets_history_resolution_four_hourly": "One point every 4 hours",
+  "@assets_history_resolution_four_hourly": {
+    "description": "Web en.json \"assets.history.resolution.four-hourly\"."
+  },
+  "assets_history_resolution_monthly": "One point a month",
+  "@assets_history_resolution_monthly": {
+    "description": "Web en.json \"assets.history.resolution.monthly\"."
+  },
+  "assets_history_resolution_readings": "Every price update",
+  "@assets_history_resolution_readings": {
+    "description": "Web en.json \"assets.history.resolution.readings\"."
+  },
+  "assets_history_resolution_weekly": "One point a week",
+  "@assets_history_resolution_weekly": {
+    "description": "Web en.json \"assets.history.resolution.weekly\"."
+  },
+  "assets_history_said": "{metal}: {from} on {fromDate} to {to} on {toDate}",
+  "@assets_history_said": {
+    "description": "Web en.json \"assets.history.said\".",
+    "placeholders": {
+      "metal": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "fromDate": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "toDate": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_history_total": "Total",
+  "@assets_history_total": {
+    "description": "Web en.json \"assets.history.total\"."
   },
   "assets_holdingGrams": "{quantity} g, purity {purity}",
   "@assets_holdingGrams": {
@@ -8199,6 +8457,15 @@
   "error_metal_prices_off": "Live metal prices are switched off on this server. Type a value instead, or ask your administrator to turn them on.",
   "@error_metal_prices_off": {
     "description": "Web en.json \"error.metal-prices-off\"."
+  },
+  "error_metal_quantity_negative": "You'd hold less than zero on {date}. Check the dates and weights.",
+  "@error_metal_quantity_negative": {
+    "description": "Web en.json \"error.metal-quantity-negative\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   },
   "error_network": "Budget Owl could not be reached. Check that the server is running and that you are connected, then try again.",
   "@error_network": {

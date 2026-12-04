@@ -1,7 +1,7 @@
 # Feature: Assets and net worth
 
 - **Status:** Shipped — API, web, phone and user guide (#36). Value history (#80, 0.6.0): the
-  server is specified and built below; the web and phone charts are not yet
+  server is specified and built below; the web and the phone are built too
 - **Owner:** Repository owner
 - **Last updated:** 2026-12-04
 - **Related:** ADR-0050 (live metal prices, the core's first outbound call), ADR-0016 (nothing in
@@ -124,8 +124,8 @@ debt balances have no stored history, so the trend is of assets, and says so.
 
 ## Value history (#80, 0.6.0)
 
-**Status:** the server and the web are built (this section); the phone chart and the user guide
-are the next slices of #80. The owner's decisions are on issue #80 (3 Dec 2026) and are final.
+**Status:** the server, the web and the phone are built (this section); the user guide is the
+next slice of #80. The owner's decisions are on issue #80 (3 Dec 2026) and are final.
 
 ### What it is
 
@@ -327,7 +327,7 @@ may rely on these routes only once the server has them. `deploy/upgrade.sh` back
   metal; a client can add the series).
 - The net worth history and the assets trend still value a metal at its **current** quantity, as
   before; teaching them the entries is its own piece of work.
-- The phone chart and the user guide.
+- The user guide.
 
 ### As built (web, #80)
 
@@ -346,6 +346,38 @@ may rely on these routes only once the server has them. `deploy/upgrade.sh` back
 - `ChartPoint` gained an optional `at` (instant): with it, readings are placed at their time of day, so a
   week of readings is a line and not a column per day. Existing charts are unchanged.
 - The older edit dialog is untouched. Entries are never edited, only deleted and re-entered.
+
+### As built (phone, #80)
+
+- **Metals over time** card on the Assets screen (`MetalHistoryCard`, `metalHistoryProvider`), after the
+  kind cards and only when a metal is held. Same content as the web: one `MonthsLineChart` per metal on
+  its own fitted scale, headed by the metal, its value now and its change over the range (an explicit plus
+  on a rise), a range switch (1 week to All, default 1 month, `ChoiceChip`s so five fit and wrap at large
+  text), the resolution and currency in one muted line, the *live prices are off* note, and the table with
+  a total row when more than one metal is held. Change and total are display arithmetic in `Decimal` over
+  the server's strings (`metalFigures`). Empty (no series, or fewer than two points), a failed read (inline
+  error, *Try again*, the rest of the screen untouched) and a `404` (a server a release behind: no card, no
+  error) are all handled. Reads come from the cache like every other screen, labelled when stale.
+- **`MonthsLineChart` gained an optional `ChartPoint.at`** (an instant with a zone): when every point has
+  one, readings are placed by the minute, so a week of readings is a line and not a column per day. Charts
+  that pass none are unchanged. The chart also gained `showKey`, so a single line under a heading that
+  names it draws no legend.
+- **Bought and sold** is `/more/assets/:id/entries` (`MetalEntriesScreen`), linked from each metal row for
+  every role. It shows the holding now (from the asset list), the entries newest first (one page of 200),
+  and, for `OWNER`/`MEMBER` only, the add form (Bought/Sold, a date picker that stops at tomorrow, a weight
+  kept as the typed string and checked against above zero with up to 6 decimals) and a Delete per row with
+  a confirm. After an add the screen states the holding from the response's `holdingQuantity`; after a
+  delete it re-reads the asset and states that. `400 metal-quantity-negative` is worded with its `date`
+  (`errorText` gained a `date` argument), and `409 asset-limit-reached` has its own line
+  (`assets.entries.limit`). Writes are never queued: the quantity is the server's sum, so offline the Add
+  and Delete controls are off with the usual note. An id that is not a metal holding reads *That metal
+  holding isn't here*.
+- Strings are the web's keys, carried over by `tools/mobile-l10n.sh`; the phone's own are
+  `assets.entries.quantityProblem`, `assets.entries.linkFor` and `assets.entries.deleteFor` (the accessible
+  names of the link and of each Delete).
+- Tests: `metal_history_test.dart` and `metal_entries_test.dart` run the screens against the recorded asset
+  fixture plus the hand-written `metalHistory` and `metalEntries` routes of `FixtureServer` (shapes in
+  `test/support/metal_history_shape.dart`); `metal_history_golden_test.dart` has the goldens.
 
 ## Data model
 

@@ -25,7 +25,7 @@ import 'package:material_ui/material_ui.dart';
 /// One point: what was owed at the start of [month] (`YYYY-MM`), as the wire amount.
 @immutable
 final class ChartPoint {
-  const ChartPoint(this.month, this.amount, {this.day});
+  const ChartPoint(this.month, this.amount, {this.day, this.at});
 
   final String month;
   final String amount;
@@ -34,6 +34,12 @@ final class ChartPoint {
   /// placed by day instead of by month, so a daily series is drawn as it was recorded. One point
   /// without it returns the whole chart to months, never half on each scale.
   final String? day;
+
+  /// The reading's own instant (ISO 8601). When **every point of every line** has a valid one the
+  /// chart is placed by the minute, so a week of readings is a line and not a column per day. One
+  /// point without it returns the chart to days (or months). Needs [day] on every point too, so the
+  /// axis can still write dates.
+  final String? at;
 }
 
 /// One line. [said] is its text alternative, already translated by the page.
@@ -241,8 +247,16 @@ ChartPlot? plotOf(
   final byDay =
       series.any((line) => line.points.isNotEmpty) &&
       series.every((line) => line.points.every((point) => _dayOrdinal(point.day) != null));
-  int? ordinalOf(ChartPoint point) =>
-      byDay ? _dayOrdinal(point.day) : YearMonth.tryParse(point.month)?.ordinal;
+  final byInstant =
+      byDay &&
+      series.every((line) => line.points.every((point) => _instantOrdinal(point.at) != null));
+  // Minutes in an instant chart, so a day is [perDay] of them; days or months otherwise.
+  final perDay = byInstant ? _minutesPerDay : 1;
+  int? ordinalOf(ChartPoint point) => byInstant
+      ? _instantOrdinal(point.at)
+      : byDay
+      ? _dayOrdinal(point.day)
+      : YearMonth.tryParse(point.month)?.ordinal;
   int? first;
   int? last;
   for (final line in series) {
@@ -290,21 +304,21 @@ ChartPlot? plotOf(
   }
   if (lines.isEmpty) return null;
 
-  final markOrdinal = marker == null ? null : _markOrdinal(marker, byDay);
+  final markOrdinal = marker == null ? null : _markOrdinal(marker, byDay, perDay);
   final markerX = markOrdinal == null || markOrdinal < first || markOrdinal > last
       ? null
       : (markOrdinal - first) / span;
   final crosses = extents != null && extents.lo < 0 && extents.hi > 0;
   return ChartPlot(
     lines: lines,
-    firstMonth: byDay ? YearMonth.of(_dayOf(first)) : _monthOf(first),
-    lastMonth: byDay ? YearMonth.of(_dayOf(last)) : _monthOf(last),
+    firstMonth: byDay ? YearMonth.of(_dayOf(first ~/ perDay)) : _monthOf(first),
+    lastMonth: byDay ? YearMonth.of(_dayOf(last ~/ perDay)) : _monthOf(last),
     coincident: coincident,
     markerX: markerX,
-    markers: _placed(markers, byDay, first, last, span),
+    markers: _placed(markers, byDay, perDay, first, last, span),
     byDay: byDay,
-    firstDay: byDay ? _dayOf(first) : null,
-    lastDay: byDay ? _dayOf(last) : null,
+    firstDay: byDay ? _dayOf(first ~/ perDay) : null,
+    lastDay: byDay ? _dayOf(last ~/ perDay) : null,
     fit: fit,
     zeroY: crosses ? _fitted('0', extents) : null,
     yLabels: extents == null ? const [] : _yLabels(series, extents),
@@ -418,6 +432,18 @@ int? _dayOrdinal(String? day) {
   return utc.millisecondsSinceEpoch ~/ Duration.millisecondsPerDay;
 }
 
+const int _minutesPerDay = 24 * 60;
+
+/// An ISO 8601 instant as whole minutes since the epoch, for placing a reading along an instant
+/// axis. Null if it is not one, or has no zone: an instant without one is the phone's guess.
+int? _instantOrdinal(String? at) {
+  if (at == null || !RegExp(r'(Z|[+-]\d{2}:?\d{2})$').hasMatch(at)) return null;
+  final parsed = DateTime.tryParse(at);
+  return parsed == null
+      ? null
+      : parsed.toUtc().millisecondsSinceEpoch ~/ Duration.millisecondsPerMinute;
+}
+
 CalendarDate _dayOf(int ordinal) {
   final utc = DateTime.fromMillisecondsSinceEpoch(
     ordinal * Duration.millisecondsPerDay,
@@ -429,16 +455,26 @@ CalendarDate _dayOf(int ordinal) {
 YearMonth _monthOf(int ordinal) => YearMonth(ordinal ~/ 12, ordinal % 12 + 1);
 
 /// A marker's place on whichever axis the chart uses: its day if it has one, else its month's first.
-int? _markOrdinal(ChartMarker mark, bool byDay) =>
-    byDay ? _dayOrdinal(mark.day ?? '${mark.month}-01') : YearMonth.tryParse(mark.month)?.ordinal;
+int? _markOrdinal(ChartMarker mark, bool byDay, int perDay) {
+  if (!byDay) return YearMonth.tryParse(mark.month)?.ordinal;
+  final day = _dayOrdinal(mark.day ?? '${mark.month}-01');
+  return day == null ? null : day * perDay;
+}
 
 /// Each marker on the axis, in order. On the plot a marker is labelled with its number in
 /// the list under the chart, since names run into each other at a phone's width. Marks within
 /// [sharedMark] of each other share one label ("4, 5"), and labels alternate between two rows.
-List<PlacedMarker> _placed(List<ChartMarker> markers, bool byDay, int first, int last, int span) {
+List<PlacedMarker> _placed(
+  List<ChartMarker> markers,
+  bool byDay,
+  int perDay,
+  int first,
+  int last,
+  int span,
+) {
   final placed = <(double, int, String)>[];
   for (var i = 0; i < markers.length; i++) {
-    final ordinal = _markOrdinal(markers[i], byDay);
+    final ordinal = _markOrdinal(markers[i], byDay, perDay);
     if (ordinal == null || ordinal < first || ordinal > last) continue;
     placed.add(((ordinal - first) / span, i + 1, markers[i].short ?? '${i + 1}'));
   }
@@ -505,6 +541,7 @@ class MonthsLineChart extends StatelessWidget {
     this.scale = ChartScale.zero,
     this.yFormat,
     this.compact = false,
+    this.showKey = true,
     super.key,
   });
 
@@ -535,6 +572,10 @@ class MonthsLineChart extends StatelessWidget {
 
   /// A sparkline: no labels, legend or notes, and a shorter plot.
   final bool compact;
+
+  /// Whether the legend is drawn under the plot. False for a chart that is one line under a heading
+  /// which already names it.
+  final bool showKey;
 
   /// The plot's height: five of the largest space step, the web's 11rem.
   static const double height = SpaceTokens.s8 * 5;
@@ -651,32 +692,36 @@ class MonthsLineChart extends StatelessWidget {
             );
           },
         ),
-        const SizedBox(height: SpaceTokens.s2),
-        ExcludeSemantics(
-          child: Wrap(
-            spacing: SpaceTokens.s4,
-            runSpacing: SpaceTokens.s2,
-            children: [
-              if (coincident) ...[
-                for (final s in series.where((s) => s.apart))
-                  _Key(name: s.name, compared: false, accent2: s.accent2),
-                _Key(
-                  name: series.where((s) => !s.baseline && !s.apart).map((s) => s.name).join(' · '),
-                  compared: false,
-                ),
-                for (final s in series.where((s) => s.baseline))
-                  _Key(name: s.name, compared: true, baseline: true),
-              ] else
-                for (final s in series)
+        if (showKey) const SizedBox(height: SpaceTokens.s2),
+        if (showKey)
+          ExcludeSemantics(
+            child: Wrap(
+              spacing: SpaceTokens.s4,
+              runSpacing: SpaceTokens.s2,
+              children: [
+                if (coincident) ...[
+                  for (final s in series.where((s) => s.apart))
+                    _Key(name: s.name, compared: false, accent2: s.accent2),
                   _Key(
-                    name: s.name,
-                    compared: s.compared,
-                    baseline: s.baseline,
-                    accent2: s.accent2,
+                    name: series
+                        .where((s) => !s.baseline && !s.apart)
+                        .map((s) => s.name)
+                        .join(' · '),
+                    compared: false,
                   ),
-            ],
+                  for (final s in series.where((s) => s.baseline))
+                    _Key(name: s.name, compared: true, baseline: true),
+                ] else
+                  for (final s in series)
+                    _Key(
+                      name: s.name,
+                      compared: s.compared,
+                      baseline: s.baseline,
+                      accent2: s.accent2,
+                    ),
+              ],
+            ),
           ),
-        ),
         if (markers.isNotEmpty) ...[
           const SizedBox(height: SpaceTokens.s2),
           // Every marker, in full and in order, whatever the plot had room to label.

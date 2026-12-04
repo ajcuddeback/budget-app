@@ -577,6 +577,97 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assets_empty_heading => 'No assets yet';
 
   @override
+  String get assets_entries_add => 'Add an entry';
+
+  @override
+  String assets_entries_added(String quantity) {
+    return 'Added. You now hold $quantity.';
+  }
+
+  @override
+  String get assets_entries_back => 'Assets';
+
+  @override
+  String get assets_entries_date => 'Date';
+
+  @override
+  String get assets_entries_delete_confirm => 'Delete';
+
+  @override
+  String get assets_entries_delete_heading => 'Delete this entry?';
+
+  @override
+  String assets_entries_delete_message(String kind, String quantity, String date) {
+    return '$kind $quantity on $date will be deleted.';
+  }
+
+  @override
+  String assets_entries_deleteFor(String kind, String quantity, String date) {
+    return 'Delete $kind $quantity, $date';
+  }
+
+  @override
+  String get assets_entries_empty => 'No entries yet.';
+
+  @override
+  String get assets_entries_holding => 'You hold';
+
+  @override
+  String get assets_entries_kind => 'What happened';
+
+  @override
+  String get assets_entries_kind_BOUGHT => 'Bought';
+
+  @override
+  String get assets_entries_kind_SOLD => 'Sold';
+
+  @override
+  String get assets_entries_limit =>
+      'This holding has 1,000 entries, the most it can have. Delete one first.';
+
+  @override
+  String get assets_entries_link => 'Bought and sold';
+
+  @override
+  String assets_entries_linkFor(String name) {
+    return 'Bought and sold, $name';
+  }
+
+  @override
+  String get assets_entries_list => 'Entries';
+
+  @override
+  String get assets_entries_notFound => 'That metal holding isn\'t here. It may have been deleted.';
+
+  @override
+  String assets_entries_qtyGrams(String quantity) {
+    return '$quantity g';
+  }
+
+  @override
+  String assets_entries_qtyOunces(String quantity) {
+    return '$quantity troy oz';
+  }
+
+  @override
+  String get assets_entries_quantity => 'Weight';
+
+  @override
+  String get assets_entries_quantityProblem =>
+      'Enter a weight above zero, using digits and a dot, with up to 6 decimals.';
+
+  @override
+  String assets_entries_removed(String quantity) {
+    return 'Deleted. You now hold $quantity.';
+  }
+
+  @override
+  String get assets_entries_save => 'Add entry';
+
+  @override
+  String get assets_entries_title => 'Bought and sold';
+
+  @override
   String assets_equity(String equity, String owed, String debt) {
     return 'Equity $equity · owes $owed on $debt';
   }
@@ -656,6 +747,75 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get assets_field_valueAsOf => 'Value as of';
+
+  @override
+  String get assets_history_change => 'Over this range';
+
+  @override
+  String assets_history_chartLabel(String metal) {
+    return '$metal value over time';
+  }
+
+  @override
+  String assets_history_currency(String currency) {
+    return 'Values in $currency';
+  }
+
+  @override
+  String get assets_history_empty => 'No price history yet. It builds as prices come in.';
+
+  @override
+  String get assets_history_heading => 'Metals over time';
+
+  @override
+  String get assets_history_liveOff => 'Live prices are off, so this uses the daily prices stored.';
+
+  @override
+  String get assets_history_noPrice => 'No price yet';
+
+  @override
+  String get assets_history_now => 'Now';
+
+  @override
+  String get assets_history_range_1m => '1 month';
+
+  @override
+  String get assets_history_range_1w => '1 week';
+
+  @override
+  String get assets_history_range_1y => '1 year';
+
+  @override
+  String get assets_history_range_3m => '3 months';
+
+  @override
+  String get assets_history_range_all => 'All';
+
+  @override
+  String get assets_history_range_label => 'Time range';
+
+  @override
+  String get assets_history_resolution_daily => 'One point a day';
+
+  @override
+  String get assets_history_resolution_four_hourly => 'One point every 4 hours';
+
+  @override
+  String get assets_history_resolution_monthly => 'One point a month';
+
+  @override
+  String get assets_history_resolution_readings => 'Every price update';
+
+  @override
+  String get assets_history_resolution_weekly => 'One point a week';
+
+  @override
+  String assets_history_said(String metal, String from, String fromDate, String to, String toDate) {
+    return '$metal: $from on $fromDate to $to on $toDate';
+  }
+
+  @override
+  String get assets_history_total => 'Total';
 
   @override
   String assets_holdingGrams(String quantity, String purity) {
@@ -5374,6 +5534,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get error_metal_prices_off =>
       'Live metal prices are switched off on this server. Type a value instead, or ask your administrator to turn them on.';
+
+  @override
+  String error_metal_quantity_negative(String date) {
+    return 'You\'d hold less than zero on $date. Check the dates and weights.';
+  }
 
   @override
   String get error_network =>

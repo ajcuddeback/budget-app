@@ -323,4 +323,77 @@ void main() {
       expect(plot.lines.single.points.last.dy, 1);
     });
   });
+
+  group('placed by instant', () {
+    ChartPoint reading(String at, String amount) =>
+        ChartPoint(at.substring(0, 7), amount, day: at.substring(0, 10), at: at);
+
+    test('puts readings of one day at their time of day, not in one column', () {
+      final plot = plotOf(
+        [
+          line([
+            reading('2026-08-19T00:00:00Z', '10.0000'),
+            reading('2026-08-19T12:00:00Z', '20.0000'),
+            reading('2026-08-20T00:00:00Z', '30.0000'),
+          ]),
+        ],
+        null,
+        scale: ChartScale.fit,
+      )!;
+      final x = [for (final p in plot.lines.single.points) p.dx];
+
+      expect(x, [0, 0.5, 1]);
+      // The axis still writes dates.
+      expect(plot.firstDay!.iso, '2026-08-19');
+      expect(plot.lastDay!.iso, '2026-08-20');
+    });
+
+    test('reads an offset as the instant it names', () {
+      final plot = plotOf(
+        [
+          line([
+            reading('2026-08-19T00:00:00Z', '10.0000'),
+            reading('2026-08-19T14:00:00+02:00', '20.0000'),
+            reading('2026-08-20T00:00:00Z', '30.0000'),
+          ]),
+        ],
+        null,
+        scale: ChartScale.fit,
+      )!;
+
+      expect(plot.lines.single.points[1].dx, 0.5);
+    });
+
+    test('falls back to days when one reading has no instant', () {
+      final plot = plotOf(
+        [
+          line([
+            reading('2026-08-19T00:00:00Z', '10.0000'),
+            day('2026-08-19', '20.0000'),
+            reading('2026-08-21T00:00:00Z', '30.0000'),
+          ]),
+        ],
+        null,
+        scale: ChartScale.fit,
+      )!;
+
+      expect([for (final p in plot.lines.single.points) p.dx], [0, 0, 1]);
+    });
+
+    test('does not trust an instant with no zone', () {
+      final plot = plotOf(
+        [
+          line([
+            reading('2026-08-19T00:00:00', '10.0000'),
+            reading('2026-08-19T12:00:00', '20.0000'),
+            reading('2026-08-21T00:00:00', '30.0000'),
+          ]),
+        ],
+        null,
+        scale: ChartScale.fit,
+      )!;
+
+      expect([for (final p in plot.lines.single.points) p.dx], [0, 0, 1]);
+    });
+  });
 }

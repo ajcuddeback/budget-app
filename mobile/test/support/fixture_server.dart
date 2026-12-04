@@ -133,6 +133,19 @@ final class FixtureServer implements HttpClientAdapter {
   /// release-behind server does, which is not counted as a miss, and the sheet offers no deposit.
   HistoryAnswer Function(String id)? incomeSource;
 
+  /// `GET /api/assets/metals/history?range=` (#80), **written by hand**: the recordings predate it.
+  /// Called with the range. Unset, it answers 404 as a release-behind server does, which is how
+  /// every other Assets test stays what it was, and is not counted as a miss. Every range asked is
+  /// in [metalHistoryRanges].
+  HistoryAnswer Function(String range)? metalHistory;
+  final List<String> metalHistoryRanges = [];
+
+  /// `GET|POST /api/assets/{id}/metal-entries` and `DELETE .../{entryId}` (#80), **written by hand**
+  /// for the same reason. Called with the method, the asset's id, the entry's id (null on the
+  /// collection) and the request's body. Unset, it answers 404 and is not counted as a miss.
+  HistoryAnswer Function(String method, String assetId, String? entryId, Object? body)?
+  metalEntries;
+
   /// A test's own answer to any one request, taken before the recordings: for a body the backend's
   /// generator has never recorded (a dated change, #61), so the test can still read what was sent.
   /// Returns null to leave the request to the recordings. An answer is counted in [served] and its
@@ -294,7 +307,31 @@ final class FixtureServer implements HttpClientAdapter {
         segments[0] == 'api' &&
         (segments[1] == 'bills' || segments[1] == 'debts') &&
         segments[3] == 'terms';
-    if (method == 'GET' &&
+    final isMetalHistory =
+        method == 'GET' &&
+        segments.length == 4 &&
+        segments[0] == 'api' &&
+        segments[1] == 'assets' &&
+        segments[2] == 'metals' &&
+        segments[3] == 'history';
+    final isMetalEntries =
+        (segments.length == 4 || segments.length == 5) &&
+        segments[0] == 'api' &&
+        segments[1] == 'assets' &&
+        segments[3] == 'metal-entries';
+    if (isMetalHistory) {
+      final shape = metalHistory;
+      final range = uri.queryParameters['range'] ?? '1m';
+      serve = () {
+        final answer = shape?.call(range);
+        if (answer != null) metalHistoryRanges.add(range);
+        return answer;
+      };
+    } else if (isMetalEntries) {
+      final shape = metalEntries;
+      serve = () =>
+          shape?.call(method, segments[2], segments.length == 5 ? segments[4] : null, body);
+    } else if (method == 'GET' &&
         segments.length == 3 &&
         segments[0] == 'api' &&
         segments[1] == 'income') {
