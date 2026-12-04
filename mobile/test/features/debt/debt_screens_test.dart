@@ -204,6 +204,23 @@ void main() {
         expect(sent.single.containsKey('recordTransaction'), isFalse);
       });
 
+      testWidgets('the "nothing is recorded there" hint is hidden while the box is ticked', (
+        tester,
+      ) async {
+        final p = await detail(tester);
+        answerPayment(p);
+        final hint = find.textContaining('Nothing is recorded there');
+
+        await p.tap('Log a payment');
+        await settlePreview(tester);
+        expect(hint, findsOneWidget, reason: 'no account chosen yet');
+        await payFromEverydayChecking(tester);
+        expect(hint, findsNothing, reason: 'ticked: the transaction is recorded');
+        await tester.tap(find.text('Take it out of Everyday Checking'));
+        await settle(tester);
+        expect(hint, findsOneWidget, reason: 'unticked: nothing is recorded again');
+      });
+
       testWidgets('without Paid from there is no box and no field', (tester) async {
         final p = await detail(tester);
         final sent = answerPayment(p);

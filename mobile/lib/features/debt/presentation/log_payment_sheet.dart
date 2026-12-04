@@ -412,7 +412,8 @@ class _LogPaymentSheetState extends ConsumerState<LogPaymentSheet> {
           isExpanded: true,
           decoration: InputDecoration(
             labelText: l.debt_payment_paidFrom,
-            helperText: l.debt_payment_paidFromHint,
+            // Says nothing is recorded there, which is untrue while the box below is ticked.
+            helperText: _paidFrom != null && _takeOut ? null : l.debt_payment_paidFromHint,
             helperMaxLines: 5,
           ),
           items: [
