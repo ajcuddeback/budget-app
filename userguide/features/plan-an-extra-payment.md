@@ -171,7 +171,15 @@ payment**, with the amount empty and the planned extra already counted.
 
 4. Leave **Counts toward** ticked if this is the planned money. Untick it if it isn't.
 
-5. Select **Record it**.
+5. If the money left one of your accounts, choose it in **Paid from**.
+
+   ![The Pay extra on Visa window with Everyday Checking chosen in Paid from, and the Take it out of Everyday Checking box under it, ticked.](../images/plan-an-extra-payment--pay-extra-take-it-out.png)
+
+   A box named **Take it out of Everyday Checking** appears under it, ticked. Leave it ticked and the
+   payment is also taken out of that account's balance. Untick it to record the payment against the
+   debt alone. See [Log a payment against a debt](log-a-debt-payment.md).
+
+6. Select **Record it**.
 
    The payment is saved, the same as any other.
 

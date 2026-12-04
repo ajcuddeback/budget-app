@@ -126,7 +126,7 @@ test('@doc a currency that can no longer be changed', async ({ page, doc }) => {
     const dialog = page.getByRole('dialog', { name: 'Edit account' });
     await expect(dialog.getByLabel('Currency')).toBeDisabled();
     await doc.capture('currency-locked', 'The Edit account window with Currency greyed out and the reason printed under it.', {
-        highlight: dialog.getByText(/currency cannot be changed once an account has transactions/),
+        highlight: dialog.getByText(/Currency can't change once there are transactions/),
     });
 });
 

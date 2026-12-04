@@ -4,9 +4,9 @@ When you've paid a lender, write it down here. Budget Owl works out how much of 
 and how much actually came off the balance, and shows you that before you record it. It keeps a row
 for every payment, so the balance has a history rather than being a figure somebody typed.
 
-**Logging a payment doesn't touch your accounts.** It moves no money and creates no transaction —
-Budget Owl never claims money moved on your behalf. If you want the payment in your own records as
-well, [record it as a transaction](record-a-transaction.md).
+**You choose whether it touches your accounts.** If you say which account the money left, Budget
+Owl can take the payment out of that account for you, so you don't enter it twice. If you leave
+that out, the payment is only written down against the debt and no account changes.
 
 ## Before you start
 
@@ -69,21 +69,31 @@ well, [record it as a transaction](record-a-transaction.md).
 
    ![The Paid from box circled, set to Not tracked here, with the note that nothing is recorded against that account.](../images/log-a-debt-payment--paid-from.png)
 
-   **Nothing is written to that account.** Its balance does not move, and no transaction appears in
-   your ledger. All this does is remember where the money came from, so that a real charge can be
-   matched to this payment later. **Not tracked here** is a perfectly good answer.
+   **Not tracked here** is a perfectly good answer. With it, nothing is written to any account: no
+   balance moves, and no transaction appears in your ledger.
 
-7. Add a **Note** if you want one.
+7. Leave **Take it out of** ticked if the payment should come out of that account.
+
+   ![The Log a payment window with Everyday Checking chosen in Paid from, and the Take it out of Everyday Checking box under it, ticked.](../images/log-a-debt-payment--take-it-out.png)
+
+   The box appears once you choose an account, and it starts ticked. It's named for the account,
+   here **Take it out of Everyday Checking**. With it ticked, the payment is also entered as a
+   transaction in that account, so the account's balance goes down by the amount paid. Untick it
+   to record the payment against the debt alone. The account is then only remembered, so that a
+   real charge can be matched to this payment later.
+
+8. Add a **Note** if you want one.
 
    ![The Note box circled, with the split line underneath it and Record it and Cancel at the foot of the window.](../images/log-a-debt-payment--note.png)
 
-8. Select **Record it**.
+9. Select **Record it**.
 
    ![A banner reading Payment recorded: $0.00 interest · $445.00 principal. Balance now $5,735.00.](../images/log-a-debt-payment--recorded.png)
 
    The banner gives you the same split you saw in step 4, and the balance now. The payment appears
    at the top of **Payment history**, on the **Payments** tab, and the balance on the page has
-   already changed to match.
+   already changed to match. If you took the payment out of an account, that account's balance
+   has gone down too.
 
 ## What you'll see
 
@@ -102,7 +112,11 @@ it in the banner and in **Payment history**.
 
 ![The Payment history table: date, paid, interest, principal, balance after, and how each row got here — six You logged it rows and one Statement correction.](../images/log-a-debt-payment--history.png)
 
-Open the **Payments** tab to see it. Every row says **how it got here**, so a figure a person entered is never mixed up with one Budget
+Open the **Payments** tab to see it. A payment you took out of an account says so under its row:
+
+![The Payment history table with one August payment marked Taken out of Everyday Checking.](../images/log-a-debt-payment--history-taken-out.png)
+
+Every row says **how it got here**, so a figure a person entered is never mixed up with one Budget
 Owl worked out:
 
 - **You logged it** — somebody in your household recorded this.
@@ -187,9 +201,13 @@ the same rule as everything else here.
 ## Things that can go wrong
 
 **"I logged a payment and my account balance didn't change."**
-That's how it works. A debt payment is a statement about a balance a lender holds, not a movement in
-your own ledger. **Paid from** only records where the money came from. To change an account's
-balance, [record a transaction](record-a-transaction.md).
+Check that **Take it out of** was ticked. It only appears once you've chosen an account in
+**Paid from**; with **Not tracked here**, nothing is taken out. A payment recorded without it stays
+that way. To put it in your account, [record a transaction](record-a-transaction.md).
+
+**"It won't let me delete a payment I took out of an account."**
+If your bank has matched or reconciled that payment's transaction, Budget Owl won't delete the
+payment from here. Delete the transaction from **Transactions** first, then delete the payment.
 
 **"The balance went down by less than I paid."**
 The rest went on interest. The **Interest** and **Principal** columns in the history show the split

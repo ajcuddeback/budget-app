@@ -1,5 +1,6 @@
 import { expect, test } from '../../helpers/doc-capture.js';
 import { mockApi } from '../../helpers/mock-api.js';
+import { GOAL_API } from '../../fixtures/goal-api.generated.js';
 import type { Page } from '@playwright/test';
 
 /**
@@ -111,6 +112,35 @@ test('@doc one goal, setting money aside and taking it out', async ({ page, doc 
     'take-out-dialog',
     'The Take money out window with $250 and the note New tyres.',
     { focus: out },
+  );
+  await expect(out.getByLabel('Into')).toBeVisible();
+  await doc.capture(
+    'take-out-into',
+    'The Take money out window with the Into box circled, set to the goal’s own account, Emergency Fund.',
+    { highlight: out.getByLabel('Into'), step: 3 },
+  );
+});
+
+test('@doc a withdrawal that went into an account', async ({ page, doc }) => {
+  doc.guide('save-towards-a-goal');
+  await page.route(/\/api\/goals\/gol-0002\/contributions(\?.*)?$/, async (route) => {
+    if (route.request().method() !== 'GET') return route.fallback();
+    const body = structuredClone(GOAL_API['GET /api/goals/gol-0002/contributions']) as unknown as {
+      content: Array<{ amount: string }>;
+    };
+    body.content = body.content.map((row: { amount: string }) =>
+      row.amount.startsWith('-')
+        ? { ...row, intoAccountId: 'acc-0001', intoAccountName: 'Everyday Checking' }
+        : row,
+    );
+    return route.fulfill({ json: body });
+  });
+  await page.goto('/goals/gol-0002');
+  await expect(region(page, 'goal-history-heading')).toContainText('Into Everyday Checking');
+  await doc.capture(
+    'history-into',
+    'The History card with the vet bill withdrawal marked Into Everyday Checking.',
+    { focus: region(page, 'goal-history-heading') },
   );
 });
 
