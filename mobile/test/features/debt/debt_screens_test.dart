@@ -163,7 +163,7 @@ void main() {
       }
 
       Future<void> payFromEverydayChecking(WidgetTester tester) async {
-        await tapVisible(tester, find.text('Somewhere I do not track'));
+        await tapVisible(tester, find.text('Not tracked here'));
         await tapVisible(tester, find.textContaining('Everyday Checking').last);
       }
 

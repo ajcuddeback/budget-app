@@ -337,7 +337,7 @@ void main() {
 
       await p.tap('Pay extra');
       await settlePreview(tester);
-      await tapVisible(tester, find.text('Somewhere I do not track'));
+      await tapVisible(tester, find.text('Not tracked here'));
       await tapVisible(tester, find.textContaining('Everyday Checking').last);
       expect(find.text('Take it out of Everyday Checking'), findsOneWidget);
       await p.tap('Record it');
