@@ -2353,6 +2353,8 @@ String? lookupMessage(
     'planner.new.title' => l.planner_new_title,
     'planner.notFound' => l.planner_notFound,
     'planner.note.future-month-counts-todays-debts' => l.planner_note_future_month_counts_todays_debts,
+    'planner.phone.parts' => l.planner_phone_parts,
+    'planner.phone.partsHide' => l.planner_phone_partsHide,
     'planner.rename.done' => l.planner_rename_done,
     'planner.rename.title' => l.planner_rename_title,
     'planner.row.changes' => l.planner_row_changes(a('count')),

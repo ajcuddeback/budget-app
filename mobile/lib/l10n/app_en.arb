@@ -13031,6 +13031,14 @@
   "@planner_note_future_month_counts_todays_debts": {
     "description": "Web en.json \"planner.note.future-month-counts-todays-debts\"."
   },
+  "planner_phone_parts": "Show what makes up Committed",
+  "@planner_phone_parts": {
+    "description": "Mobile only (l10n/mobile.en.json \"planner.phone.parts\")."
+  },
+  "planner_phone_partsHide": "Hide the parts",
+  "@planner_phone_partsHide": {
+    "description": "Mobile only (l10n/mobile.en.json \"planner.phone.partsHide\")."
+  },
   "planner_rename_done": "Renamed.",
   "@planner_rename_done": {
     "description": "Web en.json \"planner.rename.done\"."

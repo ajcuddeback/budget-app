@@ -1,0 +1,379 @@
+import 'package:budget_owl/core/json/json.dart';
+import 'package:budget_owl/features/bills/domain/bill.dart' show Schedule;
+import 'package:budget_owl/shared/figures.dart';
+
+/// The Planner's wire shapes (planner.md, API). Every amount is the server's string, checked by the
+/// strict lexer at the boundary and never parsed to a `double` (ADR-0006). Every difference is the
+/// server's: nothing on the phone adds or subtracts money (ADR-0061).
+
+/// 10 scenarios and 100 changes, mirrored from the web so the screen says so before the server does.
+const int maxScenarios = 10;
+const int maxChanges = 100;
+
+/// This month and the 24 after it.
+const int monthsAhead = 24;
+
+enum ChangeKind {
+  add('ADD'),
+  edit('EDIT'),
+  remove('REMOVE');
+
+  ChangeKind(this.wire);
+
+  final String wire;
+
+  static ChangeKind parse(String wire) => values.firstWhere(
+    (k) => k.wire == wire,
+    orElse: () => throw const UnexpectedJson('unknown change kind'),
+  );
+}
+
+enum TargetType {
+  bill('BILL'),
+  income('INCOME'),
+  envelope('ENVELOPE'),
+  debtPlan('DEBT_PLAN');
+
+  TargetType(this.wire);
+
+  final String wire;
+
+  static TargetType parse(String wire) => values.firstWhere(
+    (t) => t.wire == wire,
+    orElse: () => throw const UnexpectedJson('unknown target type'),
+  );
+}
+
+/// `targetChanged` still applies; `targetGone` and `unreadable` are skipped and shown. A status a
+/// newer server invents reads as `unreadable`: shown, never applied.
+enum ChangeStatus {
+  applies('APPLIES'),
+  targetChanged('TARGET_CHANGED'),
+  targetGone('TARGET_GONE'),
+  unreadable('UNREADABLE');
+
+  ChangeStatus(this.wire);
+
+  final String wire;
+
+  static ChangeStatus parse(String wire) =>
+      values.firstWhere((s) => s.wire == wire, orElse: () => unreadable);
+
+  bool get canApply => this == applies || this == targetChanged;
+}
+
+enum LineMark {
+  added('ADDED'),
+  edited('EDITED'),
+  removed('REMOVED'),
+  stale('STALE');
+
+  LineMark(this.wire);
+
+  final String wire;
+
+  /// A mark a newer server invents reads as no mark: the line still shows its two amounts.
+  static LineMark? parse(String? wire) {
+    for (final m in values) {
+      if (m.wire == wire) return m;
+    }
+    return null;
+  }
+}
+
+/// What a change sets. Only the fields its kind uses are present; a field a newer server adds is
+/// ignored here and kept on the server.
+final class ChangePayload {
+  const ChangePayload({
+    this.name,
+    this.expectedAmount,
+    this.amount,
+    this.extraAmount,
+    this.schedule,
+    this.startDate,
+    this.effectiveFrom,
+    this.endDate,
+    this.month,
+  });
+
+  factory ChangePayload.fromJson(JsonMap json) => ChangePayload(
+    name: json.stringOrNull('name'),
+    expectedAmount: json.amountOrNull('expectedAmount'),
+    amount: json.amountOrNull('amount'),
+    extraAmount: json.amountOrNull('extraAmount'),
+    schedule: json.objectOrNull('schedule') == null
+        ? null
+        : Schedule.fromJson(json.object('schedule')),
+    startDate: json.stringOrNull('startDate'),
+    effectiveFrom: json.stringOrNull('effectiveFrom'),
+    endDate: json.stringOrNull('endDate'),
+    month: json.monthOrNull('month'),
+  );
+
+  final String? name;
+
+  /// A bill's amount.
+  final String? expectedAmount;
+
+  /// An income source's or an envelope's amount.
+  final String? amount;
+
+  /// The debt plan's extra on top of the minimums.
+  final String? extraAmount;
+  final Schedule? schedule;
+  final String? startDate;
+
+  /// An income edit's amount takes effect from this date.
+  final String? effectiveFrom;
+
+  /// Retiring an income source: its last pay date.
+  final String? endDate;
+
+  /// An added envelope's month, `YYYY-MM`.
+  final String? month;
+
+  /// The amount a payload sets, whichever field its target keeps it in.
+  String? get anyAmount => expectedAmount ?? amount ?? extraAmount;
+}
+
+final class ScenarioChange {
+  const ScenarioChange({
+    required this.id,
+    required this.seq,
+    required this.kind,
+    required this.targetType,
+    required this.status,
+    required this.payload,
+    this.targetId,
+    this.targetName,
+  });
+
+  factory ScenarioChange.fromJson(JsonMap json) => ScenarioChange(
+    id: json.string('id'),
+    seq: json.integer('seq'),
+    kind: ChangeKind.parse(json.string('kind')),
+    targetType: TargetType.parse(json.string('targetType')),
+    targetId: json.stringOrNull('targetId'),
+    targetName: json.stringOrNull('targetName'),
+    status: ChangeStatus.parse(json.string('status')),
+    payload: json.objectOrNull('payload') == null
+        ? const ChangePayload()
+        : ChangePayload.fromJson(json.object('payload')),
+  );
+
+  final String id;
+  final int seq;
+  final ChangeKind kind;
+  final TargetType targetType;
+  final String? targetId;
+  final String? targetName;
+  final ChangeStatus status;
+  final ChangePayload payload;
+
+  /// An edit or a removal carries the real item's version; an add carries none.
+  bool get needsVersion => kind != ChangeKind.add;
+
+  /// What the change is about, in words: the stored name, else the one the payload sets.
+  String get subject => targetName ?? payload.name ?? '';
+}
+
+final class Scenario {
+  const Scenario({
+    required this.id,
+    required this.name,
+    required this.changeCount,
+    required this.needsLookCount,
+    required this.version,
+    this.changes = const [],
+  });
+
+  factory Scenario.fromJson(JsonMap json) => Scenario(
+    id: json.string('id'),
+    name: json.string('name'),
+    changeCount: json.integer('changeCount'),
+    needsLookCount: json.integer('needsLookCount'),
+    version: json.integer('version'),
+    // Empty in a list.
+    changes: json['changes'] == null
+        ? const []
+        : [for (final c in json.objects('changes')) ScenarioChange.fromJson(c)],
+  );
+
+  final String id;
+  final String name;
+  final int changeCount;
+  final int needsLookCount;
+  final int version;
+  final List<ScenarioChange> changes;
+}
+
+final class ScenarioPage {
+  const ScenarioPage({required this.content});
+
+  factory ScenarioPage.fromJson(JsonMap json) =>
+      ScenarioPage(content: [for (final s in json.objects('content')) Scenario.fromJson(s)]);
+
+  final List<Scenario> content;
+}
+
+/// One side of the month: income, the committed total and its four parts, and What's left.
+final class Figures {
+  const Figures({
+    required this.income,
+    required this.billsExcludingDebts,
+    required this.envelopesAllocated,
+    required this.debtPayments,
+    required this.goalsSetAside,
+    required this.committed,
+    required this.left,
+  });
+
+  factory Figures.fromJson(JsonMap json) => Figures(
+    income: json.amount('income'),
+    billsExcludingDebts: json.amount('billsExcludingDebts'),
+    envelopesAllocated: json.amount('envelopesAllocated'),
+    debtPayments: json.amount('debtPayments'),
+    goalsSetAside: json.amount('goalsSetAside'),
+    committed: json.amount('committed'),
+    left: json.amount('left'),
+  );
+
+  final String income;
+  final String billsExcludingDebts;
+  final String envelopesAllocated;
+  final String debtPayments;
+  final String goalsSetAside;
+  final String committed;
+  final String left;
+}
+
+/// One bill, income source or envelope in the chosen month. Null on a side where it is not.
+final class ComparisonLine {
+  const ComparisonLine({required this.id, required this.name, this.real, this.scenario, this.mark});
+
+  factory ComparisonLine.fromJson(JsonMap json) => ComparisonLine(
+    id: json.string('id'),
+    name: json.string('name'),
+    real: json.amountOrNull('real'),
+    scenario: json.amountOrNull('scenario'),
+    mark: LineMark.parse(json.stringOrNull('mark')),
+  );
+
+  final String id;
+  final String name;
+  final String? real;
+  final String? scenario;
+  final LineMark? mark;
+}
+
+final class DebtPlanLine {
+  const DebtPlanLine({this.real, this.scenario, this.mark});
+
+  factory DebtPlanLine.fromJson(JsonMap json) => DebtPlanLine(
+    real: json.amountOrNull('real'),
+    scenario: json.amountOrNull('scenario'),
+    mark: LineMark.parse(json.stringOrNull('mark')),
+  );
+
+  final String? real;
+  final String? scenario;
+  final LineMark? mark;
+}
+
+final class Comparison {
+  const Comparison({
+    required this.month,
+    required this.currency,
+    required this.real,
+    required this.scenario,
+    required this.difference,
+    required this.bills,
+    required this.income,
+    required this.envelopes,
+    required this.debtPlanExtra,
+    required this.changes,
+    this.noteCode,
+  });
+
+  factory Comparison.fromJson(JsonMap json) => Comparison(
+    month: json.month('month'),
+    currency: json.string('currency'),
+    real: Figures.fromJson(json.object('real')),
+    scenario: Figures.fromJson(json.object('scenario')),
+    difference: Figures.fromJson(json.object('difference')),
+    bills: [for (final l in json.objects('bills')) ComparisonLine.fromJson(l)],
+    income: [for (final l in json.objects('income')) ComparisonLine.fromJson(l)],
+    envelopes: [for (final l in json.objects('envelopes')) ComparisonLine.fromJson(l)],
+    debtPlanExtra: DebtPlanLine.fromJson(json.object('debtPlanExtra')),
+    changes: [for (final c in json.objects('changes')) ScenarioChange.fromJson(c)],
+    // The client words the note from its code (ADR-0023); the server's message is never shown.
+    noteCode: json.objectOrNull('note')?.stringOrNull('code'),
+  );
+
+  /// `YYYY-MM`.
+  final String month;
+  final String currency;
+  final Figures real;
+  final Figures scenario;
+
+  /// Scenario less real, worked out by the server.
+  final Figures difference;
+  final List<ComparisonLine> bills;
+  final List<ComparisonLine> income;
+  final List<ComparisonLine> envelopes;
+  final DebtPlanLine debtPlanExtra;
+  final List<ScenarioChange> changes;
+  final String? noteCode;
+}
+
+/// The real item a change is about, as an edit's form and the apply confirmation read it. Only
+/// what a scenario can express: the real model's other fields are never read.
+final class RealItem {
+  const RealItem({
+    required this.name,
+    required this.amount,
+    required this.version,
+    this.schedule,
+    this.startDate,
+  });
+
+  /// A bill (`expectedAmount`), an income source (`amount`) or an envelope (`amount`).
+  factory RealItem.fromJson(TargetType type, JsonMap json) => RealItem(
+    name: json.string('name'),
+    amount: json.amount(type == TargetType.bill ? 'expectedAmount' : 'amount'),
+    schedule: json.objectOrNull('schedule') == null
+        ? null
+        : Schedule.fromJson(json.object('schedule')),
+    startDate: json.stringOrNull('startDate'),
+    version: json.integer('version'),
+  );
+
+  /// The debt plan: no name, and the extra in `extraAmount` (`monthlyAmount` on an older server).
+  factory RealItem.fromPlan(JsonMap json) => RealItem(
+    name: '',
+    amount: json.amount(json['extraAmount'] != null ? 'extraAmount' : 'monthlyAmount'),
+    version: json.integer('version'),
+  );
+
+  final String name;
+  final String amount;
+  final Schedule? schedule;
+  final String? startDate;
+  final int version;
+}
+
+/// Which way a server-computed difference points, read from its sign. String inspection: any
+/// non-zero digit makes it a real difference.
+enum Direction { more, less, same }
+
+Direction directionOf(String difference) {
+  if (!RegExp('[1-9]').hasMatch(difference)) return Direction.same;
+  return difference.trim().startsWith('-') ? Direction.less : Direction.more;
+}
+
+/// The magnitude of a signed amount string, for "$120.00 more left".
+String magnitudeOfDifference(String difference) =>
+    difference.trim().replaceFirst(RegExp('^[-+]'), '');
+
+/// Whether a figure is below zero, for the accent text colour on a negative What's left.
+bool isNegativeFigure(String wire) => isNegativeWire(wire);

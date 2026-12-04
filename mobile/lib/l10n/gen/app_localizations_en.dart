@@ -8570,6 +8570,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Later months still count today\'s unpaid debts.';
 
   @override
+  String get planner_phone_parts => 'Show what makes up Committed';
+
+  @override
+  String get planner_phone_partsHide => 'Hide the parts';
+
+  @override
   String get planner_rename_done => 'Renamed.';
 
   @override

@@ -14131,6 +14131,18 @@ abstract class AppLocalizations {
   /// **'Later months still count today\'s unpaid debts.'**
   String get planner_note_future_month_counts_todays_debts;
 
+  /// Mobile only (l10n/mobile.en.json "planner.phone.parts").
+  ///
+  /// In en, this message translates to:
+  /// **'Show what makes up Committed'**
+  String get planner_phone_parts;
+
+  /// Mobile only (l10n/mobile.en.json "planner.phone.partsHide").
+  ///
+  /// In en, this message translates to:
+  /// **'Hide the parts'**
+  String get planner_phone_partsHide;
+
   /// Web en.json "planner.rename.done".
   ///
   /// In en, this message translates to:

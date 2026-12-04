@@ -10,6 +10,7 @@ import 'package:budget_owl/features/connect/presentation/starting_screen.dart';
 import 'package:budget_owl/features/debt/presentation/debt_detail_screen.dart';
 import 'package:budget_owl/features/goals/presentation/goal_detail_screen.dart';
 import 'package:budget_owl/features/more/presentation/more_screen.dart';
+import 'package:budget_owl/features/planner/presentation/scenario_screen.dart';
 import 'package:budget_owl/l10n/gen/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -81,6 +82,15 @@ final Map<String, List<RouteBase>> _detailRoutes = {
       builder: (_, state) {
         final id = state.pathParameters['id']!;
         return MetalEntriesScreen(key: ValueKey(id), id: id);
+      },
+    ),
+  ],
+  '/more/planner': [
+    GoRoute(
+      path: ':id',
+      builder: (_, state) {
+        final id = state.pathParameters['id']!;
+        return ScenarioScreen(key: ValueKey(id), id: id);
       },
     ),
   ],

@@ -134,5 +134,7 @@
   "terms.historyOpen": "Amount history for {name}",
   "assets.entries.quantityProblem": "Enter a weight above zero, using digits and a dot, with up to 6 decimals.",
   "assets.entries.linkFor": "Bought and sold, {name}",
-  "assets.entries.deleteFor": "Delete {kind} {quantity}, {date}"
+  "assets.entries.deleteFor": "Delete {kind} {quantity}, {date}",
+  "planner.phone.parts": "Show what makes up Committed",
+  "planner.phone.partsHide": "Hide the parts"
 }

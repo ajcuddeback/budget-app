@@ -80,11 +80,13 @@ class MobilePlannerFixtureIT extends ApiTestBase {
                                                 + MONTHLY_1
                                                 + "}"),
                                 201));
-        ok(
-                admin.post(
-                        "/api/envelopes",
-                        "{\"name\":\"Groceries\",\"period\":\"2026-09\",\"amount\":\"600.00\"}"),
-                201);
+        UUID groceries =
+                id(
+                        ok(
+                                admin.post(
+                                        "/api/envelopes",
+                                        "{\"name\":\"Groceries\",\"period\":\"2026-09\",\"amount\":\"600.00\"}"),
+                                201));
         name(stable);
 
         record.in("empty");
@@ -157,6 +159,11 @@ class MobilePlannerFixtureIT extends ApiTestBase {
         readScenario(record, owner, scenario);
         record.send(owner, "GET", "/api/scenarios/" + scenario + "/comparison?month=2026-10", null);
 
+        // The real items a change is about, as an edit's sheet and the apply confirmation read them.
+        record.send(owner, "GET", "/api/income/" + salary + "?period=2026-09", null);
+        record.send(owner, "GET", "/api/bills/" + rent + "?period=2026-09", null);
+        record.send(owner, "GET", "/api/envelopes/" + groceries, null);
+        record.send(owner, "GET", "/api/debt-plan", null);
         UUID raise = firstChange(admin, scenario);
         long version =
                 ok(admin.get("/api/income/" + salary + "?period=2026-09"), 200)
@@ -166,13 +173,13 @@ class MobilePlannerFixtureIT extends ApiTestBase {
                 owner,
                 "POST",
                 "/api/scenarios/" + scenario + "/changes/" + raise + "/apply",
-                "{\"targetVersion\":%d}".formatted(version + 7));
+                "{\"targetVersion\":%d,\"today\":\"2026-08-20\"}".formatted(version + 7));
         record.sendThen(
                 "raise-applied",
                 owner,
                 "POST",
                 "/api/scenarios/" + scenario + "/changes/" + raise + "/apply",
-                "{\"targetVersion\":%d}".formatted(version));
+                "{\"targetVersion\":%d,\"today\":\"2026-08-20\"}".formatted(version));
         record.in("raise-applied");
         readScenario(record, owner, scenario);
         record.send(owner, "GET", "/api/scenarios/" + scenario + "/comparison?month=2026-10", null);
@@ -181,16 +188,52 @@ class MobilePlannerFixtureIT extends ApiTestBase {
                 owner,
                 "POST",
                 "/api/scenarios/" + scenario + "/changes/" + raise + "/apply",
-                "{\"targetVersion\":%d}".formatted(version + 1));
+                "{\"targetVersion\":%d,\"today\":\"2026-08-20\"}".formatted(version + 1));
+
+        // What the phone's list and scenario screens write, last: nothing is read after them.
+        // A name taken, and a rename carrying the version the phone read (nothing has changed since).
+        record.send(owner, "POST", "/api/scenarios", "{\"name\":\"Raise in October\"}");
+        long scenarioVersion =
+                ok(admin.get("/api/scenarios/" + scenario), 200).numberField("version");
+        record.send(
+                owner,
+                "PATCH",
+                "/api/scenarios/" + scenario,
+                "{\"name\":\"Raise in November\",\"version\":%d}".formatted(scenarioVersion));
+        UUID gym = firstChange(admin, scenario);
+        record.send(
+                owner,
+                "PATCH",
+                "/api/scenarios/" + scenario + "/changes/" + gym,
+                "{\"payload\":{\"name\":\"Gym\",\"expectedAmount\":\"50.00\","
+                        + "\"schedule\":{\"kind\":\"MONTHLY\",\"dayOfMonth\":10}}}");
+        record.send(owner, "DELETE", "/api/scenarios/" + scenario + "/changes/" + gym, null);
+        // A duplicate, and both deleted.
+        ApiResponse copy =
+                record.send(
+                        owner,
+                        "POST",
+                        "/api/scenarios",
+                        "{\"name\":\"Raise in October copy\",\"copyOf\":\"%s\"}"
+                                .formatted(scenario));
+        name(stable);
+        record.send(
+                owner, "DELETE", "/api/scenarios/" + UUID.fromString(copy.stringField("id")), null);
+        record.send(owner, "DELETE", "/api/scenarios/" + scenario, null);
 
         write(record, "planner", stable);
     }
 
-    private static void readPlanner(MobileRecorder record, Caller who) {
+    private void readPlanner(MobileRecorder record, Caller who) {
+        // What a signed-in phone reads on arrival: who is signed in and in which role, and Home,
+        // the first tab, which stays alive under the others.
+        record.send(who, "GET", "/api/auth/me", null);
+        record.send(who, "GET", DemoFixtureIT.ACCOUNTS, null);
+        DemoFixtureIT.readHomeOnTheDemoDay(record, who, clock);
         record.send(who, "GET", "/api/scenarios?page=0&size=50", null);
     }
 
-    private static void readScenario(MobileRecorder record, Caller who, UUID scenario) {
+    private void readScenario(MobileRecorder record, Caller who, UUID scenario) {
         readPlanner(record, who);
         record.send(who, "GET", "/api/scenarios/" + scenario, null);
         record.send(who, "GET", "/api/scenarios/" + scenario + "/comparison", null);

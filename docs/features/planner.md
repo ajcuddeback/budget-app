@@ -1,9 +1,9 @@
 # Feature: Planner (what-if scenarios)
 
-- **Status:** Backend and web built (#54, target 0.6.0): the load/compute seam, scenarios and their
-  changes, the one-month comparison, apply-back, and the web `/planner`. The phone is not built. What
-  exactly shipped, and what did not, is under [As built](#as-built) and [As built (web,
-  #54)](#as-built-web-54).
+- **Status:** Built (#54, target 0.6.0): the load/compute seam, scenarios and their changes, the
+  one-month comparison, apply-back, the web `/planner`, and the phone's More -> Planner. What exactly
+  shipped, and what did not, is under [As built](#as-built), [As built (web,
+  #54)](#as-built-web-54) and [As built (phone, #54)](#as-built-phone-54).
 - **Owner:** Repository owner
 - **Last updated:** 2026-12-04 (owner decisions applied; backend built)
 - **Related:** ADR-0032 (occurrences are projected), ADR-0044 (income is effective-dated),
@@ -582,8 +582,8 @@ Each slice ships on its own with its tests. `security-auditor` reviews slices 2 
 4. **Web.** Done (see [As built (web, #54)](#as-built-web-54)): `/planner` list, scenario page with a
    month picker, change dialogs, comparison, apply confirmation; `tools/ui-check.sh` at both
    viewports, light and dark; the `VIEWER` view.
-5. **Phone.** Not built: More -> Planner, Changes and Month segments, online-only writes, the cached
-   read-only comparison, goldens. Ships in the same release as the web.
+5. **Phone.** Done (see [As built (phone, #54)](#as-built-phone-54)): More -> Planner, Changes and
+   Month segments, online-only writes, the cached read-only comparison, widget tests and goldens.
 6. **User guide.** Not written: from the running UI (ADR-0012), with a demo scenario added to
    `tools/ui/fixtures/demo-data.ts`.
 ## Testing notes
@@ -626,9 +626,8 @@ Each slice ships on its own with its tests. `security-auditor` reviews slices 2 
   clock: the budget equals figures recorded before the planner, the new tables are empty, what
   existed is untouched, and an empty scenario on that data equals the real budget.
 - **Not yet**: `PlannerDisclosureIT` (no name, amount or payload in logs at `INFO` and `DEBUG`); the
-  logging was written to carry ids, kinds and types only. **Clients**: request builders send
-  amounts as strings; a difference is rendered with words; a `VIEWER` sees no control; the phone
-  refuses writes offline without queueing.
+  logging was written to carry ids, kinds and types only. **Clients**: covered by the web specs and
+  the phone's tests (see the As built notes).
 
 ## As built
 
@@ -737,3 +736,72 @@ secondary pages are reached the same way). Strings are `planner.*` in `en.json`.
 `tools/ui/specs/app/planner.spec.ts` with the mock in `tools/ui/fixtures/planner.ts` (option
 `planner: 'demo' | 'empty'`, off by default so the user-guide captures never see it) covers every state
 above in both viewports and both themes.
+
+## As built (phone, #54)
+
+More -> **Planner** (`/more/planner`, first of the entries after Check-in: Budget is a tab on the phone,
+so "after Budget" lands here) and `/more/planner/:id`, in `mobile/lib/features/planner/`. Every string
+is a web `planner.*` key; the only phone-only text is the committed-parts toggle
+(`planner.phone.parts`, `planner.phone.partsHide`).
+
+- **The list.** Name, *Changes: n*, a *Needs a look: n* tag, and a row menu with **Duplicate**,
+  **Rename** and **Delete** (confirmed, *"Your real budget isn't affected."*). **New scenario** asks for a
+  name and opens it. At 10 the button is off with the web's sentence; a server refusal (name taken, the
+  limit) is said from its code and the dialog stays open.
+- **A scenario** has two segments. *Changes* reads the scenario only (one read): each change in words
+  (`planner.kind.<KIND>.<TYPE>`), its amount, a status line for a moved or gone target or a payload a
+  newer app made, and **Edit**, **Undo change** (*Use real value* / *Remove* for a stale one) and
+  **Apply to my budget...**. *Month* has the picker (this month and 24 ahead, opening on next month),
+  then one card, then the lines. A scenario's rename is the pencil beside its title.
+- **The card.** Income, Committed and What's left, each stacked as **Real**, **Scenario** and
+  **Difference** (three columns do not fit at large text). The difference is the server's and is said as
+  *"+$355.00 more left"* with a tinted ground and an edge bar. The edge is the second accent where more is
+  good (income, What's left) and the first where it is not (committed), so colour is never the only
+  signal. Committed expands to its four parts. A negative What's left uses the accent text colour. The
+  `note` is one line under the card, worded from its code; an unknown code shows nothing.
+- **Lines.** Bills, income, the month's envelopes and the debt plan's extra, each with *Real* and
+  *Scenario* and the word *Added*, *Changed*, *Removed* or *Needs a look*. **Edit**, **Remove** (income
+  asks for its last pay date), **Undo** and **Put back**. At 100 changes add, edit and remove are off and
+  say why; undo stays on.
+- **The change sheet** is one sheet for add, change and retire (the real bill and income sheets are not
+  reused, as on the web). It reuses the schedule editor. An edit starts from the real item (read through
+  `GET /api/bills|income|envelopes/{id}` and `GET /api/debt-plan`) with the change's own values over it,
+  and **sends only the fields that differ from the real item**; an income edit keeps its *from when*. If
+  nothing differs it says *"Change something first."* Amounts are the strings typed and are never parsed
+  to a `double`.
+- **Apply** opens a sheet that reads the real item now and shows each field real then new, and sends
+  `{targetVersion, today}` (an add sends `today` only). `409 stale-version` re-reads the item and asks
+  again; a `404` on the read or a `422` says it is gone and turns Apply off; a `404` on the apply closes
+  with *"That change was already applied or removed."* Success says *"Applied. Salary is now $3,600.00 in
+  your budget."*
+- **Online only for writes.** Every write is refused with the offline note when the last request did not
+  reach the server, and nothing is queued. The Planner reads are cached like every other screen's, so the
+  last comparison read stays on screen with its age.
+- **Rate limit.** A `429` on a read keeps the figures on screen, says *"Too many attempts. Wait 45
+  seconds and try again."* from `Retry-After`, and offers **Try again**. The shared stale banner is not
+  used for it, because it would say the server did not answer.
+- **A viewer** sees the list, every change and every figure, and is offered no control that writes. A
+  forced write is the API's translated `403`.
+- **Not built on the phone**, as on the web: repeating envelopes, goal steps and changes to a debt itself.
+  A scenario's *Made by* is not shown (the API returns an id, not a name).
+
+**Fixtures.** `planner.generated.json` was regenerated by `MobilePlannerFixtureIT` with what a phone
+actually asks: `/api/auth/me`, the accounts and Home's reads in every state (the first recording had none, so
+no screen could open against it), the apply requests with the `today` the phone sends, the real items an
+edit and an apply read, and rename, duplicate, delete, a change's replacement and removal and a taken name.
+Written by hand in `test/features/planner/planner_hand.dart` (the exception the fixture server already makes
+for other routes): the removal of a bill, retiring income, an envelope and the debt plan's extra (bodies the
+recording never sent), the apply of an add, and the refusals only a reached state gives (`422`, `404`,
+`429`). The fixture server reserves `GET /api/income/{id}` for a hand route and answers `404` unless one is
+set, so the planner tests hand back the recorded body (`useRecordedIncome`).
+
+**Tests.** `planner_requests_test.dart` (the month range, the payload builders, apply bodies, money as
+strings, the recorded answers read), `planner_screens_test.dart` (list, statuses, month, note, 429),
+`planner_writes_test.dart` (every write against its recorded exchange, the apply refusals, viewer, offline,
+the 100-change limit). Sabotage proof: dropping `targetVersion` from the apply body fails three apply tests
+(restored). Goldens in `test/goldens/planner_golden_test.dart`, light and dark for the list, the scenario's
+changes, the month's card and lines, the change sheet (edit, add, retire) and the apply confirm (plain,
+add, stale); the list, changes and month also mirrored and at text 2.0.
+
+**The server upgrades first.** A phone build that shows Planner needs `/api/scenarios`; an older server
+answers it `404`, which the screen shows as its translated error.

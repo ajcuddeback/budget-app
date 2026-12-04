@@ -1,0 +1,141 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../support/fixture_server.dart';
+import '../plans_harness.dart';
+
+/// The answers `planner.generated.json` does not carry, written by hand (the exception the fixture
+/// server makes for the terms and planned-extras routes). What is recorded is used as recorded:
+/// the list, a scenario, the comparison, the real items, every apply, rename, duplicate, delete and
+/// the replacement and removal of a change. What is here is a write whose body the recording never
+/// sent (a removal of Rent, the debt plan's extra, an envelope) and the refusals the backend only
+/// gives for a state a test reaches (`422` on apply, `404` on the real item, `429`).
+///
+/// A route is `METHOD /path`; [bodies] keeps what was sent to each.
+final class Hand {
+  final Map<String, HistoryAnswer Function(Object? body, Uri uri)> _routes = {};
+  final Map<String, List<Object?>> bodies = {};
+
+  void on(String route, HistoryAnswer Function(Object? body, Uri uri) answer) {
+    _routes[route] = answer;
+  }
+
+  void answer(String route, int status, [Object? body]) =>
+      on(route, (_, _) => (status: status, body: body));
+
+  /// Every body sent to [route], in order.
+  List<Object?> sent(String route) => bodies[route] ?? const [];
+
+  HistoryAnswer? call(String method, Uri uri, Object? body) {
+    final key = '$method ${uri.path}';
+    final route = _routes[key];
+    if (route == null) return null;
+    bodies.putIfAbsent(key, () => []).add(body);
+    return route(body, uri);
+  }
+
+  void attach(FixtureServer server) => server.intercept = call;
+}
+
+/// A problem response as the API sends one.
+Map<String, Object?> problem(int status, String code, [Map<String, Object?> params = const {}]) => {
+  'type': 'https://budgetowl.app/errors/$code',
+  'title': code,
+  'status': status,
+  'code': code,
+  'correlationId': 'fixture-correlation',
+  if (params.isNotEmpty) 'params': params,
+};
+
+/// A change the server answers a write with.
+Map<String, Object?> changeBody(
+  String id,
+  String kind,
+  String type,
+  String? targetId,
+  String name,
+  Map<String, Object?> payload, {
+  String status = 'APPLIES',
+}) => {
+  'id': id,
+  'seq': 9,
+  'kind': kind,
+  'targetType': type,
+  'targetId': targetId,
+  'targetName': name,
+  'status': status,
+  'payload': payload,
+  'createdAt': '2026-08-20T12:00:00Z',
+};
+
+/// Answers `GET /api/income/{id}` with the body the backend recorded for it.
+///
+/// The fixture server reserves that path for a hand-written route (the check-in's, #87) and answers
+/// 404 unless one is set, even where a recording exists. The planner reads the real source to start
+/// an edit and to confirm an apply, so it hands the recorded body back; [version] lets a test move
+/// the source's version between two reads (a stale apply).
+void useRecordedIncome(FixtureServer server, {int Function()? version}) {
+  final decoded = jsonDecode(
+    File('test/fixtures/planner.generated.json').readAsStringSync(),
+  ) as Map<String, Object?>;
+  final exchange = (decoded['exchanges']! as List<Object?>).cast<Map<String, Object?>>().firstWhere(
+    (e) => e['method'] == 'GET' && (e['path']! as String).startsWith('/api/income/'),
+  );
+  server.incomeSource = (id) {
+    final body = exchange['body']! as Map<String, Object?>;
+    return (status: 200, body: version == null ? body : {...body, 'version': version()});
+  };
+}
+
+/// Opens More, then Planner.
+Future<Plans> openPlanner(
+  WidgetTester tester, {
+  String state = 'bill-and-extra-added',
+  String who = 'owner',
+  void Function(FixtureServer server)? prepare,
+}) => Plans.open(
+  tester,
+  file: 'planner',
+  state: state,
+  who: who,
+  prepare: (s) {
+    useRecordedIncome(s);
+    prepare?.call(s);
+  },
+  on: (p) async {
+    await p.tap('More');
+    await p.tap('Planner');
+  },
+);
+
+/// Opens More, Planner, then the scenario called Raise in October (and its Month segment).
+Future<Plans> openScenario(
+  WidgetTester tester, {
+  String state = 'bill-and-extra-added',
+  String who = 'owner',
+  bool month = false,
+  void Function(FixtureServer server)? prepare,
+}) async {
+  final p = await openPlanner(tester, state: state, who: who, prepare: prepare);
+  await p.tap('Raise in October');
+  if (month) await p.tap('Month');
+  return p;
+}
+
+/// A button by its accessible name, which says what it acts on: *Edit Salary*.
+Finder named(String label) => find.byWidgetPredicate(
+  (w) => w is Semantics && w.properties.label == label,
+  description: 'something named $label',
+);
+
+/// Whether the button whose accessible name is [label] is enabled.
+bool isEnabled(WidgetTester tester, String label) {
+  final button = find.ancestor(
+    of: named(label),
+    matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+  );
+  return (tester.widget(button.first) as ButtonStyleButton).onPressed != null;
+}
