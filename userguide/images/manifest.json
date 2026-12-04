@@ -3327,6 +3327,132 @@
     "source": "mobile/test/goldens/png/assets__light.png"
   },
   {
+    "name": "try-changes-in-the-planner--add-bill",
+    "file": "userguide/images/try-changes-in-the-planner--add-bill.png",
+    "guide": "try-changes-in-the-planner",
+    "caption": "The Add a bill window for a scenario, with Streaming, 15.99 and the 3rd of the month filled in.",
+    "capturedAt": "2026-12-04",
+    "commit": "ef5bfbe",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "try-changes-in-the-planner--add-button",
+    "file": "userguide/images/try-changes-in-the-planner--add-button.png",
+    "guide": "try-changes-in-the-planner",
+    "caption": "The Add a bill button in the Bills list.",
+    "capturedAt": "2026-12-04",
+    "commit": "ef5bfbe",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "try-changes-in-the-planner--added",
+    "file": "userguide/images/try-changes-in-the-planner--added.png",
+    "guide": "try-changes-in-the-planner",
+    "caption": "The scenario after saving: Streaming is in the Bills list marked Added, and in the Changes list.",
+    "capturedAt": "2026-12-04",
+    "commit": "ef5bfbe",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "try-changes-in-the-planner--applied",
+    "file": "userguide/images/try-changes-in-the-planner--applied.png",
+    "guide": "try-changes-in-the-planner",
+    "caption": "The message \"Applied. Rent is now $1,500.00 in your budget.\" on the scenario page.",
+    "capturedAt": "2026-12-04",
+    "commit": "ef5bfbe",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "try-changes-in-the-planner--apply-button",
+    "file": "userguide/images/try-changes-in-the-planner--apply-button.png",
+    "guide": "try-changes-in-the-planner",
+    "caption": "The Apply to my budget button beside the Rent change.",
+    "capturedAt": "2026-12-04",
+    "commit": "ef5bfbe",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "try-changes-in-the-planner--apply-confirm",
+    "file": "userguide/images/try-changes-in-the-planner--apply-confirm.png",
+    "guide": "try-changes-in-the-planner",
+    "caption": "The Apply to my budget window showing Rent as 1,450.00 now and 1,500.00 after.",
+    "capturedAt": "2026-12-04",
+    "commit": "ef5bfbe",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "try-changes-in-the-planner--comparison",
+    "file": "userguide/images/try-changes-in-the-planner--comparison.png",
+    "guide": "try-changes-in-the-planner",
+    "caption": "The New job in March scenario: Real and Scenario figures for September 2026 side by side, and the difference.",
+    "capturedAt": "2026-12-04",
+    "commit": "ef5bfbe",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "try-changes-in-the-planner--figures",
+    "file": "userguide/images/try-changes-in-the-planner--figures.png",
+    "guide": "try-changes-in-the-planner",
+    "caption": "The table of Income, Committed and What's left, with Real, Scenario and Difference columns.",
+    "capturedAt": "2026-12-04",
+    "commit": "ef5bfbe",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "try-changes-in-the-planner--list",
+    "file": "userguide/images/try-changes-in-the-planner--list.png",
+    "guide": "try-changes-in-the-planner",
+    "caption": "The Planner page: a list of two scenarios, Pay Tesla off early and New job in March, each with how many changes it has.",
+    "capturedAt": "2026-12-04",
+    "commit": "ef5bfbe",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "try-changes-in-the-planner--markers",
+    "file": "userguide/images/try-changes-in-the-planner--markers.png",
+    "guide": "try-changes-in-the-planner",
+    "caption": "The Bills list with an Added, a Changed, a Removed and a Needs a look marker.",
+    "capturedAt": "2026-12-04",
+    "commit": "ef5bfbe",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "try-changes-in-the-planner--month",
+    "file": "userguide/images/try-changes-in-the-planner--month.png",
+    "guide": "try-changes-in-the-planner",
+    "caption": "The Month box above the figures.",
+    "capturedAt": "2026-12-04",
+    "commit": "ef5bfbe",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "try-changes-in-the-planner--new",
+    "file": "userguide/images/try-changes-in-the-planner--new.png",
+    "guide": "try-changes-in-the-planner",
+    "caption": "The New scenario window with the name Raise in October typed in.",
+    "capturedAt": "2026-12-04",
+    "commit": "ef5bfbe",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "try-changes-in-the-planner--opened",
+    "file": "userguide/images/try-changes-in-the-planner--opened.png",
+    "guide": "try-changes-in-the-planner",
+    "caption": "The new scenario open for the first time: no changes yet, and Real and Scenario figures that are the same.",
+    "capturedAt": "2026-12-04",
+    "commit": "ef5bfbe",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "try-changes-in-the-planner--viewer",
+    "file": "userguide/images/try-changes-in-the-planner--viewer.png",
+    "guide": "try-changes-in-the-planner",
+    "caption": "A scenario opened by a Viewer: the note \"You can look, not change.\" and no buttons to change anything.",
+    "capturedAt": "2026-12-04",
+    "commit": "ef5bfbe",
+    "viewport": "1280x720"
+  },
+  {
     "name": "turn-on-live-metal-prices--off",
     "file": "userguide/images/turn-on-live-metal-prices--off.png",
     "guide": "turn-on-live-metal-prices",

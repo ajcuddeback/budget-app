@@ -36,6 +36,7 @@ account to seeing your first month's budget.
 | [Set up an envelope](features/set-up-an-envelope.md)                            | Set money aside for the spending that changes week to week                                                       |
 | [Log spend in an envelope](features/log-spend-in-an-envelope.md)                | Write down what you spent and see what's left, straight away                                                     |
 | [See what's left this month](features/see-whats-left-this-month.md)             | The one figure the Budget page is for, and why paying a bill doesn't change it                           |
+| [Try changes in the Planner](features/try-changes-in-the-planner.md) | Ask "what if?" with a scenario, compare one month with your real budget, and apply a single change when you're ready |
 | [Add your income](features/add-your-income.md)                                  | What arrives on a schedule, and how many times it arrives this month                                             |
 | [Add a bill](features/add-a-bill.md)                                            | Something that leaves on a date, the five kinds of schedule, and retiring one you've stopped paying              |
 | [Change a bill or debt from a date](features/change-a-bill-or-debt-from-a-date.md) | A rent rise, a new escrow figure or a refinance: earlier months keep the old amount, and you can take a change back |
