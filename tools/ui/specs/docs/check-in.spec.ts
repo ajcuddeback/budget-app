@@ -53,6 +53,17 @@ test('@doc the weekly check-in, start to finish', async ({ page, doc }) => {
     { focus: whatsNew },
   );
 
+  await whatsNew.getByRole('button', { name: 'Mark received' }).click();
+  const receive = page.getByRole('dialog');
+  const deposit = receive.getByLabel(/^Add to /);
+  await expect(deposit).toBeChecked();
+  await doc.capture(
+    'mark-received',
+    'The window opened by Mark received, with the amount that arrived and the Add to account box ticked.',
+    { highlight: deposit },
+  );
+  await receive.getByRole('button', { name: 'Cancel' }).click();
+
   const categorize = page.locator('#step-categorize');
   const blueBottle = page.locator('li', { hasText: 'SQ *BLUE BOTTLE' });
   await blueBottle.getByRole('combobox').selectOption({ label: 'Eating Out' });

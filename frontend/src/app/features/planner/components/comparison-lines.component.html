@@ -1,0 +1,87 @@
+<section class="stack-tight" [attr.aria-label]="heading()">
+  <div class="cluster lines-head">
+    <h3 class="lines-title">{{ heading() }}</h3>
+    @if (canWrite() && addLabel()) {
+      <button
+        type="button"
+        class="btn btn-secondary btn-small"
+        [disabled]="full()"
+        (click)="added.emit()"
+      >
+        {{ addLabel() }}
+      </button>
+    }
+  </div>
+
+  @if (rows().length === 0) {
+    <p class="muted">{{ 'planner.line.none' | t }}</p>
+  } @else {
+    <ul class="rows">
+      @for (row of rows(); track row.line.id) {
+        <li class="row line">
+          <div class="row-main">
+            <span class="row-title">
+              {{ row.line.name }}
+              @if (row.markKey; as key) {
+                <span class="tag" [class.tag-neutral]="row.line.mark === 'REMOVED'">{{
+                  key | t
+                }}</span>
+              }
+            </span>
+            <span class="row-sub">
+              {{ 'planner.line.real' | t }}
+              {{
+                row.line.real === null
+                  ? ('planner.line.noAmount' | t)
+                  : (row.line.real | money: currency())
+              }}
+              &middot;
+              {{ 'planner.line.scenario' | t }}
+              {{
+                row.line.scenario === null
+                  ? ('planner.line.noAmount' | t)
+                  : (row.line.scenario | money: currency())
+              }}
+            </span>
+          </div>
+          @if (canWrite()) {
+            <div class="row-actions">
+              @if (row.canEdit) {
+                <button
+                  type="button"
+                  class="btn btn-secondary btn-small"
+                  [disabled]="full() && row.line.mark === null"
+                  [attr.aria-label]="'planner.line.editNamed' | t: { name: row.line.name }"
+                  (click)="acted.emit({ action: 'edit', line: row.line })"
+                >
+                  {{ 'common.edit' | t }}
+                </button>
+              }
+              @if (row.canRemove) {
+                <button
+                  type="button"
+                  class="btn btn-secondary btn-small"
+                  [disabled]="full() && row.line.mark === null"
+                  [attr.aria-label]="'planner.line.removeNamed' | t: { name: row.line.name }"
+                  (click)="acted.emit({ action: 'remove', line: row.line })"
+                >
+                  {{ 'planner.line.remove' | t }}
+                </button>
+              }
+              @if (row.canUndo) {
+                <button
+                  type="button"
+                  class="btn btn-ghost btn-small"
+                  [attr.aria-label]="row.undoNamedKey | t: { name: row.line.name }"
+                  (click)="acted.emit({ action: 'undo', line: row.line })"
+                >
+                  {{ row.undoKey | t }}
+                </button>
+              }
+            </div>
+          }
+        </li>
+      }
+    </ul>
+  }
+</section>

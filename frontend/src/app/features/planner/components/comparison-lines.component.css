@@ -1,0 +1,19 @@
+/* Every value here is a design token (design/README.md). */
+
+.lines-head {
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.lines-title {
+  margin: 0;
+  font-size: 1em;
+}
+
+.line .row-sub {
+  font-variant-numeric: tabular-nums;
+}
+
+.line .tag {
+  margin-inline-start: var(--space-2);
+}

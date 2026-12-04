@@ -49,8 +49,8 @@ past months show what came in, not what you expected.
 
 7. Choose the **Account it lands in** if you want to.
 
-   Optional, and it only labels the income source. Nothing is added to the account's balance — a
-   plan isn't a payment.
+   Optional. The plan itself adds nothing to the account. Money is added when you mark a paycheck
+   **Received**, as [below](#mark-a-paycheck-received).
 
 8. Select **Save**.
 
@@ -78,13 +78,31 @@ is a reminder that the figure is the one you typed, not one Budget Owl worked ou
 
    ![The window titled Weekend work on its pay date, with 236.40 in Amount that arrived.](../images/add-your-income--received.png)
 
-3. Select **Received**.
+3. Look for **Add to** and the name of the account, such as **Add to Everyday Checking**.
+
+   It shows only when the income source has an account. It is ticked already.
+
+   ![The Salary window with Add to Everyday Checking ticked and circled.](../images/add-your-income--add-to-account.png)
+
+   Leave it ticked and the paycheck's money is added to that account. Untick it if you bring
+   that deposit in from a bank statement instead. Otherwise the money would be counted twice.
+
+4. Select **Received**.
 
 The row now shows both figures, and the month counts what arrived instead of the plan.
 
 ![A Weekend work paycheck tagged Received, showing Planned $220.00 and Received $236.40, with an Undo button.](../images/add-your-income--received-row.png)
 
-Got it wrong? Select **Undo** and the paycheck goes back to the plan.
+When the money was added to the account, the row says **In** and the account's name, such as **In
+Everyday Checking**.
+
+![The Salary paycheck tagged Received, with In Everyday Checking beside it and an Undo button.](../images/add-your-income--in-account.png)
+
+Got it wrong? Select **Undo**. The paycheck goes back to the plan, and the money it added is taken
+back out of the account.
+
+**Marked a paycheck received before this update?** It didn't add any money then. Select **Undo**,
+then mark it **Received** again. This time the money is added.
 
 ## Changing your mind
 
@@ -120,9 +138,18 @@ month has. Check the arrivals line under the name.
 It needs one. Give it a date the money really arrived on, and Budget Owl counts outwards from it.
 
 **My income arrived but nothing changed.**
-Mark the paycheck **Received** to count what arrived. Your account balance comes from your
-[transactions](record-a-transaction.md), not from income sources — Budget Owl keeps them apart on
-purpose.
+Mark the paycheck **Received** to count what arrived. If the income source has an account, leave
+**Add to** ticked and the money is added to it. Without an account on the source, nothing is added
+to a balance. Edit the source to choose one.
+
+**My account balance is too high after I imported my statement.**
+The deposit was counted twice: once when you marked the paycheck received, and once from the
+statement. Select **Undo** on the paycheck, then mark it **Received** again with **Add to**
+unticked.
+
+**An old paycheck didn't add money.**
+Paychecks marked received before this update didn't add any. Select **Undo**, then mark it
+**Received** again.
 
 **My hourly pay counts less than I usually earn.**
 The plan counts your **Fewest** hours until each paycheck arrives. Mark it **Received** with the
