@@ -3,6 +3,7 @@ package com.budgetowl.planner.service;
 import com.budgetowl.common.ErrorCode;
 import com.budgetowl.common.InvalidRequestException;
 import com.budgetowl.common.schedule.web.ScheduleRequest;
+import com.budgetowl.config.CoreConfig;
 import com.budgetowl.planner.domain.ChangeKind;
 import com.budgetowl.planner.domain.TargetType;
 import jakarta.validation.Valid;
@@ -16,12 +17,14 @@ import java.time.YearMonth;
 import java.util.Map;
 import java.util.Optional;
 import tools.jackson.core.JacksonException;
+import tools.jackson.core.JsonParser;
+import tools.jackson.core.JsonToken;
+import tools.jackson.databind.DeserializationContext;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.MapperFeature;
-import tools.jackson.databind.cfg.CoercionAction;
-import tools.jackson.databind.cfg.CoercionInputShape;
+import tools.jackson.databind.ValueDeserializer;
 import tools.jackson.databind.json.JsonMapper;
-import tools.jackson.databind.type.LogicalType;
+import tools.jackson.databind.module.SimpleModule;
 
 /**
  * What a scenario change carries, as the planner's own closed request records (ADR-0061).
@@ -43,25 +46,53 @@ final class ChangePayloads {
 
     private static final int NAME_MAX = 60;
 
-    private static final JsonMapper MAPPER =
-            JsonMapper.builder()
-                    .enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
-                    .enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS)
-                    .disable(MapperFeature.ALLOW_COERCION_OF_SCALARS)
-                    // An amount is a JSON string. Jackson would otherwise read the number 12.5
-                    // into a String field as "12.5": refused, so a number is never an amount here
-                    // (ADR-0006), whatever the field.
-                    .withCoercionConfig(
-                            LogicalType.Textual,
-                            config ->
-                                    config.setCoercion(
-                                                    CoercionInputShape.Integer, CoercionAction.Fail)
-                                            .setCoercion(
-                                                    CoercionInputShape.Float, CoercionAction.Fail)
-                                            .setCoercion(
-                                                    CoercionInputShape.Boolean,
-                                                    CoercionAction.Fail))
-                    .build();
+    private static final JsonMapper MAPPER = mapper();
+
+    private static JsonMapper mapper() {
+        JsonMapper.Builder builder =
+                JsonMapper.builder()
+                        .enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+                        .enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS)
+                        .disable(MapperFeature.ALLOW_COERCION_OF_SCALARS);
+        // The application's own rules, not a copy: a number never becomes text and an integer
+        // never becomes an enum's ordinal.
+        CoreConfig.refuseCoercion(builder);
+        // A date is an ISO string. Jackson's java.time readers also take [2027,1,1] and an epoch
+        // number without asking the coercion rules, and neither is what a client means to send.
+        builder.addModule(isoStringsOnly());
+        return builder.build();
+    }
+
+    private static SimpleModule isoStringsOnly() {
+        SimpleModule module = new SimpleModule("planner-iso-dates");
+        module.addDeserializer(
+                LocalDate.class,
+                new ValueDeserializer<LocalDate>() {
+                    @Override
+                    public LocalDate deserialize(
+                            JsonParser parser, DeserializationContext context) {
+                        return LocalDate.parse(isoText(parser, context, LocalDate.class));
+                    }
+                });
+        module.addDeserializer(
+                YearMonth.class,
+                new ValueDeserializer<YearMonth>() {
+                    @Override
+                    public YearMonth deserialize(
+                            JsonParser parser, DeserializationContext context) {
+                        return YearMonth.parse(isoText(parser, context, YearMonth.class));
+                    }
+                });
+        return module;
+    }
+
+    private static String isoText(
+            JsonParser parser, DeserializationContext context, Class<?> target) {
+        if (parser.currentToken() != JsonToken.VALUE_STRING) {
+            return context.reportInputMismatch(target, "a date is an ISO string");
+        }
+        return parser.getString();
+    }
 
     private ChangePayloads() {}
 

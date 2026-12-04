@@ -140,4 +140,37 @@ class ChangePayloadsTest {
 
         assertThat(payload.toString()).doesNotContain("123");
     }
+
+    @Test
+    void an_enum_given_as_an_ordinal_is_refused() {
+        // Not through a change's own fields (they are strings), but through a schedule's.
+        assertThatThrownBy(
+                        () ->
+                                ChangePayloads.parseForWrite(
+                                        TargetType.BILL,
+                                        ChangeKind.EDIT,
+                                        "{\"schedule\":{\"kind\":0,\"dayOfMonth\":3}}",
+                                        VALIDATOR))
+                .isInstanceOf(InvalidRequestException.class);
+    }
+
+    @Test
+    void a_date_given_as_an_array_is_refused() {
+        assertThatThrownBy(
+                        () ->
+                                ChangePayloads.parseForWrite(
+                                        TargetType.INCOME,
+                                        ChangeKind.REMOVE,
+                                        "{\"endDate\":[2027,1,1]}",
+                                        VALIDATOR))
+                .isInstanceOf(InvalidRequestException.class);
+        assertThatThrownBy(
+                        () ->
+                                ChangePayloads.parseForWrite(
+                                        TargetType.INCOME,
+                                        ChangeKind.REMOVE,
+                                        "{\"endDate\":1798761600}",
+                                        VALIDATOR))
+                .isInstanceOf(InvalidRequestException.class);
+    }
 }
