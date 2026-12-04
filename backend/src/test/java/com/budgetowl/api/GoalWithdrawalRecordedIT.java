@@ -321,8 +321,10 @@ class GoalWithdrawalRecordedIT extends ImportApiTestBase {
         assertThat(matched.status()).isEqualTo(409);
         assertThat(matched.body()).contains("goal-contribution-transaction-linked");
 
+        assertThat(transactions()).isEqualTo(2);
         assertThat(contributions()).isEqualTo(2);
         assertThat(balanceOf(household.owner(), checking)).isEqualTo("200.0000");
+        assertThat(balanceOf(household.owner(), savings)).isEqualTo("0.0000");
         jdbc.update("UPDATE transactions SET external_id = NULL");
         assertThat(household.owner().delete(path).status()).isEqualTo(204);
         assertThat(balanceOf(household.owner(), checking)).isEqualTo("100.0000");
@@ -408,6 +410,54 @@ class GoalWithdrawalRecordedIT extends ImportApiTestBase {
         assertThat(refused.status()).as(refused.body()).isEqualTo(404);
         assertThat(contributions()).isZero();
         assertThat(transactions()).as("only theirs, if any").isZero();
+    }
+
+    @Test
+    void another_households_contribution_cannot_be_removed_and_a_viewer_is_refused() {
+        Household household = seedHousehold();
+        jdbc.execute("DROP INDEX IF EXISTS uq_households_singleton");
+        UUID theirHousehold = UUID.randomUUID();
+        UUID theirGoal = UUID.randomUUID();
+        UUID theirContribution = UUID.randomUUID();
+        UUID theirOwner = UUID.randomUUID();
+        // The household and its owner in one transaction: a household may not exist without one.
+        new TransactionTemplate(transactionManager)
+                .executeWithoutResult(
+                        status -> {
+                            jdbc.update(
+                                    "INSERT INTO users (id, email, display_name)"
+                                            + " VALUES (?, ?, 'Grace')",
+                                    theirOwner,
+                                    "grace-elsewhere@example.com");
+                            jdbc.update(
+                                    "INSERT INTO households (id, name, base_currency)"
+                                            + " VALUES (?, 'Hopper', 'GBP')",
+                                    theirHousehold);
+                            jdbc.update(
+                                    "INSERT INTO household_members (id, household_id, user_id, role)"
+                                            + " VALUES (?, ?, ?, 'OWNER')",
+                                    UUID.randomUUID(),
+                                    theirHousehold,
+                                    theirOwner);
+                            jdbc.update(
+                                    "INSERT INTO goals (id, household_id, name, currency,"
+                                            + " target_amount) VALUES (?, ?, 'Theirs', 'GBP', 10)",
+                                    theirGoal,
+                                    theirHousehold);
+                            jdbc.update(
+                                    "INSERT INTO goal_contributions (id, household_id, goal_id,"
+                                            + " contributed_on, period, amount) VALUES (?, ?, ?,"
+                                            + " current_date, date_trunc('month', current_date), 5)",
+                                    theirContribution,
+                                    theirHousehold,
+                                    theirGoal);
+                        });
+        String path = "/api/goals/" + theirGoal + "/contributions/" + theirContribution;
+
+        assertThat(household.owner().delete(path).status()).isEqualTo(404);
+        assertThat(household.viewer().delete(path).status()).isEqualTo(403);
+
+        assertThat(contributions()).isEqualTo(1);
     }
 
     // --------------------------------------------------------------------------------- linking

@@ -110,6 +110,7 @@ public class TransactionService {
     private final BillOccurrenceRepository billOccurrences;
     private final CardItemPaymentRepository cardItems;
     private final GoalContributionRepository goalContributions;
+    private final SettledTransactionGuard settledGuard;
 
     public TransactionService(
             TransactionRepository transactions,
@@ -122,7 +123,8 @@ public class TransactionService {
             EntryPlacement placement,
             BillOccurrenceRepository billOccurrences,
             CardItemPaymentRepository cardItems,
-            GoalContributionRepository goalContributions) {
+            GoalContributionRepository goalContributions,
+            SettledTransactionGuard settledGuard) {
         this.transactions = transactions;
         this.accounts = accounts;
         this.categories = categories;
@@ -134,6 +136,7 @@ public class TransactionService {
         this.billOccurrences = billOccurrences;
         this.cardItems = cardItems;
         this.goalContributions = goalContributions;
+        this.settledGuard = settledGuard;
     }
 
     /** The ledger, newest first, narrowed by whichever filters were supplied. */
@@ -690,13 +693,7 @@ public class TransactionService {
     public void deleteRecordedUnlessSettled(
             UUID householdId, UUID transactionId, ErrorCode refusal) {
         Transaction transaction = require(transactionId, householdId);
-        if (transaction.status() == TransactionStatus.RECONCILED
-                || transaction.externalId().isPresent()) {
-            throw new ConflictException(
-                    refusal,
-                    "this transaction is reconciled or matched to a statement; delete it from the"
-                            + " ledger yourself");
-        }
+        settledGuard.lockAndRequireNotSettled(transaction, refusal);
         deleteRecorded(householdId, transactionId);
     }
 

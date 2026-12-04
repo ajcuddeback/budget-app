@@ -35,11 +35,11 @@ import com.budgetowl.household.domain.HouseholdMember;
 import com.budgetowl.household.service.MembershipService;
 import com.budgetowl.income.persistence.IncomeReceiptRepository;
 import com.budgetowl.transaction.domain.Transaction;
-import com.budgetowl.transaction.domain.TransactionStatus;
 import com.budgetowl.transaction.persistence.TransactionAccount;
 import com.budgetowl.transaction.persistence.TransactionRepository;
 import com.budgetowl.transaction.service.PlannedDeposit;
 import com.budgetowl.transaction.service.RecordedTransactionGuard;
+import com.budgetowl.transaction.service.SettledTransactionGuard;
 import com.budgetowl.transaction.service.TransactionService;
 import com.budgetowl.transfer.service.NewTransfer;
 import com.budgetowl.transfer.service.TransferService;
@@ -128,6 +128,7 @@ public class GoalService {
     private final RecordedTransactionGuard recordedElsewhere;
     private final TransactionService ledger;
     private final TransferService transfers;
+    private final SettledTransactionGuard settledGuard;
     private final Clock clock;
 
     public GoalService(
@@ -141,6 +142,7 @@ public class GoalService {
             RecordedTransactionGuard recordedElsewhere,
             TransactionService ledger,
             TransferService transfers,
+            SettledTransactionGuard settledGuard,
             Clock clock) {
         this.memberships = memberships;
         this.goals = goals;
@@ -152,6 +154,7 @@ public class GoalService {
         this.recordedElsewhere = recordedElsewhere;
         this.ledger = ledger;
         this.transfers = transfers;
+        this.settledGuard = settledGuard;
         this.clock = clock;
     }
 
@@ -870,17 +873,11 @@ public class GoalService {
                         : null;
         UUID recordedTransfer = recorded == null ? null : recorded.transferGroupId().orElse(null);
         if (recordedTransfer != null) {
-            // Consistent with deleteRecordedUnlessSettled: a leg the bank has had its say in
-            // (reconciled, or matched to a statement line) is not the goal's to delete.
-            for (Transaction leg :
-                    transactions.findTransferLegs(household.id(), recordedTransfer)) {
-                if (leg.status() == TransactionStatus.RECONCILED || leg.externalId().isPresent()) {
-                    throw new ConflictException(
-                            ErrorCode.GOAL_CONTRIBUTION_TRANSACTION_LINKED,
-                            "this transfer is reconciled or matched to a statement; delete it"
-                                    + " from the ledger yourself");
-                }
-            }
+            // Same rule, same lock-and-re-read, as deleteRecordedUnlessSettled: the legs loaded
+            // while locking accounts may predate a reconcile or bank match that has committed.
+            settledGuard.lockAndRequireNotSettled(
+                    transactions.findTransferLegs(household.id(), recordedTransfer),
+                    ErrorCode.GOAL_CONTRIBUTION_TRANSACTION_LINKED);
         }
         contributions.delete(contribution);
         if (recordedTransfer != null) {
