@@ -86,7 +86,16 @@ fun RepositoryHandler.mirrorFirst() {
         // Plugin marker artifacts (<plugin id>.gradle.plugin) are generated per host: the portal's
         // bytes differ from Central's, and verification-metadata.xml holds the portal's. Leave
         // markers to the portal; everything they point at (the real jars) comes from the mirror.
-        content { excludeModuleByRegex(".*", ".*[.]gradle[.]plugin") }
+        content {
+            excludeModuleByRegex(".*", ".*[.]gradle[.]plugin")
+            // Google's own artifacts come from Google's repository, never the mirror: some (such as
+            // com.android.tools.build:transform-api) exist on both with different bytes, and
+            // verification-metadata.xml holds Google's. Google's repository doesn't rate-limit CI.
+            excludeGroupByRegex("com[.]android([.].*)?")
+            excludeGroupByRegex("androidx([.].*)?")
+            excludeGroupByRegex("com[.]google[.]android([.].*)?")
+            excludeGroupByRegex("com[.]google[.]firebase([.].*)?")
+        }
     }
     remove(mirror)
     addFirst(mirror)
