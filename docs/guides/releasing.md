@@ -24,7 +24,7 @@ everyone in the household, a viewer included. So:
 - **Upgrading** is for the person running the server: only what they must do, or what they will
   see change, in a line each.
 
-`tools/changelog-check.sh` enforces this for **Unreleased** and every release from 0.6.0 on, and
+`tools/changelog-check.sh` enforces this for **Unreleased** and every release, and
 `tools/verify.sh` runs it.
 
 To release (the owner decides when). **Agents never tag, push a tag, or create or publish a

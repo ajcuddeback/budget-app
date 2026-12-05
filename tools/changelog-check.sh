@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Release notes people will actually read. Checks CHANGELOG.md's Unreleased section and every
-# release from 0.6.0 on (older sections are left as they were written):
+# release:
 #   - each line is one bullet of at most 200 characters, with no wrapped continuation lines;
 #   - at most 12 bullets under What's new, and 6 under Fixed;
 #   - What's new and Fixed are shown in the app to everyone in the household, so they carry no
@@ -17,7 +17,7 @@ check() {
 import re, sys
 
 MAX_LEN, MAX_NEW, MAX_FIXED = 200, 12, 6
-FIRST_CHECKED = (0, 6, 0)
+FIRST_CHECKED = (0, 0, 0)
 TECHNICAL = [
     (re.compile(r"`"), "code formatting (backticks)"),
     (re.compile(r"/api/"), "an API route"),
@@ -88,10 +88,19 @@ if [ "${1:-}" = "--selfcheck" ]; then
 
 ### What'"'"'s new
 
-- An old release may say `GET /api/anything` and run on for as long as it likes, because it is left as it was written.
+- **Debt types.** Pick a type for each debt, such as credit card or mortgage. (#37)
+
+### Upgrading
+
+- Upgrade the server before the phone, then set BUDGETOWL_EXAMPLE in .env.
 '
   printf '%s' "$good" > "$tmp/good.md"
   check "$tmp/good.md" || { echo "selfcheck: a plain changelog was refused" >&2; exit 1; }
+  printf '## [0.5.0] - 2026-01-01\n\n### What'"'"'s new\n\n- An old release says `GET /api/anything`.\n' > "$tmp/old.md"
+  if check "$tmp/old.md" 2>/dev/null; then
+    echo "selfcheck: an old release was exempt from the check" >&2
+    exit 1
+  fi
   long=$(printf 'x%.0s' $(seq 1 210))
   for bad in \
     "- $long" \
