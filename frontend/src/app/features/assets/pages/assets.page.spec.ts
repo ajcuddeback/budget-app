@@ -91,6 +91,7 @@ describe('AssetsPage', () => {
       role?: HouseholdRole;
       live?: boolean;
       history?: unknown;
+      open?: readonly string[];
     } = {},
   ): Promise<ComponentFixture<AssetsPage>> {
     for (const fn of [...Object.values(assetsService), debtsService.list, historyService.history]) {
@@ -119,6 +120,10 @@ describe('AssetsPage', () => {
       }),
     );
 
+    localStorage.clear();
+    for (const metal of options.open ?? []) {
+      localStorage.setItem('budget-owl.assets.metal-open.' + metal, '1');
+    }
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [
@@ -173,20 +178,139 @@ describe('AssetsPage', () => {
       value: '700.0000',
     };
     const moreGold: Asset = { ...COINS, id: 'ast-0004', name: 'Krugerrand', value: '100.0000' };
-    const fixture = await render({ assets: [silver, COINS, HOME, moreGold] });
+    const fixture = await render({ assets: [silver, COINS, HOME, moreGold], open: ['GOLD'] });
 
     const headings = Array.from(root(fixture).querySelectorAll('.metal-heading')).map((heading) =>
-      Array.from(heading.querySelectorAll('span')).map((part) => part.textContent?.trim()),
+      Array.from(heading.querySelectorAll('span:not([aria-hidden])')).map((part) =>
+        part.textContent?.replace(/\s+/g, ' ').trim(),
+      ),
     );
     expect(headings).toEqual([
-      ['Gold', '$4,392.17'],
-      ['Silver', '$700.00'],
+      ['Gold', '2 holdings', '$4,392.17'],
+      ['Silver', '1 holding', '$700.00'],
     ]);
     expect(text(fixture)).not.toContain('Platinum');
   });
 
+  describe('folding a metal', () => {
+    const SILVER: Asset = {
+      ...COINS,
+      id: 'ast-0003',
+      name: 'Bars',
+      metal: 'SILVER',
+      value: '700.0000',
+    };
+    const toggle = (fixture: ComponentFixture<AssetsPage>, name: string): HTMLButtonElement =>
+      Array.from(root(fixture).querySelectorAll<HTMLButtonElement>('.metal-toggle')).find((b) =>
+        b.textContent?.includes(name),
+      )!;
+
+    it('starts folded: one row per metal with its count and total, no holdings', async () => {
+      const fixture = await render({ assets: [COINS, SILVER] });
+
+      const gold = toggle(fixture, 'Gold');
+      expect(gold.getAttribute('aria-expanded')).toBe('false');
+      expect(gold.textContent).toContain('1 holding');
+      expect(gold.textContent).toContain('$4,292.17');
+      expect(text(fixture)).not.toContain('Sovereigns');
+      expect(text(fixture)).not.toContain('Bars');
+    });
+
+    it('opens and closes one metal at a time, and remembers it', async () => {
+      const fixture = await render({ assets: [COINS, SILVER] });
+
+      toggle(fixture, 'Gold').click();
+      await settle(fixture);
+      expect(toggle(fixture, 'Gold').getAttribute('aria-expanded')).toBe('true');
+      expect(toggle(fixture, 'Silver').getAttribute('aria-expanded')).toBe('false');
+      expect(text(fixture)).toContain('Sovereigns');
+      expect(text(fixture)).not.toContain('Bars');
+      expect(localStorage.getItem('budget-owl.assets.metal-open.GOLD')).toBe('1');
+
+      toggle(fixture, 'Gold').click();
+      await settle(fixture);
+      expect(text(fixture)).not.toContain('Sovereigns');
+      expect(localStorage.getItem('budget-owl.assets.metal-open.GOLD')).toBe('0');
+    });
+
+    it('is a real button, so Enter and Space work', async () => {
+      const fixture = await render({ assets: [COINS] });
+
+      expect(toggle(fixture, 'Gold').tagName).toBe('BUTTON');
+      expect(toggle(fixture, 'Gold').type).toBe('button');
+    });
+
+    it('opens the metals this device left open', async () => {
+      const fixture = await render({ assets: [COINS, SILVER], open: ['SILVER'] });
+
+      expect(toggle(fixture, 'Silver').getAttribute('aria-expanded')).toBe('true');
+      expect(toggle(fixture, 'Gold').getAttribute('aria-expanded')).toBe('false');
+      expect(text(fixture)).toContain('Bars');
+    });
+
+    it('works when storage throws, on read and on write', async () => {
+      const get = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+        throw new Error('blocked');
+      });
+      const set = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+        throw new Error('blocked');
+      });
+      try {
+        const fixture = await render({ assets: [COINS] });
+        expect(toggle(fixture, 'Gold').getAttribute('aria-expanded')).toBe('false');
+
+        toggle(fixture, 'Gold').click();
+        await settle(fixture);
+        expect(toggle(fixture, 'Gold').getAttribute('aria-expanded')).toBe('true');
+        expect(text(fixture)).toContain('Sovereigns');
+      } finally {
+        get.mockRestore();
+        set.mockRestore();
+      }
+    });
+
+    it('gives each metal its own colour on the row and on the chart line', async () => {
+      const history = {
+        resolution: 'daily',
+        livePrices: true,
+        currency: 'USD',
+        series: ['GOLD', 'SILVER'].map((metal) => ({
+          metal,
+          points: [
+            { at: '2026-11-03T20:00:00Z', value: '100.00' },
+            { at: '2026-12-03T20:00:00Z', value: '110.00' },
+          ],
+        })),
+      };
+      const fixture = await render({ assets: [COINS, SILVER], history });
+
+      const swatches = Array.from(root(fixture).querySelectorAll<HTMLElement>('.metal-swatch')).map(
+        (swatch) => swatch.style.backgroundColor,
+      );
+      expect(swatches).toEqual(['var(--color-metal-gold)', 'var(--color-metal-silver)']);
+      const lines = Array.from(
+        root(fixture).querySelectorAll<SVGElement>('polyline.chart-line'),
+      ).map((line) => line.style.stroke);
+      expect(lines).toEqual(['var(--color-metal-gold)', 'var(--color-metal-silver)']);
+      const heads = Array.from(root(fixture).querySelectorAll<HTMLElement>('.panel-swatch')).map(
+        (swatch) => swatch.style.backgroundColor,
+      );
+      expect(heads).toEqual(['var(--color-metal-gold)', 'var(--color-metal-silver)']);
+    });
+
+    it('keeps Add an asset for a writer and shows a viewer none', async () => {
+      const owner = await render({ assets: [COINS], open: ['GOLD'] });
+      expect(text(owner)).toContain('Add an asset');
+      expect(text(owner)).toContain('Edit');
+
+      const viewer = await render({ assets: [COINS], open: ['GOLD'], role: 'VIEWER' });
+      expect(text(viewer)).not.toContain('Add an asset');
+      expect(text(viewer)).not.toContain('Delete');
+    });
+  });
+
   it('says when a spot price was taken, and what the holding is', async () => {
-    const fixture = await render({ assets: [COINS] });
+    const fixture = await render({ assets: [COINS], open: ['GOLD'] });
 
     expect(text(fixture)).toContain('Spot $2,341.10/oz, 2 hours ago');
     expect(text(fixture)).toContain('62.2 g, purity 0.9167');
@@ -194,7 +318,10 @@ describe('AssetsPage', () => {
   });
 
   it('says a live holding with no price has no value, rather than showing zero', async () => {
-    const fixture = await render({ assets: [{ ...COINS, value: null, price: null }] });
+    const fixture = await render({
+      assets: [{ ...COINS, value: null, price: null }],
+      open: ['GOLD'],
+    });
 
     expect(text(fixture)).toContain('No value yet');
     expect(text(fixture)).not.toContain('$0.00');
@@ -212,7 +339,7 @@ describe('AssetsPage', () => {
     expect(text(fixture)).toContain('$410,000.00');
     // The range switch is a reading control, not a write: every other button is.
     const writes = [...root(fixture).querySelectorAll('button')].filter(
-      (button) => !button.closest('.ranges'),
+      (button) => !button.closest('.ranges') && !button.classList.contains('metal-toggle'),
     );
     expect(writes).toHaveLength(0);
   });
@@ -245,6 +372,18 @@ describe('AssetsPage', () => {
       expect(historyService.history).toHaveBeenLastCalledWith('1y');
     });
 
+    it('puts the chart before the metal holdings', async () => {
+      const fixture = await render({ assets: [HOME, COINS], history: HISTORY });
+
+      const chart = root(fixture).querySelector('app-metal-history');
+      const toggle = root(fixture).querySelector('.metal-toggle');
+      expect(chart).not.toBeNull();
+      expect(toggle).not.toBeNull();
+      expect(
+        chart!.compareDocumentPosition(toggle!) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    });
+
     it('asks nothing and shows nothing when no metal is held', async () => {
       const fixture = await render({ assets: [HOME] });
 
@@ -260,7 +399,7 @@ describe('AssetsPage', () => {
     });
 
     it('links each metal holding to its Bought and Sold entries, for a viewer too', async () => {
-      const fixture = await render({ assets: [HOME, COINS], role: 'VIEWER' });
+      const fixture = await render({ assets: [HOME, COINS], role: 'VIEWER', open: ['GOLD'] });
 
       const links = [...root(fixture).querySelectorAll('a')].filter((a) =>
         a.textContent?.includes('Bought and sold'),

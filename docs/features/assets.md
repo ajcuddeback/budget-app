@@ -347,6 +347,22 @@ may rely on these routes only once the server has them. `deploy/upgrade.sh` back
   week of readings is a line and not a column per day. Existing charts are unchanged.
 - The older edit dialog is untouched. Entries are never edited, only deleted and re-entered.
 
+### As built (web, #100)
+
+- **Metals over time comes first.** On `/assets` the card now sits directly above the Precious metals
+  card, not at the foot of the page. Still shown only when a metal is held, and still hidden on a 404.
+- **Each metal folds.** The per-metal subheading is a disclosure button (`aria-expanded`, a real
+  `<button>`, so Enter and Space work): swatch, metal name, holding count and the metal's total (the same
+  total as before). Folded by default. Rows inside, Add an asset, Edit, Delete and Bought and sold are
+  unchanged, and a `VIEWER` still sees no write control.
+- **Remembered per metal** in `localStorage` (`budget-owl.assets.metal-open.<METAL>`, `1` or `0`). Every
+  read and write is in try/catch: with storage blocked the page works and everything starts folded.
+- **Metal colours.** `METAL_COLOR` (`asset-text.ts`) maps each metal to `var(--color-metal-*)`. The chart
+  line, the chart header swatch and the row swatch all use it. `ChartSeries` gained an optional `color`
+  (a CSS value); absent, every other chart is unchanged. Colour is never the only cue: the name is on
+  every row, chart header and legend, and the dash and weight roles stay.
+- New strings: `assets.metals.holdings` ("{count} holdings") and `assets.metals.holdingOne` ("1 holding").
+
 ### As built (phone, #80)
 
 - **Metals over time** card on the Assets screen (`MetalHistoryCard`, `metalHistoryProvider`), after the

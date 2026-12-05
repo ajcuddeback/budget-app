@@ -393,6 +393,11 @@ export type MockOptions = {
    */
   metalHistory?: MetalHistoryMode;
   /**
+   * `GET /api/assets` with a long metals list (#100): twelve more gold holdings, eight more
+   * silver, and one each of platinum and palladium, on top of the demo's own.
+   */
+  manyMetals?: boolean;
+  /**
    * `GET /api/debt-plan/history` and a debt's kept balances (#73): `demo` (default) has a line, a
    * plan change and a paid-off debt; `empty` has no history yet; `unsupported` answers 404, as a
    * server a release behind does (the chart is then what it always was).
@@ -2554,13 +2559,30 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       const debtId = url.searchParams.get('debtId');
       if (debtId === null) {
         const list = ASSET_API['GET /api/assets'];
+        const base = list.content.map((asset) =>
+          metalEntries.has(asset.id)
+            ? { ...asset, quantity: metalEntries.quantityOf(asset.id) }
+            : asset,
+        );
+        const gold = list.content.find((asset) => asset.id === 'ast-0002')!;
+        const silver = list.content.find((asset) => asset.id === 'ast-0003')!;
+        const more = (metal: 'GOLD' | 'SILVER' | 'PLATINUM' | 'PALLADIUM', n: number) => {
+          const from = metal === 'SILVER' ? silver : gold;
+          return Array.from({ length: n }, (_, i) => ({
+            ...from,
+            id: `ast-9${metal.slice(0, 1)}${String(i).padStart(2, '0')}`,
+            name: `${metal.charAt(0)}${metal.slice(1).toLowerCase()} lot ${i + 1}`,
+            metal,
+            value: metal === 'SILVER' ? `${120 + i * 7}.5000` : `${900 + i * 130}.2500`,
+          }));
+        };
+        const extra = options.manyMetals
+          ? [...more('GOLD', 12), ...more('SILVER', 8), ...more('PLATINUM', 1), ...more('PALLADIUM', 1)]
+          : [];
         return json(route, 200, {
           ...list,
-          content: list.content.map((asset) =>
-            metalEntries.has(asset.id)
-              ? { ...asset, quantity: metalEntries.quantityOf(asset.id) }
-              : asset,
-          ),
+          content: [...base, ...extra],
+          totalElements: list.content.length + extra.length,
         });
       }
       const secured = (ASSET_API as Record<string, unknown>)[`GET /api/assets?debtId=${debtId}`];
@@ -2684,4 +2706,13 @@ export function assertLocalTarget(rawUrl: string): void {
         `instance serving fixture data (tools/ui/fixtures/demo-data.ts). See ADR-0013.`,
     );
   }
+}
+
+/** Unfold every metal on `/assets` (#100): the folds are remembered per device, folded by default. */
+export async function openAllMetals(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    for (const metal of ['GOLD', 'SILVER', 'PLATINUM', 'PALLADIUM']) {
+      localStorage.setItem(`budget-owl.assets.metal-open.${metal}`, '1');
+    }
+  });
 }

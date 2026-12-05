@@ -6,7 +6,7 @@ import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
 import { ChartSeries, LineChartComponent } from '../../../shared/components/line-chart.component';
 import { Metal } from '../data/asset.models';
-import { METAL_KEY } from '../data/asset-text';
+import { METAL_COLOR, METAL_KEY } from '../data/asset-text';
 import {
   METAL_RANGES,
   MetalHistory,
@@ -36,9 +36,9 @@ const RESOLUTION_KEY: Readonly<Record<MetalResolution, MessageKey>> = {
  * One line per metal, told apart by weight and dash as well as colour, so four lines stay apart
  * in greyscale (the chart's `role` and `tone`).
  */
-const LINE: Readonly<Record<Metal, { role: ChartSeries['role']; tone?: 'accent' | 'accent-2' }>> = {
+const LINE: Readonly<Record<Metal, { role: ChartSeries['role'] }>> = {
   GOLD: { role: 'selected' },
-  SILVER: { role: 'selected', tone: 'accent-2' },
+  SILVER: { role: 'selected' },
   PLATINUM: { role: 'compared' },
   PALLADIUM: { role: 'baseline' },
 };
@@ -72,6 +72,14 @@ const LINE: Readonly<Record<Metal, { role: ChartSeries['role']; tone?: 'accent' 
       align-items: baseline;
       gap: var(--space-1) var(--space-3);
       margin-block-end: var(--space-2);
+    }
+
+    .panel-swatch {
+      flex: none;
+      align-self: center;
+      inline-size: 0.875rem;
+      block-size: 0.875rem;
+      border-radius: var(--radius-sm);
     }
 
     .panel-name {
@@ -131,6 +139,7 @@ export class MetalHistoryComponent {
   protected readonly ranges = METAL_RANGES;
   protected readonly rangeKey = RANGE_KEY;
   protected readonly metalKey = METAL_KEY;
+  protected readonly metalColor = METAL_COLOR;
 
   protected readonly resolutionKey = computed(() => {
     const history = this.history();
@@ -156,6 +165,7 @@ export class MetalHistoryComponent {
           id: line.metal,
           name: this.i18n.t(METAL_KEY[line.metal]),
           ...LINE[line.metal],
+          color: METAL_COLOR[line.metal],
           said: this.i18n.t('assets.history.said', {
             metal: this.i18n.t(METAL_KEY[line.metal]),
             from: this.i18n.formatMoney(first.value, history.currency),
@@ -178,7 +188,13 @@ export class MetalHistoryComponent {
   protected readonly panels = computed(() =>
     this.lines().map((line) => {
       const row = this.figures().rows.find((candidate) => candidate.metal === line.id);
-      return { line, series: [line], now: row?.now ?? null, change: row?.change ?? null };
+      return {
+        line,
+        metal: line.id as Metal,
+        series: [line],
+        now: row?.now ?? null,
+        change: row?.change ?? null,
+      };
     }),
   );
 

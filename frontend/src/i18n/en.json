@@ -2097,6 +2097,8 @@
   "assets.delete.message": "{name} and every value you recorded for it will be deleted. A loan it secured stays.",
   "assets.delete.confirm": "Delete",
   "assets.history.heading": "Metals over time",
+  "assets.metals.holdings": "{count} holdings",
+  "assets.metals.holdingOne": "1 holding",
   "assets.history.range.label": "Time range",
   "assets.history.range.1w": "1 week",
   "assets.history.range.1m": "1 month",

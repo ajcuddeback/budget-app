@@ -21,6 +21,7 @@ import {
   AssetFormValue,
   Formatters,
   KIND_KEY,
+  METAL_COLOR,
   METAL_KEY,
   Said,
   buildCreateAsset,
@@ -32,6 +33,23 @@ import {
 import { AssetsService } from '../data/assets.service';
 import { MetalRange } from '../data/metal-history.models';
 import { MetalHistoryService } from '../data/metal-history.service';
+
+const METAL_OPEN_PREFIX = 'budget-owl.assets.metal-open.';
+
+/** The metals this device left unfolded. Any failure to read reads as all folded. */
+function readOpenMetals(): ReadonlySet<Metal> {
+  const open = new Set<Metal>();
+  for (const metal of METALS) {
+    try {
+      if (localStorage.getItem(METAL_OPEN_PREFIX + metal) === '1') {
+        open.add(metal);
+      }
+    } catch {
+      return new Set();
+    }
+  }
+  return open;
+}
 
 /** One asset on the list, with its sentences already chosen. */
 interface AssetRow {
@@ -47,6 +65,11 @@ interface AssetRow {
 /** A run of rows under one heading; `metal` is null for a kind that is not split. */
 interface Section {
   readonly metal: MessageKey | null;
+  /** The metal itself, and its token colour; null for a kind that is not split. */
+  readonly metalId: Metal | null;
+  readonly color: string | null;
+  /** How many holdings the section folds away. */
+  readonly count: number;
   /** The base-currency total of the section's values; null when none is to add. */
   readonly total: string | null;
   readonly rows: readonly AssetRow[];
@@ -138,7 +161,16 @@ export class AssetsPage {
           ? METALS.map((metal) => this.section(rowsOf(kind), metal)).filter(
               (section) => section.rows.length > 0,
             )
-          : [{ metal: null, total: null, rows: rowsOf(kind) }],
+          : [
+              {
+                metal: null,
+                metalId: null,
+                color: null,
+                count: 0,
+                total: null,
+                rows: rowsOf(kind),
+              },
+            ],
     })).filter((group) => group.sections.some((section) => section.rows.length > 0));
   });
 
@@ -146,6 +178,33 @@ export class AssetsPage {
   private readonly holdsMetal = computed(() =>
     this.assets().some((asset) => asset.kind === 'PRECIOUS_METAL'),
   );
+
+  /** Which metals are unfolded; folded by default, and remembered on this device. */
+  protected readonly openMetals = signal<ReadonlySet<Metal>>(readOpenMetals());
+
+  protected isOpen(metal: Metal | null): boolean {
+    return metal !== null && this.openMetals().has(metal);
+  }
+
+  protected toggleMetal(metal: Metal): void {
+    const next = new Set(this.openMetals());
+    const open = !next.has(metal);
+    if (open) {
+      next.add(metal);
+    } else {
+      next.delete(metal);
+    }
+    this.openMetals.set(next);
+    try {
+      localStorage.setItem(METAL_OPEN_PREFIX + metal, open ? '1' : '0');
+    } catch {
+      // Storage is blocked or full: the fold still works, it is just not remembered.
+    }
+  }
+
+  protected holdingsKey(count: number): MessageKey {
+    return count === 1 ? 'assets.metals.holdingOne' : 'assets.metals.holdings';
+  }
 
   protected readonly historyRange = signal<MetalRange>('1m');
 
@@ -285,6 +344,9 @@ export class AssetsPage {
       .map((row) => row.asset.value as string);
     return {
       metal: METAL_KEY[metal],
+      metalId: metal,
+      color: METAL_COLOR[metal],
+      count: held.length,
       total: values.length === 0 ? null : addAmounts(values),
       rows: held,
     };

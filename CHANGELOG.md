@@ -19,6 +19,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ### What's new
 
+- **Assets, tidier.** Metals over time now comes first, each metal folds into one row with its count and total, and gold, silver, platinum and palladium each keep their own colour. (#100)
 - **Planner.** Try changes to your bills, income and envelopes for any month, side by side with your real plan, then apply the ones you like. (#54)
 - **Money that moves now moves your accounts.** A paycheck marked received lands in its account, and paying a debt or taking money out of a goal comes out of one. (#87, #88, #89)
 - **Pay a card.** Pay one or more credit cards at once. The card's debt and bill update with it. (#66)

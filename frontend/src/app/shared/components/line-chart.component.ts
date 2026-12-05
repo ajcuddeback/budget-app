@@ -61,6 +61,12 @@ export interface ChartSeries {
    */
   readonly tone?: 'accent' | 'accent-2';
   /**
+   * A colour of the page's own, as a CSS value — a design token, `var(--color-metal-gold)` — for a
+   * line whose colour means something (a metal). It wins over `tone`, and changes the colour only:
+   * `role` still decides weight and dash. Absent, nothing changes.
+   */
+  readonly color?: string;
+  /**
    * A line that is not one of the answers being compared — what actually happened, against the
    * projections that follow it. It is drawn and keyed on its own, and never folded into projections
    * that coincide: one stroke standing for "Actual and Avalanche" would claim the past agrees with
@@ -94,6 +100,7 @@ interface PlottedLine {
   readonly compared: boolean;
   readonly baseline: boolean;
   readonly tone: 'accent' | 'accent-2' | null;
+  readonly color: string | null;
 }
 
 /** The month range the chart is drawn against, shared by every line and the marker. */
@@ -249,6 +256,7 @@ const COINCIDENT_TOLERANCE = 0.005;
                 [class.is-baseline]="line.baseline"
                 [class.tone-accent]="line.tone === 'accent'"
                 [class.tone-accent-2]="line.tone === 'accent-2'"
+                [style.stroke]="line.color"
                 [attr.points]="line.points"
                 fill="none"
                 vector-effect="non-scaling-stroke"
@@ -331,6 +339,7 @@ const COINCIDENT_TOLERANCE = 0.005;
                   class="chart-swatch"
                   [class.tone-accent]="line.tone === 'accent'"
                   [class.tone-accent-2]="line.tone === 'accent-2'"
+                  [style.border-color]="line.color"
                   aria-hidden="true"
                 ></span>
                 <span>{{ line.name }}</span>
@@ -358,6 +367,7 @@ const COINCIDENT_TOLERANCE = 0.005;
                   [class.is-baseline]="line.role === 'baseline'"
                   [class.tone-accent]="line.tone === 'accent'"
                   [class.tone-accent-2]="line.tone === 'accent-2'"
+                  [style.border-color]="line.color ?? null"
                   aria-hidden="true"
                 ></span>
                 <span>{{ line.name }}</span>
@@ -733,6 +743,7 @@ export class LineChartComponent {
           compared: line.role === 'compared',
           baseline: line.role === 'baseline',
           tone: line.tone ?? null,
+          color: line.color ?? null,
         });
       }
     }

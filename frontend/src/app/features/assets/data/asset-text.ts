@@ -39,6 +39,14 @@ export const METAL_KEY: Readonly<Record<Metal, MessageKey>> = {
   PALLADIUM: 'assets.metal.PALLADIUM',
 };
 
+/** Each metal's design token, as a CSS value: its chart line and its swatch (design/README.md). */
+export const METAL_COLOR: Readonly<Record<Metal, string>> = {
+  GOLD: 'var(--color-metal-gold)',
+  SILVER: 'var(--color-metal-silver)',
+  PLATINUM: 'var(--color-metal-platinum)',
+  PALLADIUM: 'var(--color-metal-palladium)',
+};
+
 export const UNIT_KEY: Readonly<Record<MassUnit, MessageKey>> = {
   TROY_OUNCE: 'assets.unit.TROY_OUNCE',
   GRAM: 'assets.unit.GRAM',

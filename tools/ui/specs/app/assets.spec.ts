@@ -1,4 +1,4 @@
-import { mockApi } from '../../helpers/mock-api.js';
+import { mockApi, openAllMetals } from '../../helpers/mock-api.js';
 import { expect, test } from '../../helpers/ui-test.js';
 
 /**
@@ -13,6 +13,7 @@ import { expect, test } from '../../helpers/ui-test.js';
 test.describe('assets, as an owner', () => {
     test.beforeEach(async ({ page }) => {
         await mockApi(page, { session: 'owner' });
+        await openAllMetals(page);
     });
 
     test('lists each asset by kind with its value, where it came from, and the equity', async ({
@@ -228,3 +229,61 @@ test.describe('net worth history, other states', () => {
         // No ui.noErrors(): the browser itself logs the 404 this test provokes on purpose.
     });
 });
+
+/**
+ * Folding the metals and their colours (#100): a household with many gold and silver holdings.
+ * Both viewports run (the config's `desktop` and `mobile` projects); the dark theme is its own
+ * describe. What is pinned: Metals over time comes before any holding, each metal is one folded
+ * row with its count and total, and opening a row shows its holdings.
+ */
+for (const theme of ['light', 'dark'] as const) {
+    test.describe(`assets, many metals, ${theme} theme`, () => {
+        test.beforeEach(async ({ page }) => {
+            await mockApi(page, { session: 'owner', manyMetals: true });
+            if (theme === 'dark') {
+                await page.addInitScript(() => localStorage.setItem('budget-owl.theme', 'dark'));
+            }
+        });
+
+        test('Metals over time comes first and each metal folds', async ({ page, ui }) => {
+            await page.goto('/assets');
+            await expect(page.getByRole('heading', { name: 'Metals over time' })).toBeVisible();
+            if (theme === 'dark') {
+                await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+            }
+
+            const gold = page.getByRole('button', { name: /^Gold 13 holdings/ });
+            const silver = page.getByRole('button', { name: /^Silver 9 holdings/ });
+            await expect(gold).toHaveAttribute('aria-expanded', 'false');
+            await expect(silver).toHaveAttribute('aria-expanded', 'false');
+            await expect(page.getByRole('button', { name: /^Platinum 1 holding/ })).toBeVisible();
+            await expect(page.locator('.row-title', { hasText: 'Gold lot 1' })).toHaveCount(0);
+
+            const chart = await page.getByRole('heading', { name: 'Metals over time' }).boundingBox();
+            const row = await gold.boundingBox();
+            expect(chart!.y).toBeLessThan(row!.y);
+
+            await ui.shot(`assets-metals-folded-${theme}`);
+            expect(await ui.a11y(`assets, metals folded, ${theme}`)).toBe(0);
+            await ui.noOverflow();
+
+            await gold.focus();
+            await page.keyboard.press('Enter');
+            await expect(gold).toHaveAttribute('aria-expanded', 'true');
+            await expect(page.locator('.row-title', { hasText: 'Gold lot 12' })).toBeVisible();
+            await expect(silver).toHaveAttribute('aria-expanded', 'false');
+
+            // The open state is remembered on this device.
+            await page.reload();
+            await expect(page.getByRole('button', { name: /^Gold 13 holdings/ })).toHaveAttribute(
+                'aria-expanded',
+                'true',
+            );
+
+            await ui.shot(`assets-metals-gold-open-${theme}`);
+            expect(await ui.a11y(`assets, gold open, ${theme}`)).toBe(0);
+            await ui.noOverflow();
+            ui.noErrors();
+        });
+    });
+}
