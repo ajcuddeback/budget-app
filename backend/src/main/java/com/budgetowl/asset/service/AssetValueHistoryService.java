@@ -2,9 +2,9 @@ package com.budgetowl.asset.service;
 
 import com.budgetowl.asset.domain.Asset;
 import com.budgetowl.asset.domain.AssetKind;
-import com.budgetowl.asset.domain.AssetValue;
 import com.budgetowl.asset.persistence.AssetRepository;
 import com.budgetowl.asset.persistence.AssetValueRepository;
+import com.budgetowl.asset.persistence.AssetValueRow;
 import com.budgetowl.asset.service.AssetValueHistoryCalculator.Step;
 import com.budgetowl.asset.service.AssetValueHistoryCalculator.Timeline;
 import com.budgetowl.common.ErrorCode;
@@ -102,7 +102,7 @@ public class AssetValueHistoryService {
         if (asset.kind() == AssetKind.PRECIOUS_METAL) {
             throw AssetValueEntryService.metalRefused();
         }
-        List<AssetValue> entries = values.findAllForAsset(household.id(), asset.id());
+        List<AssetValueRow> entries = rows(household.id(), List.of(asset.id()), range);
         return series(asset, AssetValueHistoryCalculator.timeline(entries), range);
     }
 
@@ -118,17 +118,23 @@ public class AssetValueHistoryService {
         MetalHistoryRange range = MetalHistoryRange.parse(rangeText);
         AssetKind kind = parseKind(kindText);
 
-        Map<UUID, List<AssetValue>> entries = new HashMap<>();
-        for (AssetValue entry : values.findAllForHousehold(household.id())) {
-            entries.computeIfAbsent(entry.assetId(), id -> new ArrayList<>()).add(entry);
+        // Only this kind's assets are asked for, and only the range's entries: a read costs what
+        // the kind holds in the range, not the household's whole history.
+        List<Asset> ofKind =
+                assets.findAllForHousehold(household.id()).stream()
+                        .filter(asset -> asset.kind() == kind)
+                        .toList();
+        Map<UUID, List<AssetValueRow>> entries = new HashMap<>();
+        if (!ofKind.isEmpty()) {
+            List<UUID> ids = ofKind.stream().map(Asset::id).toList();
+            for (AssetValueRow entry : rows(household.id(), ids, range)) {
+                entries.computeIfAbsent(entry.assetId(), id -> new ArrayList<>()).add(entry);
+            }
         }
         String base = household.baseCurrency().getCurrencyCode();
         List<AssetSeries> series = new ArrayList<>();
         List<Timeline> summed = new ArrayList<>();
-        for (Asset asset : assets.findAllForHousehold(household.id())) {
-            if (asset.kind() != kind) {
-                continue;
-            }
+        for (Asset asset : ofKind) {
             Timeline timeline =
                     AssetValueHistoryCalculator.timeline(
                             entries.getOrDefault(asset.id(), List.of()));
@@ -145,6 +151,15 @@ public class AssetValueHistoryService {
     }
 
     // ------------------------------------------------------------------------------- internals
+
+    /** The entries a range needs: from its start on, and the value in effect at the start. */
+    private List<AssetValueRow> rows(
+            UUID householdId, List<UUID> assetIds, MetalHistoryRange range) {
+        LocalDate from = start(range);
+        return from == null
+                ? values.findRows(householdId, assetIds)
+                : values.findRowsFrom(householdId, assetIds, from);
+    }
 
     private AssetSeries series(Asset asset, Timeline timeline, MetalHistoryRange range) {
         return new AssetSeries(

@@ -427,7 +427,7 @@ may rely on these routes only once the server has them. `deploy/upgrade.sh` back
   `assets-many-metals`, `assets-many-metals-open`, `assets-many-metals-viewer`, and the changed
   `asset-edit-live`.
 
-## Value history (#102, 0.7.0)
+## Value history (#102, 0.6.1)
 
 **Status:** the server is built (this section); the web, the phone and the user guide are the next
 slices of #102.
@@ -571,8 +571,10 @@ migration is tested against a demo-shaped database (`AssetValueEntriesUpgradeIT`
   indistinguishable from a missing one (the asset is found by `(id, householdId)`, the entry by
   `(id, householdId, assetId)`). A forged cross-site write: CSRF is on. A client names the household in
   the body: unknown properties are refused and there is no such field. Two writes racing: the asset row
-  is locked (`SELECT … FOR UPDATE`) while the cap and the keep-one rule are checked. A heavy read:
-  100 assets × 1,000 entries bound it.
+  is locked (`SELECT … FOR UPDATE`) while the cap and the keep-one rule are checked, by the entry
+  routes and by the older edit path alike (`AssetValueEntryRaceIT`). A heavy read: the history asks
+  the database only for the requested kind's assets and the range's entries (plus the value in effect
+  at its start), as a four-column projection, so a read costs what the kind holds in the range.
 - **Nothing here logs an amount or a date.** Audit lines carry ids.
 
 ### Testing notes

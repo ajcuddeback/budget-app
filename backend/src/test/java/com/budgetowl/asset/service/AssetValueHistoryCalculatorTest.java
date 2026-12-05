@@ -2,28 +2,21 @@ package com.budgetowl.asset.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.budgetowl.asset.domain.Asset;
-import com.budgetowl.asset.domain.AssetKind;
-import com.budgetowl.asset.domain.AssetValue;
+import com.budgetowl.asset.persistence.AssetValueRow;
 import com.budgetowl.asset.service.AssetValueHistoryCalculator.Step;
 import com.budgetowl.asset.service.AssetValueHistoryCalculator.Timeline;
-import com.budgetowl.common.Money;
-import com.budgetowl.household.domain.Household;
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDate;
-import java.util.Currency;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
 import org.junit.jupiter.api.Test;
-import org.springframework.test.util.ReflectionTestUtils;
 
 /** The value history's arithmetic (#102): steps, the range's start, the end, ties and sums. */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 class AssetValueHistoryCalculatorTest {
-
-    private static final Currency USD = Currency.getInstance("USD");
 
     private static final LocalDate END = LocalDate.parse("2026-12-05");
 
@@ -96,14 +89,14 @@ class AssetValueHistoryCalculatorTest {
 
     @Test
     void on_a_tie_for_the_date_the_one_created_last_is_in_effect() {
-        Asset asset = Asset.of(Household.named("Rivera", USD), "Home", AssetKind.PROPERTY, USD);
-        ReflectionTestUtils.setField(asset, "id", UUID.randomUUID());
+        UUID asset = UUID.randomUUID();
         LocalDate day = LocalDate.parse("2026-06-01");
         // The repository returns them oldest first, ties by created: the later wins.
-        List<AssetValue> entries =
+        List<AssetValueRow> entries =
                 List.of(
-                        AssetValue.of(asset, Money.of(new BigDecimal("100"), USD), day),
-                        AssetValue.of(asset, Money.of(new BigDecimal("250"), USD), day));
+                        new AssetValueRow(asset, day, new BigDecimal("100"), Instant.EPOCH),
+                        new AssetValueRow(
+                                asset, day, new BigDecimal("250"), Instant.EPOCH.plusSeconds(60)));
 
         Timeline timeline = AssetValueHistoryCalculator.timeline(entries);
 

@@ -70,24 +70,39 @@ public interface AssetValueRepository extends Repository<AssetValue, UUID> {
             @Param("assetId") UUID assetId,
             Pageable pageable);
 
-    /** Every entry of one asset, oldest first, ties by created. */
+    /** Every entry of these assets, oldest first, ties by created. A projection, not entities. */
     @Query(
             """
-            select v from AssetValue v
-            where v.householdId = :householdId and v.assetId = :assetId
-            order by v.valueAsOf asc, v.createdAt asc
-            """)
-    List<AssetValue> findAllForAsset(
-            @Param("householdId") UUID householdId, @Param("assetId") UUID assetId);
-
-    /** Every entry of the household's assets, oldest first, ties by created. */
-    @Query(
-            """
-            select v from AssetValue v
-            where v.householdId = :householdId
+            select new com.budgetowl.asset.persistence.AssetValueRow(
+                v.assetId, v.valueAsOf, v.value, v.createdAt)
+            from AssetValue v
+            where v.householdId = :householdId and v.assetId in :assetIds
             order by v.assetId asc, v.valueAsOf asc, v.createdAt asc
             """)
-    List<AssetValue> findAllForHousehold(@Param("householdId") UUID householdId);
+    List<AssetValueRow> findRows(
+            @Param("householdId") UUID householdId, @Param("assetIds") Collection<UUID> assetIds);
+
+    /**
+     * The same from a day on, plus each asset's latest entries before it: the value in effect at
+     * the start of a range. The bound is in the query, so a short range reads a short history.
+     */
+    @Query(
+            """
+            select new com.budgetowl.asset.persistence.AssetValueRow(
+                v.assetId, v.valueAsOf, v.value, v.createdAt)
+            from AssetValue v
+            where v.householdId = :householdId and v.assetId in :assetIds
+              and (v.valueAsOf >= :from
+                   or v.valueAsOf = (select max(w.valueAsOf) from AssetValue w
+                                     where w.householdId = :householdId
+                                       and w.assetId = v.assetId
+                                       and w.valueAsOf < :from))
+            order by v.assetId asc, v.valueAsOf asc, v.createdAt asc
+            """)
+    List<AssetValueRow> findRowsFrom(
+            @Param("householdId") UUID householdId,
+            @Param("assetIds") Collection<UUID> assetIds,
+            @Param("from") LocalDate from);
 
     /**
      * What the trend reads: every value from {@code from} on, plus each asset's latest value before

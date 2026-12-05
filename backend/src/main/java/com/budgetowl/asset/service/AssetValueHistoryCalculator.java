@@ -1,6 +1,6 @@
 package com.budgetowl.asset.service;
 
-import com.budgetowl.asset.domain.AssetValue;
+import com.budgetowl.asset.persistence.AssetValueRow;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -54,13 +54,13 @@ final class AssetValueHistoryCalculator {
     /**
      * @param entries one asset's entries, oldest first, ties by created (the repository's order)
      */
-    static Timeline timeline(List<AssetValue> entries) {
+    static Timeline timeline(List<AssetValueRow> entries) {
         List<Step> steps = new ArrayList<>();
-        for (AssetValue entry : entries) {
-            if (!steps.isEmpty() && steps.getLast().day().equals(entry.valueAsOf())) {
-                steps.set(steps.size() - 1, new Step(entry.valueAsOf(), entry.value()));
+        for (AssetValueRow entry : entries) {
+            if (!steps.isEmpty() && steps.getLast().day().equals(entry.day())) {
+                steps.set(steps.size() - 1, new Step(entry.day(), entry.value()));
             } else {
-                steps.add(new Step(entry.valueAsOf(), entry.value()));
+                steps.add(new Step(entry.day(), entry.value()));
             }
         }
         return new Timeline(steps);
