@@ -106,7 +106,7 @@ public record OwnPayments(
                         case FORTNIGHTLY -> 3;
                         case WEEKLY -> 5;
                         // No cadence is built for these; bound them as generously as weekly.
-                        case YEARLY, IRREGULAR -> 5;
+                        case YEARLY, IRREGULAR, ONE_TIME -> 5;
                     };
             base = split.towardTheLoan().times(most);
         }
@@ -167,7 +167,7 @@ public record OwnPayments(
                 case MONTHLY -> 12;
                 case FORTNIGHTLY -> 26;
                 case WEEKLY -> 52;
-                case YEARLY, IRREGULAR -> 0;
+                case YEARLY, IRREGULAR, ONE_TIME -> 0;
             };
         }
 

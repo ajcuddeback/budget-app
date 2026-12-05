@@ -2,6 +2,7 @@ package com.budgetowl.income.service;
 
 import com.budgetowl.common.Money;
 import com.budgetowl.common.schedule.Projection;
+import com.budgetowl.common.schedule.ScheduleKind;
 import com.budgetowl.income.domain.IncomeReceipt;
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -27,6 +28,14 @@ public final class IncomePlan {
         List<IncomeView> views = new ArrayList<>();
         Money total = Money.zero(inputs.currency());
         for (IncomeView view : views(inputs, inputs.sources())) {
+            // A one-time source belongs to its own month: listed there, and nowhere else (#104).
+            boolean elsewhere =
+                    inputs.period() != null
+                            && view.recurrence().kind() == ScheduleKind.ONE_TIME
+                            && view.paychecks().isEmpty();
+            if (elsewhere) {
+                continue;
+            }
             if (view.active() || includeInactive || !view.paychecks().isEmpty()) {
                 views.add(view);
             }

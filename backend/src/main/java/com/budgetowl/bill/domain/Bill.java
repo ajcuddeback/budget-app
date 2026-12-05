@@ -223,6 +223,10 @@ public class Bill implements HouseholdOwned {
      */
     public static List<LocalDate> datesIn(
             Recurrence recurrence, LocalDate startDate, YearMonth period) {
+        if (recurrence.kind() == ScheduleKind.ONE_TIME) {
+            // Its date is its own start (#104): a start date never hides it.
+            return recurrence.datesIn(period);
+        }
         return recurrence.datesIn(period).stream()
                 .filter(date -> startDate == null || !date.isBefore(startDate))
                 .toList();
@@ -235,7 +239,7 @@ public class Bill implements HouseholdOwned {
      * @param newStartDate null for none
      */
     public void startOn(LocalDate newStartDate) {
-        LocalDate start = newStartDate;
+        LocalDate start = schedule == ScheduleKind.ONE_TIME ? null : newStartDate;
         if (schedule == ScheduleKind.FORTNIGHTLY && (start == null || start.isBefore(anchorDate))) {
             start = anchorDate;
         }

@@ -552,6 +552,73 @@ every new part is simply absent.
   `terms_screens_test.dart`, `goldens/terms_golden_test.dart`; the terms routes are hand-written in
   `test/support/terms_shape.dart` until the fixture generator records them.
 
+### One-time income and bills (#104)
+
+A bonus, a tax refund, a gift, a car registration or a vet visit happens once. Income and bills
+only took repeating schedules (and _Irregular_, which projects nothing), so these had nowhere to
+go. A new schedule value, **`ONE_TIME`**, is for them.
+
+**The schedule.** `schedule.kind` is `ONE_TIME` and the date is `schedule.anchorDate`. No other
+schedule field is sent (`dayOfMonth`, `month` and `dayOfWeek` are refused, as for every kind). The
+date is a plain calendar date in 1900-9999. It reuses `anchor_date` rather than adding a column, so
+no row of an earlier release changes (`V58` only widens the two CHECK constraints by one case).
+
+- **Income** takes the amount it takes today: a fixed amount per paycheck. **Hourly pay is refused**
+  for a one-time source (`400 validation-failed`, field `payKind`): "weeks of hours" means nothing
+  for one payment. An expected amount is just the fixed amount, as for any manual estimate.
+- **A bill** takes its expected amount, category, _Paid from_, and _amount varies_ with tolerance,
+  as any bill does.
+- **A start date is not offered** and is ignored if sent: the date is the item's own start, so the
+  entity stores none and a start date never hides it. A one-time item may still be retired like any
+  other (an end date before its date drops it).
+
+**Projection.** `Recurrence.datesIn(month)` returns the one date in its own month and an empty list
+in every other. Everything downstream already reads that, so the item then behaves like a paycheck
+or occurrence on a date:
+
+- It counts in its month's income (or bills total) and in **What's left** for that month, and in no
+  other month. Past and future months read as they would without it.
+- The weekly check-in sees it in whichever week the date falls, like any paycheck or bill, and the
+  step asks about it once, in that week.
+- In the month's list (`GET /api/income?period=`, `GET /api/bills?period=`) it appears **only in its
+  own month**. In every other month, and so after its month, it is left out of the list. Reading
+  one by id (`GET /api/income/{id}?period=`) still works for any month.
+
+**Mark received and Mark paid.** Unchanged from #87 and the bills _Paid from_ flow, because the date
+is projected like any other: `PUT /api/income/{id}/paychecks/{date}` with `recordDeposit` and
+`PUT /api/bills/{id}/occurrences/{date}` with the paid-from account. Rule 13 holds: the account
+balance moves, the item owns the transaction it recorded, and Undo removes only that, refusing a
+transaction that is now half of a transfer or otherwise settled (`SettledTransactionGuard`). A date
+other than the item's own is `404`.
+
+**After its month.** It stays as history: its paycheck or occurrence (received, paid or still
+unmarked) reads at its month, read-only in the sense that nothing outside that month lists it or
+counts it. It is **not retired** and nothing nags: no other month lists it, so there is no overdue
+carry-over into a later month's list or check-in. An unmarked one-time bill is still `overdue` when
+its own month is read after its date, as any bill is.
+
+**Planner (#54).** A scenario change `ADD` on a bill or an income source already carries a full
+`schedule`, so a scenario can add a one-time bonus or bill to a month with no new change type.
+The overlay projects it through the same `Recurrence`, and applying it writes a real `ONE_TIME`
+item. A scenario that moves a real item to `ONE_TIME` via `EDIT` works the same way.
+
+**Compatibility with the phone and web of the release before (checked, #104).** The 0.6.0 phone
+parses the schedule with `ScheduleKind.parse` in `mobile/lib/features/bills/domain/bill.dart`: an
+unrecognised value maps to `unknown` and never throws, the item is not dropped, the list parses,
+and it renders with a neutral kind word and its date and amount from `occurrences` / `paychecks`.
+The web (`isScheduleKind`, `scheduleKindKey`) does the same with `bills.kind.unknown`.
+
+So **no filtering of the old client is needed**, and none is done. What an old phone cannot do is
+edit a one-time item's schedule (the kind picker has no value for it, and `UNKNOWN` is refused by
+the server with a `400`); it can still list it, Mark paid, Mark received and Undo, which touch no
+schedule. A phone built from this change shows and edits it fully. Upgrade the server first.
+
+**Upgrade.** `V58` drops and re-adds `ck_bills_schedule`, `ck_bills_schedule_parameters`,
+`ck_income_sources_schedule` and `ck_income_sources_schedule_parameters`, each widened by the
+`ONE_TIME` case; the five existing cases are copied unchanged, so every existing row satisfies them.
+No row is updated and no column added. `IncomeOneTimeUpgradeIT` runs it against the demo household
+(a monthly salary, a fortnightly job, yearly and irregular bills, a received paycheck). An existing
+install sees nothing different until somebody adds a one-time item.
 ## Data model
 
 `bills`, `bill_occurrences` and `income_sources` (`V14__bills_and_income.sql`).

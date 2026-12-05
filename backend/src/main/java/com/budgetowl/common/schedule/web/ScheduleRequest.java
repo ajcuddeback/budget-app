@@ -1,5 +1,6 @@
 package com.budgetowl.common.schedule.web;
 
+import com.budgetowl.common.CalendarRange;
 import com.budgetowl.common.ErrorCode;
 import com.budgetowl.common.InvalidRequestException;
 import com.budgetowl.common.schedule.Recurrence;
@@ -72,6 +73,13 @@ public record ScheduleRequest(
                 refuse(dayOfMonth == null, "dayOfMonth");
                 refuse(month == null, "month");
                 yield Recurrence.fortnightly(dayOfWeek, anchorDate);
+            }
+            case ONE_TIME -> {
+                require(anchorDate != null, "anchorDate", "a one-time schedule needs its date");
+                refuse(dayOfMonth == null, "dayOfMonth");
+                refuse(month == null, "month");
+                refuse(dayOfWeek == null, "dayOfWeek");
+                yield Recurrence.oneTime(CalendarRange.within(anchorDate, "anchorDate"));
             }
             case IRREGULAR -> {
                 refuse(dayOfMonth == null, "dayOfMonth");

@@ -5,6 +5,7 @@ import com.budgetowl.bill.domain.OccurrenceStatus;
 import com.budgetowl.bill.domain.StatusSource;
 import com.budgetowl.common.Money;
 import com.budgetowl.common.MonthTerm;
+import com.budgetowl.common.schedule.ScheduleKind;
 import com.budgetowl.transaction.persistence.TransactionAccount;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -36,6 +37,13 @@ public final class BillPlan {
             }
         }
         List<BillView> views = byFirstDueDate(views(inputs, shown));
+        if (inputs.period() != null) {
+            // A one-time bill belongs to its own month: listed there, and nowhere else (#104).
+            views.removeIf(
+                    view ->
+                            view.recurrence().kind() == ScheduleKind.ONE_TIME
+                                    && view.occurrences().isEmpty());
+        }
 
         Currency currency = inputs.currency();
         Money total = Money.zero(currency);

@@ -1,6 +1,7 @@
 package com.budgetowl.income.service;
 
 import com.budgetowl.common.schedule.Recurrence;
+import com.budgetowl.common.schedule.ScheduleKind;
 import com.budgetowl.income.domain.IncomeSource;
 import com.budgetowl.income.domain.SourceOfTruth;
 import java.time.Instant;
@@ -41,6 +42,11 @@ public record IncomeSourceRow(
                 source.version());
     }
 
+    /** A one-time source's date is its own start: a start date never hides it (#104). */
+    private boolean ignoresStart() {
+        return recurrence.kind() == ScheduleKind.ONE_TIME;
+    }
+
     /**
      * The paychecks the schedule puts in {@code period}, within the start and end dates. A source
      * retired with no end date projects none.
@@ -50,7 +56,7 @@ public record IncomeSourceRow(
             return List.of();
         }
         return recurrence.datesIn(period).stream()
-                .filter(date -> startDate == null || !date.isBefore(startDate))
+                .filter(date -> ignoresStart() || startDate == null || !date.isBefore(startDate))
                 .filter(date -> endDate == null || !date.isAfter(endDate))
                 .toList();
     }

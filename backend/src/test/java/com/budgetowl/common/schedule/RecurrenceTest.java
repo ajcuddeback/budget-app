@@ -152,4 +152,15 @@ class RecurrenceTest {
                 .isThrownBy(() -> Recurrence.fortnightly(DayOfWeek.MONDAY, null));
         assertThatNullPointerException().isThrownBy(() -> Recurrence.irregular().datesIn(null));
     }
+
+    @Test
+    void aOneTimeScheduleFallsOnItsDateInItsMonthAndNowhereElse() {
+        Recurrence bonus = Recurrence.oneTime(LocalDate.of(2026, 12, 31));
+
+        assertThat(bonus.datesIn(YearMonth.of(2026, 12)))
+                .containsExactly(LocalDate.of(2026, 12, 31));
+        assertThat(bonus.datesIn(YearMonth.of(2026, 11))).isEmpty();
+        assertThat(bonus.datesIn(YearMonth.of(2027, 12))).isEmpty();
+        assertThatNullPointerException().isThrownBy(() -> Recurrence.oneTime(null));
+    }
 }
