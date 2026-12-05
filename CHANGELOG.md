@@ -11,6 +11,8 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-05
+
 ### What's new
 
 - **Assets in tabs.** Assets has a tab for each kind you hold (Metals, Property, Vehicles, Other), each with its total and a chart of value over time. (#101)
@@ -21,12 +23,13 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 ### Fixed
 
 - Undoing a bill or envelope payment no longer deletes a transaction your bank has matched. (#92)
-- The phone app's release build no longer fails when Maven Central is busy.
 
 ### Upgrading
 
-- Every value you have already entered for a home, vehicle or other item is kept as part of its history. Nothing you see changes.
-- Past Bought and Sold entries stay as they were, with no price and no account, and no transaction is made for them. Upgrade the server before the phone.
+- Upgrade the server before the phone app.
+- The changes to your data are additive, and nothing you see changes.
+- Existing metal entries show in History with no price and no account. You can set what you paid on the opening entry.
+- Every value you have already entered for a home or a car becomes the first point of its history.
 
 ## [0.6.0] - 2026-12-04
 
