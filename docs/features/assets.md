@@ -416,10 +416,10 @@ may rely on these routes only once the server has them. `deploy/upgrade.sh` back
   uses it through the new optional `ChartSeries.color` (null keeps the chart's usual colours, so every other
   chart is unchanged), and so does the line's key; each metal's header in the card carries the same swatch.
   The line weight and dash per metal stay, and the name is always written, so colour is never the only cue.
-- **Strings.** `assets.metals.holdingsCount` (an ICU plural: *1 holding* / *N holdings*), `assets.metals.show`
-  (*Show {metal}*) and `assets.metals.hide` (*Hide {metal}*), shared with the web. `tools/mobile-l10n.sh` could
-  not take a plural (it typed every placeholder `String`), so the generator now types a placeholder that a
-  plural switches on as `int`, and `lookupMessage` reads that argument back as a number.
+- **Strings.** Shared with the web: `assets.metals.holdings` (*{count} holdings*) and
+  `assets.metals.holdingOne` (*1 holding*, used when the count is 1; the web has no ICU plurals). Phone-only,
+  in `mobile/l10n/mobile.en.json`, for the row's accessible name: `assets.metals.show` (*Show {metal}*) and
+  `assets.metals.hide` (*Hide {metal}*).
 - Tests: `metal_fold_test.dart` (chart before the holdings, folded by default, fold and unfold with its
   semantics, 48 dp, remembered across a restart, failing safe, viewer, colour per metal) over the recorded
   fixture plus `test/support/many_metals.dart`, a household with 20 holdings across every metal. The existing

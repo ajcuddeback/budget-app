@@ -1187,25 +1187,29 @@
   },
   "assets_metals_hide": "Hide {metal}",
   "@assets_metals_hide": {
-    "description": "Web en.json \"assets.metals.hide\".",
+    "description": "Mobile only (l10n/mobile.en.json \"assets.metals.hide\").",
     "placeholders": {
       "metal": {
         "type": "String"
       }
     }
   },
-  "assets_metals_holdingsCount": "{count, plural, =1{1 holding} other{{count} holdings}}",
-  "@assets_metals_holdingsCount": {
-    "description": "Web en.json \"assets.metals.holdingsCount\".",
+  "assets_metals_holdingOne": "1 holding",
+  "@assets_metals_holdingOne": {
+    "description": "Web en.json \"assets.metals.holdingOne\"."
+  },
+  "assets_metals_holdings": "{count} holdings",
+  "@assets_metals_holdings": {
+    "description": "Web en.json \"assets.metals.holdings\".",
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
   "assets_metals_show": "Show {metal}",
   "@assets_metals_show": {
-    "description": "Web en.json \"assets.metals.show\".",
+    "description": "Mobile only (l10n/mobile.en.json \"assets.metals.show\").",
     "placeholders": {
       "metal": {
         "type": "String"

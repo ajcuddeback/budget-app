@@ -860,14 +860,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String assets_metals_holdingsCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count holdings',
-      one: '1 holding',
-    );
-    return '$_temp0';
+  String get assets_metals_holdingOne => '1 holding';
+
+  @override
+  String assets_metals_holdings(String count) {
+    return '$count holdings';
   }
 
   @override

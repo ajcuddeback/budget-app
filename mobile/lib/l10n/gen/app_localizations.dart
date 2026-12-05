@@ -1580,19 +1580,25 @@ abstract class AppLocalizations {
   /// **'Silver'**
   String get assets_metal_SILVER;
 
-  /// Web en.json "assets.metals.hide".
+  /// Mobile only (l10n/mobile.en.json "assets.metals.hide").
   ///
   /// In en, this message translates to:
   /// **'Hide {metal}'**
   String assets_metals_hide(String metal);
 
-  /// Web en.json "assets.metals.holdingsCount".
+  /// Web en.json "assets.metals.holdingOne".
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 holding} other{{count} holdings}}'**
-  String assets_metals_holdingsCount(int count);
+  /// **'1 holding'**
+  String get assets_metals_holdingOne;
 
-  /// Web en.json "assets.metals.show".
+  /// Web en.json "assets.metals.holdings".
+  ///
+  /// In en, this message translates to:
+  /// **'{count} holdings'**
+  String assets_metals_holdings(String count);
+
+  /// Mobile only (l10n/mobile.en.json "assets.metals.show").
   ///
   /// In en, this message translates to:
   /// **'Show {metal}'**

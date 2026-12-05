@@ -251,7 +251,7 @@ class _MetalHeading extends StatelessWidget {
     final c = context.colors;
     final text = Theme.of(context).textTheme;
     final name = metalLabel(l, metal);
-    final holdings = l.assets_metals_holdingsCount(count);
+    final holdings = count == 1 ? l.assets_metals_holdingOne : l.assets_metals_holdings('$count');
     final said = [
       if (open) l.assets_metals_hide(name) else l.assets_metals_show(name),
       holdings,
