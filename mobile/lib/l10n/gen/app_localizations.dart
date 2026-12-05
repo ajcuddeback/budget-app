@@ -9074,6 +9074,12 @@ abstract class AppLocalizations {
   /// **'This account has transactions, so it can\'t be deleted. Archive it instead.'**
   String get error_account_not_empty;
 
+  /// Web en.json "error.asset-already-sold".
+  ///
+  /// In en, this message translates to:
+  /// **'This is already sold. Undo the sale first.'**
+  String get error_asset_already_sold;
+
   /// Web en.json "error.asset-debt-taken".
   ///
   /// In en, this message translates to:
@@ -9085,6 +9091,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This household has as many assets, or this asset as many values, as one household can hold. Delete one first.'**
   String get error_asset_limit_reached;
+
+  /// Web en.json "error.asset-not-sold".
+  ///
+  /// In en, this message translates to:
+  /// **'This isn\'t sold, so there\'s no sale to undo.'**
+  String get error_asset_not_sold;
+
+  /// Web en.json "error.asset-purchase-settled".
+  ///
+  /// In en, this message translates to:
+  /// **'The payment is matched to your bank, so it can\'t be undone here.'**
+  String get error_asset_purchase_settled;
+
+  /// Web en.json "error.asset-sale-settled".
+  ///
+  /// In en, this message translates to:
+  /// **'The deposit is matched to your bank, so it can\'t be undone here.'**
+  String get error_asset_sale_settled;
 
   /// Web en.json "error.asset-value-entries-not-for-metals".
   ///

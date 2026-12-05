@@ -5467,12 +5467,26 @@ class AppLocalizationsEn extends AppLocalizations {
       'This account has transactions, so it can\'t be deleted. Archive it instead.';
 
   @override
+  String get error_asset_already_sold => 'This is already sold. Undo the sale first.';
+
+  @override
   String get error_asset_debt_taken =>
       'That debt already secures another asset. A debt can secure one asset.';
 
   @override
   String get error_asset_limit_reached =>
       'This household has as many assets, or this asset as many values, as one household can hold. Delete one first.';
+
+  @override
+  String get error_asset_not_sold => 'This isn\'t sold, so there\'s no sale to undo.';
+
+  @override
+  String get error_asset_purchase_settled =>
+      'The payment is matched to your bank, so it can\'t be undone here.';
+
+  @override
+  String get error_asset_sale_settled =>
+      'The deposit is matched to your bank, so it can\'t be undone here.';
 
   @override
   String get error_asset_value_entries_not_for_metals =>

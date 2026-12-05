@@ -8525,6 +8525,10 @@
   "@error_account_not_empty": {
     "description": "Web en.json \"error.account-not-empty\"."
   },
+  "error_asset_already_sold": "This is already sold. Undo the sale first.",
+  "@error_asset_already_sold": {
+    "description": "Web en.json \"error.asset-already-sold\"."
+  },
   "error_asset_debt_taken": "That debt already secures another asset. A debt can secure one asset.",
   "@error_asset_debt_taken": {
     "description": "Web en.json \"error.asset-debt-taken\"."
@@ -8532,6 +8536,18 @@
   "error_asset_limit_reached": "This household has as many assets, or this asset as many values, as one household can hold. Delete one first.",
   "@error_asset_limit_reached": {
     "description": "Web en.json \"error.asset-limit-reached\"."
+  },
+  "error_asset_not_sold": "This isn't sold, so there's no sale to undo.",
+  "@error_asset_not_sold": {
+    "description": "Web en.json \"error.asset-not-sold\"."
+  },
+  "error_asset_purchase_settled": "The payment is matched to your bank, so it can't be undone here.",
+  "@error_asset_purchase_settled": {
+    "description": "Web en.json \"error.asset-purchase-settled\"."
+  },
+  "error_asset_sale_settled": "The deposit is matched to your bank, so it can't be undone here.",
+  "@error_asset_sale_settled": {
+    "description": "Web en.json \"error.asset-sale-settled\"."
   },
   "error_asset_value_entries_not_for_metals": "Metals have no typed values. Use Bought and sold for a holding.",
   "@error_asset_value_entries_not_for_metals": {
