@@ -159,7 +159,10 @@ export class DebtsService {
    * debt past its limit (`409 past-balance-limit-reached`).
    */
   addPastBalance(id: string, request: PastBalanceRequest): Observable<KeptBalance> {
-    return this.http.post<KeptBalance>(`${BASE}/${encodeURIComponent(id)}/past-balances`, request);
+    return this.writes.post<KeptBalance>(
+      `${BASE}/${encodeURIComponent(id)}/past-balances`,
+      request,
+    );
   }
 
   /** Removes an old statement. Only one the server marked `removable`; anything else is `409`. */

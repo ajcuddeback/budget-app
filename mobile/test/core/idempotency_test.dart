@@ -461,6 +461,14 @@ void main() {
         (c) => c.read(checkInWriterProvider).complete(week),
       ),
       (
+        'POST /api/debts/{id}/past-balances',
+        'POST',
+        '/api/debts/deb-0001/past-balances',
+        (c) => c
+            .read(debtWriterProvider)
+            .addPastBalance(debt, PastBalanceForm(date: day, balance: '4000.00')),
+      ),
+      (
         'POST /api/accounts',
         'POST',
         '/api/accounts',

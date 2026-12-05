@@ -318,8 +318,13 @@ final class DebtWriter {
   /// string typed (ADR-0006). The server refuses a date that is not before the current balance's, a
   /// card-ledger debt (`409 debt-balance-from-account`) and a debt past its limit (`409
   /// past-balance-limit-reached`).
-  Future<void> addPastBalance(Debt debt, PastBalanceForm form) =>
-      _send('POST', '${_debt(debt.id)}/past-balances', pastBalanceBody(form), bump: true);
+  Future<void> addPastBalance(Debt debt, PastBalanceForm form) => _send(
+    'POST',
+    '${_debt(debt.id)}/past-balances',
+    pastBalanceBody(form),
+    bump: true,
+    idempotent: true,
+  );
 
   /// Removes an old statement. Only one the server marked `removable`; anything else is `409`.
   Future<void> removePastBalance(Debt debt, String anchorId) => _send(

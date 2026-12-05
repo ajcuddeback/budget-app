@@ -580,7 +580,7 @@ No user-visible change; nothing is drawn differently, so there is no screenshot.
   place the header is made. The feature services for the covered requests call
   `writes.post` / `writes.put` instead of `http.post` / `http.put`: transactions and transfers `create`,
   envelope `logEntry`, goal `contribute`, income `receive`, bill `record`, debt `logPayment`, card
-  `pay` / `payCards` / `charge` / `addToPlan`, account `create` (opening balance), debt `create`, asset `create` and `sell`, metal `add`, and check-in `complete`.
+  `pay` / `payCards` / `charge` / `addToPlan`, account `create` (opening balance), debt `create`, `addPastBalance`, asset `create` and `sell`, metal `add`, and check-in `complete`.
   There is deliberately no interceptor that adds a key to every `POST`.
 - **One key per action, found by what was sent.** A key is made when a submission starts (at
   subscribe) and is remembered, in memory, under the method, URL and body. Sending the same thing
@@ -599,7 +599,7 @@ build with this change against a server a release behind sends exactly what it s
 - **The seam is `ApiClient.write(..., idempotent: true)`.** The 14 covered requests (plus three more, below) are marked in the
   feature writers (`transactions_repository`, `envelopes`, `goals_repository`, `bills_repository` for
   the paycheck and the bill occurrence, `debt_repository`, `cards`, `assets_repository`,
-  `metal_history_repository`, `check_in_repository`, plus `accounts` create, debt create and card-to-plan, which the follow-up commit annotates server-side). Nothing else sends a key. The envelope
+  `metal_history_repository`, `check_in_repository`, plus `accounts` create, debt create, card-to-plan and a debt's past balance: 18 in all, ADR-0063). Nothing else sends a key. The envelope
   "put in envelope" call shares the entries endpoint and is marked too.
 - **One key per action.** `core/server/idempotency.dart` (`IdempotencyKeys`) keeps a UUID v4 per
   method, path and body. There is no automatic retry in the client (a failed write is shown and the

@@ -86,6 +86,12 @@ const covered: [string, string, string, () => Observable<unknown>][] = [
     () => TestBed.inject(MetalHistoryService).add('a', body),
   ],
   ['sale', 'POST', '/api/assets/a/sale', () => TestBed.inject(AssetsService).sell('a', body)],
+  [
+    'past balances',
+    'POST',
+    '/api/debts/d/past-balances',
+    () => TestBed.inject(DebtsService).addPastBalance('d', body),
+  ],
   ['accounts', 'POST', '/api/accounts', () => TestBed.inject(AccountsService).create(body)],
   ['debts', 'POST', '/api/debts', () => TestBed.inject(DebtsService).create(body)],
   [
