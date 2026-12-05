@@ -64,30 +64,61 @@ export function demoMetalHistory(range: string | null, now: Date, mode: MetalHis
   return { ...base, series };
 }
 
-/** One entry as the server returns it. */
+/**
+ * One entry as the server returns it (#103 adds the price, the account and the gain).
+ *
+ * The harness keeps no account balances: what a sale or purchase *does to an account* is asserted
+ * by the backend's own ITs, and here only that the screen says so.
+ */
 export interface MockMetalEntry {
   id: string;
-  kind: 'BOUGHT' | 'SOLD';
+  kind: "BOUGHT" | "SOLD";
   date: string;
   quantity: string;
   createdAt: string;
+  amount: string | null;
+  transactionId: string | null;
+  accountId: string | null;
+  opening: boolean;
+  costBasis: string | null;
+  gain: string | null;
 }
 
 const MICRO = 1_000_000n;
+const FOUR = 10_000n;
 
 const toMicro = (quantity: string): bigint => {
-  const [whole, fraction = ''] = quantity.split('.');
-  return BigInt(whole) * MICRO + BigInt(fraction.padEnd(6, '0').slice(0, 6));
+  const [whole, fraction = ""] = quantity.split(".");
+  return BigInt(whole) * MICRO + BigInt(fraction.padEnd(6, "0").slice(0, 6));
 };
 
 const fromMicro = (micro: bigint): string =>
-  `${micro / MICRO}.${String(micro % MICRO).padStart(6, '0')}`;
+  `${micro / MICRO}.${String(micro % MICRO).padStart(6, "0")}`;
+
+const toFour = (amount: string): bigint => {
+  const [whole, fraction = ""] = amount.split(".");
+  const sign = whole.startsWith("-") ? -1n : 1n;
+  return (
+    sign *
+    (BigInt(whole.replace("-", "")) * FOUR +
+      BigInt(fraction.padEnd(4, "0").slice(0, 4)))
+  );
+};
+
+const fromFour = (value: bigint): string => {
+  const negative = value < 0n;
+  const abs = negative ? -value : value;
+  return `${negative ? "-" : ""}${abs / FOUR}.${String(abs % FOUR).padStart(4, "0")}`;
+};
 
 /** The first date the holding would hold less than nothing on, or null. */
 function firstNegativeDate(entries: readonly MockMetalEntry[]): string | null {
   const byDate = new Map<string, bigint>();
   for (const entry of entries) {
-    const signed = entry.kind === 'BOUGHT' ? toMicro(entry.quantity) : -toMicro(entry.quantity);
+    const signed =
+      entry.kind === "BOUGHT"
+        ? toMicro(entry.quantity)
+        : -toMicro(entry.quantity);
     byDate.set(entry.date, (byDate.get(entry.date) ?? 0n) + signed);
   }
   let running = 0n;
@@ -100,25 +131,123 @@ function firstNegativeDate(entries: readonly MockMetalEntry[]): string | null {
   return null;
 }
 
-const iso = (date: Date): string =>
-  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+/**
+ * The average cost of `quantity` sold, or null when any purchase has no price: "known or nothing",
+ * as the server's `MetalCostBasis`. Every purchase in the demo that has a price has it whole, so
+ * this does the one division the shape needs and no rounding.
+ */
+function costOf(
+  entries: readonly MockMetalEntry[],
+  quantity: string,
+): string | null {
+  let cost = 0n;
+  let units = 0n;
+  for (const entry of entries) {
+    if (entry.kind !== "BOUGHT") {
+      continue;
+    }
+    if (entry.amount === null) {
+      return null;
+    }
+    cost += toFour(entry.amount);
+    units += toMicro(entry.quantity);
+  }
+  return units === 0n ? null : fromFour((cost * toMicro(quantity)) / units);
+}
 
-/** The demo's two metal holdings, each with the entries that make its quantity. */
+const iso = (date: Date): string =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+
+export interface SaleBody {
+  date: string;
+  amount: string;
+  quantity?: string;
+  intoAccountId?: string;
+}
+
+/** The demo's metal holdings, each with the entries that make its quantity. */
 export function demoMetalEntries(now: Date = new Date()) {
   const daysAgo = (days: number): string =>
     iso(new Date(now.getFullYear(), now.getMonth(), now.getDate() - days));
   const stamp = (days: number): string => `${daysAgo(days)}T09:00:00Z`;
+  const base = {
+    amount: null,
+    transactionId: null,
+    accountId: null,
+    opening: false,
+    costBasis: null,
+    gain: null,
+  } as const;
   const store = new Map<string, MockMetalEntry[]>([
+    // Gold: owned before (no price yet: *Set what you paid*), and an older sale with no price.
     [
-      'ast-0002',
+      "ast-0002",
       [
-        { id: 'ent-0001', kind: 'BOUGHT', date: daysAgo(150), quantity: '82.880000', createdAt: stamp(150) },
-        { id: 'ent-0002', kind: 'SOLD', date: daysAgo(40), quantity: '3.000000', createdAt: stamp(40) },
+        {
+          ...base,
+          id: "ent-0001",
+          kind: "BOUGHT",
+          date: daysAgo(150),
+          quantity: "82.880000",
+          createdAt: stamp(150),
+          opening: true,
+        },
+        {
+          ...base,
+          id: "ent-0002",
+          kind: "SOLD",
+          date: daysAgo(40),
+          quantity: "3.000000",
+          createdAt: stamp(40),
+        },
       ],
     ],
+    // Silver: bought with a price out of Everyday Checking, so a sale reads a gain or a loss.
     [
-      'ast-0003',
-      [{ id: 'ent-0003', kind: 'BOUGHT', date: daysAgo(150), quantity: '20.000000', createdAt: stamp(150) }],
+      "ast-0003",
+      [
+        {
+          ...base,
+          id: "ent-0003",
+          kind: "BOUGHT",
+          date: daysAgo(150),
+          quantity: "20.000000",
+          createdAt: stamp(150),
+          amount: "500.0000",
+          transactionId: "txn-9001",
+          accountId: "acc-0001",
+        },
+      ],
+    ],
+    // Platinum, sold out into Emergency Fund: lives on the Sold list (`withSold`).
+    [
+      "ast-0006",
+      [
+        {
+          ...base,
+          id: "ent-0006",
+          kind: "BOUGHT",
+          date: daysAgo(200),
+          quantity: "2.000000",
+          createdAt: stamp(200),
+          amount: "1800.0000",
+          transactionId: "txn-9002",
+          accountId: "acc-0001",
+        },
+        {
+          ...base,
+          id: "ent-0007",
+          kind: "SOLD",
+          date: daysAgo(12),
+          quantity: "2.000000",
+          createdAt: stamp(12),
+          amount: "2100.0000",
+          transactionId: "txn-9003",
+          accountId: "acc-0002",
+          costBasis: "1800.0000",
+          gain: "300.0000",
+        },
+      ],
     ],
   ]);
   let next = 100;
@@ -127,10 +256,57 @@ export function demoMetalEntries(now: Date = new Date()) {
     fromMicro(
       (store.get(id) ?? []).reduce(
         (sum, entry) =>
-          sum + (entry.kind === 'BOUGHT' ? toMicro(entry.quantity) : -toMicro(entry.quantity)),
+          sum +
+          (entry.kind === "BOUGHT"
+            ? toMicro(entry.quantity)
+            : -toMicro(entry.quantity)),
         0n,
       ),
     );
+
+  const record = (
+    id: string,
+    body: {
+      kind: "BOUGHT" | "SOLD";
+      date: string;
+      quantity: string;
+      amount?: string;
+      accountId?: string;
+    },
+  ):
+    | { entry: MockMetalEntry; holdingQuantity: string }
+    | { negativeOn: string } => {
+    const existing = store.get(id) ?? [];
+    const sale = body.kind === "SOLD";
+    const cost = sale ? costOf(existing, body.quantity) : null;
+    const amount =
+      body.amount === undefined ? null : fromFour(toFour(body.amount));
+    const number = (next += 1);
+    const entry: MockMetalEntry = {
+      id: `ent-${String(number).padStart(4, "0")}`,
+      kind: body.kind,
+      date: body.date,
+      quantity: fromMicro(toMicro(body.quantity)),
+      createdAt: new Date().toISOString(),
+      amount,
+      // A transaction only when an account was named: otherwise no money moved.
+      transactionId: body.accountId ? `txn-${9100 + number}` : null,
+      accountId: body.accountId ?? null,
+      opening: false,
+      costBasis: cost,
+      gain:
+        cost !== null && amount !== null
+          ? fromFour(toFour(amount) - toFour(cost))
+          : null,
+    };
+    const after = [...existing, entry];
+    const negativeOn = firstNegativeDate(after);
+    if (negativeOn !== null) {
+      return { negativeOn };
+    }
+    store.set(id, after);
+    return { entry, holdingQuantity: quantityOf(id) };
+  };
 
   return {
     has: (id: string): boolean => store.has(id),
@@ -138,36 +314,59 @@ export function demoMetalEntries(now: Date = new Date()) {
     /** Newest first, as the server lists them. */
     list: (id: string): MockMetalEntry[] =>
       [...(store.get(id) ?? [])].sort(
-        (a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt),
+        (a, b) =>
+          b.date.localeCompare(a.date) ||
+          b.createdAt.localeCompare(a.createdAt),
       ),
     /** Records an entry, or says which date it would take the holding below zero on. */
-    add: (
-      id: string,
-      body: { kind: 'BOUGHT' | 'SOLD'; date: string; quantity: string },
-    ): { entry: MockMetalEntry; holdingQuantity: string } | { negativeOn: string } => {
-      const entry: MockMetalEntry = {
-        id: `ent-${String((next += 1)).padStart(4, '0')}`,
-        kind: body.kind,
+    add: record,
+    /** `POST /sale` on a metal: the quantity defaults to all that is held. */
+    sell: (id: string, body: SaleBody) =>
+      record(id, {
+        kind: "SOLD",
         date: body.date,
-        quantity: fromMicro(toMicro(body.quantity)),
-        createdAt: new Date().toISOString(),
-      };
-      const after = [...(store.get(id) ?? []), entry];
-      const negativeOn = firstNegativeDate(after);
-      if (negativeOn !== null) {
-        return { negativeOn };
+        quantity: body.quantity ?? quantityOf(id),
+        amount: body.amount,
+        accountId: body.intoAccountId,
+      }),
+    /** `PATCH`: what was paid for the opening entry. Anything else is refused. */
+    setOpeningPrice: (
+      id: string,
+      entryId: string,
+      amount: string,
+    ): MockMetalEntry | null => {
+      const entry = (store.get(id) ?? []).find(
+        (candidate) => candidate.id === entryId,
+      );
+      if (!entry || !entry.opening) {
+        return null;
       }
-      store.set(id, after);
-      return { entry, holdingQuantity: quantityOf(id) };
+      entry.amount = fromFour(toFour(amount));
+      return entry;
     },
     remove: (id: string, entryId: string): { negativeOn: string } | null => {
-      const after = (store.get(id) ?? []).filter((entry) => entry.id !== entryId);
+      const after = (store.get(id) ?? []).filter(
+        (entry) => entry.id !== entryId,
+      );
       const negativeOn = firstNegativeDate(after);
       if (negativeOn !== null) {
         return { negativeOn };
       }
       store.set(id, after);
       return null;
+    },
+    /** The day a holding was last sold down to nothing, or null while it still holds something. */
+    soldOutOn: (id: string): string | null => {
+      const entries = store.get(id) ?? [];
+      if (entries.length === 0 || toMicro(quantityOf(id)) !== 0n) {
+        return null;
+      }
+      return (
+        [...entries]
+          .map((entry) => entry.date)
+          .sort()
+          .at(-1) ?? null
+      );
     },
   };
 }

@@ -152,6 +152,9 @@ export interface AssetFormValue {
   purity: string;
   debtId: string;
   note: string;
+  /** A new metal holding only (#103): what was paid, and the account it came From. */
+  paid: string;
+  paidFrom: string;
 }
 
 function trimmed(text: string): string | undefined {
@@ -175,6 +178,8 @@ export function buildCreateAsset(form: AssetFormValue): CreateAssetRequest {
           quantity: form.quantity.trim(),
           unit: form.unit,
           purity: form.purity.trim(),
+          ...optional('paid', trimmed(form.paid)),
+          ...(trimmed(form.paid) ? optional('paidFromAccountId', trimmed(form.paidFrom)) : {}),
         }
       : {}),
     ...optional('debtId', trimmed(form.debtId)),

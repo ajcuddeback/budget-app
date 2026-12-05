@@ -16,8 +16,10 @@ import {
   settle,
   type,
 } from '../../../testing/helpers';
+import { currentDate } from '../../../core/period';
+import { AccountsService } from '../../accounts/data/accounts.service';
 import { DebtsService } from '../../debt/data/debts.service';
-import { Asset } from '../data/asset.models';
+import { Asset, Sale } from '../data/asset.models';
 import { AssetsService } from '../data/assets.service';
 import { MetalHistoryService } from '../data/metal-history.service';
 import { ValueHistoryService } from '../data/value-history.service';
@@ -83,7 +85,10 @@ describe('AssetsPage', () => {
     update: vi.fn(),
     remove: vi.fn(),
     metalPrices: vi.fn(),
+    sell: vi.fn(),
+    undoSale: vi.fn(),
   };
+  const accountsService = { list: vi.fn() };
   const debtsService = { list: vi.fn() };
   const historyService = { history: vi.fn() };
   const valueService = { kindHistory: vi.fn() };
@@ -93,6 +98,8 @@ describe('AssetsPage', () => {
   async function render(
     options: {
       assets?: readonly Asset[];
+      /** What `status=SOLD` answers. */
+      sold?: readonly Asset[];
       role?: HouseholdRole;
       live?: boolean;
       history?: unknown;
@@ -105,14 +112,36 @@ describe('AssetsPage', () => {
     for (const fn of [
       ...Object.values(assetsService),
       debtsService.list,
+      accountsService.list,
       historyService.history,
       valueService.kindHistory,
     ]) {
       fn.mockReset();
     }
     const assets = options.assets ?? [HOME, COINS];
-    assetsService.list.mockReturnValue(
-      of({ content: [...assets], page: 0, size: 200, totalElements: assets.length, totalPages: 1 }),
+    const sold = options.sold ?? [];
+    const pageOf = (content: readonly Asset[]) =>
+      of({
+        content: [...content],
+        page: 0,
+        size: 200,
+        totalElements: content.length,
+        totalPages: 1,
+      });
+    assetsService.list.mockImplementation((status?: string) =>
+      pageOf(status === 'SOLD' ? sold : assets),
+    );
+    accountsService.list.mockReturnValue(
+      of({
+        content: [
+          { id: 'acc-1', name: 'Checking', currency: 'USD', archived: false },
+          { id: 'acc-2', name: 'Euro savings', currency: 'EUR', archived: false },
+        ],
+        page: 0,
+        size: 200,
+        totalElements: 2,
+        totalPages: 1,
+      }),
     );
     assetsService.metalPrices.mockReturnValue(
       of({ enabled: options.live ?? true, source: 'api.gold-api.com', prices: [] }),
@@ -158,6 +187,7 @@ describe('AssetsPage', () => {
         },
         { provide: AssetsService, useValue: assetsService },
         { provide: DebtsService, useValue: debtsService },
+        { provide: AccountsService, useValue: accountsService },
         { provide: MetalHistoryService, useValue: historyService },
         { provide: ValueHistoryService, useValue: valueService },
         {
@@ -434,11 +464,11 @@ describe('AssetsPage', () => {
       expect(root(fixture).querySelector('[role="alert"]')).toBeNull();
     });
 
-    it('links each metal holding to its Bought and Sold entries, for a viewer too', async () => {
+    it('links each metal holding to its holding page, for a viewer too', async () => {
       const fixture = await render({ assets: [HOME, COINS], role: 'VIEWER', open: ['GOLD'] });
 
       const links = [...root(fixture).querySelectorAll('a')].filter((a) =>
-        a.textContent?.includes('Bought and sold'),
+        a.textContent?.includes('Holding'),
       );
       expect(links).toHaveLength(1);
       expect(links[0].getAttribute('href')).toBe('/assets/ast-0002/entries');
@@ -829,5 +859,272 @@ describe('AssetsPage', () => {
 
     expect(text(fixture)).toContain('That debt already secures another asset.');
     expect(root(fixture).querySelector('dialog')).not.toBeNull();
+  });
+  describe('sell and the Sold list (#103)', () => {
+    const SOLD_HOME: Asset = {
+      ...HOME,
+      id: 'ast-0009',
+      name: 'Old flat',
+      value: '0.0000',
+      debtId: null,
+      debtName: null,
+      equity: null,
+      sold: true,
+      soldOn: '2026-11-20',
+      soldAmount: '250000.0000',
+      soldTransactionId: 'txn-1',
+      soldAccountId: 'acc-1',
+    };
+    const SOLD_COINS: Asset = {
+      ...COINS,
+      id: 'ast-0008',
+      name: 'Old sovereigns',
+      quantity: '0.000000',
+      value: '0.0000',
+      sold: true,
+      soldOn: null,
+    };
+    const sale = (over: Partial<Sale> = {}): Sale => ({
+      assetId: 'ast-0001',
+      kind: 'PROPERTY',
+      date: currentDate(),
+      received: '420000.0000',
+      currency: 'USD',
+      entryId: null,
+      quantity: null,
+      holdingQuantity: null,
+      soldOut: true,
+      transactionId: 'txn-9',
+      accountId: 'acc-1',
+      costBasis: null,
+      gain: null,
+      version: 2,
+      ...over,
+    });
+    const dialogButton = (fixture: ComponentFixture<AssetsPage>, name: string) =>
+      [...root(fixture).querySelectorAll<HTMLButtonElement>('dialog button')].find(
+        (button) => button.textContent?.trim() === name,
+      );
+
+    it('asks for the active and the sold list by name', async () => {
+      await render({ assets: [HOME], sold: [SOLD_HOME] });
+
+      expect(assetsService.list).toHaveBeenCalledWith('ACTIVE');
+      expect(assetsService.list).toHaveBeenCalledWith('SOLD');
+    });
+
+    it('lists a sold asset under Sold with its date and amount, outside the active list', async () => {
+      const fixture = await render({ assets: [COINS, HOME], sold: [SOLD_HOME], tab: 'property' });
+
+      const sold = root(fixture).querySelector('section[aria-labelledby="assets-sold-PROPERTY"]');
+      expect(sold?.textContent).toContain('Old flat');
+      expect(sold?.textContent).toContain('Sold Nov 20, 2026 for $250,000.00');
+      const active = root(fixture).querySelector('section[aria-labelledby="assets-PROPERTY"]');
+      expect(active?.textContent).not.toContain('Old flat');
+      // Totals are of active assets only: the sold flat is not in the tab's total.
+      expect(root(fixture).querySelector('[data-testid="tab-total"]')?.textContent).toContain(
+        '$410,000.00',
+      );
+    });
+
+    it('shows a metal holding sold to zero on the Metals tab, linking to its holding page', async () => {
+      const fixture = await render({ assets: [HOME], sold: [SOLD_COINS], tab: 'metals' });
+
+      const sold = root(fixture).querySelector(
+        'section[aria-labelledby="assets-sold-PRECIOUS_METAL"]',
+      );
+      expect(sold?.textContent).toContain('Old sovereigns');
+      const link = sold?.querySelector('a');
+      expect(link?.getAttribute('href')).toBe('/assets/ast-0008/entries');
+      // A metal's sale is undone in its history, not from here.
+      expect(sold?.querySelector('button')).toBeNull();
+    });
+
+    it('gives a kind that holds only sold assets its tab', async () => {
+      const fixture = await render({ assets: [HOME], sold: [SOLD_COINS] });
+
+      expect(text(fixture)).toContain('Metals');
+      expect(text(fixture)).toContain('Sold');
+    });
+
+    it('sells a whole home into an account and says what happened', async () => {
+      const fixture = await render({ assets: [HOME] });
+      assetsService.sell.mockReturnValue(of(sale()));
+
+      buttonNamed(root(fixture), /^\s*Sell/).click();
+      await settle(fixture);
+      expect(root(fixture).querySelector('#holding-quantity')).toBeNull();
+      type(root(fixture), '#holding-amount', '420000');
+      const select = root(fixture).querySelector<HTMLSelectElement>('#holding-account')!;
+      select.value = 'acc-1';
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+      await settle(fixture);
+      dialogButton(fixture, 'Sell')?.click();
+      await settle(fixture);
+
+      expect(assetsService.sell).toHaveBeenCalledWith('ast-0001', {
+        date: currentDate(),
+        amount: '420000',
+        intoAccountId: 'acc-1',
+      });
+      const said = root(fixture).querySelector('[data-testid="sold-notice"]')?.textContent;
+      expect(said?.replace(/\s+/g, ' ')).toContain('Sold Home for $420,000.00 into Checking.');
+    });
+
+    it('with no account records the sale alone and says no money moved', async () => {
+      const fixture = await render({ assets: [HOME] });
+      assetsService.sell.mockReturnValue(of(sale({ accountId: null, transactionId: null })));
+
+      buttonNamed(root(fixture), /^\s*Sell/).click();
+      await settle(fixture);
+      expect(root(fixture).querySelector('dialog')?.textContent).toContain(
+        'No money will move. This records the sale only.',
+      );
+      type(root(fixture), '#holding-amount', '420000');
+      dialogButton(fixture, 'Sell')?.click();
+      await settle(fixture);
+
+      expect(assetsService.sell.mock.calls[0][1]).toEqual({
+        date: currentDate(),
+        amount: '420000',
+      });
+      expect(text(fixture)).toContain('Sold Home for $420,000.00. No money moved.');
+    });
+
+    it('keeps the dialog open and says why when the sale is refused', async () => {
+      const fixture = await render({ assets: [HOME] });
+      assetsService.sell.mockReturnValue(throwError(() => apiError(409, 'asset-already-sold')));
+
+      buttonNamed(root(fixture), /^\s*Sell/).click();
+      await settle(fixture);
+      type(root(fixture), '#holding-amount', '420000');
+      dialogButton(fixture, 'Sell')?.click();
+      await settle(fixture);
+
+      expect(root(fixture).querySelector('dialog')?.textContent).toContain('already sold');
+    });
+
+    it('undoes a whole sale after saying the money comes back out of the account', async () => {
+      const fixture = await render({ assets: [COINS], sold: [SOLD_HOME], tab: 'property' });
+      assetsService.undoSale.mockReturnValue(of(undefined));
+
+      buttonNamed(root(fixture), /Undo sale/).click();
+      await settle(fixture);
+      expect(root(fixture).querySelector('dialog')?.textContent).toContain(
+        'Old flat is back in your assets, and $250,000.00 comes out of Checking.',
+      );
+      dialogButton(fixture, 'Undo sale')?.click();
+      await settle(fixture);
+
+      expect(assetsService.undoSale).toHaveBeenCalledWith('ast-0009');
+      expect(text(fixture)).toContain('Sale undone. Old flat is back in your assets.');
+    });
+
+    it.each([
+      ['asset-sale-settled', 'The deposit is matched to your bank'],
+      ['asset-not-sold', "This isn't sold"],
+      ['record-busy', 'Someone else is changing this right now'],
+      ['stale-version', 'Somebody else changed this'],
+    ])('shows %s when the undo is refused', async (code, words) => {
+      const fixture = await render({ assets: [COINS], sold: [SOLD_HOME], tab: 'property' });
+      assetsService.undoSale.mockReturnValue(throwError(() => apiError(409, code)));
+
+      buttonNamed(root(fixture), /Undo sale/).click();
+      await settle(fixture);
+      dialogButton(fixture, 'Undo sale')?.click();
+      await settle(fixture);
+
+      expect(root(fixture).querySelector('[role="alert"]')?.textContent).toContain(words);
+      expect(text(fixture)).toContain('Old flat');
+    });
+
+    it('says no account changes when the sale recorded none', async () => {
+      const fixture = await render({
+        assets: [COINS],
+        sold: [{ ...SOLD_HOME, soldAccountId: null, soldTransactionId: null }],
+        tab: 'property',
+      });
+
+      buttonNamed(root(fixture), /Undo sale/).click();
+      await settle(fixture);
+
+      expect(root(fixture).querySelector('dialog')?.textContent).toContain(
+        'Old flat is back in your assets. No account changes.',
+      );
+    });
+
+    it('shows a viewer the Sold list and no Sell or Undo', async () => {
+      const fixture = await render({
+        assets: [HOME, COINS],
+        sold: [SOLD_HOME],
+        role: 'VIEWER',
+        tab: 'property',
+      });
+
+      expect(text(fixture)).toContain('Old flat');
+      const names = [...root(fixture).querySelectorAll('button')].map((b) => b.textContent ?? '');
+      expect(names.filter((name) => /Sell|Undo|Edit|Delete|Add an asset/.test(name))).toEqual([]);
+    });
+
+    it('adds a metal holding with what was paid and the account it came From', async () => {
+      const fixture = await render({ assets: [] });
+      assetsService.create.mockReturnValue(of(COINS));
+
+      buttonNamed(root(fixture), 'Add an asset').click();
+      await settle(fixture);
+      const kind = root(fixture).querySelector<HTMLSelectElement>('#asset-kind')!;
+      kind.value = 'PRECIOUS_METAL';
+      kind.dispatchEvent(new Event('change', { bubbles: true }));
+      await settle(fixture);
+      type(root(fixture), '#asset-name', 'Krugerrands');
+      const metal = root(fixture).querySelector<HTMLSelectElement>('#asset-metal')!;
+      metal.value = 'GOLD';
+      metal.dispatchEvent(new Event('change', { bubbles: true }));
+      type(root(fixture), '#asset-quantity', '2');
+      type(root(fixture), '#asset-purity', '0.9167');
+      type(root(fixture), '#asset-value', '4000');
+      type(root(fixture), '#asset-paid', '3900');
+      const from = root(fixture).querySelector<HTMLSelectElement>('#asset-paid-from')!;
+      expect([...from.options].map((o) => o.textContent?.trim())).toEqual([
+        'No account',
+        'Checking',
+      ]);
+      from.value = 'acc-1';
+      from.dispatchEvent(new Event('change', { bubbles: true }));
+      await settle(fixture);
+      buttonNamed(dialog(fixture), 'Add an asset').click();
+      await settle(fixture);
+
+      expect(assetsService.create.mock.calls[0][0]).toMatchObject({
+        paid: '3900',
+        paidFromAccountId: 'acc-1',
+      });
+    });
+
+    it('does not send an account for a purchase with no amount', async () => {
+      const fixture = await render({ assets: [] });
+
+      buttonNamed(root(fixture), 'Add an asset').click();
+      await settle(fixture);
+      const kind = root(fixture).querySelector<HTMLSelectElement>('#asset-kind')!;
+      kind.value = 'PRECIOUS_METAL';
+      kind.dispatchEvent(new Event('change', { bubbles: true }));
+      await settle(fixture);
+      type(root(fixture), '#asset-name', 'Krugerrands');
+      const metal = root(fixture).querySelector<HTMLSelectElement>('#asset-metal')!;
+      metal.value = 'GOLD';
+      metal.dispatchEvent(new Event('change', { bubbles: true }));
+      type(root(fixture), '#asset-quantity', '2');
+      type(root(fixture), '#asset-purity', '0.9167');
+      type(root(fixture), '#asset-value', '4000');
+      const from = root(fixture).querySelector<HTMLSelectElement>('#asset-paid-from')!;
+      from.value = 'acc-1';
+      from.dispatchEvent(new Event('change', { bubbles: true }));
+      await settle(fixture);
+      buttonNamed(dialog(fixture), 'Add an asset').click();
+      await settle(fixture);
+
+      expect(assetsService.create).not.toHaveBeenCalled();
+    });
   });
 });

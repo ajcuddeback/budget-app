@@ -717,8 +717,8 @@ its date and source (*Entered by you*; any other source is *From a price source*
   `asset-values-viewer`.
 ## Sell and Add more (#103, 0.6.1)
 
-**Status:** the server is built (this section, `V59`). The web, the phone and the user guide are the
-next slices of #103. The owner's decisions are on issue #103 (5 Dec 2026) and are final.
+**Status:** the server (`V59`) and the web are built. The phone and the user guide are the next
+slices of #103. The owner's decisions are on issue #103 (5 Dec 2026) and are final.
 
 ### What it is
 
@@ -933,6 +933,43 @@ and the phone after is the mitigation, and the older phone's net worth is the se
   the money, and undo puts the line back.
 - `AssetSaleUpgradeIT`: migrates a demo-shaped database from V57 to V59 and checks nothing displayed
   changes, no transaction is created, the opening label, the two lists, and the new checks.
+
+### As built (web, #103)
+
+- **`/assets/:id/entries` is now the holding page** (`MetalEntriesPage`; the route is unchanged, the
+  link reads *Holding*). It shows the holding now, **Sell** and **Add more** (writers; Sell is hidden
+  once sold out), and **History**: purchases and sales newest first. Each line has the amount (*Paid*
+  or *Received*, or *No price recorded*), the account (*Into* / *From*, or *No account changed*) and,
+  on a sale, the server's gain or loss in words (*Gain $25.00.* / *Loss $25.00.* / *No gain or loss.*;
+  nothing when `gain` is null). The old Bought form is gone. The opening entry reads *Owned before
+  {date}* with **Set what you paid** (PATCH, no account field, says it moves no money).
+- **One dialog for the three acts** (`HoldingDialogComponent`, mode `sell` / `buy` / `paid`). The
+  account list is open accounts in the asset's currency. **While no account is chosen a note says no
+  money will move; once one is, it says the amount is added to or taken out of its balance.** A date
+  after today is refused in the browser (a purchase with no account may be dated tomorrow); an account
+  needs an amount above zero. A weight and amount are strings throughout.
+- **After a sale** the page says what happened (*Sold 2 g for $X into Checking.* or *... No money
+  moved.*) from the response's `accountId`, plus the gain or loss. After Add more, *Added 5 g. $X paid
+  from Checking.* or *No money moved.*
+- **Undo and Delete confirm first** and say what the account will see: *comes out of* for a sale,
+  *goes back into* for a purchase, *No account changes* when the entry recorded none. Sales read *Undo
+  sale*, purchases *Delete*. `asset-sale-settled`, `asset-purchase-settled`, `metal-quantity-negative`,
+  `record-busy` and `stale-version` are worded by code; `asset-already-sold`, `asset-not-sold` and
+  `stale-version` also re-read the page.
+- **Lists.** `/assets` reads `?status=ACTIVE` and `?status=SOLD` (filtered again by `sold`, for a
+  server that ignores `status`). Tabs, totals and charts are of active assets; each tab has a **Sold**
+  card (date and amount; a metal sold to zero shows there with a link to its holding page; a
+  non-metal has **Undo sale**). A kind that holds only sold assets keeps its tab.
+- **Whole sale** of a non-metal: **Sell** on its row and on its Value history page; the latter shows
+  *Sold {date} for {amount}* with **Undo sale** once sold.
+- **Add an asset** (metal) has *What you paid* and *From*, with the same note.
+- A `VIEWER` sees history and the Sold list and no Sell, Add more, Set what you paid, Undo or Delete.
+- Strings live under `assets.sell.`, `assets.buy.` and `assets.history2.`; the old `assets.entries.*`
+  keys are kept (the phone still reads them). `error.asset-value-entries-not-for-metals` no longer
+  names a page.
+- Tests: unit specs for the page, the lists, the services; `tools/ui/specs/app/assets-sell.spec.ts`
+  in both viewports and both themes, over the mock in `tools/ui/fixtures/asset-sales.ts` and
+  `metal-history.ts` (which keeps no balances: the ITs assert them).
 
 ### Out of scope
 

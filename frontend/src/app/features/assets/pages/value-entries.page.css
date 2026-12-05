@@ -23,3 +23,7 @@
 .value-fields > .field {
   flex: 1 1 10rem;
 }
+
+.now-actions {
+  margin-block-start: var(--space-3);
+}

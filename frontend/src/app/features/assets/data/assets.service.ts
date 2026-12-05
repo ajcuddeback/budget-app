@@ -3,10 +3,13 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import {
   Asset,
+  AssetStatus,
   CreateAssetRequest,
   MetalPrices,
   NetWorth,
   Page,
+  Sale,
+  SellRequest,
   UpdateAssetRequest,
 } from './asset.models';
 
@@ -23,9 +26,25 @@ const BASE = '/api/assets';
 export class AssetsService {
   private readonly http = inject(HttpClient);
 
-  /** Every asset; at most 100 per household, so one page of 200 holds them all. */
-  list(): Observable<Page<Asset>> {
-    return this.http.get<Page<Asset>>(BASE, { params: { page: 0, size: 200 } });
+  /**
+   * At most 100 assets per household, so one page of 200 holds them all. With no `status` the
+   * server answers ALL (active and sold), which is what the holding and value pages want; the
+   * list names ACTIVE or SOLD.
+   */
+  list(status?: AssetStatus): Observable<Page<Asset>> {
+    return this.http.get<Page<Asset>>(BASE, {
+      params: status ? { page: 0, size: 200, status } : { page: 0, size: 200 },
+    });
+  }
+
+  /** Sell an asset, or part of a metal holding. No account named: the sale alone, no money moves. */
+  sell(id: string, request: SellRequest): Observable<Sale> {
+    return this.http.post<Sale>(`${BASE}/${encodeURIComponent(id)}/sale`, request);
+  }
+
+  /** Undo the whole sale of a non-metal asset, and what the sale recorded. */
+  undoSale(id: string): Observable<void> {
+    return this.http.delete<void>(`${BASE}/${encodeURIComponent(id)}/sale`);
   }
 
   /** The asset securing one debt, if any. */

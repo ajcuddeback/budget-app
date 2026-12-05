@@ -48,4 +48,33 @@ describe('MetalHistoryService', () => {
     expect(del.request.method).toBe('DELETE');
     del.flush(null);
   });
+
+  it('adds more with what was paid and the account it came from', () => {
+    service
+      .add('ast-1', {
+        kind: 'BOUGHT',
+        date: '2026-12-01',
+        quantity: '2',
+        amount: '150',
+        fromAccountId: 'acc-1',
+      })
+      .subscribe();
+    const post = http.expectOne('/api/assets/ast-1/metal-entries');
+    expect(post.request.body).toEqual({
+      kind: 'BOUGHT',
+      date: '2026-12-01',
+      quantity: '2',
+      amount: '150',
+      fromAccountId: 'acc-1',
+    });
+    post.flush({});
+  });
+
+  it('sets what was paid for the opening entry with a PATCH of the amount alone', () => {
+    service.setOpeningPrice('ast-1', 'ent/1', '2500').subscribe();
+    const patch = http.expectOne('/api/assets/ast-1/metal-entries/ent%2F1');
+    expect(patch.request.method).toBe('PATCH');
+    expect(patch.request.body).toEqual({ amount: '2500' });
+    patch.flush({});
+  });
 });

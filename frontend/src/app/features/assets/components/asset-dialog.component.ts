@@ -20,7 +20,12 @@ import { CurrencyFieldComponent } from '../../../shared/components/currency-fiel
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
 import { FieldErrorComponent } from '../../../shared/components/field-error.component';
 import { ModalDirective } from '../../../shared/components/modal.directive';
-import { applyServerFieldErrors } from '../../../shared/forms/validators';
+import {
+  aboveZero,
+  applyServerFieldErrors,
+  positiveAmount,
+} from '../../../shared/forms/validators';
+import { Account } from '../../accounts/data/account.models';
 import { Debt } from '../../debt/data/debt.models';
 import {
   ASSET_KINDS,
@@ -32,6 +37,7 @@ import {
   MassUnit,
   Metal,
 } from '../data/asset.models';
+import { accountsFor } from '../data/asset-sale';
 import { AssetFormValue, KIND_KEY, METAL_KEY, UNIT_KEY, trimDecimal } from '../data/asset-text';
 
 /** Mirrors `AssetRequests`; the server is the check, this is the early word. */
@@ -94,6 +100,8 @@ export class AssetDialogComponent {
   /** Debts other assets already secure; not offered, since a debt secures one asset. */
   readonly takenDebtIds = input<readonly string[]>([]);
   readonly baseCurrency = input.required<string>();
+  /** The household's accounts, for a new metal holding's *From* (#103). */
+  readonly accounts = input<readonly Account[]>([]);
   readonly livePricesEnabled = input(false);
   readonly busy = input(false);
   readonly error = input<ApiError | null>(null);
@@ -121,6 +129,8 @@ export class AssetDialogComponent {
     purity: ['', [Validators.pattern(PURITY)]],
     debtId: [''],
     note: ['', [Validators.maxLength(500)]],
+    paid: ['', [positiveAmount]],
+    paidFrom: [''],
   });
 
   /** The raw value: the kind control is disabled while editing, and still decides the fields. */
@@ -138,6 +148,16 @@ export class AssetDialogComponent {
   protected readonly liveOffered = computed(
     () => this.livePricesEnabled() || this.asset()?.valuation === 'LIVE_PRICE',
   );
+
+  /** A live holding is in USD; a typed one in the chosen currency, else the household's. */
+  protected readonly metalCurrency = computed(() => {
+    const value = this.formValue();
+    return value.valuation === 'LIVE_PRICE' ? 'USD' : value.currency.trim() || this.baseCurrency();
+  });
+  protected readonly paidAccounts = computed(() =>
+    accountsFor(this.accounts(), this.metalCurrency().toUpperCase()),
+  );
+  protected readonly paidFromChosen = computed(() => this.formValue().paidFrom !== '');
 
   protected readonly choosableDebts = computed(() => {
     const own = this.asset()?.debtId ?? null;
@@ -180,6 +200,8 @@ export class AssetDialogComponent {
             purity: '',
             debtId: '',
             note: '',
+            paid: '',
+            paidFrom: '',
           }
         : {
             name: asset.name,
@@ -195,6 +217,8 @@ export class AssetDialogComponent {
             purity: asset.purity === null ? '' : trimDecimal(asset.purity),
             debtId: asset.debtId ?? '',
             note: asset.note ?? '',
+            paid: '',
+            paidFrom: '',
           },
     );
     if (asset !== null) {
@@ -239,6 +263,15 @@ export class AssetDialogComponent {
       }
       if (value.purity.trim() === '') {
         missing.push('purity');
+      }
+      // Money that leaves an account needs an amount above zero to record.
+      if (this.adding() && value.paidFrom !== '') {
+        if (value.paid.trim() === '') {
+          missing.push('paid');
+        } else if (aboveZero(this.form.controls.paid) !== null) {
+          this.form.controls.paid.setErrors({ positiveAmount: true });
+          this.form.controls.paid.markAsTouched();
+        }
       }
     }
     return missing;

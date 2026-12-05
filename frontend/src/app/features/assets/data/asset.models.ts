@@ -47,6 +47,16 @@ export interface Asset {
   createdAt: string;
   updatedAt: string;
   version: number;
+  /**
+   * Sale state (#103). Optional only because a server a release behind does not send them: absent
+   * reads as not sold.
+   */
+  sold?: boolean;
+  /** `YYYY-MM-DD`; `null` for a holding sold down under 0.6.0, with no sale on record. */
+  soldOn?: string | null;
+  soldAmount?: string | null;
+  soldTransactionId?: string | null;
+  soldAccountId?: string | null;
 }
 
 export interface Page<T> {
@@ -70,6 +80,9 @@ export interface CreateAssetRequest {
   purity?: string;
   debtId?: string;
   note?: string;
+  /** What was paid for a metal holding (#103); with {@link paidFromAccountId} the money leaves it. */
+  paid?: string;
+  paidFromAccountId?: string;
 }
 
 /** Partial: an absent key leaves the field alone; `debtId: null` and `note: null` clear it. */
@@ -132,4 +145,34 @@ export interface MetalPrices {
   enabled: boolean;
   source: string;
   prices: MetalPriceRow[];
+}
+
+/** `ALL` is the server's default and is for old clients; this app always names one (#103). */
+export type AssetStatus = 'ACTIVE' | 'SOLD';
+
+/** `POST /api/assets/{id}/sale`. `quantity` is for a metal only; absent sells all. */
+export interface SellRequest {
+  date: string;
+  amount: string;
+  quantity?: string;
+  intoAccountId?: string;
+}
+
+/** The sale as the server recorded it. Both ids null means **no money moved**. */
+export interface Sale {
+  assetId: string;
+  kind: AssetKind;
+  date: string;
+  received: string;
+  currency: string;
+  entryId: string | null;
+  quantity: string | null;
+  holdingQuantity: string | null;
+  soldOut: boolean;
+  transactionId: string | null;
+  accountId: string | null;
+  /** Average cost of what was sold, and the gain; `null` unless the cost is known. */
+  costBasis: string | null;
+  gain: string | null;
+  version: number;
 }

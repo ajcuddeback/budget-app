@@ -38,6 +38,22 @@
         </span>
         <span class="now-label">{{ 'assets.values.now' | t }}</span>
       </p>
+      @if (sold()) {
+        <p class="card-note" data-testid="sold-note">{{ soldText() }}</p>
+      }
+      @if (canWrite()) {
+        <div class="cluster now-actions">
+          @if (sold()) {
+            <button type="button" class="btn btn-ghost" [disabled]="busy()" (click)="askUndo()">
+              {{ 'assets.sell.undo' | t }}
+            </button>
+          } @else {
+            <button type="button" class="btn btn-primary" [disabled]="busy()" (click)="openSell()">
+              {{ 'assets.sell.action' | t }}
+            </button>
+          }
+        </div>
+      }
     </section>
 
     @if (historyShown()) {
@@ -51,6 +67,13 @@
       />
     }
 
+    @if (saleNotice().length > 0) {
+      <div class="alert alert-success" role="status" data-testid="sold-notice">
+        @for (sentence of saleNotice(); track $index) {
+          <p>{{ sentence }}</p>
+        }
+      </div>
+    }
     @if (notice(); as said) {
       <div class="alert alert-success" role="status">
         <p>{{ said }}</p>
@@ -150,5 +173,29 @@
     tone="destructive"
     (confirmed)="confirmDelete()"
     (cancelled)="cancelDelete()"
+  />
+}
+
+@if (selling()) {
+  <app-holding-dialog
+    mode="sell"
+    [asset]="asset()!"
+    [accounts]="accounts()"
+    [busy]="busy()"
+    [error]="dialogError()"
+    (submitted)="submitSell($event)"
+    (closed)="closeSell()"
+  />
+}
+
+@if (undoing()) {
+  <app-confirm-dialog
+    [heading]="undoText().heading"
+    [message]="undoText().message"
+    [confirmLabel]="undoText().action"
+    [busy]="busy()"
+    tone="destructive"
+    (confirmed)="confirmUndo()"
+    (cancelled)="cancelUndo()"
   />
 }

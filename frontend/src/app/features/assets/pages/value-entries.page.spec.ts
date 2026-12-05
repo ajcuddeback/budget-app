@@ -17,7 +17,8 @@ import {
   settle,
   type,
 } from '../../../testing/helpers';
-import { Asset } from '../data/asset.models';
+import { AccountsService } from '../../accounts/data/accounts.service';
+import { Asset, Sale } from '../data/asset.models';
 import { AssetsService } from '../data/assets.service';
 import { ValueEntry } from '../data/value-history.models';
 import { ValueHistoryService } from '../data/value-history.service';
@@ -85,7 +86,8 @@ const HISTORY = {
 };
 
 describe('ValueEntriesPage', () => {
-  const assetsService = { list: vi.fn() };
+  const assetsService = { list: vi.fn(), sell: vi.fn(), undoSale: vi.fn() };
+  const accountsService = { list: vi.fn() };
   const valueService = {
     entries: vi.fn(),
     add: vi.fn(),
@@ -99,13 +101,33 @@ describe('ValueEntriesPage', () => {
       id?: string;
       entries?: ValueEntry[];
       history?: unknown;
+      asset?: Asset;
     } = {},
   ): Promise<ComponentFixture<ValueEntriesPage>> {
-    for (const fn of [assetsService.list, ...Object.values(valueService)]) {
+    for (const fn of [
+      ...Object.values(assetsService),
+      accountsService.list,
+      ...Object.values(valueService),
+    ]) {
       fn.mockReset();
     }
     assetsService.list.mockReturnValue(
-      of({ content: [HOME, COINS], page: 0, size: 200, totalElements: 2, totalPages: 1 }),
+      of({
+        content: [options.asset ?? HOME, COINS],
+        page: 0,
+        size: 200,
+        totalElements: 2,
+        totalPages: 1,
+      }),
+    );
+    accountsService.list.mockReturnValue(
+      of({
+        content: [{ id: 'acc-1', name: 'Checking', currency: 'USD', archived: false }],
+        page: 0,
+        size: 200,
+        totalElements: 1,
+        totalPages: 1,
+      }),
     );
     const entries = options.entries ?? [NEW, OLD];
     valueService.entries.mockReturnValue(
@@ -137,6 +159,7 @@ describe('ValueEntriesPage', () => {
           }),
         },
         { provide: AssetsService, useValue: assetsService },
+        { provide: AccountsService, useValue: accountsService },
         { provide: ValueHistoryService, useValue: valueService },
       ],
     });
@@ -343,5 +366,82 @@ describe('ValueEntriesPage', () => {
     const fixture = await render({ id: 'nope' });
 
     expect(text(fixture)).toContain("That asset isn't here");
+  });
+
+  describe('selling the whole asset (#103)', () => {
+    const SOLD: Asset = {
+      ...HOME,
+      value: '0.0000',
+      sold: true,
+      soldOn: '2026-11-20',
+      soldAmount: '420000.0000',
+      soldTransactionId: 'txn-1',
+      soldAccountId: 'acc-1',
+    };
+    const sale: Sale = {
+      assetId: 'ast-0001',
+      kind: 'PROPERTY',
+      date: currentDate(),
+      received: '420000.0000',
+      currency: 'USD',
+      entryId: null,
+      quantity: null,
+      holdingQuantity: null,
+      soldOut: true,
+      transactionId: null,
+      accountId: null,
+      costBasis: null,
+      gain: null,
+      version: 2,
+    };
+    const inDialog = (fixture: ComponentFixture<ValueEntriesPage>, name: string) =>
+      [...root(fixture).querySelectorAll<HTMLButtonElement>('dialog button')].find(
+        (button) => button.textContent?.trim() === name,
+      );
+
+    it('sells with no account, and says no money moved', async () => {
+      const fixture = await render();
+      assetsService.sell.mockReturnValue(of(sale));
+
+      buttonNamed(root(fixture), /^\s*Sell/).click();
+      await settle(fixture);
+      expect(root(fixture).querySelector('dialog')?.textContent).toContain('No money will move');
+      type(root(fixture), '#holding-amount', '420000');
+      inDialog(fixture, 'Sell')?.click();
+      await settle(fixture);
+
+      expect(assetsService.sell).toHaveBeenCalledWith('ast-0001', {
+        date: currentDate(),
+        amount: '420000',
+      });
+      expect(text(fixture).replace(/\s+/g, ' ')).toContain(
+        'Sold Home for $420,000.00. No money moved.',
+      );
+    });
+
+    it('shows a sold asset as sold, with Undo and no Sell, and undoes it', async () => {
+      const fixture = await render({ asset: SOLD });
+      assetsService.undoSale.mockReturnValue(of(undefined));
+
+      expect(text(fixture)).toContain('Sold Nov 20, 2026 for $420,000.00');
+      expect(() => buttonNamed(root(fixture), /^\s*Sell/)).toThrow();
+      buttonNamed(root(fixture), 'Undo sale').click();
+      await settle(fixture);
+      expect(root(fixture).querySelector('dialog')?.textContent).toContain(
+        '$420,000.00 comes out of Checking',
+      );
+      inDialog(fixture, 'Undo sale')?.click();
+      await settle(fixture);
+
+      expect(assetsService.undoSale).toHaveBeenCalledWith('ast-0001');
+      expect(text(fixture)).toContain('Sale undone.');
+    });
+
+    it('shows a viewer neither Sell nor Undo', async () => {
+      const fixture = await render({ role: 'VIEWER', asset: SOLD });
+
+      expect(text(fixture)).toContain('Sold Nov 20, 2026');
+      expect(root(fixture).querySelectorAll('.now-actions')).toHaveLength(0);
+    });
   });
 });

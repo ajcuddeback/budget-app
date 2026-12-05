@@ -81,6 +81,7 @@ import {
   travelCardBill,
 } from '../fixtures/pay-a-card.js';
 import { ASSET_API } from '../fixtures/asset-api.generated.js';
+import { demoAssetSales, demoSoldAssets } from '../fixtures/asset-sales.js';
 import { DEMO_HOME, demoAssetValues } from '../fixtures/asset-values.js';
 import { demoMetalEntries, demoMetalHistory, MetalHistoryMode } from '../fixtures/metal-history.js';
 import { demoNetWorthHistory } from '../fixtures/net-worth-history.js';
@@ -442,6 +443,11 @@ export type MockOptions = {
    */
   withHome?: boolean;
   /**
+   * Adds two sold assets (#103): a flat sold into Emergency Fund, and platinum sold out, so each
+   * tab that holds one has a **Sold** list. Off by default, as `withHome`.
+   */
+  withSold?: boolean;
+  /**
    * A non-metal asset's dated values and their history (#102): `demo` (default) gives the car, the
    * guitar and (with `withHome`) the home several values each, kept per page so an add or a delete
    * shows when the screen reads it back; `unsupported` answers 404 on every route, as a server a
@@ -604,6 +610,8 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
   const termsOn = options.termsHistory !== 'unsupported';
   // Each metal holding's Bought and Sold entries (#80). Per page, never shared.
   const metalEntries = demoMetalEntries();
+  // A non-metal asset's whole sale (#103), kept per page so a sale or an undo shows on read-back.
+  const assetSales = demoAssetSales(options.withSold === true);
   const assetValues = demoAssetValues();
   const billTerms = new Map<string, BillTermsFixture[]>();
   const debtTerms = new Map<string, DebtTermsFixture[]>();
@@ -2248,14 +2256,127 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
           kind: field('kind') === 'SOLD' ? 'SOLD' : 'BOUGHT',
           date: String(field('date')),
           quantity: String(field('quantity')),
+          amount: typeof field('amount') === 'string' ? String(field('amount')) : undefined,
+          accountId:
+            typeof field('fromAccountId') === 'string' ? String(field('fromAccountId')) : undefined,
         });
         return 'negativeOn' in recorded
           ? negative(recorded.negativeOn)
           : json(route, 201, { ...recorded.entry, holdingQuantity: recorded.holdingQuantity });
       }
+      if (method === 'PATCH' && entryId !== undefined) {
+        const priced = metalEntries.setOpeningPrice(holding, entryId, String(field('amount')));
+        return priced
+          ? json(route, 200, priced)
+          : json(
+              route,
+              400,
+              {
+                type: 'https://budgetowl.app/errors/validation-failed',
+                title: 'Validation failed',
+                status: 400,
+                code: 'validation-failed',
+                params: { field: 'entryId', reason: 'not-opening' },
+                correlationId: 'demo0000000000000000000000000003',
+              },
+              'application/problem+json',
+            );
+      }
       if (method === 'DELETE' && entryId !== undefined) {
         const refused = metalEntries.remove(holding, entryId);
         return refused ? negative(refused.negativeOn) : route.fulfill({ status: 204 });
+      }
+    }
+    // ---- sell an asset, or undo the sale of a non-metal one (#103) -----------------------------
+    const salePath = url.pathname.match(/^\/api\/assets\/([^/]+)\/sale$/);
+    if (salePath) {
+      const [, soldId] = salePath;
+      const refuse = (status: number, code: string, params: Record<string, unknown> = {}) =>
+        json(
+          route,
+          status,
+          {
+            type: `https://budgetowl.app/errors/${code}`,
+            title: code,
+            status,
+            code,
+            params,
+            correlationId: 'demo0000000000000000000000000004',
+          },
+          'application/problem+json',
+        );
+      if (session === 'viewer') {
+        return problem(route, DEMO_PROBLEMS.notAMember);
+      }
+      const isMetal = metalEntries.has(soldId);
+      const isOther =
+        !isMetal &&
+        [
+          ...ASSET_API['GET /api/assets'].content,
+          ...(options.withHome ? [DEMO_HOME] : []),
+          ...(options.withSold ? demoSoldAssets() : []),
+        ].some((asset) => asset.id === soldId);
+      if (!isMetal && !isOther) {
+        return json(route, 404, DEMO_PROBLEMS.notFound, 'application/problem+json');
+      }
+      if (method === 'POST') {
+        const date = String(field('date'));
+        const amount = String(field('amount'));
+        const into = typeof field('intoAccountId') === 'string' ? String(field('intoAccountId')) : undefined;
+        const received = `${amount.split('.')[0]}.${(amount.split('.')[1] ?? '').padEnd(4, '0').slice(0, 4)}`;
+        if (isMetal) {
+          const quantity = typeof field('quantity') === 'string' ? String(field('quantity')) : undefined;
+          const sold = metalEntries.sell(soldId, { date, amount, quantity, intoAccountId: into });
+          if ('negativeOn' in sold) {
+            return refuse(400, 'metal-quantity-negative', { field: 'quantity', date: sold.negativeOn });
+          }
+          return json(route, 200, {
+            assetId: soldId,
+            kind: 'PRECIOUS_METAL',
+            date,
+            received,
+            currency: 'USD',
+            entryId: sold.entry.id,
+            quantity: sold.entry.quantity,
+            holdingQuantity: sold.holdingQuantity,
+            soldOut: /^0\.0+$/.test(sold.holdingQuantity),
+            transactionId: sold.entry.transactionId,
+            accountId: sold.entry.accountId,
+            costBasis: sold.entry.costBasis,
+            gain: sold.entry.gain,
+            version: 2,
+          });
+        }
+        if (assetSales.get(soldId)) {
+          return refuse(409, 'asset-already-sold');
+        }
+        if (field('quantity') !== undefined) {
+          return refuse(400, 'validation-failed', { field: 'quantity', reason: 'not-for-whole-sale' });
+        }
+        const sale = assetSales.sell(soldId, { date, amount, intoAccountId: into });
+        return json(route, 200, {
+          assetId: soldId,
+          kind: 'PROPERTY',
+          date,
+          received,
+          currency: 'USD',
+          entryId: null,
+          quantity: null,
+          holdingQuantity: null,
+          soldOut: true,
+          transactionId: sale.transactionId,
+          accountId: sale.accountId,
+          costBasis: null,
+          gain: null,
+          version: 2,
+        });
+      }
+      if (method === 'DELETE' && !isMetal) {
+        if (!assetSales.get(soldId)) {
+          return refuse(409, 'asset-not-sold');
+        }
+        assetSales.undo(soldId);
+        return route.fulfill({ status: 204 });
       }
     }
     // ---- a non-metal asset's dated values and their history (#102) ---------------------------
@@ -2688,10 +2809,44 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       const debtId = url.searchParams.get('debtId');
       if (debtId === null) {
         const list = ASSET_API['GET /api/assets'];
-        const base = [...list.content, ...(options.withHome ? [DEMO_HOME] : [])].map((asset) => {
+        const seeded = options.withSold ? demoSoldAssets() : [];
+        const base = [
+          ...list.content,
+          ...(options.withHome ? [DEMO_HOME] : []),
+          ...seeded,
+        ].map((asset) => {
           const latest = assetValues.latest(asset.id);
           if (metalEntries.has(asset.id)) {
-            return { ...asset, quantity: metalEntries.quantityOf(asset.id) };
+            // A holding sold down to nothing is sold from the day of the last sale (#103).
+            const soldOn = metalEntries.soldOutOn(asset.id);
+            const held = { ...asset, quantity: metalEntries.quantityOf(asset.id) };
+            return soldOn === null
+              ? { ...held, sold: false, soldOn: null }
+              : { ...held, value: '0.0000', sold: true, soldOn };
+          }
+          const whole = assetSales.get(asset.id);
+          if (whole) {
+            return {
+              ...asset,
+              value: '0.0000',
+              sold: true,
+              soldOn: whole.soldOn,
+              soldAmount: whole.soldAmount,
+              soldTransactionId: whole.transactionId,
+              soldAccountId: whole.accountId,
+            };
+          }
+          if ('sold' in asset && asset.sold === true) {
+            // The seeded sold flat, its sale undone: back in the assets at what it was worth.
+            return {
+              ...asset,
+              value: '265000.0000',
+              sold: false,
+              soldOn: null,
+              soldAmount: null,
+              soldTransactionId: null,
+              soldAccountId: null,
+            };
           }
           // A value added or deleted on the Value history page is the asset's value now.
           return latest ? { ...asset, value: latest.value, valueAsOf: latest.date } : asset;
@@ -2711,11 +2866,15 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         const extra = options.manyMetals
           ? [...more('GOLD', 12), ...more('SILVER', 8), ...more('PLATINUM', 1), ...more('PALLADIUM', 1)]
           : [];
-        return json(route, 200, {
-          ...list,
-          content: [...base, ...extra],
-          totalElements: base.length + extra.length,
-        });
+        const everyone = [...base, ...extra];
+        const status = url.searchParams.get('status');
+        const content =
+          status === 'SOLD'
+            ? everyone.filter((asset) => 'sold' in asset && asset.sold === true)
+            : status === 'ACTIVE'
+              ? everyone.filter((asset) => !('sold' in asset) || asset.sold !== true)
+              : everyone;
+        return json(route, 200, { ...list, content, totalElements: content.length });
       }
       const secured = (ASSET_API as Record<string, unknown>)[`GET /api/assets?debtId=${debtId}`];
       return json(

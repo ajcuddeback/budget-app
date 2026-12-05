@@ -36,6 +36,14 @@ export class MetalHistoryService {
     return this.http.post<RecordedMetalEntry>(this.entriesUrl(assetId), request);
   }
 
+  /** Says what was paid for the opening entry. Records the price only: no money moves. */
+  setOpeningPrice(assetId: string, entryId: string, amount: string): Observable<MetalEntry> {
+    return this.http.patch<MetalEntry>(
+      `${this.entriesUrl(assetId)}/${encodeURIComponent(entryId)}`,
+      { amount },
+    );
+  }
+
   remove(assetId: string, entryId: string): Observable<void> {
     return this.http.delete<void>(`${this.entriesUrl(assetId)}/${encodeURIComponent(entryId)}`);
   }

@@ -21,8 +21,12 @@ import { ErrorAlertComponent } from '../../../shared/components/error-alert.comp
 import { FieldErrorComponent } from '../../../shared/components/field-error.component';
 import { NoHouseholdComponent } from '../../../shared/components/no-household.component';
 import { applyServerFieldErrors, positiveAmount } from '../../../shared/forms/validators';
+import { Account } from '../../accounts/data/account.models';
+import { AccountsService } from '../../accounts/data/accounts.service';
+import { HoldingDialogComponent } from '../components/holding-dialog.component';
 import { ValueHistoryComponent } from '../components/value-history.component';
 import { Asset } from '../data/asset.models';
+import { HoldingFormValue, accountName, buildSellRequest, saleSentences } from '../data/asset-sale';
 import { AssetsService } from '../data/assets.service';
 import { ValueEntry, ValueRange } from '../data/value-history.models';
 import { ValueHistoryService } from '../data/value-history.service';
@@ -53,6 +57,7 @@ function notInFuture(control: AbstractControl): ValidationErrors | null {
     NoHouseholdComponent,
     ConfirmDialogComponent,
     ValueHistoryComponent,
+    HoldingDialogComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './value-entries.page.html',
@@ -60,6 +65,7 @@ function notInFuture(control: AbstractControl): ValidationErrors | null {
 })
 export class ValueEntriesPage {
   private readonly assetsService = inject(AssetsService);
+  private readonly accountsService = inject(AccountsService);
   private readonly values = inject(ValueHistoryService);
   private readonly auth = inject(AuthService);
   private readonly i18n = inject(I18nService);
@@ -81,9 +87,53 @@ export class ValueEntriesPage {
   protected readonly notice = signal<string | null>(null);
   protected readonly deleting = signal<ValueEntry | null>(null);
 
+  /** Sell this asset whole, or undo that sale (#103). */
+  protected readonly selling = signal(false);
+  protected readonly undoing = signal(false);
+  protected readonly dialogError = signal<ApiError | null>(null);
+  protected readonly saleNotice = signal<readonly string[]>([]);
+  protected readonly accounts = signal<readonly Account[]>([]);
+  private accountsRead = false;
+
   protected readonly canWrite = computed(() => {
     const role = this.auth.membership()?.role;
     return role === 'OWNER' || role === 'MEMBER';
+  });
+
+  protected readonly sold = computed(() => this.asset()?.sold === true);
+
+  protected readonly soldText = computed(() => {
+    const asset = this.asset();
+    const on = asset?.soldOn ?? null;
+    const amount = asset?.soldAmount ?? null;
+    if (on !== null && amount !== null && asset) {
+      return this.i18n.t('assets.sell.soldOn', {
+        date: this.i18n.formatDate(on),
+        amount: this.i18n.formatMoney(amount, asset.currency),
+      });
+    }
+    return on !== null
+      ? this.i18n.t('assets.sell.soldOnly', { date: this.i18n.formatDate(on) })
+      : this.i18n.t('assets.sell.soldNoDate');
+  });
+
+  protected readonly undoText = computed(() => {
+    const asset = this.asset();
+    const account = accountName(this.accounts(), asset?.soldAccountId ?? null);
+    return {
+      heading: this.i18n.t('assets.sell.undoHeading'),
+      message:
+        asset === null
+          ? ''
+          : (asset.soldAccountId ?? null) === null
+            ? this.i18n.t('assets.sell.undoAlone', { name: asset.name })
+            : this.i18n.t('assets.sell.undoInto', {
+                name: asset.name,
+                amount: this.i18n.formatMoney(asset.soldAmount ?? '', asset.currency),
+                account: account ?? this.i18n.t('assets.history2.accountUnknown'),
+              }),
+      action: this.i18n.t('assets.sell.undo'),
+    };
   });
 
   /** An asset keeps at least one value: the only entry cannot be deleted. */
@@ -197,6 +247,95 @@ export class ValueEntriesPage {
       this.failure.set(error);
       if (error.status === 400) {
         applyServerFieldErrors(this.form, error);
+      }
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  private async ensureAccounts(): Promise<void> {
+    if (this.accountsRead) {
+      return;
+    }
+    this.accountsRead = true;
+    try {
+      this.accounts.set((await firstValueFrom(this.accountsService.list(true))).content);
+    } catch {
+      this.accountsRead = false;
+    }
+  }
+
+  protected openSell(): void {
+    this.dialogError.set(null);
+    this.selling.set(true);
+    void this.ensureAccounts();
+  }
+
+  protected closeSell(): void {
+    this.selling.set(false);
+    this.dialogError.set(null);
+  }
+
+  protected async submitSell(form: HoldingFormValue): Promise<void> {
+    const asset = this.asset();
+    if (!asset || this.busy()) {
+      return;
+    }
+    this.busy.set(true);
+    this.dialogError.set(null);
+    this.notice.set(null);
+    try {
+      const sale = await firstValueFrom(
+        this.assetsService.sell(asset.id, buildSellRequest(asset, form)),
+      );
+      this.saleNotice.set(
+        saleSentences(
+          asset,
+          sale,
+          accountName(this.accounts(), sale.accountId),
+          (key, params) => this.i18n.t(key, params),
+          (amount, currency) => this.i18n.formatMoney(amount, currency),
+        ),
+      );
+      this.closeSell();
+      await this.refresh();
+    } catch (thrown) {
+      this.dialogError.set(asApiError(thrown));
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  protected askUndo(): void {
+    this.failure.set(null);
+    this.undoing.set(true);
+    void this.ensureAccounts();
+  }
+
+  protected cancelUndo(): void {
+    this.undoing.set(false);
+  }
+
+  protected async confirmUndo(): Promise<void> {
+    const asset = this.asset();
+    if (!asset || this.busy()) {
+      return;
+    }
+    this.busy.set(true);
+    this.notice.set(null);
+    try {
+      await firstValueFrom(this.assetsService.undoSale(asset.id));
+      this.undoing.set(false);
+      this.saleNotice.set([]);
+      this.notice.set(this.i18n.t('assets.sell.undone', { name: asset.name }));
+      await this.refresh();
+    } catch (thrown) {
+      this.undoing.set(false);
+      this.failure.set(asApiError(thrown));
+      try {
+        await this.refresh();
+      } catch {
+        // The failure above is the one worth showing.
       }
     } finally {
       this.busy.set(false);
