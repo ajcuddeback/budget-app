@@ -1,6 +1,8 @@
 import 'dart:async';
 
+import 'package:budget_owl/core/cache/cached_resource.dart';
 import 'package:budget_owl/core/config/environment.dart';
+import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/http/reachability.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
@@ -8,16 +10,21 @@ import 'package:budget_owl/core/money/money.dart';
 import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
+import 'package:budget_owl/features/accounts/data/accounts.dart';
 import 'package:budget_owl/features/assets/data/asset_values_repository.dart';
 import 'package:budget_owl/features/assets/data/assets_repository.dart';
 import 'package:budget_owl/features/assets/data/metal_fold.dart';
 import 'package:budget_owl/features/assets/domain/asset.dart';
 import 'package:budget_owl/features/assets/domain/asset_values.dart';
 import 'package:budget_owl/features/assets/domain/metal_history.dart' show MetalRange;
+import 'package:budget_owl/features/assets/domain/sale.dart' show soldOf;
+import 'package:budget_owl/features/assets/presentation/account_field.dart';
 import 'package:budget_owl/features/assets/presentation/asset_sheet.dart';
 import 'package:budget_owl/features/assets/presentation/asset_text.dart';
+import 'package:budget_owl/features/assets/presentation/holding_screen.dart' show showSaid;
 import 'package:budget_owl/features/assets/presentation/metal_history_card.dart';
 import 'package:budget_owl/features/assets/presentation/metal_swatch.dart';
+import 'package:budget_owl/features/assets/presentation/sale_sheets.dart';
 import 'package:budget_owl/features/assets/presentation/value_history_card.dart';
 import 'package:budget_owl/features/debt/data/debt_repository.dart';
 import 'package:budget_owl/features/transactions/presentation/transactions_screen.dart'
@@ -67,9 +74,65 @@ class _AssetsScreenState extends ConsumerState<AssetsScreen> {
         },
         baseCurrency: ref.read(signedInProvider)?.membership?.baseCurrency ?? '',
         livePrices: ref.read(livePricesProvider).data ?? false,
+        // What you paid, and From which account, only where the server has them (#103).
+        paidFields: ref.read(serverHasSaleProvider),
       ),
     );
     if (said != null && mounted) setState(() => _notice = said);
+  }
+
+  /// **Sell** a home, vehicle or other asset whole (#103). A metal is sold from its holding.
+  Future<void> _sell(Asset asset) async {
+    if (!canWriteNowFrom(ref)) {
+      setState(() => _actionError = const AppError.offline());
+      return;
+    }
+    setState(() {
+      _notice = null;
+      _actionError = null;
+    });
+    final said = await openSheet(context, SellSheet(asset: asset));
+    if (said != null && mounted) showSaid(context, said);
+  }
+
+  /// **Undo** a whole sale: the asset comes back and, if the sale put money in an account, only that
+  /// money leaves it. Asks first and says which; the server refuses a deposit the bank has matched.
+  Future<void> _undoSale(Asset asset) async {
+    if (!canWriteNowFrom(ref)) {
+      setState(() => _actionError = const AppError.offline());
+      return;
+    }
+    final l = context.l10n;
+    final account = accountNamed(ref.read(accountsProvider).data ?? const [], asset.soldAccountId);
+    final amount = asset.soldAmount;
+    final moved = asset.soldTransactionId != null && amount != null;
+    final confirmed = await confirmAction(
+      context,
+      heading: l.assets_sell_undoHeading,
+      message: moved
+          ? l.assets_sell_undoMoney(
+              asset.name,
+              context.money(Money.fromWire(amount, asset.currency)),
+              account?.name ?? l.assets_history2_theAccount,
+            )
+          : l.assets_sell_undoNone(asset.name),
+      action: l.assets_sell_undoConfirm,
+      destructive: true,
+    );
+    if (!confirmed || !mounted) return;
+    setState(() {
+      _notice = null;
+      _actionError = null;
+    });
+    try {
+      await ref.read(assetsWriterProvider).undoSale(asset.id);
+      if (mounted) showSaid(context, l.assets_sell_undone(asset.name));
+    } on AppError catch (error) {
+      if (error.status == 409 || error.status == 404) {
+        ref.read(dataRevisionProvider.notifier).bump();
+      }
+      if (mounted) setState(() => _actionError = error);
+    }
   }
 
   Future<void> _delete(Asset asset) async {
@@ -96,9 +159,12 @@ class _AssetsScreenState extends ConsumerState<AssetsScreen> {
     final canWrite = ref.watch(signedInProvider)?.membership?.role.canWrite ?? false;
     final base = ref.watch(signedInProvider)?.membership?.baseCurrency ?? '';
     final assets = ref.watch(assetsProvider);
+    // The accounts name a sale's account; the release notes say whether the server can sell (#103).
+    final canSell = ref.watch(serverHasSaleProvider);
     ref
       ..watch(debtsProvider)
-      ..watch(livePricesProvider);
+      ..watch(livePricesProvider)
+      ..watch(accountsProvider);
     final now = ref.watch(clockProvider)();
     final error = _actionError;
     return Screen(
@@ -129,8 +195,17 @@ class _AssetsScreenState extends ConsumerState<AssetsScreen> {
             snapshot: assets,
             onRetry: () => unawaited(ref.read(assetsProvider.notifier).refresh()),
             builder: (context, page, stale) {
-              final all = page.content;
-              final kinds = heldKinds(all);
+              final everything = page.content;
+              // A sold asset has left the active list: it is under Sold, and worth nothing (#103).
+              final all = [
+                for (final a in everything)
+                  if (!a.sold) a,
+              ];
+              final soldAll = [
+                for (final a in everything)
+                  if (a.sold) a,
+              ];
+              final kinds = heldKinds(everything);
               // The URL first, then the tab last chosen, else the first kind held; a kind not held
               // (a stale link) is the first too.
               final wanted = assetTabKindNamed(widget.tab) ?? ref.watch(assetsTabProvider);
@@ -146,7 +221,7 @@ class _AssetsScreenState extends ConsumerState<AssetsScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   if (stale != null) Gutter(child: stale),
-                  if (all.isEmpty)
+                  if (everything.isEmpty)
                     PlanCard(
                       title: l.assets_empty_heading,
                       children: [
@@ -156,7 +231,7 @@ class _AssetsScreenState extends ConsumerState<AssetsScreen> {
                           Align(
                             alignment: AlignmentDirectional.centerStart,
                             child: FilledButton(
-                              onPressed: () => _open(all: all),
+                              onPressed: () => _open(all: everything),
                               child: Text(l.assets_add),
                             ),
                           ),
@@ -168,7 +243,7 @@ class _AssetsScreenState extends ConsumerState<AssetsScreen> {
                         child: Align(
                           alignment: AlignmentDirectional.centerStart,
                           child: FilledButton(
-                            onPressed: () => _open(all: all),
+                            onPressed: () => _open(all: everything),
                             child: Text(l.assets_add),
                           ),
                         ),
@@ -184,66 +259,81 @@ class _AssetsScreenState extends ConsumerState<AssetsScreen> {
                       ),
                     for (final kind in kinds)
                       if (kind == selected) ...[
-                        _KindTotal(
-                          kind: kind,
-                          total: _baseTotal([
-                            for (final a in all)
-                              if (a.kind == kind) a,
-                          ], base),
-                        ),
-                        // The chart comes before the holdings, so it is not a scroll past every
-                        // one of them away (#100, #101).
-                        if (kind == 'PRECIOUS_METAL')
-                          const MetalHistoryCard()
-                        else
-                          ValueHistoryCard(kind: kind),
-                        PlanCard(
-                          title: kindLabel(l, kind),
-                          children: [
-                            // Precious metals are split per metal, only the metals held.
-                            for (final group
-                                in kind == 'PRECIOUS_METAL'
-                                    ? [
-                                        for (final metal in metals)
-                                          if (all.any((a) => a.kind == kind && a.metal == metal))
-                                            (
-                                              metal: metal,
-                                              assets: all
-                                                  .where((a) => a.kind == kind && a.metal == metal)
-                                                  .toList(),
-                                            ),
-                                      ]
-                                    : [
-                                        (
-                                          metal: null,
-                                          assets: all.where((a) => a.kind == kind).toList(),
-                                        ),
-                                      ]) ...[
-                              if (group.metal != null)
-                                _MetalHeading(
-                                  metal: group.metal!,
-                                  count: group.assets.length,
-                                  total: _baseTotal(group.assets, base),
-                                  open: ref.watch(metalFoldProvider).contains(group.metal),
-                                  onToggle: () => unawaited(
-                                    ref.read(metalFoldProvider.notifier).toggle(group.metal!),
+                        if (all.any((a) => a.kind == kind)) ...[
+                          _KindTotal(
+                            kind: kind,
+                            total: _baseTotal([
+                              for (final a in all)
+                                if (a.kind == kind) a,
+                            ], base),
+                          ),
+                          // The chart comes before the holdings, so it is not a scroll past every
+                          // one of them away (#100, #101).
+                          if (kind == 'PRECIOUS_METAL')
+                            const MetalHistoryCard()
+                          else
+                            ValueHistoryCard(kind: kind),
+                          PlanCard(
+                            title: kindLabel(l, kind),
+                            children: [
+                              // Precious metals are split per metal, only the metals held.
+                              for (final group
+                                  in kind == 'PRECIOUS_METAL'
+                                      ? [
+                                          for (final metal in metals)
+                                            if (all.any((a) => a.kind == kind && a.metal == metal))
+                                              (
+                                                metal: metal,
+                                                assets: all
+                                                    .where(
+                                                      (a) => a.kind == kind && a.metal == metal,
+                                                    )
+                                                    .toList(),
+                                              ),
+                                        ]
+                                      : [
+                                          (
+                                            metal: null,
+                                            assets: all.where((a) => a.kind == kind).toList(),
+                                          ),
+                                        ]) ...[
+                                if (group.metal != null)
+                                  _MetalHeading(
+                                    metal: group.metal!,
+                                    count: group.assets.length,
+                                    total: _baseTotal(group.assets, base),
+                                    open: ref.watch(metalFoldProvider).contains(group.metal),
+                                    onToggle: () => unawaited(
+                                      ref.read(metalFoldProvider.notifier).toggle(group.metal!),
+                                    ),
                                   ),
-                                ),
-                              if (group.metal == null ||
-                                  ref.watch(metalFoldProvider).contains(group.metal))
-                                for (final asset in group.assets)
-                                  _AssetRow(
-                                    asset: asset,
-                                    now: now,
-                                    otherCurrency: asset.currency != base,
-                                    canWrite: canWrite,
-                                    hasValues: asset.kind != 'PRECIOUS_METAL' && !valuesGone,
-                                    onEdit: () => _open(asset: asset, all: all),
-                                    onDelete: () => _delete(asset),
-                                  ),
+                                if (group.metal == null ||
+                                    ref.watch(metalFoldProvider).contains(group.metal))
+                                  for (final asset in group.assets)
+                                    _AssetRow(
+                                      asset: asset,
+                                      now: now,
+                                      otherCurrency: asset.currency != base,
+                                      canWrite: canWrite,
+                                      canSell: canSell,
+                                      hasValues: asset.kind != 'PRECIOUS_METAL' && !valuesGone,
+                                      onEdit: () => _open(asset: asset, all: everything),
+                                      onDelete: () => _delete(asset),
+                                      onSell: () => _sell(asset),
+                                    ),
+                              ],
                             ],
-                          ],
-                        ),
+                          ),
+                        ],
+                        // What has been sold, newest sale first (#103). Each keeps its history.
+                        if (soldAll.any((a) => a.kind == kind))
+                          _SoldCard(
+                            sold: soldOf(soldAll, kind),
+                            canWrite: canWrite,
+                            canSell: canSell,
+                            accounts: ref.watch(accountsProvider).data ?? const [],
+                            onUndo: _undoSale,
+                          ),
                       ],
                     Gutter(child: CardNote(l.assets_notSpendable)),
                   ],
@@ -341,9 +431,11 @@ class _AssetRow extends StatelessWidget {
     required this.now,
     required this.otherCurrency,
     required this.canWrite,
+    required this.canSell,
     required this.hasValues,
     required this.onEdit,
     required this.onDelete,
+    required this.onSell,
   });
 
   final Asset asset;
@@ -351,10 +443,14 @@ class _AssetRow extends StatelessWidget {
   final bool otherCurrency;
   final bool canWrite;
 
+  /// The server has Sell (#103): a metal links to its holding, any other asset offers Sell.
+  final bool canSell;
+
   /// Whether to link this asset's Value history: not a metal, and the server has the routes.
   final bool hasValues;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
+  final VoidCallback onSell;
 
   @override
   Widget build(BuildContext context) {
@@ -390,15 +486,28 @@ class _AssetRow extends StatelessWidget {
             Wrap(
               spacing: SpaceTokens.s2,
               children: [
-                // A metal's Bought and Sold entries, readable by a VIEWER too.
+                // A metal's holding: Sell, Add more and History (Bought and sold on an older server),
+                // readable by a VIEWER too.
                 if (asset.metal != null)
                   TextButton(
                     onPressed: () =>
                         context.go('/more/assets/${Uri.encodeComponent(asset.id)}/entries'),
                     child: Semantics(
-                      label: l.assets_entries_linkFor(asset.name),
+                      label: canSell
+                          ? l.assets_phone_holdingFor(asset.name)
+                          : l.assets_entries_linkFor(asset.name),
                       excludeSemantics: true,
-                      child: Text(l.assets_entries_link),
+                      child: Text(canSell ? l.assets_history2_link : l.assets_entries_link),
+                    ),
+                  ),
+                // Any other asset is sold whole.
+                if (canWrite && canSell && asset.metal == null)
+                  TextButton(
+                    onPressed: onSell,
+                    child: Semantics(
+                      label: l.assets_sell_title(asset.name),
+                      excludeSemantics: true,
+                      child: Text(l.assets_sell_action),
                     ),
                   ),
                 // A home's, vehicle's or other asset's dated values, readable by a VIEWER too.
@@ -435,6 +544,97 @@ class _AssetRow extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+/// The **Sold** section of a kind's tab (#103): what was sold, when, for how much and into which
+/// account, with **Undo** for a non-metal. A metal holding sold to nothing is here too, with its
+/// history one tap away (its sales, and their Undo, are entries there). The amount is the server's.
+class _SoldCard extends StatelessWidget {
+  const _SoldCard({
+    required this.sold,
+    required this.canWrite,
+    required this.canSell,
+    required this.accounts,
+    required this.onUndo,
+  });
+
+  final List<Asset> sold;
+  final bool canWrite;
+  final bool canSell;
+  final List<Account> accounts;
+  final ValueChanged<Asset> onUndo;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final text = Theme.of(context).textTheme;
+    return PlanCard(
+      title: l.assets_sell_soldHeading,
+      children: [
+        for (final asset in sold)
+          Container(
+            padding: const EdgeInsetsDirectional.symmetric(vertical: SpaceTokens.s3),
+            decoration: BoxDecoration(
+              border: Border(bottom: BorderSide(color: context.colors.divider)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(asset.name, style: text.titleSmall),
+                CardNote(_soldLine(context, asset)),
+                if (asset.soldAmount != null)
+                  CardNote(
+                    asset.soldTransactionId == null
+                        ? l.assets_sell_noMoneyMoved
+                        : l.assets_sell_soldInto(
+                            accountNamed(accounts, asset.soldAccountId)?.name ??
+                                l.assets_history2_theAccount,
+                          ),
+                  ),
+                if (asset.metal != null)
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TextButton(
+                      onPressed: () =>
+                          context.go('/more/assets/${Uri.encodeComponent(asset.id)}/entries'),
+                      child: Semantics(
+                        label: l.assets_phone_holdingFor(asset.name),
+                        excludeSemantics: true,
+                        child: Text(l.assets_history2_link),
+                      ),
+                    ),
+                  )
+                else if (canWrite)
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TextButton(
+                      onPressed: () => onUndo(asset),
+                      child: Semantics(
+                        label: l.assets_phone_undoSaleFor(asset.name),
+                        excludeSemantics: true,
+                        child: Text(l.assets_sell_undo),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  /// *Sold 5 Dec 2026 for $410,000.00*, *Sold 5 Dec 2026*, or *Sold out* (a holding that ran to
+  /// nothing before sales were recorded has no day).
+  String _soldLine(BuildContext context, Asset asset) {
+    final l = context.l10n;
+    final on = asset.soldOn;
+    if (on == null) return l.assets_sell_soldOut;
+    final day = context.date(CalendarDate.parse(on));
+    final amount = asset.soldAmount;
+    return amount == null
+        ? l.assets_sell_sold(day)
+        : l.assets_sell_soldFor(day, context.money(Money.fromWire(amount, asset.currency)));
   }
 }
 

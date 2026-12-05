@@ -692,6 +692,71 @@
   "@assets_add": {
     "description": "Web en.json \"assets.add\"."
   },
+  "assets_buy_action": "Add more",
+  "@assets_buy_action": {
+    "description": "Web en.json \"assets.buy.action\"."
+  },
+  "assets_buy_date": "Date bought",
+  "@assets_buy_date": {
+    "description": "Web en.json \"assets.buy.date\"."
+  },
+  "assets_buy_doneFrom": "Added. You now hold {quantity}. {amount} left {account}.",
+  "@assets_buy_doneFrom": {
+    "description": "Web en.json \"assets.buy.doneFrom\".",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_buy_from": "From",
+  "@assets_buy_from": {
+    "description": "Web en.json \"assets.buy.from\"."
+  },
+  "assets_buy_moves": "The money is taken out of {account}.",
+  "@assets_buy_moves": {
+    "description": "Web en.json \"assets.buy.moves\".",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_buy_noAccount": "No account",
+  "@assets_buy_noAccount": {
+    "description": "Web en.json \"assets.buy.noAccount\"."
+  },
+  "assets_buy_noMoney": "No money moves. The purchase is recorded and no account changes.",
+  "@assets_buy_noMoney": {
+    "description": "Web en.json \"assets.buy.noMoney\"."
+  },
+  "assets_buy_paid": "What you paid (optional)",
+  "@assets_buy_paid": {
+    "description": "Web en.json \"assets.buy.paid\"."
+  },
+  "assets_buy_quantity": "How much you bought",
+  "@assets_buy_quantity": {
+    "description": "Web en.json \"assets.buy.quantity\"."
+  },
+  "assets_buy_save": "Add to holding",
+  "@assets_buy_save": {
+    "description": "Web en.json \"assets.buy.save\"."
+  },
+  "assets_buy_title": "Add more {name}",
+  "@assets_buy_title": {
+    "description": "Web en.json \"assets.buy.title\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "assets_created": "{name} added.",
   "@assets_created": {
     "description": "Web en.json \"assets.created\".",
@@ -1125,6 +1190,173 @@
   "@assets_history_total": {
     "description": "Web en.json \"assets.history.total\"."
   },
+  "assets_history2_deleteHeading": "Delete this purchase?",
+  "@assets_history2_deleteHeading": {
+    "description": "Web en.json \"assets.history2.deleteHeading\"."
+  },
+  "assets_history2_deleteMoney": "{quantity} on {date} is removed, and {amount} goes back into {account}.",
+  "@assets_history2_deleteMoney": {
+    "description": "Web en.json \"assets.history2.deleteMoney\".",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_history2_empty": "Nothing recorded yet.",
+  "@assets_history2_empty": {
+    "description": "Web en.json \"assets.history2.empty\"."
+  },
+  "assets_history2_from": "From {account}",
+  "@assets_history2_from": {
+    "description": "Web en.json \"assets.history2.from\".",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_history2_gain": "Gain {amount}",
+  "@assets_history2_gain": {
+    "description": "Web en.json \"assets.history2.gain\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_history2_into": "Into {account}",
+  "@assets_history2_into": {
+    "description": "Web en.json \"assets.history2.into\".",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_history2_link": "Holding and history",
+  "@assets_history2_link": {
+    "description": "Web en.json \"assets.history2.link\"."
+  },
+  "assets_history2_loss": "Loss {amount}",
+  "@assets_history2_loss": {
+    "description": "Web en.json \"assets.history2.loss\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_history2_opening": "Owned before {date}",
+  "@assets_history2_opening": {
+    "description": "Web en.json \"assets.history2.opening\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_history2_paid": "Paid {amount}",
+  "@assets_history2_paid": {
+    "description": "Web en.json \"assets.history2.paid\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_history2_priceNote": "This records the price only. No money moves.",
+  "@assets_history2_priceNote": {
+    "description": "Web en.json \"assets.history2.priceNote\"."
+  },
+  "assets_history2_priceSave": "Save price",
+  "@assets_history2_priceSave": {
+    "description": "Web en.json \"assets.history2.priceSave\"."
+  },
+  "assets_history2_priceSaved": "Price saved. No money moved.",
+  "@assets_history2_priceSaved": {
+    "description": "Web en.json \"assets.history2.priceSaved\"."
+  },
+  "assets_history2_priceTitle": "What you paid",
+  "@assets_history2_priceTitle": {
+    "description": "Web en.json \"assets.history2.priceTitle\"."
+  },
+  "assets_history2_received": "Received {amount}",
+  "@assets_history2_received": {
+    "description": "Web en.json \"assets.history2.received\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_history2_removeNone": "{kind} {quantity} on {date} will be removed. No money moves.",
+  "@assets_history2_removeNone": {
+    "description": "Web en.json \"assets.history2.removeNone\".",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "quantity": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_history2_screenTitle": "Holding",
+  "@assets_history2_screenTitle": {
+    "description": "Web en.json \"assets.history2.screenTitle\"."
+  },
+  "assets_history2_setPrice": "Set what you paid",
+  "@assets_history2_setPrice": {
+    "description": "Web en.json \"assets.history2.setPrice\"."
+  },
+  "assets_history2_theAccount": "the account",
+  "@assets_history2_theAccount": {
+    "description": "Web en.json \"assets.history2.theAccount\"."
+  },
+  "assets_history2_title": "History",
+  "@assets_history2_title": {
+    "description": "Web en.json \"assets.history2.title\"."
+  },
+  "assets_history2_undoMoney": "The sale of {quantity} on {date} is undone, and {amount} leaves {account}.",
+  "@assets_history2_undoMoney": {
+    "description": "Web en.json \"assets.history2.undoMoney\".",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_history2_undone": "Sale undone. You now hold {quantity}.",
+  "@assets_history2_undone": {
+    "description": "Web en.json \"assets.history2.undone\".",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
   "assets_holdingGrams": "{quantity} g, purity {purity}",
   "@assets_holdingGrams": {
     "description": "Web en.json \"assets.holdingGrams\".",
@@ -1241,6 +1473,51 @@
   "@assets_notSpendable": {
     "description": "Web en.json \"assets.notSpendable\"."
   },
+  "assets_phone_holdingFor": "Holding and history, {name}",
+  "@assets_phone_holdingFor": {
+    "description": "Mobile only (l10n/mobile.en.json \"assets.phone.holdingFor\").",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_phone_setPriceFor": "Set what you paid, {quantity} owned before {date}",
+  "@assets_phone_setPriceFor": {
+    "description": "Mobile only (l10n/mobile.en.json \"assets.phone.setPriceFor\").",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_phone_undoEntryFor": "Undo {kind} {quantity}, {date}",
+  "@assets_phone_undoEntryFor": {
+    "description": "Mobile only (l10n/mobile.en.json \"assets.phone.undoEntryFor\").",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "quantity": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_phone_undoSaleFor": "Undo sale of {name}",
+  "@assets_phone_undoSaleFor": {
+    "description": "Mobile only (l10n/mobile.en.json \"assets.phone.undoSaleFor\").",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "assets_saved": "{name} saved.",
   "@assets_saved": {
     "description": "Web en.json \"assets.saved\".",
@@ -1253,6 +1530,208 @@
   "assets_seeNetWorth": "Net worth",
   "@assets_seeNetWorth": {
     "description": "Web en.json \"assets.seeNetWorth\"."
+  },
+  "assets_sell_action": "Sell",
+  "@assets_sell_action": {
+    "description": "Web en.json \"assets.sell.action\"."
+  },
+  "assets_sell_amount": "What you got",
+  "@assets_sell_amount": {
+    "description": "Web en.json \"assets.sell.amount\"."
+  },
+  "assets_sell_date": "Date sold",
+  "@assets_sell_date": {
+    "description": "Web en.json \"assets.sell.date\"."
+  },
+  "assets_sell_done": "Sold for {amount}. No money moved.",
+  "@assets_sell_done": {
+    "description": "Web en.json \"assets.sell.done\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_sell_doneInto": "Sold for {amount}. The money is in {account}.",
+  "@assets_sell_doneInto": {
+    "description": "Web en.json \"assets.sell.doneInto\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_sell_gain": "Gain {amount}.",
+  "@assets_sell_gain": {
+    "description": "Web en.json \"assets.sell.gain\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_sell_into": "Into",
+  "@assets_sell_into": {
+    "description": "Web en.json \"assets.sell.into\"."
+  },
+  "assets_sell_loss": "Loss {amount}.",
+  "@assets_sell_loss": {
+    "description": "Web en.json \"assets.sell.loss\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_sell_moves": "The money is added to {account}.",
+  "@assets_sell_moves": {
+    "description": "Web en.json \"assets.sell.moves\".",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_sell_needsAmount": "An account needs an amount above zero.",
+  "@assets_sell_needsAmount": {
+    "description": "Web en.json \"assets.sell.needsAmount\"."
+  },
+  "assets_sell_noAccount": "No account",
+  "@assets_sell_noAccount": {
+    "description": "Web en.json \"assets.sell.noAccount\"."
+  },
+  "assets_sell_noMatching": "No open account is in {currency}, so no money can move.",
+  "@assets_sell_noMatching": {
+    "description": "Web en.json \"assets.sell.noMatching\".",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_sell_noMoney": "No money moves. The sale is recorded and no account changes.",
+  "@assets_sell_noMoney": {
+    "description": "Web en.json \"assets.sell.noMoney\"."
+  },
+  "assets_sell_noMoneyMoved": "No money moved.",
+  "@assets_sell_noMoneyMoved": {
+    "description": "Web en.json \"assets.sell.noMoneyMoved\"."
+  },
+  "assets_sell_quantity": "How much to sell",
+  "@assets_sell_quantity": {
+    "description": "Web en.json \"assets.sell.quantity\"."
+  },
+  "assets_sell_quantityHint": "Leave blank to sell all {quantity}.",
+  "@assets_sell_quantityHint": {
+    "description": "Web en.json \"assets.sell.quantityHint\".",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_sell_save": "Record the sale",
+  "@assets_sell_save": {
+    "description": "Web en.json \"assets.sell.save\"."
+  },
+  "assets_sell_sold": "Sold {date}",
+  "@assets_sell_sold": {
+    "description": "Web en.json \"assets.sell.sold\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_sell_soldFor": "Sold {date} for {amount}",
+  "@assets_sell_soldFor": {
+    "description": "Web en.json \"assets.sell.soldFor\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_sell_soldHeading": "Sold",
+  "@assets_sell_soldHeading": {
+    "description": "Web en.json \"assets.sell.soldHeading\"."
+  },
+  "assets_sell_soldInto": "Into {account}",
+  "@assets_sell_soldInto": {
+    "description": "Web en.json \"assets.sell.soldInto\".",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_sell_soldOut": "Sold out",
+  "@assets_sell_soldOut": {
+    "description": "Web en.json \"assets.sell.soldOut\"."
+  },
+  "assets_sell_title": "Sell {name}",
+  "@assets_sell_title": {
+    "description": "Web en.json \"assets.sell.title\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_sell_undo": "Undo",
+  "@assets_sell_undo": {
+    "description": "Web en.json \"assets.sell.undo\"."
+  },
+  "assets_sell_undoConfirm": "Undo sale",
+  "@assets_sell_undoConfirm": {
+    "description": "Web en.json \"assets.sell.undoConfirm\"."
+  },
+  "assets_sell_undoHeading": "Undo this sale?",
+  "@assets_sell_undoHeading": {
+    "description": "Web en.json \"assets.sell.undoHeading\"."
+  },
+  "assets_sell_undoMoney": "{name} comes back, and {amount} leaves {account}.",
+  "@assets_sell_undoMoney": {
+    "description": "Web en.json \"assets.sell.undoMoney\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_sell_undoNone": "{name} comes back. No money moves.",
+  "@assets_sell_undoNone": {
+    "description": "Web en.json \"assets.sell.undoNone\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_sell_undone": "Sale undone. {name} is back.",
+  "@assets_sell_undone": {
+    "description": "Web en.json \"assets.sell.undone\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_sell_wholeNote": "The whole asset is sold. It moves to Sold and keeps its history.",
+  "@assets_sell_wholeNote": {
+    "description": "Web en.json \"assets.sell.wholeNote\"."
   },
   "assets_spotAgo": "Spot {price}/oz, {age} ago",
   "@assets_spotAgo": {

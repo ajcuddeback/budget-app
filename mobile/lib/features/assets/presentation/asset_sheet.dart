@@ -4,8 +4,10 @@ import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
+import 'package:budget_owl/features/accounts/data/accounts.dart';
 import 'package:budget_owl/features/assets/data/assets_repository.dart';
 import 'package:budget_owl/features/assets/domain/asset.dart';
+import 'package:budget_owl/features/assets/presentation/account_field.dart';
 import 'package:budget_owl/features/assets/presentation/asset_text.dart';
 import 'package:budget_owl/features/debt/domain/debt.dart';
 import 'package:budget_owl/shared/figures.dart';
@@ -27,6 +29,7 @@ class AssetSheet extends ConsumerStatefulWidget {
     required this.takenDebtIds,
     required this.baseCurrency,
     required this.livePrices,
+    this.paidFields = false,
     this.asset,
     super.key,
   });
@@ -36,6 +39,9 @@ class AssetSheet extends ConsumerStatefulWidget {
   final Set<String> takenDebtIds;
   final String baseCurrency;
   final bool livePrices;
+
+  /// Offer **What you paid** and **From** on a new metal holding: only a server that has them (#103).
+  final bool paidFields;
 
   @override
   ConsumerState<AssetSheet> createState() => _AssetSheetState();
@@ -58,6 +64,8 @@ class _AssetSheetState extends ConsumerState<AssetSheet> {
   late String? _metal = widget.asset?.metal;
   late String _unit = widget.asset?.unit ?? 'TROY_OUNCE';
   late String? _debtId = widget.asset?.debtId;
+  final _paid = TextEditingController();
+  String? _paidFrom;
   late String _asOf = widget.asset?.valueAsOf ?? '';
   AppError? _error;
   bool _busy = false;
@@ -76,11 +84,19 @@ class _AssetSheetState extends ConsumerState<AssetSheet> {
 
   @override
   void dispose() {
-    for (final c in [_name, _value, _quantity, _purity, _currency, _note]) {
+    for (final c in [_name, _value, _quantity, _purity, _currency, _note, _paid]) {
       c.dispose();
     }
     super.dispose();
   }
+
+  /// What you paid is asked for a new metal holding on a server that can record it.
+  bool get _paidOffered => widget.paidFields && _adding && _metalKind;
+
+  /// The currency a new holding is in: USD when live-priced, else the one typed, else the household's.
+  String get _holdingCurrency => !_manual
+      ? 'USD'
+      : (_currency.text.trim().isEmpty ? widget.baseCurrency : _currency.text.trim().toUpperCase());
 
   AssetForm get _formValue => AssetForm(
     name: _name.text,
@@ -95,6 +111,8 @@ class _AssetSheetState extends ConsumerState<AssetSheet> {
     purity: _purity.text,
     debtId: _debtId,
     note: _note.text,
+    paid: _paidOffered ? _paid.text : '',
+    paidFromAccountId: _paidOffered && _paid.text.trim().isNotEmpty ? _paidFrom : null,
   );
 
   Future<void> _pickDate() async {
@@ -154,6 +172,11 @@ class _AssetSheetState extends ConsumerState<AssetSheet> {
         .where((d) => d.id == own || (!d.archived && !widget.takenDebtIds.contains(d.id)))
         .toList();
     final ownMissing = own != null && !debts.any((d) => d.id == own);
+    final openAccounts = accountsFor(
+      ref.watch(accountsProvider).data ?? const <Account>[],
+      _holdingCurrency,
+    );
+    final from = accountNamed(openAccounts, _paidFrom);
     return SheetFrame(
       title: _adding ? l.assets_dialog_addTitle : l.assets_dialog_editTitle,
       busy: _busy,
@@ -246,6 +269,36 @@ class _AssetSheetState extends ConsumerState<AssetSheet> {
             ),
           ),
           CardNote(_liveOffered ? l.assets_field_liveHint : l.assets_field_liveOff),
+          if (_paidOffered) ...[
+            fieldGap,
+            TextFormField(
+              controller: _paid,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              autocorrect: false,
+              enableSuggestions: false,
+              onChanged: (_) => setState(() {}),
+              decoration: InputDecoration(
+                labelText: l.assets_buy_paid,
+                prefixText: '$_holdingCurrency ',
+              ),
+              validator: (value) {
+                final problem = amountProblem(context, value, required: false);
+                if (problem != null) return problem;
+                return from != null && (signOf((value ?? '').trim()) ?? 0) <= 0
+                    ? l.assets_sell_needsAmount
+                    : null;
+              },
+            ),
+            fieldGap,
+            AccountField(
+              label: l.assets_buy_from,
+              noneLabel: l.assets_buy_noAccount,
+              accounts: openAccounts,
+              value: _paidFrom,
+              onChanged: (id) => setState(() => _paidFrom = id),
+            ),
+            CardNote(from == null ? l.assets_buy_noMoney : l.assets_buy_moves(from.name)),
+          ],
         ],
         if (_manual) ...[
           fieldGap,

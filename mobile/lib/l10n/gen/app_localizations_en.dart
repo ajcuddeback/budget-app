@@ -542,6 +542,46 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assets_add => 'Add an asset';
 
   @override
+  String get assets_buy_action => 'Add more';
+
+  @override
+  String get assets_buy_date => 'Date bought';
+
+  @override
+  String assets_buy_doneFrom(String quantity, String amount, String account) {
+    return 'Added. You now hold $quantity. $amount left $account.';
+  }
+
+  @override
+  String get assets_buy_from => 'From';
+
+  @override
+  String assets_buy_moves(String account) {
+    return 'The money is taken out of $account.';
+  }
+
+  @override
+  String get assets_buy_noAccount => 'No account';
+
+  @override
+  String get assets_buy_noMoney =>
+      'No money moves. The purchase is recorded and no account changes.';
+
+  @override
+  String get assets_buy_paid => 'What you paid (optional)';
+
+  @override
+  String get assets_buy_quantity => 'How much you bought';
+
+  @override
+  String get assets_buy_save => 'Add to holding';
+
+  @override
+  String assets_buy_title(String name) {
+    return 'Add more $name';
+  }
+
+  @override
   String assets_created(String name) {
     return '$name added.';
   }
@@ -817,6 +857,94 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assets_history_total => 'Total';
 
   @override
+  String get assets_history2_deleteHeading => 'Delete this purchase?';
+
+  @override
+  String assets_history2_deleteMoney(String quantity, String date, String amount, String account) {
+    return '$quantity on $date is removed, and $amount goes back into $account.';
+  }
+
+  @override
+  String get assets_history2_empty => 'Nothing recorded yet.';
+
+  @override
+  String assets_history2_from(String account) {
+    return 'From $account';
+  }
+
+  @override
+  String assets_history2_gain(String amount) {
+    return 'Gain $amount';
+  }
+
+  @override
+  String assets_history2_into(String account) {
+    return 'Into $account';
+  }
+
+  @override
+  String get assets_history2_link => 'Holding and history';
+
+  @override
+  String assets_history2_loss(String amount) {
+    return 'Loss $amount';
+  }
+
+  @override
+  String assets_history2_opening(String date) {
+    return 'Owned before $date';
+  }
+
+  @override
+  String assets_history2_paid(String amount) {
+    return 'Paid $amount';
+  }
+
+  @override
+  String get assets_history2_priceNote => 'This records the price only. No money moves.';
+
+  @override
+  String get assets_history2_priceSave => 'Save price';
+
+  @override
+  String get assets_history2_priceSaved => 'Price saved. No money moved.';
+
+  @override
+  String get assets_history2_priceTitle => 'What you paid';
+
+  @override
+  String assets_history2_received(String amount) {
+    return 'Received $amount';
+  }
+
+  @override
+  String assets_history2_removeNone(String kind, String quantity, String date) {
+    return '$kind $quantity on $date will be removed. No money moves.';
+  }
+
+  @override
+  String get assets_history2_screenTitle => 'Holding';
+
+  @override
+  String get assets_history2_setPrice => 'Set what you paid';
+
+  @override
+  String get assets_history2_theAccount => 'the account';
+
+  @override
+  String get assets_history2_title => 'History';
+
+  @override
+  String assets_history2_undoMoney(String quantity, String date, String amount, String account) {
+    return 'The sale of $quantity on $date is undone, and $amount leaves $account.';
+  }
+
+  @override
+  String assets_history2_undone(String quantity) {
+    return 'Sale undone. You now hold $quantity.';
+  }
+
+  @override
   String assets_holdingGrams(String quantity, String purity) {
     return '$quantity g, purity $purity';
   }
@@ -892,12 +1020,151 @@ class AppLocalizationsEn extends AppLocalizations {
       'Assets count towards net worth. They are never part of what\'s left to spend.';
 
   @override
+  String assets_phone_holdingFor(String name) {
+    return 'Holding and history, $name';
+  }
+
+  @override
+  String assets_phone_setPriceFor(String quantity, String date) {
+    return 'Set what you paid, $quantity owned before $date';
+  }
+
+  @override
+  String assets_phone_undoEntryFor(String kind, String quantity, String date) {
+    return 'Undo $kind $quantity, $date';
+  }
+
+  @override
+  String assets_phone_undoSaleFor(String name) {
+    return 'Undo sale of $name';
+  }
+
+  @override
   String assets_saved(String name) {
     return '$name saved.';
   }
 
   @override
   String get assets_seeNetWorth => 'Net worth';
+
+  @override
+  String get assets_sell_action => 'Sell';
+
+  @override
+  String get assets_sell_amount => 'What you got';
+
+  @override
+  String get assets_sell_date => 'Date sold';
+
+  @override
+  String assets_sell_done(String amount) {
+    return 'Sold for $amount. No money moved.';
+  }
+
+  @override
+  String assets_sell_doneInto(String amount, String account) {
+    return 'Sold for $amount. The money is in $account.';
+  }
+
+  @override
+  String assets_sell_gain(String amount) {
+    return 'Gain $amount.';
+  }
+
+  @override
+  String get assets_sell_into => 'Into';
+
+  @override
+  String assets_sell_loss(String amount) {
+    return 'Loss $amount.';
+  }
+
+  @override
+  String assets_sell_moves(String account) {
+    return 'The money is added to $account.';
+  }
+
+  @override
+  String get assets_sell_needsAmount => 'An account needs an amount above zero.';
+
+  @override
+  String get assets_sell_noAccount => 'No account';
+
+  @override
+  String assets_sell_noMatching(String currency) {
+    return 'No open account is in $currency, so no money can move.';
+  }
+
+  @override
+  String get assets_sell_noMoney => 'No money moves. The sale is recorded and no account changes.';
+
+  @override
+  String get assets_sell_noMoneyMoved => 'No money moved.';
+
+  @override
+  String get assets_sell_quantity => 'How much to sell';
+
+  @override
+  String assets_sell_quantityHint(String quantity) {
+    return 'Leave blank to sell all $quantity.';
+  }
+
+  @override
+  String get assets_sell_save => 'Record the sale';
+
+  @override
+  String assets_sell_sold(String date) {
+    return 'Sold $date';
+  }
+
+  @override
+  String assets_sell_soldFor(String date, String amount) {
+    return 'Sold $date for $amount';
+  }
+
+  @override
+  String get assets_sell_soldHeading => 'Sold';
+
+  @override
+  String assets_sell_soldInto(String account) {
+    return 'Into $account';
+  }
+
+  @override
+  String get assets_sell_soldOut => 'Sold out';
+
+  @override
+  String assets_sell_title(String name) {
+    return 'Sell $name';
+  }
+
+  @override
+  String get assets_sell_undo => 'Undo';
+
+  @override
+  String get assets_sell_undoConfirm => 'Undo sale';
+
+  @override
+  String get assets_sell_undoHeading => 'Undo this sale?';
+
+  @override
+  String assets_sell_undoMoney(String name, String amount, String account) {
+    return '$name comes back, and $amount leaves $account.';
+  }
+
+  @override
+  String assets_sell_undoNone(String name) {
+    return '$name comes back. No money moves.';
+  }
+
+  @override
+  String assets_sell_undone(String name) {
+    return 'Sale undone. $name is back.';
+  }
+
+  @override
+  String get assets_sell_wholeNote =>
+      'The whole asset is sold. It moves to Sold and keeps its history.';
 
   @override
   String assets_spotAgo(String price, String age) {

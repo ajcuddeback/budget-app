@@ -717,8 +717,8 @@ its date and source (*Entered by you*; any other source is *From a price source*
   `asset-values-viewer`.
 ## Sell and Add more (#103, 0.6.1)
 
-**Status:** the server (`V59`) and the web are built. The phone and the user guide are the next
-slices of #103. The owner's decisions are on issue #103 (5 Dec 2026) and are final.
+**Status:** the server (`V59`), the web and the phone (*As built (phone, #103)*) are built. The user guide is
+the next slice of #103. The owner's decisions are on issue #103 (5 Dec 2026) and are final.
 
 ### What it is
 
@@ -973,9 +973,76 @@ and the phone after is the mitigation, and the older phone's net worth is the se
 
 ### Out of scope
 
-- The web, the phone and the user guide (the next slices of #103); selling part of a non-metal asset;
+- The user guide (the next slice of #103); selling part of a non-metal asset;
   editing a sale (undo and enter again); tax reporting; `Idempotency-Key`; recording a purchase of a
   non-metal asset.
+
+### As built (phone, #103)
+
+- **The phone relies on a server newer than 0.6.0.** Sell, Add more with money, _Set what you paid_ and
+  the new fields are offered only when `GET /api/release-notes` (readable by every member) lists a
+  release after `0.6.0` (`serverHasSale`, the same signal One time uses, #104). Unread, unreachable or
+  older counts as **no**: the phone then keeps the old behaviour and sends no field an older server
+  refuses. **The server upgrades first.**
+- **The `status` filter is not sent.** The default list (`ALL`) already carries every asset with its
+  `sold` flag, so the phone splits it itself and sends no query the older server would ignore. (One
+  request, one cache, and the debt page's equity line and Net worth read the same list as before.)
+- **The holding** replaces _Bought and sold_ at `/more/assets/:id/entries` (`HoldingRoute` chooses the
+  new `HoldingScreen` or the old `MetalEntriesScreen` once the notes have answered; it waits, never
+  flashing the wrong page). It shows **You hold**, **Sell** and **Add more** (owners and members; **Sell**
+  is absent at nothing held), and **History**, newest first in the server's order. A `VIEWER` reads the
+  history and sees no action.
+- **History rows.** _Bought 40 g_ / _Sold 10 g_, the date, _Paid_ / _Received_ with the amount, _From_ /
+  _Into_ with the account's name, and on a sale _Gain_ or _Loss_ (the size of it, never a minus sign) when
+  the server sent one. An entry from before has no price and no account and shows neither. The opening
+  entry reads **Owned before {date}** with the weight, and has **Set what you paid**. Every entry has
+  **Delete** (a purchase) or **Undo** (a sale).
+- **Confirms say which way money goes** (CLAUDE.md rule 13): _40 g on May 12 is removed, and $2,400.00
+  goes back into Everyday Checking_; _The sale of 10 g on Jul 1 is undone, and $700.00 leaves Emergency
+  Fund_; an entry that moved nothing says _No money moves_. The server then deletes only what the entry
+  recorded; `asset-sale-settled`, `asset-purchase-settled`, `metal-quantity-negative`, `record-busy` and
+  the rest are worded from their codes and change nothing on screen.
+- **The Sell sheet** (`SellSheet`): _How much to sell_ (a metal only, blank = all, sent as the typed string
+  and left out when blank), _Date sold_ (a picker that stops at **today**), _What you got_ (an amount,
+  kept as a string) and **Into**, an optional account among the **open accounts in the asset's own
+  currency** (never converted, ADR-0022). With no account the sheet says **No money moves** under the
+  picker; with one it says where the money goes. An account needs an amount above zero (checked before
+  sending). A home, vehicle or other asset is sold **whole** (no quantity field) from its row. On success
+  a **snackbar** says what happened: _Sold for $700.00. The money is in Everyday Checking. Gain $100.00._
+  or _… No money moved._ Gain or loss is the server's figure, shown only when it sent one, a loss as _Loss
+  $25.50._ The phone adds up nothing.
+- **Add more** (`AddMoreSheet`): weight, date, an optional price and an optional **From** account, same
+  account rules and the same note. A price with no account is recorded alone; an account with no price is
+  refused before it is sent. The old _Bought_ form is gone on a server that has this.
+- **Set what you paid** (`OpeningPriceSheet`): says on screen that it records the price only and **no
+  money moves**; `PATCH …/metal-entries/{id}` with `{amount}` and nothing else.
+- **Add an asset** (a metal, on a server that has it) gains **What you paid (optional)** and **From**;
+  `paid` and `paidFromAccountId` are sent only when typed, the account only with a price. Its picker follows
+  the currency (USD for a live price, else the one typed or the household's).
+- **Tabs and Sold.** Each kind's tab lists its active assets (total, chart, rows) and, below, a **Sold**
+  card: the name, _Sold {date} for {amount}_ (no amount for a metal, whose amount is on its entry),
+  _Into {account}_ or _No money moved._, and **Undo** (asks first; `DELETE /api/assets/{id}/sale`). Newest
+  sale first. A kind with only sold assets still has its tab. A **metal holding sold to nothing** is there
+  too, with _Holding and history_ (its sales, and their Undo, are entries) instead of Undo; one sold
+  down before sales existed reads _Sold out_ with no day. A non-metal row offers **Sell**; a metal row's
+  link reads _Holding and history_ on a new server and _Bought and sold_ on an old one.
+- **Writes need a connection and are never queued** (what is left, the gain and the account's balance are the
+  server's). After any write every read asks again, accounts included, so a balance on the Accounts tab
+  moves with the sale.
+- Strings: the web's `assets.sell.*`, `assets.buy.*` and `assets.history2.*`; phone-only
+  `assets.phone.holdingFor|undoSaleFor|undoEntryFor|setPriceFor` (accessible names). The four new 409
+  codes and `metal-quantity-negative`, `currency-mismatch`, `record-busy` and `stale-version` come from the
+  web's `error.*` keys.
+- Tests: `sale_test.dart` (the models and the release gate; sell part and all, with and without an account,
+  the no-money note, gain and loss, validation, the date picker's last day, each refusal; non-metal sell;
+  offline; Add more with and without From; the opening price; undo and delete with confirms and each error;
+  `VIEWER`; the Sold section, a sold-out metal; a server a release behind and one with no notes; Add an
+  asset with What you paid). The routes are `SaleFake` (`test/support/sale_shape.dart`, hand-written, served
+  through `FixtureServer.intercept`; the server's own ITs assert balances and gains). Goldens:
+  `holding`, `holding-history`, `sell-sheet`, `assets-sold` (light, dark, text-2x), and
+  `holding-history-opening`, `holding-viewer`, `sell-sheet-into`, `add-more-sheet`, `opening-price-sheet`,
+  `undo-sale-confirm`, `assets-sold-metal`, `assets-sell-row`.
+
 ## Data model
 
 Migrations (all additive; V53 under *Value history (#80)*, V57 under *(#102)*, V59 under *Sell and Add more*):

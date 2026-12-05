@@ -246,8 +246,8 @@ final class FixtureServer implements HttpClientAdapter {
         options.method == 'GET' &&
         (uri.path == '/api/release-notes' || checkInLists)) {
       // Only the household recording has the notes. Elsewhere the screens read them to decide
-      // whether to offer One time (#104), and a server that has none answers 404 as one a release
-      // behind does: not a miss, and One time is not offered.
+      // whether to offer One time (#104) and Sell (#103), and a server that has none answers 404 as one a release
+      // behind does: not a miss, and neither is offered.
       if (!checkInLists) served.add('GET /api/release-notes');
       return ResponseBody.fromString(
         '{"code":"not-found"}',

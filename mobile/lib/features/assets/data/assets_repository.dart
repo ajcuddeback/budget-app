@@ -5,6 +5,8 @@ import 'package:budget_owl/core/json/json.dart';
 import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/features/assets/domain/asset.dart';
 import 'package:budget_owl/features/assets/domain/net_worth_history.dart';
+import 'package:budget_owl/features/assets/domain/sale.dart';
+import 'package:budget_owl/features/whats_new/data/release_notes.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// `GET /api/assets?page=0&size=200` — every asset; at most 100 per household. No household id:
@@ -77,12 +79,13 @@ final class AssetsWriter {
 
   final Ref _ref;
 
-  Future<void> _send(String method, String path, Object? body) async {
+  Future<JsonMap?> _send(String method, String path, Object? body) async {
     if (!_ref.read(reachabilityProvider).canWrite) throw const AppError.offline();
     final api = _ref.read(apiClientProvider);
     if (api == null) throw const AppError.unexpected();
-    await api.write(method, path, body: body);
+    final answer = await api.write(method, path, body: body);
     _ref.read(dataRevisionProvider.notifier).bump();
+    return answer;
   }
 
   Future<void> create(AssetForm form) => _send('POST', '/api/assets', createAssetBody(form));
@@ -101,9 +104,40 @@ final class AssetsWriter {
   /// Takes the asset's history; the debt it secured stays.
   Future<void> delete(Asset asset) =>
       _send('DELETE', '/api/assets/${Uri.encodeComponent(asset.id)}', null);
+
+  /// Sells part or all of an asset (#103); the answer says whether money moved. Never queued: what
+  /// is left, and the account's balance, are the server's.
+  Future<AssetSale> sell(String assetId, Map<String, Object?> body) async {
+    final answer = await _send('POST', '/api/assets/${Uri.encodeComponent(assetId)}/sale', body);
+    if (answer == null) throw const AppError.unexpected();
+    try {
+      return AssetSale.fromJson(answer);
+    } on UnexpectedJson {
+      throw const AppError.unexpected();
+    }
+  }
+
+  /// Undoes a whole sale of a non-metal asset, and removes only the transaction it recorded.
+  Future<void> undoSale(String assetId) =>
+      _send('DELETE', '/api/assets/${Uri.encodeComponent(assetId)}/sale', null);
 }
 
 final assetsWriterProvider = Provider<AssetsWriter>(AssetsWriter.new);
+
+/// Whether the server has Sell, Add more with money, the opening price and the `status` filter
+/// (#103), read from its release notes ([serverHasSale]). False while they are unread, and on a
+/// server a release behind: those screens then keep the old behaviour and send no new field.
+final serverHasSaleProvider = Provider.autoDispose<bool>((ref) {
+  final releases = ref.watch(releaseNotesProvider.select((s) => s.data));
+  return releases != null && serverHasSale([for (final r in releases) r.version]);
+});
+
+/// Whether the release notes have answered yet, one way or the other: a screen that chooses between
+/// the old and the new waits for this rather than flashing the old one.
+final serverKnownProvider = Provider.autoDispose<bool>((ref) {
+  final notes = ref.watch(releaseNotesProvider);
+  return notes.data != null || notes.error != null;
+});
 
 /// `GET /api/net-worth/history?range=3m|1y|all` — net worth on each day. A server a release behind
 /// answers 404, which the screen reads as "no history to show", not as a failure.
