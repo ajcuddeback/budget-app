@@ -1,8 +1,8 @@
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
-import { of, throwError } from 'rxjs';
+import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
+import { BehaviorSubject, of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { HouseholdRole } from '../../../core/auth.models';
 import { AuthService } from '../../../core/auth.service';
@@ -20,6 +20,7 @@ import { DebtsService } from '../../debt/data/debts.service';
 import { Asset } from '../data/asset.models';
 import { AssetsService } from '../data/assets.service';
 import { MetalHistoryService } from '../data/metal-history.service';
+import { ValueHistoryService } from '../data/value-history.service';
 import { AssetsPage } from './assets.page';
 
 export const HOME: Asset = {
@@ -72,6 +73,7 @@ export const COINS: Asset = {
   equityReason: 'no-debt',
 };
 
+const EMPTY_VALUES = { kind: 'PROPERTY', currency: 'USD', total: [], series: [] };
 const EMPTY_HISTORY = { resolution: 'daily', livePrices: true, currency: 'USD', series: [] };
 
 describe('AssetsPage', () => {
@@ -84,6 +86,9 @@ describe('AssetsPage', () => {
   };
   const debtsService = { list: vi.fn() };
   const historyService = { history: vi.fn() };
+  const valueService = { kindHistory: vi.fn() };
+  let query: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
+  let navigate: ReturnType<typeof vi.spyOn>;
 
   async function render(
     options: {
@@ -92,9 +97,17 @@ describe('AssetsPage', () => {
       live?: boolean;
       history?: unknown;
       open?: readonly string[];
+      /** The URL's `tab`. */
+      tab?: string;
+      values?: unknown;
     } = {},
   ): Promise<ComponentFixture<AssetsPage>> {
-    for (const fn of [...Object.values(assetsService), debtsService.list, historyService.history]) {
+    for (const fn of [
+      ...Object.values(assetsService),
+      debtsService.list,
+      historyService.history,
+      valueService.kindHistory,
+    ]) {
       fn.mockReset();
     }
     const assets = options.assets ?? [HOME, COINS];
@@ -109,6 +122,11 @@ describe('AssetsPage', () => {
         ? throwError(() => options.history)
         : of(options.history ?? EMPTY_HISTORY),
     );
+    valueService.kindHistory.mockReturnValue(
+      options.values instanceof Error
+        ? throwError(() => options.values)
+        : of(options.values ?? EMPTY_VALUES),
+    );
     debtsService.list.mockReturnValue(
       of({
         debts: [{ id: 'deb-0004', name: 'Mortgage', archived: false }],
@@ -120,6 +138,7 @@ describe('AssetsPage', () => {
       }),
     );
 
+    query = new BehaviorSubject(convertToParamMap(options.tab ? { tab: options.tab } : {}));
     localStorage.clear();
     for (const metal of options.open ?? []) {
       localStorage.setItem('budget-owl.assets.metal-open.' + metal, '1');
@@ -140,8 +159,19 @@ describe('AssetsPage', () => {
         { provide: AssetsService, useValue: assetsService },
         { provide: DebtsService, useValue: debtsService },
         { provide: MetalHistoryService, useValue: historyService },
+        { provide: ValueHistoryService, useValue: valueService },
+        {
+          provide: ActivatedRoute,
+          useValue: { queryParamMap: query } as unknown as ActivatedRoute,
+        },
       ],
     });
+    navigate = vi
+      .spyOn(TestBed.inject(Router), 'navigate')
+      .mockImplementation((_commands, extras) => {
+        query.next(convertToParamMap({ tab: String(extras?.queryParams?.['tab']) }));
+        return Promise.resolve(true);
+      });
     await TestBed.inject(I18nService).use('en-US');
     const fixture = TestBed.createComponent(AssetsPage);
     await settle(fixture);
@@ -160,10 +190,10 @@ describe('AssetsPage', () => {
   };
 
   it('groups assets by kind and states each value, its date and its equity', async () => {
-    const fixture = await render();
+    const fixture = await render({ tab: 'property' });
 
     expect(text(fixture)).toContain('Homes and property');
-    expect(text(fixture)).toContain('Precious metals');
+    expect(text(fixture)).not.toContain('Precious metals');
     expect(text(fixture)).toContain('$410,000.00');
     expect(text(fixture)).toContain('Updated November 2026');
     expect(text(fixture)).toContain('Equity $142,000.00 · owes $268,000.00 on Mortgage');
@@ -179,6 +209,9 @@ describe('AssetsPage', () => {
     };
     const moreGold: Asset = { ...COINS, id: 'ast-0004', name: 'Krugerrand', value: '100.0000' };
     const fixture = await render({ assets: [silver, COINS, HOME, moreGold], open: ['GOLD'] });
+    expect(root(fixture).querySelector('#assets-tab-metals')?.getAttribute('aria-selected')).toBe(
+      'true',
+    );
 
     const headings = Array.from(root(fixture).querySelectorAll('.metal-heading')).map((heading) =>
       Array.from(heading.querySelectorAll('span:not([aria-hidden])')).map((part) =>
@@ -334,12 +367,15 @@ describe('AssetsPage', () => {
   });
 
   it('shows a viewer every figure and no control', async () => {
-    const fixture = await render({ role: 'VIEWER' });
+    const fixture = await render({ role: 'VIEWER', tab: 'property' });
 
     expect(text(fixture)).toContain('$410,000.00');
     // The range switch is a reading control, not a write: every other button is.
     const writes = [...root(fixture).querySelectorAll('button')].filter(
-      (button) => !button.closest('.ranges') && !button.classList.contains('metal-toggle'),
+      (button) =>
+        !button.closest('.ranges') &&
+        !button.classList.contains('metal-toggle') &&
+        button.getAttribute('role') !== 'tab',
     );
     expect(writes).toHaveLength(0);
   });
@@ -406,6 +442,274 @@ describe('AssetsPage', () => {
       );
       expect(links).toHaveLength(1);
       expect(links[0].getAttribute('href')).toBe('/assets/ast-0002/entries');
+    });
+  });
+
+  describe('tabs (#101)', () => {
+    const CAR: Asset = {
+      ...HOME,
+      id: 'ast-0005',
+      name: 'Subaru',
+      kind: 'VEHICLE',
+      value: '16500.0000',
+      debtId: null,
+      debtName: null,
+      debtBalance: null,
+      equity: null,
+      equityReason: 'no-debt',
+    };
+    const GUITAR: Asset = {
+      ...CAR,
+      id: 'ast-0006',
+      name: 'Guitar',
+      kind: 'OTHER',
+      value: '4200.0000',
+    };
+    const ALL = [GUITAR, CAR, HOME, COINS];
+
+    const tabLabels = (fixture: ComponentFixture<AssetsPage>): string[] =>
+      Array.from(root(fixture).querySelectorAll('[role="tab"]')).map((tab) =>
+        (tab.textContent ?? '').trim(),
+      );
+    const tabNamed = (fixture: ComponentFixture<AssetsPage>, name: string): HTMLElement =>
+      Array.from(root(fixture).querySelectorAll<HTMLElement>('[role="tab"]')).find(
+        (tab) => tab.textContent?.trim() === name,
+      )!;
+    const press = async (
+      fixture: ComponentFixture<AssetsPage>,
+      name: string,
+      key: string,
+    ): Promise<void> => {
+      tabNamed(fixture, name).dispatchEvent(
+        new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }),
+      );
+      await settle(fixture);
+    };
+    const selected = (fixture: ComponentFixture<AssetsPage>): string[] =>
+      Array.from(root(fixture).querySelectorAll('[role="tab"][aria-selected="true"]')).map((tab) =>
+        (tab.textContent ?? '').trim(),
+      );
+
+    it('has one tab per kind held, in the order Metals, Property, Vehicles, Other', async () => {
+      const fixture = await render({ assets: ALL });
+
+      expect(tabLabels(fixture)).toEqual(['Metals', 'Property', 'Vehicles', 'Other']);
+      expect(root(fixture).querySelector('[role="tablist"]')?.getAttribute('aria-label')).toBe(
+        'Kinds of asset',
+      );
+      expect(selected(fixture)).toEqual(['Metals']);
+    });
+
+    it('has no tab for a kind that is not held', async () => {
+      const fixture = await render({ assets: [CAR, HOME] });
+
+      expect(tabLabels(fixture)).toEqual(['Property', 'Vehicles']);
+    });
+
+    it('has no tabs at all when only one kind is held, and still shows its total and chart', async () => {
+      const fixture = await render({ assets: [HOME] });
+
+      expect(root(fixture).querySelector('[role="tablist"]')).toBeNull();
+      expect(root(fixture).querySelector('[role="tabpanel"]')).toBeNull();
+      expect(root(fixture).querySelector('[data-testid="tab-total"]')?.textContent).toContain(
+        '$410,000.00',
+      );
+      expect(valueService.kindHistory).toHaveBeenCalledWith('PROPERTY', '1m');
+      expect(text(fixture)).toContain('Value over time');
+    });
+
+    it('shows the open kind only: its total, then its chart, then its assets', async () => {
+      const fixture = await render({ assets: ALL, tab: 'vehicles' });
+
+      expect(selected(fixture)).toEqual(['Vehicles']);
+      expect(text(fixture)).toContain('Subaru');
+      expect(text(fixture)).not.toContain('Home');
+      expect(text(fixture)).not.toContain('Guitar');
+      const panel = root(fixture).querySelector('[role="tabpanel"]')!;
+      expect(panel.getAttribute('aria-labelledby')).toBe('assets-tab-vehicles');
+      const total = panel.querySelector('[data-testid="tab-total"]')!;
+      const chart = panel.querySelector('app-value-history')!;
+      const list = panel.querySelector('ul.rows')!;
+      expect(total.textContent).toContain('$16,500.00');
+      expect(total.compareDocumentPosition(chart) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(chart.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(valueService.kindHistory).toHaveBeenLastCalledWith('VEHICLE', '1m');
+      expect(historyService.history).not.toHaveBeenCalled();
+    });
+
+    it('opens the tab the URL names, and falls back to the first for one that is not held', async () => {
+      const named = await render({ assets: ALL, tab: 'other' });
+      expect(selected(named)).toEqual(['Other']);
+
+      const unheld = await render({ assets: [CAR, HOME], tab: 'metals' });
+      expect(selected(unheld)).toEqual(['Property']);
+
+      const nonsense = await render({ assets: ALL, tab: 'nonsense' });
+      expect(selected(nonsense)).toEqual(['Metals']);
+    });
+
+    it('puts the chosen tab in the URL, keeping the tab it replaces out of the page', async () => {
+      const fixture = await render({ assets: ALL });
+
+      tabNamed(fixture, 'Property').click();
+      await settle(fixture);
+
+      expect(navigate).toHaveBeenCalledWith([], {
+        queryParams: { tab: 'property' },
+        queryParamsHandling: 'merge',
+        replaceUrl: true,
+      });
+      expect(selected(fixture)).toEqual(['Property']);
+      expect(text(fixture)).toContain('Home');
+      expect(text(fixture)).not.toContain('Sovereigns');
+      expect(valueService.kindHistory).toHaveBeenLastCalledWith('PROPERTY', '1m');
+    });
+
+    it('keeps Add an asset in the page header on every tab', async () => {
+      const fixture = await render({ assets: ALL });
+
+      for (const name of ['Metals', 'Property', 'Vehicles', 'Other']) {
+        tabNamed(fixture, name).click();
+        await settle(fixture);
+        const header = root(fixture).querySelector('.section-head')!;
+        expect(header.textContent).toContain('Add an asset');
+      }
+    });
+
+    it('is a roving-tabindex tablist: only the open tab is in the tab order', async () => {
+      const fixture = await render({ assets: ALL, tab: 'property' });
+
+      const indexes = Array.from(root(fixture).querySelectorAll('[role="tab"]')).map((tab) =>
+        tab.getAttribute('tabindex'),
+      );
+      expect(indexes).toEqual(['-1', '0', '-1', '-1']);
+      expect(root(fixture).querySelector('[role="tabpanel"]')?.getAttribute('tabindex')).toBe('0');
+    });
+
+    it('moves with the arrow keys, wraps, and jumps with Home and End', async () => {
+      const fixture = await render({ assets: ALL });
+
+      await press(fixture, 'Metals', 'ArrowRight');
+      expect(selected(fixture)).toEqual(['Property']);
+      await press(fixture, 'Property', 'ArrowLeft');
+      expect(selected(fixture)).toEqual(['Metals']);
+      await press(fixture, 'Metals', 'ArrowLeft');
+      expect(selected(fixture)).toEqual(['Other']);
+      await press(fixture, 'Other', 'ArrowRight');
+      expect(selected(fixture)).toEqual(['Metals']);
+      await press(fixture, 'Metals', 'End');
+      expect(selected(fixture)).toEqual(['Other']);
+      await press(fixture, 'Other', 'Home');
+      expect(selected(fixture)).toEqual(['Metals']);
+      await press(fixture, 'Metals', 'a');
+      expect(selected(fixture)).toEqual(['Metals']);
+    });
+
+    it('links each non-metal asset to its value history, for a viewer too', async () => {
+      const fixture = await render({ assets: ALL, tab: 'property', role: 'VIEWER' });
+
+      const links = [...root(fixture).querySelectorAll('a')].filter((a) =>
+        a.textContent?.includes('Value history'),
+      );
+      expect(links).toHaveLength(1);
+      expect(links[0].getAttribute('href')).toBe('/assets/ast-0001/values');
+    });
+  });
+
+  describe('value over time (#102)', () => {
+    const SERIES = (id: string, name: string, points: { day: string; value: string }[]) => ({
+      assetId: id,
+      name,
+      kind: 'PROPERTY',
+      currency: 'USD',
+      points,
+    });
+    const HOME_LINE = SERIES('ast-0001', 'Home', [
+      { day: '2026-11-05', value: '395000.0000' },
+      { day: '2026-11-20', value: '410000.0000' },
+      { day: '2026-12-05', value: '410000.0000' },
+    ]);
+
+    it('draws a step line per asset: a point where the value changes, held until then', async () => {
+      const values = { kind: 'PROPERTY', currency: 'USD', total: [], series: [HOME_LINE] };
+      const fixture = await render({ assets: [HOME], values });
+
+      const line = root(fixture).querySelector<SVGPolylineElement>('polyline.chart-line')!;
+      const points = line.getAttribute('points')!.trim().split(/\s+/);
+      // Three server points become four: the value held at 395,000 up to the 20th, then the rise.
+      expect(points).toHaveLength(4);
+      const xs = points.map((point) => point.split(',')[0]);
+      const ys = points.map((point) => point.split(',')[1]);
+      expect(xs[1]).toBe(xs[2]);
+      expect(ys[0]).toBe(ys[1]);
+      expect(ys[2]).not.toBe(ys[1]);
+      expect(text(fixture)).toContain('+$15,000.00');
+      expect(text(fixture)).toContain('Home: $395,000.00 on');
+    });
+
+    it('draws one chart per asset, and a Total chart when more than one is in the total', async () => {
+      const second: Asset = { ...HOME, id: 'ast-0007', name: 'Cabin', debtId: null };
+      const values = {
+        kind: 'PROPERTY',
+        currency: 'USD',
+        total: [
+          { day: '2026-11-05', value: '500000.0000' },
+          { day: '2026-12-05', value: '560000.0000' },
+        ],
+        series: [
+          HOME_LINE,
+          SERIES('ast-0007', 'Cabin', [
+            { day: '2026-11-05', value: '105000.0000' },
+            { day: '2026-12-05', value: '150000.0000' },
+          ]),
+        ],
+      };
+      const fixture = await render({ assets: [HOME, second], values });
+
+      const names = Array.from(root(fixture).querySelectorAll('.panel-name')).map((name) =>
+        name.textContent?.trim(),
+      );
+      expect(names).toEqual(['Total', 'Home', 'Cabin']);
+      expect(root(fixture).querySelectorAll('polyline.chart-line')).toHaveLength(3);
+    });
+
+    it('asks again when the range changes', async () => {
+      const values = { kind: 'PROPERTY', currency: 'USD', total: [], series: [HOME_LINE] };
+      const fixture = await render({ assets: [HOME], values });
+
+      buttonNamed(root(fixture), '1 year').click();
+      await settle(fixture);
+
+      expect(valueService.kindHistory).toHaveBeenLastCalledWith('PROPERTY', '1y');
+    });
+
+    it('says an asset with one value so far has no line yet', async () => {
+      const values = {
+        kind: 'PROPERTY',
+        currency: 'USD',
+        total: [],
+        series: [SERIES('ast-0001', 'Home', [{ day: '2026-12-05', value: '410000.0000' }])],
+      };
+      const fixture = await render({ assets: [HOME], values });
+
+      expect(text(fixture)).toContain('One value so far.');
+      expect(root(fixture).querySelector('polyline.chart-line')).toBeNull();
+    });
+
+    it('hides the chart, without an error, on a server a release behind', async () => {
+      const fixture = await render({ assets: [HOME], values: apiError(404, 'not-found') });
+
+      expect(text(fixture)).not.toContain('Value over time');
+      expect(root(fixture).querySelector('[role="alert"]')).toBeNull();
+      expect(text(fixture)).toContain('Home');
+    });
+
+    it('says a failed read, and can try again, while the assets stay', async () => {
+      const fixture = await render({ assets: [HOME], values: apiError(500, 'internal') });
+
+      expect(root(fixture).querySelector('[role="alert"]')).not.toBeNull();
+      expect(buttonNamed(root(fixture), 'Try again')).toBeTruthy();
+      expect(text(fixture)).toContain('Home');
     });
   });
 

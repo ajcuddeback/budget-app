@@ -23,11 +23,14 @@ test.describe('assets, as an owner', () => {
         await page.goto('/assets');
 
         await expect(page.getByRole('heading', { level: 1, name: 'Assets' })).toBeVisible();
-        await expect(page.getByRole('heading', { name: 'Vehicles' })).toBeVisible();
+        // One tab per kind held (#101); Metals is first and open.
+        await expect(page.getByRole('tab')).toHaveText(['Metals', 'Vehicles', 'Other']);
         await expect(page.getByRole('heading', { name: 'Precious metals' })).toBeVisible();
-        await expect(page.getByText(/Equity \$5,850\.00 · owes \$10,650\.00 on Car loan/)).toBeVisible();
         await expect(page.getByText(/Spot \$2,341\.10\/oz/)).toBeVisible();
         await expect(page.getByText('79.88 g, purity 0.9167')).toBeVisible();
+        await page.getByRole('tab', { name: 'Vehicles' }).click();
+        await expect(page.getByRole('heading', { name: 'Vehicles' })).toBeVisible();
+        await expect(page.getByText(/Equity \$5,850\.00 · owes \$10,650\.00 on Car loan/)).toBeVisible();
         await expect(page.getByText('Updated August 2026')).toBeVisible();
         await expect(page.getByRole('link', { name: 'Assets' }).first()).toBeVisible();
 
@@ -133,7 +136,7 @@ test.describe('assets, as a viewer', () => {
     });
 
     test('every figure and no control', async ({ page, ui }) => {
-        await page.goto('/assets');
+        await page.goto('/assets?tab=vehicles');
 
         await expect(page.getByText(/Equity \$5,850\.00/)).toBeVisible();
         await expect(page.getByRole('button', { name: /Add an asset|Edit|Delete/ })).toHaveCount(0);
@@ -157,7 +160,7 @@ test.describe('assets, in the dark theme', () => {
     });
 
     test('the list, net worth and its chart stay legible', async ({ page, ui }) => {
-        await page.goto('/assets');
+        await page.goto('/assets?tab=vehicles');
         await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
         await expect(page.getByText(/Equity \$5,850\.00/)).toBeVisible();
         await ui.shot('assets-list-dark');

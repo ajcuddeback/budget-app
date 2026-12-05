@@ -429,8 +429,8 @@ may rely on these routes only once the server has them. `deploy/upgrade.sh` back
 
 ## Value history (#102, 0.6.1)
 
-**Status:** the server is built (this section); the web, the phone and the user guide are the next
-slices of #102.
+**Status:** the server and the web are built (this section and *As built (web, #101/#102)*); the
+phone and the user guide are the next slices of #102.
 
 ### What it is
 
@@ -591,8 +591,51 @@ migration is tested against a demo-shaped database (`AssetValueEntriesUpgradeIT`
 
 ### Out of scope
 
-- Fetching prices (#63); editing an entry (delete and enter again); the web and phone screens and the
-  user guide (the next slices of #102).
+- Fetching prices (#63); editing an entry (delete and enter again); the phone screens and the user
+  guide (the next slices of #102).
+
+### As built (web, #101)
+
+`/assets` has **tabs**, the debt page's pattern (`role="tablist"`, roving `tabindex`, arrows wrap,
+Home/End, moving focus activates; the open tab is `?tab=metals|property|vehicles|other`, replaced in
+history, and the last choice is kept in memory by `AssetsTabService` for when the URL has none).
+
+- **One tab per kind held**, in the order Metals, Property, Vehicles, Other. **No tablist at all**
+  when one kind is held; the page then shows that kind as before. A `tab` naming a kind not held, or
+  nonsense, opens the first tab.
+- **Each tab: the kind's total, its chart, its assets.** The total is the sum of the kind's values
+  in the household's currency (display arithmetic on the server's strings; another currency is left
+  out, as the row already says). Metals: Metals over time, then the folded metals (#100, unchanged;
+  the metals history is asked only while the Metals tab is open). Property, Vehicles, Other: **Value
+  over time** (`ValueHistoryComponent`) from `GET /api/assets/values/history?kind=&range=`, with the
+  same range switch as metals (default 1 month).
+- **Value over time** is one small chart per asset on its own scale (a car is not flattened by a
+  house), each with its value now and its change over the range, plus a **Total** chart when more
+  than one asset is in the household's currency. Lines are **steps**: `stepPoints()` inserts a point
+  at each change day holding the previous value. An asset with one point has no line yet and says so.
+- A `404` from the history route (an older server) hides the chart with no error; any other failure
+  is shown with *Try again*, and the assets stay.
+- **Add an asset** stays in the page header on every tab; Net worth and Home still link to `/assets`.
+- Non-metal rows gain a **Value history** link to `/assets/:id/values` (viewers too).
+
+### As built (web, #102)
+
+`/assets/:id/values` (`ValueEntriesPage`, a sibling of Bought and sold): the **value now** (the
+server's asset value, read back after every change), the asset's **Value over time** step chart with
+the range switch, an **Add a value** form (writers only), and the **values newest first**, each with
+its date and source (*Entered by you*; any other source is *From a price source*).
+
+- The date defaults to today and may not be later (checked in the browser and by the server); the
+  value is an unsigned decimal string, never parsed. A server `400` marks its field.
+- **Delete** asks first. With one entry left it is **disabled** and a hint says an asset keeps at
+  least one value; if the server still answers `asset-value-last` (another member got there first)
+  the page words it and reads the list again.
+- A `VIEWER` sees the value, chart and list, no form and no Delete. A metal holding, or an unknown
+  asset, shows *"That asset isn't here, or it has no value history."*
+- Errors are worded by code through `en.json` (`error.asset-value-last`,
+  `error.asset-value-entries-not-for-metals`, the existing `error.asset-limit-reached`).
+- Tests: unit specs for the tabs, charts, step points, the page and the 404 fallback;
+  `tools/ui/specs/app/assets-tabs.spec.ts` in both viewports and both themes.
 
 ## Data model
 

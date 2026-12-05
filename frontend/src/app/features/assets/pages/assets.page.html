@@ -46,111 +46,165 @@
         }
       </section>
     } @else {
-      @for (group of groups(); track group.kind) {
-        @if (group.kind === 'PRECIOUS_METAL') {
-          @if (historyShown()) {
-            <app-metal-history
-              [history]="history.hasValue() ? history.value() : null"
-              [range]="historyRange()"
-              [failure]="historyFailure()"
-              (rangeChange)="historyRange.set($event)"
-              (retry)="history.reload()"
+      @if (showTabs()) {
+        <div class="tablist" role="tablist" [attr.aria-label]="'assets.tabs.label' | t">
+          @for (item of tabs(); track item.id) {
+            <button
+              type="button"
+              role="tab"
+              class="tab"
+              [id]="'assets-tab-' + item.id"
+              [attr.aria-selected]="tab() === item.id"
+              aria-controls="assets-panel"
+              [attr.tabindex]="tab() === item.id ? 0 : -1"
+              (click)="selectTab(item.id)"
+              (keydown)="onTabKey($event)"
+            >
+              {{ item.label | t }}
+            </button>
+          }
+        </div>
+      }
+
+      @if (shown(); as group) {
+        <div
+          class="stack tabpanel"
+          id="assets-panel"
+          [attr.role]="showTabs() ? 'tabpanel' : null"
+          [attr.tabindex]="showTabs() ? 0 : null"
+          [attr.aria-labelledby]="showTabs() ? 'assets-tab-' + tab() : null"
+        >
+          @if (group.total; as kindTotal) {
+            <p class="tab-total" data-testid="tab-total">
+              <span class="tab-total-label">{{ 'assets.tabs.total' | t }}</span>
+              <span class="tab-total-amount">{{ kindTotal | money: baseCurrency() }}</span>
+            </p>
+          }
+          @if (group.kind === 'PRECIOUS_METAL') {
+            @if (historyShown()) {
+              <app-metal-history
+                [history]="history.hasValue() ? history.value() : null"
+                [range]="historyRange()"
+                [failure]="historyFailure()"
+                (rangeChange)="historyRange.set($event)"
+                (retry)="history.reload()"
+              />
+            }
+          } @else if (valueHistoryShown()) {
+            <app-value-history
+              [series]="valueHistory.hasValue() ? valueHistory.value().series : null"
+              [total]="valueHistory.hasValue() ? valueHistory.value().total : null"
+              [totalCurrency]="valueHistory.hasValue() ? valueHistory.value().currency : ''"
+              [range]="valueRange()"
+              [failure]="valueFailure()"
+              [idPrefix]="'value-history-' + tab()"
+              (rangeChange)="valueRange.set($event)"
+              (retry)="valueHistory.reload()"
             />
           }
-        }
-        <section class="card" [attr.aria-labelledby]="'assets-' + group.kind">
-          <h2 class="card-title" [id]="'assets-' + group.kind">{{ group.heading | t }}</h2>
-          @for (section of group.sections; track section.metal) {
-            @if (section.metal; as sectionMetal) {
-              <h3 class="metal-heading">
-                <button
-                  type="button"
-                  class="metal-toggle"
-                  [attr.aria-expanded]="isOpen(section.metalId)"
-                  (click)="toggleMetal(section.metalId!)"
-                >
-                  <span class="metal-chevron" aria-hidden="true"></span>
-                  <span
-                    class="metal-swatch"
-                    [style.background-color]="section.color"
-                    aria-hidden="true"
-                  ></span>
-                  <span class="metal-name">{{ sectionMetal | t }}</span>
-                  <span class="metal-count">
-                    {{ holdingsKey(section.count) | t: { count: section.count } }}
-                  </span>
-                  @if (section.total; as total) {
-                    <span class="amount">{{ total | money: baseCurrency() }}</span>
-                  }
-                </button>
-              </h3>
-            }
-            @if (section.metal === null || isOpen(section.metalId)) {
-              <ul class="rows">
-                @for (row of section.rows; track row.asset.id) {
-                  <li class="row">
-                    <div class="row-main">
-                      <span class="row-title" dir="auto">{{ row.asset.name }}</span>
-                      @if (row.holding; as holding) {
-                        <span class="row-sub">
-                          {{ holding.key | t: holding.params }}
-                          @if (row.metal; as metal) {
-                            · {{ metal | t }}
+          <section class="card" [attr.aria-labelledby]="'assets-' + group.kind">
+            <h2 class="card-title" [id]="'assets-' + group.kind">{{ group.heading | t }}</h2>
+            @for (section of group.sections; track section.metal) {
+              @if (section.metal; as sectionMetal) {
+                <h3 class="metal-heading">
+                  <button
+                    type="button"
+                    class="metal-toggle"
+                    [attr.aria-expanded]="isOpen(section.metalId)"
+                    (click)="toggleMetal(section.metalId!)"
+                  >
+                    <span class="metal-chevron" aria-hidden="true"></span>
+                    <span
+                      class="metal-swatch"
+                      [style.background-color]="section.color"
+                      aria-hidden="true"
+                    ></span>
+                    <span class="metal-name">{{ sectionMetal | t }}</span>
+                    <span class="metal-count">
+                      {{ holdingsKey(section.count) | t: { count: section.count } }}
+                    </span>
+                    @if (section.total; as total) {
+                      <span class="amount">{{ total | money: baseCurrency() }}</span>
+                    }
+                  </button>
+                </h3>
+              }
+              @if (section.metal === null || isOpen(section.metalId)) {
+                <ul class="rows">
+                  @for (row of section.rows; track row.asset.id) {
+                    <li class="row">
+                      <div class="row-main">
+                        <span class="row-title" dir="auto">{{ row.asset.name }}</span>
+                        @if (row.holding; as holding) {
+                          <span class="row-sub">
+                            {{ holding.key | t: holding.params }}
+                            @if (row.metal; as metal) {
+                              · {{ metal | t }}
+                            }
+                          </span>
+                        }
+                        <span class="row-sub">{{ row.source.key | t: row.source.params }}</span>
+                        @if (row.equity; as equity) {
+                          <span class="row-sub equity">{{ equity.key | t: equity.params }}</span>
+                        }
+                        @if (row.otherCurrency) {
+                          <span class="row-sub">
+                            {{ 'assets.notInTotal' | t: { currency: row.asset.currency } }}
+                          </span>
+                        }
+                      </div>
+                      <div class="row-actions">
+                        <span class="amount">
+                          @if (row.asset.value !== null) {
+                            {{ row.asset.value | money: row.asset.currency }}
+                          } @else {
+                            <span class="muted">{{ 'assets.noValueShort' | t }}</span>
                           }
                         </span>
-                      }
-                      <span class="row-sub">{{ row.source.key | t: row.source.params }}</span>
-                      @if (row.equity; as equity) {
-                        <span class="row-sub equity">{{ equity.key | t: equity.params }}</span>
-                      }
-                      @if (row.otherCurrency) {
-                        <span class="row-sub">
-                          {{ 'assets.notInTotal' | t: { currency: row.asset.currency } }}
-                        </span>
-                      }
-                    </div>
-                    <div class="row-actions">
-                      <span class="amount">
-                        @if (row.asset.value !== null) {
-                          {{ row.asset.value | money: row.asset.currency }}
-                        } @else {
-                          <span class="muted">{{ 'assets.noValueShort' | t }}</span>
+                        @if (row.metal) {
+                          <a
+                            class="btn btn-secondary btn-small"
+                            [routerLink]="['/assets', row.asset.id, 'entries']"
+                          >
+                            {{ 'assets.entries.link' | t }}
+                            <span class="visually-hidden">{{ row.asset.name }}</span>
+                          </a>
                         }
-                      </span>
-                      @if (row.metal) {
-                        <a
-                          class="btn btn-secondary btn-small"
-                          [routerLink]="['/assets', row.asset.id, 'entries']"
-                        >
-                          {{ 'assets.entries.link' | t }}
-                          <span class="visually-hidden">{{ row.asset.name }}</span>
-                        </a>
-                      }
-                      @if (canWrite()) {
-                        <button
-                          type="button"
-                          class="btn btn-secondary btn-small"
-                          (click)="openEdit(row.asset)"
-                        >
-                          {{ 'common.edit' | t }}
-                          <span class="visually-hidden">{{ row.asset.name }}</span>
-                        </button>
-                        <button
-                          type="button"
-                          class="btn btn-ghost btn-small"
-                          (click)="askDelete(row.asset)"
-                        >
-                          {{ 'common.delete' | t }}
-                          <span class="visually-hidden">{{ row.asset.name }}</span>
-                        </button>
-                      }
-                    </div>
-                  </li>
-                }
-              </ul>
+                        @if (!row.metal) {
+                          <a
+                            class="btn btn-secondary btn-small"
+                            [routerLink]="['/assets', row.asset.id, 'values']"
+                          >
+                            {{ 'assets.values.link' | t }}
+                            <span class="visually-hidden">{{ row.asset.name }}</span>
+                          </a>
+                        }
+                        @if (canWrite()) {
+                          <button
+                            type="button"
+                            class="btn btn-secondary btn-small"
+                            (click)="openEdit(row.asset)"
+                          >
+                            {{ 'common.edit' | t }}
+                            <span class="visually-hidden">{{ row.asset.name }}</span>
+                          </button>
+                          <button
+                            type="button"
+                            class="btn btn-ghost btn-small"
+                            (click)="askDelete(row.asset)"
+                          >
+                            {{ 'common.delete' | t }}
+                            <span class="visually-hidden">{{ row.asset.name }}</span>
+                          </button>
+                        }
+                      </div>
+                    </li>
+                  }
+                </ul>
+              }
             }
-          }
-        </section>
+          </section>
+        </div>
       }
       <p class="card-note">{{ 'assets.notSpendable' | t }}</p>
     }

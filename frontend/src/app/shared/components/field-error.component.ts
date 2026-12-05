@@ -49,6 +49,9 @@ export class FieldErrorComponent {
     if (errors['currency']) {
       return message('validation.currency');
     }
+    if (errors['futureDate']) {
+      return message('assets.values.dateFuture');
+    }
     if (errors['lastFour']) {
       return message('validation.lastFour');
     }

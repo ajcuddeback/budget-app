@@ -81,6 +81,7 @@ import {
   travelCardBill,
 } from '../fixtures/pay-a-card.js';
 import { ASSET_API } from '../fixtures/asset-api.generated.js';
+import { DEMO_HOME, demoAssetValues } from '../fixtures/asset-values.js';
 import { demoMetalEntries, demoMetalHistory, MetalHistoryMode } from '../fixtures/metal-history.js';
 import { demoNetWorthHistory } from '../fixtures/net-worth-history.js';
 import {
@@ -398,6 +399,18 @@ export type MockOptions = {
    */
   manyMetals?: boolean;
   /**
+   * Adds a home (`ast-0005`) to `GET /api/assets`, so every kind has a tab (#101). Off by default:
+   * the generated list has none, and the lists the user guide is captured from say what they did.
+   */
+  withHome?: boolean;
+  /**
+   * A non-metal asset's dated values and their history (#102): `demo` (default) gives the car, the
+   * guitar and (with `withHome`) the home several values each, kept per page so an add or a delete
+   * shows when the screen reads it back; `unsupported` answers 404 on every route, as a server a
+   * release behind does (no chart is drawn).
+   */
+  assetValues?: 'demo' | 'unsupported';
+  /**
    * `GET /api/debt-plan/history` and a debt's kept balances (#73): `demo` (default) has a line, a
    * plan change and a paid-off debt; `empty` has no history yet; `unsupported` answers 404, as a
    * server a release behind does (the chart is then what it always was).
@@ -551,6 +564,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
   const termsOn = options.termsHistory !== 'unsupported';
   // Each metal holding's Bought and Sold entries (#80). Per page, never shared.
   const metalEntries = demoMetalEntries();
+  const assetValues = demoAssetValues();
   const billTerms = new Map<string, BillTermsFixture[]>();
   const debtTerms = new Map<string, DebtTermsFixture[]>();
   if (termsOn) {
@@ -2202,6 +2216,79 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         return refused ? negative(refused.negativeOn) : route.fulfill({ status: 204 });
       }
     }
+    // ---- a non-metal asset's dated values and their history (#102) ---------------------------
+    const valueRoute = /^\/api\/assets\/(values\/history|[^/]+\/value-history|[^/]+\/value-entries(?:\/[^/]+)?)$/.exec(
+      url.pathname,
+    );
+    if (valueRoute) {
+      if (options.assetValues === 'unsupported') {
+        return json(route, 404, DEMO_PROBLEMS.notFound, 'application/problem+json');
+      }
+      const known = [
+        ...ASSET_API['GET /api/assets'].content,
+        ...(options.withHome ? [DEMO_HOME] : []),
+      ];
+      if (url.pathname === '/api/assets/values/history') {
+        return json(
+          route,
+          200,
+          assetValues.kindHistory(
+            String(url.searchParams.get('kind')),
+            known,
+            url.searchParams.get('range'),
+          ),
+        );
+      }
+      const [, owner, tail] = /^\/api\/assets\/([^/]+)\/(.+)$/.exec(url.pathname)!;
+      const asset = known.find((candidate) => candidate.id === owner);
+      if (!asset || !assetValues.has(owner)) {
+        return json(route, 404, DEMO_PROBLEMS.notFound, 'application/problem+json');
+      }
+      if (tail === 'value-history') {
+        return json(route, 200, assetValues.assetHistory(asset, url.searchParams.get('range')));
+      }
+      const entryId = tail.split('/')[1];
+      if (method === 'GET') {
+        const content = assetValues.list(owner);
+        return json(route, 200, {
+          content,
+          page: 0,
+          size: 200,
+          totalElements: content.length,
+          totalPages: 1,
+        });
+      }
+      if (session === 'viewer') {
+        return problem(route, DEMO_PROBLEMS.notAMember);
+      }
+      if (method === 'POST') {
+        return json(
+          route,
+          201,
+          assetValues.add(owner, { date: String(field('date')), value: String(field('value')) }),
+        );
+      }
+      if (method === 'DELETE' && entryId !== undefined) {
+        const outcome = assetValues.remove(owner, entryId);
+        if (outcome === 'last') {
+          return json(
+            route,
+            409,
+            {
+              type: 'https://budgetowl.app/errors/asset-value-last',
+              title: 'An asset keeps at least one value',
+              status: 409,
+              code: 'asset-value-last',
+              correlationId: 'demo0000000000000000000000000004',
+            },
+            'application/problem+json',
+          );
+        }
+        return outcome === 'ok'
+          ? route.fulfill({ status: 204 })
+          : json(route, 404, DEMO_PROBLEMS.notFound, 'application/problem+json');
+      }
+    }
     // ---- the plan's history and a debt's kept balances (#73) --------------------------------
     // Registered ahead of the catch-all DELETE below, so a remove changes what the list reads back.
     if (at === 'GET /api/debt-plan/history') {
@@ -2559,11 +2646,14 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       const debtId = url.searchParams.get('debtId');
       if (debtId === null) {
         const list = ASSET_API['GET /api/assets'];
-        const base = list.content.map((asset) =>
-          metalEntries.has(asset.id)
-            ? { ...asset, quantity: metalEntries.quantityOf(asset.id) }
-            : asset,
-        );
+        const base = [...list.content, ...(options.withHome ? [DEMO_HOME] : [])].map((asset) => {
+          const latest = assetValues.latest(asset.id);
+          if (metalEntries.has(asset.id)) {
+            return { ...asset, quantity: metalEntries.quantityOf(asset.id) };
+          }
+          // A value added or deleted on the Value history page is the asset's value now.
+          return latest ? { ...asset, value: latest.value, valueAsOf: latest.date } : asset;
+        });
         const gold = list.content.find((asset) => asset.id === 'ast-0002')!;
         const silver = list.content.find((asset) => asset.id === 'ast-0003')!;
         const more = (metal: 'GOLD' | 'SILVER' | 'PLATINUM' | 'PALLADIUM', n: number) => {
@@ -2582,7 +2672,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         return json(route, 200, {
           ...list,
           content: [...base, ...extra],
-          totalElements: list.content.length + extra.length,
+          totalElements: base.length + extra.length,
         });
       }
       const secured = (ASSET_API as Record<string, unknown>)[`GET /api/assets?debtId=${debtId}`];

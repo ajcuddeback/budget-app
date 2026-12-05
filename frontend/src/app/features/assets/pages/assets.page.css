@@ -76,3 +76,56 @@
   color: var(--color-muted);
   white-space: nowrap;
 }
+
+/* ---- tabs (#101): the debt page's pattern --------------------------------------------------- */
+
+.tablist {
+  display: flex;
+  gap: var(--space-1);
+  overflow-x: auto;
+  border-block-end: 1px solid var(--color-divider);
+}
+
+.tab {
+  flex: 0 0 auto;
+  min-block-size: 2.75rem;
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  /* The underline is the selected marker beyond colour; transparent keeps the rows level. */
+  border-block-end: 3px solid transparent;
+  background: transparent;
+  color: var(--color-muted);
+  font: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.tab:hover {
+  color: var(--color-text);
+}
+
+.tab[aria-selected='true'] {
+  border-block-end-color: var(--color-accent-text);
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+.tabpanel {
+  min-inline-size: 0;
+}
+
+.tab-total {
+  margin: 0;
+}
+
+.tab-total-label {
+  display: block;
+  color: var(--color-muted);
+}
+
+.tab-total-amount {
+  font-size: 2rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}

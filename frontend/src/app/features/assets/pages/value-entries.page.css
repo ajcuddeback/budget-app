@@ -1,0 +1,25 @@
+/* Every value here is a design token (design/README.md). */
+
+.now {
+  margin: 0;
+}
+
+.now-amount {
+  font-size: 2rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.now-label {
+  display: block;
+  color: var(--color-muted);
+}
+
+.value-fields {
+  align-items: flex-start;
+}
+
+.value-fields > .field {
+  flex: 1 1 10rem;
+}
