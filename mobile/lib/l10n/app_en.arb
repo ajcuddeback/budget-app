@@ -1185,6 +1185,33 @@
   "@assets_metal_SILVER": {
     "description": "Web en.json \"assets.metal.SILVER\"."
   },
+  "assets_metals_hide": "Hide {metal}",
+  "@assets_metals_hide": {
+    "description": "Web en.json \"assets.metals.hide\".",
+    "placeholders": {
+      "metal": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_metals_holdingsCount": "{count, plural, =1{1 holding} other{{count} holdings}}",
+  "@assets_metals_holdingsCount": {
+    "description": "Web en.json \"assets.metals.holdingsCount\".",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "assets_metals_show": "Show {metal}",
+  "@assets_metals_show": {
+    "description": "Web en.json \"assets.metals.show\".",
+    "placeholders": {
+      "metal": {
+        "type": "String"
+      }
+    }
+  },
   "assets_noPriceYet": "No spot price yet. It appears within a few minutes of live prices being turned on.",
   "@assets_noPriceYet": {
     "description": "Web en.json \"assets.noPriceYet\"."

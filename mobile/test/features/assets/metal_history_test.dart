@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../support/fixture_server.dart';
 import '../../support/harness.dart';
+import '../../support/metal_fold_steps.dart';
 import '../../support/metal_history_shape.dart';
 
 /// Metals over time (#80): the models at the boundary, and the card on the Assets screen through the
@@ -290,7 +291,7 @@ void main() {
     testWidgets('has no card, and no error, on a server a release behind', (tester) async {
       final server = await open(tester);
 
-      expect(find.text('Gold sovereigns', skipOffstage: false), findsOneWidget);
+      expect(metalRow('GOLD'), findsOneWidget);
       expect(find.text('Metals over time', skipOffstage: false), findsNothing);
       expect(find.byType(ChoiceChip, skipOffstage: false), findsNothing);
       expect(find.text('Try again', skipOffstage: false), findsNothing);
@@ -319,7 +320,7 @@ void main() {
       await revealIn(tester, find.text('Try again'));
       expect(find.text('Try again'), findsOneWidget);
       // The rest of the screen is untouched by it.
-      expect(find.text('Gold sovereigns', skipOffstage: false), findsOneWidget);
+      expect(metalRow('GOLD'), findsOneWidget);
 
       server.metalHistory = metalHistoryShape();
       await tapVisible(tester, find.text('Try again'));

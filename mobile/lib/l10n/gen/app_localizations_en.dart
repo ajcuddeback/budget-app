@@ -855,6 +855,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assets_metal_SILVER => 'Silver';
 
   @override
+  String assets_metals_hide(String metal) {
+    return 'Hide $metal';
+  }
+
+  @override
+  String assets_metals_holdingsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count holdings',
+      one: '1 holding',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String assets_metals_show(String metal) {
+    return 'Show $metal';
+  }
+
+  @override
   String get assets_noPriceYet =>
       'No spot price yet. It appears within a few minutes of live prices being turned on.';
 

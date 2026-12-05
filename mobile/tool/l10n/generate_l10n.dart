@@ -132,6 +132,13 @@ List<String> placeholders(String text) {
   return names;
 }
 
+/// The placeholders an ICU plural switches on (`{count, plural, ...}`). gen-l10n needs these to be
+/// `int`, where every other placeholder is a string the caller has already formatted.
+Set<String> pluralPlaceholders(String text) => {
+  for (final match in RegExp(r'\{([A-Za-z][A-Za-z0-9_]*),\s*plural,').allMatches(text))
+    match.group(1)!,
+};
+
 /// Both generated files, keyed by path.
 Map<String, String> generate(Map<String, String> web, Map<String, String> mobile) {
   for (final key in mobile.keys) {
@@ -185,7 +192,8 @@ Map<String, String> generate(Map<String, String> web, Map<String, String> mobile
           : 'Mobile only (l10n/mobile.en.json "$key").',
       if (names.isNotEmpty)
         'placeholders': {
-          for (final n in names) dartName(n): {'type': 'String'},
+          for (final n in names)
+            dartName(n): {'type': pluralPlaceholders(all[key]!).contains(n) ? 'int' : 'String'},
         },
     };
   }
@@ -212,7 +220,10 @@ Map<String, String> generate(Map<String, String> web, Map<String, String> mobile
   for (final key in keys) {
     final names = placeholders(all[key]!);
     final name = arbKey(key);
-    final call = names.isEmpty ? 'l.$name' : 'l.$name(${names.map((n) => "a('$n')").join(', ')})';
+    final counts = pluralPlaceholders(all[key]!);
+    // A plural's count arrives as the string every other argument is, and is read back as a number.
+    String arg(String n) => counts.contains(n) ? "(int.tryParse(a('$n')) ?? 0)" : "a('$n')";
+    final call = names.isEmpty ? 'l.$name' : 'l.$name(${names.map(arg).join(', ')})';
     lookup.writeln("    '${key.replaceAll("'", r"\'")}' => $call,");
   }
   lookup

@@ -395,6 +395,38 @@ may rely on these routes only once the server has them. `deploy/upgrade.sh` back
   fixture plus the hand-written `metalHistory` and `metalEntries` routes of `FixtureServer` (shapes in
   `test/support/metal_history_shape.dart`); `metal_history_golden_test.dart` has the goldens.
 
+### As built (phone, #100)
+
+- **Metals over time comes first.** On the Assets screen the card now sits directly above the Precious
+  metals card, ahead of the holdings (it is still shown only when a metal is held, and still absent on a
+  server that has no history route). The kinds before it (Property, Vehicles, ...) keep their order.
+- **Each metal folds.** The per-metal subheading is a disclosure row: a swatch in the metal's colour, the
+  metal's name, *N holdings* and the metal's total (the sum in the household currency, as before). The whole
+  row is the tap target (at least 48 dp, growing with the text size), is a button for a screen reader that
+  reads *Show Gold, 3 holdings, $X* or *Hide Gold, ...* and carries the expanded or collapsed state. Folded
+  by default. The rows inside are unchanged, and a viewer still sees no write control in them.
+- **Remembered per metal, on this phone.** `metalFoldProvider` (`features/assets/data/metal_fold.dart`) keeps
+  the set of opened metals in a one-line file in Application Support (`budget_owl.metals_open`, for example
+  `GOLD,SILVER`), the way the theme choice is kept. The app's guards keep `SharedPreferences` out, so the
+  existing local-file mechanism is used and no dependency is added. An unreadable or unwritable file leaves
+  every metal folded (or, for a write, the choice holding until the next launch) and shows no error; unknown
+  words in the file are dropped. It is never sent to the server.
+- **A colour per metal.** `metalColor` and `MetalSwatch` (`metal_swatch.dart`) map GOLD, SILVER, PLATINUM and
+  PALLADIUM to the `metalGold`, `metalSilver`, `metalPlatinum` and `metalPalladium` tokens. Each chart line
+  uses it through the new optional `ChartSeries.color` (null keeps the chart's usual colours, so every other
+  chart is unchanged), and so does the line's key; each metal's header in the card carries the same swatch.
+  The line weight and dash per metal stay, and the name is always written, so colour is never the only cue.
+- **Strings.** `assets.metals.holdingsCount` (an ICU plural: *1 holding* / *N holdings*), `assets.metals.show`
+  (*Show {metal}*) and `assets.metals.hide` (*Hide {metal}*), shared with the web. `tools/mobile-l10n.sh` could
+  not take a plural (it typed every placeholder `String`), so the generator now types a placeholder that a
+  plural switches on as `int`, and `lookupMessage` reads that argument back as a number.
+- Tests: `metal_fold_test.dart` (chart before the holdings, folded by default, fold and unfold with its
+  semantics, 48 dp, remembered across a restart, failing safe, viewer, colour per metal) over the recorded
+  fixture plus `test/support/many_metals.dart`, a household with 20 holdings across every metal. The existing
+  tests that reach a holding open its metal first (`test/support/metal_fold_steps.dart`). Goldens:
+  `assets-many-metals`, `assets-many-metals-open`, `assets-many-metals-viewer`, and the changed
+  `asset-edit-live`.
+
 ## Data model
 
 Migrations (all additive; V53 is described under *Value history*):

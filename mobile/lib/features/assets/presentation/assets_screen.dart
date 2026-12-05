@@ -9,10 +9,12 @@ import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/assets/data/assets_repository.dart';
+import 'package:budget_owl/features/assets/data/metal_fold.dart';
 import 'package:budget_owl/features/assets/domain/asset.dart';
 import 'package:budget_owl/features/assets/presentation/asset_sheet.dart';
 import 'package:budget_owl/features/assets/presentation/asset_text.dart';
 import 'package:budget_owl/features/assets/presentation/metal_history_card.dart';
+import 'package:budget_owl/features/assets/presentation/metal_swatch.dart';
 import 'package:budget_owl/features/debt/data/debt_repository.dart';
 import 'package:budget_owl/features/transactions/presentation/transactions_screen.dart'
     show canWriteNowFrom;
@@ -153,7 +155,10 @@ class _AssetsScreenState extends ConsumerState<AssetsScreen> {
                         ),
                       ),
                     for (final kind in assetKinds)
-                      if (all.any((a) => a.kind == kind))
+                      if (all.any((a) => a.kind == kind)) ...[
+                        // Metals over time leads the Precious metals part, so it is not a scroll
+                        // past every holding away (#100).
+                        if (kind == 'PRECIOUS_METAL') const MetalHistoryCard(),
                         PlanCard(
                           title: kindLabel(l, kind),
                           children: [
@@ -178,22 +183,29 @@ class _AssetsScreenState extends ConsumerState<AssetsScreen> {
                                       ]) ...[
                               if (group.metal != null)
                                 _MetalHeading(
-                                  metal: metalLabel(l, group.metal!),
+                                  metal: group.metal!,
+                                  count: group.assets.length,
                                   total: _baseTotal(group.assets, base),
+                                  open: ref.watch(metalFoldProvider).contains(group.metal),
+                                  onToggle: () => unawaited(
+                                    ref.read(metalFoldProvider.notifier).toggle(group.metal!),
+                                  ),
                                 ),
-                              for (final asset in group.assets)
-                                _AssetRow(
-                                  asset: asset,
-                                  now: now,
-                                  otherCurrency: asset.currency != base,
-                                  canWrite: canWrite,
-                                  onEdit: () => _open(asset: asset, all: all),
-                                  onDelete: () => _delete(asset),
-                                ),
+                              if (group.metal == null ||
+                                  ref.watch(metalFoldProvider).contains(group.metal))
+                                for (final asset in group.assets)
+                                  _AssetRow(
+                                    asset: asset,
+                                    now: now,
+                                    otherCurrency: asset.currency != base,
+                                    canWrite: canWrite,
+                                    onEdit: () => _open(asset: asset, all: all),
+                                    onDelete: () => _delete(asset),
+                                  ),
                             ],
                           ],
                         ),
-                    if (all.any((a) => a.kind == 'PRECIOUS_METAL')) const MetalHistoryCard(),
+                      ],
                     Gutter(child: CardNote(l.assets_notSpendable)),
                   ],
                 ],
@@ -216,29 +228,72 @@ Money? _baseTotal(List<Asset> assets, String base) {
   return Money(values.fold(Decimal.zero, (sum, v) => sum + v), base);
 }
 
-/// A metal's name and what its holdings are worth together, above its rows.
+/// A metal's disclosure row above its holdings: swatch, name, how many holdings, and what they are
+/// worth together. The whole row is the control (at least 48 dp), and it says whether it is open.
 class _MetalHeading extends StatelessWidget {
-  const _MetalHeading({required this.metal, required this.total});
+  const _MetalHeading({
+    required this.metal,
+    required this.count,
+    required this.total,
+    required this.open,
+    required this.onToggle,
+  });
 
   final String metal;
+  final int count;
   final Money? total;
+  final bool open;
+  final VoidCallback onToggle;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s3, bottom: SpaceTokens.s1),
-    child: Semantics(
-      header: true,
-      child: Wrap(
-        alignment: WrapAlignment.spaceBetween,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: SpaceTokens.s2,
-        children: [
-          Text(metal, style: Theme.of(context).textTheme.titleSmall),
-          if (total != null) AmountText(total!),
-        ],
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final c = context.colors;
+    final text = Theme.of(context).textTheme;
+    final name = metalLabel(l, metal);
+    final holdings = l.assets_metals_holdingsCount(count);
+    final said = [
+      if (open) l.assets_metals_hide(name) else l.assets_metals_show(name),
+      holdings,
+      if (total != null) context.money(total!),
+    ].join(', ');
+    return Semantics(
+      button: true,
+      expanded: open,
+      label: said,
+      onTap: onToggle,
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onToggle,
+        borderRadius: BorderRadius.circular(RadiusTokens.sm),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Padding(
+            padding: const EdgeInsetsDirectional.symmetric(vertical: SpaceTokens.s1),
+            child: Row(
+              children: [
+                MetalSwatch(metal: metal),
+                const SizedBox(width: SpaceTokens.s2),
+                Expanded(
+                  child: Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: SpaceTokens.s2,
+                    children: [
+                      Text(name, style: text.titleSmall),
+                      Text(holdings, style: text.bodyMedium?.copyWith(color: c.muted)),
+                    ],
+                  ),
+                ),
+                if (total != null) ...[const SizedBox(width: SpaceTokens.s2), AmountText(total!)],
+                const SizedBox(width: SpaceTokens.s1),
+                Icon(open ? Icons.expand_less : Icons.expand_more, color: c.muted),
+              ],
+            ),
+          ),
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class _AssetRow extends StatelessWidget {

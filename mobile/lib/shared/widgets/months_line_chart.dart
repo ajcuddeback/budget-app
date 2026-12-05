@@ -54,6 +54,7 @@ final class ChartSeries {
     this.baseline = false,
     this.apart = false,
     this.accent2 = false,
+    this.color,
   });
 
   final String id;
@@ -78,6 +79,10 @@ final class ChartSeries {
   /// Drawn in the second accent, so the line that happened is told apart from the projection that
   /// continues it by more than its place (the web's `tone: 'accent-2'`).
   final bool accent2;
+
+  /// This line's own colour (a metal's), for the stroke and its key. Null draws the chart's usual
+  /// accent. The colour never stands alone: the name is on the chart and the key as well.
+  final Color? color;
 }
 
 /// An optional vertical mark — a payoff month — and its label.
@@ -138,6 +143,7 @@ final class PlottedLine {
     this.baseline = false,
     this.apart = false,
     this.accent2 = false,
+    this.color,
   });
 
   final String id;
@@ -146,6 +152,7 @@ final class PlottedLine {
   final bool baseline;
   final bool apart;
   final bool accent2;
+  final Color? color;
 }
 
 /// How the vertical axis is drawn.
@@ -298,6 +305,7 @@ ChartPlot? plotOf(
           baseline: line.baseline,
           apart: line.apart,
           accent2: line.accent2,
+          color: line.color,
         ),
       );
     }
@@ -701,7 +709,7 @@ class MonthsLineChart extends StatelessWidget {
               children: [
                 if (coincident) ...[
                   for (final s in series.where((s) => s.apart))
-                    _Key(name: s.name, compared: false, accent2: s.accent2),
+                    _Key(name: s.name, compared: false, accent2: s.accent2, color: s.color),
                   _Key(
                     name: series
                         .where((s) => !s.baseline && !s.apart)
@@ -718,6 +726,7 @@ class MonthsLineChart extends StatelessWidget {
                       compared: s.compared,
                       baseline: s.baseline,
                       accent2: s.accent2,
+                      color: s.color,
                     ),
               ],
             ),
@@ -799,12 +808,14 @@ class _Key extends StatelessWidget {
     required this.compared,
     this.baseline = false,
     this.accent2 = false,
+    this.color,
   });
 
   final String name;
   final bool compared;
   final bool baseline;
   final bool accent2;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
@@ -815,7 +826,7 @@ class _Key extends StatelessWidget {
         CustomPaint(
           size: const Size(SpaceTokens.s6, SpaceTokens.s2),
           painter: _KeyPainter(
-            color: compared || baseline ? c.muted : (accent2 ? c.accent2 : c.accentText),
+            color: color ?? (compared || baseline ? c.muted : (accent2 ? c.accent2 : c.accentText)),
             dash: baseline ? (1.5, 3) : (compared ? (5, 4) : null),
           ),
         ),
@@ -982,7 +993,7 @@ class _ChartPainter extends CustomPainter {
     for (final drawn in ordered) {
       final muted = drawn.compared || drawn.baseline;
       final paint = Paint()
-        ..color = muted ? compared : (drawn.accent2 ? mark : line)
+        ..color = drawn.color ?? (muted ? compared : (drawn.accent2 ? mark : line))
         ..strokeWidth = drawn.baseline ? 1.5 : (drawn.compared ? 2 : 2.5)
         ..style = PaintingStyle.stroke
         ..strokeJoin = StrokeJoin.round

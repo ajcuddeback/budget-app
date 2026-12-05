@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../support/fixture_server.dart';
 import '../support/harness.dart';
+import '../support/metal_fold_steps.dart';
 import '../support/metal_history_shape.dart';
 import 'golden_harness.dart';
 import 'plans_golden_helpers.dart';
@@ -50,6 +51,7 @@ Future<TestPhone> _entriesPhone(
 }) async {
   final phone = await metalsPhone(tester, v, state: state, who: who);
   await _openAssets(tester);
+  await toggleMetal(tester, 'GOLD');
   await tapVisible(tester, find.bySemanticsLabel('Bought and sold, Gold sovereigns'));
   return phone;
 }
@@ -103,6 +105,7 @@ final List<Scenario> scenarios = [
     final phone = TestPhone(server: server)..signedIn('owner');
     await pumpPhone(tester, v, phone);
     await _openAssets(tester);
+    await toggleMetal(tester, 'GOLD');
     await tapVisible(tester, find.bySemanticsLabel('Bought and sold, Gold sovereigns'));
     await tapVisible(tester, find.text('Sold'));
     await tester.enterText(find.byType(TextFormField), '500');
