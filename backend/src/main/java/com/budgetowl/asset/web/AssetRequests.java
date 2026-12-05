@@ -54,6 +54,9 @@ public final class AssetRequests {
      * @param value and {@code valueAsOf}: required for {@code MANUAL}, refused for {@code
      *     LIVE_PRICE}
      * @param currency a manual asset's; null for the household's base currency
+     * @param paid what was paid for a metal holding (#103), optional; the opening entry then
+     *     carries it, as a purchase
+     * @param paidFromAccountId the account the payment left ("From"), optional; needs {@code paid}
      */
     public record CreateAssetRequest(
             @NotBlank
@@ -74,11 +77,35 @@ public final class AssetRequests {
             MassUnit unit,
             @Pattern(regexp = PURITY, message = PURITY_MESSAGE) String purity,
             UUID debtId,
-            @Size(max = Asset.NOTE_MAX_LENGTH) String note) {
+            @Size(max = Asset.NOTE_MAX_LENGTH) String note,
+            @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String paid,
+            UUID paidFromAccountId) {
 
         @Override
         public String toString() {
             return "CreateAssetRequest[kind=" + kind + ", valuation=" + valuation + "]";
+        }
+    }
+
+    /**
+     * A sale of an asset (#103).
+     *
+     * @param date the day it happened: not in the future, not before 1900
+     * @param quantity a metal holding's, part or all, in its unit; absent for all. Refused for
+     *     anything else, which is sold whole
+     * @param amount what was received, not negative; an account needs more than zero
+     * @param intoAccountId the account the money arrived in ("Into"); absent records the sale alone
+     *     and no money moves
+     */
+    public record SellAssetRequest(
+            @NotNull LocalDate date,
+            @Pattern(regexp = QUANTITY, message = QUANTITY_MESSAGE) String quantity,
+            @NotBlank @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String amount,
+            UUID intoAccountId) {
+
+        @Override
+        public String toString() {
+            return "SellAssetRequest[]";
         }
     }
 

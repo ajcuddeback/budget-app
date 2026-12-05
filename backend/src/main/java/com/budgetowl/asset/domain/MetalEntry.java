@@ -14,13 +14,15 @@ import java.math.RoundingMode;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 /**
  * A dated Bought or Sold entry of a metal holding (V53, docs/features/assets.md). It carries a date
- * and a quantity in the holding's unit and <b>no price</b>: there is no cost basis yet.
+ * and a quantity in the holding's unit and, since V59, <b>optionally</b> what was paid or received
+ * and the ledger transaction it recorded (#103). An entry from before has neither.
  *
  * <p>An entry is never edited. A wrong one is deleted and entered again, so the rule that a holding
  * never goes below zero is checked in one place, when an entry is added or removed.
@@ -49,6 +51,15 @@ public class MetalEntry implements HouseholdOwned {
 
     @Column(name = "quantity", nullable = false, updatable = false)
     private BigDecimal quantity;
+
+    @Column(name = "amount", updatable = false)
+    private BigDecimal amount;
+
+    @Column(name = "transaction_id", updatable = false)
+    private UUID transactionId;
+
+    @Column(name = "opening", nullable = false, updatable = false)
+    private boolean opening;
 
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
@@ -82,6 +93,54 @@ public class MetalEntry implements HouseholdOwned {
         entry.entryDate = Objects.requireNonNull(date, "date");
         entry.quantity = quantity.setScale(6, RoundingMode.UNNECESSARY);
         return entry;
+    }
+
+    /**
+     * What was paid or received for the whole entry, in the holding's currency. Not negative.
+     *
+     * @throws IllegalStateException once the entry has been saved: an entry is never edited
+     */
+    public MetalEntry priced(BigDecimal newAmount) {
+        if (id != null) {
+            throw new IllegalStateException("an entry is never edited");
+        }
+        if (newAmount == null || newAmount.signum() < 0 || newAmount.scale() > 4) {
+            throw new IllegalArgumentException(
+                    "an amount is not negative, with at most 4 decimals");
+        }
+        this.amount = newAmount;
+        return this;
+    }
+
+    /** Records that this entry wrote the ledger transaction. It must be priced. */
+    public MetalEntry recordedWith(UUID newTransactionId) {
+        if (id != null || amount == null) {
+            throw new IllegalStateException("a priced entry that is not yet saved");
+        }
+        this.transactionId = Objects.requireNonNull(newTransactionId, "transactionId");
+        return this;
+    }
+
+    /** The entry a holding is created with. It carries no price. */
+    public MetalEntry asOpening() {
+        if (id != null || kind != MetalEntryKind.BOUGHT || amount != null) {
+            throw new IllegalStateException("an unpriced Bought that is not yet saved");
+        }
+        this.opening = true;
+        return this;
+    }
+
+    public Optional<BigDecimal> amount() {
+        return Optional.ofNullable(amount);
+    }
+
+    public Optional<UUID> transactionId() {
+        return Optional.ofNullable(transactionId);
+    }
+
+    /** Whether this is the entry the holding was created with: "Owned before", not a purchase. */
+    public boolean isOpening() {
+        return opening;
     }
 
     public UUID id() {

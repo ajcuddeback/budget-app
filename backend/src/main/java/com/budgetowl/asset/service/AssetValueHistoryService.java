@@ -103,7 +103,7 @@ public class AssetValueHistoryService {
             throw AssetValueEntryService.metalRefused();
         }
         List<AssetValueRow> entries = rows(household.id(), List.of(asset.id()), range);
-        return series(asset, AssetValueHistoryCalculator.timeline(entries), range);
+        return series(asset, closed(asset, AssetValueHistoryCalculator.timeline(entries)), range);
     }
 
     /**
@@ -136,8 +136,10 @@ public class AssetValueHistoryService {
         List<Timeline> summed = new ArrayList<>();
         for (Asset asset : ofKind) {
             Timeline timeline =
-                    AssetValueHistoryCalculator.timeline(
-                            entries.getOrDefault(asset.id(), List.of()));
+                    closed(
+                            asset,
+                            AssetValueHistoryCalculator.timeline(
+                                    entries.getOrDefault(asset.id(), List.of())));
             series.add(series(asset, timeline, range));
             if (asset.currency().getCurrencyCode().equals(base)) {
                 summed.add(timeline);
@@ -159,6 +161,13 @@ public class AssetValueHistoryService {
         return from == null
                 ? values.findRows(householdId, assetIds)
                 : values.findRowsFrom(householdId, assetIds, from);
+    }
+
+    /** A sold asset is worth nothing from the day it was sold; the line before is kept. */
+    private static Timeline closed(Asset asset, Timeline timeline) {
+        return asset.soldOn()
+                .map(on -> AssetValueHistoryCalculator.closedOn(timeline, on))
+                .orElse(timeline);
     }
 
     private AssetSeries series(Asset asset, Timeline timeline, MetalHistoryRange range) {

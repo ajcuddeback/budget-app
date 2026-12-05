@@ -16,6 +16,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 - **Assets in tabs.** Assets has a tab for each kind you hold (Metals, Property, Vehicles, Other), each with its total and a chart of value over time. (#101)
 - **Value history.** Homes, vehicles and other things you own keep every value you give them, so you can add a past value and see how they changed over time. (#102)
 - **One-time income and bills.** Add a bonus, a refund or a one-off bill that counts in its own month only. (#104)
+- **Sell and Add more.** Sell some or all of a metal, or a whole home, vehicle or other item, into an account you choose. Say what you paid, and from where, when you add more. (#103)
 
 ### Fixed
 
@@ -25,6 +26,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 ### Upgrading
 
 - Every value you have already entered for a home, vehicle or other item is kept as part of its history. Nothing you see changes.
+- Past Bought and Sold entries stay as they were, with no price and no account, and no transaction is made for them. Upgrade the server before the phone.
 
 ## [0.6.0] - 2026-12-04
 

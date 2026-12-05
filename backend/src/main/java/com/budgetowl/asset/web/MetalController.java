@@ -85,7 +85,12 @@ public class MetalController {
                 entries.add(
                         caller.userId(),
                         id,
-                        new NewEntry(body.kind(), body.date(), body.quantity()));
+                        new NewEntry(
+                                body.kind(),
+                                body.date(),
+                                body.quantity(),
+                                body.amount(),
+                                body.fromAccountId()));
         return ResponseEntity.created(
                         URI.create("/api/assets/" + id + "/metal-entries/" + recorded.entry().id()))
                 .body(RecordedEntryResponse.of(recorded));

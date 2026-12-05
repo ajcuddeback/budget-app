@@ -34,6 +34,11 @@ public final class AssetViews {
      * @param valueAsOf the day a manual value was true; null for a live price, whose date is the
      *     price's {@code takenAt}
      * @param price the spot price a live value was computed from
+     * @param sold a sale is on record, or a metal holding has nothing left (#103)
+     * @param soldOn the day of the sale; null for a holding at nothing with no sale on record
+     * @param soldAmount what a whole sale of a non-metal asset was for; a metal's is on its entry
+     * @param soldTransactionId the money-in transaction a whole sale recorded, while it exists
+     * @param soldAccountId the account that transaction is in
      * @param debtBalance the secured debt's current balance, as its own page shows it
      * @param equity {@code value − debtBalance}; null with {@code equityReason} otherwise
      */
@@ -58,7 +63,12 @@ public final class AssetViews {
             String note,
             Instant createdAt,
             Instant updatedAt,
-            long version) {
+            long version,
+            boolean sold,
+            LocalDate soldOn,
+            Money soldAmount,
+            UUID soldTransactionId,
+            UUID soldAccountId) {
 
         @Override
         public String toString() {

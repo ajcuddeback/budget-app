@@ -67,6 +67,21 @@ final class AssetValueHistoryCalculator {
     }
 
     /**
+     * The timeline of an asset sold on {@code soldOn}: its values up to the day before, then worth
+     * nothing from the day it was sold (#103). Its history before is untouched.
+     */
+    static Timeline closedOn(Timeline timeline, LocalDate soldOn) {
+        List<Step> steps = new ArrayList<>();
+        for (Step step : timeline.steps()) {
+            if (step.day().isBefore(soldOn)) {
+                steps.add(step);
+            }
+        }
+        steps.add(new Step(soldOn, BigDecimal.ZERO));
+        return new Timeline(steps);
+    }
+
+    /**
      * The days a series has a point on: the range's start if a value is already in effect then,
      * every change inside the range, and {@code end}. Days before the first entry are absent, not
      * zero. Days after {@code end} are not drawn.

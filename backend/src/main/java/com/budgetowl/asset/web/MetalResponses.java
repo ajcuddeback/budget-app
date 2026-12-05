@@ -22,12 +22,39 @@ public final class MetalResponses {
 
     private MetalResponses() {}
 
+    /**
+     * One entry. {@code amount} is what was paid or received (null for an entry with no price, as
+     * every entry from before #103); {@code transactionId} and {@code accountId} say where the
+     * money went, and are null when none moved. {@code opening} marks the entry the holding was
+     * created with ("Owned before"). {@code costBasis} and {@code gain} are on a sale whose average
+     * cost is known, as information only; a negative {@code gain} is a loss.
+     */
     public record MetalEntryResponse(
-            UUID id, MetalEntryKind kind, LocalDate date, BigDecimal quantity, Instant createdAt) {
+            UUID id,
+            MetalEntryKind kind,
+            LocalDate date,
+            BigDecimal quantity,
+            Instant createdAt,
+            BigDecimal amount,
+            UUID transactionId,
+            UUID accountId,
+            boolean opening,
+            BigDecimal costBasis,
+            BigDecimal gain) {
 
         static MetalEntryResponse of(EntryView view) {
             return new MetalEntryResponse(
-                    view.id(), view.kind(), view.date(), view.quantity(), view.createdAt());
+                    view.id(),
+                    view.kind(),
+                    view.date(),
+                    view.quantity(),
+                    view.createdAt(),
+                    view.amount(),
+                    view.transactionId(),
+                    view.accountId(),
+                    view.opening(),
+                    view.costBasis(),
+                    view.gain());
         }
 
         @Override
@@ -46,7 +73,11 @@ public final class MetalResponses {
             LocalDate date,
             BigDecimal quantity,
             Instant createdAt,
-            BigDecimal holdingQuantity) {
+            BigDecimal holdingQuantity,
+            BigDecimal amount,
+            UUID transactionId,
+            UUID accountId,
+            boolean opening) {
 
         static RecordedEntryResponse of(Recorded recorded) {
             EntryView entry = recorded.entry();
@@ -56,7 +87,11 @@ public final class MetalResponses {
                     entry.date(),
                     entry.quantity(),
                     entry.createdAt(),
-                    recorded.holdingQuantity());
+                    recorded.holdingQuantity(),
+                    entry.amount(),
+                    entry.transactionId(),
+                    entry.accountId(),
+                    entry.opening());
         }
 
         @Override

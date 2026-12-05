@@ -1,7 +1,9 @@
 package com.budgetowl.asset.service;
 
+import com.budgetowl.account.persistence.AccountRepository;
 import com.budgetowl.asset.domain.Asset;
 import com.budgetowl.asset.domain.AssetKind;
+import com.budgetowl.asset.domain.MetalCostBasis;
 import com.budgetowl.asset.domain.MetalEntry;
 import com.budgetowl.asset.domain.MetalEntryKind;
 import com.budgetowl.asset.domain.MetalMovements;
@@ -12,14 +14,22 @@ import com.budgetowl.common.CalendarRange;
 import com.budgetowl.common.ConflictException;
 import com.budgetowl.common.ErrorCode;
 import com.budgetowl.common.InvalidRequestException;
+import com.budgetowl.common.Money;
 import com.budgetowl.common.NotFoundException;
 import com.budgetowl.common.web.PageResponse;
 import com.budgetowl.household.domain.Household;
 import com.budgetowl.household.service.MembershipService;
+import com.budgetowl.payee.service.PayeeService;
+import com.budgetowl.transaction.persistence.TransactionAccount;
+import com.budgetowl.transaction.service.PlannedDeposit;
+import com.budgetowl.transaction.service.PlannedSpending;
+import com.budgetowl.transaction.service.TransactionService;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -56,21 +66,46 @@ public class MetalEntryService {
     private final MembershipService memberships;
     private final AssetRepository assets;
     private final MetalEntryRepository entries;
+    private final AccountRepository accounts;
+    private final TransactionService ledger;
+    private final PayeeService payees;
     private final Clock clock;
 
     public MetalEntryService(
             MembershipService memberships,
             AssetRepository assets,
             MetalEntryRepository entries,
+            AccountRepository accounts,
+            TransactionService ledger,
+            PayeeService payees,
             Clock clock) {
         this.memberships = memberships;
         this.assets = assets;
         this.entries = entries;
+        this.accounts = accounts;
+        this.ledger = ledger;
+        this.payees = payees;
         this.clock = clock;
     }
 
-    /** What a caller asks to be recorded. The quantity is the wire's string. */
-    public record NewEntry(MetalEntryKind kind, LocalDate date, String quantity) {
+    /**
+     * What a caller asks to be recorded. The quantity and amount are the wire's strings.
+     *
+     * @param amount what was paid (#103), for a Bought only; a sale goes through {@code
+     *     AssetSaleService}
+     * @param fromAccountId the account the payment left; needs {@code amount}
+     */
+    public record NewEntry(
+            MetalEntryKind kind,
+            LocalDate date,
+            String quantity,
+            String amount,
+            UUID fromAccountId) {
+
+        /** An entry with no price and no account: what a client from before #103 sends. */
+        public NewEntry(MetalEntryKind kind, LocalDate date, String quantity) {
+            this(kind, date, quantity, null, null);
+        }
 
         @Override
         public String toString() {
@@ -78,13 +113,28 @@ public class MetalEntryService {
         }
     }
 
-    /** One entry as a surface sees it. */
+    /**
+     * One entry as a surface sees it.
+     *
+     * @param amount what was paid or received, or null for an entry with no price
+     * @param transactionId the ledger transaction it recorded, while it still exists
+     * @param accountId the account that transaction is in
+     * @param opening the entry the holding was created with: "Owned before", not a purchase
+     * @param costBasis a sale's average cost, when the cost is known (else null)
+     * @param gain a sale's gain, negative for a loss; null unless the cost and the amount are known
+     */
     public record EntryView(
             UUID id,
             MetalEntryKind kind,
             LocalDate date,
             BigDecimal quantity,
-            java.time.Instant createdAt) {
+            java.time.Instant createdAt,
+            BigDecimal amount,
+            UUID transactionId,
+            UUID accountId,
+            boolean opening,
+            BigDecimal costBasis,
+            BigDecimal gain) {
 
         @Override
         public String toString() {
@@ -105,6 +155,19 @@ public class MetalEntryService {
         }
     }
 
+    /**
+     * A sale just recorded.
+     *
+     * @param soldOut the holding has nothing left
+     */
+    public record Sold(EntryView entry, BigDecimal holdingQuantity, boolean soldOut) {
+
+        @Override
+        public String toString() {
+            return "Sold[id=" + entry.id() + "]";
+        }
+    }
+
     // ------------------------------------------------------------------------------------ reads
 
     /** A holding's entries, newest first. A {@code VIEWER} may read. */
@@ -118,9 +181,11 @@ public class MetalEntryService {
         Page<MetalEntry> found =
                 entries.findPageForAsset(
                         household.id(), asset.id(), PageRequest.of(Math.max(page, 0), clamped));
+        Map<UUID, MetalCostBasis.Result> basis = costBasis(household.id(), asset.id());
+        Map<UUID, UUID> accountOf = accountsOf(household.id(), found.getContent());
         List<EntryView> content = new ArrayList<>(found.getNumberOfElements());
         for (MetalEntry entry : found.getContent()) {
-            content.add(view(entry));
+            content.add(view(entry, basis, accountOf));
         }
         return new AssetViews.Page<>(
                 content,
@@ -146,15 +211,33 @@ public class MetalEntryService {
         MetalEntryKind kind = required(requested.kind(), "kind");
         LocalDate date = requireDate(requested.date());
         BigDecimal quantity = quantity(requested.quantity());
+        Money paid = null;
+        if (requested.amount() != null || requested.fromAccountId() != null) {
+            if (kind != MetalEntryKind.BOUGHT) {
+                throw invalid("a sale is recorded with Sell, which says what you got", "amount");
+            }
+            paid = paidFor(asset, requested.amount(), requested.fromAccountId(), "amount");
+        }
 
-        MetalEntry entry = record(asset, household.id(), kind, date, quantity);
+        MetalEntry entry =
+                record(
+                        asset,
+                        household,
+                        kind,
+                        date,
+                        quantity,
+                        paid,
+                        requested.fromAccountId(),
+                        "fromAccountId");
         log.info(
                 "metal entry added householdId={} assetId={} entryId={} byUserId={}",
                 household.id(),
                 asset.id(),
                 entry.id(),
                 actorId);
-        return new Recorded(view(entry), asset.quantity().orElseThrow());
+        return new Recorded(
+                view(entry, Map.of(), accountsOf(household.id(), List.of(entry))),
+                asset.quantity().orElseThrow());
     }
 
     /**
@@ -173,8 +256,28 @@ public class MetalEntryService {
                 new ArrayList<>(entries.findAllForAsset(household.id(), asset.id()));
         remaining.removeIf(other -> other.id().equals(entry.id()));
         BigDecimal total = requireNeverNegative(remaining);
+
+        // What the entry recorded goes with it, unless it has since become half of a transfer
+        // (then it is not the entry's alone). Asset first (locked above), then the account, then
+        // the transaction.
+        UUID recorded = entry.transactionId().orElse(null);
+        boolean ownsTransaction =
+                recorded != null && !ledger.isTransferHalf(household.id(), recorded);
+        if (ownsTransaction) {
+            lockAccountOf(household.id(), recorded);
+        }
         entries.delete(entry);
         follow(asset, total);
+        if (ownsTransaction) {
+            // Refused when the bank has had its say: the person deletes it from the ledger, which
+            // says what they mean. The whole delete rolls back with it.
+            ledger.deleteRecordedUnlessSettled(
+                    household.id(),
+                    recorded,
+                    entry.kind() == MetalEntryKind.SOLD
+                            ? ErrorCode.ASSET_SALE_SETTLED
+                            : ErrorCode.ASSET_PURCHASE_SETTLED);
+        }
         log.info(
                 "metal entry deleted householdId={} assetId={} entryId={} byUserId={}",
                 household.id(),
@@ -189,14 +292,73 @@ public class MetalEntryService {
      * A new metal holding's first entry: Bought, today, of the quantity it was created with. The
      * caller has already checked the household and the role; this runs in its transaction.
      */
-    void recordOpening(Asset saved) {
+    void recordOpening(Household household, Asset saved, String paid, UUID fromAccountId) {
+        if (paid == null && fromAccountId == null) {
+            entries.saveAndFlush(
+                    MetalEntry.of(
+                                    saved,
+                                    MetalEntryKind.BOUGHT,
+                                    LocalDate.now(clock),
+                                    saved.quantity().orElseThrow())
+                            .asOpening());
+            return;
+        }
+        // Said what was paid: it is a purchase, with a price and maybe an account, not "owned
+        // before". The asset is new, so there is no other writer to lock out.
+        Money price = paidFor(saved, paid, fromAccountId, "paid");
+        record(
+                saved,
+                household,
+                MetalEntryKind.BOUGHT,
+                LocalDate.now(clock),
+                saved.quantity().orElseThrow(),
+                price,
+                fromAccountId,
+                "paidFromAccountId");
+    }
+
+    /**
+     * Sells part or all of a locked holding (#103), recording what was received and, with an
+     * account, the money-in transaction, in this transaction. The caller has checked the role and
+     * locked the asset.
+     *
+     * @param quantity null for all that is held
+     * @throws InvalidRequestException {@code metal-quantity-negative} when it would oversell
+     */
+    Sold recordSale(
+            Household household,
+            Asset asset,
+            LocalDate date,
+            BigDecimal quantity,
+            Money received,
+            UUID intoAccountId) {
+        BigDecimal selling = quantity == null ? asset.quantity().orElseThrow() : quantity;
+        if (selling.signum() <= 0) {
+            throw invalid("there is nothing to sell", "quantity");
+        }
         MetalEntry entry =
-                MetalEntry.of(
-                        saved,
-                        MetalEntryKind.BOUGHT,
-                        LocalDate.now(clock),
-                        saved.quantity().orElseThrow());
-        entries.saveAndFlush(entry);
+                record(
+                        asset,
+                        household,
+                        MetalEntryKind.SOLD,
+                        date,
+                        selling,
+                        received,
+                        intoAccountId,
+                        "intoAccountId");
+        boolean soldOut = asset.quantity().orElseThrow().signum() == 0;
+        if (soldOut) {
+            // The sale that takes it to nothing is the day it stops counting. Its history stays.
+            asset.soldOut(date);
+            assets.saveAndFlush(asset);
+        }
+        return new Sold(
+                view(
+                        entry,
+                        costBasis(household.id(), asset.id()),
+                        accountsOf(household.id(), List.of(entry))),
+                asset.quantity().orElseThrow(),
+                soldOut);
     }
 
     /**
@@ -218,21 +380,36 @@ public class MetalEntryService {
         }
         record(
                 asset,
-                asset.householdId(),
+                null,
                 difference.signum() > 0 ? MetalEntryKind.BOUGHT : MetalEntryKind.SOLD,
                 LocalDate.now(clock),
-                difference.abs());
+                difference.abs(),
+                null,
+                null,
+                null);
     }
 
     // ------------------------------------------------------------------------------- internals
 
-    /** Adds an entry to a locked holding and keeps its quantity in step. */
+    /**
+     * Adds an entry to a locked holding and keeps its quantity in step.
+     *
+     * @param household null when no account is involved
+     * @param amount what was paid or received, or null for an entry with no price
+     * @param accountId the account that money left or arrived in, or null for none; needs {@code
+     *     amount}, which must then be above zero
+     * @param field the request field naming the account, for a refusal
+     */
     private MetalEntry record(
             Asset asset,
-            UUID householdId,
+            Household household,
             MetalEntryKind kind,
             LocalDate date,
-            BigDecimal quantity) {
+            BigDecimal quantity,
+            Money amount,
+            UUID accountId,
+            String field) {
+        UUID householdId = asset.householdId();
         if (entries.countByHouseholdIdAndAssetId(householdId, asset.id()) >= MAXIMUM_PER_ASSET) {
             throw new ConflictException(
                     ErrorCode.ASSET_LIMIT_REACHED,
@@ -244,12 +421,108 @@ public class MetalEntryService {
         } catch (IllegalArgumentException refused) {
             throw invalid(refused.getMessage(), "quantity");
         }
+        if (amount != null) {
+            entry.priced(amount.amount());
+        }
         List<MetalEntry> all = new ArrayList<>(entries.findAllForAsset(householdId, asset.id()));
         all.add(entry);
         BigDecimal total = requireNeverNegative(all);
+        if (accountId != null) {
+            // Asset (locked by the caller), then the account, then the transaction.
+            entry.recordedWith(settle(household, asset, kind, date, amount, accountId, field));
+        }
         MetalEntry saved = entries.saveAndFlush(entry);
         follow(asset, total);
         return saved;
+    }
+
+    /**
+     * What was paid, as money in the holding's currency, and the account it left, checked together:
+     * an account needs an amount above zero (a transaction of nothing is not a transaction).
+     */
+    private static Money paidFor(Asset asset, String text, UUID accountId, String field) {
+        if (text == null) {
+            throw invalid("an account needs the amount that moved", field);
+        }
+        Money money = AssetService.amount(text, asset.currency(), field);
+        if (accountId != null && !money.isPositive()) {
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "money that moves is more than zero",
+                    Map.of("field", field, "reason", "not-positive"));
+        }
+        return money;
+    }
+
+    /**
+     * Writes the ledger transaction an entry records: spending for a purchase, money in for a sale.
+     */
+    UUID settle(
+            Household household,
+            Asset asset,
+            MetalEntryKind kind,
+            LocalDate date,
+            Money amount,
+            UUID accountId,
+            String field) {
+        // The account first, so a purchase and the account's archiving, deletion or another write
+        // queue instead of racing; not-this-household's is a 404 here.
+        accounts.findByIdAndHouseholdIdForUpdate(accountId, household.id())
+                .orElseThrow(() -> new NotFoundException("no such account"));
+        UUID payeeId = payees.getOrCreate(household, asset.name()).id();
+        return kind == MetalEntryKind.BOUGHT
+                ? ledger.recordSpendingLocked(
+                                household,
+                                new PlannedSpending(accountId, date, amount, payeeId, null),
+                                field)
+                        .id()
+                : ledger.recordDepositLocked(
+                                household,
+                                new PlannedDeposit(accountId, date, amount, payeeId),
+                                field)
+                        .id();
+    }
+
+    /** Locks the account a recorded transaction is in. */
+    void lockAccountOf(UUID householdId, UUID transactionId) {
+        TransactionAccount account =
+                ledger.accountsOf(householdId, List.of(transactionId)).get(transactionId);
+        if (account != null) {
+            accounts.findByIdAndHouseholdIdForUpdate(account.accountId(), householdId);
+        }
+    }
+
+    /** The gain or loss of each sale whose cost is known, by average cost. */
+    private Map<UUID, MetalCostBasis.Result> costBasis(UUID householdId, UUID assetId) {
+        List<MetalCostBasis.Lot> lots = new ArrayList<>();
+        for (MetalEntry entry : entries.findAllForAsset(householdId, assetId)) {
+            lots.add(
+                    new MetalCostBasis.Lot(
+                            entry.id(),
+                            entry.kind(),
+                            entry.entryDate(),
+                            entry.quantity(),
+                            entry.amount().orElse(null)));
+        }
+        return MetalCostBasis.of(lots);
+    }
+
+    /** The account each of these entries' transactions is in, by entry id. One query. */
+    private Map<UUID, UUID> accountsOf(UUID householdId, Collection<MetalEntry> found) {
+        List<UUID> transactionIds =
+                found.stream().flatMap(entry -> entry.transactionId().stream()).toList();
+        Map<UUID, UUID> byEntry = new HashMap<>();
+        if (transactionIds.isEmpty()) {
+            return byEntry;
+        }
+        Map<UUID, TransactionAccount> byTransaction =
+                ledger.accountsOf(householdId, transactionIds);
+        for (MetalEntry entry : found) {
+            entry.transactionId()
+                    .map(byTransaction::get)
+                    .ifPresent(account -> byEntry.put(entry.id(), account.accountId()));
+        }
+        return byEntry;
     }
 
     /** The total of {@code all}, which must not go below zero on any date. */
@@ -306,7 +579,7 @@ public class MetalEntryService {
         return CalendarRange.within(date, "date");
     }
 
-    private static BigDecimal quantity(String text) {
+    static BigDecimal quantity(String text) {
         BigDecimal parsed;
         try {
             parsed = new BigDecimal(required(text, "quantity").strip());
@@ -321,9 +594,21 @@ public class MetalEntryService {
         return parsed;
     }
 
-    private static EntryView view(MetalEntry entry) {
+    private static EntryView view(
+            MetalEntry entry, Map<UUID, MetalCostBasis.Result> basis, Map<UUID, UUID> accountOf) {
+        MetalCostBasis.Result result = basis.get(entry.id());
         return new EntryView(
-                entry.id(), entry.kind(), entry.entryDate(), entry.quantity(), entry.createdAt());
+                entry.id(),
+                entry.kind(),
+                entry.entryDate(),
+                entry.quantity(),
+                entry.createdAt(),
+                entry.amount().orElse(null),
+                entry.transactionId().orElse(null),
+                accountOf.get(entry.id()),
+                entry.isOpening(),
+                result == null ? null : result.cost(),
+                result == null ? null : result.gain());
     }
 
     private static <T> T required(T value, String field) {

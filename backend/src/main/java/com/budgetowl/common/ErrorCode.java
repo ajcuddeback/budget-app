@@ -467,6 +467,26 @@ public enum ErrorCode {
     ASSET_VALUE_LAST("asset-value-last", 409, "An asset keeps at least one value"),
 
     /**
+     * A whole sale of a home, vehicle or other asset that is already sold (#103). Undo the sale
+     * first.
+     */
+    ASSET_ALREADY_SOLD("asset-already-sold", 409, "This asset is already sold"),
+
+    /** Undo of a whole sale on an asset with no sale on record (#103). */
+    ASSET_NOT_SOLD("asset-not-sold", 409, "This asset is not sold"),
+
+    /**
+     * Undoing a sale would delete the money-in transaction it recorded, but the bank has had its
+     * say in it: it is reconciled or matched to a statement line (#103). Delete the transaction
+     * from the ledger yourself, which says what you mean.
+     */
+    ASSET_SALE_SETTLED("asset-sale-settled", 409, "This sale's deposit is matched to the bank"),
+
+    /** The same for a purchase's money-out transaction (#103). */
+    ASSET_PURCHASE_SETTLED(
+            "asset-purchase-settled", 409, "This purchase's payment is matched to the bank"),
+
+    /**
      * A metal holding is valued by its quantity and the spot price, never by typed value entries
      * (#102). Its history is its Bought and Sold entries.
      */

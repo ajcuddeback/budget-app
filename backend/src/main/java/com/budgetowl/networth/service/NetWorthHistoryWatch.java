@@ -133,7 +133,15 @@ public class NetWorthHistoryWatch
             Set.of("openingBalance", "currency", "archived", "type");
 
     private static final Set<String> ASSET_MOVES_A_BALANCE =
-            Set.of("kind", "currency", "valuation", "metal", "quantity", "unit", "purity");
+            Set.of(
+                    "kind",
+                    "currency",
+                    "valuation",
+                    "metal",
+                    "quantity",
+                    "unit",
+                    "purity",
+                    "soldOn");
 
     private static final Set<String> VALUE_MOVES_A_BALANCE = Set.of("value", "valueAsOf");
 

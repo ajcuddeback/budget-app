@@ -4182,7 +4182,12 @@
         "note" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "sold" : false,
+        "soldOn" : null,
+        "soldAmount" : null,
+        "soldTransactionId" : null,
+        "soldAccountId" : null
       }, {
         "id" : "ast-0002",
         "name" : "Gold sovereigns",
@@ -4209,7 +4214,12 @@
         "note" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "sold" : false,
+        "soldOn" : null,
+        "soldAmount" : null,
+        "soldTransactionId" : null,
+        "soldAccountId" : null
       }, {
         "id" : "ast-0001",
         "name" : "Subaru Outback",
@@ -4232,7 +4242,12 @@
         "note" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "sold" : false,
+        "soldOn" : null,
+        "soldAmount" : null,
+        "soldTransactionId" : null,
+        "soldAccountId" : null
       } ],
       "page" : 0,
       "size" : 200,
@@ -8909,7 +8924,12 @@
         "note" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "sold" : false,
+        "soldOn" : null,
+        "soldAmount" : null,
+        "soldTransactionId" : null,
+        "soldAccountId" : null
       } ],
       "page" : 0,
       "size" : 1,
@@ -12529,7 +12549,12 @@
         "note" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "sold" : false,
+        "soldOn" : null,
+        "soldAmount" : null,
+        "soldTransactionId" : null,
+        "soldAccountId" : null
       }, {
         "id" : "ast-0002",
         "name" : "Gold sovereigns",
@@ -12556,7 +12581,12 @@
         "note" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "sold" : false,
+        "soldOn" : null,
+        "soldAmount" : null,
+        "soldTransactionId" : null,
+        "soldAccountId" : null
       }, {
         "id" : "ast-0001",
         "name" : "Subaru Outback",
@@ -12579,7 +12609,12 @@
         "note" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "sold" : false,
+        "soldOn" : null,
+        "soldAmount" : null,
+        "soldTransactionId" : null,
+        "soldAccountId" : null
       } ],
       "page" : 0,
       "size" : 200,
@@ -12919,7 +12954,12 @@
       "note" : null,
       "createdAt" : "2026-08-20T12:00:00Z",
       "updatedAt" : "2026-08-20T12:00:00Z",
-      "version" : 0
+      "version" : 0,
+      "sold" : false,
+      "soldOn" : null,
+      "soldAmount" : null,
+      "soldTransactionId" : null,
+      "soldAccountId" : null
     },
     "then" : "asset-added"
   }, {
@@ -16535,7 +16575,12 @@
         "note" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "sold" : false,
+        "soldOn" : null,
+        "soldAmount" : null,
+        "soldTransactionId" : null,
+        "soldAccountId" : null
       }, {
         "id" : "ast-0004",
         "name" : "Bike",
@@ -16558,7 +16603,12 @@
         "note" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "sold" : false,
+        "soldOn" : null,
+        "soldAmount" : null,
+        "soldTransactionId" : null,
+        "soldAccountId" : null
       }, {
         "id" : "ast-0002",
         "name" : "Gold sovereigns",
@@ -16585,7 +16635,12 @@
         "note" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "sold" : false,
+        "soldOn" : null,
+        "soldAmount" : null,
+        "soldTransactionId" : null,
+        "soldAccountId" : null
       }, {
         "id" : "ast-0001",
         "name" : "Subaru Outback",
@@ -16608,7 +16663,12 @@
         "note" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "sold" : false,
+        "soldOn" : null,
+        "soldAmount" : null,
+        "soldTransactionId" : null,
+        "soldAccountId" : null
       } ],
       "page" : 0,
       "size" : 200,
@@ -20504,7 +20564,12 @@
         "note" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "sold" : false,
+        "soldOn" : null,
+        "soldAmount" : null,
+        "soldTransactionId" : null,
+        "soldAccountId" : null
       }, {
         "id" : "ast-0004",
         "name" : "Bike",
@@ -20527,7 +20592,12 @@
         "note" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "sold" : false,
+        "soldOn" : null,
+        "soldAmount" : null,
+        "soldTransactionId" : null,
+        "soldAccountId" : null
       }, {
         "id" : "ast-0002",
         "name" : "Gold sovereigns",
@@ -20554,7 +20624,12 @@
         "note" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "sold" : false,
+        "soldOn" : null,
+        "soldAmount" : null,
+        "soldTransactionId" : null,
+        "soldAccountId" : null
       }, {
         "id" : "ast-0001",
         "name" : "Subaru Outback",
@@ -20577,7 +20652,12 @@
         "note" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "sold" : false,
+        "soldOn" : null,
+        "soldAmount" : null,
+        "soldTransactionId" : null,
+        "soldAccountId" : null
       } ],
       "page" : 0,
       "size" : 200,
@@ -20911,7 +20991,12 @@
       "note" : null,
       "createdAt" : "2026-08-20T12:00:00Z",
       "updatedAt" : "2026-08-20T12:00:00Z",
-      "version" : 1
+      "version" : 1,
+      "sold" : false,
+      "soldOn" : null,
+      "soldAmount" : null,
+      "soldTransactionId" : null,
+      "soldAccountId" : null
     },
     "then" : "value-updated"
   }, {
@@ -24527,7 +24612,12 @@
         "note" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "sold" : false,
+        "soldOn" : null,
+        "soldAmount" : null,
+        "soldTransactionId" : null,
+        "soldAccountId" : null
       }, {
         "id" : "ast-0004",
         "name" : "Bike",
@@ -24550,7 +24640,12 @@
         "note" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "sold" : false,
+        "soldOn" : null,
+        "soldAmount" : null,
+        "soldTransactionId" : null,
+        "soldAccountId" : null
       }, {
         "id" : "ast-0002",
         "name" : "Gold sovereigns",
@@ -24577,7 +24672,12 @@
         "note" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "sold" : false,
+        "soldOn" : null,
+        "soldAmount" : null,
+        "soldTransactionId" : null,
+        "soldAccountId" : null
       }, {
         "id" : "ast-0001",
         "name" : "Subaru Outback",
@@ -24600,7 +24700,12 @@
         "note" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "sold" : false,
+        "soldOn" : null,
+        "soldAmount" : null,
+        "soldTransactionId" : null,
+        "soldAccountId" : null
       } ],
       "page" : 0,
       "size" : 200,
@@ -28527,7 +28632,12 @@
         "note" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "sold" : false,
+        "soldOn" : null,
+        "soldAmount" : null,
+        "soldTransactionId" : null,
+        "soldAccountId" : null
       }, {
         "id" : "ast-0002",
         "name" : "Gold sovereigns",
@@ -28554,7 +28664,12 @@
         "note" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "sold" : false,
+        "soldOn" : null,
+        "soldAmount" : null,
+        "soldTransactionId" : null,
+        "soldAccountId" : null
       }, {
         "id" : "ast-0001",
         "name" : "Subaru Outback",
@@ -28577,7 +28692,12 @@
         "note" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "sold" : false,
+        "soldOn" : null,
+        "soldAmount" : null,
+        "soldTransactionId" : null,
+        "soldAccountId" : null
       } ],
       "page" : 0,
       "size" : 200,

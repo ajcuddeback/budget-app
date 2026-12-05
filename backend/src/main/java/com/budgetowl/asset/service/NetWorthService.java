@@ -6,6 +6,7 @@ import com.budgetowl.account.service.AccountView;
 import com.budgetowl.asset.domain.Asset;
 import com.budgetowl.asset.domain.AssetKind;
 import com.budgetowl.asset.domain.AssetValue;
+import com.budgetowl.asset.domain.MetalMovements;
 import com.budgetowl.asset.persistence.AssetRepository;
 import com.budgetowl.asset.persistence.AssetValueRepository;
 import com.budgetowl.asset.service.AssetValuer.Valued;
@@ -132,6 +133,10 @@ public class NetWorthService {
         Map<UUID, Valued> valued = valuer.valueAll(household.id(), owned);
         List<NetWorthRules.AssetItem> assetItems = new ArrayList<>();
         for (Asset asset : owned) {
+            if (asset.soldOn().isPresent()) {
+                // Sold: out of today's net worth, still in its trend and its history (#103).
+                continue;
+            }
             assetItems.add(
                     new NetWorthRules.AssetItem(
                             asset.id(),
@@ -202,13 +207,18 @@ public class NetWorthService {
             }
         }
 
+        Map<UUID, MetalMovements.Timeline> held =
+                counted.stream().anyMatch(Asset::isLivePriced)
+                        ? valuer.heldOverTime(householdId)
+                        : Map.of();
+
         List<TrendPoint> points = new ArrayList<>();
         for (YearMonth month = first; !month.isAfter(last); month = month.plusMonths(1)) {
             LocalDate asOf = month.equals(last) ? today : month.atEndOfMonth();
             Money total = Money.zero(base);
             boolean any = false;
             for (Asset asset : counted) {
-                Money value = AssetValuer.valueOn(asset, asOf, manual, spot);
+                Money value = AssetValuer.valueOn(asset, asOf, manual, spot, held);
                 if (value != null) {
                     total = total.plus(value);
                     any = true;

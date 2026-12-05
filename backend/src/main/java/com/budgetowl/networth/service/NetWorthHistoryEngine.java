@@ -4,8 +4,11 @@ import com.budgetowl.account.domain.Account;
 import com.budgetowl.account.persistence.AccountRepository;
 import com.budgetowl.asset.domain.Asset;
 import com.budgetowl.asset.domain.AssetValue;
+import com.budgetowl.asset.domain.MetalEntry;
+import com.budgetowl.asset.domain.MetalMovements;
 import com.budgetowl.asset.persistence.AssetRepository;
 import com.budgetowl.asset.persistence.AssetValueRepository;
+import com.budgetowl.asset.persistence.MetalEntryRepository;
 import com.budgetowl.asset.service.AssetValuer;
 import com.budgetowl.common.Money;
 import com.budgetowl.debt.domain.Debt;
@@ -61,6 +64,7 @@ public class NetWorthHistoryEngine {
     private final TransactionRepository transactions;
     private final AssetRepository assets;
     private final AssetValueRepository assetValues;
+    private final MetalEntryRepository metalEntries;
     private final MetalPriceService metalPrices;
     private final DebtBalanceService debtBalances;
     private final Clock clock;
@@ -71,6 +75,7 @@ public class NetWorthHistoryEngine {
             TransactionRepository transactions,
             AssetRepository assets,
             AssetValueRepository assetValues,
+            MetalEntryRepository metalEntries,
             MetalPriceService metalPrices,
             DebtBalanceService debtBalances,
             Clock clock) {
@@ -79,6 +84,7 @@ public class NetWorthHistoryEngine {
         this.transactions = transactions;
         this.assets = assets;
         this.assetValues = assetValues;
+        this.metalEntries = metalEntries;
         this.metalPrices = metalPrices;
         this.debtBalances = debtBalances;
         this.clock = clock;
@@ -254,6 +260,17 @@ public class NetWorthHistoryEngine {
                 spot.computeIfAbsent(row.metal(), metal -> new ArrayList<>()).add(row);
             }
         }
+        // What each holding held on a day, so a sale does not rewrite the days before it (#103).
+        Map<UUID, MetalMovements.Timeline> held = new HashMap<>();
+        if (owned.stream().anyMatch(Asset::isLivePriced)) {
+            Map<UUID, List<MetalMovements.Movement>> movements = new HashMap<>();
+            for (MetalEntry entry : metalEntries.findAllForHousehold(householdId)) {
+                movements
+                        .computeIfAbsent(entry.assetId(), id -> new ArrayList<>())
+                        .add(entry.movement());
+            }
+            movements.forEach((id, own) -> held.put(id, new MetalMovements.Timeline(own)));
+        }
         List<AssetSeries> series = new ArrayList<>();
         for (Asset asset : owned) {
             AssetValuer.Cursor cursor =
@@ -262,13 +279,14 @@ public class NetWorthHistoryEngine {
                             manual.getOrDefault(asset.id(), List.of()),
                             asset.isLivePriced()
                                     ? spot.getOrDefault(asset.metal().orElseThrow(), List.of())
-                                    : List.of());
+                                    : List.of(),
+                            held.get(asset.id()));
             // Held means today's rules count it: in the base currency and worth something today.
             // A metal with no price yet is worth nothing today, and must not stop the history of
             // everything else.
             boolean countedToday =
                     asset.currency().equals(base)
-                            && AssetValuer.valueOn(asset, LocalDate.now(clock), manual, spot)
+                            && AssetValuer.valueOn(asset, LocalDate.now(clock), manual, spot, held)
                                     != null;
             series.add(
                     new AssetSeries(

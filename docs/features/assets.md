@@ -140,7 +140,8 @@ from March.
 
 A metal holding has dated **Bought** and **Sold** entries, each a **date** and a **quantity** (in the
 holding's unit, with the holding's own precision: up to 6 decimals, above zero). **No price is
-recorded**, so there is no cost basis or gain/loss yet.
+recorded** in 0.6.0; since #103 an entry may carry what was paid or received and the transaction it
+recorded (*Sell and Add more*, below), and an entry from before has neither.
 
 - **The holding's quantity on a date is the sum of its entries up to and including that date**:
   Bought adds, Sold subtracts. Entries on one date are taken together, so a Sold and a Bought on the
@@ -714,9 +715,231 @@ its date and source (*Entered by you*; any other source is *From a price source*
   and `asset-value-last`, the limit, `VIEWER`, offline, stale label, not-here and the 404 fallback). Goldens:
   `asset-values` (light, dark, rtl, text-2x), `asset-values-list`, `asset-values-last` (light, dark) and
   `asset-values-viewer`.
+## Sell and Add more (#103, 0.6.1)
+
+**Status:** the server is built (this section, `V59`). The web, the phone and the user guide are the
+next slices of #103. The owner's decisions are on issue #103 (5 Dec 2026) and are final.
+
+### What it is
+
+_Bought and sold_ as a page is replaced by three things: **Sell**, **Add more** and a **History**
+list. Selling an asset says what you got for it and, if you name an account, puts that money in the
+account. Adding a holding, or adding more to one, can say what you paid and, if you name an account,
+takes it out of the account. **Money that moves, moves an account** (CLAUDE.md rule 13, ADR-0045);
+naming no account records the sale or purchase alone, and the screen says no money moved.
+
+### Rules
+
+- **Sell a metal holding.** A **quantity** (part or all; absent means all that is held), a **date** no
+  later than today, the **amount received** and an optional **Into** account.
+  - The sale is a **Sold entry** of the existing model (#80), carrying the amount. The holding's
+    quantity follows the entries as before, and never goes below zero on any date: an oversell is
+    `400 metal-quantity-negative`, whoever is first.
+  - What is left stays the holding. The sale that takes it to **zero** also sets the asset's `soldOn`
+    to the sale's date: the holding is **sold**, listed under Sold, and counts for nothing **from that
+    day**. Its entries and its place in net worth history stay. Adding more (or undoing the sale)
+    brings it back.
+  - A holding sold down to nothing under 0.6.0 (no `soldOn`) is **shown as sold** (`sold: true`) but is
+    **valued as it always was**: nothing changes on upgrade.
+- **Sell a home, vehicle or other asset.** Whole only (`quantity` is refused), same fields. The asset
+  gets `soldOn`, `soldAmount` and, with an account, `soldTransactionId`. It leaves the active list,
+  keeps every value entry (#102), and its value line **reads nothing from the day it was sold**. A
+  second sale is `409 asset-already-sold`. A debt it secured is untouched: the equity of a sold asset
+  with a loan left is negative, which is true.
+- **Add more, and buying.** `POST …/metal-entries` and `POST /api/assets` accept an optional **amount
+  paid** and an optional **From** account. With an account, the money-out transaction is recorded in
+  the same save and **owned by the purchase entry**. An amount with no account records the price
+  alone. An account needs an amount above zero. A holding created _with_ a price is a purchase; one
+  created without is **"Owned before {date}"**.
+- **The transaction.** Written in the account's own currency, which must be the asset's (else `400
+validation-failed`, reason `currency-mismatch`; ADR-0022: never converted). The account must be this
+  household's (`404`) and open (`409 account-archived`). Dated the sale's or purchase's date, `CLEARED`,
+  **no category** (as #87's deposits: a sale is not income, and the household files it), and the
+  **asset's name as payee** (so the ledger row reads "Coins" or "Home"). The same `PlannedDeposit` /
+  `PlannedSpending` and locked-account path as #88 and #89.
+- **Gain or loss.** Information only, never a tax figure, and never stored: computed on read from the
+  entries by **average cost** (`MetalCostBasis`). A Bought with a price adds its amount to the pool of
+  cost and its quantity to the pool of units; a Sold removes its share, `quantity / units × cost`, and
+  the gain is `amount − that cost`, rounded once half-even to four decimals. **Known or nothing:** one
+  Bought without a price (the opening entry, any entry from before) makes every later sale unknown
+  until a sale empties the pool; then `costBasis` and `gain` are null. A loss is negative. A whole sale
+  of a non-metal asset has no cost, so none.
+- **Undo.** _A metal sale or purchase:_ `DELETE /api/assets/{id}/metal-entries/{entryId}` (as before).
+  It restores the quantity (and, for a sale, the active state) and **deletes only the transaction the
+  entry recorded**. If the bank has had its say in it (`RECONCILED`, or matched to a statement line with
+  an `external_id`), the undo is refused (`409 asset-sale-settled` or `asset-purchase-settled`) and
+  **nothing changes**: the person deletes the transaction from the ledger, which says what they mean.
+  A transaction that has since become half of a transfer is not the entry's alone: the entry goes, the
+  transaction stays. _A whole sale:_ `DELETE /api/assets/{id}/sale`, the same rules, `409 asset-not-sold`
+  when there is none. Deleting the transaction from the ledger first leaves the sale on record with
+  `transactionId: null` (the foreign key is `ON DELETE SET NULL`), and a later undo deletes nothing.
+- **Opening entry.** Every entry carries `opening`: true for the entry a holding was created with and
+  no other. Clients show it as **"Owned before {date}"**, not as a purchase. (Supersedes #90.)
+- **Dates.** A sale is dated **no later than today** (the latest date anywhere on Earth now, as #102)
+  and not before 1900. A purchase keeps the entry rule (not after tomorrow).
+- **Roles.** `OWNER` and `MEMBER` write; a `VIEWER` reads and gets `403` before anything is looked up.
+  Cookie and bearer authorise identically.
+- **Limits.** The asset limit counts sold assets (delete one to free its place); a holding is limited
+  to 1,000 entries, a sale included.
+
+### API
+
+| Method   | Path                                       | Notes                                                                                                                                       | Who              |
+| -------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
+| `POST`   | `/api/assets/{id}/sale`                    | Sell. Body `date`, `amount` (string), optional `quantity` (string, metal only; absent = all), optional `intoAccountId`. `200` with the sale | `OWNER`/`MEMBER` |
+| `DELETE` | `/api/assets/{id}/sale`                    | Undo a whole sale of a non-metal asset. `204`                                                                                               | `OWNER`/`MEMBER` |
+| `DELETE` | `/api/assets/{id}/metal-entries/{entryId}` | Unchanged route; now also removes what the entry recorded                                                                                   | `OWNER`/`MEMBER` |
+| `POST`   | `/api/assets/{id}/metal-entries`           | Gains optional `amount` and `fromAccountId` (Bought only; a Sold with either is `400`, sell with `/sale`)                                   | `OWNER`/`MEMBER` |
+| `POST`   | `/api/assets`                              | Gains optional `paid` and `paidFromAccountId` (metal only)                                                                                  | `OWNER`/`MEMBER` |
+| `GET`    | `/api/assets?status=`                      | `ALL` (the default: what it always returned), `ACTIVE` or `SOLD` (newest sale first)                                                        | any member       |
+| `GET`    | `/api/assets/{id}/metal-entries`           | Each entry gains the fields below                                                                                                           | any member       |
+
+```json
+POST /api/assets/{id}/sale   { "date": "2026-12-05", "quantity": "4", "amount": "500.00",
+                               "intoAccountId": "…" }
+200 { "assetId": "…", "kind": "PRECIOUS_METAL", "date": "2026-12-05", "received": "500.0000",
+      "currency": "GBP", "entryId": "…", "quantity": "4.000000", "holdingQuantity": "6.000000",
+      "soldOut": false, "transactionId": "…", "accountId": "…",
+      "costBasis": "400.0000", "gain": "100.0000", "version": 7 }
+```
+
+- **Sale response:** a whole sale of a non-metal asset has `entryId`, `quantity`, `holdingQuantity`,
+  `costBasis` and `gain` null and `soldOut: true`. `transactionId` and `accountId` are null when no
+  account was named: **no money moved**, and the client says so. `version` is the asset's, after.
+- **Entry** (`MetalEntryResponse`, and the response of `POST …/metal-entries`, which also has
+  `holdingQuantity`): the old `id`, `kind`, `date`, `quantity`, `createdAt`, plus `amount` (what was
+  paid or received, null with no price), `transactionId` and `accountId` (null when no money moved),
+  `opening`, and on a sale `costBasis` and `gain` (null unless known).
+- **Asset** (`AssetResponse`): plus `sold`, `soldOn` (null for a holding at nothing with no sale on
+  record), `soldAmount`, `soldTransactionId`, `soldAccountId`. A sold asset's `value` is zero and its
+  `valueAsOf` the day of the sale.
+- All amounts are strings (ADR-0006), `NUMERIC(19,4)`; quantities have six decimals.
+- **New error codes** (all `409`; the clients render them, ADR-0023): `asset-already-sold`,
+  `asset-not-sold`, `asset-sale-settled`, `asset-purchase-settled`. Existing codes reused:
+  `validation-failed` (with `field`, and `reason` `currency-mismatch` or `not-positive`),
+  `metal-quantity-negative`, `account-archived`, `asset-limit-reached`, `not-found`, `read-only-role`,
+  `record-busy` (a lock that was not granted, or a deadlock: nothing was written, send it again).
+
+### Net worth, and net worth history
+
+A sold asset is **out of today's net worth** and its place in the _Not in this total_ list. History is
+computed on read, so it **keeps the days before the sale and drops the asset from the day of it**:
+`AssetValuer.valueOn` and its `Cursor` return zero from `soldOn`. A live-priced holding is now valued
+on a past day at **what it held that day** (from its entries), not at today's quantity, so a sale (or
+any entry) no longer rewrites the days before it. A change to `soldOn` or the quantity marks the
+household's history to rebuild, as any asset change does. The kind's value-over-time lines read zero
+from the day of a sale.
+
+### Data model (V59)
+
+Additive:
+
+- `metal_entries`: `amount NUMERIC(19,4)` (null: no price), `transaction_id` (composite foreign key to
+  `transactions`, `ON DELETE SET NULL`, unique where set), `opening boolean NOT NULL DEFAULT false`.
+  Checks: an amount is not negative; a transaction needs an amount; the opening entry is a Bought with
+  no amount.
+- `assets`: `sold_on`, `sold_amount NUMERIC(19,4)`, `sold_transaction_id` (same foreign key and
+  uniqueness). Checks: a price or a transaction belongs to a sale.
+- **No new table.** The sale of a metal is its entry; the sale of anything else is a state of the
+  asset, so the household's own history of the asset is never split across two places.
+- **The one backfill** is `opening`: the earliest-created entry of each metal holding, if it is a
+  Bought. For a holding that existed at V53 that is the Bought the migration wrote; for a later one, the
+  entry its creation wrote. It only labels. (A holding whose first entry was deleted by hand would label
+  its next-earliest: a wrong caption, nothing more.)
+
+### Upgrade
+
+An existing install sees, after upgrading with nothing to do:
+
+- every asset, value, quantity, version, equity and net worth **unchanged**;
+- every Bought and Sold entry as it was, with **no price and no account**, listed in History;
+- the entry each holding was created with captioned _Owned before_;
+- **no transaction created** for any past entry;
+- a metal holding sold down to nothing under 0.6.0 listed under Sold, and still valued as before.
+
+The previous release's clients ignore all of it: a phone a release behind keeps editing the quantity
+on the old path, which records its difference as before, and its list (no `status`) is the same list.
+The one thing it cannot do is undo a sale it did not make, which it cannot see. **The server upgrades
+first**; a new phone build may rely on these routes only once the server has them. `deploy/upgrade.sh`
+backs up first. Tested against a demo-shaped database (`AssetSaleUpgradeIT`).
+
+### Security considerations (threat model)
+
+**Assets.** What was paid for and received from a household's metals, homes and cars, and when, is
+among the most disclosing data the app has; the transactions that follow move real balances; the
+settled state of a transaction is the bank's word, which the app must not overwrite.
+
+**Actors.** An unauthenticated stranger; a member of **another household** naming our ids; a `VIEWER`
+trying to write; a member attacking their own data (a negative or zero amount, an oversell, a replayed
+or raced request, an account they do not own or in another currency); a hostile page (CSRF); someone
+with a stolen cookie or token (no more than the member could do).
+
+**Entry points.** `POST`/`DELETE /api/assets/{id}/sale`; `POST …/metal-entries` and `DELETE
+…/metal-entries/{entryId}` (new fields, and a delete that now reaches the ledger); `POST /api/assets`
+(`paid`, `paidFromAccountId`); `GET /api/assets?status=`; the entry and asset reads (new fields). No
+background job.
+
+**The money-moving writes.** (1) Sale into an account: a money-in transaction. (2) Purchase from an
+account: a money-out transaction. Each is written in the same database transaction as its entry or
+asset state, so they commit or roll back together. **Undo** deletes the transaction the entry recorded,
+and the entry; the one delete that touches the ledger is guarded by `SettledTransactionGuard`.
+
+**Attacks considered.**
+
+| Attack                                                         | Verdict   | Control, and where                                                                                                                                                                                                                                 |
+| -------------------------------------------------------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A `VIEWER` sells, buys or undoes                               | Real      | `MembershipService.requireWriteAccess` first in every write, before any lookup, so even an unknown id is `403` (`AssetSaleIT.a_viewer_cannot…`, both transports)                                                                                   |
+| A member names another household's asset in a path             | Real      | Looked up by `(id, householdId)` from the caller's membership: `404`, indistinguishable from missing                                                                                                                                               |
+| A member names another household's **account** as Into or From | Real      | The account is read through the caller's household (`findByIdAndHouseholdIdForUpdate`): `404`; nothing written (`another_households_asset_or_account…`). The body has no household field, and unknown properties are refused                       |
+| Money out of or into an account in another currency            | Real      | The ledger path checks the account's currency against the asset's: `400 currency-mismatch`. Never converted (ADR-0022)                                                                                                                             |
+| A zero or negative amount, or one finer than the currency      | Real      | `@Pattern` on the DTO, `AmountText` `NOT_NEGATIVE` and the currency's decimals in the service, `CHECK` constraints; an account needs an amount above zero                                                                                          |
+| A float or a JSON number for money                             | Real      | Strings only; `CoreConfig` refuses a number                                                                                                                                                                                                        |
+| An oversell, or two sales racing past the quantity             | Real      | The asset row is locked (`FOR UPDATE`) before the rule is checked; the second sees the first's quantity and gets `400 metal-quantity-negative`. `assets.quantity >= 0` check backs it (`two_sales_that_would_oversell…`)                           |
+| Two whole sales of one home race                               | Real      | The same lock; the second finds `soldOn` and gets `409 asset-already-sold`, one transaction is written                                                                                                                                             |
+| A deadlock between a sale, an undo and a transaction edit      | Real      | Lock order is fixed: **asset, then account, then transaction** (`SettledTransactionGuard` is called after the account lock). A lock not granted or a deadlock is `409 record-busy` through `ApiExceptionHandler`, nothing written                  |
+| Undoing a sale that deletes a bank-matched row                 | Real      | `deleteRecordedUnlessSettled` locks the row and re-reads it, refusing `RECONCILED` or `external_id`: `asset-sale-settled` / `asset-purchase-settled`, whole undo rolled back (`undoing_a_sale_the_bank_has_settled…`)                              |
+| Undo deletes a transaction that is not the entry's             | Real      | Only the id the entry itself recorded is ever deleted; a link made any other way does not exist (no route links an existing transaction); one that became half of a transfer is left alone (`a_sale_paired_into_a_transfer…`)                      |
+| One transaction owned by two entries                           | Real      | `ux_metal_entries_transaction`, `ux_assets_sold_transaction`                                                                                                                                                                                       |
+| A viewer or other household reads who paid whom                | Real      | Reads are household-scoped; the payee is the asset's own name                                                                                                                                                                                      |
+| Replaying a request writes a second sale                       | Accepted  | A partial sale posted twice is two sales (the second may be refused as an oversell). There is no `Idempotency-Key` on any money route yet (#87, #88, #89 are the same); a whole sale is protected by `asset-already-sold`. Revisit with the others |
+| CSRF on the new writes                                         | Real      | CSRF stays on for cookies; bearer carries no ambient credential (ADR-0018)                                                                                                                                                                         |
+| Information leak in an error or log                            | Real      | Errors carry codes and the field; audit lines carry ids only, **never an amount, quantity or date**; every `toString` is redacted                                                                                                                  |
+| A heavy read (gain on a long history)                          | Real      | At most 1,000 entries a holding, and cost is computed over one holding's entries per list request                                                                                                                                                  |
+| Sold-asset valuation used to hide a debt                       | Ruled out | A sale leaves the secured debt alone; net worth counts the debt as ever                                                                                                                                                                            |
+
+**Accepted risks.** The replay above. A gain figure from average cost is information, not advice or a
+tax return, and is labelled so. The list of everything (`status=ALL`) is the default so an older
+client keeps working, which means an older phone still lists a sold item; the server upgrading first
+and the phone after is the mitigation, and the older phone's net worth is the server's.
+
+### Testing notes
+
+- `MetalCostBasisTest`: the pool, a blended average that a sale does not change, no rounding left over
+  on selling all, a loss, an unpriced purchase making later sales unknown, an emptied pool starting a
+  known one, a sale with no price, half-even rounding at four decimals.
+- `AssetValuerSaleTest`: a live holding valued at the day's quantity, the cursor reading the same, a
+  sold home worth nothing from its day and its old value before.
+- `AssetSaleIT`: **every case asserts the account balance.** Sell part and sell all; sell with no
+  account (no transaction, balance unchanged); undo a sale (balance and quantity restored); undo refused
+  when reconciled and when matched (`external_id`) for sales, purchases and whole sales, with the balance
+  unchanged; buy with From at create and by Add more, and undo; gain and loss by average cost and
+  unknown for an opening entry; a home sold whole, undone, refused twice, refused in part; the transaction
+  deleted from the ledger first; paired into a transfer; `VIEWER` `403` on both transports for real and
+  unknown ids; another household's asset and account `404`; every refusal writes nothing; two sales that
+  would oversell, and two whole sales, race; the older entry shape and quantity edit still work.
+- `AssetSaleNetWorthHistoryIT`: the days before a sale keep the asset, the days from it do not and hold
+  the money, and undo puts the line back.
+- `AssetSaleUpgradeIT`: migrates a demo-shaped database from V57 to V59 and checks nothing displayed
+  changes, no transaction is created, the opening label, the two lists, and the new checks.
+
+### Out of scope
+
+- The web, the phone and the user guide (the next slices of #103); selling part of a non-metal asset;
+  editing a sale (undo and enter again); tax reporting; `Idempotency-Key`; recording a purchase of a
+  non-metal asset.
 ## Data model
 
-Migrations (all additive; V53 is described under *Value history*):
+Migrations (all additive; V53 under *Value history (#80)*, V57 under *(#102)*, V59 under *Sell and Add more*):
 
 - `V40__metal_prices_setting.sql` — `instance_settings.metal_prices_enabled boolean NOT NULL
   DEFAULT false`. An existing instance reads as off.
