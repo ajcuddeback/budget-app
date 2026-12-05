@@ -41,6 +41,8 @@ export function scheduleSaid(schedule: Schedule, words: ScheduleWords): string {
         weekday: weekday(schedule, words),
         from: words.formatDate(schedule.anchorDate),
       });
+    case 'ONE_TIME':
+      return words.t(key, { date: words.formatDate(schedule.anchorDate) });
     default:
       // IRREGULAR, and anything a newer server invents: a sentence with no parameters in it.
       return words.t(key);

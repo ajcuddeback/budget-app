@@ -85,5 +85,13 @@ export class ScheduleFieldsComponent {
   protected readonly showsDayOfWeek = computed(() => usesParameter(this.kind(), 'dayOfWeek'));
   protected readonly showsAnchorDate = computed(() => usesParameter(this.kind(), 'anchorDate'));
   /** `IRREGULAR`: nothing to parameterise, so the editor explains itself instead. */
+  /** One time: a single date, said as the item's own rather than a repeat's starting point. */
+  protected readonly isOneTime = computed(() => this.kind() === 'ONE_TIME');
+  protected readonly dateLabelKey = computed<MessageKey>(() =>
+    this.isOneTime() ? 'bills.oneTime.date' : this.anchorLabelKey(),
+  );
+  protected readonly dateHintKey = computed<MessageKey>(() =>
+    this.isOneTime() ? 'bills.oneTime.dateHint' : this.anchorHintKey(),
+  );
   protected readonly showsNothing = computed(() => this.kind() === 'IRREGULAR');
 }

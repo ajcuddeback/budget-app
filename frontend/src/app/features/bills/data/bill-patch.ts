@@ -273,9 +273,12 @@ export function markPaidAccount(bill: Bill, lastUsed: string): string | null {
   return lastUsed;
 }
 
-/** Whether "Starts on" is the form's to send: a fortnightly bill starts on its first payment. */
+/**
+ * Whether "Starts on" is the form's to send: a fortnightly bill starts on its first payment, and a
+ * one-time item's own date is its start (the server ignores one).
+ */
 function startsOnItsOwn(form: BillFormValue): boolean {
-  return form.schedule.kind !== 'FORTNIGHTLY';
+  return form.schedule.kind !== 'FORTNIGHTLY' && form.schedule.kind !== 'ONE_TIME';
 }
 
 /**
@@ -387,7 +390,7 @@ export function buildIncomeCreate(form: IncomeFormValue): CreateIncomeRequest {
   if (form.accountId !== '') {
     request.accountId = form.accountId;
   }
-  if (form.startDate !== '') {
+  if (form.startDate !== '' && form.schedule.kind !== 'ONE_TIME') {
     request.startDate = form.startDate;
   }
   return request;
@@ -416,7 +419,7 @@ export function buildIncomePatch(
   }
 
   const start = form.startDate === '' ? null : form.startDate;
-  if (start !== original.startDate) {
+  if (form.schedule.kind !== 'ONE_TIME' && start !== original.startDate) {
     patch.startDate = start;
   }
 

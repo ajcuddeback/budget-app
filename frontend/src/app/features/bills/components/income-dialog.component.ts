@@ -6,6 +6,7 @@ import {
   inject,
   input,
   output,
+  signal,
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import {
@@ -25,6 +26,7 @@ import { applyServerFieldErrors } from '../../../shared/forms/validators';
 import { Account } from '../../accounts/data/account.models';
 import { IncomeFormValue, payTermsChanged } from '../data/bill-patch';
 import { IncomeSource, PayKind } from '../data/bills.models';
+import { ScheduleKind } from '../data/schedule.models';
 import {
   applyScheduleKind,
   buildScheduleGroup,
@@ -108,7 +110,13 @@ export class IncomeDialogComponent {
 
   private readonly value = toSignal(this.form.valueChanges, { initialValue: null });
 
-  protected readonly hourly = computed(() => (this.value()?.payKind ?? 'FIXED') === 'HOURLY');
+  private readonly kindNow = signal<ScheduleKind>('MONTHLY');
+  /** One time: a single fixed payment, so hourly pay and "Starts on" are not offered. */
+  protected readonly oneTime = computed(() => this.kindNow() === 'ONE_TIME');
+
+  protected readonly hourly = computed(
+    () => !this.oneTime() && (this.value()?.payKind ?? 'FIXED') === 'HOURLY',
+  );
 
   /** Asked only when editing pay: a new source's terms have always applied. */
   protected readonly asksFromWhen = computed(() => {
@@ -123,7 +131,14 @@ export class IncomeDialogComponent {
   constructor() {
     this.form.controls.schedule.controls.kind.valueChanges
       .pipe(takeUntilDestroyed())
-      .subscribe((kind) => applyScheduleKind(this.form.controls.schedule, kind));
+      .subscribe((kind) => {
+        applyScheduleKind(this.form.controls.schedule, kind);
+        this.kindNow.set(kind);
+        if (kind === 'ONE_TIME') {
+          // "Weeks of hours" means nothing for one payment; the server refuses it (payKind).
+          this.form.controls.payKind.setValue('FIXED');
+        }
+      });
 
     effect(() => {
       const source = this.source();
@@ -143,6 +158,7 @@ export class IncomeDialogComponent {
         { emitEvent: false },
       );
       resetScheduleGroup(this.form.controls.schedule, scheduleValueOf(source?.schedule ?? null));
+      this.kindNow.set(source?.schedule.kind ?? 'MONTHLY');
       this.applyEnabled();
     });
 

@@ -270,11 +270,49 @@ function datesIn(
         })
         .map(on);
     }
+    case 'ONE_TIME':
+      // Its own month and no other (#104).
+      return (schedule.anchorDate ?? '').startsWith(`${period}-`) ? [schedule.anchorDate!] : [];
     default:
       // IRREGULAR projects nothing. Recording against a date is what creates its occurrence.
       return [];
   }
 }
+
+/** A one-time bill and income source for the #104 checks: built for whichever month is asked, as the server lists one only in its own. */
+const oneTimeBill = (period: string) => ({
+  ...DEMO_BILLS[0],
+  id: 'bil-1040',
+  name: 'Vet visit',
+  expectedAmount: '180.0000',
+  schedule: {
+    kind: 'ONE_TIME',
+    dayOfMonth: null,
+    month: null,
+    dayOfWeek: null,
+    anchorDate: `${period}-18`,
+  },
+  occurrences: [],
+}) as unknown as (typeof DEMO_BILLS)[number];
+
+const oneTimeIncome = (period: string) => ({
+  ...DEMO_INCOME[0],
+  id: 'inc-1040',
+  name: 'Tax refund',
+  amount: '840.0000',
+  accountId: null,
+  accountName: null,
+  schedule: {
+    kind: 'ONE_TIME',
+    dayOfMonth: null,
+    month: null,
+    dayOfWeek: null,
+    anchorDate: `${period}-12`,
+  },
+  dates: [`${period}-12`],
+  paychecks: [],
+  expectedForPeriod: '840.0000',
+}) as unknown as (typeof DEMO_INCOME)[number];
 
 /**
  * One bill's occurrences in a month: the projected dates, carrying the fixture's recorded
@@ -451,6 +489,8 @@ export type MockOptions = {
    * `fixtures/pay-a-card.ts`).
    */
   payACard?: 'demo' | 'unsupported';
+  /** Adds a one-time tax refund (income) and vet visit (bill) to whichever month is listed (#104). */
+  oneTime?: boolean;
   /** Where the admin console's settings start. Merged over `DEMO_INSTANCE_SETTINGS`. */
   adminSettings?: Partial<AdminSettingsState>;
   /**
@@ -1508,7 +1548,8 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         payACard === 'demo' && phone
           ? [...listed, travelCardBill(phone) as unknown as (typeof DEMO_BILLS)[number]]
           : listed;
-      const rows = withCardBill.map((bill) => ({
+      const withOneTime = options.oneTime ? [...withCardBill, oneTimeBill(period)] : withCardBill;
+      const rows = withOneTime.map((bill) => ({
         ...billAsOfToday(bill),
         occurrences: occurrencesIn(bill, period, recordedOccurrences, options.today),
       }));
@@ -1707,7 +1748,8 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
     if (at === 'GET /api/income') {
       const all = url.searchParams.get('includeInactive') === 'true';
       const period = url.searchParams.get('period') ?? '2026-08';
-      const rows = (all ? DEMO_INCOME : DEMO_INCOME_ACTIVE).map((source) => {
+      const base = all ? DEMO_INCOME : DEMO_INCOME_ACTIVE;
+      const rows = (options.oneTime ? [...base, oneTimeIncome(period)] : base).map((source) => {
         const dates = source.active ? datesIn(source.schedule, period) : [];
         return {
           ...source,

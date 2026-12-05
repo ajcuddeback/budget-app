@@ -910,3 +910,22 @@ older server every new field is simply absent and the request is as it was.
   predate `recordDeposit`, so those tests answer the PUT by hand (`intercept`) and the check-in's
   source read through `FixtureServer.incomeSource`; regenerate with `DemoFixtureIT` when the
   fixtures are next refreshed.
+
+### As built (web, #104)
+
+- **Forms.** `ONE_TIME` is the sixth choice of _How often_ on the bill, income and Planner forms
+  (`SCHEDULE_KINDS`, `SCHEDULE_PARAMETERS`: its one parameter is `anchorDate`). Choosing it shows a
+  single required **Date** field (`bills.oneTime.date`, with a hint) and clears the other schedule
+  fields. On income it also hides the Hourly choice and forces `payKind` to `FIXED`, and "Starts on"
+  is hidden on income, bills and the Planner (never sent: `startsOnItsOwn`, `buildPayload`).
+- **Description.** `scheduleSaid` reads `bills.said.ONE_TIME`: "Once, on 14 Mar 2026". The Budget
+  page's income and bill rows show it and a small **One time** tag (`bills.kind.ONE_TIME`).
+- **Weekly check-in.** The week's lines carry no schedule, so the page reads the month lists for
+  the months in the week and tags one-time lines, best effort: a failed read leaves the tag out.
+- **Errors.** `bill-payment-transaction-linked`, `envelope-entry-transaction-linked` and
+  `one-time-already-settled` are worded by `errorMessage` and shown wherever an error alert is: the
+  Budget page's row alert (undo a payment), the Envelopes page's row alert (remove an entry) and the
+  bill and income dialogs (a schedule edit of a settled item).
+- **Tests.** `bills/components/one-time.spec.ts` (form switching, date required, hourly hidden,
+  request, sentence, planner payload, the three messages); UI check `tools/ui/specs/app/one-time.spec.ts`
+  with the mock's `oneTime` option, both viewports and themes.

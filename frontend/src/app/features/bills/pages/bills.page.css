@@ -333,3 +333,8 @@
 .paid-fold[aria-expanded='true']::before {
   transform: rotate(45deg);
 }
+
+/* The marker sits under the schedule sentence at its own width, not stretched across the row. */
+.one-time-tag {
+  align-self: flex-start;
+}

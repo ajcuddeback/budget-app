@@ -71,6 +71,8 @@ export function buildPayload(
   const amount = form.amount.trim();
   const name = form.name.trim();
   const schedule = buildScheduleRequest(form.schedule);
+  // A one-time item's own date is its start; the server ignores one, so none is sent.
+  const startDate = schedule.kind === 'ONE_TIME' ? '' : form.startDate;
 
   if (targetType === 'DEBT_PLAN') {
     return base !== null && sameAmount(base.amount, amount) ? null : { extraAmount: amount };
@@ -92,7 +94,7 @@ export function buildPayload(
       name,
       [amountField]: amount,
       schedule,
-      ...(form.startDate ? { startDate: form.startDate } : {}),
+      ...(startDate ? { startDate } : {}),
     };
   }
 
@@ -109,8 +111,8 @@ export function buildPayload(
   if (base === null || base.schedule === null || !sameSchedule(base.schedule, schedule)) {
     payload.schedule = schedule;
   }
-  if (form.startDate && form.startDate !== (base?.startDate ?? '')) {
-    payload.startDate = form.startDate;
+  if (startDate && startDate !== (base?.startDate ?? '')) {
+    payload.startDate = startDate;
   }
   return Object.keys(payload).length === 0 ? null : payload;
 }

@@ -162,6 +162,9 @@
               <span class="row-main">
                 <span class="row-title">{{ source.name }}</span>
                 <span class="row-sub">{{ said(source.schedule) }}</span>
+                @if (source.schedule.kind === 'ONE_TIME') {
+                  <span class="tag tag-neutral one-time-tag">{{ 'bills.kind.ONE_TIME' | t }}</span>
+                }
                 <!-- A fortnightly wage lands two or three times in a month. That is the month the
                      household actually has, not a figure to be averaged flat. -->
                 <span class="row-sub">
@@ -320,6 +323,9 @@
               <span class="row-main">
                 <span class="row-title">{{ source.name }}</span>
                 <span class="row-sub">{{ said(source.schedule) }}</span>
+                @if (source.schedule.kind === 'ONE_TIME') {
+                  <span class="tag tag-neutral one-time-tag">{{ 'bills.kind.ONE_TIME' | t }}</span>
+                }
                 @if (source.endDate) {
                   <!-- Its paychecks up to here still count, so a past month reads as it was. -->
                   <span class="row-sub">{{
@@ -502,6 +508,9 @@
               <div class="bill-naming">
                 <p class="row-title">{{ bill.name }}</p>
                 <p class="row-sub">{{ said(bill.schedule) }}</p>
+                @if (bill.schedule.kind === 'ONE_TIME') {
+                  <span class="tag tag-neutral one-time-tag">{{ 'bills.kind.ONE_TIME' | t }}</span>
+                }
                 @if (bill.startDate) {
                   <p class="row-sub">
                     {{ 'bills.startsOnLine' | t: { date: (bill.startDate | dateOnly) } }}

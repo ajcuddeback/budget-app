@@ -90,7 +90,7 @@ export class ChangeDialogComponent {
   protected readonly hasAmount = computed(() => !this.isRemove());
   /** A fortnightly schedule starts on its first payment, so it has no separate start. */
   protected readonly hasStart = computed(
-    () => this.hasSchedule() && this.kindNow() !== 'FORTNIGHTLY',
+    () => this.hasSchedule() && this.kindNow() !== 'FORTNIGHTLY' && this.kindNow() !== 'ONE_TIME',
   );
   /** An income amount takes effect from a date; retiring an income source needs its last day. */
   protected readonly hasDate = computed(
