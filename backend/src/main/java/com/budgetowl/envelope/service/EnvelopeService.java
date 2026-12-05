@@ -786,7 +786,10 @@ public class EnvelopeService {
 
         entries.delete(entry);
         if (entry.recordedTransaction()) {
-            transactionService.deleteRecorded(householdId, entry.transactionId().orElseThrow());
+            transactionService.deleteRecordedUnlessSettled(
+                    householdId,
+                    entry.transactionId().orElseThrow(),
+                    ErrorCode.ENVELOPE_ENTRY_TRANSACTION_LINKED);
         }
         log.info(
                 "envelope entry deleted householdId={} envelopeId={} entryId={} byUserId={}",

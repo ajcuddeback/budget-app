@@ -588,8 +588,15 @@ or occurrence on a date:
 is projected like any other: `PUT /api/income/{id}/paychecks/{date}` with `recordDeposit` and
 `PUT /api/bills/{id}/occurrences/{date}` with the paid-from account. Rule 13 holds: the account
 balance moves, the item owns the transaction it recorded, and Undo removes only that, refusing a
-transaction that is now half of a transfer or otherwise settled (`SettledTransactionGuard`). A date
-other than the item's own is `404`.
+transaction that is reconciled, matched to a bank line or half of a transfer
+(`SettledTransactionGuard`): income answers `409 income-deposit-linked`, a bill
+`409 bill-payment-transaction-linked` (also when changing *Paid from* would replace such a
+transaction). The balance is left as it was. A date other than the item's own is `404`.
+
+**A settled one-time item cannot move.** Changing the schedule of a one-time item that already has a
+receipt or an occurrence is `409 one-time-already-settled`: undo it first, or the old record would
+be stranded and the new date could be marked again. The hourly-pay rule looks only at the terms in
+force on the item's date, so a source that was hourly and is now fixed may become one-time.
 
 **After its month.** It stays as history: its paycheck or occurrence (received, paid or still
 unmarked) reads at its month, read-only in the sense that nothing outside that month lists it or

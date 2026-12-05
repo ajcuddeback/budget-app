@@ -19,6 +19,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ### Fixed
 
+- Undoing a bill or envelope payment no longer deletes a transaction your bank has matched. (#92)
 - The phone app's release build no longer fails when Maven Central is busy.
 
 ### Upgrading

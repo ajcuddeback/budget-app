@@ -238,6 +238,13 @@ public class IncomeService {
             source.rename(changes.name());
         }
         if (changes.recurrence() != null) {
+            if (source.recurrence().kind() == ScheduleKind.ONE_TIME
+                    && !changes.recurrence().equals(source.recurrence())
+                    && receipts.countForSource(household.id(), sourceId) > 0) {
+                throw new ConflictException(
+                        ErrorCode.ONE_TIME_ALREADY_SETTLED,
+                        "this one-time income is already received; undo it first");
+            }
             source.rescheduleTo(changes.recurrence());
         }
         switch (changes.accountId()) {
@@ -287,10 +294,13 @@ public class IncomeService {
 
         // The mirror an older client reads: the latest terms' plan paycheck, on today's schedule.
         List<IncomeTerms> allTerms = terms.findForSources(household.id(), List.of(sourceId));
-        if (allTerms.stream().anyMatch(row -> row.payKind() == PayKind.HOURLY)) {
-            requireFixedIfOneTime(source.recurrence(), PayKind.HOURLY);
-        }
         IncomeTerms latest = IncomeTerms.latest(allTerms);
+        if (source.recurrence().kind() == ScheduleKind.ONE_TIME) {
+            // The terms in force on its date: an hourly row from before it was fixed is history.
+            requireFixedIfOneTime(
+                    source.recurrence(),
+                    IncomeTerms.inEffectOn(allTerms, source.recurrence().anchorDate()).payKind());
+        }
         source.expect(latest.paycheck(source.recurrence(), currency), currency);
         if (changes.terms() != null) {
             // Only terms rows may have changed: the source's version must still move, or a writer

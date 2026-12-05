@@ -207,6 +207,30 @@ public enum ErrorCode {
             "This debt payment's transaction is not the payment's alone"),
 
     /**
+     * A bill payment's transaction is reconciled, matched to a statement line, or half of a
+     * transfer, so undoing the payment would delete the bank's word (#92).
+     */
+    BILL_PAYMENT_TRANSACTION_LINKED(
+            "bill-payment-transaction-linked",
+            409,
+            "This payment's transaction is reconciled or matched to a statement"),
+
+    /** The same for an envelope entry ("Paid with") that is undone or removed (#92). */
+    ENVELOPE_ENTRY_TRANSACTION_LINKED(
+            "envelope-entry-transaction-linked",
+            409,
+            "This entry's transaction is reconciled or matched to a statement"),
+
+    /**
+     * A one-time item that was received or paid cannot move its date, which would strand the record
+     * and let the new date be marked again (#104).
+     */
+    ONE_TIME_ALREADY_SETTLED(
+            "one-time-already-settled",
+            409,
+            "This one-time item is already received or paid; undo it first"),
+
+    /**
      * A goal withdrawal's recorded deposit or transfer is reconciled or matched to a statement
      * line, so removing the contribution would delete the bank's word. Delete the transaction from
      * the ledger yourself first (#89).
