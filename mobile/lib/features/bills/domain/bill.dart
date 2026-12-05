@@ -1,6 +1,7 @@
 import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/json/json.dart';
 import 'package:budget_owl/core/money/money.dart';
+import 'package:budget_owl/core/server/release_gate.dart';
 import 'package:budget_owl/features/debt/domain/planned_extra.dart' show BreakdownPlannedExtra;
 import 'package:budget_owl/shared/figures.dart';
 
@@ -67,28 +68,8 @@ const String lastReleaseWithoutOneTime = '0.6.0';
 ///
 /// A server running an unreleased build of `main` reads as its last release until the next one is
 /// cut, so One time appears there on release.
-bool serverHasOneTime(Iterable<String> releaseVersions) {
-  final floor = _versionParts(lastReleaseWithoutOneTime);
-  for (final version in releaseVersions) {
-    final parts = _versionParts(version);
-    if (parts != null && floor != null && _after(parts, floor)) return true;
-  }
-  return false;
-}
-
-List<int>? _versionParts(String version) {
-  final core = version.split(RegExp('[-+]')).first.split('.');
-  if (core.length != 3) return null;
-  final parts = [for (final part in core) int.tryParse(part)];
-  return parts.contains(null) ? null : [for (final part in parts) part!];
-}
-
-bool _after(List<int> a, List<int> b) {
-  for (var i = 0; i < 3; i++) {
-    if (a[i] != b[i]) return a[i] > b[i];
-  }
-  return false;
-}
+bool serverHasOneTime(Iterable<String> releaseVersions) =>
+    serverHasReleaseAfter(releaseVersions, lastReleaseWithoutOneTime);
 
 enum ScheduleParameter { dayOfMonth, month, dayOfWeek, anchorDate }
 
