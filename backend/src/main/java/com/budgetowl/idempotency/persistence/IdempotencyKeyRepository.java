@@ -1,6 +1,7 @@
 package com.budgetowl.idempotency.persistence;
 
 import java.sql.SQLException;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -49,15 +50,19 @@ public class IdempotencyKeyRepository {
      * behaves as new even when the purge has not reached it yet.
      */
     public void deleteIfOlderThan(UUID householdId, UUID userId, String key, Instant olderThan) {
-        jdbc.update(
-                """
-                DELETE FROM idempotency_keys
-                 WHERE household_id = ? AND user_id = ? AND idem_key = ? AND created_at < ?
-                """,
-                householdId,
-                userId,
-                key,
-                at(olderThan));
+        try {
+            jdbc.update(
+                    """
+                    DELETE FROM idempotency_keys
+                     WHERE household_id = ? AND user_id = ? AND idem_key = ? AND created_at < ?
+                    """,
+                    householdId,
+                    userId,
+                    key,
+                    at(olderThan));
+        } catch (DataAccessException failure) {
+            throw lockFailure(failure);
+        }
     }
 
     /**
@@ -65,10 +70,10 @@ public class IdempotencyKeyRepository {
      * on the unique index is bounded by it, and gets the lock-not-granted failure that becomes
      * {@code 409 record-busy}.
      *
-     * @param timeout a PostgreSQL interval literal from this codebase, never from a request
+     * @param timeout written as whole milliseconds, so the statement is never built from text
      */
-    public void boundTheWait(String timeout) {
-        jdbc.execute("SET LOCAL lock_timeout = '" + timeout + "'");
+    public void boundTheWait(Duration timeout) {
+        jdbc.execute("SET LOCAL lock_timeout = " + timeout.toMillis());
     }
 
     /** Puts the transaction's lock wait back to the database's own setting. */

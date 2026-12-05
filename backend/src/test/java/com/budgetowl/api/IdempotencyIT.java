@@ -573,6 +573,31 @@ class IdempotencyIT extends ApiTestBase {
         assertThat(balanceOf(household.owner(), current)).isEqualTo("80.0000");
     }
 
+    @Test
+    void the_lock_wait_is_back_to_the_databases_own_once_the_key_is_claimed() {
+        Household household = seedHousehold();
+        String key = Retry.newKey();
+        String fingerprint = "a".repeat(64);
+
+        var begun = idempotency.begin(userIdOf(OWNER_EMAIL), new IdempotencyKey(key), fingerprint);
+
+        try {
+            assertThat(begun).isInstanceOf(Proceed.class);
+            // First thing read, before anything here touches the setting: what a handler would see.
+            assertThat(jdbc.queryForObject("SELECT current_setting('lock_timeout')", String.class))
+                    .as("the database's own setting, restored after the claim")
+                    .isEqualTo("0");
+            // And proof that this JdbcTemplate is on the claim's own transaction and connection,
+            // so the read above was of the right session and not vacuous.
+            jdbc.execute("SET LOCAL lock_timeout = 7000");
+            assertThat(jdbc.queryForObject("SELECT current_setting('lock_timeout')", String.class))
+                    .isEqualTo("7s");
+        } finally {
+            idempotency.abort(((Proceed) begun).claim());
+        }
+        assertThat(household).isNotNull();
+    }
+
     // ------------------------------------------------------------------------------ unchanged
 
     @Test
