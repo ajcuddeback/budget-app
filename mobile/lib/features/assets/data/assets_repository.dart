@@ -79,16 +79,23 @@ final class AssetsWriter {
 
   final Ref _ref;
 
-  Future<JsonMap?> _send(String method, String path, Object? body) async {
+  Future<JsonMap?> _send(
+    String method,
+    String path,
+    Object? body, {
+    // Records money: sent with an Idempotency-Key, one per action (ADR-0063).
+    bool idempotent = false,
+  }) async {
     if (!_ref.read(reachabilityProvider).canWrite) throw const AppError.offline();
     final api = _ref.read(apiClientProvider);
     if (api == null) throw const AppError.unexpected();
-    final answer = await api.write(method, path, body: body);
+    final answer = await api.write(method, path, body: body, idempotent: idempotent);
     _ref.read(dataRevisionProvider.notifier).bump();
     return answer;
   }
 
-  Future<void> create(AssetForm form) => _send('POST', '/api/assets', createAssetBody(form));
+  Future<void> create(AssetForm form) =>
+      _send('POST', '/api/assets', createAssetBody(form), idempotent: true);
 
   /// Sends the patch, or nothing when nothing changed. Returns whether anything was sent.
   Future<bool> update(Asset asset, AssetForm form) async {
@@ -108,7 +115,12 @@ final class AssetsWriter {
   /// Sells part or all of an asset (#103); the answer says whether money moved. Never queued: what
   /// is left, and the account's balance, are the server's.
   Future<AssetSale> sell(String assetId, Map<String, Object?> body) async {
-    final answer = await _send('POST', '/api/assets/${Uri.encodeComponent(assetId)}/sale', body);
+    final answer = await _send(
+      'POST',
+      '/api/assets/${Uri.encodeComponent(assetId)}/sale',
+      body,
+      idempotent: true,
+    );
     if (answer == null) throw const AppError.unexpected();
     try {
       return AssetSale.fromJson(answer);

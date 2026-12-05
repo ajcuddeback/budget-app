@@ -125,16 +125,23 @@ final class AccountsWriter {
     return api;
   }
 
-  Future<JsonMap?> _write(String method, String path, [Object? body]) async {
+  Future<JsonMap?> _write(
+    String method,
+    String path, [
+    Object? body,
+    // Records money: sent with an Idempotency-Key, one per action (ADR-0063).
+    bool idempotent = false,
+  ]) async {
     if (!_ref.read(reachabilityProvider).canWrite) throw const AppError.offline();
-    final result = await _api.write(method, path, body: body);
+    final result = await _api.write(method, path, body: body, idempotent: idempotent);
     _ref.read(dataRevisionProvider.notifier).bump();
     return result;
   }
 
   static String _one(String id) => '/api/accounts/${Uri.encodeComponent(id)}';
 
-  Future<void> create(AccountForm form) => _write('POST', '/api/accounts', createAccountBody(form));
+  Future<void> create(AccountForm form) =>
+      _write('POST', '/api/accounts', createAccountBody(form), true);
 
   /// Sends the patch, or nothing when nothing changed. Returns whether anything was sent.
   Future<bool> update(Account original, AccountForm form) async {

@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Page } from '../../../core/auth.models';
 import { Account, CreateAccountRequest, UpdateAccountRequest } from './account.models';
+import { IdempotentWrites } from '../../../core/idempotent-writes';
 
 const BASE = '/api/accounts';
 
@@ -22,6 +23,7 @@ const PAGE_SIZE = 200;
 @Injectable({ providedIn: 'root' })
 export class AccountsService {
   private readonly http = inject(HttpClient);
+  private readonly writes = inject(IdempotentWrites);
 
   /**
    * One page of accounts.
@@ -41,7 +43,7 @@ export class AccountsService {
   }
 
   create(request: CreateAccountRequest): Observable<Account> {
-    return this.http.post<Account>(BASE, request);
+    return this.writes.post<Account>(BASE, request);
   }
 
   /** Partial. `request.version` is what makes a concurrent edit a `409` instead of a silent loss. */

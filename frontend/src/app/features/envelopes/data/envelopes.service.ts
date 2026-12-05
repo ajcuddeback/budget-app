@@ -11,6 +11,7 @@ import {
   UpdateEntryRequest,
   UpdateEnvelopeRequest,
 } from './envelope.models';
+import { IdempotentWrites } from '../../../core/idempotent-writes';
 
 const BASE = '/api/envelopes';
 
@@ -30,6 +31,7 @@ const PAGE_SIZE = 200;
 @Injectable({ providedIn: 'root' })
 export class EnvelopesService {
   private readonly http = inject(HttpClient);
+  private readonly writes = inject(IdempotentWrites);
 
   /** @param period `YYYY-MM`. Required: an envelope without a month is not a thing. */
   list(period: string, includeArchived = true): Observable<EnvelopePage> {
@@ -86,7 +88,7 @@ export class EnvelopesService {
 
   /** Logs spend. An amount alone is enough — that is the whole point of the action. */
   logEntry(id: string, request: CreateEntryRequest): Observable<EnvelopeEntry> {
-    return this.http.post<EnvelopeEntry>(`${BASE}/${encodeURIComponent(id)}/entries`, request);
+    return this.writes.post<EnvelopeEntry>(`${BASE}/${encodeURIComponent(id)}/entries`, request);
   }
 
   updateEntry(id: string, entryId: string, request: UpdateEntryRequest): Observable<EnvelopeEntry> {

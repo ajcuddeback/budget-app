@@ -9,6 +9,7 @@ import {
   ReceivePaycheckRequest,
   UpdateIncomeRequest,
 } from './bills.models';
+import { IdempotentWrites } from '../../../core/idempotent-writes';
 
 const BASE = '/api/income';
 
@@ -21,6 +22,7 @@ const BASE = '/api/income';
 @Injectable({ providedIn: 'root' })
 export class IncomeService {
   private readonly http = inject(HttpClient);
+  private readonly writes = inject(IdempotentWrites);
 
   /** @param period `YYYY-MM`. Each source comes back with that month's paychecks. */
   list(period: string, includeInactive = true): Observable<IncomeList> {
@@ -45,7 +47,7 @@ export class IncomeService {
 
   /** `PUT`, so marking the same paycheck received twice is the same request twice. */
   receive(id: string, payDate: string, request: ReceivePaycheckRequest): Observable<Paycheck> {
-    return this.http.put<Paycheck>(this.paycheck(id, payDate), request);
+    return this.writes.put<Paycheck>(this.paycheck(id, payDate), request);
   }
 
   /** Undo: the paycheck counts its plan figure again. */

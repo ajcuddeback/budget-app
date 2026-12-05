@@ -145,11 +145,17 @@ final class BillsWriter {
 
   final Ref _ref;
 
-  Future<JsonMap?> _write(String method, String path, [Object? body]) async {
+  Future<JsonMap?> _write(
+    String method,
+    String path, [
+    Object? body,
+    // Records money: sent with an Idempotency-Key, one per action (ADR-0063).
+    bool idempotent = false,
+  ]) async {
     if (!_ref.read(reachabilityProvider).canWrite) throw const AppError.offline();
     final api = _ref.read(apiClientProvider);
     if (api == null) throw const AppError.unexpected();
-    final result = await api.write(method, path, body: body);
+    final result = await api.write(method, path, body: body, idempotent: idempotent);
     _ref.read(dataRevisionProvider.notifier).bump();
     return result;
   }
@@ -167,7 +173,7 @@ final class BillsWriter {
   /// Records a status against one occurrence, addressed by **its own due date** — keying on the
   /// month would cap a weekly bill at one settled payment out of four or five.
   Future<void> record(String billId, CalendarDate dueDate, Map<String, Object?> body) =>
-      _write('PUT', _occurrence(billId, dueDate), body);
+      _write('PUT', _occurrence(billId, dueDate), body, true);
 
   /// One-tap "I paid it", dated by the phone's own calendar as it is at the tap, and recorded in
   /// [paidFromAccountId] too when one is given.
@@ -235,6 +241,7 @@ final class BillsWriter {
     'PUT',
     _paycheck(sourceId, payDate),
     receiveBody(receivedAmount, recordDeposit: recordDeposit),
+    true,
   );
 
   /// Undo: the paycheck counts its plan figure again.

@@ -51,9 +51,15 @@ final class CheckInWriter {
     return api;
   }
 
-  Future<void> _write(String method, String path, [Object? body]) async {
+  Future<void> _write(
+    String method,
+    String path, [
+    Object? body,
+    // Records money: sent with an Idempotency-Key, one per action (ADR-0063).
+    bool idempotent = false,
+  ]) async {
     if (!_ref.read(reachabilityProvider).canWrite) throw const AppError.offline();
-    await _api.write(method, path, body: body);
+    await _api.write(method, path, body: body, idempotent: idempotent);
   }
 
   /// Idempotent: two members pressing Start get one draft. No body.
@@ -72,7 +78,7 @@ final class CheckInWriter {
   /// `409 check-in-completed`, and the screen re-reads.
   Future<void> complete(Week week) async {
     final today = CalendarDate.of(_ref.read(clockProvider)());
-    await _write('POST', '${weekPath(week.week)}/complete', completion(week, today));
+    await _write('POST', '${weekPath(week.week)}/complete', completion(week, today), true);
     _ref.read(dataRevisionProvider.notifier).bump();
   }
 }

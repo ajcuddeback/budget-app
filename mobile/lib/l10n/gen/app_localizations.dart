@@ -9776,6 +9776,24 @@ abstract class AppLocalizations {
   /// **'The plan can only change up to two years ahead. Choose an earlier month.'**
   String get error_goal_plan_period_too_far;
 
+  /// Web en.json "error.idempotency-body-too-large".
+  ///
+  /// In en, this message translates to:
+  /// **'That is too large to send safely. Nothing has been saved.'**
+  String get error_idempotency_body_too_large;
+
+  /// Web en.json "error.idempotency-key-invalid".
+  ///
+  /// In en, this message translates to:
+  /// **'This could not be sent safely. Reload the page and try again.'**
+  String get error_idempotency_key_invalid;
+
+  /// Web en.json "error.idempotency-key-reused".
+  ///
+  /// In en, this message translates to:
+  /// **'That was already sent with different details. Nothing has been changed — start again.'**
+  String get error_idempotency_key_reused;
+
   /// Web en.json "error.import-content-encoding-refused".
   ///
   /// In en, this message translates to:

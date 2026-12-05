@@ -5917,6 +5917,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'The plan can only change up to two years ahead. Choose an earlier month.';
 
   @override
+  String get error_idempotency_body_too_large =>
+      'That is too large to send safely. Nothing has been saved.';
+
+  @override
+  String get error_idempotency_key_invalid =>
+      'This could not be sent safely. Reload the page and try again.';
+
+  @override
+  String get error_idempotency_key_reused =>
+      'That was already sent with different details. Nothing has been changed — start again.';
+
+  @override
   String get error_import_content_encoding_refused =>
       'That upload was compressed on the way, which Budget Owl doesn\'t accept. Reload the page and try again.';
 

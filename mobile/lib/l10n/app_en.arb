@@ -9204,6 +9204,18 @@
   "@error_goal_plan_period_too_far": {
     "description": "Web en.json \"error.goal-plan-period-too-far\"."
   },
+  "error_idempotency_body_too_large": "That is too large to send safely. Nothing has been saved.",
+  "@error_idempotency_body_too_large": {
+    "description": "Web en.json \"error.idempotency-body-too-large\"."
+  },
+  "error_idempotency_key_invalid": "This could not be sent safely. Reload the page and try again.",
+  "@error_idempotency_key_invalid": {
+    "description": "Web en.json \"error.idempotency-key-invalid\"."
+  },
+  "error_idempotency_key_reused": "That was already sent with different details. Nothing has been changed — start again.",
+  "@error_idempotency_key_reused": {
+    "description": "Web en.json \"error.idempotency-key-reused\"."
+  },
   "error_import_content_encoding_refused": "That upload was compressed on the way, which Budget Owl doesn't accept. Reload the page and try again.",
   "@error_import_content_encoding_refused": {
     "description": "Web en.json \"error.import-content-encoding-refused\"."
