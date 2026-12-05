@@ -9,6 +9,7 @@ import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
 import 'package:budget_owl/features/bills/domain/requests.dart';
 import 'package:budget_owl/features/bills/domain/terms.dart';
+import 'package:budget_owl/features/whats_new/data/release_notes.dart';
 import 'package:budget_owl/shared/year_month.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:meta/meta.dart';
@@ -246,3 +247,11 @@ final class BillsWriter {
 }
 
 final billsWriterProvider = Provider<BillsWriter>(BillsWriter.new);
+
+/// Whether to offer **One time** on a schedule (#104): true only once the server's release notes
+/// show a release that has it ([serverHasOneTime]). While they are unread, and on a server that
+/// answers 404 or cannot be reached with nothing cached, it is false.
+final oneTimeOfferedProvider = Provider.autoDispose<bool>((ref) {
+  final releases = ref.watch(releaseNotesProvider.select((s) => s.data));
+  return releases != null && serverHasOneTime([for (final r in releases) r.version]);
+});

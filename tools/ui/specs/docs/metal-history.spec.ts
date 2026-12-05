@@ -2,13 +2,13 @@ import { expect, test } from '../../helpers/doc-capture.js';
 import { mockApi } from '../../helpers/mock-api.js';
 
 /**
- * Screens for the guide see-your-metals-over-time (#80): the chart per metal, the range switch,
- * the table, the live-prices-off note, and a holding's Bought and sold entries.
+ * Screens for the guide see-your-metals-over-time (#80, #100, #101): the Metals tab, with Metals over
+ * time first, one chart per metal in its own colour, the range switch, the table, the live-prices-off
+ * note, and each metal folded into one row.
  *
- * The history and the entries come from the hand-written `fixtures/metal-history.ts`, a shape
- * fixture: the lines are not the application's arithmetic. The gold sovereigns (79.88 g) are
- * bought 82.88 g and sold 3 g. Adding and deleting are done on screen, against the mock's own
- * entries store, which refuses a sale that would take the holding below zero.
+ * The history comes from the hand-written `fixtures/metal-history.ts`, a shape fixture: the lines
+ * are not the application's arithmetic. Selling and adding more to a holding is the other guide,
+ * `sell-an-asset-or-part-of-a-holding` (`assets-sell.spec.ts`).
  */
 
 test.beforeEach(async ({ page }) => {
@@ -19,13 +19,14 @@ test('@doc metals over time', async ({ page, doc }) => {
   doc.guide('see-your-metals-over-time');
   await mockApi(page, { session: 'owner' });
   await page.goto('/assets');
+  await expect(page.getByRole('tab', { name: 'Metals' })).toHaveAttribute('aria-selected', 'true');
 
   const card = page.locator('section[aria-labelledby="metal-history-heading"]');
   await expect(card.getByRole('img', { name: 'Gold value over time' })).toBeVisible();
   await expect(card.locator('app-line-chart polyline')).toHaveCount(2);
   await doc.capture(
     'history',
-    'The Metals over time card on the Assets page: a range switch, one chart each for gold and silver with what each is worth now, and a table of the metals and a total.',
+    'The Metals over time card on the Assets page: a range switch, one chart each for gold and silver in its own colour with what each is worth now, and a table of the metals and a total.',
     { focus: card },
   );
 
@@ -55,65 +56,27 @@ test('@doc metals over time with live prices off', async ({ page, doc }) => {
   });
 });
 
-test('@doc bought and sold entries', async ({ page, doc }) => {
+test('@doc the Metals tab: each metal folded into one row', async ({ page, doc }) => {
   doc.guide('see-your-metals-over-time');
   await mockApi(page, { session: 'owner' });
   await page.goto('/assets');
-
-  const link = page.getByRole('link', { name: /Bought and sold\s+Gold sovereigns/ });
-  await expect(link).toBeVisible();
-  await link.scrollIntoViewIfNeeded();
-  await doc.capture('entries-link', 'The Bought and sold link under the gold sovereigns.', {
-    highlight: link,
-    step: 1,
-  });
-
-  await link.click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Bought and sold' })).toBeVisible();
-  await expect(page.getByTestId('holding-now')).toHaveText('79.88 g');
+  await expect(page.getByTestId('tab-total')).toBeVisible();
   await doc.capture(
-    'entries',
-    'The Bought and sold page for the gold sovereigns: 79.88 g held, a form to add an entry, and the list of entries, a sale of 3 g and a purchase of 82.88 g.',
+    'tab',
+    'The Metals tab on the Assets page: the total, Metals over time with a chart for each metal, then one row for gold and one for silver, each with a colour swatch, how many holdings and a total.',
     { fullPage: true },
   );
 
-  await page.getByLabel('Weight (grams)').fill('5');
-  await doc.capture('entries-form', 'The Add an entry form with Bought chosen and a weight of 5 g typed in.', {
-    focus: page.locator('section[aria-labelledby="entries-add-heading"]'),
+  const gold = page.getByRole('button', { name: /^Gold/ });
+  await expect(gold).toHaveAttribute('aria-expanded', 'false');
+  await gold.scrollIntoViewIfNeeded();
+  await doc.capture('folded', 'The Gold row folded: a colour swatch, Gold, the number of holdings and what they come to.', {
+    highlight: gold,
+    step: 1,
   });
-  await page.getByRole('button', { name: 'Add entry' }).click();
-  await expect(page.getByText('Added. You now hold 84.88 g.')).toBeVisible();
-  await doc.capture('entries-added', 'The confirmation "Added. You now hold 84.88 g." with the new entry at the top of the list.', {
-    fullPage: true,
+  await gold.click();
+  await expect(gold).toHaveAttribute('aria-expanded', 'true');
+  await doc.capture('unfolded', 'The Gold row opened, with the gold sovereigns underneath and a Holding button beside them.', {
+    focus: page.locator('section[aria-labelledby="assets-PRECIOUS_METAL"]'),
   });
-
-  await page.getByLabel('Sold').check();
-  await page.getByLabel('Weight (grams)').fill('500');
-  await page.getByRole('button', { name: 'Add entry' }).click();
-  const alert = page.getByRole('alert');
-  await expect(alert).toContainText(/less than zero on/);
-  await doc.capture('entries-refused', 'The message after a sale that is too large: you would hold less than zero on a date, which it names.', {
-    highlight: alert,
-  });
-
-  await page.getByRole('button', { name: /^Delete\s+Bought 5 g/ }).click();
-  const dialog = page.getByRole('dialog', { name: 'Delete this entry?' });
-  await expect(dialog).toBeVisible();
-  await doc.capture('entries-delete', 'The Delete this entry window asking you to confirm.', {
-    focus: dialog,
-  });
-});
-
-test('@doc a holding with a single Bought entry', async ({ page, doc }) => {
-  doc.guide('see-your-metals-over-time');
-  await mockApi(page, { session: 'owner' });
-  await page.goto('/assets/ast-0003/entries');
-  await expect(page.getByRole('heading', { level: 1, name: 'Bought and sold' })).toBeVisible();
-  const list = page.locator('section[aria-labelledby="entries-list-heading"]');
-  await expect(list.locator('li.row')).toHaveCount(1);
-  await doc.capture(
-    'entries-single',
-    'The Entries list for the silver bars: a single Bought entry.',
-    { focus: list },
-  );
 });

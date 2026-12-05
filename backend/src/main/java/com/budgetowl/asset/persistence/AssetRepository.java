@@ -52,6 +52,49 @@ public interface AssetRepository extends Repository<Asset, UUID> {
             countQuery = "select count(a) from Asset a where a.householdId = :householdId")
     Page<Asset> findForHousehold(@Param("householdId") UUID householdId, Pageable pageable);
 
+    /**
+     * One household's assets that are still held: not sold, and not a metal holding with nothing
+     * left. The same order as {@link #findForHousehold}.
+     */
+    @Query(
+            value =
+                    """
+                    select a from Asset a
+                    where a.householdId = :householdId and a.soldOn is null
+                      and not (a.kind = com.budgetowl.asset.domain.AssetKind.PRECIOUS_METAL
+                               and a.quantity = 0)
+                    order by a.kind asc, lower(a.name) asc, a.id asc
+                    """,
+            countQuery =
+                    """
+                    select count(a) from Asset a
+                    where a.householdId = :householdId and a.soldOn is null
+                      and not (a.kind = com.budgetowl.asset.domain.AssetKind.PRECIOUS_METAL
+                               and a.quantity = 0)
+                    """)
+    Page<Asset> findActiveForHousehold(@Param("householdId") UUID householdId, Pageable pageable);
+
+    /** The ones that have been sold, newest sale first (a metal at nothing, with no date, last). */
+    @Query(
+            value =
+                    """
+                    select a from Asset a
+                    where a.householdId = :householdId
+                      and (a.soldOn is not null
+                           or (a.kind = com.budgetowl.asset.domain.AssetKind.PRECIOUS_METAL
+                               and a.quantity = 0))
+                    order by a.soldOn desc nulls last, lower(a.name) asc, a.id asc
+                    """,
+            countQuery =
+                    """
+                    select count(a) from Asset a
+                    where a.householdId = :householdId
+                      and (a.soldOn is not null
+                           or (a.kind = com.budgetowl.asset.domain.AssetKind.PRECIOUS_METAL
+                               and a.quantity = 0))
+                    """)
+    Page<Asset> findSoldForHousehold(@Param("householdId") UUID householdId, Pageable pageable);
+
     /** Every asset, for net worth. Bounded by {@code AssetService.MAXIMUM_PER_HOUSEHOLD}. */
     @Query(
             """

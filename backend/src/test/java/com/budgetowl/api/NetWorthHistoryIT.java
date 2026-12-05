@@ -195,6 +195,64 @@ class NetWorthHistoryIT extends ApiTestBase {
     }
 
     @Test
+    void a_past_value_entry_moves_the_days_it_was_in_effect_and_earlier_days_keep_the_old_value() {
+        Seed seed = seedTheDemoHousehold();
+        job.rebuildStale();
+        Map<LocalDate, BigDecimal> before = netWorthByDay(seed.householdId());
+        // The car was worth 17,200 from 1 March and 16,500 from 15 August. Say it was 15,000 from
+        // 1 May: a value entered long after the fact, for a day already in the cached line.
+        UUID subaru =
+                jdbc.queryForObject(
+                        "SELECT id FROM assets WHERE name = 'Subaru Outback'", UUID.class);
+
+        ApiResponse added =
+                seed.household()
+                        .owner()
+                        .post(
+                                "/api/assets/" + subaru + "/value-entries",
+                                "{\"value\":\"15000.00\",\"date\":\"2026-05-01\"}");
+
+        assertThat(added.status()).as(added.body()).isEqualTo(201);
+        assertThat(dirty.findAll())
+                .singleElement()
+                .satisfies(
+                        mark ->
+                                assertThat(mark.fromDay())
+                                        .isEqualTo(LocalDate.parse("2026-05-01")));
+        job.rebuildStale();
+        Map<LocalDate, BigDecimal> after = netWorthByDay(seed.householdId());
+
+        for (Map.Entry<LocalDate, BigDecimal> day : before.entrySet()) {
+            LocalDate date = day.getKey();
+            boolean inEffect =
+                    !date.isBefore(LocalDate.parse("2026-05-01"))
+                            && date.isBefore(LocalDate.parse("2026-08-15"));
+            BigDecimal expected =
+                    inEffect ? day.getValue().subtract(new BigDecimal("2200.00")) : day.getValue();
+            assertThat(after.get(date)).as("net worth on %s", date).isEqualByComparingTo(expected);
+        }
+        // The point of the history: 30 April still shows the old value, not today's carried back.
+        assertThat(after.get(LocalDate.parse("2026-04-30")))
+                .isEqualByComparingTo(before.get(LocalDate.parse("2026-04-30")));
+
+        // Deleting the entry puts the line back.
+        UUID entry =
+                jdbc.queryForObject(
+                        "SELECT id FROM asset_values WHERE asset_id = ? AND value_as_of = DATE"
+                                + " '2026-05-01'",
+                        UUID.class,
+                        subaru);
+        assertThat(
+                        seed.household()
+                                .owner()
+                                .delete("/api/assets/" + subaru + "/value-entries/" + entry)
+                                .status())
+                .isEqualTo(204);
+        job.rebuildStale();
+        assertThat(netWorthByDay(seed.householdId())).isEqualTo(before);
+    }
+
+    @Test
     void deleting_a_transaction_marks_the_day_it_was_dated_on() {
         Seed seed = seedTheDemoHousehold();
         job.rebuildStale();

@@ -61,7 +61,7 @@
 
   @if (showsAnchorDate()) {
     <div class="field">
-      <label [attr.for]="idPrefix() + '-anchor'">{{ anchorLabelKey() | t }}</label>
+      <label [attr.for]="idPrefix() + '-anchor'">{{ dateLabelKey() | t }}</label>
       <input
         [id]="idPrefix() + '-anchor'"
         class="input"
@@ -71,7 +71,7 @@
       />
       <!-- Without an anchor, "every other Wednesday" names two different sets of Wednesdays and
            nothing says which. -->
-      <p class="field-hint" [id]="idPrefix() + '-anchor-hint'">{{ anchorHintKey() | t }}</p>
+      <p class="field-hint" [id]="idPrefix() + '-anchor-hint'">{{ dateHintKey() | t }}</p>
       <app-field-error
         [control]="form().controls.anchorDate"
         [errorId]="idPrefix() + '-anchor-error'"

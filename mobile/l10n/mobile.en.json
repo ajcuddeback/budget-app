@@ -133,8 +133,21 @@
   "terms.year": "Year",
   "terms.historyOpen": "Amount history for {name}",
   "assets.entries.quantityProblem": "Enter a weight above zero, using digits and a dot, with up to 6 decimals.",
+  "assets.metals.show": "Show {metal}",
+  "assets.metals.hide": "Hide {metal}",
   "assets.entries.linkFor": "Bought and sold, {name}",
   "assets.entries.deleteFor": "Delete {kind} {quantity}, {date}",
   "planner.phone.parts": "Show what makes up Committed",
-  "planner.phone.partsHide": "Hide the parts"
+  "planner.phone.partsHide": "Hide the parts",
+  "assets.tabs.totalSaid": "{kind} total, {amount}",
+  "assets.values.linkFor": "Value history, {name}",
+  "assets.values.deleteFor": "Delete value {value}, {date}",
+  "assets.values.notDrawn": "{name} is in {currency}, so it has no line here.",
+  "assets.phone.holdingFor": "Holding, {name}",
+  "assets.phone.undoSaleFor": "Undo sale of {name}",
+  "assets.phone.undoEntryFor": "Undo {kind} {quantity}, {date}",
+  "assets.phone.setPriceFor": "Set what you paid, {quantity} owned before {date}",
+  "assets.phone.noMatching": "No open account is in {currency}, so no money can move.",
+  "assets.phone.needsAmount": "An account needs an amount above zero.",
+  "assets.phone.wholeNote": "The whole asset is sold. It moves to Sold and keeps its history."
 }

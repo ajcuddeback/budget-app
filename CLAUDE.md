@@ -124,7 +124,8 @@ than digging through git history.
 - **Prefer the specialists.** `spring-api`, `angular-ui`, `persistence`, `security-auditor`,
   `test-author`, `docs-curator`, `ui-validator`, `user-docs`, `flutter-ui`. Use `security-auditor` on anything touching auth, money
   movement, or user data boundaries — including your own work.
-- Every change merged to main adds a line under CHANGELOG.md's Unreleased.
+- Every change merged to main adds a line under CHANGELOG.md's Unreleased: one short, plain
+  sentence a household member would understand, with no technical detail (`docs/guides/releasing.md`).
 - **Ask when the security answer is unclear.** Guessing at a security control is worse than
   a question.
 

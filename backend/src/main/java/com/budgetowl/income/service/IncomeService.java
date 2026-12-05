@@ -13,6 +13,7 @@ import com.budgetowl.common.InvalidRequestException;
 import com.budgetowl.common.Money;
 import com.budgetowl.common.NotFoundException;
 import com.budgetowl.common.schedule.Recurrence;
+import com.budgetowl.common.schedule.ScheduleKind;
 import com.budgetowl.household.domain.Household;
 import com.budgetowl.household.domain.HouseholdMember;
 import com.budgetowl.household.service.MembershipService;
@@ -165,6 +166,7 @@ public class IncomeService {
 
         Currency currency = household.baseCurrency();
         ParsedTerms parsed = parse(requested.terms(), currency);
+        requireFixedIfOneTime(requested.recurrence(), parsed.kind());
         IncomeSource source =
                 IncomeSource.of(
                         household,
@@ -236,6 +238,13 @@ public class IncomeService {
             source.rename(changes.name());
         }
         if (changes.recurrence() != null) {
+            if (source.recurrence().kind() == ScheduleKind.ONE_TIME
+                    && !changes.recurrence().equals(source.recurrence())
+                    && receipts.countForSource(household.id(), sourceId) > 0) {
+                throw new ConflictException(
+                        ErrorCode.ONE_TIME_ALREADY_SETTLED,
+                        "this one-time income is already received; undo it first");
+            }
             source.rescheduleTo(changes.recurrence());
         }
         switch (changes.accountId()) {
@@ -284,8 +293,14 @@ public class IncomeService {
         }
 
         // The mirror an older client reads: the latest terms' plan paycheck, on today's schedule.
-        IncomeTerms latest =
-                IncomeTerms.latest(terms.findForSources(household.id(), List.of(sourceId)));
+        List<IncomeTerms> allTerms = terms.findForSources(household.id(), List.of(sourceId));
+        IncomeTerms latest = IncomeTerms.latest(allTerms);
+        if (source.recurrence().kind() == ScheduleKind.ONE_TIME) {
+            // The terms in force on its date: an hourly row from before it was fixed is history.
+            requireFixedIfOneTime(
+                    source.recurrence(),
+                    IncomeTerms.inEffectOn(allTerms, source.recurrence().anchorDate()).payKind());
+        }
         source.expect(latest.paycheck(source.recurrence(), currency), currency);
         if (changes.terms() != null) {
             // Only terms rows may have changed: the source's version must still move, or a writer
@@ -772,6 +787,15 @@ public class IncomeService {
     private static void requireOrdered(LocalDate start, LocalDate end, String field) {
         if (start != null && end != null && end.isBefore(start)) {
             throw refuse("an end date cannot be before the start date", field);
+        }
+    }
+
+    /**
+     * A one-time paycheck is one amount: there are no weeks of hours for it to be worked out from.
+     */
+    private static void requireFixedIfOneTime(Recurrence schedule, PayKind kind) {
+        if (schedule.kind() == ScheduleKind.ONE_TIME && kind != PayKind.FIXED) {
+            throw refuse("a one-time paycheck is a fixed amount", "payKind");
         }
     }
 

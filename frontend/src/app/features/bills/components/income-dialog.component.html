@@ -22,19 +22,21 @@
       <app-field-error [control]="form.controls.name" errorId="income-name-error" />
     </div>
 
-    <fieldset class="choices stack-tight">
-      <legend class="field-label">{{ 'bills.income.payKind' | t }}</legend>
-      <div class="cluster">
-        <label class="checkbox">
-          <input type="radio" formControlName="payKind" value="FIXED" />
-          {{ 'bills.income.payKind.FIXED' | t }}
-        </label>
-        <label class="checkbox">
-          <input type="radio" formControlName="payKind" value="HOURLY" />
-          {{ 'bills.income.payKind.HOURLY' | t }}
-        </label>
-      </div>
-    </fieldset>
+    @if (!oneTime()) {
+      <fieldset class="choices stack-tight">
+        <legend class="field-label">{{ 'bills.income.payKind' | t }}</legend>
+        <div class="cluster">
+          <label class="checkbox">
+            <input type="radio" formControlName="payKind" value="FIXED" />
+            {{ 'bills.income.payKind.FIXED' | t }}
+          </label>
+          <label class="checkbox">
+            <input type="radio" formControlName="payKind" value="HOURLY" />
+            {{ 'bills.income.payKind.HOURLY' | t }}
+          </label>
+        </div>
+      </fieldset>
+    }
 
     @if (hourly()) {
       <div class="field">
@@ -154,17 +156,19 @@
       legendKey="bills.income.schedule"
     />
 
-    <div class="field">
-      <label for="income-start">{{ 'bills.income.startDate' | t }}</label>
-      <input
-        id="income-start"
-        class="input"
-        type="date"
-        formControlName="startDate"
-        aria-describedby="income-start-hint"
-      />
-      <p class="field-hint" id="income-start-hint">{{ 'bills.income.startDateHint' | t }}</p>
-    </div>
+    @if (!oneTime()) {
+      <div class="field">
+        <label for="income-start">{{ 'bills.income.startDate' | t }}</label>
+        <input
+          id="income-start"
+          class="input"
+          type="date"
+          formControlName="startDate"
+          aria-describedby="income-start-hint"
+        />
+        <p class="field-hint" id="income-start-hint">{{ 'bills.income.startDateHint' | t }}</p>
+      </div>
+    }
 
     <div class="field">
       <label for="income-account">{{ 'bills.income.account' | t }}</label>

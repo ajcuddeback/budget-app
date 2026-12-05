@@ -542,6 +542,51 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assets_add => 'Add an asset';
 
   @override
+  String get assets_buy_action => 'Add more';
+
+  @override
+  String get assets_buy_date => 'Date bought';
+
+  @override
+  String assets_buy_done_alone(String what) {
+    return 'Added $what. No money moved.';
+  }
+
+  @override
+  String assets_buy_done_from(String what, String amount, String account) {
+    return 'Added $what. $amount paid from $account.';
+  }
+
+  @override
+  String get assets_buy_from => 'From';
+
+  @override
+  String get assets_buy_fromNone => 'No account';
+
+  @override
+  String get assets_buy_noMoney => 'No money will move. This records the purchase only.';
+
+  @override
+  String get assets_buy_paid => 'What you paid (optional)';
+
+  @override
+  String get assets_buy_paidHint => 'Optional. Leave blank if you\'re not sure.';
+
+  @override
+  String get assets_buy_quantity => 'How much to add';
+
+  @override
+  String get assets_buy_submit => 'Add';
+
+  @override
+  String assets_buy_title(String name) {
+    return 'Add more $name';
+  }
+
+  @override
+  String get assets_buy_willTake => 'The amount is taken out of this account\'s balance.';
+
+  @override
   String assets_created(String name) {
     return '$name added.';
   }
@@ -817,6 +862,111 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assets_history_total => 'Total';
 
   @override
+  String get assets_history2_accountUnknown => 'an account';
+
+  @override
+  String assets_history2_bought(String quantity) {
+    return 'Bought $quantity';
+  }
+
+  @override
+  String assets_history2_deleteAlone(String quantity, String date) {
+    return '$quantity bought on $date is removed. No account changes.';
+  }
+
+  @override
+  String assets_history2_deleteFrom(String quantity, String amount, String account) {
+    return '$quantity is removed, and $amount goes back into $account.';
+  }
+
+  @override
+  String get assets_history2_deleteHeading => 'Delete this purchase?';
+
+  @override
+  String get assets_history2_empty => 'Nothing recorded yet.';
+
+  @override
+  String assets_history2_from(String account) {
+    return 'From $account';
+  }
+
+  @override
+  String get assets_history2_heading => 'History';
+
+  @override
+  String assets_history2_into(String account) {
+    return 'Into $account';
+  }
+
+  @override
+  String get assets_history2_link => 'Holding';
+
+  @override
+  String get assets_history2_noAccount => 'No account changed';
+
+  @override
+  String get assets_history2_noPrice => 'No price recorded';
+
+  @override
+  String assets_history2_opening(String date) {
+    return 'Owned before $date';
+  }
+
+  @override
+  String assets_history2_paid(String amount) {
+    return 'Paid $amount';
+  }
+
+  @override
+  String get assets_history2_paidNote => 'This records the price only. No money moves.';
+
+  @override
+  String get assets_history2_paidSaved => 'Saved. What you paid is recorded.';
+
+  @override
+  String get assets_history2_paidTitle => 'What you paid';
+
+  @override
+  String assets_history2_received(String amount) {
+    return 'Received $amount';
+  }
+
+  @override
+  String get assets_history2_setPaid => 'Set what you paid';
+
+  @override
+  String assets_history2_sold(String quantity) {
+    return 'Sold $quantity';
+  }
+
+  @override
+  String get assets_history2_soldNote => 'You\'ve sold all of this. Add more to hold it again.';
+
+  @override
+  String get assets_history2_title => 'Holding';
+
+  @override
+  String assets_history2_undoAlone(String quantity) {
+    return '$quantity is added back. No account changes.';
+  }
+
+  @override
+  String get assets_history2_undoHeading => 'Undo this sale?';
+
+  @override
+  String assets_history2_undoInto(String quantity, String amount, String account) {
+    return '$quantity is added back, and $amount comes out of $account.';
+  }
+
+  @override
+  String get assets_history2_undoSale => 'Undo sale';
+
+  @override
+  String assets_history2_undone(String quantity) {
+    return 'Sale undone. You now hold $quantity.';
+  }
+
+  @override
   String assets_holdingGrams(String quantity, String purity) {
     return '$quantity g, purity $purity';
   }
@@ -855,6 +1005,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assets_metal_SILVER => 'Silver';
 
   @override
+  String assets_metals_hide(String metal) {
+    return 'Hide $metal';
+  }
+
+  @override
+  String get assets_metals_holdingOne => '1 holding';
+
+  @override
+  String assets_metals_holdings(String count) {
+    return '$count holdings';
+  }
+
+  @override
+  String assets_metals_show(String metal) {
+    return 'Show $metal';
+  }
+
+  @override
   String get assets_noPriceYet =>
       'No spot price yet. It appears within a few minutes of live prices being turned on.';
 
@@ -874,12 +1042,144 @@ class AppLocalizationsEn extends AppLocalizations {
       'Assets count towards net worth. They are never part of what\'s left to spend.';
 
   @override
+  String assets_phone_holdingFor(String name) {
+    return 'Holding, $name';
+  }
+
+  @override
+  String get assets_phone_needsAmount => 'An account needs an amount above zero.';
+
+  @override
+  String assets_phone_noMatching(String currency) {
+    return 'No open account is in $currency, so no money can move.';
+  }
+
+  @override
+  String assets_phone_setPriceFor(String quantity, String date) {
+    return 'Set what you paid, $quantity owned before $date';
+  }
+
+  @override
+  String assets_phone_undoEntryFor(String kind, String quantity, String date) {
+    return 'Undo $kind $quantity, $date';
+  }
+
+  @override
+  String assets_phone_undoSaleFor(String name) {
+    return 'Undo sale of $name';
+  }
+
+  @override
+  String get assets_phone_wholeNote =>
+      'The whole asset is sold. It moves to Sold and keeps its history.';
+
+  @override
   String assets_saved(String name) {
     return '$name saved.';
   }
 
   @override
   String get assets_seeNetWorth => 'Net worth';
+
+  @override
+  String get assets_sell_action => 'Sell';
+
+  @override
+  String get assets_sell_amount => 'What you got';
+
+  @override
+  String get assets_sell_date => 'Date sold';
+
+  @override
+  String assets_sell_done_alone(String what, String amount) {
+    return 'Sold $what for $amount. No money moved.';
+  }
+
+  @override
+  String assets_sell_done_into(String what, String amount, String account) {
+    return 'Sold $what for $amount into $account.';
+  }
+
+  @override
+  String get assets_sell_even => 'No gain or loss.';
+
+  @override
+  String assets_sell_gain(String amount) {
+    return 'Gain $amount.';
+  }
+
+  @override
+  String get assets_sell_into => 'Into';
+
+  @override
+  String get assets_sell_intoNone => 'No account';
+
+  @override
+  String get assets_sell_listHeading => 'Sold';
+
+  @override
+  String assets_sell_loss(String amount) {
+    return 'Loss $amount.';
+  }
+
+  @override
+  String get assets_sell_noMoney => 'No money will move. This records the sale only.';
+
+  @override
+  String get assets_sell_quantity => 'How much to sell';
+
+  @override
+  String assets_sell_quantityHint(String held) {
+    return 'Leave blank to sell all $held.';
+  }
+
+  @override
+  String get assets_sell_soldNoDate => 'Sold';
+
+  @override
+  String get assets_sell_soldNote => 'This is sold. Undo the sale to count it again.';
+
+  @override
+  String assets_sell_soldOn(String date, String amount) {
+    return 'Sold $date for $amount';
+  }
+
+  @override
+  String assets_sell_soldOnly(String date) {
+    return 'Sold $date';
+  }
+
+  @override
+  String get assets_sell_submit => 'Sell';
+
+  @override
+  String assets_sell_title(String name) {
+    return 'Sell $name';
+  }
+
+  @override
+  String get assets_sell_undo => 'Undo sale';
+
+  @override
+  String assets_sell_undoAlone(String name) {
+    return '$name is back in your assets. No account changes.';
+  }
+
+  @override
+  String get assets_sell_undoHeading => 'Undo this sale?';
+
+  @override
+  String assets_sell_undoInto(String name, String amount, String account) {
+    return '$name is back in your assets, and $amount comes out of $account.';
+  }
+
+  @override
+  String assets_sell_undone(String name) {
+    return 'Sale undone. $name is back in your assets.';
+  }
+
+  @override
+  String get assets_sell_willAdd => 'The amount is added to this account\'s balance.';
 
   @override
   String assets_spotAgo(String price, String age) {
@@ -890,6 +1190,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String assets_spotOn(String price, String date) {
     return 'Spot $price/oz on $date';
   }
+
+  @override
+  String get assets_tabs_label => 'Kinds of asset';
+
+  @override
+  String get assets_tabs_metals => 'Metals';
+
+  @override
+  String get assets_tabs_other => 'Other';
+
+  @override
+  String get assets_tabs_property => 'Property';
+
+  @override
+  String get assets_tabs_total => 'Total';
+
+  @override
+  String assets_tabs_totalSaid(String kind, String amount) {
+    return '$kind total, $amount';
+  }
+
+  @override
+  String get assets_tabs_vehicles => 'Vehicles';
 
   @override
   String get assets_title => 'Assets';
@@ -910,6 +1233,110 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get assets_valuation_MANUAL => 'A value I type';
+
+  @override
+  String get assets_values_add => 'Add a value';
+
+  @override
+  String get assets_values_added => 'Value added.';
+
+  @override
+  String get assets_values_back => 'Assets';
+
+  @override
+  String assets_values_chartLabel(String name) {
+    return '$name value over time';
+  }
+
+  @override
+  String get assets_values_date => 'Date';
+
+  @override
+  String get assets_values_dateFuture => 'Choose today or an earlier date.';
+
+  @override
+  String get assets_values_delete_confirm => 'Delete';
+
+  @override
+  String get assets_values_delete_heading => 'Delete this value?';
+
+  @override
+  String assets_values_delete_message(String value, String date) {
+    return '$value on $date will be deleted.';
+  }
+
+  @override
+  String assets_values_deleteFor(String value, String date) {
+    return 'Delete value $value, $date';
+  }
+
+  @override
+  String get assets_values_empty => 'No values in this range yet.';
+
+  @override
+  String get assets_values_emptyList => 'No values yet.';
+
+  @override
+  String get assets_values_heading => 'Value over time';
+
+  @override
+  String get assets_values_lastHint =>
+      'An asset keeps at least one value. Delete the asset to remove them all.';
+
+  @override
+  String get assets_values_link => 'Value history';
+
+  @override
+  String assets_values_linkFor(String name) {
+    return 'Value history, $name';
+  }
+
+  @override
+  String get assets_values_list => 'Values';
+
+  @override
+  String assets_values_notDrawn(String name, String currency) {
+    return '$name is in $currency, so it has no line here.';
+  }
+
+  @override
+  String get assets_values_notFound => 'That asset isn\'t here, or it has no value history.';
+
+  @override
+  String get assets_values_now => 'Value now';
+
+  @override
+  String get assets_values_onePoint => 'One value so far. Add earlier values to draw a line.';
+
+  @override
+  String get assets_values_removed => 'Value deleted.';
+
+  @override
+  String assets_values_said(String name, String from, String fromDate, String to, String toDate) {
+    return '$name: $from on $fromDate to $to on $toDate';
+  }
+
+  @override
+  String get assets_values_save => 'Add value';
+
+  @override
+  String get assets_values_source_MANUAL => 'Entered by you';
+
+  @override
+  String get assets_values_source_other => 'From a price source';
+
+  @override
+  String get assets_values_steps =>
+      'A value holds until the next one, so each line moves in steps.';
+
+  @override
+  String get assets_values_title => 'Value history';
+
+  @override
+  String get assets_values_total => 'Total';
+
+  @override
+  String get assets_values_value => 'Value';
 
   @override
   String get bills_actualAmount => 'Amount paid';
@@ -1306,6 +1733,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_income_noAccount => 'No account';
 
   @override
+  String get bills_income_oneTimeFixed =>
+      'One-time income is a fixed amount. Hourly pay is not offered.';
+
+  @override
   String get bills_income_payKind => 'How it is paid';
 
   @override
@@ -1409,6 +1840,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_kind_MONTHLY => 'Every month';
 
   @override
+  String get bills_kind_ONE_TIME => 'One time';
+
+  @override
   String get bills_kind_WEEKLY => 'Every week';
 
   @override
@@ -1465,6 +1899,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bills_notCounted => 'not counted this month';
+
+  @override
+  String get bills_oneTime_date => 'Date';
+
+  @override
+  String get bills_oneTime_dateHint =>
+      'The day it is due or arrives. It counts in that month only.';
 
   @override
   String get bills_otherAmount => 'Paid a different amount…';
@@ -1648,6 +2089,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String bills_said_MONTHLY(String day) {
     return 'Every month on day $day';
+  }
+
+  @override
+  String bills_said_ONE_TIME(String date) {
+    return 'Once, on $date';
   }
 
   @override
@@ -5303,12 +5749,34 @@ class AppLocalizationsEn extends AppLocalizations {
       'This account has transactions, so it can\'t be deleted. Archive it instead.';
 
   @override
+  String get error_asset_already_sold => 'This is already sold. Undo the sale first.';
+
+  @override
   String get error_asset_debt_taken =>
       'That debt already secures another asset. A debt can secure one asset.';
 
   @override
   String get error_asset_limit_reached =>
       'This household has as many assets, or this asset as many values, as one household can hold. Delete one first.';
+
+  @override
+  String get error_asset_not_sold => 'This isn\'t sold, so there\'s no sale to undo.';
+
+  @override
+  String get error_asset_purchase_settled =>
+      'The payment is matched to your bank, so it can\'t be undone here.';
+
+  @override
+  String get error_asset_sale_settled =>
+      'The deposit is matched to your bank, so it can\'t be undone here.';
+
+  @override
+  String get error_asset_value_entries_not_for_metals =>
+      'Metals have no typed values. Open the holding to sell it or add more.';
+
+  @override
+  String get error_asset_value_last =>
+      'An asset keeps at least one value, so this one can\'t be deleted.';
 
   @override
   String get error_authentication_failed => 'The email address or password is not right.';
@@ -5323,6 +5791,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get error_bill_payment_linked =>
       'Linked to a transaction that isn\'t only this bill\'s. Mark the bill due, then record again.';
+
+  @override
+  String get error_bill_payment_transaction_linked =>
+      'This payment is matched to your bank, so it can\'t be undone here.';
 
   @override
   String get error_card_has_debt =>
@@ -5392,6 +5864,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get error_debt_payment_transaction_linked =>
       'This payment\'s transaction is matched to your bank, so it can\'t change here.';
+
+  @override
+  String get error_envelope_entry_transaction_linked =>
+      'This entry is matched to your bank, so it can\'t be removed here.';
 
   @override
   String get error_envelope_limit_reached =>
@@ -5592,6 +6068,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get error_not_instance_admin => 'Only the instance administrator can do that.';
+
+  @override
+  String get error_one_time_already_settled =>
+      'This one-time item is already received or paid. Undo that first.';
 
   @override
   String get error_own_role_unchangeable => 'Nobody can change their own role. Ask another owner.';

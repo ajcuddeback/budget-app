@@ -7,7 +7,14 @@ import { MessageKey } from '../../../core/i18n/messages';
  * date and money arriving on one are the same arithmetic. The server shares them too
  * (`common/schedule/web/ScheduleResponse`).
  */
-export const SCHEDULE_KINDS = ['MONTHLY', 'YEARLY', 'WEEKLY', 'FORTNIGHTLY', 'IRREGULAR'] as const;
+export const SCHEDULE_KINDS = [
+  'MONTHLY',
+  'YEARLY',
+  'WEEKLY',
+  'FORTNIGHTLY',
+  'IRREGULAR',
+  'ONE_TIME',
+] as const;
 
 export type ScheduleKind = (typeof SCHEDULE_KINDS)[number];
 
@@ -35,6 +42,7 @@ const KIND_KEY: Readonly<Record<ScheduleKind, MessageKey>> = {
   WEEKLY: 'bills.kind.WEEKLY',
   FORTNIGHTLY: 'bills.kind.FORTNIGHTLY',
   IRREGULAR: 'bills.kind.IRREGULAR',
+  ONE_TIME: 'bills.kind.ONE_TIME',
 };
 
 const SAID_KEY: Readonly<Record<ScheduleKind, MessageKey>> = {
@@ -43,6 +51,7 @@ const SAID_KEY: Readonly<Record<ScheduleKind, MessageKey>> = {
   WEEKLY: 'bills.said.WEEKLY',
   FORTNIGHTLY: 'bills.said.FORTNIGHTLY',
   IRREGULAR: 'bills.said.IRREGULAR',
+  ONE_TIME: 'bills.said.ONE_TIME',
 };
 
 export function isScheduleKind(value: string): value is ScheduleKind {
@@ -100,6 +109,8 @@ export const SCHEDULE_PARAMETERS: Readonly<Record<ScheduleKind, readonly Schedul
   WEEKLY: ['dayOfWeek'],
   FORTNIGHTLY: ['dayOfWeek', 'anchorDate'],
   IRREGULAR: [],
+  // The date is the item's own: one anchorDate, and no repeating parameter.
+  ONE_TIME: ['anchorDate'],
 };
 
 export type ScheduleParameter = 'dayOfMonth' | 'month' | 'dayOfWeek' | 'anchorDate';
@@ -114,7 +125,7 @@ export interface Schedule {
   dayOfMonth: number | null;
   month: number | null;
   dayOfWeek: DayOfWeek | null;
-  /** `YYYY-MM-DD`. The date a fortnightly schedule is counted from. */
+  /** `YYYY-MM-DD`. The date a fortnightly schedule counts from, or a one-time item's own date. */
   anchorDate: string | null;
 }
 

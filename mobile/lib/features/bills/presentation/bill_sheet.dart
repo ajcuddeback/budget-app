@@ -489,8 +489,9 @@ class _BillSheetState extends ConsumerState<BillSheet> {
           firstPayment: true,
           onChanged: (next) => setState(() => _schedule = next),
         ),
-        // A fortnightly bill starts on its first payment, so it has no separate "Starts on".
-        if (_schedule.kind != ScheduleKind.fortnightly) ...[fieldGap, _startField(context)],
+        // A fortnightly bill starts on its first payment, and a one-time bill on its one date, so
+        // neither has a separate "Starts on".
+        if (_current(withDebt: false).startsOnItsOwn) ...[fieldGap, _startField(context)],
         fieldGap,
         _paidFromField(context),
         fieldGap,

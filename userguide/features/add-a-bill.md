@@ -35,7 +35,7 @@ transaction. It tells Budget Owl what you expect to go out, so the page can say 
    ![When it is due set to Every month, with Day of the month set to 5 and a note about shorter months.](../images/add-a-bill--monthly.png)
 
    The boxes underneath change to match what you picked — a monthly bill asks for a day of the
-   month, a weekly one asks for a day of the week. [The five kinds](#the-five-kinds-of-schedule)
+   month, a weekly one asks for a day of the week. [The six kinds](#the-six-kinds-of-schedule)
    are below.
 
 6. If the bill hasn't started yet, pick the date it **Starts on**.
@@ -73,7 +73,7 @@ transaction. It tells Budget Owl what you expect to go out, so the page can say 
    The window closes and your bill appears in **Your bills**, with a row for each date it falls on
    this month.
 
-## The five kinds of schedule
+## The six kinds of schedule
 
 **Every month** — pick the **Day of the month**. The 29th, 30th and 31st fall on the last day of a
 shorter month, so a bill due on the 31st is due on the 28th in February.
@@ -91,6 +91,10 @@ each one off separately.
 The **Day of the week** fills in from it. The bill is due on that date and every other week after
 it, and never before it: childcare that starts on Thursday 24 December isn't due in November.
 For a bill you already pay, pick the next date it's due.
+
+**One time** — one **Date**, for a bill that happens once, like car registration. It counts in that
+month and no other, and it's tagged **One time**. See
+[Add a one-time income or bill](add-a-one-time-income-or-bill.md).
 
 **Irregular** — no set date at all.
 
@@ -190,6 +194,7 @@ Your role is **Viewer**. Ask an owner or a member of your household to add it.
 
 ## Related
 
+- [Add a one-time income or bill](add-a-one-time-income-or-bill.md)
 - [Mark a bill paid](mark-a-bill-paid.md)
 - [Change a bill or debt from a date](change-a-bill-or-debt-from-a-date.md)
 - [See what's left this month](see-whats-left-this-month.md)

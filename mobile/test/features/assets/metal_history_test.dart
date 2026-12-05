@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../support/fixture_server.dart';
 import '../../support/harness.dart';
+import '../../support/metal_fold_steps.dart';
 import '../../support/metal_history_shape.dart';
 
 /// Metals over time (#80): the models at the boundary, and the card on the Assets screen through the
@@ -212,7 +213,7 @@ void main() {
       expect(find.text('One point a day · Values in USD'), findsOneWidget);
       expect(find.text('Live prices are off, so this uses the daily prices stored.'), findsNothing);
       // Gold + silver now: 5511.58 + 812.40.
-      await revealIn(tester, find.text('Total'));
+      await revealIn(tester, find.text('Total').last);
       expect(find.text(r'$6,323.98'), findsOneWidget);
       for (final heading in ['Metal', 'Now', 'Over this range']) {
         expect(find.text(heading, skipOffstage: false), findsOneWidget, reason: heading);
@@ -255,7 +256,8 @@ void main() {
       await open(tester, history: metalHistoryShape(silver: false));
 
       await revealIn(tester, find.text('Now'));
-      expect(find.text('Total', skipOffstage: false), findsNothing);
+      // Only the tab's own Total, no table row for it.
+      expect(find.text('Total', skipOffstage: false), findsOneWidget);
       expect(find.byType(MonthsLineChart, skipOffstage: false), findsOneWidget);
     });
 
@@ -290,7 +292,7 @@ void main() {
     testWidgets('has no card, and no error, on a server a release behind', (tester) async {
       final server = await open(tester);
 
-      expect(find.text('Gold sovereigns', skipOffstage: false), findsOneWidget);
+      expect(metalRow('GOLD'), findsOneWidget);
       expect(find.text('Metals over time', skipOffstage: false), findsNothing);
       expect(find.byType(ChoiceChip, skipOffstage: false), findsNothing);
       expect(find.text('Try again', skipOffstage: false), findsNothing);
@@ -319,13 +321,13 @@ void main() {
       await revealIn(tester, find.text('Try again'));
       expect(find.text('Try again'), findsOneWidget);
       // The rest of the screen is untouched by it.
-      expect(find.text('Gold sovereigns', skipOffstage: false), findsOneWidget);
+      expect(metalRow('GOLD'), findsOneWidget);
 
       server.metalHistory = metalHistoryShape();
       await tapVisible(tester, find.text('Try again'));
       expect(find.text('Try again'), findsNothing);
-      await revealIn(tester, find.text('Total'));
-      expect(find.text('Total'), findsOneWidget);
+      await revealIn(tester, find.text('Total').last);
+      expect(find.text('Total', skipOffstage: false), findsNWidgets(2));
     });
 
     testWidgets('is the same for a VIEWER, who only reads', (tester) async {

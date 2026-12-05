@@ -1,3 +1,4 @@
+import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/json/json.dart';
 import 'package:budget_owl/shared/figures.dart';
 
@@ -13,6 +14,18 @@ String? _decimalOrNull(JsonMap json, String key) {
   final value = json.stringOrNull(key);
   if (value != null && !RegExp(r'^[0-9]{1,15}(\.[0-9]{1,6})?$').hasMatch(value)) {
     throw UnexpectedJson('$key is not a decimal');
+  }
+  return value;
+}
+
+/// A `YYYY-MM-DD` day, or null; anything else is refused at the boundary.
+String? _dayOrNull(JsonMap json, String key) {
+  final value = json.stringOrNull(key);
+  if (value == null) return null;
+  try {
+    CalendarDate.parse(value);
+  } on FormatException {
+    throw UnexpectedJson('$key is not a day');
   }
   return value;
 }
@@ -66,6 +79,11 @@ final class Asset {
     this.equity,
     this.equityReason,
     this.note,
+    this.sold = false,
+    this.soldOn,
+    this.soldAmount,
+    this.soldTransactionId,
+    this.soldAccountId,
   });
 
   factory Asset.fromJson(JsonMap json) {
@@ -92,6 +110,12 @@ final class Asset {
       equityReason: json.stringOrNull('equityReason'),
       note: json.stringOrNull('note'),
       version: json.integer('version'),
+      // A server a release behind sends none of these: nothing is sold (#103).
+      sold: json.booleanOr('sold', fallback: false),
+      soldOn: _dayOrNull(json, 'soldOn'),
+      soldAmount: json.amountOrNull('soldAmount'),
+      soldTransactionId: json.stringOrNull('soldTransactionId'),
+      soldAccountId: json.stringOrNull('soldAccountId'),
     );
   }
 
@@ -117,6 +141,20 @@ final class Asset {
   final String? equityReason;
   final String? note;
   final int version;
+
+  /// A sale is on record, or a metal holding has nothing left (#103). It is out of the active list
+  /// and worth nothing from [soldOn].
+  final bool sold;
+
+  /// The day of the sale, `YYYY-MM-DD`; null for a holding sold down to nothing before sales existed.
+  final String? soldOn;
+
+  /// What a whole sale of a non-metal asset was for. A metal's amount is on its entry.
+  final String? soldAmount;
+
+  /// The money-in transaction the sale recorded, and the account it is in: null when no money moved.
+  final String? soldTransactionId;
+  final String? soldAccountId;
 
   bool get isLive => valuation == 'LIVE_PRICE';
 }
@@ -223,6 +261,8 @@ final class AssetForm {
     this.purity = '',
     this.debtId,
     this.note = '',
+    this.paid = '',
+    this.paidFromAccountId,
   });
 
   final String name;
@@ -237,6 +277,13 @@ final class AssetForm {
   final String purity;
   final String? debtId;
   final String note;
+
+  /// What was paid for a new metal holding (#103), typed; empty says nothing. Offered only by a
+  /// server that has it.
+  final String paid;
+
+  /// The account the payment left; sent only with [paid].
+  final String? paidFromAccountId;
 
   bool get isMetal => kind == 'PRECIOUS_METAL';
   bool get isManual => !isMetal || valuation == 'MANUAL';
@@ -258,6 +305,10 @@ Map<String, Object?> createAssetBody(AssetForm form) => {
     'quantity': form.quantity.trim(),
     'unit': form.unit,
     'purity': form.purity.trim(),
+    if (_trimmed(form.paid) != null) ...{
+      'paid': _trimmed(form.paid),
+      if (form.paidFromAccountId != null) 'paidFromAccountId': form.paidFromAccountId,
+    },
   },
   if (form.debtId != null) 'debtId': form.debtId,
   if (_trimmed(form.note) != null) 'note': _trimmed(form.note),

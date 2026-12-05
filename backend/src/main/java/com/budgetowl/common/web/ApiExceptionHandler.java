@@ -196,10 +196,14 @@ public class ApiExceptionHandler {
      * which is after the service method has returned and its try/catch has gone — the same reason
      * the last-owner rule is handled here. The loser is told; nothing is overwritten.
      */
-    @ExceptionHandler(org.springframework.dao.OptimisticLockingFailureException.class)
+    @ExceptionHandler({
+        org.springframework.dao.OptimisticLockingFailureException.class,
+        // The JPA form, which a delete of a row another request has just deleted raises at flush
+        // (row count 0): the same loser, the same answer, not a 500 (#103).
+        jakarta.persistence.OptimisticLockException.class
+    })
     ResponseEntity<Map<String, Object>> handleStaleVersion(
-            org.springframework.dao.OptimisticLockingFailureException exception,
-            HttpServletRequest request) {
+            RuntimeException exception, HttpServletRequest request) {
         String correlationId = ApiProblem.newCorrelationId();
         log(ErrorCode.STALE_VERSION, correlationId, null);
         return problem(

@@ -109,6 +109,9 @@ For the whole page on one screen, here is a scenario with every kind of change:
 
    ![The Add a bill window for a scenario, with Streaming, 15.99 and the 3rd of the month filled in.](../images/try-changes-in-the-planner--add-bill.png)
 
+   To try a bonus or a one-off bill, choose **One time** in **How often** and pick the **Date**. It
+   counts in that month only. See [Add a one-time income or bill](add-a-one-time-income-or-bill.md#try-one-in-the-planner).
+
 3. Select **Save**.
 
    The window closes. The bill joins the **Bills** list marked **Added**, and a line like
@@ -185,5 +188,6 @@ The figures you were looking at stay on screen. Wait the time it says, then sele
 ## Related
 
 - [See what's left this month](see-whats-left-this-month.md)
+- [Add a one-time income or bill](add-a-one-time-income-or-bill.md)
 - [Add a bill](add-a-bill.md)
 - [Choose how to clear your debts](choose-how-to-clear-your-debts.md)

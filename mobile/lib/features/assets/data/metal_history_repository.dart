@@ -75,8 +75,18 @@ final class MetalEntriesWriter {
     return quantity;
   }
 
+  /// Removes the entry and, on a server with #103, only what it recorded: a sale's deposit or a
+  /// purchase's payment, refused while the bank has matched it.
   Future<void> remove(String assetId, String entryId) =>
       _send('DELETE', '${_entries(assetId)}/${Uri.encodeComponent(entryId)}', null);
+
+  /// Says what was paid for the opening entry, after the fact (#103). **No money moves**: the
+  /// server writes no transaction for it.
+  Future<void> setOpeningPrice(String assetId, String entryId, String amount) => _send(
+    'PATCH',
+    '${_entries(assetId)}/${Uri.encodeComponent(entryId)}',
+    {'amount': amount.trim()},
+  );
 }
 
 final metalEntriesWriterProvider = Provider<MetalEntriesWriter>(MetalEntriesWriter.new);

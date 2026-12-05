@@ -552,6 +552,113 @@ every new part is simply absent.
   `terms_screens_test.dart`, `goldens/terms_golden_test.dart`; the terms routes are hand-written in
   `test/support/terms_shape.dart` until the fixture generator records them.
 
+### One-time income and bills (#104)
+
+A bonus, a tax refund, a gift, a car registration or a vet visit happens once. Income and bills
+only took repeating schedules (and _Irregular_, which projects nothing), so these had nowhere to
+go. A new schedule value, **`ONE_TIME`**, is for them.
+
+**The schedule.** `schedule.kind` is `ONE_TIME` and the date is `schedule.anchorDate`. No other
+schedule field is sent (`dayOfMonth`, `month` and `dayOfWeek` are refused, as for every kind). The
+date is a plain calendar date in 1900-9999. It reuses `anchor_date` rather than adding a column, so
+no row of an earlier release changes (`V58` only widens the two CHECK constraints by one case).
+
+- **Income** takes the amount it takes today: a fixed amount per paycheck. **Hourly pay is refused**
+  for a one-time source (`400 validation-failed`, field `payKind`): "weeks of hours" means nothing
+  for one payment. An expected amount is just the fixed amount, as for any manual estimate.
+- **A bill** takes its expected amount, category, _Paid from_, and _amount varies_ with tolerance,
+  as any bill does.
+- **A start date is not offered** and is ignored if sent: the date is the item's own start, so the
+  entity stores none and a start date never hides it. A one-time item may still be retired like any
+  other (an end date before its date drops it).
+
+**Projection.** `Recurrence.datesIn(month)` returns the one date in its own month and an empty list
+in every other. Everything downstream already reads that, so the item then behaves like a paycheck
+or occurrence on a date:
+
+- It counts in its month's income (or bills total) and in **What's left** for that month, and in no
+  other month. Past and future months read as they would without it.
+- The weekly check-in sees it in whichever week the date falls, like any paycheck or bill, and the
+  step asks about it once, in that week.
+- In the month's list (`GET /api/income?period=`, `GET /api/bills?period=`) it appears **only in its
+  own month**. In every other month, and so after its month, it is left out of the list. Reading
+  one by id (`GET /api/income/{id}?period=`) still works for any month.
+
+**Mark received and Mark paid.** Unchanged from #87 and the bills _Paid from_ flow, because the date
+is projected like any other: `PUT /api/income/{id}/paychecks/{date}` with `recordDeposit` and
+`PUT /api/bills/{id}/occurrences/{date}` with the paid-from account. Rule 13 holds: the account
+balance moves, the item owns the transaction it recorded, and Undo removes only that, refusing a
+transaction that is reconciled, matched to a bank line or half of a transfer
+(`SettledTransactionGuard`): income answers `409 income-deposit-linked`, a bill
+`409 bill-payment-transaction-linked` (also when changing *Paid from* would replace such a
+transaction). The balance is left as it was. A date other than the item's own is `404`.
+
+**A settled one-time item cannot move.** Changing the schedule of a one-time item that already has a
+receipt or an occurrence is `409 one-time-already-settled`: undo it first, or the old record would
+be stranded and the new date could be marked again. The hourly-pay rule looks only at the terms in
+force on the item's date, so a source that was hourly and is now fixed may become one-time.
+
+**After its month.** It stays as history: its paycheck or occurrence (received, paid or still
+unmarked) reads at its month, read-only in the sense that nothing outside that month lists it or
+counts it. It is **not retired** and nothing nags: no other month lists it, so there is no overdue
+carry-over into a later month's list or check-in. An unmarked one-time bill is still `overdue` when
+its own month is read after its date, as any bill is.
+
+**Planner (#54).** A scenario change `ADD` on a bill or an income source already carries a full
+`schedule`, so a scenario can add a one-time bonus or bill to a month with no new change type.
+The overlay projects it through the same `Recurrence`, and applying it writes a real `ONE_TIME`
+item. A scenario that moves a real item to `ONE_TIME` via `EDIT` works the same way.
+
+**Compatibility with the phone and web of the release before (checked, #104).** The 0.6.0 phone
+parses the schedule with `ScheduleKind.parse` in `mobile/lib/features/bills/domain/bill.dart`: an
+unrecognised value maps to `unknown` and never throws, the item is not dropped, the list parses,
+and it renders with a neutral kind word and its date and amount from `occurrences` / `paychecks`.
+The web (`isScheduleKind`, `scheduleKindKey`) does the same with `bills.kind.unknown`.
+
+So **no filtering of the old client is needed**, and none is done. What an old phone cannot do is
+edit a one-time item's schedule (the kind picker has no value for it, and `UNKNOWN` is refused by
+the server with a `400`); it can still list it, Mark paid, Mark received and Undo, which touch no
+schedule. A phone built from this change shows and edits it fully. Upgrade the server first.
+
+**Upgrade.** `V58` drops and re-adds `ck_bills_schedule`, `ck_bills_schedule_parameters`,
+`ck_income_sources_schedule` and `ck_income_sources_schedule_parameters`, each widened by the
+`ONE_TIME` case; the five existing cases are copied unchanged, so every existing row satisfies them.
+No row is updated and no column added. `IncomeOneTimeUpgradeIT` runs it against the demo household
+(a monthly salary, a fortnightly job, yearly and irregular bills, a received paycheck). An existing
+install sees nothing different until somebody adds a one-time item.
+### As built (phone, #104)
+
+**One time** is a schedule choice on the phone's bill and income sheets and in the Planner's Add a
+bill and Add income. Built in `mobile/lib/features/bills/` and `planner/presentation/change_sheet.dart`.
+
+- **Parsing.** `ScheduleKind.oneTime` is read from `ONE_TIME` and sent as `ONE_TIME`; `unknown`
+  stays the fallback for any other value. Its only parameter is `anchorDate`, so `scheduleBody`
+  sends `{kind, anchorDate}` and never a day, month or weekday.
+- **The sheets.** Choosing One time shows a **Date** picker alone (hint: *The day it is due or arrives. It counts in that month only.*) and hides **Starts on**: no start date is sent for a one-time item. On the
+  income sheet Hourly is hidden, pay is forced to *A fixed amount* (with a line saying why), and a
+  source that was hourly is switched to fixed the moment One time is chosen. The Planner's sheet is
+  the same `ScheduleFields`, and drops its start-date field the same way.
+- **Words.** The Budget page marks a one-time bill or income source with a **One time** tag under
+  its name and says *Once, on Aug 14, 2026* (`scheduleSaid`, one translated sentence). Goldens:
+  `bills-one-time`, `bills-one-time-bill`, `bill-add-one-time`, `income-add-one-time`.
+- **The weekly check-in tags it.** The check-in's lines carry no schedule, so the phone reads the
+  month lists (`billsProvider`, `incomeProvider`, the Budget page's own cached reads) for each month
+  a line falls in, and tags the income line, overdue item and step-3 row of a one-time id with
+  **One time**. A list that has not loaded or failed adds no tag. At most two months, so at most
+  four reads, none when the Budget page has already loaded them.
+- **Refusals.** `bill-payment-transaction-linked`, `envelope-entry-transaction-linked` and
+  `one-time-already-settled` resolve through `errorText` (`error.<code>`) wherever an `AppError` is
+  shown, so each reads as its sentence on the bill's Undo, the envelope entry's removal and the
+  sheet's Save.
+- **An older server (compatibility).** There is no capability flag on `/api/meta` and the server's
+  version is shown to administrators only. The signal every member can read is
+  `GET /api/release-notes`: `oneTimeOfferedProvider` offers One time only when a release newer than
+  `lastReleaseWithoutOneTime` (`0.6.0`) is in it (`serverHasOneTime`). Unread, unreachable with
+  nothing cached, or a 404 all mean *not offered*. An item already one-time still shows the kind so
+  it can be opened. Two consequences: a server running an unreleased build of `main` offers it only
+  once the next release is cut, and the release notes must keep listing released versions.
+  The server upgrades first.
+
 ## Data model
 
 `bills`, `bill_occurrences` and `income_sources` (`V14__bills_and_income.sql`).
@@ -836,3 +943,22 @@ older server every new field is simply absent and the request is as it was.
   predate `recordDeposit`, so those tests answer the PUT by hand (`intercept`) and the check-in's
   source read through `FixtureServer.incomeSource`; regenerate with `DemoFixtureIT` when the
   fixtures are next refreshed.
+
+### As built (web, #104)
+
+- **Forms.** `ONE_TIME` is the sixth choice of _How often_ on the bill, income and Planner forms
+  (`SCHEDULE_KINDS`, `SCHEDULE_PARAMETERS`: its one parameter is `anchorDate`). Choosing it shows a
+  single required **Date** field (`bills.oneTime.date`, with a hint) and clears the other schedule
+  fields. On income it also hides the Hourly choice and forces `payKind` to `FIXED`, and "Starts on"
+  is hidden on income, bills and the Planner (never sent: `startsOnItsOwn`, `buildPayload`).
+- **Description.** `scheduleSaid` reads `bills.said.ONE_TIME`: "Once, on 14 Mar 2026". The Budget
+  page's income and bill rows show it and a small **One time** tag (`bills.kind.ONE_TIME`).
+- **Weekly check-in.** The week's lines carry no schedule, so the page reads the month lists for
+  the months in the week and tags one-time lines, best effort: a failed read leaves the tag out.
+- **Errors.** `bill-payment-transaction-linked`, `envelope-entry-transaction-linked` and
+  `one-time-already-settled` are worded by `errorMessage` and shown wherever an error alert is: the
+  Budget page's row alert (undo a payment), the Envelopes page's row alert (remove an entry) and the
+  bill and income dialogs (a schedule edit of a settled item).
+- **Tests.** `bills/components/one-time.spec.ts` (form switching, date required, hourly hidden,
+  request, sentence, planner payload, the three messages); UI check `tools/ui/specs/app/one-time.spec.ts`
+  with the mock's `oneTime` option, both viewports and themes.

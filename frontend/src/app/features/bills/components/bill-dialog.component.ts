@@ -195,8 +195,10 @@ export class BillDialogComponent {
   protected readonly varies = this.variesNow.asReadonly();
 
   private readonly kindNow = signal<ScheduleKind>('MONTHLY');
-  /** A fortnightly bill starts on its first payment, so it has no separate "Starts on". */
-  protected readonly showsStartDate = computed(() => this.kindNow() !== 'FORTNIGHTLY');
+  /** A fortnightly bill starts on its first payment, and a one-time one on its date. */
+  protected readonly showsStartDate = computed(
+    () => this.kindNow() !== 'FORTNIGHTLY' && this.kindNow() !== 'ONE_TIME',
+  );
 
   constructor() {
     // The kind is the one control that decides which other controls exist. Subscribed before the

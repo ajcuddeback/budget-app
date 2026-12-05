@@ -451,12 +451,44 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> implements CheckI
       ..watch(goalsProvider);
     final snapshot = ref.watch(checkInProvider(_requested));
     final week = snapshot.data;
+    _oneTime = week == null ? const {} : _oneTimeIds(week);
     return Screen(
       title: week == null ? l.title_checkIn : l.checkIn_title('${week.number}'),
       onRefresh: _reread,
       body: SnapshotView<Week>(snapshot: snapshot, onRetry: _reread, builder: _body),
     );
   }
+
+  /// The ids of one-time bills and income sources among the week's lines (#104). The week's lines
+  /// carry no schedule, so it is read from the Budget page's own cached month lists, for each month
+  /// a line falls in (one, or two across a month end). A list that has not loaded, or failed, adds
+  /// nothing: the tag is left out, never guessed.
+  Set<String> _oneTimeIds(Week week) {
+    final months = <YearMonth>{YearMonth.of(week.weekStart)};
+    for (final step in week.steps) {
+      for (final line in step.income ?? const <IncomeLine>[]) {
+        months.add(YearMonth.of(line.expectedDate));
+      }
+      for (final line in step.bills ?? const <OccurrenceLine>[]) {
+        months.add(YearMonth.of(line.dueDate));
+      }
+      for (final item in step.items) {
+        if (item.dueDate != null) months.add(YearMonth.of(item.dueDate!));
+      }
+    }
+    return {
+      for (final month in months) ...[
+        for (final bill
+            in ref.watch(billsProvider(BillsQuery(month))).data?.content ?? const <Bill>[])
+          if (bill.schedule.kind == ScheduleKind.oneTime) bill.id,
+        for (final source
+            in ref.watch(incomeProvider(month)).data?.content ?? const <IncomeSource>[])
+          if (source.schedule.kind == ScheduleKind.oneTime) source.id,
+      ],
+    };
+  }
+
+  Set<String> _oneTime = const {};
 
   Widget _body(BuildContext context, Week week, Widget? stale) {
     final l = context.l10n;
@@ -539,6 +571,7 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> implements CheckI
               number: screen + 1,
               soFar: soFar,
               billChoices: week.stepNamed(StepName.bills)?.billChoices ?? const [],
+              oneTime: _oneTime,
               actions: this,
             ),
             _footer(context, words, steps, screen),

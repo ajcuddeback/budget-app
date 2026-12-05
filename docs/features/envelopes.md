@@ -149,7 +149,7 @@ Endpoints are household-scoped and follow `../guides/api-style.md`:
 | `GET` | `/api/envelopes/{id}/entries` | The log |
 | `POST` | `/api/envelopes/{id}/entries` | Log spend — **either** an `amount` (optionally `paidFromAccountId`) **or** a `transactionId` |
 | `PATCH` | `/api/envelopes/{id}/entries/{entryId}` | Correct |
-| `DELETE` | `/api/envelopes/{id}/entries/{entryId}` | Remove |
+| `DELETE` | `/api/envelopes/{id}/entries/{entryId}` | Remove. A transaction it recorded goes with it, unless that is reconciled, matched to a bank line or half of a transfer: then `409 envelope-entry-transaction-linked` and nothing changes (#92) |
 
 **The totals exclude archived envelopes**, even when the caller asked for them so it could show
 them separately. A retired envelope is not part of the month's plan; counting it would overstate

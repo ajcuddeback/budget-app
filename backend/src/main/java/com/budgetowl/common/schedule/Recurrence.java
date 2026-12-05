@@ -71,16 +71,25 @@ public record Recurrence(
         return new Recurrence(ScheduleKind.IRREGULAR, null, null, null, null);
     }
 
+    /** Exactly one date, in {@code date}'s month and no other. */
+    public static Recurrence oneTime(LocalDate date) {
+        return new Recurrence(
+                ScheduleKind.ONE_TIME, null, null, null, Objects.requireNonNull(date, "date"));
+    }
+
     /**
      * The dates this falls on in {@code period}, in order.
      *
-     * <p>Empty for {@link ScheduleKind#IRREGULAR}, and empty for a {@code YEARLY} recurrence in any
-     * month but its own. Never null, and never depends on today.
+     * <p>Empty for {@link ScheduleKind#IRREGULAR}, for a {@code ONE_TIME} one outside its month,
+     * and for a {@code YEARLY} recurrence in any month but its own. Never null, and never depends
+     * on today.
      */
     public List<LocalDate> datesIn(YearMonth period) {
         Objects.requireNonNull(period, "period");
         return switch (kind) {
             case IRREGULAR -> List.of();
+            case ONE_TIME ->
+                    YearMonth.from(anchorDate).equals(period) ? List.of(anchorDate) : List.of();
             // Clamped, so a bill due on the 31st falls on the 30th of April and the 28th of
             // February — and on the 29th in a leap year, because `lengthOfMonth` knows.
             case MONTHLY -> List.of(period.atDay(Math.min(dayOfMonth, period.lengthOfMonth())));

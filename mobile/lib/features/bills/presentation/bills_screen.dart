@@ -211,7 +211,10 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
     final categories = ref.watch(categoriesProvider).data ?? const <Category>[];
     final accounts = ref.watch(accountsProvider).data ?? const <Account>[];
     // Read now, so one-tap Mark paid finds the remembered account already loaded.
-    ref.watch(lastAccountProvider);
+    ref
+      ..watch(lastAccountProvider)
+      // Read now, so a sheet that offers One time already knows whether the server has it (#104).
+      ..watch(oneTimeOfferedProvider);
     final month = combineSnapshots<_Month>([
       bills,
       income,
@@ -675,6 +678,7 @@ class _IncomeCard extends StatelessWidget {
           for (final source in active) ...[
             _Row(
               title: source.name,
+              tag: source.schedule.kind == ScheduleKind.oneTime ? l.bills_kind_ONE_TIME : null,
               busy: busy == source.id,
               lines: [
                 scheduleSaid(l, source.schedule, locale),
@@ -707,6 +711,7 @@ class _IncomeCard extends StatelessWidget {
           for (final source in retired) ...[
             _Row(
               title: source.name,
+              tag: source.schedule.kind == ScheduleKind.oneTime ? l.bills_kind_ONE_TIME : null,
               muted: true,
               busy: busy == source.id,
               lines: [
@@ -969,6 +974,7 @@ class _BillsCard extends StatelessWidget {
           for (final bill in retired)
             _Row(
               title: bill.name,
+              tag: bill.schedule.kind == ScheduleKind.oneTime ? l.bills_kind_ONE_TIME : null,
               muted: true,
               busy: busy == bill.id,
               lines: [scheduleSaid(l, bill.schedule, locale)],
@@ -1099,6 +1105,7 @@ class _BillBlock extends StatelessWidget {
         children: [
           _Row(
             title: bill.name,
+            tag: bill.schedule.kind == ScheduleKind.oneTime ? l.bills_kind_ONE_TIME : null,
             busy: busy == bill.id,
             lines: [
               scheduleSaid(l, bill.schedule, locale),
@@ -1462,6 +1469,7 @@ class _Row extends StatelessWidget {
     required this.lines,
     required this.figure,
     this.note,
+    this.tag,
     this.onActions,
     this.actionsLabel,
     this.trailing = const [],
@@ -1470,6 +1478,9 @@ class _Row extends StatelessWidget {
   });
 
   final String title;
+
+  /// A marker under the name, as *One time* (#104).
+  final String? tag;
   final List<String> lines;
   final Widget figure;
   final String? note;
@@ -1488,6 +1499,11 @@ class _Row extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(title, style: text.titleSmall?.copyWith(color: muted ? c.muted : null)),
+        if (tag != null)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s1),
+            child: Tag(tag!),
+          ),
         for (final line in lines) Text(line, style: text.bodySmall?.copyWith(color: c.muted)),
       ],
     );

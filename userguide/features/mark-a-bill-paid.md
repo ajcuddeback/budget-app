@@ -101,6 +101,13 @@ Everything else lives under **Correct this**, on the row it applies to.
    If the payment was **Paid from** an account, **Skip**, **Mark as due** and **Forget** all
    delete the transaction it recorded, and the account gets the money back.
 
+   **If your bank has matched the payment, it can't be undone.** Once an imported bank row has been
+   matched to the transaction, **Skip**, **Mark as due** and **Forget** are refused. You'll see
+   _"This payment is matched to your bank, so it can't be undone here."_ at the top of the page, and
+   nothing changes.
+
+   ![The message after trying to forget a payment your bank has matched: This payment is matched to your bank, so it can't be undone here.](../images/mark-a-bill-paid--forget-refused.png)
+
 ## Paying a different amount
 
 7. Enter what really left the account in **Amount paid**.

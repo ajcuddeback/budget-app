@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../support/fixture_server.dart';
 import '../support/harness.dart';
+import '../support/one_time_shape.dart';
 import 'golden_harness.dart';
 import 'plans_golden_helpers.dart';
 
@@ -189,4 +190,46 @@ final List<Scenario> scenarios = [
     await scrollTo(tester, 'Salary');
     return phone;
   }),
+
+  // One-time income and bills (#104): the page with one of each, and the two sheets with One time.
+  Scenario('bills-one-time', [light, dark, large], (tester, v) async {
+    final phone = await _oneTimePhone(tester, v);
+    await scrollTo(tester, 'Tax refund');
+    return phone;
+  }),
+
+  Scenario('bills-one-time-bill', [light, dark, large], (tester, v) async {
+    final phone = await _oneTimePhone(tester, v);
+    await revealIn(tester, find.text('Car registration'));
+    return phone;
+  }),
+
+  Scenario('bill-add-one-time', [light, dark, large], (tester, v) async {
+    final phone = await _oneTimePhone(tester, v);
+    await scrollTo(tester, 'Your bills');
+    await tapText(tester, 'Add a bill');
+    await tapVisible(tester, find.text('Every month').last);
+    await tapVisible(tester, find.text('One time').last);
+    return phone;
+  }),
+
+  Scenario('income-add-one-time', [light, dark, large], (tester, v) async {
+    final phone = await _oneTimePhone(tester, v);
+    await scrollTo(tester, 'Income');
+    await tapText(tester, 'Add an income source');
+    await tapVisible(tester, find.text('Every month').last);
+    await tapVisible(tester, find.text('One time').last);
+    return phone;
+  }),
 ];
+
+/// A server that has One time: its release notes say so, and the month lists one of each.
+Future<TestPhone> _oneTimePhone(WidgetTester tester, Variant v) async {
+  final server = FixtureServer.load('bills', state: 'plans');
+  serveReleases(server, const ['0.7.0', '0.6.0']);
+  server.transform = withOneTimeItems;
+  final phone = TestPhone(server: server)..signedIn('owner');
+  await pumpPhone(tester, v, phone);
+  await _openBills(tester);
+  return phone;
+}

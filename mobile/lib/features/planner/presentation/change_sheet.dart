@@ -3,6 +3,7 @@ import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
+import 'package:budget_owl/features/bills/domain/bill.dart' show ScheduleKind;
 import 'package:budget_owl/features/bills/domain/requests.dart' show ScheduleForm;
 import 'package:budget_owl/features/bills/presentation/schedule_fields.dart';
 import 'package:budget_owl/features/planner/data/planner_repository.dart';
@@ -135,7 +136,8 @@ class _ChangeSheetState extends ConsumerState<ChangeSheet> {
         name: _name.text,
         amount: _amount.text,
         schedule: _schedule,
-        startDate: _startDate,
+        // A one-time item's date is its own start: no start date is sent (#104).
+        startDate: _schedule.kind == ScheduleKind.oneTime ? null : _startDate,
         date: _date,
       ),
       real: _t.real,
@@ -287,16 +289,18 @@ class _ChangeSheetState extends ConsumerState<ChangeSheet> {
             onChanged: (next) => setState(() => _schedule = next),
           ),
           fieldGap,
-          _dateField(
-            label: l.planner_dialog_start,
-            value: _startDate,
-            onTap: () async {
-              final picked = await _pick(_startDate ?? today);
-              if (picked != null) setState(() => _startDate = picked);
-            },
-            onClear: () => setState(() => _startDate = null),
-          ),
-          fieldGap,
+          if (_schedule.kind != ScheduleKind.oneTime) ...[
+            _dateField(
+              label: l.planner_dialog_start,
+              value: _startDate,
+              onTap: () async {
+                final picked = await _pick(_startDate ?? today);
+                if (picked != null) setState(() => _startDate = picked);
+              },
+              onClear: () => setState(() => _startDate = null),
+            ),
+            fieldGap,
+          ],
         ],
         if (_isRetire && _t.type == TargetType.income) ...[
           _dateField(

@@ -193,6 +193,12 @@ final class MetalEntry {
     required this.kind,
     required this.date,
     required this.quantity,
+    this.amount,
+    this.transactionId,
+    this.accountId,
+    this.opening = false,
+    this.costBasis,
+    this.gain,
   });
 
   factory MetalEntry.fromJson(JsonMap json) {
@@ -209,6 +215,13 @@ final class MetalEntry {
       kind: MetalEntryKind.parse(json.string('kind')),
       date: date,
       quantity: quantity,
+      // The #103 fields: an older server sends none, and an entry then has no price and no account.
+      amount: json.amountOrNull('amount'),
+      transactionId: json.stringOrNull('transactionId'),
+      accountId: json.stringOrNull('accountId'),
+      opening: json.booleanOr('opening', fallback: false),
+      costBasis: json.amountOrNull('costBasis'),
+      gain: json.amountOrNull('gain'),
     );
   }
 
@@ -218,6 +231,24 @@ final class MetalEntry {
   /// `YYYY-MM-DD`.
   final String date;
   final String quantity;
+
+  /// What was paid or received, the server's string; null with no price.
+  final String? amount;
+
+  /// The transaction this entry recorded and the account it is in; null when no money moved.
+  final String? transactionId;
+  final String? accountId;
+
+  /// The entry the holding was created with: shown as *Owned before {date}*, not as a purchase.
+  final bool opening;
+
+  /// On a sale whose average cost is known: that cost and the gain (negative: a loss). Information
+  /// only, the server's figures; null when unknown.
+  final String? costBasis;
+  final String? gain;
+
+  /// Whether this entry put money in or took it out of an account.
+  bool get movedMoney => transactionId != null;
 }
 
 final class MetalEntryPage {
@@ -238,8 +269,21 @@ bool isTypedQuantity(String typed) {
 }
 
 /// The body of `POST /api/assets/{id}/metal-entries`: the quantity as the string typed.
+///
+/// [amount] and [fromAccountId] are **Add more** with money (#103): a Bought only, sent only when
+/// the server has them, and never an account without an amount.
 Map<String, Object?> metalEntryBody({
   required MetalEntryKind kind,
   required CalendarDate date,
   required String quantity,
-}) => {'kind': kind.wire, 'date': date.iso, 'quantity': quantity.trim()};
+  String? amount,
+  String? fromAccountId,
+}) {
+  final paid = (amount ?? '').trim();
+  return {
+    'kind': kind.wire,
+    'date': date.iso,
+    'quantity': quantity.trim(),
+    if (paid.isNotEmpty) ...{'amount': paid, 'fromAccountId': ?fromAccountId},
+  };
+}

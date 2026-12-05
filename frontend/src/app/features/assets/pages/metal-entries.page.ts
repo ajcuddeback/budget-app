@@ -1,54 +1,81 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
-import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { ApiError, asApiError } from '../../../core/api-error';
 import { AuthService } from '../../../core/auth.service';
 import { I18nService } from '../../../core/i18n/i18n.service';
-import { MessageKey } from '../../../core/i18n/messages';
+import { MessageKey, MessageParams } from '../../../core/i18n/messages';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
-import { currentDate, shiftDate } from '../../../core/period';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog.component';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
-import { FieldErrorComponent } from '../../../shared/components/field-error.component';
 import { NoHouseholdComponent } from '../../../shared/components/no-household.component';
-import { applyServerFieldErrors } from '../../../shared/forms/validators';
+import { Account } from '../../accounts/data/account.models';
+import { AccountsService } from '../../accounts/data/accounts.service';
+import { HoldingDialogComponent } from '../components/holding-dialog.component';
 import { Asset } from '../data/asset.models';
-import { METAL_KEY, trimDecimal } from '../data/asset-text';
+import {
+  HoldingFormValue,
+  HoldingMode,
+  accountName,
+  buildBuyRequest,
+  buildSellRequest,
+  gainSentence,
+  saleSentences,
+  weightText,
+} from '../data/asset-sale';
+import { METAL_KEY } from '../data/asset-text';
 import { AssetsService } from '../data/assets.service';
-import { MetalEntry, MetalEntryKind } from '../data/metal-history.models';
+import { MetalEntry } from '../data/metal-history.models';
 import { MetalHistoryService } from '../data/metal-history.service';
 
-/** Mirrors `MetalRequests.QUANTITY`: above zero, up to 6 decimals. The server is the check. */
-const QUANTITY = /^\d{1,9}(\.\d{1,6})?$/;
-const ABOVE_ZERO = /[1-9]/;
+/** One line of History, with every sentence already chosen. */
+interface HistoryRow {
+  readonly entry: MetalEntry;
+  readonly title: string;
+  readonly sub: string;
+  /** What was paid or received, or that no price was recorded. */
+  readonly amount: string;
+  /** Where the money went, or that no account changed; null for an entry with no price at all. */
+  readonly account: string | null;
+  /** The gain or loss on a sale, when the server knows the cost. */
+  readonly gain: string | null;
+  readonly canSetPaid: boolean;
+  readonly undoLabel: string;
+  /** For a screen reader: which entry a button belongs to. */
+  readonly name: string;
+}
 
-const KINDS: readonly MetalEntryKind[] = ['BOUGHT', 'SOLD'];
+/** What the open dialog is for: Sell, Add more, or the opening entry's price. */
+interface Open {
+  readonly mode: HoldingMode;
+  readonly entry: MetalEntry | null;
+}
 
-const KIND_KEY: Readonly<Record<MetalEntryKind, MessageKey>> = {
-  BOUGHT: 'assets.entries.kind.BOUGHT',
-  SOLD: 'assets.entries.kind.SOLD',
-};
+/** A refusal that means the page is out of date, not that the person did something wrong. */
+const STALE_CODES: readonly string[] = ['asset-already-sold', 'asset-not-sold', 'stale-version'];
 
 /**
- * `/assets/:id/entries` — a metal holding's dated Bought and Sold entries (docs/features/assets.md,
- * *Bought and Sold entries*).
+ * `/assets/:id/entries` — one metal holding: **Sell**, **Add more** and **History**
+ * (docs/features/assets.md, *Sell and Add more*; #103). It replaces the old Bought and sold page.
  *
- * The holding's quantity is the server's sum of its entries; after every change the page says what
- * it now is, from the server's own answer. An entry is never edited: a wrong one is deleted and
- * entered again. The server refuses an entry that would take the holding below zero on any date.
- * A `VIEWER` reads the entries and sees no control.
+ * - The holding now is the server's sum of its entries, read back after every change.
+ * - **Money that moves, moves an account.** A sale or purchase that names an account says so, and
+ *   undoing it says the money will be taken back out of, or put back into, that account. With no
+ *   account the screen says no money moved.
+ * - The gain or loss is the server's, information only; the browser never works one out.
+ * - The opening entry reads *Owned before {date}*; *Set what you paid* records a price and moves
+ *   no money.
+ * - A `VIEWER` reads the history and sees no control that writes.
  */
 @Component({
   selector: 'app-metal-entries-page',
   imports: [
-    ReactiveFormsModule,
     RouterLink,
     TranslatePipe,
     ErrorAlertComponent,
-    FieldErrorComponent,
     NoHouseholdComponent,
     ConfirmDialogComponent,
+    HoldingDialogComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './metal-entries.page.html',
@@ -57,9 +84,9 @@ const KIND_KEY: Readonly<Record<MetalEntryKind, MessageKey>> = {
 export class MetalEntriesPage {
   private readonly assetsService = inject(AssetsService);
   private readonly history = inject(MetalHistoryService);
+  private readonly accountsService = inject(AccountsService);
   private readonly auth = inject(AuthService);
   private readonly i18n = inject(I18nService);
-  private readonly fb = inject(NonNullableFormBuilder);
 
   /** From the route (`withComponentInputBinding`). */
   readonly id = input.required<string>();
@@ -71,14 +98,16 @@ export class MetalEntriesPage {
 
   protected readonly asset = signal<Asset | null>(null);
   protected readonly entries = signal<readonly MetalEntry[]>([]);
+  /** Every account, archived too: an entry's account may since have been archived. */
+  protected readonly accounts = signal<readonly Account[]>([]);
 
   protected readonly busy = signal(false);
   protected readonly failure = signal<ApiError | null>(null);
-  protected readonly notice = signal<string | null>(null);
+  protected readonly notice = signal<readonly string[]>([]);
+  protected readonly open = signal<Open | null>(null);
+  protected readonly dialogError = signal<ApiError | null>(null);
   protected readonly deleting = signal<MetalEntry | null>(null);
 
-  protected readonly kinds = KINDS;
-  protected readonly kindKey = KIND_KEY;
   protected readonly metalKey = METAL_KEY;
 
   protected readonly canWrite = computed(() => {
@@ -86,45 +115,52 @@ export class MetalEntriesPage {
     return role === 'OWNER' || role === 'MEMBER';
   });
 
-  /** The server's own date rule: not after tomorrow, for a household east of the server. */
-  protected readonly latestDate = shiftDate(currentDate(), 1);
-
-  protected readonly form = this.fb.group({
-    kind: this.fb.control<MetalEntryKind>('BOUGHT'),
-    date: [currentDate(), [Validators.required]],
-    quantity: [
-      '',
-      [Validators.required, Validators.pattern(QUANTITY), Validators.pattern(ABOVE_ZERO)],
-    ],
-  });
-
-  protected readonly unitLabel = computed<MessageKey>(() =>
-    this.asset()?.unit === 'GRAM' ? 'assets.unit.GRAM' : 'assets.unit.TROY_OUNCE',
-  );
+  /** Nothing to sell once sold out; adding more brings the holding back. */
+  protected readonly canSell = computed(() => this.canWrite() && this.asset()?.sold !== true);
 
   /** "62.2 g": the holding now, as the server last said it. */
   protected readonly holding = computed(() => {
     const asset = this.asset();
-    return asset?.quantity == null ? null : this.quantityText(asset, asset.quantity);
+    return asset?.quantity == null ? null : this.weight(asset, asset.quantity);
   });
 
-  /** A refusal that names a date (`metal-quantity-negative`) or a limit is said here, not generically. */
+  /** A refusal that names a limit is said here, not generically. */
   protected readonly limitReached = computed(
     () => this.failure()?.status === 409 && this.failure()?.code === 'asset-limit-reached',
   );
 
+  protected readonly rows = computed<readonly HistoryRow[]>(() => {
+    const asset = this.asset();
+    return asset === null ? [] : this.entries().map((entry) => this.row(asset, entry));
+  });
+
   protected readonly deleteText = computed(() => {
     const entry = this.deleting();
+    const asset = this.asset();
+    if (!entry || !asset) {
+      return { heading: '', message: '', action: '' };
+    }
+    const quantity = this.weight(asset, entry.quantity);
+    const account = this.accountText(entry);
+    const amount = entry.amount === null ? '' : this.money(entry.amount, asset.currency);
+    const sale = entry.kind === 'SOLD';
+    const message =
+      entry.accountId === null
+        ? sale
+          ? this.t('assets.history2.undoAlone', { quantity })
+          : this.t('assets.history2.deleteAlone', {
+              quantity,
+              date: this.i18n.formatDate(entry.date),
+            })
+        : this.t(sale ? 'assets.history2.undoInto' : 'assets.history2.deleteFrom', {
+            quantity,
+            amount,
+            account,
+          });
     return {
-      heading: this.i18n.t('assets.entries.delete.heading'),
-      message: entry
-        ? this.i18n.t('assets.entries.delete.message', {
-            kind: this.i18n.t(KIND_KEY[entry.kind]),
-            quantity: this.quantityText(this.asset(), entry.quantity),
-            date: this.i18n.formatDate(entry.date),
-          })
-        : '',
-      action: this.i18n.t('assets.entries.delete.confirm'),
+      heading: this.t(sale ? 'assets.history2.undoHeading' : 'assets.history2.deleteHeading'),
+      message,
+      action: this.t(sale ? 'assets.history2.undoSale' : 'common.delete'),
     };
   });
 
@@ -153,7 +189,8 @@ export class MetalEntriesPage {
     }
   }
 
-  private async readAsset(): Promise<void> {
+  private async read(): Promise<void> {
+    // No `status`: a sold-out holding is still this page's to show, and to add more to.
     const assets = await firstValueFrom(this.assetsService.list());
     const found = assets.content.find((candidate) => candidate.id === this.id());
     if (!found || found.kind !== 'PRECIOUS_METAL') {
@@ -162,52 +199,76 @@ export class MetalEntriesPage {
       return;
     }
     this.asset.set(found);
-  }
-
-  private async read(): Promise<void> {
-    await this.readAsset();
-    if (this.notFound()) {
-      return;
-    }
     const page = await firstValueFrom(this.history.entries(this.id()));
     this.entries.set(page.content);
+    try {
+      this.accounts.set((await firstValueFrom(this.accountsService.list(true))).content);
+    } catch {
+      // Names are a nicety: without them an entry says "an account", and the page still works.
+      this.accounts.set([]);
+    }
   }
 
-  protected async submit(): Promise<void> {
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
+  protected openDialog(mode: HoldingMode, entry: MetalEntry | null = null): void {
+    this.failure.set(null);
+    this.dialogError.set(null);
+    this.open.set({ mode, entry });
+  }
+
+  protected closeDialog(): void {
+    this.open.set(null);
+    this.dialogError.set(null);
+  }
+
+  protected async submitDialog(value: HoldingFormValue): Promise<void> {
+    const open = this.open();
+    const asset = this.asset();
+    if (!open || !asset || this.busy()) {
       return;
     }
-    const value = this.form.getRawValue();
     this.busy.set(true);
-    this.failure.set(null);
-    this.notice.set(null);
+    this.dialogError.set(null);
+    this.notice.set([]);
     try {
-      const recorded = await firstValueFrom(
-        this.history.add(this.id(), {
-          kind: value.kind,
-          date: value.date,
-          quantity: value.quantity.trim(),
-        }),
-      );
-      const asset = this.asset();
-      if (asset) {
-        this.asset.set({ ...asset, quantity: recorded.holdingQuantity });
+      if (open.mode === 'sell') {
+        const sale = await firstValueFrom(
+          this.assetsService.sell(asset.id, buildSellRequest(asset, value)),
+        );
+        this.notice.set(
+          saleSentences(
+            asset,
+            sale,
+            accountName(this.accounts(), sale.accountId),
+            (key, params) => this.t(key, params),
+            (amount, currency) => this.money(amount, currency),
+          ),
+        );
+      } else if (open.mode === 'buy') {
+        const request = buildBuyRequest(value);
+        const recorded = await firstValueFrom(this.history.add(asset.id, request));
+        const what = this.weight(asset, recorded.quantity);
+        this.notice.set([
+          recorded.accountId === null
+            ? this.t('assets.buy.done.alone', { what })
+            : this.t('assets.buy.done.from', {
+                what,
+                amount: this.money(recorded.amount ?? '', asset.currency),
+                account: this.accountText(recorded),
+              }),
+        ]);
+      } else if (open.entry) {
+        await firstValueFrom(
+          this.history.setOpeningPrice(asset.id, open.entry.id, value.amount.trim()),
+        );
+        this.notice.set([this.t('assets.history2.paidSaved')]);
       }
-      this.notice.set(
-        this.i18n.t('assets.entries.added', {
-          quantity: this.quantityText(asset, recorded.holdingQuantity),
-        }),
-      );
-      this.form.controls.quantity.reset('');
-      this.form.controls.quantity.markAsUntouched();
-      const page = await firstValueFrom(this.history.entries(this.id()));
-      this.entries.set(page.content);
+      this.closeDialog();
+      await this.read();
     } catch (thrown) {
       const error = asApiError(thrown);
-      this.failure.set(error);
-      if (error.status === 400) {
-        applyServerFieldErrors(this.form, error);
+      this.dialogError.set(error);
+      if (error.code !== null && STALE_CODES.includes(error.code)) {
+        await this.refresh();
       }
     } finally {
       this.busy.set(false);
@@ -225,36 +286,96 @@ export class MetalEntriesPage {
 
   protected async confirmDelete(): Promise<void> {
     const entry = this.deleting();
-    if (!entry) {
+    if (!entry || this.busy()) {
       return;
     }
     this.busy.set(true);
-    this.notice.set(null);
+    this.notice.set([]);
     try {
       await firstValueFrom(this.history.remove(this.id(), entry.id));
       this.deleting.set(null);
       await this.read();
-      this.notice.set(this.i18n.t('assets.entries.removed', { quantity: this.holding() ?? '' }));
+      this.notice.set([
+        this.t(entry.kind === 'SOLD' ? 'assets.history2.undone' : 'assets.entries.removed', {
+          quantity: this.holding() ?? '',
+        }),
+      ]);
     } catch (thrown) {
       this.deleting.set(null);
-      this.failure.set(asApiError(thrown));
+      const error = asApiError(thrown);
+      this.failure.set(error);
+      if (error.code !== null && STALE_CODES.includes(error.code)) {
+        await this.refresh();
+      }
     } finally {
       this.busy.set(false);
     }
   }
 
-  protected dateText(iso: string): string {
-    return this.i18n.formatDate(iso);
+  /** Reads again after a refusal that means somebody else changed this. A failure here is quiet. */
+  private async refresh(): Promise<void> {
+    try {
+      await this.read();
+    } catch {
+      // The refusal already on screen is the useful word.
+    }
   }
 
-  protected quantityOf(entry: MetalEntry): string {
-    return this.quantityText(this.asset(), entry.quantity);
+  private t(key: MessageKey, params?: MessageParams): string {
+    return this.i18n.t(key, params);
   }
 
-  private quantityText(asset: Asset | null, quantity: string): string {
-    return this.i18n.t(
-      asset?.unit === 'GRAM' ? 'assets.entries.qtyGrams' : 'assets.entries.qtyOunces',
-      { quantity: trimDecimal(quantity) },
+  private money(amount: string, currency: string): string {
+    return this.i18n.formatMoney(amount, currency);
+  }
+
+  private weight(asset: Asset | null, quantity: string): string {
+    return weightText(asset, quantity, (key, params) => this.t(key, params));
+  }
+
+  private accountText(entry: { accountId: string | null }): string {
+    return (
+      accountName(this.accounts(), entry.accountId) ?? this.t('assets.history2.accountUnknown')
     );
+  }
+
+  private row(asset: Asset, entry: MetalEntry): HistoryRow {
+    const sale = entry.kind === 'SOLD';
+    const quantity = this.weight(asset, entry.quantity);
+    const date = this.i18n.formatDate(entry.date);
+    const title = entry.opening
+      ? this.t('assets.history2.opening', { date })
+      : this.t(sale ? 'assets.history2.sold' : 'assets.history2.bought', { quantity });
+    const priced = entry.amount !== null;
+    const account =
+      entry.accountId !== null
+        ? this.t(sale ? 'assets.history2.into' : 'assets.history2.from', {
+            account: this.accountText(entry),
+          })
+        : priced
+          ? this.t('assets.history2.noAccount')
+          : null;
+    return {
+      entry,
+      title,
+      sub: entry.opening ? quantity : date,
+      amount: priced
+        ? this.t(sale ? 'assets.history2.received' : 'assets.history2.paid', {
+            amount: this.money(entry.amount ?? '', asset.currency),
+          })
+        : this.t('assets.history2.noPrice'),
+      account,
+      gain: sale
+        ? gainSentence(
+            entry.gain,
+            asset.currency,
+            (key, params) => this.t(key, params),
+            (amount, currency) => this.money(amount, currency),
+          )
+        : null,
+      canSetPaid: entry.opening && !priced,
+      undoLabel: this.t(sale ? 'assets.history2.undoSale' : 'common.delete'),
+      name: `${title}, ${entry.opening ? quantity : date}`,
+    };
   }
 }

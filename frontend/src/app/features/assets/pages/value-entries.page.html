@@ -1,0 +1,201 @@
+<div class="stack">
+  <div class="cluster section-head">
+    <div>
+      <h1 class="page-title">{{ 'assets.values.title' | t }}</h1>
+      @if (asset(); as held) {
+        <p class="page-lede" dir="auto">{{ held.name }}</p>
+      }
+    </div>
+    <a class="btn btn-secondary" routerLink="/assets">{{ 'assets.values.back' | t }}</a>
+  </div>
+
+  @if (loading()) {
+    <p role="status">{{ 'common.loading' | t }}</p>
+  } @else if (noHousehold()) {
+    <app-no-household />
+  } @else if (notFound()) {
+    <section class="card">
+      <p>{{ 'assets.values.notFound' | t }}</p>
+    </section>
+  } @else if (loadError(); as problem) {
+    <app-error-alert [error]="problem" />
+    <div>
+      <button type="button" class="btn btn-secondary" (click)="load()">
+        {{ 'common.retry' | t }}
+      </button>
+    </div>
+  } @else {
+    @let held = asset()!;
+    <section class="card" aria-labelledby="values-now-heading">
+      <h2 class="visually-hidden" id="values-now-heading">{{ 'assets.values.now' | t }}</h2>
+      <p class="now">
+        <span class="now-amount" data-testid="value-now">
+          @if (held.value !== null) {
+            {{ held.value | money: held.currency }}
+          } @else {
+            {{ 'assets.noValueShort' | t }}
+          }
+        </span>
+        <span class="now-label">{{ 'assets.values.now' | t }}</span>
+      </p>
+      @if (sold()) {
+        <p class="card-note" data-testid="sold-note">{{ soldText() }}</p>
+      }
+      @if (canWrite()) {
+        <div class="cluster now-actions">
+          @if (sold()) {
+            <button type="button" class="btn btn-ghost" [disabled]="busy()" (click)="askUndo()">
+              {{ 'assets.sell.undo' | t }}
+            </button>
+          } @else {
+            <button type="button" class="btn btn-primary" [disabled]="busy()" (click)="openSell()">
+              {{ 'assets.sell.action' | t }}
+            </button>
+          }
+        </div>
+      }
+    </section>
+
+    @if (historyShown()) {
+      <app-value-history
+        [series]="series()"
+        [range]="range()"
+        [failure]="historyFailure()"
+        idPrefix="value-entries-history"
+        (rangeChange)="range.set($event)"
+        (retry)="history.reload()"
+      />
+    }
+
+    @if (saleNotice().length > 0) {
+      <div class="alert alert-success" role="status" data-testid="sold-notice">
+        @for (sentence of saleNotice(); track $index) {
+          <p>{{ sentence }}</p>
+        }
+      </div>
+    }
+    @if (notice(); as said) {
+      <div class="alert alert-success" role="status">
+        <p>{{ said }}</p>
+      </div>
+    }
+    <app-error-alert [error]="failure()" />
+
+    @if (canWrite()) {
+      <section class="card" aria-labelledby="values-add-heading">
+        <h2 class="card-title" id="values-add-heading">{{ 'assets.values.add' | t }}</h2>
+        <form class="stack" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+          <div class="cluster value-fields">
+            <div class="field">
+              <label for="value-date">{{ 'assets.values.date' | t }}</label>
+              <input
+                id="value-date"
+                class="input"
+                type="date"
+                formControlName="date"
+                [max]="today"
+                aria-describedby="value-date-error"
+              />
+              <app-field-error [control]="form.controls.date" errorId="value-date-error" />
+            </div>
+            <div class="field">
+              <label for="value-amount">
+                {{ 'assets.values.value' | t }} ({{ held.currency }})
+              </label>
+              <input
+                id="value-amount"
+                class="input"
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
+                formControlName="value"
+                aria-describedby="value-amount-error"
+              />
+              <app-field-error [control]="form.controls.value" errorId="value-amount-error" />
+            </div>
+          </div>
+          <div>
+            <button type="submit" class="btn btn-primary" [disabled]="busy()">
+              {{ 'assets.values.save' | t }}
+            </button>
+          </div>
+        </form>
+      </section>
+    }
+
+    <section class="card" aria-labelledby="values-list-heading">
+      <h2 class="card-title" id="values-list-heading">{{ 'assets.values.list' | t }}</h2>
+      @if (entries().length === 0) {
+        <p class="card-note">{{ 'assets.values.emptyList' | t }}</p>
+      } @else {
+        <ul class="rows">
+          @for (entry of entries(); track entry.id) {
+            <li class="row">
+              <div class="row-main">
+                <span class="row-title amount">{{ entry.value | money: entry.currency }}</span>
+                <span class="row-sub">
+                  {{ dateText(entry.date) }} · {{ sourceKey(entry) | t }}
+                </span>
+              </div>
+              @if (canWrite()) {
+                <div class="row-actions">
+                  <button
+                    type="button"
+                    class="btn btn-ghost btn-small"
+                    [disabled]="busy() || onlyOne()"
+                    [attr.aria-describedby]="onlyOne() ? 'values-last-hint' : null"
+                    (click)="askDelete(entry)"
+                  >
+                    {{ 'common.delete' | t }}
+                    <span class="visually-hidden">
+                      {{ entry.value | money: entry.currency }}, {{ dateText(entry.date) }}
+                    </span>
+                  </button>
+                </div>
+              }
+            </li>
+          }
+        </ul>
+        @if (canWrite() && onlyOne()) {
+          <p class="card-note" id="values-last-hint">{{ 'assets.values.lastHint' | t }}</p>
+        }
+      }
+    </section>
+  }
+</div>
+
+@if (deleting()) {
+  <app-confirm-dialog
+    [heading]="deleteText().heading"
+    [message]="deleteText().message"
+    [confirmLabel]="deleteText().action"
+    [busy]="busy()"
+    tone="destructive"
+    (confirmed)="confirmDelete()"
+    (cancelled)="cancelDelete()"
+  />
+}
+
+@if (selling()) {
+  <app-holding-dialog
+    mode="sell"
+    [asset]="asset()!"
+    [accounts]="accounts()"
+    [busy]="busy()"
+    [error]="dialogError()"
+    (submitted)="submitSell($event)"
+    (closed)="closeSell()"
+  />
+}
+
+@if (undoing()) {
+  <app-confirm-dialog
+    [heading]="undoText().heading"
+    [message]="undoText().message"
+    [confirmLabel]="undoText().action"
+    [busy]="busy()"
+    tone="destructive"
+    (confirmed)="confirmUndo()"
+    (cancelled)="cancelUndo()"
+  />
+}

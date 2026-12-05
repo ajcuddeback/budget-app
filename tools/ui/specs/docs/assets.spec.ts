@@ -22,7 +22,7 @@ const card = (page: Page, heading: string) =>
 
 test('@doc the Assets page and adding an asset', async ({ page, doc }) => {
   doc.guide('track-what-you-own');
-  await mockApi(page, { session: 'owner' });
+  await mockApi(page, { session: 'owner', withHome: true });
 
   await page.goto('/home');
   const link = page.getByRole('link', { name: 'Assets', exact: true }).first();
@@ -34,10 +34,18 @@ test('@doc the Assets page and adding an asset', async ({ page, doc }) => {
 
   await link.click();
   await expect(page.getByRole('heading', { name: 'Assets', level: 1 })).toBeVisible();
-  await expect(page.getByText(/Equity \$5,850\.00/)).toBeVisible();
+  await expect(page.getByRole('tab')).toHaveText(['Metals', 'Property', 'Vehicles', 'Other']);
   await doc.capture(
     'list',
-    'The Assets page: the Subaru Outback under Vehicles with its equity against the car loan, gold sovereigns and silver bars under Precious metals at the spot price, and a guitar under Other assets.',
+    'The Assets page opening on the Metals tab: a tab for each kind you hold, the total for that kind, Metals over time, and one row each for gold and silver.',
+    { fullPage: true },
+  );
+
+  await page.getByRole('tab', { name: 'Vehicles' }).click();
+  await expect(page.getByText(/Equity \$5,850\.00/)).toBeVisible();
+  await doc.capture(
+    'vehicles',
+    'The Vehicles tab: the total, Value over time, and the Subaru Outback with its equity against the car loan and Value history, Sell, Edit and Delete beside it.',
     { fullPage: true },
   );
 

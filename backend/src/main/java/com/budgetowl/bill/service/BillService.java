@@ -243,6 +243,12 @@ public class BillService {
         boolean rescheduled =
                 changes.recurrence() != null && !changes.recurrence().equals(bill.recurrence());
         if (rescheduled) {
+            if (bill.recurrence().kind() == ScheduleKind.ONE_TIME
+                    && occurrences.countForBill(household.id(), billId) > 0) {
+                throw new ConflictException(
+                        ErrorCode.ONE_TIME_ALREADY_SETTLED,
+                        "this one-time bill is already paid or marked; undo it first");
+            }
             bill.rescheduleTo(changes.recurrence());
         }
         switch (changes.startDate()) {
@@ -484,7 +490,8 @@ public class BillService {
         if (recordedHere
                 && paidFromAccountId != null
                 && !paidFromAccountId.equals(accountOf(household.id(), transactionId))) {
-            transactions.deleteRecorded(household.id(), transactionId);
+            transactions.deleteRecordedUnlessSettled(
+                    household.id(), transactionId, ErrorCode.BILL_PAYMENT_TRANSACTION_LINKED);
             transactionId = null;
             recordedHere = false;
         }
@@ -517,7 +524,10 @@ public class BillService {
     /** Un-paying removes a transaction the payment recorded; a linked one is only unlinked. */
     private void undoRecordedPayment(UUID householdId, BillOccurrence occurrence) {
         if (ownsTransaction(householdId, occurrence)) {
-            transactions.deleteRecorded(householdId, occurrence.transactionId().orElseThrow());
+            transactions.deleteRecordedUnlessSettled(
+                    householdId,
+                    occurrence.transactionId().orElseThrow(),
+                    ErrorCode.BILL_PAYMENT_TRANSACTION_LINKED);
         }
     }
 

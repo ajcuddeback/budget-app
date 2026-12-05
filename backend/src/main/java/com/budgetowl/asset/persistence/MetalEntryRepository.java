@@ -60,4 +60,20 @@ public interface MetalEntryRepository extends Repository<MetalEntry, UUID> {
             order by e.assetId asc, e.entryDate asc, e.createdAt asc, e.id asc
             """)
     List<MetalEntry> findAllForHousehold(@Param("householdId") UUID householdId);
+
+    /**
+     * The movements of the household's live-priced holdings alone, as a projection: what net worth
+     * needs to value them on a past day. Bounded by {@code AssetService.MAXIMUM_PER_HOUSEHOLD}
+     * holdings of {@code MetalEntryService.MAXIMUM_PER_ASSET}, and only four columns of each.
+     */
+    @Query(
+            """
+            select new com.budgetowl.asset.persistence.MetalMovementRow(
+                       e.assetId, e.entryDate, e.kind, e.quantity)
+            from MetalEntry e, Asset a
+            where e.householdId = :householdId and a.householdId = :householdId
+              and a.id = e.assetId
+              and a.valuation = com.budgetowl.asset.domain.AssetValuation.LIVE_PRICE
+            """)
+    List<MetalMovementRow> findMovementsOfLivePriced(@Param("householdId") UUID householdId);
 }

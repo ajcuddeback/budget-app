@@ -81,6 +81,8 @@ import {
   travelCardBill,
 } from '../fixtures/pay-a-card.js';
 import { ASSET_API } from '../fixtures/asset-api.generated.js';
+import { demoAssetSales, demoSoldAssets } from '../fixtures/asset-sales.js';
+import { DEMO_HOME, demoAssetValues } from '../fixtures/asset-values.js';
 import { demoMetalEntries, demoMetalHistory, MetalHistoryMode } from '../fixtures/metal-history.js';
 import { demoNetWorthHistory } from '../fixtures/net-worth-history.js';
 import {
@@ -269,11 +271,52 @@ function datesIn(
         })
         .map(on);
     }
+    case 'ONE_TIME':
+      // Its own month and no other (#104).
+      return (schedule.anchorDate ?? '').startsWith(`${period}-`) ? [schedule.anchorDate!] : [];
     default:
       // IRREGULAR projects nothing. Recording against a date is what creates its occurrence.
       return [];
   }
 }
+
+/** A one-time bill and income source for the #104 checks: built for whichever month is asked, as the server lists one only in its own. */
+const oneTimeBill = (period: string) => ({
+  ...DEMO_BILLS[0],
+  id: 'bil-1040',
+  name: 'Vet visit',
+  categoryId: null,
+  categoryName: null,
+  categoryParentName: null,
+  expectedAmount: '180.0000',
+  schedule: {
+    kind: 'ONE_TIME',
+    dayOfMonth: null,
+    month: null,
+    dayOfWeek: null,
+    anchorDate: `${period}-18`,
+  },
+  occurrences: [],
+}) as unknown as (typeof DEMO_BILLS)[number];
+
+const oneTimeIncome = (period: string) => ({
+  ...DEMO_INCOME[0],
+  id: 'inc-1040',
+  name: 'Tax refund',
+  amount: '840.0000',
+  accountId: 'acc-0001',
+  accountName: 'Everyday Checking',
+  schedule: {
+    kind: 'ONE_TIME',
+    dayOfMonth: null,
+    month: null,
+    dayOfWeek: null,
+    anchorDate: `${period}-12`,
+  },
+  dates: [`${period}-12`],
+  paychecks: [],
+  expectedForPeriod: '840.0000',
+}) as unknown as (typeof DEMO_INCOME)[number];
 
 /**
  * One bill's occurrences in a month: the projected dates, carrying the fixture's recorded
@@ -393,6 +436,28 @@ export type MockOptions = {
    */
   metalHistory?: MetalHistoryMode;
   /**
+   * `GET /api/assets` with a long metals list (#100): twelve more gold holdings, eight more
+   * silver, and one each of platinum and palladium, on top of the demo's own.
+   */
+  manyMetals?: boolean;
+  /**
+   * Adds a home (`ast-0005`) to `GET /api/assets`, so every kind has a tab (#101). Off by default:
+   * the generated list has none, and the lists the user guide is captured from say what they did.
+   */
+  withHome?: boolean;
+  /**
+   * Adds two sold assets (#103): a flat sold into Emergency Fund, and platinum sold out, so each
+   * tab that holds one has a **Sold** list. Off by default, as `withHome`.
+   */
+  withSold?: boolean;
+  /**
+   * A non-metal asset's dated values and their history (#102): `demo` (default) gives the car, the
+   * guitar and (with `withHome`) the home several values each, kept per page so an add or a delete
+   * shows when the screen reads it back; `unsupported` answers 404 on every route, as a server a
+   * release behind does (no chart is drawn).
+   */
+  assetValues?: 'demo' | 'unsupported';
+  /**
    * `GET /api/debt-plan/history` and a debt's kept balances (#73): `demo` (default) has a line, a
    * plan change and a paid-off debt; `empty` has no history yet; `unsupported` answers 404, as a
    * server a release behind does (the chart is then what it always was).
@@ -433,6 +498,12 @@ export type MockOptions = {
    * `fixtures/pay-a-card.ts`).
    */
   payACard?: 'demo' | 'unsupported';
+  /**
+   * Adds a one-time tax refund (income) and vet visit (bill) to whichever month is listed (#104).
+   * `'check-in'` also lists the generated check-in's Northwind Systems paycheck (`gen-0004`) as a
+   * one-time income, in the check-in's own month, so the week's income line carries the tag.
+   */
+  oneTime?: boolean | 'check-in';
   /** Where the admin console's settings start. Merged over `DEMO_INSTANCE_SETTINGS`. */
   adminSettings?: Partial<AdminSettingsState>;
   /**
@@ -546,6 +617,9 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
   const termsOn = options.termsHistory !== 'unsupported';
   // Each metal holding's Bought and Sold entries (#80). Per page, never shared.
   const metalEntries = demoMetalEntries();
+  // A non-metal asset's whole sale (#103), kept per page so a sale or an undo shows on read-back.
+  const assetSales = demoAssetSales(options.withSold === true);
+  const assetValues = demoAssetValues();
   const billTerms = new Map<string, BillTermsFixture[]>();
   const debtTerms = new Map<string, DebtTermsFixture[]>();
   if (termsOn) {
@@ -1489,7 +1563,8 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         payACard === 'demo' && phone
           ? [...listed, travelCardBill(phone) as unknown as (typeof DEMO_BILLS)[number]]
           : listed;
-      const rows = withCardBill.map((bill) => ({
+      const withOneTime = options.oneTime ? [...withCardBill, oneTimeBill(period)] : withCardBill;
+      const rows = withOneTime.map((bill) => ({
         ...billAsOfToday(bill),
         occurrences: occurrencesIn(bill, period, recordedOccurrences, options.today),
       }));
@@ -1688,7 +1763,12 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
     if (at === 'GET /api/income') {
       const all = url.searchParams.get('includeInactive') === 'true';
       const period = url.searchParams.get('period') ?? '2026-08';
-      const rows = (all ? DEMO_INCOME : DEMO_INCOME_ACTIVE).map((source) => {
+      const base = all ? DEMO_INCOME : DEMO_INCOME_ACTIVE;
+      const withTag =
+        options.oneTime === 'check-in' && period === '2026-08'
+          ? [...base, { ...oneTimeIncome(period), id: 'gen-0004', name: 'Northwind Systems' }]
+          : base;
+      const rows = (options.oneTime ? [...withTag, oneTimeIncome(period)] : withTag).map((source) => {
         const dates = source.active ? datesIn(source.schedule, period) : [];
         return {
           ...source,
@@ -1743,7 +1823,10 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         recordedPaychecks.set(key, null);
         return route.fulfill({ status: 204 });
       }
-      const source = DEMO_INCOME.find((one) => one.id === sourceId) ?? DEMO_INCOME[0];
+      const source =
+        sourceId === 'inc-1040'
+          ? oneTimeIncome(payDate.slice(0, 7))
+          : (DEMO_INCOME.find((one) => one.id === sourceId) ?? DEMO_INCOME[0]);
       const written = {
         incomeSourceId: sourceId,
         payDate,
@@ -2187,14 +2270,200 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
           kind: field('kind') === 'SOLD' ? 'SOLD' : 'BOUGHT',
           date: String(field('date')),
           quantity: String(field('quantity')),
+          amount: typeof field('amount') === 'string' ? String(field('amount')) : undefined,
+          accountId:
+            typeof field('fromAccountId') === 'string' ? String(field('fromAccountId')) : undefined,
         });
         return 'negativeOn' in recorded
           ? negative(recorded.negativeOn)
           : json(route, 201, { ...recorded.entry, holdingQuantity: recorded.holdingQuantity });
       }
+      if (method === 'PATCH' && entryId !== undefined) {
+        const priced = metalEntries.setOpeningPrice(holding, entryId, String(field('amount')));
+        return priced
+          ? json(route, 200, priced)
+          : json(
+              route,
+              400,
+              {
+                type: 'https://budgetowl.app/errors/validation-failed',
+                title: 'Validation failed',
+                status: 400,
+                code: 'validation-failed',
+                params: { field: 'entryId', reason: 'not-opening' },
+                correlationId: 'demo0000000000000000000000000003',
+              },
+              'application/problem+json',
+            );
+      }
       if (method === 'DELETE' && entryId !== undefined) {
         const refused = metalEntries.remove(holding, entryId);
         return refused ? negative(refused.negativeOn) : route.fulfill({ status: 204 });
+      }
+    }
+    // ---- sell an asset, or undo the sale of a non-metal one (#103) -----------------------------
+    const salePath = url.pathname.match(/^\/api\/assets\/([^/]+)\/sale$/);
+    if (salePath) {
+      const [, soldId] = salePath;
+      const refuse = (status: number, code: string, params: Record<string, unknown> = {}) =>
+        json(
+          route,
+          status,
+          {
+            type: `https://budgetowl.app/errors/${code}`,
+            title: code,
+            status,
+            code,
+            params,
+            correlationId: 'demo0000000000000000000000000004',
+          },
+          'application/problem+json',
+        );
+      if (session === 'viewer') {
+        return problem(route, DEMO_PROBLEMS.notAMember);
+      }
+      const isMetal = metalEntries.has(soldId);
+      const isOther =
+        !isMetal &&
+        [
+          ...ASSET_API['GET /api/assets'].content,
+          ...(options.withHome ? [DEMO_HOME] : []),
+          ...(options.withSold ? demoSoldAssets() : []),
+        ].some((asset) => asset.id === soldId);
+      if (!isMetal && !isOther) {
+        return json(route, 404, DEMO_PROBLEMS.notFound, 'application/problem+json');
+      }
+      if (method === 'POST') {
+        const date = String(field('date'));
+        const amount = String(field('amount'));
+        const into = typeof field('intoAccountId') === 'string' ? String(field('intoAccountId')) : undefined;
+        const received = `${amount.split('.')[0]}.${(amount.split('.')[1] ?? '').padEnd(4, '0').slice(0, 4)}`;
+        if (isMetal) {
+          const quantity = typeof field('quantity') === 'string' ? String(field('quantity')) : undefined;
+          const sold = metalEntries.sell(soldId, { date, amount, quantity, intoAccountId: into });
+          if ('negativeOn' in sold) {
+            return refuse(400, 'metal-quantity-negative', { field: 'quantity', date: sold.negativeOn });
+          }
+          return json(route, 200, {
+            assetId: soldId,
+            kind: 'PRECIOUS_METAL',
+            date,
+            received,
+            currency: 'USD',
+            entryId: sold.entry.id,
+            quantity: sold.entry.quantity,
+            holdingQuantity: sold.holdingQuantity,
+            soldOut: /^0\.0+$/.test(sold.holdingQuantity),
+            transactionId: sold.entry.transactionId,
+            accountId: sold.entry.accountId,
+            costBasis: sold.entry.costBasis,
+            gain: sold.entry.gain,
+            version: 2,
+          });
+        }
+        if (assetSales.get(soldId)) {
+          return refuse(409, 'asset-already-sold');
+        }
+        if (field('quantity') !== undefined) {
+          return refuse(400, 'validation-failed', { field: 'quantity', reason: 'not-for-whole-sale' });
+        }
+        const sale = assetSales.sell(soldId, { date, amount, intoAccountId: into });
+        return json(route, 200, {
+          assetId: soldId,
+          kind: 'PROPERTY',
+          date,
+          received,
+          currency: 'USD',
+          entryId: null,
+          quantity: null,
+          holdingQuantity: null,
+          soldOut: true,
+          transactionId: sale.transactionId,
+          accountId: sale.accountId,
+          costBasis: null,
+          gain: null,
+          version: 2,
+        });
+      }
+      if (method === 'DELETE' && !isMetal) {
+        if (!assetSales.get(soldId)) {
+          return refuse(409, 'asset-not-sold');
+        }
+        assetSales.undo(soldId);
+        return route.fulfill({ status: 204 });
+      }
+    }
+    // ---- a non-metal asset's dated values and their history (#102) ---------------------------
+    const valueRoute = /^\/api\/assets\/(values\/history|[^/]+\/value-history|[^/]+\/value-entries(?:\/[^/]+)?)$/.exec(
+      url.pathname,
+    );
+    if (valueRoute) {
+      if (options.assetValues === 'unsupported') {
+        return json(route, 404, DEMO_PROBLEMS.notFound, 'application/problem+json');
+      }
+      const known = [
+        ...ASSET_API['GET /api/assets'].content,
+        ...(options.withHome ? [DEMO_HOME] : []),
+      ];
+      if (url.pathname === '/api/assets/values/history') {
+        return json(
+          route,
+          200,
+          assetValues.kindHistory(
+            String(url.searchParams.get('kind')),
+            known,
+            url.searchParams.get('range'),
+          ),
+        );
+      }
+      const [, owner, tail] = /^\/api\/assets\/([^/]+)\/(.+)$/.exec(url.pathname)!;
+      const asset = known.find((candidate) => candidate.id === owner);
+      if (!asset || !assetValues.has(owner)) {
+        return json(route, 404, DEMO_PROBLEMS.notFound, 'application/problem+json');
+      }
+      if (tail === 'value-history') {
+        return json(route, 200, assetValues.assetHistory(asset, url.searchParams.get('range')));
+      }
+      const entryId = tail.split('/')[1];
+      if (method === 'GET') {
+        const content = assetValues.list(owner);
+        return json(route, 200, {
+          content,
+          page: 0,
+          size: 200,
+          totalElements: content.length,
+          totalPages: 1,
+        });
+      }
+      if (session === 'viewer') {
+        return problem(route, DEMO_PROBLEMS.notAMember);
+      }
+      if (method === 'POST') {
+        return json(
+          route,
+          201,
+          assetValues.add(owner, { date: String(field('date')), value: String(field('value')) }),
+        );
+      }
+      if (method === 'DELETE' && entryId !== undefined) {
+        const outcome = assetValues.remove(owner, entryId);
+        if (outcome === 'last') {
+          return json(
+            route,
+            409,
+            {
+              type: 'https://budgetowl.app/errors/asset-value-last',
+              title: 'An asset keeps at least one value',
+              status: 409,
+              code: 'asset-value-last',
+              correlationId: 'demo0000000000000000000000000004',
+            },
+            'application/problem+json',
+          );
+        }
+        return outcome === 'ok'
+          ? route.fulfill({ status: 204 })
+          : json(route, 404, DEMO_PROBLEMS.notFound, 'application/problem+json');
       }
     }
     // ---- the plan's history and a debt's kept balances (#73) --------------------------------
@@ -2554,14 +2823,72 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       const debtId = url.searchParams.get('debtId');
       if (debtId === null) {
         const list = ASSET_API['GET /api/assets'];
-        return json(route, 200, {
-          ...list,
-          content: list.content.map((asset) =>
-            metalEntries.has(asset.id)
-              ? { ...asset, quantity: metalEntries.quantityOf(asset.id) }
-              : asset,
-          ),
+        const seeded = options.withSold ? demoSoldAssets() : [];
+        const base = [
+          ...list.content,
+          ...(options.withHome ? [DEMO_HOME] : []),
+          ...seeded,
+        ].map((asset) => {
+          const latest = assetValues.latest(asset.id);
+          if (metalEntries.has(asset.id)) {
+            // A holding sold down to nothing is sold from the day of the last sale (#103).
+            const soldOn = metalEntries.soldOutOn(asset.id);
+            const held = { ...asset, quantity: metalEntries.quantityOf(asset.id) };
+            return soldOn === null
+              ? { ...held, sold: false, soldOn: null }
+              : { ...held, value: '0.0000', sold: true, soldOn };
+          }
+          const whole = assetSales.get(asset.id);
+          if (whole) {
+            return {
+              ...asset,
+              value: '0.0000',
+              sold: true,
+              soldOn: whole.soldOn,
+              soldAmount: whole.soldAmount,
+              soldTransactionId: whole.transactionId,
+              soldAccountId: whole.accountId,
+            };
+          }
+          if ('sold' in asset && asset.sold === true) {
+            // The seeded sold flat, its sale undone: back in the assets at what it was worth.
+            return {
+              ...asset,
+              value: '265000.0000',
+              sold: false,
+              soldOn: null,
+              soldAmount: null,
+              soldTransactionId: null,
+              soldAccountId: null,
+            };
+          }
+          // A value added or deleted on the Value history page is the asset's value now.
+          return latest ? { ...asset, value: latest.value, valueAsOf: latest.date } : asset;
         });
+        const gold = list.content.find((asset) => asset.id === 'ast-0002')!;
+        const silver = list.content.find((asset) => asset.id === 'ast-0003')!;
+        const more = (metal: 'GOLD' | 'SILVER' | 'PLATINUM' | 'PALLADIUM', n: number) => {
+          const from = metal === 'SILVER' ? silver : gold;
+          return Array.from({ length: n }, (_, i) => ({
+            ...from,
+            id: `ast-9${metal.slice(0, 1)}${String(i).padStart(2, '0')}`,
+            name: `${metal.charAt(0)}${metal.slice(1).toLowerCase()} lot ${i + 1}`,
+            metal,
+            value: metal === 'SILVER' ? `${120 + i * 7}.5000` : `${900 + i * 130}.2500`,
+          }));
+        };
+        const extra = options.manyMetals
+          ? [...more('GOLD', 12), ...more('SILVER', 8), ...more('PLATINUM', 1), ...more('PALLADIUM', 1)]
+          : [];
+        const everyone = [...base, ...extra];
+        const status = url.searchParams.get('status');
+        const content =
+          status === 'SOLD'
+            ? everyone.filter((asset) => 'sold' in asset && asset.sold === true)
+            : status === 'ACTIVE'
+              ? everyone.filter((asset) => !('sold' in asset) || asset.sold !== true)
+              : everyone;
+        return json(route, 200, { ...list, content, totalElements: content.length });
       }
       const secured = (ASSET_API as Record<string, unknown>)[`GET /api/assets?debtId=${debtId}`];
       return json(
@@ -2684,4 +3011,13 @@ export function assertLocalTarget(rawUrl: string): void {
         `instance serving fixture data (tools/ui/fixtures/demo-data.ts). See ADR-0013.`,
     );
   }
+}
+
+/** Unfold every metal on `/assets` (#100): the folds are remembered per device, folded by default. */
+export async function openAllMetals(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    for (const metal of ['GOLD', 'SILVER', 'PLATINUM', 'PALLADIUM']) {
+      localStorage.setItem(`budget-owl.assets.metal-open.${metal}`, '1');
+    }
+  });
 }

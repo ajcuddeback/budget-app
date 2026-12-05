@@ -307,41 +307,53 @@ void main() {
   testWidgets('the statement is never written to the phone: not a file, not the cache', (
     tester,
   ) async {
-    final started = DateTime.now();
-    final bytes = recordedFile('OFX');
-    final picker = FakePicker(PickedStatement(bytes: bytes, name: 'aug.ofx'));
-    final server = FixtureServer.load('import', state: 'ready');
-    final phone = TestPhone(server: server)..signedIn('owner');
-    await pumpApp(tester, phone, overrides: [statementPickerProvider.overrideWithValue(picker)]);
-    ImportCommits(server);
-    await tester.tap(find.text('More'));
-    await settle(tester);
-    await tapVisible(tester, find.text('Import'));
-    await chooseAccountAndFile(tester);
-    await tapText(tester, 'Preview the import');
-    await tapVisible(tester, find.text('New one'));
-    await tapText(tester, 'Import 4 transactions into Everyday Checking •4417');
-    expect(server.state, 'imported');
+    // Directory.systemTemp is shared with every other test file running at the same time, and
+    // several of them write this same fixture statement there. This test gets a temp directory of
+    // its own, so anything the app writes to temp lands where only this test looks.
+    final ownTemp = Directory.systemTemp.createTempSync('budget-owl-never-written');
+    addTearDown(() => ownTemp.deleteSync(recursive: true));
+    await IOOverrides.runZoned(() async {
+      final started = DateTime.now();
+      final bytes = recordedFile('OFX');
+      final picker = FakePicker(PickedStatement(bytes: bytes, name: 'aug.ofx'));
+      final server = FixtureServer.load('import', state: 'ready');
+      final phone = TestPhone(server: server)..signedIn('owner');
+      await pumpApp(tester, phone, overrides: [statementPickerProvider.overrideWithValue(picker)]);
+      ImportCommits(server);
+      await tester.tap(find.text('More'));
+      await settle(tester);
+      await tapVisible(tester, find.text('Import'));
+      await chooseAccountAndFile(tester);
+      await tapText(tester, 'Preview the import');
+      await tapVisible(tester, find.text('New one'));
+      await tapText(tester, 'Import 4 transactions into Everyday Checking •4417');
+      expect(server.state, 'imported');
 
-    // Distinctive text from the statement, as it is and as it travels.
-    final markers = ['EC-0004', base64Encode(bytes).substring(0, 48)];
-    final everywhere = [phone.cacheDirectory, phone.supportDirectory, Directory.systemTemp];
-    final holding = await tester.runAsync(() async {
-      final found = <String>[];
-      for (final root in everywhere) {
-        for (final entity in filesUnder(root)) {
-          try {
-            if (entity.lastModifiedSync().isBefore(started)) continue;
-            final text = latin1.decode(entity.readAsBytesSync());
-            if (markers.any(text.contains)) found.add(entity.path);
-          } on FileSystemException {
-            // Another test's file, gone or unreadable: not one this test wrote.
+      // Distinctive text from the statement, as it is and as it travels.
+      final markers = ['EC-0004', base64Encode(bytes).substring(0, 48)];
+      final everywhere = [
+        phone.cacheDirectory,
+        phone.supportDirectory,
+        phone.temporaryDirectory,
+        ownTemp,
+      ];
+      final holding = await tester.runAsync(() async {
+        final found = <String>[];
+        for (final root in everywhere) {
+          for (final entity in filesUnder(root)) {
+            try {
+              if (entity.lastModifiedSync().isBefore(started)) continue;
+              final text = latin1.decode(entity.readAsBytesSync());
+              if (markers.any(text.contains)) found.add(entity.path);
+            } on FileSystemException {
+              // Another test's file, gone or unreadable: not one this test wrote.
+            }
           }
         }
-      }
-      return found;
-    });
-    expect(holding, isEmpty);
+        return found;
+      });
+      expect(holding, isEmpty);
+    }, getSystemTempDirectory: () => ownTemp);
   });
 
   group('the platform picker', () {

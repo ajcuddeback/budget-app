@@ -77,6 +77,12 @@ You need an envelope. If you haven't set one up, start with
    tells you before you confirm. If you put an existing transaction in the envelope, the
    transaction itself is kept.
 
+   **If your bank has matched the entry, it can't be deleted.** Once an imported bank row has been
+   matched to its transaction, **Delete** is refused. You'll see _"This entry is matched to your
+   bank, so it can't be removed here."_ above the envelopes, and nothing changes.
+
+   ![The message after trying to delete an envelope entry your bank has matched: This entry is matched to your bank, so it can't be removed here.](../images/log-spend-in-an-envelope--delete-refused.png)
+
    Changing the amount, date or who it was with on an entry logged with **Paid with** changes its
    transaction too, and the other way round.
 

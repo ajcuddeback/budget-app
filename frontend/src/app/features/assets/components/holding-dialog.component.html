@@ -1,0 +1,102 @@
+<dialog appModal class="dialog" aria-labelledby="holding-title" (dismissed)="closed.emit()">
+  <form [formGroup]="form" (ngSubmit)="submit()" class="stack" novalidate>
+    <h2 class="card-title" id="holding-title">
+      {{ titleKey() | t: { name: asset().name } }}
+    </h2>
+
+    <app-error-alert [error]="error()" />
+
+    @if (showQuantity()) {
+      <div class="field">
+        <label for="holding-quantity">
+          {{ (mode() === 'sell' ? 'assets.sell.quantity' : 'assets.buy.quantity') | t }}
+        </label>
+        <!-- type="text" with inputmode="decimal", never type="number" (ADR-0006). -->
+        <input
+          id="holding-quantity"
+          class="input"
+          type="text"
+          inputmode="decimal"
+          autocomplete="off"
+          formControlName="quantity"
+          aria-describedby="holding-quantity-hint holding-quantity-error"
+        />
+        @if (mode() === 'sell') {
+          <p class="field-hint" id="holding-quantity-hint">
+            {{ 'assets.sell.quantityHint' | t: { held: holdingText() } }}
+          </p>
+        }
+        <app-field-error [control]="form.controls.quantity" errorId="holding-quantity-error" />
+      </div>
+    }
+
+    <div class="cluster holding-fields">
+      @if (showDate()) {
+        <div class="field">
+          <label for="holding-date">
+            {{ (mode() === 'sell' ? 'assets.sell.date' : 'assets.buy.date') | t }}
+          </label>
+          <input
+            id="holding-date"
+            class="input"
+            type="date"
+            formControlName="date"
+            [max]="latestDate()"
+            aria-describedby="holding-date-error"
+          />
+          <app-field-error [control]="form.controls.date" errorId="holding-date-error" />
+        </div>
+      }
+      <div class="field">
+        <label for="holding-amount">
+          {{ amountKey() | t }}
+          ({{ asset().currency }})
+        </label>
+        <input
+          id="holding-amount"
+          class="input"
+          type="text"
+          inputmode="decimal"
+          autocomplete="off"
+          formControlName="amount"
+          aria-describedby="holding-amount-error"
+        />
+        <app-field-error [control]="form.controls.amount" errorId="holding-amount-error" />
+      </div>
+    </div>
+
+    @if (showAccount()) {
+      <div class="field">
+        <label for="holding-account">{{ accountKey() | t }}</label>
+        <select
+          id="holding-account"
+          class="input"
+          formControlName="accountId"
+          aria-describedby="holding-money holding-account-error"
+        >
+          <option value="">{{ noAccountKey() | t }}</option>
+          @for (account of choosable(); track account.id) {
+            <option [value]="account.id">{{ account.name }}</option>
+          }
+        </select>
+        <app-field-error [control]="form.controls.accountId" errorId="holding-account-error" />
+      </div>
+      <p class="field-hint" id="holding-money" data-testid="money-note">
+        {{ moneyKey() | t }}
+      </p>
+    } @else {
+      <p class="field-hint" id="holding-money" data-testid="money-note">
+        {{ 'assets.history2.paidNote' | t }}
+      </p>
+    }
+
+    <div class="cluster dialog-actions">
+      <button type="submit" class="btn btn-primary" [disabled]="busy()">
+        {{ submitKey() | t }}
+      </button>
+      <button type="button" class="btn btn-secondary" [disabled]="busy()" (click)="closed.emit()">
+        {{ 'common.cancel' | t }}
+      </button>
+    </div>
+  </form>
+</dialog>

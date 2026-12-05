@@ -34,6 +34,10 @@ const List<String> roles = [
   'primary-active',
   'on-primary',
   'goal-track',
+  'metal-gold',
+  'metal-silver',
+  'metal-platinum',
+  'metal-palladium',
   'field-border',
 ];
 

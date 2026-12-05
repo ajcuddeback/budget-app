@@ -1537,6 +1537,13 @@ because the stock one is owned by `ubuntu` and Flutter writes into its own cache
 
 _Added 2026-11-28 — the first CI runs of the Mobile job._
 
+**Second cause (2026-12-05): other tests' files in the shared temp folder.** Under a full
+`tools/verify.sh mobile` the same test failed now and then and passed alone. Other test files
+running in parallel write the same fixture statement into `Directory.systemTemp`, and the test
+found them. It now runs inside `IOOverrides.runZoned(getSystemTempDirectory: …)` with a temp
+folder of its own, and scans that plus the phone's temp, cache and support folders. A test that
+asserts "nothing was written to temp" must own its temp folder, never scan the shared one.
+
 ## Fixture recorders: rows that tie on the sort key come back in random order
 
 Entities get random UUIDs, and the demo is seeded through the API. So any query that breaks a
@@ -1618,3 +1625,5 @@ _Added 2026-11-30 — the fixture recorders that broke CI the day after they wer
   `--strict-checksums` only catches corruption: the `.sha1` comes from the same host, so for the
   backend the mirror is a trusted party, as Central was. Accepted for CI only. Release builds and
   the owner's server (`MAVEN_MIRROR_URL` unset) still fetch from Central.
+
+- **Every workflow that runs Gradle or Maven needs `tools/ci/use-central-mirror.sh`, the release APK build included.** The 0.6.0 APK build failed on a Maven Central 429 because only `ci.yml` had the mirror. A workflow dispatched on a tag runs the workflow file *at that tag*, so a fix to the workflow cannot rescue a release already tagged: re-run its failed job, or ship the next patch.

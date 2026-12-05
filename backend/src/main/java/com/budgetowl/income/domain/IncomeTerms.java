@@ -230,7 +230,7 @@ public class IncomeTerms implements HouseholdOwned {
         BigDecimal weekly = hourlyRate.multiply(hours);
         BigDecimal exact =
                 switch (schedule.kind()) {
-                    case WEEKLY, IRREGULAR -> weekly;
+                    case WEEKLY, IRREGULAR, ONE_TIME -> weekly;
                     case FORTNIGHTLY -> weekly.multiply(BigDecimal.TWO);
                     case MONTHLY ->
                             weekly.multiply(BigDecimal.valueOf(52))

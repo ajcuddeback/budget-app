@@ -44,6 +44,14 @@
      one, so dark mode uses the divider tint, which already steps for that ground. Settle it in the
      design project and re-extract (design/README.md, Known gaps). */
   --color-goal-track: var(--color-neutral-300);
+  /* One colour per precious metal, for its line and its swatch: gold is gold, silver is silver.
+     Platinum leans cool and palladium warm so the two greys stay apart. Each holds 3:1 against
+     --color-bg, --color-surface and --color-card (WCAG 1.4.11). Not in the canvas; see
+     design/README.md, Known gaps. */
+  --color-metal-gold: #9a6f00;
+  --color-metal-silver: #6b7178;
+  --color-metal-platinum: #4f6f86;
+  --color-metal-palladium: #7f6650;
 
   /* Tonal ramps — generated in OKLCH on one shared lightness scale, so the
      same step of any role matches the others in visual value. */
@@ -126,6 +134,10 @@
   --color-primary-active: var(--color-accent-200);
   --color-on-primary: var(--color-neutral-900);
   --color-goal-track: var(--color-divider);
+  --color-metal-gold: #e3b23c;
+  --color-metal-silver: #c4c9cf;
+  --color-metal-platinum: #8fb3cc;
+  --color-metal-palladium: #cdb398;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -146,5 +158,9 @@
     --color-primary-active: var(--color-accent-200);
     --color-on-primary: var(--color-neutral-900);
     --color-goal-track: var(--color-divider);
+    --color-metal-gold: #e3b23c;
+    --color-metal-silver: #c4c9cf;
+    --color-metal-platinum: #8fb3cc;
+    --color-metal-palladium: #cdb398;
   }
 }

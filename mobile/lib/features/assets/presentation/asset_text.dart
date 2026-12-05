@@ -17,6 +17,14 @@ String kindLabel(AppLocalizations l, String kind) => switch (kind) {
   _ => l.assets_kind_OTHER,
 };
 
+/// The short word on a tab: Metals, Property, Vehicles, Other.
+String tabLabel(AppLocalizations l, String kind) => switch (kind) {
+  'PRECIOUS_METAL' => l.assets_tabs_metals,
+  'PROPERTY' => l.assets_tabs_property,
+  'VEHICLE' => l.assets_tabs_vehicles,
+  _ => l.assets_tabs_other,
+};
+
 String metalLabel(AppLocalizations l, String metal) => switch (metal) {
   'GOLD' => l.assets_metal_GOLD,
   'SILVER' => l.assets_metal_SILVER,

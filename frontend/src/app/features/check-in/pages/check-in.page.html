@@ -310,6 +310,9 @@
                         (line.received ? 'checkIn.income.heading' : 'checkIn.income.headingNotYet')
                           | t
                       }}
+                      @if (isOneTime(line.incomeSourceId)) {
+                        <span class="tag tag-neutral">{{ 'bills.kind.ONE_TIME' | t }}</span>
+                      }
                     </p>
                     @for (part of incomeOf(line); track $index) {
                       <p class="row-sub">{{ part.key | t: part.params }}</p>
@@ -657,6 +660,9 @@
                       <tr [class.is-overdue]="line.overdue">
                         <td>
                           {{ line.billName }}
+                          @if (isOneTime(line.billId)) {
+                            <span class="tag tag-neutral">{{ 'bills.kind.ONE_TIME' | t }}</span>
+                          }
                           @if (line.payAtUrl) {
                             <br />
                             <app-pay-link [url]="line.payAtUrl" [host]="line.payAtHost" />

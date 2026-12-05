@@ -16,6 +16,7 @@ import jakarta.persistence.Version;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.Currency;
 import java.util.Objects;
@@ -90,6 +91,15 @@ public class Asset implements HouseholdOwned {
 
     @Column(name = "note")
     private String note;
+
+    @Column(name = "sold_on")
+    private LocalDate soldOn;
+
+    @Column(name = "sold_amount")
+    private BigDecimal soldAmount;
+
+    @Column(name = "sold_transaction_id")
+    private UUID soldTransactionId;
 
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
@@ -176,6 +186,30 @@ public class Asset implements HouseholdOwned {
 
     public Optional<String> note() {
         return Optional.ofNullable(note);
+    }
+
+    /** The day it was sold, if it has been (V59). It stops counting from that day. */
+    public Optional<LocalDate> soldOn() {
+        return Optional.ofNullable(soldOn);
+    }
+
+    /** What a whole sale of a non-metal asset was for. Empty for a metal, whose entries say. */
+    public Optional<BigDecimal> soldAmount() {
+        return Optional.ofNullable(soldAmount);
+    }
+
+    /** The money-in transaction a whole sale recorded, while it still exists. */
+    public Optional<UUID> soldTransactionId() {
+        return Optional.ofNullable(soldTransactionId);
+    }
+
+    /**
+     * Whether the asset has been sold: a sale is on record, or it is a metal holding with nothing
+     * left (which 0.6.0 already allowed).
+     */
+    public boolean isSold() {
+        return soldOn != null
+                || (kind == AssetKind.PRECIOUS_METAL && quantity != null && quantity.signum() == 0);
     }
 
     public Instant createdAt() {
@@ -271,6 +305,44 @@ public class Asset implements HouseholdOwned {
                     "a quantity is zero or more, with at most 6 decimals");
         }
         this.quantity = total.setScale(6, RoundingMode.UNNECESSARY);
+        if (total.signum() > 0) {
+            // Whatever put something back (a purchase, or undoing the sale) ends the sold state.
+            this.soldOn = null;
+        }
+    }
+
+    /**
+     * A whole sale of a home, vehicle or other asset (#103).
+     *
+     * @param amount what it sold for, not negative
+     * @param transactionId the money-in transaction the sale recorded, or null for none
+     * @throws IllegalStateException for a metal holding (sold by quantity) or one already sold
+     */
+    public void sellWhole(LocalDate on, BigDecimal amount, UUID transactionId) {
+        if (kind == AssetKind.PRECIOUS_METAL) {
+            throw new IllegalStateException("a metal holding is sold by quantity");
+        }
+        if (soldOn != null) {
+            throw new IllegalStateException("already sold");
+        }
+        this.soldOn = Objects.requireNonNull(on, "date");
+        this.soldAmount = Objects.requireNonNull(amount, "amount");
+        this.soldTransactionId = transactionId;
+    }
+
+    /** The sale that took a metal holding to nothing. Its price is on its entry. */
+    public void soldOut(LocalDate on) {
+        if (kind != AssetKind.PRECIOUS_METAL) {
+            throw new IllegalStateException("only a metal holding is sold out");
+        }
+        this.soldOn = Objects.requireNonNull(on, "date");
+    }
+
+    /** Undoes a whole sale: the asset counts again from its own history. */
+    public void unsell() {
+        this.soldOn = null;
+        this.soldAmount = null;
+        this.soldTransactionId = null;
     }
 
     /** Valued by what the household types. */
@@ -318,12 +390,18 @@ public class Asset implements HouseholdOwned {
      * <p>Grams are divided by 31.1034768 in the same step, so no intermediate figure is rounded.
      */
     public Money valueAt(BigDecimal spotPerTroyOunce) {
+        return valueAt(spotPerTroyOunce, quantity);
+    }
+
+    /** The same for a quantity other than today's: what the holding held on some past day. */
+    public Money valueAt(BigDecimal spotPerTroyOunce, BigDecimal heldQuantity) {
         if (metal == null) {
             throw new IllegalStateException("only a metal holding has a spot value");
         }
         int minor = Math.max(currency().getDefaultFractionDigits(), 0);
         BigDecimal value =
-                quantity.multiply(purity)
+                heldQuantity
+                        .multiply(purity)
                         .multiply(spotPerTroyOunce)
                         .divide(unit.perTroyOunce(), minor, RoundingMode.HALF_EVEN);
         return Money.of(value, currency());

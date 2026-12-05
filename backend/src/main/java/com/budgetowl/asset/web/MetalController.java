@@ -8,6 +8,7 @@ import com.budgetowl.asset.service.MetalEntryService.Recorded;
 import com.budgetowl.asset.service.MetalHistoryRange;
 import com.budgetowl.asset.service.MetalHistoryService;
 import com.budgetowl.asset.web.MetalRequests.CreateMetalEntryRequest;
+import com.budgetowl.asset.web.MetalRequests.PriceOpeningEntryRequest;
 import com.budgetowl.asset.web.MetalResponses.MetalEntryResponse;
 import com.budgetowl.asset.web.MetalResponses.MetalHistoryResponse;
 import com.budgetowl.asset.web.MetalResponses.RecordedEntryResponse;
@@ -20,6 +21,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -85,10 +87,28 @@ public class MetalController {
                 entries.add(
                         caller.userId(),
                         id,
-                        new NewEntry(body.kind(), body.date(), body.quantity()));
+                        new NewEntry(
+                                body.kind(),
+                                body.date(),
+                                body.quantity(),
+                                body.amount(),
+                                body.fromAccountId()));
         return ResponseEntity.created(
                         URI.create("/api/assets/" + id + "/metal-entries/" + recorded.entry().id()))
                 .body(RecordedEntryResponse.of(recorded));
+    }
+
+    /**
+     * Says what was paid for the opening entry, after the fact. Any other entry is a {@code 400}.
+     */
+    @PatchMapping("/{id}/metal-entries/{entryId}")
+    MetalEntryResponse priceOpening(
+            TransportAuthentication caller,
+            @PathVariable UUID id,
+            @PathVariable UUID entryId,
+            @Valid @RequestBody PriceOpeningEntryRequest body) {
+        return MetalEntryResponse.of(
+                entries.priceOpening(caller.userId(), id, entryId, body.amount()));
     }
 
     @DeleteMapping("/{id}/metal-entries/{entryId}")

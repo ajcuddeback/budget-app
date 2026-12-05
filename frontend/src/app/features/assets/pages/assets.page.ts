@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { map } from 'rxjs';
 import { firstValueFrom } from 'rxjs';
 import { ApiError, asApiError } from '../../../core/api-error';
 import { AuthService } from '../../../core/auth.service';
@@ -12,15 +14,21 @@ import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog.component';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
 import { NoHouseholdComponent } from '../../../shared/components/no-household.component';
+import { Account } from '../../accounts/data/account.models';
+import { AccountsService } from '../../accounts/data/accounts.service';
 import { Debt } from '../../debt/data/debt.models';
 import { DebtsService } from '../../debt/data/debts.service';
+import { HoldingDialogComponent } from '../components/holding-dialog.component';
 import { AssetDialogComponent } from '../components/asset-dialog.component';
 import { MetalHistoryComponent } from '../components/metal-history.component';
+import { ValueHistoryComponent } from '../components/value-history.component';
 import { ASSET_KINDS, Asset, AssetKind, METALS, Metal } from '../data/asset.models';
+import { HoldingFormValue, accountName, buildSellRequest, saleSentences } from '../data/asset-sale';
 import {
   AssetFormValue,
   Formatters,
   KIND_KEY,
+  METAL_COLOR,
   METAL_KEY,
   Said,
   buildCreateAsset,
@@ -32,6 +40,32 @@ import {
 import { AssetsService } from '../data/assets.service';
 import { MetalRange } from '../data/metal-history.models';
 import { MetalHistoryService } from '../data/metal-history.service';
+import {
+  ASSETS_TABS,
+  AssetsTab,
+  AssetsTabService,
+  TAB_KIND,
+  isAssetsTab,
+} from '../data/assets-tab.service';
+import { ValueKind, ValueRange } from '../data/value-history.models';
+import { ValueHistoryService } from '../data/value-history.service';
+
+const METAL_OPEN_PREFIX = 'budget-owl.assets.metal-open.';
+
+/** The metals this device left unfolded. Any failure to read reads as all folded. */
+function readOpenMetals(): ReadonlySet<Metal> {
+  const open = new Set<Metal>();
+  for (const metal of METALS) {
+    try {
+      if (localStorage.getItem(METAL_OPEN_PREFIX + metal) === '1') {
+        open.add(metal);
+      }
+    } catch {
+      return new Set();
+    }
+  }
+  return open;
+}
 
 /** One asset on the list, with its sentences already chosen. */
 interface AssetRow {
@@ -47,15 +81,37 @@ interface AssetRow {
 /** A run of rows under one heading; `metal` is null for a kind that is not split. */
 interface Section {
   readonly metal: MessageKey | null;
+  /** The metal itself, and its token colour; null for a kind that is not split. */
+  readonly metalId: Metal | null;
+  readonly color: string | null;
+  /** How many holdings the section folds away. */
+  readonly count: number;
   /** The base-currency total of the section's values; null when none is to add. */
   readonly total: string | null;
   readonly rows: readonly AssetRow[];
 }
 
+/** One sold asset on a tab's Sold list. */
+interface SoldRow {
+  readonly asset: Asset;
+  readonly summary: Said;
+  /** A whole sale of a non-metal can be undone from here; a metal's is undone in its history. */
+  readonly canUndo: boolean;
+}
+
+/** A refusal that means the page is out of date, not that the person did something wrong. */
+const STALE_CODES: readonly string[] = ['asset-already-sold', 'asset-not-sold', 'stale-version'];
+
 interface KindGroup {
   readonly kind: AssetKind;
   readonly heading: MessageKey;
+  /** The base-currency total of the kind's values; null when none is to add. */
+  readonly total: string | null;
+  /** How many active assets the kind has. */
+  readonly active: number;
   readonly sections: readonly Section[];
+  /** Assets of this kind that were sold, newest sale first (#103). Not in any total. */
+  readonly sold: readonly SoldRow[];
 }
 
 /**
@@ -76,7 +132,9 @@ interface KindGroup {
     NoHouseholdComponent,
     ConfirmDialogComponent,
     AssetDialogComponent,
+    HoldingDialogComponent,
     MetalHistoryComponent,
+    ValueHistoryComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './assets.page.html',
@@ -85,7 +143,12 @@ interface KindGroup {
 export class AssetsPage {
   private readonly assetsService = inject(AssetsService);
   private readonly debtsService = inject(DebtsService);
+  private readonly accountsService = inject(AccountsService);
   private readonly historyService = inject(MetalHistoryService);
+  private readonly valueService = inject(ValueHistoryService);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private readonly remembered = inject(AssetsTabService);
   private readonly auth = inject(AuthService);
   private readonly i18n = inject(I18nService);
 
@@ -93,7 +156,12 @@ export class AssetsPage {
   protected readonly loadError = signal<ApiError | null>(null);
   protected readonly noHousehold = signal(false);
 
+  /** Active assets only: every total and chart is of these (the server values a sold asset at 0). */
   private readonly assets = signal<readonly Asset[]>([]);
+  private readonly soldAssets = signal<readonly Asset[]>([]);
+  /** Every account, read when a dialog that needs one first opens. */
+  protected readonly accounts = signal<readonly Account[]>([]);
+  private accountsRead = false;
   protected readonly debts = signal<readonly Debt[]>([]);
   protected readonly livePrices = signal(false);
 
@@ -105,13 +173,23 @@ export class AssetsPage {
   protected readonly deleteError = signal<ApiError | null>(null);
   protected readonly notice = signal<Said | null>(null);
 
+  /** Sell a whole asset (#103): the asset being sold, the dialog's state, and what it said. */
+  protected readonly selling = signal<Asset | null>(null);
+  protected readonly sellBusy = signal(false);
+  protected readonly sellError = signal<ApiError | null>(null);
+  protected readonly soldNotice = signal<readonly string[]>([]);
+  protected readonly undoing = signal<Asset | null>(null);
+  protected readonly undoBusy = signal(false);
+
   protected readonly canWrite = computed(() => {
     const role = this.auth.membership()?.role;
     return role === 'OWNER' || role === 'MEMBER';
   });
 
   protected readonly baseCurrency = computed(() => this.auth.membership()?.baseCurrency ?? '');
-  protected readonly empty = computed(() => this.assets().length === 0);
+  protected readonly empty = computed(
+    () => this.assets().length === 0 && this.soldAssets().length === 0,
+  );
   protected readonly dialogOpen = computed(() => this.editing() !== undefined);
   protected readonly dialogAsset = computed(() => this.editing() ?? null);
 
@@ -133,19 +211,129 @@ export class AssetsPage {
     return ASSET_KINDS.map((kind) => ({
       kind,
       heading: KIND_KEY[kind],
+      total: this.kindTotal(rowsOf(kind)),
+      active: rowsOf(kind).length,
       sections:
         kind === 'PRECIOUS_METAL'
           ? METALS.map((metal) => this.section(rowsOf(kind), metal)).filter(
               (section) => section.rows.length > 0,
             )
-          : [{ metal: null, total: null, rows: rowsOf(kind) }],
-    })).filter((group) => group.sections.some((section) => section.rows.length > 0));
+          : [
+              {
+                metal: null,
+                metalId: null,
+                color: null,
+                count: 0,
+                total: null,
+                rows: rowsOf(kind),
+              },
+            ],
+      sold: this.soldAssets()
+        .filter((asset) => asset.kind === kind)
+        .map((asset) => this.soldRow(asset)),
+    })).filter(
+      (group) => group.sold.length > 0 || group.sections.some((section) => section.rows.length > 0),
+    );
   });
 
-  /** Only a household that holds a metal has a value history to show. */
-  private readonly holdsMetal = computed(() =>
-    this.assets().some((asset) => asset.kind === 'PRECIOUS_METAL'),
+  /** The `tab` query parameter as written in the URL: possibly absent, possibly nonsense. */
+  private readonly tabParam = toSignal(
+    this.route.queryParamMap.pipe(map((params) => params.get('tab'))),
+    { initialValue: null },
   );
+
+  /** One tab per kind the household holds, in the fixed order. None at all when only one is held. */
+  private readonly heldTabs = computed<readonly AssetsTab[]>(() =>
+    ASSETS_TABS.filter((id) => this.groups().some((group) => group.kind === TAB_KIND[id])),
+  );
+
+  protected readonly tabs = computed<readonly { id: AssetsTab; label: MessageKey }[]>(() =>
+    this.heldTabs().map((id) => ({ id, label: `assets.tabs.${id}` as MessageKey })),
+  );
+
+  protected readonly showTabs = computed(() => this.heldTabs().length > 1);
+
+  /** URL first, then the tab last chosen this session, else the first held; an unheld one too. */
+  protected readonly tab = computed<AssetsTab | null>(() => {
+    const held = this.heldTabs();
+    const param = this.tabParam();
+    const wanted = isAssetsTab(param) ? param : this.remembered.last();
+    return wanted !== null && held.includes(wanted) ? wanted : (held[0] ?? null);
+  });
+
+  /** The kind the open tab shows; with one kind held, that kind. */
+  protected readonly shown = computed<KindGroup | null>(() => {
+    const tab = this.tab();
+    return tab === null ? null : (this.groups().find((g) => g.kind === TAB_KIND[tab]) ?? null);
+  });
+
+  protected async selectTab(tab: AssetsTab): Promise<void> {
+    this.remembered.last.set(tab);
+    await this.router.navigate([], {
+      queryParams: { tab },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+    // The shell moves focus to <main> after every navigation. A tab change is not a new page:
+    // put focus back where the person is working.
+    document.getElementById(`assets-tab-${tab}`)?.focus({ preventScroll: true });
+  }
+
+  /** WAI-ARIA tabs: arrows wrap, Home/End jump, and moving focus activates. */
+  protected onTabKey(event: KeyboardEvent): void {
+    const ids = this.heldTabs();
+    const current = this.tab();
+    const at = current === null ? 0 : ids.indexOf(current);
+    let to: number;
+    switch (event.key) {
+      case 'ArrowRight':
+        to = (at + 1) % ids.length;
+        break;
+      case 'ArrowLeft':
+        to = (at - 1 + ids.length) % ids.length;
+        break;
+      case 'Home':
+        to = 0;
+        break;
+      case 'End':
+        to = ids.length - 1;
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
+    void this.selectTab(ids[to]);
+  }
+
+  /** Only the Metals tab has the metals history to show. */
+  private readonly holdsMetal = computed(() => this.tab() === 'metals');
+
+  /** Which metals are unfolded; folded by default, and remembered on this device. */
+  protected readonly openMetals = signal<ReadonlySet<Metal>>(readOpenMetals());
+
+  protected isOpen(metal: Metal | null): boolean {
+    return metal !== null && this.openMetals().has(metal);
+  }
+
+  protected toggleMetal(metal: Metal): void {
+    const next = new Set(this.openMetals());
+    const open = !next.has(metal);
+    if (open) {
+      next.add(metal);
+    } else {
+      next.delete(metal);
+    }
+    this.openMetals.set(next);
+    try {
+      localStorage.setItem(METAL_OPEN_PREFIX + metal, open ? '1' : '0');
+    } catch {
+      // Storage is blocked or full: the fold still works, it is just not remembered.
+    }
+  }
+
+  protected holdingsKey(count: number): MessageKey {
+    return count === 1 ? 'assets.metals.holdingOne' : 'assets.metals.holdings';
+  }
 
   protected readonly historyRange = signal<MetalRange>('1m');
 
@@ -163,6 +351,36 @@ export class AssetsPage {
 
   protected readonly historyFailure = computed(() =>
     this.history.status() === 'error' ? asApiError(this.history.error()) : null,
+  );
+
+  protected readonly valueRange = signal<ValueRange>('1m');
+
+  /** The open tab's kind when it is not metals: its Value over time. */
+  private readonly valueKind = computed<ValueKind | null>(() => {
+    const tab = this.tab();
+    return tab === null || tab === 'metals' ? null : (TAB_KIND[tab] as ValueKind);
+  });
+
+  protected readonly valueHistory = rxResource({
+    params: () => {
+      const kind = this.valueKind();
+      return kind !== null && !this.loading() ? { kind, range: this.valueRange() } : undefined;
+    },
+    stream: ({ params }) => this.valueService.kindHistory(params.kind, params.range),
+  });
+
+  /** A 404 is a server a release behind: no chart, and no error. */
+  protected readonly valueHistoryShown = computed(
+    () =>
+      this.valueKind() !== null &&
+      !(
+        this.valueHistory.status() === 'error' &&
+        asApiError(this.valueHistory.error()).status === 404
+      ),
+  );
+
+  protected readonly valueFailure = computed(() =>
+    this.valueHistory.status() === 'error' ? asApiError(this.valueHistory.error()) : null,
   );
 
   protected readonly deleteText = computed(() => {
@@ -204,20 +422,144 @@ export class AssetsPage {
   }
 
   private async read(): Promise<void> {
-    const [assets, debts, prices] = await Promise.all([
-      firstValueFrom(this.assetsService.list()),
+    const [active, sold, debts, prices] = await Promise.all([
+      firstValueFrom(this.assetsService.list('ACTIVE')),
+      firstValueFrom(this.assetsService.list('SOLD')),
       firstValueFrom(this.debtsService.list(true)),
       firstValueFrom(this.assetsService.metalPrices()),
     ]);
-    this.assets.set(assets.content);
+    // Filtered again here: a server a release behind ignores `status` and answers every asset.
+    this.assets.set(active.content.filter((asset) => asset.sold !== true));
+    this.soldAssets.set(sold.content.filter((asset) => asset.sold === true));
     this.debts.set(debts.debts);
     this.livePrices.set(prices.enabled);
+  }
+
+  /** The accounts a dialog offers. Read once, when first needed; a failure leaves none to offer. */
+  private async ensureAccounts(): Promise<void> {
+    if (this.accountsRead) {
+      return;
+    }
+    this.accountsRead = true;
+    try {
+      this.accounts.set((await firstValueFrom(this.accountsService.list(true))).content);
+    } catch {
+      this.accountsRead = false;
+    }
   }
 
   protected openAdd(): void {
     this.dialogError.set(null);
     this.editing.set(null);
+    void this.ensureAccounts();
   }
+
+  protected openSell(asset: Asset): void {
+    this.sellError.set(null);
+    this.selling.set(asset);
+    void this.ensureAccounts();
+  }
+
+  protected closeSell(): void {
+    this.selling.set(null);
+    this.sellError.set(null);
+  }
+
+  protected async submitSell(form: HoldingFormValue): Promise<void> {
+    const asset = this.selling();
+    if (!asset || this.sellBusy()) {
+      return;
+    }
+    this.sellBusy.set(true);
+    this.sellError.set(null);
+    try {
+      const sale = await firstValueFrom(
+        this.assetsService.sell(asset.id, buildSellRequest(asset, form)),
+      );
+      this.notice.set(null);
+      this.soldNotice.set(
+        saleSentences(
+          asset,
+          sale,
+          accountName(this.accounts(), sale.accountId),
+          (key, params) => this.i18n.t(key, params),
+          (amount, currency) => this.i18n.formatMoney(amount, currency),
+        ),
+      );
+      this.closeSell();
+      await this.read();
+    } catch (thrown) {
+      const error = asApiError(thrown);
+      this.sellError.set(error);
+      if (error.code !== null && STALE_CODES.includes(error.code)) {
+        await this.refresh();
+      }
+    } finally {
+      this.sellBusy.set(false);
+    }
+  }
+
+  protected askUndo(asset: Asset): void {
+    this.deleteError.set(null);
+    this.undoing.set(asset);
+    void this.ensureAccounts();
+  }
+
+  protected cancelUndo(): void {
+    this.undoing.set(null);
+  }
+
+  protected async confirmUndo(): Promise<void> {
+    const asset = this.undoing();
+    if (!asset || this.undoBusy()) {
+      return;
+    }
+    this.undoBusy.set(true);
+    try {
+      await firstValueFrom(this.assetsService.undoSale(asset.id));
+      this.undoing.set(null);
+      this.soldNotice.set([]);
+      this.notice.set({ key: 'assets.sell.undone', params: { name: asset.name } });
+      await this.read();
+    } catch (thrown) {
+      this.undoing.set(null);
+      const error = asApiError(thrown);
+      this.deleteError.set(error);
+      if (error.code !== null && STALE_CODES.includes(error.code)) {
+        await this.refresh();
+      }
+    } finally {
+      this.undoBusy.set(false);
+    }
+  }
+
+  /** Reads again after a refusal that means somebody else changed this. A failure here is quiet. */
+  private async refresh(): Promise<void> {
+    try {
+      await this.read();
+    } catch {
+      // The refusal already on screen is the useful word.
+    }
+  }
+
+  protected readonly undoText = computed(() => {
+    const asset = this.undoing();
+    const heading = this.i18n.t('assets.sell.undoHeading');
+    const action = this.i18n.t('assets.sell.undo');
+    if (!asset) {
+      return { heading, message: '', action };
+    }
+    const account = accountName(this.accounts(), asset.soldAccountId ?? null);
+    const message =
+      (asset.soldAccountId ?? null) === null
+        ? this.i18n.t('assets.sell.undoAlone', { name: asset.name })
+        : this.i18n.t('assets.sell.undoInto', {
+            name: asset.name,
+            amount: this.i18n.formatMoney(asset.soldAmount ?? '', asset.currency),
+            account: account ?? this.i18n.t('assets.history2.accountUnknown'),
+          });
+    return { heading, message, action };
+  });
 
   protected openEdit(asset: Asset): void {
     this.dialogError.set(null);
@@ -239,9 +581,11 @@ export class AssetsPage {
         await firstValueFrom(
           this.assetsService.update(editing.id, buildUpdateAsset(editing, form)),
         );
+        this.soldNotice.set([]);
         this.notice.set({ key: 'assets.saved', params: { name: form.name.trim() } });
       } else {
         await firstValueFrom(this.assetsService.create(buildCreateAsset(form)));
+        this.soldNotice.set([]);
         this.notice.set({ key: 'assets.created', params: { name: form.name.trim() } });
       }
       this.closeDialog();
@@ -270,12 +614,20 @@ export class AssetsPage {
     try {
       await firstValueFrom(this.assetsService.remove(asset.id));
       this.deleting.set(null);
+      this.soldNotice.set([]);
       this.notice.set({ key: 'assets.deleted', params: { name: asset.name } });
       await this.read();
     } catch (thrown) {
       this.deleting.set(null);
       this.deleteError.set(asApiError(thrown));
     }
+  }
+
+  private kindTotal(rows: readonly AssetRow[]): string | null {
+    const values = rows
+      .filter((row) => !row.otherCurrency && row.asset.value !== null)
+      .map((row) => row.asset.value as string);
+    return values.length === 0 ? null : addAmounts(values);
   }
 
   private section(rows: readonly AssetRow[], metal: Metal): Section {
@@ -285,9 +637,30 @@ export class AssetsPage {
       .map((row) => row.asset.value as string);
     return {
       metal: METAL_KEY[metal],
+      metalId: metal,
+      color: METAL_COLOR[metal],
+      count: held.length,
       total: values.length === 0 ? null : addAmounts(values),
       rows: held,
     };
+  }
+
+  private soldRow(asset: Asset): SoldRow {
+    const on = asset.soldOn ?? null;
+    const amount = asset.soldAmount ?? null;
+    const summary: Said =
+      on !== null && amount !== null
+        ? {
+            key: 'assets.sell.soldOn',
+            params: {
+              date: this.i18n.formatDate(on),
+              amount: this.i18n.formatMoney(amount, asset.currency),
+            },
+          }
+        : on !== null
+          ? { key: 'assets.sell.soldOnly', params: { date: this.i18n.formatDate(on) } }
+          : { key: 'assets.sell.soldNoDate' };
+    return { asset, summary, canUndo: asset.kind !== 'PRECIOUS_METAL' };
   }
 
   private row(asset: Asset, now: Date): AssetRow {

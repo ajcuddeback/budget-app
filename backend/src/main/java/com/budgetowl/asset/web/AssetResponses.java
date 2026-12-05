@@ -3,6 +3,7 @@ package com.budgetowl.asset.web;
 import com.budgetowl.asset.domain.AssetKind;
 import com.budgetowl.asset.domain.AssetValuation;
 import com.budgetowl.asset.domain.MassUnit;
+import com.budgetowl.asset.service.AssetSaleService.SaleView;
 import com.budgetowl.asset.service.AssetViews.AssetView;
 import com.budgetowl.asset.service.AssetViews.EquityReason;
 import com.budgetowl.asset.service.AssetViews.KindTotal;
@@ -67,7 +68,12 @@ public final class AssetResponses {
             String note,
             Instant createdAt,
             Instant updatedAt,
-            long version) {
+            long version,
+            boolean sold,
+            LocalDate soldOn,
+            BigDecimal soldAmount,
+            UUID soldTransactionId,
+            UUID soldAccountId) {
 
         static AssetResponse of(AssetView view) {
             return new AssetResponse(
@@ -94,12 +100,64 @@ public final class AssetResponses {
                     view.note(),
                     view.createdAt(),
                     view.updatedAt(),
-                    view.version());
+                    view.version(),
+                    view.sold(),
+                    view.soldOn(),
+                    amount(view.soldAmount()),
+                    view.soldTransactionId(),
+                    view.soldAccountId());
         }
 
         @Override
         public String toString() {
             return "AssetResponse[id=" + id + ", version=" + version + "]";
+        }
+    }
+
+    /**
+     * A sale just recorded (#103). {@code received} is what was received, in {@code currency}.
+     * {@code transactionId} and {@code accountId} are null when no account was named and so no
+     * money moved. A metal sale carries {@code entryId}, {@code quantity} sold and {@code
+     * holdingQuantity} left; a whole sale of another asset carries none of them. {@code costBasis}
+     * and {@code gain} are information only and null unless the cost is known.
+     */
+    public record SaleResponse(
+            UUID assetId,
+            AssetKind kind,
+            LocalDate date,
+            BigDecimal received,
+            String currency,
+            UUID entryId,
+            BigDecimal quantity,
+            BigDecimal holdingQuantity,
+            boolean soldOut,
+            UUID transactionId,
+            UUID accountId,
+            BigDecimal costBasis,
+            BigDecimal gain,
+            long version) {
+
+        static SaleResponse of(SaleView sale) {
+            return new SaleResponse(
+                    sale.assetId(),
+                    sale.kind(),
+                    sale.date(),
+                    sale.received().amount(),
+                    sale.received().currency().getCurrencyCode(),
+                    sale.entryId(),
+                    sale.quantity(),
+                    sale.holdingQuantity(),
+                    sale.soldOut(),
+                    sale.transactionId(),
+                    sale.accountId(),
+                    sale.costBasis(),
+                    sale.gain(),
+                    sale.version());
+        }
+
+        @Override
+        public String toString() {
+            return "SaleResponse[assetId=" + assetId + "]";
         }
     }
 

@@ -9,6 +9,10 @@ export const ASSETS_ROUTES: Routes = [
     path: ':id/entries',
     loadComponent: () => import('./pages/metal-entries.page').then((m) => m.MetalEntriesPage),
   },
+  {
+    path: ':id/values',
+    loadComponent: () => import('./pages/value-entries.page').then((m) => m.ValueEntriesPage),
+  },
 ];
 
 export const NET_WORTH_ROUTES: Routes = [

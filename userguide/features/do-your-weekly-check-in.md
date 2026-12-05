@@ -45,6 +45,11 @@ a goal, you still make that payment or move that money at your bank.
    looks like the paycheck, it's named under it to help you check. A paycheck you've already marked
    received just says so.
 
+   A paycheck from a one-time income, like a bonus, carries a **One time** tag in the same list.
+   It works the same way. See [Add a one-time income or bill](add-a-one-time-income-or-bill.md).
+
+   ![The check-in's What's new step, with a paycheck from Northwind Systems tagged One time.](../images/add-a-one-time-income-or-bill--check-in.png)
+
    ![The window opened by Mark received, with 2620 in Amount that arrived and Add to Everyday Checking ticked and circled.](../images/do-your-weekly-check-in--mark-received.png)
 
    The window has an **Add to** box with your account's name, such as **Add to Everyday Checking**.
@@ -69,7 +74,8 @@ a goal, you still make that payment or move that money at your bank.
 
    Select **Yes, map it** to mark that bill paid with this charge, and to remember that this
    payee pays it. Select **Different bill** to choose another bill, or **Not a bill** if it isn't
-   one. The table under it shows this month's bills and what's still to leave.
+   one. The table under it shows this month's bills and what's still to leave. A bill that happens
+   once, like car registration, carries a **One time** tag there.
 
 6. In **Next week**, choose where this week's leftover money goes.
 

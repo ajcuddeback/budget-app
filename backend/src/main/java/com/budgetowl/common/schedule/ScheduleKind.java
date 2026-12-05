@@ -28,5 +28,13 @@ public enum ScheduleKind {
      * <p>Not a gap: a bill somebody cannot predict is still a bill they want listed, and the
      * designs show exactly that. Recording a status against a period creates the occurrence.
      */
-    IRREGULAR
+    IRREGULAR,
+
+    /**
+     * Exactly one date, carried in {@code anchorDate}: a bonus, a tax refund, a car registration.
+     *
+     * <p>Projects that one date in its own month and nothing in any other (#104). Added in 0.6.0
+     * after the phone shipped, which reads an unfamiliar kind as "unknown" and carries on.
+     */
+    ONE_TIME
 }

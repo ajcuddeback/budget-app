@@ -2,6 +2,7 @@ package com.budgetowl.asset.service;
 
 import com.budgetowl.asset.domain.Asset;
 import com.budgetowl.asset.domain.AssetKind;
+import com.budgetowl.asset.domain.AssetStatus;
 import com.budgetowl.asset.domain.AssetValuation;
 import com.budgetowl.asset.domain.AssetValue;
 import com.budgetowl.asset.domain.MassUnit;
@@ -31,6 +32,7 @@ import com.budgetowl.household.domain.Household;
 import com.budgetowl.household.service.MembershipService;
 import com.budgetowl.instance.domain.Metal;
 import com.budgetowl.instance.service.MetalPriceService;
+import com.budgetowl.transaction.service.TransactionService;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
@@ -81,6 +83,7 @@ public class AssetService {
     private final DebtBalanceService debtBalances;
     private final MetalPriceService metalPrices;
     private final MetalEntryService metalEntries;
+    private final TransactionService ledger;
     private final Clock clock;
 
     public AssetService(
@@ -92,6 +95,7 @@ public class AssetService {
             DebtBalanceService debtBalances,
             MetalPriceService metalPrices,
             MetalEntryService metalEntries,
+            TransactionService ledger,
             Clock clock) {
         this.memberships = memberships;
         this.assets = assets;
@@ -101,6 +105,7 @@ public class AssetService {
         this.debtBalances = debtBalances;
         this.metalPrices = metalPrices;
         this.metalEntries = metalEntries;
+        this.ledger = ledger;
         this.clock = clock;
     }
 
@@ -114,6 +119,17 @@ public class AssetService {
      */
     @Transactional(readOnly = true)
     public Page<AssetView> list(UUID actorId, UUID debtId, int page, int size) {
+        return list(actorId, debtId, AssetStatus.ALL, page, size);
+    }
+
+    /**
+     * As above.
+     *
+     * @param status {@code ALL} (what the list always returned), {@code ACTIVE} or {@code SOLD}
+     *     (#103); a {@code debtId} narrows it to the one asset whatever the status
+     */
+    @Transactional(readOnly = true)
+    public Page<AssetView> list(UUID actorId, UUID debtId, AssetStatus status, int page, int size) {
         Household household = memberships.requireMembership(actorId).household();
         if (debtId != null) {
             List<Asset> found =
@@ -122,8 +138,13 @@ public class AssetService {
                             .orElse(List.of());
             return new Page<>(views(household.id(), found), 0, 1, found.size(), found.size());
         }
+        Pageable pageable = pageable(page, size);
         org.springframework.data.domain.Page<Asset> found =
-                assets.findForHousehold(household.id(), pageable(page, size));
+                switch (status == null ? AssetStatus.ALL : status) {
+                    case ALL -> assets.findForHousehold(household.id(), pageable);
+                    case ACTIVE -> assets.findActiveForHousehold(household.id(), pageable);
+                    case SOLD -> assets.findSoldForHousehold(household.id(), pageable);
+                };
         return new Page<>(
                 views(household.id(), found.getContent()),
                 found.getNumber(),
@@ -201,6 +222,8 @@ public class AssetService {
                 || requested.unit() != null
                 || requested.purity() != null) {
             throw invalid("only a metal holding has a metal, quantity, unit or purity", "metal");
+        } else if (requested.paid() != null || requested.paidFromAccountId() != null) {
+            throw invalid("only a metal holding records what was paid", "paid");
         }
         applyValuation(asset, valuation);
         if (requested.debtId() != null) {
@@ -222,7 +245,8 @@ public class AssetService {
         }
         if (kind == AssetKind.PRECIOUS_METAL) {
             // A metal holding starts with one Bought entry of its quantity, dated today (#80).
-            metalEntries.recordOpening(saved);
+            metalEntries.recordOpening(
+                    household, saved, requested.paid(), requested.paidFromAccountId());
         }
         log.info(
                 "asset created householdId={} assetId={} byUserId={}",
@@ -241,16 +265,18 @@ public class AssetService {
     @Transactional
     public AssetView update(UUID actorId, UUID assetId, AssetChanges changes) {
         Household household = memberships.requireWriteAccess(actorId).household();
-        // A metal fact can write entries, so it takes the same row lock as the entry routes (#80):
-        // an edit and an entry racing cannot both check the rule against a quantity the other is
-        // changing.
-        boolean metalFact =
+        // A metal fact can write entries, and a value writes one: both take the same row lock as
+        // the entry routes (#80, #102), so an edit, an add and a delete racing serialize and cannot
+        // each pass the cap or the keep-one rule against what another is changing.
+        boolean locks =
                 changes.metal() != null
                         || changes.quantity() != null
                         || changes.unit() != null
-                        || changes.purity() != null;
+                        || changes.purity() != null
+                        || changes.value() != null
+                        || changes.valueAsOf() != null;
         Asset asset =
-                metalFact
+                locks
                         ? assets.findByIdAndHouseholdIdForUpdate(assetId, household.id())
                                 .orElseThrow(() -> new NotFoundException("no such asset"))
                         : require(assetId, household.id());
@@ -356,8 +382,7 @@ public class AssetService {
 
     private void recordValue(Asset asset, Money value, LocalDate asOf) {
         Optional<AssetValue> sameDay =
-                values.findByHouseholdIdAndAssetIdAndValueAsOf(
-                        asset.householdId(), asset.id(), asOf);
+                values.findManualOnDay(asset.householdId(), asset.id(), asOf);
         // The asset's own row may not change, but its value does, and the version is what a client
         // holds to say which value it read.
         asset.touch(clock.instant());
@@ -482,14 +507,29 @@ public class AssetService {
                 secured.put(facts.debt().id(), facts);
             }
         }
+        Map<UUID, UUID> soldAccounts = soldAccounts(householdId, found);
         List<AssetView> views = new ArrayList<>(found.size());
         for (Asset asset : found) {
-            views.add(view(asset, valued.get(asset.id()), secured));
+            views.add(view(asset, valued.get(asset.id()), secured, soldAccounts));
         }
         return List.copyOf(views);
     }
 
-    private static AssetView view(Asset asset, Valued valued, Map<UUID, DebtFacts> secured) {
+    /** The account each whole sale's transaction is in, by transaction id. One query. */
+    private Map<UUID, UUID> soldAccounts(UUID householdId, List<Asset> found) {
+        List<UUID> transactionIds =
+                found.stream().flatMap(asset -> asset.soldTransactionId().stream()).toList();
+        Map<UUID, UUID> accountOf = new HashMap<>();
+        ledger.accountsOf(householdId, transactionIds)
+                .forEach((id, account) -> accountOf.put(id, account.accountId()));
+        return accountOf;
+    }
+
+    private static AssetView view(
+            Asset asset,
+            Valued valued,
+            Map<UUID, DebtFacts> secured,
+            Map<UUID, UUID> soldAccounts) {
         DebtFacts debt = asset.debtId().map(secured::get).orElse(null);
         Money equity = null;
         EquityReason reason = null;
@@ -523,7 +563,12 @@ public class AssetService {
                 asset.note().orElse(null),
                 asset.createdAt(),
                 asset.updatedAt(),
-                asset.version());
+                asset.version(),
+                asset.isSold(),
+                asset.soldOn().orElse(null),
+                asset.soldAmount().map(sold -> Money.of(sold, asset.currency())).orElse(null),
+                asset.soldTransactionId().orElse(null),
+                asset.soldTransactionId().map(soldAccounts::get).orElse(null));
     }
 
     private Asset require(UUID assetId, UUID householdId) {
@@ -544,7 +589,7 @@ public class AssetService {
     }
 
     /** Not negative, and no more precise than the currency: cents for dollars, none for yen. */
-    private static Money amount(String text, Currency currency, String field) {
+    static Money amount(String text, Currency currency, String field) {
         Money parsed = AmountText.parse(text, currency, AmountText.Sign.NOT_NEGATIVE, field);
         int digits = currency.getDefaultFractionDigits();
         int allowed = digits < 0 ? Money.SCALE : Math.min(digits, Money.SCALE);

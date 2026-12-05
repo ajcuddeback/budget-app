@@ -89,6 +89,42 @@
         <app-field-error [control]="form.controls.purity" errorId="asset-purity-error" />
       </div>
 
+      @if (adding()) {
+        <div class="cluster metal-weight">
+          <div class="field">
+            <label for="asset-paid">{{ 'assets.buy.paid' | t }} ({{ metalCurrency() }})</label>
+            <input
+              id="asset-paid"
+              class="input"
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              formControlName="paid"
+              aria-describedby="asset-paid-hint asset-paid-error"
+            />
+            <p class="field-hint" id="asset-paid-hint">{{ 'assets.buy.paidHint' | t }}</p>
+            <app-field-error [control]="form.controls.paid" errorId="asset-paid-error" />
+          </div>
+          <div class="field">
+            <label for="asset-paid-from">{{ 'assets.buy.from' | t }}</label>
+            <select
+              id="asset-paid-from"
+              class="input"
+              formControlName="paidFrom"
+              aria-describedby="asset-paid-money"
+            >
+              <option value="">{{ 'assets.buy.fromNone' | t }}</option>
+              @for (account of paidAccounts(); track account.id) {
+                <option [value]="account.id">{{ account.name }}</option>
+              }
+            </select>
+            <p class="field-hint" id="asset-paid-money">
+              {{ (paidFromChosen() ? 'assets.buy.willTake' : 'assets.buy.noMoney') | t }}
+            </p>
+          </div>
+        </div>
+      }
+
       <fieldset class="field">
         <legend class="field-label">{{ 'assets.field.valuation' | t }}</legend>
         <label class="checkbox">

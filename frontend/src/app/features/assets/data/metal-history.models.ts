@@ -84,6 +84,16 @@ export interface MetalEntry {
   date: string;
   quantity: string;
   createdAt: string;
+  /** What was paid or received; `null` with no price (an old entry, or one left blank). */
+  amount: string | null;
+  /** The ledger transaction this entry recorded, and its account; both `null`: no money moved. */
+  transactionId: string | null;
+  accountId: string | null;
+  /** The entry the holding was created with: shown as "Owned before", never as a purchase. */
+  opening: boolean;
+  /** On a sale: the average cost of what was sold and the gain, `null` unless the cost is known. */
+  costBasis: string | null;
+  gain: string | null;
 }
 
 /** The entry just recorded, with the holding's quantity after it. */
@@ -95,4 +105,7 @@ export interface CreateMetalEntryRequest {
   kind: MetalEntryKind;
   date: string;
   quantity: string;
+  /** Add more (BOUGHT only): what was paid, and the account the money left. */
+  amount?: string;
+  fromAccountId?: string;
 }

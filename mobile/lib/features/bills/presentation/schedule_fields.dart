@@ -2,6 +2,7 @@ import 'package:budget_owl/core/config/environment.dart';
 import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
+import 'package:budget_owl/features/bills/data/bills_repository.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
 import 'package:budget_owl/features/bills/domain/requests.dart';
 import 'package:budget_owl/l10n/gen/app_localizations.dart';
@@ -36,6 +37,9 @@ String scheduleSaid(AppLocalizations l, Schedule schedule, String locale) {
       );
     case ScheduleKind.irregular:
       return l.bills_said_IRREGULAR;
+    case ScheduleKind.oneTime:
+      final date = schedule.anchorDate;
+      return l.bills_said_ONE_TIME(date == null ? '' : date.medium(locale));
     case ScheduleKind.unknown:
       return l.bills_kind_unknown;
   }
@@ -88,7 +92,9 @@ class ScheduleFields extends ConsumerWidget {
     if (picked == null) return;
     final next = value.copyWith(anchorDate: () => CalendarDate.of(picked));
     onChanged(
-      firstPayment ? next.copyWith(dayOfWeek: () => DayOfWeek.values[picked.weekday - 1]) : next,
+      firstPayment && value.kind == ScheduleKind.fortnightly
+          ? next.copyWith(dayOfWeek: () => DayOfWeek.values[picked.weekday - 1])
+          : next,
     );
   }
 
@@ -97,6 +103,11 @@ class ScheduleFields extends ConsumerWidget {
     final l = context.l10n;
     final locale = context.localeName;
     final uses = value.kind.parameters;
+    final oneTime = value.kind == ScheduleKind.oneTime;
+    final offered = ScheduleKind.offered(
+      oneTime: ref.watch(oneTimeOfferedProvider),
+      current: value.kind,
+    );
     String? required<T>(T? chosen) => chosen == null ? l.validation_required : null;
     const gap = SizedBox(height: SpaceTokens.s4);
 
@@ -113,7 +124,7 @@ class ScheduleFields extends ConsumerWidget {
           isExpanded: true,
           decoration: InputDecoration(labelText: l.bills_howOften),
           items: [
-            for (final kind in ScheduleKind.choosable)
+            for (final kind in offered)
               DropdownMenuItem(value: kind, child: Text(context.message(kind.messageKey))),
           ],
           onChanged: (kind) {
@@ -186,8 +197,16 @@ class ScheduleFields extends ConsumerWidget {
               onTap: () => _pickAnchor(context, ref),
               child: InputDecorator(
                 decoration: InputDecoration(
-                  labelText: firstPayment ? l.bills_firstPayment : l.bills_anchorDate,
-                  helperText: firstPayment ? l.bills_firstPaymentHint : l.bills_anchorDateHint,
+                  labelText: oneTime
+                      ? l.bills_oneTime_date
+                      : firstPayment
+                      ? l.bills_firstPayment
+                      : l.bills_anchorDate,
+                  helperText: oneTime
+                      ? l.bills_oneTime_dateHint
+                      : firstPayment
+                      ? l.bills_firstPaymentHint
+                      : l.bills_anchorDateHint,
                   helperMaxLines: 3,
                   errorText: field.errorText,
                   suffixIcon: const Icon(Icons.calendar_today_outlined),

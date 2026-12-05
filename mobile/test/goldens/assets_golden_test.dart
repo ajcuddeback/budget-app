@@ -1,8 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../support/asset_values_shape.dart';
 import '../support/fixture_server.dart';
 import '../support/harness.dart';
+import '../support/many_metals.dart';
+import '../support/metal_fold_steps.dart';
+import '../support/metal_history_shape.dart';
 import '../support/net_worth_history_shape.dart';
 import 'golden_harness.dart';
 import 'plans_golden_helpers.dart';
@@ -27,6 +31,22 @@ Future<TestPhone> assetsPhone(
   String state = 'plans',
   String who = 'owner',
 }) => plansPhone(tester, v, file: 'assets', open: _openAssets, state: state, who: who);
+
+/// A household holding every metal, several of some, with the metals' history answered (#100).
+Future<TestPhone> manyMetalsPhone(
+  WidgetTester tester,
+  Variant v, {
+  String state = 'plans',
+  String who = 'owner',
+}) async {
+  final server = FixtureServer.load('assets', state: state)
+    ..metalHistory = metalHistoryShape()
+    ..transform = manyMetals();
+  final phone = TestPhone(server: server)..signedIn(who);
+  await pumpPhone(tester, v, phone);
+  await _openAssets(tester);
+  return phone;
+}
 
 /// The phone signed in with [history] as the server's answer to `GET /api/net-worth/history` — a
 /// hand-written shape (FixtureServer.history); null is a server a release behind, which has none.
@@ -63,6 +83,29 @@ final List<Scenario> scenarios = [
     return phone;
   }),
 
+  // #100: every metal held, the chart first, every metal folded (the default).
+  Scenario('assets-many-metals', everyWay, (tester, v) async {
+    final phone = await manyMetalsPhone(tester, v);
+    await scrollTo(tester, 'Metals over time');
+    return phone;
+  }),
+
+  // The fold rows under the chart, with gold and silver opened.
+  Scenario('assets-many-metals-open', bothThemes, (tester, v) async {
+    final phone = await manyMetalsPhone(tester, v);
+    await toggleMetal(tester, 'GOLD');
+    await toggleMetal(tester, 'SILVER');
+    await scrollTo(tester, 'Precious metals');
+    return phone;
+  }),
+
+  Scenario('assets-many-metals-viewer', bothThemes, (tester, v) async {
+    final phone = await manyMetalsPhone(tester, v, state: 'viewer', who: 'viewer');
+    await toggleMetal(tester, 'GOLD');
+    await scrollTo(tester, 'Precious metals');
+    return phone;
+  }),
+
   Scenario('assets-empty', bothThemes, (tester, v) => assetsPhone(tester, v, state: 'empty')),
 
   Scenario('assets-viewer', bothThemes, (tester, v) {
@@ -94,12 +137,19 @@ final List<Scenario> scenarios = [
   Scenario('asset-edit-live', bothThemes, (tester, v) async {
     final phone = await assetsPhone(tester, v);
     await scrollTo(tester, 'Precious metals');
+    await toggleMetal(tester, 'GOLD');
     await tapVisible(tester, find.bySemanticsLabel('Edit Gold sovereigns'));
     return phone;
   }),
 
   Scenario('asset-delete', bothThemes, (tester, v) async {
-    final phone = await assetsPhone(tester, v);
+    // The Other tab asks for its chart: this server has no value routes (a release behind).
+    final server = FixtureServer.load('assets', state: 'plans')
+      ..intercept = ValuesFake(unsupported: true).answer;
+    final phone = TestPhone(server: server)..signedIn('owner');
+    await pumpPhone(tester, v, phone);
+    await _openAssets(tester);
+    await tapVisible(tester, find.widgetWithText(Tab, 'Other'));
     await scrollTo(tester, 'Other assets');
     await tapVisible(tester, find.bySemanticsLabel('Delete 1968 Gibson guitar'));
     return phone;

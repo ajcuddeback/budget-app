@@ -186,6 +186,10 @@ public class IncomeSource implements HouseholdOwned {
         return Optional.ofNullable(endDate);
     }
 
+    private boolean ignoresStart() {
+        return schedule == ScheduleKind.ONE_TIME;
+    }
+
     /**
      * The paychecks the schedule puts in {@code period}, within the start and end dates. A source
      * retired with no end date projects none.
@@ -195,7 +199,7 @@ public class IncomeSource implements HouseholdOwned {
             return List.of();
         }
         return recurrence().datesIn(period).stream()
-                .filter(date -> startDate == null || !date.isBefore(startDate))
+                .filter(date -> ignoresStart() || startDate == null || !date.isBefore(startDate))
                 .filter(date -> endDate == null || !date.isAfter(endDate))
                 .toList();
     }
@@ -250,8 +254,10 @@ public class IncomeSource implements HouseholdOwned {
      * @param newStartDate null for "always paid"
      */
     public void startsOn(LocalDate newStartDate) {
-        requireOrdered(newStartDate, endDate);
-        this.startDate = newStartDate;
+        // A one-time source's date is its own start; keeping another would only contradict it.
+        LocalDate start = schedule == ScheduleKind.ONE_TIME ? null : newStartDate;
+        requireOrdered(start, endDate);
+        this.startDate = start;
     }
 
     /** Retired: paychecks on or before {@code lastDay} still count. */

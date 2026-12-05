@@ -10,6 +10,23 @@ A Docker build exactly at the tag `v<VERSION>` reports `<VERSION>`; any other bu
 Every change merged to `main` adds a line under `CHANGELOG.md`'s **Unreleased**, written for the
 person running Budget Owl at home: what they notice, the issue number, and anything they must do.
 
+### Writing the notes
+
+People skim release notes or skip them. *What's new* and *Fixed* are also shown in the app to
+everyone in the household, a viewer included. So:
+
+- **One short sentence per line**, two at most, under 200 characters: a bold name, then what you
+  can now do. "**Pay a card.** Pay one or more credit cards at once." Not how it works.
+- **Plain words only** under *What's new* and *Fixed*: no routes, status codes, migrations, field
+  names or backticks. Technical detail goes in the PR and the feature doc.
+- **Only what people notice.** At most 12 lines under *What's new* and 6 under *Fixed*. One line
+  per feature, never one per server, web and phone. Developer rules and CI changes are not news.
+- **Upgrading** is for the person running the server: only what they must do, or what they will
+  see change, in a line each.
+
+`tools/changelog-check.sh` enforces this for **Unreleased** and every release, and
+`tools/verify.sh` runs it.
+
 To release (the owner decides when). **Agents never tag, push a tag, or create or publish a
 Release.** They prepare steps 1 and 2 as a pull request; the owner merges it, and CI does the rest
 (ADR-0054).

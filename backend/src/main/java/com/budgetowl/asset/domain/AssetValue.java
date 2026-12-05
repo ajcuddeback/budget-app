@@ -4,6 +4,8 @@ import com.budgetowl.common.HouseholdOwned;
 import com.budgetowl.common.Money;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -16,8 +18,10 @@ import java.util.UUID;
 import org.hibernate.annotations.CreationTimestamp;
 
 /**
- * One value a household typed for an asset, and the day it was true. The latest is the asset's
- * value; the rest are its history, which the assets trend reads. One per asset per day.
+ * One dated entry of an asset's value: the amount, the day it was true and where it came from
+ * (#102). The latest by date, then by when it was created, is the asset's value; the rest are its
+ * history, which the assets trend and the net worth history read. A household's own entries are one
+ * per asset per day.
  */
 @Entity
 @Table(name = "asset_values")
@@ -39,6 +43,10 @@ public class AssetValue implements HouseholdOwned {
 
     @Column(name = "value_as_of", nullable = false, updatable = false)
     private LocalDate valueAsOf;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "source", nullable = false, updatable = false)
+    private AssetValueSource source = AssetValueSource.MANUAL;
 
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
@@ -92,6 +100,10 @@ public class AssetValue implements HouseholdOwned {
 
     public LocalDate valueAsOf() {
         return valueAsOf;
+    }
+
+    public AssetValueSource source() {
+        return source;
     }
 
     public Instant createdAt() {

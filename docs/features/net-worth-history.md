@@ -41,7 +41,8 @@ Per part, "as of *D*":
 - **Debt:** the balance the debt's page would have shown on *D*: its anchors and payments on or
   before *D*, the same estimation rules (roll forward from the anchor, never past *D*, interest by
   the same formula). A debt paid off by *D* is 0. A debt read from a card's ledger is the account.
-- **Asset:** the latest value on or before *D*; metals at that day's stored price
+- **Asset:** the latest value entry on or before *D* (ties: the latest created; a past value entered
+  later, #102, moves only the days it was in effect); metals at that day's stored price
   (`metal_prices` is one row per metal per day), exactly as the assets trend already does.
 
 ### Where history starts

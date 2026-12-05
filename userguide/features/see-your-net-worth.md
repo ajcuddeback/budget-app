@@ -93,5 +93,6 @@ It isn't: a card that's in your accounts and in your debt plan counts once, as a
 ## Related
 
 - [Track what you own](track-what-you-own.md)
+- [Keep the value of your home or car over time](keep-the-value-of-your-home-or-car-over-time.md)
 - [See how your month is going](see-how-your-month-is-going.md)
 - [Choose how to clear your debts](choose-how-to-clear-your-debts.md)

@@ -1,7 +1,7 @@
 <div class="stack">
   <div class="cluster section-head">
     <div>
-      <h1 class="page-title">{{ 'assets.entries.title' | t }}</h1>
+      <h1 class="page-title">{{ 'assets.history2.title' | t }}</h1>
       @if (asset(); as held) {
         <p class="page-lede" dir="auto">{{ held.name }}</p>
       }
@@ -36,11 +36,38 @@
           {{ 'assets.entries.holding' | t }} · {{ metalKey[held.metal!] | t }}
         </span>
       </p>
+      @if (held.sold) {
+        <p class="card-note" data-testid="sold-note">{{ 'assets.history2.soldNote' | t }}</p>
+      }
+      @if (canWrite()) {
+        <div class="cluster holding-actions">
+          @if (canSell()) {
+            <button
+              type="button"
+              class="btn btn-primary"
+              [disabled]="busy()"
+              (click)="openDialog('sell')"
+            >
+              {{ 'assets.sell.action' | t }}
+            </button>
+          }
+          <button
+            type="button"
+            class="btn btn-secondary"
+            [disabled]="busy()"
+            (click)="openDialog('buy')"
+          >
+            {{ 'assets.buy.action' | t }}
+          </button>
+        </div>
+      }
     </section>
 
-    @if (notice(); as said) {
-      <div class="alert alert-success" role="status">
-        <p>{{ said }}</p>
+    @if (notice().length > 0) {
+      <div class="alert alert-success" role="status" data-testid="notice">
+        @for (sentence of notice(); track $index) {
+          <p>{{ sentence }}</p>
+        }
       </div>
     }
     @if (failure(); as problem) {
@@ -53,87 +80,46 @@
       }
     }
 
-    @if (canWrite()) {
-      <section class="card" aria-labelledby="entries-add-heading">
-        <h2 class="card-title" id="entries-add-heading">{{ 'assets.entries.add' | t }}</h2>
-        <form class="stack" [formGroup]="form" (ngSubmit)="submit()" novalidate>
-          <fieldset class="field">
-            <legend class="field-label">{{ 'assets.entries.kind' | t }}</legend>
-            <div class="cluster">
-              @for (kind of kinds; track kind) {
-                <label class="checkbox">
-                  <input type="radio" formControlName="kind" [value]="kind" />
-                  {{ kindKey[kind] | t }}
-                </label>
-              }
-            </div>
-          </fieldset>
-          <div class="cluster entry-fields">
-            <div class="field">
-              <label for="entry-date">{{ 'assets.entries.date' | t }}</label>
-              <input
-                id="entry-date"
-                class="input"
-                type="date"
-                formControlName="date"
-                [max]="latestDate"
-                aria-describedby="entry-date-error"
-              />
-              <app-field-error [control]="form.controls.date" errorId="entry-date-error" />
-            </div>
-            <div class="field">
-              <label for="entry-quantity">
-                {{ 'assets.entries.quantity' | t }}
-                ({{ unitLabel() | t }})
-              </label>
-              <input
-                id="entry-quantity"
-                class="input"
-                type="text"
-                inputmode="decimal"
-                autocomplete="off"
-                formControlName="quantity"
-                aria-describedby="entry-quantity-error"
-              />
-              <app-field-error [control]="form.controls.quantity" errorId="entry-quantity-error" />
-            </div>
-          </div>
-          <div>
-            <button type="submit" class="btn btn-primary" [disabled]="busy()">
-              {{ 'assets.entries.save' | t }}
-            </button>
-          </div>
-        </form>
-      </section>
-    }
-
     <section class="card" aria-labelledby="entries-list-heading">
-      <h2 class="card-title" id="entries-list-heading">{{ 'assets.entries.list' | t }}</h2>
-      @if (entries().length === 0) {
-        <p class="card-note">{{ 'assets.entries.empty' | t }}</p>
+      <h2 class="card-title" id="entries-list-heading">{{ 'assets.history2.heading' | t }}</h2>
+      @if (rows().length === 0) {
+        <p class="card-note">{{ 'assets.history2.empty' | t }}</p>
       } @else {
         <ul class="rows">
-          @for (entry of entries(); track entry.id) {
+          @for (row of rows(); track row.entry.id) {
             <li class="row">
               <div class="row-main">
-                <span class="row-title">
-                  {{ kindKey[entry.kind] | t }} {{ quantityOf(entry) }}
-                </span>
-                <span class="row-sub">{{ dateText(entry.date) }}</span>
+                <span class="row-title">{{ row.title }}</span>
+                <span class="row-sub">{{ row.sub }}</span>
+                <span class="row-sub">{{ row.amount }}</span>
+                @if (row.account) {
+                  <span class="row-sub">{{ row.account }}</span>
+                }
+                @if (row.gain) {
+                  <span class="row-sub" data-testid="gain">{{ row.gain }}</span>
+                }
               </div>
               @if (canWrite()) {
                 <div class="row-actions">
+                  @if (row.canSetPaid) {
+                    <button
+                      type="button"
+                      class="btn btn-secondary btn-small"
+                      [disabled]="busy()"
+                      (click)="openDialog('paid', row.entry)"
+                    >
+                      {{ 'assets.history2.setPaid' | t }}
+                      <span class="visually-hidden">{{ row.name }}</span>
+                    </button>
+                  }
                   <button
                     type="button"
                     class="btn btn-ghost btn-small"
                     [disabled]="busy()"
-                    (click)="askDelete(entry)"
+                    (click)="askDelete(row.entry)"
                   >
-                    {{ 'common.delete' | t }}
-                    <span class="visually-hidden">
-                      {{ kindKey[entry.kind] | t }} {{ quantityOf(entry) }},
-                      {{ dateText(entry.date) }}
-                    </span>
+                    {{ row.undoLabel }}
+                    <span class="visually-hidden">{{ row.name }}</span>
                   </button>
                 </div>
               }
@@ -144,6 +130,19 @@
     </section>
   }
 </div>
+
+@if (open(); as dialog) {
+  <app-holding-dialog
+    [mode]="dialog.mode"
+    [asset]="asset()!"
+    [accounts]="accounts()"
+    [holdingText]="holding() ?? ''"
+    [busy]="busy()"
+    [error]="dialogError()"
+    (submitted)="submitDialog($event)"
+    (closed)="closeDialog()"
+  />
+}
 
 @if (deleting()) {
   <app-confirm-dialog

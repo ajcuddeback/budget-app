@@ -207,6 +207,30 @@ public enum ErrorCode {
             "This debt payment's transaction is not the payment's alone"),
 
     /**
+     * A bill payment's transaction is reconciled, matched to a statement line, or half of a
+     * transfer, so undoing the payment would delete the bank's word (#92).
+     */
+    BILL_PAYMENT_TRANSACTION_LINKED(
+            "bill-payment-transaction-linked",
+            409,
+            "This payment's transaction is reconciled or matched to a statement"),
+
+    /** The same for an envelope entry ("Paid with") that is undone or removed (#92). */
+    ENVELOPE_ENTRY_TRANSACTION_LINKED(
+            "envelope-entry-transaction-linked",
+            409,
+            "This entry's transaction is reconciled or matched to a statement"),
+
+    /**
+     * A one-time item that was received or paid cannot move its date, which would strand the record
+     * and let the new date be marked again (#104).
+     */
+    ONE_TIME_ALREADY_SETTLED(
+            "one-time-already-settled",
+            409,
+            "This one-time item is already received or paid; undo it first"),
+
+    /**
      * A goal withdrawal's recorded deposit or transfer is reconciled or matched to a statement
      * line, so removing the contribution would delete the bank's word. Delete the transaction from
      * the ledger yourself first (#89).
@@ -435,6 +459,41 @@ public enum ErrorCode {
      */
     METAL_QUANTITY_NEGATIVE(
             "metal-quantity-negative", 400, "A holding cannot go below zero on any date"),
+
+    /**
+     * The last value entry of an asset cannot be deleted (#102): an asset is always worth what its
+     * latest entry says, so it keeps at least one. Delete the asset to remove its history.
+     */
+    ASSET_VALUE_LAST("asset-value-last", 409, "An asset keeps at least one value"),
+
+    /**
+     * A whole sale of a home, vehicle or other asset that is already sold (#103). Undo the sale
+     * first.
+     */
+    ASSET_ALREADY_SOLD("asset-already-sold", 409, "This asset is already sold"),
+
+    /** Undo of a whole sale on an asset with no sale on record (#103). */
+    ASSET_NOT_SOLD("asset-not-sold", 409, "This asset is not sold"),
+
+    /**
+     * Undoing a sale would delete the money-in transaction it recorded, but the bank has had its
+     * say in it: it is reconciled or matched to a statement line (#103). Delete the transaction
+     * from the ledger yourself, which says what you mean.
+     */
+    ASSET_SALE_SETTLED("asset-sale-settled", 409, "This sale's deposit is matched to the bank"),
+
+    /** The same for a purchase's money-out transaction (#103). */
+    ASSET_PURCHASE_SETTLED(
+            "asset-purchase-settled", 409, "This purchase's payment is matched to the bank"),
+
+    /**
+     * A metal holding is valued by its quantity and the spot price, never by typed value entries
+     * (#102). Its history is its Bought and Sold entries.
+     */
+    ASSET_VALUE_ENTRIES_NOT_FOR_METALS(
+            "asset-value-entries-not-for-metals",
+            400,
+            "A metal holding has Bought and Sold entries, not value entries"),
 
     /** Optimistic lock conflict: somebody else saved first and the caller's copy is stale. */
     STALE_VERSION("stale-version", 409, "This record changed while you were editing it"),

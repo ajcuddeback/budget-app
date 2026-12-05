@@ -30,6 +30,11 @@
         @for (panel of panels(); track panel.line.id) {
           <section [attr.aria-labelledby]="'metal-panel-' + panel.line.id">
             <header class="panel-head">
+              <span
+                class="panel-swatch"
+                [style.background-color]="metalColor[panel.metal]"
+                aria-hidden="true"
+              ></span>
               <h3 class="panel-name" [id]="'metal-panel-' + panel.line.id">
                 {{ panel.line.name }}
               </h3>

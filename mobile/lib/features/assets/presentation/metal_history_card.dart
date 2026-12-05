@@ -8,6 +8,7 @@ import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/assets/data/metal_history_repository.dart';
 import 'package:budget_owl/features/assets/domain/metal_history.dart';
 import 'package:budget_owl/features/assets/presentation/asset_text.dart';
+import 'package:budget_owl/features/assets/presentation/metal_swatch.dart';
 import 'package:budget_owl/l10n/gen/app_localizations.dart';
 import 'package:budget_owl/shared/widgets/months_line_chart.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
@@ -107,6 +108,7 @@ ChartSeries _line(BuildContext context, MetalHistory history, MetalSeries line) 
     compared: line.metal == 'PLATINUM',
     baseline: line.metal == 'PALLADIUM',
     accent2: line.metal == 'SILVER',
+    color: metalColor(context.colors, line.metal),
   );
 }
 
@@ -220,7 +222,14 @@ class _Panel extends StatelessWidget {
               spacing: SpaceTokens.s3,
               runSpacing: SpaceTokens.s1,
               children: [
-                Text(name, style: text.titleSmall),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    MetalSwatch(metal: line.metal),
+                    const SizedBox(width: SpaceTokens.s2),
+                    Flexible(child: Text(name, style: text.titleSmall)),
+                  ],
+                ),
                 if (now != null) AmountText(Money.fromWire(now, history.currency)),
                 if (change != null)
                   Text(

@@ -805,3 +805,10 @@ add, stale); the list, changes and month also mirrored and at text 2.0.
 
 **The server upgrades first.** A phone build that shows Planner needs `/api/scenarios`; an older server
 answers it `404`, which the screen shows as its translated error.
+
+## One-time items (#104)
+
+A scenario `ADD` change on a bill or income source carries a full `schedule`, so it may be
+`ONE_TIME` (its date in `anchorDate`): the way to try a bonus or a one-off bill in one month. It
+projects in that month only and applies as a real one-time item. No new change type. See
+`bills-and-income.md`, "One-time income and bills (#104)".

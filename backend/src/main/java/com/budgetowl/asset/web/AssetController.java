@@ -1,16 +1,21 @@
 package com.budgetowl.asset.web;
 
+import com.budgetowl.asset.domain.AssetStatus;
 import com.budgetowl.asset.service.AssetCommands.AssetChanges;
 import com.budgetowl.asset.service.AssetCommands.NewAsset;
+import com.budgetowl.asset.service.AssetSaleService;
+import com.budgetowl.asset.service.AssetSaleService.NewSale;
 import com.budgetowl.asset.service.AssetService;
 import com.budgetowl.asset.service.AssetViews.AssetView;
 import com.budgetowl.asset.service.AssetViews.Page;
 import com.budgetowl.asset.service.AssetViews.ValueView;
 import com.budgetowl.asset.service.NetWorthService;
 import com.budgetowl.asset.web.AssetRequests.CreateAssetRequest;
+import com.budgetowl.asset.web.AssetRequests.SellAssetRequest;
 import com.budgetowl.asset.web.AssetRequests.UpdateAssetRequest;
 import com.budgetowl.asset.web.AssetResponses.AssetResponse;
 import com.budgetowl.asset.web.AssetResponses.NetWorthResponse;
+import com.budgetowl.asset.web.AssetResponses.SaleResponse;
 import com.budgetowl.asset.web.AssetResponses.ValueResponse;
 import com.budgetowl.auth.service.TransportAuthentication;
 import com.budgetowl.common.web.PageResponse;
@@ -44,21 +49,28 @@ import org.springframework.web.bind.annotation.RestController;
 public class AssetController {
 
     private final AssetService assets;
+    private final AssetSaleService sales;
     private final NetWorthService netWorth;
 
-    public AssetController(AssetService assets, NetWorthService netWorth) {
+    public AssetController(AssetService assets, AssetSaleService sales, NetWorthService netWorth) {
         this.assets = assets;
+        this.sales = sales;
         this.netWorth = netWorth;
     }
 
-    /** Kind, then name, then id. {@code debtId} narrows to the asset securing that debt. */
+    /**
+     * Kind, then name, then id. {@code debtId} narrows to the asset securing that debt. {@code
+     * status} is {@code ALL} (the default, which is what the list always returned), {@code ACTIVE}
+     * or {@code SOLD} (#103).
+     */
     @GetMapping("/assets")
     PageResponse<AssetResponse> list(
             TransportAuthentication caller,
             @RequestParam(required = false) UUID debtId,
+            @RequestParam(defaultValue = "ALL") AssetStatus status,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "50") int size) {
-        return page(assets.list(caller.userId(), debtId, page, size), AssetResponse::of);
+        return page(assets.list(caller.userId(), debtId, status, page, size), AssetResponse::of);
     }
 
     /** {@code OWNER} or {@code MEMBER}. {@code Location} names the id, never the name. */
@@ -80,7 +92,9 @@ public class AssetController {
                                 body.unit(),
                                 body.purity(),
                                 body.debtId(),
-                                body.note()));
+                                body.note(),
+                                body.paid(),
+                                body.paidFromAccountId()));
         return ResponseEntity.created(URI.create("/api/assets/" + created.id()))
                 .body(AssetResponse.of(created));
     }
@@ -111,6 +125,37 @@ public class AssetController {
                                 body.debtIdChange(),
                                 body.noteChange(),
                                 body.version())));
+    }
+
+    /**
+     * Sells the asset: a metal holding by quantity (part or all), anything else whole. With {@code
+     * intoAccountId} the money-in transaction is recorded in the same save (ADR-0045). {@code
+     * OWNER} or {@code MEMBER}.
+     */
+    @PostMapping("/assets/{id}/sale")
+    SaleResponse sell(
+            TransportAuthentication caller,
+            @PathVariable UUID id,
+            @Valid @RequestBody SellAssetRequest body) {
+        return SaleResponse.of(
+                sales.sell(
+                        caller.userId(),
+                        id,
+                        new NewSale(
+                                body.date(),
+                                body.quantity(),
+                                body.amount(),
+                                body.intoAccountId())));
+    }
+
+    /**
+     * Undoes the whole sale of a home, vehicle or other asset, deleting only the transaction the
+     * sale recorded. A metal sale is undone by deleting its entry.
+     */
+    @DeleteMapping("/assets/{id}/sale")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void undoSale(TransportAuthentication caller, @PathVariable UUID id) {
+        sales.undoSale(caller.userId(), id);
     }
 
     /** Takes the asset's value history with it. The debt it secured is untouched. */

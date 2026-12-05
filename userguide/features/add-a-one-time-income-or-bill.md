@@ -1,0 +1,168 @@
+# Add a one-time income or bill
+
+A bonus, a tax refund, a gift, car registration, a vet visit: money that arrives or leaves once,
+on one date. Add it as **One time** and it counts in that month and no other.
+
+Like every income source and bill, a one-time item is a **plan**. Adding it moves no money. Money
+moves when you mark it **Received** or **Paid**, [below](#when-it-arrives-or-you-pay-it).
+
+## Before you start
+
+You need to be an **Owner** or a **Member**. A **Viewer** can see every item and amount, but can't
+add or change one.
+
+## Add a one-time income
+
+1. Select **Budget** in the menu across the top.
+
+2. Select **Add an income source**, at the top of **Income**.
+
+   ![The Add an income source button at the top of the Income card.](../images/add-a-one-time-income-or-bill--add-income-button.png)
+
+3. Enter a **Name**, like **Tax refund**.
+
+4. Enter the amount in **Amount each time**, like **840**.
+
+   It's the one amount that will arrive. A one-time income is a fixed amount, so there's no hourly
+   pay to choose.
+
+5. Under **When it arrives**, choose **One time** in **How often**.
+
+   The day boxes are replaced by one **Date** box. The note under it says _"The day it is due or
+   arrives. It counts in that month only."_
+
+6. Choose the day it arrives in **Date**.
+
+7. Choose the account it lands in, in **Account it lands in**.
+
+   Optional. With an account chosen, marking the income **Received** can add the money to it.
+
+   ![The Add an income source window with Tax refund, 840 and How often set to One time. One Date box replaces the day boxes, and there is no Hourly choice.](../images/add-a-one-time-income-or-bill--income-form.png)
+
+8. Select **Save**.
+
+   The window closes and the income appears in **Income**.
+
+## Add a one-time bill
+
+1. Select **Budget** in the menu across the top.
+
+2. Select **Add a bill**, at the top of **Your bills**.
+
+3. Enter a **Name**, like **Car registration**, and the **Amount** you expect.
+
+4. Under **When it is due**, choose **One time** in **How often**.
+
+   Like income, the day boxes become one **Date** box.
+
+5. Choose the day it is due in **Date**.
+
+   ![The Add a bill window with Car registration, 120 and How often set to One time, with a single Date box and the note that it counts in that month only.](../images/add-a-one-time-income-or-bill--bill-form.png)
+
+6. Choose **Paid from** if you know which account or card will pay it.
+
+   The other boxes work as for any bill. See [Add a bill](add-a-bill.md).
+
+7. Select **Save**.
+
+   The bill appears in **Your bills**.
+
+## What you'll see
+
+A one-time item carries a **One time** tag and a line that reads **Once, on** and its date. It
+shows **1 arrival this month** (income) or one row for its date (bill). In any other month, it
+isn't listed.
+
+![The Tax refund in the Income card with a One time tag and the line Once, on its date.](../images/add-a-one-time-income-or-bill--income-row.png)
+
+![The Vet visit in Your bills with a One time tag and the line Once, on its date.](../images/add-a-one-time-income-or-bill--bill-row.png)
+
+It counts in the figures for its own month: an income adds to **Income expected**, and a bill adds
+to **Bills this month**, so [what's left](see-whats-left-this-month.md) changes by that amount for
+that month only.
+
+It also shows up in your [weekly check-in](do-your-weekly-check-in.md), with the same **One time**
+tag, in the week its date falls in.
+
+![The check-in's What's new step, with a paycheck from Northwind Systems tagged One time.](../images/add-a-one-time-income-or-bill--check-in.png)
+
+## When it arrives or you pay it
+
+**Received** and **Mark paid** work as they do for any other item.
+
+For income:
+
+1. Select **Received** on the item's row.
+
+   ![The Tax refund with its Received button.](../images/add-a-one-time-income-or-bill--mark-received.png)
+
+2. Check **Amount that arrived**, and change it if a different amount landed.
+
+3. Leave **Add to** ticked to add the money to the account.
+
+   The box is named for the account, like **Add to Everyday Checking**. Untick it if you bring that
+   deposit in from a bank statement instead, or the money would be counted twice.
+
+   ![The Tax refund window with Amount that arrived 840.00 and Add to Everyday Checking ticked.](../images/add-a-one-time-income-or-bill--received-dialog.png)
+
+4. Select **Received**.
+
+   The row says **Received** and **In Everyday Checking**, and the account's balance goes up by
+   the amount. **Undo** puts the paycheck back to the plan and takes the money out again.
+
+   ![The Tax refund paycheck tagged Received, with In Everyday Checking and an Undo button.](../images/add-a-one-time-income-or-bill--received-row.png)
+
+If the income has no account, there is no **Add to** box, and no account balance changes.
+
+For a bill, select **Mark paid** on its row. Choosing an account in **Paid from** takes the money
+out of that account. Leaving it out records the payment and moves nothing. See
+[Mark a bill paid](mark-a-bill-paid.md).
+
+## Try one in the Planner
+
+The [Planner](try-changes-in-the-planner.md) can add a one-time income or bill to a scenario. It's a
+way to see what a bonus would do to a month before it arrives. Your real budget doesn't change.
+
+1. Open a scenario in the **Planner**.
+
+2. Select **Add income** in the **Income** list, or **Add a bill** in the **Bills** list.
+
+3. Choose **One time** in **How often**, and choose the **Date**.
+
+   ![The Add income window in a Planner scenario, named Bonus, with How often set to One time and a single Date.](../images/add-a-one-time-income-or-bill--planner.png)
+
+## On your phone
+
+The **Add an income source** and **Add a bill** screens have the same **How often** choice. Pick
+**One time** and choose one date.
+
+![The Add an income source screen in the app with How often set to One time and a single Date.](../images/add-a-one-time-income-or-bill--phone-income-form.png)
+
+![The Add a bill screen in the app with How often set to One time and a single Date.](../images/add-a-one-time-income-or-bill--phone-bill-form.png)
+
+On the **Budget** tab, the item has the **One time** tag, and **Received** or **Mark paid** below it.
+
+![The Budget screen in the app: a Tax refund tagged One time, with Once, on its date and a Received button.](../images/add-a-one-time-income-or-bill--phone-budget.png)
+
+## Things that can go wrong
+
+**It says "This one-time item is already received or paid. Undo that first."**
+You tried to change a one-time item that already has a payment or a paycheck on it. Select
+**Undo** on that row, then change the item.
+
+**I added it but this month's figures didn't change.**
+A one-time item counts in the month of its **Date**. Check the month at the top of the page.
+
+**There's no One time in How often in the app on my phone.**
+Your server hasn't been updated yet. Ask whoever runs it.
+
+**I want something that repeats.**
+Choose a repeating schedule instead. See [Add a bill](add-a-bill.md) and
+[Add your income](add-your-income.md).
+
+## Related
+
+- [Add your income](add-your-income.md)
+- [Add a bill](add-a-bill.md)
+- [Mark a bill paid](mark-a-bill-paid.md)
+- [Try changes in the Planner](try-changes-in-the-planner.md)

@@ -18,7 +18,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// required header, and the JSON body exactly. A matched write moves the server to the state its
 /// recording left the real one in, so a test sees the ledger the API would have shown it.
 final class FixtureServer implements HttpClientAdapter {
-  FixtureServer._(this._exchanges, this.state, this.origin);
+  FixtureServer._(this._exchanges, this.state, this.origin, this.name);
 
   /// Loads `test/fixtures/<name>.generated.json`, starting in [state], serving [origin].
   factory FixtureServer.load(
@@ -33,7 +33,7 @@ final class FixtureServer implements HttpClientAdapter {
         _Exchange.fromJson(e! as Map<String, Object?>),
     ];
     _refuseAmbiguity(name, exchanges);
-    final server = FixtureServer._(exchanges, state, Uri.parse(origin));
+    final server = FixtureServer._(exchanges, state, Uri.parse(origin), name);
     addTearDown(server.verifyNoMisses);
     return server;
   }
@@ -64,6 +64,9 @@ final class FixtureServer implements HttpClientAdapter {
 
   final List<_Exchange> _exchanges;
   final Uri origin;
+
+  /// The fixture file this server was loaded from.
+  final String name;
 
   /// The state the next request is answered in.
   String state;
@@ -233,6 +236,27 @@ final class FixtureServer implements HttpClientAdapter {
     final hand = _handWritten(options.method, uri, body, auth);
     if (hand != null) return hand;
     final match = _find(options, uri, body, auth);
+    // The weekly check-in reads the month lists to tag one-time lines (#104). Its recordings predate
+    // that, so there they answer 404 and the tag is left out, as when the read fails.
+    final checkInLists =
+        name.startsWith('check-in') &&
+        options.method == 'GET' &&
+        (uri.path == '/api/bills' || uri.path == '/api/income');
+    if (match == null &&
+        options.method == 'GET' &&
+        (uri.path == '/api/release-notes' || checkInLists)) {
+      // Only the household recording has the notes. Elsewhere the screens read them to decide
+      // whether to offer One time (#104) and Sell (#103), and a server that has none answers 404 as one a release
+      // behind does: not a miss, and neither is offered.
+      if (!checkInLists) served.add('GET /api/release-notes');
+      return ResponseBody.fromString(
+        '{"code":"not-found"}',
+        404,
+        headers: {
+          Headers.contentTypeHeader: ['application/problem+json'],
+        },
+      );
+    }
     if (match == null) {
       misses.add(described);
       return _miss();

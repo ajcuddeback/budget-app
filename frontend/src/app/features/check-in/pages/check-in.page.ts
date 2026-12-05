@@ -30,6 +30,7 @@ import { Paycheck } from '../../bills/data/bills.models';
 import { AccountsService } from '../../accounts/data/accounts.service';
 import { Account } from '../../accounts/data/account.models';
 import { GoalsService } from '../../goals/data/goals.service';
+import { BillsService } from '../../bills/data/bills.service';
 import { IncomeService } from '../../bills/data/income.service';
 import { CategoriesService } from '../../categories/data/categories.service';
 import { Category } from '../../categories/data/category.models';
@@ -155,6 +156,7 @@ export class CheckInPage {
   private readonly service = inject(CheckInService);
   private readonly categoriesService = inject(CategoriesService);
   private readonly income = inject(IncomeService);
+  private readonly billsService = inject(BillsService);
   private readonly accountsService = inject(AccountsService);
   private readonly goalsService = inject(GoalsService);
   private readonly auth = inject(AuthService);
@@ -168,6 +170,12 @@ export class CheckInPage {
   private readonly categories = signal<readonly Category[]>([]);
   /** For the surplus's "From" picker (#88, #89). Read after the week, and only to offer a choice. */
   private readonly accounts = signal<readonly Account[]>([]);
+  /**
+   * Ids of the one-time bills and income sources in this week, for the "One time" marker (#104).
+   * The week's lines do not carry a schedule, so it is read from the month's lists, best effort:
+   * a failed read leaves the marker out and the line is still shown.
+   */
+  private readonly oneTimeIds = signal<ReadonlySet<string>>(new Set());
   private readonly goalAccounts = signal<ReadonlyMap<string, string | null>>(new Map());
 
   /** The item being saved, or `finish` / `start` / `discard`. One write at a time. */
@@ -311,6 +319,7 @@ export class CheckInPage {
       this.categories.set(categories.content);
       this.noHousehold.set(false);
       void this.loadSurplusSources();
+      void this.loadOneTime(week);
     } catch (thrown) {
       const error = asApiError(thrown);
       if (error.status === 403 && error.code !== 'read-only-role') {
@@ -342,6 +351,45 @@ export class CheckInPage {
       this.accounts.set([]);
       this.goalAccounts.set(new Map());
     }
+  }
+
+  private async loadOneTime(week: Week): Promise<void> {
+    const months = new Set<string>();
+    for (const step of week.steps) {
+      for (const line of step.income ?? []) {
+        months.add(line.expectedDate.slice(0, 7));
+      }
+      for (const line of step.bills ?? []) {
+        months.add(line.dueDate.slice(0, 7));
+      }
+    }
+    try {
+      const ids = new Set<string>();
+      for (const period of months) {
+        const [income, bills] = await Promise.all([
+          firstValueFrom(this.income.list(period, false)),
+          firstValueFrom(this.billsService.list(period, false)),
+        ]);
+        for (const source of income.content) {
+          if (source.schedule.kind === 'ONE_TIME') {
+            ids.add(source.id);
+          }
+        }
+        for (const bill of bills.content) {
+          if (bill.schedule.kind === 'ONE_TIME') {
+            ids.add(bill.id);
+          }
+        }
+      }
+      this.oneTimeIds.set(ids);
+    } catch {
+      this.oneTimeIds.set(new Set());
+    }
+  }
+
+  /** Whether a bill or income source is a one-time item, once the lists have been read. */
+  protected isOneTime(id: string): boolean {
+    return this.oneTimeIds().has(id);
   }
 
   private read(): Promise<Week> {

@@ -23,6 +23,10 @@ final class ColorTokens {
     required this.primaryActive,
     required this.onPrimary,
     required this.goalTrack,
+    required this.metalGold,
+    required this.metalSilver,
+    required this.metalPlatinum,
+    required this.metalPalladium,
     required this.fieldBorder,
   });
 
@@ -40,6 +44,10 @@ final class ColorTokens {
   final Color primaryActive;
   final Color onPrimary;
   final Color goalTrack;
+  final Color metalGold;
+  final Color metalSilver;
+  final Color metalPlatinum;
+  final Color metalPalladium;
   final Color fieldBorder;
 }
 
@@ -59,6 +67,10 @@ const ColorTokens lightColors = ColorTokens(
   primaryActive: Color(0xFF402310),
   onPrimary: Color(0xFFF9F4ED),
   goalTrack: Color(0xFFDCD3C4),
+  metalGold: Color(0xFF9A6F00),
+  metalSilver: Color(0xFF6B7178),
+  metalPlatinum: Color(0xFF4F6F86),
+  metalPalladium: Color(0xFF7F6650),
   fieldBorder: Color(0xFF79746C),
 );
 
@@ -78,6 +90,10 @@ const ColorTokens darkColors = ColorTokens(
   primaryActive: Color(0xFFFFE1D0),
   onPrimary: Color(0xFF2E2B25),
   goalTrack: Color(0x29F2E8DA),
+  metalGold: Color(0xFFE3B23C),
+  metalSilver: Color(0xFFC4C9CF),
+  metalPlatinum: Color(0xFF8FB3CC),
+  metalPalladium: Color(0xFFCDB398),
   fieldBorder: Color(0xFF979086),
 );
 
