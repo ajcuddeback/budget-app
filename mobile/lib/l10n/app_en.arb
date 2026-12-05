@@ -8532,6 +8532,10 @@
   "@error_bill_payment_linked": {
     "description": "Web en.json \"error.bill-payment-linked\"."
   },
+  "error_bill_payment_transaction_linked": "This payment is matched to your bank, so it can't be undone here.",
+  "@error_bill_payment_transaction_linked": {
+    "description": "Web en.json \"error.bill-payment-transaction-linked\"."
+  },
   "error_card_has_debt": "A debt in your plan already tracks this card. Remove it first to avoid double counting.",
   "@error_card_has_debt": {
     "description": "Web en.json \"error.card-has-debt\"."
@@ -8603,6 +8607,10 @@
   "error_debt_payment_transaction_linked": "This payment's transaction is matched to your bank, so it can't change here.",
   "@error_debt_payment_transaction_linked": {
     "description": "Web en.json \"error.debt-payment-transaction-linked\"."
+  },
+  "error_envelope_entry_transaction_linked": "This entry is matched to your bank, so it can't be removed here.",
+  "@error_envelope_entry_transaction_linked": {
+    "description": "Web en.json \"error.envelope-entry-transaction-linked\"."
   },
   "error_envelope_limit_reached": "As many envelopes repeat every month as a household can hold. Stop one repeating first.",
   "@error_envelope_limit_reached": {
@@ -8824,6 +8832,10 @@
   "error_not_instance_admin": "Only the instance administrator can do that.",
   "@error_not_instance_admin": {
     "description": "Web en.json \"error.not-instance-admin\"."
+  },
+  "error_one_time_already_settled": "This one-time item is already received or paid. Undo that first.",
+  "@error_one_time_already_settled": {
+    "description": "Web en.json \"error.one-time-already-settled\"."
   },
   "error_own_role_unchangeable": "Nobody can change their own role. Ask another owner.",
   "@error_own_role_unchangeable": {

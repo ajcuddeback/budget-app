@@ -9092,6 +9092,12 @@ abstract class AppLocalizations {
   /// **'Linked to a transaction that isn\'t only this bill\'s. Mark the bill due, then record again.'**
   String get error_bill_payment_linked;
 
+  /// Web en.json "error.bill-payment-transaction-linked".
+  ///
+  /// In en, this message translates to:
+  /// **'This payment is matched to your bank, so it can\'t be undone here.'**
+  String get error_bill_payment_transaction_linked;
+
   /// Web en.json "error.card-has-debt".
   ///
   /// In en, this message translates to:
@@ -9199,6 +9205,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This payment\'s transaction is matched to your bank, so it can\'t change here.'**
   String get error_debt_payment_transaction_linked;
+
+  /// Web en.json "error.envelope-entry-transaction-linked".
+  ///
+  /// In en, this message translates to:
+  /// **'This entry is matched to your bank, so it can\'t be removed here.'**
+  String get error_envelope_entry_transaction_linked;
 
   /// Web en.json "error.envelope-limit-reached".
   ///
@@ -9511,6 +9523,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Only the instance administrator can do that.'**
   String get error_not_instance_admin;
+
+  /// Web en.json "error.one-time-already-settled".
+  ///
+  /// In en, this message translates to:
+  /// **'This one-time item is already received or paid. Undo that first.'**
+  String get error_one_time_already_settled;
 
   /// Web en.json "error.own-role-unchangeable".
   ///

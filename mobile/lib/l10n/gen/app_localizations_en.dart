@@ -5478,6 +5478,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Linked to a transaction that isn\'t only this bill\'s. Mark the bill due, then record again.';
 
   @override
+  String get error_bill_payment_transaction_linked =>
+      'This payment is matched to your bank, so it can\'t be undone here.';
+
+  @override
   String get error_card_has_debt =>
       'A debt in your plan already tracks this card. Remove it first to avoid double counting.';
 
@@ -5545,6 +5549,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get error_debt_payment_transaction_linked =>
       'This payment\'s transaction is matched to your bank, so it can\'t change here.';
+
+  @override
+  String get error_envelope_entry_transaction_linked =>
+      'This entry is matched to your bank, so it can\'t be removed here.';
 
   @override
   String get error_envelope_limit_reached =>
@@ -5745,6 +5753,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get error_not_instance_admin => 'Only the instance administrator can do that.';
+
+  @override
+  String get error_one_time_already_settled =>
+      'This one-time item is already received or paid. Undo that first.';
 
   @override
   String get error_own_role_unchangeable => 'Nobody can change their own role. Ask another owner.';
