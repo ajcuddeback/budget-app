@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
@@ -63,6 +64,9 @@ void main() {
   late List<String>? serverVersions;
   late ScriptedAdapter adapter;
 
+  /// While set, the release-notes answer waits for it: a slow server.
+  Completer<void>? gateHold;
+
   setUp(() {
     serverVersions = ['0.6.2', '0.6.1', '0.6.0'];
     writeAnswers = [
@@ -70,14 +74,20 @@ void main() {
     ];
     adapter = ScriptedAdapter((options) {
       if (options.method == 'GET' && options.path == '/api/release-notes') {
-        return releaseNotes(serverVersions);
+        return () async {
+          await gateHold?.future;
+          return await releaseNotes(serverVersions);
+        }();
       }
       final answer = writeAnswers.length > 1 ? writeAnswers.removeAt(0) : writeAnswers.single;
       return answer();
     });
   });
 
-  Future<ApiClient> client({bool versionConfirmed = true}) async {
+  Future<ApiClient> client({
+    bool versionConfirmed = true,
+    Duration gateWait = const Duration(seconds: 5),
+  }) async {
     final tokens = TokenStore(MemorySecureStore());
     await tokens.save('fixture-token-owner', origin: testServerOrigin);
     return ApiClient(
@@ -88,6 +98,7 @@ void main() {
       onOutcome: (_) {},
       versionConfirmed: () => versionConfirmed,
       logRequests: false,
+      idempotencyGateWait: gateWait,
     );
   }
 
@@ -219,6 +230,66 @@ void main() {
       expect(keyOf(writes()[2]), isNotNull);
       final asked = adapter.requests.where((r) => r.path == '/api/release-notes').length;
       expect(asked, 2);
+    });
+
+    test('a slow but successful read still means the key is sent', () async {
+      gateHold = Completer<void>();
+      final api = await client();
+
+      final sent = api.write('POST', '/api/transfers', body: body, idempotent: true);
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      expect(writes(), isEmpty, reason: 'the write waits for the read');
+      gateHold!.complete();
+      await sent;
+
+      expect(keyOf(writes().single), isNotNull);
+    });
+
+    test('a failed read means no key, and the write still goes', () async {
+      serverVersions = null;
+
+      await (await client()).write('POST', '/api/transfers', body: body, idempotent: true);
+
+      expect(writes(), hasLength(1));
+      expect(keyOf(writes().single), isNull);
+    });
+
+    test('a read that takes too long means no key, and the write still goes', () async {
+      gateHold = Completer<void>();
+      final api = await client(gateWait: const Duration(milliseconds: 50));
+
+      await api.write('POST', '/api/transfers', body: body, idempotent: true);
+
+      expect(writes(), hasLength(1));
+      expect(keyOf(writes().single), isNull);
+      gateHold!.complete();
+    });
+
+    test('concurrent writes share one read', () async {
+      gateHold = Completer<void>();
+      final api = await client();
+
+      final all = Future.wait([
+        api.write('POST', '/api/transfers', body: body, idempotent: true),
+        api.write('POST', '/api/transactions', body: body, idempotent: true),
+        api.write('POST', '/api/envelopes/e/entries', body: body, idempotent: true),
+      ]);
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      gateHold!.complete();
+      await all;
+
+      expect(adapter.requests.where((r) => r.path == '/api/release-notes'), hasLength(1));
+      expect(writes().map(keyOf), everyElement(isNotNull));
+    });
+
+    test('a write that is not covered never waits for the read', () async {
+      gateHold = Completer<void>();
+      final api = await client();
+
+      await api.write('POST', '/api/categories', body: {'name': 'Gifts'});
+
+      expect(adapter.requests.where((r) => r.path == '/api/release-notes'), isEmpty);
+      gateHold!.complete();
     });
 
     test('before the version check has passed nothing is sent, not even the question', () async {

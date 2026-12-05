@@ -608,7 +608,9 @@ build with this change against a server a release behind sends exactly what it s
 - **The gate.** `serverHasIdempotency` applies `serverHasReleaseAfter(versions, '0.6.1')` to
   `GET /api/release-notes`. The client asks once, on the first covered write of a launch, and keeps a
   yes (a server only moves forward) and a no (until the next launch, as the version check is). **Unknown
-  is no:** a failed or unreadable answer sends no key and is asked again by the next write.
+  is no:** a covered write **waits** for the read (the one in flight, shared by concurrent writes, or a
+  fresh one) for at most 5 seconds; only a read that failed, was unreadable or timed out sends no key,
+  and the write still goes. The next covered write asks again. A write that is not covered never waits.
 - The three new errors have sentences in `frontend/src/i18n/en.json` (shared with the web) and the
   generated phone strings.
 

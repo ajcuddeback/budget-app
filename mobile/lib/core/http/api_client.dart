@@ -41,6 +41,7 @@ final class ApiClient {
     required void Function(Reachability) onOutcome,
     required this.versionConfirmed,
     bool logRequests = kDebugMode,
+    this.idempotencyGateWait = const Duration(seconds: 5),
   }) : _dio = Dio(
          BaseOptions(
            baseUrl: server.stored,
@@ -71,6 +72,11 @@ final class ApiClient {
   /// ([serverHasIdempotency]); a server only ever moves to a newer release, so a "yes" stays. A "no"
   /// is kept for this launch, as the version check is. Null until read, and after a failed read.
   bool? _serverHasKeys;
+
+  Future<bool>? _gateRead;
+
+  /// The longest a covered write waits for the gate's read before it goes without a key.
+  final Duration idempotencyGateWait;
 
   /// Whether `/api/meta` has confirmed this server's version this launch. Until it says so, only
   /// reads are sent.
@@ -130,14 +136,24 @@ final class ApiClient {
     }
   }
 
-  Future<bool> _serverHasIdempotency() async {
+  /// Whether a covered write may carry a key. It **waits** for the read of the release notes — the
+  /// one already in flight, or a fresh one — for at most [idempotencyGateWait], because the first
+  /// write after a launch is when a flaky connection matters most. Only a read that failed or took
+  /// too long means "no key"; the write still goes. Concurrent writes share one read.
+  Future<bool> _serverHasIdempotency() {
     final known = _serverHasKeys;
-    if (known != null) return known;
+    if (known != null) return Future.value(known);
+    return (_gateRead ??= _readGate()).timeout(idempotencyGateWait, onTimeout: () => false);
+  }
+
+  Future<bool> _readGate() async {
     try {
       final has = serverHasIdempotency(await getText('/api/release-notes'));
       return _serverHasKeys = has;
     } on AppError {
       return false;
+    } finally {
+      _gateRead = null;
     }
   }
 

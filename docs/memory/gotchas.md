@@ -1645,6 +1645,6 @@ silently swallow two deliberate identical payments.
 `GET /api/release-notes` (`serverHasReleaseAfter(versions, '0.6.1')`). Reading the screens'
 `releaseNotesProvider` for it does not work: it is `autoDispose` (a read from a writer is gone before
 it answers) and refreshes on every write. `ApiClient` asks once per launch instead and sends no key
-until it has a yes. A write sent while that answer is unknown goes without protection by design.
+until it has a yes. A covered write waits for that read (up to 5 s) rather than going without a key; only a failed or timed-out read means no key.
 
 _Added 2026-12-05 — #55 clients._
