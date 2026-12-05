@@ -48,6 +48,12 @@ public class IdempotencyService {
 
     private static final int CLAIM_ATTEMPTS = 3;
 
+    /**
+     * How long a duplicate waits for the first request, as {@code DebtLocks} bounds its own waits
+     * (ADR-0043). Past it the duplicate is a {@code 409 record-busy} the client may send again.
+     */
+    static final String LOCK_TIMEOUT = "5s";
+
     /** What {@link #begin} decided. */
     public sealed interface Outcome permits Proceed, Replay {}
 
@@ -113,7 +119,13 @@ public class IdempotencyService {
 
             UUID id = UUID.randomUUID();
             for (int attempt = 0; attempt < CLAIM_ATTEMPTS; attempt++) {
-                if (keys.claim(id, householdId, userId, key.value(), fingerprint, now)) {
+                // Bounded for the claim alone: the handler's own waits are its business, and
+                // restoring the setting keeps them exactly what they were without a key.
+                keys.boundTheWait(LOCK_TIMEOUT);
+                boolean claimed =
+                        keys.claim(id, householdId, userId, key.value(), fingerprint, now);
+                keys.restoreTheWait();
+                if (claimed) {
                     return new Proceed(new Claim(transaction, id, householdId, userId));
                 }
                 StoredKey stored = keys.find(householdId, userId, key.value()).orElse(null);

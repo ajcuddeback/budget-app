@@ -4,6 +4,7 @@ import com.budgetowl.auth.service.TransportAuthentication;
 import com.budgetowl.debt.service.DebtService;
 import com.budgetowl.debt.web.DebtRequests.AddCardRequest;
 import com.budgetowl.debt.web.DebtResponses.DebtDetailResponse;
+import com.budgetowl.idempotency.web.Idempotent;
 import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.UUID;
@@ -29,6 +30,7 @@ public class CardDebtController {
 
     /** {@code OWNER} or {@code MEMBER}, enforced in the service. */
     @PostMapping("/api/accounts/{id}/debt")
+    @Idempotent
     ResponseEntity<DebtDetailResponse> addCard(
             TransportAuthentication caller,
             @PathVariable UUID id,

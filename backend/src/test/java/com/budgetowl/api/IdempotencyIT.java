@@ -503,6 +503,76 @@ class IdempotencyIT extends ApiTestBase {
         }
     }
 
+    // ------------------------------------------------------------------------------ the commit
+
+    @Test
+    void a_commit_that_fails_sends_no_trace_of_the_success_the_handler_built() {
+        Household household = seedHousehold();
+        UUID current = createAccount(household.owner(), "Current", null);
+        jdbc.execute(
+                """
+                CREATE FUNCTION idempotency_test_refuse() RETURNS trigger LANGUAGE plpgsql AS $$
+                BEGIN
+                    IF NEW.note = 'refuse-at-commit' THEN
+                        RAISE EXCEPTION 'refused at commit' USING ERRCODE = '23514';
+                    END IF;
+                    RETURN NULL;
+                END $$
+                """);
+        jdbc.execute(
+                """
+                CREATE CONSTRAINT TRIGGER idempotency_test_refuse AFTER INSERT ON transactions
+                    DEFERRABLE INITIALLY DEFERRED FOR EACH ROW
+                    EXECUTE FUNCTION idempotency_test_refuse()
+                """);
+        try {
+            ApiResponse failed =
+                    Retry.send(
+                            household.owner(),
+                            "POST",
+                            "/api/transactions",
+                            "{\"accountId\":\"%s\",\"date\":\"%s\",\"amount\":\"-20.00\",\"note\":\"refuse-at-commit\"}"
+                                    .formatted(current, DATE),
+                            Retry.newKey());
+
+            assertThat(failed.status()).as(failed.body()).isGreaterThanOrEqualTo(400);
+            assertThat(failed.header("Location"))
+                    .as("the handler's Location names a record that does not exist")
+                    .isEmpty();
+            assertThat(failed.body()).doesNotContain("refuse-at-commit");
+            assertThat(failed.header(Retry.REPLAYED)).isEmpty();
+            assertThat(count("idempotency_keys")).isZero();
+            assertThat(count("transactions")).isZero();
+            assertThat(balanceOf(household.owner(), current)).isEqualTo("100.0000");
+        } finally {
+            jdbc.execute("DROP TRIGGER idempotency_test_refuse ON transactions");
+            jdbc.execute("DROP FUNCTION idempotency_test_refuse()");
+        }
+    }
+
+    @Test
+    void a_duplicate_that_waits_too_long_is_told_record_busy_and_writes_nothing() throws Exception {
+        Household household = seedHousehold();
+        UUID current = createAccount(household.owner(), "Current", null);
+        String key = Retry.newKey();
+        String body = spend(current, "20.00");
+        try (Connection first = database.getConnection()) {
+            first.setAutoCommit(false);
+            insertKey(first, key, body, "{\"from\":\"the first request\"}");
+
+            ApiResponse busy =
+                    Retry.send(household.owner(), "POST", "/api/transactions", body, key);
+
+            assertThat(busy.status()).as(busy.body()).isEqualTo(409);
+            assertThat(busy.body()).contains("record-busy");
+            assertThat(count("transactions")).isZero();
+            first.rollback();
+        }
+        ApiResponse retried = Retry.send(household.owner(), "POST", "/api/transactions", body, key);
+        assertThat(retried.status()).as("the same request can simply be sent again").isEqualTo(201);
+        assertThat(balanceOf(household.owner(), current)).isEqualTo("80.0000");
+    }
+
     // ------------------------------------------------------------------------------ unchanged
 
     @Test
@@ -522,19 +592,23 @@ class IdempotencyIT extends ApiTestBase {
     }
 
     @Test
-    void a_route_that_is_not_marked_ignores_the_header() {
+    void a_route_that_is_not_marked_ignores_the_header_and_answers_as_it_always_did() {
         Household household = seedHousehold();
         String key = Retry.newKey();
-        String body =
-                "{\"name\":\"%s\",\"type\":\"CHECKING\",\"currency\":\"GBP\",\"openingBalance\":\"1.00\"}";
+        String body = "{\"name\":\"%s\",\"kind\":\"EXPENSE\",\"parentId\":null}";
 
         ApiResponse one =
-                Retry.send(household.owner(), "POST", "/api/accounts", body.formatted("One"), key);
+                Retry.send(
+                        household.owner(), "POST", "/api/categories", body.formatted("One"), key);
         ApiResponse two =
-                Retry.send(household.owner(), "POST", "/api/accounts", body.formatted("Two"), key);
+                Retry.send(
+                        household.owner(), "POST", "/api/categories", body.formatted("Two"), key);
 
         assertThat(one.status()).isEqualTo(201);
         assertThat(two.status()).isEqualTo(201);
+        assertThat(one.header("Location")).as("its own headers and body arrive").isPresent();
+        assertThat(one.stringField("name")).isEqualTo("One");
+        assertThat(one.header(Retry.REPLAYED)).isEmpty();
         assertThat(count("idempotency_keys")).isZero();
     }
 

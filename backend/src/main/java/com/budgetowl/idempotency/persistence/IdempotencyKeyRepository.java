@@ -1,10 +1,14 @@
 package com.budgetowl.idempotency.persistence;
 
+import java.sql.SQLException;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.dao.CannotAcquireLockException;
+import org.springframework.dao.DataAccessException;
+import org.springframework.dao.DeadlockLoserDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
@@ -57,6 +61,22 @@ public class IdempotencyKeyRepository {
     }
 
     /**
+     * {@code SET LOCAL lock_timeout}: for the rest of this transaction only. A duplicate that waits
+     * on the unique index is bounded by it, and gets the lock-not-granted failure that becomes
+     * {@code 409 record-busy}.
+     *
+     * @param timeout a PostgreSQL interval literal from this codebase, never from a request
+     */
+    public void boundTheWait(String timeout) {
+        jdbc.execute("SET LOCAL lock_timeout = '" + timeout + "'");
+    }
+
+    /** Puts the transaction's lock wait back to the database's own setting. */
+    public void restoreTheWait() {
+        jdbc.execute("SET LOCAL lock_timeout TO DEFAULT");
+    }
+
+    /**
      * Claims the key. Blocks while another transaction holds an uncommitted row for the same key,
      * then either inserts (the other rolled back) or does nothing (the other committed).
      *
@@ -69,21 +89,59 @@ public class IdempotencyKeyRepository {
             String key,
             String fingerprint,
             Instant createdAt) {
-        int inserted =
-                jdbc.update(
-                        """
+        int inserted;
+        try {
+            inserted = insert(id, householdId, userId, key, fingerprint, createdAt);
+        } catch (DataAccessException failure) {
+            throw lockFailure(failure);
+        }
+        return inserted == 1;
+    }
+
+    private int insert(
+            UUID id,
+            UUID householdId,
+            UUID userId,
+            String key,
+            String fingerprint,
+            Instant createdAt) {
+        return jdbc.update(
+                """
                         INSERT INTO idempotency_keys
                                (id, household_id, user_id, idem_key, request_fingerprint, created_at)
                         VALUES (?, ?, ?, ?, ?, ?)
                         ON CONFLICT (household_id, user_id, idem_key) DO NOTHING
                         """,
-                        id,
-                        householdId,
-                        userId,
-                        key,
-                        fingerprint,
-                        at(createdAt));
-        return inserted == 1;
+                id,
+                householdId,
+                userId,
+                key,
+                fingerprint,
+                at(createdAt));
+    }
+
+    /**
+     * PostgreSQL's "lock not available" (55P03, the {@code lock_timeout} firing) and deadlock
+     * (40P01) reach here as a generic {@code UncategorizedSQLException}, which would be a 500. They
+     * are retryable answers, so they are named as such for {@code ApiExceptionHandler}'s {@code 409
+     * record-busy}. Anything else is rethrown as it was.
+     */
+    private static DataAccessException lockFailure(DataAccessException failure) {
+        for (Throwable cause = failure; cause != null; cause = cause.getCause()) {
+            if (cause instanceof SQLException sql) {
+                if ("55P03".equals(sql.getSQLState())) {
+                    return new CannotAcquireLockException("idempotency key is held", failure);
+                }
+                if ("40P01".equals(sql.getSQLState())) {
+                    return new DeadlockLoserDataAccessException(
+                            "idempotency key deadlock", failure);
+                }
+            }
+            if (cause.getCause() == cause) {
+                break;
+            }
+        }
+        return failure;
     }
 
     public Optional<StoredKey> find(UUID householdId, UUID userId, String key) {

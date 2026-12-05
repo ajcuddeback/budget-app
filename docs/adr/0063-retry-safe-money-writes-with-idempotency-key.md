@@ -39,11 +39,17 @@ An optional **`Idempotency-Key`** request header on the endpoints that record mo
    `UNIQUE (household_id, user_id, idem_key)` — first, before the handler. The handler then runs inside
    that transaction (every service's `@Transactional` joins it). `postHandle` stores the response status
    and body and commits, so the write, the key and the stored response become visible together.
-   Anything else — a handler that threw, a `4xx` or `5xx`, a client that went away — is rolled back in
-   `afterCompletion`, **key row included**, so a retry after a failure runs fresh.
-3. **A concurrent duplicate waits.** The second `INSERT` blocks on the unique index until the first
-   commits, then replays; or until it rolls back, then runs. No application lock is taken. A lock or
-   deadlock failure maps to the existing `409 record-busy`.
+   Anything else — a handler that threw, a `4xx` or `5xx`, a commit that failed — is rolled back, **key
+   row included**, so a retry after a failure runs fresh. A client that goes away is not a failure: the
+   handler still finishes, the write commits with its stored response, and the client's retry replays it.
+   When the commit itself fails after the handler built a success response, the whole response is reset
+   — body and headers, so no `Location` names a record that does not exist — and the error is the answer.
+3. **A concurrent duplicate waits, for a bounded time.** The second `INSERT` blocks on the unique index
+   until the first commits, then replays; or until it rolls back, then runs. No application lock is
+   taken. The claim runs under `SET LOCAL lock_timeout = '5s'` (as `DebtLocks` bounds its waits,
+   ADR-0043), restored to the database's own setting straight after, so the handler's waits are what
+   they were without a key. A duplicate still waiting after 5 seconds, and any deadlock, is the existing
+   `409 record-busy`; the client sends the same request again.
 4. **A repeat.** The same fingerprint returns the stored status and body with
    `Idempotent-Replayed: true` and writes nothing. A different fingerprint is
    `422 idempotency-key-reused`.
@@ -59,8 +65,11 @@ An optional **`Idempotency-Key`** request header on the endpoints that record mo
    a statement and transaction, at most 200 batches a run). A key older than 24 hours behaves as new
    whether or not the purge has reached it: `begin` deletes it first.
 8. **Bounded.** A body over 256 KiB sent with the header is `413 idempotency-body-too-large` rather than
-   buffered, and the body is read only for a handler marked `@Idempotent`. A request without the header
-   is not wrapped, not read and pays nothing.
+   buffered, and the request body is read only for a handler marked `@Idempotent`. The response body is
+   held back only for such a handler too: the filter wraps a request that carries the header in a
+   pass-through response, and the interceptor switches holding on after the claim succeeds. A route that
+   is not marked pays for one wrapper object and buffers nothing; a request without the header is not
+   wrapped at all.
 
 ### Which endpoints are covered
 
@@ -82,12 +91,21 @@ Every request that records, moves or removes money (ADR-0045 owners):
 | `POST /api/assets/{id}/metal-entries` | Add more, a purchase (#103) |
 | `POST /api/assets/{id}/sale` | a sale into an account (#103) |
 | `POST /api/check-ins/{week}/complete` | the surplus, as a debt payment or a goal set-aside |
+| `POST /api/accounts` | an account and, with an opening balance, the balance it starts at |
+| `POST /api/debts` | a debt |
+| `POST /api/accounts/{id}/debt` | a card added to the debt plan |
+| `POST /api/debts/{id}/past-balances` | an old statement, which a repeat would add twice |
 
-Deliberately **not** covered, because nothing they do moves money: creating a goal (it records no
-transfer), confirming a debt's balance, answering a check-in item (a draft until `complete`), pairing
-or splitting transfers, value entries, planner changes, and every `PATCH` — an edit sent twice leaves
-the same state. **File import** is not covered either: its body is a multipart file, and it already
-answers a repeat by recognising the rows it has seen (ADR-0059).
+The last four record no payment, but a repeat duplicates a row a person then has to find and remove,
+and an account's opening balance is money in the ledger.
+
+Deliberately **not** covered, because a repeat creates nothing a second time or moves no money:
+creating a goal (it records no transfer), confirming a debt's balance, answering a check-in item (a
+draft until `complete`), pairing or splitting transfers, value entries, planner changes, and every
+`PATCH` — an edit sent twice leaves the same state. **File import** is not covered because
+`ImportController.commit` already returns the existing batch when it is the retry of a commit that
+succeeded, so a retry cannot import twice; the file arrives as base64 in the JSON body, and a body that
+size is over the 256 KiB cap this mechanism would impose.
 
 ## Alternatives considered
 
@@ -116,8 +134,8 @@ shares one mechanism, tested once (`IdempotencyIT`) and once per endpoint (`Idem
   commits. It reaches `ApiExceptionHandler` either way and the answer is the same; the response the
   handler built is discarded first. A request without the key is untouched.
 - A replay does not carry `Location`; the id is in the body.
-- A retry that arrives while the first is still running waits for it, up to the database's lock
-  timeout, and then answers `409 record-busy`, which the client may retry again.
+- A retry that arrives while the first is still running waits for it, up to 5 seconds, and then
+  answers `409 record-busy`, which the client may retry again.
 - The table is a store of financial responses. It holds amounts and account names for 24 hours,
   scoped to one user, and is deleted with the household or the user.
 

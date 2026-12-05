@@ -24,7 +24,6 @@ import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.HandlerInterceptor;
 import org.springframework.web.servlet.HandlerMapping;
 import org.springframework.web.servlet.ModelAndView;
-import org.springframework.web.util.ContentCachingResponseWrapper;
 import org.springframework.web.util.UriComponentsBuilder;
 import org.springframework.web.util.WebUtils;
 
@@ -89,9 +88,8 @@ final class IdempotencyInterceptor implements HandlerInterceptor {
                                         new AuthenticationCredentialsNotFoundException(
                                                 "no transport authentication"));
         ReplayableRequest replayable = WebUtils.getNativeRequest(request, ReplayableRequest.class);
-        if (replayable == null
-                || WebUtils.getNativeResponse(response, ContentCachingResponseWrapper.class)
-                        == null) {
+        HoldableResponse holdable = WebUtils.getNativeResponse(response, HoldableResponse.class);
+        if (replayable == null || holdable == null) {
             // IdempotencyFilter wraps every POST and PUT that carries the header. Not wrapped means
             // the wiring is broken, and an unprotected write is not an acceptable fallback.
             throw new IllegalStateException("idempotency filter is not in the chain");
@@ -115,6 +113,8 @@ final class IdempotencyInterceptor implements HandlerInterceptor {
             }
             case Proceed proceed -> {
                 request.setAttribute(CLAIM, proceed.claim());
+                // Only now, and only for this handler: its body is kept back until the commit.
+                holdable.hold();
                 return true;
             }
         }
@@ -134,21 +134,20 @@ final class IdempotencyInterceptor implements HandlerInterceptor {
             // Left open: afterCompletion rolls it back, key row included.
             return;
         }
-        ContentCachingResponseWrapper held =
-                WebUtils.getNativeResponse(response, ContentCachingResponseWrapper.class);
+        HoldableResponse held = WebUtils.getNativeResponse(response, HoldableResponse.class);
         try {
-            if (held == null) {
-                throw new IllegalStateException("idempotency filter is not in the chain");
+            if (held == null || !held.isHolding()) {
+                throw new IllegalStateException("the response is not being held");
             }
             idempotency.complete(
-                    claim,
-                    status,
-                    new String(held.getContentAsByteArray(), StandardCharsets.UTF_8));
+                    claim, status, new String(held.heldBody(), StandardCharsets.UTF_8));
         } catch (RuntimeException failure) {
-            // The commit failed after the handler built a success response. Nothing was written, so
-            // nothing of that response may reach the client; the exception becomes the answer.
+            // The commit failed after the handler built a success response. Nothing was written,
+            // so nothing of that response may reach the client: not the body, and not the headers
+            // either (a Location naming a record that does not exist). Neither has been sent, so
+            // the whole response is reset and the exception becomes the answer.
             if (held != null) {
-                held.resetBuffer();
+                held.reset();
             }
             throw failure;
         }
