@@ -78,20 +78,22 @@ class _HoldingScreenState extends ConsumerState<HoldingScreen> {
     final quantity = metalQuantityText(l, asset.unit, entry.quantity);
     final day = context.date(CalendarDate.parse(entry.date));
     final account = accountNamed(_accounts, entry.accountId);
-    final accountName = account?.name ?? l.assets_history2_theAccount;
+    final accountName = account?.name ?? l.assets_history2_accountUnknown;
     final amount = entry.amount == null
         ? null
         : context.money(Money.fromWire(entry.amount!, asset.currency));
     final message = entry.movedMoney && amount != null
         ? (sold
-              ? l.assets_history2_undoMoney(quantity, day, amount, accountName)
-              : l.assets_history2_deleteMoney(quantity, day, amount, accountName))
-        : l.assets_history2_removeNone(entryKindLabel(l, entry.kind), quantity, day);
+              ? l.assets_history2_undoInto(quantity, amount, accountName)
+              : l.assets_history2_deleteFrom(quantity, amount, accountName))
+        : (sold
+              ? l.assets_history2_undoAlone(quantity)
+              : l.assets_history2_deleteAlone(quantity, day));
     final confirmed = await confirmAction(
       context,
       heading: sold ? l.assets_sell_undoHeading : l.assets_history2_deleteHeading,
       message: message,
-      action: sold ? l.assets_sell_undoConfirm : l.assets_entries_delete_confirm,
+      action: sold ? l.assets_history2_undoSale : l.assets_entries_delete_confirm,
       destructive: true,
     );
     if (!confirmed || !mounted) return;
@@ -140,7 +142,7 @@ class _HoldingScreenState extends ConsumerState<HoldingScreen> {
       ref.read(metalEntriesProvider(widget.id).notifier).refresh(),
     ]);
     return Screen(
-      title: l.assets_history2_screenTitle,
+      title: l.assets_history2_title,
       leading: IconButton(
         tooltip: l.assets_entries_back,
         icon: const Icon(Icons.arrow_back),
@@ -149,7 +151,7 @@ class _HoldingScreenState extends ConsumerState<HoldingScreen> {
       onRefresh: refresh,
       body: missing
           ? PlanCard(
-              title: l.assets_history2_screenTitle,
+              title: l.assets_history2_title,
               children: [Sentence(l.assets_entries_notFound)],
             )
           : asset == null || entries.data == null
@@ -212,7 +214,6 @@ class _Body extends ConsumerWidget {
     final failure = error;
     final online = canWriteNow(ref);
     final hasSome = held != null && isTypedQuantity(held);
-    final soldOn = asset.soldOn;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -233,12 +234,7 @@ class _Body extends ConsumerWidget {
                 ),
               ),
             if (asset.metal != null) CardNote(metalLabel(l, asset.metal!)),
-            if (asset.sold)
-              CardNote(
-                soldOn == null
-                    ? l.assets_sell_soldOut
-                    : l.assets_sell_sold(context.date(CalendarDate.parse(soldOn))),
-              ),
+            if (asset.sold) CardNote(l.assets_history2_soldNote),
           ],
         ),
         if (failure != null)
@@ -276,7 +272,7 @@ class _Body extends ConsumerWidget {
           ),
         if (canWrite) const Gutter(child: OfflineNote()),
         PlanCard(
-          title: l.assets_history2_title,
+          title: l.assets_history2_heading,
           children: [
             if (entries.isEmpty)
               CardNote(l.assets_history2_empty)
@@ -358,10 +354,10 @@ class _HistoryRow extends ConsumerWidget {
                 if (sold && gain != null)
                   Text(
                     isLoss(gain)
-                        ? l.assets_history2_loss(
+                        ? l.assets_sell_loss(
                             context.money(Money(parseWireAmount(gain).abs(), asset.currency)),
                           )
-                        : l.assets_history2_gain(money(gain)),
+                        : l.assets_sell_gain(money(gain)),
                     style: text.bodySmall?.copyWith(color: c.text),
                   ),
               ],
@@ -377,7 +373,7 @@ class _HistoryRow extends ConsumerWidget {
                     child: Semantics(
                       label: l.assets_phone_setPriceFor(quantity, day),
                       excludeSemantics: true,
-                      child: Text(l.assets_history2_setPrice),
+                      child: Text(l.assets_history2_setPaid),
                     ),
                   ),
                 TextButton(
@@ -387,7 +383,7 @@ class _HistoryRow extends ConsumerWidget {
                         ? l.assets_phone_undoEntryFor(kind, quantity, day)
                         : l.assets_entries_deleteFor(kind, quantity, day),
                     excludeSemantics: true,
-                    child: Text(sold ? l.assets_sell_undo : l.common_delete),
+                    child: Text(sold ? l.assets_history2_undoSale : l.common_delete),
                   ),
                 ),
               ],

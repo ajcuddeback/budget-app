@@ -285,19 +285,19 @@ class _AssetSheetState extends ConsumerState<AssetSheet> {
                 final problem = amountProblem(context, value, required: false);
                 if (problem != null) return problem;
                 return from != null && (signOf((value ?? '').trim()) ?? 0) <= 0
-                    ? l.assets_sell_needsAmount
+                    ? l.assets_phone_needsAmount
                     : null;
               },
             ),
             fieldGap,
             AccountField(
               label: l.assets_buy_from,
-              noneLabel: l.assets_buy_noAccount,
+              noneLabel: l.assets_buy_fromNone,
               accounts: openAccounts,
               value: _paidFrom,
               onChanged: (id) => setState(() => _paidFrom = id),
             ),
-            CardNote(from == null ? l.assets_buy_noMoney : l.assets_buy_moves(from.name)),
+            CardNote(from == null ? l.assets_buy_noMoney : l.assets_buy_willTake),
           ],
         ],
         if (_manual) ...[

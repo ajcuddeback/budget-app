@@ -110,13 +110,13 @@ class _AssetsScreenState extends ConsumerState<AssetsScreen> {
       context,
       heading: l.assets_sell_undoHeading,
       message: moved
-          ? l.assets_sell_undoMoney(
+          ? l.assets_sell_undoInto(
               asset.name,
               context.money(Money.fromWire(amount, asset.currency)),
-              account?.name ?? l.assets_history2_theAccount,
+              account?.name ?? l.assets_history2_accountUnknown,
             )
-          : l.assets_sell_undoNone(asset.name),
-      action: l.assets_sell_undoConfirm,
+          : l.assets_sell_undoAlone(asset.name),
+      action: l.assets_sell_undo,
       destructive: true,
     );
     if (!confirmed || !mounted) return;
@@ -570,7 +570,7 @@ class _SoldCard extends StatelessWidget {
     final l = context.l10n;
     final text = Theme.of(context).textTheme;
     return PlanCard(
-      title: l.assets_sell_soldHeading,
+      title: l.assets_sell_listHeading,
       children: [
         for (final asset in sold)
           Container(
@@ -586,10 +586,10 @@ class _SoldCard extends StatelessWidget {
                 if (asset.soldAmount != null)
                   CardNote(
                     asset.soldTransactionId == null
-                        ? l.assets_sell_noMoneyMoved
-                        : l.assets_sell_soldInto(
+                        ? l.assets_history2_noAccount
+                        : l.assets_history2_into(
                             accountNamed(accounts, asset.soldAccountId)?.name ??
-                                l.assets_history2_theAccount,
+                                l.assets_history2_accountUnknown,
                           ),
                   ),
                 if (asset.metal != null)
@@ -629,12 +629,12 @@ class _SoldCard extends StatelessWidget {
   String _soldLine(BuildContext context, Asset asset) {
     final l = context.l10n;
     final on = asset.soldOn;
-    if (on == null) return l.assets_sell_soldOut;
+    if (on == null) return l.assets_sell_soldNoDate;
     final day = context.date(CalendarDate.parse(on));
     final amount = asset.soldAmount;
     return amount == null
-        ? l.assets_sell_sold(day)
-        : l.assets_sell_soldFor(day, context.money(Money.fromWire(amount, asset.currency)));
+        ? l.assets_sell_soldOnly(day)
+        : l.assets_sell_soldOn(day, context.money(Money.fromWire(amount, asset.currency)));
   }
 }
 

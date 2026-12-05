@@ -22,7 +22,7 @@ class HoldingRoute extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     if (!ref.watch(serverKnownProvider)) {
       return Screen(
-        title: context.l10n.assets_history2_screenTitle,
+        title: context.l10n.assets_history2_title,
         body: SnapshotView<Object>(
           snapshot: ref.watch(releaseNotesProvider),
           onRetry: () => ref.read(releaseNotesProvider.notifier).refresh(),

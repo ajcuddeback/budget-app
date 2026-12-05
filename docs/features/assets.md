@@ -1023,16 +1023,17 @@ and the phone after is the mitigation, and the older phone's net worth is the se
   card: the name, _Sold {date} for {amount}_ (no amount for a metal, whose amount is on its entry),
   _Into {account}_ or _No money moved._, and **Undo** (asks first; `DELETE /api/assets/{id}/sale`). Newest
   sale first. A kind with only sold assets still has its tab. A **metal holding sold to nothing** is there
-  too, with _Holding and history_ (its sales, and their Undo, are entries) instead of Undo; one sold
+  too, with _Holding_ (its sales, and their Undo, are entries) instead of Undo; one sold
   down before sales existed reads _Sold out_ with no day. A non-metal row offers **Sell**; a metal row's
   link reads _Holding and history_ on a new server and _Bought and sold_ on an old one.
 - **Writes need a connection and are never queued** (what is left, the gain and the account's balance are the
   server's). After any write every read asks again, accounts included, so a balance on the Accounts tab
   moves with the sale.
-- Strings: the web's `assets.sell.*`, `assets.buy.*` and `assets.history2.*`; phone-only
-  `assets.phone.holdingFor|undoSaleFor|undoEntryFor|setPriceFor` (accessible names). The four new 409
-  codes and `metal-quantity-negative`, `currency-mismatch`, `record-busy` and `stale-version` come from the
-  web's `error.*` keys.
+- Strings: the web's `assets.sell.*`, `assets.buy.*` and `assets.history2.*` (the web's set is the shared one);
+  phone-only `assets.phone.holdingFor|undoSaleFor|undoEntryFor|setPriceFor` (accessible names) and
+  `assets.phone.noMatching|needsAmount|wholeNote`. The four new 409 codes and `metal-quantity-negative`,
+  `currency-mismatch`, `record-busy` and `stale-version` come from the web's `error.*` keys. The old
+  `assets.entries.*` keys stay: the old Bought and sold page still uses them on a server a release behind.
 - Tests: `sale_test.dart` (the models and the release gate; sell part and all, with and without an account,
   the no-money note, gain and loss, validation, the date picker's last day, each refusal; non-metal sell;
   offline; Add more with and without From; the opening price; undo and delete with confirms and each error;

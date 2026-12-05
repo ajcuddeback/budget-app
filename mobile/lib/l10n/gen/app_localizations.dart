@@ -1058,11 +1058,17 @@ abstract class AppLocalizations {
   /// **'Date bought'**
   String get assets_buy_date;
 
-  /// Web en.json "assets.buy.doneFrom".
+  /// Web en.json "assets.buy.done.alone".
   ///
   /// In en, this message translates to:
-  /// **'Added. You now hold {quantity}. {amount} left {account}.'**
-  String assets_buy_doneFrom(String quantity, String amount, String account);
+  /// **'Added {what}. No money moved.'**
+  String assets_buy_done_alone(String what);
+
+  /// Web en.json "assets.buy.done.from".
+  ///
+  /// In en, this message translates to:
+  /// **'Added {what}. {amount} paid from {account}.'**
+  String assets_buy_done_from(String what, String amount, String account);
 
   /// Web en.json "assets.buy.from".
   ///
@@ -1070,22 +1076,16 @@ abstract class AppLocalizations {
   /// **'From'**
   String get assets_buy_from;
 
-  /// Web en.json "assets.buy.moves".
-  ///
-  /// In en, this message translates to:
-  /// **'The money is taken out of {account}.'**
-  String assets_buy_moves(String account);
-
-  /// Web en.json "assets.buy.noAccount".
+  /// Web en.json "assets.buy.fromNone".
   ///
   /// In en, this message translates to:
   /// **'No account'**
-  String get assets_buy_noAccount;
+  String get assets_buy_fromNone;
 
   /// Web en.json "assets.buy.noMoney".
   ///
   /// In en, this message translates to:
-  /// **'No money moves. The purchase is recorded and no account changes.'**
+  /// **'No money will move. This records the purchase only.'**
   String get assets_buy_noMoney;
 
   /// Web en.json "assets.buy.paid".
@@ -1094,23 +1094,35 @@ abstract class AppLocalizations {
   /// **'What you paid (optional)'**
   String get assets_buy_paid;
 
+  /// Web en.json "assets.buy.paidHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. Leave blank if you\'re not sure.'**
+  String get assets_buy_paidHint;
+
   /// Web en.json "assets.buy.quantity".
   ///
   /// In en, this message translates to:
-  /// **'How much you bought'**
+  /// **'How much to add'**
   String get assets_buy_quantity;
 
-  /// Web en.json "assets.buy.save".
+  /// Web en.json "assets.buy.submit".
   ///
   /// In en, this message translates to:
-  /// **'Add to holding'**
-  String get assets_buy_save;
+  /// **'Add'**
+  String get assets_buy_submit;
 
   /// Web en.json "assets.buy.title".
   ///
   /// In en, this message translates to:
   /// **'Add more {name}'**
   String assets_buy_title(String name);
+
+  /// Web en.json "assets.buy.willTake".
+  ///
+  /// In en, this message translates to:
+  /// **'The amount is taken out of this account\'s balance.'**
+  String get assets_buy_willTake;
 
   /// Web en.json "assets.created".
   ///
@@ -1580,17 +1592,35 @@ abstract class AppLocalizations {
   /// **'Total'**
   String get assets_history_total;
 
+  /// Web en.json "assets.history2.accountUnknown".
+  ///
+  /// In en, this message translates to:
+  /// **'an account'**
+  String get assets_history2_accountUnknown;
+
+  /// Web en.json "assets.history2.bought".
+  ///
+  /// In en, this message translates to:
+  /// **'Bought {quantity}'**
+  String assets_history2_bought(String quantity);
+
+  /// Web en.json "assets.history2.deleteAlone".
+  ///
+  /// In en, this message translates to:
+  /// **'{quantity} bought on {date} is removed. No account changes.'**
+  String assets_history2_deleteAlone(String quantity, String date);
+
+  /// Web en.json "assets.history2.deleteFrom".
+  ///
+  /// In en, this message translates to:
+  /// **'{quantity} is removed, and {amount} goes back into {account}.'**
+  String assets_history2_deleteFrom(String quantity, String amount, String account);
+
   /// Web en.json "assets.history2.deleteHeading".
   ///
   /// In en, this message translates to:
   /// **'Delete this purchase?'**
   String get assets_history2_deleteHeading;
-
-  /// Web en.json "assets.history2.deleteMoney".
-  ///
-  /// In en, this message translates to:
-  /// **'{quantity} on {date} is removed, and {amount} goes back into {account}.'**
-  String assets_history2_deleteMoney(String quantity, String date, String amount, String account);
 
   /// Web en.json "assets.history2.empty".
   ///
@@ -1604,11 +1634,11 @@ abstract class AppLocalizations {
   /// **'From {account}'**
   String assets_history2_from(String account);
 
-  /// Web en.json "assets.history2.gain".
+  /// Web en.json "assets.history2.heading".
   ///
   /// In en, this message translates to:
-  /// **'Gain {amount}'**
-  String assets_history2_gain(String amount);
+  /// **'History'**
+  String get assets_history2_heading;
 
   /// Web en.json "assets.history2.into".
   ///
@@ -1619,14 +1649,20 @@ abstract class AppLocalizations {
   /// Web en.json "assets.history2.link".
   ///
   /// In en, this message translates to:
-  /// **'Holding and history'**
+  /// **'Holding'**
   String get assets_history2_link;
 
-  /// Web en.json "assets.history2.loss".
+  /// Web en.json "assets.history2.noAccount".
   ///
   /// In en, this message translates to:
-  /// **'Loss {amount}'**
-  String assets_history2_loss(String amount);
+  /// **'No account changed'**
+  String get assets_history2_noAccount;
+
+  /// Web en.json "assets.history2.noPrice".
+  ///
+  /// In en, this message translates to:
+  /// **'No price recorded'**
+  String get assets_history2_noPrice;
 
   /// Web en.json "assets.history2.opening".
   ///
@@ -1640,29 +1676,23 @@ abstract class AppLocalizations {
   /// **'Paid {amount}'**
   String assets_history2_paid(String amount);
 
-  /// Web en.json "assets.history2.priceNote".
+  /// Web en.json "assets.history2.paidNote".
   ///
   /// In en, this message translates to:
   /// **'This records the price only. No money moves.'**
-  String get assets_history2_priceNote;
+  String get assets_history2_paidNote;
 
-  /// Web en.json "assets.history2.priceSave".
+  /// Web en.json "assets.history2.paidSaved".
   ///
   /// In en, this message translates to:
-  /// **'Save price'**
-  String get assets_history2_priceSave;
+  /// **'Saved. What you paid is recorded.'**
+  String get assets_history2_paidSaved;
 
-  /// Web en.json "assets.history2.priceSaved".
-  ///
-  /// In en, this message translates to:
-  /// **'Price saved. No money moved.'**
-  String get assets_history2_priceSaved;
-
-  /// Web en.json "assets.history2.priceTitle".
+  /// Web en.json "assets.history2.paidTitle".
   ///
   /// In en, this message translates to:
   /// **'What you paid'**
-  String get assets_history2_priceTitle;
+  String get assets_history2_paidTitle;
 
   /// Web en.json "assets.history2.received".
   ///
@@ -1670,41 +1700,53 @@ abstract class AppLocalizations {
   /// **'Received {amount}'**
   String assets_history2_received(String amount);
 
-  /// Web en.json "assets.history2.removeNone".
-  ///
-  /// In en, this message translates to:
-  /// **'{kind} {quantity} on {date} will be removed. No money moves.'**
-  String assets_history2_removeNone(String kind, String quantity, String date);
-
-  /// Web en.json "assets.history2.screenTitle".
-  ///
-  /// In en, this message translates to:
-  /// **'Holding'**
-  String get assets_history2_screenTitle;
-
-  /// Web en.json "assets.history2.setPrice".
+  /// Web en.json "assets.history2.setPaid".
   ///
   /// In en, this message translates to:
   /// **'Set what you paid'**
-  String get assets_history2_setPrice;
+  String get assets_history2_setPaid;
 
-  /// Web en.json "assets.history2.theAccount".
+  /// Web en.json "assets.history2.sold".
   ///
   /// In en, this message translates to:
-  /// **'the account'**
-  String get assets_history2_theAccount;
+  /// **'Sold {quantity}'**
+  String assets_history2_sold(String quantity);
+
+  /// Web en.json "assets.history2.soldNote".
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve sold all of this. Add more to hold it again.'**
+  String get assets_history2_soldNote;
 
   /// Web en.json "assets.history2.title".
   ///
   /// In en, this message translates to:
-  /// **'History'**
+  /// **'Holding'**
   String get assets_history2_title;
 
-  /// Web en.json "assets.history2.undoMoney".
+  /// Web en.json "assets.history2.undoAlone".
   ///
   /// In en, this message translates to:
-  /// **'The sale of {quantity} on {date} is undone, and {amount} leaves {account}.'**
-  String assets_history2_undoMoney(String quantity, String date, String amount, String account);
+  /// **'{quantity} is added back. No account changes.'**
+  String assets_history2_undoAlone(String quantity);
+
+  /// Web en.json "assets.history2.undoHeading".
+  ///
+  /// In en, this message translates to:
+  /// **'Undo this sale?'**
+  String get assets_history2_undoHeading;
+
+  /// Web en.json "assets.history2.undoInto".
+  ///
+  /// In en, this message translates to:
+  /// **'{quantity} is added back, and {amount} comes out of {account}.'**
+  String assets_history2_undoInto(String quantity, String amount, String account);
+
+  /// Web en.json "assets.history2.undoSale".
+  ///
+  /// In en, this message translates to:
+  /// **'Undo sale'**
+  String get assets_history2_undoSale;
 
   /// Web en.json "assets.history2.undone".
   ///
@@ -1835,8 +1877,20 @@ abstract class AppLocalizations {
   /// Mobile only (l10n/mobile.en.json "assets.phone.holdingFor").
   ///
   /// In en, this message translates to:
-  /// **'Holding and history, {name}'**
+  /// **'Holding, {name}'**
   String assets_phone_holdingFor(String name);
+
+  /// Mobile only (l10n/mobile.en.json "assets.phone.needsAmount").
+  ///
+  /// In en, this message translates to:
+  /// **'An account needs an amount above zero.'**
+  String get assets_phone_needsAmount;
+
+  /// Mobile only (l10n/mobile.en.json "assets.phone.noMatching").
+  ///
+  /// In en, this message translates to:
+  /// **'No open account is in {currency}, so no money can move.'**
+  String assets_phone_noMatching(String currency);
 
   /// Mobile only (l10n/mobile.en.json "assets.phone.setPriceFor").
   ///
@@ -1855,6 +1909,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Undo sale of {name}'**
   String assets_phone_undoSaleFor(String name);
+
+  /// Mobile only (l10n/mobile.en.json "assets.phone.wholeNote").
+  ///
+  /// In en, this message translates to:
+  /// **'The whole asset is sold. It moves to Sold and keeps its history.'**
+  String get assets_phone_wholeNote;
 
   /// Web en.json "assets.saved".
   ///
@@ -1886,17 +1946,23 @@ abstract class AppLocalizations {
   /// **'Date sold'**
   String get assets_sell_date;
 
-  /// Web en.json "assets.sell.done".
+  /// Web en.json "assets.sell.done.alone".
   ///
   /// In en, this message translates to:
-  /// **'Sold for {amount}. No money moved.'**
-  String assets_sell_done(String amount);
+  /// **'Sold {what} for {amount}. No money moved.'**
+  String assets_sell_done_alone(String what, String amount);
 
-  /// Web en.json "assets.sell.doneInto".
+  /// Web en.json "assets.sell.done.into".
   ///
   /// In en, this message translates to:
-  /// **'Sold for {amount}. The money is in {account}.'**
-  String assets_sell_doneInto(String amount, String account);
+  /// **'Sold {what} for {amount} into {account}.'**
+  String assets_sell_done_into(String what, String amount, String account);
+
+  /// Web en.json "assets.sell.even".
+  ///
+  /// In en, this message translates to:
+  /// **'No gain or loss.'**
+  String get assets_sell_even;
 
   /// Web en.json "assets.sell.gain".
   ///
@@ -1910,47 +1976,29 @@ abstract class AppLocalizations {
   /// **'Into'**
   String get assets_sell_into;
 
+  /// Web en.json "assets.sell.intoNone".
+  ///
+  /// In en, this message translates to:
+  /// **'No account'**
+  String get assets_sell_intoNone;
+
+  /// Web en.json "assets.sell.listHeading".
+  ///
+  /// In en, this message translates to:
+  /// **'Sold'**
+  String get assets_sell_listHeading;
+
   /// Web en.json "assets.sell.loss".
   ///
   /// In en, this message translates to:
   /// **'Loss {amount}.'**
   String assets_sell_loss(String amount);
 
-  /// Web en.json "assets.sell.moves".
-  ///
-  /// In en, this message translates to:
-  /// **'The money is added to {account}.'**
-  String assets_sell_moves(String account);
-
-  /// Web en.json "assets.sell.needsAmount".
-  ///
-  /// In en, this message translates to:
-  /// **'An account needs an amount above zero.'**
-  String get assets_sell_needsAmount;
-
-  /// Web en.json "assets.sell.noAccount".
-  ///
-  /// In en, this message translates to:
-  /// **'No account'**
-  String get assets_sell_noAccount;
-
-  /// Web en.json "assets.sell.noMatching".
-  ///
-  /// In en, this message translates to:
-  /// **'No open account is in {currency}, so no money can move.'**
-  String assets_sell_noMatching(String currency);
-
   /// Web en.json "assets.sell.noMoney".
   ///
   /// In en, this message translates to:
-  /// **'No money moves. The sale is recorded and no account changes.'**
+  /// **'No money will move. This records the sale only.'**
   String get assets_sell_noMoney;
-
-  /// Web en.json "assets.sell.noMoneyMoved".
-  ///
-  /// In en, this message translates to:
-  /// **'No money moved.'**
-  String get assets_sell_noMoneyMoved;
 
   /// Web en.json "assets.sell.quantity".
   ///
@@ -1961,44 +2009,38 @@ abstract class AppLocalizations {
   /// Web en.json "assets.sell.quantityHint".
   ///
   /// In en, this message translates to:
-  /// **'Leave blank to sell all {quantity}.'**
-  String assets_sell_quantityHint(String quantity);
+  /// **'Leave blank to sell all {held}.'**
+  String assets_sell_quantityHint(String held);
 
-  /// Web en.json "assets.sell.save".
-  ///
-  /// In en, this message translates to:
-  /// **'Record the sale'**
-  String get assets_sell_save;
-
-  /// Web en.json "assets.sell.sold".
-  ///
-  /// In en, this message translates to:
-  /// **'Sold {date}'**
-  String assets_sell_sold(String date);
-
-  /// Web en.json "assets.sell.soldFor".
-  ///
-  /// In en, this message translates to:
-  /// **'Sold {date} for {amount}'**
-  String assets_sell_soldFor(String date, String amount);
-
-  /// Web en.json "assets.sell.soldHeading".
+  /// Web en.json "assets.sell.soldNoDate".
   ///
   /// In en, this message translates to:
   /// **'Sold'**
-  String get assets_sell_soldHeading;
+  String get assets_sell_soldNoDate;
 
-  /// Web en.json "assets.sell.soldInto".
+  /// Web en.json "assets.sell.soldNote".
   ///
   /// In en, this message translates to:
-  /// **'Into {account}'**
-  String assets_sell_soldInto(String account);
+  /// **'This is sold. Undo the sale to count it again.'**
+  String get assets_sell_soldNote;
 
-  /// Web en.json "assets.sell.soldOut".
+  /// Web en.json "assets.sell.soldOn".
   ///
   /// In en, this message translates to:
-  /// **'Sold out'**
-  String get assets_sell_soldOut;
+  /// **'Sold {date} for {amount}'**
+  String assets_sell_soldOn(String date, String amount);
+
+  /// Web en.json "assets.sell.soldOnly".
+  ///
+  /// In en, this message translates to:
+  /// **'Sold {date}'**
+  String assets_sell_soldOnly(String date);
+
+  /// Web en.json "assets.sell.submit".
+  ///
+  /// In en, this message translates to:
+  /// **'Sell'**
+  String get assets_sell_submit;
 
   /// Web en.json "assets.sell.title".
   ///
@@ -2009,14 +2051,14 @@ abstract class AppLocalizations {
   /// Web en.json "assets.sell.undo".
   ///
   /// In en, this message translates to:
-  /// **'Undo'**
+  /// **'Undo sale'**
   String get assets_sell_undo;
 
-  /// Web en.json "assets.sell.undoConfirm".
+  /// Web en.json "assets.sell.undoAlone".
   ///
   /// In en, this message translates to:
-  /// **'Undo sale'**
-  String get assets_sell_undoConfirm;
+  /// **'{name} is back in your assets. No account changes.'**
+  String assets_sell_undoAlone(String name);
 
   /// Web en.json "assets.sell.undoHeading".
   ///
@@ -2024,29 +2066,23 @@ abstract class AppLocalizations {
   /// **'Undo this sale?'**
   String get assets_sell_undoHeading;
 
-  /// Web en.json "assets.sell.undoMoney".
+  /// Web en.json "assets.sell.undoInto".
   ///
   /// In en, this message translates to:
-  /// **'{name} comes back, and {amount} leaves {account}.'**
-  String assets_sell_undoMoney(String name, String amount, String account);
-
-  /// Web en.json "assets.sell.undoNone".
-  ///
-  /// In en, this message translates to:
-  /// **'{name} comes back. No money moves.'**
-  String assets_sell_undoNone(String name);
+  /// **'{name} is back in your assets, and {amount} comes out of {account}.'**
+  String assets_sell_undoInto(String name, String amount, String account);
 
   /// Web en.json "assets.sell.undone".
   ///
   /// In en, this message translates to:
-  /// **'Sale undone. {name} is back.'**
+  /// **'Sale undone. {name} is back in your assets.'**
   String assets_sell_undone(String name);
 
-  /// Web en.json "assets.sell.wholeNote".
+  /// Web en.json "assets.sell.willAdd".
   ///
   /// In en, this message translates to:
-  /// **'The whole asset is sold. It moves to Sold and keeps its history.'**
-  String get assets_sell_wholeNote;
+  /// **'The amount is added to this account\'s balance.'**
+  String get assets_sell_willAdd;
 
   /// Web en.json "assets.spotAgo".
   ///
@@ -9515,7 +9551,7 @@ abstract class AppLocalizations {
   /// Web en.json "error.asset-value-entries-not-for-metals".
   ///
   /// In en, this message translates to:
-  /// **'Metals have no typed values. Use Bought and sold for a holding.'**
+  /// **'Metals have no typed values. Open the holding to sell it or add more.'**
   String get error_asset_value_entries_not_for_metals;
 
   /// Web en.json "error.asset-value-last".

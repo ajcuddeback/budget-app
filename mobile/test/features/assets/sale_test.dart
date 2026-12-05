@@ -259,7 +259,7 @@ void main() {
     }) async {
       final p = await openAssets(tester, who: who, state: state, sale: sale);
       await toggleMetal(tester, 'GOLD');
-      await tapVisible(tester, find.bySemanticsLabel('Holding and history, Gold sovereigns'));
+      await tapVisible(tester, find.bySemanticsLabel('Holding, Gold sovereigns'));
       return p;
     }
 
@@ -311,7 +311,7 @@ void main() {
         // The price, the account and the gain, when there are any.
         expect(text(r'Received $700.00'), findsOneWidget);
         expect(text('Into Emergency Fund'), findsOneWidget);
-        expect(text(r'Gain $100.00'), findsOneWidget);
+        expect(text(r'Gain $100.00.'), findsOneWidget);
         expect(text(r'Paid $2,400.00'), findsOneWidget);
         expect(text('From Everyday Checking'), findsOneWidget);
         // An entry from before has neither a price nor an account.
@@ -325,8 +325,8 @@ void main() {
         fake.entries.first['gain'] = '-50.0000';
         await openHolding(tester, sale: fake);
 
-        expect(text(r'Loss $50.00'), findsOneWidget);
-        expect(text(r'Gain $100.00'), findsNothing);
+        expect(text(r'Loss $50.00.'), findsOneWidget);
+        expect(text(r'Gain $100.00.'), findsNothing);
         expect(said(r'-$'), findsNothing);
       });
     });
@@ -349,9 +349,9 @@ void main() {
           expect(find.text('Euro savings'), findsNothing);
           await tester.tap(find.text('Everyday Checking').last);
           await tester.pumpAndSettle();
-          expect(text('The money is added to Everyday Checking.'), findsOneWidget);
+          expect(text("The amount is added to this account's balance."), findsOneWidget);
           await fill(tester, {0: '4', 1: '700'});
-          await p.press('Record the sale');
+          await p.press('Sell');
 
           expect(fake.bodies, [
             {'date': '2026-08-20', 'amount': '700', 'quantity': '4', 'intoAccountId': 'acc-0001'},
@@ -359,7 +359,7 @@ void main() {
           expect(fake.bodies.single, isA<Map<String, Object?>>());
           expect((fake.bodies.single! as Map)['amount'], isA<String>());
           expect(
-            find.text(r'Sold for $700.00. The money is in Everyday Checking. Gain $100.00.'),
+            find.text(r'Sold Gold sovereigns for $700.00 into Everyday Checking. Gain $100.00.'),
             findsOneWidget,
           );
           // What is left is the server's: the holding reads it, the History has the sale.
@@ -384,21 +384,18 @@ void main() {
           await openSell(p);
           expect(text('Leave blank to sell all 79.88 g.'), findsOneWidget);
           // The note, before anything is chosen, and again in the snackbar.
-          expect(
-            text('No money moves. The sale is recorded and no account changes.'),
-            findsOneWidget,
-          );
+          expect(text('No money will move. This records the sale only.'), findsOneWidget);
           await fill(tester, {1: '5000'});
-          await p.press('Record the sale');
+          await p.press('Sell');
 
           expect(fake.bodies, [
             {'date': '2026-08-20', 'amount': '5000'},
           ]);
-          expect(find.text(r'Sold for $5,000.00. No money moved.'), findsOneWidget);
+          expect(find.text(r'Sold Gold sovereigns for $5,000.00. No money moved.'), findsOneWidget);
           expect(fake.moved.values.every((d) => d == Decimal.zero), isTrue);
           // Sold out: the holding is at nothing, listed as sold, and Sell is gone (Add more stays).
           expect(text('0 g'), findsOneWidget);
-          expect(text('Sold Aug 20, 2026'), findsOneWidget);
+          expect(text("You've sold all of this. Add more to hold it again."), findsOneWidget);
           expect(find.widgetWithText(FilledButton, 'Sell'), findsNothing);
           expect(find.widgetWithText(OutlinedButton, 'Add more'), findsOneWidget);
         },
@@ -409,9 +406,9 @@ void main() {
 
         await openSell(p);
         await fill(tester, {0: '1', 1: '100'});
-        await p.press('Record the sale');
+        await p.press('Sell');
 
-        expect(find.text(r'Sold for $100.00. No money moved.'), findsOneWidget);
+        expect(find.text(r'Sold Gold sovereigns for $100.00. No money moved.'), findsOneWidget);
         expect(said('No money moved. Gain'), findsNothing);
         expect(said('No money moved. Loss'), findsNothing);
       });
@@ -422,9 +419,12 @@ void main() {
 
         await openSell(p);
         await fill(tester, {0: '1', 1: '100'});
-        await p.press('Record the sale');
+        await p.press('Sell');
 
-        expect(find.text(r'Sold for $100.00. No money moved. Loss $25.50.'), findsOneWidget);
+        expect(
+          find.text(r'Sold Gold sovereigns for $100.00. No money moved. Loss $25.50.'),
+          findsOneWidget,
+        );
       });
 
       testWidgets('sends nothing for a bad quantity, no amount, or an account with nothing', (
@@ -434,16 +434,16 @@ void main() {
         await openSell(p);
 
         await fill(tester, {0: '1.1234567', 1: '5'});
-        await p.press('Record the sale');
+        await p.press('Sell');
         expect(said('Enter a weight above zero'), findsOneWidget);
 
         await fill(tester, {0: '', 1: ''});
-        await p.press('Record the sale');
+        await p.press('Sell');
         expect(said('This field is required.'), findsOneWidget);
 
         await choose(tester, 'Into', 'Everyday Checking');
         await fill(tester, {1: '0'});
-        await p.press('Record the sale');
+        await p.press('Sell');
         expect(text('An account needs an amount above zero.'), findsOneWidget);
 
         expect(fake.bodies, isEmpty);
@@ -463,7 +463,7 @@ void main() {
         await tester.tap(find.text('OK'));
         await tester.pumpAndSettle();
         await fill(tester, {1: '10'});
-        await p.press('Record the sale');
+        await p.press('Sell');
 
         expect((fake.bodies.single! as Map)['date'], '2026-08-20');
       });
@@ -502,7 +502,7 @@ void main() {
           await openSell(p);
           await fill(tester, {0: '1', 1: '100'});
           fake.refuseNext = (status: status, body: body);
-          await p.press('Record the sale');
+          await p.press('Sell');
 
           expect(said(words), findsOneWidget, reason: words);
           // The sheet stays, so the person can fix it.
@@ -527,12 +527,15 @@ void main() {
         expect(find.byType(TextFormField), findsOneWidget);
         await choose(tester, 'Into', 'Emergency Fund');
         await fill(tester, {0: '4000'});
-        await p.press('Record the sale');
+        await p.press('Sell');
 
         expect(fake.bodies, [
           {'date': '2026-08-20', 'amount': '4000', 'intoAccountId': 'acc-0002'},
         ]);
-        expect(find.text(r'Sold for $4,000.00. The money is in Emergency Fund.'), findsOneWidget);
+        expect(
+          find.text(r'Sold 1968 Gibson guitar for $4,000.00 into Emergency Fund.'),
+          findsOneWidget,
+        );
         // It left the active list and is under Sold.
         expect(text('Sold'), findsOneWidget);
         expect(text(r'Sold Aug 18, 2026 for $4,000.00'), findsOneWidget);
@@ -565,14 +568,11 @@ void main() {
 
         await p.press('Add more');
         expect(text('Add more Gold sovereigns'), findsOneWidget);
-        expect(
-          text('No money moves. The purchase is recorded and no account changes.'),
-          findsOneWidget,
-        );
+        expect(text('No money will move. This records the purchase only.'), findsOneWidget);
         await choose(tester, 'From', 'Everyday Checking');
-        expect(text('The money is taken out of Everyday Checking.'), findsOneWidget);
+        expect(text("The amount is taken out of this account's balance."), findsOneWidget);
         await fill(tester, {0: '2', 1: '300'});
-        await p.press('Add to holding');
+        await p.press('Add');
 
         expect(fake.bodies, [
           {
@@ -583,10 +583,7 @@ void main() {
             'fromAccountId': 'acc-0001',
           },
         ]);
-        expect(
-          find.text(r'Added. You now hold 81.88 g. $300.00 left Everyday Checking.'),
-          findsOneWidget,
-        );
+        expect(find.text(r'Added 2 g. $300.00 paid from Everyday Checking.'), findsOneWidget);
         expect(text('81.88 g'), findsOneWidget);
         expect(fake.moved['acc-0001'], Decimal.parse('-300'));
         expect(p.writes, ['POST /api/assets/ast-0002/metal-entries']);
@@ -599,12 +596,12 @@ void main() {
 
         await p.press('Add more');
         await fill(tester, {0: '0.125'});
-        await p.press('Add to holding');
+        await p.press('Add');
 
         expect(fake.bodies, [
           {'kind': 'BOUGHT', 'date': '2026-08-20', 'quantity': '0.125'},
         ]);
-        expect(find.text('Added. You now hold 80.005 g.'), findsOneWidget);
+        expect(find.text('Added 0.125 g. No money moved.'), findsOneWidget);
         expect(fake.moved.values.every((d) => d == Decimal.zero), isTrue);
       });
 
@@ -614,7 +611,7 @@ void main() {
         await p.press('Add more');
         await choose(tester, 'From', 'Emergency Fund');
         await fill(tester, {0: '1'});
-        await p.press('Add to holding');
+        await p.press('Add');
 
         expect(text('An account needs an amount above zero.'), findsOneWidget);
         expect(fake.bodies, isEmpty);
@@ -626,7 +623,7 @@ void main() {
         await p.press('Add more');
         await fill(tester, {0: '1', 1: '10'});
         fake.refuseNext = (status: 409, body: {'code': 'asset-limit-reached'});
-        await p.press('Add to holding');
+        await p.press('Add');
 
         expect(said('as many assets'), findsOneWidget);
         expect(fake.writes.length, 1);
@@ -643,13 +640,13 @@ void main() {
         );
         expect(text('This records the price only. No money moves.'), findsOneWidget);
         await fill(tester, {0: '2000'});
-        await p.press('Save price');
+        await p.press('Save');
 
         expect(fake.bodies, [
           {'amount': '2000'},
         ]);
         expect(p.writes, ['PATCH /api/assets/ast-0002/metal-entries/ent-0001']);
-        expect(find.text('Price saved. No money moved.'), findsOneWidget);
+        expect(find.text('Saved. What you paid is recorded.'), findsOneWidget);
         expect(text(r'Paid $2,000.00'), findsOneWidget);
         // No account was named, so none was touched.
         expect(fake.moved.values.every((d) => d == Decimal.zero), isTrue);
@@ -665,7 +662,7 @@ void main() {
         await tapVisible(tester, find.bySemanticsLabel('Undo Sold 10 g, Jul 1, 2026'));
         expect(text('Undo this sale?'), findsOneWidget);
         expect(
-          text(r'The sale of 10 g on Jul 1, 2026 is undone, and $700.00 leaves Emergency Fund.'),
+          text(r'10 g is added back, and $700.00 comes out of Emergency Fund.'),
           findsOneWidget,
         );
         await tapVisible(tester, find.text('Cancel'));
@@ -686,7 +683,7 @@ void main() {
         await tapVisible(tester, find.bySemanticsLabel('Delete Bought 40 g, May 12, 2026'));
         expect(text('Delete this purchase?'), findsOneWidget);
         expect(
-          text(r'40 g on May 12, 2026 is removed, and $2,400.00 goes back into Everyday Checking.'),
+          text(r'40 g is removed, and $2,400.00 goes back into Everyday Checking.'),
           findsOneWidget,
         );
         await confirm(tester, 'Delete');
@@ -700,10 +697,7 @@ void main() {
         final p = await openHolding(tester);
 
         await tapVisible(tester, find.bySemanticsLabel('Delete Bought 0.5 g, Mar 2, 2026'));
-        expect(
-          text('Bought 0.5 g on Mar 2, 2026 will be removed. No money moves.'),
-          findsOneWidget,
-        );
+        expect(text('0.5 g bought on Mar 2, 2026 is removed. No account changes.'), findsOneWidget);
         await confirm(tester, 'Delete');
 
         expect(p.writes, ['DELETE /api/assets/ast-0002/metal-entries/ent-0002']);
@@ -767,8 +761,8 @@ void main() {
         expect(text('79.88 g'), findsOneWidget);
         await revealIn(tester, find.text('Sold 10 g').first);
         expect(text('Sold 10 g'), findsOneWidget);
-        expect(text(r'Gain $100.00'), findsOneWidget);
-        for (final none in ['Sell', 'Add more', 'Delete', 'Undo', 'Set what you paid']) {
+        expect(text(r'Gain $100.00.'), findsOneWidget);
+        for (final none in ['Sell', 'Add more', 'Delete', 'Undo sale', 'Set what you paid']) {
           expect(find.text(none, skipOffstage: false), findsNothing, reason: none);
         }
         expect(p.server.authorizations.last, 'Bearer fixture-token-viewer');
@@ -785,7 +779,7 @@ void main() {
 
         await tapVisible(tester, find.widgetWithText(Tab, 'Other'));
         expect(text(r'Sold Aug 18, 2026 for $4,000.00'), findsOneWidget);
-        expect(find.text('Undo', skipOffstage: false), findsNothing);
+        expect(find.text('Undo sale', skipOffstage: false), findsNothing);
         expect(find.text('Sell', skipOffstage: false), findsNothing);
         expect(p.writes, isEmpty);
       });
@@ -808,13 +802,18 @@ void main() {
         await tapVisible(tester, find.bySemanticsLabel('Undo sale of 1968 Gibson guitar'));
         expect(text('Undo this sale?'), findsOneWidget);
         expect(
-          text(r'1968 Gibson guitar comes back, and $4,000.00 leaves Everyday Checking.'),
+          text(
+            r'1968 Gibson guitar is back in your assets, and $4,000.00 comes out of Everyday Checking.',
+          ),
           findsOneWidget,
         );
         await confirm(tester, 'Undo sale');
 
         expect(p.writes, ['DELETE /api/assets/ast-0003/sale']);
-        expect(find.text('Sale undone. 1968 Gibson guitar is back.'), findsOneWidget);
+        expect(
+          find.text('Sale undone. 1968 Gibson guitar is back in your assets.'),
+          findsOneWidget,
+        );
         expect(fake.moved['acc-0001'], Decimal.zero);
         // Back in the active list.
         expect(text('Sold'), findsNothing);
@@ -828,9 +827,12 @@ void main() {
         await openAssets(tester, sale: fake);
 
         await tapVisible(tester, find.widgetWithText(Tab, 'Other'));
-        expect(text('No money moved.'), findsOneWidget);
+        expect(text('No account changed'), findsOneWidget);
         await tapVisible(tester, find.bySemanticsLabel('Undo sale of 1968 Gibson guitar'));
-        expect(text('1968 Gibson guitar comes back. No money moves.'), findsOneWidget);
+        expect(
+          text('1968 Gibson guitar is back in your assets. No account changes.'),
+          findsOneWidget,
+        );
       });
 
       testWidgets('says why an undo was refused', (tester) async {
@@ -858,9 +860,9 @@ void main() {
         expect(text('Sold'), findsOneWidget);
         expect(text('Gold sovereigns'), findsOneWidget);
         expect(text('Sold Aug 10, 2026'), findsOneWidget);
-        await tapVisible(tester, find.bySemanticsLabel('Holding and history, Gold sovereigns'));
+        await tapVisible(tester, find.bySemanticsLabel('Holding, Gold sovereigns'));
         expect(text('0 g'), findsOneWidget);
-        expect(text('Sold Aug 10, 2026'), findsOneWidget);
+        expect(text("You've sold all of this. Add more to hold it again."), findsOneWidget);
         // Its sales are entries: Undo is there.
         expect(find.bySemanticsLabel('Undo Sold 79.88 g, Aug 10, 2026'), findsOneWidget);
         expect(p.writes, isEmpty);
@@ -879,7 +881,7 @@ void main() {
           expect(find.bySemanticsLabel('Sell 1968 Gibson guitar'), findsNothing);
           await tapVisible(tester, find.widgetWithText(Tab, 'Metals'));
           await toggleMetal(tester, 'GOLD');
-          expect(find.bySemanticsLabel('Holding and history, Gold sovereigns'), findsNothing);
+          expect(find.bySemanticsLabel('Holding, Gold sovereigns'), findsNothing);
           await tapVisible(tester, find.bySemanticsLabel('Bought and sold, Gold sovereigns'));
 
           expect(text('Bought and sold'), findsWidgets);
@@ -933,10 +935,7 @@ void main() {
         await tester.enterText(find.widgetWithText(TextFormField, 'Weight'), '10');
         await tester.enterText(find.widgetWithText(TextFormField, 'Purity'), '0.999');
         await tapVisible(tester, find.text('What you paid (optional)'));
-        expect(
-          text('No money moves. The purchase is recorded and no account changes.'),
-          findsOneWidget,
-        );
+        expect(text('No money will move. This records the purchase only.'), findsOneWidget);
         await tester.enterText(find.widgetWithText(TextFormField, 'Value'), '250');
         await tester.enterText(
           find.widgetWithText(TextFormField, 'What you paid (optional)'),

@@ -113,7 +113,7 @@ class _SellSheetState extends ConsumerState<SellSheet> {
             ),
           );
       if (!mounted) return;
-      Navigator.of(context).pop(saleSentence(context, sale, all));
+      Navigator.of(context).pop(saleSentence(context, sale, all, asset.name));
     } on AppError catch (error) {
       if (error.status == 409) ref.read(dataRevisionProvider.notifier).bump();
       if (mounted) setState(() => _error = error);
@@ -156,7 +156,7 @@ class _SellSheetState extends ConsumerState<SellSheet> {
           ),
           fieldGap,
         ] else ...[
-          CardNote(l.assets_sell_wholeNote),
+          CardNote(l.assets_phone_wholeNote),
           fieldGap,
         ],
         _DateField(
@@ -182,28 +182,28 @@ class _SellSheetState extends ConsumerState<SellSheet> {
             if (problem != null) return problem;
             // An account needs more than nothing to move.
             return into != null && (signOf(value!.trim()) ?? 0) <= 0
-                ? l.assets_sell_needsAmount
+                ? l.assets_phone_needsAmount
                 : null;
           },
         ),
         fieldGap,
         AccountField(
           label: l.assets_sell_into,
-          noneLabel: l.assets_sell_noAccount,
+          noneLabel: l.assets_sell_intoNone,
           accounts: open,
           value: _into,
           onChanged: (id) => setState(() => _into = id),
         ),
         if (open.isEmpty)
-          CardNote(l.assets_sell_noMatching(asset.currency))
+          CardNote(l.assets_phone_noMatching(asset.currency))
         else if (into == null)
           CardNote(l.assets_sell_noMoney)
         else
-          CardNote(l.assets_sell_moves(into.name)),
+          CardNote(l.assets_sell_willAdd),
         fieldGap,
         FilledButton(
           onPressed: _busy || !online ? null : () => _save(all),
-          child: Text(_busy ? l.common_saving : l.assets_sell_save),
+          child: Text(_busy ? l.common_saving : l.assets_sell_submit),
         ),
         const OfflineNote(),
       ],
@@ -214,17 +214,18 @@ class _SellSheetState extends ConsumerState<SellSheet> {
 /// What a sale did, in a sentence for a snackbar: *Sold for $500.00. The money is in Everyday
 /// Checking. Gain $100.00.* or, with no account, *Sold for $500.00. No money moved.* The gain or
 /// loss is the server's figure, information only, and is left out when it did not know the cost.
-String saleSentence(BuildContext context, AssetSale sale, List<Account> accounts) {
+String saleSentence(BuildContext context, AssetSale sale, List<Account> accounts, String what) {
   final l = context.l10n;
   final amount = context.money(Money.fromWire(sale.received, sale.currency));
   final account = accountNamed(accounts, sale.accountId);
   final said = sale.moved
-      ? l.assets_sell_doneInto(amount, account?.name ?? l.assets_history2_theAccount)
-      : l.assets_sell_done(amount);
+      ? l.assets_sell_done_into(what, amount, account?.name ?? l.assets_history2_accountUnknown)
+      : l.assets_sell_done_alone(what, amount);
   final gain = sale.gain;
   if (gain == null) return said;
   // A loss is shown as the size of it, under its own word.
   final size = context.money(Money(parseWireAmount(gain).abs(), sale.currency));
+  if (parseWireAmount(gain).sign == 0) return '$said ${l.assets_sell_even}';
   return '$said ${isLoss(gain) ? l.assets_sell_loss(size) : l.assets_sell_gain(size)}';
 }
 
@@ -266,7 +267,7 @@ class _AddMoreSheetState extends ConsumerState<AddMoreSheet> {
       _error = null;
     });
     try {
-      final holding = await ref
+      await ref
           .read(metalEntriesWriterProvider)
           .add(
             asset.id,
@@ -279,15 +280,15 @@ class _AddMoreSheetState extends ConsumerState<AddMoreSheet> {
             ),
           );
       if (!mounted) return;
-      final now = metalQuantityText(l, asset.unit, holding);
+      final added = metalQuantityText(l, asset.unit, _quantity.text.trim());
       Navigator.of(context).pop(
         from != null && paid.isNotEmpty
-            ? l.assets_buy_doneFrom(
-                now,
+            ? l.assets_buy_done_from(
+                added,
                 context.money(Money.fromWire(paid, asset.currency)),
                 from.name,
               )
-            : l.assets_entries_added(now),
+            : l.assets_buy_done_alone(added),
       );
     } on AppError catch (error) {
       if (error.status == 409) ref.read(dataRevisionProvider.notifier).bump();
@@ -346,28 +347,28 @@ class _AddMoreSheetState extends ConsumerState<AddMoreSheet> {
             final problem = amountProblem(context, value, required: false);
             if (problem != null) return problem;
             return from != null && (signOf((value ?? '').trim()) ?? 0) <= 0
-                ? l.assets_sell_needsAmount
+                ? l.assets_phone_needsAmount
                 : null;
           },
         ),
         fieldGap,
         AccountField(
           label: l.assets_buy_from,
-          noneLabel: l.assets_buy_noAccount,
+          noneLabel: l.assets_buy_fromNone,
           accounts: open,
           value: _from,
           onChanged: (id) => setState(() => _from = id),
         ),
         if (open.isEmpty)
-          CardNote(l.assets_sell_noMatching(asset.currency))
+          CardNote(l.assets_phone_noMatching(asset.currency))
         else if (from == null)
           CardNote(l.assets_buy_noMoney)
         else
-          CardNote(l.assets_buy_moves(from.name)),
+          CardNote(l.assets_buy_willTake),
         fieldGap,
         FilledButton(
           onPressed: _busy || !online ? null : () => _save(all),
-          child: Text(_busy ? l.common_saving : l.assets_buy_save),
+          child: Text(_busy ? l.common_saving : l.assets_buy_submit),
         ),
         const OfflineNote(),
       ],
@@ -413,7 +414,7 @@ class _OpeningPriceSheetState extends ConsumerState<OpeningPriceSheet> {
       await ref
           .read(metalEntriesWriterProvider)
           .setOpeningPrice(widget.asset.id, widget.entry.id, _amount.text);
-      if (mounted) Navigator.of(context).pop(l.assets_history2_priceSaved);
+      if (mounted) Navigator.of(context).pop(l.assets_history2_paidSaved);
     } on AppError catch (error) {
       if (error.status == 409) ref.read(dataRevisionProvider.notifier).bump();
       if (mounted) setState(() => _error = error);
@@ -427,12 +428,12 @@ class _OpeningPriceSheetState extends ConsumerState<OpeningPriceSheet> {
     final l = context.l10n;
     final online = canWriteNow(ref);
     return SheetFrame(
-      title: l.assets_history2_priceTitle,
+      title: l.assets_history2_paidTitle,
       busy: _busy,
       formKey: _form,
       error: _error,
       children: [
-        CardNote(l.assets_history2_priceNote),
+        CardNote(l.assets_history2_paidNote),
         fieldGap,
         TextFormField(
           controller: _amount,
@@ -440,7 +441,7 @@ class _OpeningPriceSheetState extends ConsumerState<OpeningPriceSheet> {
           autocorrect: false,
           enableSuggestions: false,
           decoration: InputDecoration(
-            labelText: l.assets_history2_priceTitle,
+            labelText: l.assets_history2_paidTitle,
             prefixText: '${widget.asset.currency} ',
           ),
           validator: (value) => amountProblem(context, value),
@@ -448,7 +449,7 @@ class _OpeningPriceSheetState extends ConsumerState<OpeningPriceSheet> {
         fieldGap,
         FilledButton(
           onPressed: _busy || !online ? null : _save,
-          child: Text(_busy ? l.common_saving : l.assets_history2_priceSave),
+          child: Text(_busy ? l.common_saving : l.common_save),
         ),
         const OfflineNote(),
       ],
