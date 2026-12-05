@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../support/asset_values_shape.dart';
 import '../support/fixture_server.dart';
 import '../support/harness.dart';
 import '../support/many_metals.dart';
@@ -142,7 +143,13 @@ final List<Scenario> scenarios = [
   }),
 
   Scenario('asset-delete', bothThemes, (tester, v) async {
-    final phone = await assetsPhone(tester, v);
+    // The Other tab asks for its chart: this server has no value routes (a release behind).
+    final server = FixtureServer.load('assets', state: 'plans')
+      ..intercept = ValuesFake(unsupported: true).answer;
+    final phone = TestPhone(server: server)..signedIn('owner');
+    await pumpPhone(tester, v, phone);
+    await _openAssets(tester);
+    await tapVisible(tester, find.widgetWithText(Tab, 'Other'));
     await scrollTo(tester, 'Other assets');
     await tapVisible(tester, find.bySemanticsLabel('Delete 1968 Gibson guitar'));
     return phone;

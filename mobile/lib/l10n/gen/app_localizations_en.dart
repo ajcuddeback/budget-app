@@ -910,6 +910,29 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get assets_tabs_label => 'Kinds of asset';
+
+  @override
+  String get assets_tabs_metals => 'Metals';
+
+  @override
+  String get assets_tabs_other => 'Other';
+
+  @override
+  String get assets_tabs_property => 'Property';
+
+  @override
+  String get assets_tabs_total => 'Total';
+
+  @override
+  String assets_tabs_totalSaid(String kind, String amount) {
+    return '$kind total, $amount';
+  }
+
+  @override
+  String get assets_tabs_vehicles => 'Vehicles';
+
+  @override
   String get assets_title => 'Assets';
 
   @override
@@ -928,6 +951,110 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get assets_valuation_MANUAL => 'A value I type';
+
+  @override
+  String get assets_values_add => 'Add a value';
+
+  @override
+  String get assets_values_added => 'Value added.';
+
+  @override
+  String get assets_values_back => 'Assets';
+
+  @override
+  String assets_values_chartLabel(String name) {
+    return '$name value over time';
+  }
+
+  @override
+  String get assets_values_date => 'Date';
+
+  @override
+  String get assets_values_dateFuture => 'Choose today or an earlier date.';
+
+  @override
+  String get assets_values_delete_confirm => 'Delete';
+
+  @override
+  String get assets_values_delete_heading => 'Delete this value?';
+
+  @override
+  String assets_values_delete_message(String value, String date) {
+    return '$value on $date will be deleted.';
+  }
+
+  @override
+  String assets_values_deleteFor(String value, String date) {
+    return 'Delete value $value, $date';
+  }
+
+  @override
+  String get assets_values_empty => 'No values in this range yet.';
+
+  @override
+  String get assets_values_emptyList => 'No values yet.';
+
+  @override
+  String get assets_values_heading => 'Value over time';
+
+  @override
+  String get assets_values_lastHint =>
+      'An asset keeps at least one value. Delete the asset to remove them all.';
+
+  @override
+  String get assets_values_link => 'Value history';
+
+  @override
+  String assets_values_linkFor(String name) {
+    return 'Value history, $name';
+  }
+
+  @override
+  String get assets_values_list => 'Values';
+
+  @override
+  String assets_values_notDrawn(String name, String currency) {
+    return '$name is in $currency, so it has no line here.';
+  }
+
+  @override
+  String get assets_values_notFound => 'That asset isn\'t here, or it has no value history.';
+
+  @override
+  String get assets_values_now => 'Value now';
+
+  @override
+  String get assets_values_onePoint => 'One value so far. Add earlier values to draw a line.';
+
+  @override
+  String get assets_values_removed => 'Value deleted.';
+
+  @override
+  String assets_values_said(String name, String from, String fromDate, String to, String toDate) {
+    return '$name: $from on $fromDate to $to on $toDate';
+  }
+
+  @override
+  String get assets_values_save => 'Add value';
+
+  @override
+  String get assets_values_source_MANUAL => 'Entered by you';
+
+  @override
+  String get assets_values_source_other => 'From a price source';
+
+  @override
+  String get assets_values_steps =>
+      'A value holds until the next one, so each line moves in steps.';
+
+  @override
+  String get assets_values_title => 'Value history';
+
+  @override
+  String get assets_values_total => 'Total';
+
+  @override
+  String get assets_values_value => 'Value';
 
   @override
   String get bills_actualAmount => 'Amount paid';
@@ -5327,6 +5454,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get error_asset_limit_reached =>
       'This household has as many assets, or this asset as many values, as one household can hold. Delete one first.';
+
+  @override
+  String get error_asset_value_entries_not_for_metals =>
+      'Metals have no typed values. Use Bought and sold for a holding.';
+
+  @override
+  String get error_asset_value_last =>
+      'An asset keeps at least one value, so this one can\'t be deleted.';
 
   @override
   String get error_authentication_failed => 'The email address or password is not right.';

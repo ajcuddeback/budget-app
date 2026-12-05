@@ -427,10 +427,52 @@ may rely on these routes only once the server has them. `deploy/upgrade.sh` back
   `assets-many-metals`, `assets-many-metals-open`, `assets-many-metals-viewer`, and the changed
   `asset-edit-live`.
 
+### As built (phone, #101)
+
+- **Tabs on the Assets screen.** One tab for each kind the household holds, in the order **Metals, Property,
+  Vehicles, Other** (`heldKinds`, `assetTabKinds`); a kind that is not held has none, and with one kind there
+  is no tab bar at all and the same content shows. The bar is the debt page's pattern (#59): a scrollable
+  Material `TabBar` with no `TabBarView`, the panel being the page's own scroll, so a long label or large
+  text scrolls the bar rather than squeezing a tab. Each `Tab` is 48 dp tall, carries its label, its selected
+  state and its place ("2 of 4") in its own semantics, and the bar is named _Kinds of asset_. The _Add an
+  asset_ button sits above the bar, so it is reachable on every tab.
+- **A tab's content, top to bottom:** the kind's **Total** (`_KindTotal`: the sum of the values in the
+  household's currency, in `Decimal`, as before; an asset in another currency is noted on its own row and
+  never converted, ADR-0022; its accessible name says the kind), then the chart, then the assets. Metals: the
+  _Metals over time_ card, then the folded metals, unchanged from #100. Property, Vehicles and Other: the
+  **Value over time** card (below), then the kind's card with its rows.
+- **Which tab.** The address first (`/more/assets?tab=metals|property|vehicles|other`, so a link can open a
+  tab), then the tab last chosen, kept in memory for the app's lifetime (`assetsTabProvider`, never written
+  anywhere, as the debt tabs do), else the first kind held. A word that is not a tab, or a kind no longer
+  held, falls back the same way. Choosing a tab goes to the address with its `tab`, as the debt page does.
+- **Value over time** (`ValueHistoryCard`, `kindValueHistoryProvider`): `GET /api/assets/values/history?kind=
+&range=`, default 1 month, the same five range chips as metals (`ValueRangeChips`, shared with the value
+  screen). Like the web: a Total chart (the server's `total`, when more than one asset is in the household's currency) and then each asset's own chart on its own fitted scale, under a heading with its name and value now. **Points are a
+  step**: `stepPoints` adds, before each later point, one at its day holding the value before it, so the line
+  runs flat and rises on the day the value changed. Every figure on it is one of the server's strings;
+  nothing is computed. One scale means one currency: an asset in another currency than the household's has no
+  line and is named under the chart (_{name} is in {currency}, so it has no line here._), consistent with the
+  server leaving it out of `total`. A line of one point says _One value so far..._, no values in the range says _No values in this range yet._, and a note says a value holds until the next, so lines move in steps; a failed read is
+  the usual inline error with _Try again_, the rest of the tab untouched; stale data is labelled. Reads come
+  from the cache like every other screen.
+- **A 404 is an older server.** The card is absent with no error, and so is each asset's _Value history_ link
+  (it is shown unless the kind's history read has answered 404). The phone may be newer than the server.
+- Strings: the web's keys `assets.tabs.label|metals|property|vehicles|other|total` and
+  `assets.values.heading|chartLabel|said|total|steps|onePoint|empty`; phone-only `assets.tabs.totalSaid` and
+  `assets.values.notDrawn`.
+- Tests: `assets_tabs_test.dart` (the step model, tabs shown, hidden for one kind, remembered across a trip to
+  Value history and to Net worth, opened by the address, semantics and 48 dp, add reachable, the per-kind chart
+  with its step points and range requests, another currency, empty, a failed read, the 404 fallback, a
+  `VIEWER`). The new routes are `ValuesFake` (`test/support/asset_values_shape.dart`), served through
+  `FixtureServer.intercept`. The Assets goldens changed because the screen now has tabs and a total; new
+  goldens are `assets-tabs` (light, dark, rtl, text-2x), `assets-tab-property` (light, dark),
+  `assets-tab-property-assets`, `assets-tab-property-text-2x`, `assets-tab-property-viewer` and
+  `assets-tabs-one-kind`.
+
 ## Value history (#102, 0.6.1)
 
-**Status:** the server and the web are built (this section and *As built (web, #101/#102)*); the
-phone and the user guide are the next slices of #102.
+**Status:** the server, the web and the phone are built (this section and *As built (web, #101/#102)* and
+*As built (phone, #101/#102)*); the user guide is the next slice of #102.
 
 ### What it is
 
@@ -591,8 +633,8 @@ migration is tested against a demo-shaped database (`AssetValueEntriesUpgradeIT`
 
 ### Out of scope
 
-- Fetching prices (#63); editing an entry (delete and enter again); the phone screens and the user
-  guide (the next slices of #102).
+- Fetching prices (#63); editing an entry (delete and enter again); the user guide (the next slice of
+  #102).
 
 ### As built (web, #101)
 
@@ -637,6 +679,41 @@ its date and source (*Entered by you*; any other source is *From a price source*
 - Tests: unit specs for the tabs, charts, step points, the page and the 404 fallback;
   `tools/ui/specs/app/assets-tabs.spec.ts` in both viewports and both themes.
 
+### As built (phone, #102)
+
+- **Value history** is `/more/assets/:id/values` (`AssetValuesScreen`), linked as _Value history_ from each
+  non-metal asset row for every role (a metal keeps _Bought and sold_). It shows, top to bottom: **Value now**
+  (the asset list's own value, the server's latest entry); the **Value over time** chart for this asset (`GET
+/api/assets/{id}/value-history?range=`, the same range chips and step drawing); for `OWNER`/`MEMBER` only, the
+  **Add a value** form; and the **Values** list, newest first (one page of 200 from `GET .../value-entries`),
+  each row a value, its date and its source (_Entered by you_ for `MANUAL`).
+- **Add.** A date picker that stops at **today** (the server's own rule is the latest day anywhere on Earth, so
+  the phone is stricter), defaulting to today, and a value kept as the typed string (`amountProblem`: digits and
+  a dot, no sign) and sent as the string (`{"date":"YYYY-MM-DD","value":"123.45"}`). After the write the screen
+  asks the asset list again and says _Value added._; the value now is the server's. A second value for a day
+  replaces the first on the server, as the edit form always did.
+- **Delete** asks first, then removes only that entry. **The last entry has its Delete switched off, with the
+  reason written under the list** (_An asset keeps at least one value. Delete the asset to remove them all._),
+  and the server's `409 asset-value-last` is worded too (_An asset keeps at least one value, so this one can't be deleted._), for a second
+  device that got there first. `409 asset-limit-reached` and `403 read-only-role` use the usual error lines. A
+  `VIEWER` sees the value, the chart and the list, and no form and no Delete (the server enforces it anyway).
+- **Offline.** Reads come from the cache and are labelled when stale (_Last updated ... you're offline_). **Writes
+  are never queued**: the value now is the latest entry, which is the server's to choose, so offline the Add and
+  Delete controls are off with the usual note.
+- **Not here.** An id that is not in the household, a metal (`asset-value-entries-not-for-metals` is never
+  asked: the screen checks the kind first), or a server a release behind (404 on the entries) reads _That asset
+  isn't here, or it has no value history., with no error and no controls. The page is reachable only from a link
+  the Assets screen hides on an older server.
+- **Server first.** The phone relies on `/value-entries`, `/value-history` and `/values/history`, which exist from
+  the server of #102; on an older server it simply does not show them.
+- Strings: the web's keys `assets.values.link|title|back|notFound|now|add|date|dateFuture|value|save|list|emptyList|added|removed|lastHint|source.MANUAL|source.other|delete.*`, `error.asset-value-last` and
+  `error.asset-value-entries-not-for-metals`; phone-only `assets.values.linkFor` and `assets.values.deleteFor` (the
+  accessible names of the link and of each Delete).
+- Tests: `asset_values_test.dart` (the entry models and body, the screen: entries newest first with the step
+  chart, ranges, add as a string, the date picker's last day, validation, delete with confirm, the last-entry rule
+  and `asset-value-last`, the limit, `VIEWER`, offline, stale label, not-here and the 404 fallback). Goldens:
+  `asset-values` (light, dark, rtl, text-2x), `asset-values-list`, `asset-values-last` (light, dark) and
+  `asset-values-viewer`.
 ## Data model
 
 Migrations (all additive; V53 is described under *Value history*):
@@ -708,7 +785,8 @@ Error codes: `asset-limit-reached` (409), `asset-debt-taken` (409), `metal-price
 
 ### Phone
 
-More → **Assets** (the list, grouped the same way, and the add/edit/delete sheets) and **Net
+More → **Assets** (a tab for each kind held, each with its total, its chart and its assets, #101; the
+add/edit/delete sheets; and a *Value history* page for each non-metal asset, #102) and **Net
 worth** (headline, parts, by kind, not in total, the trend as a table of months). Debt detail shows the equity line. Home gains the
 same card under the same rule. Admin gains the switch.
 

@@ -112,7 +112,8 @@ final List<Destination> moreEntries = [
     path: '/more/assets',
     label: (l) => l.nav_assets,
     icon: Icons.diamond_outlined,
-    screen: (_) => const AssetsScreen(),
+    // `?tab=property`, from a link or a tab chosen: the kind to open on.
+    screen: (context) => AssetsScreen(tab: GoRouterState.of(context).uri.queryParameters['tab']),
   ),
 
   Destination(

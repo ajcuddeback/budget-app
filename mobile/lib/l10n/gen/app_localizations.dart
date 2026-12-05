@@ -1658,6 +1658,48 @@ abstract class AppLocalizations {
   /// **'Spot {price}/oz on {date}'**
   String assets_spotOn(String price, String date);
 
+  /// Web en.json "assets.tabs.label".
+  ///
+  /// In en, this message translates to:
+  /// **'Kinds of asset'**
+  String get assets_tabs_label;
+
+  /// Web en.json "assets.tabs.metals".
+  ///
+  /// In en, this message translates to:
+  /// **'Metals'**
+  String get assets_tabs_metals;
+
+  /// Web en.json "assets.tabs.other".
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get assets_tabs_other;
+
+  /// Web en.json "assets.tabs.property".
+  ///
+  /// In en, this message translates to:
+  /// **'Property'**
+  String get assets_tabs_property;
+
+  /// Web en.json "assets.tabs.total".
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get assets_tabs_total;
+
+  /// Mobile only (l10n/mobile.en.json "assets.tabs.totalSaid").
+  ///
+  /// In en, this message translates to:
+  /// **'{kind} total, {amount}'**
+  String assets_tabs_totalSaid(String kind, String amount);
+
+  /// Web en.json "assets.tabs.vehicles".
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicles'**
+  String get assets_tabs_vehicles;
+
   /// Web en.json "assets.title".
   ///
   /// In en, this message translates to:
@@ -1693,6 +1735,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A value I type'**
   String get assets_valuation_MANUAL;
+
+  /// Web en.json "assets.values.add".
+  ///
+  /// In en, this message translates to:
+  /// **'Add a value'**
+  String get assets_values_add;
+
+  /// Web en.json "assets.values.added".
+  ///
+  /// In en, this message translates to:
+  /// **'Value added.'**
+  String get assets_values_added;
+
+  /// Web en.json "assets.values.back".
+  ///
+  /// In en, this message translates to:
+  /// **'Assets'**
+  String get assets_values_back;
+
+  /// Web en.json "assets.values.chartLabel".
+  ///
+  /// In en, this message translates to:
+  /// **'{name} value over time'**
+  String assets_values_chartLabel(String name);
+
+  /// Web en.json "assets.values.date".
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get assets_values_date;
+
+  /// Web en.json "assets.values.dateFuture".
+  ///
+  /// In en, this message translates to:
+  /// **'Choose today or an earlier date.'**
+  String get assets_values_dateFuture;
+
+  /// Web en.json "assets.values.delete.confirm".
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get assets_values_delete_confirm;
+
+  /// Web en.json "assets.values.delete.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this value?'**
+  String get assets_values_delete_heading;
+
+  /// Web en.json "assets.values.delete.message".
+  ///
+  /// In en, this message translates to:
+  /// **'{value} on {date} will be deleted.'**
+  String assets_values_delete_message(String value, String date);
+
+  /// Mobile only (l10n/mobile.en.json "assets.values.deleteFor").
+  ///
+  /// In en, this message translates to:
+  /// **'Delete value {value}, {date}'**
+  String assets_values_deleteFor(String value, String date);
+
+  /// Web en.json "assets.values.empty".
+  ///
+  /// In en, this message translates to:
+  /// **'No values in this range yet.'**
+  String get assets_values_empty;
+
+  /// Web en.json "assets.values.emptyList".
+  ///
+  /// In en, this message translates to:
+  /// **'No values yet.'**
+  String get assets_values_emptyList;
+
+  /// Web en.json "assets.values.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Value over time'**
+  String get assets_values_heading;
+
+  /// Web en.json "assets.values.lastHint".
+  ///
+  /// In en, this message translates to:
+  /// **'An asset keeps at least one value. Delete the asset to remove them all.'**
+  String get assets_values_lastHint;
+
+  /// Web en.json "assets.values.link".
+  ///
+  /// In en, this message translates to:
+  /// **'Value history'**
+  String get assets_values_link;
+
+  /// Mobile only (l10n/mobile.en.json "assets.values.linkFor").
+  ///
+  /// In en, this message translates to:
+  /// **'Value history, {name}'**
+  String assets_values_linkFor(String name);
+
+  /// Web en.json "assets.values.list".
+  ///
+  /// In en, this message translates to:
+  /// **'Values'**
+  String get assets_values_list;
+
+  /// Mobile only (l10n/mobile.en.json "assets.values.notDrawn").
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is in {currency}, so it has no line here.'**
+  String assets_values_notDrawn(String name, String currency);
+
+  /// Web en.json "assets.values.notFound".
+  ///
+  /// In en, this message translates to:
+  /// **'That asset isn\'t here, or it has no value history.'**
+  String get assets_values_notFound;
+
+  /// Web en.json "assets.values.now".
+  ///
+  /// In en, this message translates to:
+  /// **'Value now'**
+  String get assets_values_now;
+
+  /// Web en.json "assets.values.onePoint".
+  ///
+  /// In en, this message translates to:
+  /// **'One value so far. Add earlier values to draw a line.'**
+  String get assets_values_onePoint;
+
+  /// Web en.json "assets.values.removed".
+  ///
+  /// In en, this message translates to:
+  /// **'Value deleted.'**
+  String get assets_values_removed;
+
+  /// Web en.json "assets.values.said".
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: {from} on {fromDate} to {to} on {toDate}'**
+  String assets_values_said(String name, String from, String fromDate, String to, String toDate);
+
+  /// Web en.json "assets.values.save".
+  ///
+  /// In en, this message translates to:
+  /// **'Add value'**
+  String get assets_values_save;
+
+  /// Web en.json "assets.values.source.MANUAL".
+  ///
+  /// In en, this message translates to:
+  /// **'Entered by you'**
+  String get assets_values_source_MANUAL;
+
+  /// Web en.json "assets.values.source.other".
+  ///
+  /// In en, this message translates to:
+  /// **'From a price source'**
+  String get assets_values_source_other;
+
+  /// Web en.json "assets.values.steps".
+  ///
+  /// In en, this message translates to:
+  /// **'A value holds until the next one, so each line moves in steps.'**
+  String get assets_values_steps;
+
+  /// Web en.json "assets.values.title".
+  ///
+  /// In en, this message translates to:
+  /// **'Value history'**
+  String get assets_values_title;
+
+  /// Web en.json "assets.values.total".
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get assets_values_total;
+
+  /// Web en.json "assets.values.value".
+  ///
+  /// In en, this message translates to:
+  /// **'Value'**
+  String get assets_values_value;
 
   /// Web en.json "bills.actualAmount".
   ///
@@ -8833,6 +9055,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This household has as many assets, or this asset as many values, as one household can hold. Delete one first.'**
   String get error_asset_limit_reached;
+
+  /// Web en.json "error.asset-value-entries-not-for-metals".
+  ///
+  /// In en, this message translates to:
+  /// **'Metals have no typed values. Use Bought and sold for a holding.'**
+  String get error_asset_value_entries_not_for_metals;
+
+  /// Web en.json "error.asset-value-last".
+  ///
+  /// In en, this message translates to:
+  /// **'An asset keeps at least one value, so this one can\'t be deleted.'**
+  String get error_asset_value_last;
 
   /// Web en.json "error.authentication-failed".
   ///

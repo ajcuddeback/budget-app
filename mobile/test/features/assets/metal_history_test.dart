@@ -213,7 +213,7 @@ void main() {
       expect(find.text('One point a day · Values in USD'), findsOneWidget);
       expect(find.text('Live prices are off, so this uses the daily prices stored.'), findsNothing);
       // Gold + silver now: 5511.58 + 812.40.
-      await revealIn(tester, find.text('Total'));
+      await revealIn(tester, find.text('Total').last);
       expect(find.text(r'$6,323.98'), findsOneWidget);
       for (final heading in ['Metal', 'Now', 'Over this range']) {
         expect(find.text(heading, skipOffstage: false), findsOneWidget, reason: heading);
@@ -256,7 +256,8 @@ void main() {
       await open(tester, history: metalHistoryShape(silver: false));
 
       await revealIn(tester, find.text('Now'));
-      expect(find.text('Total', skipOffstage: false), findsNothing);
+      // Only the tab's own Total, no table row for it.
+      expect(find.text('Total', skipOffstage: false), findsOneWidget);
       expect(find.byType(MonthsLineChart, skipOffstage: false), findsOneWidget);
     });
 
@@ -325,8 +326,8 @@ void main() {
       server.metalHistory = metalHistoryShape();
       await tapVisible(tester, find.text('Try again'));
       expect(find.text('Try again'), findsNothing);
-      await revealIn(tester, find.text('Total'));
-      expect(find.text('Total'), findsOneWidget);
+      await revealIn(tester, find.text('Total').last);
+      expect(find.text('Total', skipOffstage: false), findsNWidgets(2));
     });
 
     testWidgets('is the same for a VIEWER, who only reads', (tester) async {

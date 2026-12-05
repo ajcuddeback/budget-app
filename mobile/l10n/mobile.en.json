@@ -138,5 +138,9 @@
   "assets.entries.linkFor": "Bought and sold, {name}",
   "assets.entries.deleteFor": "Delete {kind} {quantity}, {date}",
   "planner.phone.parts": "Show what makes up Committed",
-  "planner.phone.partsHide": "Hide the parts"
+  "planner.phone.partsHide": "Hide the parts",
+  "assets.tabs.totalSaid": "{kind} total, {amount}",
+  "assets.values.linkFor": "Value history, {name}",
+  "assets.values.deleteFor": "Delete value {value}, {date}",
+  "assets.values.notDrawn": "{name} is in {currency}, so it has no line here."
 }

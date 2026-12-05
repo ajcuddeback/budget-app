@@ -1278,6 +1278,42 @@
       }
     }
   },
+  "assets_tabs_label": "Kinds of asset",
+  "@assets_tabs_label": {
+    "description": "Web en.json \"assets.tabs.label\"."
+  },
+  "assets_tabs_metals": "Metals",
+  "@assets_tabs_metals": {
+    "description": "Web en.json \"assets.tabs.metals\"."
+  },
+  "assets_tabs_other": "Other",
+  "@assets_tabs_other": {
+    "description": "Web en.json \"assets.tabs.other\"."
+  },
+  "assets_tabs_property": "Property",
+  "@assets_tabs_property": {
+    "description": "Web en.json \"assets.tabs.property\"."
+  },
+  "assets_tabs_total": "Total",
+  "@assets_tabs_total": {
+    "description": "Web en.json \"assets.tabs.total\"."
+  },
+  "assets_tabs_totalSaid": "{kind} total, {amount}",
+  "@assets_tabs_totalSaid": {
+    "description": "Mobile only (l10n/mobile.en.json \"assets.tabs.totalSaid\").",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_tabs_vehicles": "Vehicles",
+  "@assets_tabs_vehicles": {
+    "description": "Web en.json \"assets.tabs.vehicles\"."
+  },
   "assets_title": "Assets",
   "@assets_title": {
     "description": "Web en.json \"assets.title\"."
@@ -1306,6 +1342,177 @@
   "assets_valuation_MANUAL": "A value I type",
   "@assets_valuation_MANUAL": {
     "description": "Web en.json \"assets.valuation.MANUAL\"."
+  },
+  "assets_values_add": "Add a value",
+  "@assets_values_add": {
+    "description": "Web en.json \"assets.values.add\"."
+  },
+  "assets_values_added": "Value added.",
+  "@assets_values_added": {
+    "description": "Web en.json \"assets.values.added\"."
+  },
+  "assets_values_back": "Assets",
+  "@assets_values_back": {
+    "description": "Web en.json \"assets.values.back\"."
+  },
+  "assets_values_chartLabel": "{name} value over time",
+  "@assets_values_chartLabel": {
+    "description": "Web en.json \"assets.values.chartLabel\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_values_date": "Date",
+  "@assets_values_date": {
+    "description": "Web en.json \"assets.values.date\"."
+  },
+  "assets_values_dateFuture": "Choose today or an earlier date.",
+  "@assets_values_dateFuture": {
+    "description": "Web en.json \"assets.values.dateFuture\"."
+  },
+  "assets_values_delete_confirm": "Delete",
+  "@assets_values_delete_confirm": {
+    "description": "Web en.json \"assets.values.delete.confirm\"."
+  },
+  "assets_values_delete_heading": "Delete this value?",
+  "@assets_values_delete_heading": {
+    "description": "Web en.json \"assets.values.delete.heading\"."
+  },
+  "assets_values_delete_message": "{value} on {date} will be deleted.",
+  "@assets_values_delete_message": {
+    "description": "Web en.json \"assets.values.delete.message\".",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_values_deleteFor": "Delete value {value}, {date}",
+  "@assets_values_deleteFor": {
+    "description": "Mobile only (l10n/mobile.en.json \"assets.values.deleteFor\").",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_values_empty": "No values in this range yet.",
+  "@assets_values_empty": {
+    "description": "Web en.json \"assets.values.empty\"."
+  },
+  "assets_values_emptyList": "No values yet.",
+  "@assets_values_emptyList": {
+    "description": "Web en.json \"assets.values.emptyList\"."
+  },
+  "assets_values_heading": "Value over time",
+  "@assets_values_heading": {
+    "description": "Web en.json \"assets.values.heading\"."
+  },
+  "assets_values_lastHint": "An asset keeps at least one value. Delete the asset to remove them all.",
+  "@assets_values_lastHint": {
+    "description": "Web en.json \"assets.values.lastHint\"."
+  },
+  "assets_values_link": "Value history",
+  "@assets_values_link": {
+    "description": "Web en.json \"assets.values.link\"."
+  },
+  "assets_values_linkFor": "Value history, {name}",
+  "@assets_values_linkFor": {
+    "description": "Mobile only (l10n/mobile.en.json \"assets.values.linkFor\").",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_values_list": "Values",
+  "@assets_values_list": {
+    "description": "Web en.json \"assets.values.list\"."
+  },
+  "assets_values_notDrawn": "{name} is in {currency}, so it has no line here.",
+  "@assets_values_notDrawn": {
+    "description": "Mobile only (l10n/mobile.en.json \"assets.values.notDrawn\").",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_values_notFound": "That asset isn't here, or it has no value history.",
+  "@assets_values_notFound": {
+    "description": "Web en.json \"assets.values.notFound\"."
+  },
+  "assets_values_now": "Value now",
+  "@assets_values_now": {
+    "description": "Web en.json \"assets.values.now\"."
+  },
+  "assets_values_onePoint": "One value so far. Add earlier values to draw a line.",
+  "@assets_values_onePoint": {
+    "description": "Web en.json \"assets.values.onePoint\"."
+  },
+  "assets_values_removed": "Value deleted.",
+  "@assets_values_removed": {
+    "description": "Web en.json \"assets.values.removed\"."
+  },
+  "assets_values_said": "{name}: {from} on {fromDate} to {to} on {toDate}",
+  "@assets_values_said": {
+    "description": "Web en.json \"assets.values.said\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "fromDate": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "toDate": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_values_save": "Add value",
+  "@assets_values_save": {
+    "description": "Web en.json \"assets.values.save\"."
+  },
+  "assets_values_source_MANUAL": "Entered by you",
+  "@assets_values_source_MANUAL": {
+    "description": "Web en.json \"assets.values.source.MANUAL\"."
+  },
+  "assets_values_source_other": "From a price source",
+  "@assets_values_source_other": {
+    "description": "Web en.json \"assets.values.source.other\"."
+  },
+  "assets_values_steps": "A value holds until the next one, so each line moves in steps.",
+  "@assets_values_steps": {
+    "description": "Web en.json \"assets.values.steps\"."
+  },
+  "assets_values_title": "Value history",
+  "@assets_values_title": {
+    "description": "Web en.json \"assets.values.title\"."
+  },
+  "assets_values_total": "Total",
+  "@assets_values_total": {
+    "description": "Web en.json \"assets.values.total\"."
+  },
+  "assets_values_value": "Value",
+  "@assets_values_value": {
+    "description": "Web en.json \"assets.values.value\"."
   },
   "bills_actualAmount": "Amount paid",
   "@bills_actualAmount": {
@@ -8300,6 +8507,14 @@
   "error_asset_limit_reached": "This household has as many assets, or this asset as many values, as one household can hold. Delete one first.",
   "@error_asset_limit_reached": {
     "description": "Web en.json \"error.asset-limit-reached\"."
+  },
+  "error_asset_value_entries_not_for_metals": "Metals have no typed values. Use Bought and sold for a holding.",
+  "@error_asset_value_entries_not_for_metals": {
+    "description": "Web en.json \"error.asset-value-entries-not-for-metals\"."
+  },
+  "error_asset_value_last": "An asset keeps at least one value, so this one can't be deleted.",
+  "@error_asset_value_last": {
+    "description": "Web en.json \"error.asset-value-last\"."
   },
   "error_authentication_failed": "The email address or password is not right.",
   "@error_authentication_failed": {

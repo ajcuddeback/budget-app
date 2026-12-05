@@ -8,13 +8,17 @@ import 'package:budget_owl/core/money/money.dart';
 import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
+import 'package:budget_owl/features/assets/data/asset_values_repository.dart';
 import 'package:budget_owl/features/assets/data/assets_repository.dart';
 import 'package:budget_owl/features/assets/data/metal_fold.dart';
 import 'package:budget_owl/features/assets/domain/asset.dart';
+import 'package:budget_owl/features/assets/domain/asset_values.dart';
+import 'package:budget_owl/features/assets/domain/metal_history.dart' show MetalRange;
 import 'package:budget_owl/features/assets/presentation/asset_sheet.dart';
 import 'package:budget_owl/features/assets/presentation/asset_text.dart';
 import 'package:budget_owl/features/assets/presentation/metal_history_card.dart';
 import 'package:budget_owl/features/assets/presentation/metal_swatch.dart';
+import 'package:budget_owl/features/assets/presentation/value_history_card.dart';
 import 'package:budget_owl/features/debt/data/debt_repository.dart';
 import 'package:budget_owl/features/transactions/presentation/transactions_screen.dart'
     show canWriteNowFrom;
@@ -30,7 +34,10 @@ import 'package:material_ui/material_ui.dart';
 /// row states its value, where the value came from, and a secured asset's equity. Every figure is
 /// the server's. A `VIEWER` sees every figure and no control.
 class AssetsScreen extends ConsumerStatefulWidget {
-  const AssetsScreen({super.key});
+  const AssetsScreen({this.tab, super.key});
+
+  /// The `tab` query parameter as written: possibly absent, possibly nonsense.
+  final String? tab;
 
   @override
   ConsumerState<AssetsScreen> createState() => _AssetsScreenState();
@@ -123,6 +130,18 @@ class _AssetsScreenState extends ConsumerState<AssetsScreen> {
             onRetry: () => unawaited(ref.read(assetsProvider.notifier).refresh()),
             builder: (context, page, stale) {
               final all = page.content;
+              final kinds = heldKinds(all);
+              // The URL first, then the tab last chosen, else the first kind held; a kind not held
+              // (a stale link) is the first too.
+              final wanted = assetTabKindNamed(widget.tab) ?? ref.watch(assetsTabProvider);
+              final selected = kinds.contains(wanted) ? wanted! : (kinds.firstOrNull ?? '');
+              // A server a release behind has no value routes: no link to a page that is not there.
+              final valuesGone =
+                  selected.isEmpty ||
+                  selected == 'PRECIOUS_METAL' ||
+                  valuesUnsupported(
+                    ref.watch(kindValueHistoryProvider((kind: selected, range: MetalRange.month))),
+                  );
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -154,11 +173,30 @@ class _AssetsScreenState extends ConsumerState<AssetsScreen> {
                           ),
                         ),
                       ),
-                    for (final kind in assetKinds)
-                      if (all.any((a) => a.kind == kind)) ...[
-                        // Metals over time leads the Precious metals part, so it is not a scroll
-                        // past every holding away (#100).
-                        if (kind == 'PRECIOUS_METAL') const MetalHistoryCard(),
+                    if (kinds.length > 1)
+                      _AssetsTabBar(
+                        kinds: kinds,
+                        selected: selected,
+                        onSelect: (kind) {
+                          ref.read(assetsTabProvider.notifier).kind = kind;
+                          context.go('/more/assets?tab=${assetTabName(kind)}');
+                        },
+                      ),
+                    for (final kind in kinds)
+                      if (kind == selected) ...[
+                        _KindTotal(
+                          kind: kind,
+                          total: _baseTotal([
+                            for (final a in all)
+                              if (a.kind == kind) a,
+                          ], base),
+                        ),
+                        // The chart comes before the holdings, so it is not a scroll past every
+                        // one of them away (#100, #101).
+                        if (kind == 'PRECIOUS_METAL')
+                          const MetalHistoryCard()
+                        else
+                          ValueHistoryCard(kind: kind),
                         PlanCard(
                           title: kindLabel(l, kind),
                           children: [
@@ -199,6 +237,7 @@ class _AssetsScreenState extends ConsumerState<AssetsScreen> {
                                     now: now,
                                     otherCurrency: asset.currency != base,
                                     canWrite: canWrite,
+                                    hasValues: asset.kind != 'PRECIOUS_METAL' && !valuesGone,
                                     onEdit: () => _open(asset: asset, all: all),
                                     onDelete: () => _delete(asset),
                                   ),
@@ -302,6 +341,7 @@ class _AssetRow extends StatelessWidget {
     required this.now,
     required this.otherCurrency,
     required this.canWrite,
+    required this.hasValues,
     required this.onEdit,
     required this.onDelete,
   });
@@ -310,6 +350,9 @@ class _AssetRow extends StatelessWidget {
   final DateTime now;
   final bool otherCurrency;
   final bool canWrite;
+
+  /// Whether to link this asset's Value history: not a metal, and the server has the routes.
+  final bool hasValues;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
 
@@ -343,7 +386,7 @@ class _AssetRow extends StatelessWidget {
               child: Sentence(equity),
             ),
           if (otherCurrency) CardNote(l.assets_notInTotal(asset.currency)),
-          if (canWrite || asset.metal != null)
+          if (canWrite || asset.metal != null || hasValues)
             Wrap(
               spacing: SpaceTokens.s2,
               children: [
@@ -356,6 +399,17 @@ class _AssetRow extends StatelessWidget {
                       label: l.assets_entries_linkFor(asset.name),
                       excludeSemantics: true,
                       child: Text(l.assets_entries_link),
+                    ),
+                  ),
+                // A home's, vehicle's or other asset's dated values, readable by a VIEWER too.
+                if (hasValues)
+                  TextButton(
+                    onPressed: () =>
+                        context.go('/more/assets/${Uri.encodeComponent(asset.id)}/values'),
+                    child: Semantics(
+                      label: l.assets_values_linkFor(asset.name),
+                      excludeSemantics: true,
+                      child: Text(l.assets_values_link),
                     ),
                   ),
                 if (canWrite) ...[
@@ -379,6 +433,119 @@ class _AssetRow extends StatelessWidget {
               ],
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// The kind's total in the household's currency, above its chart and its assets. Only values in that
+/// currency are added (an asset in another is noted on its own row and never converted, ADR-0022).
+class _KindTotal extends StatelessWidget {
+  const _KindTotal({required this.kind, required this.total});
+
+  final String kind;
+  final Money? total;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final text = Theme.of(context).textTheme;
+    final amount = total;
+    return PlanCard(
+      title: l.assets_tabs_total,
+      children: [
+        if (amount == null)
+          Text(l.assets_noValueShort, style: text.headlineSmall)
+        else
+          Semantics(
+            container: true,
+            label: l.assets_tabs_totalSaid(kindLabel(l, kind), context.money(amount)),
+            excludeSemantics: true,
+            // Starts where the label does, in either direction; the figure reads left to right.
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(
+                context.money(amount),
+                style: text.headlineSmall,
+                textDirection: context.amountDirection,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// A Material tab bar with no `TabBarView`: the panel is the page's own scroll, as on the debt page.
+/// Scrollable, so a long label or a large text scale never squeezes one off screen; the indicator
+/// underlines the selected tab, so it is not marked by colour alone. Each tab is 48 dp tall.
+class _AssetsTabBar extends StatefulWidget {
+  const _AssetsTabBar({required this.kinds, required this.selected, required this.onSelect});
+
+  final List<String> kinds;
+  final String selected;
+  final ValueChanged<String> onSelect;
+
+  @override
+  State<_AssetsTabBar> createState() => _AssetsTabBarState();
+}
+
+class _AssetsTabBarState extends State<_AssetsTabBar> with SingleTickerProviderStateMixin {
+  late TabController _controller = _make();
+
+  TabController _make() => TabController(
+    length: widget.kinds.length,
+    vsync: this,
+    initialIndex: widget.kinds.indexOf(widget.selected).clamp(0, widget.kinds.length - 1),
+  );
+
+  @override
+  void didUpdateWidget(_AssetsTabBar old) {
+    super.didUpdateWidget(old);
+    if (old.kinds.length != widget.kinds.length) {
+      _controller.dispose();
+      _controller = _make();
+    } else {
+      final at = widget.kinds.indexOf(widget.selected);
+      if (at != -1 && at != _controller.index) _controller.index = at;
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final l = context.l10n;
+    return Semantics(
+      container: true,
+      label: l.assets_tabs_label,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: c.divider)),
+        ),
+        child: TabBar(
+          controller: _controller,
+          isScrollable: true,
+          tabAlignment: TabAlignment.start,
+          labelColor: c.text,
+          unselectedLabelColor: c.muted,
+          indicatorColor: c.accentText,
+          indicatorWeight: 3,
+          dividerColor: c.divider,
+          labelStyle: Theme.of(context).textTheme.titleSmall,
+          unselectedLabelStyle: Theme.of(context).textTheme.titleSmall,
+          onTap: (index) => widget.onSelect(widget.kinds[index]),
+          tabs: [
+            for (final kind in widget.kinds)
+              // The tab's own semantics carry its label, selected state and place (2 of 4).
+              Tab(height: 48, text: tabLabel(l, kind)),
+          ],
+        ),
       ),
     );
   }
