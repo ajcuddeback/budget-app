@@ -121,6 +121,8 @@ else
   while IFS= read -r line; do fail "$line"; done < "$OUT"
 fi
 run "release notes are cut from the CHANGELOG correctly (tools/release-notes.sh --selfcheck)" tools/release-notes.sh --selfcheck
+run "release notes are short and plain (tools/changelog-check.sh)" tools/changelog-check.sh
+run "the release-notes check refuses what it should (tools/changelog-check.sh --selfcheck)" tools/changelog-check.sh --selfcheck
 
 # ---------------------------------------------------------------- backend
 if [ "$TARGET" = "all" ] || [ "$TARGET" = "backend" ]; then
