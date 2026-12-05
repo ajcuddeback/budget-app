@@ -1,6 +1,7 @@
 package com.budgetowl.income.web;
 
 import com.budgetowl.auth.service.TransportAuthentication;
+import com.budgetowl.idempotency.web.Idempotent;
 import com.budgetowl.income.service.IncomeChanges;
 import com.budgetowl.income.service.IncomeService;
 import com.budgetowl.income.service.IncomeView;
@@ -114,6 +115,7 @@ public class IncomeController {
      * the source does not pay on is a {@code 404}.
      */
     @PutMapping("/{id}/paychecks/{payDate}")
+    @Idempotent
     PaycheckResponse receive(
             TransportAuthentication caller,
             @PathVariable UUID id,

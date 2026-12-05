@@ -52,6 +52,11 @@
     <Class name="com.budgetowl.debt.persistence.DebtAnchorRepository"/>
     <Bug pattern="EI_EXPOSE_REP2"/>
   </Match>
+  <!-- The same injected JdbcTemplate, in the idempotency key repository (ADR-0063). -->
+  <Match>
+    <Class name="com.budgetowl.idempotency.persistence.IdempotencyKeyRepository"/>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+  </Match>
 
   <!--
     CT_CONSTRUCTOR_THROW on exception types.

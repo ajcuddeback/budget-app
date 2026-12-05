@@ -180,6 +180,26 @@ accepting an invitation must be told, in plain words and before the account exis
 person hosting the instance can see everything they record. An invitation flow that omits that is
 a security defect, not a copy problem.
 
+## Retry-safe writes: `Idempotency-Key` (ADR-0063)
+
+A money-recording request may carry an `Idempotency-Key`; a repeat is answered from a stored
+response instead of writing again. The stored response is a financial record, so:
+
+- **Scoped to `(household, user)`.** The household is the caller's verified membership, never a
+  value from the request, and the user is the authenticated one: another user's identical key never
+  matches, so a key cannot read or suppress anyone else's write. `idempotency_keys.household_id` is a
+  direct column like every financial table's.
+- **Authorised before it is stored.** A `VIEWER` is refused `403` before any row exists, and CSRF,
+  authentication and the bearer filter run before the interceptor sees the request. Both transports
+  reach the same code.
+- **One transaction with the write.** The key row, the write and the stored response commit together
+  or roll back together, so a failure never leaves a key that turns a retry into a false success, and
+  two concurrent duplicates cannot both write (the unique index serialises them).
+- **A key is not a credential.** It authorises nothing and is not a secret; it is still never logged
+  or echoed in an error, and its alphabet is narrow so it cannot carry a header or a query.
+- **Bounded.** 24-hour retention with an hourly bounded purge, a 256 KiB body cap when the header
+  is sent, and no body read at all when it is not.
+
 ## The assistant (ADR-0027)
 
 The assistant needs the whole financial picture to answer anything useful, which makes it the

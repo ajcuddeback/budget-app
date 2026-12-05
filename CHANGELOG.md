@@ -11,6 +11,10 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+### Fixed
+
+- Saving a payment twice on a bad connection no longer records it twice. (#55)
+
 ## [0.6.1] - 2026-12-05
 
 ### What's new

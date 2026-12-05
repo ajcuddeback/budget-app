@@ -558,6 +558,20 @@ card: `file-import.md`, rule 13 (#57, #65).
 - A bill occurrence, paycheck, envelope entry, contribution and debt payment show "Paid from SoFi
   Checking" (or "Not from an account") and open the linked transaction.
 
+## Retrying a recorded movement (#55, ADR-0063)
+
+Every action above that records money accepts an optional `Idempotency-Key` header, so a retry
+after a dropped connection returns the first answer and records nothing a second time. The phone
+sends one key per user action (a UUID) and reuses it when it retries that action. The covered
+requests are listed in ADR-0063: a transaction, a transfer, an envelope entry, a goal set-aside or
+withdrawal, a paycheck received, a bill paid (one-time included), a debt payment, a card payment
+(one card or a lump sum), a card charge, a holding created with what was paid, Add more, a sale, and
+completing the check-in. A key matches within the household and the user for 24 hours; the same key
+on a different request is `422 idempotency-key-reused`; a malformed one is `400
+idempotency-key-invalid`; a failed request stores nothing, so its retry runs fresh. The server
+answers a replay with `Idempotent-Replayed: true`. Without the header nothing differs, and the
+server upgrades first: a phone that does not send a key is as safe as it was, and no more.
+
 ## Upgrade
 
 - No existing record changes meaning, and nothing is linked by guessing. Existing `SYNCED`

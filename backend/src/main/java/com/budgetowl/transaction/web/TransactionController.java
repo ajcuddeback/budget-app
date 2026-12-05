@@ -2,6 +2,7 @@ package com.budgetowl.transaction.web;
 
 import com.budgetowl.auth.service.TransportAuthentication;
 import com.budgetowl.envelope.service.EnvelopeService;
+import com.budgetowl.idempotency.web.Idempotent;
 import com.budgetowl.transaction.service.LedgerFilter;
 import com.budgetowl.transaction.service.NewTransaction;
 import com.budgetowl.transaction.service.TransactionChanges;
@@ -97,6 +98,7 @@ public class TransactionController {
 
     /** {@code OWNER} or {@code MEMBER}, enforced in the service. */
     @PostMapping
+    @Idempotent
     ResponseEntity<TransactionResponse> create(
             TransportAuthentication caller, @Valid @RequestBody CreateTransactionRequest body) {
         NewTransaction requested =
