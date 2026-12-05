@@ -11,9 +11,17 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+### What's new
+
+- **Value history.** Homes, vehicles and other things you own keep every value you give them, so you can add a past value and see how they changed over time. (#102)
+
 ### Fixed
 
 - The phone app's release build no longer fails when Maven Central is busy.
+
+### Upgrading
+
+- Every value you have already entered for a home, vehicle or other item is kept as part of its history. Nothing you see changes.
 
 ## [0.6.0] - 2026-12-04
 

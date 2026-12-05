@@ -356,8 +356,7 @@ public class AssetService {
 
     private void recordValue(Asset asset, Money value, LocalDate asOf) {
         Optional<AssetValue> sameDay =
-                values.findByHouseholdIdAndAssetIdAndValueAsOf(
-                        asset.householdId(), asset.id(), asOf);
+                values.findManualOnDay(asset.householdId(), asset.id(), asOf);
         // The asset's own row may not change, but its value does, and the version is what a client
         // holds to say which value it read.
         asset.touch(clock.instant());
@@ -544,7 +543,7 @@ public class AssetService {
     }
 
     /** Not negative, and no more precise than the currency: cents for dollars, none for yen. */
-    private static Money amount(String text, Currency currency, String field) {
+    static Money amount(String text, Currency currency, String field) {
         Money parsed = AmountText.parse(text, currency, AmountText.Sign.NOT_NEGATIVE, field);
         int digits = currency.getDefaultFractionDigits();
         int allowed = digits < 0 ? Money.SCALE : Math.min(digits, Money.SCALE);

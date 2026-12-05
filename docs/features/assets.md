@@ -3,7 +3,7 @@
 - **Status:** Shipped — API, web, phone and user guide (#36). Value history (#80, 0.6.0): the
   server is specified and built below; the web and the phone are built too
 - **Owner:** Repository owner
-- **Last updated:** 2026-12-04
+- **Last updated:** 2026-12-05
 - **Related:** ADR-0050 (live metal prices, the core's first outbound call), ADR-0016 (nothing in
   the core needs a service we operate), ADR-0006 (money), ADR-0017 (households), ADR-0022 (no
   cross-currency sums), ADR-0053 (today is read in the instance's time zone), `debt-plan.md` (debt
@@ -427,6 +427,171 @@ may rely on these routes only once the server has them. `deploy/upgrade.sh` back
   `assets-many-metals`, `assets-many-metals-open`, `assets-many-metals-viewer`, and the changed
   `asset-edit-live`.
 
+## Value history (#102, 0.7.0)
+
+**Status:** the server is built (this section); the web, the phone and the user guide are the next
+slices of #102.
+
+### What it is
+
+A home, a vehicle or any other non-metal asset keeps **every value it has had as a dated entry**, so
+its value is a line over time rather than one number with an *Updated* date. The line feeds three
+things: a **Value history** page per asset (list, add a past value, delete), **Value over time**
+charts for the Property, Vehicles and Other tabs (#101), and **net worth history** (#69), which now
+reads a past day's value from the entry in effect then. A later price source for homes and vehicles
+(#63) will only add entries.
+
+Metals keep their own model (Bought and Sold entries, above) and are refused here.
+
+### The entry model
+
+An entry is a row of the existing `asset_values` table (V41, *Data model*): **household** (direct
+column, with a composite foreign key through the asset), **asset**, **date** (`value_as_of`),
+**amount** (`value`, `NUMERIC(19,4)`, not negative, in the asset's currency), **source** and
+**created at**. The decision recorded here: the entries *are* `asset_values`, not a second table.
+That table already kept every value typed since assets shipped (the older edit path adds a row, and
+the assets trend and the net worth history read them), so a copy would duplicate it and a backfill of
+"the current value" alone would throw the earlier values away.
+
+- **Source** is `MANUAL` (typed by a member of the household) and nothing else yet. The column is
+  `text` with a check naming `MANUAL`; the price source (#63) widens the check in its own migration.
+- **The current value is the latest entry by date; on a tie, the latest created wins.** Every reader
+  (the asset list, net worth, the trend, the history) orders the same way.
+- **One manual entry per asset per day.** A member's second value for a day replaces the first (the
+  rule the edit form always had), whether it arrives by the older edit path or by `POST`. Entries
+  from different sources can share a day, which is what the tie rule is for.
+
+### Rules
+
+- **Add a past value** with a date **no later than today** and not before 1900. There is no household
+  time zone (see `HouseholdDay`), so "today" is the latest date anywhere on Earth now (UTC+14): a
+  member east of the server may enter their own today, and nobody may enter a day nobody has reached.
+  A later date is `400 validation-failed`, field `date`. Money is a string, at most 4 decimals, and no
+  finer than the currency's minor unit (as every asset amount); not negative.
+- **The older edit path is unchanged.** `PATCH /api/assets/{id}` with `value` and `valueAsOf` adds an
+  entry dated `valueAsOf` (the date the client sends, which the clients set to today) or replaces that
+  day's own entry, exactly as before. A phone a release behind therefore behaves as it did, and what it
+  writes shows up as an entry. Adding or deleting an entry **bumps the asset's `version`**, as the
+  edit path does, so an older client holding a stale copy gets its `409 stale-version`.
+- **Delete an entry, but never the last one** of an asset: `409 asset-value-last`. An asset always has
+  a value; delete the asset to remove its history.
+- **Cap:** at most **1,000 entries** per asset (`409 asset-limit-reached`, the existing cap on values).
+  Replacing a day's entry adds none.
+- **Metals are refused** on every route here with `400 asset-value-entries-not-for-metals`. A live
+  holding has no typed values, and a manual metal's history is its quantity and the spot price.
+- **Scoping and roles.** The household comes from the caller's verified membership, never from the
+  request. Any member reads; `OWNER` and `MEMBER` write; a `VIEWER` gets `403 read-only-role` before
+  anything is looked up, so it learns nothing about which ids exist. An asset or entry of another
+  household is `404`, and an entry id under one's own asset that belongs elsewhere is `404` too.
+  Cookie and bearer authorise identically.
+
+### API
+
+| Method | Path | Notes | Who |
+|---|---|---|---|
+| `GET` | `/api/assets/{id}/value-entries?page=&size=` | Page of entries, newest date first (ties newest created first): `id`, `value`, `currency`, `date`, `source`, `createdAt` | any member |
+| `POST` | `/api/assets/{id}/value-entries` | `201` + `Location`. Body `date` (ISO date), `value` (string). Returns the entry. Replaces the member's own entry for that day | `OWNER`/`MEMBER` |
+| `DELETE` | `/api/assets/{id}/value-entries/{entryId}` | `204`; `409 asset-value-last` for the only entry | `OWNER`/`MEMBER` |
+| `GET` | `/api/assets/{id}/value-history?range=` | One asset's line | any member |
+| `GET` | `/api/assets/values/history?kind=&range=` | A kind's lines | any member |
+
+`range` is `1w`, `1m` (the default), `3m`, `1y` or `all`, the same set as metals history; anything else
+is `400 validation-failed`, field `range`. `kind` is `PROPERTY`, `VEHICLE` or `OTHER`; missing or
+unknown is `400 validation-failed`, field `kind`; `PRECIOUS_METAL` is the metals code above.
+
+```json
+GET /api/assets/{id}/value-history?range=1y
+{ "assetId": "…", "name": "Home", "kind": "PROPERTY", "currency": "GBP",
+  "points": [ { "day": "2025-12-05", "value": "395000.0000" },
+              { "day": "2026-03-01", "value": "410000.0000" },
+              { "day": "2026-12-05", "value": "410000.0000" } ] }
+
+GET /api/assets/values/history?kind=PROPERTY&range=all
+{ "kind": "PROPERTY", "currency": "GBP",
+  "total":  [ { "day": "2026-03-01", "value": "500000.0000" } ],
+  "series": [ { "assetId": "…", "name": "Home", "kind": "PROPERTY", "currency": "GBP",
+                "points": [ { "day": "2026-03-01", "value": "410000.0000" } ] } ] }
+```
+
+- **A value is a step.** It holds from its date until the next entry, so a series has a point **only
+  where it changes**, at the **start of the range** (the value then in effect, when there is one) and
+  at **today**; the client draws the steps. Days before an asset's first entry are absent, not zero.
+  `all` has no start point. Oldest first; `day` is an ISO date.
+- **Per kind:** one series per asset of the kind (its own currency, so an asset in another currency
+  still has its line), and **`total`**, the sum of the assets **in the household's base currency**
+  (`currency`); an asset in another currency is left out of the total and never converted (ADR-0022).
+  An asset not yet valued on a day adds nothing to that day.
+- It is computed on read and stores nothing, so deleting or adding an entry corrects the whole line.
+- Error codes: `asset-value-last` (409), `asset-value-entries-not-for-metals` (400),
+  `asset-limit-reached` (409), `validation-failed` (400), `not-found` (404), `read-only-role` (403).
+
+### Net worth history
+
+It already reads `asset_values` through `AssetValuer.valueOn` ("the latest value on or before the
+day"), so **a past day uses the entry in effect then, not today's value carried back**. What this
+slice adds is that the order is now date, then created. Every add, replace or delete of an entry is
+written through the same entity listener (`NetWorthHistoryWatch`) as an edit, in the writing
+transaction, and marks the household dirty **from the entry's date** (rounded down to the month): the
+job rebuilds from there "within minutes", and days before are not touched. Deleting an entry marks
+from its date, so the line goes back.
+
+### Data model (V57)
+
+Additive, on `asset_values`:
+
+- `source text NOT NULL DEFAULT 'MANUAL'` with `ck_asset_values_source CHECK (source IN ('MANUAL'))`.
+- `uq_asset_values_asset_day` becomes the partial unique index `ux_asset_values_manual_day` on
+  `(asset_id, value_as_of) WHERE source = 'MANUAL'`: the same rule for every row that exists, and
+  room for another source to share a day.
+
+### Upgrade
+
+**The backfill is the table itself.** Every value any asset has ever had is already a row, with its
+date, and becomes an entry as it is; no row is copied, moved or rewritten, and an asset with no value
+(a live-priced metal) has none. After upgrading, with nothing to do, an existing install sees:
+
+- every asset's value, *Updated* date, equity, net worth and trend **unchanged**;
+- the history it already had as its first entries (a home revalued three times has three), listed
+  newest first, ready to add earlier values to or delete from;
+- the cached net worth history untouched (the migration moves no value).
+
+The previous release's clients ignore all of it: a phone a release behind keeps editing the value on
+the old path, and what it writes appears as an entry. The server upgrades first; a new phone build may
+rely on these routes only once the server has them. `deploy/upgrade.sh` backs up first, as ever. The
+migration is tested against a demo-shaped database (`AssetValueEntriesUpgradeIT`).
+
+### Security considerations
+
+- **Household data.** What a home or car was worth, and when, is among the most disclosing data the
+  app has. Entries carry `household_id` directly with the composite foreign key of V41; every
+  repository method takes the household from the caller's verified membership, and the history loads
+  assets and entries for that household alone.
+- **Attacks considered.** A `VIEWER` posts or deletes: stopped by `MembershipService.requireWriteAccess`
+  before anything is looked up. A member names another household's asset or entry in a path: `404`,
+  indistinguishable from a missing one (the asset is found by `(id, householdId)`, the entry by
+  `(id, householdId, assetId)`). A forged cross-site write: CSRF is on. A client names the household in
+  the body: unknown properties are refused and there is no such field. Two writes racing: the asset row
+  is locked (`SELECT … FOR UPDATE`) while the cap and the keep-one rule are checked. A heavy read:
+  100 assets × 1,000 entries bound it.
+- **Nothing here logs an amount or a date.** Audit lines carry ids.
+
+### Testing notes
+
+- `AssetValueHistoryCalculatorTest`: steps, the range's start, today, days before the first entry,
+  sums across assets, and the tie rule.
+- `AssetValueEntryIT`: `401`, viewer `403` on every write on both transports (real and unknown ids),
+  CSRF `403`, another household's asset and entry `404`, every refusal, the cap, never the last entry,
+  metals refused, the older edit path adding and replacing an entry, the history routes.
+- `AssetValueEntriesUpgradeIT`: migrates a demo-shaped database from V56 to V57 and checks that every
+  value is kept as a manual entry with its date, nothing displayed changes, and the same-day rule holds.
+- `NetWorthHistoryIT`: a value added for a past day moves only the days it was in effect, earlier days
+  keep the old value, and deleting it puts the line back.
+
+### Out of scope
+
+- Fetching prices (#63); editing an entry (delete and enter again); the web and phone screens and the
+  user guide (the next slices of #102).
+
 ## Data model
 
 Migrations (all additive; V53 is described under *Value history*):
@@ -447,8 +612,9 @@ household_id) ON DELETE SET NULL (debt_id)`, so an asset physically cannot refer
 household's debt.
 
 `asset_values`
-: `id`, `household_id`, `asset_id`, `value` `NUMERIC(19,4)` ≥ 0, `value_as_of` `date`,
-`created_at`. Unique `(asset_id, value_as_of)`: a second value for the same day replaces the first.
+: `id`, `household_id`, `asset_id`, `value` `NUMERIC(19,4)` ≥ 0, `value_as_of` `date`, `source`
+(V57), `created_at`. Unique `(asset_id, value_as_of)` among `MANUAL` rows: a second value for the same
+day replaces the first. These are the value entries of *Value history (#102)*.
 Composite foreign key to `assets` with `ON DELETE CASCADE`.
 
 `metal_prices`
@@ -464,7 +630,8 @@ primary key `(metal, price_day)`. Instance data: no `household_id`, like `instan
 | `GET` | `/api/assets/{id}` | One asset | any member |
 | `PATCH` | `/api/assets/{id}` | Partial; `version` required. `value` and `valueAsOf` travel together and add a history row. `debtId` and `note` are three-way (absent / null clears / value) | `OWNER`/`MEMBER` |
 | `DELETE` | `/api/assets/{id}` | `204`, with its history | `OWNER`/`MEMBER` |
-| `GET` | `/api/assets/{id}/values` | The manual value history, newest first, paginated | any member |
+| `GET` | `/api/assets/{id}/values` | The manual value history, newest first, paginated (kept for older clients; `value-entries` below is the same rows with ids) | any member |
+| | *value entries and history (#102)* | `/api/assets/{id}/value-entries`, `/value-history`, `/api/assets/values/history`: see *Value history (#102)* | |
 | `GET` | `/api/net-worth` | `currency`, `netWorth`, `assets`, `accounts`, `debts`, `assetsByKind`, `notInTotal`, `trend`, `assetCount` | any member |
 | `GET` | `/api/metal-prices` | `enabled`, `source` (host), and each metal's latest `price`, `currency`, `takenAt` | any member |
 | `GET`/`PATCH` | `/api/admin/settings` | Gain `metalPricesEnabled` (optional on `PATCH`) and `metalPricesSource` | administrator |

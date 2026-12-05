@@ -436,6 +436,21 @@ public enum ErrorCode {
     METAL_QUANTITY_NEGATIVE(
             "metal-quantity-negative", 400, "A holding cannot go below zero on any date"),
 
+    /**
+     * The last value entry of an asset cannot be deleted (#102): an asset is always worth what its
+     * latest entry says, so it keeps at least one. Delete the asset to remove its history.
+     */
+    ASSET_VALUE_LAST("asset-value-last", 409, "An asset keeps at least one value"),
+
+    /**
+     * A metal holding is valued by its quantity and the spot price, never by typed value entries
+     * (#102). Its history is its Bought and Sold entries.
+     */
+    ASSET_VALUE_ENTRIES_NOT_FOR_METALS(
+            "asset-value-entries-not-for-metals",
+            400,
+            "A metal holding has Bought and Sold entries, not value entries"),
+
     /** Optimistic lock conflict: somebody else saved first and the caller's copy is stale. */
     STALE_VERSION("stale-version", 409, "This record changed while you were editing it"),
 
