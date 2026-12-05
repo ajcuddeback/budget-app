@@ -626,6 +626,39 @@ schedule. A phone built from this change shows and edits it fully. Upgrade the s
 No row is updated and no column added. `IncomeOneTimeUpgradeIT` runs it against the demo household
 (a monthly salary, a fortnightly job, yearly and irregular bills, a received paycheck). An existing
 install sees nothing different until somebody adds a one-time item.
+### As built (phone, #104)
+
+**One time** is a schedule choice on the phone's bill and income sheets and in the Planner's Add a
+bill and Add income. Built in `mobile/lib/features/bills/` and `planner/presentation/change_sheet.dart`.
+
+- **Parsing.** `ScheduleKind.oneTime` is read from `ONE_TIME` and sent as `ONE_TIME`; `unknown`
+  stays the fallback for any other value. Its only parameter is `anchorDate`, so `scheduleBody`
+  sends `{kind, anchorDate}` and never a day, month or weekday.
+- **The sheets.** Choosing One time shows a **Date** picker alone (hint: *The day it is due or arrives. It counts in that month only.*) and hides **Starts on**: no start date is sent for a one-time item. On the
+  income sheet Hourly is hidden, pay is forced to *A fixed amount* (with a line saying why), and a
+  source that was hourly is switched to fixed the moment One time is chosen. The Planner's sheet is
+  the same `ScheduleFields`, and drops its start-date field the same way.
+- **Words.** The Budget page marks a one-time bill or income source with a **One time** tag under
+  its name and says *Once, on Aug 14, 2026* (`scheduleSaid`, one translated sentence). Goldens:
+  `bills-one-time`, `bills-one-time-bill`, `bill-add-one-time`, `income-add-one-time`.
+- **The weekly check-in tags it.** The check-in's lines carry no schedule, so the phone reads the
+  month lists (`billsProvider`, `incomeProvider`, the Budget page's own cached reads) for each month
+  a line falls in, and tags the income line, overdue item and step-3 row of a one-time id with
+  **One time**. A list that has not loaded or failed adds no tag. At most two months, so at most
+  four reads, none when the Budget page has already loaded them.
+- **Refusals.** `bill-payment-transaction-linked`, `envelope-entry-transaction-linked` and
+  `one-time-already-settled` resolve through `errorText` (`error.<code>`) wherever an `AppError` is
+  shown, so each reads as its sentence on the bill's Undo, the envelope entry's removal and the
+  sheet's Save.
+- **An older server (compatibility).** There is no capability flag on `/api/meta` and the server's
+  version is shown to administrators only. The signal every member can read is
+  `GET /api/release-notes`: `oneTimeOfferedProvider` offers One time only when a release newer than
+  `lastReleaseWithoutOneTime` (`0.6.0`) is in it (`serverHasOneTime`). Unread, unreachable with
+  nothing cached, or a 404 all mean *not offered*. An item already one-time still shows the kind so
+  it can be opened. Two consequences: a server running an unreleased build of `main` offers it only
+  once the next release is cut, and the release notes must keep listing released versions.
+  The server upgrades first.
+
 ## Data model
 
 `bills`, `bill_occurrences` and `income_sources` (`V14__bills_and_income.sql`).

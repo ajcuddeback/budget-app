@@ -167,6 +167,7 @@ class _IncomeSheetState extends ConsumerState<IncomeSheet> {
     final accountId = _accountId;
     final startDate = _startDate;
     final effectiveFrom = _effectiveFrom;
+    final oneTime = _schedule.kind == ScheduleKind.oneTime;
     return SheetFrame(
       title: widget.source == null ? l.bills_income_addTitle : l.bills_income_editTitle,
       busy: _busy,
@@ -194,14 +195,24 @@ class _IncomeSheetState extends ConsumerState<IncomeSheet> {
                 contentPadding: EdgeInsetsDirectional.zero,
                 title: Text(l.bills_income_payKind_FIXED),
               ),
-              RadioListTile<bool>(
-                value: true,
-                contentPadding: EdgeInsetsDirectional.zero,
-                title: Text(l.bills_income_payKind_HOURLY),
-              ),
+              // One payment has no weeks of hours: the server refuses Hourly for one-time (#104).
+              if (!oneTime)
+                RadioListTile<bool>(
+                  value: true,
+                  contentPadding: EdgeInsetsDirectional.zero,
+                  title: Text(l.bills_income_payKind_HOURLY),
+                ),
             ],
           ),
         ),
+        if (oneTime)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(bottom: SpaceTokens.s3),
+            child: Text(
+              l.bills_income_oneTimeFixed,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.colors.muted),
+            ),
+          ),
         if (_hourly) ...[
           TextFormField(
             key: const ValueKey('income-rate'),
@@ -308,19 +319,25 @@ class _IncomeSheetState extends ConsumerState<IncomeSheet> {
         ScheduleFields(
           heading: l.bills_income_schedule,
           value: _schedule,
-          onChanged: (next) => setState(() => _schedule = next),
+          onChanged: (next) => setState(() {
+            _schedule = next;
+            if (next.kind == ScheduleKind.oneTime) _hourly = false;
+          }),
         ),
-        fieldGap,
-        _dateField(
-          label: l.bills_income_startDate,
-          text: startDate == null ? '' : context.date(startDate),
-          hint: l.bills_income_startDateHint,
-          onTap: () async {
-            final picked = await _pick(startDate ?? _today);
-            if (picked != null) setState(() => _startDate = picked);
-          },
-          onClear: startDate == null ? null : () => setState(() => _startDate = null),
-        ),
+        // The date is a one-time source's own start, so no start date is asked.
+        if (!oneTime) ...[
+          fieldGap,
+          _dateField(
+            label: l.bills_income_startDate,
+            text: startDate == null ? '' : context.date(startDate),
+            hint: l.bills_income_startDateHint,
+            onTap: () async {
+              final picked = await _pick(startDate ?? _today);
+              if (picked != null) setState(() => _startDate = picked);
+            },
+            onClear: startDate == null ? null : () => setState(() => _startDate = null),
+          ),
+        ],
         fieldGap,
         DropdownButtonFormField<String?>(
           initialValue: accountId,

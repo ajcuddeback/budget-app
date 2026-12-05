@@ -140,7 +140,8 @@ final class BillForm {
   /// "Starts on". Never sent for a fortnightly bill, whose first payment is its start.
   final CalendarDate? startDate;
 
-  bool get startsOnItsOwn => schedule.kind != ScheduleKind.fortnightly;
+  bool get startsOnItsOwn =>
+      schedule.kind != ScheduleKind.fortnightly && schedule.kind != ScheduleKind.oneTime;
 }
 
 /// "This bill pays off a debt": link one by [debtId], or create one from the bill with the type,
@@ -291,7 +292,9 @@ Map<String, Object?> createIncomeBody(IncomeForm form) => {
   ...payTermsBody(form),
   'schedule': scheduleBody(form.schedule),
   if (form.accountId != null) 'accountId': form.accountId,
-  if (form.startDate != null) 'startDate': form.startDate!.iso,
+  // A one-time source's date is its own start: the server ignores a start date, so none is sent.
+  if (form.startDate != null && form.schedule.kind != ScheduleKind.oneTime)
+    'startDate': form.startDate!.iso,
 };
 
 /// [today] is the phone's own date: "from the next paycheck" is from today, and the server would
@@ -305,7 +308,9 @@ Map<String, Object?> incomePatch(IncomeSource original, IncomeForm form, Calenda
     patch.addAll(payTermsBody(form));
     patch['effectiveFrom'] = (form.effectiveFrom ?? today).iso;
   }
-  if (form.startDate != original.startDate) patch['startDate'] = form.startDate?.iso;
+  if (form.schedule.kind != ScheduleKind.oneTime && form.startDate != original.startDate) {
+    patch['startDate'] = form.startDate?.iso;
+  }
   final schedule = scheduleBody(form.schedule);
   if (!sameSchedule(original.schedule, schedule)) patch['schedule'] = schedule;
   if (form.accountId != original.accountId) patch['accountId'] = form.accountId;

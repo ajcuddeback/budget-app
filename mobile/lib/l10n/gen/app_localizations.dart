@@ -2588,6 +2588,12 @@ abstract class AppLocalizations {
   /// **'No account'**
   String get bills_income_noAccount;
 
+  /// Web en.json "bills.income.oneTimeFixed".
+  ///
+  /// In en, this message translates to:
+  /// **'One-time income is a fixed amount. Hourly pay is not offered.'**
+  String get bills_income_oneTimeFixed;
+
   /// Web en.json "bills.income.payKind".
   ///
   /// In en, this message translates to:
@@ -2768,6 +2774,12 @@ abstract class AppLocalizations {
   /// **'Every month'**
   String get bills_kind_MONTHLY;
 
+  /// Web en.json "bills.kind.ONE_TIME".
+  ///
+  /// In en, this message translates to:
+  /// **'One time'**
+  String get bills_kind_ONE_TIME;
+
   /// Web en.json "bills.kind.WEEKLY".
   ///
   /// In en, this message translates to:
@@ -2881,6 +2893,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'not counted this month'**
   String get bills_notCounted;
+
+  /// Web en.json "bills.oneTime.date".
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get bills_oneTime_date;
+
+  /// Web en.json "bills.oneTime.dateHint".
+  ///
+  /// In en, this message translates to:
+  /// **'The day it is due or arrives. It counts in that month only.'**
+  String get bills_oneTime_dateHint;
 
   /// Web en.json "bills.otherAmount".
   ///
@@ -3181,6 +3205,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Every month on day {day}'**
   String bills_said_MONTHLY(String day);
+
+  /// Web en.json "bills.said.ONE_TIME".
+  ///
+  /// In en, this message translates to:
+  /// **'Once, on {date}'**
+  String bills_said_ONE_TIME(String date);
 
   /// Web en.json "bills.said.WEEKLY".
   ///

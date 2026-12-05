@@ -2088,6 +2088,10 @@
   "@bills_income_noAccount": {
     "description": "Web en.json \"bills.income.noAccount\"."
   },
+  "bills_income_oneTimeFixed": "One-time income is a fixed amount. Hourly pay is not offered.",
+  "@bills_income_oneTimeFixed": {
+    "description": "Web en.json \"bills.income.oneTimeFixed\"."
+  },
   "bills_income_payKind": "How it is paid",
   "@bills_income_payKind": {
     "description": "Web en.json \"bills.income.payKind\"."
@@ -2239,6 +2243,10 @@
   "@bills_kind_MONTHLY": {
     "description": "Web en.json \"bills.kind.MONTHLY\"."
   },
+  "bills_kind_ONE_TIME": "One time",
+  "@bills_kind_ONE_TIME": {
+    "description": "Web en.json \"bills.kind.ONE_TIME\"."
+  },
   "bills_kind_WEEKLY": "Every week",
   "@bills_kind_WEEKLY": {
     "description": "Web en.json \"bills.kind.WEEKLY\"."
@@ -2314,6 +2322,14 @@
   "bills_notCounted": "not counted this month",
   "@bills_notCounted": {
     "description": "Web en.json \"bills.notCounted\"."
+  },
+  "bills_oneTime_date": "Date",
+  "@bills_oneTime_date": {
+    "description": "Web en.json \"bills.oneTime.date\"."
+  },
+  "bills_oneTime_dateHint": "The day it is due or arrives. It counts in that month only.",
+  "@bills_oneTime_dateHint": {
+    "description": "Web en.json \"bills.oneTime.dateHint\"."
   },
   "bills_otherAmount": "Paid a different amount…",
   "@bills_otherAmount": {
@@ -2592,6 +2608,15 @@
     "description": "Web en.json \"bills.said.MONTHLY\".",
     "placeholders": {
       "day": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_said_ONE_TIME": "Once, on {date}",
+  "@bills_said_ONE_TIME": {
+    "description": "Web en.json \"bills.said.ONE_TIME\".",
+    "placeholders": {
+      "date": {
         "type": "String"
       }
     }

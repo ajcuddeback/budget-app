@@ -12,6 +12,10 @@ enum ScheduleKind {
   weekly,
   fortnightly,
   irregular,
+
+  /// One date, counted once, in its own month (#104). Needs a server that has it: see
+  /// `serverHasOneTime`.
+  oneTime,
   unknown;
 
   static ScheduleKind parse(String wire) => switch (wire) {
@@ -20,13 +24,22 @@ enum ScheduleKind {
     'WEEKLY' => weekly,
     'FORTNIGHTLY' => fortnightly,
     'IRREGULAR' => irregular,
+    'ONE_TIME' => oneTime,
     _ => unknown,
   };
 
-  String get wire => name.toUpperCase();
+  String get wire => this == oneTime ? 'ONE_TIME' : name.toUpperCase();
 
   /// The kinds a person may choose, in the web's order.
   static const List<ScheduleKind> choosable = [monthly, yearly, weekly, fortnightly, irregular];
+
+  /// [choosable], with **One time** last when the server is known to have it. A server a release
+  /// behind refuses the kind, so it is not offered there ([serverHasOneTime]). [current] stays in
+  /// the list so an item already one-time can still be opened and edited.
+  static List<ScheduleKind> offered({required bool oneTime, ScheduleKind? current}) => [
+    ...choosable,
+    if (oneTime || current == ScheduleKind.oneTime) ScheduleKind.oneTime,
+  ];
 
   /// The web's name for the kind (`bills.kind.*`). A kind a newer server invents gets a neutral word.
   String get messageKey => 'bills.kind.${this == unknown ? 'unknown' : wire}';
@@ -38,8 +51,43 @@ enum ScheduleKind {
     yearly => const {ScheduleParameter.month, ScheduleParameter.dayOfMonth},
     weekly => const {ScheduleParameter.dayOfWeek},
     fortnightly => const {ScheduleParameter.dayOfWeek, ScheduleParameter.anchorDate},
+    oneTime => const {ScheduleParameter.anchorDate},
     irregular || unknown => const {},
   };
+}
+
+/// The last release whose server refuses `ONE_TIME` (#104). Any release after it has it.
+const String lastReleaseWithoutOneTime = '0.6.0';
+
+/// Whether the server this phone talks to has one-time income and bills, read from the newest
+/// release in its release notes (`GET /api/release-notes`, readable by every member). There is no
+/// capability flag on `/api/meta`, and the version is only an administrator's to read, so this is
+/// the signal every member can see. Unknown (not yet read, or never reachable) is **not** offered:
+/// a server that would refuse is worse than a choice that appears a moment later.
+///
+/// A server running an unreleased build of `main` reads as its last release until the next one is
+/// cut, so One time appears there on release.
+bool serverHasOneTime(Iterable<String> releaseVersions) {
+  final floor = _versionParts(lastReleaseWithoutOneTime);
+  for (final version in releaseVersions) {
+    final parts = _versionParts(version);
+    if (parts != null && floor != null && _after(parts, floor)) return true;
+  }
+  return false;
+}
+
+List<int>? _versionParts(String version) {
+  final core = version.split(RegExp('[-+]')).first.split('.');
+  if (core.length != 3) return null;
+  final parts = [for (final part in core) int.tryParse(part)];
+  return parts.contains(null) ? null : [for (final part in parts) part!];
+}
+
+bool _after(List<int> a, List<int> b) {
+  for (var i = 0; i < 3; i++) {
+    if (a[i] != b[i]) return a[i] > b[i];
+  }
+  return false;
 }
 
 enum ScheduleParameter { dayOfMonth, month, dayOfWeek, anchorDate }

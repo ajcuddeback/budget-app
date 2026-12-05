@@ -72,8 +72,12 @@ class StepSection extends StatelessWidget {
     required this.soFar,
     required this.billChoices,
     required this.actions,
+    this.oneTime = const {},
     super.key,
   });
+
+  /// Ids of the one-time bills and income sources, tagged *One time* (#104). Empty when not known.
+  final Set<String> oneTime;
 
   final CheckInStep step;
 
@@ -140,6 +144,7 @@ class StepSection extends StatelessWidget {
               ? l.checkIn_odd_heading
               : l.checkIn_overdue_heading,
           title: item.payeeName ?? item.billName,
+          tag: item.billId != null && oneTime.contains(item.billId) ? l.bills_kind_ONE_TIME : null,
           amount: item.amount,
           words: words,
           actions: actions,
@@ -176,6 +181,7 @@ class StepSection extends StatelessWidget {
       for (final line in income)
         InfoCard(
           title: line.received ? l.checkIn_income_heading : l.checkIn_income_headingNotYet,
+          tag: oneTime.contains(line.incomeSourceId) ? l.bills_kind_ONE_TIME : null,
           lines: words.income(line),
           action: actions.editable && !line.received
               ? OutlinedButton(
@@ -329,6 +335,10 @@ class StepSection extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(line.billName, style: text.titleMedium),
+                              if (oneTime.contains(line.billId)) ...[
+                                const SizedBox(height: SpaceTokens.s1),
+                                Tag(l.bills_kind_ONE_TIME),
+                              ],
                               Text(
                                 words.occurrence(line),
                                 style: text.bodySmall?.copyWith(
@@ -715,9 +725,17 @@ class ChoiceRow extends StatelessWidget {
 }
 
 class InfoCard extends StatelessWidget {
-  const InfoCard({required this.title, this.lines = const [], this.amount, this.action, super.key});
+  const InfoCard({
+    required this.title,
+    this.lines = const [],
+    this.amount,
+    this.action,
+    this.tag,
+    super.key,
+  });
 
   final String title;
+  final String? tag;
   final List<String> lines;
   final Money? amount;
   final Widget? action;
@@ -737,6 +755,7 @@ class InfoCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(title, style: text.titleMedium),
+                  if (tag != null) ...[const SizedBox(height: SpaceTokens.s1), Tag(tag!)],
                   for (final line in lines) Text(line, style: text.bodyMedium),
                   if (action != null) ...[const SizedBox(height: SpaceTokens.s2), action!],
                 ],

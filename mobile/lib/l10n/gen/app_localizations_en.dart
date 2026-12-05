@@ -1451,6 +1451,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_income_noAccount => 'No account';
 
   @override
+  String get bills_income_oneTimeFixed =>
+      'One-time income is a fixed amount. Hourly pay is not offered.';
+
+  @override
   String get bills_income_payKind => 'How it is paid';
 
   @override
@@ -1554,6 +1558,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_kind_MONTHLY => 'Every month';
 
   @override
+  String get bills_kind_ONE_TIME => 'One time';
+
+  @override
   String get bills_kind_WEEKLY => 'Every week';
 
   @override
@@ -1610,6 +1617,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bills_notCounted => 'not counted this month';
+
+  @override
+  String get bills_oneTime_date => 'Date';
+
+  @override
+  String get bills_oneTime_dateHint =>
+      'The day it is due or arrives. It counts in that month only.';
 
   @override
   String get bills_otherAmount => 'Paid a different amount…';
@@ -1793,6 +1807,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String bills_said_MONTHLY(String day) {
     return 'Every month on day $day';
+  }
+
+  @override
+  String bills_said_ONE_TIME(String date) {
+    return 'Once, on $date';
   }
 
   @override
