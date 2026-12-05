@@ -320,6 +320,75 @@ class IdempotencyFamiliesIT extends ApiTestBase {
         assertThat(count("transactions")).isEqualTo(1);
     }
 
+    // ------------------------------------------------------------------- accounts and debts
+
+    @Test
+    void creating_an_account_with_an_opening_balance_creates_one() {
+        Household household = seedHousehold();
+
+        ApiResponse first =
+                Retry.twice(
+                        household.owner(),
+                        "POST",
+                        "/api/accounts",
+                        "{\"name\":\"Current\",\"type\":\"CHECKING\",\"currency\":\"GBP\",\"openingBalance\":\"250.00\"}");
+
+        assertThat(first.status()).isEqualTo(201);
+        assertThat(count("accounts")).isEqualTo(1);
+        assertThat(balanceOf(household.owner(), UUID.fromString(first.stringField("id"))))
+                .isEqualTo("250.0000");
+    }
+
+    @Test
+    void creating_a_debt_creates_one() {
+        Household household = seedHousehold();
+
+        ApiResponse first =
+                Retry.twice(
+                        household.owner(),
+                        "POST",
+                        "/api/debts",
+                        "{\"name\":\"Visa\",\"kind\":\"CREDIT_CARD\",\"balance\":\"6180.00\",\"balanceDate\":\"%s\",\"apr\":\"22.900\",\"minimumPayment\":\"118.00\"}"
+                                .formatted(TODAY));
+
+        assertThat(first.status()).isEqualTo(201);
+        assertThat(count("debts")).isEqualTo(1);
+    }
+
+    @Test
+    void adding_a_card_to_the_plan_adds_one_debt() {
+        Household household = seedHousehold();
+        UUID card = account(household.owner(), "Travel Card", "CREDIT_CARD");
+        createTransaction(household.owner(), card, "2026-08-01", "-300.00", null);
+
+        ApiResponse first =
+                Retry.twice(
+                        household.owner(),
+                        "POST",
+                        "/api/accounts/" + card + "/debt",
+                        "{\"minimumPayment\":\"35.00\",\"apr\":\"22.9\"}");
+
+        assertThat(first.status()).isEqualTo(201);
+        assertThat(count("debts")).isEqualTo(1);
+    }
+
+    @Test
+    void adding_an_old_statement_adds_one() {
+        Household household = seedHousehold();
+        UUID visa = createDebt(household.owner(), "Visa", "6180.00", "22.900", "118.00", null);
+        long before = count("debt_anchors");
+
+        ApiResponse first =
+                Retry.twice(
+                        household.owner(),
+                        "POST",
+                        "/api/debts/" + visa + "/past-balances",
+                        "{\"date\":\"%s\",\"balance\":\"6000.00\"}".formatted(TODAY.minusDays(30)));
+
+        assertThat(first.status()).isEqualTo(201);
+        assertThat(count("debt_anchors")).isEqualTo(before + 1);
+    }
+
     // ------------------------------------------------------------------------------ assets
 
     @Test

@@ -85,6 +85,7 @@ public class DebtController {
 
     /** {@code OWNER} or {@code MEMBER}, enforced in the service. */
     @PostMapping
+    @Idempotent
     ResponseEntity<DebtDetailResponse> create(
             TransportAuthentication caller, @Valid @RequestBody CreateDebtRequest body) {
         DebtDetailResponse created =

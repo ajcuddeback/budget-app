@@ -197,8 +197,10 @@ response instead of writing again. The stored response is a financial record, so
   two concurrent duplicates cannot both write (the unique index serialises them).
 - **A key is not a credential.** It authorises nothing and is not a secret; it is still never logged
   or echoed in an error, and its alphabet is narrow so it cannot carry a header or a query.
-- **Bounded.** 24-hour retention with an hourly bounded purge, a 256 KiB body cap when the header
-  is sent, and no body read at all when it is not.
+- **Bounded.** 24-hour retention with an hourly bounded purge, a 5-second wait for a duplicate (then
+  `409 record-busy`), and a 256 KiB body cap when the header is sent. Request and response bodies are
+  read and held only for a handler marked `@Idempotent` that was sent a key; every other route, and
+  every request without the header, is untouched.
 
 ## The assistant (ADR-0027)
 

@@ -5,6 +5,7 @@ import com.budgetowl.debt.service.DebtPastBalanceService;
 import com.budgetowl.debt.web.DebtRequests.PastBalanceRequest;
 import com.budgetowl.debt.web.DebtResponses.KeptBalancePageResponse;
 import com.budgetowl.debt.web.DebtResponses.KeptBalanceResponse;
+import com.budgetowl.idempotency.web.Idempotent;
 import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.UUID;
@@ -51,6 +52,7 @@ public class DebtPastBalanceController {
 
     /** Adds an old statement: what the debt owed on an earlier date. */
     @PostMapping("/past-balances")
+    @Idempotent
     ResponseEntity<KeptBalanceResponse> add(
             TransportAuthentication caller,
             @PathVariable UUID id,
