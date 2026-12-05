@@ -4,11 +4,11 @@ import com.budgetowl.account.domain.Account;
 import com.budgetowl.account.persistence.AccountRepository;
 import com.budgetowl.asset.domain.Asset;
 import com.budgetowl.asset.domain.AssetValue;
-import com.budgetowl.asset.domain.MetalEntry;
 import com.budgetowl.asset.domain.MetalMovements;
 import com.budgetowl.asset.persistence.AssetRepository;
 import com.budgetowl.asset.persistence.AssetValueRepository;
 import com.budgetowl.asset.persistence.MetalEntryRepository;
+import com.budgetowl.asset.persistence.MetalMovementRow;
 import com.budgetowl.asset.service.AssetValuer;
 import com.budgetowl.common.Money;
 import com.budgetowl.debt.domain.Debt;
@@ -264,7 +264,7 @@ public class NetWorthHistoryEngine {
         Map<UUID, MetalMovements.Timeline> held = new HashMap<>();
         if (owned.stream().anyMatch(Asset::isLivePriced)) {
             Map<UUID, List<MetalMovements.Movement>> movements = new HashMap<>();
-            for (MetalEntry entry : metalEntries.findAllForHousehold(householdId)) {
+            for (MetalMovementRow entry : metalEntries.findMovementsOfLivePriced(householdId)) {
                 movements
                         .computeIfAbsent(entry.assetId(), id -> new ArrayList<>())
                         .add(entry.movement());

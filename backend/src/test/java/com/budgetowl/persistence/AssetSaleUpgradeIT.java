@@ -290,12 +290,6 @@ class AssetSaleUpgradeIT {
                                         "UPDATE metal_entries SET amount = -1 WHERE id = ?",
                                         BARS_BOUGHT))
                 .isInstanceOf(DataIntegrityViolationException.class);
-        assertThatThrownBy(
-                        () ->
-                                jdbc.update(
-                                        "UPDATE metal_entries SET amount = 5 WHERE id = ?",
-                                        BARS_OPENING))
-                .isInstanceOf(DataIntegrityViolationException.class);
         assertThatThrownBy(() -> jdbc.update("UPDATE assets SET sold_amount = 5 WHERE id = ?", CAR))
                 .as("a price with no sale")
                 .isInstanceOf(DataIntegrityViolationException.class);

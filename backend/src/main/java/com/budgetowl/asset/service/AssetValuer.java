@@ -2,10 +2,10 @@ package com.budgetowl.asset.service;
 
 import com.budgetowl.asset.domain.Asset;
 import com.budgetowl.asset.domain.AssetValue;
-import com.budgetowl.asset.domain.MetalEntry;
 import com.budgetowl.asset.domain.MetalMovements;
 import com.budgetowl.asset.persistence.AssetValueRepository;
 import com.budgetowl.asset.persistence.MetalEntryRepository;
+import com.budgetowl.asset.persistence.MetalMovementRow;
 import com.budgetowl.asset.service.AssetViews.SpotPrice;
 import com.budgetowl.common.Money;
 import com.budgetowl.instance.domain.Metal;
@@ -222,7 +222,7 @@ public class AssetValuer {
     @Transactional(readOnly = true)
     public Map<UUID, MetalMovements.Timeline> heldOverTime(UUID householdId) {
         Map<UUID, List<MetalMovements.Movement>> movements = new HashMap<>();
-        for (MetalEntry entry : entries.findAllForHousehold(householdId)) {
+        for (MetalMovementRow entry : entries.findMovementsOfLivePriced(householdId)) {
             movements
                     .computeIfAbsent(entry.assetId(), id -> new java.util.ArrayList<>())
                     .add(entry.movement());

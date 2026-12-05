@@ -667,6 +667,135 @@ class AssetSaleIT extends ApiTestBase {
         assertThat(entries(household.owner(), gold).path("content")).hasSize(2);
     }
 
+    // ------------------------------------------------------------ pricing the opening entry
+
+    @Test
+    void the_opening_entry_can_be_priced_afterwards_and_then_sales_read_a_gain() {
+        Household household = seedHousehold();
+        UUID gold = create(household.owner(), GOLD);
+        UUID sofi = createAccount(household.owner(), "SoFi", null);
+        JsonNode opening = entries(household.owner(), gold).path("content").get(0);
+        String path = "/api/assets/" + gold + "/metal-entries/" + opening.path("id").asString();
+
+        ApiResponse priced = household.owner().patch(path, "{\"amount\":\"1000.00\"}");
+
+        assertThat(priced.status()).as(priced.body()).isEqualTo(200);
+        assertThat(priced.stringField("amount")).isEqualTo("1000.0000");
+        assertThat(json(priced).path("transactionId").isNull()).isTrue();
+        assertThat(json(priced).path("opening").asBoolean()).isTrue();
+        assertThat(count("transactions")).isZero();
+        assertThat(balanceOf(household.owner(), sofi)).isEqualTo("100.0000");
+        ApiResponse sold =
+                household.owner().post("/api/assets/" + gold + "/sale", sale("4", "500.00", null));
+        assertThat(json(sold).path("costBasis").asString()).isEqualTo("400.0000");
+        assertThat(json(sold).path("gain").asString()).isEqualTo("100.0000");
+        // It can be said again.
+        assertThat(household.owner().patch(path, "{\"amount\":\"900.00\"}").status())
+                .isEqualTo(200);
+        // A viewer may not, on either transport.
+        assertThat(
+                        mobile(VIEWER_EMAIL, VIEWER_SECRET, "Alan's phone")
+                                .patch(path, "{\"amount\":\"1.00\"}")
+                                .status())
+                .isEqualTo(403);
+        assertThat(household.viewer().patch(path, "{\"amount\":\"1.00\"}").status()).isEqualTo(403);
+    }
+
+    @Test
+    void only_the_opening_entry_takes_a_price_this_way() {
+        Household household = seedHousehold();
+        UUID gold = create(household.owner(), GOLD);
+        ApiResponse added =
+                household
+                        .owner()
+                        .post(
+                                "/api/assets/" + gold + "/metal-entries",
+                                "{\"kind\":\"BOUGHT\",\"date\":\"%s\",\"quantity\":\"1\"}"
+                                        .formatted(TODAY));
+        String path = "/api/assets/" + gold + "/metal-entries/" + added.stringField("id");
+
+        ApiResponse refused = household.owner().patch(path, "{\"amount\":\"5.00\"}");
+
+        assertThat(refused.status()).isEqualTo(400);
+        assertThat(refused.body()).contains("not-opening");
+        assertThat(
+                        household
+                                .owner()
+                                .patch(
+                                        "/api/assets/"
+                                                + gold
+                                                + "/metal-entries/"
+                                                + UUID.randomUUID(),
+                                        "{\"amount\":\"5.00\"}")
+                                .status())
+                .isEqualTo(404);
+        String openingId =
+                jdbc.queryForObject(
+                        "SELECT id FROM metal_entries WHERE asset_id = ? AND opening",
+                        String.class,
+                        gold);
+        String openingPath = "/api/assets/" + gold + "/metal-entries/" + openingId;
+        for (String body :
+                List.of(
+                        "{}",
+                        "{\"amount\":\"-1\"}",
+                        "{\"amount\":5}",
+                        "{\"amount\":\"5.00001\"}",
+                        "{\"amount\":\"5.00\",\"fromAccountId\":\"%s\"}"
+                                .formatted(UUID.randomUUID()),
+                        "{\"amount\":\"5.00\",\"transactionId\":\"%s\"}"
+                                .formatted(UUID.randomUUID()))) {
+            assertThat(household.owner().patch(openingPath, body).status()).as(body).isEqualTo(400);
+        }
+        assertThat(count("metal_entries WHERE amount IS NOT NULL")).isZero();
+    }
+
+    @Test
+    void another_households_opening_entry_is_not_found() {
+        Household household = seedHousehold();
+        UUID theirs = seedTheirs()[0];
+        UUID theirEntry =
+                jdbc.queryForObject(
+                        "SELECT id FROM metal_entries WHERE asset_id = ?", UUID.class, theirs);
+
+        assertThat(
+                        household
+                                .owner()
+                                .patch(
+                                        "/api/assets/" + theirs + "/metal-entries/" + theirEntry,
+                                        "{\"amount\":\"5.00\"}")
+                                .status())
+                .isEqualTo(404);
+    }
+
+    @Test
+    void a_purchase_with_an_account_cannot_be_dated_after_today_but_an_unpriced_one_still_may() {
+        Household household = seedHousehold();
+        UUID gold = create(household.owner(), GOLD);
+        UUID sofi = createAccount(household.owner(), "SoFi", null);
+        String path = "/api/assets/" + gold + "/metal-entries";
+
+        ApiResponse paid =
+                household
+                        .owner()
+                        .post(
+                                path,
+                                "{\"kind\":\"BOUGHT\",\"date\":\"%s\",\"quantity\":\"1\",\"amount\":\"5.00\",\"fromAccountId\":\"%s\"}"
+                                        .formatted(TODAY.plusDays(2), sofi));
+        // Tomorrow on the server: the old unpriced rule allowed it, and still does.
+        ApiResponse unpriced =
+                household
+                        .owner()
+                        .post(
+                                path,
+                                "{\"kind\":\"BOUGHT\",\"date\":\"%s\",\"quantity\":\"1\"}"
+                                        .formatted(TODAY.plusDays(1)));
+
+        assertThat(paid.status()).isEqualTo(400);
+        assertThat(unpriced.status()).isEqualTo(201);
+        assertThat(count("transactions")).isZero();
+    }
+
     // -------------------------------------------------------------------- roles and households
 
     @Test

@@ -52,4 +52,21 @@ public final class MetalRequests {
             return "CreateMetalEntryRequest[kind=" + kind + "]";
         }
     }
+
+    /**
+     * What was paid for the entry a holding was created with (#103). An amount only: no account and
+     * no transaction, because the money left long ago.
+     */
+    public record PriceOpeningEntryRequest(
+            @NotBlank
+                    @Pattern(
+                            regexp = AMOUNT,
+                            message = "must be a decimal with at most 4 decimal places")
+                    String amount) {
+
+        @Override
+        public String toString() {
+            return "PriceOpeningEntryRequest[]";
+        }
+    }
 }

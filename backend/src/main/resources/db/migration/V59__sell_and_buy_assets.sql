@@ -28,9 +28,10 @@ ALTER TABLE metal_entries
     -- An entry that recorded a transaction says what the transaction was for.
     ADD CONSTRAINT ck_metal_entries_transaction_has_amount
         CHECK (transaction_id IS NULL OR amount IS NOT NULL),
-    -- The opening entry is a purchase of nothing in particular: it carries no price.
-    ADD CONSTRAINT ck_metal_entries_opening_is_unpriced
-        CHECK (NOT opening OR (kind = 'BOUGHT' AND amount IS NULL));
+    -- The opening entry is a Bought that moved no money: a price may be said afterwards, but there
+    -- is never a transaction, because the money left long ago.
+    ADD CONSTRAINT ck_metal_entries_opening_moves_no_money
+        CHECK (NOT opening OR (kind = 'BOUGHT' AND transaction_id IS NULL));
 
 -- The composite form, as fk_goal_contributions_transaction: a bare SET NULL would try to null
 -- household_id too, which is NOT NULL. Deleting the ledger row, its account, or undoing an import

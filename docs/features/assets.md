@@ -776,7 +776,7 @@ validation-failed`, reason `currency-mismatch`; ADR-0022: never converted). The 
 - **Opening entry.** Every entry carries `opening`: true for the entry a holding was created with and
   no other. Clients show it as **"Owned before {date}"**, not as a purchase. (Supersedes #90.)
 - **Dates.** A sale is dated **no later than today** (the latest date anywhere on Earth now, as #102)
-  and not before 1900. A purchase keeps the entry rule (not after tomorrow).
+  and not before 1900. A purchase with no account keeps the entry rule (not after tomorrow); one with a **From** account writes a transaction, so it is dated no later than today, as a sale is.
 - **Roles.** `OWNER` and `MEMBER` write; a `VIEWER` reads and gets `403` before anything is looked up.
   Cookie and bearer authorise identically.
 - **Limits.** The asset limit counts sold assets (delete one to free its place); a holding is limited
@@ -791,6 +791,7 @@ validation-failed`, reason `currency-mismatch`; ADR-0022: never converted). The 
 | `DELETE` | `/api/assets/{id}/metal-entries/{entryId}` | Unchanged route; now also removes what the entry recorded                                                                                   | `OWNER`/`MEMBER` |
 | `POST`   | `/api/assets/{id}/metal-entries`           | Gains optional `amount` and `fromAccountId` (Bought only; a Sold with either is `400`, sell with `/sale`)                                   | `OWNER`/`MEMBER` |
 | `POST`   | `/api/assets`                              | Gains optional `paid` and `paidFromAccountId` (metal only)                                                                                  | `OWNER`/`MEMBER` |
+| `PATCH`  | `/api/assets/{id}/metal-entries/{entryId}` | Says what was paid for the **opening entry**, after the fact: body `amount` only (no account, no transaction; the money left long ago). Any other entry is `400 validation-failed`, field `entryId`, reason `not-opening`. Returns the entry; sales then read a gain or loss | `OWNER`/`MEMBER` |
 | `GET`    | `/api/assets?status=`                      | `ALL` (the default: what it always returned), `ACTIVE` or `SOLD` (newest sale first)                                                        | any member       |
 | `GET`    | `/api/assets/{id}/metal-entries`           | Each entry gains the fields below                                                                                                           | any member       |
 
@@ -837,7 +838,7 @@ Additive:
 - `metal_entries`: `amount NUMERIC(19,4)` (null: no price), `transaction_id` (composite foreign key to
   `transactions`, `ON DELETE SET NULL`, unique where set), `opening boolean NOT NULL DEFAULT false`.
   Checks: an amount is not negative; a transaction needs an amount; the opening entry is a Bought with
-  no amount.
+  no transaction (a price may be said for it afterwards).
 - `assets`: `sold_on`, `sold_amount NUMERIC(19,4)`, `sold_transaction_id` (same foreign key and
   uniqueness). Checks: a price or a transaction belongs to a sale.
 - **No new table.** The sale of a metal is its entry; the sale of anything else is a state of the
@@ -927,6 +928,7 @@ and the phone after is the mitigation, and the older phone's net worth is the se
   deleted from the ledger first; paired into a transfer; `VIEWER` `403` on both transports for real and
   unknown ids; another household's asset and account `404`; every refusal writes nothing; two sales that
   would oversell, and two whole sales, race; the older entry shape and quantity edit still work.
+- `AssetSaleLedgerRaceIT`: undoing a sale races a user deleting the same transaction, eight rounds each for a metal and a whole sale: never a `5xx` (the loser is `404`, or a `409` `record-busy` or `stale-version`), no orphan transaction, the balance restored, the entry gone or standing unlinked. A concurrent delete of one transaction now answers `409 stale-version` instead of `500` (`ApiExceptionHandler` maps the JPA `OptimisticLockException` too).
 - `AssetSaleNetWorthHistoryIT`: the days before a sale keep the asset, the days from it do not and hold
   the money, and undo puts the line back.
 - `AssetSaleUpgradeIT`: migrates a demo-shaped database from V57 to V59 and checks nothing displayed

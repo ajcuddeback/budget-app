@@ -52,7 +52,7 @@ public class MetalEntry implements HouseholdOwned {
     @Column(name = "quantity", nullable = false, updatable = false)
     private BigDecimal quantity;
 
-    @Column(name = "amount", updatable = false)
+    @Column(name = "amount")
     private BigDecimal amount;
 
     @Column(name = "transaction_id", updatable = false)
@@ -112,6 +112,23 @@ public class MetalEntry implements HouseholdOwned {
         return this;
     }
 
+    /**
+     * Says what was paid for the entry a holding was created with, long after the fact (#103): an
+     * amount only, with no account and no transaction, because the money left long ago.
+     *
+     * @throws IllegalStateException for any entry but the opening one
+     */
+    public void pricedAfterTheFact(BigDecimal newAmount) {
+        if (!opening) {
+            throw new IllegalStateException("only the opening entry is priced afterwards");
+        }
+        if (newAmount == null || newAmount.signum() < 0 || newAmount.scale() > 4) {
+            throw new IllegalArgumentException(
+                    "an amount is not negative, with at most 4 decimals");
+        }
+        this.amount = newAmount;
+    }
+
     /** Records that this entry wrote the ledger transaction. It must be priced. */
     public MetalEntry recordedWith(UUID newTransactionId) {
         if (id != null || amount == null) {
@@ -121,7 +138,7 @@ public class MetalEntry implements HouseholdOwned {
         return this;
     }
 
-    /** The entry a holding is created with. It carries no price. */
+    /** The entry a holding is created with. It carries no price until one is said. */
     public MetalEntry asOpening() {
         if (id != null || kind != MetalEntryKind.BOUGHT || amount != null) {
             throw new IllegalStateException("an unpriced Bought that is not yet saved");

@@ -13,6 +13,7 @@ import com.budgetowl.asset.persistence.MetalEntryRepository;
 import com.budgetowl.common.CalendarRange;
 import com.budgetowl.common.ConflictException;
 import com.budgetowl.common.ErrorCode;
+import com.budgetowl.common.HouseholdDay;
 import com.budgetowl.common.InvalidRequestException;
 import com.budgetowl.common.Money;
 import com.budgetowl.common.NotFoundException;
@@ -218,6 +219,11 @@ public class MetalEntryService {
             }
             paid = paidFor(asset, requested.amount(), requested.fromAccountId(), "amount");
         }
+        if (requested.fromAccountId() != null
+                && date.isAfter(HouseholdDay.latestToday(clock.instant()))) {
+            // It writes a ledger transaction, so it is dated as a sale is: no later than today.
+            throw invalid("a payment cannot be dated in the future", "date");
+        }
 
         MetalEntry entry =
                 record(
@@ -284,6 +290,42 @@ public class MetalEntryService {
                 asset.id(),
                 entryId,
                 actorId);
+    }
+
+    /**
+     * Says what was paid for the entry a holding was created with, after the fact (#103): an amount
+     * only, no account and no transaction. It makes the average cost known, so sales read a gain or
+     * a loss.
+     *
+     * @throws NotFoundException for an entry that is not this holding's in this household
+     * @throws InvalidRequestException {@code validation-failed} naming {@code entryId} for any
+     *     entry but the opening one, or {@code amount}
+     */
+    @Transactional
+    public EntryView priceOpening(UUID actorId, UUID assetId, UUID entryId, String amount) {
+        Household household = memberships.requireWriteAccess(actorId).household();
+        Asset asset = requireMetal(assetId, household.id(), true);
+        MetalEntry entry =
+                entries.findByIdAndHouseholdIdAndAssetId(entryId, household.id(), asset.id())
+                        .orElseThrow(() -> new NotFoundException("no such entry"));
+        if (!entry.isOpening()) {
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "only the opening entry is priced afterwards",
+                    Map.of("field", "entryId", "reason", "not-opening"));
+        }
+        if (amount == null) {
+            throw invalid("amount is required", "amount");
+        }
+        entry.pricedAfterTheFact(AssetService.amount(amount, asset.currency(), "amount").amount());
+        MetalEntry saved = entries.saveAndFlush(entry);
+        log.info(
+                "metal opening entry priced householdId={} assetId={} entryId={} byUserId={}",
+                household.id(),
+                asset.id(),
+                entryId,
+                actorId);
+        return view(saved, costBasis(household.id(), asset.id()), Map.of());
     }
 
     // ----------------------------------------------------- the holding's own create and edit paths
