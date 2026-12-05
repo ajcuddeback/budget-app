@@ -121,6 +121,12 @@ These are recorded rather than fixed, because the frontend does not exist yet (s
   token sheet and the written guidance are the parts that matter, so this is not blocking.
 - **`sync-state.md` refers to `docs/features/accounts-and-auth.md`**, which has since been renamed
   to `authentication-and-households.md`. The designs were built against the older document.
+- **Metal colours.** The canvas has no colour per precious metal, and a chart of gold, silver,
+  platinum and palladium reads best when each line is its metal's colour. `tokens.css` adds
+  `--color-metal-gold`, `--color-metal-silver`, `--color-metal-platinum` and
+  `--color-metal-palladium`, light and dark. Platinum leans cool and palladium warm, so the two
+  greys stay apart, and each holds 3:1 against the background, surface and card colours in both
+  themes (WCAG 1.4.11).
 
 ## What must not land here
 
