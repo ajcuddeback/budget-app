@@ -40,9 +40,12 @@ past months show what came in, not what you expected.
 
 5. Choose **How often** it arrives.
 
-   The section is headed **When it arrives**. The choices are the same five a bill has, and the
+   The section is headed **When it arrives**. The choices are the same six a bill has, and the
    boxes underneath change to match what you picked:
-   [the five kinds of schedule](add-a-bill.md#the-five-kinds-of-schedule).
+   [the six kinds of schedule](add-a-bill.md#the-six-kinds-of-schedule).
+
+   Choose **One time** for a bonus or a refund that arrives once. It counts in that month only. See
+   [Add a one-time income or bill](add-a-one-time-income-or-bill.md).
 
 6. Enter **First paid on** if it starts later. Optional — leave it empty if it has always been
    paid. No paycheck before that date counts.
@@ -165,5 +168,6 @@ Your role is **Viewer**. Ask an owner or a member of your household.
 ## Related
 
 - [See what's left this month](see-whats-left-this-month.md)
+- [Add a one-time income or bill](add-a-one-time-income-or-bill.md)
 - [Add a bill](add-a-bill.md)
 - [Record a transaction](record-a-transaction.md)

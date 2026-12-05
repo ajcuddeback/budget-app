@@ -285,6 +285,9 @@ const oneTimeBill = (period: string) => ({
   ...DEMO_BILLS[0],
   id: 'bil-1040',
   name: 'Vet visit',
+  categoryId: null,
+  categoryName: null,
+  categoryParentName: null,
   expectedAmount: '180.0000',
   schedule: {
     kind: 'ONE_TIME',
@@ -301,8 +304,8 @@ const oneTimeIncome = (period: string) => ({
   id: 'inc-1040',
   name: 'Tax refund',
   amount: '840.0000',
-  accountId: null,
-  accountName: null,
+  accountId: 'acc-0001',
+  accountName: 'Everyday Checking',
   schedule: {
     kind: 'ONE_TIME',
     dayOfMonth: null,
@@ -495,8 +498,12 @@ export type MockOptions = {
    * `fixtures/pay-a-card.ts`).
    */
   payACard?: 'demo' | 'unsupported';
-  /** Adds a one-time tax refund (income) and vet visit (bill) to whichever month is listed (#104). */
-  oneTime?: boolean;
+  /**
+   * Adds a one-time tax refund (income) and vet visit (bill) to whichever month is listed (#104).
+   * `'check-in'` also lists the generated check-in's Northwind Systems paycheck (`gen-0004`) as a
+   * one-time income, in the check-in's own month, so the week's income line carries the tag.
+   */
+  oneTime?: boolean | 'check-in';
   /** Where the admin console's settings start. Merged over `DEMO_INSTANCE_SETTINGS`. */
   adminSettings?: Partial<AdminSettingsState>;
   /**
@@ -1757,7 +1764,11 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       const all = url.searchParams.get('includeInactive') === 'true';
       const period = url.searchParams.get('period') ?? '2026-08';
       const base = all ? DEMO_INCOME : DEMO_INCOME_ACTIVE;
-      const rows = (options.oneTime ? [...base, oneTimeIncome(period)] : base).map((source) => {
+      const withTag =
+        options.oneTime === 'check-in' && period === '2026-08'
+          ? [...base, { ...oneTimeIncome(period), id: 'gen-0004', name: 'Northwind Systems' }]
+          : base;
+      const rows = (options.oneTime ? [...withTag, oneTimeIncome(period)] : withTag).map((source) => {
         const dates = source.active ? datesIn(source.schedule, period) : [];
         return {
           ...source,
@@ -1812,7 +1823,10 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         recordedPaychecks.set(key, null);
         return route.fulfill({ status: 204 });
       }
-      const source = DEMO_INCOME.find((one) => one.id === sourceId) ?? DEMO_INCOME[0];
+      const source =
+        sourceId === 'inc-1040'
+          ? oneTimeIncome(payDate.slice(0, 7))
+          : (DEMO_INCOME.find((one) => one.id === sourceId) ?? DEMO_INCOME[0]);
       const written = {
         incomeSourceId: sourceId,
         payDate,

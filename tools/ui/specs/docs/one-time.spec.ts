@@ -1,0 +1,149 @@
+import { expect, test } from '../../helpers/doc-capture.js';
+import { mockApi } from '../../helpers/mock-api.js';
+
+/**
+ * Screens for the guide add-a-one-time-income-or-bill (#104). `oneTime: true` adds a Tax refund
+ * (income, $840.00 on the 12th) and a Vet visit (bill, $180.00 on the 18th) to the current month, as
+ * the server would list them in their own month only. The planner shots use `planner: 'demo'`.
+ */
+
+test.beforeEach(async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+});
+
+test('@doc add a one-time income', async ({ page, doc }) => {
+  doc.guide('add-a-one-time-income-or-bill');
+  await mockApi(page, { session: 'owner', oneTime: true });
+  await page.goto('/bills');
+  const add = page.getByRole('button', { name: 'Add an income source' }).first();
+  await doc.capture('add-income-button', 'The Add an income source button at the top of the Income card.', {
+    highlight: add,
+    step: 1,
+  });
+  await add.click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Name').fill('Tax refund');
+  await dialog.getByLabel('How often').selectOption('ONE_TIME');
+  await expect(dialog.getByLabel('Date', { exact: true })).toBeVisible();
+  await expect(dialog.getByLabel('Hourly')).toHaveCount(0);
+  await dialog.getByLabel('Amount each time').fill('840');
+  await dialog.getByLabel('Date', { exact: true }).scrollIntoViewIfNeeded();
+  await doc.capture(
+    'income-form',
+    'The Add an income source window with Tax refund, 840 and How often set to One time. One Date box replaces the day boxes, and there is no Hourly choice.',
+    { focus: dialog },
+  );
+});
+
+test('@doc add a one-time bill', async ({ page, doc }) => {
+  doc.guide('add-a-one-time-income-or-bill');
+  await mockApi(page, { session: 'owner', oneTime: true });
+  await page.goto('/bills');
+  await page.getByRole('button', { name: 'Add a bill' }).first().click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Name').fill('Car registration');
+  await dialog.getByLabel('Amount', { exact: true }).fill('120');
+  await dialog.getByLabel('How often').selectOption('ONE_TIME');
+  await expect(dialog.getByLabel('Date', { exact: true })).toBeVisible();
+  await dialog.getByLabel('Date', { exact: true }).scrollIntoViewIfNeeded();
+  await doc.capture(
+    'bill-form',
+    'The Add a bill window with Car registration, 120 and How often set to One time, with a single Date box and the note that it counts in that month only.',
+    { focus: dialog },
+  );
+});
+
+test('@doc one-time items on the Budget page', async ({ page, doc }) => {
+  doc.guide('add-a-one-time-income-or-bill');
+  await mockApi(page, { session: 'owner', oneTime: true });
+  await page.goto('/bills');
+  const income = page.getByRole('region', { name: 'Income' });
+  const refund = income.getByRole('listitem').filter({ hasText: 'Tax refund' }).first();
+  await expect(refund).toContainText('One time');
+  await refund.scrollIntoViewIfNeeded();
+  await doc.capture('income-row', 'The Tax refund in the Income card with a One time tag and the line Once, on its date.', {
+    highlight: refund,
+    step: 1,
+  });
+
+  const vet = page
+    .getByRole('region', { name: 'Your bills' })
+    .getByRole('listitem')
+    .filter({ hasText: 'Vet visit' })
+    .first();
+  await expect(vet).toContainText('One time');
+  await vet.scrollIntoViewIfNeeded();
+  await doc.capture('bill-row', 'The Vet visit in Your bills with a One time tag and the line Once, on its date.', {
+    highlight: vet,
+    step: 1,
+  });
+});
+
+test('@doc mark a one-time income received', async ({ page, doc }) => {
+  doc.guide('add-a-one-time-income-or-bill');
+  await mockApi(page, { session: 'owner', oneTime: true });
+  await page.goto('/bills');
+  const refund = page
+    .getByRole('region', { name: 'Income' })
+    .getByRole('listitem')
+    .filter({ hasText: 'Tax refund' })
+    .first();
+  const received = refund.getByRole('button', { name: /Received/ }).first();
+  await expect(received).toBeVisible();
+  await doc.capture('mark-received', 'The Tax refund with its Received button.', { highlight: received, step: 1 });
+  await received.click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByLabel(/Add to Everyday Checking/)).toBeChecked();
+  await doc.capture(
+    'received-dialog',
+    'The Tax refund window with Amount that arrived 840.00 and Add to Everyday Checking ticked.',
+    { focus: dialog },
+  );
+  await dialog.getByRole('button', { name: 'Received', exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  const done = page
+    .getByRole('region', { name: 'Income' })
+    .getByRole('listitem')
+    .filter({ hasText: 'Tax refund' })
+    .first();
+  await expect(done.getByRole('button', { name: 'Undo' })).toBeVisible();
+  await done.scrollIntoViewIfNeeded();
+  await doc.capture('received-row', 'The Tax refund paycheck tagged Received, with In Everyday Checking and an Undo button.', {
+    highlight: done,
+  });
+});
+
+test('@doc a one-time income in the weekly check-in', async ({ page, doc }) => {
+  doc.guide('add-a-one-time-income-or-bill');
+  await mockApi(page, { session: 'owner', oneTime: 'check-in' });
+  await page.clock.setFixedTime(new Date('2026-08-20T12:00:00Z'));
+  await page.goto('/check-in');
+  await page.getByRole('button', { name: 'Start check-in' }).click();
+  await expect(page.getByText('In progress')).toBeVisible();
+  const tag = page.locator('#step-whats-new').getByText('One time');
+  await expect(tag).toBeVisible();
+  await tag.scrollIntoViewIfNeeded();
+  await doc.capture('check-in', 'The check-in\'s What\'s new step, with a paycheck from Northwind Systems tagged One time.', {
+    highlight: tag,
+    step: 1,
+  });
+});
+
+test('@doc try a one-time bonus in the Planner', async ({ page, doc }) => {
+  doc.guide('add-a-one-time-income-or-bill');
+  await mockApi(page, { session: 'owner', planner: 'demo' });
+  await page.clock.setFixedTime(new Date('2026-08-20T12:00:00Z'));
+  await page.goto('/planner/scn-0001');
+  const add = page.getByRole('region', { name: 'Income', exact: true }).getByRole('button', { name: 'Add income' });
+  await expect(add).toBeVisible();
+  await add.click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Name').fill('Bonus');
+  await dialog.getByLabel('How often').selectOption('ONE_TIME');
+  await expect(dialog.getByLabel('Date', { exact: true })).toBeVisible();
+  await doc.capture(
+    'planner',
+    'The Add an income window in a Planner scenario, named Bonus, with How often set to One time and a single Date.',
+    { focus: dialog },
+  );
+});
