@@ -84,7 +84,7 @@ that month only.
 It also shows up in your [weekly check-in](do-your-weekly-check-in.md), with the same **One time**
 tag, in the week its date falls in.
 
-![The check-in's What's new step, with a paycheck from Northwind Systems tagged One time.](../images/add-a-one-time-income-or-bill--check-in.png)
+![The check-in's What's new step, with a Garage sale income tagged One time under the regular paycheck from Northwind Systems.](../images/add-a-one-time-income-or-bill--check-in.png)
 
 ## When it arrives or you pay it
 

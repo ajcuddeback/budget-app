@@ -27,18 +27,18 @@ These steps are for the web app. The app on your phone has the same screens, [be
 
 2. Select the metal's row to open it.
 
-   ![The Gold row opened, with the gold sovereigns underneath and a Holding button beside them.](../images/see-your-metals-over-time--unfolded.png)
+   ![The Gold row opened, with the gold sovereigns underneath and a Buy and sell button beside them.](../images/see-your-metals-over-time--unfolded.png)
 
-3. Select **Holding** beside the holding you sold.
+3. Select **Buy and sell** beside the holding you sold.
 
-   The **Holding** page opens. It shows how much you hold, a **Sell** button, an **Add more**
+   The **Buy and sell** page opens. It shows how much you hold, a **Sell** button, an **Add more**
    button and a **History** of everything you have bought and sold, newest first.
 
-   ![The Holding page for the silver bars: 20 troy oz held, Sell and Add more buttons, and a History list with the one purchase.](../images/sell-an-asset-or-part-of-a-holding--holding.png)
+   ![The Buy and sell page for the silver bars: 20 troy oz held, Sell and Add more buttons, and a History list with the one purchase.](../images/sell-an-asset-or-part-of-a-holding--holding.png)
 
 4. Select **Sell**.
 
-   ![The Sell button at the top of the Holding page.](../images/sell-an-asset-or-part-of-a-holding--sell-button.png)
+   ![The Sell button at the top of the Buy and sell page.](../images/sell-an-asset-or-part-of-a-holding--sell-button.png)
 
    The **Sell** window opens, headed with the holding's name.
 
@@ -62,6 +62,11 @@ These steps are for the web app. The app on your phone has the same screens, [be
    The note under the box changes to say what will happen: _"The amount is added to this account's
    balance."_ With **No account** it says _"No money will move. This records the sale only."_
 
+   If you have only one open account in the asset's currency, it is already chosen for you. Check
+   that it is the right one. To record the sale without moving any money, choose **No account**.
+
+   ![The Sell Silver bars window with Into already set to Everyday Checking, the household's only open dollar account, and the note that the amount is added to that account's balance.](../images/sell-an-asset-or-part-of-a-holding--sell-preselected.png)
+
    ![The Sell window filled in: 5 to sell, 150 got, Into Everyday Checking, and the note that the amount is added to that account's balance.](../images/sell-an-asset-or-part-of-a-holding--sell-filled.png)
 
 9. Select **Sell**.
@@ -69,7 +74,7 @@ These steps are for the web app. The app on your phone has the same screens, [be
    The window closes and a green message says what happened, like _"Sold 5 troy oz for $150.00
    into Everyday Checking."_ **You hold** goes down, and the sale is at the top of the **History**.
 
-   ![The Holding page after the sale: the message Sold 5 troy oz for $150.00 into Everyday Checking with a gain, 15 troy oz held, and the sale at the top of the History.](../images/sell-an-asset-or-part-of-a-holding--sold.png)
+   ![The Buy and sell page after the sale: the message Sold 5 troy oz for $150.00 into Everyday Checking with a gain, 15 troy oz held, and the sale at the top of the History.](../images/sell-an-asset-or-part-of-a-holding--sold.png)
 
 If Budget Owl knows what you paid for what you sold, the message and the sale also say **Gain** or
 **Loss** and the amount. It is for your information only. It is not a tax figure.
@@ -87,12 +92,13 @@ because you imported it from a bank statement.
 The holding shows **0** and says _"You've sold all of this. Add more to hold it again."_ The
 **Sell** button goes away.
 
-![The Holding page after selling all of it: nothing held, no Sell button, the note that you have sold all of this, and the sale in the History.](../images/sell-an-asset-or-part-of-a-holding--sold-all.png)
+![The Buy and sell page after selling all of it: nothing held, no Sell button, the note that you have sold all of this, and the sale in the History.](../images/sell-an-asset-or-part-of-a-holding--sold-all.png)
 
 On the **Assets** page, the holding moves out of the list and into a **Sold** list at the foot of
-its tab. It stays out of that tab's total. Its history is kept.
+its tab. It stays out of that tab's total. Its history is kept. Select its name to open its
+**Buy and sell** page.
 
-![The Sold list at the foot of the Metals tab: the platinum coins, with a Holding button to see their history.](../images/sell-an-asset-or-part-of-a-holding--sold-list.png)
+![The Sold list at the foot of the Metals tab: the platinum coins, whose name opens their Buy and sell page.](../images/sell-an-asset-or-part-of-a-holding--sold-list.png)
 
 ## Sell a home, a car or another asset
 
@@ -118,7 +124,7 @@ A home, a vehicle or another asset is sold whole. There is no amount to enter.
 6. Select **Sell**.
 
    The asset leaves the list and appears in the tab's **Sold** list, with the date and what you
-   got. Next to it are **Value history** and **Undo sale**.
+   got. Select its name to open its **Value history**. **Undo sale** is the button beside it.
 
    ![The Property tab after the sale: the message Sold Maple Street house for $430,000.00 into Everyday Checking, and a Sold list with the house and the flat sold earlier, each with Undo sale.](../images/sell-an-asset-or-part-of-a-holding--home-sold.png)
 
@@ -126,7 +132,7 @@ A home, a vehicle or another asset is sold whole. There is no amount to enter.
 
 Use this when you buy more of a metal you already hold.
 
-1. Open the holding's **Holding** page, as above.
+1. Open the holding's **Buy and sell** page, as above.
 
 2. Select **Add more**.
 
@@ -136,9 +142,12 @@ Use this when you buy more of a metal you already hold.
 
 4. Enter what you paid in **What you paid (optional)**.
 
-   You can leave it empty if you're not sure.
+   You can leave it empty if you're not sure. If you leave it empty, choose **No account** in
+   **From**, because Budget Owl needs an amount to take out of an account.
 
 5. Choose the account the money came out of in **From**.
+
+   If you have only one open account in the asset's currency, it is already chosen for you.
 
    As with a sale, the note under the box says what will happen: _"The amount is taken out of this
    account's balance."_ or, with **No account**, _"No money will move. This records the purchase
@@ -146,12 +155,14 @@ Use this when you buy more of a metal you already hold.
 
    ![The Add more Silver bars window: 2 to add, 60 paid, From Everyday Checking, and the note that the amount is taken out of that account's balance.](../images/sell-an-asset-or-part-of-a-holding--add-more.png)
 
+   ![The Add more Silver bars window with From already set to Everyday Checking, and the note that the amount is taken out of that account's balance.](../images/sell-an-asset-or-part-of-a-holding--add-more-preselected.png)
+
 6. Select **Add**.
 
    You'll see a message like _"Added 2 troy oz. $60.00 paid from Everyday Checking."_ **You hold**
    goes up and the purchase is at the top of the **History**.
 
-   ![The Holding page after adding more: 22 troy oz held, the message Added 2 troy oz and $60.00 paid from Everyday Checking, and the purchase at the top of the History.](../images/sell-an-asset-or-part-of-a-holding--added.png)
+   ![The Buy and sell page after adding more: 22 troy oz held, the message Added 2 troy oz and $60.00 paid from Everyday Checking, and the purchase at the top of the History.](../images/sell-an-asset-or-part-of-a-holding--added.png)
 
 You can also say what you paid when you first add a metal. In the **Add an asset** window, the
 **What you paid (optional)** and **From** boxes sit under **Purity**. They work the same way.
@@ -163,7 +174,7 @@ You can also say what you paid when you first add a metal. In the **Add an asset
 A holding you added before this version starts with one entry that reads **Owned before** and a
 date. It has no price, so Budget Owl can't work out a gain or a loss for it.
 
-1. Open the holding's **Holding** page.
+1. Open the holding's **Buy and sell** page.
 
 2. Select **Set what you paid** on the **Owned before** entry.
 
@@ -227,10 +238,10 @@ zero. Undo the sale first.
 ## On your phone
 
 The app has the same pages. In **More**, open **Assets**, then the tab for the kind. Metals have a
-**Holding** button; a home, car or other asset has **Sell** on its row. If you don't see **Sell**,
+**Buy and sell** button; a home, car or other asset has **Sell** on its row. If you don't see **Sell**,
 your server hasn't been updated yet. Ask whoever runs it.
 
-![The Holding screen in the app: how much you hold, Sell and Add more buttons, and the start of the History.](../images/sell-an-asset-or-part-of-a-holding--phone-holding.png)
+![The Buy and sell screen in the app: how much you hold, Sell and Add more buttons, and the start of the History.](../images/sell-an-asset-or-part-of-a-holding--phone-holding.png)
 
 ![The Sell Gold sovereigns screen in the app, with Into Everyday Checking and the note that the amount is added to that account's balance.](../images/sell-an-asset-or-part-of-a-holding--phone-sell.png)
 
@@ -239,7 +250,8 @@ paid**.
 
 ![The History in the app: a sale into Emergency Fund with a gain, two purchases, and Owned before with Set what you paid.](../images/sell-an-asset-or-part-of-a-holding--phone-history.png)
 
-A sold home, car or other asset is in the **Sold** list on its tab.
+A sold home, car or other asset is in the **Sold** list on its tab. Tap its name to see its
+**Value history**, or **Undo sale** to take the sale back.
 
 ![The Other tab in the app with only a Sold list: the guitar sold for $4,000.00 into Everyday Checking, with Undo sale.](../images/sell-an-asset-or-part-of-a-holding--phone-sold.png)
 
@@ -247,8 +259,7 @@ A sold home, car or other asset is in the **Sold** list on its tab.
 
 **It says "You'd hold less than zero on" a date, and nothing was recorded.**
 You tried to sell more than you held on that date. The message names the date and says _"Check
-the dates and weights."_ Under **How much to sell** it also says _"This value was not accepted.
-Check it and try again."_ Check the amount and the date. If you bought it earlier, add that
+the dates and weights."_ Check the amount and the date. If you bought it earlier, add that
 purchase first.
 
 ![The Sell window after a sale that is too large, with a message naming the date you would hold less than zero.](../images/sell-an-asset-or-part-of-a-holding--refused.png)
@@ -258,7 +269,7 @@ Only open accounts in the same currency as the asset are offered. An archived ac
 another currency, isn't.
 
 **My account balance didn't change.**
-Check the message after the sale. If it says _"No money moved."_, you left **Into** as **No
+Check the message after the sale. If it says _"No money moved."_, **Into** was set to **No
 account**. Undo the sale and sell it again with the account chosen.
 
 **There's no Sell button.**
