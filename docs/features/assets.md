@@ -3,7 +3,7 @@
 - **Status:** Shipped — API, web, phone and user guide (#36). Value history (#80, 0.6.0): the
   server is specified and built below; the web and the phone are built too
 - **Owner:** Repository owner
-- **Last updated:** 2026-12-05
+- **Last updated:** 2026-12-06
 - **Related:** ADR-0050 (live metal prices, the core's first outbound call), ADR-0016 (nothing in
   the core needs a service we operate), ADR-0006 (money), ADR-0017 (households), ADR-0022 (no
   cross-currency sums), ADR-0053 (today is read in the instance's time zone), `debt-plan.md` (debt
@@ -937,7 +937,7 @@ and the phone after is the mitigation, and the older phone's net worth is the se
 ### As built (web, #103)
 
 - **`/assets/:id/entries` is now the holding page** (`MetalEntriesPage`; the route is unchanged, the
-  link reads *Holding*). It shows the holding now, **Sell** and **Add more** (writers; Sell is hidden
+  link reads *Buy and sell* since #105, *Holding* before). It shows the holding now, **Sell** and **Add more** (writers; Sell is hidden
   once sold out), and **History**: purchases and sales newest first. Each line has the amount (*Paid*
   or *Received*, or *No price recorded*), the account (*Into* / *From*, or *No account changed*) and,
   on a sale, the server's gain or loss in words (*Gain $25.00.* / *Loss $25.00.* / *No gain or loss.*;
@@ -1023,9 +1023,10 @@ and the phone after is the mitigation, and the older phone's net worth is the se
   card: the name, _Sold {date} for {amount}_ (no amount for a metal, whose amount is on its entry),
   _Into {account}_ or _No money moved._, and **Undo** (asks first; `DELETE /api/assets/{id}/sale`). Newest
   sale first. A kind with only sold assets still has its tab. A **metal holding sold to nothing** is there
-  too, with _Holding_ (its sales, and their Undo, are entries) instead of Undo; one sold
+  too (its sales, and their Undo, are entries on its *Buy and sell* page); one sold
   down before sales existed reads _Sold out_ with no day. A non-metal row offers **Sell**; a metal row's
-  link reads _Holding and history_ on a new server and _Bought and sold_ on an old one.
+  link reads _Buy and sell_ on a new server and _Bought and sold_ on an old one. Since #105 the sold
+  row's **name** is the link to the asset's history (see *As built (#105)*).
 - **Writes need a connection and are never queued** (what is left, the gain and the account's balance are the
   server's). After any write every read asks again, accounts included, so a balance on the Accounts tab
   moves with the sale.
@@ -1043,6 +1044,55 @@ and the phone after is the mitigation, and the older phone's net worth is the se
   `holding`, `holding-history`, `sell-sheet`, `assets-sold` (light, dark, text-2x), and
   `holding-history-opening`, `holding-viewer`, `sell-sheet-into`, `add-more-sheet`, `opening-price-sheet`,
   `undo-sale-confirm`, `assets-sold-metal`, `assets-sell-row`.
+
+### As built (#105)
+
+The owner's fixes after 0.6.1, on the web and the phone together. No server route, field or migration
+changed (the one server check, below, found nothing to fix).
+
+- **Renamed.** *Holding* is **Buy and sell**: the metal row's link, the page title and, on the phone, the
+  link and its accessible name (*Buy and sell, {name}*; `assets.history2.link`, `assets.history2.title`
+  in `en.json`, `assets.phone.holdingFor` in `mobile.en.json`). The older *Bought and sold* page on a
+  server a release behind keeps its own strings.
+- **Preselected account.** Sell's **Into** and Add more's **From** start on the account when exactly one
+  *open* account is in the asset's currency, as the check-in's surplus does (#88). With none or several,
+  nothing is chosen. **No account** stays in the list, and a choice the person made (including *No
+  account*) is never overwritten when the account list arrives late. The money note follows the
+  selection, so a preselected account says *The amount is added to / taken out of this account's
+  balance*. **A consequence, kept on purpose:** Add more with an account chosen needs a price (an account
+  needs an amount above zero), so a person who adds with no price chooses **No account** first. The web
+  does this in `HoldingDialogComponent`; the phone in `SellSheet` and `AddMoreSheet` (`_into` / `_from`,
+  chosen-or-the-only-one). Adding an asset (the *What you paid* / *From* boxes of the Add an asset
+  window) is unchanged: nothing is preselected there.
+- **One bracket.** The web labels are `assets.sell.amountIn` (*What you got ({currency})*),
+  `assets.buy.paidIn` (*What you paid, optional ({currency})*) and `assets.history2.paidIn`
+  (*What you paid ({currency})*): the currency is inside the label's one bracket. The phone shows the
+  currency as the box's prefix (`USD `), so its labels were never doubled.
+- **One refusal, one message.** `metal-quantity-negative` names the field `quantity` for the clients that
+  highlight a box, and has a sentence of its own. The web dialog marks a field only for a refusal
+  with no code or `validation-failed`; any other code is said once, in the alert (it used to also put
+  *This value was not accepted* under the weight). The phone had no field marks and still has one message.
+- **A sold asset on the chart.** Checked against the real server (a real Postgres, over HTTP):
+  `AssetSaleValueHistoryIT` sells a home today and reads the kind's chart and the asset's own line. It
+  reads its full value to the day before and **zero from the day of the sale** (the line ends on the
+  latest day on Earth, which can be tomorrow in UTC), the kind total drops by it, a sale before the
+  range's start reads zero from the start, and undo puts the line back. The server was already right;
+  the UI harness's mock (`fixtures/asset-values.ts`) was not, and now closes a sold asset's line the
+  same way.
+- **The sold row has one action.** The asset's **name** is the link to its history (a metal's *Buy and
+  sell* page, anything else's *Value history*), so the row's one button is **Undo sale**. On the web it is
+  a real link (`<a class="link">`) whose accessible name adds where it goes (*Old flat Value history*,
+  *Gold coins Buy and sell*). On the phone it is a button with the accessible name *Value history, {name}*
+  or *Buy and sell, {name}*; a non-metal's name is plain text on a server with no value routes.
+- **Demo fixture.** The check-in capture no longer re-tags the regular Northwind Systems paycheck as one
+  time. `DEMO_CHECK_IN_ONE_TIME_INCOME` (a Garage sale, once, on 19 August) in
+  `tools/ui/fixtures/demo-data.ts` is a real `ONE_TIME` income source and an income line of the week;
+  the harness (`oneTime: 'check-in'`) lists it and the tag is on it alone.
+- Tests: web `assets.page.spec.ts`, `metal-entries.page.spec.ts` and `value-entries.page.spec.ts`
+  (preselect, two accounts or an archived or foreign one, the label, the oversell once, the sold row's
+  link); phone `sale_test.dart` (the preselect group, the name link, one refusal) with
+  `SaleFake(oneUsdAccount:, valueRoutes:)`; the UI harness `assets-sell.spec.ts`; the server's
+  `AssetSaleValueHistoryIT`.
 
 ## Data model
 

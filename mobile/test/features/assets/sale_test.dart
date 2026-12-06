@@ -259,7 +259,7 @@ void main() {
     }) async {
       final p = await openAssets(tester, who: who, state: state, sale: sale);
       await toggleMetal(tester, 'GOLD');
-      await tapVisible(tester, find.bySemanticsLabel('Holding, Gold sovereigns'));
+      await tapVisible(tester, find.bySemanticsLabel('Buy and sell, Gold sovereigns'));
       return p;
     }
 
@@ -505,6 +505,8 @@ void main() {
           await p.press('Sell');
 
           expect(said(words), findsOneWidget, reason: words);
+          // One refusal, one message: nothing under a field repeats it (#105).
+          expect(said('was not accepted'), findsNothing);
           // The sheet stays, so the person can fix it.
           expect(text('Sell Gold sovereigns'), findsOneWidget);
           await tester.tap(find.byTooltip('Cancel'));
@@ -785,6 +787,84 @@ void main() {
       });
     });
 
+    group('the account is preselected when only one fits (#105)', () {
+      Future<Plans> openSellWith(WidgetTester tester, {required bool one}) async {
+        final p = await openHolding(tester, sale: SaleFake(oneUsdAccount: one));
+        await openSell(p);
+        return p;
+      }
+
+      testWidgets('Sell chooses Into, says the money moves, and keeps No account', (tester) async {
+        final p = await openSellWith(tester, one: true);
+
+        expect(text("The amount is added to this account's balance."), findsOneWidget);
+        expect(text('No money will move. This records the sale only.'), findsNothing);
+        await fill(tester, {0: '4', 1: '700'});
+        await p.press('Sell');
+        expect(fake.bodies, [
+          {'date': '2026-08-20', 'amount': '700', 'quantity': '4', 'intoAccountId': 'acc-0001'},
+        ]);
+      });
+
+      testWidgets('Sell sends no account once the person picks No account', (tester) async {
+        final p = await openSellWith(tester, one: true);
+
+        await choose(tester, 'Into', 'No account');
+        expect(text('No money will move. This records the sale only.'), findsOneWidget);
+        await fill(tester, {0: '4', 1: '700'});
+        await p.press('Sell');
+        expect(fake.bodies, [
+          {'date': '2026-08-20', 'amount': '700', 'quantity': '4'},
+        ]);
+      });
+
+      testWidgets('Sell chooses nothing with two open accounts in the currency', (tester) async {
+        await openSellWith(tester, one: false);
+
+        expect(text('No money will move. This records the sale only.'), findsOneWidget);
+      });
+
+      testWidgets('Add more chooses From, and the price is then needed', (tester) async {
+        fake = SaleFake(oneUsdAccount: true);
+        final p = await openHolding(tester, sale: fake);
+        await p.press('Add more');
+
+        expect(text("The amount is taken out of this account's balance."), findsOneWidget);
+        await fill(tester, {0: '2'});
+        await p.press('Add');
+        expect(text('An account needs an amount above zero.'), findsOneWidget);
+        expect(fake.bodies, isEmpty);
+
+        await fill(tester, {1: '60'});
+        await p.press('Add');
+        expect(fake.bodies, [
+          {
+            'kind': 'BOUGHT',
+            'date': '2026-08-20',
+            'quantity': '2',
+            'amount': '60',
+            'fromAccountId': 'acc-0001',
+          },
+        ]);
+      });
+
+      testWidgets('Add more with No account chosen sends neither amount nor account', (
+        tester,
+      ) async {
+        fake = SaleFake(oneUsdAccount: true);
+        final p = await openHolding(tester, sale: fake);
+        await p.press('Add more');
+
+        await choose(tester, 'From', 'No account');
+        expect(text('No money will move. This records the purchase only.'), findsOneWidget);
+        await fill(tester, {0: '2'});
+        await p.press('Add');
+        expect(fake.bodies, [
+          {'kind': 'BOUGHT', 'date': '2026-08-20', 'quantity': '2'},
+        ]);
+      });
+    });
+
     group('the Sold section', () {
       testWidgets('lists a sold asset with its day, amount and account, and Undo puts it back', (
         tester,
@@ -852,6 +932,32 @@ void main() {
         expect(fake.moved['acc-0001'], Decimal.parse('4000'));
       });
 
+      testWidgets(
+        'the name is the one way to its Value history, and Undo is the only button (#105)',
+        (tester) async {
+          await openAssets(tester, sale: SaleFake(guitarSold: true, valueRoutes: true));
+
+          await tapVisible(tester, find.widgetWithText(Tab, 'Other'));
+          // No second, similar button on the sold row.
+          expect(find.widgetWithText(TextButton, 'Value history'), findsNothing);
+          expect(find.bySemanticsLabel('Undo sale of 1968 Gibson guitar'), findsOneWidget);
+          expect(find.bySemanticsLabel('Value history, 1968 Gibson guitar'), findsOneWidget);
+
+          await tapVisible(tester, find.bySemanticsLabel('Value history, 1968 Gibson guitar'));
+          expect(find.text('Value history'), findsWidgets);
+          expect(find.text('Undo sale'), findsNothing);
+        },
+      );
+
+      testWidgets('a sold metal has the name as its link and no Buy and sell button beside it', (
+        tester,
+      ) async {
+        await openAssets(tester, sale: SaleFake(goldSoldOut: true));
+
+        expect(find.widgetWithText(TextButton, 'Buy and sell'), findsNothing);
+        expect(find.bySemanticsLabel('Buy and sell, Gold sovereigns'), findsOneWidget);
+      });
+
       testWidgets('a metal holding sold to nothing is listed there too, with its history', (
         tester,
       ) async {
@@ -860,7 +966,7 @@ void main() {
         expect(text('Sold'), findsOneWidget);
         expect(text('Gold sovereigns'), findsOneWidget);
         expect(text('Sold Aug 10, 2026'), findsOneWidget);
-        await tapVisible(tester, find.bySemanticsLabel('Holding, Gold sovereigns'));
+        await tapVisible(tester, find.bySemanticsLabel('Buy and sell, Gold sovereigns'));
         expect(text('0 g'), findsOneWidget);
         expect(text("You've sold all of this. Add more to hold it again."), findsOneWidget);
         // Its sales are entries: Undo is there.
@@ -881,7 +987,7 @@ void main() {
           expect(find.bySemanticsLabel('Sell 1968 Gibson guitar'), findsNothing);
           await tapVisible(tester, find.widgetWithText(Tab, 'Metals'));
           await toggleMetal(tester, 'GOLD');
-          expect(find.bySemanticsLabel('Holding, Gold sovereigns'), findsNothing);
+          expect(find.bySemanticsLabel('Buy and sell, Gold sovereigns'), findsNothing);
           await tapVisible(tester, find.bySemanticsLabel('Bought and sold, Gold sovereigns'));
 
           expect(text('Bought and sold'), findsWidgets);

@@ -17,6 +17,7 @@ import {
   DEMO_API,
   DEMO_HOUSEHOLD,
   DEMO_INCOME,
+  DEMO_CHECK_IN_ONE_TIME_INCOME,
   DEMO_INCOME_ACTIVE,
   DEMO_INVITATION,
   DEMO_ME,
@@ -318,6 +319,26 @@ const oneTimeIncome = (period: string) => ({
   expectedForPeriod: '840.0000',
 }) as unknown as (typeof DEMO_INCOME)[number];
 
+/** The check-in's one-time income, as the income list sends it (data: `DEMO_CHECK_IN_ONE_TIME_INCOME`). */
+const checkInOneTimeIncome = () => ({
+  ...DEMO_INCOME[0],
+  id: DEMO_CHECK_IN_ONE_TIME_INCOME.id,
+  name: DEMO_CHECK_IN_ONE_TIME_INCOME.name,
+  amount: DEMO_CHECK_IN_ONE_TIME_INCOME.amount,
+  accountId: DEMO_CHECK_IN_ONE_TIME_INCOME.accountId,
+  accountName: DEMO_CHECK_IN_ONE_TIME_INCOME.accountName,
+  schedule: {
+    kind: 'ONE_TIME',
+    dayOfMonth: null,
+    month: null,
+    dayOfWeek: null,
+    anchorDate: DEMO_CHECK_IN_ONE_TIME_INCOME.date,
+  },
+  dates: [DEMO_CHECK_IN_ONE_TIME_INCOME.date],
+  paychecks: [],
+  expectedForPeriod: DEMO_CHECK_IN_ONE_TIME_INCOME.amount,
+}) as unknown as (typeof DEMO_INCOME)[number];
+
 /**
  * One bill's occurrences in a month: the projected dates, carrying the fixture's recorded
  * statuses in order.
@@ -451,6 +472,11 @@ export type MockOptions = {
    */
   withSold?: boolean;
   /**
+   * The household has exactly one open account in dollars, Everyday Checking, so Sell and Add more
+   * preselect it as Into and From (#105). Without it the demo has several, and nothing is chosen.
+   */
+  oneUsdAccount?: boolean;
+  /**
    * A non-metal asset's dated values and their history (#102): `demo` (default) gives the car, the
    * guitar and (with `withHome`) the home several values each, kept per page so an add or a delete
    * shows when the screen reads it back; `unsupported` answers 404 on every route, as a server a
@@ -500,8 +526,9 @@ export type MockOptions = {
   payACard?: 'demo' | 'unsupported';
   /**
    * Adds a one-time tax refund (income) and vet visit (bill) to whichever month is listed (#104).
-   * `'check-in'` also lists the generated check-in's Northwind Systems paycheck (`gen-0004`) as a
-   * one-time income, in the check-in's own month, so the week's income line carries the tag.
+   * `'check-in'` also lists a genuine one-time income (`DEMO_CHECK_IN_ONE_TIME_INCOME`, a garage
+   * sale) in the check-in's own month and as an income line of the check-in's first step, so the
+   * week's income line carries the tag on an item that really is one time (#105).
    */
   oneTime?: boolean | 'check-in';
   /** Where the admin console's settings start. Merged over `DEMO_INSTANCE_SETTINGS`. */
@@ -619,7 +646,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
   const metalEntries = demoMetalEntries();
   // A non-metal asset's whole sale (#103), kept per page so a sale or an undo shows on read-back.
   const assetSales = demoAssetSales(options.withSold === true);
-  const assetValues = demoAssetValues();
+  const assetValues = demoAssetValues(new Date(), (id) => assetSales.get(id)?.soldOn ?? null);
   const billTerms = new Map<string, BillTermsFixture[]>();
   const debtTerms = new Map<string, DebtTermsFixture[]>();
   if (termsOn) {
@@ -787,17 +814,42 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       : card;
   /** The Bills step with the cards still to ask about; every other step as it was. */
   const withCardQuestions = (week: unknown): unknown => {
-    if (payACard !== 'demo' || typeof week !== 'object' || week === null) {
+    if (typeof week !== 'object' || week === null) {
       return week;
     }
-    const steps = (week as { steps?: { step: string }[] }).steps ?? [];
+    const steps = (week as { steps?: { step: string; income?: unknown[] | null }[] }).steps ?? [];
+    const oneTime = DEMO_CHECK_IN_ONE_TIME_INCOME;
     return {
       ...week,
-      steps: steps.map((one) =>
-        one.step === 'BILLS'
-          ? { ...one, cardsDue: CARDS_DUE.filter((due) => !cardsPaid.has(due.accountId)) }
-          : one,
-      ),
+      steps: steps.map((one) => {
+        if (payACard === 'demo' && one.step === 'BILLS') {
+          return { ...one, cardsDue: CARDS_DUE.filter((due) => !cardsPaid.has(due.accountId)) };
+        }
+        // The week's own income line for the one-time garage sale: expected, not yet received.
+        if (options.oneTime === 'check-in' && Array.isArray(one.income)) {
+          return {
+            ...one,
+            income: [
+              ...one.income,
+              {
+                incomeSourceId: oneTime.id,
+                name: oneTime.name,
+                expectedDate: oneTime.date,
+                expected: { amount: oneTime.amount, currency: 'USD' },
+                received: false,
+                receivedAmount: null,
+                transactionId: null,
+                date: null,
+                actual: null,
+                accountId: oneTime.accountId,
+                accountName: oneTime.accountName,
+                accountLastFour: null,
+              },
+            ],
+          };
+        }
+        return one;
+      }),
     };
   };
 
@@ -1036,7 +1088,11 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
     if (at === 'GET /api/accounts') {
       const all = url.searchParams.get('includeArchived') === 'true';
       const listed = all ? DEMO_ACCOUNTS : DEMO_ACCOUNTS_ACTIVE;
-      const rows = payACard === 'demo' ? [...listed, AMEX_ACCOUNT] : listed;
+      const withCard = payACard === 'demo' ? [...listed, AMEX_ACCOUNT] : listed;
+      // `oneUsdAccount`: Everyday Checking is the household's only open dollar account (#105).
+      const rows = options.oneUsdAccount
+        ? withCard.filter((account) => account.currency !== 'USD' || account.id === 'acc-0001')
+        : withCard;
       return json(route, 200, {
         content: rows,
         page: 0,
@@ -1765,8 +1821,8 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       const period = url.searchParams.get('period') ?? '2026-08';
       const base = all ? DEMO_INCOME : DEMO_INCOME_ACTIVE;
       const withTag =
-        options.oneTime === 'check-in' && period === '2026-08'
-          ? [...base, { ...oneTimeIncome(period), id: 'gen-0004', name: 'Northwind Systems' }]
+        options.oneTime === 'check-in' && period === DEMO_CHECK_IN_ONE_TIME_INCOME.period
+          ? [...base, checkInOneTimeIncome()]
           : base;
       const rows = (options.oneTime ? [...withTag, oneTimeIncome(period)] : withTag).map((source) => {
         const dates = source.active ? datesIn(source.schedule, period) : [];
@@ -2032,7 +2088,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       if (at === 'PUT /api/check-ins/2026-W34') {
         const created = checkInWeek === null;
         checkInWeek ??= generatedCheckIn(at) ?? null;
-        return json(route, created ? 201 : 200, checkInWeek);
+        return json(route, created ? 201 : 200, withCardQuestions(checkInWeek));
       }
       if (at === 'DELETE /api/check-ins/2026-W34') {
         // Discarding writes nothing outside the check-in: the week reads as it did before it began.
@@ -2046,7 +2102,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
           return notGenerated(key);
         }
         checkInWeek = answer;
-        return json(route, 200, answer);
+        return json(route, 200, withCardQuestions(answer));
       }
       if (at === 'POST /api/check-ins/2026-W34/complete') {
         checkInWeek = generatedCheckIn(at) ?? null;

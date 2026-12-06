@@ -2,7 +2,7 @@ import { expect, test } from '../../helpers/doc-capture.js';
 import { mockApi } from '../../helpers/mock-api.js';
 
 /**
- * Screens for the guide sell-an-asset-or-part-of-a-holding (#103): a metal holding's Holding page
+ * Screens for the guide sell-an-asset-or-part-of-a-holding (#103): a metal holding's Buy and sell page
  * (Sell, Add more, History), what you paid, undo, and selling a whole home. The gold sovereigns
  * (`ast-0002`, 79.88 g) were owned before and sold 3 g with no price; the silver bars (`ast-0003`,
  * 20 troy oz) were bought for $500.00 out of Everyday Checking. `withHome` adds the Maple Street
@@ -20,16 +20,16 @@ test('@doc sell part of a holding into an account', async ({ page, doc }) => {
   doc.guide('sell-an-asset-or-part-of-a-holding');
   await mockApi(page, { session: 'owner' });
   await page.goto('/assets/ast-0003/entries');
-  await expect(page.getByRole('heading', { level: 1, name: 'Holding' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Buy and sell' })).toBeVisible();
   await expect(page.getByTestId('holding-now')).toHaveText('20 troy oz');
   await doc.capture(
     'holding',
-    'The Holding page for the silver bars: 20 troy oz held, Sell and Add more buttons, and a History list with the one purchase.',
+    'The Buy and sell page for the silver bars: 20 troy oz held, Sell and Add more buttons, and a History list with the one purchase.',
     { fullPage: true },
   );
 
   const sell = page.getByRole('button', { name: 'Sell', exact: true });
-  await doc.capture('sell-button', 'The Sell button at the top of the Holding page.', { highlight: sell, step: 1 });
+  await doc.capture('sell-button', 'The Sell button at the top of the Buy and sell page.', { highlight: sell, step: 1 });
   await sell.click();
   const dialog = page.getByRole('dialog', { name: 'Sell Silver bars' });
   await expect(dialog).toBeVisible();
@@ -55,7 +55,7 @@ test('@doc sell part of a holding into an account', async ({ page, doc }) => {
   await expect(page.getByTestId('holding-now')).toHaveText('15 troy oz');
   await doc.capture(
     'sold',
-    'The Holding page after the sale: the message Sold 5 troy oz for $150.00 into Everyday Checking with a gain, 15 troy oz held, and the sale at the top of the History.',
+    'The Buy and sell page after the sale: the message Sold 5 troy oz for $150.00 into Everyday Checking with a gain, 15 troy oz held, and the sale at the top of the History.',
     { fullPage: true },
   );
 
@@ -118,7 +118,7 @@ test('@doc add more to a holding', async ({ page, doc }) => {
   );
   await dialog.getByRole('button', { name: 'Add', exact: true }).click();
   await expect(page.getByTestId('notice')).toContainText('Added 2 troy oz. $60.00 paid from Everyday Checking.');
-  await doc.capture('added', 'The Holding page after adding more: 22 troy oz held, the message Added 2 troy oz and $60.00 paid from Everyday Checking, and the purchase at the top of the History.', {
+  await doc.capture('added', 'The Buy and sell page after adding more: 22 troy oz held, the message Added 2 troy oz and $60.00 paid from Everyday Checking, and the purchase at the top of the History.', {
     fullPage: true,
   });
 });
@@ -197,4 +197,29 @@ test('@doc add a metal holding with what you paid', async ({ page, doc }) => {
   await doc.capture('add-asset-paid', "The Add an asset window for gold, with What you paid 3900 and From Everyday Checking, and the note that the amount is taken out of that account's balance.", {
     focus: dialog,
   });
+});
+
+test('@doc one open account is chosen for you', async ({ page, doc }) => {
+  doc.guide('sell-an-asset-or-part-of-a-holding');
+  await mockApi(page, { session: 'owner', oneUsdAccount: true });
+  await page.goto('/assets/ast-0003/entries');
+  await page.getByRole('button', { name: 'Sell', exact: true }).click();
+  const sell = page.getByRole('dialog', { name: 'Sell Silver bars' });
+  await expect(sell.getByLabel('Into')).toHaveValue('acc-0001');
+  await expect(sell.getByTestId('money-note')).toHaveText("The amount is added to this account's balance.");
+  await doc.capture(
+    'sell-preselected',
+    "The Sell Silver bars window with Into already set to Everyday Checking, the household's only open dollar account, and the note that the amount is added to that account's balance.",
+    { focus: sell },
+  );
+  await sell.getByRole('button', { name: 'Cancel' }).click();
+
+  await page.getByRole('button', { name: 'Add more' }).click();
+  const add = page.getByRole('dialog', { name: 'Add more Silver bars' });
+  await expect(add.getByLabel('From')).toHaveValue('acc-0001');
+  await doc.capture(
+    'add-more-preselected',
+    "The Add more Silver bars window with From already set to Everyday Checking, and the note that the amount is taken out of that account's balance.",
+    { focus: add },
+  );
 });

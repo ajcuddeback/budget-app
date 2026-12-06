@@ -113,9 +113,17 @@ export class HoldingDialogComponent {
     }
   });
 
-  protected readonly amountKey = computed<MessageKey>(() =>
-    this.mode() === 'sell' ? 'assets.sell.amount' : 'assets.buy.paid',
-  );
+  /** The amount's label, with the currency inside its one bracket (#105). */
+  protected readonly amountKey = computed<MessageKey>(() => {
+    switch (this.mode()) {
+      case 'sell':
+        return 'assets.sell.amountIn';
+      case 'buy':
+        return 'assets.buy.paidIn';
+      default:
+        return 'assets.history2.paidIn';
+    }
+  });
 
   protected readonly accountKey = computed<MessageKey>(() =>
     this.mode() === 'sell' ? 'assets.sell.into' : 'assets.buy.from',
@@ -159,9 +167,24 @@ export class HoldingDialogComponent {
         this.form.reset({ quantity: '', date: currentDate(), amount: '', accountId: '' }),
       );
     });
+    // Exactly one open account in the asset's currency is the obvious one: preselected (#105, as
+    // the check-in's surplus is, #88). "No account" stays in the list, and a choice the person has
+    // made is never overwritten. The accounts may arrive after the dialog opens.
+    effect(() => {
+      const mode = this.mode();
+      const only = this.choosable();
+      untracked(() => {
+        const control = this.form.controls.accountId;
+        if (mode !== 'paid' && only.length === 1 && control.pristine && control.value === '') {
+          control.setValue(only[0].id);
+        }
+      });
+    });
     effect(() => {
       const failure = this.error();
-      if (failure) {
+      // A refusal with a sentence of its own (an oversell) is said once, in the alert above; a
+      // second "not accepted" under the field would say it twice (#105).
+      if (failure && (failure.code === null || failure.code === 'validation-failed')) {
         applyServerFieldErrors(this.form, failure);
         if (failure.fields.includes('intoAccountId') || failure.fields.includes('fromAccountId')) {
           this.form.controls.accountId.setErrors({ server: true });

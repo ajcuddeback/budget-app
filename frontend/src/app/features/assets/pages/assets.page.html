@@ -232,27 +232,30 @@
                 @for (item of group.sold; track item.asset.id) {
                   <li class="row">
                     <div class="row-main">
-                      <span class="row-title" dir="auto">{{ item.asset.name }}</span>
+                      <!-- The name is the way to the asset's history, so the row has one action
+                           of its own: Undo sale (#105). -->
+                      <a
+                        class="row-title link"
+                        dir="auto"
+                        [routerLink]="[
+                          '/assets',
+                          item.asset.id,
+                          item.asset.kind === 'PRECIOUS_METAL' ? 'entries' : 'values',
+                        ]"
+                      >
+                        {{ item.asset.name }}
+                        <span class="visually-hidden">
+                          {{
+                            (item.asset.kind === 'PRECIOUS_METAL'
+                              ? 'assets.history2.link'
+                              : 'assets.values.link'
+                            ) | t
+                          }}
+                        </span>
+                      </a>
                       <span class="row-sub">{{ item.summary.key | t: item.summary.params }}</span>
                     </div>
                     <div class="row-actions">
-                      @if (item.asset.kind === 'PRECIOUS_METAL') {
-                        <a
-                          class="btn btn-secondary btn-small"
-                          [routerLink]="['/assets', item.asset.id, 'entries']"
-                        >
-                          {{ 'assets.history2.link' | t }}
-                          <span class="visually-hidden">{{ item.asset.name }}</span>
-                        </a>
-                      } @else {
-                        <a
-                          class="btn btn-secondary btn-small"
-                          [routerLink]="['/assets', item.asset.id, 'values']"
-                        >
-                          {{ 'assets.values.link' | t }}
-                          <span class="visually-hidden">{{ item.asset.name }}</span>
-                        </a>
-                      }
                       @if (canWrite() && item.canUndo) {
                         <button
                           type="button"

@@ -1600,6 +1600,23 @@ export const DEMO_INCOME = [
 export const DEMO_INCOME_ACTIVE = DEMO_INCOME.filter((source) => source.active);
 
 /**
+ * A genuine one-time income for the weekly check-in's *What's new* step (#105): a garage sale that
+ * pays once, on one day of the check-in's week (2026-W34, 17 to 23 August). The check-in capture
+ * used to re-tag the regular Northwind Systems paycheck as one time, which was a fixture
+ * workaround (like #94). The harness lists this as a ONE_TIME income source for 2026-08 and as an
+ * income line of the week, so the "One time" tag is on an item that really is one.
+ */
+export const DEMO_CHECK_IN_ONE_TIME_INCOME = {
+  id: 'inc-1050',
+  name: 'Garage sale',
+  amount: '180.0000',
+  period: '2026-08',
+  date: '2026-08-19',
+  accountId: 'acc-0001',
+  accountName: 'Everyday Checking',
+} as const;
+
+/**
  * What the household has left to spend in August, in the shape `SummaryResponse` sends.
  *
  * **Every figure is derived from the fixtures above, not typed independently**, so a screen built

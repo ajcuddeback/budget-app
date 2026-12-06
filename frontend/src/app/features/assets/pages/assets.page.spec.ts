@@ -107,6 +107,8 @@ describe('AssetsPage', () => {
       /** The URL's `tab`. */
       tab?: string;
       values?: unknown;
+      /** Every account the household has; one USD and one EUR account by default. */
+      accounts?: readonly { id: string; name: string; currency: string; archived: boolean }[];
     } = {},
   ): Promise<ComponentFixture<AssetsPage>> {
     for (const fn of [
@@ -131,15 +133,16 @@ describe('AssetsPage', () => {
     assetsService.list.mockImplementation((status?: string) =>
       pageOf(status === 'SOLD' ? sold : assets),
     );
+    const accounts = options.accounts ?? [
+      { id: 'acc-1', name: 'Checking', currency: 'USD', archived: false },
+      { id: 'acc-2', name: 'Euro savings', currency: 'EUR', archived: false },
+    ];
     accountsService.list.mockReturnValue(
       of({
-        content: [
-          { id: 'acc-1', name: 'Checking', currency: 'USD', archived: false },
-          { id: 'acc-2', name: 'Euro savings', currency: 'EUR', archived: false },
-        ],
+        content: [...accounts],
         page: 0,
         size: 200,
-        totalElements: 2,
+        totalElements: accounts.length,
         totalPages: 1,
       }),
     );
@@ -464,11 +467,11 @@ describe('AssetsPage', () => {
       expect(root(fixture).querySelector('[role="alert"]')).toBeNull();
     });
 
-    it('links each metal holding to its holding page, for a viewer too', async () => {
+    it('links each metal holding to its Buy and sell page, for a viewer too', async () => {
       const fixture = await render({ assets: [HOME, COINS], role: 'VIEWER', open: ['GOLD'] });
 
       const links = [...root(fixture).querySelectorAll('a')].filter((a) =>
-        a.textContent?.includes('Holding'),
+        a.textContent?.includes('Buy and sell'),
       );
       expect(links).toHaveLength(1);
       expect(links[0].getAttribute('href')).toBe('/assets/ast-0002/entries');
@@ -919,6 +922,11 @@ describe('AssetsPage', () => {
       const sold = root(fixture).querySelector('section[aria-labelledby="assets-sold-PROPERTY"]');
       expect(sold?.textContent).toContain('Old flat');
       expect(sold?.textContent).toContain('Sold Nov 20, 2026 for $250,000.00');
+      // The name is the link to its value history, so the row has one button of its own (#105).
+      const link = sold?.querySelector('a');
+      expect(link?.getAttribute('href')).toBe('/assets/ast-0009/values');
+      expect(link?.textContent?.replace(/\s+/g, ' ').trim()).toBe('Old flat Value history');
+      expect([...(sold?.querySelectorAll('a, button') ?? [])]).toHaveLength(2);
       const active = root(fixture).querySelector('section[aria-labelledby="assets-PROPERTY"]');
       expect(active?.textContent).not.toContain('Old flat');
       // Totals are of active assets only: the sold flat is not in the tab's total.
@@ -977,6 +985,11 @@ describe('AssetsPage', () => {
 
       buttonNamed(root(fixture), /^\s*Sell/).click();
       await settle(fixture);
+      // The one matching account is preselected; the person chooses No account.
+      const select = root(fixture).querySelector<HTMLSelectElement>('#holding-account')!;
+      select.value = '';
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+      await settle(fixture);
       expect(root(fixture).querySelector('dialog')?.textContent).toContain(
         'No money will move. This records the sale only.',
       );
@@ -989,6 +1002,87 @@ describe('AssetsPage', () => {
         amount: '420000',
       });
       expect(text(fixture)).toContain('Sold Home for $420,000.00. No money moved.');
+    });
+
+    it('preselects Into when exactly one open account is in the right currency (#105)', async () => {
+      const fixture = await render({ assets: [HOME] });
+      assetsService.sell.mockReturnValue(of(sale()));
+
+      buttonNamed(root(fixture), /^\s*Sell/).click();
+      await settle(fixture);
+      const select = root(fixture).querySelector<HTMLSelectElement>('#holding-account')!;
+      expect(select.value).toBe('acc-1');
+      expect([...select.options].map((o) => o.textContent?.trim())).toEqual([
+        'No account',
+        'Checking',
+      ]);
+      expect(root(fixture).querySelector('[data-testid="money-note"]')?.textContent).toContain(
+        "added to this account's balance",
+      );
+      type(root(fixture), '#holding-amount', '420000');
+      dialogButton(fixture, 'Sell')?.click();
+      await settle(fixture);
+
+      expect(assetsService.sell.mock.calls[0][1]).toEqual({
+        date: currentDate(),
+        amount: '420000',
+        intoAccountId: 'acc-1',
+      });
+    });
+
+    it('preselects nothing with two matching accounts, ignoring archived and foreign ones', async () => {
+      const two = await render({
+        assets: [HOME],
+        accounts: [
+          { id: 'acc-1', name: 'Checking', currency: 'USD', archived: false },
+          { id: 'acc-3', name: 'Savings', currency: 'USD', archived: false },
+        ],
+      });
+      buttonNamed(root(two), /^\s*Sell/).click();
+      await settle(two);
+      expect(root(two).querySelector<HTMLSelectElement>('#holding-account')!.value).toBe('');
+      two.destroy();
+
+      const one = await render({
+        assets: [HOME],
+        accounts: [
+          { id: 'acc-1', name: 'Checking', currency: 'USD', archived: false },
+          { id: 'acc-3', name: 'Old savings', currency: 'USD', archived: true },
+          { id: 'acc-2', name: 'Euro savings', currency: 'EUR', archived: false },
+        ],
+      });
+      buttonNamed(root(one), /^\s*Sell/).click();
+      await settle(one);
+      expect(root(one).querySelector<HTMLSelectElement>('#holding-account')!.value).toBe('acc-1');
+    });
+
+    it('puts the currency in the one bracket of the amount label (#105)', async () => {
+      const fixture = await render({ assets: [HOME] });
+
+      buttonNamed(root(fixture), /^\s*Sell/).click();
+      await settle(fixture);
+
+      const label = root(fixture).querySelector('label[for="holding-amount"]')?.textContent;
+      expect(label?.replace(/\s+/g, ' ').trim()).toBe('What you got (USD)');
+    });
+
+    it('shows a refusal that has its own sentence once, not again under a field (#105)', async () => {
+      const fixture = await render({ assets: [HOME] });
+      assetsService.sell.mockReturnValue(
+        throwError(() =>
+          apiError(400, 'metal-quantity-negative', { date: '2026-11-15' }, ['quantity']),
+        ),
+      );
+
+      buttonNamed(root(fixture), /^\s*Sell/).click();
+      await settle(fixture);
+      type(root(fixture), '#holding-amount', '420000');
+      dialogButton(fixture, 'Sell')?.click();
+      await settle(fixture);
+
+      const dialog = root(fixture).querySelector('dialog')!;
+      expect(dialog.textContent).toContain('less than zero on');
+      expect(dialog.textContent).not.toContain('was not accepted');
     });
 
     it('keeps the dialog open and says why when the sale is refused', async () => {

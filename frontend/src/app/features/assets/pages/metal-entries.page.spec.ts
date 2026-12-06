@@ -359,6 +359,8 @@ describe('MetalEntriesPage', () => {
 
       buttonNamed(root(fixture), 'Sell').click();
       await settle(fixture);
+      // Checking is the one matching account and is preselected; the person picks No account.
+      await pick(fixture, '');
       expect(dialogText(fixture)).toContain('No money will move. This records the sale only.');
       type(root(fixture), '#holding-quantity', '2');
       type(root(fixture), '#holding-amount', '150');
@@ -368,6 +370,73 @@ describe('MetalEntriesPage', () => {
       const body = assetsService.sell.mock.calls[0][1];
       expect('intoAccountId' in body).toBe(false);
       expect(notice(fixture)).toContain('Sold 2 g for $150.00. No money moved.');
+    });
+
+    it('preselects Into with exactly one open account in the currency, and keeps No account (#105)', async () => {
+      const fixture = await render();
+      assetsService.sell.mockReturnValue(of(sale()));
+
+      buttonNamed(root(fixture), 'Sell').click();
+      await settle(fixture);
+
+      const select = root(fixture).querySelector<HTMLSelectElement>('#holding-account')!;
+      expect(select.value).toBe('acc-1');
+      expect(dialogText(fixture)).toContain("The amount is added to this account's balance.");
+      expect([...select.options].map((o) => o.textContent?.trim())).toContain('No account');
+      type(root(fixture), '#holding-amount', '150');
+      inDialog(fixture, 'Sell').click();
+      await settle(fixture);
+      expect(assetsService.sell.mock.calls[0][1]).toEqual({
+        date: currentDate(),
+        amount: '150',
+        intoAccountId: 'acc-1',
+      });
+    });
+
+    it('preselects From on Add more, and the price is then needed (#105)', async () => {
+      const fixture = await render();
+
+      buttonNamed(root(fixture), 'Add more').click();
+      await settle(fixture);
+
+      expect(root(fixture).querySelector<HTMLSelectElement>('#holding-account')!.value).toBe(
+        'acc-1',
+      );
+      expect(dialogText(fixture)).toContain("The amount is taken out of this account's balance.");
+      type(root(fixture), '#holding-quantity', '5');
+      inDialog(fixture, 'Add').click();
+      await settle(fixture);
+      expect(historyService.add).not.toHaveBeenCalled();
+      expect(dialogText(fixture)).toContain('This field is required.');
+    });
+
+    it('does not overrule a choice of No account when the accounts arrive later (#105)', async () => {
+      const fixture = await render();
+
+      buttonNamed(root(fixture), 'Sell').click();
+      await settle(fixture);
+      await pick(fixture, '');
+      await settle(fixture);
+
+      expect(root(fixture).querySelector<HTMLSelectElement>('#holding-account')!.value).toBe('');
+    });
+
+    it('puts the currency in the one bracket of each amount label (#105)', async () => {
+      const fixture = await render();
+      const label = () =>
+        root(fixture)
+          .querySelector('label[for="holding-amount"]')
+          ?.textContent?.replace(/\s+/g, ' ')
+          .trim();
+
+      buttonNamed(root(fixture), 'Sell').click();
+      await settle(fixture);
+      expect(label()).toBe('What you got (USD)');
+      inDialog(fixture, 'Cancel').click();
+      await settle(fixture);
+      buttonNamed(root(fixture), 'Add more').click();
+      await settle(fixture);
+      expect(label()).toBe('What you paid, optional (USD)');
     });
 
     it('swaps the note once an account is chosen, and offers only open accounts in its currency', async () => {
@@ -436,6 +505,8 @@ describe('MetalEntriesPage', () => {
       await settle(fixture);
 
       expect(dialogText(fixture)).toContain('less than zero on');
+      // One message: the alert says it, and the weight field does not say "not accepted" too.
+      expect(dialogText(fixture)).not.toContain('was not accepted');
       expect(root(fixture).querySelector('[data-testid="holding-now"]')?.textContent).toContain(
         '62.2 g',
       );
@@ -529,6 +600,8 @@ describe('MetalEntriesPage', () => {
 
       buttonNamed(root(fixture), 'Add more').click();
       await settle(fixture);
+      // From is preselected as well; No account stays one choice away.
+      await pick(fixture, '');
       expect(dialogText(fixture)).toContain('No money will move. This records the purchase only.');
       type(root(fixture), '#holding-quantity', '5');
       inDialog(fixture, 'Add').click();
@@ -567,6 +640,7 @@ describe('MetalEntriesPage', () => {
 
       buttonNamed(root(fixture), 'Add more').click();
       await settle(fixture);
+      await pick(fixture, '');
       type(root(fixture), '#holding-quantity', '1');
       inDialog(fixture, 'Add').click();
       await settle(fixture);

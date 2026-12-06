@@ -25,7 +25,7 @@ test('@doc sell everything, and the Sold list', async ({ page, doc }) => {
   await expect(page.getByRole('button', { name: 'Sell', exact: true })).toHaveCount(0);
   await doc.capture(
     'sold-all',
-    'The Holding page after selling all of it: nothing held, no Sell button, the note that you have sold all of this, and the sale in the History.',
+    'The Buy and sell page after selling all of it: nothing held, no Sell button, the note that you have sold all of this, and the sale in the History.',
     { fullPage: true },
   );
 });
@@ -39,7 +39,7 @@ test('@doc the Sold list on the Metals tab', async ({ page, doc }) => {
   await sold.scrollIntoViewIfNeeded();
   await doc.capture(
     'sold-list',
-    'The Sold list at the foot of the Metals tab: the platinum coins, with a Holding button to see their history.',
+    'The Sold list at the foot of the Metals tab: the platinum coins, whose name opens their Buy and sell page.',
     { focus: sold },
   );
 });

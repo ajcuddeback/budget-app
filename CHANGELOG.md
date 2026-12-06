@@ -11,8 +11,13 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+### What's new
+
+- **Buy and sell.** The metal button and page that said Holding now say Buy and sell. Sell and Add more choose your account for you when only one fits. (#105)
+
 ### Fixed
 
+- A sale that is too big now shows one message, not two. The Sold list has one button per item: tap the name to see its history. (#105)
 - Saving a payment twice on a bad connection no longer records it twice, on the web and on the phone (against a server that has it). (#55)
 
 ## [0.6.1] - 2026-12-05

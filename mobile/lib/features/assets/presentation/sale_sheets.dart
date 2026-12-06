@@ -79,11 +79,17 @@ class _SellSheetState extends ConsumerState<SellSheet> {
   final _quantity = TextEditingController();
   final _amount = TextEditingController();
   late CalendarDate _date = CalendarDate.of(ref.read(clockProvider)());
-  String? _into;
+  String? _intoChosen;
+  bool _intoTouched = false;
   AppError? _error;
   bool _busy = false;
 
   bool get _metal => widget.asset.kind == 'PRECIOUS_METAL';
+
+  /// The account chosen, or, until the person chooses (even **No account**), the one open account
+  /// in the asset's currency when there is exactly one (#105, as the check-in's surplus does, #88).
+  String? _into(List<Account> open) =>
+      _intoTouched ? _intoChosen : (open.length == 1 ? open.single.id : null);
 
   @override
   void dispose() {
@@ -95,7 +101,8 @@ class _SellSheetState extends ConsumerState<SellSheet> {
   Future<void> _save(List<Account> all) async {
     if (!(_form.currentState?.validate() ?? false)) return;
     final asset = widget.asset;
-    final into = accountNamed(accountsFor(all, asset.currency), _into);
+    final open = accountsFor(all, asset.currency);
+    final into = accountNamed(open, _into(open));
     setState(() {
       _busy = true;
       _error = null;
@@ -128,7 +135,8 @@ class _SellSheetState extends ConsumerState<SellSheet> {
     final asset = widget.asset;
     final all = ref.watch(accountsProvider).data ?? const <Account>[];
     final open = accountsFor(all, asset.currency);
-    final into = accountNamed(open, _into);
+    final intoId = _into(open);
+    final into = accountNamed(open, intoId);
     final held = asset.quantity;
     final online = canWriteNow(ref);
     return SheetFrame(
@@ -191,8 +199,11 @@ class _SellSheetState extends ConsumerState<SellSheet> {
           label: l.assets_sell_into,
           noneLabel: l.assets_sell_intoNone,
           accounts: open,
-          value: _into,
-          onChanged: (id) => setState(() => _into = id),
+          value: intoId,
+          onChanged: (id) => setState(() {
+            _intoChosen = id;
+            _intoTouched = true;
+          }),
         ),
         if (open.isEmpty)
           CardNote(l.assets_phone_noMatching(asset.currency))
@@ -245,9 +256,15 @@ class _AddMoreSheetState extends ConsumerState<AddMoreSheet> {
   final _quantity = TextEditingController();
   final _paid = TextEditingController();
   late CalendarDate _date = CalendarDate.of(ref.read(clockProvider)());
-  String? _from;
+  String? _fromChosen;
+  bool _fromTouched = false;
   AppError? _error;
   bool _busy = false;
+
+  /// The account chosen, or, until the person chooses (even **No account**), the one open account
+  /// in the asset's currency when there is exactly one (#105).
+  String? _from(List<Account> open) =>
+      _fromTouched ? _fromChosen : (open.length == 1 ? open.single.id : null);
 
   @override
   void dispose() {
@@ -260,7 +277,8 @@ class _AddMoreSheetState extends ConsumerState<AddMoreSheet> {
     if (!(_form.currentState?.validate() ?? false)) return;
     final l = context.l10n;
     final asset = widget.asset;
-    final from = accountNamed(accountsFor(all, asset.currency), _from);
+    final open = accountsFor(all, asset.currency);
+    final from = accountNamed(open, _from(open));
     final paid = _paid.text.trim();
     setState(() {
       _busy = true;
@@ -304,7 +322,8 @@ class _AddMoreSheetState extends ConsumerState<AddMoreSheet> {
     final asset = widget.asset;
     final all = ref.watch(accountsProvider).data ?? const <Account>[];
     final open = accountsFor(all, asset.currency);
-    final from = accountNamed(open, _from);
+    final fromId = _from(open);
+    final from = accountNamed(open, fromId);
     final online = canWriteNow(ref);
     return SheetFrame(
       title: l.assets_buy_title(asset.name),
@@ -356,8 +375,11 @@ class _AddMoreSheetState extends ConsumerState<AddMoreSheet> {
           label: l.assets_buy_from,
           noneLabel: l.assets_buy_fromNone,
           accounts: open,
-          value: _from,
-          onChanged: (id) => setState(() => _from = id),
+          value: fromId,
+          onChanged: (id) => setState(() {
+            _fromChosen = id;
+            _fromTouched = true;
+          }),
         ),
         if (open.isEmpty)
           CardNote(l.assets_phone_noMatching(asset.currency))

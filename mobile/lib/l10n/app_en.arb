@@ -744,6 +744,15 @@
   "@assets_buy_paidHint": {
     "description": "Web en.json \"assets.buy.paidHint\"."
   },
+  "assets_buy_paidIn": "What you paid, optional ({currency})",
+  "@assets_buy_paidIn": {
+    "description": "Web en.json \"assets.buy.paidIn\".",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
   "assets_buy_quantity": "How much to add",
   "@assets_buy_quantity": {
     "description": "Web en.json \"assets.buy.quantity\"."
@@ -1268,7 +1277,7 @@
       }
     }
   },
-  "assets_history2_link": "Holding",
+  "assets_history2_link": "Buy and sell",
   "@assets_history2_link": {
     "description": "Web en.json \"assets.history2.link\"."
   },
@@ -1294,6 +1303,15 @@
     "description": "Web en.json \"assets.history2.paid\".",
     "placeholders": {
       "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_history2_paidIn": "What you paid ({currency})",
+  "@assets_history2_paidIn": {
+    "description": "Web en.json \"assets.history2.paidIn\".",
+    "placeholders": {
+      "currency": {
         "type": "String"
       }
     }
@@ -1336,7 +1354,7 @@
   "@assets_history2_soldNote": {
     "description": "Web en.json \"assets.history2.soldNote\"."
   },
-  "assets_history2_title": "Holding",
+  "assets_history2_title": "Buy and sell",
   "@assets_history2_title": {
     "description": "Web en.json \"assets.history2.title\"."
   },
@@ -1497,7 +1515,7 @@
   "@assets_notSpendable": {
     "description": "Web en.json \"assets.notSpendable\"."
   },
-  "assets_phone_holdingFor": "Holding, {name}",
+  "assets_phone_holdingFor": "Buy and sell, {name}",
   "@assets_phone_holdingFor": {
     "description": "Mobile only (l10n/mobile.en.json \"assets.phone.holdingFor\").",
     "placeholders": {
@@ -1579,6 +1597,15 @@
   "assets_sell_amount": "What you got",
   "@assets_sell_amount": {
     "description": "Web en.json \"assets.sell.amount\"."
+  },
+  "assets_sell_amountIn": "What you got ({currency})",
+  "@assets_sell_amountIn": {
+    "description": "Web en.json \"assets.sell.amountIn\".",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
   },
   "assets_sell_date": "Date sold",
   "@assets_sell_date": {

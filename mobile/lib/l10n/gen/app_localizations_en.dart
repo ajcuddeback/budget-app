@@ -573,6 +573,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assets_buy_paidHint => 'Optional. Leave blank if you\'re not sure.';
 
   @override
+  String assets_buy_paidIn(String currency) {
+    return 'What you paid, optional ($currency)';
+  }
+
+  @override
   String get assets_buy_quantity => 'How much to add';
 
   @override
@@ -899,7 +904,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get assets_history2_link => 'Holding';
+  String get assets_history2_link => 'Buy and sell';
 
   @override
   String get assets_history2_noAccount => 'No account changed';
@@ -915,6 +920,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String assets_history2_paid(String amount) {
     return 'Paid $amount';
+  }
+
+  @override
+  String assets_history2_paidIn(String currency) {
+    return 'What you paid ($currency)';
   }
 
   @override
@@ -943,7 +953,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assets_history2_soldNote => 'You\'ve sold all of this. Add more to hold it again.';
 
   @override
-  String get assets_history2_title => 'Holding';
+  String get assets_history2_title => 'Buy and sell';
 
   @override
   String assets_history2_undoAlone(String quantity) {
@@ -1043,7 +1053,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String assets_phone_holdingFor(String name) {
-    return 'Holding, $name';
+    return 'Buy and sell, $name';
   }
 
   @override
@@ -1086,6 +1096,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get assets_sell_amount => 'What you got';
+
+  @override
+  String assets_sell_amountIn(String currency) {
+    return 'What you got ($currency)';
+  }
 
   @override
   String get assets_sell_date => 'Date sold';

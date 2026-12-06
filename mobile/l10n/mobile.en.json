@@ -143,7 +143,7 @@
   "assets.values.linkFor": "Value history, {name}",
   "assets.values.deleteFor": "Delete value {value}, {date}",
   "assets.values.notDrawn": "{name} is in {currency}, so it has no line here.",
-  "assets.phone.holdingFor": "Holding, {name}",
+  "assets.phone.holdingFor": "Buy and sell, {name}",
   "assets.phone.undoSaleFor": "Undo sale of {name}",
   "assets.phone.undoEntryFor": "Undo {kind} {quantity}, {date}",
   "assets.phone.setPriceFor": "Set what you paid, {quantity} owned before {date}",

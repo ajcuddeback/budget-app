@@ -1100,6 +1100,12 @@ abstract class AppLocalizations {
   /// **'Optional. Leave blank if you\'re not sure.'**
   String get assets_buy_paidHint;
 
+  /// Web en.json "assets.buy.paidIn".
+  ///
+  /// In en, this message translates to:
+  /// **'What you paid, optional ({currency})'**
+  String assets_buy_paidIn(String currency);
+
   /// Web en.json "assets.buy.quantity".
   ///
   /// In en, this message translates to:
@@ -1649,7 +1655,7 @@ abstract class AppLocalizations {
   /// Web en.json "assets.history2.link".
   ///
   /// In en, this message translates to:
-  /// **'Holding'**
+  /// **'Buy and sell'**
   String get assets_history2_link;
 
   /// Web en.json "assets.history2.noAccount".
@@ -1675,6 +1681,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Paid {amount}'**
   String assets_history2_paid(String amount);
+
+  /// Web en.json "assets.history2.paidIn".
+  ///
+  /// In en, this message translates to:
+  /// **'What you paid ({currency})'**
+  String assets_history2_paidIn(String currency);
 
   /// Web en.json "assets.history2.paidNote".
   ///
@@ -1721,7 +1733,7 @@ abstract class AppLocalizations {
   /// Web en.json "assets.history2.title".
   ///
   /// In en, this message translates to:
-  /// **'Holding'**
+  /// **'Buy and sell'**
   String get assets_history2_title;
 
   /// Web en.json "assets.history2.undoAlone".
@@ -1877,7 +1889,7 @@ abstract class AppLocalizations {
   /// Mobile only (l10n/mobile.en.json "assets.phone.holdingFor").
   ///
   /// In en, this message translates to:
-  /// **'Holding, {name}'**
+  /// **'Buy and sell, {name}'**
   String assets_phone_holdingFor(String name);
 
   /// Mobile only (l10n/mobile.en.json "assets.phone.needsAmount").
@@ -1939,6 +1951,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'What you got'**
   String get assets_sell_amount;
+
+  /// Web en.json "assets.sell.amountIn".
+  ///
+  /// In en, this message translates to:
+  /// **'What you got ({currency})'**
+  String assets_sell_amountIn(String currency);
 
   /// Web en.json "assets.sell.date".
   ///

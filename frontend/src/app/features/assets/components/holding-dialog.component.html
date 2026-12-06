@@ -49,8 +49,7 @@
       }
       <div class="field">
         <label for="holding-amount">
-          {{ amountKey() | t }}
-          ({{ asset().currency }})
+          {{ amountKey() | t: { currency: asset().currency } }}
         </label>
         <input
           id="holding-amount"
