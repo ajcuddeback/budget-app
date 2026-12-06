@@ -13,9 +13,9 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Value over time after a whole sale (#105), over real HTTP: a home sold today drops to zero on
- * its kind's chart and its own line, the days before stay, a sale before the range's start reads
- * zero from the start, and undoing the sale puts the line back.
+ * Value over time after a whole sale (#105), over real HTTP: a home sold today drops to zero on its
+ * kind's chart and its own line, the days before stay, a sale before the range's start reads zero
+ * from the start, and undoing the sale puts the line back.
  */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 class AssetSaleValueHistoryIT extends ApiTestBase {
@@ -47,10 +47,7 @@ class AssetSaleValueHistoryIT extends ApiTestBase {
         assertThat(valueOn(total, TODAY.minusDays(1))).isEqualByComparingTo("500000");
 
         JsonNode own =
-                json(
-                        household
-                                .owner()
-                                .get("/api/assets/" + home + "/value-history?range=3m"));
+                json(household.owner().get("/api/assets/" + home + "/value-history?range=3m"));
         assertThat(value(last(own.path("points")))).isEqualByComparingTo("0");
     }
 
