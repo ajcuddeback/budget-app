@@ -262,9 +262,11 @@ class _AddMoreSheetState extends ConsumerState<AddMoreSheet> {
   bool _busy = false;
 
   /// The account chosen, or, until the person chooses (even **No account**), the one open account
-  /// in the asset's currency when there is exactly one (#105).
-  String? _from(List<Account> open) =>
-      _fromTouched ? _fromChosen : (open.length == 1 ? open.single.id : null);
+  /// in the asset's currency when there is exactly one **and a price is typed** (#105). The price
+  /// is optional and an account needs one, so a blank price is No account and is never refused.
+  String? _from(List<Account> open) => _fromTouched
+      ? _fromChosen
+      : (open.length == 1 && _paid.text.trim().isNotEmpty ? open.single.id : null);
 
   @override
   void dispose() {
@@ -362,6 +364,7 @@ class _AddMoreSheetState extends ConsumerState<AddMoreSheet> {
             labelText: l.assets_buy_paid,
             prefixText: '${asset.currency} ',
           ),
+          onChanged: (_) => setState(() {}),
           validator: (value) {
             final problem = amountProblem(context, value, required: false);
             if (problem != null) return problem;

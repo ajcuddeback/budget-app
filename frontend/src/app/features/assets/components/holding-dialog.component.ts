@@ -168,15 +168,23 @@ export class HoldingDialogComponent {
       );
     });
     // Exactly one open account in the asset's currency is the obvious one: preselected (#105, as
-    // the check-in's surplus is, #88). "No account" stays in the list, and a choice the person has
-    // made is never overwritten. The accounts may arrive after the dialog opens.
+    // the check-in's surplus is, #88). A sale always names an amount, so Into is chosen at once.
+    // Add more's price is optional, so From follows it while the person has not touched From: a
+    // price selects the account, a blank price is No account (so a blank price is never refused).
+    // A choice the person made (including No account) is never overwritten, and the accounts may
+    // arrive after the dialog opens.
     effect(() => {
       const mode = this.mode();
       const only = this.choosable();
+      const amount = this.formValue().amount.trim();
       untracked(() => {
         const control = this.form.controls.accountId;
-        if (mode !== 'paid' && only.length === 1 && control.pristine && control.value === '') {
-          control.setValue(only[0].id);
+        if (mode === 'paid' || !control.pristine) {
+          return;
+        }
+        const wanted = only.length === 1 && (mode === 'sell' || amount !== '') ? only[0].id : '';
+        if (control.value !== wanted) {
+          control.setValue(wanted);
         }
       });
     });

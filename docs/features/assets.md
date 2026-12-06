@@ -1054,16 +1054,18 @@ changed (the one server check, below, found nothing to fix).
   link and its accessible name (*Buy and sell, {name}*; `assets.history2.link`, `assets.history2.title`
   in `en.json`, `assets.phone.holdingFor` in `mobile.en.json`). The older *Bought and sold* page on a
   server a release behind keeps its own strings.
-- **Preselected account.** Sell's **Into** and Add more's **From** start on the account when exactly one
-  *open* account is in the asset's currency, as the check-in's surplus does (#88). With none or several,
-  nothing is chosen. **No account** stays in the list, and a choice the person made (including *No
-  account*) is never overwritten when the account list arrives late. The money note follows the
-  selection, so a preselected account says *The amount is added to / taken out of this account's
-  balance*. **A consequence, kept on purpose:** Add more with an account chosen needs a price (an account
-  needs an amount above zero), so a person who adds with no price chooses **No account** first. The web
-  does this in `HoldingDialogComponent`; the phone in `SellSheet` and `AddMoreSheet` (`_into` / `_from`,
-  chosen-or-the-only-one). Adding an asset (the *What you paid* / *From* boxes of the Add an asset
-  window) is unchanged: nothing is preselected there.
+- **Preselected account.** Sell's **Into** starts on the account when exactly one *open* account is in the
+  asset's currency, as the check-in's surplus does (#88); its amount is required, so there is no conflict.
+  **Add more's From follows the price** while the person has not touched From: with a price typed and
+  exactly one matching account it selects that account, with the price blank (or cleared again) it is
+  **No account**, so leaving the optional price blank is never refused. Once the person picks From
+  themselves (including *No account*) it never changes. With none or several matching accounts nothing is
+  chosen. **No account** stays in the list, and the accounts arriving late do not overwrite a choice. The
+  money note follows the selection (*No money will move* / *taken out of this account's balance*), so it
+  reads correctly in both states. Web: `HoldingDialogComponent`; phone: `SellSheet` and `AddMoreSheet`
+  (`_into` / `_from`, chosen-or-derived). Adding an asset (the Add an asset window's *What you paid* /
+  *From*) is unchanged: nothing is preselected there. (First built in #105 with From chosen at once;
+  changed the same day because that refused a blank optional price.)
 - **One bracket.** The web labels are `assets.sell.amountIn` (*What you got ({currency})*),
   `assets.buy.paidIn` (*What you paid, optional ({currency})*) and `assets.history2.paidIn`
   (*What you paid ({currency})*): the currency is inside the label's one bracket. The phone shows the

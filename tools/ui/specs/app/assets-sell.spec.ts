@@ -427,19 +427,33 @@ test.describe('one open account in the currency is preselected (#105)', () => {
         ui.noErrors();
     });
 
-    test('Add more preselects From, and then needs a price', async ({ page, ui }) => {
+    test('Add more: From follows the price until the person chooses', async ({ page, ui }) => {
         await page.goto('/assets/ast-0003/entries');
         await page.getByRole('button', { name: 'Add more' }).click();
         const dialog = page.getByRole('dialog', { name: 'Add more Silver bars' });
 
+        // A blank price is No account, so nothing is refused for leaving it blank.
+        await expect(dialog.getByLabel('From')).toHaveValue('');
+        await expect(dialog.getByTestId('money-note')).toHaveText(
+            'No money will move. This records the purchase only.',
+        );
+        await dialog.getByLabel('How much to add').fill('2');
+        await dialog.getByLabel('What you paid, optional (USD)').fill('60');
         await expect(dialog.getByLabel('From')).toHaveValue('acc-0001');
         await expect(dialog.getByTestId('money-note')).toHaveText(
             "The amount is taken out of this account's balance.",
         );
-        await expect(dialog.getByLabel('What you paid, optional (USD)')).toBeVisible();
         await ui.shot('add-more-dialog-preselected');
-        expect(await ui.a11y('add more dialog, account preselected')).toBe(0);
+        expect(await ui.a11y('add more dialog, account follows the price')).toBe(0);
         await ui.noOverflow();
+
+        await dialog.getByLabel('What you paid, optional (USD)').fill('');
+        await expect(dialog.getByLabel('From')).toHaveValue('');
+        // A From the person picked stays.
+        await dialog.getByLabel('From').selectOption({ label: 'Everyday Checking' });
+        await dialog.getByLabel('What you paid, optional (USD)').fill('60');
+        await dialog.getByLabel('What you paid, optional (USD)').fill('');
+        await expect(dialog.getByLabel('From')).toHaveValue('acc-0001');
         ui.noErrors();
     });
 

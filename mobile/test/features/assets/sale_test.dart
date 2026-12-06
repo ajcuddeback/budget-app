@@ -824,18 +824,29 @@ void main() {
         expect(text('No money will move. This records the sale only.'), findsOneWidget);
       });
 
-      testWidgets('Add more chooses From, and the price is then needed', (tester) async {
+      testWidgets('Add more: a blank price is No account, and submits without one', (tester) async {
         fake = SaleFake(oneUsdAccount: true);
         final p = await openHolding(tester, sale: fake);
         await p.press('Add more');
 
-        expect(text("The amount is taken out of this account's balance."), findsOneWidget);
+        expect(text('No money will move. This records the purchase only.'), findsOneWidget);
         await fill(tester, {0: '2'});
         await p.press('Add');
-        expect(text('An account needs an amount above zero.'), findsOneWidget);
-        expect(fake.bodies, isEmpty);
+        expect(fake.bodies, [
+          {'kind': 'BOUGHT', 'date': '2026-08-20', 'quantity': '2'},
+        ]);
+      });
+
+      testWidgets('Add more: typing a price selects the account, clearing it returns to none', (
+        tester,
+      ) async {
+        fake = SaleFake(oneUsdAccount: true);
+        final p = await openHolding(tester, sale: fake);
+        await p.press('Add more');
 
         await fill(tester, {1: '60'});
+        expect(text("The amount is taken out of this account's balance."), findsOneWidget);
+        await fill(tester, {0: '2'});
         await p.press('Add');
         expect(fake.bodies, [
           {
@@ -848,19 +859,35 @@ void main() {
         ]);
       });
 
-      testWidgets('Add more with No account chosen sends neither amount nor account', (
-        tester,
-      ) async {
+      testWidgets('Add more: clearing the price returns From to No account', (tester) async {
         fake = SaleFake(oneUsdAccount: true);
         final p = await openHolding(tester, sale: fake);
         await p.press('Add more');
 
+        await fill(tester, {1: '60'});
+        await fill(tester, {1: ''});
+        expect(text('No money will move. This records the purchase only.'), findsOneWidget);
+        expect(text("The amount is taken out of this account's balance."), findsNothing);
+        expect(p.writes, isEmpty);
+      });
+
+      testWidgets('Add more: a From the person picked is never overwritten', (tester) async {
+        fake = SaleFake(oneUsdAccount: true);
+        final p = await openHolding(tester, sale: fake);
+        await p.press('Add more');
+
+        await choose(tester, 'From', 'Everyday Checking');
+        await fill(tester, {1: '60'});
+        await fill(tester, {1: ''});
+        expect(text("The amount is taken out of this account's balance."), findsOneWidget);
+
         await choose(tester, 'From', 'No account');
+        await fill(tester, {1: '60'});
         expect(text('No money will move. This records the purchase only.'), findsOneWidget);
         await fill(tester, {0: '2'});
         await p.press('Add');
         expect(fake.bodies, [
-          {'kind': 'BOUGHT', 'date': '2026-08-20', 'quantity': '2'},
+          {'kind': 'BOUGHT', 'date': '2026-08-20', 'quantity': '2', 'amount': '60'},
         ]);
       });
     });

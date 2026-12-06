@@ -13,7 +13,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ### What's new
 
-- **Buy and sell.** The metal button and page that said Holding now say Buy and sell. Sell and Add more choose your account for you when only one fits. (#105)
+- **Buy and sell.** The metal button and page that said Holding now say Buy and sell. Sell chooses your account when only one fits, and so does Add more once you enter a price. (#105)
 
 ### Fixed
 

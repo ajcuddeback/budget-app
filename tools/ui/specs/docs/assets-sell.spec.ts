@@ -216,10 +216,13 @@ test('@doc one open account is chosen for you', async ({ page, doc }) => {
 
   await page.getByRole('button', { name: 'Add more' }).click();
   const add = page.getByRole('dialog', { name: 'Add more Silver bars' });
+  await expect(add.getByLabel('From')).toHaveValue('');
+  await add.getByLabel('How much to add').fill('2');
+  await add.getByLabel(/What you paid/).fill('60');
   await expect(add.getByLabel('From')).toHaveValue('acc-0001');
   await doc.capture(
     'add-more-preselected',
-    "The Add more Silver bars window with From already set to Everyday Checking, and the note that the amount is taken out of that account's balance.",
+    "The Add more Silver bars window with 2 to add and 60 paid, and From set to Everyday Checking for you, with the note that the amount is taken out of that account's balance.",
     { focus: add },
   );
 });

@@ -142,12 +142,14 @@ Use this when you buy more of a metal you already hold.
 
 4. Enter what you paid in **What you paid (optional)**.
 
-   You can leave it empty if you're not sure. If you leave it empty, choose **No account** in
-   **From**, because Budget Owl needs an amount to take out of an account.
+   You can leave it empty if you're not sure. Then **From** stays on **No account** and the
+   purchase is recorded alone.
 
 5. Choose the account the money came out of in **From**.
 
-   If you have only one open account in the asset's currency, it is already chosen for you.
+   If you have only one open account in the asset's currency, it is chosen for you as soon as you
+   enter what you paid. Clear the price and it goes back to **No account**. Once you choose an
+   account yourself, Budget Owl leaves it as you set it.
 
    As with a sale, the note under the box says what will happen: _"The amount is taken out of this
    account's balance."_ or, with **No account**, _"No money will move. This records the purchase
@@ -155,7 +157,7 @@ Use this when you buy more of a metal you already hold.
 
    ![The Add more Silver bars window: 2 to add, 60 paid, From Everyday Checking, and the note that the amount is taken out of that account's balance.](../images/sell-an-asset-or-part-of-a-holding--add-more.png)
 
-   ![The Add more Silver bars window with From already set to Everyday Checking, and the note that the amount is taken out of that account's balance.](../images/sell-an-asset-or-part-of-a-holding--add-more-preselected.png)
+   ![The Add more Silver bars window with 2 to add and 60 paid, and From set to Everyday Checking for you, with the note that the amount is taken out of that account's balance.](../images/sell-an-asset-or-part-of-a-holding--add-more-preselected.png)
 
 6. Select **Add**.
 
