@@ -11,14 +11,22 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+## [0.6.2] - 2026-12-06
+
 ### What's new
 
-- **Buy and sell.** The metal button and page that said Holding now say Buy and sell. Sell chooses your account when only one fits, and so does Add more once you enter a price. (#105)
+- **Buy and sell.** The metal button and page that said Holding now say Buy and sell. Sell and Add more pick your account when only one fits. (#105)
 
 ### Fixed
 
-- A sale that is too big now shows one message, not two. The Sold list has one button per item: tap the name to see its history. (#105)
-- Saving a payment twice on a bad connection no longer records it twice, on the web and on the phone (against a server that has it). (#55)
+- A sale that is too big now shows one message, not two. In the Sold list, tap an item's name to see its history. (#105)
+- Saving a payment twice on a bad connection no longer records it twice, on the web and on the phone. (#55)
+
+### Upgrading
+
+- Upgrade the server before the phone app.
+- One additive change to your data. After it, nothing you see changes.
+- The phone sends its retry protection only to a 0.6.2 server.
 
 ## [0.6.1] - 2026-12-05
 
