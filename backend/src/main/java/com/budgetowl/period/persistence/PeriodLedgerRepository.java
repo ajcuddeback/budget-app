@@ -148,6 +148,33 @@ public interface PeriodLedgerRepository extends Repository<Transaction, UUID> {
             @Param("coveredCategoryIds") Collection<UUID> coveredCategoryIds,
             Pageable pageable);
 
+    /**
+     * Which of {@code ids} are among the rows {@link #spendingGroups} sums: the same filters, from
+     * the same predicates, so a caller adjusting a total for one row cannot disagree with the query
+     * that built it about whether the row was in it.
+     */
+    @Query(
+            """
+            select t.id
+            from Transaction t
+            join Account a on a.id = t.accountId
+            where t.householdId = :householdId
+              and a.householdId = :householdId
+              and a.currency = :currency
+              and t.transferGroupId is null
+              and t.id in :ids
+              and not
+            """
+                    + OWNED
+                    + """
+              and not
+            """
+                    + CARD_CHARGE_IN_PLAN)
+    List<UUID> countedAmong(
+            @Param("householdId") UUID householdId,
+            @Param("currency") String currency,
+            @Param("ids") Collection<UUID> ids);
+
     @Query(
             """
             select new com.budgetowl.period.persistence.CategoryRow(

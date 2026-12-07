@@ -136,6 +136,50 @@ class CheckInIT extends CheckInTestBase {
         assertThat(amount(figures(week).get("rolledOver"))).isEqualTo("543.0000");
     }
 
+    /**
+     * Interest on a card in the plan is not in the unplanned-spending groups, so answering it can
+     * neither add nor remove anything from the week. Judged by the narrower attach predicate it
+     * looked counted, and filing it under a covered category subtracted what was never added.
+     */
+    @Test
+    void answering_an_in_plan_card_interest_row_leaves_the_weeks_spending_unchanged() {
+        Canvas canvas = canvasWeek();
+        ApiClient owner = canvas.household().owner();
+        ApiResponse card =
+                owner.post(
+                        "/api/accounts",
+                        "{\"name\":\"Planned Card\",\"type\":\"CREDIT_CARD\",\"currency\":\"GBP\","
+                                + "\"openingBalance\":\"-1000.00\"}");
+        UUID cardId = UUID.fromString(ok(card, 201).stringField("id"));
+        ok(
+                owner.post(
+                        "/api/accounts/" + cardId + "/debt",
+                        "{\"minimumPayment\":\"35.00\",\"apr\":\"22.900\"}"),
+                201);
+        UUID interest =
+                UUID.fromString(
+                        ok(
+                                        owner.post(
+                                                "/api/accounts/" + cardId + "/card-charges",
+                                                "{\"kind\":\"INTEREST\",\"amount\":\"12.00\","
+                                                        + "\"date\":\"2026-08-18\"}"),
+                                        201)
+                                .stringField("id"));
+        // Uncategorised, so the check-in offers it in the Categorize step.
+        jdbc.update("UPDATE transactions SET category_id = NULL WHERE id = ?", interest);
+        ok(owner.put(W34, null), 201);
+        String before = amount(figures(json(ok(owner.get(W34), 200))).get("weekSpending"));
+
+        JsonNode week =
+                answer(
+                        owner,
+                        "cat." + interest,
+                        "{\"choice\":\"CATEGORY\",\"categoryId\":\"%s\"}"
+                                .formatted(seededCategoryId("Groceries")));
+
+        assertThat(amount(figures(week).get("weekSpending"))).isEqualTo(before);
+    }
+
     @Test
     void completing_the_canvas_week_writes_every_record_it_showed() {
         Canvas canvas = canvasWeek();

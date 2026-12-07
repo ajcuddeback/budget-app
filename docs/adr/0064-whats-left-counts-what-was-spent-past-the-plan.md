@@ -62,7 +62,9 @@ left      = income − committed
 6. **The weekly figure counts it once.** `left(M)` already lost the month's unplanned spending and
    the check-in's `unbudgeted` is the same spending through the week, so
    `free(M) = left(M) + notInPlan(M) − unbudgeted(1st..Sunday, answers applied) − CHECK_IN debt
-   payments`. The check-in still depends on no envelope service: it reads `left` and `notInPlan`
+   payments`. Whether an answered row was in the total at all is the same query's judgement
+   (`PeriodLedgerRepository.countedAmong`), not the narrower attach-offering predicate. The
+   check-in still depends on no envelope service: it reads `left` and `notInPlan`
    from `PeriodSummaryService` and the rule from `UnplannedSpendingService`.
 7. **The planner** compares both terms. Its envelope rows carry `spent` and `categoryId`; an added
    envelope starts at spent 0 and budgets no category, and a removed one keeps its spending in
@@ -99,8 +101,6 @@ summary reads the ledger now: three batched queries more, bounded by the month.
 - An unfiled row in a category an envelope or bill budgets is not caught: it is `COVERED_BY_PLAN`,
   so it counts nothing even when it is extra spending, because the plan does not know it is not the
   entry.
-- A check-in answer that re-files interest on an in-plan card can adjust the weekly total by a row
-  the ledger query had already left out. It needs a check-in that files that exact row.
 - The planner's `breakdown` items are chosen under the real plan's categories. Its figures are
   re-judged under the scenario's.
 

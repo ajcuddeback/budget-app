@@ -111,6 +111,23 @@ public class UnplannedSpendingService {
                 household.id(), household.baseCurrency().getCurrencyCode(), from, to);
     }
 
+    /**
+     * Which of the rows are in the unplanned-spending groups at all, by the one definition's own
+     * predicates. A row outside them contributes nothing to adjust.
+     */
+    @Transactional(readOnly = true)
+    public Set<UUID> counted(UUID actorId, Collection<UUID> transactionIds) {
+        if (transactionIds.isEmpty()) {
+            return Set.of();
+        }
+        Household household = memberships.requireMembership(actorId).household();
+        return Set.copyOf(
+                ledger.countedAmong(
+                        household.id(),
+                        household.baseCurrency().getCurrencyCode(),
+                        transactionIds));
+    }
+
     /** What a month's bills and envelopes budget, by category. */
     @Transactional(readOnly = true)
     public Set<UUID> budgetedIn(UUID actorId, YearMonth month) {

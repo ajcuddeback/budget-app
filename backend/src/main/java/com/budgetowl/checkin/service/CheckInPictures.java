@@ -1003,6 +1003,11 @@ public class CheckInPictures {
                     attachedAfter.add(item.row().id());
                 }
             }
+            // Whether a row is in the total at all is the unplanned-spending query's own judgement,
+            // not the narrower attach-offering predicate: receipts, asset sales and in-plan card
+            // interest are out of the groups too, and adjusting for them would subtract nothing
+            // that was ever added.
+            Set<UUID> counted = sources.unplannedCounted(actorId, rows.keySet());
             Money adjusted = total;
             for (LedgerRow row : rows.values()) {
                 UUID category = categoryAfter.getOrDefault(row.id(), row.categoryId());
@@ -1017,7 +1022,7 @@ public class CheckInPictures {
                                 row.categoryId(),
                                 category,
                                 attached,
-                                !row.attached() && !row.transfer());
+                                counted.contains(row.id()));
             }
             return adjusted;
         }

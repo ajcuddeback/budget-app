@@ -158,6 +158,12 @@ public class CheckInSources {
         return unplanned.ruleFor(actorId, months);
     }
 
+    /** Which of these rows the rule's groups include, by the same predicates as the groups. */
+    @Transactional(readOnly = true)
+    public java.util.Set<UUID> unplannedCounted(UUID actorId, Collection<UUID> transactionIds) {
+        return unplanned.counted(actorId, transactionIds);
+    }
+
     /** The rows that rule judges, in {@code [from, to]}. */
     @Transactional(readOnly = true)
     public List<SpendingGroup> unplannedGroups(UUID actorId, LocalDate from, LocalDate to) {
