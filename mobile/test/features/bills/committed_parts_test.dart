@@ -1,6 +1,7 @@
 import 'package:budget_owl/features/bills/domain/bill.dart';
 import 'package:budget_owl/features/bills/presentation/committed_parts.dart';
 import 'package:budget_owl/l10n/gen/app_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -202,5 +203,223 @@ void main() {
     });
     expect(older.committed, isNull);
     expect(older.breakdown, isNull);
+  });
+
+  group('spent past the plan (ADR-0064, #108)', () {
+    Map<String, Object?> json({Map<String, Object?>? over, Map<String, Object?>? outside}) => {
+      'period': '2026-08',
+      'income': '3640.0000',
+      'bills': '0.0000',
+      'billsOutstanding': '0.0000',
+      'billsOverdue': '0.0000',
+      'envelopesAllocated': '0.0000',
+      'owed': '0.0000',
+      'debtCount': 0,
+      'debtMinimums': '0.0000',
+      'debtMinimumsNotInBills': '0.0000',
+      'goalsSetAside': '0.0000',
+      'goalsCounted': 0,
+      'debtPlanExtraExceedsLeft': false,
+      'left': '1000.0000',
+      'currency': 'USD',
+      'committed': '2640.0000',
+      'breakdown': {
+        'bills': {'amount': '0.0000', 'items': none, 'notCounted': none},
+        'envelopes': {'amount': '0.0000', 'items': none, 'notCounted': none},
+        'debtPayments': {'amount': '0.0000', 'items': none, 'notCounted': none},
+        'goals': {'amount': '0.0000', 'items': none, 'notCounted': none},
+        'overPlan': ?over,
+        'notInPlan': ?outside,
+      },
+    };
+
+    final over = {
+      'amount': '75.0000',
+      'items': [
+        {
+          'id': 'ser-1',
+          'name': 'Groceries',
+          'allocated': '300.0000',
+          'spent': '350.0000',
+          'amount': '50.0000',
+          'archived': false,
+        },
+        {
+          'id': 'ser-2',
+          'name': 'Old hobby',
+          'allocated': '0.0000',
+          'spent': '25.0000',
+          'amount': '25.0000',
+          'archived': true,
+        },
+      ],
+    };
+    final outside = {
+      'amount': '120.0000',
+      'items': [
+        {
+          'transactionId': 'txn-1',
+          'date': '2026-08-15',
+          'payeeName': 'Metro Power',
+          'accountName': 'Everyday Checking',
+          'amount': '128.3000',
+        },
+        {
+          'transactionId': 'txn-2',
+          'date': '2026-08-12',
+          'payeeName': null,
+          'accountName': 'Everyday Checking',
+          'amount': '10.0000',
+        },
+      ],
+      'itemCount': 5,
+      'truncated': true,
+      'refunds': '8.3000',
+      'goalWithdrawals': '10.0000',
+      'notCounted': [
+        {'id': 'cat-1', 'name': 'Dining', 'reason': 'COVERED_BY_PLAN'},
+        {'id': 'cat-2', 'name': 'Misc', 'reason': 'A_REASON_FROM_THE_FUTURE'},
+      ],
+    };
+
+    Future<void> pumpJson(WidgetTester tester, Map<String, Object?> body, {bool dark = false}) =>
+        tester.pumpWidget(
+          ProviderScope(
+            child: MaterialApp(
+              theme: dark ? ThemeData.dark() : null,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: Scaffold(
+                body: SingleChildScrollView(
+                  child: CommittedParts(summary: PeriodSummary.fromJson(body)),
+                ),
+              ),
+            ),
+          ),
+        );
+
+    testWidgets('lists envelopes spent past, an archived one marked', (tester) async {
+      await pumpJson(tester, json(over: over));
+      expect(find.text('Spent past envelopes'), findsOneWidget);
+      expect(find.text(r'$75.00'), findsOneWidget);
+      expect(find.text('Groceries'), findsNothing);
+
+      await tester.tap(find.text('Spent past envelopes'));
+      await tester.pump();
+
+      expect(find.text('Groceries'), findsOneWidget);
+      expect(find.text(r'spent $350.00 of $300.00'), findsOneWidget);
+      expect(find.text(r'$50.00'), findsOneWidget);
+      expect(find.text('Old hobby (archived)'), findsOneWidget);
+    });
+
+    testWidgets('lists unplanned transactions, "and N more", netting lines and reasons', (
+      tester,
+    ) async {
+      await pumpJson(tester, json(outside: outside));
+      expect(find.text('Spent outside your plan'), findsOneWidget);
+
+      await tester.tap(find.text('Spent outside your plan'));
+      await tester.pump();
+
+      expect(find.text('Metro Power'), findsOneWidget);
+      expect(find.text('No payee'), findsOneWidget);
+      expect(find.text('Aug 15, 2026 · Everyday Checking'), findsOneWidget);
+      expect(find.text('and 3 more'), findsOneWidget);
+      expect(find.text('Less refunds'), findsOneWidget);
+      expect(find.text(r'$8.30'), findsOneWidget);
+      expect(find.text('Less money taken from goals'), findsOneWidget);
+      expect(find.text('Already covered by an envelope or bill'), findsOneWidget);
+      // A reason this phone does not know is the name alone, never a crash.
+      expect(find.text('Misc'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('shows nothing for a term at zero or absent (an older server)', (tester) async {
+      const zeroOver = {'amount': '0.0000', 'items': <Object?>[]};
+      const zeroOutside = {
+        'amount': '0.0000',
+        'items': <Object?>[],
+        'itemCount': 0,
+        'truncated': false,
+        'refunds': '0.0000',
+        'goalWithdrawals': '0.0000',
+        'notCounted': <Object?>[],
+      };
+      await pumpJson(tester, json(over: zeroOver, outside: zeroOutside));
+      expect(find.text('Spent past envelopes'), findsNothing);
+      expect(find.text('Spent outside your plan'), findsNothing);
+
+      await pumpJson(tester, json());
+      expect(find.text('Spent past envelopes'), findsNothing);
+      expect(find.text('Spent outside your plan'), findsNothing);
+      expect(find.text('Goals'), findsOneWidget);
+    });
+
+    testWidgets('renders in dark mode with large text', (tester) async {
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await pumpJson(tester, json(over: over, outside: outside), dark: true);
+      await tester.tap(find.text('Spent outside your plan'));
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+    });
+
+    test('parses the new fields, tolerantly', () {
+      final s = PeriodSummary.fromJson({
+        ...json(over: over, outside: outside),
+        'overPlan': '75.0000',
+        'notInPlan': '120.0000',
+      });
+      expect(s.overPlan, '75.0000');
+      expect(s.notInPlan, '120.0000');
+      expect(s.breakdown!.overPlan!.items.last.archived, isTrue);
+      final n = s.breakdown!.notInPlan!;
+      expect(n.items.first.transactionId, 'txn-1');
+      expect(n.items.last.payeeName, isNull);
+      expect(n.truncated, isTrue);
+      expect(n.notCounted.map((i) => i.reason), contains('A_REASON_FROM_THE_FUTURE'));
+
+      final older = PeriodSummary.fromJson(json());
+      expect(older.overPlan, isNull);
+      expect(older.notInPlan, isNull);
+      expect(older.breakdown!.overPlan, isNull);
+      expect(older.breakdown!.notInPlan, isNull);
+    });
+
+    group("which note a negative What's left gets", () {
+      PeriodSummary with_({
+        String income = '3000.0000',
+        String committed = '3500.0000',
+        String? over,
+        String? outside,
+      }) => PeriodSummary.fromJson({
+        ...json(),
+        'income': income,
+        'committed': committed,
+        'left': '-500.0000',
+        'overPlan': ?over,
+        'notInPlan': ?outside,
+      });
+
+      test('spent past the plan when income covers the rest', () {
+        // Committed 3500 less 600 spent past is 2900, which 3000 income covers.
+        expect(with_(over: '100.0000', outside: '500.0000').leftIsSpentPastPlan, isTrue);
+      });
+
+      test('the plan itself does not fit when income would not cover it without them', () {
+        expect(with_(over: '100.0000', outside: '200.0000').leftIsSpentPastPlan, isFalse);
+      });
+
+      test('neither term above zero keeps the old note', () {
+        expect(with_(over: '0.0000', outside: '0.0000').leftIsSpentPastPlan, isFalse);
+      });
+
+      test('an older server (fields absent) keeps the old note', () {
+        expect(with_().leftIsSpentPastPlan, isFalse);
+        expect(with_(over: '100.0000').leftIsSpentPastPlan, isFalse);
+      });
+    });
   });
 }

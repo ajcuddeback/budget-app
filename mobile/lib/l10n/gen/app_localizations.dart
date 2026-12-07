@@ -2546,6 +2546,60 @@ abstract class AppLocalizations {
   /// **'Not counted this month:'**
   String get bills_committed_notCounted;
 
+  /// Web en.json "bills.committed.notInPlan".
+  ///
+  /// In en, this message translates to:
+  /// **'Spent outside your plan'**
+  String get bills_committed_notInPlan;
+
+  /// Web en.json "bills.committed.notInPlan.goalWithdrawals".
+  ///
+  /// In en, this message translates to:
+  /// **'Less money taken from goals'**
+  String get bills_committed_notInPlan_goalWithdrawals;
+
+  /// Web en.json "bills.committed.notInPlan.more".
+  ///
+  /// In en, this message translates to:
+  /// **'and {count} more'**
+  String bills_committed_notInPlan_more(String count);
+
+  /// Web en.json "bills.committed.notInPlan.noPayee".
+  ///
+  /// In en, this message translates to:
+  /// **'No payee'**
+  String get bills_committed_notInPlan_noPayee;
+
+  /// Web en.json "bills.committed.notInPlan.notCounted".
+  ///
+  /// In en, this message translates to:
+  /// **'Not counted, already planned for:'**
+  String get bills_committed_notInPlan_notCounted;
+
+  /// Web en.json "bills.committed.notInPlan.refunds".
+  ///
+  /// In en, this message translates to:
+  /// **'Less refunds'**
+  String get bills_committed_notInPlan_refunds;
+
+  /// Web en.json "bills.committed.overPlan".
+  ///
+  /// In en, this message translates to:
+  /// **'Spent past envelopes'**
+  String get bills_committed_overPlan;
+
+  /// Web en.json "bills.committed.overPlan.archived".
+  ///
+  /// In en, this message translates to:
+  /// **'archived'**
+  String get bills_committed_overPlan_archived;
+
+  /// Web en.json "bills.committed.overPlan.item".
+  ///
+  /// In en, this message translates to:
+  /// **'spent {spent} of {allocated}'**
+  String bills_committed_overPlan_item(String spent, String allocated);
+
   /// Web en.json "bills.committed.paidBy".
   ///
   /// In en, this message translates to:
@@ -2587,6 +2641,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'archived'**
   String get bills_committed_reason_ARCHIVED;
+
+  /// Web en.json "bills.committed.reason.COVERED_BY_PLAN".
+  ///
+  /// In en, this message translates to:
+  /// **'Already covered by an envelope or bill'**
+  String get bills_committed_reason_COVERED_BY_PLAN;
 
   /// Web en.json "bills.committed.reason.NOTHING_THIS_MONTH".
   ///
@@ -3386,6 +3446,12 @@ abstract class AppLocalizations {
   /// **'Overdue'**
   String get bills_overdueLabel;
 
+  /// Web en.json "bills.overspentNote".
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve spent past your plan this month.'**
+  String get bills_overspentNote;
+
   /// Web en.json "bills.owed.asOfToday".
   ///
   /// In en, this message translates to:
@@ -3571,6 +3637,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose a month'**
   String get bills_periodLabel;
+
+  /// Mobile only (l10n/mobile.en.json "bills.phone.notInPlanOpen").
+  ///
+  /// In en, this message translates to:
+  /// **'Open this transaction in the ledger'**
+  String get bills_phone_notInPlanOpen;
+
+  /// Mobile only (l10n/mobile.en.json "bills.phone.notInPlanWhere").
+  ///
+  /// In en, this message translates to:
+  /// **'{date} · {account}'**
+  String bills_phone_notInPlanWhere(String date, String account);
 
   /// Web en.json "bills.previousMonth".
   ///
@@ -14820,6 +14898,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'What\'s left'**
   String get planner_figures_left;
+
+  /// Web en.json "planner.figures.notInPlan".
+  ///
+  /// In en, this message translates to:
+  /// **'Spent outside your plan'**
+  String get planner_figures_notInPlan;
+
+  /// Web en.json "planner.figures.overPlan".
+  ///
+  /// In en, this message translates to:
+  /// **'Spent past envelopes'**
+  String get planner_figures_overPlan;
 
   /// Web en.json "planner.figures.real".
   ///

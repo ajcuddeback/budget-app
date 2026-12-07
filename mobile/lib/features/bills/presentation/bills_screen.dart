@@ -606,7 +606,7 @@ class _LeftCard extends StatelessWidget {
         // A sentence, not a fraction: "$266.00 / $1,959.10" reads as a ratio.
         Sentence(l.bills_stillToPayOf(money(s.billsOutstanding), money(s.bills))),
         CardNote(l.bills_billsCountEitherWay),
-        if (short) CardNote(l.bills_shortNote),
+        if (short) CardNote(s.leftIsSpentPastPlan ? l.bills_overspentNote : l.bills_shortNote),
       ],
     );
   }

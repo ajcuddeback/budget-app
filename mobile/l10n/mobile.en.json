@@ -149,5 +149,7 @@
   "assets.phone.setPriceFor": "Set what you paid, {quantity} owned before {date}",
   "assets.phone.noMatching": "No open account is in {currency}, so no money can move.",
   "assets.phone.needsAmount": "An account needs an amount above zero.",
-  "assets.phone.wholeNote": "The whole asset is sold. It moves to Sold and keeps its history."
+  "assets.phone.wholeNote": "The whole asset is sold. It moves to Sold and keeps its history.",
+  "bills.phone.notInPlanWhere": "{date} · {account}",
+  "bills.phone.notInPlanOpen": "Open this transaction in the ledger"
 }

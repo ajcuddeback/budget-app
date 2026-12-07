@@ -1455,6 +1455,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_committed_notCounted => 'Not counted this month:';
 
   @override
+  String get bills_committed_notInPlan => 'Spent outside your plan';
+
+  @override
+  String get bills_committed_notInPlan_goalWithdrawals => 'Less money taken from goals';
+
+  @override
+  String bills_committed_notInPlan_more(String count) {
+    return 'and $count more';
+  }
+
+  @override
+  String get bills_committed_notInPlan_noPayee => 'No payee';
+
+  @override
+  String get bills_committed_notInPlan_notCounted => 'Not counted, already planned for:';
+
+  @override
+  String get bills_committed_notInPlan_refunds => 'Less refunds';
+
+  @override
+  String get bills_committed_overPlan => 'Spent past envelopes';
+
+  @override
+  String get bills_committed_overPlan_archived => 'archived';
+
+  @override
+  String bills_committed_overPlan_item(String spent, String allocated) {
+    return 'spent $spent of $allocated';
+  }
+
+  @override
   String bills_committed_paidBy(String debt, String bill) {
     return '$debt · paid by $bill';
   }
@@ -1480,6 +1511,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bills_committed_reason_ARCHIVED => 'archived';
+
+  @override
+  String get bills_committed_reason_COVERED_BY_PLAN => 'Already covered by an envelope or bill';
 
   @override
   String get bills_committed_reason_NOTHING_THIS_MONTH => 'nothing planned for this month';
@@ -1935,6 +1969,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_overdueLabel => 'Overdue';
 
   @override
+  String get bills_overspentNote => 'You\'ve spent past your plan this month.';
+
+  @override
   String get bills_owed_asOfToday => 'Totals are as of today, not the month shown.';
 
   @override
@@ -2051,6 +2088,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bills_periodLabel => 'Choose a month';
+
+  @override
+  String get bills_phone_notInPlanOpen => 'Open this transaction in the ledger';
+
+  @override
+  String bills_phone_notInPlanWhere(String date, String account) {
+    return '$date · $account';
+  }
 
   @override
   String get bills_previousMonth => 'Previous month';
@@ -8983,6 +9028,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planner_figures_left => 'What\'s left';
+
+  @override
+  String get planner_figures_notInPlan => 'Spent outside your plan';
+
+  @override
+  String get planner_figures_overPlan => 'Spent past envelopes';
 
   @override
   String get planner_figures_real => 'Real';
