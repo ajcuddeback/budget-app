@@ -152,6 +152,20 @@ notInPlan(P) = max(0, unplannedNet(P) − goalWithdrawals(P))
 
 **On the web** (#108): the Committed list gains *Spent past envelopes* (each envelope as name, "spent X of Y", the amount over, archived marked) and *Spent outside your plan* (date, payee, account, amount, each linked to `/transactions?transaction=`, "and N more" when truncated, refunds and goal withdrawals as netting lines, and `COVERED_BY_PLAN` categories as "Already covered by an envelope or bill"). Each shows only when present and above zero, so an older server renders as before. The planner comparison shows both as rows when either side is not zero.
 
+**A short month says why** (#108): when What's left is below zero but income covers the plan without
+the two new terms (`income − (committed − overPlan − notInPlan) ≥ 0`), the note reads *You've spent
+past your plan this month.* instead of *Income doesn't cover your bills and set-asides this month.*
+The netting lines read *Less refunds* and *Less money taken from goals*. Both clients.
+
+**On the phone** (#108): the same two lines, same copy, from the same keys, in
+`mobile/lib/features/bills/presentation/committed_parts.dart` — the Budget tab's committed list
+gains *Spent past envelopes* and *Spent outside your plan* under the four parts, each opening its
+items. Home shows the one `income − committed` sentence as it always did, so the terms reach it
+through that figure. A transaction row opens the ledger focused on it (`ledgerFocusProvider`, the
+route *Paid from…* uses). Both lines appear only when the field is present and its amount is above
+zero, and an unknown `notCounted` reason shows the name alone (`COVERED_BY_PLAN` is worded). The
+Planner card shows both as rows beside the other parts.
+
 **The fifth term arrived with slice 11** (`goals.md`, decision 2):
 
 ```

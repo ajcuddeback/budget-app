@@ -757,8 +757,10 @@ is a web `planner.*` key; the only phone-only text is the committed-parts toggle
   **Difference** (three columns do not fit at large text). The difference is the server's and is said as
   *"+$355.00 more left"* with a tinted ground and an edge bar. The edge is the second accent where more is
   good (income, What's left) and the first where it is not (committed), so colour is never the only
-  signal. Committed expands to its four parts. A negative What's left uses the accent text colour. The
-  `note` is one line under the card, worded from its code; an unknown code shows nothing.
+  signal. Committed expands to its four parts, and to *Spent past envelopes* and *Spent outside your
+  plan* when the server sends `overPlan` and `notInPlan` (ADR-0064, #108) — absent from an older
+  server, where the card shows the four it always did. A negative What's left uses the accent text
+  colour. The `note` is one line under the card, worded from its code; an unknown code shows nothing.
 - **Lines.** Bills, income, the month's envelopes and the debt plan's extra, each with *Real* and
   *Scenario* and the word *Added*, *Changed*, *Removed* or *Needs a look*. **Edit**, **Remove** (income
   asks for its last pay date), **Undo** and **Put back**. At 100 changes add, edit and remove are off and
