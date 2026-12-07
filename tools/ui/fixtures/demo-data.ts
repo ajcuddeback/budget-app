@@ -1930,6 +1930,61 @@ export const DEMO_PERIOD_SUMMARY_WITH_EXTRA = {
   },
 } as const;
 
+/**
+ * The same month after overspending (ADR-0064, #108): Groceries is $60.00 past its $400.00, and
+ * $108.40 went out of the household's accounts that no envelope, bill, debt or goal owns. A refund
+ * and a goal withdrawal are taken off, and Dining out is a category already covered by a plan.
+ */
+const OVER_PLAN = 60;
+const NOT_IN_PLAN = 108.4;
+export const DEMO_PERIOD_SUMMARY_OVERSPENT = {
+  ...DEMO_PERIOD_SUMMARY,
+  overPlan: OVER_PLAN.toFixed(4),
+  notInPlan: NOT_IN_PLAN.toFixed(4),
+  left: (LEFT - OVER_PLAN - NOT_IN_PLAN).toFixed(4),
+  committed: (COMMITTED + OVER_PLAN + NOT_IN_PLAN).toFixed(4),
+  breakdown: {
+    ...DEMO_BREAKDOWN,
+    overPlan: {
+      amount: OVER_PLAN.toFixed(4),
+      items: [
+        {
+          id: 'env-0001',
+          name: 'Groceries',
+          allocated: '400.0000',
+          spent: '460.0000',
+          amount: OVER_PLAN.toFixed(4),
+          archived: false,
+        },
+      ],
+    },
+    notInPlan: {
+      amount: NOT_IN_PLAN.toFixed(4),
+      items: [
+        {
+          transactionId: 'txn-0101',
+          date: '2026-08-14',
+          payeeName: 'Hardware Hut',
+          accountName: 'Everyday Checking',
+          amount: '129.9000',
+        },
+        {
+          transactionId: 'txn-0102',
+          date: '2026-08-09',
+          payeeName: 'Corner Pharmacy',
+          accountName: 'Everyday Checking',
+          amount: '38.5000',
+        },
+      ],
+      itemCount: 4,
+      truncated: true,
+      refunds: '35.0000',
+      goalWithdrawals: '25.0000',
+      notCounted: [{ id: 'cat-0008', name: 'Eating Out', reason: 'COVERED_BY_PLAN' }],
+    },
+  },
+} as const;
+
 export const DEMO_BUDGET = {
   period: '2026-08',
   lines: [

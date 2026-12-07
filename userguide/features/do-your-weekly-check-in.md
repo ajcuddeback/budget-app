@@ -142,6 +142,11 @@ A bill Budget Owl remembers a payee for shows **Mapped** under its name on **Bud
   time. Select **Open it** to finish that one, or **Discard it** to throw its answers away.
 - **"Choose where this week's surplus goes before you finish."** Pick one of the choices in
   **Next week**. **Roll it into next week** always works.
+- **Next week's figure seems lower than I expected.** What's left this month now goes down when
+  you spend past an envelope or outside your plan, and the check-in starts from that figure. The
+  check-in doesn't take off the same spending twice: a charge counted in What's left isn't counted
+  again as this week's spending. See
+  [When you spend more than you planned](see-whats-left-this-month.md#when-you-spend-more-than-you-planned).
 - **The figure is below zero.** This month's plan has already spent more than it has. The
   check-in shows it as it is rather than pretending you have nothing to spend.
 

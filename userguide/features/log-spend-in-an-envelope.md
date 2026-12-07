@@ -101,6 +101,11 @@ You need an envelope. If you haven't set one up, start with
     Budget Owl doesn't round this up to zero or hide it. Being £11.20 over is the thing you need to
     know, and it stays on the screen until the month turns.
 
+    **What's left this month** goes down by the amount you're over, too. Budget Owl counts the
+    envelope at what you spent, not what you set aside. On **Budget**, **Spent past envelopes**
+    lists each envelope that's over. See
+    [When you spend more than you planned](see-whats-left-this-month.md#when-you-spend-more-than-you-planned).
+
     Going over doesn't come out of next month automatically. Each month's envelopes are a fresh
     decision — when you set next month's up, you decide then what to do about it.
 

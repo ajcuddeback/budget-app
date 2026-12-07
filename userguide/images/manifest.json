@@ -3105,6 +3105,33 @@
     "viewport": "1280x720"
   },
   {
+    "name": "see-whats-left-this-month--outside-plan",
+    "file": "userguide/images/see-whats-left-this-month--outside-plan.png",
+    "guide": "see-whats-left-this-month",
+    "caption": "Spent outside your plan opened: two transactions with their date, payee and account, and more, then refunds and goal withdrawals taken off, and a category already covered by an envelope or bill.",
+    "capturedAt": "2026-12-07",
+    "commit": "ef7d7faa",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "see-whats-left-this-month--over-envelopes",
+    "file": "userguide/images/see-whats-left-this-month--over-envelopes.png",
+    "guide": "see-whats-left-this-month",
+    "caption": "Spent past envelopes opened: Groceries, spent $460.00 of $400.00, and $60.00 over.",
+    "capturedAt": "2026-12-07",
+    "commit": "ef7d7faa",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "see-whats-left-this-month--overspent",
+    "file": "userguide/images/see-whats-left-this-month--overspent.png",
+    "guide": "see-whats-left-this-month",
+    "caption": "The What’s left card after overspending: the usual four parts, then Spent past envelopes and Spent outside your plan, and a smaller figure.",
+    "capturedAt": "2026-12-07",
+    "commit": "ef7d7faa",
+    "viewport": "1280x720"
+  },
+  {
     "name": "see-whats-left-this-month--owed",
     "file": "userguide/images/see-whats-left-this-month--owed.png",
     "guide": "see-whats-left-this-month",
@@ -3955,6 +3982,15 @@
     "caption": "The new scenario open for the first time: no changes yet, and Real and Scenario figures that are the same.",
     "capturedAt": "2026-12-06",
     "commit": "ece32a2d",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "try-changes-in-the-planner--overspent",
+    "file": "userguide/images/try-changes-in-the-planner--overspent.png",
+    "guide": "try-changes-in-the-planner",
+    "caption": "The comparison table with two more rows, Spent past envelopes and Spent outside your plan, the same on both sides.",
+    "capturedAt": "2026-12-07",
+    "commit": "ef7d7faa",
     "viewport": "1280x720"
   },
   {

@@ -2,6 +2,7 @@ import { expect, test } from '../../helpers/doc-capture.js';
 import { mockApi } from '../../helpers/mock-api.js';
 import {
     DEMO_PERIOD_SUMMARY,
+    DEMO_PERIOD_SUMMARY_OVERSPENT,
     DEMO_PERIOD_SUMMARY_SHORT,
     DEMO_PERIOD_SUMMARY_WITH_EXTRA,
 } from '../../fixtures/demo-data.js';
@@ -558,5 +559,40 @@ test('@doc adding an income source on the bills page', async ({ page, doc }) => 
     'retired',
     'The Retired income sources list, with a Restore button beside the one that is retired.',
     { focus: page.locator('.row.retired').filter({ hasText: 'Old retainer' }) },
+  );
+});
+
+test('@doc spending past the plan lowers what is left, and says where', async ({ page, doc }) => {
+  doc.guide('see-whats-left-this-month');
+
+  await page.route('**/api/periods/*/summary', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(DEMO_PERIOD_SUMMARY_OVERSPENT),
+    }),
+  );
+
+  await page.goto('/bills');
+  await expect(page.getByRole('button', { name: /Spent past envelopes/ })).toBeVisible();
+  await doc.capture(
+    'overspent',
+    'The What’s left card after overspending: the usual four parts, then Spent past envelopes and Spent outside your plan, and a smaller figure.',
+    { focus: whatsLeft(page) },
+  );
+
+  await whatsLeft(page).getByRole('button', { name: /Spent past envelopes/ }).click();
+  await doc.capture(
+    'over-envelopes',
+    'Spent past envelopes opened: Groceries, spent $460.00 of $400.00, and $60.00 over.',
+    { focus: whatsLeft(page) },
+  );
+  await whatsLeft(page).getByRole('button', { name: /Spent past envelopes/ }).click();
+
+  await whatsLeft(page).getByRole('button', { name: /Spent outside your plan/ }).click();
+  await doc.capture(
+    'outside-plan',
+    'Spent outside your plan opened: two transactions with their date, payee and account, and more, then refunds and goal withdrawals taken off, and a category already covered by an envelope or bill.',
+    { focus: whatsLeft(page) },
   );
 });
