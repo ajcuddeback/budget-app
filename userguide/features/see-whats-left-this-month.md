@@ -61,7 +61,7 @@ Everyone in your household can read this page, whatever their role.
 
 ## When you spend more than you planned
 
-![The What's left this month card after overspending: Spent past envelopes $60.00 and Spent outside your plan $108.40 under the usual four parts, and the figure at -$142.50, short this month.](../images/see-whats-left-this-month--overspent.png)
+![The What's left this month card after overspending: Spent past envelopes $60.00 and Spent outside your plan $108.40 under the usual four parts, the figure at -$142.50 short this month, and the note "You've spent past your plan this month." at the foot.](../images/see-whats-left-this-month--overspent.png)
 
 **What's left can go down when you spend, even if you haven't touched a bill.** Budget Owl takes
 off the plan first. Money you spend beyond that plan is gone too, so it comes off as well. Two
@@ -75,6 +75,12 @@ Here is the sum for the card above. Before any overspending, **$25.90** was left
 
 $25.90 − $60.00 − $108.40 leaves **−$142.50**, shown as _short this month_. Nothing went missing.
 The figure is now telling you how much of this month's spending the plan never counted.
+
+**The note at the foot of the card says why.** When your income covers your whole plan and the
+figure is below zero only because of what you spent past it, the card says _"You've spent past
+your plan this month."_ Your plan is fine. The overspending is what took it below zero. When your
+income doesn't cover the plan even before any overspending, you see _"Income doesn't cover your
+bills and set-asides this month."_ instead. That one means the plan itself needs changing.
 
 **Spending less than a plan never adds money back.** An envelope with $50.00 spent of $400.00
 still counts $400.00 until the month is over, because you may still spend the rest. Only spending
@@ -97,7 +103,7 @@ what you actually paid.
 
 1. Select **Spent outside your plan** on the What's left card.
 
-   ![Spent outside your plan opened: Hardware Hut $129.90 and Corner Pharmacy $38.50 with their dates and account, and 2 more, then Refunds, taken off $35.00, Taken out of goals, taken off $25.00, and Eating Out, Already covered by an envelope or bill.](../images/see-whats-left-this-month--outside-plan.png)
+   ![Spent outside your plan opened: Hardware Hut $129.90 and Corner Pharmacy $38.50 with their dates and account, and 2 more, then Less refunds $35.00, Less money taken from goals $25.00, and under Not counted, already planned for, Eating Out, Already covered by an envelope or bill.](../images/see-whats-left-this-month--outside-plan.png)
 
    It lists the transactions, each with its date, who you paid and the account it
    left. The amount on the right is what it cost.
@@ -112,10 +118,10 @@ what you actually paid.
 
 Under the list you may also see:
 
-- **Refunds, taken off** — money that came back this month. It reduces the total, so a refund
-  makes up for part of what you spent.
-- **Taken out of goals, taken off** — money you took out of a [goal](save-towards-a-goal.md).
-  That money was already set aside, so spending it isn't new spending.
+- **Less refunds** — money that came back this month. It's subtracted from the total, so a
+  refund makes up for part of what you spent.
+- **Less money taken from goals** — money you took out of a [goal](save-towards-a-goal.md).
+  That money was already set aside, so spending it isn't new spending, and it's subtracted too.
 - **Already covered by an envelope or bill** — a category listed under **Not counted, already
   planned for**. Spending in it is already part of your plan, so it isn't counted a second time.
 
