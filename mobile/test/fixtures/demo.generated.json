@@ -1435,11 +1435,13 @@
       "goalsCounted" : 0,
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "0.0000",
+      "left" : "-1964.8000",
       "currency" : "USD",
-      "committed" : "0.0000",
+      "committed" : "1964.8000",
       "billsExcludingDebts" : "0.0000",
       "debtPayments" : "0.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "1964.8000",
       "breakdown" : {
         "bills" : {
           "amount" : "0.0000",
@@ -1461,6 +1463,61 @@
         "goals" : {
           "amount" : "0.0000",
           "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "1964.8000",
+          "items" : [ {
+            "transactionId" : "row-2026-08-01-acc-0001-out-1450",
+            "date" : "2026-08-01",
+            "payeeName" : "Fairview Lettings",
+            "accountName" : "Everyday Checking",
+            "amount" : "1450.0000"
+          }, {
+            "transactionId" : "row-2026-08-15-acc-0001-out-128.3",
+            "date" : "2026-08-15",
+            "payeeName" : "Metro Power",
+            "accountName" : "Everyday Checking",
+            "amount" : "128.3000"
+          }, {
+            "transactionId" : "row-2026-08-12-acc-0001-out-104.75",
+            "date" : "2026-08-12",
+            "payeeName" : "Greenfield Market",
+            "accountName" : "Everyday Checking",
+            "amount" : "104.7500"
+          }, {
+            "transactionId" : "row-2026-08-20-acc-0001-out-92.15",
+            "date" : "2026-08-20",
+            "payeeName" : "Greenfield Market",
+            "accountName" : "Everyday Checking",
+            "amount" : "92.1500"
+          }, {
+            "transactionId" : "row-2026-08-03-acc-0001-out-86.4",
+            "date" : "2026-08-03",
+            "payeeName" : "Greenfield Market",
+            "accountName" : "Everyday Checking",
+            "amount" : "86.4000"
+          }, {
+            "transactionId" : "row-2026-08-05-acc-0003-out-62",
+            "date" : "2026-08-05",
+            "payeeName" : "City Transit",
+            "accountName" : "Travel Card",
+            "amount" : "62.0000"
+          }, {
+            "transactionId" : "row-2026-08-09-acc-0003-out-41.2",
+            "date" : "2026-08-09",
+            "payeeName" : "Corner Kitchen",
+            "accountName" : "Travel Card",
+            "amount" : "41.2000"
+          } ],
+          "itemCount" : 7,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
       }
@@ -3762,11 +3819,13 @@
       "goalsCounted" : 0,
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "0.0000",
+      "left" : "-1964.8000",
       "currency" : "USD",
-      "committed" : "0.0000",
+      "committed" : "1964.8000",
       "billsExcludingDebts" : "0.0000",
       "debtPayments" : "0.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "1964.8000",
       "breakdown" : {
         "bills" : {
           "amount" : "0.0000",
@@ -3788,6 +3847,61 @@
         "goals" : {
           "amount" : "0.0000",
           "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "1964.8000",
+          "items" : [ {
+            "transactionId" : "row-2026-08-01-acc-0001-out-1450",
+            "date" : "2026-08-01",
+            "payeeName" : "Fairview Lettings",
+            "accountName" : "Everyday Checking",
+            "amount" : "1450.0000"
+          }, {
+            "transactionId" : "row-2026-08-15-acc-0001-out-128.3",
+            "date" : "2026-08-15",
+            "payeeName" : "Metro Power",
+            "accountName" : "Everyday Checking",
+            "amount" : "128.3000"
+          }, {
+            "transactionId" : "row-2026-08-12-acc-0001-out-104.75",
+            "date" : "2026-08-12",
+            "payeeName" : "Greenfield Market",
+            "accountName" : "Everyday Checking",
+            "amount" : "104.7500"
+          }, {
+            "transactionId" : "row-2026-08-20-acc-0001-out-92.15",
+            "date" : "2026-08-20",
+            "payeeName" : "Greenfield Market",
+            "accountName" : "Everyday Checking",
+            "amount" : "92.1500"
+          }, {
+            "transactionId" : "row-2026-08-03-acc-0001-out-86.4",
+            "date" : "2026-08-03",
+            "payeeName" : "Greenfield Market",
+            "accountName" : "Everyday Checking",
+            "amount" : "86.4000"
+          }, {
+            "transactionId" : "row-2026-08-05-acc-0003-out-62",
+            "date" : "2026-08-05",
+            "payeeName" : "City Transit",
+            "accountName" : "Travel Card",
+            "amount" : "62.0000"
+          }, {
+            "transactionId" : "row-2026-08-09-acc-0003-out-41.2",
+            "date" : "2026-08-09",
+            "payeeName" : "Corner Kitchen",
+            "accountName" : "Travel Card",
+            "amount" : "41.2000"
+          } ],
+          "itemCount" : 7,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
       }
@@ -5408,11 +5522,13 @@
       "goalsCounted" : 0,
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "0.0000",
+      "left" : "-1969.3000",
       "currency" : "USD",
-      "committed" : "0.0000",
+      "committed" : "1969.3000",
       "billsExcludingDebts" : "0.0000",
       "debtPayments" : "0.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "1969.3000",
       "breakdown" : {
         "bills" : {
           "amount" : "0.0000",
@@ -5434,6 +5550,67 @@
         "goals" : {
           "amount" : "0.0000",
           "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "1969.3000",
+          "items" : [ {
+            "transactionId" : "row-2026-08-01-acc-0001-out-1450",
+            "date" : "2026-08-01",
+            "payeeName" : "Fairview Lettings",
+            "accountName" : "Everyday Checking",
+            "amount" : "1450.0000"
+          }, {
+            "transactionId" : "row-2026-08-15-acc-0001-out-128.3",
+            "date" : "2026-08-15",
+            "payeeName" : "Metro Power",
+            "accountName" : "Everyday Checking",
+            "amount" : "128.3000"
+          }, {
+            "transactionId" : "row-2026-08-12-acc-0001-out-104.75",
+            "date" : "2026-08-12",
+            "payeeName" : "Greenfield Market",
+            "accountName" : "Everyday Checking",
+            "amount" : "104.7500"
+          }, {
+            "transactionId" : "row-2026-08-20-acc-0001-out-92.15",
+            "date" : "2026-08-20",
+            "payeeName" : "Greenfield Market",
+            "accountName" : "Everyday Checking",
+            "amount" : "92.1500"
+          }, {
+            "transactionId" : "row-2026-08-03-acc-0001-out-86.4",
+            "date" : "2026-08-03",
+            "payeeName" : "Greenfield Market",
+            "accountName" : "Everyday Checking",
+            "amount" : "86.4000"
+          }, {
+            "transactionId" : "row-2026-08-05-acc-0003-out-62",
+            "date" : "2026-08-05",
+            "payeeName" : "City Transit",
+            "accountName" : "Travel Card",
+            "amount" : "62.0000"
+          }, {
+            "transactionId" : "row-2026-08-09-acc-0003-out-41.2",
+            "date" : "2026-08-09",
+            "payeeName" : "Corner Kitchen",
+            "accountName" : "Travel Card",
+            "amount" : "41.2000"
+          }, {
+            "transactionId" : "row-2026-08-20-acc-0001-out-4.5",
+            "date" : "2026-08-20",
+            "payeeName" : "Corner Kitchen",
+            "accountName" : "Everyday Checking",
+            "amount" : "4.5000"
+          } ],
+          "itemCount" : 8,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
       }
@@ -6941,11 +7118,13 @@
       "goalsCounted" : 0,
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "0.0000",
+      "left" : "-1964.8000",
       "currency" : "USD",
-      "committed" : "0.0000",
+      "committed" : "1964.8000",
       "billsExcludingDebts" : "0.0000",
       "debtPayments" : "0.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "1964.8000",
       "breakdown" : {
         "bills" : {
           "amount" : "0.0000",
@@ -6967,6 +7146,61 @@
         "goals" : {
           "amount" : "0.0000",
           "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "1964.8000",
+          "items" : [ {
+            "transactionId" : "row-2026-08-01-acc-0001-out-1450",
+            "date" : "2026-08-01",
+            "payeeName" : "Fairview Lettings",
+            "accountName" : "Everyday Checking",
+            "amount" : "1450.0000"
+          }, {
+            "transactionId" : "row-2026-08-15-acc-0001-out-128.3",
+            "date" : "2026-08-15",
+            "payeeName" : "Metro Power",
+            "accountName" : "Everyday Checking",
+            "amount" : "128.3000"
+          }, {
+            "transactionId" : "row-2026-08-12-acc-0001-out-104.75",
+            "date" : "2026-08-12",
+            "payeeName" : "Greenfield Market",
+            "accountName" : "Everyday Checking",
+            "amount" : "104.7500"
+          }, {
+            "transactionId" : "row-2026-08-20-acc-0001-out-92.15",
+            "date" : "2026-08-20",
+            "payeeName" : "Greenfield Market",
+            "accountName" : "Everyday Checking",
+            "amount" : "92.1500"
+          }, {
+            "transactionId" : "row-2026-08-03-acc-0001-out-86.4",
+            "date" : "2026-08-03",
+            "payeeName" : "Greenfield Market",
+            "accountName" : "Everyday Checking",
+            "amount" : "86.4000"
+          }, {
+            "transactionId" : "row-2026-08-05-acc-0003-out-62",
+            "date" : "2026-08-05",
+            "payeeName" : "City Transit",
+            "accountName" : "Travel Card",
+            "amount" : "62.0000"
+          }, {
+            "transactionId" : "row-2026-08-09-acc-0003-out-41.2",
+            "date" : "2026-08-09",
+            "payeeName" : "Corner Kitchen",
+            "accountName" : "Travel Card",
+            "amount" : "41.2000"
+          } ],
+          "itemCount" : 7,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
       }
@@ -8432,11 +8666,13 @@
       "goalsCounted" : 0,
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "0.0000",
+      "left" : "-1964.8000",
       "currency" : "USD",
-      "committed" : "0.0000",
+      "committed" : "1964.8000",
       "billsExcludingDebts" : "0.0000",
       "debtPayments" : "0.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "1964.8000",
       "breakdown" : {
         "bills" : {
           "amount" : "0.0000",
@@ -8458,6 +8694,61 @@
         "goals" : {
           "amount" : "0.0000",
           "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "1964.8000",
+          "items" : [ {
+            "transactionId" : "row-2026-08-01-acc-0001-out-1450",
+            "date" : "2026-08-01",
+            "payeeName" : "Fairview Lettings",
+            "accountName" : "Everyday Checking",
+            "amount" : "1450.0000"
+          }, {
+            "transactionId" : "row-2026-08-15-acc-0001-out-128.3",
+            "date" : "2026-08-15",
+            "payeeName" : "Metro Power",
+            "accountName" : "Everyday Checking",
+            "amount" : "128.3000"
+          }, {
+            "transactionId" : "row-2026-08-12-acc-0001-out-104.75",
+            "date" : "2026-08-12",
+            "payeeName" : "Greenfield Market",
+            "accountName" : "Everyday Checking",
+            "amount" : "104.7500"
+          }, {
+            "transactionId" : "row-2026-08-20-acc-0001-out-92.15",
+            "date" : "2026-08-20",
+            "payeeName" : "Greenfield Market",
+            "accountName" : "Everyday Checking",
+            "amount" : "92.1500"
+          }, {
+            "transactionId" : "row-2026-08-03-acc-0001-out-86.4",
+            "date" : "2026-08-03",
+            "payeeName" : "Greenfield Market",
+            "accountName" : "Everyday Checking",
+            "amount" : "86.4000"
+          }, {
+            "transactionId" : "row-2026-08-05-acc-0003-out-62",
+            "date" : "2026-08-05",
+            "payeeName" : "City Transit",
+            "accountName" : "Travel Card",
+            "amount" : "62.0000"
+          }, {
+            "transactionId" : "row-2026-08-09-acc-0003-out-41.2",
+            "date" : "2026-08-09",
+            "payeeName" : "Corner Kitchen",
+            "accountName" : "Travel Card",
+            "amount" : "41.2000"
+          } ],
+          "itemCount" : 7,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
       }
@@ -9942,11 +10233,13 @@
       "goalsCounted" : 0,
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "0.0000",
+      "left" : "-1964.8000",
       "currency" : "USD",
-      "committed" : "0.0000",
+      "committed" : "1964.8000",
       "billsExcludingDebts" : "0.0000",
       "debtPayments" : "0.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "1964.8000",
       "breakdown" : {
         "bills" : {
           "amount" : "0.0000",
@@ -9968,6 +10261,61 @@
         "goals" : {
           "amount" : "0.0000",
           "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "1964.8000",
+          "items" : [ {
+            "transactionId" : "row-2026-08-01-acc-0001-out-1450",
+            "date" : "2026-08-01",
+            "payeeName" : "Fairview Lettings",
+            "accountName" : "Everyday Checking",
+            "amount" : "1450.0000"
+          }, {
+            "transactionId" : "row-2026-08-15-acc-0001-out-128.3",
+            "date" : "2026-08-15",
+            "payeeName" : "Metro Power",
+            "accountName" : "Everyday Checking",
+            "amount" : "128.3000"
+          }, {
+            "transactionId" : "row-2026-08-12-acc-0001-out-104.75",
+            "date" : "2026-08-12",
+            "payeeName" : "Greenfield Market",
+            "accountName" : "Everyday Checking",
+            "amount" : "104.7500"
+          }, {
+            "transactionId" : "row-2026-08-20-acc-0001-out-92.15",
+            "date" : "2026-08-20",
+            "payeeName" : "Greenfield Market",
+            "accountName" : "Everyday Checking",
+            "amount" : "92.1500"
+          }, {
+            "transactionId" : "row-2026-08-03-acc-0001-out-86.4",
+            "date" : "2026-08-03",
+            "payeeName" : "Greenfield Market",
+            "accountName" : "Everyday Checking",
+            "amount" : "86.4000"
+          }, {
+            "transactionId" : "row-2026-08-05-acc-0003-out-62",
+            "date" : "2026-08-05",
+            "payeeName" : "City Transit",
+            "accountName" : "Travel Card",
+            "amount" : "62.0000"
+          }, {
+            "transactionId" : "row-2026-08-09-acc-0003-out-41.2",
+            "date" : "2026-08-09",
+            "payeeName" : "Corner Kitchen",
+            "accountName" : "Travel Card",
+            "amount" : "41.2000"
+          } ],
+          "itemCount" : 7,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
       }
@@ -11503,11 +11851,13 @@
       "goalsCounted" : 0,
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "0.0000",
+      "left" : "-1964.8000",
       "currency" : "USD",
-      "committed" : "0.0000",
+      "committed" : "1964.8000",
       "billsExcludingDebts" : "0.0000",
       "debtPayments" : "0.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "1964.8000",
       "breakdown" : {
         "bills" : {
           "amount" : "0.0000",
@@ -11529,6 +11879,61 @@
         "goals" : {
           "amount" : "0.0000",
           "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "1964.8000",
+          "items" : [ {
+            "transactionId" : "row-2026-08-01-acc-0001-out-1450",
+            "date" : "2026-08-01",
+            "payeeName" : "Fairview Lettings",
+            "accountName" : "Everyday Checking",
+            "amount" : "1450.0000"
+          }, {
+            "transactionId" : "row-2026-08-15-acc-0001-out-128.3",
+            "date" : "2026-08-15",
+            "payeeName" : "Metro Power",
+            "accountName" : "Everyday Checking",
+            "amount" : "128.3000"
+          }, {
+            "transactionId" : "row-2026-08-12-acc-0001-out-104.75",
+            "date" : "2026-08-12",
+            "payeeName" : "Greenfield Market",
+            "accountName" : "Everyday Checking",
+            "amount" : "104.7500"
+          }, {
+            "transactionId" : "row-2026-08-20-acc-0001-out-92.15",
+            "date" : "2026-08-20",
+            "payeeName" : "Greenfield Market",
+            "accountName" : "Everyday Checking",
+            "amount" : "92.1500"
+          }, {
+            "transactionId" : "row-2026-08-03-acc-0001-out-86.4",
+            "date" : "2026-08-03",
+            "payeeName" : "Greenfield Market",
+            "accountName" : "Everyday Checking",
+            "amount" : "86.4000"
+          }, {
+            "transactionId" : "row-2026-08-05-acc-0003-out-62",
+            "date" : "2026-08-05",
+            "payeeName" : "City Transit",
+            "accountName" : "Travel Card",
+            "amount" : "62.0000"
+          }, {
+            "transactionId" : "row-2026-08-09-acc-0003-out-41.2",
+            "date" : "2026-08-09",
+            "payeeName" : "Corner Kitchen",
+            "accountName" : "Travel Card",
+            "amount" : "41.2000"
+          } ],
+          "itemCount" : 7,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
       }
@@ -13088,11 +13493,13 @@
       "goalsCounted" : 0,
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "0.0000",
+      "left" : "-1964.8000",
       "currency" : "USD",
-      "committed" : "0.0000",
+      "committed" : "1964.8000",
       "billsExcludingDebts" : "0.0000",
       "debtPayments" : "0.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "1964.8000",
       "breakdown" : {
         "bills" : {
           "amount" : "0.0000",
@@ -13114,6 +13521,61 @@
         "goals" : {
           "amount" : "0.0000",
           "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "1964.8000",
+          "items" : [ {
+            "transactionId" : "row-2026-08-01-acc-0001-out-1450",
+            "date" : "2026-08-01",
+            "payeeName" : "Fairview Lettings",
+            "accountName" : "Everyday Checking",
+            "amount" : "1450.0000"
+          }, {
+            "transactionId" : "row-2026-08-15-acc-0001-out-128.3",
+            "date" : "2026-08-15",
+            "payeeName" : "Metro Power",
+            "accountName" : "Everyday Checking",
+            "amount" : "128.3000"
+          }, {
+            "transactionId" : "row-2026-08-12-acc-0001-out-104.75",
+            "date" : "2026-08-12",
+            "payeeName" : "Greenfield Market",
+            "accountName" : "Everyday Checking",
+            "amount" : "104.7500"
+          }, {
+            "transactionId" : "row-2026-08-20-acc-0001-out-92.15",
+            "date" : "2026-08-20",
+            "payeeName" : "Greenfield Market",
+            "accountName" : "Everyday Checking",
+            "amount" : "92.1500"
+          }, {
+            "transactionId" : "row-2026-08-03-acc-0001-out-86.4",
+            "date" : "2026-08-03",
+            "payeeName" : "Greenfield Market",
+            "accountName" : "Everyday Checking",
+            "amount" : "86.4000"
+          }, {
+            "transactionId" : "row-2026-08-05-acc-0003-out-62",
+            "date" : "2026-08-05",
+            "payeeName" : "City Transit",
+            "accountName" : "Travel Card",
+            "amount" : "62.0000"
+          }, {
+            "transactionId" : "row-2026-08-09-acc-0003-out-41.2",
+            "date" : "2026-08-09",
+            "payeeName" : "Corner Kitchen",
+            "accountName" : "Travel Card",
+            "amount" : "41.2000"
+          } ],
+          "itemCount" : 7,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
       }
@@ -14552,11 +15014,13 @@
       "goalsCounted" : 0,
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "0.0000",
+      "left" : "-1964.8000",
       "currency" : "USD",
-      "committed" : "0.0000",
+      "committed" : "1964.8000",
       "billsExcludingDebts" : "0.0000",
       "debtPayments" : "0.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "1964.8000",
       "breakdown" : {
         "bills" : {
           "amount" : "0.0000",
@@ -14578,6 +15042,61 @@
         "goals" : {
           "amount" : "0.0000",
           "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "1964.8000",
+          "items" : [ {
+            "transactionId" : "row-2026-08-01-acc-0001-out-1450",
+            "date" : "2026-08-01",
+            "payeeName" : "Fairview Lettings",
+            "accountName" : "Everyday Checking",
+            "amount" : "1450.0000"
+          }, {
+            "transactionId" : "row-2026-08-15-acc-0001-out-128.3",
+            "date" : "2026-08-15",
+            "payeeName" : "Metro Power",
+            "accountName" : "Everyday Checking",
+            "amount" : "128.3000"
+          }, {
+            "transactionId" : "row-2026-08-12-acc-0001-out-104.75",
+            "date" : "2026-08-12",
+            "payeeName" : "Greenfield Market",
+            "accountName" : "Everyday Checking",
+            "amount" : "104.7500"
+          }, {
+            "transactionId" : "row-2026-08-20-acc-0001-out-92.15",
+            "date" : "2026-08-20",
+            "payeeName" : "Greenfield Market",
+            "accountName" : "Everyday Checking",
+            "amount" : "92.1500"
+          }, {
+            "transactionId" : "row-2026-08-03-acc-0001-out-86.4",
+            "date" : "2026-08-03",
+            "payeeName" : "Greenfield Market",
+            "accountName" : "Everyday Checking",
+            "amount" : "86.4000"
+          }, {
+            "transactionId" : "row-2026-08-05-acc-0003-out-62",
+            "date" : "2026-08-05",
+            "payeeName" : "City Transit",
+            "accountName" : "Travel Card",
+            "amount" : "62.0000"
+          }, {
+            "transactionId" : "row-2026-08-09-acc-0003-out-41.2",
+            "date" : "2026-08-09",
+            "payeeName" : "Corner Kitchen",
+            "accountName" : "Travel Card",
+            "amount" : "41.2000"
+          } ],
+          "itemCount" : 7,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
       }
@@ -16113,11 +16632,13 @@
       "goalsCounted" : 0,
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "0.0000",
+      "left" : "-1964.8000",
       "currency" : "USD",
-      "committed" : "0.0000",
+      "committed" : "1964.8000",
       "billsExcludingDebts" : "0.0000",
       "debtPayments" : "0.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "1964.8000",
       "breakdown" : {
         "bills" : {
           "amount" : "0.0000",
@@ -16139,6 +16660,61 @@
         "goals" : {
           "amount" : "0.0000",
           "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "1964.8000",
+          "items" : [ {
+            "transactionId" : "row-2026-08-01-acc-0001-out-1450",
+            "date" : "2026-08-01",
+            "payeeName" : "Fairview Lettings",
+            "accountName" : "Everyday Checking",
+            "amount" : "1450.0000"
+          }, {
+            "transactionId" : "row-2026-08-15-acc-0001-out-128.3",
+            "date" : "2026-08-15",
+            "payeeName" : "Metro Power",
+            "accountName" : "Everyday Checking",
+            "amount" : "128.3000"
+          }, {
+            "transactionId" : "row-2026-08-12-acc-0001-out-104.75",
+            "date" : "2026-08-12",
+            "payeeName" : "Greenfield Market",
+            "accountName" : "Everyday Checking",
+            "amount" : "104.7500"
+          }, {
+            "transactionId" : "row-2026-08-20-acc-0001-out-92.15",
+            "date" : "2026-08-20",
+            "payeeName" : "Greenfield Market",
+            "accountName" : "Everyday Checking",
+            "amount" : "92.1500"
+          }, {
+            "transactionId" : "row-2026-08-03-acc-0001-out-86.4",
+            "date" : "2026-08-03",
+            "payeeName" : "Greenfield Market",
+            "accountName" : "Everyday Checking",
+            "amount" : "86.4000"
+          }, {
+            "transactionId" : "row-2026-08-05-acc-0003-out-62",
+            "date" : "2026-08-05",
+            "payeeName" : "City Transit",
+            "accountName" : "Travel Card",
+            "amount" : "62.0000"
+          }, {
+            "transactionId" : "row-2026-08-09-acc-0003-out-41.2",
+            "date" : "2026-08-09",
+            "payeeName" : "Corner Kitchen",
+            "accountName" : "Travel Card",
+            "amount" : "41.2000"
+          } ],
+          "itemCount" : 7,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
       }
@@ -17835,11 +18411,13 @@
       "goalsCounted" : 0,
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "0.0000",
+      "left" : "-2464.8000",
       "currency" : "USD",
-      "committed" : "0.0000",
+      "committed" : "2464.8000",
       "billsExcludingDebts" : "0.0000",
       "debtPayments" : "0.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "2464.8000",
       "breakdown" : {
         "bills" : {
           "amount" : "0.0000",
@@ -17861,6 +18439,67 @@
         "goals" : {
           "amount" : "0.0000",
           "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "2464.8000",
+          "items" : [ {
+            "transactionId" : "row-2026-08-01-acc-0001-out-1450",
+            "date" : "2026-08-01",
+            "payeeName" : "Fairview Lettings",
+            "accountName" : "Everyday Checking",
+            "amount" : "1450.0000"
+          }, {
+            "transactionId" : "row-2026-08-16-acc-0001-out-500",
+            "date" : "2026-08-16",
+            "payeeName" : null,
+            "accountName" : "Everyday Checking",
+            "amount" : "500.0000"
+          }, {
+            "transactionId" : "row-2026-08-15-acc-0001-out-128.3",
+            "date" : "2026-08-15",
+            "payeeName" : "Metro Power",
+            "accountName" : "Everyday Checking",
+            "amount" : "128.3000"
+          }, {
+            "transactionId" : "row-2026-08-12-acc-0001-out-104.75",
+            "date" : "2026-08-12",
+            "payeeName" : "Greenfield Market",
+            "accountName" : "Everyday Checking",
+            "amount" : "104.7500"
+          }, {
+            "transactionId" : "row-2026-08-20-acc-0001-out-92.15",
+            "date" : "2026-08-20",
+            "payeeName" : "Greenfield Market",
+            "accountName" : "Everyday Checking",
+            "amount" : "92.1500"
+          }, {
+            "transactionId" : "row-2026-08-03-acc-0001-out-86.4",
+            "date" : "2026-08-03",
+            "payeeName" : "Greenfield Market",
+            "accountName" : "Everyday Checking",
+            "amount" : "86.4000"
+          }, {
+            "transactionId" : "row-2026-08-05-acc-0003-out-62",
+            "date" : "2026-08-05",
+            "payeeName" : "City Transit",
+            "accountName" : "Travel Card",
+            "amount" : "62.0000"
+          }, {
+            "transactionId" : "row-2026-08-09-acc-0003-out-41.2",
+            "date" : "2026-08-09",
+            "payeeName" : "Corner Kitchen",
+            "accountName" : "Travel Card",
+            "amount" : "41.2000"
+          } ],
+          "itemCount" : 8,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
       }
@@ -19394,11 +20033,13 @@
       "goalsCounted" : 0,
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "0.0000",
+      "left" : "-1964.8000",
       "currency" : "USD",
-      "committed" : "0.0000",
+      "committed" : "1964.8000",
       "billsExcludingDebts" : "0.0000",
       "debtPayments" : "0.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "1964.8000",
       "breakdown" : {
         "bills" : {
           "amount" : "0.0000",
@@ -19420,6 +20061,61 @@
         "goals" : {
           "amount" : "0.0000",
           "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "1964.8000",
+          "items" : [ {
+            "transactionId" : "row-2026-08-01-acc-0001-out-1450",
+            "date" : "2026-08-01",
+            "payeeName" : "Fairview Lettings",
+            "accountName" : "Everyday Checking",
+            "amount" : "1450.0000"
+          }, {
+            "transactionId" : "row-2026-08-15-acc-0001-out-128.3",
+            "date" : "2026-08-15",
+            "payeeName" : "Metro Power",
+            "accountName" : "Everyday Checking",
+            "amount" : "128.3000"
+          }, {
+            "transactionId" : "row-2026-08-12-acc-0001-out-104.75",
+            "date" : "2026-08-12",
+            "payeeName" : "Greenfield Market",
+            "accountName" : "Everyday Checking",
+            "amount" : "104.7500"
+          }, {
+            "transactionId" : "row-2026-08-20-acc-0001-out-92.15",
+            "date" : "2026-08-20",
+            "payeeName" : "Greenfield Market",
+            "accountName" : "Everyday Checking",
+            "amount" : "92.1500"
+          }, {
+            "transactionId" : "row-2026-08-03-acc-0001-out-86.4",
+            "date" : "2026-08-03",
+            "payeeName" : "Greenfield Market",
+            "accountName" : "Everyday Checking",
+            "amount" : "86.4000"
+          }, {
+            "transactionId" : "row-2026-08-05-acc-0003-out-62",
+            "date" : "2026-08-05",
+            "payeeName" : "City Transit",
+            "accountName" : "Travel Card",
+            "amount" : "62.0000"
+          }, {
+            "transactionId" : "row-2026-08-09-acc-0003-out-41.2",
+            "date" : "2026-08-09",
+            "payeeName" : "Corner Kitchen",
+            "accountName" : "Travel Card",
+            "amount" : "41.2000"
+          } ],
+          "itemCount" : 7,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
       }

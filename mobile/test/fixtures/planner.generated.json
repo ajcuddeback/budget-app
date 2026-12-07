@@ -243,6 +243,8 @@
       "committed" : "1450.0000",
       "billsExcludingDebts" : "1450.0000",
       "debtPayments" : "0.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "0.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "1450.0000",
@@ -268,6 +270,19 @@
         "goals" : {
           "amount" : "0.0000",
           "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "itemCount" : 0,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
       }
@@ -721,6 +736,8 @@
       "committed" : "1450.0000",
       "billsExcludingDebts" : "1450.0000",
       "debtPayments" : "0.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "0.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "1450.0000",
@@ -746,6 +763,19 @@
         "goals" : {
           "amount" : "0.0000",
           "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "itemCount" : 0,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
       }
@@ -1238,6 +1268,8 @@
       "committed" : "1450.0000",
       "billsExcludingDebts" : "1450.0000",
       "debtPayments" : "0.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "0.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "1450.0000",
@@ -1263,6 +1295,19 @@
         "goals" : {
           "amount" : "0.0000",
           "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "itemCount" : 0,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
       }
@@ -1533,7 +1578,9 @@
         "debtPayments" : "0.0000",
         "goalsSetAside" : "0.0000",
         "committed" : "2050.0000",
-        "left" : "1150.0000"
+        "left" : "1150.0000",
+        "overPlan" : "0.0000",
+        "notInPlan" : "0.0000"
       },
       "scenario" : {
         "income" : "3200.0000",
@@ -1542,7 +1589,9 @@
         "debtPayments" : "0.0000",
         "goalsSetAside" : "0.0000",
         "committed" : "2050.0000",
-        "left" : "1150.0000"
+        "left" : "1150.0000",
+        "overPlan" : "0.0000",
+        "notInPlan" : "0.0000"
       },
       "difference" : {
         "income" : "0.0000",
@@ -1551,7 +1600,9 @@
         "debtPayments" : "0.0000",
         "goalsSetAside" : "0.0000",
         "committed" : "0.0000",
-        "left" : "0.0000"
+        "left" : "0.0000",
+        "overPlan" : "0.0000",
+        "notInPlan" : "0.0000"
       },
       "bills" : [ {
         "id" : "bill-rent",
@@ -1599,7 +1650,9 @@
         "debtPayments" : "0.0000",
         "goalsSetAside" : "0.0000",
         "committed" : "2050.0000",
-        "left" : "1150.0000"
+        "left" : "1150.0000",
+        "overPlan" : "0.0000",
+        "notInPlan" : "0.0000"
       },
       "scenario" : {
         "income" : "3200.0000",
@@ -1608,7 +1661,9 @@
         "debtPayments" : "0.0000",
         "goalsSetAside" : "0.0000",
         "committed" : "2050.0000",
-        "left" : "1150.0000"
+        "left" : "1150.0000",
+        "overPlan" : "0.0000",
+        "notInPlan" : "0.0000"
       },
       "difference" : {
         "income" : "0.0000",
@@ -1617,7 +1672,9 @@
         "debtPayments" : "0.0000",
         "goalsSetAside" : "0.0000",
         "committed" : "0.0000",
-        "left" : "0.0000"
+        "left" : "0.0000",
+        "overPlan" : "0.0000",
+        "notInPlan" : "0.0000"
       },
       "bills" : [ {
         "id" : "bill-rent",
@@ -1944,6 +2001,8 @@
       "committed" : "1450.0000",
       "billsExcludingDebts" : "1450.0000",
       "debtPayments" : "0.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "0.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "1450.0000",
@@ -1969,6 +2028,19 @@
         "goals" : {
           "amount" : "0.0000",
           "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "itemCount" : 0,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
       }
@@ -2252,7 +2324,9 @@
         "debtPayments" : "0.0000",
         "goalsSetAside" : "0.0000",
         "committed" : "2050.0000",
-        "left" : "1150.0000"
+        "left" : "1150.0000",
+        "overPlan" : "0.0000",
+        "notInPlan" : "0.0000"
       },
       "scenario" : {
         "income" : "3200.0000",
@@ -2261,7 +2335,9 @@
         "debtPayments" : "0.0000",
         "goalsSetAside" : "0.0000",
         "committed" : "2050.0000",
-        "left" : "1150.0000"
+        "left" : "1150.0000",
+        "overPlan" : "0.0000",
+        "notInPlan" : "0.0000"
       },
       "difference" : {
         "income" : "0.0000",
@@ -2270,7 +2346,9 @@
         "debtPayments" : "0.0000",
         "goalsSetAside" : "0.0000",
         "committed" : "0.0000",
-        "left" : "0.0000"
+        "left" : "0.0000",
+        "overPlan" : "0.0000",
+        "notInPlan" : "0.0000"
       },
       "bills" : [ {
         "id" : "bill-rent",
@@ -2331,7 +2409,9 @@
         "debtPayments" : "0.0000",
         "goalsSetAside" : "0.0000",
         "committed" : "2050.0000",
-        "left" : "1150.0000"
+        "left" : "1150.0000",
+        "overPlan" : "0.0000",
+        "notInPlan" : "0.0000"
       },
       "scenario" : {
         "income" : "3200.0000",
@@ -2340,7 +2420,9 @@
         "debtPayments" : "0.0000",
         "goalsSetAside" : "0.0000",
         "committed" : "2050.0000",
-        "left" : "1150.0000"
+        "left" : "1150.0000",
+        "overPlan" : "0.0000",
+        "notInPlan" : "0.0000"
       },
       "difference" : {
         "income" : "0.0000",
@@ -2349,7 +2431,9 @@
         "debtPayments" : "0.0000",
         "goalsSetAside" : "0.0000",
         "committed" : "0.0000",
-        "left" : "0.0000"
+        "left" : "0.0000",
+        "overPlan" : "0.0000",
+        "notInPlan" : "0.0000"
       },
       "bills" : [ {
         "id" : "bill-rent",
@@ -2621,6 +2705,8 @@
       "committed" : "1450.0000",
       "billsExcludingDebts" : "1450.0000",
       "debtPayments" : "0.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "0.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "1450.0000",
@@ -2646,6 +2732,19 @@
         "goals" : {
           "amount" : "0.0000",
           "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "itemCount" : 0,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
       }
@@ -2929,7 +3028,9 @@
         "debtPayments" : "0.0000",
         "goalsSetAside" : "0.0000",
         "committed" : "2050.0000",
-        "left" : "1150.0000"
+        "left" : "1150.0000",
+        "overPlan" : "0.0000",
+        "notInPlan" : "0.0000"
       },
       "scenario" : {
         "income" : "3200.0000",
@@ -2938,7 +3039,9 @@
         "debtPayments" : "0.0000",
         "goalsSetAside" : "0.0000",
         "committed" : "2050.0000",
-        "left" : "1150.0000"
+        "left" : "1150.0000",
+        "overPlan" : "0.0000",
+        "notInPlan" : "0.0000"
       },
       "difference" : {
         "income" : "0.0000",
@@ -2947,7 +3050,9 @@
         "debtPayments" : "0.0000",
         "goalsSetAside" : "0.0000",
         "committed" : "0.0000",
-        "left" : "0.0000"
+        "left" : "0.0000",
+        "overPlan" : "0.0000",
+        "notInPlan" : "0.0000"
       },
       "bills" : [ {
         "id" : "bill-rent",
@@ -3008,7 +3113,9 @@
         "debtPayments" : "0.0000",
         "goalsSetAside" : "0.0000",
         "committed" : "2050.0000",
-        "left" : "1150.0000"
+        "left" : "1150.0000",
+        "overPlan" : "0.0000",
+        "notInPlan" : "0.0000"
       },
       "scenario" : {
         "income" : "3200.0000",
@@ -3017,7 +3124,9 @@
         "debtPayments" : "0.0000",
         "goalsSetAside" : "0.0000",
         "committed" : "2050.0000",
-        "left" : "1150.0000"
+        "left" : "1150.0000",
+        "overPlan" : "0.0000",
+        "notInPlan" : "0.0000"
       },
       "difference" : {
         "income" : "0.0000",
@@ -3026,7 +3135,9 @@
         "debtPayments" : "0.0000",
         "goalsSetAside" : "0.0000",
         "committed" : "0.0000",
-        "left" : "0.0000"
+        "left" : "0.0000",
+        "overPlan" : "0.0000",
+        "notInPlan" : "0.0000"
       },
       "bills" : [ {
         "id" : "bill-rent",
@@ -3087,7 +3198,9 @@
         "debtPayments" : "0.0000",
         "goalsSetAside" : "0.0000",
         "committed" : "1450.0000",
-        "left" : "1750.0000"
+        "left" : "1750.0000",
+        "overPlan" : "0.0000",
+        "notInPlan" : "0.0000"
       },
       "scenario" : {
         "income" : "3600.0000",
@@ -3096,7 +3209,9 @@
         "debtPayments" : "0.0000",
         "goalsSetAside" : "0.0000",
         "committed" : "1450.0000",
-        "left" : "2150.0000"
+        "left" : "2150.0000",
+        "overPlan" : "0.0000",
+        "notInPlan" : "0.0000"
       },
       "difference" : {
         "income" : "400.0000",
@@ -3105,7 +3220,9 @@
         "debtPayments" : "0.0000",
         "goalsSetAside" : "0.0000",
         "committed" : "0.0000",
-        "left" : "400.0000"
+        "left" : "400.0000",
+        "overPlan" : "0.0000",
+        "notInPlan" : "0.0000"
       },
       "bills" : [ {
         "id" : "bill-rent",
@@ -3160,7 +3277,9 @@
         "debtPayments" : "0.0000",
         "goalsSetAside" : "0.0000",
         "committed" : "1450.0000",
-        "left" : "1750.0000"
+        "left" : "1750.0000",
+        "overPlan" : "0.0000",
+        "notInPlan" : "0.0000"
       },
       "scenario" : {
         "income" : "3600.0000",
@@ -3169,7 +3288,9 @@
         "debtPayments" : "0.0000",
         "goalsSetAside" : "0.0000",
         "committed" : "1450.0000",
-        "left" : "2150.0000"
+        "left" : "2150.0000",
+        "overPlan" : "0.0000",
+        "notInPlan" : "0.0000"
       },
       "difference" : {
         "income" : "400.0000",
@@ -3178,7 +3299,9 @@
         "debtPayments" : "0.0000",
         "goalsSetAside" : "0.0000",
         "committed" : "0.0000",
-        "left" : "400.0000"
+        "left" : "400.0000",
+        "overPlan" : "0.0000",
+        "notInPlan" : "0.0000"
       },
       "bills" : [ {
         "id" : "bill-rent",
@@ -3554,6 +3677,8 @@
       "committed" : "1450.0000",
       "billsExcludingDebts" : "1450.0000",
       "debtPayments" : "0.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "0.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "1450.0000",
@@ -3579,6 +3704,19 @@
         "goals" : {
           "amount" : "0.0000",
           "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "itemCount" : 0,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
       }
@@ -3879,7 +4017,9 @@
         "debtPayments" : "0.0000",
         "goalsSetAside" : "0.0000",
         "committed" : "2050.0000",
-        "left" : "1150.0000"
+        "left" : "1150.0000",
+        "overPlan" : "0.0000",
+        "notInPlan" : "0.0000"
       },
       "scenario" : {
         "income" : "3200.0000",
@@ -3888,7 +4028,9 @@
         "debtPayments" : "0.0000",
         "goalsSetAside" : "0.0000",
         "committed" : "2095.0000",
-        "left" : "1105.0000"
+        "left" : "1105.0000",
+        "overPlan" : "0.0000",
+        "notInPlan" : "0.0000"
       },
       "difference" : {
         "income" : "0.0000",
@@ -3897,7 +4039,9 @@
         "debtPayments" : "0.0000",
         "goalsSetAside" : "0.0000",
         "committed" : "45.0000",
-        "left" : "-45.0000"
+        "left" : "-45.0000",
+        "overPlan" : "0.0000",
+        "notInPlan" : "0.0000"
       },
       "bills" : [ {
         "id" : "bill-rent",
@@ -3981,7 +4125,9 @@
         "debtPayments" : "0.0000",
         "goalsSetAside" : "0.0000",
         "committed" : "2050.0000",
-        "left" : "1150.0000"
+        "left" : "1150.0000",
+        "overPlan" : "0.0000",
+        "notInPlan" : "0.0000"
       },
       "scenario" : {
         "income" : "3200.0000",
@@ -3990,7 +4136,9 @@
         "debtPayments" : "0.0000",
         "goalsSetAside" : "0.0000",
         "committed" : "2095.0000",
-        "left" : "1105.0000"
+        "left" : "1105.0000",
+        "overPlan" : "0.0000",
+        "notInPlan" : "0.0000"
       },
       "difference" : {
         "income" : "0.0000",
@@ -3999,7 +4147,9 @@
         "debtPayments" : "0.0000",
         "goalsSetAside" : "0.0000",
         "committed" : "45.0000",
-        "left" : "-45.0000"
+        "left" : "-45.0000",
+        "overPlan" : "0.0000",
+        "notInPlan" : "0.0000"
       },
       "bills" : [ {
         "id" : "bill-rent",
@@ -4083,7 +4233,9 @@
         "debtPayments" : "0.0000",
         "goalsSetAside" : "0.0000",
         "committed" : "1450.0000",
-        "left" : "1750.0000"
+        "left" : "1750.0000",
+        "overPlan" : "0.0000",
+        "notInPlan" : "0.0000"
       },
       "scenario" : {
         "income" : "3600.0000",
@@ -4092,7 +4244,9 @@
         "debtPayments" : "0.0000",
         "goalsSetAside" : "0.0000",
         "committed" : "1495.0000",
-        "left" : "2105.0000"
+        "left" : "2105.0000",
+        "overPlan" : "0.0000",
+        "notInPlan" : "0.0000"
       },
       "difference" : {
         "income" : "400.0000",
@@ -4101,7 +4255,9 @@
         "debtPayments" : "0.0000",
         "goalsSetAside" : "0.0000",
         "committed" : "45.0000",
-        "left" : "355.0000"
+        "left" : "355.0000",
+        "overPlan" : "0.0000",
+        "notInPlan" : "0.0000"
       },
       "bills" : [ {
         "id" : "bill-rent",
@@ -4608,6 +4764,8 @@
       "committed" : "1450.0000",
       "billsExcludingDebts" : "1450.0000",
       "debtPayments" : "0.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "0.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "1450.0000",
@@ -4633,6 +4791,19 @@
         "goals" : {
           "amount" : "0.0000",
           "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "itemCount" : 0,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
       }
@@ -4920,7 +5091,9 @@
         "debtPayments" : "0.0000",
         "goalsSetAside" : "0.0000",
         "committed" : "2050.0000",
-        "left" : "1150.0000"
+        "left" : "1150.0000",
+        "overPlan" : "0.0000",
+        "notInPlan" : "0.0000"
       },
       "scenario" : {
         "income" : "3200.0000",
@@ -4929,7 +5102,9 @@
         "debtPayments" : "0.0000",
         "goalsSetAside" : "0.0000",
         "committed" : "2095.0000",
-        "left" : "1105.0000"
+        "left" : "1105.0000",
+        "overPlan" : "0.0000",
+        "notInPlan" : "0.0000"
       },
       "difference" : {
         "income" : "0.0000",
@@ -4938,7 +5113,9 @@
         "debtPayments" : "0.0000",
         "goalsSetAside" : "0.0000",
         "committed" : "45.0000",
-        "left" : "-45.0000"
+        "left" : "-45.0000",
+        "overPlan" : "0.0000",
+        "notInPlan" : "0.0000"
       },
       "bills" : [ {
         "id" : "bill-rent",
@@ -5009,7 +5186,9 @@
         "debtPayments" : "0.0000",
         "goalsSetAside" : "0.0000",
         "committed" : "2050.0000",
-        "left" : "1150.0000"
+        "left" : "1150.0000",
+        "overPlan" : "0.0000",
+        "notInPlan" : "0.0000"
       },
       "scenario" : {
         "income" : "3200.0000",
@@ -5018,7 +5197,9 @@
         "debtPayments" : "0.0000",
         "goalsSetAside" : "0.0000",
         "committed" : "2095.0000",
-        "left" : "1105.0000"
+        "left" : "1105.0000",
+        "overPlan" : "0.0000",
+        "notInPlan" : "0.0000"
       },
       "difference" : {
         "income" : "0.0000",
@@ -5027,7 +5208,9 @@
         "debtPayments" : "0.0000",
         "goalsSetAside" : "0.0000",
         "committed" : "45.0000",
-        "left" : "-45.0000"
+        "left" : "-45.0000",
+        "overPlan" : "0.0000",
+        "notInPlan" : "0.0000"
       },
       "bills" : [ {
         "id" : "bill-rent",
@@ -5098,7 +5281,9 @@
         "debtPayments" : "0.0000",
         "goalsSetAside" : "0.0000",
         "committed" : "1450.0000",
-        "left" : "2150.0000"
+        "left" : "2150.0000",
+        "overPlan" : "0.0000",
+        "notInPlan" : "0.0000"
       },
       "scenario" : {
         "income" : "3600.0000",
@@ -5107,7 +5292,9 @@
         "debtPayments" : "0.0000",
         "goalsSetAside" : "0.0000",
         "committed" : "1495.0000",
-        "left" : "2105.0000"
+        "left" : "2105.0000",
+        "overPlan" : "0.0000",
+        "notInPlan" : "0.0000"
       },
       "difference" : {
         "income" : "0.0000",
@@ -5116,7 +5303,9 @@
         "debtPayments" : "0.0000",
         "goalsSetAside" : "0.0000",
         "committed" : "45.0000",
-        "left" : "-45.0000"
+        "left" : "-45.0000",
+        "overPlan" : "0.0000",
+        "notInPlan" : "0.0000"
       },
       "bills" : [ {
         "id" : "bill-rent",

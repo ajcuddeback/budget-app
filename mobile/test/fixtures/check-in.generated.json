@@ -383,30 +383,6 @@
         "version" : 0,
         "goal" : null
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-94.1000",
-        "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "Whole Foods",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null
-      }, {
         "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -431,17 +407,17 @@
         "version" : 0,
         "goal" : null
       }, {
-        "id" : "row-2026-08-19-chase-out-71.99",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
-        "date" : "2026-08-19",
-        "amount" : "-71.9900",
+        "date" : "2026-08-20",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-comcast-xfinity",
-        "payeeName" : "COMCAST XFINITY",
-        "categoryId" : "cat-phone-and-internet",
-        "categoryName" : "Phone and internet",
-        "categoryParentName" : "Bills",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "Whole Foods",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -466,6 +442,30 @@
         "categoryId" : null,
         "categoryName" : null,
         "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
+      }, {
+        "id" : "row-2026-08-19-chase-out-71.99",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-19",
+        "amount" : "-71.9900",
+        "currency" : "USD",
+        "payeeId" : "payee-comcast-xfinity",
+        "payeeName" : "COMCAST XFINITY",
+        "categoryId" : "cat-phone-and-internet",
+        "categoryName" : "Phone and internet",
+        "categoryParentName" : "Bills",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -1231,11 +1231,13 @@
       "goalsCounted" : 1,
       "debtPlanExtra" : "0.0000",
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "1529.0100",
+      "left" : "517.4700",
       "currency" : "USD",
-      "committed" : "3090.9900",
+      "committed" : "4102.5300",
       "billsExcludingDebts" : "1763.9900",
       "debtPayments" : "527.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "1011.5400",
       "breakdown" : {
         "bills" : {
           "amount" : "1763.9900",
@@ -1290,6 +1292,99 @@
             "amount" : "200.0000"
           } ],
           "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "1011.5400",
+          "items" : [ {
+            "transactionId" : "row-2026-08-18-chase-out-250.8",
+            "date" : "2026-08-18",
+            "payeeName" : "Target",
+            "accountName" : "Chase",
+            "amount" : "250.8000"
+          }, {
+            "transactionId" : "row-2026-08-09-chase-out-230",
+            "date" : "2026-08-09",
+            "payeeName" : "Target",
+            "accountName" : "Chase",
+            "amount" : "230.0000"
+          }, {
+            "transactionId" : "row-2026-08-03-chase-out-120.44",
+            "date" : "2026-08-03",
+            "payeeName" : "Tartine",
+            "accountName" : "Chase",
+            "amount" : "120.4400"
+          }, {
+            "transactionId" : "row-2026-08-20-chase-out-94.1",
+            "date" : "2026-08-20",
+            "payeeName" : "Whole Foods",
+            "accountName" : "Chase",
+            "amount" : "94.1000"
+          }, {
+            "transactionId" : "row-2026-08-21-chase-out-81.4",
+            "date" : "2026-08-21",
+            "payeeName" : "UBER *TRIP",
+            "accountName" : "Chase",
+            "amount" : "81.4000"
+          }, {
+            "transactionId" : "row-2026-08-14-chase-out-80",
+            "date" : "2026-08-14",
+            "payeeName" : "City Parking",
+            "accountName" : "Chase",
+            "amount" : "80.0000"
+          }, {
+            "transactionId" : "row-2026-08-20-chase-out-56",
+            "date" : "2026-08-20",
+            "payeeName" : "Shell",
+            "accountName" : "Chase",
+            "amount" : "56.0000"
+          }, {
+            "transactionId" : "row-2026-08-17-chase-out-42.3",
+            "date" : "2026-08-17",
+            "payeeName" : "Tartine Bakery",
+            "accountName" : "Chase",
+            "amount" : "42.3000"
+          }, {
+            "transactionId" : "row-2026-08-21-chase-out-38",
+            "date" : "2026-08-21",
+            "payeeName" : "AMC Theatres",
+            "accountName" : "Chase",
+            "amount" : "38.0000"
+          }, {
+            "transactionId" : "row-2026-08-19-chase-out-18.5",
+            "date" : "2026-08-19",
+            "payeeName" : "SQ *BLUE BOTTLE",
+            "accountName" : "Chase",
+            "amount" : "18.5000"
+          } ],
+          "itemCount" : 10,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
+          "notCounted" : [ {
+            "id" : "cat-groceries",
+            "name" : "Groceries",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          }, {
+            "id" : "cat-health",
+            "name" : "Health",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          }, {
+            "id" : "cat-phone-and-internet",
+            "name" : "Phone and internet",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          }, {
+            "id" : "cat-rent-or-mortgage",
+            "name" : "Rent or mortgage",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          } ]
         }
       }
     }
@@ -4170,30 +4265,6 @@
         "version" : 0,
         "goal" : null
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-94.1000",
-        "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "Whole Foods",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null
-      }, {
         "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -4218,17 +4289,17 @@
         "version" : 0,
         "goal" : null
       }, {
-        "id" : "row-2026-08-19-chase-out-71.99",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
-        "date" : "2026-08-19",
-        "amount" : "-71.9900",
+        "date" : "2026-08-20",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-comcast-xfinity",
-        "payeeName" : "COMCAST XFINITY",
-        "categoryId" : "cat-phone-and-internet",
-        "categoryName" : "Phone and internet",
-        "categoryParentName" : "Bills",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "Whole Foods",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -4253,6 +4324,30 @@
         "categoryId" : null,
         "categoryName" : null,
         "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
+      }, {
+        "id" : "row-2026-08-19-chase-out-71.99",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-19",
+        "amount" : "-71.9900",
+        "currency" : "USD",
+        "payeeId" : "payee-comcast-xfinity",
+        "payeeName" : "COMCAST XFINITY",
+        "categoryId" : "cat-phone-and-internet",
+        "categoryName" : "Phone and internet",
+        "categoryParentName" : "Bills",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -5018,11 +5113,13 @@
       "goalsCounted" : 1,
       "debtPlanExtra" : "0.0000",
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "1529.0100",
+      "left" : "517.4700",
       "currency" : "USD",
-      "committed" : "3090.9900",
+      "committed" : "4102.5300",
       "billsExcludingDebts" : "1763.9900",
       "debtPayments" : "527.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "1011.5400",
       "breakdown" : {
         "bills" : {
           "amount" : "1763.9900",
@@ -5077,6 +5174,99 @@
             "amount" : "200.0000"
           } ],
           "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "1011.5400",
+          "items" : [ {
+            "transactionId" : "row-2026-08-18-chase-out-250.8",
+            "date" : "2026-08-18",
+            "payeeName" : "Target",
+            "accountName" : "Chase",
+            "amount" : "250.8000"
+          }, {
+            "transactionId" : "row-2026-08-09-chase-out-230",
+            "date" : "2026-08-09",
+            "payeeName" : "Target",
+            "accountName" : "Chase",
+            "amount" : "230.0000"
+          }, {
+            "transactionId" : "row-2026-08-03-chase-out-120.44",
+            "date" : "2026-08-03",
+            "payeeName" : "Tartine",
+            "accountName" : "Chase",
+            "amount" : "120.4400"
+          }, {
+            "transactionId" : "row-2026-08-20-chase-out-94.1",
+            "date" : "2026-08-20",
+            "payeeName" : "Whole Foods",
+            "accountName" : "Chase",
+            "amount" : "94.1000"
+          }, {
+            "transactionId" : "row-2026-08-21-chase-out-81.4",
+            "date" : "2026-08-21",
+            "payeeName" : "UBER *TRIP",
+            "accountName" : "Chase",
+            "amount" : "81.4000"
+          }, {
+            "transactionId" : "row-2026-08-14-chase-out-80",
+            "date" : "2026-08-14",
+            "payeeName" : "City Parking",
+            "accountName" : "Chase",
+            "amount" : "80.0000"
+          }, {
+            "transactionId" : "row-2026-08-20-chase-out-56",
+            "date" : "2026-08-20",
+            "payeeName" : "Shell",
+            "accountName" : "Chase",
+            "amount" : "56.0000"
+          }, {
+            "transactionId" : "row-2026-08-17-chase-out-42.3",
+            "date" : "2026-08-17",
+            "payeeName" : "Tartine Bakery",
+            "accountName" : "Chase",
+            "amount" : "42.3000"
+          }, {
+            "transactionId" : "row-2026-08-21-chase-out-38",
+            "date" : "2026-08-21",
+            "payeeName" : "AMC Theatres",
+            "accountName" : "Chase",
+            "amount" : "38.0000"
+          }, {
+            "transactionId" : "row-2026-08-19-chase-out-18.5",
+            "date" : "2026-08-19",
+            "payeeName" : "SQ *BLUE BOTTLE",
+            "accountName" : "Chase",
+            "amount" : "18.5000"
+          } ],
+          "itemCount" : 10,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
+          "notCounted" : [ {
+            "id" : "cat-groceries",
+            "name" : "Groceries",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          }, {
+            "id" : "cat-health",
+            "name" : "Health",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          }, {
+            "id" : "cat-phone-and-internet",
+            "name" : "Phone and internet",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          }, {
+            "id" : "cat-rent-or-mortgage",
+            "name" : "Rent or mortgage",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          } ]
         }
       }
     }
@@ -8412,30 +8602,6 @@
         "version" : 0,
         "goal" : null
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-94.1000",
-        "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "Whole Foods",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null
-      }, {
         "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -8460,17 +8626,17 @@
         "version" : 0,
         "goal" : null
       }, {
-        "id" : "row-2026-08-19-chase-out-71.99",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
-        "date" : "2026-08-19",
-        "amount" : "-71.9900",
+        "date" : "2026-08-20",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-comcast-xfinity",
-        "payeeName" : "COMCAST XFINITY",
-        "categoryId" : "cat-phone-and-internet",
-        "categoryName" : "Phone and internet",
-        "categoryParentName" : "Bills",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "Whole Foods",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -8495,6 +8661,30 @@
         "categoryId" : null,
         "categoryName" : null,
         "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
+      }, {
+        "id" : "row-2026-08-19-chase-out-71.99",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-19",
+        "amount" : "-71.9900",
+        "currency" : "USD",
+        "payeeId" : "payee-comcast-xfinity",
+        "payeeName" : "COMCAST XFINITY",
+        "categoryId" : "cat-phone-and-internet",
+        "categoryName" : "Phone and internet",
+        "categoryParentName" : "Bills",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -9263,11 +9453,13 @@
       "goalsCounted" : 1,
       "debtPlanExtra" : "0.0000",
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "1529.0100",
+      "left" : "517.4700",
       "currency" : "USD",
-      "committed" : "3090.9900",
+      "committed" : "4102.5300",
       "billsExcludingDebts" : "1763.9900",
       "debtPayments" : "527.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "1011.5400",
       "breakdown" : {
         "bills" : {
           "amount" : "1763.9900",
@@ -9322,6 +9514,99 @@
             "amount" : "200.0000"
           } ],
           "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "1011.5400",
+          "items" : [ {
+            "transactionId" : "row-2026-08-18-chase-out-250.8",
+            "date" : "2026-08-18",
+            "payeeName" : "Target",
+            "accountName" : "Chase",
+            "amount" : "250.8000"
+          }, {
+            "transactionId" : "row-2026-08-09-chase-out-230",
+            "date" : "2026-08-09",
+            "payeeName" : "Target",
+            "accountName" : "Chase",
+            "amount" : "230.0000"
+          }, {
+            "transactionId" : "row-2026-08-03-chase-out-120.44",
+            "date" : "2026-08-03",
+            "payeeName" : "Tartine",
+            "accountName" : "Chase",
+            "amount" : "120.4400"
+          }, {
+            "transactionId" : "row-2026-08-20-chase-out-94.1",
+            "date" : "2026-08-20",
+            "payeeName" : "Whole Foods",
+            "accountName" : "Chase",
+            "amount" : "94.1000"
+          }, {
+            "transactionId" : "row-2026-08-21-chase-out-81.4",
+            "date" : "2026-08-21",
+            "payeeName" : "UBER *TRIP",
+            "accountName" : "Chase",
+            "amount" : "81.4000"
+          }, {
+            "transactionId" : "row-2026-08-14-chase-out-80",
+            "date" : "2026-08-14",
+            "payeeName" : "City Parking",
+            "accountName" : "Chase",
+            "amount" : "80.0000"
+          }, {
+            "transactionId" : "row-2026-08-20-chase-out-56",
+            "date" : "2026-08-20",
+            "payeeName" : "Shell",
+            "accountName" : "Chase",
+            "amount" : "56.0000"
+          }, {
+            "transactionId" : "row-2026-08-17-chase-out-42.3",
+            "date" : "2026-08-17",
+            "payeeName" : "Tartine Bakery",
+            "accountName" : "Chase",
+            "amount" : "42.3000"
+          }, {
+            "transactionId" : "row-2026-08-21-chase-out-38",
+            "date" : "2026-08-21",
+            "payeeName" : "AMC Theatres",
+            "accountName" : "Chase",
+            "amount" : "38.0000"
+          }, {
+            "transactionId" : "row-2026-08-19-chase-out-18.5",
+            "date" : "2026-08-19",
+            "payeeName" : "SQ *BLUE BOTTLE",
+            "accountName" : "Chase",
+            "amount" : "18.5000"
+          } ],
+          "itemCount" : 10,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
+          "notCounted" : [ {
+            "id" : "cat-groceries",
+            "name" : "Groceries",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          }, {
+            "id" : "cat-health",
+            "name" : "Health",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          }, {
+            "id" : "cat-phone-and-internet",
+            "name" : "Phone and internet",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          }, {
+            "id" : "cat-rent-or-mortgage",
+            "name" : "Rent or mortgage",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          } ]
         }
       }
     }
@@ -12214,30 +12499,6 @@
         "version" : 0,
         "goal" : null
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-94.1000",
-        "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "Whole Foods",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null
-      }, {
         "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -12262,17 +12523,17 @@
         "version" : 0,
         "goal" : null
       }, {
-        "id" : "row-2026-08-19-chase-out-71.99",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
-        "date" : "2026-08-19",
-        "amount" : "-71.9900",
+        "date" : "2026-08-20",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-comcast-xfinity",
-        "payeeName" : "COMCAST XFINITY",
-        "categoryId" : "cat-phone-and-internet",
-        "categoryName" : "Phone and internet",
-        "categoryParentName" : "Bills",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "Whole Foods",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -12297,6 +12558,30 @@
         "categoryId" : null,
         "categoryName" : null,
         "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
+      }, {
+        "id" : "row-2026-08-19-chase-out-71.99",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-19",
+        "amount" : "-71.9900",
+        "currency" : "USD",
+        "payeeId" : "payee-comcast-xfinity",
+        "payeeName" : "COMCAST XFINITY",
+        "categoryId" : "cat-phone-and-internet",
+        "categoryName" : "Phone and internet",
+        "categoryParentName" : "Bills",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -13062,11 +13347,13 @@
       "goalsCounted" : 1,
       "debtPlanExtra" : "0.0000",
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "1529.0100",
+      "left" : "517.4700",
       "currency" : "USD",
-      "committed" : "3090.9900",
+      "committed" : "4102.5300",
       "billsExcludingDebts" : "1763.9900",
       "debtPayments" : "527.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "1011.5400",
       "breakdown" : {
         "bills" : {
           "amount" : "1763.9900",
@@ -13121,6 +13408,99 @@
             "amount" : "200.0000"
           } ],
           "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "1011.5400",
+          "items" : [ {
+            "transactionId" : "row-2026-08-18-chase-out-250.8",
+            "date" : "2026-08-18",
+            "payeeName" : "Target",
+            "accountName" : "Chase",
+            "amount" : "250.8000"
+          }, {
+            "transactionId" : "row-2026-08-09-chase-out-230",
+            "date" : "2026-08-09",
+            "payeeName" : "Target",
+            "accountName" : "Chase",
+            "amount" : "230.0000"
+          }, {
+            "transactionId" : "row-2026-08-03-chase-out-120.44",
+            "date" : "2026-08-03",
+            "payeeName" : "Tartine",
+            "accountName" : "Chase",
+            "amount" : "120.4400"
+          }, {
+            "transactionId" : "row-2026-08-20-chase-out-94.1",
+            "date" : "2026-08-20",
+            "payeeName" : "Whole Foods",
+            "accountName" : "Chase",
+            "amount" : "94.1000"
+          }, {
+            "transactionId" : "row-2026-08-21-chase-out-81.4",
+            "date" : "2026-08-21",
+            "payeeName" : "UBER *TRIP",
+            "accountName" : "Chase",
+            "amount" : "81.4000"
+          }, {
+            "transactionId" : "row-2026-08-14-chase-out-80",
+            "date" : "2026-08-14",
+            "payeeName" : "City Parking",
+            "accountName" : "Chase",
+            "amount" : "80.0000"
+          }, {
+            "transactionId" : "row-2026-08-20-chase-out-56",
+            "date" : "2026-08-20",
+            "payeeName" : "Shell",
+            "accountName" : "Chase",
+            "amount" : "56.0000"
+          }, {
+            "transactionId" : "row-2026-08-17-chase-out-42.3",
+            "date" : "2026-08-17",
+            "payeeName" : "Tartine Bakery",
+            "accountName" : "Chase",
+            "amount" : "42.3000"
+          }, {
+            "transactionId" : "row-2026-08-21-chase-out-38",
+            "date" : "2026-08-21",
+            "payeeName" : "AMC Theatres",
+            "accountName" : "Chase",
+            "amount" : "38.0000"
+          }, {
+            "transactionId" : "row-2026-08-19-chase-out-18.5",
+            "date" : "2026-08-19",
+            "payeeName" : "SQ *BLUE BOTTLE",
+            "accountName" : "Chase",
+            "amount" : "18.5000"
+          } ],
+          "itemCount" : 10,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
+          "notCounted" : [ {
+            "id" : "cat-groceries",
+            "name" : "Groceries",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          }, {
+            "id" : "cat-health",
+            "name" : "Health",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          }, {
+            "id" : "cat-phone-and-internet",
+            "name" : "Phone and internet",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          }, {
+            "id" : "cat-rent-or-mortgage",
+            "name" : "Rent or mortgage",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          } ]
         }
       }
     }
@@ -16440,30 +16820,6 @@
         "version" : 0,
         "goal" : null
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-94.1000",
-        "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "Whole Foods",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null
-      }, {
         "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -16488,17 +16844,17 @@
         "version" : 0,
         "goal" : null
       }, {
-        "id" : "row-2026-08-19-chase-out-71.99",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
-        "date" : "2026-08-19",
-        "amount" : "-71.9900",
+        "date" : "2026-08-20",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-comcast-xfinity",
-        "payeeName" : "COMCAST XFINITY",
-        "categoryId" : "cat-phone-and-internet",
-        "categoryName" : "Phone and internet",
-        "categoryParentName" : "Bills",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "Whole Foods",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -16523,6 +16879,30 @@
         "categoryId" : null,
         "categoryName" : null,
         "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
+      }, {
+        "id" : "row-2026-08-19-chase-out-71.99",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-19",
+        "amount" : "-71.9900",
+        "currency" : "USD",
+        "payeeId" : "payee-comcast-xfinity",
+        "payeeName" : "COMCAST XFINITY",
+        "categoryId" : "cat-phone-and-internet",
+        "categoryName" : "Phone and internet",
+        "categoryParentName" : "Bills",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -17291,11 +17671,13 @@
       "goalsCounted" : 1,
       "debtPlanExtra" : "0.0000",
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "1529.0100",
+      "left" : "517.4700",
       "currency" : "USD",
-      "committed" : "3090.9900",
+      "committed" : "4102.5300",
       "billsExcludingDebts" : "1763.9900",
       "debtPayments" : "527.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "1011.5400",
       "breakdown" : {
         "bills" : {
           "amount" : "1763.9900",
@@ -17350,6 +17732,99 @@
             "amount" : "200.0000"
           } ],
           "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "1011.5400",
+          "items" : [ {
+            "transactionId" : "row-2026-08-18-chase-out-250.8",
+            "date" : "2026-08-18",
+            "payeeName" : "Target",
+            "accountName" : "Chase",
+            "amount" : "250.8000"
+          }, {
+            "transactionId" : "row-2026-08-09-chase-out-230",
+            "date" : "2026-08-09",
+            "payeeName" : "Target",
+            "accountName" : "Chase",
+            "amount" : "230.0000"
+          }, {
+            "transactionId" : "row-2026-08-03-chase-out-120.44",
+            "date" : "2026-08-03",
+            "payeeName" : "Tartine",
+            "accountName" : "Chase",
+            "amount" : "120.4400"
+          }, {
+            "transactionId" : "row-2026-08-20-chase-out-94.1",
+            "date" : "2026-08-20",
+            "payeeName" : "Whole Foods",
+            "accountName" : "Chase",
+            "amount" : "94.1000"
+          }, {
+            "transactionId" : "row-2026-08-21-chase-out-81.4",
+            "date" : "2026-08-21",
+            "payeeName" : "UBER *TRIP",
+            "accountName" : "Chase",
+            "amount" : "81.4000"
+          }, {
+            "transactionId" : "row-2026-08-14-chase-out-80",
+            "date" : "2026-08-14",
+            "payeeName" : "City Parking",
+            "accountName" : "Chase",
+            "amount" : "80.0000"
+          }, {
+            "transactionId" : "row-2026-08-20-chase-out-56",
+            "date" : "2026-08-20",
+            "payeeName" : "Shell",
+            "accountName" : "Chase",
+            "amount" : "56.0000"
+          }, {
+            "transactionId" : "row-2026-08-17-chase-out-42.3",
+            "date" : "2026-08-17",
+            "payeeName" : "Tartine Bakery",
+            "accountName" : "Chase",
+            "amount" : "42.3000"
+          }, {
+            "transactionId" : "row-2026-08-21-chase-out-38",
+            "date" : "2026-08-21",
+            "payeeName" : "AMC Theatres",
+            "accountName" : "Chase",
+            "amount" : "38.0000"
+          }, {
+            "transactionId" : "row-2026-08-19-chase-out-18.5",
+            "date" : "2026-08-19",
+            "payeeName" : "SQ *BLUE BOTTLE",
+            "accountName" : "Chase",
+            "amount" : "18.5000"
+          } ],
+          "itemCount" : 10,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
+          "notCounted" : [ {
+            "id" : "cat-groceries",
+            "name" : "Groceries",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          }, {
+            "id" : "cat-health",
+            "name" : "Health",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          }, {
+            "id" : "cat-phone-and-internet",
+            "name" : "Phone and internet",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          }, {
+            "id" : "cat-rent-or-mortgage",
+            "name" : "Rent or mortgage",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          } ]
         }
       }
     }
@@ -20693,30 +21168,6 @@
         "version" : 0,
         "goal" : null
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-94.1000",
-        "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "Whole Foods",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null
-      }, {
         "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -20741,17 +21192,17 @@
         "version" : 0,
         "goal" : null
       }, {
-        "id" : "row-2026-08-19-chase-out-71.99",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
-        "date" : "2026-08-19",
-        "amount" : "-71.9900",
+        "date" : "2026-08-20",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-comcast-xfinity",
-        "payeeName" : "COMCAST XFINITY",
-        "categoryId" : "cat-phone-and-internet",
-        "categoryName" : "Phone and internet",
-        "categoryParentName" : "Bills",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "Whole Foods",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -20776,6 +21227,30 @@
         "categoryId" : null,
         "categoryName" : null,
         "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
+      }, {
+        "id" : "row-2026-08-19-chase-out-71.99",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-19",
+        "amount" : "-71.9900",
+        "currency" : "USD",
+        "payeeId" : "payee-comcast-xfinity",
+        "payeeName" : "COMCAST XFINITY",
+        "categoryId" : "cat-phone-and-internet",
+        "categoryName" : "Phone and internet",
+        "categoryParentName" : "Bills",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -21563,11 +22038,13 @@
       "goalsCounted" : 1,
       "debtPlanExtra" : "0.0000",
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "1529.0100",
+      "left" : "517.4700",
       "currency" : "USD",
-      "committed" : "3090.9900",
+      "committed" : "4102.5300",
       "billsExcludingDebts" : "1763.9900",
       "debtPayments" : "527.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "1011.5400",
       "breakdown" : {
         "bills" : {
           "amount" : "1763.9900",
@@ -21622,6 +22099,99 @@
             "amount" : "200.0000"
           } ],
           "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "1011.5400",
+          "items" : [ {
+            "transactionId" : "row-2026-08-18-chase-out-250.8",
+            "date" : "2026-08-18",
+            "payeeName" : "Target",
+            "accountName" : "Chase",
+            "amount" : "250.8000"
+          }, {
+            "transactionId" : "row-2026-08-09-chase-out-230",
+            "date" : "2026-08-09",
+            "payeeName" : "Target",
+            "accountName" : "Chase",
+            "amount" : "230.0000"
+          }, {
+            "transactionId" : "row-2026-08-03-chase-out-120.44",
+            "date" : "2026-08-03",
+            "payeeName" : "Tartine",
+            "accountName" : "Chase",
+            "amount" : "120.4400"
+          }, {
+            "transactionId" : "row-2026-08-20-chase-out-94.1",
+            "date" : "2026-08-20",
+            "payeeName" : "Whole Foods",
+            "accountName" : "Chase",
+            "amount" : "94.1000"
+          }, {
+            "transactionId" : "row-2026-08-21-chase-out-81.4",
+            "date" : "2026-08-21",
+            "payeeName" : "UBER *TRIP",
+            "accountName" : "Chase",
+            "amount" : "81.4000"
+          }, {
+            "transactionId" : "row-2026-08-14-chase-out-80",
+            "date" : "2026-08-14",
+            "payeeName" : "City Parking",
+            "accountName" : "Chase",
+            "amount" : "80.0000"
+          }, {
+            "transactionId" : "row-2026-08-20-chase-out-56",
+            "date" : "2026-08-20",
+            "payeeName" : "Shell",
+            "accountName" : "Chase",
+            "amount" : "56.0000"
+          }, {
+            "transactionId" : "row-2026-08-17-chase-out-42.3",
+            "date" : "2026-08-17",
+            "payeeName" : "Tartine Bakery",
+            "accountName" : "Chase",
+            "amount" : "42.3000"
+          }, {
+            "transactionId" : "row-2026-08-21-chase-out-38",
+            "date" : "2026-08-21",
+            "payeeName" : "AMC Theatres",
+            "accountName" : "Chase",
+            "amount" : "38.0000"
+          }, {
+            "transactionId" : "row-2026-08-19-chase-out-18.5",
+            "date" : "2026-08-19",
+            "payeeName" : "SQ *BLUE BOTTLE",
+            "accountName" : "Chase",
+            "amount" : "18.5000"
+          } ],
+          "itemCount" : 10,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
+          "notCounted" : [ {
+            "id" : "cat-groceries",
+            "name" : "Groceries",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          }, {
+            "id" : "cat-health",
+            "name" : "Health",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          }, {
+            "id" : "cat-phone-and-internet",
+            "name" : "Phone and internet",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          }, {
+            "id" : "cat-rent-or-mortgage",
+            "name" : "Rent or mortgage",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          } ]
         }
       }
     }
@@ -24544,30 +25114,6 @@
         "version" : 0,
         "goal" : null
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-94.1000",
-        "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "Whole Foods",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null
-      }, {
         "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -24592,17 +25138,17 @@
         "version" : 0,
         "goal" : null
       }, {
-        "id" : "row-2026-08-19-chase-out-71.99",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
-        "date" : "2026-08-19",
-        "amount" : "-71.9900",
+        "date" : "2026-08-20",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-comcast-xfinity",
-        "payeeName" : "COMCAST XFINITY",
-        "categoryId" : "cat-phone-and-internet",
-        "categoryName" : "Phone and internet",
-        "categoryParentName" : "Bills",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "Whole Foods",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -24627,6 +25173,30 @@
         "categoryId" : null,
         "categoryName" : null,
         "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
+      }, {
+        "id" : "row-2026-08-19-chase-out-71.99",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-19",
+        "amount" : "-71.9900",
+        "currency" : "USD",
+        "payeeId" : "payee-comcast-xfinity",
+        "payeeName" : "COMCAST XFINITY",
+        "categoryId" : "cat-phone-and-internet",
+        "categoryName" : "Phone and internet",
+        "categoryParentName" : "Bills",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -25417,11 +25987,13 @@
       "goalsCounted" : 1,
       "debtPlanExtra" : "0.0000",
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "1529.0100",
+      "left" : "517.4700",
       "currency" : "USD",
-      "committed" : "3090.9900",
+      "committed" : "4102.5300",
       "billsExcludingDebts" : "1763.9900",
       "debtPayments" : "527.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "1011.5400",
       "breakdown" : {
         "bills" : {
           "amount" : "1763.9900",
@@ -25476,6 +26048,99 @@
             "amount" : "200.0000"
           } ],
           "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "1011.5400",
+          "items" : [ {
+            "transactionId" : "row-2026-08-18-chase-out-250.8",
+            "date" : "2026-08-18",
+            "payeeName" : "Target",
+            "accountName" : "Chase",
+            "amount" : "250.8000"
+          }, {
+            "transactionId" : "row-2026-08-09-chase-out-230",
+            "date" : "2026-08-09",
+            "payeeName" : "Target",
+            "accountName" : "Chase",
+            "amount" : "230.0000"
+          }, {
+            "transactionId" : "row-2026-08-03-chase-out-120.44",
+            "date" : "2026-08-03",
+            "payeeName" : "Tartine",
+            "accountName" : "Chase",
+            "amount" : "120.4400"
+          }, {
+            "transactionId" : "row-2026-08-20-chase-out-94.1",
+            "date" : "2026-08-20",
+            "payeeName" : "Whole Foods",
+            "accountName" : "Chase",
+            "amount" : "94.1000"
+          }, {
+            "transactionId" : "row-2026-08-21-chase-out-81.4",
+            "date" : "2026-08-21",
+            "payeeName" : "UBER *TRIP",
+            "accountName" : "Chase",
+            "amount" : "81.4000"
+          }, {
+            "transactionId" : "row-2026-08-14-chase-out-80",
+            "date" : "2026-08-14",
+            "payeeName" : "City Parking",
+            "accountName" : "Chase",
+            "amount" : "80.0000"
+          }, {
+            "transactionId" : "row-2026-08-20-chase-out-56",
+            "date" : "2026-08-20",
+            "payeeName" : "Shell",
+            "accountName" : "Chase",
+            "amount" : "56.0000"
+          }, {
+            "transactionId" : "row-2026-08-17-chase-out-42.3",
+            "date" : "2026-08-17",
+            "payeeName" : "Tartine Bakery",
+            "accountName" : "Chase",
+            "amount" : "42.3000"
+          }, {
+            "transactionId" : "row-2026-08-21-chase-out-38",
+            "date" : "2026-08-21",
+            "payeeName" : "AMC Theatres",
+            "accountName" : "Chase",
+            "amount" : "38.0000"
+          }, {
+            "transactionId" : "row-2026-08-19-chase-out-18.5",
+            "date" : "2026-08-19",
+            "payeeName" : "SQ *BLUE BOTTLE",
+            "accountName" : "Chase",
+            "amount" : "18.5000"
+          } ],
+          "itemCount" : 10,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
+          "notCounted" : [ {
+            "id" : "cat-groceries",
+            "name" : "Groceries",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          }, {
+            "id" : "cat-health",
+            "name" : "Health",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          }, {
+            "id" : "cat-phone-and-internet",
+            "name" : "Phone and internet",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          }, {
+            "id" : "cat-rent-or-mortgage",
+            "name" : "Rent or mortgage",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          } ]
         }
       }
     }
@@ -28862,30 +29527,6 @@
         "version" : 0,
         "goal" : null
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-94.1000",
-        "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "Whole Foods",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null
-      }, {
         "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -28910,17 +29551,17 @@
         "version" : 0,
         "goal" : null
       }, {
-        "id" : "row-2026-08-19-chase-out-71.99",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
-        "date" : "2026-08-19",
-        "amount" : "-71.9900",
+        "date" : "2026-08-20",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-comcast-xfinity",
-        "payeeName" : "COMCAST XFINITY",
-        "categoryId" : "cat-phone-and-internet",
-        "categoryName" : "Phone and internet",
-        "categoryParentName" : "Bills",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "Whole Foods",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -28945,6 +29586,30 @@
         "categoryId" : null,
         "categoryName" : null,
         "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
+      }, {
+        "id" : "row-2026-08-19-chase-out-71.99",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-19",
+        "amount" : "-71.9900",
+        "currency" : "USD",
+        "payeeId" : "payee-comcast-xfinity",
+        "payeeName" : "COMCAST XFINITY",
+        "categoryId" : "cat-phone-and-internet",
+        "categoryName" : "Phone and internet",
+        "categoryParentName" : "Bills",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -29751,11 +30416,13 @@
       "goalsCounted" : 1,
       "debtPlanExtra" : "0.0000",
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "1529.0100",
+      "left" : "517.4700",
       "currency" : "USD",
-      "committed" : "3090.9900",
+      "committed" : "4102.5300",
       "billsExcludingDebts" : "1763.9900",
       "debtPayments" : "527.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "1011.5400",
       "breakdown" : {
         "bills" : {
           "amount" : "1763.9900",
@@ -29810,6 +30477,99 @@
             "amount" : "200.0000"
           } ],
           "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "1011.5400",
+          "items" : [ {
+            "transactionId" : "row-2026-08-18-chase-out-250.8",
+            "date" : "2026-08-18",
+            "payeeName" : "Target",
+            "accountName" : "Chase",
+            "amount" : "250.8000"
+          }, {
+            "transactionId" : "row-2026-08-09-chase-out-230",
+            "date" : "2026-08-09",
+            "payeeName" : "Target",
+            "accountName" : "Chase",
+            "amount" : "230.0000"
+          }, {
+            "transactionId" : "row-2026-08-03-chase-out-120.44",
+            "date" : "2026-08-03",
+            "payeeName" : "Tartine",
+            "accountName" : "Chase",
+            "amount" : "120.4400"
+          }, {
+            "transactionId" : "row-2026-08-20-chase-out-94.1",
+            "date" : "2026-08-20",
+            "payeeName" : "Whole Foods",
+            "accountName" : "Chase",
+            "amount" : "94.1000"
+          }, {
+            "transactionId" : "row-2026-08-21-chase-out-81.4",
+            "date" : "2026-08-21",
+            "payeeName" : "UBER *TRIP",
+            "accountName" : "Chase",
+            "amount" : "81.4000"
+          }, {
+            "transactionId" : "row-2026-08-14-chase-out-80",
+            "date" : "2026-08-14",
+            "payeeName" : "City Parking",
+            "accountName" : "Chase",
+            "amount" : "80.0000"
+          }, {
+            "transactionId" : "row-2026-08-20-chase-out-56",
+            "date" : "2026-08-20",
+            "payeeName" : "Shell",
+            "accountName" : "Chase",
+            "amount" : "56.0000"
+          }, {
+            "transactionId" : "row-2026-08-17-chase-out-42.3",
+            "date" : "2026-08-17",
+            "payeeName" : "Tartine Bakery",
+            "accountName" : "Chase",
+            "amount" : "42.3000"
+          }, {
+            "transactionId" : "row-2026-08-21-chase-out-38",
+            "date" : "2026-08-21",
+            "payeeName" : "AMC Theatres",
+            "accountName" : "Chase",
+            "amount" : "38.0000"
+          }, {
+            "transactionId" : "row-2026-08-19-chase-out-18.5",
+            "date" : "2026-08-19",
+            "payeeName" : "SQ *BLUE BOTTLE",
+            "accountName" : "Chase",
+            "amount" : "18.5000"
+          } ],
+          "itemCount" : 10,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
+          "notCounted" : [ {
+            "id" : "cat-groceries",
+            "name" : "Groceries",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          }, {
+            "id" : "cat-health",
+            "name" : "Health",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          }, {
+            "id" : "cat-phone-and-internet",
+            "name" : "Phone and internet",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          }, {
+            "id" : "cat-rent-or-mortgage",
+            "name" : "Rent or mortgage",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          } ]
         }
       }
     }
@@ -33213,30 +33973,6 @@
         "version" : 0,
         "goal" : null
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-94.1000",
-        "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "Whole Foods",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null
-      }, {
         "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -33261,17 +33997,17 @@
         "version" : 0,
         "goal" : null
       }, {
-        "id" : "row-2026-08-19-chase-out-71.99",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
-        "date" : "2026-08-19",
-        "amount" : "-71.9900",
+        "date" : "2026-08-20",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-comcast-xfinity",
-        "payeeName" : "COMCAST XFINITY",
-        "categoryId" : "cat-phone-and-internet",
-        "categoryName" : "Phone and internet",
-        "categoryParentName" : "Bills",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "Whole Foods",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -33296,6 +34032,30 @@
         "categoryId" : null,
         "categoryName" : null,
         "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
+      }, {
+        "id" : "row-2026-08-19-chase-out-71.99",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-19",
+        "amount" : "-71.9900",
+        "currency" : "USD",
+        "payeeId" : "payee-comcast-xfinity",
+        "payeeName" : "COMCAST XFINITY",
+        "categoryId" : "cat-phone-and-internet",
+        "categoryName" : "Phone and internet",
+        "categoryParentName" : "Bills",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -34102,11 +34862,13 @@
       "goalsCounted" : 1,
       "debtPlanExtra" : "0.0000",
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "1529.0100",
+      "left" : "517.4700",
       "currency" : "USD",
-      "committed" : "3090.9900",
+      "committed" : "4102.5300",
       "billsExcludingDebts" : "1763.9900",
       "debtPayments" : "527.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "1011.5400",
       "breakdown" : {
         "bills" : {
           "amount" : "1763.9900",
@@ -34161,6 +34923,99 @@
             "amount" : "200.0000"
           } ],
           "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "1011.5400",
+          "items" : [ {
+            "transactionId" : "row-2026-08-18-chase-out-250.8",
+            "date" : "2026-08-18",
+            "payeeName" : "Target",
+            "accountName" : "Chase",
+            "amount" : "250.8000"
+          }, {
+            "transactionId" : "row-2026-08-09-chase-out-230",
+            "date" : "2026-08-09",
+            "payeeName" : "Target",
+            "accountName" : "Chase",
+            "amount" : "230.0000"
+          }, {
+            "transactionId" : "row-2026-08-03-chase-out-120.44",
+            "date" : "2026-08-03",
+            "payeeName" : "Tartine",
+            "accountName" : "Chase",
+            "amount" : "120.4400"
+          }, {
+            "transactionId" : "row-2026-08-20-chase-out-94.1",
+            "date" : "2026-08-20",
+            "payeeName" : "Whole Foods",
+            "accountName" : "Chase",
+            "amount" : "94.1000"
+          }, {
+            "transactionId" : "row-2026-08-21-chase-out-81.4",
+            "date" : "2026-08-21",
+            "payeeName" : "UBER *TRIP",
+            "accountName" : "Chase",
+            "amount" : "81.4000"
+          }, {
+            "transactionId" : "row-2026-08-14-chase-out-80",
+            "date" : "2026-08-14",
+            "payeeName" : "City Parking",
+            "accountName" : "Chase",
+            "amount" : "80.0000"
+          }, {
+            "transactionId" : "row-2026-08-20-chase-out-56",
+            "date" : "2026-08-20",
+            "payeeName" : "Shell",
+            "accountName" : "Chase",
+            "amount" : "56.0000"
+          }, {
+            "transactionId" : "row-2026-08-17-chase-out-42.3",
+            "date" : "2026-08-17",
+            "payeeName" : "Tartine Bakery",
+            "accountName" : "Chase",
+            "amount" : "42.3000"
+          }, {
+            "transactionId" : "row-2026-08-21-chase-out-38",
+            "date" : "2026-08-21",
+            "payeeName" : "AMC Theatres",
+            "accountName" : "Chase",
+            "amount" : "38.0000"
+          }, {
+            "transactionId" : "row-2026-08-19-chase-out-18.5",
+            "date" : "2026-08-19",
+            "payeeName" : "SQ *BLUE BOTTLE",
+            "accountName" : "Chase",
+            "amount" : "18.5000"
+          } ],
+          "itemCount" : 10,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
+          "notCounted" : [ {
+            "id" : "cat-groceries",
+            "name" : "Groceries",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          }, {
+            "id" : "cat-health",
+            "name" : "Health",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          }, {
+            "id" : "cat-phone-and-internet",
+            "name" : "Phone and internet",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          }, {
+            "id" : "cat-rent-or-mortgage",
+            "name" : "Rent or mortgage",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          } ]
         }
       }
     }
@@ -37666,30 +38521,6 @@
         "version" : 0,
         "goal" : null
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-94.1000",
-        "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "Whole Foods",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null
-      }, {
         "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -37714,17 +38545,17 @@
         "version" : 0,
         "goal" : null
       }, {
-        "id" : "row-2026-08-19-chase-out-71.99",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
-        "date" : "2026-08-19",
-        "amount" : "-71.9900",
+        "date" : "2026-08-20",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-comcast-xfinity",
-        "payeeName" : "COMCAST XFINITY",
-        "categoryId" : "cat-phone-and-internet",
-        "categoryName" : "Phone and internet",
-        "categoryParentName" : "Bills",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "Whole Foods",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -37749,6 +38580,30 @@
         "categoryId" : null,
         "categoryName" : null,
         "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
+      }, {
+        "id" : "row-2026-08-19-chase-out-71.99",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-19",
+        "amount" : "-71.9900",
+        "currency" : "USD",
+        "payeeId" : "payee-comcast-xfinity",
+        "payeeName" : "COMCAST XFINITY",
+        "categoryId" : "cat-phone-and-internet",
+        "categoryName" : "Phone and internet",
+        "categoryParentName" : "Bills",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -38658,11 +39513,13 @@
       "goalsCounted" : 1,
       "debtPlanExtra" : "0.0000",
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "1529.0100",
+      "left" : "517.4700",
       "currency" : "USD",
-      "committed" : "3090.9900",
+      "committed" : "4102.5300",
       "billsExcludingDebts" : "1763.9900",
       "debtPayments" : "527.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "1011.5400",
       "breakdown" : {
         "bills" : {
           "amount" : "1763.9900",
@@ -38717,6 +39574,99 @@
             "amount" : "200.0000"
           } ],
           "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "1011.5400",
+          "items" : [ {
+            "transactionId" : "row-2026-08-18-chase-out-250.8",
+            "date" : "2026-08-18",
+            "payeeName" : "Target",
+            "accountName" : "Chase",
+            "amount" : "250.8000"
+          }, {
+            "transactionId" : "row-2026-08-09-chase-out-230",
+            "date" : "2026-08-09",
+            "payeeName" : "Target",
+            "accountName" : "Chase",
+            "amount" : "230.0000"
+          }, {
+            "transactionId" : "row-2026-08-03-chase-out-120.44",
+            "date" : "2026-08-03",
+            "payeeName" : "Tartine",
+            "accountName" : "Chase",
+            "amount" : "120.4400"
+          }, {
+            "transactionId" : "row-2026-08-20-chase-out-94.1",
+            "date" : "2026-08-20",
+            "payeeName" : "Whole Foods",
+            "accountName" : "Chase",
+            "amount" : "94.1000"
+          }, {
+            "transactionId" : "row-2026-08-21-chase-out-81.4",
+            "date" : "2026-08-21",
+            "payeeName" : "UBER *TRIP",
+            "accountName" : "Chase",
+            "amount" : "81.4000"
+          }, {
+            "transactionId" : "row-2026-08-14-chase-out-80",
+            "date" : "2026-08-14",
+            "payeeName" : "City Parking",
+            "accountName" : "Chase",
+            "amount" : "80.0000"
+          }, {
+            "transactionId" : "row-2026-08-20-chase-out-56",
+            "date" : "2026-08-20",
+            "payeeName" : "Shell",
+            "accountName" : "Chase",
+            "amount" : "56.0000"
+          }, {
+            "transactionId" : "row-2026-08-17-chase-out-42.3",
+            "date" : "2026-08-17",
+            "payeeName" : "Tartine Bakery",
+            "accountName" : "Chase",
+            "amount" : "42.3000"
+          }, {
+            "transactionId" : "row-2026-08-21-chase-out-38",
+            "date" : "2026-08-21",
+            "payeeName" : "AMC Theatres",
+            "accountName" : "Chase",
+            "amount" : "38.0000"
+          }, {
+            "transactionId" : "row-2026-08-19-chase-out-18.5",
+            "date" : "2026-08-19",
+            "payeeName" : "SQ *BLUE BOTTLE",
+            "accountName" : "Chase",
+            "amount" : "18.5000"
+          } ],
+          "itemCount" : 10,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
+          "notCounted" : [ {
+            "id" : "cat-groceries",
+            "name" : "Groceries",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          }, {
+            "id" : "cat-health",
+            "name" : "Health",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          }, {
+            "id" : "cat-phone-and-internet",
+            "name" : "Phone and internet",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          }, {
+            "id" : "cat-rent-or-mortgage",
+            "name" : "Rent or mortgage",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          } ]
         }
       }
     }
@@ -42344,30 +43294,6 @@
         "version" : 0,
         "goal" : null
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-94.1000",
-        "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "Whole Foods",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null
-      }, {
         "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -42392,17 +43318,17 @@
         "version" : 0,
         "goal" : null
       }, {
-        "id" : "row-2026-08-19-chase-out-71.99",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
-        "date" : "2026-08-19",
-        "amount" : "-71.9900",
+        "date" : "2026-08-20",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-comcast-xfinity",
-        "payeeName" : "COMCAST XFINITY",
-        "categoryId" : "cat-phone-and-internet",
-        "categoryName" : "Phone and internet",
-        "categoryParentName" : "Bills",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "Whole Foods",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -42427,6 +43353,30 @@
         "categoryId" : null,
         "categoryName" : null,
         "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
+      }, {
+        "id" : "row-2026-08-19-chase-out-71.99",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-19",
+        "amount" : "-71.9900",
+        "currency" : "USD",
+        "payeeId" : "payee-comcast-xfinity",
+        "payeeName" : "COMCAST XFINITY",
+        "categoryId" : "cat-phone-and-internet",
+        "categoryName" : "Phone and internet",
+        "categoryParentName" : "Bills",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -43355,11 +44305,13 @@
       "goalsCounted" : 1,
       "debtPlanExtra" : "0.0000",
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "1529.0100",
+      "left" : "517.4700",
       "currency" : "USD",
-      "committed" : "3090.9900",
+      "committed" : "4102.5300",
       "billsExcludingDebts" : "1763.9900",
       "debtPayments" : "527.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "1011.5400",
       "breakdown" : {
         "bills" : {
           "amount" : "1763.9900",
@@ -43414,6 +44366,99 @@
             "amount" : "200.0000"
           } ],
           "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "1011.5400",
+          "items" : [ {
+            "transactionId" : "row-2026-08-18-chase-out-250.8",
+            "date" : "2026-08-18",
+            "payeeName" : "Target",
+            "accountName" : "Chase",
+            "amount" : "250.8000"
+          }, {
+            "transactionId" : "row-2026-08-09-chase-out-230",
+            "date" : "2026-08-09",
+            "payeeName" : "Target",
+            "accountName" : "Chase",
+            "amount" : "230.0000"
+          }, {
+            "transactionId" : "row-2026-08-03-chase-out-120.44",
+            "date" : "2026-08-03",
+            "payeeName" : "Tartine",
+            "accountName" : "Chase",
+            "amount" : "120.4400"
+          }, {
+            "transactionId" : "row-2026-08-20-chase-out-94.1",
+            "date" : "2026-08-20",
+            "payeeName" : "Whole Foods",
+            "accountName" : "Chase",
+            "amount" : "94.1000"
+          }, {
+            "transactionId" : "row-2026-08-21-chase-out-81.4",
+            "date" : "2026-08-21",
+            "payeeName" : "UBER *TRIP",
+            "accountName" : "Chase",
+            "amount" : "81.4000"
+          }, {
+            "transactionId" : "row-2026-08-14-chase-out-80",
+            "date" : "2026-08-14",
+            "payeeName" : "City Parking",
+            "accountName" : "Chase",
+            "amount" : "80.0000"
+          }, {
+            "transactionId" : "row-2026-08-20-chase-out-56",
+            "date" : "2026-08-20",
+            "payeeName" : "Shell",
+            "accountName" : "Chase",
+            "amount" : "56.0000"
+          }, {
+            "transactionId" : "row-2026-08-17-chase-out-42.3",
+            "date" : "2026-08-17",
+            "payeeName" : "Tartine Bakery",
+            "accountName" : "Chase",
+            "amount" : "42.3000"
+          }, {
+            "transactionId" : "row-2026-08-21-chase-out-38",
+            "date" : "2026-08-21",
+            "payeeName" : "AMC Theatres",
+            "accountName" : "Chase",
+            "amount" : "38.0000"
+          }, {
+            "transactionId" : "row-2026-08-19-chase-out-18.5",
+            "date" : "2026-08-19",
+            "payeeName" : "SQ *BLUE BOTTLE",
+            "accountName" : "Chase",
+            "amount" : "18.5000"
+          } ],
+          "itemCount" : 10,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
+          "notCounted" : [ {
+            "id" : "cat-groceries",
+            "name" : "Groceries",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          }, {
+            "id" : "cat-health",
+            "name" : "Health",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          }, {
+            "id" : "cat-phone-and-internet",
+            "name" : "Phone and internet",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          }, {
+            "id" : "cat-rent-or-mortgage",
+            "name" : "Rent or mortgage",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          } ]
         }
       }
     }
@@ -47081,30 +48126,6 @@
         "version" : 0,
         "goal" : null
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-94.1000",
-        "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "Whole Foods",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null
-      }, {
         "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -47129,17 +48150,17 @@
         "version" : 0,
         "goal" : null
       }, {
-        "id" : "row-2026-08-19-chase-out-71.99",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
-        "date" : "2026-08-19",
-        "amount" : "-71.9900",
+        "date" : "2026-08-20",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-comcast-xfinity",
-        "payeeName" : "COMCAST XFINITY",
-        "categoryId" : "cat-phone-and-internet",
-        "categoryName" : "Phone and internet",
-        "categoryParentName" : "Bills",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "Whole Foods",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -47164,6 +48185,30 @@
         "categoryId" : null,
         "categoryName" : null,
         "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
+      }, {
+        "id" : "row-2026-08-19-chase-out-71.99",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-19",
+        "amount" : "-71.9900",
+        "currency" : "USD",
+        "payeeId" : "payee-comcast-xfinity",
+        "payeeName" : "COMCAST XFINITY",
+        "categoryId" : "cat-phone-and-internet",
+        "categoryName" : "Phone and internet",
+        "categoryParentName" : "Bills",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -48111,11 +49156,13 @@
       "goalsCounted" : 1,
       "debtPlanExtra" : "0.0000",
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "1529.0100",
+      "left" : "517.4700",
       "currency" : "USD",
-      "committed" : "3090.9900",
+      "committed" : "4102.5300",
       "billsExcludingDebts" : "1763.9900",
       "debtPayments" : "527.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "1011.5400",
       "breakdown" : {
         "bills" : {
           "amount" : "1763.9900",
@@ -48170,6 +49217,99 @@
             "amount" : "200.0000"
           } ],
           "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "1011.5400",
+          "items" : [ {
+            "transactionId" : "row-2026-08-18-chase-out-250.8",
+            "date" : "2026-08-18",
+            "payeeName" : "Target",
+            "accountName" : "Chase",
+            "amount" : "250.8000"
+          }, {
+            "transactionId" : "row-2026-08-09-chase-out-230",
+            "date" : "2026-08-09",
+            "payeeName" : "Target",
+            "accountName" : "Chase",
+            "amount" : "230.0000"
+          }, {
+            "transactionId" : "row-2026-08-03-chase-out-120.44",
+            "date" : "2026-08-03",
+            "payeeName" : "Tartine",
+            "accountName" : "Chase",
+            "amount" : "120.4400"
+          }, {
+            "transactionId" : "row-2026-08-20-chase-out-94.1",
+            "date" : "2026-08-20",
+            "payeeName" : "Whole Foods",
+            "accountName" : "Chase",
+            "amount" : "94.1000"
+          }, {
+            "transactionId" : "row-2026-08-21-chase-out-81.4",
+            "date" : "2026-08-21",
+            "payeeName" : "UBER *TRIP",
+            "accountName" : "Chase",
+            "amount" : "81.4000"
+          }, {
+            "transactionId" : "row-2026-08-14-chase-out-80",
+            "date" : "2026-08-14",
+            "payeeName" : "City Parking",
+            "accountName" : "Chase",
+            "amount" : "80.0000"
+          }, {
+            "transactionId" : "row-2026-08-20-chase-out-56",
+            "date" : "2026-08-20",
+            "payeeName" : "Shell",
+            "accountName" : "Chase",
+            "amount" : "56.0000"
+          }, {
+            "transactionId" : "row-2026-08-17-chase-out-42.3",
+            "date" : "2026-08-17",
+            "payeeName" : "Tartine Bakery",
+            "accountName" : "Chase",
+            "amount" : "42.3000"
+          }, {
+            "transactionId" : "row-2026-08-21-chase-out-38",
+            "date" : "2026-08-21",
+            "payeeName" : "AMC Theatres",
+            "accountName" : "Chase",
+            "amount" : "38.0000"
+          }, {
+            "transactionId" : "row-2026-08-19-chase-out-18.5",
+            "date" : "2026-08-19",
+            "payeeName" : "SQ *BLUE BOTTLE",
+            "accountName" : "Chase",
+            "amount" : "18.5000"
+          } ],
+          "itemCount" : 10,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
+          "notCounted" : [ {
+            "id" : "cat-groceries",
+            "name" : "Groceries",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          }, {
+            "id" : "cat-health",
+            "name" : "Health",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          }, {
+            "id" : "cat-phone-and-internet",
+            "name" : "Phone and internet",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          }, {
+            "id" : "cat-rent-or-mortgage",
+            "name" : "Rent or mortgage",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          } ]
         }
       }
     }
@@ -51252,30 +52392,6 @@
         "version" : 0,
         "goal" : null
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-94.1000",
-        "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "Whole Foods",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null
-      }, {
         "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -51300,17 +52416,17 @@
         "version" : 0,
         "goal" : null
       }, {
-        "id" : "row-2026-08-19-chase-out-71.99",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
-        "date" : "2026-08-19",
-        "amount" : "-71.9900",
+        "date" : "2026-08-20",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-comcast-xfinity",
-        "payeeName" : "COMCAST XFINITY",
-        "categoryId" : "cat-phone-and-internet",
-        "categoryName" : "Phone and internet",
-        "categoryParentName" : "Bills",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "Whole Foods",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -51335,6 +52451,30 @@
         "categoryId" : null,
         "categoryName" : null,
         "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
+      }, {
+        "id" : "row-2026-08-19-chase-out-71.99",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-19",
+        "amount" : "-71.9900",
+        "currency" : "USD",
+        "payeeId" : "payee-comcast-xfinity",
+        "payeeName" : "COMCAST XFINITY",
+        "categoryId" : "cat-phone-and-internet",
+        "categoryName" : "Phone and internet",
+        "categoryParentName" : "Bills",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -52304,11 +53444,13 @@
       "goalsCounted" : 1,
       "debtPlanExtra" : "0.0000",
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "1529.0100",
+      "left" : "517.4700",
       "currency" : "USD",
-      "committed" : "3090.9900",
+      "committed" : "4102.5300",
       "billsExcludingDebts" : "1763.9900",
       "debtPayments" : "527.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "1011.5400",
       "breakdown" : {
         "bills" : {
           "amount" : "1763.9900",
@@ -52363,6 +53505,99 @@
             "amount" : "200.0000"
           } ],
           "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "1011.5400",
+          "items" : [ {
+            "transactionId" : "row-2026-08-18-chase-out-250.8",
+            "date" : "2026-08-18",
+            "payeeName" : "Target",
+            "accountName" : "Chase",
+            "amount" : "250.8000"
+          }, {
+            "transactionId" : "row-2026-08-09-chase-out-230",
+            "date" : "2026-08-09",
+            "payeeName" : "Target",
+            "accountName" : "Chase",
+            "amount" : "230.0000"
+          }, {
+            "transactionId" : "row-2026-08-03-chase-out-120.44",
+            "date" : "2026-08-03",
+            "payeeName" : "Tartine",
+            "accountName" : "Chase",
+            "amount" : "120.4400"
+          }, {
+            "transactionId" : "row-2026-08-20-chase-out-94.1",
+            "date" : "2026-08-20",
+            "payeeName" : "Whole Foods",
+            "accountName" : "Chase",
+            "amount" : "94.1000"
+          }, {
+            "transactionId" : "row-2026-08-21-chase-out-81.4",
+            "date" : "2026-08-21",
+            "payeeName" : "UBER *TRIP",
+            "accountName" : "Chase",
+            "amount" : "81.4000"
+          }, {
+            "transactionId" : "row-2026-08-14-chase-out-80",
+            "date" : "2026-08-14",
+            "payeeName" : "City Parking",
+            "accountName" : "Chase",
+            "amount" : "80.0000"
+          }, {
+            "transactionId" : "row-2026-08-20-chase-out-56",
+            "date" : "2026-08-20",
+            "payeeName" : "Shell",
+            "accountName" : "Chase",
+            "amount" : "56.0000"
+          }, {
+            "transactionId" : "row-2026-08-17-chase-out-42.3",
+            "date" : "2026-08-17",
+            "payeeName" : "Tartine Bakery",
+            "accountName" : "Chase",
+            "amount" : "42.3000"
+          }, {
+            "transactionId" : "row-2026-08-21-chase-out-38",
+            "date" : "2026-08-21",
+            "payeeName" : "AMC Theatres",
+            "accountName" : "Chase",
+            "amount" : "38.0000"
+          }, {
+            "transactionId" : "row-2026-08-19-chase-out-18.5",
+            "date" : "2026-08-19",
+            "payeeName" : "SQ *BLUE BOTTLE",
+            "accountName" : "Chase",
+            "amount" : "18.5000"
+          } ],
+          "itemCount" : 10,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
+          "notCounted" : [ {
+            "id" : "cat-groceries",
+            "name" : "Groceries",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          }, {
+            "id" : "cat-health",
+            "name" : "Health",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          }, {
+            "id" : "cat-phone-and-internet",
+            "name" : "Phone and internet",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          }, {
+            "id" : "cat-rent-or-mortgage",
+            "name" : "Rent or mortgage",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          } ]
         }
       }
     }
@@ -56092,30 +57327,6 @@
         "version" : 0,
         "goal" : null
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-94.1000",
-        "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "Whole Foods",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null
-      }, {
         "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -56140,17 +57351,17 @@
         "version" : 0,
         "goal" : null
       }, {
-        "id" : "row-2026-08-19-chase-out-71.99",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
-        "date" : "2026-08-19",
-        "amount" : "-71.9900",
+        "date" : "2026-08-20",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-comcast-xfinity",
-        "payeeName" : "COMCAST XFINITY",
-        "categoryId" : "cat-phone-and-internet",
-        "categoryName" : "Phone and internet",
-        "categoryParentName" : "Bills",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "Whole Foods",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -56175,6 +57386,30 @@
         "categoryId" : null,
         "categoryName" : null,
         "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
+      }, {
+        "id" : "row-2026-08-19-chase-out-71.99",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-19",
+        "amount" : "-71.9900",
+        "currency" : "USD",
+        "payeeId" : "payee-comcast-xfinity",
+        "payeeName" : "COMCAST XFINITY",
+        "categoryId" : "cat-phone-and-internet",
+        "categoryName" : "Phone and internet",
+        "categoryParentName" : "Bills",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -57144,11 +58379,13 @@
       "goalsCounted" : 1,
       "debtPlanExtra" : "0.0000",
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "1529.0100",
+      "left" : "517.4700",
       "currency" : "USD",
-      "committed" : "3090.9900",
+      "committed" : "4102.5300",
       "billsExcludingDebts" : "1763.9900",
       "debtPayments" : "527.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "1011.5400",
       "breakdown" : {
         "bills" : {
           "amount" : "1763.9900",
@@ -57203,6 +58440,99 @@
             "amount" : "200.0000"
           } ],
           "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "1011.5400",
+          "items" : [ {
+            "transactionId" : "row-2026-08-18-chase-out-250.8",
+            "date" : "2026-08-18",
+            "payeeName" : "Target",
+            "accountName" : "Chase",
+            "amount" : "250.8000"
+          }, {
+            "transactionId" : "row-2026-08-09-chase-out-230",
+            "date" : "2026-08-09",
+            "payeeName" : "Target",
+            "accountName" : "Chase",
+            "amount" : "230.0000"
+          }, {
+            "transactionId" : "row-2026-08-03-chase-out-120.44",
+            "date" : "2026-08-03",
+            "payeeName" : "Tartine",
+            "accountName" : "Chase",
+            "amount" : "120.4400"
+          }, {
+            "transactionId" : "row-2026-08-20-chase-out-94.1",
+            "date" : "2026-08-20",
+            "payeeName" : "Whole Foods",
+            "accountName" : "Chase",
+            "amount" : "94.1000"
+          }, {
+            "transactionId" : "row-2026-08-21-chase-out-81.4",
+            "date" : "2026-08-21",
+            "payeeName" : "UBER *TRIP",
+            "accountName" : "Chase",
+            "amount" : "81.4000"
+          }, {
+            "transactionId" : "row-2026-08-14-chase-out-80",
+            "date" : "2026-08-14",
+            "payeeName" : "City Parking",
+            "accountName" : "Chase",
+            "amount" : "80.0000"
+          }, {
+            "transactionId" : "row-2026-08-20-chase-out-56",
+            "date" : "2026-08-20",
+            "payeeName" : "Shell",
+            "accountName" : "Chase",
+            "amount" : "56.0000"
+          }, {
+            "transactionId" : "row-2026-08-17-chase-out-42.3",
+            "date" : "2026-08-17",
+            "payeeName" : "Tartine Bakery",
+            "accountName" : "Chase",
+            "amount" : "42.3000"
+          }, {
+            "transactionId" : "row-2026-08-21-chase-out-38",
+            "date" : "2026-08-21",
+            "payeeName" : "AMC Theatres",
+            "accountName" : "Chase",
+            "amount" : "38.0000"
+          }, {
+            "transactionId" : "row-2026-08-19-chase-out-18.5",
+            "date" : "2026-08-19",
+            "payeeName" : "SQ *BLUE BOTTLE",
+            "accountName" : "Chase",
+            "amount" : "18.5000"
+          } ],
+          "itemCount" : 10,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
+          "notCounted" : [ {
+            "id" : "cat-groceries",
+            "name" : "Groceries",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          }, {
+            "id" : "cat-health",
+            "name" : "Health",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          }, {
+            "id" : "cat-phone-and-internet",
+            "name" : "Phone and internet",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          }, {
+            "id" : "cat-rent-or-mortgage",
+            "name" : "Rent or mortgage",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          } ]
         }
       }
     }
@@ -60287,30 +61617,6 @@
         "version" : 0,
         "goal" : null
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-94.1000",
-        "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "Whole Foods",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null
-      }, {
         "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -60335,17 +61641,17 @@
         "version" : 0,
         "goal" : null
       }, {
-        "id" : "row-2026-08-19-chase-out-71.99",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
-        "date" : "2026-08-19",
-        "amount" : "-71.9900",
+        "date" : "2026-08-20",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-comcast-xfinity",
-        "payeeName" : "COMCAST XFINITY",
-        "categoryId" : "cat-phone-and-internet",
-        "categoryName" : "Phone and internet",
-        "categoryParentName" : "Bills",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "Whole Foods",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -60370,6 +61676,30 @@
         "categoryId" : null,
         "categoryName" : null,
         "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
+      }, {
+        "id" : "row-2026-08-19-chase-out-71.99",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-19",
+        "amount" : "-71.9900",
+        "currency" : "USD",
+        "payeeId" : "payee-comcast-xfinity",
+        "payeeName" : "COMCAST XFINITY",
+        "categoryId" : "cat-phone-and-internet",
+        "categoryName" : "Phone and internet",
+        "categoryParentName" : "Bills",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -61339,11 +62669,13 @@
       "goalsCounted" : 1,
       "debtPlanExtra" : "0.0000",
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "1529.0100",
+      "left" : "517.4700",
       "currency" : "USD",
-      "committed" : "3090.9900",
+      "committed" : "4102.5300",
       "billsExcludingDebts" : "1763.9900",
       "debtPayments" : "527.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "1011.5400",
       "breakdown" : {
         "bills" : {
           "amount" : "1763.9900",
@@ -61398,6 +62730,99 @@
             "amount" : "200.0000"
           } ],
           "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "1011.5400",
+          "items" : [ {
+            "transactionId" : "row-2026-08-18-chase-out-250.8",
+            "date" : "2026-08-18",
+            "payeeName" : "Target",
+            "accountName" : "Chase",
+            "amount" : "250.8000"
+          }, {
+            "transactionId" : "row-2026-08-09-chase-out-230",
+            "date" : "2026-08-09",
+            "payeeName" : "Target",
+            "accountName" : "Chase",
+            "amount" : "230.0000"
+          }, {
+            "transactionId" : "row-2026-08-03-chase-out-120.44",
+            "date" : "2026-08-03",
+            "payeeName" : "Tartine",
+            "accountName" : "Chase",
+            "amount" : "120.4400"
+          }, {
+            "transactionId" : "row-2026-08-20-chase-out-94.1",
+            "date" : "2026-08-20",
+            "payeeName" : "Whole Foods",
+            "accountName" : "Chase",
+            "amount" : "94.1000"
+          }, {
+            "transactionId" : "row-2026-08-21-chase-out-81.4",
+            "date" : "2026-08-21",
+            "payeeName" : "UBER *TRIP",
+            "accountName" : "Chase",
+            "amount" : "81.4000"
+          }, {
+            "transactionId" : "row-2026-08-14-chase-out-80",
+            "date" : "2026-08-14",
+            "payeeName" : "City Parking",
+            "accountName" : "Chase",
+            "amount" : "80.0000"
+          }, {
+            "transactionId" : "row-2026-08-20-chase-out-56",
+            "date" : "2026-08-20",
+            "payeeName" : "Shell",
+            "accountName" : "Chase",
+            "amount" : "56.0000"
+          }, {
+            "transactionId" : "row-2026-08-17-chase-out-42.3",
+            "date" : "2026-08-17",
+            "payeeName" : "Tartine Bakery",
+            "accountName" : "Chase",
+            "amount" : "42.3000"
+          }, {
+            "transactionId" : "row-2026-08-21-chase-out-38",
+            "date" : "2026-08-21",
+            "payeeName" : "AMC Theatres",
+            "accountName" : "Chase",
+            "amount" : "38.0000"
+          }, {
+            "transactionId" : "row-2026-08-19-chase-out-18.5",
+            "date" : "2026-08-19",
+            "payeeName" : "SQ *BLUE BOTTLE",
+            "accountName" : "Chase",
+            "amount" : "18.5000"
+          } ],
+          "itemCount" : 10,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
+          "notCounted" : [ {
+            "id" : "cat-groceries",
+            "name" : "Groceries",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          }, {
+            "id" : "cat-health",
+            "name" : "Health",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          }, {
+            "id" : "cat-phone-and-internet",
+            "name" : "Phone and internet",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          }, {
+            "id" : "cat-rent-or-mortgage",
+            "name" : "Rent or mortgage",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          } ]
         }
       }
     }
@@ -64501,30 +65926,6 @@
         "version" : 0,
         "goal" : null
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-94.1000",
-        "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "Whole Foods",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null
-      }, {
         "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -64549,17 +65950,17 @@
         "version" : 0,
         "goal" : null
       }, {
-        "id" : "row-2026-08-19-chase-out-71.99",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
-        "date" : "2026-08-19",
-        "amount" : "-71.9900",
+        "date" : "2026-08-20",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-comcast-xfinity",
-        "payeeName" : "COMCAST XFINITY",
-        "categoryId" : "cat-phone-and-internet",
-        "categoryName" : "Phone and internet",
-        "categoryParentName" : "Bills",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "Whole Foods",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -64584,6 +65985,30 @@
         "categoryId" : null,
         "categoryName" : null,
         "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
+      }, {
+        "id" : "row-2026-08-19-chase-out-71.99",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-19",
+        "amount" : "-71.9900",
+        "currency" : "USD",
+        "payeeId" : "payee-comcast-xfinity",
+        "payeeName" : "COMCAST XFINITY",
+        "categoryId" : "cat-phone-and-internet",
+        "categoryName" : "Phone and internet",
+        "categoryParentName" : "Bills",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -65335,11 +66760,13 @@
       "goalsCounted" : 1,
       "debtPlanExtra" : "0.0000",
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "1529.0100",
+      "left" : "517.4700",
       "currency" : "USD",
-      "committed" : "3090.9900",
+      "committed" : "4102.5300",
       "billsExcludingDebts" : "1763.9900",
       "debtPayments" : "527.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "1011.5400",
       "breakdown" : {
         "bills" : {
           "amount" : "1763.9900",
@@ -65394,6 +66821,99 @@
             "amount" : "200.0000"
           } ],
           "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "1011.5400",
+          "items" : [ {
+            "transactionId" : "row-2026-08-18-chase-out-250.8",
+            "date" : "2026-08-18",
+            "payeeName" : "Target",
+            "accountName" : "Chase",
+            "amount" : "250.8000"
+          }, {
+            "transactionId" : "row-2026-08-09-chase-out-230",
+            "date" : "2026-08-09",
+            "payeeName" : "Target",
+            "accountName" : "Chase",
+            "amount" : "230.0000"
+          }, {
+            "transactionId" : "row-2026-08-03-chase-out-120.44",
+            "date" : "2026-08-03",
+            "payeeName" : "Tartine",
+            "accountName" : "Chase",
+            "amount" : "120.4400"
+          }, {
+            "transactionId" : "row-2026-08-20-chase-out-94.1",
+            "date" : "2026-08-20",
+            "payeeName" : "Whole Foods",
+            "accountName" : "Chase",
+            "amount" : "94.1000"
+          }, {
+            "transactionId" : "row-2026-08-21-chase-out-81.4",
+            "date" : "2026-08-21",
+            "payeeName" : "UBER *TRIP",
+            "accountName" : "Chase",
+            "amount" : "81.4000"
+          }, {
+            "transactionId" : "row-2026-08-14-chase-out-80",
+            "date" : "2026-08-14",
+            "payeeName" : "City Parking",
+            "accountName" : "Chase",
+            "amount" : "80.0000"
+          }, {
+            "transactionId" : "row-2026-08-20-chase-out-56",
+            "date" : "2026-08-20",
+            "payeeName" : "Shell",
+            "accountName" : "Chase",
+            "amount" : "56.0000"
+          }, {
+            "transactionId" : "row-2026-08-17-chase-out-42.3",
+            "date" : "2026-08-17",
+            "payeeName" : "Tartine Bakery",
+            "accountName" : "Chase",
+            "amount" : "42.3000"
+          }, {
+            "transactionId" : "row-2026-08-21-chase-out-38",
+            "date" : "2026-08-21",
+            "payeeName" : "AMC Theatres",
+            "accountName" : "Chase",
+            "amount" : "38.0000"
+          }, {
+            "transactionId" : "row-2026-08-19-chase-out-18.5",
+            "date" : "2026-08-19",
+            "payeeName" : "SQ *BLUE BOTTLE",
+            "accountName" : "Chase",
+            "amount" : "18.5000"
+          } ],
+          "itemCount" : 10,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
+          "notCounted" : [ {
+            "id" : "cat-groceries",
+            "name" : "Groceries",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          }, {
+            "id" : "cat-health",
+            "name" : "Health",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          }, {
+            "id" : "cat-phone-and-internet",
+            "name" : "Phone and internet",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          }, {
+            "id" : "cat-rent-or-mortgage",
+            "name" : "Rent or mortgage",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          } ]
         }
       }
     }
@@ -68947,30 +70467,6 @@
         "version" : 0,
         "goal" : null
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-94.1000",
-        "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "Whole Foods",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
-        "note" : "weekly shop",
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1,
-        "goal" : null
-      }, {
         "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -68995,18 +70491,18 @@
         "version" : 0,
         "goal" : null
       }, {
-        "id" : "row-2026-08-19-chase-out-71.99",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
-        "date" : "2026-08-19",
-        "amount" : "-71.9900",
+        "date" : "2026-08-20",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-comcast-xfinity",
-        "payeeName" : "COMCAST XFINITY",
-        "categoryId" : "cat-phone-and-internet",
-        "categoryName" : "Phone and internet",
-        "categoryParentName" : "Bills",
-        "note" : null,
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "Whole Foods",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : "weekly shop",
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
@@ -69016,7 +70512,7 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
+        "version" : 1,
         "goal" : null
       }, {
         "id" : "row-2026-08-19-chase-out-18.5",
@@ -69030,6 +70526,30 @@
         "categoryId" : null,
         "categoryName" : null,
         "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
+      }, {
+        "id" : "row-2026-08-19-chase-out-71.99",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-19",
+        "amount" : "-71.9900",
+        "currency" : "USD",
+        "payeeId" : "payee-comcast-xfinity",
+        "payeeName" : "COMCAST XFINITY",
+        "categoryId" : "cat-phone-and-internet",
+        "categoryName" : "Phone and internet",
+        "categoryParentName" : "Bills",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -69999,11 +71519,13 @@
       "goalsCounted" : 1,
       "debtPlanExtra" : "0.0000",
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "1529.0100",
+      "left" : "517.4700",
       "currency" : "USD",
-      "committed" : "3090.9900",
+      "committed" : "4102.5300",
       "billsExcludingDebts" : "1763.9900",
       "debtPayments" : "527.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "1011.5400",
       "breakdown" : {
         "bills" : {
           "amount" : "1763.9900",
@@ -70058,6 +71580,99 @@
             "amount" : "200.0000"
           } ],
           "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "1011.5400",
+          "items" : [ {
+            "transactionId" : "row-2026-08-18-chase-out-250.8",
+            "date" : "2026-08-18",
+            "payeeName" : "Target",
+            "accountName" : "Chase",
+            "amount" : "250.8000"
+          }, {
+            "transactionId" : "row-2026-08-09-chase-out-230",
+            "date" : "2026-08-09",
+            "payeeName" : "Target",
+            "accountName" : "Chase",
+            "amount" : "230.0000"
+          }, {
+            "transactionId" : "row-2026-08-03-chase-out-120.44",
+            "date" : "2026-08-03",
+            "payeeName" : "Tartine",
+            "accountName" : "Chase",
+            "amount" : "120.4400"
+          }, {
+            "transactionId" : "row-2026-08-20-chase-out-94.1",
+            "date" : "2026-08-20",
+            "payeeName" : "Whole Foods",
+            "accountName" : "Chase",
+            "amount" : "94.1000"
+          }, {
+            "transactionId" : "row-2026-08-21-chase-out-81.4",
+            "date" : "2026-08-21",
+            "payeeName" : "UBER *TRIP",
+            "accountName" : "Chase",
+            "amount" : "81.4000"
+          }, {
+            "transactionId" : "row-2026-08-14-chase-out-80",
+            "date" : "2026-08-14",
+            "payeeName" : "City Parking",
+            "accountName" : "Chase",
+            "amount" : "80.0000"
+          }, {
+            "transactionId" : "row-2026-08-20-chase-out-56",
+            "date" : "2026-08-20",
+            "payeeName" : "Shell",
+            "accountName" : "Chase",
+            "amount" : "56.0000"
+          }, {
+            "transactionId" : "row-2026-08-17-chase-out-42.3",
+            "date" : "2026-08-17",
+            "payeeName" : "Tartine Bakery",
+            "accountName" : "Chase",
+            "amount" : "42.3000"
+          }, {
+            "transactionId" : "row-2026-08-21-chase-out-38",
+            "date" : "2026-08-21",
+            "payeeName" : "AMC Theatres",
+            "accountName" : "Chase",
+            "amount" : "38.0000"
+          }, {
+            "transactionId" : "row-2026-08-19-chase-out-18.5",
+            "date" : "2026-08-19",
+            "payeeName" : "SQ *BLUE BOTTLE",
+            "accountName" : "Chase",
+            "amount" : "18.5000"
+          } ],
+          "itemCount" : 10,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
+          "notCounted" : [ {
+            "id" : "cat-groceries",
+            "name" : "Groceries",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          }, {
+            "id" : "cat-health",
+            "name" : "Health",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          }, {
+            "id" : "cat-phone-and-internet",
+            "name" : "Phone and internet",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          }, {
+            "id" : "cat-rent-or-mortgage",
+            "name" : "Rent or mortgage",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          } ]
         }
       }
     }
@@ -73787,30 +75402,6 @@
         "version" : 0,
         "goal" : null
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-94.1000",
-        "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "Whole Foods",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
-        "note" : "weekly shop",
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1,
-        "goal" : null
-      }, {
         "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -73835,18 +75426,18 @@
         "version" : 0,
         "goal" : null
       }, {
-        "id" : "row-2026-08-19-chase-out-71.99",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
-        "date" : "2026-08-19",
-        "amount" : "-71.9900",
+        "date" : "2026-08-20",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-comcast-xfinity",
-        "payeeName" : "COMCAST XFINITY",
-        "categoryId" : "cat-phone-and-internet",
-        "categoryName" : "Phone and internet",
-        "categoryParentName" : "Bills",
-        "note" : null,
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "Whole Foods",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : "weekly shop",
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
@@ -73856,7 +75447,7 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
+        "version" : 1,
         "goal" : null
       }, {
         "id" : "row-2026-08-19-chase-out-18.5",
@@ -73870,6 +75461,30 @@
         "categoryId" : null,
         "categoryName" : null,
         "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
+      }, {
+        "id" : "row-2026-08-19-chase-out-71.99",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-19",
+        "amount" : "-71.9900",
+        "currency" : "USD",
+        "payeeId" : "payee-comcast-xfinity",
+        "payeeName" : "COMCAST XFINITY",
+        "categoryId" : "cat-phone-and-internet",
+        "categoryName" : "Phone and internet",
+        "categoryParentName" : "Bills",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -74839,11 +76454,13 @@
       "goalsCounted" : 1,
       "debtPlanExtra" : "0.0000",
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "1529.0100",
+      "left" : "517.4700",
       "currency" : "USD",
-      "committed" : "3090.9900",
+      "committed" : "4102.5300",
       "billsExcludingDebts" : "1763.9900",
       "debtPayments" : "527.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "1011.5400",
       "breakdown" : {
         "bills" : {
           "amount" : "1763.9900",
@@ -74898,6 +76515,99 @@
             "amount" : "200.0000"
           } ],
           "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "1011.5400",
+          "items" : [ {
+            "transactionId" : "row-2026-08-18-chase-out-250.8",
+            "date" : "2026-08-18",
+            "payeeName" : "Target",
+            "accountName" : "Chase",
+            "amount" : "250.8000"
+          }, {
+            "transactionId" : "row-2026-08-09-chase-out-230",
+            "date" : "2026-08-09",
+            "payeeName" : "Target",
+            "accountName" : "Chase",
+            "amount" : "230.0000"
+          }, {
+            "transactionId" : "row-2026-08-03-chase-out-120.44",
+            "date" : "2026-08-03",
+            "payeeName" : "Tartine",
+            "accountName" : "Chase",
+            "amount" : "120.4400"
+          }, {
+            "transactionId" : "row-2026-08-20-chase-out-94.1",
+            "date" : "2026-08-20",
+            "payeeName" : "Whole Foods",
+            "accountName" : "Chase",
+            "amount" : "94.1000"
+          }, {
+            "transactionId" : "row-2026-08-21-chase-out-81.4",
+            "date" : "2026-08-21",
+            "payeeName" : "UBER *TRIP",
+            "accountName" : "Chase",
+            "amount" : "81.4000"
+          }, {
+            "transactionId" : "row-2026-08-14-chase-out-80",
+            "date" : "2026-08-14",
+            "payeeName" : "City Parking",
+            "accountName" : "Chase",
+            "amount" : "80.0000"
+          }, {
+            "transactionId" : "row-2026-08-20-chase-out-56",
+            "date" : "2026-08-20",
+            "payeeName" : "Shell",
+            "accountName" : "Chase",
+            "amount" : "56.0000"
+          }, {
+            "transactionId" : "row-2026-08-17-chase-out-42.3",
+            "date" : "2026-08-17",
+            "payeeName" : "Tartine Bakery",
+            "accountName" : "Chase",
+            "amount" : "42.3000"
+          }, {
+            "transactionId" : "row-2026-08-21-chase-out-38",
+            "date" : "2026-08-21",
+            "payeeName" : "AMC Theatres",
+            "accountName" : "Chase",
+            "amount" : "38.0000"
+          }, {
+            "transactionId" : "row-2026-08-19-chase-out-18.5",
+            "date" : "2026-08-19",
+            "payeeName" : "SQ *BLUE BOTTLE",
+            "accountName" : "Chase",
+            "amount" : "18.5000"
+          } ],
+          "itemCount" : 10,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
+          "notCounted" : [ {
+            "id" : "cat-groceries",
+            "name" : "Groceries",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          }, {
+            "id" : "cat-health",
+            "name" : "Health",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          }, {
+            "id" : "cat-phone-and-internet",
+            "name" : "Phone and internet",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          }, {
+            "id" : "cat-rent-or-mortgage",
+            "name" : "Rent or mortgage",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          } ]
         }
       }
     }
@@ -78147,6 +79857,30 @@
         "version" : 0,
         "goal" : null
       }, {
+        "id" : "row-2026-08-20-chase-in-2620",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "2620.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
+      }, {
         "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -78171,17 +79905,17 @@
         "version" : 2,
         "goal" : null
       }, {
-        "id" : "row-2026-08-20-chase-in-2620",
+        "id" : "row-2026-08-19-chase-out-18.5",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "2620.0000",
+        "date" : "2026-08-19",
+        "amount" : "-18.5000",
         "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
+        "payeeId" : "payee-sq-blue-bottle",
+        "payeeName" : "SQ *BLUE BOTTLE",
+        "categoryId" : "cat-eating-out",
+        "categoryName" : "Eating Out",
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -78192,7 +79926,7 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
+        "version" : 1,
         "goal" : null
       }, {
         "id" : "row-2026-08-19-chase-out-71.99",
@@ -78221,30 +79955,6 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
-      }, {
-        "id" : "row-2026-08-19-chase-out-18.5",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-19",
-        "amount" : "-18.5000",
-        "currency" : "USD",
-        "payeeId" : "payee-sq-blue-bottle",
-        "payeeName" : "SQ *BLUE BOTTLE",
-        "categoryId" : "cat-eating-out",
-        "categoryName" : "Eating Out",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1,
         "goal" : null
       }, {
         "id" : "row-2026-08-18-chase-out-126",
@@ -78728,11 +80438,13 @@
       "goalsCounted" : 1,
       "debtPlanExtra" : "0.0000",
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "1382.0100",
+      "left" : "464.5700",
       "currency" : "USD",
-      "committed" : "3237.9900",
+      "committed" : "4155.4300",
       "billsExcludingDebts" : "1847.9900",
       "debtPayments" : "527.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "917.4400",
       "breakdown" : {
         "bills" : {
           "amount" : "1847.9900",
@@ -78787,6 +80499,83 @@
             "amount" : "263.0000"
           } ],
           "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "917.4400",
+          "items" : [ {
+            "transactionId" : "row-2026-08-18-chase-out-250.8",
+            "date" : "2026-08-18",
+            "payeeName" : "Target",
+            "accountName" : "Chase",
+            "amount" : "250.8000"
+          }, {
+            "transactionId" : "row-2026-08-09-chase-out-230",
+            "date" : "2026-08-09",
+            "payeeName" : "Target",
+            "accountName" : "Chase",
+            "amount" : "230.0000"
+          }, {
+            "transactionId" : "row-2026-08-03-chase-out-120.44",
+            "date" : "2026-08-03",
+            "payeeName" : "Tartine",
+            "accountName" : "Chase",
+            "amount" : "120.4400"
+          }, {
+            "transactionId" : "row-2026-08-21-chase-out-81.4",
+            "date" : "2026-08-21",
+            "payeeName" : "UBER *TRIP",
+            "accountName" : "Chase",
+            "amount" : "81.4000"
+          }, {
+            "transactionId" : "row-2026-08-14-chase-out-80",
+            "date" : "2026-08-14",
+            "payeeName" : "City Parking",
+            "accountName" : "Chase",
+            "amount" : "80.0000"
+          }, {
+            "transactionId" : "row-2026-08-20-chase-out-56",
+            "date" : "2026-08-20",
+            "payeeName" : "Shell",
+            "accountName" : "Chase",
+            "amount" : "56.0000"
+          }, {
+            "transactionId" : "row-2026-08-17-chase-out-42.3",
+            "date" : "2026-08-17",
+            "payeeName" : "Tartine Bakery",
+            "accountName" : "Chase",
+            "amount" : "42.3000"
+          }, {
+            "transactionId" : "row-2026-08-21-chase-out-38",
+            "date" : "2026-08-21",
+            "payeeName" : "AMC Theatres",
+            "accountName" : "Chase",
+            "amount" : "38.0000"
+          }, {
+            "transactionId" : "row-2026-08-19-chase-out-18.5",
+            "date" : "2026-08-19",
+            "payeeName" : "SQ *BLUE BOTTLE",
+            "accountName" : "Chase",
+            "amount" : "18.5000"
+          } ],
+          "itemCount" : 9,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
+          "notCounted" : [ {
+            "id" : "cat-groceries",
+            "name" : "Groceries",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          }, {
+            "id" : "cat-rent-or-mortgage",
+            "name" : "Rent or mortgage",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          } ]
         }
       }
     }
@@ -81404,6 +83193,30 @@
         "version" : 0,
         "goal" : null
       }, {
+        "id" : "row-2026-08-20-chase-in-2620",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "2620.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
+      }, {
         "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -81428,17 +83241,17 @@
         "version" : 2,
         "goal" : null
       }, {
-        "id" : "row-2026-08-20-chase-in-2620",
+        "id" : "row-2026-08-19-chase-out-18.5",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "2620.0000",
+        "date" : "2026-08-19",
+        "amount" : "-18.5000",
         "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
+        "payeeId" : "payee-sq-blue-bottle",
+        "payeeName" : "SQ *BLUE BOTTLE",
+        "categoryId" : "cat-eating-out",
+        "categoryName" : "Eating Out",
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -81449,7 +83262,7 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
+        "version" : 1,
         "goal" : null
       }, {
         "id" : "row-2026-08-19-chase-out-71.99",
@@ -81478,30 +83291,6 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
-      }, {
-        "id" : "row-2026-08-19-chase-out-18.5",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-19",
-        "amount" : "-18.5000",
-        "currency" : "USD",
-        "payeeId" : "payee-sq-blue-bottle",
-        "payeeName" : "SQ *BLUE BOTTLE",
-        "categoryId" : "cat-eating-out",
-        "categoryName" : "Eating Out",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1,
         "goal" : null
       }, {
         "id" : "row-2026-08-18-chase-out-126",
@@ -81985,11 +83774,13 @@
       "goalsCounted" : 1,
       "debtPlanExtra" : "0.0000",
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "1382.0100",
+      "left" : "464.5700",
       "currency" : "USD",
-      "committed" : "3237.9900",
+      "committed" : "4155.4300",
       "billsExcludingDebts" : "1847.9900",
       "debtPayments" : "527.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "917.4400",
       "breakdown" : {
         "bills" : {
           "amount" : "1847.9900",
@@ -82044,6 +83835,83 @@
             "amount" : "263.0000"
           } ],
           "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "917.4400",
+          "items" : [ {
+            "transactionId" : "row-2026-08-18-chase-out-250.8",
+            "date" : "2026-08-18",
+            "payeeName" : "Target",
+            "accountName" : "Chase",
+            "amount" : "250.8000"
+          }, {
+            "transactionId" : "row-2026-08-09-chase-out-230",
+            "date" : "2026-08-09",
+            "payeeName" : "Target",
+            "accountName" : "Chase",
+            "amount" : "230.0000"
+          }, {
+            "transactionId" : "row-2026-08-03-chase-out-120.44",
+            "date" : "2026-08-03",
+            "payeeName" : "Tartine",
+            "accountName" : "Chase",
+            "amount" : "120.4400"
+          }, {
+            "transactionId" : "row-2026-08-21-chase-out-81.4",
+            "date" : "2026-08-21",
+            "payeeName" : "UBER *TRIP",
+            "accountName" : "Chase",
+            "amount" : "81.4000"
+          }, {
+            "transactionId" : "row-2026-08-14-chase-out-80",
+            "date" : "2026-08-14",
+            "payeeName" : "City Parking",
+            "accountName" : "Chase",
+            "amount" : "80.0000"
+          }, {
+            "transactionId" : "row-2026-08-20-chase-out-56",
+            "date" : "2026-08-20",
+            "payeeName" : "Shell",
+            "accountName" : "Chase",
+            "amount" : "56.0000"
+          }, {
+            "transactionId" : "row-2026-08-17-chase-out-42.3",
+            "date" : "2026-08-17",
+            "payeeName" : "Tartine Bakery",
+            "accountName" : "Chase",
+            "amount" : "42.3000"
+          }, {
+            "transactionId" : "row-2026-08-21-chase-out-38",
+            "date" : "2026-08-21",
+            "payeeName" : "AMC Theatres",
+            "accountName" : "Chase",
+            "amount" : "38.0000"
+          }, {
+            "transactionId" : "row-2026-08-19-chase-out-18.5",
+            "date" : "2026-08-19",
+            "payeeName" : "SQ *BLUE BOTTLE",
+            "accountName" : "Chase",
+            "amount" : "18.5000"
+          } ],
+          "itemCount" : 9,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
+          "notCounted" : [ {
+            "id" : "cat-groceries",
+            "name" : "Groceries",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          }, {
+            "id" : "cat-rent-or-mortgage",
+            "name" : "Rent or mortgage",
+            "reason" : "COVERED_BY_PLAN",
+            "repeatsFrom" : null
+          } ]
         }
       }
     }
