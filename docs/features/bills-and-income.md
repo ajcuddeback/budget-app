@@ -150,6 +150,8 @@ notInPlan(P) = max(0, unplannedNet(P) − goalWithdrawals(P))
   the imported row is filed. An unfiled categorised row in a budgeted category is not caught: it is
   covered, so it counts nothing.
 
+**On the web** (#108): the Committed list gains *Spent past envelopes* (each envelope as name, "spent X of Y", the amount over, archived marked) and *Spent outside your plan* (date, payee, account, amount, each linked to `/transactions?transaction=`, "and N more" when truncated, refunds and goal withdrawals as netting lines, and `COVERED_BY_PLAN` categories as "Already covered by an envelope or bill"). Each shows only when present and above zero, so an older server renders as before. The planner comparison shows both as rows when either side is not zero.
+
 **The fifth term arrived with slice 11** (`goals.md`, decision 2):
 
 ```
