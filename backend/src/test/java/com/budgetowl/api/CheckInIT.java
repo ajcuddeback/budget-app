@@ -112,6 +112,30 @@ class CheckInIT extends CheckInTestBase {
                 .isEqualTo("128.7000 -65.7000 6245.7000");
     }
 
+    /**
+     * ADR-0064: What's left now loses the month's unplanned spending, and the weekly figure takes
+     * the week's own off. Without putting the first back, the canvas week would read hundreds lower
+     * than its designed 480.
+     */
+    @Test
+    void the_weekly_figure_is_not_lowered_twice_by_the_months_unplanned_spending() {
+        Canvas canvas = canvasWeek();
+        ApiClient owner = canvas.household().owner();
+
+        JsonNode week = answerTheCanvas(canvas, owner);
+        ApiResponse august = ok(owner.get("/api/periods/2026-08/summary"), 200);
+
+        java.math.BigDecimal left = new java.math.BigDecimal(august.stringField("left"));
+        java.math.BigDecimal unplanned = new java.math.BigDecimal(august.stringField("notInPlan"));
+        assertThat(unplanned).as("the canvas has unplanned spending in August").isPositive();
+        // The month's `left` is the designed 1,529.01 less that spending...
+        assertThat(left.add(unplanned)).isEqualByComparingTo("1529.01");
+        assertThat(left).isLessThan(new java.math.BigDecimal("1529.01"));
+        // ...and the week's figures are exactly the designed ones, so it was added back once.
+        assertThat(amount(figures(week).get("base"))).isEqualTo("480.0000");
+        assertThat(amount(figures(week).get("rolledOver"))).isEqualTo("543.0000");
+    }
+
     @Test
     void completing_the_canvas_week_writes_every_record_it_showed() {
         Canvas canvas = canvasWeek();

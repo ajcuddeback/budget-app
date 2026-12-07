@@ -10,6 +10,7 @@ import com.budgetowl.goal.service.GoalInputs;
 import com.budgetowl.income.service.IncomeInputs;
 import com.budgetowl.period.service.PeriodSummaryService;
 import com.budgetowl.period.service.PlanInputs;
+import com.budgetowl.period.service.UnplannedInputs;
 import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.JavaConstructorCall;
 import com.tngtech.archunit.core.domain.JavaMethodCall;
@@ -84,7 +85,8 @@ class PlannerArchitectureTest {
                             IncomeInputs.class,
                             EnvelopeInputs.class,
                             DebtInputs.class,
-                            GoalInputs.class)
+                            GoalInputs.class,
+                            UnplannedInputs.class)
                     .because(
                             "the live load is the only honest plan, and the overlay is the only"
                                     + " code that changes one");

@@ -38,6 +38,7 @@ import com.budgetowl.transaction.service.PlannedSpending;
 import com.budgetowl.transaction.service.RecordedTransactionGuard;
 import com.budgetowl.transaction.service.TransactionService;
 import com.budgetowl.transaction.service.TransactionView;
+import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -259,8 +260,18 @@ public class EnvelopeService {
         Household household = memberships.requireMembership(actorId).household();
         UUID householdId = household.id();
         List<EnvelopeInputs.EnvelopeRow> month = new ArrayList<>();
-        for (Envelope envelope : envelopes.findAllForPeriod(householdId, period.atDay(1))) {
-            month.add(rowOf(envelope));
+        List<Envelope> inMonth = envelopes.findAllForPeriod(householdId, period.atDay(1));
+        // One batched query for every envelope's spend, not one per envelope (ADR-0064).
+        Map<UUID, BigDecimal> spent = new HashMap<>();
+        if (!inMonth.isEmpty()) {
+            for (EnvelopeSpent row :
+                    envelopes.spentByEnvelope(
+                            householdId, inMonth.stream().map(Envelope::id).toList())) {
+                spent.put(row.envelopeId(), row.spent());
+            }
+        }
+        for (Envelope envelope : inMonth) {
+            month.add(rowOf(envelope, spent.getOrDefault(envelope.id(), BigDecimal.ZERO)));
         }
         List<EnvelopeInputs.SeriesRow> unfilled = new ArrayList<>();
         for (EnvelopeSeries repeat : unfilledInto(householdId, period)) {
@@ -274,7 +285,8 @@ public class EnvelopeService {
         for (LocalDate other : envelopes.periodsWithEnvelopes(householdId)) {
             if (other.isBefore(period.atDay(1))) {
                 for (Envelope envelope : envelopes.findAllForPeriod(householdId, other)) {
-                    earlier.add(rowOf(envelope));
+                    // Only the names are read from an earlier month, never what was spent.
+                    earlier.add(rowOf(envelope, BigDecimal.ZERO));
                 }
                 break;
             }
@@ -310,14 +322,23 @@ public class EnvelopeService {
         return found;
     }
 
-    private static EnvelopeInputs.EnvelopeRow rowOf(Envelope envelope) {
+    private static EnvelopeInputs.EnvelopeRow rowOf(Envelope envelope, BigDecimal spent) {
         return new EnvelopeInputs.EnvelopeRow(
-                envelope.id(), envelope.name(), envelope.amount(), envelope.isArchived());
+                envelope.id(),
+                envelope.name(),
+                envelope.amount(),
+                envelope.isArchived(),
+                envelope.categoryId().orElse(null),
+                spent);
     }
 
     private static EnvelopeInputs.SeriesRow seriesRowOf(EnvelopeSeries repeat) {
         return new EnvelopeInputs.SeriesRow(
-                repeat.id(), repeat.name(), repeat.amount(), repeat.firstPeriod());
+                repeat.id(),
+                repeat.name(),
+                repeat.amount(),
+                repeat.firstPeriod(),
+                repeat.categoryId().orElse(null));
     }
 
     @Transactional(readOnly = true)

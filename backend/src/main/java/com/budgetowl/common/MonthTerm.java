@@ -27,7 +27,12 @@ public record MonthTerm(Money amount, List<Item> items, List<NotCounted> notCoun
     public enum Reason {
         NOTHING_THIS_MONTH,
         OTHER_CURRENCY,
-        ARCHIVED
+        ARCHIVED,
+        /**
+         * Spending filed under a category a bill or an envelope of the month already budgets: only
+         * in {@code breakdown.notInPlan}, whose items are categories (ADR-0064).
+         */
+        COVERED_BY_PLAN
     }
 
     public record Item(UUID id, String name, Money amount) {

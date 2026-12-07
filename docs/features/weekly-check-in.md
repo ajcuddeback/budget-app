@@ -297,7 +297,9 @@ unbudgeted(from, to) = −Σ t.amount   over transactions t where
     and t's account is in the household's base currency
     and ( t's category has kind EXPENSE                   -- net of refunds, as reporting nets them
           or (t is uncategorised and t.amount < 0) )
-    and t is attached to no bill occurrence, debt payment, goal contribution or envelope entry
+    and t is owned by no bill occurrence, debt payment, goal contribution, envelope entry or
+        paycheck, and is not the sale of an asset                -- ADR-0064 widened this
+    and t is not interest or a fee on a card that is a debt in the plan
     and t's category, and that category's parent, is not the category of
           an unarchived envelope for t's month, or
           an active bill with an unskipped occurrence in t's month
@@ -322,7 +324,7 @@ Next week's figure comes from the plan the household already has: the shipped **
 figure from Bills & Income.
 
 ```
-free(M)  = left(M)                                   -- GET /api/periods/{M}/summary, all five terms
+free(M)  = left(M) + notInPlan(M)                    -- GET /api/periods/{M}/summary (ADR-0064)
          − unbudgeted(first day of M, min(week's Sunday, last day of M))
          − Σ debt payments with provenance CHECK_IN dated in M
 
@@ -334,6 +336,11 @@ base     = Σ daily(d) over the seven days d of next week
 held     = surplus when surplus > 0 and free(M) ≥ surplus, else 0
 ```
 
+- **`left(M)` already lost the month's unplanned spending** (ADR-0064), and `unbudgeted` is that
+  same spending through the week, defined once in `UnplannedSpending` and shared. `notInPlan(M)` is
+  put back before the week's `unbudgeted` is taken off, so nothing is subtracted twice. The
+  check-in reads `left` and `notInPlan` from the period summary and the rule from the period
+  package, and still depends on no envelope service.
 - **`held`** sets the surplus aside, so all three choices start from the same `base`. Debt and
   goal take it out of the month. *Roll over* gives the whole of it to next week:
   `next_week_target = base + surplus`. That is the canvas's $480 and $543.

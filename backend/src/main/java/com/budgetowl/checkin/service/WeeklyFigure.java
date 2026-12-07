@@ -14,7 +14,8 @@ import java.util.Objects;
  * Next week's figure, from the plan (ADR-0040; docs/features/weekly-check-in.md, decision 1).
  *
  * <pre>
- * free(M)  = left(M) − unbudgeted(1st of M, min(week's Sunday, end of M)) − check-in debt payments in M
+ * free(M)  = left(M) + notInPlan(M) − unbudgeted(1st of M, min(week's Sunday, end of M))
+ *            − check-in debt payments in M
  * daily(d) = (free(M) − held) ÷ days from next Monday (or the 1st) to the end of M,  M = month(d)
  *          = left(M) ÷ days in M                       for a month that has not started by next Monday
  * base     = Σ daily(d) over the seven days of next week
@@ -39,17 +40,28 @@ final class WeeklyFigure {
     /**
      * One month's terms. For a month that has not started by next Monday only {@code left} is read.
      */
-    record MonthTerms(YearMonth month, Money left, Money unbudgeted, Money checkInDebtPayments) {
+    record MonthTerms(
+            YearMonth month,
+            Money left,
+            Money notInPlan,
+            Money unbudgeted,
+            Money checkInDebtPayments) {
 
         MonthTerms {
             Objects.requireNonNull(month, "month");
             Objects.requireNonNull(left, "left");
+            Objects.requireNonNull(notInPlan, "notInPlan");
             Objects.requireNonNull(unbudgeted, "unbudgeted");
             Objects.requireNonNull(checkInDebtPayments, "checkInDebtPayments");
         }
 
+        /**
+         * {@code left} already lost the month's unplanned spending (ADR-0064), and {@code
+         * unbudgeted} is that same spending again, this time through the week. Putting the first
+         * back before taking the second off is what keeps it from being subtracted twice.
+         */
         Money free() {
-            return left.minus(unbudgeted).minus(checkInDebtPayments);
+            return left.plus(notInPlan).minus(unbudgeted).minus(checkInDebtPayments);
         }
 
         @Override

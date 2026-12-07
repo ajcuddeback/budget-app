@@ -11,6 +11,10 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+### Fixed
+
+- What's left now goes down when you spend more than an envelope holds, or spend money that no bill, envelope or goal covers. Transfers and card payments do not count. (#108)
+
 ## [0.6.2] - 2026-12-06
 
 ### What's new

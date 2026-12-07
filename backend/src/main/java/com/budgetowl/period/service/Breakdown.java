@@ -3,15 +3,25 @@ package com.budgetowl.period.service;
 import com.budgetowl.common.Money;
 import com.budgetowl.common.MonthTerm;
 import com.budgetowl.debt.service.PlannedExtraView;
+import com.budgetowl.envelope.service.OverPlan;
 import java.util.List;
 import java.util.UUID;
 
 /**
  * The four parts of a month's committed figure, each with the items it adds up and the items of
- * that kind it leaves out (ADR-0049). Each part's amount is the figure the summary sums.
+ * that kind it leaves out (ADR-0049), and the two parts ADR-0064 added for what was spent past the
+ * plan. Each part's amount is the figure the summary sums.
+ *
+ * @param overPlan envelopes spent past their allocations, envelope by envelope
+ * @param notInPlan spending no bill, envelope, debt payment or goal owns, with its items
  */
 public record Breakdown(
-        MonthTerm bills, MonthTerm envelopes, DebtPayments debtPayments, MonthTerm goals) {
+        MonthTerm bills,
+        MonthTerm envelopes,
+        DebtPayments debtPayments,
+        MonthTerm goals,
+        OverPlan overPlan,
+        NotInPlan notInPlan) {
 
     @Override
     public String toString() {

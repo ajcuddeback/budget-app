@@ -1,6 +1,7 @@
 package com.budgetowl.period.service;
 
 import com.budgetowl.bill.domain.OccurrenceStatus;
+import com.budgetowl.bill.service.BillInputs;
 import com.budgetowl.bill.service.BillPlan;
 import com.budgetowl.bill.service.BillService;
 import com.budgetowl.bill.service.BillView;
@@ -11,14 +12,17 @@ import com.budgetowl.common.MonthTerm;
 import com.budgetowl.debt.service.DebtFigures;
 import com.budgetowl.debt.service.DebtService;
 import com.budgetowl.debt.service.PlannedExtraView;
+import com.budgetowl.envelope.service.EnvelopeInputs;
 import com.budgetowl.envelope.service.EnvelopePlan;
 import com.budgetowl.envelope.service.EnvelopeService;
+import com.budgetowl.envelope.service.OverPlan;
 import com.budgetowl.goal.service.GoalPlan;
 import com.budgetowl.goal.service.GoalService;
 import com.budgetowl.goal.service.GoalViews.SetAside;
 import com.budgetowl.income.service.IncomeForPeriod;
 import com.budgetowl.income.service.IncomePlan;
 import com.budgetowl.income.service.IncomeService;
+import com.budgetowl.period.persistence.CategoryRow;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Currency;
@@ -50,6 +54,11 @@ import org.springframework.transaction.annotation.Transactional;
  * {@code left} cannot be two readings of two definitions, which is the defect slice 10 shipped and
  * fixed ({@code docs/memory/gotchas.md}, "a figure composed from two services").
  *
+ * <p><b>ADR-0064 added the sixth and seventh terms</b>: what envelopes were spent past ({@code
+ * overPlan}) and the month's spending that nothing in the plan owns ({@code notInPlan}). The second
+ * is {@link UnplannedSpending}, the one definition the weekly check-in shares. Its ledger rows are
+ * loaded in {@link #load}, so {@link #summarise(PlanInputs)} stays a pure compute.
+ *
  * <p>Read-only throughout, and scoping is each service's own: this one holds no household id and
  * runs no query.
  */
@@ -61,18 +70,21 @@ public class PeriodSummaryService {
     private final EnvelopeService envelopes;
     private final DebtService debts;
     private final GoalService goals;
+    private final UnplannedSpendingService unplanned;
 
     public PeriodSummaryService(
             IncomeService income,
             BillService bills,
             EnvelopeService envelopes,
             DebtService debts,
-            GoalService goals) {
+            GoalService goals,
+            UnplannedSpendingService unplanned) {
         this.income = income;
         this.bills = bills;
         this.envelopes = envelopes;
         this.debts = debts;
         this.goals = goals;
+        this.unplanned = unplanned;
     }
 
     /**
@@ -123,13 +135,27 @@ public class PeriodSummaryService {
      */
     @Transactional(readOnly = true)
     public PlanInputs load(UUID actorId, YearMonth period) {
+        BillInputs billInputs = bills.inputsFor(actorId, period);
+        EnvelopeInputs envelopeInputs = envelopes.inputsFor(actorId, period);
+        // The live plan's budgeted categories choose which items the breakdown lists; the totals
+        // are
+        // judged again in `summarise`, from whatever plan it is given.
+        Set<UUID> budgeted = new HashSet<>(budgetedBy(billInputs, envelopeInputs));
         return new PlanInputs(
                 period,
-                bills.inputsFor(actorId, period),
+                billInputs,
                 income.inputsFor(actorId, period),
-                envelopes.inputsFor(actorId, period),
+                envelopeInputs,
                 debts.inputsFor(actorId),
-                goals.inputsFor(actorId));
+                goals.inputsFor(actorId),
+                unplanned.inputsFor(actorId, period, budgeted));
+    }
+
+    private static Set<UUID> budgetedBy(BillInputs bills, EnvelopeInputs envelopes) {
+        Set<UUID> budgeted =
+                new HashSet<>(UnplannedSpending.budgetedByBills(BillPlan.forPeriod(bills, false)));
+        budgeted.addAll(EnvelopePlan.budgetedCategories(envelopes));
+        return budgeted;
     }
 
     /**
@@ -145,6 +171,18 @@ public class PeriodSummaryService {
         Set<UUID> carried = billsThisTermCarries(due);
         DebtFigures owed = debts.figuresFor(inputs.debts(), period, carried);
         SetAside goalsTerm = GoalPlan.setAside(inputs.goals(), period);
+        // What was spent past the plan (ADR-0064), judged from the same inputs as every other term.
+        OverPlan overPlan = EnvelopePlan.overPlan(inputs.envelopes());
+        UnplannedInputs ledger = inputs.unplanned();
+        Map<UUID, CategoryRow> categories = new HashMap<>();
+        for (CategoryRow category : ledger.categories()) {
+            categories.put(category.id(), category);
+        }
+        Set<UUID> budgeted = budgetedBy(inputs.bills(), inputs.envelopes());
+        NotInPlan notInPlan =
+                new UnplannedSpending(ledger.currency(), categories, Map.of(period, budgeted))
+                        .notInPlan(
+                                period, ledger.groups(), ledger.items(), ledger.goalWithdrawals());
 
         // The fourth term is the minimums NOT already carried by a bill row. Subtracting
         // `minimums` instead would count the car payment twice — once as its bill and once as its
@@ -169,7 +207,9 @@ public class PeriodSummaryService {
                         .minus(owed.minimumsNotInBills())
                         .minus(planExtra == null ? Money.zero(due.total().currency()) : planExtra)
                         .minus(plannedExtras)
-                        .minus(goalsTerm.total());
+                        .minus(goalsTerm.total())
+                        .minus(overPlan.amount())
+                        .minus(notInPlan.amount());
 
         Map<UUID, BillView> billsById = new HashMap<>();
         for (BillView bill : due.bills()) {
@@ -194,7 +234,13 @@ public class PeriodSummaryService {
                         BillPlan.retired(inputs.bills().bills()));
         // The same terms as `left`, regrouped: the moved bills leave one part for another.
         Money committed =
-                billsLine.amount().plus(allocated).plus(debtLine.amount()).plus(goalsTerm.total());
+                billsLine
+                        .amount()
+                        .plus(allocated)
+                        .plus(debtLine.amount())
+                        .plus(goalsTerm.total())
+                        .plus(overPlan.amount())
+                        .plus(notInPlan.amount());
 
         return new PeriodSummary(
                 period,
@@ -217,7 +263,10 @@ public class PeriodSummaryService {
                 committed,
                 billsLine.amount(),
                 debtLine.amount(),
-                new Breakdown(billsLine, envelopesTerm, debtLine, goalsTerm.term()));
+                overPlan.amount(),
+                notInPlan.amount(),
+                new Breakdown(
+                        billsLine, envelopesTerm, debtLine, goalsTerm.term(), overPlan, notInPlan));
     }
 
     /**

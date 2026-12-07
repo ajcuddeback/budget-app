@@ -895,6 +895,10 @@ Decided 2026-11-25 by the product owner. Each one took the doc's recommendation.
    *Reason:* a planned commitment counts whether or not it has been done, as bills and envelopes
    already do. Rejected: leaving `left` alone with an "after goals" secondary line, which overstates
    the headline.
+   *Amended by ADR-0064 (#108):* a withdrawal still never raises `left`, and now it offsets the
+   month's unplanned spending too. `notInPlan = max(0, unplannedNet − goalWithdrawals)`, because the
+   money taken out of a goal pays for spending, and counting both the spending and the goal's money
+   would count one dollar twice.
 3. **How do goals interact with the debt plan's monthly extra?** No automatic coupling.
    `monthlyAmount` stays the household's own figure, goals never become rungs, and the summary
    reports `debtPlanExtra` beside `left` so both pages can say when the extra exceeds it.

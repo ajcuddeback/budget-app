@@ -285,8 +285,9 @@ A **`PayeeRule`** is `(payeeId, categoryId)`, one per payee. Like a `ChargeRule`
 pre-answers a later check-in, which applies it when completed (ADR-0041). Import never sets a
 category.
 
-**Next week's figure is built from the plan** (ADR-0040): `free(M) = left(M) − unbudgeted
-spending so far in M − CHECK_IN debt payments in M`, spread over the month's remaining days.
+**Next week's figure is built from the plan** (ADR-0040, ADR-0064): `free(M) = left(M) +
+notInPlan(M) − unbudgeted spending so far in M − CHECK_IN debt payments in M`, spread over the
+month's remaining days.
 
 A step with nothing to answer is **skipped, not shown empty**, which is why a quiet week is
 much shorter than four steps implies. Only "next week" is never skipped.
@@ -336,7 +337,9 @@ means an off-by-one here is a product bug rather than a rounding nit.
 **What's left** — the number Home leads with, on the web and the phone, and the only "you can
 spend" figure in the product (ADR-0040). The month's `left` from `GET /api/periods/{M}/summary`:
 expected income minus the month's bills, envelope allocations, debt minimums not already in a bill,
-and goal set-asides. Negative when the month does not add up, never clamped, and shown with its
+goal set-asides, and what was spent past the plan: envelopes spent beyond their allocation
+(`overPlan`) and spending no bill, envelope, debt payment or goal owns (`notInPlan`, ADR-0064).
+Negative when the month does not add up, never clamped, and shown with its
 terms on Bills & Income so it is never a bare number. The designs' balance-based *Safe to spend*
 (money on hand minus bills and envelopes, per day) is not built: it needs a "money on hand" nobody
 has defined, and would be a second figure disagreeing with this one.

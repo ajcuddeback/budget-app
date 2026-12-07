@@ -56,7 +56,11 @@ skipped one contributes nothing. The outstanding figure is reported alongside, s
 
 ```
 left = income − bills − envelopesAllocated − debtMinimumsNotInBills − goalsSetAside
+              − overPlan − notInPlan
 ```
+
+The last two terms arrived with ADR-0064 (#108): What's left counts what was spent past the plan. See
+**Over plan and not in your plan** below.
 
 ### Committed this month
 
@@ -64,6 +68,7 @@ ADR-0049. The page states the same subtraction as one figure and its parts:
 
 ```
 committed           = billsExcludingDebts + envelopesAllocated + debtPayments + goalsSetAside
+                    + overPlan + notInPlan
 left                = income − committed
 debtPayments        = debtMinimumsNotInBills + Σ month amount of each moved bill
 billsExcludingDebts = bills − Σ month amount of each moved bill
@@ -95,6 +100,55 @@ billsExcludingDebts = bills − Σ month amount of each moved bill
   `repeatsFrom`) or *"No envelopes for December — add one"*.
 - **The fields are new and optional.** `bills`, `envelopesAllocated`, `debtMinimumsNotInBills`,
   `goalsSetAside` and `left` keep their meaning, so an older phone shows what it showed.
+
+### Over plan and not in your plan (ADR-0064, #108)
+
+`left` used to use only the plan, so spending past it changed nothing. Two terms now count it:
+
+```
+overPlan(P)  = Σ max(0, spent − allocated) over unarchived envelopes of P
+             + Σ spent over archived envelopes of P
+notInPlan(P) = max(0, unplannedNet(P) − goalWithdrawals(P))
+```
+
+- **Bills do not change.** A paid occurrence already counts what was paid, so a bill paid $200 over
+  its amount already lowers `left`, and once it is paid, money under its amount is free.
+- **Envelopes count `max(allocated, spent)`.** The Envelopes line stays `allocated`; `overPlan` is
+  the rest. An envelope with $50 spent of $200 still counts $200: underspending never raises `left`
+  before the month ends, the rule goals use. `spent` is the sum of the envelope's entries. All
+  spending from an archived envelope counts, because its allocation counts nothing.
+- **`unplannedNet` is the check-in's unbudgeted spending over the month, one definition**
+  (`UnplannedSpending`, `weekly-check-in.md` decision 2). Rows count when they are in a
+  base-currency account of any type, dated in the month, not a transfer, and owned by no envelope
+  entry, bill occurrence, debt payment, goal contribution or paycheck. A card payment is a transfer
+  and never counts, so an envelope spend on a card and then the payment count once, as the entry.
+  Rows in an EXPENSE category count, with refunds netted in the month, and so do uncategorised
+  outflows. Uncategorised or INCOME inflows are ignored.
+- **Money out for an asset counts and money in does not.** Gold bought from checking is a row no
+  plan record owns and reduces spendable cash, so it counts. The sale of an asset is money in and is
+  ignored.
+- **Interest and fees on a card that is a debt in the plan are not counted**: the debt's payments
+  carry them. The card must be unarchived, in the base currency, not paid off, and read from its
+  account. On any other card they count.
+- **A category the month already budgets is left out and listed.** A row whose category, or its
+  parent, is an unarchived envelope's or a bill's with an unskipped occurrence is covered by the
+  plan. `breakdown.notInPlan.notCounted` has one entry per such category with reason
+  `COVERED_BY_PLAN`.
+- **Goal withdrawals offset it.** Money taken out of a goal pays for spending, so it is subtracted
+  and the result never goes below zero. A month's refunds net within the month and the total
+  floors at zero.
+- **Income is unchanged.** Money coming in does not raise `left` here.
+- **Both terms are in `committed`**, so `income − committed = left` still holds to the cent.
+  `left` and `committed` keep their names and now include the two terms, so a household that has
+  spent past its plan sees a lower figure than before the upgrade. The two fields are new and
+  optional, and every other field keeps its meaning.
+- **`breakdown.overPlan`** has the `amount` and its `items`: each envelope's `id`, `name`,
+  `allocated`, `spent`, `amount` and whether it is `archived`. **`breakdown.notInPlan`** has the
+  `amount`, the 50 largest outflows (`transactionId`, `date`, `payeeName`, `accountName`, `amount`),
+  `itemCount`, `truncated`, `refunds`, `goalWithdrawals` and `notCounted`.
+- **Known gaps.** A typed envelope entry plus the same purchase imported unfiled double-counts until
+  the imported row is filed. An unfiled categorised row in a budgeted category is not caught: it is
+  covered, so it counts nothing.
 
 **The fifth term arrived with slice 11** (`goals.md`, decision 2):
 

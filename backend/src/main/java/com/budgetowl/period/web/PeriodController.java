@@ -3,7 +3,9 @@ package com.budgetowl.period.web;
 import com.budgetowl.auth.service.TransportAuthentication;
 import com.budgetowl.common.MonthTerm;
 import com.budgetowl.envelope.service.EnvelopeService;
+import com.budgetowl.envelope.service.OverPlan;
 import com.budgetowl.period.service.Breakdown;
+import com.budgetowl.period.service.NotInPlan;
 import com.budgetowl.period.service.PeriodSummary;
 import com.budgetowl.period.service.PeriodSummaryService;
 import java.math.BigDecimal;
@@ -61,9 +63,18 @@ public class PeriodController {
      * @param debtPlanExtraExceedsLeft always false: the extra is already inside {@code left}, so a
      *     plan the month cannot pay reads as a negative {@code left}
      * @param left <b>goes negative</b>, and a client must render that rather than clamping it: "you
-     *     are £180 short this month" is the information
-     * @param committed {@code income − left}, with its four parts (ADR-0049). New and optional:
-     *     every field above keeps its meaning
+     *     are £180 short this month" is the information. <b>It now also loses {@code overPlan} and
+     *     {@code notInPlan}</b> (ADR-0064), so for a household that spent past its plan it reads
+     *     lower than before; a phone from before still shows the figure it is sent
+     * @param committed {@code income − left}, with its four parts (ADR-0049) <b>and, since
+     *     ADR-0064, {@code overPlan} and {@code notInPlan}</b>. New and optional: every field above
+     *     keeps its meaning
+     * @param overPlan what envelopes were spent past their allocations, and everything spent from
+     *     an archived one (ADR-0064). Each envelope counts the greater of its allocation and what
+     *     was spent, and underspending never raises {@code left}. New and optional
+     * @param notInPlan spending no bill, envelope, debt payment or goal owns, net of refunds and of
+     *     what was withdrawn from goals, never below zero (ADR-0064). Transfers, card payments and
+     *     paychecks never count. New and optional
      * @param billsExcludingDebts the bills that pay no debt's minimum
      * @param debtPayments every debt's payment this month, by its bill or at its minimum
      * @param breakdown each part, item by item, with what it leaves out and why
@@ -88,6 +99,8 @@ public class PeriodController {
             BigDecimal committed,
             BigDecimal billsExcludingDebts,
             BigDecimal debtPayments,
+            BigDecimal overPlan,
+            BigDecimal notInPlan,
             BreakdownResponse breakdown) {
 
         /** Redacted: a generated one would put a household's whole month into a log line. */
@@ -118,24 +131,143 @@ public class PeriodController {
                     summary.committed().amount(),
                     summary.billsExcludingDebts().amount(),
                     summary.debtPayments().amount(),
+                    summary.overPlan().amount(),
+                    summary.notInPlan().amount(),
                     new BreakdownResponse(
                             TermResponse.of(parts.bills()),
                             TermResponse.of(parts.envelopes()),
                             DebtPaymentsResponse.of(parts.debtPayments()),
-                            TermResponse.of(parts.goals())));
+                            TermResponse.of(parts.goals()),
+                            OverPlanResponse.of(parts.overPlan()),
+                            NotInPlanResponse.of(parts.notInPlan())));
         }
     }
 
-    /** The four parts of {@code committed}. */
+    /**
+     * The parts of {@code committed}.
+     *
+     * @param overPlan envelopes spent past their allocations. New and optional (ADR-0064)
+     * @param notInPlan spending nothing in the plan owns. New and optional (ADR-0064)
+     */
     public record BreakdownResponse(
             TermResponse bills,
             TermResponse envelopes,
             DebtPaymentsResponse debtPayments,
-            TermResponse goals) {
+            TermResponse goals,
+            OverPlanResponse overPlan,
+            NotInPlanResponse notInPlan) {
 
         @Override
         public String toString() {
             return "BreakdownResponse[redacted]";
+        }
+    }
+
+    /** Envelopes spent past their allocations: the amount and the envelopes that make it up. */
+    public record OverPlanResponse(BigDecimal amount, List<OverPlanItemResponse> items) {
+
+        @Override
+        public String toString() {
+            return "OverPlanResponse[items=" + items.size() + "]";
+        }
+
+        static OverPlanResponse of(OverPlan overPlan) {
+            return new OverPlanResponse(
+                    overPlan.amount().amount(),
+                    overPlan.items().stream()
+                            .map(
+                                    item ->
+                                            new OverPlanItemResponse(
+                                                    item.id(),
+                                                    item.name(),
+                                                    item.allocated().amount(),
+                                                    item.spent().amount(),
+                                                    item.amount().amount(),
+                                                    item.archived()))
+                            .toList());
+        }
+    }
+
+    /**
+     * @param allocated what the envelope set aside
+     * @param spent what was spent from it
+     * @param amount what it adds to {@code overPlan}: {@code spent − allocated}, or all of {@code
+     *     spent} for an archived envelope
+     */
+    public record OverPlanItemResponse(
+            UUID id,
+            String name,
+            BigDecimal allocated,
+            BigDecimal spent,
+            BigDecimal amount,
+            boolean archived) {
+
+        @Override
+        public String toString() {
+            return "OverPlanItemResponse[id=" + id + "]";
+        }
+    }
+
+    /**
+     * Spending nothing in the plan owns.
+     *
+     * @param items the 50 largest outflows, largest first
+     * @param itemCount how many outflows make up the spending
+     * @param truncated whether {@code itemCount} is more than {@code items} lists
+     * @param refunds what refunds in the same categories gave back, netted against the spending
+     * @param goalWithdrawals what was taken out of goals, offsetting the spending it paid for
+     * @param notCounted categories left out because a bill or envelope budgets them, reason {@code
+     *     COVERED_BY_PLAN}
+     */
+    public record NotInPlanResponse(
+            BigDecimal amount,
+            List<UnplannedItemResponse> items,
+            long itemCount,
+            boolean truncated,
+            BigDecimal refunds,
+            BigDecimal goalWithdrawals,
+            List<NotCountedResponse> notCounted) {
+
+        @Override
+        public String toString() {
+            return "NotInPlanResponse[items=" + items.size() + "]";
+        }
+
+        static NotInPlanResponse of(NotInPlan notInPlan) {
+            return new NotInPlanResponse(
+                    notInPlan.amount().amount(),
+                    notInPlan.items().stream()
+                            .map(
+                                    item ->
+                                            new UnplannedItemResponse(
+                                                    item.transactionId(),
+                                                    item.date().toString(),
+                                                    item.payeeName(),
+                                                    item.accountName(),
+                                                    item.amount().amount()))
+                            .toList(),
+                    notInPlan.itemCount(),
+                    notInPlan.truncated(),
+                    notInPlan.refunds().amount(),
+                    notInPlan.goalWithdrawals().amount(),
+                    NotCountedResponse.of(notInPlan.notCounted()));
+        }
+    }
+
+    /**
+     * @param payeeName null when the transaction has no payee
+     * @param amount positive: what left
+     */
+    public record UnplannedItemResponse(
+            UUID transactionId,
+            String date,
+            String payeeName,
+            String accountName,
+            BigDecimal amount) {
+
+        @Override
+        public String toString() {
+            return "UnplannedItemResponse[transactionId=" + transactionId + "]";
         }
     }
 
@@ -172,8 +304,9 @@ public class PeriodController {
     }
 
     /**
-     * @param reason {@code NOTHING_THIS_MONTH}, {@code OTHER_CURRENCY} or {@code ARCHIVED}. A
-     *     client shows a reason it does not know as the item's name alone
+     * @param reason {@code NOTHING_THIS_MONTH}, {@code OTHER_CURRENCY}, {@code ARCHIVED}, or {@code
+     *     COVERED_BY_PLAN} (only in {@code breakdown.notInPlan}). A client shows a reason it does
+     *     not know as the item's name alone
      * @param repeatsFrom {@code 2027-01} for an envelope that repeats every month from a later
      *     month; otherwise null
      */
