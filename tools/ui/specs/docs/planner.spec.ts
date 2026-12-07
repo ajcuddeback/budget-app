@@ -110,3 +110,27 @@ test('@doc planner: a viewer', async ({ page, doc }) => {
   await expect(note).toBeVisible();
   await doc.capture('viewer', 'A scenario opened by a Viewer: the note "You can look, not change." and no buttons to change anything.', { highlight: note });
 });
+
+test('@doc planner: a month with overspending shows both lines', async ({ page, doc }) => {
+  doc.guide('try-changes-in-the-planner');
+  await open(page, '/planner/scn-0002');
+  await expect(page.getByRole('table')).toContainText('+$525.00 more left');
+  // The mock's real plan has no overspending, so this month's comparison is answered here:
+  // the same figures, with the two ADR-0064 lines added to both sides.
+  const real = { income: '3640.0000', billsExcludingDebts: '1959.1000', envelopesAllocated: '700.0000', debtPayments: '645.0000', goalsSetAside: '310.0000', overPlan: '60.0000', notInPlan: '108.4000', committed: '3782.5000', left: '-142.5000' };
+  const scenario = { ...real, income: '4165.0000', left: '382.5000' };
+  const difference = { income: '525.0000', billsExcludingDebts: '0.0000', envelopesAllocated: '0.0000', debtPayments: '0.0000', goalsSetAside: '0.0000', overPlan: '0.0000', notInPlan: '0.0000', committed: '0.0000', left: '525.0000' };
+  await page.route(/\/api\/scenarios\/scn-0002\/comparison/, (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ month: '2026-09', currency: 'USD', real, scenario, difference, bills: [], income: [], envelopes: [], debtPlanExtra: { real: '0.0000', scenario: '0.0000', mark: null }, changes: [], note: null }),
+    }),
+  );
+  await page.reload();
+  await expect(page.getByRole('table')).toContainText('Spent');
+  await doc.capture('overspent', 'The comparison table with two more rows, Spent past envelopes and Spent outside your plan, the same on both sides.', {
+    highlight: page.getByRole('table'),
+    step: 2,
+  });
+});

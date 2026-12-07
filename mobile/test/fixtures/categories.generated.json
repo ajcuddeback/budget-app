@@ -494,11 +494,13 @@
       "goalsCounted" : 0,
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "0.0000",
+      "left" : "-74.5000",
       "currency" : "USD",
-      "committed" : "0.0000",
+      "committed" : "74.5000",
       "billsExcludingDebts" : "0.0000",
       "debtPayments" : "0.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "74.5000",
       "breakdown" : {
         "bills" : {
           "amount" : "0.0000",
@@ -520,6 +522,31 @@
         "goals" : {
           "amount" : "0.0000",
           "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "74.5000",
+          "items" : [ {
+            "transactionId" : "txn-2026-08-20-everyday-checking-56-0000",
+            "date" : "2026-08-20",
+            "payeeName" : "SHELL OIL 5746",
+            "accountName" : "Everyday Checking",
+            "amount" : "56.0000"
+          }, {
+            "transactionId" : "txn-2026-08-19-everyday-checking-18-5000",
+            "date" : "2026-08-19",
+            "payeeName" : "SQ *BLUE BOTTLE",
+            "accountName" : "Everyday Checking",
+            "amount" : "18.5000"
+          } ],
+          "itemCount" : 2,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
       }
@@ -1160,11 +1187,13 @@
       "goalsCounted" : 0,
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "0.0000",
+      "left" : "-74.5000",
       "currency" : "USD",
-      "committed" : "0.0000",
+      "committed" : "74.5000",
       "billsExcludingDebts" : "0.0000",
       "debtPayments" : "0.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "74.5000",
       "breakdown" : {
         "bills" : {
           "amount" : "0.0000",
@@ -1186,6 +1215,31 @@
         "goals" : {
           "amount" : "0.0000",
           "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "74.5000",
+          "items" : [ {
+            "transactionId" : "txn-2026-08-20-everyday-checking-56-0000",
+            "date" : "2026-08-20",
+            "payeeName" : "SHELL OIL 5746",
+            "accountName" : "Everyday Checking",
+            "amount" : "56.0000"
+          }, {
+            "transactionId" : "txn-2026-08-19-everyday-checking-18-5000",
+            "date" : "2026-08-19",
+            "payeeName" : "SQ *BLUE BOTTLE",
+            "accountName" : "Everyday Checking",
+            "amount" : "18.5000"
+          } ],
+          "itemCount" : 2,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
       }
@@ -1874,11 +1928,13 @@
       "goalsCounted" : 0,
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "0.0000",
+      "left" : "-74.5000",
       "currency" : "USD",
-      "committed" : "0.0000",
+      "committed" : "74.5000",
       "billsExcludingDebts" : "0.0000",
       "debtPayments" : "0.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "74.5000",
       "breakdown" : {
         "bills" : {
           "amount" : "0.0000",
@@ -1900,6 +1956,31 @@
         "goals" : {
           "amount" : "0.0000",
           "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "74.5000",
+          "items" : [ {
+            "transactionId" : "txn-2026-08-20-everyday-checking-56-0000",
+            "date" : "2026-08-20",
+            "payeeName" : "SHELL OIL 5746",
+            "accountName" : "Everyday Checking",
+            "amount" : "56.0000"
+          }, {
+            "transactionId" : "txn-2026-08-19-everyday-checking-18-5000",
+            "date" : "2026-08-19",
+            "payeeName" : "SQ *BLUE BOTTLE",
+            "accountName" : "Everyday Checking",
+            "amount" : "18.5000"
+          } ],
+          "itemCount" : 2,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
       }
@@ -2563,11 +2644,13 @@
       "goalsCounted" : 0,
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "0.0000",
+      "left" : "-74.5000",
       "currency" : "USD",
-      "committed" : "0.0000",
+      "committed" : "74.5000",
       "billsExcludingDebts" : "0.0000",
       "debtPayments" : "0.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "74.5000",
       "breakdown" : {
         "bills" : {
           "amount" : "0.0000",
@@ -2589,6 +2672,31 @@
         "goals" : {
           "amount" : "0.0000",
           "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "74.5000",
+          "items" : [ {
+            "transactionId" : "txn-2026-08-20-everyday-checking-56-0000",
+            "date" : "2026-08-20",
+            "payeeName" : "SHELL OIL 5746",
+            "accountName" : "Everyday Checking",
+            "amount" : "56.0000"
+          }, {
+            "transactionId" : "txn-2026-08-19-everyday-checking-18-5000",
+            "date" : "2026-08-19",
+            "payeeName" : "SQ *BLUE BOTTLE",
+            "accountName" : "Everyday Checking",
+            "amount" : "18.5000"
+          } ],
+          "itemCount" : 2,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
       }
@@ -3252,11 +3360,13 @@
       "goalsCounted" : 0,
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "0.0000",
+      "left" : "-74.5000",
       "currency" : "USD",
-      "committed" : "0.0000",
+      "committed" : "74.5000",
       "billsExcludingDebts" : "0.0000",
       "debtPayments" : "0.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "74.5000",
       "breakdown" : {
         "bills" : {
           "amount" : "0.0000",
@@ -3278,6 +3388,31 @@
         "goals" : {
           "amount" : "0.0000",
           "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "74.5000",
+          "items" : [ {
+            "transactionId" : "txn-2026-08-20-everyday-checking-56-0000",
+            "date" : "2026-08-20",
+            "payeeName" : "SHELL OIL 5746",
+            "accountName" : "Everyday Checking",
+            "amount" : "56.0000"
+          }, {
+            "transactionId" : "txn-2026-08-19-everyday-checking-18-5000",
+            "date" : "2026-08-19",
+            "payeeName" : "SQ *BLUE BOTTLE",
+            "accountName" : "Everyday Checking",
+            "amount" : "18.5000"
+          } ],
+          "itemCount" : 2,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
       }
@@ -3938,11 +4073,13 @@
       "goalsCounted" : 0,
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "0.0000",
+      "left" : "-74.5000",
       "currency" : "USD",
-      "committed" : "0.0000",
+      "committed" : "74.5000",
       "billsExcludingDebts" : "0.0000",
       "debtPayments" : "0.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "74.5000",
       "breakdown" : {
         "bills" : {
           "amount" : "0.0000",
@@ -3964,6 +4101,31 @@
         "goals" : {
           "amount" : "0.0000",
           "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "74.5000",
+          "items" : [ {
+            "transactionId" : "txn-2026-08-20-everyday-checking-56-0000",
+            "date" : "2026-08-20",
+            "payeeName" : "SHELL OIL 5746",
+            "accountName" : "Everyday Checking",
+            "amount" : "56.0000"
+          }, {
+            "transactionId" : "txn-2026-08-19-everyday-checking-18-5000",
+            "date" : "2026-08-19",
+            "payeeName" : "SQ *BLUE BOTTLE",
+            "accountName" : "Everyday Checking",
+            "amount" : "18.5000"
+          } ],
+          "itemCount" : 2,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
       }
@@ -4624,11 +4786,13 @@
       "goalsCounted" : 0,
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "0.0000",
+      "left" : "-74.5000",
       "currency" : "USD",
-      "committed" : "0.0000",
+      "committed" : "74.5000",
       "billsExcludingDebts" : "0.0000",
       "debtPayments" : "0.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "74.5000",
       "breakdown" : {
         "bills" : {
           "amount" : "0.0000",
@@ -4650,6 +4814,31 @@
         "goals" : {
           "amount" : "0.0000",
           "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "74.5000",
+          "items" : [ {
+            "transactionId" : "txn-2026-08-20-everyday-checking-56-0000",
+            "date" : "2026-08-20",
+            "payeeName" : "SHELL OIL 5746",
+            "accountName" : "Everyday Checking",
+            "amount" : "56.0000"
+          }, {
+            "transactionId" : "txn-2026-08-19-everyday-checking-18-5000",
+            "date" : "2026-08-19",
+            "payeeName" : "SQ *BLUE BOTTLE",
+            "accountName" : "Everyday Checking",
+            "amount" : "18.5000"
+          } ],
+          "itemCount" : 2,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
       }
@@ -5347,11 +5536,13 @@
       "goalsCounted" : 0,
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "0.0000",
+      "left" : "-74.5000",
       "currency" : "USD",
-      "committed" : "0.0000",
+      "committed" : "74.5000",
       "billsExcludingDebts" : "0.0000",
       "debtPayments" : "0.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "74.5000",
       "breakdown" : {
         "bills" : {
           "amount" : "0.0000",
@@ -5373,6 +5564,31 @@
         "goals" : {
           "amount" : "0.0000",
           "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "74.5000",
+          "items" : [ {
+            "transactionId" : "txn-2026-08-20-everyday-checking-56-0000",
+            "date" : "2026-08-20",
+            "payeeName" : "SHELL OIL 5746",
+            "accountName" : "Everyday Checking",
+            "amount" : "56.0000"
+          }, {
+            "transactionId" : "txn-2026-08-19-everyday-checking-18-5000",
+            "date" : "2026-08-19",
+            "payeeName" : "SQ *BLUE BOTTLE",
+            "accountName" : "Everyday Checking",
+            "amount" : "18.5000"
+          } ],
+          "itemCount" : 2,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
       }
@@ -6056,11 +6272,13 @@
       "goalsCounted" : 0,
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "0.0000",
+      "left" : "-74.5000",
       "currency" : "USD",
-      "committed" : "0.0000",
+      "committed" : "74.5000",
       "billsExcludingDebts" : "0.0000",
       "debtPayments" : "0.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "74.5000",
       "breakdown" : {
         "bills" : {
           "amount" : "0.0000",
@@ -6082,6 +6300,31 @@
         "goals" : {
           "amount" : "0.0000",
           "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "74.5000",
+          "items" : [ {
+            "transactionId" : "txn-2026-08-20-everyday-checking-56-0000",
+            "date" : "2026-08-20",
+            "payeeName" : "SHELL OIL 5746",
+            "accountName" : "Everyday Checking",
+            "amount" : "56.0000"
+          }, {
+            "transactionId" : "txn-2026-08-19-everyday-checking-18-5000",
+            "date" : "2026-08-19",
+            "payeeName" : "SQ *BLUE BOTTLE",
+            "accountName" : "Everyday Checking",
+            "amount" : "18.5000"
+          } ],
+          "itemCount" : 2,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
       }

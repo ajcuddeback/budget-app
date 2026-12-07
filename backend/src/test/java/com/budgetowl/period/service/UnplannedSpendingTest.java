@@ -1,11 +1,11 @@
-package com.budgetowl.checkin.service;
+package com.budgetowl.period.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.budgetowl.category.domain.CategoryKind;
-import com.budgetowl.checkin.persistence.CategoryRow;
-import com.budgetowl.checkin.persistence.SpendingGroup;
 import com.budgetowl.common.Money;
+import com.budgetowl.period.persistence.CategoryRow;
+import com.budgetowl.period.persistence.SpendingGroup;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -21,10 +21,10 @@ import org.junit.jupiter.api.Test;
 /**
  * Decision 2, one exclusion per test: a test that "spending returns a number" passes with an
  * exclusion missing. The filters the query applies (transfer, currency, attachment) are proved
- * separately in {@code UnbudgetedSpendingIT}.
+ * separately in {@code UnplannedSpendingIT}.
  */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
-class UnbudgetedSpendingTest {
+class UnplannedSpendingTest {
 
     private static final Currency GBP = Currency.getInstance("GBP");
     private static final LocalDate DAY = LocalDate.of(2026, 8, 19);
@@ -36,8 +36,8 @@ class UnbudgetedSpendingTest {
     private static final UUID GROCERIES_CHILD = UUID.randomUUID();
     private static final UUID RENT = UUID.randomUUID();
 
-    private final UnbudgetedSpending rule =
-            new UnbudgetedSpending(
+    private final UnplannedSpending rule =
+            new UnplannedSpending(
                     GBP,
                     Map.of(
                             DINING, category(DINING, CategoryKind.EXPENSE, null),
@@ -181,6 +181,97 @@ class UnbudgetedSpendingTest {
                         true);
 
         assertThat(adjusted).isEqualTo(gbp("10.00"));
+    }
+
+    @Test
+    void the_month_adds_up_outflows_net_of_refunds_and_floors_at_zero() {
+        NotInPlan month =
+                rule.notInPlan(
+                        AUGUST,
+                        List.of(group(DINING, "-80.00", "30.00"), group(null, "-20.00", "0")),
+                        List.of(),
+                        BigDecimal.ZERO);
+
+        assertThat(month.amount()).isEqualTo(gbp("70.00"));
+        assertThat(month.refunds()).isEqualTo(gbp("30.00"));
+        assertThat(month.itemCount()).isEqualTo(2);
+
+        NotInPlan refundedMore =
+                rule.notInPlan(
+                        AUGUST,
+                        List.of(group(DINING, "-10.00", "25.00")),
+                        List.of(),
+                        BigDecimal.ZERO);
+
+        assertThat(refundedMore.amount()).isEqualTo(gbp("0"));
+    }
+
+    @Test
+    void money_taken_out_of_a_goal_pays_for_spending_and_never_goes_below_zero() {
+        List<SpendingGroup> groups = List.of(group(DINING, "-80.00", "0"));
+
+        assertThat(rule.notInPlan(AUGUST, groups, List.of(), new BigDecimal("30.00")).amount())
+                .isEqualTo(gbp("50.00"));
+        NotInPlan overshoot = rule.notInPlan(AUGUST, groups, List.of(), new BigDecimal("500.00"));
+        assertThat(overshoot.amount()).isEqualTo(gbp("0"));
+        assertThat(overshoot.goalWithdrawals()).isEqualTo(gbp("500.00"));
+    }
+
+    @Test
+    void spending_in_a_budgeted_category_is_listed_once_per_category_as_covered() {
+        NotInPlan month =
+                rule.notInPlan(
+                        AUGUST,
+                        List.of(
+                                group(GROCERIES, "-10.00", "0"),
+                                new SpendingGroup(
+                                        DAY.plusDays(1),
+                                        GROCERIES,
+                                        new BigDecimal("-5.00"),
+                                        BigDecimal.ZERO),
+                                group(GROCERIES_CHILD, "-7.00", "0"),
+                                group(DINING, "-3.00", "0")),
+                        List.of(),
+                        BigDecimal.ZERO);
+
+        assertThat(month.amount()).isEqualTo(gbp("3.00"));
+        assertThat(month.notCounted())
+                .extracting(entry -> entry.id(), entry -> entry.reason())
+                .containsExactlyInAnyOrder(
+                        org.assertj.core.groups.Tuple.tuple(
+                                GROCERIES, com.budgetowl.common.MonthTerm.Reason.COVERED_BY_PLAN),
+                        org.assertj.core.groups.Tuple.tuple(
+                                GROCERIES_CHILD,
+                                com.budgetowl.common.MonthTerm.Reason.COVERED_BY_PLAN));
+    }
+
+    @Test
+    void only_the_months_own_days_count_and_items_beyond_fifty_are_counted_not_listed() {
+        List<com.budgetowl.period.persistence.SpendingItem> items = new java.util.ArrayList<>();
+        for (int i = 0; i < 60; i++) {
+            items.add(
+                    new com.budgetowl.period.persistence.SpendingItem(
+                            UUID.randomUUID(), DAY, "p", "a", new BigDecimal("-1.00")));
+        }
+        NotInPlan month =
+                rule.notInPlan(
+                        AUGUST,
+                        List.of(
+                                new SpendingGroup(
+                                        DAY, DINING, new BigDecimal("-60.00"), BigDecimal.ZERO, 60),
+                                new SpendingGroup(
+                                        LocalDate.of(2026, 9, 1),
+                                        DINING,
+                                        new BigDecimal("-99.00"),
+                                        BigDecimal.ZERO)),
+                        items,
+                        BigDecimal.ZERO);
+
+        assertThat(month.amount()).isEqualTo(gbp("60.00"));
+        assertThat(month.items()).hasSize(50);
+        assertThat(month.itemCount()).isEqualTo(60);
+        assertThat(month.truncated()).isTrue();
+        assertThat(month.items().getFirst().amount()).isEqualTo(gbp("1.00"));
     }
 
     private Money total(SpendingGroup group) {

@@ -162,7 +162,8 @@ public final class ApiClient {
         }
     }
 
-    private ApiResponse send(
+    /** A request with extra headers, such as {@code Idempotency-Key}. */
+    public ApiResponse send(
             String method, String path, String jsonBody, Map<String, String> extraHeaders) {
         HttpRequest.Builder request =
                 HttpRequest.newBuilder(URI.create(baseUrl + path)).timeout(Duration.ofSeconds(30));

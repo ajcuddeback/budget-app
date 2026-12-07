@@ -148,6 +148,99 @@ class ScenarioDifferenceIT extends PlannerTestBase {
     }
 
     @Test
+    void a_scenario_that_cuts_an_overspent_envelope_counts_what_was_spent_and_the_columns_add_up() {
+        ApiClient owner = seedHousehold().owner();
+        Plan plan = seedPlan(owner);
+        spend(owner, plan.groceries(), "150.00");
+        UUID scenario = scenario(owner, "Smaller groceries");
+        change(owner, scenario, "EDIT", "ENVELOPE", plan.groceries(), "{\"amount\":\"100.00\"}");
+
+        JsonNode compared = comparison(owner, scenario, NOW);
+
+        // 400 allocated and 150 spent counts 400. At 100 allocated the 150 spent counts 150: the
+        // 50 past the plan is over plan, so the scenario frees 250, not 300.
+        assertThat(compared.get("real").get("overPlan").asString()).isEqualTo("0.0000");
+        assertThat(compared.get("scenario").get("overPlan").asString()).isEqualTo("50.0000");
+        assertThat(compared.get("scenario").get("envelopesAllocated").asString())
+                .isEqualTo("100.0000");
+        assertThat(compared.get("difference").get("left").asString()).isEqualTo("250.0000");
+        assertThat(compared.get("difference").get("committed").asString()).isEqualTo("-250.0000");
+        assertColumnAddsUp(compared.get("real"));
+        assertColumnAddsUp(compared.get("scenario"));
+        assertColumnAddsUp(compared.get("difference"));
+    }
+
+    @Test
+    void a_removed_envelope_keeps_its_spending_as_over_plan() {
+        ApiClient owner = seedHousehold().owner();
+        Plan plan = seedPlan(owner);
+        spend(owner, plan.groceries(), "150.00");
+        UUID scenario = scenario(owner, "No groceries");
+        change(owner, scenario, "REMOVE", "ENVELOPE", plan.groceries(), "{}");
+
+        JsonNode compared = comparison(owner, scenario, NOW);
+
+        // The 400 stops being set aside; what was already spent from it has not stopped.
+        assertThat(compared.get("scenario").get("envelopesAllocated").asString())
+                .isEqualTo("0.0000");
+        assertThat(compared.get("scenario").get("overPlan").asString()).isEqualTo("150.0000");
+        assertThat(compared.get("difference").get("left").asString()).isEqualTo("250.0000");
+        assertColumnAddsUp(compared.get("real"));
+        assertColumnAddsUp(compared.get("scenario"));
+        JsonNode line = line(compared.get("envelopes"), "Groceries");
+        assertThat(line.get("mark").asString()).isEqualTo("REMOVED");
+    }
+
+    @Test
+    void a_new_envelope_starts_with_nothing_spent_and_adds_no_over_plan() {
+        ApiClient owner = seedHousehold().owner();
+        seedPlan(owner);
+        UUID scenario = scenario(owner, "Holiday");
+        change(
+                owner,
+                scenario,
+                "ADD",
+                "ENVELOPE",
+                null,
+                "{\"name\":\"Holiday\",\"month\":\"%s\",\"amount\":\"250.00\"}".formatted(NOW));
+
+        JsonNode compared = comparison(owner, scenario, NOW);
+
+        assertThat(compared.get("difference").get("overPlan").asString()).isEqualTo("0.0000");
+        assertThat(compared.get("difference").get("left").asString()).isEqualTo("-250.0000");
+        assertColumnAddsUp(compared.get("scenario"));
+    }
+
+    private static void spend(ApiClient owner, UUID envelope, String amount) {
+        ApiResponse entry =
+                owner.post(
+                        "/api/envelopes/" + envelope + "/entries",
+                        "{\"amount\":\"%s\",\"date\":\"%s\"}".formatted(amount, NOW.atDay(1)));
+        assertThat(entry.status()).as(entry.body()).isEqualTo(201);
+    }
+
+    /** {@code committed} is its six parts and {@code income − committed = left}, to the cent. */
+    private static void assertColumnAddsUp(JsonNode column) {
+        java.math.BigDecimal parts = java.math.BigDecimal.ZERO;
+        for (String part :
+                new String[] {
+                    "billsExcludingDebts",
+                    "envelopesAllocated",
+                    "debtPayments",
+                    "goalsSetAside",
+                    "overPlan",
+                    "notInPlan"
+                }) {
+            parts = parts.add(new java.math.BigDecimal(column.get(part).asString()));
+        }
+        java.math.BigDecimal committed =
+                new java.math.BigDecimal(column.get("committed").asString());
+        assertThat(committed).isEqualByComparingTo(parts);
+        assertThat(new java.math.BigDecimal(column.get("income").asString()).subtract(committed))
+                .isEqualByComparingTo(new java.math.BigDecimal(column.get("left").asString()));
+    }
+
+    @Test
     void a_new_envelope_in_a_month_lowers_what_is_left_in_that_month() {
         ApiClient owner = seedHousehold().owner();
         seedPlan(owner);

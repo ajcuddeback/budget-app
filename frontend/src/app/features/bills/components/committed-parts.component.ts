@@ -2,7 +2,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { I18nService } from '../../../core/i18n/i18n.service';
-import { MoneyPipe } from '../../../core/i18n/format.pipes';
+import { DateOnlyPipe, MoneyPipe } from '../../../core/i18n/format.pipes';
 import { MessageKey } from '../../../core/i18n/messages';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { sameAmount } from '../../../core/money';
@@ -11,9 +11,12 @@ import {
   CommittedLine,
   DebtPaymentItem,
   NotCountedItem,
+  NotInPlanLine,
+  OverPlanLine,
 } from '../data/bills.models';
 
-type PartKey = keyof CommittedBreakdown;
+type PartKey = 'bills' | 'envelopes' | 'debtPayments' | 'goals';
+type ExtraKey = 'overPlan' | 'notInPlan';
 
 interface PlannedExtraRow {
   readonly id: string;
@@ -40,6 +43,7 @@ const REASONS: Record<string, MessageKey> = {
   NOTHING_THIS_MONTH: 'bills.committed.reason.NOTHING_THIS_MONTH',
   OTHER_CURRENCY: 'bills.committed.reason.OTHER_CURRENCY',
   ARCHIVED: 'bills.committed.reason.ARCHIVED',
+  COVERED_BY_PLAN: 'bills.committed.reason.COVERED_BY_PLAN',
 };
 
 /**
@@ -49,7 +53,7 @@ const REASONS: Record<string, MessageKey> = {
  */
 @Component({
   selector: 'app-committed-parts',
-  imports: [MoneyPipe, TranslatePipe, RouterLink, NgTemplateOutlet],
+  imports: [MoneyPipe, DateOnlyPipe, TranslatePipe, RouterLink, NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ul class="parts">
@@ -149,6 +153,129 @@ const REASONS: Record<string, MessageKey> = {
           }
         </li>
       }
+      @if (overPlan(); as over) {
+        <li class="part">
+          <button
+            type="button"
+            class="part-toggle"
+            [attr.aria-expanded]="open() === 'overPlan'"
+            aria-controls="committed-overPlan"
+            (click)="toggle('overPlan')"
+          >
+            <span class="part-name">
+              <span class="chevron" aria-hidden="true">{{
+                open() === 'overPlan' ? '▾' : '▸'
+              }}</span>
+              {{ 'bills.committed.overPlan' | t }}
+            </span>
+            <span class="part-amount">{{ over.amount | money: currency() }}</span>
+          </button>
+          @if (open() === 'overPlan') {
+            <div class="detail" id="committed-overPlan">
+              <ul class="items">
+                @for (item of over.items; track item.id) {
+                  <li class="item">
+                    <span>
+                      {{ item.name }}
+                      @if (item.archived) {
+                        <span class="reason aside"
+                          >({{ 'bills.committed.overPlan.archived' | t }})</span
+                        >
+                      }
+                      <span class="reason aside">{{
+                        'bills.committed.overPlan.item'
+                          | t
+                            : {
+                                spent: item.spent | money: currency(),
+                                allocated: item.allocated | money: currency(),
+                              }
+                      }}</span>
+                    </span>
+                    <span class="item-amount">{{ item.amount | money: currency() }}</span>
+                  </li>
+                }
+              </ul>
+            </div>
+          }
+        </li>
+      }
+      @if (notInPlan(); as outside) {
+        <li class="part">
+          <button
+            type="button"
+            class="part-toggle"
+            [attr.aria-expanded]="open() === 'notInPlan'"
+            aria-controls="committed-notInPlan"
+            (click)="toggle('notInPlan')"
+          >
+            <span class="part-name">
+              <span class="chevron" aria-hidden="true">{{
+                open() === 'notInPlan' ? '▾' : '▸'
+              }}</span>
+              {{ 'bills.committed.notInPlan' | t }}
+            </span>
+            <span class="part-amount">{{ outside.amount | money: currency() }}</span>
+          </button>
+          @if (open() === 'notInPlan') {
+            <div class="detail" id="committed-notInPlan">
+              <ul class="items">
+                @for (item of outside.items; track item.transactionId) {
+                  <li class="item">
+                    <span>
+                      <a
+                        class="link"
+                        routerLink="/transactions"
+                        [queryParams]="{ transaction: item.transactionId }"
+                        >{{ item.payeeName || ('bills.committed.notInPlan.noPayee' | t) }}</a
+                      >
+                      <span class="reason aside"
+                        >{{ item.date | dateOnly }} · {{ item.accountName }}</span
+                      >
+                    </span>
+                    <span class="item-amount">{{ item.amount | money: currency() }}</span>
+                  </li>
+                }
+                @if (moreItems(outside); as more) {
+                  <li class="item">
+                    <span class="reason">{{
+                      'bills.committed.notInPlan.more' | t: { count: more }
+                    }}</span>
+                  </li>
+                }
+                @if (nonZero(outside.refunds)) {
+                  <li class="item">
+                    <span>{{ 'bills.committed.notInPlan.refunds' | t }}</span>
+                    <span class="item-amount">{{ outside.refunds | money: currency() }}</span>
+                  </li>
+                }
+                @if (nonZero(outside.goalWithdrawals)) {
+                  <li class="item">
+                    <span>{{ 'bills.committed.notInPlan.goalWithdrawals' | t }}</span>
+                    <span class="item-amount">{{
+                      outside.goalWithdrawals | money: currency()
+                    }}</span>
+                  </li>
+                }
+              </ul>
+              @if (outside.notCounted.length > 0) {
+                <p class="card-note list-label">{{ 'bills.committed.notInPlan.notCounted' | t }}</p>
+                <ul class="items">
+                  @for (item of outside.notCounted; track item.id) {
+                    <li class="item">
+                      <span>
+                        {{ item.name }}
+                        @if (reason(item); as why) {
+                          <span class="reason">{{ why | t }}</span>
+                        }
+                      </span>
+                    </li>
+                  }
+                </ul>
+              }
+            </div>
+          }
+        </li>
+      }
     </ul>
 
     <ng-template #notCountedList let-part>
@@ -236,6 +363,14 @@ const REASONS: Record<string, MessageKey> = {
     .reason {
       color: var(--color-muted);
     }
+
+    .list-label {
+      margin-block: var(--space-2) 0;
+    }
+
+    .aside {
+      margin-inline-start: var(--space-2);
+    }
   `,
 })
 export class CommittedPartsComponent {
@@ -252,7 +387,7 @@ export class CommittedPartsComponent {
     return this.i18n.formatMonth(period);
   }
 
-  protected readonly open = signal<PartKey | null>(null);
+  protected readonly open = signal<PartKey | ExtraKey | null>(null);
 
   protected readonly parts = computed<readonly Part[]>(() => {
     const breakdown = this.breakdown();
@@ -263,8 +398,28 @@ export class CommittedPartsComponent {
     }));
   });
 
-  protected toggle(key: PartKey): void {
+  protected toggle(key: PartKey | ExtraKey): void {
     this.open.update((current) => (current === key ? null : key));
+  }
+
+  /** Each shows only when the server sent it and it is more than nothing (ADR-0064). */
+  protected readonly overPlan = computed<OverPlanLine | null>(() => {
+    const line = this.breakdown().overPlan;
+    return line && !sameAmount(line.amount, '0') ? line : null;
+  });
+
+  protected readonly notInPlan = computed<NotInPlanLine | null>(() => {
+    const line = this.breakdown().notInPlan;
+    return line && !sameAmount(line.amount, '0') ? line : null;
+  });
+
+  /** How many outflows the list leaves out, for "and 12 more". */
+  protected moreItems(line: NotInPlanLine): number {
+    return line.truncated ? Math.max(0, line.itemCount - line.items.length) : 0;
+  }
+
+  protected nonZero(amount: string | undefined): boolean {
+    return amount !== undefined && !sameAmount(amount, '0');
   }
 
   protected zero(line: CommittedLine): boolean {

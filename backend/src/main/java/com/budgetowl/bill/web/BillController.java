@@ -20,6 +20,7 @@ import com.budgetowl.checkin.service.ChargeRuleService;
 import com.budgetowl.checkin.service.CheckInViews.ChargeRuleView;
 import com.budgetowl.debt.service.BillDebts;
 import com.budgetowl.debt.service.BillDebts.DebtForBill;
+import com.budgetowl.idempotency.web.Idempotent;
 import jakarta.validation.Valid;
 import java.net.URI;
 import java.time.LocalDate;
@@ -206,6 +207,7 @@ public class BillController {
      * what brings the occurrence into being.
      */
     @PutMapping("/{id}/occurrences/{dueDate}")
+    @Idempotent
     OccurrenceResponse record(
             TransportAuthentication caller,
             @PathVariable UUID id,

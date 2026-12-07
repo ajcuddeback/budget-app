@@ -4,6 +4,7 @@ import 'package:budget_owl/core/money/money.dart';
 import 'package:budget_owl/core/server/release_gate.dart';
 import 'package:budget_owl/features/debt/domain/planned_extra.dart' show BreakdownPlannedExtra;
 import 'package:budget_owl/shared/figures.dart';
+import 'package:decimal/decimal.dart';
 
 /// How often something recurs: a small closed set, not a recurrence rule (ADR-0032). Bills and
 /// income schedule the same way.
@@ -673,6 +674,8 @@ final class PeriodSummary {
     this.debtPlanExtra,
     this.committed,
     this.breakdown,
+    this.overPlan,
+    this.notInPlan,
   });
 
   factory PeriodSummary.fromJson(JsonMap json) => PeriodSummary(
@@ -698,7 +701,31 @@ final class PeriodSummary {
       final JsonMap parts => CommittedBreakdown.fromJson(parts),
       null => null,
     },
+    // ADR-0064 (#108): absent from a server older than the change, which then shows what it did.
+    overPlan: json.amountOrNull('overPlan'),
+    notInPlan: json.amountOrNull('notInPlan'),
   );
+
+  /// Envelopes spent past their allocation, and all spending from archived ones; null from an
+  /// older server.
+  final String? overPlan;
+
+  /// Spending no bill, envelope, debt payment, goal or paycheck owns; null from an older server.
+  final String? notInPlan;
+
+  /// Whether a negative What's left is the household's spending past its plan rather than a plan
+  /// that does not fit its income (ADR-0064): the two terms add to something, and income covers
+  /// everything else committed. False when either field is absent (an older server), so the note
+  /// keeps saying what it always did.
+  bool get leftIsSpentPastPlan {
+    final over = overPlan;
+    final outside = notInPlan;
+    final total = committed;
+    if (over == null || outside == null || total == null) return false;
+    final past = parseWireAmount(over) + parseWireAmount(outside);
+    if (past <= Decimal.zero) return false;
+    return parseWireAmount(income) - (parseWireAmount(total) - past) >= Decimal.zero;
+  }
 
   /// `income − left` as one figure (ADR-0049), or null from an older server.
   final String? committed;
@@ -737,9 +764,19 @@ final class CommittedBreakdown {
     required this.envelopes,
     required this.debtPayments,
     required this.goals,
+    this.overPlan,
+    this.notInPlan,
   });
 
   factory CommittedBreakdown.fromJson(JsonMap json) => CommittedBreakdown(
+    overPlan: switch (json.objectOrNull('overPlan')) {
+      final JsonMap line => OverPlanLine.fromJson(line),
+      null => null,
+    },
+    notInPlan: switch (json.objectOrNull('notInPlan')) {
+      final JsonMap line => NotInPlanLine.fromJson(line),
+      null => null,
+    },
     bills: CommittedLine.fromJson(json.object('bills')),
     envelopes: CommittedLine.fromJson(json.object('envelopes')),
     debtPayments: CommittedLine.fromJson(json.object('debtPayments')),
@@ -750,6 +787,112 @@ final class CommittedBreakdown {
   final CommittedLine envelopes;
   final CommittedLine debtPayments;
   final CommittedLine goals;
+
+  /// Null from a server older than ADR-0064.
+  final OverPlanLine? overPlan;
+  final NotInPlanLine? notInPlan;
+}
+
+/// Envelopes spent past their plan (ADR-0064): the amount and each envelope behind it.
+final class OverPlanLine {
+  const OverPlanLine({required this.amount, required this.items});
+
+  factory OverPlanLine.fromJson(JsonMap json) => OverPlanLine(
+    amount: json.amount('amount'),
+    items: json['items'] == null
+        ? const []
+        : [for (final item in json.objects('items')) OverPlanItem.fromJson(item)],
+  );
+
+  final String amount;
+  final List<OverPlanItem> items;
+}
+
+final class OverPlanItem {
+  const OverPlanItem({
+    required this.id,
+    required this.name,
+    required this.allocated,
+    required this.spent,
+    required this.amount,
+    required this.archived,
+  });
+
+  factory OverPlanItem.fromJson(JsonMap json) => OverPlanItem(
+    id: json.string('id'),
+    name: json.string('name'),
+    allocated: json.amount('allocated'),
+    spent: json.amount('spent'),
+    amount: json.amount('amount'),
+    archived: json.booleanOr('archived', fallback: false),
+  );
+
+  final String id;
+  final String name;
+  final String allocated;
+  final String spent;
+  final String amount;
+  final bool archived;
+}
+
+/// Spending nothing in the plan owns (ADR-0064): the largest outflows, what nets against them and
+/// the categories left out because the plan already covers them.
+final class NotInPlanLine {
+  const NotInPlanLine({
+    required this.amount,
+    required this.items,
+    required this.itemCount,
+    required this.truncated,
+    required this.refunds,
+    required this.goalWithdrawals,
+    required this.notCounted,
+  });
+
+  factory NotInPlanLine.fromJson(JsonMap json) => NotInPlanLine(
+    amount: json.amount('amount'),
+    items: json['items'] == null
+        ? const []
+        : [for (final item in json.objects('items')) UnplannedItem.fromJson(item)],
+    itemCount: json.integerOr('itemCount', fallback: 0),
+    truncated: json.booleanOr('truncated', fallback: false),
+    refunds: json.amountOrNull('refunds') ?? '0',
+    goalWithdrawals: json.amountOrNull('goalWithdrawals') ?? '0',
+    notCounted: json['notCounted'] == null
+        ? const []
+        : [for (final item in json.objects('notCounted')) NotCountedItem.fromJson(item)],
+  );
+
+  final String amount;
+  final List<UnplannedItem> items;
+  final int itemCount;
+  final bool truncated;
+  final String refunds;
+  final String goalWithdrawals;
+  final List<NotCountedItem> notCounted;
+}
+
+final class UnplannedItem {
+  const UnplannedItem({
+    required this.transactionId,
+    required this.date,
+    required this.amount,
+    this.payeeName,
+    this.accountName,
+  });
+
+  factory UnplannedItem.fromJson(JsonMap json) => UnplannedItem(
+    transactionId: json.string('transactionId'),
+    date: CalendarDate.parse(json.string('date')),
+    payeeName: json.stringOrNull('payeeName'),
+    accountName: json.stringOrNull('accountName'),
+    amount: json.amount('amount'),
+  );
+
+  final String transactionId;
+  final CalendarDate date;
+  final String? payeeName;
+  final String? accountName;
+  final String amount;
 }
 
 /// One part: its amount, the items that sum to it, and the items of its kind that add nothing.

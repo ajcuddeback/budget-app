@@ -230,11 +230,18 @@ final class DebtWriter {
 
   final Ref _ref;
 
-  Future<JsonMap?> _send(String method, String path, Object? body, {required bool bump}) async {
+  Future<JsonMap?> _send(
+    String method,
+    String path,
+    Object? body, {
+    required bool bump,
+    // Records money: sent with an Idempotency-Key, one per action (ADR-0063).
+    bool idempotent = false,
+  }) async {
     if (!_ref.read(reachabilityProvider).canWrite) throw const AppError.offline();
     final api = _ref.read(apiClientProvider);
     if (api == null) throw const AppError.unexpected();
-    final result = await api.write(method, path, body: body);
+    final result = await api.write(method, path, body: body, idempotent: idempotent);
     if (bump) _ref.read(dataRevisionProvider.notifier).bump();
     return result;
   }
@@ -242,7 +249,7 @@ final class DebtWriter {
   static String _debt(String id) => '/api/debts/${Uri.encodeComponent(id)}';
 
   Future<void> create(DebtForm form) =>
-      _send('POST', '/api/debts', createDebtBody(form), bump: true);
+      _send('POST', '/api/debts', createDebtBody(form), bump: true, idempotent: true);
 
   /// Sends the patch, or nothing when nothing changed. Returns the patch sent, or null.
   Future<Map<String, Object?>?> update(Debt original, DebtForm form) async {
@@ -274,6 +281,7 @@ final class DebtWriter {
       '${_debt(debt.id)}/payments',
       logPaymentBody(form),
       bump: true,
+      idempotent: true,
     );
     if (body == null) throw const AppError.unexpected();
     try {
@@ -310,8 +318,13 @@ final class DebtWriter {
   /// string typed (ADR-0006). The server refuses a date that is not before the current balance's, a
   /// card-ledger debt (`409 debt-balance-from-account`) and a debt past its limit (`409
   /// past-balance-limit-reached`).
-  Future<void> addPastBalance(Debt debt, PastBalanceForm form) =>
-      _send('POST', '${_debt(debt.id)}/past-balances', pastBalanceBody(form), bump: true);
+  Future<void> addPastBalance(Debt debt, PastBalanceForm form) => _send(
+    'POST',
+    '${_debt(debt.id)}/past-balances',
+    pastBalanceBody(form),
+    bump: true,
+    idempotent: true,
+  );
 
   /// Removes an old statement. Only one the server marked `removable`; anything else is `409`.
   Future<void> removePastBalance(Debt debt, String anchorId) => _send(

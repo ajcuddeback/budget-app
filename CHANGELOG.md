@@ -11,6 +11,25 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+## [0.6.2] - 2026-12-07
+
+### What's new
+
+- **Buy and sell.** The metal button and page that said Holding now say Buy and sell. Sell and Add more pick your account when only one fits. (#105)
+
+### Fixed
+
+- What's left now goes down when you spend more than an envelope holds, or spend money that no bill, envelope or goal covers. Transfers and card payments do not count. (#108)
+- A sale that is too big now shows one message, not two. In the Sold list, tap an item's name to see its history. (#105)
+- Saving a payment twice on a bad connection no longer records it twice, on the web and on the phone. (#55)
+
+### Upgrading
+
+- Upgrade the server before the phone app.
+- One additive change to your data. After it, nothing you see changes.
+- The phone sends its retry protection only to a 0.6.2 server.
+- If you spent past your plan this month, What's left is lower after the upgrade. Nothing in your data changes.
+
 ## [0.6.1] - 2026-12-05
 
 ### What's new

@@ -113,9 +113,17 @@ export class HoldingDialogComponent {
     }
   });
 
-  protected readonly amountKey = computed<MessageKey>(() =>
-    this.mode() === 'sell' ? 'assets.sell.amount' : 'assets.buy.paid',
-  );
+  /** The amount's label, with the currency inside its one bracket (#105). */
+  protected readonly amountKey = computed<MessageKey>(() => {
+    switch (this.mode()) {
+      case 'sell':
+        return 'assets.sell.amountIn';
+      case 'buy':
+        return 'assets.buy.paidIn';
+      default:
+        return 'assets.history2.paidIn';
+    }
+  });
 
   protected readonly accountKey = computed<MessageKey>(() =>
     this.mode() === 'sell' ? 'assets.sell.into' : 'assets.buy.from',
@@ -159,9 +167,32 @@ export class HoldingDialogComponent {
         this.form.reset({ quantity: '', date: currentDate(), amount: '', accountId: '' }),
       );
     });
+    // Exactly one open account in the asset's currency is the obvious one: preselected (#105, as
+    // the check-in's surplus is, #88). A sale always names an amount, so Into is chosen at once.
+    // Add more's price is optional, so From follows it while the person has not touched From: a
+    // price selects the account, a blank price is No account (so a blank price is never refused).
+    // A choice the person made (including No account) is never overwritten, and the accounts may
+    // arrive after the dialog opens.
+    effect(() => {
+      const mode = this.mode();
+      const only = this.choosable();
+      const amount = this.formValue().amount.trim();
+      untracked(() => {
+        const control = this.form.controls.accountId;
+        if (mode === 'paid' || !control.pristine) {
+          return;
+        }
+        const wanted = only.length === 1 && (mode === 'sell' || amount !== '') ? only[0].id : '';
+        if (control.value !== wanted) {
+          control.setValue(wanted);
+        }
+      });
+    });
     effect(() => {
       const failure = this.error();
-      if (failure) {
+      // A refusal with a sentence of its own (an oversell) is said once, in the alert above; a
+      // second "not accepted" under the field would say it twice (#105).
+      if (failure && (failure.code === null || failure.code === 'validation-failed')) {
         applyServerFieldErrors(this.form, failure);
         if (failure.fields.includes('intoAccountId') || failure.fields.includes('fromAccountId')) {
           this.form.controls.accountId.setErrors({ server: true });

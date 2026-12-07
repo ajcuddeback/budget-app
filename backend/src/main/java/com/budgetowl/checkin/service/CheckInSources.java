@@ -19,9 +19,14 @@ import com.budgetowl.household.domain.HouseholdMemberSummary;
 import com.budgetowl.household.service.HouseholdService;
 import com.budgetowl.income.service.IncomeForPeriod;
 import com.budgetowl.income.service.IncomeService;
+import com.budgetowl.period.persistence.SpendingGroup;
+import com.budgetowl.period.service.PeriodSummary;
 import com.budgetowl.period.service.PeriodSummaryService;
+import com.budgetowl.period.service.UnplannedSpending;
+import com.budgetowl.period.service.UnplannedSpendingService;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -52,6 +57,7 @@ public class CheckInSources {
     private final HouseholdService households;
     private final BillTermsHistoryService billTerms;
     private final CardService cards;
+    private final UnplannedSpendingService unplanned;
 
     public CheckInSources(
             BillService bills,
@@ -63,7 +69,8 @@ public class CheckInSources {
             PayoffPlanService plans,
             HouseholdService households,
             BillTermsHistoryService billTerms,
-            CardService cards) {
+            CardService cards,
+            UnplannedSpendingService unplanned) {
         this.bills = bills;
         this.income = income;
         this.summaries = summaries;
@@ -74,6 +81,7 @@ public class CheckInSources {
         this.households = households;
         this.billTerms = billTerms;
         this.cards = cards;
+        this.unplanned = unplanned;
     }
 
     /**
@@ -101,7 +109,7 @@ public class CheckInSources {
      * householdId} is the caller's verified membership's, which the check-in already holds.
      */
     @Transactional(readOnly = true)
-    public BillTermsTimeline billTerms(UUID householdId, java.util.Collection<UUID> billIds) {
+    public BillTermsTimeline billTerms(UUID householdId, Collection<UUID> billIds) {
         return billTerms.timeline(householdId, billIds);
     }
 
@@ -118,10 +126,48 @@ public class CheckInSources {
         return income.list(actorId, month, false);
     }
 
-    /** The shipped "What's left" figure, all five terms. */
+    /**
+     * The shipped "What's left" figure, with the one term of it the weekly figure takes back out
+     * and counts week by week instead (ADR-0064).
+     */
     @Transactional(readOnly = true)
-    public Money left(UUID actorId, YearMonth month) {
-        return summaries.summarise(actorId, month).left();
+    public MonthLeft left(UUID actorId, YearMonth month) {
+        PeriodSummary summary = summaries.summarise(actorId, month);
+        return new MonthLeft(summary.left(), summary.notInPlan());
+    }
+
+    /**
+     * @param left the month's What's left, as the summary reports it
+     * @param notInPlan the part of {@code left}'s subtraction that is the month's unplanned
+     *     spending, which the weekly figure replaces with the week's own
+     */
+    public record MonthLeft(Money left, Money notInPlan) {
+
+        @Override
+        public String toString() {
+            return "MonthLeft[]";
+        }
+    }
+
+    /**
+     * The one definition of unplanned spending, built for the months a check-in spans. The weekly
+     * {@code unbudgeted} is this rule over a week (ADR-0064).
+     */
+    @Transactional(readOnly = true)
+    public UnplannedSpending unplannedRule(UUID actorId, Collection<YearMonth> months) {
+        return unplanned.ruleFor(actorId, months);
+    }
+
+    /** Which of these rows the rule's groups include, by the same predicates as the groups. */
+    @Transactional(readOnly = true)
+    public java.util.Set<UUID> unplannedCounted(UUID actorId, Collection<UUID> transactionIds) {
+        return unplanned.counted(actorId, transactionIds);
+    }
+
+    /** The rows that rule judges, in {@code [from, to]}. */
+    @Transactional(readOnly = true)
+    public List<SpendingGroup> unplannedGroups(UUID actorId, LocalDate from, LocalDate to) {
+        return unplanned.groups(actorId, from, to);
     }
 
     @Transactional(readOnly = true)

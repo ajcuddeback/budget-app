@@ -573,6 +573,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assets_buy_paidHint => 'Optional. Leave blank if you\'re not sure.';
 
   @override
+  String assets_buy_paidIn(String currency) {
+    return 'What you paid, optional ($currency)';
+  }
+
+  @override
   String get assets_buy_quantity => 'How much to add';
 
   @override
@@ -899,7 +904,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get assets_history2_link => 'Holding';
+  String get assets_history2_link => 'Buy and sell';
 
   @override
   String get assets_history2_noAccount => 'No account changed';
@@ -915,6 +920,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String assets_history2_paid(String amount) {
     return 'Paid $amount';
+  }
+
+  @override
+  String assets_history2_paidIn(String currency) {
+    return 'What you paid ($currency)';
   }
 
   @override
@@ -943,7 +953,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assets_history2_soldNote => 'You\'ve sold all of this. Add more to hold it again.';
 
   @override
-  String get assets_history2_title => 'Holding';
+  String get assets_history2_title => 'Buy and sell';
 
   @override
   String assets_history2_undoAlone(String quantity) {
@@ -1043,7 +1053,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String assets_phone_holdingFor(String name) {
-    return 'Holding, $name';
+    return 'Buy and sell, $name';
   }
 
   @override
@@ -1086,6 +1096,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get assets_sell_amount => 'What you got';
+
+  @override
+  String assets_sell_amountIn(String currency) {
+    return 'What you got ($currency)';
+  }
 
   @override
   String get assets_sell_date => 'Date sold';
@@ -1440,6 +1455,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_committed_notCounted => 'Not counted this month:';
 
   @override
+  String get bills_committed_notInPlan => 'Spent outside your plan';
+
+  @override
+  String get bills_committed_notInPlan_goalWithdrawals => 'Less money taken from goals';
+
+  @override
+  String bills_committed_notInPlan_more(String count) {
+    return 'and $count more';
+  }
+
+  @override
+  String get bills_committed_notInPlan_noPayee => 'No payee';
+
+  @override
+  String get bills_committed_notInPlan_notCounted => 'Not counted, already planned for:';
+
+  @override
+  String get bills_committed_notInPlan_refunds => 'Less refunds';
+
+  @override
+  String get bills_committed_overPlan => 'Spent past envelopes';
+
+  @override
+  String get bills_committed_overPlan_archived => 'archived';
+
+  @override
+  String bills_committed_overPlan_item(String spent, String allocated) {
+    return 'spent $spent of $allocated';
+  }
+
+  @override
   String bills_committed_paidBy(String debt, String bill) {
     return '$debt · paid by $bill';
   }
@@ -1465,6 +1511,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bills_committed_reason_ARCHIVED => 'archived';
+
+  @override
+  String get bills_committed_reason_COVERED_BY_PLAN => 'Already covered by an envelope or bill';
 
   @override
   String get bills_committed_reason_NOTHING_THIS_MONTH => 'nothing planned for this month';
@@ -1920,6 +1969,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_overdueLabel => 'Overdue';
 
   @override
+  String get bills_overspentNote => 'You\'ve spent past your plan this month.';
+
+  @override
   String get bills_owed_asOfToday => 'Totals are as of today, not the month shown.';
 
   @override
@@ -2036,6 +2088,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bills_periodLabel => 'Choose a month';
+
+  @override
+  String get bills_phone_notInPlanOpen => 'Open this transaction in the ledger';
+
+  @override
+  String bills_phone_notInPlanWhere(String date, String account) {
+    return '$date · $account';
+  }
 
   @override
   String get bills_previousMonth => 'Previous month';
@@ -5917,6 +5977,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'The plan can only change up to two years ahead. Choose an earlier month.';
 
   @override
+  String get error_idempotency_body_too_large =>
+      'That is too large to send safely. Nothing has been saved.';
+
+  @override
+  String get error_idempotency_key_invalid =>
+      'This could not be sent safely. Reload the page and try again.';
+
+  @override
+  String get error_idempotency_key_reused =>
+      'That was already sent with different details. Nothing has been changed — start again.';
+
+  @override
   String get error_import_content_encoding_refused =>
       'That upload was compressed on the way, which Budget Owl doesn\'t accept. Reload the page and try again.';
 
@@ -8956,6 +9028,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planner_figures_left => 'What\'s left';
+
+  @override
+  String get planner_figures_notInPlan => 'Spent outside your plan';
+
+  @override
+  String get planner_figures_overPlan => 'Spent past envelopes';
 
   @override
   String get planner_figures_real => 'Real';

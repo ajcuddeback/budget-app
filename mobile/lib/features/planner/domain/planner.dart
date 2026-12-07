@@ -226,6 +226,8 @@ final class Figures {
     required this.goalsSetAside,
     required this.committed,
     required this.left,
+    this.overPlan,
+    this.notInPlan,
   });
 
   factory Figures.fromJson(JsonMap json) => Figures(
@@ -236,8 +238,13 @@ final class Figures {
     goalsSetAside: json.amount('goalsSetAside'),
     committed: json.amount('committed'),
     left: json.amount('left'),
+    // ADR-0064 (#108): absent from an older server.
+    overPlan: json.amountOrNull('overPlan'),
+    notInPlan: json.amountOrNull('notInPlan'),
   );
 
+  final String? overPlan;
+  final String? notInPlan;
   final String income;
   final String billsExcludingDebts;
   final String envelopesAllocated;

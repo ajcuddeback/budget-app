@@ -391,15 +391,15 @@
           },
           "surplus" : null,
           "free" : {
-            "amount" : "-1070.0000",
+            "amount" : "-1161.2000",
             "currency" : "USD"
           },
           "base" : {
-            "amount" : "-936.2500",
+            "amount" : "-1016.0500",
             "currency" : "USD"
           },
           "basePerDay" : {
-            "amount" : "-133.7500",
+            "amount" : "-145.1500",
             "currency" : "USD"
           },
           "rolledOver" : null,
@@ -441,11 +441,13 @@
       "goalsCounted" : 0,
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "-1070.0000",
+      "left" : "-1161.2000",
       "currency" : "USD",
-      "committed" : "1070.0000",
+      "committed" : "1161.2000",
       "billsExcludingDebts" : "0.0000",
       "debtPayments" : "0.0000",
+      "overPlan" : "91.2000",
+      "notInPlan" : "0.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "0.0000",
@@ -488,6 +490,33 @@
         "goals" : {
           "amount" : "0.0000",
           "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "91.2000",
+          "items" : [ {
+            "id" : "env-2026-08-01-eating-out",
+            "name" : "Eating Out",
+            "allocated" : "150.0000",
+            "spent" : "161.2000",
+            "amount" : "11.2000",
+            "archived" : false
+          }, {
+            "id" : "env-2026-08-01-holiday",
+            "name" : "Holiday",
+            "allocated" : "300.0000",
+            "spent" : "80.0000",
+            "amount" : "80.0000",
+            "archived" : true
+          } ]
+        },
+        "notInPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "itemCount" : 0,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
       }
@@ -1178,6 +1207,8 @@
       "committed" : "0.0000",
       "billsExcludingDebts" : "0.0000",
       "debtPayments" : "0.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "0.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "0.0000",
@@ -1219,6 +1250,19 @@
         "goals" : {
           "amount" : "0.0000",
           "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "itemCount" : 0,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
       }
@@ -1633,15 +1677,15 @@
           },
           "surplus" : null,
           "free" : {
-            "amount" : "-1070.0000",
+            "amount" : "-1161.2000",
             "currency" : "USD"
           },
           "base" : {
-            "amount" : "-936.2500",
+            "amount" : "-1016.0500",
             "currency" : "USD"
           },
           "basePerDay" : {
-            "amount" : "-133.7500",
+            "amount" : "-145.1500",
             "currency" : "USD"
           },
           "rolledOver" : null,
@@ -1683,11 +1727,13 @@
       "goalsCounted" : 0,
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "-1070.0000",
+      "left" : "-1161.2000",
       "currency" : "USD",
-      "committed" : "1070.0000",
+      "committed" : "1161.2000",
       "billsExcludingDebts" : "0.0000",
       "debtPayments" : "0.0000",
+      "overPlan" : "91.2000",
+      "notInPlan" : "0.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "0.0000",
@@ -1730,6 +1776,33 @@
         "goals" : {
           "amount" : "0.0000",
           "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "91.2000",
+          "items" : [ {
+            "id" : "env-2026-08-01-eating-out",
+            "name" : "Eating Out",
+            "allocated" : "150.0000",
+            "spent" : "161.2000",
+            "amount" : "11.2000",
+            "archived" : false
+          }, {
+            "id" : "env-2026-08-01-holiday",
+            "name" : "Holiday",
+            "allocated" : "300.0000",
+            "spent" : "80.0000",
+            "amount" : "80.0000",
+            "archived" : true
+          } ]
+        },
+        "notInPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "itemCount" : 0,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
       }
@@ -2653,15 +2726,15 @@
           },
           "surplus" : null,
           "free" : {
-            "amount" : "-1070.0000",
+            "amount" : "-1161.2000",
             "currency" : "USD"
           },
           "base" : {
-            "amount" : "-936.2500",
+            "amount" : "-1016.0500",
             "currency" : "USD"
           },
           "basePerDay" : {
-            "amount" : "-133.7500",
+            "amount" : "-145.1500",
             "currency" : "USD"
           },
           "rolledOver" : null,
@@ -2703,11 +2776,13 @@
       "goalsCounted" : 0,
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "-1070.0000",
+      "left" : "-1161.2000",
       "currency" : "USD",
-      "committed" : "1070.0000",
+      "committed" : "1161.2000",
       "billsExcludingDebts" : "0.0000",
       "debtPayments" : "0.0000",
+      "overPlan" : "91.2000",
+      "notInPlan" : "0.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "0.0000",
@@ -2750,6 +2825,33 @@
         "goals" : {
           "amount" : "0.0000",
           "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "91.2000",
+          "items" : [ {
+            "id" : "env-2026-08-01-eating-out",
+            "name" : "Eating Out",
+            "allocated" : "150.0000",
+            "spent" : "161.2000",
+            "amount" : "11.2000",
+            "archived" : false
+          }, {
+            "id" : "env-2026-08-01-holiday",
+            "name" : "Holiday",
+            "allocated" : "300.0000",
+            "spent" : "80.0000",
+            "amount" : "80.0000",
+            "archived" : true
+          } ]
+        },
+        "notInPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "itemCount" : 0,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
       }
@@ -3671,15 +3773,15 @@
           },
           "surplus" : null,
           "free" : {
-            "amount" : "-1070.0000",
+            "amount" : "-1161.2000",
             "currency" : "USD"
           },
           "base" : {
-            "amount" : "-936.2500",
+            "amount" : "-1016.0500",
             "currency" : "USD"
           },
           "basePerDay" : {
-            "amount" : "-133.7500",
+            "amount" : "-145.1500",
             "currency" : "USD"
           },
           "rolledOver" : null,
@@ -3721,11 +3823,13 @@
       "goalsCounted" : 0,
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "-1070.0000",
+      "left" : "-1161.2000",
       "currency" : "USD",
-      "committed" : "1070.0000",
+      "committed" : "1161.2000",
       "billsExcludingDebts" : "0.0000",
       "debtPayments" : "0.0000",
+      "overPlan" : "91.2000",
+      "notInPlan" : "0.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "0.0000",
@@ -3768,6 +3872,33 @@
         "goals" : {
           "amount" : "0.0000",
           "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "91.2000",
+          "items" : [ {
+            "id" : "env-2026-08-01-eating-out",
+            "name" : "Eating Out",
+            "allocated" : "150.0000",
+            "spent" : "161.2000",
+            "amount" : "11.2000",
+            "archived" : false
+          }, {
+            "id" : "env-2026-08-01-holiday",
+            "name" : "Holiday",
+            "allocated" : "300.0000",
+            "spent" : "80.0000",
+            "amount" : "80.0000",
+            "archived" : true
+          } ]
+        },
+        "notInPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "itemCount" : 0,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
       }
@@ -4669,15 +4800,15 @@
           },
           "surplus" : null,
           "free" : {
-            "amount" : "-1070.0000",
+            "amount" : "-1161.2000",
             "currency" : "USD"
           },
           "base" : {
-            "amount" : "-936.2500",
+            "amount" : "-1016.0500",
             "currency" : "USD"
           },
           "basePerDay" : {
-            "amount" : "-133.7500",
+            "amount" : "-145.1500",
             "currency" : "USD"
           },
           "rolledOver" : null,
@@ -4719,11 +4850,13 @@
       "goalsCounted" : 0,
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "-1070.0000",
+      "left" : "-1161.2000",
       "currency" : "USD",
-      "committed" : "1070.0000",
+      "committed" : "1161.2000",
       "billsExcludingDebts" : "0.0000",
       "debtPayments" : "0.0000",
+      "overPlan" : "91.2000",
+      "notInPlan" : "0.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "0.0000",
@@ -4766,6 +4899,33 @@
         "goals" : {
           "amount" : "0.0000",
           "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "91.2000",
+          "items" : [ {
+            "id" : "env-2026-08-01-eating-out",
+            "name" : "Eating Out",
+            "allocated" : "150.0000",
+            "spent" : "161.2000",
+            "amount" : "11.2000",
+            "archived" : false
+          }, {
+            "id" : "env-2026-08-01-holiday",
+            "name" : "Holiday",
+            "allocated" : "300.0000",
+            "spent" : "80.0000",
+            "amount" : "80.0000",
+            "archived" : true
+          } ]
+        },
+        "notInPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "itemCount" : 0,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
       }
@@ -5673,15 +5833,15 @@
           },
           "surplus" : null,
           "free" : {
-            "amount" : "-1110.0000",
+            "amount" : "-1201.2000",
             "currency" : "USD"
           },
           "base" : {
-            "amount" : "-971.2500",
+            "amount" : "-1051.0500",
             "currency" : "USD"
           },
           "basePerDay" : {
-            "amount" : "-138.7500",
+            "amount" : "-150.1500",
             "currency" : "USD"
           },
           "rolledOver" : null,
@@ -5723,11 +5883,13 @@
       "goalsCounted" : 0,
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "-1110.0000",
+      "left" : "-1201.2000",
       "currency" : "USD",
-      "committed" : "1110.0000",
+      "committed" : "1201.2000",
       "billsExcludingDebts" : "0.0000",
       "debtPayments" : "0.0000",
+      "overPlan" : "91.2000",
+      "notInPlan" : "0.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "0.0000",
@@ -5774,6 +5936,33 @@
         "goals" : {
           "amount" : "0.0000",
           "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "91.2000",
+          "items" : [ {
+            "id" : "env-2026-08-01-eating-out",
+            "name" : "Eating Out",
+            "allocated" : "150.0000",
+            "spent" : "161.2000",
+            "amount" : "11.2000",
+            "archived" : false
+          }, {
+            "id" : "env-2026-08-01-holiday",
+            "name" : "Holiday",
+            "allocated" : "300.0000",
+            "spent" : "80.0000",
+            "amount" : "80.0000",
+            "archived" : true
+          } ]
+        },
+        "notInPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "itemCount" : 0,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
       }
@@ -6718,15 +6907,15 @@
           },
           "surplus" : null,
           "free" : {
-            "amount" : "-1160.0000",
+            "amount" : "-1251.2000",
             "currency" : "USD"
           },
           "base" : {
-            "amount" : "-1015.0000",
+            "amount" : "-1094.8000",
             "currency" : "USD"
           },
           "basePerDay" : {
-            "amount" : "-145.0000",
+            "amount" : "-156.4000",
             "currency" : "USD"
           },
           "rolledOver" : null,
@@ -6768,11 +6957,13 @@
       "goalsCounted" : 0,
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "-1160.0000",
+      "left" : "-1251.2000",
       "currency" : "USD",
-      "committed" : "1160.0000",
+      "committed" : "1251.2000",
       "billsExcludingDebts" : "0.0000",
       "debtPayments" : "0.0000",
+      "overPlan" : "91.2000",
+      "notInPlan" : "0.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "0.0000",
@@ -6819,6 +7010,33 @@
         "goals" : {
           "amount" : "0.0000",
           "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "91.2000",
+          "items" : [ {
+            "id" : "env-2026-08-01-eating-out",
+            "name" : "Eating Out",
+            "allocated" : "150.0000",
+            "spent" : "161.2000",
+            "amount" : "11.2000",
+            "archived" : false
+          }, {
+            "id" : "env-2026-08-01-holiday",
+            "name" : "Holiday",
+            "allocated" : "300.0000",
+            "spent" : "80.0000",
+            "amount" : "80.0000",
+            "archived" : true
+          } ]
+        },
+        "notInPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "itemCount" : 0,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
       }
@@ -7760,15 +7978,15 @@
           },
           "surplus" : null,
           "free" : {
-            "amount" : "-1040.0000",
+            "amount" : "-1131.2000",
             "currency" : "USD"
           },
           "base" : {
-            "amount" : "-910.0000",
+            "amount" : "-989.8000",
             "currency" : "USD"
           },
           "basePerDay" : {
-            "amount" : "-130.0000",
+            "amount" : "-141.4000",
             "currency" : "USD"
           },
           "rolledOver" : null,
@@ -7810,11 +8028,13 @@
       "goalsCounted" : 0,
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "-1040.0000",
+      "left" : "-1131.2000",
       "currency" : "USD",
-      "committed" : "1040.0000",
+      "committed" : "1131.2000",
       "billsExcludingDebts" : "0.0000",
       "debtPayments" : "0.0000",
+      "overPlan" : "91.2000",
+      "notInPlan" : "0.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "0.0000",
@@ -7862,6 +8082,33 @@
         "goals" : {
           "amount" : "0.0000",
           "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "91.2000",
+          "items" : [ {
+            "id" : "env-2026-08-01-eating-out",
+            "name" : "Eating Out",
+            "allocated" : "150.0000",
+            "spent" : "161.2000",
+            "amount" : "11.2000",
+            "archived" : false
+          }, {
+            "id" : "env-2026-08-01-holiday",
+            "name" : "Holiday",
+            "allocated" : "300.0000",
+            "spent" : "80.0000",
+            "amount" : "80.0000",
+            "archived" : true
+          } ]
+        },
+        "notInPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "itemCount" : 0,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
       }
@@ -8803,15 +9050,15 @@
           },
           "surplus" : null,
           "free" : {
-            "amount" : "-1340.0000",
+            "amount" : "-1351.2000",
             "currency" : "USD"
           },
           "base" : {
-            "amount" : "-1172.5000",
+            "amount" : "-1182.3000",
             "currency" : "USD"
           },
           "basePerDay" : {
-            "amount" : "-167.5000",
+            "amount" : "-168.9000",
             "currency" : "USD"
           },
           "rolledOver" : null,
@@ -8853,11 +9100,13 @@
       "goalsCounted" : 0,
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "-1340.0000",
+      "left" : "-1351.2000",
       "currency" : "USD",
-      "committed" : "1340.0000",
+      "committed" : "1351.2000",
       "billsExcludingDebts" : "0.0000",
       "debtPayments" : "0.0000",
+      "overPlan" : "11.2000",
+      "notInPlan" : "0.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "0.0000",
@@ -8904,6 +9153,26 @@
         "goals" : {
           "amount" : "0.0000",
           "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "11.2000",
+          "items" : [ {
+            "id" : "env-2026-08-01-eating-out",
+            "name" : "Eating Out",
+            "allocated" : "150.0000",
+            "spent" : "161.2000",
+            "amount" : "11.2000",
+            "archived" : false
+          } ]
+        },
+        "notInPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "itemCount" : 0,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
       }
@@ -9826,15 +10095,15 @@
           },
           "surplus" : null,
           "free" : {
-            "amount" : "-1140.0000",
+            "amount" : "-1151.2000",
             "currency" : "USD"
           },
           "base" : {
-            "amount" : "-997.5000",
+            "amount" : "-1007.3000",
             "currency" : "USD"
           },
           "basePerDay" : {
-            "amount" : "-142.5000",
+            "amount" : "-143.9000",
             "currency" : "USD"
           },
           "rolledOver" : null,
@@ -9876,11 +10145,13 @@
       "goalsCounted" : 0,
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "-1140.0000",
+      "left" : "-1151.2000",
       "currency" : "USD",
-      "committed" : "1140.0000",
+      "committed" : "1151.2000",
       "billsExcludingDebts" : "0.0000",
       "debtPayments" : "0.0000",
+      "overPlan" : "11.2000",
+      "notInPlan" : "0.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "0.0000",
@@ -9923,6 +10194,26 @@
         "goals" : {
           "amount" : "0.0000",
           "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "11.2000",
+          "items" : [ {
+            "id" : "env-2026-08-01-eating-out",
+            "name" : "Eating Out",
+            "allocated" : "150.0000",
+            "spent" : "161.2000",
+            "amount" : "11.2000",
+            "archived" : false
+          } ]
+        },
+        "notInPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "itemCount" : 0,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
       }
@@ -10841,15 +11132,15 @@
           },
           "surplus" : null,
           "free" : {
-            "amount" : "-1163.8000",
+            "amount" : "-1175.0000",
             "currency" : "USD"
           },
           "base" : {
-            "amount" : "-1018.3200",
+            "amount" : "-1028.1200",
             "currency" : "USD"
           },
           "basePerDay" : {
-            "amount" : "-145.4800",
+            "amount" : "-146.8800",
             "currency" : "USD"
           },
           "rolledOver" : null,
@@ -10891,11 +11182,13 @@
       "goalsCounted" : 0,
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "-1140.0000",
+      "left" : "-1175.0000",
       "currency" : "USD",
-      "committed" : "1140.0000",
+      "committed" : "1175.0000",
       "billsExcludingDebts" : "0.0000",
       "debtPayments" : "0.0000",
+      "overPlan" : "11.2000",
+      "notInPlan" : "23.8000",
       "breakdown" : {
         "bills" : {
           "amount" : "0.0000",
@@ -10938,6 +11231,32 @@
         "goals" : {
           "amount" : "0.0000",
           "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "11.2000",
+          "items" : [ {
+            "id" : "env-2026-08-01-eating-out",
+            "name" : "Eating Out",
+            "allocated" : "150.0000",
+            "spent" : "161.2000",
+            "amount" : "11.2000",
+            "archived" : false
+          } ]
+        },
+        "notInPlan" : {
+          "amount" : "23.8000",
+          "items" : [ {
+            "transactionId" : "txn-2026-08-18-everyday-checking-23-8000",
+            "date" : "2026-08-18",
+            "payeeName" : "Corner Kitchen",
+            "accountName" : "Everyday Checking",
+            "amount" : "23.8000"
+          } ],
+          "itemCount" : 1,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
       }
@@ -11884,15 +12203,15 @@
           },
           "surplus" : null,
           "free" : {
-            "amount" : "-1163.8000",
+            "amount" : "-1175.0000",
             "currency" : "USD"
           },
           "base" : {
-            "amount" : "-1018.3200",
+            "amount" : "-1028.1200",
             "currency" : "USD"
           },
           "basePerDay" : {
-            "amount" : "-145.4800",
+            "amount" : "-146.8800",
             "currency" : "USD"
           },
           "rolledOver" : null,
@@ -11934,11 +12253,13 @@
       "goalsCounted" : 0,
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "-1140.0000",
+      "left" : "-1175.0000",
       "currency" : "USD",
-      "committed" : "1140.0000",
+      "committed" : "1175.0000",
       "billsExcludingDebts" : "0.0000",
       "debtPayments" : "0.0000",
+      "overPlan" : "11.2000",
+      "notInPlan" : "23.8000",
       "breakdown" : {
         "bills" : {
           "amount" : "0.0000",
@@ -11981,6 +12302,32 @@
         "goals" : {
           "amount" : "0.0000",
           "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "11.2000",
+          "items" : [ {
+            "id" : "env-2026-08-01-eating-out",
+            "name" : "Eating Out",
+            "allocated" : "150.0000",
+            "spent" : "161.2000",
+            "amount" : "11.2000",
+            "archived" : false
+          } ]
+        },
+        "notInPlan" : {
+          "amount" : "23.8000",
+          "items" : [ {
+            "transactionId" : "txn-2026-08-18-everyday-checking-23-8000",
+            "date" : "2026-08-18",
+            "payeeName" : "Corner Kitchen",
+            "accountName" : "Everyday Checking",
+            "amount" : "23.8000"
+          } ],
+          "itemCount" : 1,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
       }
@@ -13029,15 +13376,15 @@
           },
           "surplus" : null,
           "free" : {
-            "amount" : "-1140.0000",
+            "amount" : "-1175.0000",
             "currency" : "USD"
           },
           "base" : {
-            "amount" : "-997.5000",
+            "amount" : "-1028.1200",
             "currency" : "USD"
           },
           "basePerDay" : {
-            "amount" : "-142.5000",
+            "amount" : "-146.8800",
             "currency" : "USD"
           },
           "rolledOver" : null,
@@ -13079,11 +13426,13 @@
       "goalsCounted" : 0,
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "-1140.0000",
+      "left" : "-1175.0000",
       "currency" : "USD",
-      "committed" : "1140.0000",
+      "committed" : "1175.0000",
       "billsExcludingDebts" : "0.0000",
       "debtPayments" : "0.0000",
+      "overPlan" : "35.0000",
+      "notInPlan" : "0.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "0.0000",
@@ -13126,6 +13475,26 @@
         "goals" : {
           "amount" : "0.0000",
           "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "35.0000",
+          "items" : [ {
+            "id" : "env-2026-08-01-eating-out",
+            "name" : "Eating Out",
+            "allocated" : "150.0000",
+            "spent" : "185.0000",
+            "amount" : "35.0000",
+            "archived" : false
+          } ]
+        },
+        "notInPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "itemCount" : 0,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
       }
@@ -14207,15 +14576,15 @@
           },
           "surplus" : null,
           "free" : {
-            "amount" : "-1140.0000",
+            "amount" : "-1184.7500",
             "currency" : "USD"
           },
           "base" : {
-            "amount" : "-997.5000",
+            "amount" : "-1036.6600",
             "currency" : "USD"
           },
           "basePerDay" : {
-            "amount" : "-142.5000",
+            "amount" : "-148.1000",
             "currency" : "USD"
           },
           "rolledOver" : null,
@@ -14257,11 +14626,13 @@
       "goalsCounted" : 0,
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "-1140.0000",
+      "left" : "-1184.7500",
       "currency" : "USD",
-      "committed" : "1140.0000",
+      "committed" : "1184.7500",
       "billsExcludingDebts" : "0.0000",
       "debtPayments" : "0.0000",
+      "overPlan" : "44.7500",
+      "notInPlan" : "0.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "0.0000",
@@ -14304,6 +14675,26 @@
         "goals" : {
           "amount" : "0.0000",
           "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "44.7500",
+          "items" : [ {
+            "id" : "env-2026-08-01-eating-out",
+            "name" : "Eating Out",
+            "allocated" : "150.0000",
+            "spent" : "194.7500",
+            "amount" : "44.7500",
+            "archived" : false
+          } ]
+        },
+        "notInPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "itemCount" : 0,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
       }
@@ -15335,15 +15726,15 @@
           },
           "surplus" : null,
           "free" : {
-            "amount" : "-1140.0000",
+            "amount" : "-1184.7500",
             "currency" : "USD"
           },
           "base" : {
-            "amount" : "-997.5000",
+            "amount" : "-1036.6600",
             "currency" : "USD"
           },
           "basePerDay" : {
-            "amount" : "-142.5000",
+            "amount" : "-148.1000",
             "currency" : "USD"
           },
           "rolledOver" : null,
@@ -15385,11 +15776,13 @@
       "goalsCounted" : 0,
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "-1140.0000",
+      "left" : "-1184.7500",
       "currency" : "USD",
-      "committed" : "1140.0000",
+      "committed" : "1184.7500",
       "billsExcludingDebts" : "0.0000",
       "debtPayments" : "0.0000",
+      "overPlan" : "44.7500",
+      "notInPlan" : "0.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "0.0000",
@@ -15432,6 +15825,26 @@
         "goals" : {
           "amount" : "0.0000",
           "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "44.7500",
+          "items" : [ {
+            "id" : "env-2026-08-01-eating-out",
+            "name" : "Eating Out",
+            "allocated" : "150.0000",
+            "spent" : "194.7500",
+            "amount" : "44.7500",
+            "archived" : false
+          } ]
+        },
+        "notInPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "itemCount" : 0,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
       }
@@ -16496,15 +16909,15 @@
           },
           "surplus" : null,
           "free" : {
-            "amount" : "-1220.0000",
+            "amount" : "-1264.7500",
             "currency" : "USD"
           },
           "base" : {
-            "amount" : "-1067.5000",
+            "amount" : "-1106.6600",
             "currency" : "USD"
           },
           "basePerDay" : {
-            "amount" : "-152.5000",
+            "amount" : "-158.1000",
             "currency" : "USD"
           },
           "rolledOver" : null,
@@ -16546,11 +16959,13 @@
       "goalsCounted" : 0,
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "-1220.0000",
+      "left" : "-1264.7500",
       "currency" : "USD",
-      "committed" : "1220.0000",
+      "committed" : "1264.7500",
       "billsExcludingDebts" : "0.0000",
       "debtPayments" : "0.0000",
+      "overPlan" : "44.7500",
+      "notInPlan" : "0.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "0.0000",
@@ -16597,6 +17012,26 @@
         "goals" : {
           "amount" : "0.0000",
           "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "44.7500",
+          "items" : [ {
+            "id" : "env-2026-08-01-eating-out",
+            "name" : "Eating Out",
+            "allocated" : "150.0000",
+            "spent" : "194.7500",
+            "amount" : "44.7500",
+            "archived" : false
+          } ]
+        },
+        "notInPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "itemCount" : 0,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
       }
@@ -17791,15 +18226,15 @@
           },
           "surplus" : null,
           "free" : {
-            "amount" : "-1220.0000",
+            "amount" : "-1264.7500",
             "currency" : "USD"
           },
           "base" : {
-            "amount" : "-1067.5000",
+            "amount" : "-1106.6600",
             "currency" : "USD"
           },
           "basePerDay" : {
-            "amount" : "-152.5000",
+            "amount" : "-158.1000",
             "currency" : "USD"
           },
           "rolledOver" : null,
@@ -17841,11 +18276,13 @@
       "goalsCounted" : 0,
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "-1220.0000",
+      "left" : "-1264.7500",
       "currency" : "USD",
-      "committed" : "1220.0000",
+      "committed" : "1264.7500",
       "billsExcludingDebts" : "0.0000",
       "debtPayments" : "0.0000",
+      "overPlan" : "44.7500",
+      "notInPlan" : "0.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "0.0000",
@@ -17892,6 +18329,26 @@
         "goals" : {
           "amount" : "0.0000",
           "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "44.7500",
+          "items" : [ {
+            "id" : "env-2026-08-01-eating-out",
+            "name" : "Eating Out",
+            "allocated" : "150.0000",
+            "spent" : "194.7500",
+            "amount" : "44.7500",
+            "archived" : false
+          } ]
+        },
+        "notInPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "itemCount" : 0,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
       }

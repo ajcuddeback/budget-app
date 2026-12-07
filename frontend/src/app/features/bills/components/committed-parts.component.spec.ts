@@ -235,3 +235,113 @@ describe('CommittedPartsComponent', () => {
     );
   });
 });
+
+describe('CommittedPartsComponent and spending past the plan (#108)', () => {
+  const OVER = {
+    amount: '230.0000',
+    items: [
+      {
+        id: 'env-1',
+        name: 'Groceries',
+        allocated: '400.0000',
+        spent: '600.0000',
+        amount: '200.0000',
+        archived: false,
+      },
+      {
+        id: 'env-2',
+        name: 'Old fund',
+        allocated: '0.0000',
+        spent: '30.0000',
+        amount: '30.0000',
+        archived: true,
+      },
+    ],
+  };
+  const OUTSIDE = {
+    amount: '170.0000',
+    items: [
+      {
+        transactionId: 'txn-1',
+        date: '2026-12-03',
+        payeeName: 'Hardware Hut',
+        accountName: 'Checking',
+        amount: '200.0000',
+      },
+    ],
+    itemCount: 3,
+    truncated: true,
+    refunds: '10.0000',
+    goalWithdrawals: '20.0000',
+    notCounted: [{ id: 'cat-1', name: 'Dining', reason: 'COVERED_BY_PLAN' }],
+  };
+  const text = (el: Element | null) => el?.textContent?.replace(/\s+/g, '') ?? '';
+  const squash = (words: string) => words.replace(/\s+/g, '');
+
+  it('lists each envelope as spent of allocated and the amount over, archived marked', async () => {
+    const { root, detect } = await render({ ...BREAKDOWN, overPlan: OVER });
+
+    toggle(root, 'Spent past envelopes').click();
+    detect();
+
+    const detail = text(root.querySelector('#committed-overPlan'));
+    expect(detail).toContain(squash('Groceries spent $600.00 of $400.00 $200.00'));
+    expect(detail).toContain(squash('Old fund (archived) spent $30.00 of $0.00 $30.00'));
+    expect(text(toggle(root, 'Spent past envelopes'))).toContain(squash('$230.00'));
+  });
+
+  it('lists outside spending linked to its transaction, with netting lines and the rest', async () => {
+    const { root, detect } = await render({ ...BREAKDOWN, notInPlan: OUTSIDE });
+
+    toggle(root, 'Spent outside your plan').click();
+    detect();
+
+    const detail = root.querySelector('#committed-notInPlan')!;
+    expect(detail.querySelector('a')?.getAttribute('href')).toBe('/transactions?transaction=txn-1');
+    const words = text(detail);
+    expect(words).toContain(squash('Hardware Hut'));
+    expect(words).toContain(squash('Checking'));
+    expect(words).toContain(squash('$200.00'));
+    expect(words).toContain(squash('and 2 more'));
+    expect(words).toContain(squash('Less refunds $10.00'));
+    expect(words).toContain(squash('Less money taken from goals $20.00'));
+    expect(words).toContain(squash('Dining Already covered by an envelope or bill'));
+  });
+
+  it('leaves out zero netting lines and the "more" line when nothing was cut', async () => {
+    const { root, detect } = await render({
+      ...BREAKDOWN,
+      notInPlan: {
+        ...OUTSIDE,
+        itemCount: 1,
+        truncated: false,
+        refunds: '0.0000',
+        goalWithdrawals: '0.0000',
+        notCounted: [],
+      },
+    });
+
+    toggle(root, 'Spent outside your plan').click();
+    detect();
+
+    const words = text(root.querySelector('#committed-notInPlan'));
+    expect(words).not.toContain(squash('more'));
+    expect(words).not.toContain(squash('Less refunds'));
+    expect(words).not.toContain(squash('goals'));
+  });
+
+  it('shows neither line at zero, and neither from a server without the fields', async () => {
+    const zero = await render({
+      ...BREAKDOWN,
+      overPlan: { amount: '0.0000', items: [] },
+      notInPlan: { ...OUTSIDE, amount: '0.0000', items: [], itemCount: 0, truncated: false },
+    });
+    expect(zero.root.textContent).not.toContain('Spent past envelopes');
+    expect(zero.root.textContent).not.toContain('Spent outside your plan');
+
+    const old = await render();
+    expect(old.root.textContent).not.toContain('Spent past envelopes');
+    expect(old.root.textContent).not.toContain('Spent outside your plan');
+    expect(old.root.querySelectorAll('li.part')).toHaveLength(4);
+  });
+});

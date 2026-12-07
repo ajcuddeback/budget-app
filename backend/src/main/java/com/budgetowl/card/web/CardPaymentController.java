@@ -6,6 +6,7 @@ import com.budgetowl.card.service.LumpSumView;
 import com.budgetowl.card.service.NewLumpSum;
 import com.budgetowl.card.web.CardRequests.PayCardsRequest;
 import com.budgetowl.card.web.CardResponses.LumpSumResponse;
+import com.budgetowl.idempotency.web.Idempotent;
 import jakarta.validation.Valid;
 import java.net.URI;
 import org.springframework.http.ResponseEntity;
@@ -33,6 +34,7 @@ public class CardPaymentController {
 
     /** {@code OWNER} or {@code MEMBER}, enforced in the service. */
     @PostMapping
+    @Idempotent
     ResponseEntity<LumpSumResponse> pay(
             TransportAuthentication caller, @Valid @RequestBody PayCardsRequest body) {
         LumpSumView paid =

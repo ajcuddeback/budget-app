@@ -1,5 +1,6 @@
 package com.budgetowl.checkin.persistence;
 
+import com.budgetowl.period.persistence.CategoryRow;
 import com.budgetowl.transaction.domain.Transaction;
 import jakarta.persistence.LockModeType;
 import java.time.LocalDate;
@@ -173,36 +174,6 @@ public interface CheckInLedgerRepository extends Repository<Transaction, UUID> {
             @Param("to") LocalDate to,
             Pageable pageable);
 
-    /**
-     * Unattached, non-transfer, base-currency rows grouped by day and category, with outflows and
-     * inflows summed apart. Which groups are unbudgeted spending is {@code UnbudgetedSpending}'s
-     * decision, in Java, once.
-     */
-    @Query(
-            """
-            select new com.budgetowl.checkin.persistence.SpendingGroup(
-                       t.date, t.categoryId,
-                       sum(case when t.amount < 0 then t.amount else 0 end),
-                       sum(case when t.amount > 0 then t.amount else 0 end))
-            from Transaction t
-            join Account a on a.id = t.accountId
-            where t.householdId = :householdId
-              and a.householdId = :householdId
-              and a.currency = :currency
-              and t.transferGroupId is null
-              and t.date >= :from and t.date <= :to
-              and not
-            """
-                    + ATTACHED
-                    + """
-                    group by t.date, t.categoryId
-                    """)
-    List<SpendingGroup> spendingGroups(
-            @Param("householdId") UUID householdId,
-            @Param("currency") String currency,
-            @Param("from") LocalDate from,
-            @Param("to") LocalDate to);
-
     /** How many rows in the window are in another currency, for the step's "left out" line. */
     @Query(
             """
@@ -222,26 +193,13 @@ public interface CheckInLedgerRepository extends Repository<Transaction, UUID> {
 
     @Query(
             """
-            select new com.budgetowl.checkin.persistence.CategoryRow(
+            select new com.budgetowl.period.persistence.CategoryRow(
                        c.id, c.name, c.kind, c.parentId, c.archived)
             from Category c
             where c.householdId = :householdId
             order by lower(c.name) asc, c.id asc
             """)
     List<CategoryRow> categories(@Param("householdId") UUID householdId);
-
-    @Query(
-            """
-            select new com.budgetowl.checkin.persistence.EnvelopeCategory(e.period, e.categoryId)
-            from Envelope e
-            where e.householdId = :householdId
-              and e.archived = false
-              and e.categoryId is not null
-              and e.period in :periods
-            """)
-    List<EnvelopeCategory> envelopeCategories(
-            @Param("householdId") UUID householdId,
-            @Param("periods") Collection<LocalDate> periods);
 
     /** Names for a completed check-in's summary. Retired bills included: their records stand. */
     @Query(

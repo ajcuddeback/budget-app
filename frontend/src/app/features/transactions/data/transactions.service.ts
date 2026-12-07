@@ -8,6 +8,7 @@ import {
   Transaction,
   UpdateTransactionRequest,
 } from './transaction.models';
+import { IdempotentWrites } from '../../../core/idempotent-writes';
 
 const BASE = '/api/transactions';
 
@@ -23,6 +24,7 @@ export const LEDGER_PAGE_SIZE = 50;
 @Injectable({ providedIn: 'root' })
 export class TransactionsService {
   private readonly http = inject(HttpClient);
+  private readonly writes = inject(IdempotentWrites);
 
   /**
    * One page of the ledger, newest first.
@@ -62,7 +64,7 @@ export class TransactionsService {
   }
 
   create(request: CreateTransactionRequest): Observable<Transaction> {
-    return this.http.post<Transaction>(BASE, request);
+    return this.writes.post<Transaction>(BASE, request);
   }
 
   /** Partial. `request.version` is what makes a concurrent edit a `409` instead of a silent loss. */

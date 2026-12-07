@@ -74,6 +74,14 @@ The scenario page shows one month at a time. It opens on next month.
    **Income** is what arrives. **Committed** is what's already spoken for: your bills, envelopes,
    debt payments and goals. **What's left** is what remains after that. It's the figure to watch.
 
+   In a month where you've spent past an envelope or outside your plan, the table has two more
+   rows under **Committed**: **Spent past envelopes** and **Spent outside your plan**. They're the
+   same two lines as on **Budget**, and they come off **What's left** in the same way. A scenario
+   changes your plan, not what you have already spent, so these usually read the same on both
+   sides, with **No change** beside them.
+
+   ![The table with Spent past envelopes $60.00 and Spent outside your plan $108.40 under Goals, the same in Real and Scenario, and What's left -$142.50 against $382.50.](../images/try-changes-in-the-planner--overspent.png)
+
    A line under the table says _"Later months still count today's unpaid debts."_ It appears when
    you look at a month after this one.
 

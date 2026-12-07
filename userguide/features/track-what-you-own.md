@@ -44,7 +44,7 @@ To link an asset to its loan, the loan needs to be in your debt plan first. See
 
    - **Value history** (a home, vehicle or other asset): see and add what it was worth on other
      dates. See [Keep the value of your home or car over time](keep-the-value-of-your-home-or-car-over-time.md).
-   - **Holding** (a metal): sell some or add more. See
+   - **Buy and sell** (a metal): sell some or add more. See
      [Sell an asset or part of a holding](sell-an-asset-or-part-of-a-holding.md).
    - **Sell** (a home, vehicle or other asset): record that you sold it.
    - **Edit** and **Delete**.

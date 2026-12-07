@@ -464,10 +464,15 @@ export interface PeriodSummary {
   /** Every debt's payment this month: by its bill, or at its minimum. */
   debtPayments?: string;
   breakdown?: CommittedBreakdown;
+  /** Envelopes spent past their allocation (ADR-0064). Absent from a server older than #108. */
+  overPlan?: string;
+  /** Spending nothing in the plan owns (ADR-0064). Absent from a server older than #108. */
+  notInPlan?: string;
 }
 
 /** Why an item adds nothing to the month. A reason this client does not know shows no words. */
-export type NotCountedReason = 'NOTHING_THIS_MONTH' | 'OTHER_CURRENCY' | 'ARCHIVED';
+export type NotCountedReason =
+  'NOTHING_THIS_MONTH' | 'OTHER_CURRENCY' | 'ARCHIVED' | 'COVERED_BY_PLAN';
 
 export interface CommittedItem {
   id: string;
@@ -521,6 +526,48 @@ export interface CommittedBreakdown {
     plannedExtras?: BreakdownPlannedExtra[];
   };
   goals: CommittedLine;
+  /** New with ADR-0064; absent from an older server, which renders as before. */
+  overPlan?: OverPlanLine;
+  notInPlan?: NotInPlanLine;
+}
+
+/** One envelope spent past its allocation, or an archived one that was spent from. */
+export interface OverPlanItem {
+  id: string;
+  name: string;
+  allocated: string;
+  spent: string;
+  /** The part over: `spent − allocated`, or all of `spent` when archived. */
+  amount: string;
+  archived: boolean;
+}
+
+export interface OverPlanLine {
+  amount: string;
+  items: OverPlanItem[];
+}
+
+/** One outflow no bill, envelope, debt, goal or paycheck owns. */
+export interface NotInPlanItem {
+  transactionId: string;
+  /** `YYYY-MM-DD`. */
+  date: string;
+  payeeName: string | null;
+  accountName: string;
+  amount: string;
+}
+
+export interface NotInPlanLine {
+  amount: string;
+  /** The largest outflows, at most 50. */
+  items: NotInPlanItem[];
+  itemCount: number;
+  truncated: boolean;
+  /** Refunds netted against the spending. */
+  refunds: string;
+  /** Money taken out of a goal, netted against the spending. */
+  goalWithdrawals: string;
+  notCounted: NotCountedItem[];
 }
 
 /** Whether a figure the server sent is negative, read from its sign and never from a parse. */

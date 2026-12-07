@@ -1,4 +1,4 @@
-package com.budgetowl.checkin.persistence;
+package com.budgetowl.period.persistence;
 
 import com.budgetowl.category.domain.CategoryKind;
 import java.util.UUID;

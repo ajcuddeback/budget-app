@@ -507,6 +507,32 @@ public enum ErrorCode {
     RECORD_BUSY("record-busy", 409, "Someone else is changing this right now"),
 
     /**
+     * The {@code Idempotency-Key} header is not 8 to 128 characters of {@code A-Za-z0-9_-}, or it
+     * was sent more than once (ADR-0063). Nothing was written.
+     */
+    IDEMPOTENCY_KEY_INVALID("idempotency-key-invalid", 400, "The Idempotency-Key is not valid"),
+
+    /**
+     * The same {@code Idempotency-Key} was sent with a different request (ADR-0063). A {@code 422}:
+     * the key is well-formed, but reusing it for something else is a client defect that must not be
+     * answered with the first request's response. Nothing was written.
+     */
+    IDEMPOTENCY_KEY_REUSED(
+            "idempotency-key-reused",
+            422,
+            "This Idempotency-Key was already used for a different request"),
+
+    /**
+     * A request that carries an {@code Idempotency-Key} has a body too large to fingerprint
+     * (ADR-0063). Money-recording bodies are a few hundred bytes; this bounds what the server will
+     * buffer for one. Refused rather than sent through unprotected.
+     */
+    IDEMPOTENCY_BODY_TOO_LARGE(
+            "idempotency-body-too-large",
+            413,
+            "The request body is too large to be retried safely"),
+
+    /**
      * All three of {@code apr}, {@code payment} and the horizon were entered.
      *
      * <p>One equation among four quantities has three degrees of freedom, so a third entered value

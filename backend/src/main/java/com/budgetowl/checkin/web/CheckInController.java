@@ -14,6 +14,7 @@ import com.budgetowl.checkin.web.CheckInResponses.WeekResponse;
 import com.budgetowl.common.ErrorCode;
 import com.budgetowl.common.InvalidRequestException;
 import com.budgetowl.common.web.PageResponse;
+import com.budgetowl.idempotency.web.Idempotent;
 import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.Map;
@@ -138,6 +139,7 @@ public class CheckInController {
 
     /** Everything, atomically. */
     @PostMapping("/{week}/complete")
+    @Idempotent
     WeekResponse complete(
             TransportAuthentication caller,
             @PathVariable String week,

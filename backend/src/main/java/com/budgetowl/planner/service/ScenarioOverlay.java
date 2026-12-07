@@ -114,7 +114,8 @@ final class ScenarioOverlay {
                         income.inputs(),
                         envelopes.inputs(),
                         debts,
-                        real.goals()),
+                        real.goals(),
+                        real.unplanned()),
                 List.copyOf(resolved));
     }
 
@@ -363,7 +364,12 @@ final class ScenarioOverlay {
                     String name = add.name().strip();
                     month.add(
                             new EnvelopeInputs.EnvelopeRow(
-                                    change.targetId(), name, new BigDecimal(add.amount()), false));
+                                    change.targetId(),
+                                    name,
+                                    new BigDecimal(add.amount()),
+                                    false,
+                                    null,
+                                    BigDecimal.ZERO));
                     // A real envelope of that name stops its repeat being copied into the month,
                     // and the repeat counts once: the live query's own rule.
                     unfilled.removeIf(series -> series.name().equalsIgnoreCase(name));
@@ -380,7 +386,18 @@ final class ScenarioOverlay {
             if (at >= 0) {
                 EnvelopeInputs.EnvelopeRow row = month.get(at);
                 if (change.kind() == ChangeKind.REMOVE) {
-                    month.remove(at);
+                    // Removing an envelope stops it setting money aside; it does not undo what was
+                    // already spent from it, so the row stays as archived and its spending counts
+                    // in full as over plan (ADR-0064).
+                    month.set(
+                            at,
+                            new EnvelopeInputs.EnvelopeRow(
+                                    row.id(),
+                                    row.name(),
+                                    row.amount(),
+                                    true,
+                                    row.categoryId(),
+                                    row.spent()));
                 } else {
                     month.set(
                             at,
@@ -389,7 +406,9 @@ final class ScenarioOverlay {
                                     row.name(),
                                     new BigDecimal(
                                             ((ChangePayloads.EnvelopeEdit) payload).amount()),
-                                    row.archived()));
+                                    row.archived(),
+                                    row.categoryId(),
+                                    row.spent()));
                 }
             }
             return new Resolved(change, held, status, mark);

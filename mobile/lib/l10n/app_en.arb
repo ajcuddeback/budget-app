@@ -744,6 +744,15 @@
   "@assets_buy_paidHint": {
     "description": "Web en.json \"assets.buy.paidHint\"."
   },
+  "assets_buy_paidIn": "What you paid, optional ({currency})",
+  "@assets_buy_paidIn": {
+    "description": "Web en.json \"assets.buy.paidIn\".",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
   "assets_buy_quantity": "How much to add",
   "@assets_buy_quantity": {
     "description": "Web en.json \"assets.buy.quantity\"."
@@ -1268,7 +1277,7 @@
       }
     }
   },
-  "assets_history2_link": "Holding",
+  "assets_history2_link": "Buy and sell",
   "@assets_history2_link": {
     "description": "Web en.json \"assets.history2.link\"."
   },
@@ -1294,6 +1303,15 @@
     "description": "Web en.json \"assets.history2.paid\".",
     "placeholders": {
       "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_history2_paidIn": "What you paid ({currency})",
+  "@assets_history2_paidIn": {
+    "description": "Web en.json \"assets.history2.paidIn\".",
+    "placeholders": {
+      "currency": {
         "type": "String"
       }
     }
@@ -1336,7 +1354,7 @@
   "@assets_history2_soldNote": {
     "description": "Web en.json \"assets.history2.soldNote\"."
   },
-  "assets_history2_title": "Holding",
+  "assets_history2_title": "Buy and sell",
   "@assets_history2_title": {
     "description": "Web en.json \"assets.history2.title\"."
   },
@@ -1497,7 +1515,7 @@
   "@assets_notSpendable": {
     "description": "Web en.json \"assets.notSpendable\"."
   },
-  "assets_phone_holdingFor": "Holding, {name}",
+  "assets_phone_holdingFor": "Buy and sell, {name}",
   "@assets_phone_holdingFor": {
     "description": "Mobile only (l10n/mobile.en.json \"assets.phone.holdingFor\").",
     "placeholders": {
@@ -1579,6 +1597,15 @@
   "assets_sell_amount": "What you got",
   "@assets_sell_amount": {
     "description": "Web en.json \"assets.sell.amount\"."
+  },
+  "assets_sell_amountIn": "What you got ({currency})",
+  "@assets_sell_amountIn": {
+    "description": "Web en.json \"assets.sell.amountIn\".",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
   },
   "assets_sell_date": "Date sold",
   "@assets_sell_date": {
@@ -2159,6 +2186,55 @@
   "@bills_committed_notCounted": {
     "description": "Web en.json \"bills.committed.notCounted\"."
   },
+  "bills_committed_notInPlan": "Spent outside your plan",
+  "@bills_committed_notInPlan": {
+    "description": "Web en.json \"bills.committed.notInPlan\"."
+  },
+  "bills_committed_notInPlan_goalWithdrawals": "Less money taken from goals",
+  "@bills_committed_notInPlan_goalWithdrawals": {
+    "description": "Web en.json \"bills.committed.notInPlan.goalWithdrawals\"."
+  },
+  "bills_committed_notInPlan_more": "and {count} more",
+  "@bills_committed_notInPlan_more": {
+    "description": "Web en.json \"bills.committed.notInPlan.more\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_committed_notInPlan_noPayee": "No payee",
+  "@bills_committed_notInPlan_noPayee": {
+    "description": "Web en.json \"bills.committed.notInPlan.noPayee\"."
+  },
+  "bills_committed_notInPlan_notCounted": "Not counted, already planned for:",
+  "@bills_committed_notInPlan_notCounted": {
+    "description": "Web en.json \"bills.committed.notInPlan.notCounted\"."
+  },
+  "bills_committed_notInPlan_refunds": "Less refunds",
+  "@bills_committed_notInPlan_refunds": {
+    "description": "Web en.json \"bills.committed.notInPlan.refunds\"."
+  },
+  "bills_committed_overPlan": "Spent past envelopes",
+  "@bills_committed_overPlan": {
+    "description": "Web en.json \"bills.committed.overPlan\"."
+  },
+  "bills_committed_overPlan_archived": "archived",
+  "@bills_committed_overPlan_archived": {
+    "description": "Web en.json \"bills.committed.overPlan.archived\"."
+  },
+  "bills_committed_overPlan_item": "spent {spent} of {allocated}",
+  "@bills_committed_overPlan_item": {
+    "description": "Web en.json \"bills.committed.overPlan.item\".",
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "allocated": {
+        "type": "String"
+      }
+    }
+  },
   "bills_committed_paidBy": "{debt} · paid by {bill}",
   "@bills_committed_paidBy": {
     "description": "Web en.json \"bills.committed.paidBy\".",
@@ -2204,6 +2280,10 @@
   "bills_committed_reason_ARCHIVED": "archived",
   "@bills_committed_reason_ARCHIVED": {
     "description": "Web en.json \"bills.committed.reason.ARCHIVED\"."
+  },
+  "bills_committed_reason_COVERED_BY_PLAN": "Already covered by an envelope or bill",
+  "@bills_committed_reason_COVERED_BY_PLAN": {
+    "description": "Web en.json \"bills.committed.reason.COVERED_BY_PLAN\"."
   },
   "bills_committed_reason_NOTHING_THIS_MONTH": "nothing planned for this month",
   "@bills_committed_reason_NOTHING_THIS_MONTH": {
@@ -2842,6 +2922,10 @@
   "@bills_overdueLabel": {
     "description": "Web en.json \"bills.overdueLabel\"."
   },
+  "bills_overspentNote": "You've spent past your plan this month.",
+  "@bills_overspentNote": {
+    "description": "Web en.json \"bills.overspentNote\"."
+  },
   "bills_owed_asOfToday": "Totals are as of today, not the month shown.",
   "@bills_owed_asOfToday": {
     "description": "Web en.json \"bills.owed.asOfToday\"."
@@ -3023,6 +3107,22 @@
   "bills_periodLabel": "Choose a month",
   "@bills_periodLabel": {
     "description": "Web en.json \"bills.periodLabel\"."
+  },
+  "bills_phone_notInPlanOpen": "Open this transaction in the ledger",
+  "@bills_phone_notInPlanOpen": {
+    "description": "Mobile only (l10n/mobile.en.json \"bills.phone.notInPlanOpen\")."
+  },
+  "bills_phone_notInPlanWhere": "{date} · {account}",
+  "@bills_phone_notInPlanWhere": {
+    "description": "Mobile only (l10n/mobile.en.json \"bills.phone.notInPlanWhere\").",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      }
+    }
   },
   "bills_previousMonth": "Previous month",
   "@bills_previousMonth": {
@@ -9204,6 +9304,18 @@
   "@error_goal_plan_period_too_far": {
     "description": "Web en.json \"error.goal-plan-period-too-far\"."
   },
+  "error_idempotency_body_too_large": "That is too large to send safely. Nothing has been saved.",
+  "@error_idempotency_body_too_large": {
+    "description": "Web en.json \"error.idempotency-body-too-large\"."
+  },
+  "error_idempotency_key_invalid": "This could not be sent safely. Reload the page and try again.",
+  "@error_idempotency_key_invalid": {
+    "description": "Web en.json \"error.idempotency-key-invalid\"."
+  },
+  "error_idempotency_key_reused": "That was already sent with different details. Nothing has been changed — start again.",
+  "@error_idempotency_key_reused": {
+    "description": "Web en.json \"error.idempotency-key-reused\"."
+  },
   "error_import_content_encoding_refused": "That upload was compressed on the way, which Budget Owl doesn't accept. Reload the page and try again.",
   "@error_import_content_encoding_refused": {
     "description": "Web en.json \"error.import-content-encoding-refused\"."
@@ -13715,6 +13827,14 @@
   "planner_figures_left": "What's left",
   "@planner_figures_left": {
     "description": "Web en.json \"planner.figures.left\"."
+  },
+  "planner_figures_notInPlan": "Spent outside your plan",
+  "@planner_figures_notInPlan": {
+    "description": "Web en.json \"planner.figures.notInPlan\"."
+  },
+  "planner_figures_overPlan": "Spent past envelopes",
+  "@planner_figures_overPlan": {
+    "description": "Web en.json \"planner.figures.overPlan\"."
   },
   "planner_figures_real": "Real",
   "@planner_figures_real": {

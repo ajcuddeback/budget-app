@@ -15,15 +15,12 @@ import com.budgetowl.checkin.domain.IsoWeek;
 import com.budgetowl.checkin.domain.ItemKeys;
 import com.budgetowl.checkin.domain.ItemKind;
 import com.budgetowl.checkin.domain.PayeeRule;
-import com.budgetowl.checkin.persistence.CategoryRow;
 import com.budgetowl.checkin.persistence.ChargeRuleRepository;
 import com.budgetowl.checkin.persistence.CheckInLedgerRepository;
 import com.budgetowl.checkin.persistence.CheckInRepository;
-import com.budgetowl.checkin.persistence.EnvelopeCategory;
 import com.budgetowl.checkin.persistence.HistoryRow;
 import com.budgetowl.checkin.persistence.LedgerRow;
 import com.budgetowl.checkin.persistence.PayeeRuleRepository;
-import com.budgetowl.checkin.persistence.SpendingGroup;
 import com.budgetowl.checkin.service.CheckInViews.AnswerView;
 import com.budgetowl.checkin.service.CheckInViews.BillChoice;
 import com.budgetowl.checkin.service.CheckInViews.CardDue;
@@ -52,6 +49,9 @@ import com.budgetowl.goal.service.GoalViews.GoalView;
 import com.budgetowl.household.domain.Household;
 import com.budgetowl.income.service.IncomeView;
 import com.budgetowl.income.service.PaycheckView;
+import com.budgetowl.period.persistence.CategoryRow;
+import com.budgetowl.period.persistence.SpendingGroup;
+import com.budgetowl.period.service.UnplannedSpending;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -59,7 +59,6 @@ import java.security.NoSuchAlgorithmException;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Comparator;
 import java.util.Currency;
 import java.util.HashMap;
@@ -892,12 +891,15 @@ public class CheckInPictures {
             LocalDate nextMonday = monday.plusDays(7);
             YearMonth first = YearMonth.from(nextMonday);
             LocalDate scanFrom = monday.isBefore(endMonth.atDay(1)) ? monday : endMonth.atDay(1);
-            List<SpendingGroup> groups = ledger.spendingGroups(householdId, code, scanFrom, to);
+            List<SpendingGroup> groups = sources.unplannedGroups(actorId, scanFrom, to);
 
             Set<YearMonth> spanned = new TreeSet<>();
             spanned.add(YearMonth.from(scanFrom));
             spanned.add(endMonth);
-            UnbudgetedSpending rule = new UnbudgetedSpending(base, categories, budgetedIn(spanned));
+            UnplannedSpending rule = sources.unplannedRule(actorId, spanned);
+            for (YearMonth month : spanned) {
+                fingerprint.add("budgeted", month, new TreeSet<>(rule.budgeted().get(month)));
+            }
 
             Money weekSpending = applyAnswers(rule, rule.between(groups, monday, to), monday, to);
             LocalDate monthFrom = first.atDay(1);
@@ -912,10 +914,12 @@ public class CheckInPictures {
                                     monthTo);
 
             List<WeeklyFigure.MonthTerms> months = new ArrayList<>();
+            CheckInSources.MonthLeft firstLeft = sources.left(actorId, first);
             months.add(
                     new WeeklyFigure.MonthTerms(
                             first,
-                            sources.left(actorId, first),
+                            firstLeft.left(),
+                            firstLeft.notInPlan(),
                             unbudgetedMonth,
                             sources.checkInDebtPayments(actorId, first)));
             YearMonth second = YearMonth.from(nextMonday.plusDays(6));
@@ -923,7 +927,8 @@ public class CheckInPictures {
                 months.add(
                         new WeeklyFigure.MonthTerms(
                                 second,
-                                sources.left(actorId, second),
+                                sources.left(actorId, second).left(),
+                                Money.zero(base),
                                 Money.zero(base),
                                 Money.zero(base)));
             }
@@ -970,7 +975,7 @@ public class CheckInPictures {
          * "Dining" counts as Dining, and a row attached in step 1 or 3 drops out.
          */
         private Money applyAnswers(
-                UnbudgetedSpending rule, Money total, LocalDate rangeFrom, LocalDate rangeTo) {
+                UnplannedSpending rule, Money total, LocalDate rangeFrom, LocalDate rangeTo) {
             Map<UUID, LedgerRow> rows = new HashMap<>();
             Map<UUID, UUID> categoryAfter = new HashMap<>();
             Set<UUID> attachedAfter = new HashSet<>();
@@ -998,6 +1003,11 @@ public class CheckInPictures {
                     attachedAfter.add(item.row().id());
                 }
             }
+            // Whether a row is in the total at all is the unplanned-spending query's own judgement,
+            // not the narrower attach-offering predicate: receipts, asset sales and in-plan card
+            // interest are out of the groups too, and adjusting for them would subtract nothing
+            // that was ever added.
+            Set<UUID> counted = sources.unplannedCounted(actorId, rows.keySet());
             Money adjusted = total;
             for (LedgerRow row : rows.values()) {
                 UUID category = categoryAfter.getOrDefault(row.id(), row.categoryId());
@@ -1012,42 +1022,9 @@ public class CheckInPictures {
                                 row.categoryId(),
                                 category,
                                 attached,
-                                !row.attached() && !row.transfer());
+                                counted.contains(row.id()));
             }
             return adjusted;
-        }
-
-        /** Per month, the categories an unarchived envelope or an active bill already budgets. */
-        private Map<YearMonth, Set<UUID>> budgetedIn(Collection<YearMonth> months) {
-            Map<YearMonth, Set<UUID>> budgeted = new HashMap<>();
-            List<LocalDate> periods = new ArrayList<>();
-            for (YearMonth month : months) {
-                budgeted.put(month, new HashSet<>());
-                periods.add(month.atDay(1));
-                BillsForPeriod bills = billsByMonth.get(month);
-                if (bills == null) {
-                    continue;
-                }
-                for (BillView bill : bills.bills()) {
-                    if (bill.categoryId() == null) {
-                        continue;
-                    }
-                    for (OccurrenceView occurrence : bill.occurrences()) {
-                        if (occurrence.status() != OccurrenceStatus.SKIPPED) {
-                            budgeted.get(month).add(bill.categoryId());
-                            break;
-                        }
-                    }
-                }
-            }
-            for (EnvelopeCategory envelope : ledger.envelopeCategories(householdId, periods)) {
-                budgeted.computeIfAbsent(YearMonth.from(envelope.period()), key -> new HashSet<>())
-                        .add(envelope.categoryId());
-            }
-            for (YearMonth month : new TreeSet<>(budgeted.keySet())) {
-                fingerprint.add("budgeted", month, new TreeSet<>(budgeted.get(month)));
-            }
-            return budgeted;
         }
 
         /**

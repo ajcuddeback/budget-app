@@ -330,7 +330,7 @@ class _AssetsScreenState extends ConsumerState<AssetsScreen> {
                           _SoldCard(
                             sold: soldOf(soldAll, kind),
                             canWrite: canWrite,
-                            canSell: canSell,
+                            hasValues: !valuesGone,
                             accounts: ref.watch(accountsProvider).data ?? const [],
                             onUndo: _undoSale,
                           ),
@@ -548,27 +548,31 @@ class _AssetRow extends StatelessWidget {
 }
 
 /// The **Sold** section of a kind's tab (#103): what was sold, when, for how much and into which
-/// account, with **Undo** for a non-metal. A metal holding sold to nothing is here too, with its
-/// history one tap away (its sales, and their Undo, are entries there). The amount is the server's.
+/// account, with **Undo** for a non-metal. A metal holding sold to nothing is here too (its sales,
+/// and their Undo, are entries on its page). The amount is the server's.
+///
+/// The asset's **name** is the way to its history (#105): a metal's *Buy and sell* page, or a home's
+/// Value history. A row with a button for each had two similar actions; now it has one, Undo.
 class _SoldCard extends StatelessWidget {
   const _SoldCard({
     required this.sold,
     required this.canWrite,
-    required this.canSell,
+    required this.hasValues,
     required this.accounts,
     required this.onUndo,
   });
 
   final List<Asset> sold;
   final bool canWrite;
-  final bool canSell;
+
+  /// The server has the value routes, so a non-metal's name can open its Value history.
+  final bool hasValues;
   final List<Account> accounts;
   final ValueChanged<Asset> onUndo;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final text = Theme.of(context).textTheme;
     return PlanCard(
       title: l.assets_sell_listHeading,
       children: [
@@ -581,7 +585,7 @@ class _SoldCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(asset.name, style: text.titleSmall),
+                _SoldName(asset: asset, linked: asset.metal != null || hasValues),
                 CardNote(_soldLine(context, asset)),
                 if (asset.soldAmount != null)
                   CardNote(
@@ -592,20 +596,7 @@ class _SoldCard extends StatelessWidget {
                                 l.assets_history2_accountUnknown,
                           ),
                   ),
-                if (asset.metal != null)
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: TextButton(
-                      onPressed: () =>
-                          context.go('/more/assets/${Uri.encodeComponent(asset.id)}/entries'),
-                      child: Semantics(
-                        label: l.assets_phone_holdingFor(asset.name),
-                        excludeSemantics: true,
-                        child: Text(l.assets_history2_link),
-                      ),
-                    ),
-                  )
-                else if (canWrite)
+                if (asset.metal == null && canWrite)
                   Align(
                     alignment: AlignmentDirectional.centerStart,
                     child: TextButton(
@@ -635,6 +626,42 @@ class _SoldCard extends StatelessWidget {
     return amount == null
         ? l.assets_sell_soldOnly(day)
         : l.assets_sell_soldOn(day, context.money(Money.fromWire(amount, asset.currency)));
+  }
+}
+
+/// A sold asset's name, as a link to its history (#105): *Buy and sell* for a metal, *Value history*
+/// for anything else. A button with an accessible name that says where it goes, and a target as tall
+/// as any other.
+class _SoldName extends StatelessWidget {
+  const _SoldName({required this.asset, required this.linked});
+
+  final Asset asset;
+  final bool linked;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final style = Theme.of(context).textTheme.titleSmall;
+    if (!linked) return Text(asset.name, style: style);
+    final metal = asset.metal != null;
+    final id = Uri.encodeComponent(asset.id);
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: TextButton(
+        onPressed: () => context.go('/more/assets/$id/${metal ? 'entries' : 'values'}'),
+        style: TextButton.styleFrom(
+          padding: EdgeInsets.zero,
+          alignment: AlignmentDirectional.centerStart,
+        ),
+        child: Semantics(
+          label: metal
+              ? l.assets_phone_holdingFor(asset.name)
+              : l.assets_values_linkFor(asset.name),
+          excludeSemantics: true,
+          child: Text(asset.name, style: style?.copyWith(decoration: TextDecoration.underline)),
+        ),
+      ),
+    );
   }
 }
 

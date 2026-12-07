@@ -21,6 +21,7 @@ import {
   KeptBalancePage,
   PastBalanceRequest,
 } from './debt-history.models';
+import { IdempotentWrites } from '../../../core/idempotent-writes';
 
 const BASE = '/api/debts';
 
@@ -36,6 +37,7 @@ const BASE = '/api/debts';
 @Injectable({ providedIn: 'root' })
 export class DebtsService {
   private readonly http = inject(HttpClient);
+  private readonly writes = inject(IdempotentWrites);
 
   /**
    * Every debt, with its derived balance, its rung, what it is paying and when it clears.
@@ -57,7 +59,7 @@ export class DebtsService {
   }
 
   create(request: CreateDebtRequest): Observable<DebtDetail> {
-    return this.http.post<DebtDetail>(BASE, request);
+    return this.writes.post<DebtDetail>(BASE, request);
   }
 
   /**
@@ -118,7 +120,7 @@ export class DebtsService {
 
   /** Logs a payment. **Writes no transaction and moves no account balance** (ADR-0035). */
   logPayment(id: string, request: LogPaymentRequest): Observable<DebtPayment> {
-    return this.http.post<DebtPayment>(`${BASE}/${encodeURIComponent(id)}/payments`, request);
+    return this.writes.post<DebtPayment>(`${BASE}/${encodeURIComponent(id)}/payments`, request);
   }
 
   /** Corrects a payment. The interest that was true on the day is kept by the server. */
@@ -157,7 +159,10 @@ export class DebtsService {
    * debt past its limit (`409 past-balance-limit-reached`).
    */
   addPastBalance(id: string, request: PastBalanceRequest): Observable<KeptBalance> {
-    return this.http.post<KeptBalance>(`${BASE}/${encodeURIComponent(id)}/past-balances`, request);
+    return this.writes.post<KeptBalance>(
+      `${BASE}/${encodeURIComponent(id)}/past-balances`,
+      request,
+    );
   }
 
   /** Removes an old statement. Only one the server marked `removable`; anything else is `409`. */

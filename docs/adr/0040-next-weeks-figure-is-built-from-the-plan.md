@@ -3,6 +3,8 @@
 - **Status:** Accepted
 - **Date:** 2026-11-26
 - **Deciders:** Repository owner (decision 1 of `docs/features/weekly-check-in.md`)
+- **Amended by:** [ADR-0064](0064-whats-left-counts-what-was-spent-past-the-plan.md): `left` now
+  includes the month's unplanned spending, so `free(M) = left(M) + notInPlan(M) − unbudgeted(…) − …`
 
 ## Context
 

@@ -13,7 +13,7 @@
 
   <groupId>com.budgetowl</groupId>
   <artifactId>budget-owl-api</artifactId>
-  <version>0.6.1</version>
+  <version>0.6.2</version>
   <name>Budget Owl API</name>
   <description>Self-hosted budgeting for your household</description>
 
@@ -227,6 +227,7 @@
             <budgetowl.metal-prices.scheduler-enabled>false</budgetowl.metal-prices.scheduler-enabled>
             <budgetowl.metal-prices.base-url>https://metal-prices.invalid</budgetowl.metal-prices.base-url>
             <budgetowl.net-worth-history.scheduler-enabled>false</budgetowl.net-worth-history.scheduler-enabled>
+            <budgetowl.idempotency.scheduler-enabled>false</budgetowl.idempotency.scheduler-enabled>
           </systemPropertyVariables>
         </configuration>
       </plugin>
@@ -241,6 +242,7 @@
             <budgetowl.metal-prices.scheduler-enabled>false</budgetowl.metal-prices.scheduler-enabled>
             <budgetowl.metal-prices.base-url>https://metal-prices.invalid</budgetowl.metal-prices.base-url>
             <budgetowl.net-worth-history.scheduler-enabled>false</budgetowl.net-worth-history.scheduler-enabled>
+            <budgetowl.idempotency.scheduler-enabled>false</budgetowl.idempotency.scheduler-enabled>
           </systemPropertyVariables>
         </configuration>
         <executions>

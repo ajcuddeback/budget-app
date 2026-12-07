@@ -400,6 +400,8 @@
       "committed" : "0.0000",
       "billsExcludingDebts" : "0.0000",
       "debtPayments" : "0.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "0.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "0.0000",
@@ -421,6 +423,19 @@
         "goals" : {
           "amount" : "0.0000",
           "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "itemCount" : 0,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
       }
@@ -1418,6 +1433,8 @@
       "committed" : "2945.3000",
       "billsExcludingDebts" : "1730.3000",
       "debtPayments" : "905.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "0.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "1730.3000",
@@ -1511,6 +1528,19 @@
             "reason" : "NOTHING_THIS_MONTH",
             "repeatsFrom" : null
           } ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "itemCount" : 0,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
+          "notCounted" : [ ]
         }
       }
     }
@@ -6685,6 +6715,8 @@
       "committed" : "2945.3000",
       "billsExcludingDebts" : "1730.3000",
       "debtPayments" : "905.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "0.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "1730.3000",
@@ -6778,6 +6810,19 @@
             "reason" : "NOTHING_THIS_MONTH",
             "repeatsFrom" : null
           } ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "itemCount" : 0,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
+          "notCounted" : [ ]
         }
       }
     }
@@ -9785,6 +9830,8 @@
       "committed" : "2945.3000",
       "billsExcludingDebts" : "1730.3000",
       "debtPayments" : "905.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "0.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "1730.3000",
@@ -9878,6 +9925,19 @@
             "reason" : "NOTHING_THIS_MONTH",
             "repeatsFrom" : null
           } ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "itemCount" : 0,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
+          "notCounted" : [ ]
         }
       }
     }
@@ -13811,6 +13871,8 @@
       "committed" : "2945.3000",
       "billsExcludingDebts" : "1730.3000",
       "debtPayments" : "905.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "0.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "1730.3000",
@@ -13904,6 +13966,19 @@
             "reason" : "NOTHING_THIS_MONTH",
             "repeatsFrom" : null
           } ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "itemCount" : 0,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
+          "notCounted" : [ ]
         }
       }
     }
@@ -17800,6 +17875,8 @@
       "committed" : "2945.3000",
       "billsExcludingDebts" : "1730.3000",
       "debtPayments" : "905.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "0.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "1730.3000",
@@ -17893,6 +17970,19 @@
             "reason" : "NOTHING_THIS_MONTH",
             "repeatsFrom" : null
           } ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "itemCount" : 0,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
+          "notCounted" : [ ]
         }
       }
     }
@@ -21848,6 +21938,8 @@
       "committed" : "2945.3000",
       "billsExcludingDebts" : "1730.3000",
       "debtPayments" : "905.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "0.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "1730.3000",
@@ -21941,6 +22033,19 @@
             "reason" : "NOTHING_THIS_MONTH",
             "repeatsFrom" : null
           } ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "itemCount" : 0,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
+          "notCounted" : [ ]
         }
       }
     }
@@ -25868,6 +25973,8 @@
       "committed" : "2945.3000",
       "billsExcludingDebts" : "1730.3000",
       "debtPayments" : "905.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "0.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "1730.3000",
@@ -25961,6 +26068,19 @@
             "reason" : "NOTHING_THIS_MONTH",
             "repeatsFrom" : null
           } ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "itemCount" : 0,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
+          "notCounted" : [ ]
         }
       }
     }

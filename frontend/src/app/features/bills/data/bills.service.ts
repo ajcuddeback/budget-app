@@ -10,6 +10,7 @@ import {
   RecordStatusRequest,
   UpdateBillRequest,
 } from './bills.models';
+import { IdempotentWrites } from '../../../core/idempotent-writes';
 
 const BASE = '/api/bills';
 
@@ -26,6 +27,7 @@ const BASE = '/api/bills';
 @Injectable({ providedIn: 'root' })
 export class BillsService {
   private readonly http = inject(HttpClient);
+  private readonly writes = inject(IdempotentWrites);
 
   /**
    * One month's bills, each with the occurrences its schedule implies.
@@ -63,7 +65,7 @@ export class BillsService {
    *   on the month would cap a weekly bill at one settled payment out of four or five.
    */
   record(id: string, dueDate: string, request: RecordStatusRequest): Observable<BillOccurrence> {
-    return this.http.put<BillOccurrence>(
+    return this.writes.put<BillOccurrence>(
       `${BASE}/${encodeURIComponent(id)}/occurrences/${encodeURIComponent(dueDate)}`,
       request,
     );

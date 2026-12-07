@@ -1,5 +1,9 @@
 import { mockApi } from '../../helpers/mock-api.js';
-import { DEMO_INCOME, DEMO_PERIOD_SUMMARY_SHORT } from '../../fixtures/demo-data.js';
+import {
+  DEMO_INCOME,
+  DEMO_PERIOD_SUMMARY,
+  DEMO_PERIOD_SUMMARY_SHORT,
+} from '../../fixtures/demo-data.js';
 import { expect, test } from '../../helpers/ui-test.js';
 
 /**
@@ -128,6 +132,84 @@ test.describe('bills and income, as an owner', () => {
     ui.noErrors();
   });
 
+  test('shows what was spent past the plan, and where, in two more lines (#108)', async ({
+    page,
+    ui,
+  }) => {
+    // 200 over Groceries, 30 from an archived envelope, 170 outside the plan: 400 more committed.
+    const item = (id: string, name: string, spent: string, over: string, archived: boolean) => ({
+      id,
+      name,
+      allocated: archived ? '0.0000' : '400.0000',
+      spent,
+      amount: over,
+      archived,
+    });
+    await page.route('**/api/periods/*/summary', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          ...DEMO_PERIOD_SUMMARY,
+          committed: '4014.1000',
+          left: '-374.1000',
+          overPlan: '230.0000',
+          notInPlan: '170.0000',
+          breakdown: {
+            ...DEMO_PERIOD_SUMMARY.breakdown,
+            overPlan: {
+              amount: '230.0000',
+              items: [
+                item('env-1', 'Groceries', '600.0000', '200.0000', false),
+                item('env-2', 'Old fund', '30.0000', '30.0000', true),
+              ],
+            },
+            notInPlan: {
+              amount: '170.0000',
+              items: [
+                {
+                  transactionId: 'txn-9',
+                  date: '2026-08-03',
+                  payeeName: 'Hardware Hut',
+                  accountName: 'Checking',
+                  amount: '200.0000',
+                },
+              ],
+              itemCount: 3,
+              truncated: true,
+              refunds: '10.0000',
+              goalWithdrawals: '20.0000',
+              notCounted: [{ id: 'cat-1', name: 'Dining', reason: 'COVERED_BY_PLAN' }],
+            },
+          },
+        }),
+      }),
+    );
+    await page.goto('/bills');
+
+    const whatsLeft = page.getByRole('region', { name: /What's left/ });
+    // One part is open at a time, so each is read and photographed in turn.
+    await whatsLeft.getByRole('button', { name: /Spent past envelopes \$230\.00/ }).click();
+    await expect(whatsLeft).toContainText('Groceries');
+    await expect(whatsLeft).toContainText('Old fund');
+    await expect(whatsLeft).toContainText('archived');
+    await ui.shot('bills-spent-past-envelopes');
+    await whatsLeft.getByRole('button', { name: /Spent outside your plan \$170\.00/ }).click();
+    await expect(whatsLeft).toContainText('and 2 more');
+    await expect(whatsLeft).toContainText('Already covered by an envelope or bill');
+
+    await ui.shot('bills-spent-past-plan');
+    await page.evaluate(() => localStorage.setItem('budget-owl.theme', 'dark'));
+    await page.reload();
+    await whatsLeft.getByRole('button', { name: /Spent past envelopes/ }).click();
+    await ui.shot('bills-spent-past-envelopes-dark');
+    await whatsLeft.getByRole('button', { name: /Spent outside your plan/ }).click();
+    await ui.shot('bills-spent-past-plan-dark');
+    expect(await ui.a11y('bills, spent past the plan')).toBe(0);
+    await ui.noOverflow();
+    ui.noErrors();
+  });
+
   test('says why envelopes are $0 in a month before a repeat starts, and links to it', async ({
     page,
     ui,
@@ -233,7 +315,9 @@ test.describe('bills and income, as an owner', () => {
     await row.getByRole('button', { name: /Mark paid/ }).click();
 
     await expect
-      .poll(() => calls.some((call) => call.method === 'PUT' && call.path.includes('/occurrences/')))
+      .poll(() =>
+        calls.some((call) => call.method === 'PUT' && call.path.includes('/occurrences/')),
+      )
       .toBe(true);
     const recorded = calls.filter((call) => call.method === 'PUT');
     expect(recorded).toHaveLength(1);
@@ -394,7 +478,10 @@ test.describe('bills and income, as an owner', () => {
   }) => {
     await page.goto('/bills');
 
-    await page.getByRole('button', { name: /Add a bill|Add your first bill/ }).first().click();
+    await page
+      .getByRole('button', { name: /Add a bill|Add your first bill/ })
+      .first()
+      .click();
     const dialog = page.getByRole('dialog');
     // Exact, because getByLabel matches a substring case-insensitively and would otherwise also
     // find the "The amount varies" checkbox — which has no inputmode and never would.

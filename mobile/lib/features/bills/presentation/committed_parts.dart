@@ -1,17 +1,21 @@
 import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/core/money/money.dart';
+import 'package:budget_owl/core/routing/router.dart' show Routes;
 import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
 import 'package:budget_owl/features/debt/domain/planned_extra.dart' show BreakdownPlannedExtra;
 import 'package:budget_owl/features/debt/domain/planned_extra_view.dart';
 import 'package:budget_owl/features/envelopes/domain/envelope.dart' show periodName;
+import 'package:budget_owl/features/transactions/presentation/ledger_focus.dart';
+import 'package:budget_owl/shared/figures.dart' show signOf;
 import 'package:budget_owl/shared/said.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-enum _Part { bills, envelopes, debtPayments, goals }
+enum _Part { bills, envelopes, debtPayments, goals, overPlan, notInPlan }
 
 /// **Committed this month**'s four parts (ADR-0049), each opening the items it adds up. A part at
 /// zero with items behind it says why, each linked to where it is changed; a bill is on this
@@ -39,8 +43,127 @@ class _CommittedPartsState extends State<CommittedParts> {
         _part(context, _Part.envelopes, l.bills_committed_envelopes, parts.envelopes),
         _part(context, _Part.debtPayments, l.bills_committed_debtPayments, parts.debtPayments),
         _part(context, _Part.goals, l.bills_committed_goals, parts.goals),
+        // ADR-0064 (#108): each only when it counts something. Absent from an older server.
+        if (parts.overPlan case final OverPlanLine over when _positive(over.amount))
+          _spentPast(context, over),
+        if (parts.notInPlan case final NotInPlanLine outside when _positive(outside.amount))
+          _spentOutside(context, outside),
       ],
     );
+  }
+
+  static bool _positive(String amount) => (signOf(amount) ?? 0) > 0;
+
+  Widget _header(BuildContext context, _Part key, String label, String amount) {
+    final open = _open == key;
+    return Semantics(
+      button: true,
+      expanded: open,
+      child: InkWell(
+        onTap: () => setState(() => _open = open ? null : key),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Row(
+            children: [
+              Icon(open ? Icons.expand_less : Icons.expand_more, size: 20),
+              const SizedBox(width: SpaceTokens.s2),
+              Expanded(child: Text(label)),
+              Text(context.money(widget.summary.money(amount))),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _box(List<Widget> children) => DecoratedBox(
+    decoration: BoxDecoration(
+      border: Border(top: BorderSide(color: context.colors.divider)),
+    ),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+  );
+
+  Widget _spentPast(BuildContext context, OverPlanLine line) {
+    final l = context.l10n;
+    final s = widget.summary;
+    final muted = TextStyle(color: context.colors.muted);
+    return _box([
+      _header(context, _Part.overPlan, l.bills_committed_overPlan, line.amount),
+      if (_open == _Part.overPlan)
+        for (final item in line.items)
+          _row(
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  item.archived
+                      ? '${item.name} (${l.bills_committed_overPlan_archived})'
+                      : item.name,
+                ),
+                Text(
+                  l.bills_committed_overPlan_item(
+                    context.money(s.money(item.spent)),
+                    context.money(s.money(item.allocated)),
+                  ),
+                  style: muted,
+                ),
+              ],
+            ),
+            Text(context.money(s.money(item.amount))),
+          ),
+    ]);
+  }
+
+  Widget _spentOutside(BuildContext context, NotInPlanLine line) {
+    final l = context.l10n;
+    final s = widget.summary;
+    final muted = TextStyle(color: context.colors.muted);
+    return _box([
+      _header(context, _Part.notInPlan, l.bills_committed_notInPlan, line.amount),
+      if (_open == _Part.notInPlan) ...[
+        for (final item in line.items)
+          _row(
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _TransactionLink(
+                  transactionId: item.transactionId,
+                  label: item.payeeName ?? l.bills_committed_notInPlan_noPayee,
+                ),
+                Text(
+                  item.accountName == null
+                      ? context.date(item.date)
+                      : l.bills_phone_notInPlanWhere(context.date(item.date), item.accountName!),
+                  style: muted,
+                ),
+              ],
+            ),
+            Text(context.money(s.money(item.amount))),
+          ),
+        if (line.truncated && line.itemCount > line.items.length)
+          _row(
+            Text(
+              l.bills_committed_notInPlan_more((line.itemCount - line.items.length).toString()),
+              style: muted,
+            ),
+            const SizedBox.shrink(),
+          ),
+        if (_positive(line.refunds))
+          _row(
+            Text(l.bills_committed_notInPlan_refunds),
+            Text(context.money(s.money(line.refunds))),
+          ),
+        if (_positive(line.goalWithdrawals))
+          _row(
+            Text(l.bills_committed_notInPlan_goalWithdrawals),
+            Text(context.money(s.money(line.goalWithdrawals))),
+          ),
+        if (line.notCounted.isNotEmpty) ...[
+          CardNote(l.bills_committed_notInPlan_notCounted),
+          ..._notCounted(context, _Part.notInPlan, line.notCounted),
+        ],
+      ],
+    ]);
   }
 
   Widget _part(BuildContext context, _Part key, String label, CommittedLine line) {
@@ -77,10 +200,10 @@ class _CommittedPartsState extends State<CommittedParts> {
             // "No envelopes for July 2026 — add one", then any repeat that starts later.
             CardNote(l.bills_committed_noEnvelopes(_monthName(context))),
             _row(_envelopesLink(context, l.bills_committed_addEnvelope), const SizedBox.shrink()),
-            ..._notCounted(context, key, line),
+            ..._notCounted(context, key, line.notCounted),
           ] else if (zero && line.notCounted.isNotEmpty) ...[
             CardNote(l.bills_committed_zeroWhy),
-            ..._notCounted(context, key, line),
+            ..._notCounted(context, key, line.notCounted),
           ],
           if (open) ...[
             if (line.items.isEmpty &&
@@ -117,7 +240,7 @@ class _CommittedPartsState extends State<CommittedParts> {
               ),
             if (!zero && line.notCounted.isNotEmpty) ...[
               CardNote(l.bills_committed_notCounted),
-              ..._notCounted(context, key, line),
+              ..._notCounted(context, key, line.notCounted),
             ],
             if (key == _Part.envelopes)
               _row(
@@ -130,10 +253,10 @@ class _CommittedPartsState extends State<CommittedParts> {
     );
   }
 
-  Iterable<Widget> _notCounted(BuildContext context, _Part key, CommittedLine line) sync* {
+  Iterable<Widget> _notCounted(BuildContext context, _Part key, List<NotCountedItem> items) sync* {
     final l = context.l10n;
     final muted = TextStyle(color: context.colors.muted);
-    for (final item in line.notCounted) {
+    for (final item in items) {
       final from = item.repeatsFrom;
       if (key == _Part.envelopes && from != null) {
         yield _row(
@@ -150,6 +273,7 @@ class _CommittedPartsState extends State<CommittedParts> {
         'NOTHING_THIS_MONTH' => l.bills_committed_reason_NOTHING_THIS_MONTH,
         'OTHER_CURRENCY' => l.bills_committed_reason_OTHER_CURRENCY,
         'ARCHIVED' => l.bills_committed_reason_ARCHIVED,
+        'COVERED_BY_PLAN' => l.bills_committed_reason_COVERED_BY_PLAN,
         _ => '',
       };
       final path = switch (key) {
@@ -157,7 +281,23 @@ class _CommittedPartsState extends State<CommittedParts> {
         _Part.envelopes => _envelopesPath(widget.summary.period),
         _Part.debtPayments => '/more/debt-plan/${Uri.encodeComponent(item.id)}',
         _Part.goals => '/more/goals/${Uri.encodeComponent(item.id)}',
+        // A covered category has no screen of its own to open.
+        _Part.overPlan || _Part.notInPlan => null,
       };
+      if (key == _Part.notInPlan) {
+        // The heading says why; the reason sits under the name, so the name starts the row.
+        yield _row(
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(item.name),
+              if (why.isNotEmpty) Text(why, style: muted),
+            ],
+          ),
+          const SizedBox.shrink(),
+        );
+        continue;
+      }
       yield _row(
         path == null
             ? Text(item.name)
@@ -197,6 +337,31 @@ class _CommittedPartsState extends State<CommittedParts> {
         const SizedBox(width: SpaceTokens.s2),
         Flexible(child: end),
       ],
+    ),
+  );
+}
+
+/// A transaction the plan does not own, opening in the ledger where it can be read and filed.
+class _TransactionLink extends ConsumerWidget {
+  const _TransactionLink({required this.transactionId, required this.label});
+
+  final String transactionId;
+  final String label;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => Semantics(
+    hint: context.l10n.bills_phone_notInPlanOpen,
+    child: TextButton(
+      style: TextButton.styleFrom(
+        padding: EdgeInsets.zero,
+        alignment: AlignmentDirectional.centerStart,
+        minimumSize: const Size(0, 48),
+      ),
+      onPressed: () {
+        ref.read(ledgerFocusProvider.notifier).transaction = transactionId;
+        context.go(Routes.transactions);
+      },
+      child: Text(label, textAlign: TextAlign.start),
     ),
   );
 }

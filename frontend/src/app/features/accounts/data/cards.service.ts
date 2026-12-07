@@ -5,6 +5,7 @@ import { Debt } from '../../debt/data/debt.models';
 import { Transaction } from '../../transactions/data/transaction.models';
 import { CardPaymentsRequest, CardPaymentsResponse, PaidCard } from './card-payment.models';
 import { AddCardToPlanRequest, Card, CardChargeRequest, PayCardRequest } from './card.models';
+import { IdempotentWrites } from '../../../core/idempotent-writes';
 
 const BASE = '/api/accounts';
 
@@ -16,6 +17,7 @@ const BASE = '/api/accounts';
 @Injectable({ providedIn: 'root' })
 export class CardsService {
   private readonly http = inject(HttpClient);
+  private readonly writes = inject(IdempotentWrites);
 
   get(accountId: string): Observable<Card> {
     return this.http.get<Card>(`${BASE}/${encodeURIComponent(accountId)}/card`);
@@ -23,7 +25,7 @@ export class CardsService {
 
   /** **Pay from**: one transfer into the card, paying the ticked items. */
   pay(accountId: string, request: PayCardRequest): Observable<PaidCard> {
-    return this.http.post<PaidCard>(
+    return this.writes.post<PaidCard>(
       `${BASE}/${encodeURIComponent(accountId)}/card-payments`,
       request,
     );
@@ -34,12 +36,12 @@ export class CardsService {
    * ticked: each card's amount pays its unpaid items oldest first.
    */
   payCards(request: CardPaymentsRequest): Observable<CardPaymentsResponse> {
-    return this.http.post<CardPaymentsResponse>('/api/card-payments', request);
+    return this.writes.post<CardPaymentsResponse>('/api/card-payments', request);
   }
 
   /** **Log interest** or **Log the annual fee**. */
   charge(accountId: string, request: CardChargeRequest): Observable<Transaction> {
-    return this.http.post<Transaction>(
+    return this.writes.post<Transaction>(
       `${BASE}/${encodeURIComponent(accountId)}/card-charges`,
       request,
     );
@@ -47,6 +49,9 @@ export class CardsService {
 
   /** **Add to debt plan**: answered with the debt, as creating one is. */
   addToPlan(accountId: string, request: AddCardToPlanRequest): Observable<{ debt: Debt }> {
-    return this.http.post<{ debt: Debt }>(`${BASE}/${encodeURIComponent(accountId)}/debt`, request);
+    return this.writes.post<{ debt: Debt }>(
+      `${BASE}/${encodeURIComponent(accountId)}/debt`,
+      request,
+    );
   }
 }

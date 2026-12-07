@@ -558,6 +558,62 @@ card: `file-import.md`, rule 13 (#57, #65).
 - A bill occurrence, paycheck, envelope entry, contribution and debt payment show "Paid from SoFi
   Checking" (or "Not from an account") and open the linked transaction.
 
+## Retrying a recorded movement (#55, ADR-0063)
+
+Every action above that records money accepts an optional `Idempotency-Key` header, so a retry
+after a dropped connection returns the first answer and records nothing a second time. The phone
+sends one key per user action (a UUID) and reuses it when it retries that action. The covered
+requests are listed in ADR-0063: a transaction, a transfer, an envelope entry, a goal set-aside or
+withdrawal, a paycheck received, a bill paid (one-time included), a debt payment, a card payment
+(one card or a lump sum), a card charge, a holding created with what was paid, Add more, a sale, and
+completing the check-in. A key matches within the household and the user for 24 hours; the same key
+on a different request is `422 idempotency-key-reused`; a malformed one is `400
+idempotency-key-invalid`; a failed request stores nothing, so its retry runs fresh. The server
+answers a replay with `Idempotent-Replayed: true`. Without the header nothing differs, and the
+server upgrades first: a phone that does not send a key is as safe as it was, and no more.
+
+#### As built (web, #55)
+
+No user-visible change; nothing is drawn differently, so there is no screenshot.
+
+- **One helper, not an interceptor.** `core/idempotent-writes.ts` (`IdempotentWrites`) is the only
+  place the header is made. The feature services for the covered requests call
+  `writes.post` / `writes.put` instead of `http.post` / `http.put`: transactions and transfers `create`,
+  envelope `logEntry`, goal `contribute`, income `receive`, bill `record`, debt `logPayment`, card
+  `pay` / `payCards` / `charge` / `addToPlan`, account `create` (opening balance), debt `create`, `addPastBalance`, asset `create` and `sell`, metal `add`, and check-in `complete`.
+  There is deliberately no interceptor that adds a key to every `POST`.
+- **One key per action, found by what was sent.** A key is made when a submission starts (at
+  subscribe) and is remembered, in memory, under the method, URL and body. Sending the same thing
+  again — the person submits again after an error, or double-clicks — carries the same key. A
+  different body (the person edited the form) is another action with a new key, and a success
+  forgets the key, so the next identical tap is a new payment. No component changed.
+- **Always on.** The web is the same version as its server, so there is no gate.
+- The three new errors read through the existing `error.<code>` mapping:
+  `idempotency-key-invalid`, `idempotency-key-reused`, `idempotency-body-too-large`.
+
+#### As built (phone, #55)
+
+The phone relies on the header only on a server that has it, so **the server upgrades first**; a phone
+build with this change against a server a release behind sends exactly what it sent before.
+
+- **The seam is `ApiClient.write(..., idempotent: true)`.** The 14 covered requests (plus three more, below) are marked in the
+  feature writers (`transactions_repository`, `envelopes`, `goals_repository`, `bills_repository` for
+  the paycheck and the bill occurrence, `debt_repository`, `cards`, `assets_repository`,
+  `metal_history_repository`, `check_in_repository`, plus `accounts` create, debt create, card-to-plan and a debt's past balance: 18 in all, ADR-0063). Nothing else sends a key. The envelope
+  "put in envelope" call shares the entries endpoint and is marked too.
+- **One key per action.** `core/server/idempotency.dart` (`IdempotencyKeys`) keeps a UUID v4 per
+  method, path and body. There is no automatic retry in the client (a failed write is shown and the
+  person taps again), so "a retry" is the same tap sent again with the form unchanged: it carries the
+  same key. An edited form is a new action and a new key; a success ends the action.
+- **The gate.** `serverHasIdempotency` applies `serverHasReleaseAfter(versions, '0.6.1')` to
+  `GET /api/release-notes`. The client asks once, on the first covered write of a launch, and keeps a
+  yes (a server only moves forward) and a no (until the next launch, as the version check is). **Unknown
+  is no:** a covered write **waits** for the read (the one in flight, shared by concurrent writes, or a
+  fresh one) for at most 5 seconds; only a read that failed, was unreadable or timed out sends no key,
+  and the write still goes. The next covered write asks again. A write that is not covered never waits.
+- The three new errors have sentences in `frontend/src/i18n/en.json` (shared with the web) and the
+  generated phone strings.
+
 ## Upgrade
 
 - No existing record changes meaning, and nothing is linked by guessing. Existing `SYNCED`

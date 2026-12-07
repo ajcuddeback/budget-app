@@ -600,11 +600,13 @@
       "goalsCounted" : 0,
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "0.0000",
+      "left" : "-127.6000",
       "currency" : "USD",
-      "committed" : "0.0000",
+      "committed" : "127.6000",
       "billsExcludingDebts" : "0.0000",
       "debtPayments" : "0.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "127.6000",
       "breakdown" : {
         "bills" : {
           "amount" : "0.0000",
@@ -626,6 +628,31 @@
         "goals" : {
           "amount" : "0.0000",
           "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "127.6000",
+          "items" : [ {
+            "transactionId" : "txn-2026-08-03-everyday-checking-86-4000",
+            "date" : "2026-08-03",
+            "payeeName" : "Greenfield Market",
+            "accountName" : "Everyday Checking",
+            "amount" : "86.4000"
+          }, {
+            "transactionId" : "txn-2026-08-09-travel-card-41-2000",
+            "date" : "2026-08-09",
+            "payeeName" : "Corner Kitchen",
+            "accountName" : "Travel Card",
+            "amount" : "41.2000"
+          } ],
+          "itemCount" : 2,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
       }
@@ -1348,11 +1375,13 @@
       "goalsCounted" : 0,
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "0.0000",
+      "left" : "-127.6000",
       "currency" : "USD",
-      "committed" : "0.0000",
+      "committed" : "127.6000",
       "billsExcludingDebts" : "0.0000",
       "debtPayments" : "0.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "127.6000",
       "breakdown" : {
         "bills" : {
           "amount" : "0.0000",
@@ -1374,6 +1403,31 @@
         "goals" : {
           "amount" : "0.0000",
           "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "127.6000",
+          "items" : [ {
+            "transactionId" : "txn-2026-08-03-everyday-checking-86-4000",
+            "date" : "2026-08-03",
+            "payeeName" : "Greenfield Market",
+            "accountName" : "Everyday Checking",
+            "amount" : "86.4000"
+          }, {
+            "transactionId" : "txn-2026-08-09-travel-card-41-2000",
+            "date" : "2026-08-09",
+            "payeeName" : "Corner Kitchen",
+            "accountName" : "Travel Card",
+            "amount" : "41.2000"
+          } ],
+          "itemCount" : 2,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
       }
@@ -2141,11 +2195,13 @@
       "goalsCounted" : 0,
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "0.0000",
+      "left" : "-127.6000",
       "currency" : "USD",
-      "committed" : "0.0000",
+      "committed" : "127.6000",
       "billsExcludingDebts" : "0.0000",
       "debtPayments" : "0.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "127.6000",
       "breakdown" : {
         "bills" : {
           "amount" : "0.0000",
@@ -2167,6 +2223,31 @@
         "goals" : {
           "amount" : "0.0000",
           "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "127.6000",
+          "items" : [ {
+            "transactionId" : "txn-2026-08-03-everyday-checking-86-4000",
+            "date" : "2026-08-03",
+            "payeeName" : "Greenfield Market",
+            "accountName" : "Everyday Checking",
+            "amount" : "86.4000"
+          }, {
+            "transactionId" : "txn-2026-08-09-travel-card-41-2000",
+            "date" : "2026-08-09",
+            "payeeName" : "Corner Kitchen",
+            "accountName" : "Travel Card",
+            "amount" : "41.2000"
+          } ],
+          "itemCount" : 2,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
       }
@@ -2912,11 +2993,13 @@
       "goalsCounted" : 0,
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "0.0000",
+      "left" : "-127.6000",
       "currency" : "USD",
-      "committed" : "0.0000",
+      "committed" : "127.6000",
       "billsExcludingDebts" : "0.0000",
       "debtPayments" : "0.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "127.6000",
       "breakdown" : {
         "bills" : {
           "amount" : "0.0000",
@@ -2938,6 +3021,31 @@
         "goals" : {
           "amount" : "0.0000",
           "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "127.6000",
+          "items" : [ {
+            "transactionId" : "txn-2026-08-03-everyday-checking-86-4000",
+            "date" : "2026-08-03",
+            "payeeName" : "Greenfield Market",
+            "accountName" : "Everyday Checking",
+            "amount" : "86.4000"
+          }, {
+            "transactionId" : "txn-2026-08-09-travel-card-41-2000",
+            "date" : "2026-08-09",
+            "payeeName" : "Corner Kitchen",
+            "accountName" : "Travel Rewards",
+            "amount" : "41.2000"
+          } ],
+          "itemCount" : 2,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
       }
@@ -3679,11 +3787,13 @@
       "goalsCounted" : 0,
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "0.0000",
+      "left" : "-127.6000",
       "currency" : "USD",
-      "committed" : "0.0000",
+      "committed" : "127.6000",
       "billsExcludingDebts" : "0.0000",
       "debtPayments" : "0.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "127.6000",
       "breakdown" : {
         "bills" : {
           "amount" : "0.0000",
@@ -3705,6 +3815,31 @@
         "goals" : {
           "amount" : "0.0000",
           "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "127.6000",
+          "items" : [ {
+            "transactionId" : "txn-2026-08-03-everyday-checking-86-4000",
+            "date" : "2026-08-03",
+            "payeeName" : "Greenfield Market",
+            "accountName" : "Everyday Checking",
+            "amount" : "86.4000"
+          }, {
+            "transactionId" : "txn-2026-08-09-travel-card-41-2000",
+            "date" : "2026-08-09",
+            "payeeName" : "Corner Kitchen",
+            "accountName" : "Travel Rewards",
+            "amount" : "41.2000"
+          } ],
+          "itemCount" : 2,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
       }
@@ -4446,11 +4581,13 @@
       "goalsCounted" : 0,
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "0.0000",
+      "left" : "-127.6000",
       "currency" : "USD",
-      "committed" : "0.0000",
+      "committed" : "127.6000",
       "billsExcludingDebts" : "0.0000",
       "debtPayments" : "0.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "127.6000",
       "breakdown" : {
         "bills" : {
           "amount" : "0.0000",
@@ -4472,6 +4609,31 @@
         "goals" : {
           "amount" : "0.0000",
           "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "127.6000",
+          "items" : [ {
+            "transactionId" : "txn-2026-08-03-everyday-checking-86-4000",
+            "date" : "2026-08-03",
+            "payeeName" : "Greenfield Market",
+            "accountName" : "Everyday Checking",
+            "amount" : "86.4000"
+          }, {
+            "transactionId" : "txn-2026-08-09-travel-card-41-2000",
+            "date" : "2026-08-09",
+            "payeeName" : "Corner Kitchen",
+            "accountName" : "Travel Rewards",
+            "amount" : "41.2000"
+          } ],
+          "itemCount" : 2,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
       }
@@ -5179,11 +5341,13 @@
       "goalsCounted" : 0,
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "0.0000",
+      "left" : "-127.6000",
       "currency" : "USD",
-      "committed" : "0.0000",
+      "committed" : "127.6000",
       "billsExcludingDebts" : "0.0000",
       "debtPayments" : "0.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "127.6000",
       "breakdown" : {
         "bills" : {
           "amount" : "0.0000",
@@ -5205,6 +5369,31 @@
         "goals" : {
           "amount" : "0.0000",
           "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "127.6000",
+          "items" : [ {
+            "transactionId" : "txn-2026-08-03-everyday-checking-86-4000",
+            "date" : "2026-08-03",
+            "payeeName" : "Greenfield Market",
+            "accountName" : "Everyday Checking",
+            "amount" : "86.4000"
+          }, {
+            "transactionId" : "txn-2026-08-09-travel-card-41-2000",
+            "date" : "2026-08-09",
+            "payeeName" : "Corner Kitchen",
+            "accountName" : "Travel Rewards",
+            "amount" : "41.2000"
+          } ],
+          "itemCount" : 2,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
       }
@@ -5923,11 +6112,13 @@
       "goalsCounted" : 0,
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "0.0000",
+      "left" : "-127.6000",
       "currency" : "USD",
-      "committed" : "0.0000",
+      "committed" : "127.6000",
       "billsExcludingDebts" : "0.0000",
       "debtPayments" : "0.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "127.6000",
       "breakdown" : {
         "bills" : {
           "amount" : "0.0000",
@@ -5949,6 +6140,31 @@
         "goals" : {
           "amount" : "0.0000",
           "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "127.6000",
+          "items" : [ {
+            "transactionId" : "txn-2026-08-03-everyday-checking-86-4000",
+            "date" : "2026-08-03",
+            "payeeName" : "Greenfield Market",
+            "accountName" : "Everyday Joint",
+            "amount" : "86.4000"
+          }, {
+            "transactionId" : "txn-2026-08-09-travel-card-41-2000",
+            "date" : "2026-08-09",
+            "payeeName" : "Corner Kitchen",
+            "accountName" : "Travel Rewards",
+            "amount" : "41.2000"
+          } ],
+          "itemCount" : 2,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
       }
@@ -6702,11 +6918,13 @@
       "goalsCounted" : 0,
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "0.0000",
+      "left" : "-127.6000",
       "currency" : "USD",
-      "committed" : "0.0000",
+      "committed" : "127.6000",
       "billsExcludingDebts" : "0.0000",
       "debtPayments" : "0.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "127.6000",
       "breakdown" : {
         "bills" : {
           "amount" : "0.0000",
@@ -6728,6 +6946,31 @@
         "goals" : {
           "amount" : "0.0000",
           "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "127.6000",
+          "items" : [ {
+            "transactionId" : "txn-2026-08-03-everyday-checking-86-4000",
+            "date" : "2026-08-03",
+            "payeeName" : "Greenfield Market",
+            "accountName" : "Everyday Checking",
+            "amount" : "86.4000"
+          }, {
+            "transactionId" : "txn-2026-08-09-travel-card-41-2000",
+            "date" : "2026-08-09",
+            "payeeName" : "Corner Kitchen",
+            "accountName" : "Travel Rewards",
+            "amount" : "41.2000"
+          } ],
+          "itemCount" : 2,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
       }

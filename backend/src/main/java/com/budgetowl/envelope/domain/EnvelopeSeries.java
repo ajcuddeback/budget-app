@@ -109,6 +109,10 @@ public class EnvelopeSeries implements HouseholdOwned {
         return amount;
     }
 
+    public Optional<UUID> categoryId() {
+        return Optional.ofNullable(categoryId);
+    }
+
     public YearMonth firstPeriod() {
         return YearMonth.from(firstPeriod);
     }
