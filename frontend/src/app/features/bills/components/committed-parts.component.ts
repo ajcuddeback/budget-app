@@ -258,7 +258,7 @@ const REASONS: Record<string, MessageKey> = {
                 }
               </ul>
               @if (outside.notCounted.length > 0) {
-                <p class="card-note">{{ 'bills.committed.notInPlan.notCounted' | t }}</p>
+                <p class="card-note list-label">{{ 'bills.committed.notInPlan.notCounted' | t }}</p>
                 <ul class="items">
                   @for (item of outside.notCounted; track item.id) {
                     <li class="item">
@@ -362,6 +362,10 @@ const REASONS: Record<string, MessageKey> = {
 
     .reason {
       color: var(--color-muted);
+    }
+
+    .list-label {
+      margin-block: var(--space-2) 0;
     }
 
     .aside {

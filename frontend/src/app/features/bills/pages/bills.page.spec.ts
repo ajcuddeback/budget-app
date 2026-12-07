@@ -359,6 +359,48 @@ describe('BillsPage', () => {
     expect(headline?.classList.contains('is-short')).toBe(false);
   });
 
+  describe('the note under a short month (#108)', () => {
+    const note = (fixture: ComponentFixture<BillsPageComponent>) => root(fixture).textContent ?? '';
+
+    it('says the plan was fine and the spending was not, when the plan itself fit', async () => {
+      // Plan 2,000 of 2,200 income fits; the 400 spent past it does not.
+      const fixture = await render({
+        summary: {
+          ...SHORT,
+          income: '2200.0000',
+          committed: '2400.0000',
+          overPlan: '150.0000',
+          notInPlan: '250.0000',
+          left: '-200.0000',
+        },
+      });
+
+      expect(note(fixture)).toContain("You've spent past your plan this month.");
+      expect(note(fixture)).not.toContain("Income doesn't cover your bills");
+    });
+
+    it('keeps the usual note when the plan alone was short', async () => {
+      const fixture = await render({
+        summary: {
+          ...SHORT,
+          committed: '2600.0000',
+          overPlan: '100.0000',
+          notInPlan: '100.0000',
+          left: '-400.0000',
+        },
+      });
+
+      expect(note(fixture)).toContain("Income doesn't cover your bills");
+      expect(note(fixture)).not.toContain("You've spent past your plan");
+    });
+
+    it('keeps the usual note from a server without the fields', async () => {
+      const fixture = await render();
+
+      expect(note(fixture)).toContain("Income doesn't cover your bills");
+    });
+  });
+
   it('shows the four terms the subtraction is made of', async () => {
     const fixture = await render();
 

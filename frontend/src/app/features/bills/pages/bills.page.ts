@@ -34,6 +34,7 @@ import { CategoriesService } from '../../categories/data/categories.service';
 import { Category } from '../../categories/data/category.models';
 import { BillDialogComponent } from '../components/bill-dialog.component';
 import { BillHistoryDialogComponent } from '../components/bill-history-dialog.component';
+import { overspendCausedShortfall } from '../data/shortfall';
 import { CommittedPartsComponent } from '../components/committed-parts.component';
 import { IncomeDialogComponent } from '../components/income-dialog.component';
 import {
@@ -957,6 +958,9 @@ export class BillsPage {
 
   /** Whether a figure the server sent is negative. Read from its sign, never from a parse. */
   protected readonly negative = isNegative;
+
+  /** Which note a short month gets: the plan fit, and spending past it caused the shortfall. */
+  protected readonly overspent = overspendCausedShortfall;
 
   /** The id a row's in-flight state is keyed on. An occurrence has no id, so its date serves. */
   protected readonly rowId = occurrenceId;

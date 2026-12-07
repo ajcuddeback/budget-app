@@ -123,7 +123,9 @@
              to the guide: paying a bill does not make it go up. -->
         <p class="card-note">{{ 'bills.billsCountEitherWay' | t }}</p>
         @if (negative(sums.left)) {
-          <p class="card-note">{{ 'bills.shortNote' | t }}</p>
+          <p class="card-note">
+            {{ (overspent(sums) ? 'bills.overspentNote' : 'bills.shortNote') | t }}
+          </p>
         }
       </section>
     }

@@ -303,8 +303,8 @@ describe('CommittedPartsComponent and spending past the plan (#108)', () => {
     expect(words).toContain(squash('Checking'));
     expect(words).toContain(squash('$200.00'));
     expect(words).toContain(squash('and 2 more'));
-    expect(words).toContain(squash('Refunds, taken off $10.00'));
-    expect(words).toContain(squash('Taken out of goals, taken off $20.00'));
+    expect(words).toContain(squash('Less refunds $10.00'));
+    expect(words).toContain(squash('Less money taken from goals $20.00'));
     expect(words).toContain(squash('Dining Already covered by an envelope or bill'));
   });
 
@@ -326,7 +326,7 @@ describe('CommittedPartsComponent and spending past the plan (#108)', () => {
 
     const words = text(root.querySelector('#committed-notInPlan'));
     expect(words).not.toContain(squash('more'));
-    expect(words).not.toContain(squash('Refunds'));
+    expect(words).not.toContain(squash('Less refunds'));
     expect(words).not.toContain(squash('goals'));
   });
 
