@@ -11,6 +11,8 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+- The README describes Budget Owl as it is today: what it does, how to install it (including Proxmox), and where to get the signed Android app. Nothing to do on upgrade.
+
 ## [0.6.2] - 2026-12-07
 
 ### What's new
