@@ -62,7 +62,7 @@ a goal, you still make that payment or move that money at your bank.
 
 4. In **Categorize**, choose a category for each charge.
 
-   ![Step 2, Categorize: three charges given a category, Always file this payee here ticked for SQ *BLUE BOTTLE, and the week in one line: spent $487.00 so far.](../images/do-your-weekly-check-in--categorize.png)
+   ![Step 2, Categorize: three charges given a category, Always file this payee here ticked for SQ *BLUE BOTTLE, and the week in one line: spent $558.99 so far, with the repeating charge still to answer.](../images/do-your-weekly-check-in--categorize.png)
 
    Tick **Always file this payee here** if that payee always belongs in that category. Next week,
    a charge from them arrives already answered and marked **Your rule**, and you can still change

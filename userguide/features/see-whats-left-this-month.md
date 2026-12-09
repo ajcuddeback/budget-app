@@ -61,7 +61,7 @@ Everyone in your household can read this page, whatever their role.
 
 ## When you spend more than you planned
 
-![The What's left this month card after overspending: Spent past envelopes $60.00 and Spent outside your plan $108.40 under the usual four parts, the figure at -$142.50 short this month, and the note "You've spent past your plan this month." at the foot.](../images/see-whats-left-this-month--overspent.png)
+![The What's left this month card after overspending: Spent past envelopes $60.00 and Spent outside your plan $143.40 under the usual four parts, the figure at -$177.50 short this month, and the note "You've spent past your plan this month." at the foot.](../images/see-whats-left-this-month--overspent.png)
 
 **What's left can go down when you spend, even if you haven't touched a bill.** Budget Owl takes
 off the plan first. Money you spend beyond that plan is gone too, so it comes off as well. Two
@@ -71,9 +71,9 @@ inside your plan, you won't see them and your figure is what it was.
 Here is the sum for the card above. Before any overspending, **$25.90** was left. Then:
 
 - Groceries went **$60.00** past its envelope.
-- **$108.40** went out that no envelope, bill, debt or goal covers.
+- **$143.40** went out that no envelope, bill, debt or goal covers.
 
-$25.90 − $60.00 − $108.40 leaves **−$142.50**, shown as _short this month_. Nothing went missing.
+$25.90 − $60.00 − $143.40 leaves **−$177.50**, shown as _short this month_. Nothing went missing.
 The figure is now telling you how much of this month's spending the plan never counted.
 
 **The note at the foot of the card says why.** When your income covers your whole plan and the
