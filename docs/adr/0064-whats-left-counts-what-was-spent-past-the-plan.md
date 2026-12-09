@@ -143,5 +143,6 @@ notInPlan(P) = max(0, Σ unowned outflows in P − goalWithdrawals(P))
 - The earlier double-count gap (a typed entry plus the same purchase imported unfiled) remains until
   the imported row is linked.
 
-An upgrading instance sees `left` fall by every unowned outflow that was filed under an envelope's
-or a bill's category, and rise by nothing: inflows no longer net.
+An upgrading instance sees `left` fall, never rise: by every unowned outflow that was filed under
+an envelope's or a bill's category, and by every unowned inflow that used to net against unplanned
+spending as a refund. Linking those outflows to their envelope or bill brings it back.
