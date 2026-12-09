@@ -72,8 +72,8 @@ public class PeriodController {
      * @param overPlan what envelopes were spent past their allocations, and everything spent from
      *     an archived one (ADR-0064). Each envelope counts the greater of its allocation and what
      *     was spent, and underspending never raises {@code left}. New and optional
-     * @param notInPlan spending no bill, envelope, debt payment or goal owns, net of refunds and of
-     *     what was withdrawn from goals, never below zero (ADR-0064). Transfers, card payments and
+     * @param notInPlan spending no bill, envelope, debt payment or goal owns, less what was
+     *     withdrawn from goals, never below zero (ADR-0064). Transfers, card payments and
      *     paychecks never count. New and optional
      * @param billsExcludingDebts the bills that pay no debt's minimum
      * @param debtPayments every debt's payment this month, by its bill or at its minimum

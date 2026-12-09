@@ -21,8 +21,8 @@ import org.springframework.data.repository.query.Param;
  * household's and do nothing for a {@code WHERE} that forgot a table.
  *
  * <p>The row filters here are the ones that cannot be argued with: household, currency, transfer,
- * date, and what another plan record owns. Every judgement about a <em>category</em> is {@code
- * UnplannedSpending}'s, in Java, once. Each query below is bounded by a date range or a page.
+ * date, and what another plan record owns. A category is a label and never decides what counts
+ * (ADR-0064, amended). Each query below is bounded by a date range or a page.
  */
 public interface PeriodLedgerRepository extends Repository<Transaction, UUID> {
 
