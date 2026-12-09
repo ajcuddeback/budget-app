@@ -104,12 +104,8 @@ public interface PeriodLedgerRepository extends Repository<Transaction, UUID> {
             @Param("to") LocalDate to);
 
     /**
-     * The largest outflows among the rows {@link #spendingGroups} sums, for the breakdown: those
-     * uncategorised or in an expense category that is not in {@code coveredCategoryIds}. Largest
+     * The largest outflows among the rows {@link #spendingGroups} sums, for the breakdown. Largest
      * first; the caller's page bounds it.
-     *
-     * @param coveredCategoryIds never empty: the caller adds a sentinel, because an empty {@code
-     *     in} list is not valid SQL
      */
     @Query(
             """
@@ -125,11 +121,6 @@ public interface PeriodLedgerRepository extends Repository<Transaction, UUID> {
               and t.transferGroupId is null
               and t.amount < 0
               and t.date >= :from and t.date <= :to
-              and (t.categoryId is null
-                   or t.categoryId in (select k.id from Category k
-                                       where k.householdId = :householdId
-                                         and k.kind = com.budgetowl.category.domain.CategoryKind.EXPENSE
-                                         and k.id not in :coveredCategoryIds))
               and not
             """
                     + OWNED
@@ -145,7 +136,6 @@ public interface PeriodLedgerRepository extends Repository<Transaction, UUID> {
             @Param("currency") String currency,
             @Param("from") LocalDate from,
             @Param("to") LocalDate to,
-            @Param("coveredCategoryIds") Collection<UUID> coveredCategoryIds,
             Pageable pageable);
 
     /**
@@ -174,16 +164,6 @@ public interface PeriodLedgerRepository extends Repository<Transaction, UUID> {
             @Param("householdId") UUID householdId,
             @Param("currency") String currency,
             @Param("ids") Collection<UUID> ids);
-
-    @Query(
-            """
-            select new com.budgetowl.period.persistence.CategoryRow(
-                       c.id, c.name, c.kind, c.parentId, c.archived)
-            from Category c
-            where c.householdId = :householdId
-            order by lower(c.name) asc, c.id asc
-            """)
-    List<CategoryRow> categories(@Param("householdId") UUID householdId);
 
     /**
      * What was taken out of goals that count in {@code left}, recorded against {@code period}: the

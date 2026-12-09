@@ -214,10 +214,9 @@ public class PeriodController {
      * @param items the 50 largest outflows, largest first
      * @param itemCount how many outflows make up the spending
      * @param truncated whether {@code itemCount} is more than {@code items} lists
-     * @param refunds what refunds in the same categories gave back, netted against the spending
+     * @param refunds always zero since #111 (inflows are not netted); kept for older clients
      * @param goalWithdrawals what was taken out of goals, offsetting the spending it paid for
-     * @param notCounted categories left out because a bill or envelope budgets them, reason {@code
-     *     COVERED_BY_PLAN}
+     * @param notCounted always empty since #111 (a category covers nothing); kept for older clients
      */
     public record NotInPlanResponse(
             BigDecimal amount,
@@ -305,8 +304,8 @@ public class PeriodController {
 
     /**
      * @param reason {@code NOTHING_THIS_MONTH}, {@code OTHER_CURRENCY}, {@code ARCHIVED}, or {@code
-     *     COVERED_BY_PLAN} (only in {@code breakdown.notInPlan}). A client shows a reason it does
-     *     not know as the item's name alone
+     *     COVERED_BY_PLAN} (no longer produced since #111). A client shows a reason it does not
+     *     know as the item's name alone
      * @param repeatsFrom {@code 2027-01} for an envelope that repeats every month from a later
      *     month; otherwise null
      */

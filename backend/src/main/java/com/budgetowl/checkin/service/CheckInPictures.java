@@ -893,13 +893,7 @@ public class CheckInPictures {
             LocalDate scanFrom = monday.isBefore(endMonth.atDay(1)) ? monday : endMonth.atDay(1);
             List<SpendingGroup> groups = sources.unplannedGroups(actorId, scanFrom, to);
 
-            Set<YearMonth> spanned = new TreeSet<>();
-            spanned.add(YearMonth.from(scanFrom));
-            spanned.add(endMonth);
-            UnplannedSpending rule = sources.unplannedRule(actorId, spanned);
-            for (YearMonth month : spanned) {
-                fingerprint.add("budgeted", month, new TreeSet<>(rule.budgeted().get(month)));
-            }
+            UnplannedSpending rule = sources.unplannedRule(actorId);
 
             Money weekSpending = applyAnswers(rule, rule.between(groups, monday, to), monday, to);
             LocalDate monthFrom = first.atDay(1);
@@ -971,22 +965,16 @@ public class CheckInPictures {
         }
 
         /**
-         * Applies the draft's answers, and the rules' pre-answers, to a total: a row answered
-         * "Dining" counts as Dining, and a row attached in step 1 or 3 drops out.
+         * Applies the draft's answers, and the rules' pre-answers, to a total: a row attached in
+         * step 1 or 3 is owned from then on and drops out. A category answer changes nothing,
+         * because a category is only a label (#111).
          */
         private Money applyAnswers(
                 UnplannedSpending rule, Money total, LocalDate rangeFrom, LocalDate rangeTo) {
             Map<UUID, LedgerRow> rows = new HashMap<>();
-            Map<UUID, UUID> categoryAfter = new HashMap<>();
             Set<UUID> attachedAfter = new HashSet<>();
             for (Item item : categorize) {
                 rows.put(item.row().id(), item.row());
-                CheckInAnswer answer = answers.get(item.key());
-                if (answer != null && answer.choice() == AnswerChoice.CATEGORY) {
-                    categoryAfter.put(item.row().id(), answer.categoryId().orElseThrow());
-                } else if (answer == null && item.rulePreAnswers()) {
-                    categoryAfter.put(item.row().id(), item.ruleCategoryId());
-                }
             }
             for (Item item : charges) {
                 rows.put(item.row().id(), item.row());
@@ -1010,7 +998,6 @@ public class CheckInPictures {
             Set<UUID> counted = sources.unplannedCounted(actorId, rows.keySet());
             Money adjusted = total;
             for (LedgerRow row : rows.values()) {
-                UUID category = categoryAfter.getOrDefault(row.id(), row.categoryId());
                 boolean attached = attachedAfter.contains(row.id());
                 adjusted =
                         rule.adjusted(
@@ -1019,8 +1006,6 @@ public class CheckInPictures {
                                 rangeTo,
                                 row.date(),
                                 row.amount(),
-                                row.categoryId(),
-                                category,
                                 attached,
                                 counted.contains(row.id()));
             }

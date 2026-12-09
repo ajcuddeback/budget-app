@@ -14,11 +14,9 @@ import java.util.UUID;
  * @param items the {@link UnplannedSpending#LISTED_ITEMS} largest outflows, largest first
  * @param itemCount how many outflows make up the spending, listed or not
  * @param truncated whether {@code itemCount} is more than {@code items} lists
- * @param refunds what refunds in the same categories gave back this month, netted against the
- *     spending before {@code amount} is floored at zero
+ * @param refunds always zero since #111: inflows are not netted, and the field stays for clients
  * @param goalWithdrawals what was taken out of goals this month, offsetting spending it paid for
- * @param notCounted one entry per category of spending left out because a bill or an envelope of
- *     the month budgets it, with reason {@code COVERED_BY_PLAN}
+ * @param notCounted always empty since #111: a category covers nothing. Kept for clients
  */
 public record NotInPlan(
         Money amount,

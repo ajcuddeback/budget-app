@@ -11,6 +11,10 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+### Fixed
+
+- What's left now counts spending that no bill, envelope or goal owns, whatever its category. A refund no longer lowers it. (#111)
+
 ## [0.6.2] - 2026-12-07
 
 ### What's new

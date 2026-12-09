@@ -108,7 +108,7 @@ billsExcludingDebts = bills − Σ month amount of each moved bill
 ```
 overPlan(P)  = Σ max(0, spent − allocated) over unarchived envelopes of P
              + Σ spent over archived envelopes of P
-notInPlan(P) = max(0, unplannedNet(P) − goalWithdrawals(P))
+notInPlan(P) = max(0, unplanned(P) − goalWithdrawals(P))
 ```
 
 - **Bills do not change.** A paid occurrence already counts what was paid, so a bill paid $200 over
@@ -117,26 +117,27 @@ notInPlan(P) = max(0, unplannedNet(P) − goalWithdrawals(P))
   the rest. An envelope with $50 spent of $200 still counts $200: underspending never raises `left`
   before the month ends, the rule goals use. `spent` is the sum of the envelope's entries. All
   spending from an archived envelope counts, because its allocation counts nothing.
-- **`unplannedNet` is the check-in's unbudgeted spending over the month, one definition**
-  (`UnplannedSpending`, `weekly-check-in.md` decision 2). Rows count when they are in a
-  base-currency account of any type, dated in the month, not a transfer, and owned by no envelope
-  entry, bill occurrence, debt payment, goal contribution or paycheck. A card payment is a transfer
-  and never counts, so an envelope spend on a card and then the payment count once, as the entry.
-  Rows in an EXPENSE category count, with refunds netted in the month, and so do uncategorised
-  outflows. Uncategorised or INCOME inflows are ignored.
+- **`unplanned` is the check-in's unbudgeted spending over the month, one definition**
+  (`UnplannedSpending`, `weekly-check-in.md` decision 2). **A category is a label and carries no
+  logic (#111): only ownership counts.** An outflow counts when it is in a base-currency account of
+  any type, dated in the month, not a transfer, and owned by no envelope entry, bill occurrence,
+  debt payment, goal contribution or paycheck. A card payment is a transfer and never counts, so an
+  envelope spend on a card and then the payment count once, as the entry. A $150 fee filed under
+  Other counts $150 whatever a bill in Other has done. **Inflows are not netted**: without
+  categories a refund cannot be told from an unmarked paycheck, and netting the paycheck would
+  overstate what is left. So a refund of an unplanned purchase does not reduce the figure.
 - **Money out for an asset counts and money in does not.** Gold bought from checking is a row no
   plan record owns and reduces spendable cash, so it counts. The sale of an asset is money in and is
   ignored.
 - **Interest and fees on a card that is a debt in the plan are not counted**: the debt's payments
   carry them. The card must be unarchived, in the base currency, not paid off, and read from its
   account. On any other card they count.
-- **A category the month already budgets is left out and listed.** A row whose category, or its
-  parent, is an unarchived envelope's or a bill's with an unskipped occurrence is covered by the
-  plan. `breakdown.notInPlan.notCounted` has one entry per such category with reason
-  `COVERED_BY_PLAN`.
+- **No category is left out.** `breakdown.notInPlan.notCounted` is always empty and `refunds` is
+  always 0; both stay in the response, and `COVERED_BY_PLAN` stays a known reason, so older clients
+  keep parsing. A bill's payment not yet marked paid (or attached) counts as unplanned until it is,
+  next to the bill's own amount: marking it paid attaches it and it leaves.
 - **Goal withdrawals offset it.** Money taken out of a goal pays for spending, so it is subtracted
-  and the result never goes below zero. A month's refunds net within the month and the total
-  floors at zero.
+  and the result never goes below zero.
 - **Income is unchanged.** Money coming in does not raise `left` here.
 - **Both terms are in `committed`**, so `income − committed = left` still holds to the cent.
   `left` and `committed` keep their names and now include the two terms, so a household that has
@@ -147,10 +148,9 @@ notInPlan(P) = max(0, unplannedNet(P) − goalWithdrawals(P))
   `amount`, the 50 largest outflows (`transactionId`, `date`, `payeeName`, `accountName`, `amount`),
   `itemCount`, `truncated`, `refunds`, `goalWithdrawals` and `notCounted`.
 - **Known gaps.** A typed envelope entry plus the same purchase imported unfiled double-counts until
-  the imported row is filed. An unfiled categorised row in a budgeted category is not caught: it is
-  covered, so it counts nothing.
+  the imported row is linked as the entry.
 
-**On the web** (#108): the Committed list gains *Spent past envelopes* (each envelope as name, "spent X of Y", the amount over, archived marked) and *Spent outside your plan* (date, payee, account, amount, each linked to `/transactions?transaction=`, "and N more" when truncated, refunds and goal withdrawals as netting lines, and `COVERED_BY_PLAN` categories as "Already covered by an envelope or bill"). Each shows only when present and above zero, so an older server renders as before. The planner comparison shows both as rows when either side is not zero.
+**On the web** (#108): the Committed list gains *Spent past envelopes* (each envelope as name, "spent X of Y", the amount over, archived marked) and *Spent outside your plan* (date, payee, account, amount, each linked to `/transactions?transaction=`, "and N more" when truncated, and goal withdrawals as a netting line; a server that still sends `refunds` or `COVERED_BY_PLAN` entries renders them as before, but 0.6.3 sends none). Each shows only when present and above zero, so an older server renders as before. The planner comparison shows both as rows when either side is not zero.
 
 **A short month says why** (#108): when What's left is below zero but income covers the plan without
 the two new terms (`income − (committed − overPlan − notInPlan) ≥ 0`), the note reads *You've spent

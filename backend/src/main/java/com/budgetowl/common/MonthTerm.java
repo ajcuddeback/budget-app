@@ -29,8 +29,8 @@ public record MonthTerm(Money amount, List<Item> items, List<NotCounted> notCoun
         OTHER_CURRENCY,
         ARCHIVED,
         /**
-         * Spending filed under a category a bill or an envelope of the month already budgets: only
-         * in {@code breakdown.notInPlan}, whose items are categories (ADR-0064).
+         * No longer produced (#111): a category is a label and covers nothing, so only ownership
+         * counts. Kept so a client built against 0.6.2 still parses the value (ADR-0064).
          */
         COVERED_BY_PLAN
     }

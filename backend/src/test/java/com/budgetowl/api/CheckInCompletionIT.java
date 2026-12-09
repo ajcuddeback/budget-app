@@ -132,12 +132,13 @@ class CheckInCompletionIT extends CheckInTestBase {
         assertThat(done.get("status").asString()).isEqualTo("COMPLETED");
         assertThat(categoryOf(canvas.id("ride"))).isNull();
         assertThat(categoryOf(canvas.id("blueBottle"))).isNull();
+        // Only the canvas's own rent payment (paid from Chase) is attached: nothing was attached.
         assertThat(count("SELECT count(*) FROM bill_occurrences WHERE transaction_id IS NOT NULL"))
-                .isZero();
+                .isEqualTo(1L);
         assertThat(count("SELECT count(*) FROM payee_rules")).isZero();
         assertThat(amount(done.get("snapshot").get("weekSpending")))
-                .as("an unanswered uncategorised outflow counts as spending")
-                .isEqualTo("581.1000");
+                .as("an unanswered outflow counts as spending, whatever its category")
+                .isEqualTo("684.9900");
     }
 
     @Test
