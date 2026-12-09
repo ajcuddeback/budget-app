@@ -143,6 +143,10 @@ class AuthorizationIT extends ApiTestBase {
                         "/api/transactions/" + any + "/plan-link",
                         "{\"billId\":\"" + any + "\",\"dueDate\":\"2099-03-15\"}"),
                 new Endpoint("DELETE", "/api/transactions/" + any + "/plan-link", null),
+                new Endpoint(
+                        "GET",
+                        "/api/bills/" + any + "/occurrences/2099-03-15/transaction-candidates",
+                        null),
                 new Endpoint("GET", "/api/transactions/payee-suggestions?typed=te", null),
                 new Endpoint("GET", "/api/envelopes?period=2026-08", null),
                 new Endpoint("GET", "/api/envelopes/periods", null),

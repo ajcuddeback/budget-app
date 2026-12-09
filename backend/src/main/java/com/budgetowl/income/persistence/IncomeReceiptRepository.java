@@ -44,6 +44,21 @@ public interface IncomeReceiptRepository extends Repository<IncomeReceipt, UUID>
             @Param("sourceId") UUID sourceId,
             @Param("payDate") LocalDate payDate);
 
+    /** The paycheck each of these transactions was received as, for the ledger's chips. */
+    @Query(
+            """
+            select new com.budgetowl.income.persistence.PayingReceipt(
+                r.transactionId, s.id, s.name, r.payDate)
+            from IncomeReceipt r, IncomeSource s
+            where r.householdId = :householdId
+              and s.householdId = :householdId
+              and s.id = r.incomeSourceId
+              and r.transactionId in :transactionIds
+            """)
+    List<PayingReceipt> findPaying(
+            @Param("householdId") UUID householdId,
+            @Param("transactionIds") java.util.Collection<UUID> transactionIds);
+
     /** The receipt this transaction is the deposit of, if any. */
     @Query(
             """

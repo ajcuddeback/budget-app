@@ -61,6 +61,9 @@ public final class PlanLinkViews {
      * @param tolerance null for a bill whose amount is fixed
      * @param amountMatches the charge is the expected amount, or within the tolerance of it
      * @param suggestedBy null unless this is the suggested one
+     * @param debtId the debt this bill pays off, when attaching can also record a payment on it
+     *     (the debt is in the plan: not archived, not paid off, in the household's currency); else
+     *     null, with {@code debtName}
      */
     public record BillCandidate(
             UUID billId,
@@ -70,7 +73,9 @@ public final class PlanLinkViews {
             Money tolerance,
             boolean overdue,
             boolean amountMatches,
-            SuggestedBy suggestedBy) {
+            SuggestedBy suggestedBy,
+            UUID debtId,
+            String debtName) {
 
         public boolean suggested() {
             return suggestedBy != null;
@@ -85,7 +90,9 @@ public final class PlanLinkViews {
                     tolerance,
                     overdue,
                     amountMatches,
-                    by);
+                    by,
+                    debtId,
+                    debtName);
         }
 
         @Override
@@ -123,11 +130,43 @@ public final class PlanLinkViews {
     }
 
     /**
+     * Money-out transactions nothing owns, near a bill's due date, for choosing which one paid it.
+     *
+     * @param truncated more were found than the {@code 50} returned; the nearest are first
+     */
+    public record TransactionPicks(
+            String currency, List<TransactionPick> transactions, boolean truncated) {
+
+        @Override
+        public String toString() {
+            return "TransactionPicks[count=" + transactions.size() + "]";
+        }
+    }
+
+    /** One such transaction; {@code amount} is signed, as in the ledger. */
+    public record TransactionPick(
+            UUID id,
+            UUID accountId,
+            String accountName,
+            LocalDate date,
+            Money amount,
+            String payeeName,
+            int daysFromDue) {
+
+        @Override
+        public String toString() {
+            return "TransactionPick[id=" + id + "]";
+        }
+    }
+
+    /**
      * A transaction attached to a bill occurrence or a paycheck.
      *
      * @param amount what the occurrence now records as paid, or the paycheck as received
      * @param statusSource {@code MANUAL} for a bill attached by hand; null for a paycheck
      * @param ruleRemembered a charge rule was written or updated by this attach
+     * @param debtPaymentRecorded a payment was recorded on the bill's debt, linked to the
+     *     occurrence
      */
     public record Attached(
             UUID transactionId,
@@ -140,7 +179,8 @@ public final class PlanLinkViews {
             LocalDate payDate,
             Money amount,
             StatusSource statusSource,
-            boolean ruleRemembered) {
+            boolean ruleRemembered,
+            boolean debtPaymentRecorded) {
 
         @Override
         public String toString() {

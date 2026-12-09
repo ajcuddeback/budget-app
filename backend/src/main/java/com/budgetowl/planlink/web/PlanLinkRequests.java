@@ -24,12 +24,13 @@ final class PlanLinkRequests {
             LocalDate dueDate,
             UUID incomeSourceId,
             LocalDate payDate,
-            Boolean rememberRule) {
+            Boolean rememberRule,
+            Boolean recordDebtPayment) {
 
         @AssertTrue(
                 message =
                         "name either billId with dueDate, or incomeSourceId with payDate, and"
-                                + " rememberRule only with a bill")
+                                + " rememberRule and recordDebtPayment only with a bill")
         boolean isExactlyOneTarget() {
             boolean bill = billId != null && dueDate != null;
             boolean paycheck = incomeSourceId != null && payDate != null;
@@ -38,7 +39,11 @@ final class PlanLinkRequests {
             if (strayBill || strayPaycheck || bill == paycheck) {
                 return false;
             }
-            return !paycheck || !Boolean.TRUE.equals(rememberRule);
+            return !paycheck || (!Boolean.TRUE.equals(rememberRule) && !recordsDebtPayment());
+        }
+
+        boolean recordsDebtPayment() {
+            return Boolean.TRUE.equals(recordDebtPayment);
         }
 
         boolean remembers() {

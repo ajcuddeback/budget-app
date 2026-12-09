@@ -949,6 +949,241 @@ class PlanLinkIT extends ImportApiTestBase {
         assertThat(count("goal_contributions")).isZero();
     }
 
+    // ------------------------------------------------------------------------------ debt bills
+
+    @Test
+    void a_candidate_bill_that_pays_a_debt_says_so_and_a_plain_one_does_not() {
+        Household household = seedHousehold();
+        UUID checking = createAccount(household.owner(), "Checking", "1111");
+        UUID visaBill = bill(household.owner(), "Visa", "118.00");
+        UUID debt = createDebt(household.owner(), "Visa", "6180.00", "22.900", "118.00", visaBill);
+        bill(household.owner(), "Gym", "42.00");
+        UUID spent = charge(household.owner(), checking, TODAY, "-118.00", "Visa");
+
+        JsonNode found = candidates(household.owner(), spent);
+
+        for (JsonNode each : found.get("bills")) {
+            boolean visa = each.get("billId").asString().equals(visaBill.toString());
+            assertThat(each.get("debtPrompt").asBoolean()).isEqualTo(visa);
+            assertThat(each.get("debtId").isNull()).isEqualTo(!visa);
+            if (visa) {
+                assertThat(each.get("debtId").asString()).isEqualTo(debt.toString());
+                assertThat(each.get("debtName").asString()).isEqualTo("Visa");
+            }
+        }
+    }
+
+    @Test
+    void recording_the_debt_payment_with_an_attach_does_what_the_check_ins_prompt_does() {
+        Household household = seedHousehold();
+        UUID checking = createAccount(household.owner(), "Checking", "1111");
+        UUID billA = bill(household.owner(), "Visa A", "118.00");
+        UUID billB = bill(household.owner(), "Visa B", "118.00");
+        UUID debtA = createDebt(household.owner(), "Visa A", "6180.00", "22.900", "118.00", billA);
+        UUID debtB = createDebt(household.owner(), "Visa B", "6180.00", "22.900", "118.00", billB);
+        UUID spentA = charge(household.owner(), checking, TODAY, "-118.00", "Visa A");
+        // The check-in's own calls: the bill paid, then a payment linked to its occurrence.
+        household
+                .owner()
+                .put(
+                        "/api/bills/" + billB + "/occurrences/" + DUE,
+                        "{\"status\":\"PAID\",\"actualAmount\":\"118.00\"}");
+        UUID occurrenceB =
+                jdbc.queryForObject(
+                        "SELECT id FROM bill_occurrences WHERE bill_id = ?", UUID.class, billB);
+        ApiResponse direct =
+                household
+                        .owner()
+                        .post(
+                                "/api/debts/" + debtB + "/payments",
+                                "{\"paidDate\":\"%s\",\"amount\":\"118.00\",\"billOccurrenceId\":\"%s\"}"
+                                        .formatted(TODAY, occurrenceB));
+        assertThat(direct.status()).as(direct.body()).isEqualTo(201);
+        String accountBefore = balance(household.owner(), checking);
+        long rows = count("transactions");
+
+        ApiResponse attached =
+                household
+                        .owner()
+                        .post(
+                                "/api/transactions/" + spentA + "/plan-link",
+                                "{\"billId\":\"%s\",\"dueDate\":\"%s\",\"recordDebtPayment\":true}"
+                                        .formatted(billA, DUE));
+
+        assertThat(attached.status()).as(attached.body()).isEqualTo(200);
+        assertThat(attached.body()).contains("\"debtPaymentRecorded\":true");
+        assertThat(household.owner().get("/api/debts/" + debtA).stringField("balance"))
+                .isEqualTo(household.owner().get("/api/debts/" + debtB).stringField("balance"));
+        JsonNode paymentsA =
+                JSON.readTree(household.owner().get("/api/debts/" + debtA + "/payments").body());
+        JsonNode paymentsB =
+                JSON.readTree(household.owner().get("/api/debts/" + debtB + "/payments").body());
+        assertThat(paymentsA.get("content")).hasSize(1);
+        assertThat(paymentsA.at("/content/0/amount").asString())
+                .isEqualTo(paymentsB.at("/content/0/amount").asString());
+        assertThat(paymentsA.at("/content/0/transactionId").isNull()).isTrue();
+        // No money path of its own: no transaction written, the account balance unmoved.
+        assertThat(count("transactions")).isEqualTo(rows);
+        assertThat(balance(household.owner(), checking)).isEqualTo(accountBefore);
+    }
+
+    @Test
+    void asking_for_a_debt_payment_on_a_bill_that_pays_no_debt_is_refused_and_attaches_nothing() {
+        Household household = seedHousehold();
+        UUID checking = createAccount(household.owner(), "Checking", "1111");
+        UUID gym = bill(household.owner(), "Gym", "42.00");
+        UUID spent = charge(household.owner(), checking, TODAY, "-42.00", "Gym Co");
+
+        ApiResponse refused =
+                household
+                        .owner()
+                        .post(
+                                "/api/transactions/" + spent + "/plan-link",
+                                "{\"billId\":\"%s\",\"dueDate\":\"%s\",\"recordDebtPayment\":true}"
+                                        .formatted(gym, DUE));
+
+        assertThat(refused.status()).isEqualTo(400);
+        assertThat(occurrence(household.owner(), gym, DUE).get("status").asString())
+                .isEqualTo("DUE");
+        assertThat(count("debt_payments")).isZero();
+    }
+
+    // ------------------------------------------------------------------------------ ledger chips
+
+    @Test
+    void the_ledger_row_names_the_bill_for_a_hand_attach_and_an_automatic_match() {
+        Household household = seedHousehold();
+        UUID checking = createAccount(household.owner(), "Checking", "1111");
+        UUID gym = bill(household.owner(), "Gym", "42.00");
+        UUID pool = bill(household.owner(), "Pool", "9.00");
+        UUID byHand = charge(household.owner(), checking, TODAY, "-42.00", "Gym Co");
+        attachBill(household.owner(), byHand, gym, DUE, false);
+        charge(household.owner(), checking, TODAY.minusMonths(3), "-10.00", "Pool Co");
+        rule(pool, "Pool Co", checking);
+        UUID byRule = charge(household.owner(), checking, TODAY, "-9.00", "Pool Co");
+
+        JsonNode hand = JSON.readTree(household.owner().get("/api/transactions/" + byHand).body());
+        JsonNode auto = JSON.readTree(household.owner().get("/api/transactions/" + byRule).body());
+
+        assertThat(hand.at("/bill/billId").asString()).isEqualTo(gym.toString());
+        assertThat(hand.at("/bill/name").asString()).isEqualTo("Gym");
+        assertThat(hand.at("/bill/dueDate").asString()).isEqualTo(DUE.toString());
+        assertThat(auto.at("/bill/billId").asString()).isEqualTo(pool.toString());
+        assertThat(hand.get("income").isNull()).isTrue();
+    }
+
+    @Test
+    void the_ledger_row_names_the_paycheck_a_deposit_counts_as() {
+        Household household = seedHousehold();
+        UUID checking = createAccount(household.owner(), "Checking", "1111");
+        UUID salary = salary(household.owner(), "2000.00", checking);
+        UUID deposit = charge(household.owner(), checking, MONTH.atDay(1), "2000.00", "Employer");
+        UUID other = charge(household.owner(), checking, MONTH.atDay(2), "5.00", "Employer");
+        attachPaycheck(household.owner(), deposit, salary, MONTH.atDay(1));
+
+        JsonNode row = JSON.readTree(household.owner().get("/api/transactions/" + deposit).body());
+        JsonNode plain = JSON.readTree(household.owner().get("/api/transactions/" + other).body());
+
+        assertThat(row.at("/income/incomeSourceId").asString()).isEqualTo(salary.toString());
+        assertThat(row.at("/income/name").asString()).isEqualTo("Salary");
+        assertThat(row.at("/income/payDate").asString()).isEqualTo(MONTH.atDay(1).toString());
+        assertThat(row.get("bill").isNull()).isTrue();
+        assertThat(plain.get("income").isNull()).isTrue();
+    }
+
+    // ------------------------------------------------------------------ the bill's own picker
+
+    @Test
+    void the_pick_list_is_unowned_money_out_within_two_weeks_nearest_first() {
+        Household household = seedHousehold();
+        UUID checking = createAccount(household.owner(), "Checking", "1111");
+        UUID savings = createAccount(household.owner(), "Savings", "2222");
+        UUID dollars = account(household.owner(), "Dollars", "USD");
+        UUID gym = bill(household.owner(), "Gym", "42.00");
+        UUID pool = bill(household.owner(), "Pool", "7.00");
+        UUID near = charge(household.owner(), checking, DUE.plusDays(1), "-42.00", "Gym Co");
+        UUID early = charge(household.owner(), checking, DUE.minusDays(5), "-40.00", "Gym Co");
+        UUID edge = charge(household.owner(), savings, DUE.plusDays(14), "-3.00", "Gym Co");
+        charge(household.owner(), checking, DUE.plusDays(15), "-42.00", "Too late");
+        charge(household.owner(), checking, DUE.minusDays(15), "-42.00", "Too early");
+        charge(household.owner(), checking, DUE, "42.00", "A refund");
+        charge(household.owner(), dollars, DUE, "-42.00", "Abroad");
+        UUID owned = charge(household.owner(), checking, DUE, "-7.00", "Pool Co");
+        attachBill(household.owner(), owned, pool, DUE, false);
+        household
+                .owner()
+                .post(
+                        "/api/transfers",
+                        "{\"fromAccountId\":\"%s\",\"toAccountId\":\"%s\",\"date\":\"%s\",\"amount\":\"10.00\"}"
+                                .formatted(checking, savings, DUE));
+
+        JsonNode picks = picks(household.owner(), gym, DUE, null);
+
+        assertThat(picks.get("currency").asString()).isEqualTo("GBP");
+        assertThat(picks.get("truncated").asBoolean()).isFalse();
+        assertThat(picks.get("transactions")).hasSize(3);
+        assertThat(picks.at("/transactions/0/id").asString()).isEqualTo(near.toString());
+        assertThat(picks.at("/transactions/0/daysFromDue").asInt()).isEqualTo(1);
+        assertThat(picks.at("/transactions/0/amount").asString()).isEqualTo("-42.0000");
+        assertThat(picks.at("/transactions/0/accountName").asString()).isEqualTo("Checking");
+        assertThat(picks.at("/transactions/0/payeeName").asString()).isEqualTo("Gym Co");
+        assertThat(picks.at("/transactions/1/id").asString()).isEqualTo(early.toString());
+        assertThat(picks.at("/transactions/1/daysFromDue").asInt()).isEqualTo(-5);
+        assertThat(picks.at("/transactions/2/id").asString()).isEqualTo(edge.toString());
+
+        JsonNode narrowed = picks(household.owner(), gym, DUE, checking);
+        assertThat(narrowed.get("transactions")).hasSize(2);
+    }
+
+    @Test
+    void the_pick_list_is_cut_at_fifty_and_says_so() {
+        Household household = seedHousehold();
+        UUID checking = createAccount(household.owner(), "Checking", "1111");
+        UUID gym = bill(household.owner(), "Gym", "42.00");
+        for (int each = 0; each < 52; each++) {
+            charge(household.owner(), checking, DUE.minusDays(each % 10), "-1.00", "Shop " + each);
+        }
+
+        JsonNode picks = picks(household.owner(), gym, DUE, null);
+
+        assertThat(picks.get("truncated").asBoolean()).isTrue();
+        assertThat(picks.get("transactions")).hasSize(50);
+        assertThat(picks.at("/transactions/0/daysFromDue").asInt()).isZero();
+    }
+
+    @Test
+    void the_pick_list_is_for_members_only_and_never_reaches_another_household() {
+        Household household = seedHousehold();
+        UUID checking = createAccount(household.owner(), "Checking", "1111");
+        UUID gym = bill(household.owner(), "Gym", "42.00");
+        charge(household.owner(), checking, DUE, "-42.00", "Gym Co");
+        UUID theirs = seedTheirs();
+        UUID theirAccount =
+                jdbc.queryForObject(
+                        "SELECT account_id FROM transactions WHERE id = ?", UUID.class, theirs);
+        String path = "/api/bills/" + gym + "/occurrences/" + DUE + "/transaction-candidates";
+
+        assertThat(household.viewer().get(path).status()).isEqualTo(200);
+        assertThat(anonymous().get(path).status()).isEqualTo(401);
+        assertThat(household.owner().get(path + "?accountId=" + theirAccount).status())
+                .isEqualTo(404);
+        assertThat(
+                        household
+                                .owner()
+                                .get(
+                                        "/api/bills/"
+                                                + UUID.randomUUID()
+                                                + "/occurrences/"
+                                                + DUE
+                                                + "/transaction-candidates")
+                                .status())
+                .isEqualTo(404);
+        assertThat(household.owner().get(path).body())
+                .as("their row is never listed")
+                .doesNotContain(theirs.toString());
+        assertThat(mobile(OWNER_EMAIL, OWNER_SECRET, "Pixel").get(path).status()).isEqualTo(200);
+    }
+
     // ------------------------------------------------------------------------------ helpers
 
     private ApiResponse attachBill(
@@ -964,6 +1199,19 @@ class PlanLinkIT extends ImportApiTestBase {
         return client.post(
                 "/api/transactions/" + transaction + "/plan-link",
                 "{\"incomeSourceId\":\"%s\",\"payDate\":\"%s\"}".formatted(source, payDate));
+    }
+
+    private JsonNode picks(ApiClient client, UUID bill, LocalDate due, UUID account) {
+        ApiResponse response =
+                client.get(
+                        "/api/bills/"
+                                + bill
+                                + "/occurrences/"
+                                + due
+                                + "/transaction-candidates"
+                                + (account == null ? "" : "?accountId=" + account));
+        assertThat(response.status()).as(response.body()).isEqualTo(200);
+        return JSON.readTree(response.body());
     }
 
     private JsonNode candidates(ApiClient client, UUID transaction) {

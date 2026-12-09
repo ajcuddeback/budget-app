@@ -8,6 +8,8 @@ import com.budgetowl.planlink.service.PlanLinkViews.IncomeCandidate;
 import com.budgetowl.planlink.service.PlanLinkViews.Kind;
 import com.budgetowl.planlink.service.PlanLinkViews.Reason;
 import com.budgetowl.planlink.service.PlanLinkViews.SuggestedBy;
+import com.budgetowl.planlink.service.PlanLinkViews.TransactionPick;
+import com.budgetowl.planlink.service.PlanLinkViews.TransactionPicks;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
@@ -59,6 +61,9 @@ final class PlanLinkResponses {
      * @param tolerance null for a bill whose amount is fixed
      * @param amountMatches the charge is the expected amount, or within the tolerance of it
      * @param suggestedBy null unless {@code suggested}
+     * @param debtId the debt this bill pays off when a payment can be recorded on it, else null
+     * @param debtPrompt true when {@code debtId} is set: the client asks whether to record a
+     *     payment on the debt, and sends {@code recordDebtPayment} with the attach
      */
     record BillCandidateResponse(
             UUID billId,
@@ -69,7 +74,10 @@ final class PlanLinkResponses {
             boolean overdue,
             boolean amountMatches,
             boolean suggested,
-            SuggestedBy suggestedBy) {
+            SuggestedBy suggestedBy,
+            UUID debtId,
+            String debtName,
+            boolean debtPrompt) {
 
         static BillCandidateResponse of(BillCandidate view) {
             return new BillCandidateResponse(
@@ -81,7 +89,10 @@ final class PlanLinkResponses {
                     view.overdue(),
                     view.amountMatches(),
                     view.suggested(),
-                    view.suggestedBy());
+                    view.suggestedBy(),
+                    view.debtId(),
+                    view.debtName(),
+                    view.debtId() != null);
         }
 
         @Override
@@ -127,6 +138,8 @@ final class PlanLinkResponses {
      * @param amount what the occurrence records as paid, or the paycheck as received
      * @param statusSource {@code MANUAL} for a bill; null for a paycheck
      * @param ruleRemembered a charge rule was written or replaced by this attach
+     * @param debtPaymentRecorded a payment was recorded on the bill's debt (asked for with {@code
+     *     recordDebtPayment})
      */
     record PlanLinkResponse(
             UUID transactionId,
@@ -140,7 +153,8 @@ final class PlanLinkResponses {
             BigDecimal amount,
             String currency,
             StatusSource statusSource,
-            boolean ruleRemembered) {
+            boolean ruleRemembered,
+            boolean debtPaymentRecorded) {
 
         static PlanLinkResponse of(Attached view) {
             return new PlanLinkResponse(
@@ -155,12 +169,66 @@ final class PlanLinkResponses {
                     view.amount().amount(),
                     view.amount().currency().getCurrencyCode(),
                     view.statusSource(),
-                    view.ruleRemembered());
+                    view.ruleRemembered(),
+                    view.debtPaymentRecorded());
         }
 
         @Override
         public String toString() {
             return "PlanLinkResponse[transactionId=" + transactionId + ", kind=" + kind + "]";
+        }
+    }
+
+    /**
+     * Money-out transactions nothing owns, within 14 days of a bill's due date, nearest first.
+     *
+     * @param truncated more were found than the {@code 50} returned
+     */
+    record BillTransactionCandidatesResponse(
+            String currency, List<TransactionCandidateResponse> transactions, boolean truncated) {
+
+        static BillTransactionCandidatesResponse of(TransactionPicks view) {
+            return new BillTransactionCandidatesResponse(
+                    view.currency(),
+                    view.transactions().stream().map(TransactionCandidateResponse::of).toList(),
+                    view.truncated());
+        }
+
+        @Override
+        public String toString() {
+            return "BillTransactionCandidatesResponse[count=" + transactions.size() + "]";
+        }
+    }
+
+    /**
+     * @param amount signed, as in the ledger: negative is money out
+     * @param daysFromDue negative before the due date, positive after
+     */
+    record TransactionCandidateResponse(
+            UUID id,
+            UUID accountId,
+            String accountName,
+            LocalDate date,
+            BigDecimal amount,
+            String currency,
+            String payeeName,
+            int daysFromDue) {
+
+        static TransactionCandidateResponse of(TransactionPick view) {
+            return new TransactionCandidateResponse(
+                    view.id(),
+                    view.accountId(),
+                    view.accountName(),
+                    view.date(),
+                    view.amount().amount(),
+                    view.amount().currency().getCurrencyCode(),
+                    view.payeeName(),
+                    view.daysFromDue());
+        }
+
+        @Override
+        public String toString() {
+            return "TransactionCandidateResponse[id=" + id + "]";
         }
     }
 }

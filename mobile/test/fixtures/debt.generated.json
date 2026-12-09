@@ -997,7 +997,8 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -11066,7 +11067,8 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -20929,7 +20931,8 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -31314,7 +31317,8 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -41585,7 +41589,8 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -55364,7 +55369,8 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -66084,7 +66090,8 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -79101,7 +79108,8 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -89699,7 +89707,8 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -100387,7 +100396,8 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -110962,7 +110972,8 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -121540,7 +121551,8 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -131685,7 +131697,8 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -142075,7 +142088,8 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -153320,7 +153334,8 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -164123,7 +164138,8 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -174461,7 +174477,8 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -184233,7 +184250,8 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",

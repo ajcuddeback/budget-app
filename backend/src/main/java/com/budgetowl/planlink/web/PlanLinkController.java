@@ -67,7 +67,8 @@ public class PlanLinkController {
                                 id,
                                 body.billId(),
                                 body.dueDate(),
-                                body.remembers())
+                                body.remembers(),
+                                body.recordsDebtPayment())
                         : links.attachToIncome(
                                 caller.userId(), id, body.incomeSourceId(), body.payDate());
         return PlanLinkResponse.of(attached);

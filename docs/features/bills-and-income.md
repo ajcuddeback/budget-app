@@ -417,6 +417,26 @@ that, all linking and none writing a second transaction or moving a balance (ADR
   filtered by the due date +/- 14 days (and an account), keeping money out that nothing owns. There
   is no server filter for "unowned", so that last cut is made on the page. The link does not record
   a debt payment as the check-in's debt prompt does; a debt bill says so. A `VIEWER` sees none of it.
+- **A debt's bill (`recordDebtPayment`).** A candidate whose bill pays a debt in the plan (not
+  archived, not paid off, in the household's currency: the check-in's own test) carries `debtId`,
+  `debtName` and `debtPrompt: true`, so the client knows to ask. Sending `recordDebtPayment: true`
+  with the attach does what the check-in's debt prompt does, through the same `DebtPaymentService`:
+  the debt is locked, then a payment is logged, linked to the occurrence, dated the charge's day
+  (never later than today), for the charge's amount less escrow, insurance and fees (ADR-0047). No
+  transaction is written (the charge is already in the ledger), so no account balance moves. On a bill
+  that pays no debt it is `400 validation-failed` naming `recordDebtPayment`, and nothing is attached.
+  `debtPaymentRecorded` in the answer says whether a payment was written. Auto-attach never records
+  one, as the check-in's rule pre-answer does not.
+- **The bill's own picker.** `GET /api/bills/{billId}/occurrences/{dueDate}/transaction-candidates
+  ?accountId=` lists money-out transactions in the household's currency that nothing owns (the
+  What's left test, so transfers, refunds and anything already attached are out), within 14 days
+  either side of the due date, nearest first, at most 50 (`truncated`). `accountId` narrows it. Any
+  member may read; a bill or account that is not the household's is `404`; the occurrence need not
+  exist yet. Pick one and attach it with `POST /api/transactions/{id}/plan-link`.
+- **The ledger's chips.** A transaction's `bill` chip names the occurrence whichever way it was
+  linked (a check-in, by hand, by a rule, or recorded by "Paid from"), and a new `income` chip
+  (`{incomeSourceId, name, payDate}`) names the paycheck a deposit was received as.
+
 - **Auto-attach.** When a transaction is created (`POST /api/transactions`, or a plain row of a file
   import), a charge rule for its payee and account attaches it, under the rule in ADR-0041's
   amendment: an outflow with a payee, in the household's currency, owned by nothing, not dated in the
@@ -827,7 +847,8 @@ settle two bills, for the reason ADR-0031 gives about envelope entries.
 | `DELETE`                            | `/api/income/{id}/paychecks/{date}`  | Undo — back to the plan figure; removes a deposit it recorded |
 | `GET`                               | `/api/periods/{period}/summary`      | Income, bills, envelopes, debts and what is left |
 | `GET`                               | `/api/transactions/{id}/plan-candidates` | The unpaid occurrences or expected paychecks it could settle, one suggested (#112) |
-| `POST`                              | `/api/transactions/{id}/plan-link`   | Attach it to an occurrence or a paycheck; `rememberRule` writes the charge rule (#112) |
+| `GET`                               | `/api/bills/{id}/occurrences/{date}/transaction-candidates` | The transactions that could have paid it, within 14 days (#112) |
+| `POST`                              | `/api/transactions/{id}/plan-link`   | Attach it to an occurrence or a paycheck; `rememberRule` writes the charge rule, `recordDebtPayment` the debt's payment (#112) |
 | `DELETE`                            | `/api/transactions/{id}/plan-link`   | Detach: back to `DUE` / expected, transaction stays (#112) |
 
 `PUT` rather than `POST` for an occurrence: the URL is valid before anything exists at it, and
@@ -969,8 +990,6 @@ as **Retire** with **Restore** beside the retired list; deleting is separate, de
 - The server can attach an existing transaction to an occurrence or a paycheck (see [Attaching an
   existing transaction](#attaching-an-existing-transaction-112)); **neither client offers it yet**.
   Until they do, a person can only do it through the weekly check-in or a charge rule.
-- A debt's bill row attached by hand gets none of the debt plan's one-time prompt that the check-in
-  shows (`debt-plan.md` decision 3); the client may ask for it.
 - Deleting a transaction, or undoing the import that wrote it, returns an occurrence a charge rule
   auto-matched to `DUE`. One a person attached keeps its `PAID` record, unlinked, as it always did.
 - An envelope entry, a goal contribution or a debt payment cannot link a transaction a bill or a

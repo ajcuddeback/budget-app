@@ -1,5 +1,7 @@
 package com.budgetowl.planlink.service;
 
+import com.budgetowl.account.persistence.AccountRepository;
+import com.budgetowl.bill.persistence.BillRepository;
 import com.budgetowl.checkin.persistence.ChargeRuleRepository;
 import com.budgetowl.checkin.service.ChargeDetection;
 import com.budgetowl.common.Money;
@@ -9,6 +11,8 @@ import com.budgetowl.household.service.MembershipService;
 import com.budgetowl.income.service.IncomeService;
 import com.budgetowl.income.service.IncomeView;
 import com.budgetowl.income.service.PaycheckView;
+import com.budgetowl.payee.persistence.PayeeRepository;
+import com.budgetowl.planlink.persistence.PlanLinkRepository;
 import com.budgetowl.planlink.service.OpenBillOccurrences.Open;
 import com.budgetowl.planlink.service.PlanLinkViews.BillCandidate;
 import com.budgetowl.planlink.service.PlanLinkViews.Candidates;
@@ -16,19 +20,24 @@ import com.budgetowl.planlink.service.PlanLinkViews.IncomeCandidate;
 import com.budgetowl.planlink.service.PlanLinkViews.Kind;
 import com.budgetowl.planlink.service.PlanLinkViews.Reason;
 import com.budgetowl.planlink.service.PlanLinkViews.SuggestedBy;
+import com.budgetowl.planlink.service.PlanLinkViews.TransactionPick;
+import com.budgetowl.planlink.service.PlanLinkViews.TransactionPicks;
 import com.budgetowl.transaction.domain.Transaction;
 import com.budgetowl.transaction.persistence.TransactionRepository;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -63,12 +72,20 @@ public class PlanLinkCandidateService {
     /** The month of the transaction and this many on either side. */
     static final int MONTHS_EACH_SIDE = 1;
 
+    /** The picker's window: this many days either side of the due date. */
+    public static final int PICK_DAYS = 14;
+
     private final MembershipService memberships;
     private final TransactionRepository transactions;
     private final ChargeRuleRepository chargeRules;
     private final PlanLinkGate gate;
     private final OpenBillOccurrences openBills;
     private final IncomeService income;
+    private final PlanLinkDebts debts;
+    private final PlanLinkRepository links;
+    private final BillRepository bills;
+    private final AccountRepository accounts;
+    private final PayeeRepository payees;
 
     public PlanLinkCandidateService(
             MembershipService memberships,
@@ -76,13 +93,102 @@ public class PlanLinkCandidateService {
             ChargeRuleRepository chargeRules,
             PlanLinkGate gate,
             OpenBillOccurrences openBills,
-            IncomeService income) {
+            IncomeService income,
+            PlanLinkDebts debts,
+            PlanLinkRepository links,
+            BillRepository bills,
+            AccountRepository accounts,
+            PayeeRepository payees) {
         this.memberships = memberships;
         this.transactions = transactions;
         this.chargeRules = chargeRules;
         this.gate = gate;
         this.openBills = openBills;
         this.income = income;
+        this.debts = debts;
+        this.links = links;
+        this.bills = bills;
+        this.accounts = accounts;
+        this.payees = payees;
+    }
+
+    /**
+     * The transactions that could have paid this bill's occurrence: money out, in the household's
+     * currency, owned by nothing (the What's left test), within {@link #PICK_DAYS} days either side
+     * of the due date, nearest first, at most {@link #MAXIMUM}. The occurrence need not exist yet.
+     * Any member may read.
+     *
+     * @param accountId narrows to one account, or null for all
+     * @throws NotFoundException for a bill or account that is not this household's
+     */
+    @Transactional(readOnly = true)
+    public TransactionPicks transactionsFor(
+            UUID actorId, UUID billId, LocalDate dueDate, UUID accountId) {
+        Household household = memberships.requireMembership(actorId).household();
+        UUID householdId = household.id();
+        bills.findByIdAndHouseholdId(billId, householdId)
+                .orElseThrow(() -> new NotFoundException("no such bill"));
+        if (accountId != null
+                && accounts.findByIdAndHouseholdId(accountId, householdId).isEmpty()) {
+            throw new NotFoundException("no such account");
+        }
+        String currency = household.baseCurrency().getCurrencyCode();
+        PageRequest page = PageRequest.of(0, MAXIMUM + 1);
+        List<Transaction> found = new ArrayList<>();
+        found.addAll(
+                links.unownedOutflowsFrom(
+                        householdId,
+                        currency,
+                        accountId,
+                        dueDate,
+                        dueDate.plusDays(PICK_DAYS),
+                        page));
+        found.addAll(
+                links.unownedOutflowsBefore(
+                        householdId,
+                        currency,
+                        accountId,
+                        dueDate.minusDays(PICK_DAYS),
+                        dueDate.minusDays(1),
+                        page));
+        found.sort(
+                Comparator.comparingLong(
+                                (Transaction each) ->
+                                        Math.abs(ChronoUnit.DAYS.between(each.date(), dueDate)))
+                        .thenComparing(Transaction::date)
+                        .thenComparing(Transaction::id));
+        boolean truncated = found.size() > MAXIMUM;
+        List<Transaction> shown = truncated ? found.subList(0, MAXIMUM) : found;
+
+        Map<UUID, String> accountNames = new HashMap<>();
+        Set<UUID> accountIds = new HashSet<>();
+        Set<UUID> payeeIds = new HashSet<>();
+        for (Transaction each : shown) {
+            accountIds.add(each.accountId());
+            each.payeeId().ifPresent(payeeIds::add);
+        }
+        if (!shown.isEmpty()) {
+            accounts.findAllByHouseholdIdAndIdIn(householdId, accountIds)
+                    .forEach(account -> accountNames.put(account.id(), account.name()));
+        }
+        Map<UUID, String> payeeNames = new HashMap<>();
+        if (!payeeIds.isEmpty()) {
+            payees.findAllByHouseholdIdAndIdIn(householdId, payeeIds)
+                    .forEach(payee -> payeeNames.put(payee.id(), payee.name()));
+        }
+        List<TransactionPick> picks = new ArrayList<>(shown.size());
+        for (Transaction each : shown) {
+            picks.add(
+                    new TransactionPick(
+                            each.id(),
+                            each.accountId(),
+                            accountNames.get(each.accountId()),
+                            each.date(),
+                            Money.of(each.amount(), household.baseCurrency()),
+                            each.payeeId().map(payeeNames::get).orElse(null),
+                            (int) ChronoUnit.DAYS.between(dueDate, each.date())));
+        }
+        return new TransactionPicks(currency, List.copyOf(picks), truncated);
     }
 
     @Transactional(readOnly = true)
@@ -115,6 +221,17 @@ public class PlanLinkCandidateService {
         List<Open> open =
                 openBills.around(actorId, household.id(), transaction.date(), MONTHS_EACH_SIDE);
 
+        // The debts a payment can be recorded on, each looked up once.
+        Map<UUID, String> debtNames = new HashMap<>();
+        for (Open each : open) {
+            if (each.debtId() != null && !debtNames.containsKey(each.debtId())) {
+                debtNames.put(
+                        each.debtId(),
+                        debts.inPlan(household.id(), each.debtId(), household.baseCurrency())
+                                .map(debt -> debt.name())
+                                .orElse(null));
+            }
+        }
         List<BillCandidate> all = new ArrayList<>(open.size());
         Map<UUID, BillCandidate> nearestOfBill = new LinkedHashMap<>();
         for (Open each : open) {
@@ -132,7 +249,9 @@ public class PlanLinkCandidateService {
                                     : Money.of(each.tolerance(), household.baseCurrency()),
                             each.overdue(),
                             matches,
-                            null);
+                            null,
+                            debtNames.get(each.debtId()) == null ? null : each.debtId(),
+                            debtNames.get(each.debtId()));
             all.add(candidate);
             nearestOfBill.putIfAbsent(each.billId(), candidate);
         }

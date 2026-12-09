@@ -10,9 +10,13 @@ import com.budgetowl.bill.service.BillService;
 import com.budgetowl.checkin.service.ChargeRuleService;
 import com.budgetowl.common.ConflictException;
 import com.budgetowl.common.ErrorCode;
+import com.budgetowl.common.HouseholdDay;
 import com.budgetowl.common.InvalidRequestException;
 import com.budgetowl.common.Money;
 import com.budgetowl.common.NotFoundException;
+import com.budgetowl.debt.domain.Debt;
+import com.budgetowl.debt.service.DebtPaymentService;
+import com.budgetowl.debt.service.NewDebtPayment;
 import com.budgetowl.household.domain.Household;
 import com.budgetowl.household.service.MembershipService;
 import com.budgetowl.income.domain.IncomeSource;
@@ -24,7 +28,9 @@ import com.budgetowl.planlink.service.PlanLinkViews.Attached;
 import com.budgetowl.planlink.service.PlanLinkViews.Kind;
 import com.budgetowl.transaction.domain.Transaction;
 import com.budgetowl.transaction.persistence.TransactionRepository;
+import java.time.Clock;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.slf4j.Logger;
@@ -65,8 +71,11 @@ public class PlanLinkService {
     private final IncomeService income;
     private final IncomeSourceRepository incomeSources;
     private final ChargeRuleService chargeRules;
+    private final DebtPaymentService debtPayments;
+    private final PlanLinkDebts debts;
+    private final Clock clock;
 
-    /** Nine collaborators: a bill, a paycheck and a charge rule, each with its own look-ups. */
+    /** Twelve collaborators: a bill, a paycheck and a charge rule, each with its own look-ups. */
     public PlanLinkService(
             MembershipService memberships,
             TransactionRepository transactions,
@@ -76,7 +85,10 @@ public class PlanLinkService {
             BillOccurrenceRepository occurrences,
             IncomeService income,
             IncomeSourceRepository incomeSources,
-            ChargeRuleService chargeRules) {
+            ChargeRuleService chargeRules,
+            DebtPaymentService debtPayments,
+            PlanLinkDebts debts,
+            Clock clock) {
         this.memberships = memberships;
         this.transactions = transactions;
         this.gate = gate;
@@ -86,6 +98,9 @@ public class PlanLinkService {
         this.income = income;
         this.incomeSources = incomeSources;
         this.chargeRules = chargeRules;
+        this.debtPayments = debtPayments;
+        this.debts = debts;
+        this.clock = clock;
     }
 
     /**
@@ -93,6 +108,10 @@ public class PlanLinkService {
      * actual amount the charge's size, the paid date the charge's date, {@code statusSource
      * MANUAL}.
      *
+     * @param recordDebtPayment also record a payment on the debt this bill pays off, exactly as the
+     *     check-in's debt prompt does: a payment linked to the occurrence, no transaction written
+     *     (the charge is already in the ledger), so no account balance moves; only for a bill that
+     *     pays a debt in the plan
      * @param rememberRule also write the charge rule for this payee and account, as the check-in
      *     does; needs a payee on the transaction
      * @throws com.budgetowl.common.ForbiddenException for a {@code VIEWER}
@@ -108,7 +127,8 @@ public class PlanLinkService {
             UUID transactionId,
             UUID billId,
             LocalDate dueDate,
-            boolean rememberRule) {
+            boolean rememberRule,
+            boolean recordDebtPayment) {
         Household household = memberships.requireWriteAccess(actorId).household();
         Transaction transaction = lockedAttachable(household, transactionId);
         if (transaction.amount().signum() >= 0) {
@@ -119,6 +139,17 @@ public class PlanLinkService {
                     ErrorCode.VALIDATION_FAILED,
                     "a charge rule needs a payee on the transaction",
                     Map.of("field", "rememberRule"));
+        }
+        Debt debt = null;
+        if (recordDebtPayment) {
+            debt =
+                    debts.payingDebtOf(household.id(), billId, household.baseCurrency())
+                            .orElseThrow(
+                                    () ->
+                                            new InvalidRequestException(
+                                                    ErrorCode.VALIDATION_FAILED,
+                                                    "only a debt's bill records a payment",
+                                                    Map.of("field", "recordDebtPayment")));
         }
         Money charge = Money.of(transaction.amount().negate(), household.baseCurrency());
 
@@ -132,6 +163,28 @@ public class PlanLinkService {
                         transaction.date(),
                         transaction.id(),
                         StatusSource.MANUAL);
+        boolean debtPaymentRecorded = false;
+        if (debt != null) {
+            // As the check-in does after its attaches: the debt locked first, then the payment,
+            // dated the charge's own day and never later than today.
+            debtPayments.lockInOrder(actorId, List.of(debt.id()));
+            LocalDate paid =
+                    HouseholdDay.of(null, clock.instant(), LocalDate.now(clock))
+                            .noLaterThanToday(transaction.date());
+            debtPaymentRecorded =
+                    debtPayments.log(
+                                    actorId,
+                                    debt.id(),
+                                    new NewDebtPayment(
+                                            paid,
+                                            charge.amount().toPlainString(),
+                                            null,
+                                            occurrenceId,
+                                            null,
+                                            null),
+                                    household.baseCurrency())
+                            != null;
+        }
         if (rememberRule) {
             chargeRules.remember(
                     actorId, transaction.payeeId().orElseThrow(), transaction.accountId(), billId);
@@ -164,7 +217,8 @@ public class PlanLinkService {
                 null,
                 charge,
                 occurrence.statusSource(),
-                rememberRule);
+                rememberRule,
+                debtPaymentRecorded);
     }
 
     /**
@@ -209,6 +263,7 @@ public class PlanLinkService {
                 payDate,
                 received.receivedAmount(),
                 null,
+                false,
                 false);
     }
 

@@ -42,7 +42,9 @@ class OpenBillOccurrences {
             Money expected,
             BigDecimal tolerance,
             boolean overdue,
-            long gapDays) {}
+            long gapDays,
+            UUID debtId,
+            String debtName) {}
 
     private final BillService bills;
     private final BillTermsHistoryService termHistory;
@@ -113,7 +115,9 @@ class OpenBillOccurrences {
                             expected,
                             inForce.amountVaries() ? inForce.tolerance().orElse(null) : null,
                             each.overdue(),
-                            Math.abs(ChronoUnit.DAYS.between(each.dueDate(), date))));
+                            Math.abs(ChronoUnit.DAYS.between(each.dueDate(), date)),
+                            each.bill().debt() == null ? null : each.bill().debt().debtId(),
+                            each.bill().debt() == null ? null : each.bill().debt().name()));
         }
         open.sort(
                 Comparator.comparingLong(Open::gapDays)
