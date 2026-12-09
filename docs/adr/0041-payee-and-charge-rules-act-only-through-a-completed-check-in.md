@@ -3,6 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-11-26
 - **Deciders:** Repository owner (decisions 3 and 4 of `docs/features/weekly-check-in.md`)
+- **Amended:** 2026-12-09 (issue #112) — see "Amendment: a charge rule also settles a bill as a charge arrives" below
 
 ## Context
 
@@ -68,3 +69,30 @@ a declined suggestion returns next month (no negative rule).
 **Follow-ups:** rule-at-import, if ever wanted, needs its own decision, an ADR superseding this one,
 and a category-source column on transactions so a rule-written category can be told apart.
 Automatic matching for connected accounts is slice 16's, and it starts from this ADR.
+
+## Amendment: a charge rule also settles a bill as a charge arrives (#112, 2026-12-09)
+
+**Trigger.** With ownership counting (ADR-0064, amended), a charge is planned only when something
+owns it, and a bill occurrence could own an existing transaction only through a completed check-in.
+A household with a rule for its gym still saw each gym charge as unplanned spending until Sunday.
+
+**Decision (the owner's).** Charge rules (not payee rules) also act when a transaction is created,
+by hand through the API or as a plain row of a file import. Only a **new outflow with a payee, in the
+household's currency, owned by nothing**, whose `(payee, account)` has a rule, whose bill is active,
+and whose amount is within the bill's tolerance of the **unpaid occurrence nearest its date in its
+own month**, is attached. That occurrence becomes `PAID` with `statusSource AUTO_MATCHED`. A paid,
+skipped or already-linked occurrence is never touched, and neither is a transaction something
+already owns.
+
+**What this keeps.** The attach is the check-in's own `recordFromCheckIn` rule set (one owner per
+transaction, the same indexes), and it links: no transaction is written and no balance moves. It is
+visible (the occurrence says `AUTO_MATCHED`) and reversible (`DELETE /api/transactions/{id}/plan-link`
+returns the occurrence to `DUE` and leaves the transaction). A rule is still *written* only by a
+completed check-in or by a person choosing *remember* when attaching by hand. Payee rules are not
+applied at import or entry, and `file-import.md` rule 8 stands.
+
+**Costs.** A wrong rule now costs a wrong `PAID` the moment a charge arrives rather than a week's
+review. The mitigation is the narrow match (exact amount, or the bill's tolerance) and the one-tap
+detach. Undoing an import leaves an auto-matched occurrence `PAID` with no transaction, as deleting
+any linked transaction does.
+

@@ -634,6 +634,112 @@ public class BillService {
         return saved.id();
     }
 
+    /**
+     * A charge rule settles a bill with a transaction just written (#112): marks the occurrence
+     * paid with {@code AUTO_MATCHED}, in the writer's own database transaction.
+     *
+     * <p><b>Never overwrites and never throws for "not applicable".</b> An occurrence that is paid,
+     * skipped or already linked, a retired bill, a date the schedule does not project, a bill at
+     * its occurrences cap, or a charge dated in the future is answered {@code false} and nothing is
+     * written — an exception crossing this proxy would mark the caller's transaction rollback-only
+     * and lose the transaction the person was creating. The bill is locked first, so two charges
+     * racing for one occurrence queue and the second sees it paid.
+     *
+     * @param actual what was charged, positive, in the household's currency
+     * @return whether the occurrence was marked paid
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public boolean autoAttach(
+            UUID actorId,
+            UUID billId,
+            LocalDate dueDate,
+            Money actual,
+            LocalDate paidOn,
+            UUID transactionId) {
+        HouseholdMember membership = memberships.requireWriteAccess(actorId);
+        Household household = membership.household();
+        Currency currency = household.baseCurrency();
+        if (!actual.currency().equals(currency)
+                || !actual.isPositive()
+                || paidOn.isAfter(HouseholdDay.latestToday(clock.instant()))) {
+            return false;
+        }
+        Bill bill = bills.findByIdAndHouseholdIdForUpdate(billId, household.id()).orElse(null);
+        if (bill == null || !bill.isActive()) {
+            return false;
+        }
+        BillOccurrence occurrence =
+                occurrences.findOne(household.id(), billId, dueDate).orElse(null);
+        if (occurrence == null
+                && (!projects(bill, dueDate)
+                        || occurrences.countForBill(household.id(), billId)
+                                >= MAXIMUM_OCCURRENCES_PER_BILL)) {
+            return false;
+        }
+        if (occurrence == null) {
+            occurrence = occurrenceToRecord(household, bill, dueDate);
+        }
+        if (occurrence.status() != OccurrenceStatus.DUE || occurrence.transactionId().isPresent()) {
+            return false;
+        }
+        occurrence.markPaid(
+                actual, paidOn, transactionId, false, StatusSource.AUTO_MATCHED, currency);
+        saveOccurrenceDistinctly(occurrence);
+        log.info(
+                "bill occurrence attached by a charge rule householdId={} billId={} dueDate={}"
+                        + " byUserId={}",
+                household.id(),
+                billId,
+                dueDate,
+                actorId);
+        return true;
+    }
+
+    /** An occurrence returned to unpaid by detaching its transaction. */
+    public record Released(UUID billId, LocalDate dueDate) {}
+
+    /**
+     * Detach: returns the occurrence this transaction pays to {@code DUE} (clearing the paid amount
+     * and date) and leaves the transaction exactly where it is.
+     *
+     * <p>Only for a transaction the occurrence was <em>linked</em> to (a check-in's attach, a rule,
+     * or this feature's attach). One a "Paid from" payment recorded is that payment's, and undoing
+     * it deletes it, so it is refused: un-pay the occurrence instead.
+     *
+     * @return what was released, or empty when no occurrence of this household pays it
+     * @throws ConflictException {@code transaction-recorded-by-bill}
+     */
+    @Transactional
+    public Optional<Released> releaseTransaction(UUID actorId, UUID transactionId) {
+        UUID householdId = memberships.requireWriteAccess(actorId).household().id();
+        BillOccurrence occurrence =
+                occurrences.findByTransaction(householdId, transactionId).orElse(null);
+        if (occurrence == null) {
+            return Optional.empty();
+        }
+        // Locked as every writer of this bill's occurrences does, then read again under the lock.
+        bills.findByIdAndHouseholdIdForUpdate(occurrence.billId(), householdId);
+        BillOccurrence row = occurrences.findByTransaction(householdId, transactionId).orElse(null);
+        if (row == null) {
+            return Optional.empty();
+        }
+        if (ownsTransaction(householdId, row)) {
+            throw new ConflictException(
+                    ErrorCode.TRANSACTION_RECORDED_BY_BILL,
+                    "a bill payment recorded this transaction; un-pay the bill instead");
+        }
+        row.markDue();
+        occurrences.saveAndFlush(row);
+        log.info(
+                "bill occurrence released from its transaction householdId={} billId={}"
+                        + " dueDate={} byUserId={}",
+                householdId,
+                row.billId(),
+                row.dueDate(),
+                actorId);
+        return Optional.of(new Released(row.billId(), row.dueDate()));
+    }
+
     /** A bill a card payment marked paid. */
     public record AutoPaid(UUID billId, String name) {
 

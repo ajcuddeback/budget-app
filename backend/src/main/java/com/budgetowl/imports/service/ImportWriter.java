@@ -30,6 +30,7 @@ import com.budgetowl.imports.service.ImportDecisions.Same;
 import com.budgetowl.transaction.domain.Transaction;
 import com.budgetowl.transaction.domain.TransactionStatus;
 import com.budgetowl.transaction.persistence.TransactionRepository;
+import com.budgetowl.transaction.service.TransactionsCreated;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -42,6 +43,7 @@ import java.util.Set;
 import java.util.SortedSet;
 import java.util.TreeSet;
 import java.util.UUID;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -90,12 +92,13 @@ public class ImportWriter {
     private final TransactionRepository transactions;
     private final ImportAdopter adopter;
     private final ImportCardWriter cardWriter;
+    private final ApplicationEventPublisher events;
 
     /**
-     * Nine collaborators, above the style guide's "about five": the last three are the parts of
-     * rule 13 (reading a row under its lock, adopting it, paying or pairing a card), kept out of
-     * this class so it holds the order of one commit in one place, which is what a reviewer needs
-     * to read in one piece.
+     * Ten collaborators, above the style guide's "about five": the last three are the parts of rule
+     * 13 (reading a row under its lock, adopting it, paying or pairing a card), kept out of this
+     * class so it holds the order of one commit in one place, which is what a reviewer needs to
+     * read in one piece.
      */
     public ImportWriter(
             AccountRepository accounts,
@@ -106,7 +109,8 @@ public class ImportWriter {
             ImportMappingService mappings,
             TransactionRepository transactions,
             ImportAdopter adopter,
-            ImportCardWriter cardWriter) {
+            ImportCardWriter cardWriter,
+            ApplicationEventPublisher events) {
         this.accounts = accounts;
         this.batches = batches;
         this.ledger = ledger;
@@ -116,6 +120,7 @@ public class ImportWriter {
         this.transactions = transactions;
         this.adopter = adopter;
         this.cardWriter = cardWriter;
+        this.events = events;
     }
 
     /** What the person decided, and what to save alongside. */
@@ -315,11 +320,16 @@ public class ImportWriter {
             }
 
             Transaction last = null;
+            List<UUID> plainRows = new ArrayList<>();
             for (Classified row : ordinary) {
                 last = ledger.save(transactionFor(account, batch, row, payeeIds));
+                plainRows.add(last.id());
             }
             if (last != null) {
                 ledger.saveAndFlush(last);
+                // Only the plain rows: a charge rule may settle a bill with one (#112), in this
+                // same database transaction. Pairs, card payments and adopted rows have owners.
+                events.publishEvent(new TransactionsCreated(householdId, actorId, plainRows));
             }
             Map<Integer, Transaction> toPair = new HashMap<>();
             for (Pairing pairing : pairings) {

@@ -44,6 +44,16 @@ public interface IncomeReceiptRepository extends Repository<IncomeReceipt, UUID>
             @Param("sourceId") UUID sourceId,
             @Param("payDate") LocalDate payDate);
 
+    /** The receipt this transaction is the deposit of, if any. */
+    @Query(
+            """
+            select r from IncomeReceipt r
+            where r.householdId = :householdId
+              and r.transactionId = :transactionId
+            """)
+    Optional<IncomeReceipt> findByTransaction(
+            @Param("householdId") UUID householdId, @Param("transactionId") UUID transactionId);
+
     @Query(
             """
             select count(r) from IncomeReceipt r

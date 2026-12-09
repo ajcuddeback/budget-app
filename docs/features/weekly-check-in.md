@@ -272,9 +272,13 @@ A bill that is a debt's bill row carries the debt plan's one-time prompt on atta
 the reason ADR-0032 gives: no scheduler means nothing falls behind while an instance is
 switched off.
 
-**Matching at import or sync is not built.** A rule acts only through a check-in someone
-completes. Automatic matching for a connected account is still slice 16's, and that is what
-`AUTO_MATCHED` was originally reserved for.
+**A charge rule also acts as a transaction is created (#112, ADR-0041 amended).** A new outflow
+(entered, or a plain row of a file import) that a rule matches within tolerance is attached to the
+bill's nearest unpaid occurrence in its own month, `AUTO_MATCHED`, before any check-in; step 3 then
+finds it already attached and does not ask. The same occurrence can be attached by hand, and
+detached, from the transaction (`bills-and-income.md`, "Attaching an existing transaction"). Payee
+rules still act only through a completed check-in, and matching for a connected account is still
+slice 16's.
 
 ### Step 4: Next week (decisions 1, 2, 5, 6)
 
@@ -1113,9 +1117,10 @@ that reads the week.
   envelope's amount, or a bill's figure. A one-off allocation stays one-off.
 - **Splitting the surplus** across several destinations. The canvas offers one choice.
 - **Reopening or undoing a completed check-in.** Each record it wrote is corrected where it lives.
-- **Applying payee or charge rules anywhere but a completed check-in**: not at import, not on
-  manual entry, not on sync. Doing it would change `file-import.md` rules 8 and 10, which shipped,
-  and needs its own decision and an ADR. Automatic matching for connected accounts is slice 16.
+- **Applying payee rules anywhere but a completed check-in**: not at import, not on manual entry,
+  not on sync. Doing it would change `file-import.md` rules 8 and 10, which shipped, and needs its
+  own decision and an ADR. Charge rules also act as a transaction is created (#112, ADR-0041
+  amended). Automatic matching for connected accounts is slice 16.
 - **A negative rule** ("COMCAST is not a bill, stop asking").
 - **A category-source flag on transactions.** A category set by a rule is indistinguishable in the
   ledger from one typed. Bills have `statusSource`, and transactions have no such column. That is

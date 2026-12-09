@@ -11,6 +11,10 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+### What's new
+
+- A bill you have a rule for is now ticked off by itself when its charge is entered or imported. (#112)
+
 ### Fixed
 
 - What's left now counts spending that no bill, envelope or goal owns, whatever its category. A refund no longer lowers it. (#111)

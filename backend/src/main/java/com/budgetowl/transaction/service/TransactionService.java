@@ -54,6 +54,7 @@ import java.util.Set;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -111,6 +112,7 @@ public class TransactionService {
     private final CardItemPaymentRepository cardItems;
     private final GoalContributionRepository goalContributions;
     private final SettledTransactionGuard settledGuard;
+    private final ApplicationEventPublisher events;
 
     public TransactionService(
             TransactionRepository transactions,
@@ -124,7 +126,8 @@ public class TransactionService {
             BillOccurrenceRepository billOccurrences,
             CardItemPaymentRepository cardItems,
             GoalContributionRepository goalContributions,
-            SettledTransactionGuard settledGuard) {
+            SettledTransactionGuard settledGuard,
+            ApplicationEventPublisher events) {
         this.transactions = transactions;
         this.accounts = accounts;
         this.categories = categories;
@@ -137,6 +140,7 @@ public class TransactionService {
         this.cardItems = cardItems;
         this.goalContributions = goalContributions;
         this.settledGuard = settledGuard;
+        this.events = events;
     }
 
     /** The ledger, newest first, narrowed by whichever filters were supplied. */
@@ -207,6 +211,8 @@ public class TransactionService {
         transaction.annotate(requested.note());
 
         Transaction saved = transactions.saveAndFlush(transaction);
+        // A charge rule may settle a bill with it (#112), in this same database transaction.
+        events.publishEvent(new TransactionsCreated(householdId, actorId, List.of(saved.id())));
         log.info(
                 "transaction created householdId={} transactionId={} accountId={} byUserId={}"
                         + " categorised={}",

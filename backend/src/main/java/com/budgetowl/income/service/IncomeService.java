@@ -41,6 +41,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import org.slf4j.Logger;
@@ -587,6 +588,71 @@ public class IncomeService {
                 payDate,
                 ownsDeposit,
                 actorId);
+    }
+
+    /**
+     * Marks a paycheck received against a deposit that is already in the ledger (#112): the same
+     * save as {@link #receive} with a {@code transactionId}, for a paycheck nobody has received
+     * yet. The received amount is the deposit's own.
+     *
+     * @throws ConflictException {@code conflict} when the paycheck is already received
+     * @throws NotFoundException for a source, a pay date or a transaction that is not this
+     *     household's, or a date the source projects no paycheck on
+     */
+    @Transactional
+    public PaycheckView attachDeposit(
+            UUID actorId, UUID sourceId, LocalDate payDate, UUID transactionId) {
+        UUID householdId = memberships.requireWriteAccess(actorId).household().id();
+        CalendarRange.within(payDate, "payDate");
+        requireLocked(sourceId, householdId);
+        if (receipts.findOne(householdId, sourceId, payDate).isPresent()) {
+            throw new ConflictException(
+                    ErrorCode.CONFLICT, "this paycheck is already marked received");
+        }
+        Transaction deposit =
+                deposits.findByIdAndHouseholdId(transactionId, householdId)
+                        .orElseThrow(() -> new NotFoundException("no such transaction"));
+        return receive(
+                actorId, sourceId, payDate, deposit.amount().toPlainString(), deposit.id(), null);
+    }
+
+    /** A paycheck returned to expected by detaching its deposit. */
+    public record Released(UUID incomeSourceId, LocalDate payDate) {}
+
+    /**
+     * Detach: the paycheck this deposit was received as counts its plan figure again, and the
+     * deposit stays in the ledger. A deposit the receipt <em>recorded</em> is the receipt's, and
+     * undoing it deletes it, so it is refused: undo the paycheck instead.
+     *
+     * @return what was released, or empty when no paycheck of this household was received as it
+     * @throws ConflictException {@code transaction-recorded-by-income}
+     */
+    @Transactional
+    public Optional<Released> releaseDeposit(UUID actorId, UUID transactionId) {
+        UUID householdId = memberships.requireWriteAccess(actorId).household().id();
+        IncomeReceipt found = receipts.findByTransaction(householdId, transactionId).orElse(null);
+        if (found == null) {
+            return Optional.empty();
+        }
+        requireLocked(found.incomeSourceId(), householdId);
+        IncomeReceipt receipt = receipts.findByTransaction(householdId, transactionId).orElse(null);
+        if (receipt == null) {
+            return Optional.empty();
+        }
+        if (ownsDeposit(householdId, receipt)) {
+            throw new ConflictException(
+                    ErrorCode.TRANSACTION_RECORDED_BY_INCOME,
+                    "a paycheck recorded this deposit; undo the paycheck instead");
+        }
+        receipts.delete(receipt);
+        log.info(
+                "paycheck receipt released from its deposit householdId={} incomeSourceId={}"
+                        + " payDate={} byUserId={}",
+                householdId,
+                receipt.incomeSourceId(),
+                receipt.payDate(),
+                actorId);
+        return Optional.of(new Released(receipt.incomeSourceId(), receipt.payDate()));
     }
 
     // ------------------------------------------------------------------------------- internals

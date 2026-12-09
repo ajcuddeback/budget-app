@@ -1,0 +1,273 @@
+package com.budgetowl.planlink.service;
+
+import com.budgetowl.bill.domain.Bill;
+import com.budgetowl.bill.domain.BillOccurrence;
+import com.budgetowl.bill.domain.OccurrenceStatus;
+import com.budgetowl.bill.domain.StatusSource;
+import com.budgetowl.bill.persistence.BillOccurrenceRepository;
+import com.budgetowl.bill.persistence.BillRepository;
+import com.budgetowl.bill.service.BillService;
+import com.budgetowl.checkin.service.ChargeRuleService;
+import com.budgetowl.common.ConflictException;
+import com.budgetowl.common.ErrorCode;
+import com.budgetowl.common.InvalidRequestException;
+import com.budgetowl.common.Money;
+import com.budgetowl.common.NotFoundException;
+import com.budgetowl.household.domain.Household;
+import com.budgetowl.household.service.MembershipService;
+import com.budgetowl.income.domain.IncomeSource;
+import com.budgetowl.income.persistence.IncomeSourceRepository;
+import com.budgetowl.income.service.IncomeService;
+import com.budgetowl.income.service.PaycheckView;
+import com.budgetowl.planlink.service.PlanLinkGate.Refusal;
+import com.budgetowl.planlink.service.PlanLinkViews.Attached;
+import com.budgetowl.planlink.service.PlanLinkViews.Kind;
+import com.budgetowl.transaction.domain.Transaction;
+import com.budgetowl.transaction.persistence.TransactionRepository;
+import java.time.LocalDate;
+import java.util.Map;
+import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * Attaching an existing transaction to the bill occurrence or paycheck it paid, and detaching it
+ * again (#112, ADR-0045).
+ *
+ * <p><b>No new money path.</b> A bill attach is {@link BillService#recordFromCheckIn}, the very
+ * call the weekly check-in's step 3 makes; a paycheck attach is the paycheck {@code PUT}'s own
+ * {@code transactionId} path. Neither writes a transaction: the account balance does not move, and
+ * the occurrence or receipt <em>links</em> (it does not own) the transaction, so detaching or
+ * undoing it never deletes the row.
+ *
+ * <p><b>One owner per transaction.</b> The transaction row is locked first, then everything that
+ * can own it is asked at once ({@link PlanLinkGate}); a second attach, or an attach of a row an
+ * envelope entry, debt payment, goal contribution, paycheck, bill or asset sale already owns, is
+ * {@code 409 transaction-already-planned}. The unique indexes on {@code
+ * bill_occurrences.transaction_id} and {@code income_receipts.transaction_id} stay as the backstop.
+ *
+ * <p>Roles are enforced here: a {@code VIEWER} is a {@code 403} before any look-up, and the
+ * household is the caller's verified one, never a request field.
+ */
+@Service
+public class PlanLinkService {
+
+    private static final Logger log = LoggerFactory.getLogger(PlanLinkService.class);
+
+    private final MembershipService memberships;
+    private final TransactionRepository transactions;
+    private final PlanLinkGate gate;
+    private final BillService bills;
+    private final BillRepository billRows;
+    private final BillOccurrenceRepository occurrences;
+    private final IncomeService income;
+    private final IncomeSourceRepository incomeSources;
+    private final ChargeRuleService chargeRules;
+
+    /** Nine collaborators: a bill, a paycheck and a charge rule, each with its own look-ups. */
+    public PlanLinkService(
+            MembershipService memberships,
+            TransactionRepository transactions,
+            PlanLinkGate gate,
+            BillService bills,
+            BillRepository billRows,
+            BillOccurrenceRepository occurrences,
+            IncomeService income,
+            IncomeSourceRepository incomeSources,
+            ChargeRuleService chargeRules) {
+        this.memberships = memberships;
+        this.transactions = transactions;
+        this.gate = gate;
+        this.bills = bills;
+        this.billRows = billRows;
+        this.occurrences = occurrences;
+        this.income = income;
+        this.incomeSources = incomeSources;
+        this.chargeRules = chargeRules;
+    }
+
+    /**
+     * Pays {@code billId}'s occurrence on {@code dueDate} with this charge: {@code PAID}, the
+     * actual amount the charge's size, the paid date the charge's date, {@code statusSource
+     * MANUAL}.
+     *
+     * @param rememberRule also write the charge rule for this payee and account, as the check-in
+     *     does; needs a payee on the transaction
+     * @throws com.budgetowl.common.ForbiddenException for a {@code VIEWER}
+     * @throws NotFoundException for a transaction, bill or date that is not this household's
+     * @throws ConflictException {@code transaction-already-planned}; {@code conflict} for an
+     *     occurrence that is already paid or skipped; {@code bill-inactive}
+     * @throws InvalidRequestException {@code plan-link-not-applicable} for a transfer, another
+     *     currency or money in; {@code validation-failed} for {@code rememberRule} with no payee
+     */
+    @Transactional
+    public Attached attachToBill(
+            UUID actorId,
+            UUID transactionId,
+            UUID billId,
+            LocalDate dueDate,
+            boolean rememberRule) {
+        Household household = memberships.requireWriteAccess(actorId).household();
+        Transaction transaction = lockedAttachable(household, transactionId);
+        if (transaction.amount().signum() >= 0) {
+            throw notApplicable("WRONG_DIRECTION");
+        }
+        if (rememberRule && transaction.payeeId().isEmpty()) {
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "a charge rule needs a payee on the transaction",
+                    Map.of("field", "rememberRule"));
+        }
+        Money charge = Money.of(transaction.amount().negate(), household.baseCurrency());
+
+        UUID occurrenceId =
+                bills.recordFromCheckIn(
+                        actorId,
+                        billId,
+                        dueDate,
+                        OccurrenceStatus.PAID,
+                        charge,
+                        transaction.date(),
+                        transaction.id(),
+                        StatusSource.MANUAL);
+        if (rememberRule) {
+            chargeRules.remember(
+                    actorId, transaction.payeeId().orElseThrow(), transaction.accountId(), billId);
+        }
+
+        BillOccurrence occurrence =
+                occurrences
+                        .findByIdAndHouseholdId(occurrenceId, household.id())
+                        .orElseThrow(() -> new NotFoundException("no such occurrence"));
+        Bill bill =
+                billRows.findByIdAndHouseholdId(billId, household.id())
+                        .orElseThrow(() -> new NotFoundException("no such bill"));
+        log.info(
+                "transaction attached to a bill householdId={} transactionId={} billId={}"
+                        + " dueDate={} ruleRemembered={} byUserId={}",
+                household.id(),
+                transaction.id(),
+                billId,
+                occurrence.dueDate(),
+                rememberRule,
+                actorId);
+        return new Attached(
+                transaction.id(),
+                Kind.BILL,
+                billId,
+                bill.name(),
+                occurrence.dueDate(),
+                null,
+                null,
+                null,
+                charge,
+                occurrence.statusSource(),
+                rememberRule);
+    }
+
+    /**
+     * Marks this source's paycheck on {@code payDate} received, with this deposit.
+     *
+     * @throws NotFoundException for a transaction, source or date that is not this household's
+     * @throws ConflictException {@code transaction-already-planned}; {@code conflict} for a
+     *     paycheck already received
+     * @throws InvalidRequestException {@code plan-link-not-applicable} for a transfer, another
+     *     currency or money out
+     */
+    @Transactional
+    public Attached attachToIncome(
+            UUID actorId, UUID transactionId, UUID incomeSourceId, LocalDate payDate) {
+        Household household = memberships.requireWriteAccess(actorId).household();
+        Transaction transaction = lockedAttachable(household, transactionId);
+        if (transaction.amount().signum() <= 0) {
+            throw notApplicable("WRONG_DIRECTION");
+        }
+        PaycheckView received =
+                income.attachDeposit(actorId, incomeSourceId, payDate, transaction.id());
+        IncomeSource source =
+                incomeSources
+                        .findByIdAndHouseholdId(incomeSourceId, household.id())
+                        .orElseThrow(() -> new NotFoundException("no such income source"));
+        log.info(
+                "transaction attached to a paycheck householdId={} transactionId={}"
+                        + " incomeSourceId={} payDate={} byUserId={}",
+                household.id(),
+                transaction.id(),
+                incomeSourceId,
+                payDate,
+                actorId);
+        return new Attached(
+                transaction.id(),
+                Kind.INCOME,
+                null,
+                null,
+                null,
+                incomeSourceId,
+                source.name(),
+                payDate,
+                received.receivedAmount(),
+                null,
+                false);
+    }
+
+    /**
+     * Takes the transaction off the bill occurrence or paycheck it settles. The occurrence returns
+     * to {@code DUE} (its amount and date cleared) or the paycheck to expected; the transaction
+     * stays exactly as it was, and counts as unplanned again until something owns it.
+     *
+     * @throws NotFoundException for a transaction that is not this household's, or one nothing here
+     *     is attached to
+     * @throws ConflictException {@code transaction-recorded-by-bill} or {@code
+     *     transaction-recorded-by-income} when the plan item <em>recorded</em> the transaction
+     *     ("Paid from", "Record the deposit"): undoing that item deletes it, so it is not a detach
+     */
+    @Transactional
+    public void detach(UUID actorId, UUID transactionId) {
+        Household household = memberships.requireWriteAccess(actorId).household();
+        Transaction transaction =
+                transactions
+                        .findByIdAndHouseholdIdForUpdate(transactionId, household.id())
+                        .orElseThrow(() -> new NotFoundException("no such transaction"));
+        if (bills.releaseTransaction(actorId, transaction.id()).isPresent()
+                || income.releaseDeposit(actorId, transaction.id()).isPresent()) {
+            log.info(
+                    "transaction detached from the plan householdId={} transactionId={}"
+                            + " byUserId={}",
+                    household.id(),
+                    transaction.id(),
+                    actorId);
+            return;
+        }
+        throw new NotFoundException("no bill or paycheck is attached to this transaction");
+    }
+
+    /**
+     * The transaction, locked, and attachable: this household's, not a transfer, base currency,
+     * unowned.
+     */
+    private Transaction lockedAttachable(Household household, UUID transactionId) {
+        Transaction transaction =
+                transactions
+                        .findByIdAndHouseholdIdForUpdate(transactionId, household.id())
+                        .orElseThrow(() -> new NotFoundException("no such transaction"));
+        Refusal refusal = gate.refusal(household, transaction).orElse(null);
+        if (refusal == Refusal.ALREADY_PLANNED) {
+            throw new ConflictException(
+                    ErrorCode.TRANSACTION_ALREADY_PLANNED,
+                    "something in the plan already owns this transaction");
+        }
+        if (refusal != null) {
+            throw notApplicable(refusal.name());
+        }
+        return transaction;
+    }
+
+    private static InvalidRequestException notApplicable(String reason) {
+        return new InvalidRequestException(
+                ErrorCode.PLAN_LINK_NOT_APPLICABLE,
+                "this transaction cannot be attached to that",
+                Map.of("reason", reason));
+    }
+}

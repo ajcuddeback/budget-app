@@ -373,9 +373,53 @@ therefore eventually be false.
 
 ### Every status says how it was reached
 
-`statusSource` is `MANUAL` or `AUTO_MATCHED`. Slice 7 only ever writes `MANUAL` — auto-matching
-needs a connected account (slice 16). The field exists now so that a figure somebody asserted
-never becomes indistinguishable from one the app inferred, which is the whole reason for it.
+`statusSource` is `MANUAL` or `AUTO_MATCHED`. `AUTO_MATCHED` is written by a pre-answered
+check-in charge, a card payment that pays the bill's debt, and a charge rule matching a
+transaction as it is created (#112). The field exists so that a figure somebody asserted never
+becomes indistinguishable from one the app inferred, which is the whole reason for it.
+
+### Attaching an existing transaction (#112)
+
+A transaction counts as planned only when something owns it (ADR-0064), so a charge that was
+entered or imported before anyone ticked the bill off is unplanned spending. Three things settle
+that, all linking and none writing a second transaction or moving a balance (ADR-0045):
+
+- **Candidates.** `GET /api/transactions/{id}/plan-candidates`. For money out, the household's
+  **unpaid** (`DUE`, no transaction) occurrences of active bills in the transaction's month and the
+  month either side (rent paid on the 30th is due on the 1st; a bill can be paid early), nearest due
+  date first, at most 50 (`truncated` says when it was cut). An `IRREGULAR` bill offers one occurrence
+  on the transaction's own date. For money in, the unreceived paychecks of active sources in the
+  same three months. Any member may read. A transfer, a row in another currency or one something
+  already owns gets `kind: NONE` and a `reason` (`TRANSFER`, `FOREIGN_CURRENCY`, `ALREADY_PLANNED`).
+  At most one candidate is `suggested`, first in the list: a charge rule for the payee and account
+  whose bill's nearest unpaid occurrence fits the amount (`RULE_MATCH`), else the only bill whose
+  nearest unpaid occurrence fits (`AMOUNT_MATCH`; a monthly bill counts once, not once per month).
+  "Fits" is the check-in's test: exact for a fixed bill, within the tolerance for one that varies,
+  judged on the terms in force on the due date. For income, the planned amount (up to `maxAmount`
+  for ranged pay) contains the deposit.
+- **Attach by hand.** `POST /api/transactions/{id}/plan-link` with `{billId, dueDate}` or
+  `{incomeSourceId, payDate}`, and optionally `rememberRule` (a bill only, and the transaction needs
+  a payee), which writes the charge rule as the check-in does. A bill occurrence becomes `PAID`,
+  `actualAmount` the transaction's size, `paidDate` its date, `statusSource MANUAL`, through
+  `BillService.recordFromCheckIn`; a paycheck is received through the paycheck `PUT`'s
+  `transactionId` path, with the deposit's own amount. `VIEWER` is `403`; a transaction, bill, source
+  or date that is not this household's is `404`. Something already owns the transaction: `409
+  transaction-already-planned`; the occurrence or paycheck is already settled: `409 conflict`; a
+  transfer, another currency, or the wrong direction: `422 plan-link-not-applicable` with
+  `params.reason`. The transaction row is locked first, so two attaches queue.
+- **Auto-attach.** When a transaction is created (`POST /api/transactions`, or a plain row of a file
+  import), a charge rule for its payee and account attaches it, under the rule in ADR-0041's
+  amendment: an outflow with a payee, in the household's currency, owned by nothing, not dated in the
+  future; the rule's bill active; the bill's unpaid occurrence nearest its date **in its own month**
+  `DUE` with no transaction; the amount within tolerance. That occurrence becomes `PAID` with
+  `statusSource AUTO_MATCHED`. Anything else is left for a person, quietly, and never fails the
+  transaction being written. Rows an import paired, adopted or turned into a card payment are not
+  matched; they have owners. Income is never auto-attached.
+- **Detach.** `DELETE /api/transactions/{id}/plan-link` returns the occurrence to `DUE` (amount and
+  date cleared, `statusSource MANUAL`) or the paycheck to expected, and leaves the transaction, which
+  counts as unplanned again. `404` when no bill or paycheck is attached. A transaction a payment
+  *recorded* ("Paid from", "Record the deposit") is that item's own, so detaching it is `409
+  transaction-recorded-by-bill` / `transaction-recorded-by-income`: un-pay or undo the item instead.
 
 ### Income is a plan too
 
@@ -772,6 +816,9 @@ settle two bills, for the reason ADR-0031 gives about envelope entries.
 | `PUT`                               | `/api/income/{id}/paychecks/{date}`  | Mark received. Idempotent; creates the row; `recordDeposit` records the deposit (#87) |
 | `DELETE`                            | `/api/income/{id}/paychecks/{date}`  | Undo — back to the plan figure; removes a deposit it recorded |
 | `GET`                               | `/api/periods/{period}/summary`      | Income, bills, envelopes, debts and what is left |
+| `GET`                               | `/api/transactions/{id}/plan-candidates` | The unpaid occurrences or expected paychecks it could settle, one suggested (#112) |
+| `POST`                              | `/api/transactions/{id}/plan-link`   | Attach it to an occurrence or a paycheck; `rememberRule` writes the charge rule (#112) |
+| `DELETE`                            | `/api/transactions/{id}/plan-link`   | Detach: back to `DUE` / expected, transaction stays (#112) |
 
 `PUT` rather than `POST` for an occurrence: the URL is valid before anything exists at it, and
 recording the same status twice is the same request twice. `{date}` is the occurrence's due date,
@@ -909,13 +956,22 @@ as **Retire** with **Restore** beside the retired list; deleting is separate, de
 - **An occurrence does not record who settled it.** `statusSource` says a person did it rather
   than a rule, which is what it is for, but not which person — so a household of two cannot tell
   who ticked a bill off. The column does not exist yet; nothing is lost by adding it later.
-- An occurrence cannot yet be attached to an existing transaction by hand; "Paid from" records
-  a new one. A paycheck's `PUT` takes a `transactionId` (this household's, money in, one paycheck per deposit),
-  but neither client offers choosing one yet.
+- The server can attach an existing transaction to an occurrence or a paycheck (see [Attaching an
+  existing transaction](#attaching-an-existing-transaction-112)); **neither client offers it yet**.
+  Until they do, a person can only do it through the weekly check-in or a charge rule.
+- A debt's bill row attached by hand gets none of the debt plan's one-time prompt that the check-in
+  shows (`debt-plan.md` decision 3); the client may ask for it.
+- Undoing a file import deletes its rows and leaves an occurrence a rule auto-matched `PAID` with no
+  transaction, as deleting any linked transaction does.
 - An `IRREGULAR` income source projects no paychecks, so it takes no receipts.
 
 ## Testing notes
 
+- `PlanLinkIT` — candidates (suggestion by rule and by amount, ambiguity, paid ones not offered,
+  money in, transfer / foreign / owned), attach (balance and transaction count unchanged, What's left
+  drops by the amount), `409` for a second attach, a settled occurrence and an owned row, `403` for a
+  `VIEWER`, `404` across households, `400` for a malformed body, CSRF and bearer, detach, and
+  auto-attach on create and on import (tolerance, other account, paid and skipped never touched).
 - `BillIT` — projection across all five schedules, the clamped month end, overdue derivation,
   idempotent `PUT`, and that a projected period and an untouched one read identically.
 - `BillPaidDateIT` — at 23:00 UTC on Aug 31, a mark-paid sent with `today` Sep 1 is paid on Sep 1,

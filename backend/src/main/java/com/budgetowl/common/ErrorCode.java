@@ -164,6 +164,25 @@ public enum ErrorCode {
             "transaction-recorded-by-bill", 409, "A bill payment recorded this transaction"),
 
     /**
+     * Something in the plan already owns this transaction (an envelope entry, a bill, a debt
+     * payment, a goal contribution, a paycheck or an asset sale), so attaching it to a bill or a
+     * paycheck by hand would count the same money twice (#112, ADR-0045). Detach it first.
+     */
+    TRANSACTION_ALREADY_PLANNED(
+            "transaction-already-planned",
+            409,
+            "Something in the plan already owns this transaction"),
+
+    /**
+     * The transaction cannot be attached to what was named: half of a transfer, in another currency
+     * from the household's, or money in for a bill and money out for a paycheck. {@code
+     * params.reason} is {@code TRANSFER}, {@code FOREIGN_CURRENCY} or {@code WRONG_DIRECTION}
+     * (#112).
+     */
+    PLAN_LINK_NOT_APPLICABLE(
+            "plan-link-not-applicable", 422, "This transaction cannot be attached to that"),
+
+    /**
      * A paycheck's receipt recorded this transaction ("Record the deposit"), so it is that
      * paycheck's. Undoing the receipt deletes it, and a goal contribution, debt payment or envelope
      * entry attached to it would go on counting money nothing records (#87).

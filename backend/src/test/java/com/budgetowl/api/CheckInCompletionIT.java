@@ -159,6 +159,16 @@ class CheckInCompletionIT extends CheckInTestBase {
                         "-71.99",
                         "COMCAST XFINITY",
                         "Phone and internet");
+        // The charge arrived with a rule for it, so it was attached as it was written (#112).
+        // Detach it, to leave the row for the check-in's own pre-answer (the path under test).
+        assertThat(
+                        count(
+                                "SELECT count(*) FROM bill_occurrences WHERE transaction_id = '"
+                                        + september
+                                        + "' AND status_source = 'AUTO_MATCHED'"))
+                .isEqualTo(1);
+        assertThat(owner.delete("/api/transactions/" + september + "/plan-link").status())
+                .isEqualTo(204);
         ok(owner.put("/api/check-ins/2026-W37", null), 201);
         JsonNode week = json(owner.get("/api/check-ins/2026-W37"));
         assertThat(step(week, "BILLS")).as("a rule match is not a question").isNull();
