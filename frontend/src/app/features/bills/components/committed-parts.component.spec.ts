@@ -273,7 +273,7 @@ describe('CommittedPartsComponent and spending past the plan (#108)', () => {
     truncated: true,
     refunds: '10.0000',
     goalWithdrawals: '20.0000',
-    notCounted: [{ id: 'cat-1', name: 'Dining', reason: 'COVERED_BY_PLAN' }],
+    notCounted: [{ id: 'cat-1', name: 'Dining', reason: 'COVERED_BY_PLAN' }], // legacy fields still arrive; never shown
   };
   const text = (el: Element | null) => el?.textContent?.replace(/\s+/g, '') ?? '';
   const squash = (words: string) => words.replace(/\s+/g, '');
@@ -290,7 +290,7 @@ describe('CommittedPartsComponent and spending past the plan (#108)', () => {
     expect(text(toggle(root, 'Spent past envelopes'))).toContain(squash('$230.00'));
   });
 
-  it('lists outside spending linked to its transaction, with netting lines and the rest', async () => {
+  it('lists outside spending linked to its transaction, with the goal-withdrawal line and the rest', async () => {
     const { root, detect } = await render({ ...BREAKDOWN, notInPlan: OUTSIDE });
 
     toggle(root, 'Spent outside your plan').click();
@@ -303,9 +303,10 @@ describe('CommittedPartsComponent and spending past the plan (#108)', () => {
     expect(words).toContain(squash('Checking'));
     expect(words).toContain(squash('$200.00'));
     expect(words).toContain(squash('and 2 more'));
-    expect(words).toContain(squash('Less refunds $10.00'));
     expect(words).toContain(squash('Less money taken from goals $20.00'));
-    expect(words).toContain(squash('Dining Already covered by an envelope or bill'));
+    expect(words).not.toContain(squash('Less refunds'));
+    expect(words).not.toContain(squash('Already covered'));
+    expect(words).not.toContain(squash('Dining'));
   });
 
   it('leaves out zero netting lines and the "more" line when nothing was cut', async () => {

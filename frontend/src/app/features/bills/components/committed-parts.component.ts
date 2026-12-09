@@ -43,7 +43,6 @@ const REASONS: Record<string, MessageKey> = {
   NOTHING_THIS_MONTH: 'bills.committed.reason.NOTHING_THIS_MONTH',
   OTHER_CURRENCY: 'bills.committed.reason.OTHER_CURRENCY',
   ARCHIVED: 'bills.committed.reason.ARCHIVED',
-  COVERED_BY_PLAN: 'bills.committed.reason.COVERED_BY_PLAN',
 };
 
 /**
@@ -242,12 +241,6 @@ const REASONS: Record<string, MessageKey> = {
                     }}</span>
                   </li>
                 }
-                @if (nonZero(outside.refunds)) {
-                  <li class="item">
-                    <span>{{ 'bills.committed.notInPlan.refunds' | t }}</span>
-                    <span class="item-amount">{{ outside.refunds | money: currency() }}</span>
-                  </li>
-                }
                 @if (nonZero(outside.goalWithdrawals)) {
                   <li class="item">
                     <span>{{ 'bills.committed.notInPlan.goalWithdrawals' | t }}</span>
@@ -257,21 +250,6 @@ const REASONS: Record<string, MessageKey> = {
                   </li>
                 }
               </ul>
-              @if (outside.notCounted.length > 0) {
-                <p class="card-note list-label">{{ 'bills.committed.notInPlan.notCounted' | t }}</p>
-                <ul class="items">
-                  @for (item of outside.notCounted; track item.id) {
-                    <li class="item">
-                      <span>
-                        {{ item.name }}
-                        @if (reason(item); as why) {
-                          <span class="reason">{{ why | t }}</span>
-                        }
-                      </span>
-                    </li>
-                  }
-                </ul>
-              }
             </div>
           }
         </li>
