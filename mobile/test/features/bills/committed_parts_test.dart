@@ -313,27 +313,33 @@ void main() {
       expect(find.text('Old hobby (archived)'), findsOneWidget);
     });
 
-    testWidgets('lists unplanned transactions, "and N more", netting lines and reasons', (
-      tester,
-    ) async {
-      await pumpJson(tester, json(outside: outside));
-      expect(find.text('Spent outside your plan'), findsOneWidget);
+    testWidgets(
+      'lists unplanned transactions, "and N more" and goal withdrawals; ignores sent refunds and notCounted',
+      (tester) async {
+        await pumpJson(tester, json(outside: outside));
+        expect(find.text('Spent outside your plan'), findsOneWidget);
 
-      await tester.tap(find.text('Spent outside your plan'));
-      await tester.pump();
+        await tester.tap(find.text('Spent outside your plan'));
+        await tester.pump();
 
-      expect(find.text('Metro Power'), findsOneWidget);
-      expect(find.text('No payee'), findsOneWidget);
-      expect(find.text('Aug 15, 2026 · Everyday Checking'), findsOneWidget);
-      expect(find.text('and 3 more'), findsOneWidget);
-      expect(find.text('Less refunds'), findsOneWidget);
-      expect(find.text(r'$8.30'), findsOneWidget);
-      expect(find.text('Less money taken from goals'), findsOneWidget);
-      expect(find.text('Already covered by an envelope or bill'), findsOneWidget);
-      // A reason this phone does not know is the name alone, never a crash.
-      expect(find.text('Misc'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    });
+        expect(find.text('Metro Power'), findsOneWidget);
+        expect(find.text('No payee'), findsOneWidget);
+        expect(find.text('Aug 15, 2026 · Everyday Checking'), findsOneWidget);
+        expect(find.text('and 3 more'), findsOneWidget);
+        expect(find.text('Less money taken from goals'), findsOneWidget);
+        // A server that still sends refunds or notCounted is parsed, and nothing of it is drawn.
+        expect(find.text('Less refunds'), findsNothing);
+        expect(find.text(r'$8.30'), findsNothing);
+        expect(find.text('Already covered by an envelope or bill'), findsNothing);
+        expect(find.text('Dining'), findsNothing);
+        expect(find.text('Misc'), findsNothing);
+        // Each amount sits at the row's end, like the other breakdown lines.
+        final rowEnd = tester.getTopRight(find.byType(CommittedParts)).dx;
+        final amount = tester.getTopRight(find.text(r'$128.30'));
+        expect(amount.dx, closeTo(rowEnd, 24));
+        expect(tester.takeException(), isNull);
+      },
+    );
 
     testWidgets('shows nothing for a term at zero or absent (an older server)', (tester) async {
       const zeroOver = {'amount': '0.0000', 'items': <Object?>[]};

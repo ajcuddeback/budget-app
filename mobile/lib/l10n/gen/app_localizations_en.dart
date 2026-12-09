@@ -1469,12 +1469,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_committed_notInPlan_noPayee => 'No payee';
 
   @override
-  String get bills_committed_notInPlan_notCounted => 'Not counted, already planned for:';
-
-  @override
-  String get bills_committed_notInPlan_refunds => 'Less refunds';
-
-  @override
   String get bills_committed_overPlan => 'Spent past envelopes';
 
   @override
@@ -1511,9 +1505,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bills_committed_reason_ARCHIVED => 'archived';
-
-  @override
-  String get bills_committed_reason_COVERED_BY_PLAN => 'Already covered by an envelope or bill';
 
   @override
   String get bills_committed_reason_NOTHING_THIS_MONTH => 'nothing planned for this month';

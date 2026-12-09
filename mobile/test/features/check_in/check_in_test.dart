@@ -117,7 +117,7 @@ void main() {
       await tapText(tester, 'Next: bills');
       expect(find.text('One to map'.toUpperCase()), findsOneWidget);
       await tapText(tester, 'Next: next week');
-      expect(find.text(r'You came in $63.00 under'), findsOneWidget);
+      expect(find.text(r'You went $8.99 over'), findsOneWidget);
       expect(find.text('Done for the week'), findsOneWidget);
       await tapText(tester, 'Back');
       await tapText(tester, 'Back');

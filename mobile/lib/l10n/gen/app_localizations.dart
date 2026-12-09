@@ -2570,18 +2570,6 @@ abstract class AppLocalizations {
   /// **'No payee'**
   String get bills_committed_notInPlan_noPayee;
 
-  /// Web en.json "bills.committed.notInPlan.notCounted".
-  ///
-  /// In en, this message translates to:
-  /// **'Not counted, already planned for:'**
-  String get bills_committed_notInPlan_notCounted;
-
-  /// Web en.json "bills.committed.notInPlan.refunds".
-  ///
-  /// In en, this message translates to:
-  /// **'Less refunds'**
-  String get bills_committed_notInPlan_refunds;
-
   /// Web en.json "bills.committed.overPlan".
   ///
   /// In en, this message translates to:
@@ -2641,12 +2629,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'archived'**
   String get bills_committed_reason_ARCHIVED;
-
-  /// Web en.json "bills.committed.reason.COVERED_BY_PLAN".
-  ///
-  /// In en, this message translates to:
-  /// **'Already covered by an envelope or bill'**
-  String get bills_committed_reason_COVERED_BY_PLAN;
 
   /// Web en.json "bills.committed.reason.NOTHING_THIS_MONTH".
   ///
