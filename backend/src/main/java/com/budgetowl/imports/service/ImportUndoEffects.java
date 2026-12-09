@@ -2,6 +2,8 @@ package com.budgetowl.imports.service;
 
 import com.budgetowl.account.domain.Account;
 import com.budgetowl.account.persistence.AccountRepository;
+import com.budgetowl.bill.domain.BillOccurrence;
+import com.budgetowl.bill.persistence.BillOccurrenceRepository;
 import com.budgetowl.card.service.CardService;
 import com.budgetowl.imports.domain.ImportPair;
 import com.budgetowl.imports.domain.ImportPairAllocation;
@@ -55,8 +57,9 @@ public class ImportUndoEffects {
     private final CardService cards;
     private final ImportAdopter adopter;
     private final ImportPairAllocationRepository allocations;
+    private final BillOccurrenceRepository occurrences;
 
-    /** Eight collaborators: one for each thing an import can have done (rule 13). */
+    /** Nine collaborators: one for each thing an import can have done (rule 13). */
     public ImportUndoEffects(
             ImportLedgerRepository ledger,
             ImportPairRepository pairs,
@@ -65,7 +68,8 @@ public class ImportUndoEffects {
             TransferService transfers,
             CardService cards,
             ImportAdopter adopter,
-            ImportPairAllocationRepository allocations) {
+            ImportPairAllocationRepository allocations,
+            BillOccurrenceRepository occurrences) {
         this.ledger = ledger;
         this.pairs = pairs;
         this.transactions = transactions;
@@ -74,6 +78,7 @@ public class ImportUndoEffects {
         this.cards = cards;
         this.adopter = adopter;
         this.allocations = allocations;
+        this.occurrences = occurrences;
     }
 
     /** What an undo took back. */
@@ -104,6 +109,14 @@ public class ImportUndoEffects {
                                     accounts.findByIdAndHouseholdIdForUpdate(
                                             card.id(), householdId))
                     .ifPresent(card -> cardsOf.put(card.id(), card));
+        }
+
+        // Bills a charge rule settled with this batch's rows go back to unpaid before the rows go
+        // (#112); what a person attached by hand or in a check-in keeps its record.
+        for (BillOccurrence occurrence :
+                occurrences.findAutoMatchedByImportBatch(householdId, batchId)) {
+            occurrence.markDue();
+            occurrences.saveAndFlush(occurrence);
         }
 
         int deleted = 0;

@@ -135,7 +135,8 @@ public class DebtLinks {
     public UUID requireTransaction(UUID transactionId, UUID householdId) {
         UUID resolved =
                 transactions
-                        .findByIdAndHouseholdId(transactionId, householdId)
+                        // Locked, so an attach to a bill or paycheck racing this link waits (#112).
+                        .findByIdAndHouseholdIdForUpdate(transactionId, householdId)
                         .orElseThrow(() -> new NotFoundException("no such transaction"))
                         .id();
         if (incomeReceipts.existsRecordedBy(householdId, resolved)) {
@@ -147,6 +148,7 @@ public class DebtLinks {
         // refused by the one-payment-per-transaction look-up in DebtPaymentService.link, with the
         // sharper code there.
         recorded.requireNotRecordedByGoal(householdId, resolved);
+        recorded.requireNotLinkedToBillOrPaycheck(householdId, resolved);
         return resolved;
     }
 

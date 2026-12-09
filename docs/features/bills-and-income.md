@@ -407,6 +407,16 @@ that, all linking and none writing a second transaction or moving a balance (ADR
   transaction-already-planned`; the occurrence or paycheck is already settled: `409 conflict`; a
   transfer, another currency, or the wrong direction: `422 plan-link-not-applicable` with
   `params.reason`. The transaction row is locked first, so two attaches queue.
+- **On the web** (`PlanLinkPanelComponent`, `UseTransactionComponent`). After a save, an inline
+  card on the ledger (not a modal, so it never blocks the next entry) asks "Is this a bill?" or "Is
+  this a paycheck you expected?", preselecting only the server's `suggested` candidate, with
+  "Remember this for <payee>" for a bill whose transaction has a payee; nothing is shown for `NONE`
+  or an empty list. Each ordinary row also has "Link to a bill/paycheck" (or "Bill link" with
+  **Unlink** when its `bill` chip is set). On Bills, an unpaid occurrence's *Correct this* menu and
+  the "Paid a different amount" sheet offer "Use a transaction already recorded": the ledger list
+  filtered by the due date +/- 14 days (and an account), keeping money out that nothing owns. There
+  is no server filter for "unowned", so that last cut is made on the page. The link does not record
+  a debt payment as the check-in's debt prompt does; a debt bill says so. A `VIEWER` sees none of it.
 - **Auto-attach.** When a transaction is created (`POST /api/transactions`, or a plain row of a file
   import), a charge rule for its payee and account attaches it, under the rule in ADR-0041's
   amendment: an outflow with a payee, in the household's currency, owned by nothing, not dated in the
@@ -961,8 +971,11 @@ as **Retire** with **Restore** beside the retired list; deleting is separate, de
   Until they do, a person can only do it through the weekly check-in or a charge rule.
 - A debt's bill row attached by hand gets none of the debt plan's one-time prompt that the check-in
   shows (`debt-plan.md` decision 3); the client may ask for it.
-- Undoing a file import deletes its rows and leaves an occurrence a rule auto-matched `PAID` with no
-  transaction, as deleting any linked transaction does.
+- Deleting a transaction, or undoing the import that wrote it, returns an occurrence a charge rule
+  auto-matched to `DUE`. One a person attached keeps its `PAID` record, unlinked, as it always did.
+- An envelope entry, a goal contribution or a debt payment cannot link a transaction a bill or a
+  paycheck already owns (`409 transaction-already-planned`); each takes the transaction's row lock
+  first, as attaching does, so the two cannot both succeed.
 - An `IRREGULAR` income source projects no paychecks, so it takes no receipts.
 
 ## Testing notes

@@ -1,9 +1,11 @@
 package com.budgetowl.transaction.service;
 
+import com.budgetowl.bill.persistence.BillOccurrenceRepository;
 import com.budgetowl.common.ConflictException;
 import com.budgetowl.common.ErrorCode;
 import com.budgetowl.debt.persistence.DebtPaymentRepository;
 import com.budgetowl.goal.persistence.GoalContributionRepository;
+import com.budgetowl.income.persistence.IncomeReceiptRepository;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
 
@@ -23,11 +25,35 @@ public class RecordedTransactionGuard {
 
     private final DebtPaymentRepository debtPayments;
     private final GoalContributionRepository goalContributions;
+    private final BillOccurrenceRepository billOccurrences;
+    private final IncomeReceiptRepository incomeReceipts;
 
     public RecordedTransactionGuard(
-            DebtPaymentRepository debtPayments, GoalContributionRepository goalContributions) {
+            DebtPaymentRepository debtPayments,
+            GoalContributionRepository goalContributions,
+            BillOccurrenceRepository billOccurrences,
+            IncomeReceiptRepository incomeReceipts) {
         this.debtPayments = debtPayments;
         this.goalContributions = goalContributions;
+        this.billOccurrences = billOccurrences;
+        this.incomeReceipts = incomeReceipts;
+    }
+
+    /**
+     * One owner per transaction (#112): a bill occurrence or a paycheck already linked to it, by
+     * any route, means a debt payment, goal contribution or envelope entry may not link it too. The
+     * caller holds the transaction's row lock, as the attach endpoint does, so the two cannot both
+     * pass this check.
+     *
+     * @throws ConflictException {@code transaction-already-planned}
+     */
+    public void requireNotLinkedToBillOrPaycheck(UUID householdId, UUID transactionId) {
+        if (billOccurrences.findByTransaction(householdId, transactionId).isPresent()
+                || incomeReceipts.findByTransaction(householdId, transactionId).isPresent()) {
+            throw new ConflictException(
+                    ErrorCode.TRANSACTION_ALREADY_PLANNED,
+                    "a bill or a paycheck already owns this transaction");
+        }
     }
 
     /**

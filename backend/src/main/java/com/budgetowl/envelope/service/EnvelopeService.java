@@ -883,6 +883,9 @@ public class EnvelopeService {
                     "a paycheck recorded this transaction");
         }
         recordedElsewhere.requireNotRecordedByDebtPaymentOrGoal(household.id(), transaction.id());
+        // Locked above, so an attach to a bill or paycheck racing this one waits and is seen
+        // (#112).
+        recordedElsewhere.requireNotLinkedToBillOrPaycheck(household.id(), transaction.id());
 
         // A TRANSFER IS NOT SPENDING. Moving £250 from Current to Savings produces a negative
         // leg that looks exactly like a purchase, so without this the envelope's spent total

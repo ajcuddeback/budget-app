@@ -14,6 +14,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 ### What's new
 
 - A bill you have a rule for is now ticked off by itself when its charge is entered or imported. (#112)
+- Recording a transaction now asks "Is this a bill?" (or "Is this a paycheck you expected?") and marks it paid or received; Bills can also use a transaction already recorded. (#112)
 
 ### Fixed
 

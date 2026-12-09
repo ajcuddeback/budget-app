@@ -834,6 +834,121 @@ class PlanLinkIT extends ImportApiTestBase {
         assertThat(notInPlan(household.owner())).isEqualByComparingTo("0.00");
     }
 
+    @Test
+    void deleting_an_auto_matched_charge_returns_the_bill_to_due() {
+        Household household = seedHousehold();
+        UUID checking = createAccount(household.owner(), "Checking", "1111");
+        UUID gym = bill(household.owner(), "Gym", "42.00");
+        charge(household.owner(), checking, TODAY.minusMonths(3), "-10.00", "Gym Co");
+        rule(gym, "Gym Co", checking);
+        UUID spent = charge(household.owner(), checking, TODAY, "-42.00", "Gym Co");
+
+        ApiResponse deleted = household.owner().delete("/api/transactions/" + spent);
+
+        assertThat(deleted.status()).isEqualTo(204);
+        JsonNode occurrence = occurrence(household.owner(), gym, DUE);
+        assertThat(occurrence.get("status").asString()).isEqualTo("DUE");
+        assertThat(occurrence.get("actualAmount").isNull()).isTrue();
+        assertThat(occurrence.get("paidDate").isNull()).isTrue();
+        assertThat(occurrence.get("transactionId").isNull()).isTrue();
+        assertThat(occurrence.get("statusSource").asString()).isEqualTo("MANUAL");
+    }
+
+    @Test
+    void deleting_a_hand_attached_charge_leaves_the_bill_paid_as_it_always_did() {
+        Household household = seedHousehold();
+        UUID checking = createAccount(household.owner(), "Checking", "1111");
+        UUID gym = bill(household.owner(), "Gym", "42.00");
+        UUID spent = charge(household.owner(), checking, TODAY, "-42.00", "Gym Co");
+        attachBill(household.owner(), spent, gym, DUE, false);
+
+        household.owner().delete("/api/transactions/" + spent);
+
+        JsonNode occurrence = occurrence(household.owner(), gym, DUE);
+        assertThat(occurrence.get("status").asString()).isEqualTo("PAID");
+        assertThat(occurrence.get("transactionId").isNull()).isTrue();
+        assertThat(occurrence.get("statusSource").asString()).isEqualTo("MANUAL");
+    }
+
+    @Test
+    void undoing_an_import_returns_what_a_rule_matched_to_due_and_keeps_hand_attached() {
+        Household household = seedHousehold();
+        UUID checking = createAccount(household.owner(), "Checking", "1111");
+        UUID gym = bill(household.owner(), "Gym", "42.00");
+        charge(household.owner(), checking, TODAY.minusMonths(3), "-10.00", "Gym Co");
+        rule(gym, "Gym Co", checking);
+        String file =
+                "Date,Payee,Reference,Amount\n"
+                        + "%s,Gym Co,ref-1,-42.00\n"
+                                .formatted(
+                                        java.time.format.DateTimeFormatter.ofPattern("dd/MM/uuuu")
+                                                .format(TODAY));
+        ApiResponse committed =
+                previewThenCommit(household.owner(), checking, "CSV", utf8(file), CSV_OPTIONS);
+        assertThat(committed.status()).as(committed.body()).isEqualTo(201);
+        assertThat(occurrence(household.owner(), gym, DUE).get("statusSource").asString())
+                .isEqualTo("AUTO_MATCHED");
+
+        ApiResponse undone =
+                household.owner().delete("/api/imports/" + committed.stringField("id"));
+
+        assertThat(undone.status()).as(undone.body()).isEqualTo(204);
+        JsonNode occurrence = occurrence(household.owner(), gym, DUE);
+        assertThat(occurrence.get("status").asString()).isEqualTo("DUE");
+        assertThat(occurrence.get("transactionId").isNull()).isTrue();
+        assertThat(occurrence.get("actualAmount").isNull()).isTrue();
+        assertThat(occurrence.get("statusSource").asString()).isEqualTo("MANUAL");
+    }
+
+    @Test
+    void a_transaction_a_bill_owns_cannot_also_go_in_an_envelope_a_debt_payment_or_a_goal() {
+        Household household = seedHousehold();
+        UUID checking = createAccount(household.owner(), "Checking", "1111");
+        UUID gym = bill(household.owner(), "Gym", "42.00");
+        UUID spent = charge(household.owner(), checking, TODAY, "-42.00", "Gym Co");
+        attachBill(household.owner(), spent, gym, DUE, false);
+        ApiResponse envelope =
+                household
+                        .owner()
+                        .post(
+                                "/api/envelopes",
+                                "{\"name\":\"Fun\",\"period\":\"%s\",\"amount\":\"100.00\"}"
+                                        .formatted(MONTH));
+        UUID debt = createDebt(household.owner(), "Visa", "600.00", "22.900", "18.00", null);
+        ApiResponse goal =
+                household
+                        .owner()
+                        .post("/api/goals", "{\"name\":\"Fund\",\"targetAmount\":\"6000\"}");
+
+        ApiResponse entry =
+                household
+                        .owner()
+                        .post(
+                                "/api/envelopes/" + envelope.stringField("id") + "/entries",
+                                "{\"transactionId\":\"%s\"}".formatted(spent));
+        ApiResponse payment =
+                household
+                        .owner()
+                        .post(
+                                "/api/debts/" + debt + "/payments",
+                                "{\"paidDate\":\"%s\",\"amount\":\"42.00\",\"transactionId\":\"%s\"}"
+                                        .formatted(TODAY, spent));
+        ApiResponse contribution =
+                household
+                        .owner()
+                        .post(
+                                "/api/goals/" + goal.stringField("id") + "/contributions",
+                                "{\"amount\":\"42\",\"date\":\"%s\",\"transactionId\":\"%s\"}"
+                                        .formatted(TODAY, spent));
+
+        for (ApiResponse refused : new ApiResponse[] {entry, payment, contribution}) {
+            assertThat(refused.status()).as(refused.body()).isEqualTo(409);
+            assertThat(refused.stringField("code")).isEqualTo("transaction-already-planned");
+        }
+        assertThat(count("envelope_entries")).isZero();
+        assertThat(count("goal_contributions")).isZero();
+    }
+
     // ------------------------------------------------------------------------------ helpers
 
     private ApiResponse attachBill(

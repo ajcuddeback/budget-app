@@ -93,6 +93,5 @@ applied at import or entry, and `file-import.md` rule 8 stands.
 
 **Costs.** A wrong rule now costs a wrong `PAID` the moment a charge arrives rather than a week's
 review. The mitigation is the narrow match (exact amount, or the bill's tolerance) and the one-tap
-detach. Undoing an import leaves an auto-matched occurrence `PAID` with no transaction, as deleting
-any linked transaction does.
+detach. Deleting the transaction, or undoing its import, returns an auto-matched occurrence to `DUE`.
 
