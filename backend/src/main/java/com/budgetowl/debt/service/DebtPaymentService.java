@@ -571,9 +571,9 @@ public class DebtPaymentService {
     }
 
     /**
-     * {@link #log(UUID, UUID, NewDebtPayment, Currency)} for a payment that attaching a transaction
-     * to a bill asked for (#112): the same payment, marked as that attach's own, which is what
-     * detaching it takes back and nothing else.
+     * {@link #log(UUID, UUID, NewDebtPayment, Currency)} for a payment that linking a charge to a
+     * bill asked for (#112), by an attach or by the check-in's debt prompt: the same payment,
+     * marked as the link's own, which is what unlinking takes back and nothing else.
      */
     @Transactional
     public DebtPaymentView logForPlanLink(
@@ -589,13 +589,12 @@ public class DebtPaymentService {
     }
 
     /**
-     * Takes back the payment that attaching a transaction to a bill logged for this occurrence
-     * (#112): the one marked as the attach's own, which records no transaction. A payment logged by
-     * hand against the occurrence, the check-in prompt's payment (the check-in owns that one), one
-     * that records a transaction, and any other occurrence's are never touched (ADR-0045). Each is
-     * removed as {@link #delete} removes it, under the debt's lock and with the debt re-settled, so
-     * the balance returns to what it was. Run before the bill is locked, as every writer takes
-     * debts before bills.
+     * Takes back the payment that linking a charge to this occurrence logged (#112): the one marked
+     * as the link's own (an attach's, or the check-in prompt's), which records no transaction. A
+     * payment logged by hand against the occurrence, one that records a transaction, and any other
+     * occurrence's are never touched (ADR-0045). Each is removed as {@link #delete} removes it,
+     * under the debt's lock and with the debt re-settled, so the balance returns to what it was.
+     * Run before the bill is locked, as every writer takes debts before bills.
      *
      * @return how many were removed
      */

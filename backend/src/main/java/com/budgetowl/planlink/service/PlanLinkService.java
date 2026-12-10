@@ -293,10 +293,8 @@ public class PlanLinkService {
                         .orElseThrow(() -> new NotFoundException("no such transaction"));
         // The debt prompt's payment goes first: debts are locked before bills.
         occurrences
-                .findByTransaction(household.id(), transaction.id())
-                .ifPresent(
-                        occurrence ->
-                                debtPayments.deleteLoggedForOccurrence(actorId, occurrence.id()));
+                .findIdByTransaction(household.id(), transaction.id())
+                .ifPresent(id -> debtPayments.deleteLoggedForOccurrence(actorId, id));
         if (bills.releaseTransaction(actorId, transaction.id()).isPresent()
                 || income.releaseDeposit(actorId, transaction.id()).isPresent()) {
             log.info(

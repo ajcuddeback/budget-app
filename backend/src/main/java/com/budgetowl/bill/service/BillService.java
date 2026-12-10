@@ -380,6 +380,7 @@ public class BillService {
         // still the 31st on the server, and a one-tap payment would land in the month before.
         HouseholdDay day = HouseholdDay.of(recorded.today(), clock.instant(), today());
         Household household = membership.household();
+        lockBeforeTheBill(household.id(), billId, dueDate, recorded.paidFromAccountId());
         // Locked, so a hand-set status and a card payment's automatic match of the same bill queue.
         Bill bill = requireLocked(billId, household.id());
         Currency currency = household.baseCurrency();
@@ -519,6 +520,35 @@ public class BillService {
                 recordedHere,
                 StatusSource.MANUAL,
                 household.baseCurrency());
+    }
+
+    /**
+     * What every writer of an occurrence holds before it locks the bill (the lock order in
+     * docs/features/bills-and-income.md): the accounts a payment touches, in id order (the one it
+     * is paid from, and the one the transaction it recorded is in), then that transaction's row. An
+     * attach and a detach take the transaction first and the bill last, so the three agree.
+     */
+    private void lockBeforeTheBill(
+            UUID householdId, UUID billId, LocalDate dueDate, UUID paidFromAccountId) {
+        UUID recordedId =
+                occurrences.findLinkedTransactionId(householdId, billId, dueDate).orElse(null);
+        java.util.SortedSet<UUID> accountIds = new java.util.TreeSet<>();
+        if (paidFromAccountId != null) {
+            accountIds.add(paidFromAccountId);
+        }
+        if (recordedId != null) {
+            UUID account = accountOf(householdId, recordedId);
+            if (account != null) {
+                accountIds.add(account);
+            }
+        }
+        for (UUID accountId : accountIds) {
+            // An account that is not this household's is answered where it is used.
+            accounts.findByIdAndHouseholdIdForUpdate(accountId, householdId);
+        }
+        if (recordedId != null) {
+            transactions.lockRow(householdId, recordedId);
+        }
     }
 
     /** Un-paying removes a transaction the payment recorded; a linked one is only unlinked. */
@@ -919,6 +949,7 @@ public class BillService {
         CalendarRange.within(dueDate, "dueDate");
         UUID householdId = membership.household().id();
         require(billId, householdId);
+        lockBeforeTheBill(householdId, billId, dueDate, null);
 
         BillOccurrence occurrence =
                 occurrences

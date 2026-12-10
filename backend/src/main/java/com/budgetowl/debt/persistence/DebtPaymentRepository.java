@@ -297,8 +297,9 @@ public interface DebtPaymentRepository extends Repository<DebtPayment, UUID> {
             @Param("householdId") UUID householdId, @Param("transactionId") UUID transactionId);
 
     /**
-     * The payment an attach with {@code recordDebtPayment} logged for one bill occurrence: marked
-     * as the attach's own, and recording no transaction (#112).
+     * The payment linking a charge logged for one bill occurrence (an attach with {@code
+     * recordDebtPayment}, or the check-in's debt prompt): marked as the link's own, and recording
+     * no transaction (#112).
      */
     @Query(
             """

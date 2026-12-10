@@ -85,6 +85,33 @@ public interface BillOccurrenceRepository extends Repository<BillOccurrence, UUI
             @Param("billId") UUID billId,
             @Param("dueDate") LocalDate dueDate);
 
+    /** The id of the occurrence this transaction pays, bare, for the same reason. */
+    @Query(
+            """
+            select o.id from BillOccurrence o
+            where o.householdId = :householdId
+              and o.transactionId = :transactionId
+            """)
+    Optional<UUID> findIdByTransaction(
+            @Param("householdId") UUID householdId, @Param("transactionId") UUID transactionId);
+
+    /**
+     * The transaction an occurrence is linked to, as a bare id: read before the bill is locked, so
+     * no occurrence entity is cached from before the lock and read stale after it.
+     */
+    @Query(
+            """
+            select o.transactionId from BillOccurrence o
+            where o.householdId = :householdId
+              and o.billId = :billId
+              and o.dueDate = :dueDate
+              and o.transactionId is not null
+            """)
+    Optional<UUID> findLinkedTransactionId(
+            @Param("householdId") UUID householdId,
+            @Param("billId") UUID billId,
+            @Param("dueDate") LocalDate dueDate);
+
     /**
      * The occurrence each of these transactions pays, for the ledger's chips. One query per page.
      */

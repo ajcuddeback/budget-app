@@ -383,6 +383,8 @@ public class IncomeService {
             // transaction and the source in opposite orders. Absent is answered below.
             deposits.findByIdAndHouseholdIdForUpdate(transactionId, household.id());
         }
+        // And the deposit this paycheck already has, which re-stating may amend, move or remove.
+        lockDepositBeforeTheSource(household.id(), sourceId, payDate);
         // Locked: two receipts of one paycheck queue, so the second finds the first's row and
         // amends its deposit instead of writing another.
         IncomeSource source = requireLocked(sourceId, household.id());
@@ -446,6 +448,16 @@ public class IncomeService {
                 saved.recordedTransaction(),
                 actorId);
         return IncomePlan.paycheck(IncomeSourceRow.of(source), payDate, planned, saved, currency);
+    }
+
+    /**
+     * The transaction a paycheck already has is locked before the source is, as attaching and
+     * detaching take it, so none of them locks the two in opposite orders (the lock order in
+     * docs/features/bills-and-income.md).
+     */
+    private void lockDepositBeforeTheSource(UUID householdId, UUID sourceId, LocalDate payDate) {
+        receipts.findDepositId(householdId, sourceId, payDate)
+                .ifPresent(deposit -> transactions.lockRow(householdId, deposit));
     }
 
     /** The deposit a receipt ends up pointing at, and whether it recorded it. */
@@ -577,6 +589,7 @@ public class IncomeService {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
         CalendarRange.within(payDate, "payDate");
         UUID householdId = membership.household().id();
+        lockDepositBeforeTheSource(householdId, sourceId, payDate);
         requireLocked(sourceId, householdId);
 
         IncomeReceipt receipt =

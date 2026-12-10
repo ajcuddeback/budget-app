@@ -59,6 +59,23 @@ public interface IncomeReceiptRepository extends Repository<IncomeReceipt, UUID>
             @Param("householdId") UUID householdId,
             @Param("transactionIds") java.util.Collection<UUID> transactionIds);
 
+    /**
+     * The deposit a paycheck has, as a bare id: read before the source is locked, so no receipt
+     * entity is cached from before the lock and read stale after it.
+     */
+    @Query(
+            """
+            select r.transactionId from IncomeReceipt r
+            where r.householdId = :householdId
+              and r.incomeSourceId = :sourceId
+              and r.payDate = :payDate
+              and r.transactionId is not null
+            """)
+    Optional<UUID> findDepositId(
+            @Param("householdId") UUID householdId,
+            @Param("sourceId") UUID sourceId,
+            @Param("payDate") LocalDate payDate);
+
     /** The receipt this transaction is the deposit of, if any. */
     @Query(
             """

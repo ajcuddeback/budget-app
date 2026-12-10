@@ -96,4 +96,5 @@ review. The mitigation is the narrow match (exact amount, or the bill's toleranc
 detach. Deleting the transaction, or undoing its import, returns an auto-matched occurrence to `DUE`. Matching runs after the save has committed, in a
 transaction of its own per row, so it can never fail the create or the import, and the create's
 response does not show the match until the next read.
-
+Unlinking a charge undoes the debt payment that linking it recorded, whichever surface linked it (an
+attach by hand, or the check-in's debt prompt); a payment logged by hand is never touched.

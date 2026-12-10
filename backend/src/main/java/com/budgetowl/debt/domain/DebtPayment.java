@@ -77,8 +77,9 @@ public class DebtPayment implements HouseholdOwned {
     private PaymentProvenance provenance = PaymentProvenance.USER_LOGGED;
 
     /**
-     * Whether attaching a transaction to a bill, asked to record the debt's payment, logged this
-     * row (#112). Detaching removes exactly these. False for every row written before it existed.
+     * Whether linking a charge to a bill logged this row (#112): an attach with {@code
+     * recordDebtPayment}, or the weekly check-in's debt prompt. Unlinking removes exactly these.
+     * False for every row written before it existed, and for one a person logged by hand.
      */
     @Column(name = "logged_by_plan_link", nullable = false)
     private boolean loggedByPlanLink;
@@ -212,7 +213,7 @@ public class DebtPayment implements HouseholdOwned {
         return loggedByPlanLink;
     }
 
-    /** This row is the payment an attach logged; see {@link #loggedByPlanLink}. */
+    /** This row is the payment a link logged; see {@link #loggedByPlanLink}. */
     public void markLoggedByPlanLink() {
         this.loggedByPlanLink = true;
     }

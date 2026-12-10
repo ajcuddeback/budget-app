@@ -479,7 +479,7 @@ public class CheckInCompletion {
                 guarded(
                         prompt.itemKey(),
                         () ->
-                                writers.debtPayments.log(
+                                writers.debtPayments.logForPlanLink(
                                         actorId,
                                         prompt.debtId(),
                                         new NewDebtPayment(

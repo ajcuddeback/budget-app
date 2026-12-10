@@ -55,6 +55,65 @@ class CheckInCompletionIT extends CheckInTestBase {
     }
 
     @Test
+    void unlinking_a_charge_the_check_in_attached_with_a_debt_payment_takes_the_payment_back() {
+        Canvas canvas = canvasWeek();
+        ApiClient owner = canvas.household().owner();
+        UUID visaCharge =
+                spend(owner, canvas.id("chase"), "2026-08-20", "-190.00", "VISA CO", null);
+        jdbc.update(
+                """
+                INSERT INTO charge_rules (id, household_id, bill_id, payee_id, account_id)
+                SELECT gen_random_uuid(), b.household_id, b.id, p.id, ?
+                  FROM bills b, payees p
+                 WHERE b.id = ? AND p.name = 'VISA CO' AND p.household_id = b.household_id
+                """,
+                canvas.id("chase"),
+                canvas.id("visa"));
+        String original = owner.get("/api/debts/" + canvas.id("visaDebt")).stringField("balance");
+        ok(owner.put(W34, null), 201);
+        for (var canvasAnswer :
+                CanvasWeek.answers(canvas.ids(), this::seededCategoryId).entrySet()) {
+            answer(owner, canvasAnswer.getKey(), canvasAnswer.getValue());
+        }
+        answer(
+                owner,
+                "chg." + visaCharge,
+                ("{\"billId\":\"%s\",\"choice\":\"ATTACH\",\"dueDate\":\"2026-08-28\","
+                                + "\"recordDebtPayment\":true}")
+                        .formatted(canvas.id("visa")));
+        answer(owner, "alloc", "{\"choice\":\"ROLL_OVER\",\"amount\":\"63.00\"}");
+        ok(complete(owner), 200);
+        String paid = owner.get("/api/debts/" + canvas.id("visaDebt")).stringField("balance");
+        long payments =
+                jdbc.queryForObject(
+                        "SELECT count(*) FROM debt_payments WHERE debt_id = ?",
+                        Long.class,
+                        canvas.id("visaDebt"));
+        String path = "/api/transactions/" + visaCharge + "/plan-link";
+
+        ApiResponse detached = owner.delete(path);
+
+        assertThat(paid).isNotEqualTo(original);
+        assertThat(detached.status()).isEqualTo(204);
+        assertThat(owner.get("/api/debts/" + canvas.id("visaDebt")).stringField("balance"))
+                .isEqualTo(original);
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT count(*) FROM debt_payments WHERE debt_id = ?",
+                                Long.class,
+                                canvas.id("visaDebt")))
+                .isEqualTo(payments - 1);
+        ApiResponse again =
+                owner.post(
+                        path,
+                        "{\"billId\":\"%s\",\"dueDate\":\"2026-08-28\",\"recordDebtPayment\":true}"
+                                .formatted(canvas.id("visa")));
+        assertThat(again.status()).as(again.body()).isEqualTo(200);
+        assertThat(owner.get("/api/debts/" + canvas.id("visaDebt")).stringField("balance"))
+                .isEqualTo(paid);
+    }
+
+    @Test
     void two_concurrent_completions_write_once() throws Exception {
         Canvas canvas = canvasWeek();
         Household household = canvas.household();

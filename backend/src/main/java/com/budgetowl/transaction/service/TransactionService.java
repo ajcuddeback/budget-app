@@ -664,6 +664,17 @@ public class TransactionService {
      * Whether this transaction is half of a transfer. A plan item that recorded it no longer owns
      * it alone, so it treats it as merely linked: never amended, moved or deleted from the plan.
      */
+    /**
+     * Takes the transaction's row lock for the rest of the caller's database transaction, when the
+     * row is this household's; an absent one is left for the caller's own answer. For a writer that
+     * is about to lock a bill or an income source and must hold the transaction first, so it agrees
+     * with attach and detach on the order (docs/features/bills-and-income.md, "Lock order").
+     */
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY)
+    public void lockRow(UUID householdId, UUID transactionId) {
+        transactions.findByIdAndHouseholdIdForUpdate(transactionId, householdId);
+    }
+
     @Transactional(readOnly = true)
     public boolean isTransferHalf(UUID householdId, UUID transactionId) {
         return require(transactionId, householdId).isTransfer();
