@@ -571,6 +571,25 @@ public class DebtPaymentService {
     }
 
     /**
+     * Takes back the payments a bill occurrence's debt prompt wrote (#112): those linked to the
+     * occurrence that record no transaction. Each is removed as {@link #delete} removes it, under
+     * the debt's lock and with the debt re-settled, so the balance returns to what it was. Run
+     * before the bill is locked, as every writer takes debts before bills.
+     *
+     * @return how many were removed
+     */
+    @Transactional
+    public int deleteLoggedForOccurrence(UUID actorId, UUID occurrenceId) {
+        UUID householdId = memberships.requireWriteAccess(actorId).household().id();
+        int removed = 0;
+        for (DebtPayment payment : payments.findLoggedForOccurrence(householdId, occurrenceId)) {
+            delete(actorId, payment.debtId(), payment.id());
+            removed++;
+        }
+        return removed;
+    }
+
+    /**
      * What a card payment did for a debt: the payment it logged, or why it logged none.
      *
      * @param paymentId the debt payment, or null

@@ -1184,6 +1184,147 @@ class PlanLinkIT extends ImportApiTestBase {
         assertThat(mobile(OWNER_EMAIL, OWNER_SECRET, "Pixel").get(path).status()).isEqualTo(200);
     }
 
+    // ------------------------------------------------------------------------ audit follow-ups
+
+    @Test
+    void a_new_transaction_filed_in_an_envelope_is_not_claimed_by_a_charge_rule_first() {
+        Household household = seedHousehold();
+        UUID checking = createAccount(household.owner(), "Checking", "1111");
+        UUID gym = bill(household.owner(), "Gym", "42.00");
+        charge(household.owner(), checking, TODAY.minusMonths(3), "-10.00", "Gym Co");
+        rule(gym, "Gym Co", checking);
+        ApiResponse envelope =
+                household
+                        .owner()
+                        .post(
+                                "/api/envelopes",
+                                "{\"name\":\"Fun\",\"period\":\"%s\",\"amount\":\"100.00\"}"
+                                        .formatted(MONTH));
+
+        ApiResponse created =
+                household
+                        .owner()
+                        .post(
+                                "/api/transactions",
+                                ("{\"accountId\":\"%s\",\"date\":\"%s\",\"amount\":\"-42.00\","
+                                                + "\"payeeName\":\"Gym Co\",\"envelopeId\":\"%s\"}")
+                                        .formatted(checking, TODAY, envelope.stringField("id")));
+
+        assertThat(created.status()).as(created.body()).isEqualTo(201);
+        assertThat(count("envelope_entries")).isEqualTo(1);
+        assertThat(occurrence(household.owner(), gym, DUE).get("status").asString())
+                .isEqualTo("DUE");
+    }
+
+    @Test
+    void detaching_takes_back_the_debt_payment_the_attach_recorded_and_it_can_be_redone() {
+        Household household = seedHousehold();
+        UUID checking = createAccount(household.owner(), "Checking", "1111");
+        UUID visaBill = bill(household.owner(), "Visa", "118.00");
+        UUID debt = createDebt(household.owner(), "Visa", "6180.00", "22.900", "118.00", visaBill);
+        UUID spent = charge(household.owner(), checking, TODAY, "-118.00", "Visa");
+        String original = household.owner().get("/api/debts/" + debt).stringField("balance");
+        String body =
+                "{\"billId\":\"%s\",\"dueDate\":\"%s\",\"recordDebtPayment\":true}"
+                        .formatted(visaBill, DUE);
+        String path = "/api/transactions/" + spent + "/plan-link";
+
+        assertThat(household.owner().post(path, body).status()).isEqualTo(200);
+        String paid = household.owner().get("/api/debts/" + debt).stringField("balance");
+        assertThat(household.owner().delete(path).status()).isEqualTo(204);
+        String after = household.owner().get("/api/debts/" + debt).stringField("balance");
+        ApiResponse again = household.owner().post(path, body);
+
+        assertThat(paid).isNotEqualTo(original);
+        assertThat(after).isEqualTo(original);
+        assertThat(count("debt_payments")).isEqualTo(1);
+        assertThat(again.status()).as(again.body()).isEqualTo(200);
+        assertThat(household.owner().get("/api/debts/" + debt).stringField("balance"))
+                .isEqualTo(paid);
+    }
+
+    @Test
+    void a_failure_in_the_automatic_match_never_fails_the_create_or_the_import() {
+        Household household = seedHousehold();
+        UUID checking = createAccount(household.owner(), "Checking", "1111");
+        UUID gym = bill(household.owner(), "Gym", "42.00");
+        charge(household.owner(), checking, TODAY.minusMonths(3), "-10.00", "Gym Co");
+        rule(gym, "Gym Co", checking);
+        jdbc.execute(
+                "CREATE OR REPLACE FUNCTION plan_link_it_boom() RETURNS trigger AS $$ BEGIN"
+                        + " RAISE EXCEPTION 'boom'; END $$ LANGUAGE plpgsql");
+        jdbc.execute(
+                "CREATE TRIGGER plan_link_it_boom BEFORE INSERT OR UPDATE ON bill_occurrences"
+                        + " FOR EACH ROW EXECUTE FUNCTION plan_link_it_boom()");
+        try {
+            String file =
+                    "Date,Payee,Reference,Amount\n"
+                            + "%s,Gym Co,ref-1,-42.00\n"
+                                    .formatted(
+                                            java.time.format.DateTimeFormatter.ofPattern(
+                                                            "dd/MM/uuuu")
+                                                    .format(TODAY));
+            ApiResponse committed =
+                    previewThenCommit(household.owner(), checking, "CSV", utf8(file), CSV_OPTIONS);
+
+            UUID spent = charge(household.owner(), checking, TODAY, "-42.00", "Gym Co");
+            assertThat(household.owner().get("/api/transactions/" + spent).status()).isEqualTo(200);
+            assertThat(committed.status()).as(committed.body()).isEqualTo(201);
+            assertThat(count("bill_occurrences")).isZero();
+        } finally {
+            jdbc.execute("DROP TRIGGER plan_link_it_boom ON bill_occurrences");
+            jdbc.execute("DROP FUNCTION plan_link_it_boom()");
+        }
+    }
+
+    @Test
+    void a_date_nobody_lives_in_is_a_400_for_attach_and_the_picker() {
+        Household household = seedHousehold();
+        UUID checking = createAccount(household.owner(), "Checking", "1111");
+        UUID gym = bill(household.owner(), "Gym", "42.00");
+        UUID spent = charge(household.owner(), checking, TODAY, "-42.00", "Gym Co");
+
+        ApiResponse attach =
+                attachBill(household.owner(), spent, gym, LocalDate.parse("1899-06-15"), false);
+        ApiResponse picker =
+                household
+                        .owner()
+                        .get(
+                                "/api/bills/"
+                                        + gym
+                                        + "/occurrences/1899-06-15/transaction-candidates");
+
+        assertThat(attach.status()).as(attach.body()).isEqualTo(400);
+        assertThat(picker.status()).as(picker.body()).isEqualTo(400);
+    }
+
+    @Test
+    void the_paycheck_put_will_not_take_a_deposit_something_already_owns_but_keeps_its_own() {
+        Household household = seedHousehold();
+        UUID checking = createAccount(household.owner(), "Checking", "1111");
+        UUID salary = salary(household.owner(), "2000.00", checking);
+        UUID gym = bill(household.owner(), "Gym", "42.00");
+        UUID owned = charge(household.owner(), checking, MONTH.atDay(1), "2000.00", "Employer");
+        UUID ownedByBill = charge(household.owner(), checking, TODAY, "-42.00", "Gym Co");
+        attachBill(household.owner(), ownedByBill, gym, DUE, false);
+        // A deposit that is a bill's by link (forced: a bill is money out, so the row is
+        // sign-flipped).
+        jdbc.update("UPDATE transactions SET amount = 2000.00 WHERE id = ?", ownedByBill);
+        String put = "/api/income/" + salary + "/paychecks/" + MONTH.atDay(1);
+
+        ApiResponse refused =
+                household.owner().put(put, "{\"transactionId\":\"%s\"}".formatted(ownedByBill));
+        ApiResponse first =
+                household.owner().put(put, "{\"transactionId\":\"%s\"}".formatted(owned));
+        ApiResponse restated =
+                household.owner().put(put, "{\"transactionId\":\"%s\"}".formatted(owned));
+
+        assertThat(refused.status()).isEqualTo(409);
+        assertThat(refused.stringField("code")).isEqualTo("transaction-already-planned");
+        assertThat(first.status()).as(first.body()).isEqualTo(200);
+        assertThat(restated.status()).as(restated.body()).isEqualTo(200);
+    }
+
     // ------------------------------------------------------------------------------ helpers
 
     private ApiResponse attachBill(

@@ -25,6 +25,7 @@ import com.budgetowl.income.persistence.IncomeReceiptRepository;
 import com.budgetowl.income.persistence.IncomeSourceRepository;
 import com.budgetowl.income.persistence.IncomeTermsRepository;
 import com.budgetowl.payee.service.PayeeService;
+import com.budgetowl.planlink.persistence.PlanLinkRepository;
 import com.budgetowl.transaction.domain.Transaction;
 import com.budgetowl.transaction.persistence.TransactionAccount;
 import com.budgetowl.transaction.persistence.TransactionRepository;
@@ -97,6 +98,7 @@ public class IncomeService {
     private final RecordedTransactionGuard recordedElsewhere;
     private final PayeeService payees;
     private final MembershipService memberships;
+    private final PlanLinkRepository links;
     private final Clock clock;
 
     public IncomeService(
@@ -109,6 +111,7 @@ public class IncomeService {
             RecordedTransactionGuard recordedElsewhere,
             PayeeService payees,
             MembershipService memberships,
+            PlanLinkRepository links,
             Clock clock) {
         this.sources = sources;
         this.terms = terms;
@@ -119,6 +122,7 @@ public class IncomeService {
         this.recordedElsewhere = recordedElsewhere;
         this.payees = payees;
         this.memberships = memberships;
+        this.links = links;
         this.clock = clock;
     }
 
@@ -523,9 +527,11 @@ public class IncomeService {
             // recordDeposit=false: take back what this receipt wrote.
             transactions.deleteRecordedUnlessSettled(
                     householdId, current, ErrorCode.INCOME_DEPOSIT_LINKED);
-            return new Deposit(requireDepositOrNull(requestedTransactionId, householdId), false);
+            return new Deposit(
+                    requireDepositOrNull(requestedTransactionId, householdId, null), false);
         }
-        return new Deposit(requireDepositOrNull(requestedTransactionId, householdId), false);
+        return new Deposit(
+                requireDepositOrNull(requestedTransactionId, householdId, current), false);
     }
 
     /** Whether a receipt exists at this date whose own deposit is still the receipt's alone. */
@@ -890,17 +896,25 @@ public class IncomeService {
     }
 
     /** A deposit: this household's transaction, and money in. Another household's is a 404. */
-    private UUID requireDepositOrNull(UUID transactionId, UUID householdId) {
+    private UUID requireDepositOrNull(UUID transactionId, UUID householdId, UUID keeping) {
         if (transactionId == null) {
             return null;
         }
         Transaction deposit =
-                deposits.findByIdAndHouseholdId(transactionId, householdId)
+                // Locked, so a hand attach to a bill or another link of this row racing this one
+                // waits and is then seen (#112).
+                deposits.findByIdAndHouseholdIdForUpdate(transactionId, householdId)
                         .orElseThrow(() -> new NotFoundException("no such transaction"));
         if (deposit.amount().signum() <= 0) {
             throw refuse("a paycheck is recorded against money in", "transactionId");
         }
         recordedElsewhere.requireNotRecordedByDebtPaymentOrGoal(householdId, deposit.id());
+        // One owner per transaction: the receipt may keep the deposit it already has.
+        if (!deposit.id().equals(keeping) && links.isOwned(householdId, deposit.id())) {
+            throw new ConflictException(
+                    ErrorCode.TRANSACTION_ALREADY_PLANNED,
+                    "something in the plan already owns this transaction");
+        }
         return deposit.id();
     }
 

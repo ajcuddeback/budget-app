@@ -831,7 +831,7 @@ public class EnvelopeService {
      */
     @Transactional
     public TransactionView recordInto(UUID actorId, UUID envelopeId, NewTransaction requested) {
-        TransactionView created = transactionService.create(actorId, requested);
+        TransactionView created = transactionService.createForOwner(actorId, requested);
         logEntry(
                 actorId,
                 envelopeId,

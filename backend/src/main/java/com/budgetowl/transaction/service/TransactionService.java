@@ -197,6 +197,20 @@ public class TransactionService {
      */
     @Transactional
     public TransactionView create(UUID actorId, NewTransaction requested) {
+        return create(actorId, requested, true);
+    }
+
+    /**
+     * The same save for a caller that links the new row to its own owner in the same request (an
+     * envelope entry): no charge rule may claim it first, or the owner's link would find it taken
+     * (#112).
+     */
+    @Transactional
+    public TransactionView createForOwner(UUID actorId, NewTransaction requested) {
+        return create(actorId, requested, false);
+    }
+
+    private TransactionView create(UUID actorId, NewTransaction requested, boolean mayAutoAttach) {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
         Household household = membership.household();
         UUID householdId = household.id();
@@ -218,7 +232,9 @@ public class TransactionService {
 
         Transaction saved = transactions.saveAndFlush(transaction);
         // A charge rule may settle a bill with it (#112), in this same database transaction.
-        events.publishEvent(new TransactionsCreated(householdId, actorId, List.of(saved.id())));
+        if (mayAutoAttach) {
+            events.publishEvent(new TransactionsCreated(householdId, actorId, List.of(saved.id())));
+        }
         log.info(
                 "transaction created householdId={} transactionId={} accountId={} byUserId={}"
                         + " categorised={}",

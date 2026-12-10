@@ -297,6 +297,21 @@ public interface DebtPaymentRepository extends Repository<DebtPayment, UUID> {
             @Param("householdId") UUID householdId, @Param("transactionId") UUID transactionId);
 
     /**
+     * The payments written for one bill occurrence that record no transaction of their own: the
+     * debt prompt's payment (the check-in's, or an attach's {@code recordDebtPayment}).
+     */
+    @Query(
+            """
+            select p from DebtPayment p
+            where p.householdId = :householdId
+              and p.billOccurrenceId = :occurrenceId
+              and p.transactionId is null
+            order by p.id asc
+            """)
+    List<DebtPayment> findLoggedForOccurrence(
+            @Param("householdId") UUID householdId, @Param("occurrenceId") UUID occurrenceId);
+
+    /**
      * How much of each planned extra has been paid: the parts of the payments linked to it, for
      * every planned extra of the household at once (ADR-0057).
      */

@@ -4,6 +4,7 @@ import com.budgetowl.account.persistence.AccountRepository;
 import com.budgetowl.bill.persistence.BillRepository;
 import com.budgetowl.checkin.persistence.ChargeRuleRepository;
 import com.budgetowl.checkin.service.ChargeDetection;
+import com.budgetowl.common.CalendarRange;
 import com.budgetowl.common.Money;
 import com.budgetowl.common.NotFoundException;
 import com.budgetowl.household.domain.Household;
@@ -126,6 +127,7 @@ public class PlanLinkCandidateService {
             UUID actorId, UUID billId, LocalDate dueDate, UUID accountId) {
         Household household = memberships.requireMembership(actorId).household();
         UUID householdId = household.id();
+        CalendarRange.within(dueDate, "dueDate");
         bills.findByIdAndHouseholdId(billId, householdId)
                 .orElseThrow(() -> new NotFoundException("no such bill"));
         if (accountId != null

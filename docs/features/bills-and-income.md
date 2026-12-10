@@ -425,7 +425,9 @@ that, all linking and none writing a second transaction or moving a balance (ADR
   (never later than today), for the charge's amount less escrow, insurance and fees (ADR-0047). No
   transaction is written (the charge is already in the ledger), so no account balance moves. On a bill
   that pays no debt it is `400 validation-failed` naming `recordDebtPayment`, and nothing is attached.
-  `debtPaymentRecorded` in the answer says whether a payment was written. Auto-attach never records
+  `debtPaymentRecorded` in the answer says whether a payment was written. Detaching takes that payment
+  back (the debt locked first, re-settled as deleting a payment does), so the debt balance returns to
+  what it was and the attach can be redone. Auto-attach never records
   one, as the check-in's rule pre-answer does not.
 - **The bill's own picker.** `GET /api/bills/{billId}/occurrences/{dueDate}/transaction-candidates
   ?accountId=` lists money-out transactions in the household's currency that nothing owns (the
@@ -442,8 +444,10 @@ that, all linking and none writing a second transaction or moving a balance (ADR
   amendment: an outflow with a payee, in the household's currency, owned by nothing, not dated in the
   future; the rule's bill active; the bill's unpaid occurrence nearest its date **in its own month**
   `DUE` with no transaction; the amount within tolerance. That occurrence becomes `PAID` with
-  `statusSource AUTO_MATCHED`. Anything else is left for a person, quietly, and never fails the
-  transaction being written. Rows an import paired, adopted or turned into a card payment are not
+  `statusSource AUTO_MATCHED`. It runs after the save has committed, in a transaction of its own per
+  row, so it can never fail or roll back the create or the import (the create's own response does
+  not yet show the match; a read does). Anything else is left for a person, quietly. A row the same
+  request files in an envelope is that envelope's, and is never matched. Rows an import paired, adopted or turned into a card payment are not
   matched; they have owners. Income is never auto-attached.
 - **Detach.** `DELETE /api/transactions/{id}/plan-link` returns the occurrence to `DUE` (amount and
   date cleared, `statusSource MANUAL`) or the paycheck to expected, and leaves the transaction, which
@@ -990,6 +994,8 @@ as **Retire** with **Restore** beside the retired list; deleting is separate, de
 - The server can attach an existing transaction to an occurrence or a paycheck (see [Attaching an
   existing transaction](#attaching-an-existing-transaction-112)); **neither client offers it yet**.
   Until they do, a person can only do it through the weekly check-in or a charge rule.
+- Marking a bill unpaid with the occurrence `PUT` (`DUE`) does not remove a debt payment an attach or
+  a check-in logged for it; only detaching does.
 - Deleting a transaction, or undoing the import that wrote it, returns an occurrence a charge rule
   auto-matched to `DUE`. One a person attached keeps its `PAID` record, unlinked, as it always did.
 - An envelope entry, a goal contribution or a debt payment cannot link a transaction a bill or a

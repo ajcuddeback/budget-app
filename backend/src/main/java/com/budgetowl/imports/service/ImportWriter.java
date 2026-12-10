@@ -327,9 +327,6 @@ public class ImportWriter {
             }
             if (last != null) {
                 ledger.saveAndFlush(last);
-                // Only the plain rows: a charge rule may settle a bill with one (#112), in this
-                // same database transaction. Pairs, card payments and adopted rows have owners.
-                events.publishEvent(new TransactionsCreated(householdId, actorId, plainRows));
             }
             Map<Integer, Transaction> toPair = new HashMap<>();
             for (Pairing pairing : pairings) {
@@ -348,6 +345,12 @@ public class ImportWriter {
                         toPair.get(pairing.line().row().record()),
                         rows.get(pairing.partnerId()),
                         lockedCards.get(pairing.cardId()));
+            }
+            if (!plainRows.isEmpty()) {
+                // Handled after this commit, in transactions of their own, so a charge rule's bill
+                // lock never joins the debts this write holds. Only the plain rows: pairs, card
+                // payments and adopted rows have owners already (#112).
+                events.publishEvent(new TransactionsCreated(householdId, actorId, plainRows));
             }
             remembered.forEach(
                     (record, card) ->

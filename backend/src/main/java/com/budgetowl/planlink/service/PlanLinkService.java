@@ -8,6 +8,7 @@ import com.budgetowl.bill.persistence.BillOccurrenceRepository;
 import com.budgetowl.bill.persistence.BillRepository;
 import com.budgetowl.bill.service.BillService;
 import com.budgetowl.checkin.service.ChargeRuleService;
+import com.budgetowl.common.CalendarRange;
 import com.budgetowl.common.ConflictException;
 import com.budgetowl.common.ErrorCode;
 import com.budgetowl.common.HouseholdDay;
@@ -130,6 +131,7 @@ public class PlanLinkService {
             boolean rememberRule,
             boolean recordDebtPayment) {
         Household household = memberships.requireWriteAccess(actorId).household();
+        CalendarRange.within(dueDate, "dueDate");
         Transaction transaction = lockedAttachable(household, transactionId);
         if (transaction.amount().signum() >= 0) {
             throw notApplicable("WRONG_DIRECTION");
@@ -285,6 +287,12 @@ public class PlanLinkService {
                 transactions
                         .findByIdAndHouseholdIdForUpdate(transactionId, household.id())
                         .orElseThrow(() -> new NotFoundException("no such transaction"));
+        // The debt prompt's payment goes first: debts are locked before bills.
+        occurrences
+                .findByTransaction(household.id(), transaction.id())
+                .ifPresent(
+                        occurrence ->
+                                debtPayments.deleteLoggedForOccurrence(actorId, occurrence.id()));
         if (bills.releaseTransaction(actorId, transaction.id()).isPresent()
                 || income.releaseDeposit(actorId, transaction.id()).isPresent()) {
             log.info(

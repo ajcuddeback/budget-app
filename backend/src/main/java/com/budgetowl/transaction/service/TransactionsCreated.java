@@ -5,8 +5,9 @@ import java.util.UUID;
 
 /**
  * Ordinary ledger rows were just written for a household: one entered by hand, or a file import's
- * plain rows. Published <b>inside</b> the writer's database transaction and handled synchronously,
- * so whatever listens (auto-attach to a bill, #112) commits or rolls back with the rows.
+ * plain rows. Published inside the writer's database transaction and handled once it has committed,
+ * in a transaction of the listener's own, so what listens (auto-attach to a bill, #112) can never
+ * fail or roll back the rows' save.
  *
  * <p>Not published for rows a plan item recorded itself, for transfers, or for rows an import
  * adopted: each of those already has its owner.

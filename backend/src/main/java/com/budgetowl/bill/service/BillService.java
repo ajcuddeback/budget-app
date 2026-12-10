@@ -592,7 +592,10 @@ public class BillService {
             StatusSource source) {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
         Household household = membership.household();
-        Bill bill = require(billId, household.id());
+        CalendarRange.within(dueDate, "dueDate");
+        // Locked, as the occurrence PUT locks it: a hand attach, a card payment's match and a
+        // rule's auto-attach of the same bill queue instead of racing the identity index.
+        Bill bill = requireLocked(billId, household.id());
         Currency currency = household.baseCurrency();
         if (!bill.isActive()) {
             throw new ConflictException(
@@ -636,14 +639,15 @@ public class BillService {
 
     /**
      * A charge rule settles a bill with a transaction just written (#112): marks the occurrence
-     * paid with {@code AUTO_MATCHED}, in the writer's own database transaction.
+     * paid with {@code AUTO_MATCHED}, in a transaction of its own, after the transaction was
+     * written and committed (#112).
      *
      * <p><b>Never overwrites and never throws for "not applicable".</b> An occurrence that is paid,
      * skipped or already linked, a retired bill, a date the schedule does not project, a bill at
      * its occurrences cap, or a charge dated in the future is answered {@code false} and nothing is
-     * written — an exception crossing this proxy would mark the caller's transaction rollback-only
-     * and lose the transaction the person was creating. The bill is locked first, so two charges
-     * racing for one occurrence queue and the second sees it paid.
+     * written — the caller (PlanLinkAutoAttach) also isolates each row, so even an unexpected
+     * failure only loses that row's match. The bill is locked first, so two charges racing for one
+     * occurrence queue and the second sees it paid.
      *
      * @param actual what was charged, positive, in the household's currency
      * @return whether the occurrence was marked paid
