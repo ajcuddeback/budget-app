@@ -579,7 +579,7 @@ describe('TransactionsPage', () => {
       const fixture = await render({ transactions: [paid] });
       planLinks.candidates.mockReturnValue(of({ ...NONE, reason: 'ALREADY_PLANNED' }));
 
-      buttonNamed(root(fixture), /Paycheck link/).click();
+      buttonNamed(root(fixture), /See paycheck link/).click();
       await settle(fixture);
 
       expect(text(fixture)).toContain('Counted as the Acme pay paycheck');
@@ -654,7 +654,7 @@ describe('TransactionsPage', () => {
       planLinks.candidates.mockReturnValue(of({ ...NONE, reason: 'ALREADY_PLANNED' }));
       planLinks.detach.mockReturnValue(of(undefined));
 
-      buttonNamed(root(fixture), /Bill link/).click();
+      buttonNamed(root(fixture), /See bill link/).click();
       await settle(fixture);
       expect(text(fixture)).toContain('Counted as the Water bill');
 
@@ -676,12 +676,12 @@ describe('TransactionsPage', () => {
         throwError(() => apiError(409, 'transaction-recorded-by-bill')),
       );
 
-      buttonNamed(root(fixture), /Bill link/).click();
+      buttonNamed(root(fixture), /See bill link/).click();
       await settle(fixture);
       buttonNamed(root(fixture), /Unlink/).click();
       await settle(fixture);
 
-      expect(text(fixture)).toContain('Un-pay the bill on Bills & Income');
+      expect(text(fixture)).toContain('Un-pay the bill on Budget');
     });
 
     it('says why when the server refuses the link', async () => {

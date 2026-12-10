@@ -14374,13 +14374,13 @@ abstract class AppLocalizations {
   /// Web en.json "planLink.open.linked".
   ///
   /// In en, this message translates to:
-  /// **'Bill link'**
+  /// **'See bill link'**
   String get planLink_open_linked;
 
   /// Web en.json "planLink.open.linkedIncome".
   ///
   /// In en, this message translates to:
-  /// **'Paycheck link'**
+  /// **'See paycheck link'**
   String get planLink_open_linkedIncome;
 
   /// Web en.json "planLink.openFor".
@@ -14404,13 +14404,13 @@ abstract class AppLocalizations {
   /// Web en.json "planLink.recordedByBill".
   ///
   /// In en, this message translates to:
-  /// **'A bill payment recorded this. Un-pay the bill on Bills & Income instead.'**
+  /// **'A bill payment recorded this. Un-pay the bill on Budget instead.'**
   String get planLink_recordedByBill;
 
   /// Web en.json "planLink.recordedByIncome".
   ///
   /// In en, this message translates to:
-  /// **'A paycheck recorded this. Undo the paycheck on Bills & Income instead.'**
+  /// **'A paycheck recorded this. Undo the paycheck on Budget instead.'**
   String get planLink_recordedByIncome;
 
   /// Web en.json "planLink.remember".
@@ -14440,7 +14440,7 @@ abstract class AppLocalizations {
   /// Web en.json "planLink.truncated".
   ///
   /// In en, this message translates to:
-  /// **'Showing the 50 nearest. Find the rest on Bills & Income.'**
+  /// **'Showing the 50 nearest. Find the rest on Budget.'**
   String get planLink_truncated;
 
   /// Web en.json "planLink.unlink".

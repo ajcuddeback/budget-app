@@ -160,7 +160,7 @@ class _PlanLinkSectionState extends ConsumerState<PlanLinkSection> {
   }
 }
 
-/// The row's own "Link to a bill" / "Bill link": the same question in a sheet, so it is in front of
+/// The row's own "Link to a bill" / "See bill link": the same question in a sheet, so it is in front of
 /// the person wherever in a long ledger the row was. Pops with the notice to show.
 class PlanLinkSheet extends StatelessWidget {
   const PlanLinkSheet({required this.transaction, super.key});

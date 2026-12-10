@@ -133,7 +133,7 @@ final List<Scenario> scenarios = [
       linked: true,
     );
     await tapVisible(tester, find.text('Greenfield Market').first);
-    await tapVisible(tester, find.text('Bill link'));
+    await tapVisible(tester, find.text('See bill link'));
     await tester.pumpAndSettle();
     return phone;
   }),

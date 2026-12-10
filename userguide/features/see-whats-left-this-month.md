@@ -141,7 +141,10 @@ comes off **Spent outside your plan**:
   [Log spend in an envelope](log-spend-in-an-envelope.md).
 - **A bill:** if you haven't recorded the payment yet, mark the bill paid with **Paid from**. That
   records the payment for you, linked to the bill. If the payment is already in your transactions,
-  map it to the bill in your weekly check-in instead, so it isn't recorded twice. See
+  link it so it isn't recorded twice. Answer **Is this a bill?** right after you record it, select
+  **Link to a bill** on the transaction, or select **Use a transaction already recorded** on the
+  bill. The weekly check-in is another way, not the only one. See
+  [Link a transaction to a bill or paycheck](link-a-transaction-to-a-bill-or-paycheck.md),
   [Mark a bill paid](mark-a-bill-paid.md) and [Do your weekly check-in](do-your-weekly-check-in.md).
 - **A debt payment or a goal:** record it as a payment to the debt, or money set aside for the
   goal. See [Add a debt](add-a-debt.md) and [Save towards a goal](save-towards-a-goal.md).

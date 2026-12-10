@@ -8714,10 +8714,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planLink_open_income => 'Link to a paycheck';
 
   @override
-  String get planLink_open_linked => 'Bill link';
+  String get planLink_open_linked => 'See bill link';
 
   @override
-  String get planLink_open_linkedIncome => 'Paycheck link';
+  String get planLink_open_linkedIncome => 'See paycheck link';
 
   @override
   String planLink_openFor(String action, String payee) {
@@ -8734,11 +8734,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planLink_recordedByBill =>
-      'A bill payment recorded this. Un-pay the bill on Bills & Income instead.';
+      'A bill payment recorded this. Un-pay the bill on Budget instead.';
 
   @override
   String get planLink_recordedByIncome =>
-      'A paycheck recorded this. Undo the paycheck on Bills & Income instead.';
+      'A paycheck recorded this. Undo the paycheck on Budget instead.';
 
   @override
   String planLink_remember(String payee) {
@@ -8757,7 +8757,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planLink_suggestedRule => 'Suggested: you linked this payee before';
 
   @override
-  String get planLink_truncated => 'Showing the 50 nearest. Find the rest on Bills & Income.';
+  String get planLink_truncated => 'Showing the 50 nearest. Find the rest on Budget.';
 
   @override
   String get planLink_unlink => 'Unlink';

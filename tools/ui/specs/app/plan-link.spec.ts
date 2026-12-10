@@ -109,7 +109,7 @@ test.describe('is this a bill? after recording, as an owner', () => {
       .locator('.ledger')
       .getByRole('listitem')
       .filter({ hasText: 'Bill: Rent' })
-      .getByRole('button', { name: /Bill link/ })
+      .getByRole('button', { name: /See bill link/ })
       .click();
 
     const panel = page.getByRole('region', { name: 'Counted in your plan' });
@@ -145,11 +145,11 @@ test.describe('is this a bill? after recording, as an owner', () => {
       .locator('.ledger')
       .getByRole('listitem')
       .filter({ hasText: 'Bill: Rent' })
-      .getByRole('button', { name: /Bill link/ })
+      .getByRole('button', { name: /See bill link/ })
       .click();
     await page.getByRole('button', { name: 'Unlink' }).click();
 
-    await expect(page.getByRole('alert')).toContainText('Un-pay the bill on Bills & Income');
+    await expect(page.getByRole('alert')).toContainText('Un-pay the bill on Budget');
     await ui.shot('plan-link-recorded-by-bill');
     expect(await ui.a11y('plan link, refused')).toBe(0);
     ui.noErrors();

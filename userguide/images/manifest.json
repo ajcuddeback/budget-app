@@ -1890,6 +1890,105 @@
     "viewport": "1280x900"
   },
   {
+    "name": "link-a-transaction-to-a-bill-or-paycheck--bills-button",
+    "file": "userguide/images/link-a-transaction-to-a-bill-or-paycheck--bills-button.png",
+    "guide": "link-a-transaction-to-a-bill-or-paycheck",
+    "caption": "The Council tax row opened under Correct this, with Use a transaction already recorded circled.",
+    "capturedAt": "2026-12-10",
+    "commit": "d7191cfd",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "link-a-transaction-to-a-bill-or-paycheck--bills-picker",
+    "file": "userguide/images/link-a-transaction-to-a-bill-or-paycheck--bills-picker.png",
+    "guide": "link-a-transaction-to-a-bill-or-paycheck",
+    "caption": "The Use a transaction already recorded window listing nearby payments, such as Greenfield Market and Corner Kitchen.",
+    "capturedAt": "2026-12-10",
+    "commit": "d7191cfd",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "link-a-transaction-to-a-bill-or-paycheck--debt",
+    "file": "userguide/images/link-a-transaction-to-a-bill-or-paycheck--debt.png",
+    "guide": "link-a-transaction-to-a-bill-or-paycheck",
+    "caption": "The Is this a bill? card for the Car payment bill, with Also record this against Car loan ticked.",
+    "capturedAt": "2026-12-10",
+    "commit": "d7191cfd",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "link-a-transaction-to-a-bill-or-paycheck--linked",
+    "file": "userguide/images/link-a-transaction-to-a-bill-or-paycheck--linked.png",
+    "guide": "link-a-transaction-to-a-bill-or-paycheck",
+    "caption": "The message Linked. The bill is marked paid. at the top of Transactions, after the card closes.",
+    "capturedAt": "2026-12-10",
+    "commit": "d7191cfd",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "link-a-transaction-to-a-bill-or-paycheck--linked-row",
+    "file": "userguide/images/link-a-transaction-to-a-bill-or-paycheck--linked-row.png",
+    "guide": "link-a-transaction-to-a-bill-or-paycheck",
+    "caption": "The Rent transaction in the ledger, showing Bill: Rent.",
+    "capturedAt": "2026-12-10",
+    "commit": "d7191cfd",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "link-a-transaction-to-a-bill-or-paycheck--no-match",
+    "file": "userguide/images/link-a-transaction-to-a-bill-or-paycheck--no-match.png",
+    "guide": "link-a-transaction-to-a-bill-or-paycheck",
+    "caption": "The Is this a bill? card for a $12.00 payment to Corner Shop: no bill picked, Mark bill paid dimmed, and a Not now button.",
+    "capturedAt": "2026-12-10",
+    "commit": "d7191cfd",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "link-a-transaction-to-a-bill-or-paycheck--paycheck-button",
+    "file": "userguide/images/link-a-transaction-to-a-bill-or-paycheck--paycheck-button.png",
+    "guide": "link-a-transaction-to-a-bill-or-paycheck",
+    "caption": "A Northwind Systems deposit in the ledger with its Link to a paycheck button circled.",
+    "capturedAt": "2026-12-10",
+    "commit": "d7191cfd",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "link-a-transaction-to-a-bill-or-paycheck--paycheck-question",
+    "file": "userguide/images/link-a-transaction-to-a-bill-or-paycheck--paycheck-question.png",
+    "guide": "link-a-transaction-to-a-bill-or-paycheck",
+    "caption": "The Is this a paycheck you expected? card with the Salary paycheck picked and a Mark paycheck received button.",
+    "capturedAt": "2026-12-10",
+    "commit": "d7191cfd",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "link-a-transaction-to-a-bill-or-paycheck--question",
+    "file": "userguide/images/link-a-transaction-to-a-bill-or-paycheck--question.png",
+    "guide": "link-a-transaction-to-a-bill-or-paycheck",
+    "caption": "The Is this a bill? card after saving a $186.00 payment to Council, with the Council tax bill already picked.",
+    "capturedAt": "2026-12-10",
+    "commit": "d7191cfd",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "link-a-transaction-to-a-bill-or-paycheck--remember",
+    "file": "userguide/images/link-a-transaction-to-a-bill-or-paycheck--remember.png",
+    "guide": "link-a-transaction-to-a-bill-or-paycheck",
+    "caption": "The same card with Remember this for Council ticked.",
+    "capturedAt": "2026-12-10",
+    "commit": "d7191cfd",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "link-a-transaction-to-a-bill-or-paycheck--unlink",
+    "file": "userguide/images/link-a-transaction-to-a-bill-or-paycheck--unlink.png",
+    "guide": "link-a-transaction-to-a-bill-or-paycheck",
+    "caption": "The Counted in your plan card saying Counted as the Rent bill, with an Unlink button.",
+    "capturedAt": "2026-12-10",
+    "commit": "d7191cfd",
+    "viewport": "1280x720"
+  },
+  {
     "name": "log-a-debt-payment--balance",
     "file": "userguide/images/log-a-debt-payment--balance.png",
     "guide": "log-a-debt-payment",

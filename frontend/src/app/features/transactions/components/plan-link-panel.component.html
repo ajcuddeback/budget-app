@@ -1,17 +1,19 @@
 <section class="card plan-link" aria-labelledby="plan-link-title">
   <h3 class="card-title" id="plan-link-title" tabindex="-1" #heading>{{ titleKey() | t }}</h3>
 
-  <p class="card-note">
-    {{
-      (outgoing() ? 'planLink.billLede' : 'planLink.incomeLede')
-        | t
-          : {
-              amount: (transaction().amount | money: transaction().currency),
-              payee: payee(),
-              date: (transaction().date | dateOnly),
-            }
-    }}
-  </p>
+  @if (!linked()) {
+    <p class="card-note">
+      {{
+        (outgoing() ? 'planLink.billLede' : 'planLink.incomeLede')
+          | t
+            : {
+                amount: (transaction().amount | money: transaction().currency),
+                payee: payee(),
+                date: (transaction().date | dateOnly),
+              }
+      }}
+    </p>
+  }
 
   @if (specificError(); as said) {
     <div class="alert" role="alert">

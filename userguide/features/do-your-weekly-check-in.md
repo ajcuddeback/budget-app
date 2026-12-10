@@ -77,6 +77,11 @@ a goal, you still make that payment or move that money at your bank.
    one. The table under it shows this month's bills and what's still to leave. A bill that happens
    once, like car registration, carries a **One time** tag there.
 
+   **Remember this for** a payee on the **Is this a bill?** card (see
+   [Link a transaction to a bill or paycheck](link-a-transaction-to-a-bill-or-paycheck.md)) works
+   without a check-in. Those charges link themselves as you enter or import them, so they don't
+   wait for this step. Your check-in only asks about charges no rule has handled.
+
 6. In **Next week**, choose where this week's leftover money goes.
 
    ![Step 4, Next week: you came in $63.00 under; Pay down Visa •8823 says it would carry this month's interest of $128.70; the surplus put towards Emergency fund ($2,340.00 → $2,403.00 of $6,000.00), and next week you can spend $480.00, about $68.57 a day.](../images/do-your-weekly-check-in--next-week.png)

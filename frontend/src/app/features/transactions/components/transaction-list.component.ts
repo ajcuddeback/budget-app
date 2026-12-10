@@ -96,7 +96,7 @@ export class TransactionListComponent {
   /**
    * The plan-link question is offered on an ordinary row nothing else has taken: not a transfer,
    * not in an envelope, not a goal's or a card item's, and in the household's currency. A row a bill
-   * already counts is offered too, as "Bill link", so it can be unlinked. The server refuses the
+   * already counts is offered too, as "See bill link", so it can be unlinked. The server refuses the
    * rest; this only keeps the button off rows where it could not work.
    */
   protected canLinkToPlan(transaction: Transaction): boolean {

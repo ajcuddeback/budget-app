@@ -410,7 +410,9 @@ void main() {
       expect(find.text(l.planLink_unlinked), findsOneWidget);
     });
 
-    testWidgets('a paycheck link reads "Paycheck link" and says which paycheck', (tester) async {
+    testWidgets('a paycheck link reads "See paycheck link" and says which paycheck', (
+      tester,
+    ) async {
       final shape = PlanLinkShape(
         candidates: {northwind: noQuestion(northwind, 'ALREADY_PLANNED')},
       );

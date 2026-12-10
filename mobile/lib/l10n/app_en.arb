@@ -13358,11 +13358,11 @@
   "@planLink_open_income": {
     "description": "Web en.json \"planLink.open.income\"."
   },
-  "planLink_open_linked": "Bill link",
+  "planLink_open_linked": "See bill link",
   "@planLink_open_linked": {
     "description": "Web en.json \"planLink.open.linked\"."
   },
-  "planLink_open_linkedIncome": "Paycheck link",
+  "planLink_open_linkedIncome": "See paycheck link",
   "@planLink_open_linkedIncome": {
     "description": "Web en.json \"planLink.open.linkedIncome\"."
   },
@@ -13391,11 +13391,11 @@
       }
     }
   },
-  "planLink_recordedByBill": "A bill payment recorded this. Un-pay the bill on Bills & Income instead.",
+  "planLink_recordedByBill": "A bill payment recorded this. Un-pay the bill on Budget instead.",
   "@planLink_recordedByBill": {
     "description": "Web en.json \"planLink.recordedByBill\"."
   },
-  "planLink_recordedByIncome": "A paycheck recorded this. Undo the paycheck on Bills & Income instead.",
+  "planLink_recordedByIncome": "A paycheck recorded this. Undo the paycheck on Budget instead.",
   "@planLink_recordedByIncome": {
     "description": "Web en.json \"planLink.recordedByIncome\"."
   },
@@ -13425,7 +13425,7 @@
   "@planLink_suggestedRule": {
     "description": "Web en.json \"planLink.suggestedRule\"."
   },
-  "planLink_truncated": "Showing the 50 nearest. Find the rest on Bills & Income.",
+  "planLink_truncated": "Showing the 50 nearest. Find the rest on Budget.",
   "@planLink_truncated": {
     "description": "Web en.json \"planLink.truncated\"."
   },
