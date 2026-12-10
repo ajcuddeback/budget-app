@@ -1434,6 +1434,70 @@ class PlanLinkIT extends ImportApiTestBase {
                 .isEqualTo(next);
     }
 
+    @Test
+    void a_payment_one_charge_logged_is_not_taken_back_by_unlinking_another_charge() {
+        Household household = seedHousehold();
+        UUID checking = createAccount(household.owner(), "Checking", "1111");
+        UUID visaBill = bill(household.owner(), "Visa", "118.00");
+        UUID debt = createDebt(household.owner(), "Visa", "6180.00", "22.900", "118.00", visaBill);
+        UUID first = charge(household.owner(), checking, TODAY, "-118.00", "Visa");
+        UUID second = charge(household.owner(), checking, TODAY, "-118.00", "Visa");
+        String withPayment =
+                "{\"billId\":\"%s\",\"dueDate\":\"%s\",\"recordDebtPayment\":true}"
+                        .formatted(visaBill, DUE);
+        assertThat(
+                        household
+                                .owner()
+                                .post("/api/transactions/" + first + "/plan-link", withPayment)
+                                .status())
+                .isEqualTo(200);
+        String balance = household.owner().get("/api/debts/" + debt).stringField("balance");
+        // Un-paid by hand (the payment stays), then another charge attached without a payment.
+        assertThat(
+                        household
+                                .owner()
+                                .put(
+                                        "/api/bills/" + visaBill + "/occurrences/" + DUE,
+                                        "{\"status\":\"DUE\"}")
+                                .status())
+                .isEqualTo(200);
+        assertThat(attachBill(household.owner(), second, visaBill, DUE, false).status())
+                .isEqualTo(200);
+
+        assertThat(household.owner().delete("/api/transactions/" + second + "/plan-link").status())
+                .isEqualTo(204);
+
+        assertThat(paymentCount(debt)).isEqualTo(1);
+        assertThat(household.owner().get("/api/debts/" + debt).stringField("balance"))
+                .isEqualTo(balance);
+    }
+
+    @Test
+    void deleting_the_charge_a_payment_names_leaves_the_payment_and_unnames_it() {
+        Household household = seedHousehold();
+        UUID checking = createAccount(household.owner(), "Checking", "1111");
+        UUID visaBill = bill(household.owner(), "Visa", "118.00");
+        UUID debt = createDebt(household.owner(), "Visa", "6180.00", "22.900", "118.00", visaBill);
+        UUID spent = charge(household.owner(), checking, TODAY, "-118.00", "Visa");
+        household
+                .owner()
+                .post(
+                        "/api/transactions/" + spent + "/plan-link",
+                        "{\"billId\":\"%s\",\"dueDate\":\"%s\",\"recordDebtPayment\":true}"
+                                .formatted(visaBill, DUE));
+
+        assertThat(household.owner().delete("/api/transactions/" + spent).status()).isEqualTo(204);
+
+        assertThat(paymentCount(debt)).isEqualTo(1);
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT plan_link_transaction_id FROM debt_payments"
+                                        + " WHERE debt_id = ?",
+                                UUID.class,
+                                debt))
+                .isNull();
+    }
+
     // ------------------------------------------------------------------------------ helpers
 
     private ApiResponse attachBill(

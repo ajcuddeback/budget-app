@@ -17,12 +17,13 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.PostgreSQLContainer;
 
 /**
- * An instance upgrading across {@code V61} (#112): {@code debt_payments} gains {@code
- * logged_by_plan_link}, and every existing payment reads false, because none was ever written by an
- * attach.
+ * An instance upgrading across {@code V61} and {@code V62} (#112): {@code debt_payments} gains
+ * {@code plan_link_transaction_id}, every existing payment reads null because none was ever written
+ * by linking a charge, and the interim flag column V61 added is gone.
  *
  * <p>The database is migrated to {@code V60} and given the demo household as the release before
- * stored it: a card with two payments. The application then starts and Flyway applies {@code V61}.
+ * stored it: a card with two payments. The application then starts and Flyway applies {@code V61}
+ * and {@code V62}.
  */
 @SpringBootTest
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
@@ -71,14 +72,17 @@ class DebtPaymentPlanLinkUpgradeIT {
     }
 
     @Test
-    void every_payment_the_release_before_wrote_reads_as_not_an_attachs() {
+    void every_payment_the_release_before_wrote_names_no_charge() {
         JdbcTemplate jdbc = new JdbcTemplate(dataSource);
 
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM debt_payments", Long.class))
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT count(*) FROM debt_payments WHERE amount IN (100, 50)",
+                                Long.class))
                 .isEqualTo(2);
         assertThat(
                         jdbc.queryForObject(
-                                "SELECT count(*) FROM debt_payments WHERE logged_by_plan_link",
+                                "SELECT count(*) FROM debt_payments WHERE plan_link_transaction_id IS NOT NULL",
                                 Long.class))
                 .isZero();
     }
@@ -89,7 +93,7 @@ class DebtPaymentPlanLinkUpgradeIT {
 
         assertThat(
                         jdbc.queryForObject(
-                                "SELECT sum(amount) FROM debt_payments",
+                                "SELECT sum(amount) FROM debt_payments WHERE amount IN (100, 50)",
                                 java.math.BigDecimal.class))
                 .isEqualByComparingTo("150.00");
         assertThat(
@@ -102,8 +106,57 @@ class DebtPaymentPlanLinkUpgradeIT {
                 .isEqualTo(1);
         assertThat(
                         jdbc.queryForObject(
-                                "SELECT count(*) FROM debt_payments WHERE logged_by_plan_link",
+                                "SELECT count(*) FROM debt_payments WHERE plan_link_transaction_id IS NOT NULL",
                                 Long.class))
                 .isZero();
+    }
+
+    @Test
+    void the_interim_flag_column_is_gone() {
+        JdbcTemplate jdbc = new JdbcTemplate(dataSource);
+
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT count(*) FROM information_schema.columns WHERE"
+                                        + " table_name = 'debt_payments' AND column_name ="
+                                        + " 'logged_by_plan_link'",
+                                Long.class))
+                .isZero();
+    }
+
+    @Test
+    void deleting_the_named_charge_unnames_the_payment_and_keeps_it() {
+        JdbcTemplate jdbc = new JdbcTemplate(dataSource);
+        UUID account = UUID.randomUUID();
+        UUID charge = UUID.randomUUID();
+        jdbc.update(
+                "INSERT INTO accounts (id, household_id, name, type, currency, opening_balance)"
+                        + " VALUES (?, ?, 'Current', 'CHECKING', 'USD', 0)",
+                account,
+                DEMO);
+        jdbc.update(
+                "INSERT INTO transactions (id, household_id, account_id, date, amount)"
+                        + " VALUES (?, ?, ?, CURRENT_DATE, -118)",
+                charge,
+                DEMO,
+                account);
+        UUID payment =
+                jdbc.queryForObject(
+                        "SELECT id FROM debt_payments ORDER BY amount DESC LIMIT 1", UUID.class);
+        jdbc.update(
+                "UPDATE debt_payments SET plan_link_transaction_id = ? WHERE id = ?",
+                charge,
+                payment);
+
+        jdbc.update("DELETE FROM transactions WHERE id = ?", charge);
+
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT plan_link_transaction_id FROM debt_payments WHERE id = ?",
+                                UUID.class,
+                                payment))
+                .isNull();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM debt_payments", Long.class))
+                .isGreaterThanOrEqualTo(2);
     }
 }

@@ -188,7 +188,8 @@ public class PlanLinkService {
                                             occurrenceId,
                                             null,
                                             null),
-                                    household.baseCurrency())
+                                    household.baseCurrency(),
+                                    transaction.id())
                             != null;
         }
         if (rememberRule) {
@@ -294,7 +295,7 @@ public class PlanLinkService {
         // The debt prompt's payment goes first: debts are locked before bills.
         occurrences
                 .findIdByTransaction(household.id(), transaction.id())
-                .ifPresent(id -> debtPayments.deleteLoggedForOccurrence(actorId, id));
+                .ifPresent(id -> debtPayments.deleteLoggedByLinking(actorId, id, transaction.id()));
         if (bills.releaseTransaction(actorId, transaction.id()).isPresent()
                 || income.releaseDeposit(actorId, transaction.id()).isPresent()) {
             log.info(

@@ -439,7 +439,8 @@ public class CheckInCompletion {
                                         Money.of(
                                                 item.row().amount().negate(),
                                                 picture.weekSpending().currency()),
-                                        item.row().date()));
+                                        item.row().date(),
+                                        item.row().id()));
                     }
                 } else if (answer == null && item.reason() == ChargeReason.RULE_MATCH) {
                     attach(item, item.target(), StatusSource.AUTO_MATCHED);
@@ -476,20 +477,34 @@ public class CheckInCompletion {
                 // The charge's own date, which the household gave it, never moved earlier: a
                 // payment dated the 1st by a household east of UTC stays in the new month.
                 LocalDate paid = day.noLaterThanToday(prompt.date());
+                NewDebtPayment payment =
+                        new NewDebtPayment(
+                                paid,
+                                prompt.amount().amount().toPlainString(),
+                                null,
+                                prompt.occurrenceId(),
+                                null,
+                                null);
                 guarded(
                         prompt.itemKey(),
-                        () ->
+                        () -> {
+                            if (prompt.chargeId() == null) {
+                                writers.debtPayments.log(
+                                        actorId,
+                                        prompt.debtId(),
+                                        payment,
+                                        prompt.amount().currency());
+                            } else {
+                                // Names the charge it was logged for, so that unlinking exactly
+                                // that charge takes it back (#112).
                                 writers.debtPayments.logForPlanLink(
                                         actorId,
                                         prompt.debtId(),
-                                        new NewDebtPayment(
-                                                paid,
-                                                prompt.amount().amount().toPlainString(),
-                                                null,
-                                                prompt.occurrenceId(),
-                                                null,
-                                                null),
-                                        prompt.amount().currency()));
+                                        payment,
+                                        prompt.amount().currency(),
+                                        prompt.chargeId());
+                            }
+                        });
             }
             // Step 4: the payment or the contribution.
             CheckInAnswer allocation = byKey.get(ItemKeys.ALLOCATION);
@@ -558,7 +573,9 @@ public class CheckInCompletion {
                                         picture.debtByBill().get(item.billId()),
                                         occurrence,
                                         item.expected(),
-                                        day.markedPaidOn()));
+                                        day.markedPaidOn(),
+                                        // Marking paid has no charge: nothing to unlink.
+                                        null));
                     }
                 }
                 case SKIP ->
@@ -681,7 +698,12 @@ public class CheckInCompletion {
 
     /** A debt-plan prompt the person accepted, applied after every attach. */
     private record DebtPrompt(
-            String itemKey, UUID debtId, UUID occurrenceId, Money amount, LocalDate date) {
+            String itemKey,
+            UUID debtId,
+            UUID occurrenceId,
+            Money amount,
+            LocalDate date,
+            UUID chargeId) {
 
         @Override
         public String toString() {

@@ -417,18 +417,28 @@ that, all linking and none writing a second transaction or moving a balance (ADR
   filtered by the due date +/- 14 days (and an account), keeping money out that nothing owns. There
   is no server filter for "unowned", so that last cut is made on the page. The link does not record
   a debt payment as the check-in's debt prompt does; a debt bill says so. A `VIEWER` sees none of it.
-- **Lock order.** Every writer that takes more than one of these takes them in this order, so none
-  can wait on another that waits on it: **accounts** (in id order), then the **transaction's row**,
-  then **debts**, then **bills and income sources**. `debt-plan.md` states the accounts, debts,
-  bills part; the transaction row sits between accounts and debts.
-  - Attach and detach: the transaction, then the debt (for `recordDebtPayment`), then the bill.
-  - The occurrence `PUT` (every status) and its `DELETE`: the account it is paid from and the
-    account of the transaction it already recorded, then that transaction, then the bill.
-    Un-paying (`DUE` or `SKIPPED`) is the same path, so it matches detach.
-  - The paycheck `PUT` and its undo: the deposit it is given and the deposit it already has, then
-    the source.
-  - The weekly check-in: the surplus's account, then every prompt debt, before it settles its
-    first bill.
+- **Lock order.** Writers that take more than one of these take them in this order, so none waits
+  on another that waits on it: **accounts** (in id order), then the **transaction row**, then
+  **debts**, then **bills and income sources**. By path:
+  - *Attach to a bill:* the transaction, then the debt (`recordDebtPayment`), then the bill.
+    *Attach a deposit:* the transaction, then the source.
+  - *Detach:* the transaction, then the debt whose payment it takes back, then the bill (or the
+    transaction, then the source).
+  - *Occurrence `PUT` (every status, so un-pay too) and `DELETE`:* the account it is paid from and
+    the account of the transaction it already recorded, then that transaction, then the bill.
+  - *Paycheck `PUT` and undo:* the deposit it is given and the one it already has, in id order,
+    then the source.
+  - *Delete a transaction:* its account (a card is held), then the transaction, then the bill of
+    the occurrence it pays, then the occurrence. *Undo an import:* its cards, then each
+    auto-matched row's transaction, then each bill, in id order, then the occurrences.
+  - *Log or correct a debt payment that names a transaction:* any account it is paid from, then the
+    transaction, then the debt.
+  - *The weekly check-in:* its rows' transactions (`ledger.lock`, in id order) first, then the
+    surplus's account, then every prompt debt, then its bills. **This is the one path that takes a
+    transaction before an account**; the surplus's account is known only once the answers are
+    checked, and taking it first would change which answer a stale draft refuses.
+  - Not covered: deleting a debt payment that recorded a transaction takes the debt, then the
+    transaction.
 - **A debt's bill (`recordDebtPayment`).** A candidate whose bill pays a debt in the plan (not
   archived, not paid off, in the household's currency: the check-in's own test) carries `debtId`,
   `debtName` and `debtPrompt: true`, so the client knows to ask. Sending `recordDebtPayment: true`
@@ -463,15 +473,18 @@ that, all linking and none writing a second transaction or moving a balance (ADR
   matched; they have owners. Income is never auto-attached.
 - **Detach.** `DELETE /api/transactions/{id}/plan-link` returns the occurrence to `DUE` (amount and
   date cleared, `statusSource MANUAL`) or the paycheck to expected, and leaves the transaction, which
-  counts as unplanned again. Unlinking undoes the debt payment that linking recorded,
-  **whichever surface linked it**: an attach with `recordDebtPayment`, or the weekly check-in's
-  debt prompt (ATTACH with `recordDebtPayment`). The debt is locked first and re-settled as deleting
-  a payment does, so the balance returns and the attach can be redone. That payment is the one row
-  marked `debt_payments.logged_by_plan_link` that is linked to this occurrence and records no
-  transaction. A payment logged by hand against the occurrence, one that records a transaction, and
-  any other occurrence's are never touched (ADR-0045). V61 backfills nothing: a check-in prompt's
-  payment written before the upgrade cannot be told from a hand-logged one on the same occurrence,
-  so those stay when their charge is unlinked. `404` when no bill or paycheck is attached. A transaction a payment
+  counts as unplanned again. Unlinking undoes the debt payment that linking **this
+  charge** recorded, whichever surface linked it: an attach with `recordDebtPayment`, or the weekly
+  check-in's ATTACH answer with `recordDebtPayment`. The payment names the charge
+  (`debt_payments.plan_link_transaction_id`, V62), so detach removes exactly the row that names this
+  transaction, is linked to this occurrence and records no transaction of its own. The debt is
+  locked first and re-settled as deleting a payment does, so the balance returns and the attach can
+  be redone. Never touched (ADR-0045): a payment logged by hand, the payment a check-in's *Mark
+  paid* logged (there is no charge, so it names none), one that records a transaction, one another
+  charge's linking logged (so un-paying, then attaching a different charge, then detaching it
+  leaves the first charge's payment), and any other occurrence's. Deleting the named charge leaves
+  the payment and un-names it. Nothing before V62 recorded which charge a payment came from, so
+  nothing is backfilled: payments written before the upgrade stay when their charge is unlinked. `404` when no bill or paycheck is attached. A transaction a payment
   *recorded* ("Paid from", "Record the deposit") is that item's own, so detaching it is `409
   transaction-recorded-by-bill` / `transaction-recorded-by-income`: un-pay or undo the item instead.
 

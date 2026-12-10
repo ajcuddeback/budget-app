@@ -297,21 +297,23 @@ public interface DebtPaymentRepository extends Repository<DebtPayment, UUID> {
             @Param("householdId") UUID householdId, @Param("transactionId") UUID transactionId);
 
     /**
-     * The payment linking a charge logged for one bill occurrence (an attach with {@code
-     * recordDebtPayment}, or the check-in's debt prompt): marked as the link's own, and recording
-     * no transaction (#112).
+     * The payment that linking one exact charge logged for one bill occurrence (an attach with
+     * {@code recordDebtPayment}, or a check-in's ATTACH answer with one): it names the charge, is
+     * linked to the occurrence, and records no transaction of its own (#112).
      */
     @Query(
             """
             select p from DebtPayment p
             where p.householdId = :householdId
               and p.billOccurrenceId = :occurrenceId
+              and p.planLinkTransactionId = :transactionId
               and p.transactionId is null
-              and p.loggedByPlanLink = true
             order by p.id asc
             """)
-    List<DebtPayment> findLoggedForOccurrence(
-            @Param("householdId") UUID householdId, @Param("occurrenceId") UUID occurrenceId);
+    List<DebtPayment> findLoggedByLinking(
+            @Param("householdId") UUID householdId,
+            @Param("occurrenceId") UUID occurrenceId,
+            @Param("transactionId") UUID transactionId);
 
     /**
      * How much of each planned extra has been paid: the parts of the payments linked to it, for

@@ -378,13 +378,10 @@ public class IncomeService {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
         CalendarRange.within(payDate, "payDate");
         Household household = membership.household();
-        if (transactionId != null) {
-            // The deposit's row first, as attaching a deposit takes it, so the two cannot lock the
-            // transaction and the source in opposite orders. Absent is answered below.
-            deposits.findByIdAndHouseholdIdForUpdate(transactionId, household.id());
-        }
-        // And the deposit this paycheck already has, which re-stating may amend, move or remove.
-        lockDepositBeforeTheSource(household.id(), sourceId, payDate);
+        // The deposit it is given and the one it already has (re-stating may amend, move or remove
+        // it), in id order, and both before the source, as attaching a deposit takes it. An absent
+        // one is answered below.
+        lockDepositsBeforeTheSource(household.id(), sourceId, payDate, transactionId);
         // Locked: two receipts of one paycheck queue, so the second finds the first's row and
         // amends its deposit instead of writing another.
         IncomeSource source = requireLocked(sourceId, household.id());
@@ -455,9 +452,16 @@ public class IncomeService {
      * detaching take it, so none of them locks the two in opposite orders (the lock order in
      * docs/features/bills-and-income.md).
      */
-    private void lockDepositBeforeTheSource(UUID householdId, UUID sourceId, LocalDate payDate) {
-        receipts.findDepositId(householdId, sourceId, payDate)
-                .ifPresent(deposit -> transactions.lockRow(householdId, deposit));
+    private void lockDepositsBeforeTheSource(
+            UUID householdId, UUID sourceId, LocalDate payDate, UUID given) {
+        java.util.SortedSet<UUID> rows = new java.util.TreeSet<>();
+        if (given != null) {
+            rows.add(given);
+        }
+        receipts.findDepositId(householdId, sourceId, payDate).ifPresent(rows::add);
+        for (UUID row : rows) {
+            transactions.lockRow(householdId, row);
+        }
     }
 
     /** The deposit a receipt ends up pointing at, and whether it recorded it. */
@@ -589,7 +593,7 @@ public class IncomeService {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
         CalendarRange.within(payDate, "payDate");
         UUID householdId = membership.household().id();
-        lockDepositBeforeTheSource(householdId, sourceId, payDate);
+        lockDepositsBeforeTheSource(householdId, sourceId, payDate, null);
         requireLocked(sourceId, householdId);
 
         IncomeReceipt receipt =

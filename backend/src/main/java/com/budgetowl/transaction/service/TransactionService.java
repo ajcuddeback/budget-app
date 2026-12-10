@@ -3,6 +3,7 @@ package com.budgetowl.transaction.service;
 import com.budgetowl.account.domain.Account;
 import com.budgetowl.account.persistence.AccountRepository;
 import com.budgetowl.bill.persistence.BillOccurrenceRepository;
+import com.budgetowl.bill.persistence.BillRepository;
 import com.budgetowl.bill.persistence.PayingOccurrence;
 import com.budgetowl.card.domain.CardItems;
 import com.budgetowl.card.persistence.CardItemPaymentRepository;
@@ -112,6 +113,7 @@ public class TransactionService {
     private final EnvelopeEntryRepository envelopeEntries;
     private final EntryPlacement placement;
     private final BillOccurrenceRepository billOccurrences;
+    private final BillRepository bills;
     private final CardItemPaymentRepository cardItems;
     private final GoalContributionRepository goalContributions;
     private final SettledTransactionGuard settledGuard;
@@ -128,6 +130,7 @@ public class TransactionService {
             EnvelopeEntryRepository envelopeEntries,
             EntryPlacement placement,
             BillOccurrenceRepository billOccurrences,
+            BillRepository bills,
             CardItemPaymentRepository cardItems,
             GoalContributionRepository goalContributions,
             SettledTransactionGuard settledGuard,
@@ -142,6 +145,7 @@ public class TransactionService {
         this.envelopeEntries = envelopeEntries;
         this.placement = placement;
         this.billOccurrences = billOccurrences;
+        this.bills = bills;
         this.cardItems = cardItems;
         this.goalContributions = goalContributions;
         this.settledGuard = settledGuard;
@@ -393,6 +397,12 @@ public class TransactionService {
         requireNotHalfOfATransfer(transaction);
         holdIfCard(householdId, requireAccount(transaction.accountId(), householdId));
         requireNotPaidCardItem(householdId, transaction);
+        // The app's lock order (accounts above): this row, then the bill of the occurrence it
+        // pays, before that occurrence is read or touched.
+        transactions.findByIdAndHouseholdIdForUpdate(transactionId, householdId);
+        billOccurrences
+                .findBillIdByTransaction(householdId, transactionId)
+                .ifPresent(billId -> bills.findByIdAndHouseholdIdForUpdate(billId, householdId));
 
         // A purchase logged with "Paid with" is one record in two places, so it goes from both. An
         // entry merely put in an envelope is detached by fk_envelope_entries_transaction and keeps
@@ -661,10 +671,6 @@ public class TransactionService {
     }
 
     /**
-     * Whether this transaction is half of a transfer. A plan item that recorded it no longer owns
-     * it alone, so it treats it as merely linked: never amended, moved or deleted from the plan.
-     */
-    /**
      * Takes the transaction's row lock for the rest of the caller's database transaction, when the
      * row is this household's; an absent one is left for the caller's own answer. For a writer that
      * is about to lock a bill or an income source and must hold the transaction first, so it agrees
@@ -675,6 +681,10 @@ public class TransactionService {
         transactions.findByIdAndHouseholdIdForUpdate(transactionId, householdId);
     }
 
+    /**
+     * Whether this transaction is half of a transfer. A plan item that recorded it no longer owns
+     * it alone, so it treats it as merely linked: never amended, moved or deleted from the plan.
+     */
     @Transactional(readOnly = true)
     public boolean isTransferHalf(UUID householdId, UUID transactionId) {
         return require(transactionId, householdId).isTransfer();

@@ -95,6 +95,16 @@ public class DebtLinks {
                 .orElseThrow(() -> new NotFoundException("no such account"));
     }
 
+    /**
+     * Takes a transaction's row lock for the rest of the database transaction, when it is this
+     * household's; one that is not is answered where it is used. Called before the debt's lock, as
+     * attaching a charge to a bill takes the transaction first (the lock order in
+     * docs/features/bills-and-income.md).
+     */
+    public void lockTransaction(UUID transactionId, UUID householdId) {
+        transactions.findByIdAndHouseholdIdForUpdate(transactionId, householdId);
+    }
+
     /** The names of these accounts, for the ones that are this household's. */
     public java.util.Map<UUID, String> accountNames(
             UUID householdId, java.util.Collection<UUID> accountIds) {

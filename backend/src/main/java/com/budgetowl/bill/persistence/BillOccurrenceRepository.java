@@ -85,6 +85,16 @@ public interface BillOccurrenceRepository extends Repository<BillOccurrence, UUI
             @Param("billId") UUID billId,
             @Param("dueDate") LocalDate dueDate);
 
+    /** The bill of the occurrence this transaction pays, bare, to lock it before touching it. */
+    @Query(
+            """
+            select o.billId from BillOccurrence o
+            where o.householdId = :householdId
+              and o.transactionId = :transactionId
+            """)
+    Optional<UUID> findBillIdByTransaction(
+            @Param("householdId") UUID householdId, @Param("transactionId") UUID transactionId);
+
     /** The id of the occurrence this transaction pays, bare, for the same reason. */
     @Query(
             """
@@ -140,13 +150,14 @@ public interface BillOccurrenceRepository extends Repository<BillOccurrence, UUI
             @Param("householdId") UUID householdId, @Param("transactionId") UUID transactionId);
 
     /**
-     * The occurrences a charge rule settled with a row this import batch wrote, so that undoing the
-     * batch can return them to unpaid. Transfer legs stay when an import is undone, so they are
-     * left out here too.
+     * What a charge rule settled with a row this import batch wrote, as bare ids, so that undoing
+     * the batch can lock each transaction and bill before it touches the occurrence. Transfer legs
+     * stay when an import is undone, so they are left out here too.
      */
     @Query(
             """
-            select o from BillOccurrence o, Transaction t
+            select new com.budgetowl.bill.persistence.AutoMatchedLink(o.id, o.billId, o.transactionId)
+            from BillOccurrence o, Transaction t
             where o.householdId = :householdId
               and t.householdId = :householdId
               and t.id = o.transactionId
@@ -154,7 +165,7 @@ public interface BillOccurrenceRepository extends Repository<BillOccurrence, UUI
               and t.transferGroupId is null
               and o.statusSource = com.budgetowl.bill.domain.StatusSource.AUTO_MATCHED
             """)
-    List<BillOccurrence> findAutoMatchedByImportBatch(
+    List<AutoMatchedLink> findAutoMatchedByImportBatch(
             @Param("householdId") UUID householdId, @Param("batchId") UUID batchId);
 
     /** The occurrence a card payment marked paid automatically, if it still stands. */

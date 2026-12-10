@@ -948,8 +948,8 @@ public class BillService {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
         CalendarRange.within(dueDate, "dueDate");
         UUID householdId = membership.household().id();
-        require(billId, householdId);
         lockBeforeTheBill(householdId, billId, dueDate, null);
+        requireLocked(billId, householdId);
 
         BillOccurrence occurrence =
                 occurrences
