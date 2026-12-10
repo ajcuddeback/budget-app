@@ -338,7 +338,8 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null
       } ],
       "pageTotal" : "-54.2000",
       "pageTotalCurrency" : "USD",
@@ -1624,7 +1625,8 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null
       } ],
       "pageTotal" : "-54.2000",
       "pageTotalCurrency" : "USD",
@@ -2673,7 +2675,8 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null
       } ],
       "pageTotal" : "-54.2000",
       "pageTotalCurrency" : "USD",
@@ -3720,7 +3723,8 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null
       } ],
       "pageTotal" : "-54.2000",
       "pageTotalCurrency" : "USD",
@@ -4747,7 +4751,8 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null
       } ],
       "pageTotal" : "-54.2000",
       "pageTotalCurrency" : "USD",
@@ -5780,7 +5785,8 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null
       } ],
       "pageTotal" : "-54.2000",
       "pageTotalCurrency" : "USD",
@@ -6854,7 +6860,8 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null
       } ],
       "pageTotal" : "-54.2000",
       "pageTotalCurrency" : "USD",
@@ -7925,7 +7932,8 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null
       } ],
       "pageTotal" : "-54.2000",
       "pageTotalCurrency" : "USD",
@@ -8997,7 +9005,8 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null
       } ],
       "pageTotal" : "-54.2000",
       "pageTotalCurrency" : "USD",
@@ -10042,7 +10051,8 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null
       } ],
       "pageTotal" : "-54.2000",
       "pageTotalCurrency" : "USD",
@@ -11000,7 +11010,8 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null
       }, {
         "id" : "txn-2026-08-15-everyday-checking-54-2000",
         "accountId" : "acc-everyday-checking",
@@ -11029,7 +11040,8 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null
       } ],
       "pageTotal" : "-78.0000",
       "pageTotalCurrency" : "USD",
@@ -12047,7 +12059,8 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null
       }, {
         "id" : "txn-2026-08-18-everyday-checking-23-8000",
         "accountId" : "acc-everyday-checking",
@@ -12071,7 +12084,8 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null
       }, {
         "id" : "txn-2026-08-15-everyday-checking-54-2000",
         "accountId" : "acc-everyday-checking",
@@ -12100,7 +12114,8 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null
       } ],
       "pageTotal" : "-90.5000",
       "pageTotalCurrency" : "USD",
@@ -12817,7 +12832,8 @@
       "createdAt" : "2026-08-20T12:00:00Z",
       "updatedAt" : "2026-08-20T12:00:00Z",
       "version" : 0,
-      "goal" : null
+      "goal" : null,
+      "income" : null
     }
   }, {
     "state" : "paid-with",
@@ -12855,7 +12871,8 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null
       } ],
       "pageTotal" : "-12.5000",
       "pageTotalCurrency" : "USD",
@@ -13215,7 +13232,8 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null
       }, {
         "id" : "txn-2026-08-18-everyday-checking-23-8000",
         "accountId" : "acc-everyday-checking",
@@ -13244,7 +13262,8 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null
       }, {
         "id" : "txn-2026-08-15-everyday-checking-54-2000",
         "accountId" : "acc-everyday-checking",
@@ -13273,7 +13292,8 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null
       } ],
       "pageTotal" : "-90.5000",
       "pageTotalCurrency" : "USD",
@@ -14030,7 +14050,8 @@
       "createdAt" : "2026-08-20T12:00:00Z",
       "updatedAt" : "2026-08-20T12:00:00Z",
       "version" : 0,
-      "goal" : null
+      "goal" : null,
+      "income" : null
     },
     "then" : "recorded-in-envelope"
   }, {
@@ -14356,7 +14377,8 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null
       }, {
         "id" : "txn-2026-08-20-everyday-checking-12-5000",
         "accountId" : "acc-everyday-checking",
@@ -14385,7 +14407,8 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null
       }, {
         "id" : "txn-2026-08-18-everyday-checking-23-8000",
         "accountId" : "acc-everyday-checking",
@@ -14414,7 +14437,8 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null
       }, {
         "id" : "txn-2026-08-15-everyday-checking-54-2000",
         "accountId" : "acc-everyday-checking",
@@ -14443,7 +14467,8 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null
       } ],
       "pageTotal" : "-100.2500",
       "pageTotalCurrency" : "USD",
@@ -15506,7 +15531,8 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null
       }, {
         "id" : "txn-2026-08-20-everyday-checking-12-5000",
         "accountId" : "acc-everyday-checking",
@@ -15535,7 +15561,8 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null
       }, {
         "id" : "txn-2026-08-18-everyday-checking-23-8000",
         "accountId" : "acc-everyday-checking",
@@ -15564,7 +15591,8 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null
       }, {
         "id" : "txn-2026-08-15-everyday-checking-54-2000",
         "accountId" : "acc-everyday-checking",
@@ -15593,7 +15621,8 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null
       } ],
       "pageTotal" : "-100.2500",
       "pageTotalCurrency" : "USD",
@@ -16689,7 +16718,8 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null
       }, {
         "id" : "txn-2026-08-20-everyday-checking-12-5000",
         "accountId" : "acc-everyday-checking",
@@ -16718,7 +16748,8 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null
       }, {
         "id" : "txn-2026-08-18-everyday-checking-23-8000",
         "accountId" : "acc-everyday-checking",
@@ -16747,7 +16778,8 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null
       }, {
         "id" : "txn-2026-08-15-everyday-checking-54-2000",
         "accountId" : "acc-everyday-checking",
@@ -16776,7 +16808,8 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null
       } ],
       "pageTotal" : "-100.2500",
       "pageTotalCurrency" : "USD",
@@ -18006,7 +18039,8 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null
       }, {
         "id" : "txn-2026-08-20-everyday-checking-12-5000",
         "accountId" : "acc-everyday-checking",
@@ -18035,7 +18069,8 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null
       }, {
         "id" : "txn-2026-08-18-everyday-checking-23-8000",
         "accountId" : "acc-everyday-checking",
@@ -18064,7 +18099,8 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null
       }, {
         "id" : "txn-2026-08-15-everyday-checking-54-2000",
         "accountId" : "acc-everyday-checking",
@@ -18093,7 +18129,8 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null
       } ],
       "pageTotal" : "-100.2500",
       "pageTotalCurrency" : "USD",

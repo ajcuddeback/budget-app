@@ -69,6 +69,7 @@ class LedgerRow extends StatelessWidget {
       if (t.envelope case final EnvelopeChip envelope)
         l.transactions_fulfilsEnvelope(envelope.name),
       if (t.bill case final BillChip bill) l.transactions_fulfilsBill(bill.name),
+      if (t.income case final IncomeChip paycheck) l.transactions_fulfilsIncome(paycheck.name),
       if (t.goalName case final String goal) l.moneyFlow_goalChip(goal),
     ];
 

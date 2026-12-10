@@ -20,6 +20,7 @@ import { pickableCategories } from '../../categories/data/category-tree';
 import { Envelope } from '../../envelopes/data/envelope.models';
 import { EnvelopesService } from '../../envelopes/data/envelopes.service';
 import { GoalsService } from '../../goals/data/goals.service';
+import { PlanLinkPanelComponent } from '../components/plan-link-panel.component';
 import { PutInEnvelopeComponent } from '../components/put-in-envelope.component';
 import { TransactionDialogComponent } from '../components/transaction-dialog.component';
 import { TransactionListComponent } from '../components/transaction-list.component';
@@ -34,6 +35,8 @@ import {
   patchIsEmpty,
 } from '../data/transaction-patch';
 import { Ledger, LedgerQuery, Transaction, transferGroupIdOf } from '../data/transaction.models';
+import { AttachRequest, PlanCandidates, hasCandidates } from '../data/plan-link.models';
+import { PlanLinkService } from '../data/plan-link.service';
 import { LEDGER_PAGE_SIZE, TransactionsService } from '../data/transactions.service';
 import {
   TransferFormValue,
@@ -105,6 +108,7 @@ interface PendingTransferDelete {
     PairDialogComponent,
     ConfirmDialogComponent,
     PutInEnvelopeComponent,
+    PlanLinkPanelComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './transactions.page.html',
@@ -112,6 +116,7 @@ interface PendingTransferDelete {
 })
 export class TransactionsPage {
   private readonly service = inject(TransactionsService);
+  private readonly planLinks = inject(PlanLinkService);
   private readonly transfersService = inject(TransfersService);
   private readonly accountsService = inject(AccountsService);
   private readonly categoriesService = inject(CategoriesService);
@@ -472,9 +477,10 @@ export class TransactionsPage {
     }
     this.dialogBusy.set(true);
     this.dialogError.set(null);
+    let created: Transaction | null = null;
     try {
       if (target.transaction === null) {
-        await firstValueFrom(this.service.create(buildTransactionCreate(form)));
+        created = await firstValueFrom(this.service.create(buildTransactionCreate(form)));
         this.lastAccount.remember('transaction', form.accountId);
         this.notice.set('transactions.created');
       } else {
@@ -491,10 +497,107 @@ export class TransactionsPage {
       // The balances on the accounts screen have moved; this page shows account names from the
       // same list, so it is refreshed rather than left holding a stale copy.
       await this.refreshAccounts();
+      if (created !== null && this.canWrite()) {
+        // Asked at record time, once the transaction exists: "is this a bill?". Quiet when there
+        // is nothing to choose from, so most entries see no extra step at all.
+        await this.openPlanLink(created, true);
+      }
     } catch (thrown) {
       this.dialogError.set(asApiError(thrown));
     } finally {
       this.dialogBusy.set(false);
+    }
+  }
+
+  // ------------------------------------------------------------ bill or paycheck link (#112)
+
+  protected readonly planTarget = signal<Transaction | null>(null);
+  protected readonly planCandidates = signal<PlanCandidates | null>(null);
+  protected readonly planLoading = signal(false);
+  protected readonly planBusy = signal(false);
+  protected readonly planError = signal<ApiError | null>(null);
+
+  /**
+   * Asks which bill or paycheck a transaction was.
+   *
+   * @param quiet after a save: shows nothing at all unless there is something to choose, so the
+   *     question never becomes a step on every entry. From a row's own button it always answers.
+   */
+  protected async openPlanLink(transaction: Transaction, quiet = false): Promise<void> {
+    if (!this.canWrite()) {
+      return;
+    }
+    this.planError.set(null);
+    this.planCandidates.set(null);
+    if (!quiet) {
+      this.planTarget.set(transaction);
+      this.planLoading.set(true);
+    }
+    try {
+      const candidates = await firstValueFrom(this.planLinks.candidates(transaction.id));
+      if (quiet && !hasCandidates(candidates)) {
+        return;
+      }
+      this.planCandidates.set(candidates);
+      this.planTarget.set(transaction);
+    } catch (thrown) {
+      // A follow-up question that cannot be read is not worth an error over a transaction that
+      // saved. From the row's button, where the person asked, it is said.
+      if (!quiet) {
+        this.planError.set(asApiError(thrown));
+      }
+    } finally {
+      this.planLoading.set(false);
+    }
+  }
+
+  protected closePlanLink(): void {
+    this.planTarget.set(null);
+    this.planCandidates.set(null);
+    this.planError.set(null);
+  }
+
+  protected async attachPlan(request: AttachRequest): Promise<void> {
+    const target = this.planTarget();
+    if (!target) {
+      return;
+    }
+    this.planBusy.set(true);
+    this.planError.set(null);
+    try {
+      const linked = await firstValueFrom(this.planLinks.attach(target.id, request));
+      this.closePlanLink();
+      this.notice.set(
+        'incomeSourceId' in request
+          ? 'planLink.doneIncome'
+          : linked.debtPaymentRecorded
+            ? 'planLink.doneBillDebt'
+            : 'planLink.doneBill',
+      );
+      await this.reloadLedger();
+    } catch (thrown) {
+      this.planError.set(asApiError(thrown));
+    } finally {
+      this.planBusy.set(false);
+    }
+  }
+
+  protected async detachPlan(): Promise<void> {
+    const target = this.planTarget();
+    if (!target) {
+      return;
+    }
+    this.planBusy.set(true);
+    this.planError.set(null);
+    try {
+      await firstValueFrom(this.planLinks.detach(target.id));
+      this.closePlanLink();
+      this.notice.set('planLink.unlinked');
+      await this.reloadLedger();
+    } catch (thrown) {
+      this.planError.set(asApiError(thrown));
+    } finally {
+      this.planBusy.set(false);
     }
   }
 
@@ -929,6 +1032,7 @@ export class TransactionsPage {
   protected readonly pageSize = LEDGER_PAGE_SIZE;
 
   private resetDialogState(): void {
+    this.closePlanLink();
     this.cardNotice.set([]);
     this.dialogBusy.set(false);
     this.dialogError.set(null);

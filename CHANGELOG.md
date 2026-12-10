@@ -11,6 +11,25 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+## [0.6.3] - 2026-12-10
+
+### What's new
+
+- **Is this a bill?** Recording a transaction asks which bill or paycheck it was, and marks it paid or received. (#112)
+- **Bills tick themselves off.** Once you remember a payee, its charges mark the bill paid when entered or imported. (#112)
+- **Use a transaction already recorded.** Mark a bill paid with a payment that is already in your transactions. (#112)
+
+### Fixed
+
+- **What's left counts what isn't linked.** A category no longer hides spending, and a refund no longer lowers it. (#111)
+
+### Upgrading
+
+- Upgrade the server before the phone app.
+- Two additive changes to your data. Nothing you already have changes meaning.
+- What's left may be lower after the upgrade. Link purchases to their envelope or bill to bring it back.
+- Charges that match a payee you already remembered will start marking bills paid as they arrive.
+
 ## [0.6.2] - 2026-12-07
 
 ### What's new

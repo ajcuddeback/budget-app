@@ -65,6 +65,8 @@ export class RecordPaymentComponent {
   readonly error = input<ApiError | null>(null);
 
   readonly submitted = output<OccurrenceFormValue>();
+  /** "Use a transaction already recorded" (#112), instead of recording a payment here. */
+  readonly useTransactionRequested = output<void>();
   readonly closed = output<void>();
 
   /** An irregular bill has no projected date, so the person chooses one. */
@@ -74,6 +76,8 @@ export class RecordPaymentComponent {
     const occurrence = this.occurrence();
     return !!occurrence?.transactionId && !occurrence.recordedTransaction;
   });
+  /** An unpaid occurrence can be settled by a transaction that already exists. */
+  protected readonly canUseTransaction = computed(() => this.occurrence()?.status === 'DUE');
   protected readonly titleKey = computed<MessageKey>(() =>
     this.choosesDate() ? 'bills.recordTitle' : 'bills.paidTitle',
   );

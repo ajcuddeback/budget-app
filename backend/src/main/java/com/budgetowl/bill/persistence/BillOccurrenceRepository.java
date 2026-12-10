@@ -85,6 +85,43 @@ public interface BillOccurrenceRepository extends Repository<BillOccurrence, UUI
             @Param("billId") UUID billId,
             @Param("dueDate") LocalDate dueDate);
 
+    /** The bill of the occurrence this transaction pays, bare, to lock it before touching it. */
+    @Query(
+            """
+            select o.billId from BillOccurrence o
+            where o.householdId = :householdId
+              and o.transactionId = :transactionId
+            """)
+    Optional<UUID> findBillIdByTransaction(
+            @Param("householdId") UUID householdId, @Param("transactionId") UUID transactionId);
+
+    /** The id of the occurrence this transaction pays, bare, for the same reason. */
+    @Query(
+            """
+            select o.id from BillOccurrence o
+            where o.householdId = :householdId
+              and o.transactionId = :transactionId
+            """)
+    Optional<UUID> findIdByTransaction(
+            @Param("householdId") UUID householdId, @Param("transactionId") UUID transactionId);
+
+    /**
+     * The transaction an occurrence is linked to, as a bare id: read before the bill is locked, so
+     * no occurrence entity is cached from before the lock and read stale after it.
+     */
+    @Query(
+            """
+            select o.transactionId from BillOccurrence o
+            where o.householdId = :householdId
+              and o.billId = :billId
+              and o.dueDate = :dueDate
+              and o.transactionId is not null
+            """)
+    Optional<UUID> findLinkedTransactionId(
+            @Param("householdId") UUID householdId,
+            @Param("billId") UUID billId,
+            @Param("dueDate") LocalDate dueDate);
+
     /**
      * The occurrence each of these transactions pays, for the ledger's chips. One query per page.
      */
@@ -111,6 +148,25 @@ public interface BillOccurrenceRepository extends Repository<BillOccurrence, UUI
             """)
     Optional<BillOccurrence> findByTransaction(
             @Param("householdId") UUID householdId, @Param("transactionId") UUID transactionId);
+
+    /**
+     * What a charge rule settled with a row this import batch wrote, as bare ids, so that undoing
+     * the batch can lock each transaction and bill before it touches the occurrence. Transfer legs
+     * stay when an import is undone, so they are left out here too.
+     */
+    @Query(
+            """
+            select new com.budgetowl.bill.persistence.AutoMatchedLink(o.id, o.billId, o.transactionId)
+            from BillOccurrence o, Transaction t
+            where o.householdId = :householdId
+              and t.householdId = :householdId
+              and t.id = o.transactionId
+              and t.importBatchId = :batchId
+              and t.transferGroupId is null
+              and o.statusSource = com.budgetowl.bill.domain.StatusSource.AUTO_MATCHED
+            """)
+    List<AutoMatchedLink> findAutoMatchedByImportBatch(
+            @Param("householdId") UUID householdId, @Param("batchId") UUID batchId);
 
     /** The occurrence a card payment marked paid automatically, if it still stands. */
     @Query(

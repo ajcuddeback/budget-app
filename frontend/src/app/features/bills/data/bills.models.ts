@@ -563,10 +563,11 @@ export interface NotInPlanLine {
   items: NotInPlanItem[];
   itemCount: number;
   truncated: boolean;
-  /** Refunds netted against the spending. */
+  /** Always "0.0000" since ADR-0064's amendment; still sent, never shown. */
   refunds: string;
   /** Money taken out of a goal, netted against the spending. */
   goalWithdrawals: string;
+  /** Always empty since ADR-0064's amendment; still sent, never shown. */
   notCounted: NotCountedItem[];
 }
 

@@ -62,7 +62,7 @@ a goal, you still make that payment or move that money at your bank.
 
 4. In **Categorize**, choose a category for each charge.
 
-   ![Step 2, Categorize: three charges given a category, Always file this payee here ticked for SQ *BLUE BOTTLE, and the week in one line: spent $487.00 so far.](../images/do-your-weekly-check-in--categorize.png)
+   ![Step 2, Categorize: three charges given a category, Always file this payee here ticked for SQ *BLUE BOTTLE, and a Week in one line box: spent $558.99 so far this week. The step is marked All handled.](../images/do-your-weekly-check-in--categorize.png)
 
    Tick **Always file this payee here** if that payee always belongs in that category. Next week,
    a charge from them arrives already answered and marked **Your rule**, and you can still change
@@ -76,6 +76,11 @@ a goal, you still make that payment or move that money at your bank.
    payee pays it. Select **Different bill** to choose another bill, or **Not a bill** if it isn't
    one. The table under it shows this month's bills and what's still to leave. A bill that happens
    once, like car registration, carries a **One time** tag there.
+
+   **Remember this for** a payee on the **Is this a bill?** card (see
+   [Link a transaction to a bill or paycheck](link-a-transaction-to-a-bill-or-paycheck.md)) works
+   without a check-in. Those charges link themselves as you enter or import them, so they don't
+   wait for this step. Your check-in only asks about charges no rule has handled.
 
 6. In **Next week**, choose where this week's leftover money goes.
 

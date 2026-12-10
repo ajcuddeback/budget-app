@@ -95,6 +95,16 @@ public class DebtLinks {
                 .orElseThrow(() -> new NotFoundException("no such account"));
     }
 
+    /**
+     * Takes a transaction's row lock for the rest of the database transaction, when it is this
+     * household's; one that is not is answered where it is used. Called before the debt's lock, as
+     * attaching a charge to a bill takes the transaction first (the lock order in
+     * docs/features/bills-and-income.md).
+     */
+    public void lockTransaction(UUID transactionId, UUID householdId) {
+        transactions.findByIdAndHouseholdIdForUpdate(transactionId, householdId);
+    }
+
     /** The names of these accounts, for the ones that are this household's. */
     public java.util.Map<UUID, String> accountNames(
             UUID householdId, java.util.Collection<UUID> accountIds) {
@@ -135,7 +145,8 @@ public class DebtLinks {
     public UUID requireTransaction(UUID transactionId, UUID householdId) {
         UUID resolved =
                 transactions
-                        .findByIdAndHouseholdId(transactionId, householdId)
+                        // Locked, so an attach to a bill or paycheck racing this link waits (#112).
+                        .findByIdAndHouseholdIdForUpdate(transactionId, householdId)
                         .orElseThrow(() -> new NotFoundException("no such transaction"))
                         .id();
         if (incomeReceipts.existsRecordedBy(householdId, resolved)) {
@@ -147,6 +158,7 @@ public class DebtLinks {
         // refused by the one-payment-per-transaction look-up in DebtPaymentService.link, with the
         // sharper code there.
         recorded.requireNotRecordedByGoal(householdId, resolved);
+        recorded.requireNotLinkedToBillOrPaycheck(householdId, resolved);
         return resolved;
     }
 

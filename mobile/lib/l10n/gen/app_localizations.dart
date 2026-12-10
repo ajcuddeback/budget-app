@@ -2570,18 +2570,6 @@ abstract class AppLocalizations {
   /// **'No payee'**
   String get bills_committed_notInPlan_noPayee;
 
-  /// Web en.json "bills.committed.notInPlan.notCounted".
-  ///
-  /// In en, this message translates to:
-  /// **'Not counted, already planned for:'**
-  String get bills_committed_notInPlan_notCounted;
-
-  /// Web en.json "bills.committed.notInPlan.refunds".
-  ///
-  /// In en, this message translates to:
-  /// **'Less refunds'**
-  String get bills_committed_notInPlan_refunds;
-
   /// Web en.json "bills.committed.overPlan".
   ///
   /// In en, this message translates to:
@@ -2641,12 +2629,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'archived'**
   String get bills_committed_reason_ARCHIVED;
-
-  /// Web en.json "bills.committed.reason.COVERED_BY_PLAN".
-  ///
-  /// In en, this message translates to:
-  /// **'Already covered by an envelope or bill'**
-  String get bills_committed_reason_COVERED_BY_PLAN;
 
   /// Web en.json "bills.committed.reason.NOTHING_THIS_MONTH".
   ///
@@ -3937,6 +3919,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Bill saved.'**
   String get bills_updated;
+
+  /// Web en.json "bills.useTransaction".
+  ///
+  /// In en, this message translates to:
+  /// **'Use a transaction already recorded'**
+  String get bills_useTransaction;
+
+  /// Web en.json "bills.useTransactionAccount".
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get bills_useTransactionAccount;
+
+  /// Web en.json "bills.useTransactionAny".
+  ///
+  /// In en, this message translates to:
+  /// **'All accounts'**
+  String get bills_useTransactionAny;
+
+  /// Web en.json "bills.useTransactionDone".
+  ///
+  /// In en, this message translates to:
+  /// **'Linked. The bill is marked paid.'**
+  String get bills_useTransactionDone;
+
+  /// Web en.json "bills.useTransactionLede".
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the money out that paid {name}. No second payment is recorded.'**
+  String bills_useTransactionLede(String name);
+
+  /// Web en.json "bills.useTransactionNone".
+  ///
+  /// In en, this message translates to:
+  /// **'No unlinked spending near the due date. Use Paid from to record one.'**
+  String get bills_useTransactionNone;
+
+  /// Web en.json "bills.useTransactionUse".
+  ///
+  /// In en, this message translates to:
+  /// **'Use this one'**
+  String get bills_useTransactionUse;
+
+  /// Web en.json "bills.useTransactionUseFor".
+  ///
+  /// In en, this message translates to:
+  /// **'Use {payee} on {date} for {name}'**
+  String bills_useTransactionUseFor(String payee, String date, String name);
 
   /// Web en.json "bills.variesBy".
   ///
@@ -10190,6 +10220,30 @@ abstract class AppLocalizations {
   /// **'This household has reached its payee rule limit. Remove one on Categories first.'**
   String get error_payee_rule_limit_reached;
 
+  /// Web en.json "error.plan-link-not-applicable".
+  ///
+  /// In en, this message translates to:
+  /// **'This transaction can\'t be linked to that.'**
+  String get error_plan_link_not_applicable;
+
+  /// Web en.json "error.plan-link-not-applicable.FOREIGN_CURRENCY".
+  ///
+  /// In en, this message translates to:
+  /// **'This transaction is in a different currency from your household\'s, so it can\'t be linked.'**
+  String get error_plan_link_not_applicable_FOREIGN_CURRENCY;
+
+  /// Web en.json "error.plan-link-not-applicable.TRANSFER".
+  ///
+  /// In en, this message translates to:
+  /// **'A transfer between your own accounts isn\'t a bill or a paycheck.'**
+  String get error_plan_link_not_applicable_TRANSFER;
+
+  /// Web en.json "error.plan-link-not-applicable.WRONG_DIRECTION".
+  ///
+  /// In en, this message translates to:
+  /// **'Money out pays a bill and money in is a paycheck. This one goes the other way.'**
+  String get error_plan_link_not_applicable_WRONG_DIRECTION;
+
   /// Web en.json "error.planned-extra-amount-required".
   ///
   /// In en, this message translates to:
@@ -10345,6 +10399,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The first terms have always applied, so they stay. Remove a later change instead.'**
   String get error_terms_first_row_required;
+
+  /// Web en.json "error.transaction-already-planned".
+  ///
+  /// In en, this message translates to:
+  /// **'Something in your plan already counts this transaction. Unlink it first.'**
+  String get error_transaction_already_planned;
 
   /// Web en.json "error.transaction-recorded-by-bill".
   ///
@@ -14173,6 +14233,228 @@ abstract class AppLocalizations {
   /// **'Pair this with the other half of a transfer'**
   String get pairing_title;
 
+  /// Web en.json "planLink.amountDiffers".
+  ///
+  /// In en, this message translates to:
+  /// **'Amount differs'**
+  String get planLink_amountDiffers;
+
+  /// Web en.json "planLink.billLede".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} to {payee}, {date}. Pick the bill it paid. No second payment is recorded.'**
+  String planLink_billLede(String amount, String payee, String date);
+
+  /// Web en.json "planLink.billLegend".
+  ///
+  /// In en, this message translates to:
+  /// **'Which bill?'**
+  String get planLink_billLegend;
+
+  /// Web en.json "planLink.billTitle".
+  ///
+  /// In en, this message translates to:
+  /// **'Is this a bill?'**
+  String get planLink_billTitle;
+
+  /// Web en.json "planLink.conflict".
+  ///
+  /// In en, this message translates to:
+  /// **'That bill or paycheck was already settled. Reload the page and choose again.'**
+  String get planLink_conflict;
+
+  /// Web en.json "planLink.doneBill".
+  ///
+  /// In en, this message translates to:
+  /// **'Linked. The bill is marked paid.'**
+  String get planLink_doneBill;
+
+  /// Web en.json "planLink.doneBillDebt".
+  ///
+  /// In en, this message translates to:
+  /// **'Linked. The bill is marked paid and the debt payment is recorded.'**
+  String get planLink_doneBillDebt;
+
+  /// Web en.json "planLink.doneIncome".
+  ///
+  /// In en, this message translates to:
+  /// **'Linked. The paycheck is marked received.'**
+  String get planLink_doneIncome;
+
+  /// Web en.json "planLink.dueOn".
+  ///
+  /// In en, this message translates to:
+  /// **'due {date}, {amount}'**
+  String planLink_dueOn(String date, String amount);
+
+  /// Web en.json "planLink.expectedOn".
+  ///
+  /// In en, this message translates to:
+  /// **'{date}, {amount} planned'**
+  String planLink_expectedOn(String date, String amount);
+
+  /// Web en.json "planLink.incomeLede".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} from {payee}, {date}. Pick the paycheck it was. Nothing new is recorded.'**
+  String planLink_incomeLede(String amount, String payee, String date);
+
+  /// Web en.json "planLink.incomeLegend".
+  ///
+  /// In en, this message translates to:
+  /// **'Which paycheck?'**
+  String get planLink_incomeLegend;
+
+  /// Web en.json "planLink.incomeTitle".
+  ///
+  /// In en, this message translates to:
+  /// **'Is this a paycheck you expected?'**
+  String get planLink_incomeTitle;
+
+  /// Web en.json "planLink.linkBill".
+  ///
+  /// In en, this message translates to:
+  /// **'Mark bill paid'**
+  String get planLink_linkBill;
+
+  /// Web en.json "planLink.linkIncome".
+  ///
+  /// In en, this message translates to:
+  /// **'Mark paycheck received'**
+  String get planLink_linkIncome;
+
+  /// Web en.json "planLink.linkedBill".
+  ///
+  /// In en, this message translates to:
+  /// **'Counted as the {name} bill due {date}.'**
+  String planLink_linkedBill(String name, String date);
+
+  /// Web en.json "planLink.linkedIncome".
+  ///
+  /// In en, this message translates to:
+  /// **'Counted as the {name} paycheck of {date}.'**
+  String planLink_linkedIncome(String name, String date);
+
+  /// Web en.json "planLink.linkedOther".
+  ///
+  /// In en, this message translates to:
+  /// **'Something in your plan already counts this transaction.'**
+  String get planLink_linkedOther;
+
+  /// Web en.json "planLink.linkedTitle".
+  ///
+  /// In en, this message translates to:
+  /// **'Counted in your plan'**
+  String get planLink_linkedTitle;
+
+  /// Web en.json "planLink.none".
+  ///
+  /// In en, this message translates to:
+  /// **'There is no unpaid bill or expected paycheck near this date to link it to.'**
+  String get planLink_none;
+
+  /// Web en.json "planLink.notNow".
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get planLink_notNow;
+
+  /// Web en.json "planLink.open.bill".
+  ///
+  /// In en, this message translates to:
+  /// **'Link to a bill'**
+  String get planLink_open_bill;
+
+  /// Web en.json "planLink.open.income".
+  ///
+  /// In en, this message translates to:
+  /// **'Link to a paycheck'**
+  String get planLink_open_income;
+
+  /// Web en.json "planLink.open.linked".
+  ///
+  /// In en, this message translates to:
+  /// **'See bill link'**
+  String get planLink_open_linked;
+
+  /// Web en.json "planLink.open.linkedIncome".
+  ///
+  /// In en, this message translates to:
+  /// **'See paycheck link'**
+  String get planLink_open_linkedIncome;
+
+  /// Web en.json "planLink.openFor".
+  ///
+  /// In en, this message translates to:
+  /// **'{action}: {payee}'**
+  String planLink_openFor(String action, String payee);
+
+  /// Web en.json "planLink.overdue".
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get planLink_overdue;
+
+  /// Web en.json "planLink.recordDebt".
+  ///
+  /// In en, this message translates to:
+  /// **'Also record this against {debt}'**
+  String planLink_recordDebt(String debt);
+
+  /// Web en.json "planLink.recordedByBill".
+  ///
+  /// In en, this message translates to:
+  /// **'A bill payment recorded this. Un-pay the bill on Budget instead.'**
+  String get planLink_recordedByBill;
+
+  /// Web en.json "planLink.recordedByIncome".
+  ///
+  /// In en, this message translates to:
+  /// **'A paycheck recorded this. Undo the paycheck on Budget instead.'**
+  String get planLink_recordedByIncome;
+
+  /// Web en.json "planLink.remember".
+  ///
+  /// In en, this message translates to:
+  /// **'Remember this for {payee}'**
+  String planLink_remember(String payee);
+
+  /// Web en.json "planLink.rememberHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Next time {payee} is charged to this account, this bill is marked paid on its own.'**
+  String planLink_rememberHint(String payee);
+
+  /// Web en.json "planLink.suggestedAmount".
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested: the amount fits'**
+  String get planLink_suggestedAmount;
+
+  /// Web en.json "planLink.suggestedRule".
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested: you linked this payee before'**
+  String get planLink_suggestedRule;
+
+  /// Web en.json "planLink.truncated".
+  ///
+  /// In en, this message translates to:
+  /// **'Showing the 50 nearest. Find the rest on Budget.'**
+  String get planLink_truncated;
+
+  /// Web en.json "planLink.unlink".
+  ///
+  /// In en, this message translates to:
+  /// **'Unlink'**
+  String get planLink_unlink;
+
+  /// Web en.json "planLink.unlinked".
+  ///
+  /// In en, this message translates to:
+  /// **'Unlinked. The transaction stays and counts as unplanned again.'**
+  String get planLink_unlinked;
+
   /// Web en.json "plannedExtra.add".
   ///
   /// In en, this message translates to:
@@ -16158,6 +16440,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Envelope: {name}'**
   String transactions_fulfilsEnvelope(String name);
+
+  /// Web en.json "transactions.fulfilsIncome".
+  ///
+  /// In en, this message translates to:
+  /// **'Paycheck: {name}'**
+  String transactions_fulfilsIncome(String name);
 
   /// Web en.json "transactions.goToAccounts".
   ///

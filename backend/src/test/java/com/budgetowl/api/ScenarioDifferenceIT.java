@@ -211,6 +211,30 @@ class ScenarioDifferenceIT extends PlannerTestBase {
         assertColumnAddsUp(compared.get("scenario"));
     }
 
+    @Test
+    void unowned_spending_is_the_same_in_both_columns_whatever_category_it_is_filed_under() {
+        Household household = seedHousehold();
+        ApiClient owner = household.owner();
+        Plan plan = seedPlan(owner);
+        UUID checking = createAccount(owner, "Checking", "1111");
+        createTransaction(
+                owner, checking, NOW.atDay(1).toString(), "-150.00", seededCategoryId("Groceries"));
+        UUID scenario = scenario(owner, "Smaller groceries");
+        change(owner, scenario, "EDIT", "ENVELOPE", plan.groceries(), "{\"amount\":\"300.00\"}");
+
+        JsonNode compared = comparison(owner, scenario, NOW);
+
+        // The row is not linked to the envelope, so editing the envelope neither covers it nor
+        // uncovers it: it is 150 of notInPlan before and after, and only the 100 moves.
+        assertThat(compared.get("real").get("notInPlan").asString()).isEqualTo("150.0000");
+        assertThat(compared.get("scenario").get("notInPlan").asString()).isEqualTo("150.0000");
+        assertThat(compared.get("difference").get("notInPlan").asString()).isEqualTo("0.0000");
+        assertThat(compared.get("difference").get("left").asString()).isEqualTo("100.0000");
+        assertColumnAddsUp(compared.get("real"));
+        assertColumnAddsUp(compared.get("scenario"));
+        assertColumnAddsUp(compared.get("difference"));
+    }
+
     private static void spend(ApiClient owner, UUID envelope, String amount) {
         ApiResponse entry =
                 owner.post(

@@ -150,12 +150,12 @@ public class CheckInSources {
     }
 
     /**
-     * The one definition of unplanned spending, built for the months a check-in spans. The weekly
-     * {@code unbudgeted} is this rule over a week (ADR-0064).
+     * The one definition of unplanned spending. The weekly {@code unbudgeted} is this rule over a
+     * week (ADR-0064).
      */
     @Transactional(readOnly = true)
-    public UnplannedSpending unplannedRule(UUID actorId, Collection<YearMonth> months) {
-        return unplanned.ruleFor(actorId, months);
+    public UnplannedSpending unplannedRule(UUID actorId) {
+        return unplanned.rule(actorId);
     }
 
     /** Which of these rows the rule's groups include, by the same predicates as the groups. */

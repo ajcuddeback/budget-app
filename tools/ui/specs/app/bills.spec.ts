@@ -177,9 +177,9 @@ test.describe('bills and income, as an owner', () => {
               ],
               itemCount: 3,
               truncated: true,
-              refunds: '10.0000',
+              refunds: '0.0000',
               goalWithdrawals: '20.0000',
-              notCounted: [{ id: 'cat-1', name: 'Dining', reason: 'COVERED_BY_PLAN' }],
+              notCounted: [],
             },
           },
         }),
@@ -196,7 +196,9 @@ test.describe('bills and income, as an owner', () => {
     await ui.shot('bills-spent-past-envelopes');
     await whatsLeft.getByRole('button', { name: /Spent outside your plan \$170\.00/ }).click();
     await expect(whatsLeft).toContainText('and 2 more');
-    await expect(whatsLeft).toContainText('Already covered by an envelope or bill');
+    await expect(whatsLeft).toContainText('Less money taken from goals');
+    await expect(whatsLeft).not.toContainText('Less refunds');
+    await expect(whatsLeft).not.toContainText('Already covered');
 
     await ui.shot('bills-spent-past-plan');
     await page.evaluate(() => localStorage.setItem('budget-owl.theme', 'dark'));

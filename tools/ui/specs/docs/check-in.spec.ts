@@ -90,10 +90,10 @@ test('@doc the weekly check-in, start to finish', async ({ page, doc }) => {
     .locator('li', { hasText: 'UBER *TRIP' })
     .getByRole('combobox')
     .selectOption({ label: 'Transport' });
-  await expect(page.getByText('Spent $487.00 so far this week')).toBeVisible();
+  await expect(page.getByText('Spent $558.99 so far this week')).toBeVisible();
   await doc.capture(
     'categorize',
-    'Step 2, Categorize: three charges given a category, Always file this payee here ticked for SQ *BLUE BOTTLE, and the week in one line: spent $487.00 so far.',
+    'Step 2, Categorize: three charges given a category, Always file this payee here ticked for SQ *BLUE BOTTLE, and the week in one line: spent $558.99 so far, with the repeating charge still to answer.',
     { focus: categorize },
   );
 

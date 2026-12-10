@@ -108,6 +108,14 @@ Everything else lives under **Correct this**, on the row it applies to.
 
    ![The message after trying to forget a payment your bank has matched: This payment is matched to your bank, so it can't be undone here.](../images/mark-a-bill-paid--forget-refused.png)
 
+## When the payment is already in your transactions
+
+If you've already recorded the payment, don't use **Paid from**; it would record the money a second
+time. Under **Correct this**, select **Use a transaction already recorded** and pick the payment
+from the list. The date is marked paid and no new transaction is made. The same button sits beside
+**Paid from** in the **Paid a different amount…** window. See
+[Link a transaction to a bill or paycheck](link-a-transaction-to-a-bill-or-paycheck.md).
+
 ## Paying a different amount
 
 7. Enter what really left the account in **Amount paid**.
@@ -232,3 +240,4 @@ Your role is **Viewer**. You can read every figure, and an owner or member recor
 - [Pay a card](pay-a-card.md) — a card payment marks the bill that pays the card as paid
 - [See what's left this month](see-whats-left-this-month.md)
 - [Record a transaction](record-a-transaction.md) — the money that actually moved
+- [Link a transaction to a bill or paycheck](link-a-transaction-to-a-bill-or-paycheck.md) — use a payment you already recorded

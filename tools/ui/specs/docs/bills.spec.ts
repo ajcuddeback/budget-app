@@ -592,7 +592,7 @@ test('@doc spending past the plan lowers what is left, and says where', async ({
   await whatsLeft(page).getByRole('button', { name: /Spent outside your plan/ }).click();
   await doc.capture(
     'outside-plan',
-    'Spent outside your plan opened: two transactions with their date, payee and account, and more, then less refunds and less money taken from goals, and a category already covered by an envelope or bill.',
+    'Spent outside your plan opened: two transactions with their date, payee and account, and 2 more, then less money taken from goals.',
     { focus: whatsLeft(page) },
   );
 });

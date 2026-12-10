@@ -224,7 +224,7 @@ class OverspendingSummaryIT extends ApiTestBase {
     }
 
     @Test
-    void a_refund_nets_within_the_month_and_the_month_floors_at_zero() {
+    void a_refund_does_not_reduce_the_month_and_a_month_of_inflows_never_raises_left() {
         Household household = seedHousehold();
         salary(household.owner(), "3000.00");
         UUID checking = createAccount(household.owner(), "Checking", "1111");
@@ -232,18 +232,18 @@ class OverspendingSummaryIT extends ApiTestBase {
 
         createTransaction(household.owner(), checking, TODAY.toString(), "-100.00", shopping);
         createTransaction(household.owner(), checking, TODAY.toString(), "30.00", shopping);
-        ApiResponse netted = summary(household.owner());
+        ApiResponse refunded = summary(household.owner());
         createTransaction(household.owner(), checking, TODAY.toString(), "500.00", shopping);
-        ApiResponse floored = summary(household.owner());
+        ApiResponse more = summary(household.owner());
 
-        assertThat(netted.stringField("notInPlan")).isEqualTo("70.0000");
-        assertThat(tree(netted).at("/breakdown/notInPlan/refunds").asString()).isEqualTo("30.0000");
-        assertThat(netted.stringField("left")).isEqualTo("2930.0000");
-        // A month of refunds never raises what is left.
-        assertThat(floored.stringField("notInPlan")).isEqualTo("0.0000");
-        assertThat(floored.stringField("left")).isEqualTo("3000.0000");
-        assertTies(netted);
-        assertTies(floored);
+        assertThat(refunded.stringField("notInPlan")).isEqualTo("100.0000");
+        assertThat(tree(refunded).at("/breakdown/notInPlan/refunds").asString())
+                .isEqualTo("0.0000");
+        assertThat(refunded.stringField("left")).isEqualTo("2900.0000");
+        assertThat(more.stringField("notInPlan")).isEqualTo("100.0000");
+        assertThat(more.stringField("left")).isEqualTo("2900.0000");
+        assertTies(refunded);
+        assertTies(more);
     }
 
     @Test
@@ -370,28 +370,6 @@ class OverspendingSummaryIT extends ApiTestBase {
     }
 
     @Test
-    void an_unfiled_row_in_a_budgeted_category_is_covered_and_listed_once() {
-        Household household = seedHousehold();
-        salary(household.owner(), "3000.00");
-        UUID checking = createAccount(household.owner(), "Checking", "1111");
-        envelope(household.owner(), "Groceries", "400.00", "Groceries");
-
-        createTransaction(
-                household.owner(), checking, TODAY.toString(), "-30.00", category("Groceries"));
-        createTransaction(
-                household.owner(), checking, TODAY.toString(), "-12.00", category("Groceries"));
-        ApiResponse after = summary(household.owner());
-
-        assertThat(after.stringField("notInPlan")).isEqualTo("0.0000");
-        assertThat(after.stringField("left")).isEqualTo("2600.0000");
-        JsonNode covered = tree(after).at("/breakdown/notInPlan/notCounted");
-        assertThat(covered).hasSize(1);
-        assertThat(covered.get(0).get("name").asString()).isEqualTo("Groceries");
-        assertThat(covered.get(0).get("reason").asString()).isEqualTo("COVERED_BY_PLAN");
-        assertTies(after);
-    }
-
-    @Test
     void another_households_rows_never_count() {
         Household household = seedHousehold();
         salary(household.owner(), "3000.00");
@@ -429,6 +407,105 @@ class OverspendingSummaryIT extends ApiTestBase {
         assertThat(after.stringField("overPlan")).isEqualTo("0.0000");
         assertThat(after.stringField("notInPlan")).isEqualTo("0.0000");
         assertThat(after.stringField("left")).isEqualTo("1400.0000");
+        assertTies(after);
+    }
+
+    // ------------------------------------------------- a category is a label (#111)
+
+    @Test
+    void a_150_fee_in_a_bills_category_counts_150_whatever_the_bill_did() {
+        Household household = seedHousehold();
+        salary(household.owner(), "3000.00");
+        UUID checking = createAccount(household.owner(), "Checking", "1111");
+        UUID insurance = billIn(household.owner(), "Insurance", "100.00", "Other");
+        ApiResponse paid =
+                household
+                        .owner()
+                        .put(
+                                "/api/bills/" + insurance + "/occurrences/" + MONTH.atDay(15),
+                                "{\"status\":\"PAID\",\"actualAmount\":\"100.00\","
+                                        + "\"paidFromAccountId\":\"%s\"}".formatted(checking));
+        assertThat(paid.status()).as(paid.body()).isEqualTo(200);
+
+        createTransaction(
+                household.owner(), checking, TODAY.toString(), "-150.00", category("Other"));
+        ApiResponse after = summary(household.owner());
+
+        assertThat(after.stringField("notInPlan")).isEqualTo("150.0000");
+        assertThat(after.stringField("committed")).isEqualTo("250.0000");
+        assertThat(after.stringField("left")).isEqualTo("2750.0000");
+        assertThat(tree(after).at("/breakdown/notInPlan/items")).hasSize(1);
+        assertThat(tree(after).at("/breakdown/notInPlan/notCounted")).isEmpty();
+        assertTies(after);
+    }
+
+    @Test
+    void an_unmarked_bill_payment_counts_as_unplanned_until_it_is_attached() {
+        Household household = seedHousehold();
+        salary(household.owner(), "3000.00");
+        UUID checking = createAccount(household.owner(), "Checking", "1111");
+        billIn(household.owner(), "Insurance", "100.00", "Other");
+
+        createTransaction(
+                household.owner(), checking, TODAY.toString(), "-100.00", category("Other"));
+        ApiResponse after = summary(household.owner());
+
+        // The bill's 100 and the unmarked payment's 100: the trade-off of ADR-0064.
+        assertThat(after.stringField("bills")).isEqualTo("100.0000");
+        assertThat(after.stringField("notInPlan")).isEqualTo("100.0000");
+        assertThat(after.stringField("left")).isEqualTo("2800.0000");
+        assertTies(after);
+    }
+
+    @Test
+    void a_row_in_an_envelopes_category_that_is_not_linked_counts_in_full() {
+        Household household = seedHousehold();
+        salary(household.owner(), "3000.00");
+        UUID checking = createAccount(household.owner(), "Checking", "1111");
+        envelope(household.owner(), "Groceries", "400.00", "Groceries");
+
+        createTransaction(
+                household.owner(), checking, TODAY.toString(), "-30.00", category("Groceries"));
+        ApiResponse after = summary(household.owner());
+
+        assertThat(after.stringField("overPlan")).isEqualTo("0.0000");
+        assertThat(after.stringField("notInPlan")).isEqualTo("30.0000");
+        assertThat(after.stringField("left")).isEqualTo("2570.0000");
+        assertTies(after);
+    }
+
+    @Test
+    void the_same_row_linked_as_an_envelope_entry_counts_only_through_over_plan() {
+        Household household = seedHousehold();
+        salary(household.owner(), "3000.00");
+        UUID checking = createAccount(household.owner(), "Checking", "1111");
+        UUID groceries = envelope(household.owner(), "Groceries", "400.00", "Groceries");
+
+        logEntry(household.owner(), groceries, "450.00", checking);
+        ApiResponse after = summary(household.owner());
+
+        assertThat(after.stringField("notInPlan")).isEqualTo("0.0000");
+        assertThat(after.stringField("overPlan")).isEqualTo("50.0000");
+        assertThat(after.stringField("left")).isEqualTo("2550.0000");
+        assertTies(after);
+    }
+
+    @Test
+    void an_inflow_does_not_net_against_spending() {
+        Household household = seedHousehold();
+        salary(household.owner(), "3000.00");
+        UUID checking = createAccount(household.owner(), "Checking", "1111");
+
+        createTransaction(
+                household.owner(), checking, TODAY.toString(), "-80.00", category("Groceries"));
+        createTransaction(
+                household.owner(), checking, TODAY.toString(), "20.00", category("Groceries"));
+        createTransaction(household.owner(), checking, TODAY.toString(), "2620.00", null);
+        ApiResponse after = summary(household.owner());
+
+        assertThat(after.stringField("notInPlan")).isEqualTo("80.0000");
+        assertThat(after.stringField("left")).isEqualTo("2920.0000");
+        assertThat(tree(after).at("/breakdown/notInPlan/refunds").asString()).isEqualTo("0.0000");
         assertTies(after);
     }
 
@@ -494,6 +571,21 @@ class OverspendingSummaryIT extends ApiTestBase {
                          "schedule":{"kind":"MONTHLY","dayOfMonth":15}}
                         """
                                 .formatted(name, amount));
+        if (response.status() != 201) {
+            throw new AssertionError("could not create a bill: " + response.body());
+        }
+        return UUID.fromString(response.stringField("id"));
+    }
+
+    private UUID billIn(ApiClient client, String name, String amount, String categoryName) {
+        ApiResponse response =
+                client.post(
+                        "/api/bills",
+                        """
+                        {"name":"%s","expectedAmount":"%s","categoryId":"%s",
+                         "schedule":{"kind":"MONTHLY","dayOfMonth":15}}
+                        """
+                                .formatted(name, amount, category(categoryName)));
         if (response.status() != 201) {
             throw new AssertionError("could not create a bill: " + response.body());
         }

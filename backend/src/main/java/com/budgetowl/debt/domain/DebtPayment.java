@@ -76,6 +76,16 @@ public class DebtPayment implements HouseholdOwned {
     @Column(name = "provenance", nullable = false)
     private PaymentProvenance provenance = PaymentProvenance.USER_LOGGED;
 
+    /**
+     * The charge whose linking to a bill logged this row (#112): an attach with {@code
+     * recordDebtPayment}, or a check-in's ATTACH answer with one. Unlinking exactly that charge
+     * removes the payment. Null for every other payment: one a check-in's MARK_PAID logged (there
+     * is no charge), one a person logged, and every row written before it existed. Nulled by the
+     * database when the charge is deleted.
+     */
+    @Column(name = "plan_link_transaction_id")
+    private UUID planLinkTransactionId;
+
     @Column(name = "transaction_id")
     private UUID transactionId;
 
@@ -199,6 +209,18 @@ public class DebtPayment implements HouseholdOwned {
 
     public BigDecimal balanceAfter() {
         return balanceAfter;
+    }
+
+    public Optional<UUID> planLinkTransactionId() {
+        return Optional.ofNullable(planLinkTransactionId);
+    }
+
+    /**
+     * This row is the payment that linking {@code charge} logged; see {@link
+     * #planLinkTransactionId}.
+     */
+    public void loggedByLinking(UUID charge) {
+        this.planLinkTransactionId = Objects.requireNonNull(charge, "charge");
     }
 
     public PaymentProvenance provenance() {

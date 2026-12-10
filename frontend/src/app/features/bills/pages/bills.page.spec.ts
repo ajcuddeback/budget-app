@@ -32,6 +32,8 @@ import {
   Paycheck,
   PeriodSummary,
 } from '../data/bills.models';
+import { PlanLinkService } from '../../transactions/data/plan-link.service';
+import { TransactionCandidate } from '../../transactions/data/plan-link.models';
 import { BillsService } from '../data/bills.service';
 import { IncomeService } from '../data/income.service';
 import { Schedule } from '../data/schedule.models';
@@ -231,6 +233,7 @@ describe('BillsPage', () => {
     receive: vi.fn(),
     undo: vi.fn(),
   };
+  const planLinks = { attach: vi.fn(), billTransactions: vi.fn() };
   const summaries = { get: vi.fn() };
   const debtPlan = { get: vi.fn(() => throwError(() => ({ status: 404 }))) };
   const plannedExtras = { create: vi.fn() };
@@ -271,6 +274,8 @@ describe('BillsPage', () => {
       summaries.get,
       categoriesService.list,
       accountsService.list,
+      planLinks.attach,
+      planLinks.billTransactions,
     ]) {
       fn.mockReset();
     }
@@ -299,6 +304,7 @@ describe('BillsPage', () => {
         provideHttpClientTesting(),
         { provide: AuthService, useValue: auth },
         { provide: BillsService, useValue: bills },
+        { provide: PlanLinkService, useValue: planLinks },
         { provide: IncomeService, useValue: income },
         { provide: PeriodSummaryService, useValue: summaries },
         { provide: CategoriesService, useValue: categoriesService },
@@ -1614,6 +1620,96 @@ describe('BillsPage', () => {
       expect(root(fixture).querySelector('dialog [role="alert"]')?.textContent).toContain(
         'this month or a later one',
       );
+    });
+  });
+  describe('Use a transaction already recorded (#112)', () => {
+    const pick = (overrides: Partial<TransactionCandidate> = {}): TransactionCandidate => ({
+      id: 'tx1',
+      accountId: 'a1',
+      accountName: 'Current',
+      date: '2026-08-14',
+      amount: '-1200.0000',
+      currency: 'GBP',
+      payeeName: 'Landlord Ltd',
+      daysFromDue: -1,
+      ...overrides,
+    });
+    async function open(rows: readonly TransactionCandidate[], truncated = false, bill = RENT) {
+      const fixture = await render({ bills: [bill] });
+      planLinks.billTransactions.mockReturnValue(
+        of({ currency: 'GBP', transactions: [...rows], truncated }),
+      );
+      buttonNamed(root(fixture), /Use a transaction already recorded/).click();
+      await settle(fixture);
+      return fixture;
+    }
+
+    it("asks the server for this occurrence's candidates, not the whole ledger", async () => {
+      await open([]);
+
+      expect(planLinks.billTransactions).toHaveBeenCalledWith('b1', '2026-08-15', undefined);
+    });
+
+    it('lists what the server sent, and says when it cut the list', async () => {
+      const fixture = await open([pick()], true);
+
+      expect(text(fixture)).toContain('Landlord Ltd');
+      expect(text(fixture)).toContain('Showing the 50 nearest');
+    });
+
+    it('links the chosen transaction to this occurrence and marks it paid', async () => {
+      const fixture = await open([pick()]);
+      planLinks.attach.mockReturnValue(of({ debtPaymentRecorded: false }));
+
+      buttonNamed(root(fixture), /Use this one/).click();
+      await settle(fixture);
+
+      expect(planLinks.attach).toHaveBeenCalledWith('tx1', { billId: 'b1', dueDate: '2026-08-15' });
+      expect(bills.record).not.toHaveBeenCalled();
+      expect(text(fixture)).toContain('The bill is marked paid');
+    });
+
+    it('asks the debt question for a debt bill and records the payment when ticked', async () => {
+      const fixture = await open([pick()], false, {
+        ...RENT,
+        debtId: 'd1',
+        debtName: 'Car loan',
+      });
+      planLinks.attach.mockReturnValue(of({ debtPaymentRecorded: true }));
+      expect(text(fixture)).toContain('Also record this against Car loan');
+
+      const box = root(fixture).querySelector<HTMLInputElement>('dialog input[type=checkbox]')!;
+      box.click();
+      await settle(fixture);
+      buttonNamed(root(fixture), /Use this one/).click();
+      await settle(fixture);
+
+      expect(planLinks.attach).toHaveBeenCalledWith('tx1', {
+        billId: 'b1',
+        dueDate: '2026-08-15',
+        recordDebtPayment: true,
+      });
+      expect(text(fixture)).toContain('debt payment is recorded');
+    });
+
+    it('says why when the transaction was taken meanwhile', async () => {
+      const fixture = await open([pick()]);
+      planLinks.attach.mockReturnValue(
+        throwError(() => apiError(409, 'transaction-already-planned')),
+      );
+
+      buttonNamed(root(fixture), /Use this one/).click();
+      await settle(fixture);
+
+      expect(text(fixture)).toContain('already counts this transaction');
+    });
+
+    it('says nothing is near, and offers no link, for a viewer', async () => {
+      const empty = await open([]);
+      expect(text(empty)).toContain('No unlinked spending');
+
+      const viewer = await render({ role: 'VIEWER' });
+      expect(text(viewer)).not.toContain('Use a transaction already recorded');
     });
   });
 });

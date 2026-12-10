@@ -1932,11 +1932,11 @@ export const DEMO_PERIOD_SUMMARY_WITH_EXTRA = {
 
 /**
  * The same month after overspending (ADR-0064, #108): Groceries is $60.00 past its $400.00, and
- * $108.40 went out of the household's accounts that no envelope, bill, debt or goal owns. A refund
- * and a goal withdrawal are taken off, and Dining out is a category already covered by a plan.
+ * $143.40 went out of the household's accounts that no envelope, bill, debt or goal owns. A goal
+ * withdrawal is taken off; a category is only a label, so nothing else is netted or skipped.
  */
 const OVER_PLAN = 60;
-const NOT_IN_PLAN = 108.4;
+const NOT_IN_PLAN = 143.4;
 export const DEMO_PERIOD_SUMMARY_OVERSPENT = {
   ...DEMO_PERIOD_SUMMARY,
   overPlan: OVER_PLAN.toFixed(4),
@@ -1978,9 +1978,9 @@ export const DEMO_PERIOD_SUMMARY_OVERSPENT = {
       ],
       itemCount: 4,
       truncated: true,
-      refunds: '35.0000',
+      refunds: '0.0000',
       goalWithdrawals: '25.0000',
-      notCounted: [{ id: 'cat-0008', name: 'Eating Out', reason: 'COVERED_BY_PLAN' }],
+      notCounted: [],
     },
   },
 } as const;

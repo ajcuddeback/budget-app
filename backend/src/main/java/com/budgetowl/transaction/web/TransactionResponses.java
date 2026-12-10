@@ -36,6 +36,7 @@ public final class TransactionResponses {
      * @param envelope the envelope this transaction fills, or null — the row's chip
      * @param bill the bill occurrence this transaction pays, or null — the row's chip
      * @param goal the goal contribution this transaction is linked to, or null — the row's chip
+     * @param income the paycheck this deposit was received as, or null — the row's chip
      */
     public record TransactionResponse(
             UUID id,
@@ -60,7 +61,8 @@ public final class TransactionResponses {
             Instant createdAt,
             Instant updatedAt,
             long version,
-            GoalChip goal) {
+            GoalChip goal,
+            IncomeChip income) {
 
         /**
          * Redacted. A generated {@code toString} would put the household's amounts, payees and
@@ -99,7 +101,24 @@ public final class TransactionResponses {
                     transaction.createdAt(),
                     transaction.updatedAt(),
                     transaction.version(),
-                    GoalChip.of(transaction.goal()));
+                    GoalChip.of(transaction.goal()),
+                    IncomeChip.of(transaction.income()));
+        }
+    }
+
+    /** The paycheck a deposit was received as (#112). */
+    public record IncomeChip(UUID incomeSourceId, String name, LocalDate payDate) {
+
+        static IncomeChip of(TransactionView.IncomeLink link) {
+            return link == null
+                    ? null
+                    : new IncomeChip(link.incomeSourceId(), link.name(), link.payDate());
+        }
+
+        /** Redacted: an income source's name says who pays somebody. */
+        @Override
+        public String toString() {
+            return "IncomeChip[incomeSourceId=" + incomeSourceId + ", payDate=" + payDate + "]";
         }
     }
 

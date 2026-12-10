@@ -34,6 +34,19 @@ public interface ChargeRuleRepository extends Repository<ChargeRule, UUID> {
             """)
     List<ChargeRule> findAllForHousehold(@Param("householdId") UUID householdId);
 
+    /** The one rule a {@code (payee, account)} pair has, if any. */
+    @Query(
+            """
+            select r from ChargeRule r
+            where r.householdId = :householdId
+              and r.payeeId = :payeeId
+              and r.accountId = :accountId
+            """)
+    Optional<ChargeRule> findForPair(
+            @Param("householdId") UUID householdId,
+            @Param("payeeId") UUID payeeId,
+            @Param("accountId") UUID accountId);
+
     @Query(
             """
             select r from ChargeRule r

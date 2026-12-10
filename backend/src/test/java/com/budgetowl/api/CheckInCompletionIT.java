@@ -55,6 +55,120 @@ class CheckInCompletionIT extends CheckInTestBase {
     }
 
     @Test
+    void unlinking_a_charge_the_check_in_attached_with_a_debt_payment_takes_the_payment_back() {
+        Canvas canvas = canvasWeek();
+        ApiClient owner = canvas.household().owner();
+        UUID visaCharge =
+                spend(owner, canvas.id("chase"), "2026-08-20", "-190.00", "VISA CO", null);
+        jdbc.update(
+                """
+                INSERT INTO charge_rules (id, household_id, bill_id, payee_id, account_id)
+                SELECT gen_random_uuid(), b.household_id, b.id, p.id, ?
+                  FROM bills b, payees p
+                 WHERE b.id = ? AND p.name = 'VISA CO' AND p.household_id = b.household_id
+                """,
+                canvas.id("chase"),
+                canvas.id("visa"));
+        String original = owner.get("/api/debts/" + canvas.id("visaDebt")).stringField("balance");
+        ok(owner.put(W34, null), 201);
+        for (var canvasAnswer :
+                CanvasWeek.answers(canvas.ids(), this::seededCategoryId).entrySet()) {
+            answer(owner, canvasAnswer.getKey(), canvasAnswer.getValue());
+        }
+        answer(
+                owner,
+                "chg." + visaCharge,
+                ("{\"billId\":\"%s\",\"choice\":\"ATTACH\",\"dueDate\":\"2026-08-28\","
+                                + "\"recordDebtPayment\":true}")
+                        .formatted(canvas.id("visa")));
+        answer(owner, "alloc", "{\"choice\":\"ROLL_OVER\",\"amount\":\"63.00\"}");
+        ok(complete(owner), 200);
+        String paid = owner.get("/api/debts/" + canvas.id("visaDebt")).stringField("balance");
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT plan_link_transaction_id FROM debt_payments"
+                                        + " WHERE debt_id = ? AND plan_link_transaction_id IS NOT NULL",
+                                UUID.class,
+                                canvas.id("visaDebt")))
+                .isEqualTo(visaCharge);
+        long payments =
+                jdbc.queryForObject(
+                        "SELECT count(*) FROM debt_payments WHERE debt_id = ?",
+                        Long.class,
+                        canvas.id("visaDebt"));
+        String path = "/api/transactions/" + visaCharge + "/plan-link";
+
+        ApiResponse detached = owner.delete(path);
+
+        assertThat(paid).isNotEqualTo(original);
+        assertThat(detached.status()).isEqualTo(204);
+        assertThat(owner.get("/api/debts/" + canvas.id("visaDebt")).stringField("balance"))
+                .isEqualTo(original);
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT count(*) FROM debt_payments WHERE debt_id = ?",
+                                Long.class,
+                                canvas.id("visaDebt")))
+                .isEqualTo(payments - 1);
+        ApiResponse again =
+                owner.post(
+                        path,
+                        "{\"billId\":\"%s\",\"dueDate\":\"2026-08-28\",\"recordDebtPayment\":true}"
+                                .formatted(canvas.id("visa")));
+        assertThat(again.status()).as(again.body()).isEqualTo(200);
+        assertThat(owner.get("/api/debts/" + canvas.id("visaDebt")).stringField("balance"))
+                .isEqualTo(paid);
+    }
+
+    @Test
+    void a_mark_paid_prompts_payment_names_no_charge_and_detaching_a_later_charge_leaves_it() {
+        Canvas canvas = canvasWeek();
+        ApiClient owner = canvas.household().owner();
+        UUID storeCard = bill(owner, "Store card", "25.00", 19, null);
+        UUID storeDebt =
+                debt(owner, "Store card", "CREDIT_CARD", "400.00", "9.90", "25.00", storeCard);
+        answerTheCanvas(canvas, owner);
+        answer(
+                owner,
+                "bill." + storeCard + ".2026-08-19",
+                "{\"choice\":\"MARK_PAID\",\"recordDebtPayment\":true}");
+        answer(owner, "alloc", "{\"choice\":\"ROLL_OVER\",\"amount\":\"63.00\"}");
+        ok(complete(owner), 200);
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT count(*) FROM debt_payments WHERE debt_id = ?"
+                                        + " AND plan_link_transaction_id IS NULL",
+                                Long.class,
+                                storeDebt))
+                .isEqualTo(1);
+        // Un-paid by hand, then a later charge attached without a payment, then detached.
+        assertThat(
+                        owner.put(
+                                        "/api/bills/" + storeCard + "/occurrences/2026-08-19",
+                                        "{\"status\":\"DUE\"}")
+                                .status())
+                .isEqualTo(200);
+        UUID later = spend(owner, canvas.id("chase"), "2026-08-19", "-25.00", "Store", null);
+        String path = "/api/transactions/" + later + "/plan-link";
+        assertThat(
+                        owner.post(
+                                        path,
+                                        "{\"billId\":\"%s\",\"dueDate\":\"2026-08-19\"}"
+                                                .formatted(storeCard))
+                                .status())
+                .isEqualTo(200);
+
+        assertThat(owner.delete(path).status()).isEqualTo(204);
+
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT count(*) FROM debt_payments WHERE debt_id = ?",
+                                Long.class,
+                                storeDebt))
+                .isEqualTo(1);
+    }
+
+    @Test
     void two_concurrent_completions_write_once() throws Exception {
         Canvas canvas = canvasWeek();
         Household household = canvas.household();
@@ -132,12 +246,13 @@ class CheckInCompletionIT extends CheckInTestBase {
         assertThat(done.get("status").asString()).isEqualTo("COMPLETED");
         assertThat(categoryOf(canvas.id("ride"))).isNull();
         assertThat(categoryOf(canvas.id("blueBottle"))).isNull();
+        // Only the canvas's own rent payment (paid from Chase) is attached: nothing was attached.
         assertThat(count("SELECT count(*) FROM bill_occurrences WHERE transaction_id IS NOT NULL"))
-                .isZero();
+                .isEqualTo(1L);
         assertThat(count("SELECT count(*) FROM payee_rules")).isZero();
         assertThat(amount(done.get("snapshot").get("weekSpending")))
-                .as("an unanswered uncategorised outflow counts as spending")
-                .isEqualTo("581.1000");
+                .as("an unanswered outflow counts as spending, whatever its category")
+                .isEqualTo("684.9900");
     }
 
     @Test
@@ -158,6 +273,16 @@ class CheckInCompletionIT extends CheckInTestBase {
                         "-71.99",
                         "COMCAST XFINITY",
                         "Phone and internet");
+        // The charge arrived with a rule for it, so it was attached as it was written (#112).
+        // Detach it, to leave the row for the check-in's own pre-answer (the path under test).
+        assertThat(
+                        count(
+                                "SELECT count(*) FROM bill_occurrences WHERE transaction_id = '"
+                                        + september
+                                        + "' AND status_source = 'AUTO_MATCHED'"))
+                .isEqualTo(1);
+        assertThat(owner.delete("/api/transactions/" + september + "/plan-link").status())
+                .isEqualTo(204);
         ok(owner.put("/api/check-ins/2026-W37", null), 201);
         JsonNode week = json(owner.get("/api/check-ins/2026-W37"));
         assertThat(step(week, "BILLS")).as("a rule match is not a question").isNull();

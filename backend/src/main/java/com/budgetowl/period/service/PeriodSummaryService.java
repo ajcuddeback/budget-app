@@ -22,7 +22,6 @@ import com.budgetowl.goal.service.GoalViews.SetAside;
 import com.budgetowl.income.service.IncomeForPeriod;
 import com.budgetowl.income.service.IncomePlan;
 import com.budgetowl.income.service.IncomeService;
-import com.budgetowl.period.persistence.CategoryRow;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Currency;
@@ -137,10 +136,6 @@ public class PeriodSummaryService {
     public PlanInputs load(UUID actorId, YearMonth period) {
         BillInputs billInputs = bills.inputsFor(actorId, period);
         EnvelopeInputs envelopeInputs = envelopes.inputsFor(actorId, period);
-        // The live plan's budgeted categories choose which items the breakdown lists; the totals
-        // are
-        // judged again in `summarise`, from whatever plan it is given.
-        Set<UUID> budgeted = new HashSet<>(budgetedBy(billInputs, envelopeInputs));
         return new PlanInputs(
                 period,
                 billInputs,
@@ -148,14 +143,7 @@ public class PeriodSummaryService {
                 envelopeInputs,
                 debts.inputsFor(actorId),
                 goals.inputsFor(actorId),
-                unplanned.inputsFor(actorId, period, budgeted));
-    }
-
-    private static Set<UUID> budgetedBy(BillInputs bills, EnvelopeInputs envelopes) {
-        Set<UUID> budgeted =
-                new HashSet<>(UnplannedSpending.budgetedByBills(BillPlan.forPeriod(bills, false)));
-        budgeted.addAll(EnvelopePlan.budgetedCategories(envelopes));
-        return budgeted;
+                unplanned.inputsFor(actorId, period));
     }
 
     /**
@@ -174,13 +162,8 @@ public class PeriodSummaryService {
         // What was spent past the plan (ADR-0064), judged from the same inputs as every other term.
         OverPlan overPlan = EnvelopePlan.overPlan(inputs.envelopes());
         UnplannedInputs ledger = inputs.unplanned();
-        Map<UUID, CategoryRow> categories = new HashMap<>();
-        for (CategoryRow category : ledger.categories()) {
-            categories.put(category.id(), category);
-        }
-        Set<UUID> budgeted = budgetedBy(inputs.bills(), inputs.envelopes());
         NotInPlan notInPlan =
-                new UnplannedSpending(ledger.currency(), categories, Map.of(period, budgeted))
+                new UnplannedSpending(ledger.currency())
                         .notInPlan(
                                 period, ledger.groups(), ledger.items(), ledger.goalWithdrawals());
 

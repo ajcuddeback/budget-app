@@ -79,6 +79,19 @@
       </div>
     }
 
+    @if (canUseTransaction()) {
+      <div>
+        <button
+          type="button"
+          class="btn btn-secondary btn-small"
+          [disabled]="busy()"
+          (click)="useTransactionRequested.emit()"
+        >
+          {{ 'bills.useTransaction' | t }}
+        </button>
+      </div>
+    }
+
     <div class="cluster dialog-actions">
       <button type="submit" class="btn btn-primary" [disabled]="busy()">
         {{ (busy() ? 'common.saving' : 'bills.recordIt') | t }}

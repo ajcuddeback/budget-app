@@ -631,6 +631,8 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
   const recordedOccurrences = new Map<string, Record<string, unknown>>();
   /** What this run has marked received, keyed `incomeSourceId|payDate`, for the same reason. */
   const recordedPaychecks = new Map<string, Record<string, unknown> | null>();
+  /** The amount and payee last sent to `POST /api/transactions`, so plan candidates fit what was typed. */
+  let lastCreated = { amount: '-1.00', payeeName: null as string | null };
   let session: MockSession = options.session ?? 'owner';
   let setupComplete = !options.freshInstance;
 
@@ -1389,6 +1391,10 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       );
     }
     if (at === 'POST /api/transactions') {
+      lastCreated = {
+        amount: String(field('amount') ?? '-1.00'),
+        payeeName: (field('payeeName') as string | undefined) ?? null,
+      };
       const account = DEMO_ACCOUNTS.find((one) => one.id === field('accountId'));
       const categoryId = field('categoryId') ?? null;
       const chosen = DEMO_CATEGORIES.find((one) => one.id === categoryId);
@@ -1423,6 +1429,164 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         bill: null,
         version: 0,
       });
+    }
+    // ---- bill or paycheck link (#112) ------------------------------------------------------
+    // What a transaction could settle, worked out from the fixture the way the server's rules read:
+    // a transfer or an already-owned row gets NONE with its reason, money in gets the expected
+    // paycheck, money out gets the unpaid bills, and the one whose amount fits is the suggestion.
+    const billPicks = /^\/api\/bills\/([^/]+)\/occurrences\/([^/]+)\/transaction-candidates$/.exec(
+      url.pathname,
+    );
+    if (billPicks && method === 'GET') {
+      const due = billPicks[2];
+      const near = (days: number): string => {
+        const [y, m, d] = due.split('-').map(Number);
+        return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
+      };
+      const pick = (id: string, days: number, amount: string, payeeName: string, account: string) => ({
+        id,
+        accountId: account === 'Travel Card' ? 'acc-0003' : 'acc-0001',
+        accountName: account,
+        date: near(days),
+        amount,
+        currency: 'USD',
+        payeeName,
+        daysFromDue: days,
+      });
+      const accountId = url.searchParams.get('accountId');
+      const all = [
+        pick('txn-5001', -2, '-186.00', 'Greenfield Market', 'Everyday Checking'),
+        pick('txn-5002', 3, '-41.20', 'Corner Kitchen', 'Travel Card'),
+      ];
+      return json(route, 200, {
+        currency: 'USD',
+        transactions: all.filter((one) => !accountId || one.accountId === accountId),
+        truncated: false,
+      });
+    }
+    const planPath = /^\/api\/transactions\/([^/]+)\/plan-(candidates|link)$/.exec(url.pathname);
+    if (planPath) {
+      const [, id, which] = planPath;
+      const row =
+        id === 'txn-0099'
+          ? { ...lastCreated, transfer: false, bill: null }
+          : DEMO_TRANSACTIONS.find((one) => one.id === id);
+      if (which === 'candidates' && method === 'GET') {
+        const base = {
+          transactionId: id,
+          currency: 'USD',
+          bills: [] as unknown[],
+          income: [] as unknown[],
+          truncated: false,
+        };
+        if (!row) {
+          return problem(route, DEMO_PROBLEMS.notFound);
+        }
+        if (row.transfer) {
+          return json(route, 200, { ...base, kind: 'NONE', reason: 'TRANSFER' });
+        }
+        if ('bill' in row && row.bill) {
+          return json(route, 200, { ...base, kind: 'NONE', reason: 'ALREADY_PLANNED' });
+        }
+        if (!row.amount.startsWith('-')) {
+          return json(route, 200, {
+            ...base,
+            kind: 'INCOME',
+            reason: null,
+            income: [
+              {
+                incomeSourceId: 'inc-0001',
+                incomeSourceName: 'Salary',
+                payDate: '2026-08-28',
+                plannedAmount: '3200.0000',
+                amountMatches: row.amount.startsWith('3200'),
+                suggested: row.amount.startsWith('3200'),
+                suggestedBy: row.amount.startsWith('3200') ? 'AMOUNT_MATCH' : null,
+              },
+            ],
+          });
+        }
+        if (row.payeeName === 'Ally Auto') {
+          // A bill that pays a debt in the plan: the client asks the check-in's debt question.
+          return json(route, 200, {
+            ...base,
+            kind: 'BILL',
+            reason: null,
+            bills: [
+              {
+                billId: 'bil-0008',
+                billName: 'Car payment',
+                dueDate: '2026-08-05',
+                expectedAmount: '342.0000',
+                tolerance: null,
+                overdue: false,
+                amountMatches: true,
+                suggested: true,
+                suggestedBy: 'AMOUNT_MATCH',
+                debtId: 'deb-0002',
+                debtName: 'Car loan',
+                debtPrompt: true,
+              },
+            ],
+          });
+        }
+        const fits = row.amount.startsWith('-186');
+        return json(route, 200, {
+          ...base,
+          kind: 'BILL',
+          reason: null,
+          bills: [
+            {
+              billId: 'bil-0004',
+              billName: 'Council tax',
+              dueDate: '2026-08-10',
+              expectedAmount: '186.0000',
+              tolerance: null,
+              overdue: true,
+              amountMatches: fits,
+              suggested: fits,
+              suggestedBy: fits ? 'RULE_MATCH' : null,
+              debtId: null,
+              debtName: null,
+              debtPrompt: false,
+            },
+            {
+              billId: 'bil-0002',
+              billName: 'Cleaner',
+              dueDate: '2026-08-21',
+              expectedAmount: '45.0000',
+              tolerance: null,
+              overdue: false,
+              amountMatches: false,
+              suggested: false,
+              suggestedBy: null,
+              debtId: null,
+              debtName: null,
+              debtPrompt: false,
+            },
+          ],
+        });
+      }
+      if (which === 'link' && method === 'POST') {
+        return json(route, 200, {
+          transactionId: id,
+          kind: field('billId') ? 'BILL' : 'INCOME',
+          billId: field('billId') ?? null,
+          billName: field('billId') ? 'Council tax' : null,
+          dueDate: field('dueDate') ?? null,
+          incomeSourceId: field('incomeSourceId') ?? null,
+          incomeSourceName: field('incomeSourceId') ? 'Salary' : null,
+          payDate: field('payDate') ?? null,
+          amount: row?.amount.replace('-', '') ?? '0',
+          currency: 'USD',
+          statusSource: field('billId') ? 'MANUAL' : null,
+          ruleRemembered: field('rememberRule') === true,
+          debtPaymentRecorded: field('recordDebtPayment') === true,
+        });
+      }
+      if (which === 'link' && method === 'DELETE') {
+        return route.fulfill({ status: 204 });
+      }
     }
     const transaction = /^\/api\/transactions\/([^/]+)$/.exec(url.pathname);
     if (transaction) {

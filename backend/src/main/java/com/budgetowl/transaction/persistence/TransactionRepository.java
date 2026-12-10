@@ -70,6 +70,9 @@ public interface TransactionRepository extends Repository<Transaction, UUID> {
 
     Optional<Transaction> findByIdAndHouseholdId(UUID id, UUID householdId);
 
+    /** These rows of one household; an id that is not its own is simply absent. */
+    List<Transaction> findAllByHouseholdIdAndIdIn(UUID householdId, Collection<UUID> ids);
+
     /**
      * The same row, locked {@code FOR UPDATE} until the transaction ends.
      *

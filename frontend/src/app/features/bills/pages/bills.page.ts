@@ -18,6 +18,8 @@ import { PayLinkComponent } from '../../../shared/components/pay-link.component'
 import { HelpToggleComponent } from '../../../shared/components/help-toggle.component';
 import { TermsHistoryRow } from '../../../shared/terms-history';
 import { AccountsService } from '../../accounts/data/accounts.service';
+import { PlanLinkService } from '../../transactions/data/plan-link.service';
+import { TransactionCandidate } from '../../transactions/data/plan-link.models';
 import { Account } from '../../accounts/data/account.models';
 import { Debt } from '../../debt/data/debt.models';
 import { DebtsService } from '../../debt/data/debts.service';
@@ -42,6 +44,7 @@ import {
   PaycheckSubmission,
   receiveRequest,
 } from '../components/paycheck-dialog.component';
+import { UseTransactionComponent } from '../components/use-transaction.component';
 import { RecordPaymentComponent } from '../components/record-payment.component';
 import { RetireIncomeComponent } from '../components/retire-income.component';
 import {
@@ -92,6 +95,11 @@ interface PaycheckTarget {
 }
 
 /** Which occurrence the payment sheet is about. A `null` occurrence is an irregular bill's new one. */
+interface UseTarget {
+  bill: Bill;
+  occurrence: BillOccurrence;
+}
+
 interface PaymentTarget {
   bill: Bill;
   occurrence: BillOccurrence | null;
@@ -148,6 +156,7 @@ type PendingAction =
     IncomeDialogComponent,
     PaycheckDialogComponent,
     RecordPaymentComponent,
+    UseTransactionComponent,
     RetireIncomeComponent,
     PayLinkComponent,
   ],
@@ -157,6 +166,7 @@ type PendingAction =
 })
 export class BillsPage {
   private readonly bills = inject(BillsService);
+  private readonly planLinks = inject(PlanLinkService);
   private readonly income = inject(IncomeService);
   private readonly summaries = inject(PeriodSummaryService);
   private readonly categoriesService = inject(CategoriesService);
@@ -695,6 +705,97 @@ export class BillsPage {
       this.lastAccount.remember('bill-payment', form.paidFromAccountId);
       this.notice.set('bills.markedPaid');
       this.paymentDialog.set(null);
+      await this.reload();
+    } catch (thrown) {
+      this.dialogError.set(asApiError(thrown));
+    } finally {
+      this.dialogBusy.set(false);
+    }
+  }
+
+  // ------------------------------------------------------- a transaction already recorded (#112)
+
+  protected readonly useDialog = signal<UseTarget | null>(null);
+  protected readonly useRows = signal<readonly TransactionCandidate[]>([]);
+  protected readonly useTruncated = signal(false);
+  protected readonly useLoading = signal(false);
+  protected readonly useAccountId = signal('');
+
+  /**
+   * Lists the unowned money out near the due date from the server's own bill-side query
+   * (`transaction-candidates`): nothing is fetched wholesale or filtered here.
+   */
+  protected async openUseTransaction(bill: Bill, occurrence: BillOccurrence): Promise<void> {
+    this.resetDialogState();
+    this.paymentDialog.set(null);
+    this.useAccountId.set(bill.paidFromAccountId ?? '');
+    this.useRows.set([]);
+    this.useTruncated.set(false);
+    this.useDialog.set({ bill, occurrence });
+    await this.loadUseRows(bill.id, occurrence.dueDate);
+  }
+
+  /** The record form's own button: swap it for the picker on the same occurrence. */
+  protected async useTransactionFromPayment(): Promise<void> {
+    const target = this.paymentDialog();
+    if (target?.occurrence) {
+      await this.openUseTransaction(target.bill, target.occurrence);
+    }
+  }
+
+  protected async chooseUseAccount(accountId: string): Promise<void> {
+    const target = this.useDialog();
+    this.useAccountId.set(accountId);
+    if (target) {
+      await this.loadUseRows(target.bill.id, target.occurrence.dueDate);
+    }
+  }
+
+  protected closeUseTransaction(): void {
+    this.useDialog.set(null);
+    this.useRows.set([]);
+    this.resetDialogState();
+  }
+
+  private async loadUseRows(billId: string, dueDate: string): Promise<void> {
+    this.useLoading.set(true);
+    this.dialogError.set(null);
+    try {
+      const found = await firstValueFrom(
+        this.planLinks.billTransactions(billId, dueDate, this.useAccountId() || undefined),
+      );
+      this.useRows.set(found.transactions);
+      this.useTruncated.set(found.truncated);
+    } catch (thrown) {
+      this.dialogError.set(asApiError(thrown));
+    } finally {
+      this.useLoading.set(false);
+    }
+  }
+
+  /** Links the chosen transaction. The server marks the occurrence paid from it as it stands. */
+  protected async useTransaction(pick: {
+    transaction: TransactionCandidate;
+    recordDebt: boolean;
+  }): Promise<void> {
+    const target = this.useDialog();
+    if (!target) {
+      return;
+    }
+    this.dialogBusy.set(true);
+    this.dialogError.set(null);
+    try {
+      const linked = await firstValueFrom(
+        this.planLinks.attach(pick.transaction.id, {
+          billId: target.bill.id,
+          dueDate: target.occurrence.dueDate,
+          ...(pick.recordDebt ? { recordDebtPayment: true } : {}),
+        }),
+      );
+      this.useDialog.set(null);
+      this.notice.set(
+        linked.debtPaymentRecorded ? 'planLink.doneBillDebt' : 'bills.useTransactionDone',
+      );
       await this.reload();
     } catch (thrown) {
       this.dialogError.set(asApiError(thrown));
