@@ -61,7 +61,7 @@ Everyone in your household can read this page, whatever their role.
 
 ## When you spend more than you planned
 
-![The What's left this month card after overspending: Spent past envelopes $60.00 and Spent outside your plan $108.40 under the usual four parts, the figure at -$142.50 short this month, and the note "You've spent past your plan this month." at the foot.](../images/see-whats-left-this-month--overspent.png)
+![The What's left this month card after overspending: Spent past envelopes $60.00 and Spent outside your plan $143.40 under the usual four parts, the figure at -$177.50 short this month, and the note "You've spent past your plan this month." at the foot.](../images/see-whats-left-this-month--overspent.png)
 
 **What's left can go down when you spend, even if you haven't touched a bill.** Budget Owl takes
 off the plan first. Money you spend beyond that plan is gone too, so it comes off as well. Two
@@ -71,9 +71,9 @@ inside your plan, you won't see them and your figure is what it was.
 Here is the sum for the card above. Before any overspending, **$25.90** was left. Then:
 
 - Groceries went **$60.00** past its envelope.
-- **$108.40** went out that no envelope, bill, debt or goal covers.
+- **$143.40** went out that isn't tied to an envelope, bill, debt payment, goal, paycheck or asset.
 
-$25.90 − $60.00 − $108.40 leaves **−$142.50**, shown as _short this month_. Nothing went missing.
+$25.90 − $60.00 − $143.40 leaves **−$177.50**, shown as _short this month_. Nothing went missing.
 The figure is now telling you how much of this month's spending the plan never counted.
 
 **The note at the foot of the card says why.** When your income covers your whole plan and the
@@ -103,7 +103,7 @@ what you actually paid.
 
 1. Select **Spent outside your plan** on the What's left card.
 
-   ![Spent outside your plan opened: Hardware Hut $129.90 and Corner Pharmacy $38.50 with their dates and account, and 2 more, then Less refunds $35.00, Less money taken from goals $25.00, and under Not counted, already planned for, Eating Out, Already covered by an envelope or bill.](../images/see-whats-left-this-month--outside-plan.png)
+   ![Spent outside your plan opened: Hardware Hut $129.90 and Corner Pharmacy $38.50 with their dates and account, and 2 more, then Less money taken from goals $25.00.](../images/see-whats-left-this-month--outside-plan.png)
 
    It lists the transactions, each with its date, who you paid and the account it
    left. The amount on the right is what it cost.
@@ -116,21 +116,42 @@ what you actually paid.
    The list shows the first few. When there are more, it says **and 2 more**, and the figure
    at the top still counts all of them.
 
+**A category doesn't take a purchase out of this line.** A category is only a label. Every
+purchase that isn't tied to something in your plan counts here, whatever category it has. That
+includes a purchase in a category like **Eating Out** that you have an envelope for, unless you
+have recorded it as a purchase *from* that envelope.
+
 Under the list you may also see:
 
-- **Less refunds** — money that came back this month. It's subtracted from the total, so a
-  refund makes up for part of what you spent.
 - **Less money taken from goals** — money you took out of a [goal](save-towards-a-goal.md).
-  That money was already set aside, so spending it isn't new spending, and it's subtracted too.
-- **Already covered by an envelope or bill** — a category listed under **Not counted, already
-  planned for**. Spending in it is already part of your plan, so it isn't counted a second time.
+  That money was already set aside, so spending it isn't new spending, and it's subtracted.
+
+A refund doesn't bring this figure down. Only money going out is counted here.
 
 Payments between your own accounts, such as paying a credit card, aren't spending and never appear
 here. Money you spent from an envelope, or paid toward a bill, debt or goal, shows in that
 envelope, bill, debt or goal and isn't counted a second time.
 
-A line only shows while it has something in it. If a transaction turns out to belong to an
-envelope, a bill, a debt or a goal, it moves there and comes off **Spent outside your plan**.
+### Keep a purchase out of Spent outside your plan
+
+Link the purchase to the part of your plan it belongs to. Once it's linked, it moves there and
+comes off **Spent outside your plan**:
+
+- **An envelope:** record it as a purchase from the envelope. See
+  [Log spend in an envelope](log-spend-in-an-envelope.md).
+- **A bill:** if you haven't recorded the payment yet, mark the bill paid with **Paid from**. That
+  records the payment for you, linked to the bill. If the payment is already in your transactions,
+  link it so it isn't recorded twice. Answer **Is this a bill?** right after you record it, select
+  **Link to a bill** on the transaction, or select **Use a transaction already recorded** on the
+  bill. The weekly check-in is another way, not the only one. See
+  [Link a transaction to a bill or paycheck](link-a-transaction-to-a-bill-or-paycheck.md),
+  [Mark a bill paid](mark-a-bill-paid.md) and [Do your weekly check-in](do-your-weekly-check-in.md).
+- **A debt payment or a goal:** record it as a payment to the debt, or money set aside for the
+  goal. See [Add a debt](add-a-debt.md) and [Save towards a goal](save-towards-a-goal.md).
+
+Choosing a category on its own changes nothing here.
+
+A line only shows while it has something in it.
 
 ## When a part says $0.00
 

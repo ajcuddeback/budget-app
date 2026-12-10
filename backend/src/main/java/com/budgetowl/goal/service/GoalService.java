@@ -1300,6 +1300,9 @@ public class GoalService {
                     "a paycheck recorded this transaction");
         }
         recordedElsewhere.requireNotRecordedByDebtPayment(householdId, named.id());
+        // Locked above, so an attach to a bill or paycheck racing this one waits and is seen
+        // (#112).
+        recordedElsewhere.requireNotLinkedToBillOrPaycheck(householdId, named.id());
         List<UUID> movement = new ArrayList<>(List.of(named.id()));
         if (named.transferGroupId().isPresent()) {
             for (Transaction leg :

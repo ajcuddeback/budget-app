@@ -183,6 +183,10 @@ public class DebtPaymentService {
             // deadlock.
             links.lockAccount(requested.paidFromAccountId(), household.id());
         }
+        if (requested.transactionId() != null) {
+            // The transaction before the debt, as attaching and unlinking take them (lock order).
+            links.lockTransaction(requested.transactionId(), household.id());
+        }
         Debt debt = lock(debtId, household.id());
         if (expected != null && !expected.equals(debt.currency())) {
             throw new IllegalArgumentException("the amount is not in the debt's currency");
@@ -400,6 +404,9 @@ public class DebtPaymentService {
             UUID actorId, UUID debtId, UUID paymentId, PaymentChanges changes) {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
         Household household = membership.household();
+        if (changes.transactionId() instanceof Change.SetTo<UUID> linking) {
+            links.lockTransaction(linking.value(), household.id());
+        }
         Debt debt = lock(debtId, household.id());
         DebtPayment payment = requirePayment(household.id(), debt.id(), paymentId);
         requireNotFromACardPayment(payment);
@@ -568,6 +575,56 @@ public class DebtPaymentService {
                 paymentId,
                 actorId,
                 owns);
+    }
+
+    /**
+     * {@link #log(UUID, UUID, NewDebtPayment, Currency)} for a payment that linking {@code charge}
+     * to a bill asked for (#112), by an attach or by the check-in's ATTACH answer: the same
+     * payment, naming that charge, which is what unlinking exactly that charge takes back and
+     * nothing else.
+     *
+     * @return the payment as it now stands, or null when nothing went to the loan
+     */
+    @Transactional
+    public DebtPaymentView logForPlanLink(
+            UUID actorId, UUID debtId, NewDebtPayment requested, Currency expected, UUID charge) {
+        DebtPaymentView logged = log(actorId, debtId, requested, expected);
+        if (logged == null) {
+            return null;
+        }
+        UUID householdId = memberships.requireWriteAccess(actorId).household().id();
+        DebtPayment payment = requirePayment(householdId, debtId, logged.id());
+        payment.loggedByLinking(charge);
+        DebtPayment saved = payments.saveAndFlush(payment);
+        Currency currency =
+                expected != null
+                        ? expected
+                        : debts.findByIdAndHouseholdId(debtId, householdId)
+                                .orElseThrow(() -> new NotFoundException("no such debt"))
+                                .currency();
+        return view(saved, currency);
+    }
+
+    /**
+     * Takes back the payment that linking {@code charge} logged for this occurrence (#112): the one
+     * naming that charge, linked to the occurrence, recording no transaction. A payment logged by
+     * hand, one a check-in's MARK_PAID logged, one that records a transaction, one another charge's
+     * linking logged, and any other occurrence's are never touched (ADR-0045). Each is removed as
+     * {@link #delete} removes it, under the debt's lock and with the debt re-settled, so the
+     * balance returns to what it was. Run before the bill is locked.
+     *
+     * @return how many were removed
+     */
+    @Transactional
+    public int deleteLoggedByLinking(UUID actorId, UUID occurrenceId, UUID charge) {
+        UUID householdId = memberships.requireWriteAccess(actorId).household().id();
+        int removed = 0;
+        for (DebtPayment payment :
+                payments.findLoggedByLinking(householdId, occurrenceId, charge)) {
+            delete(actorId, payment.debtId(), payment.id());
+            removed++;
+        }
+        return removed;
     }
 
     /**

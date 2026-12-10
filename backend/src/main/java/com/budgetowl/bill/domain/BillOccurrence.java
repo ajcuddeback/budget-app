@@ -256,8 +256,16 @@ public class BillOccurrence implements HouseholdOwned {
                 Objects.requireNonNull(transferGroupId, "transferGroupId");
     }
 
-    /** The linked transaction was deleted. What the household recorded stands. */
+    /**
+     * The linked transaction was deleted. What a person recorded stands (the occurrence stays paid,
+     * unlinked); what a charge rule inferred does not, so an {@code AUTO_MATCHED} payment returns
+     * to unpaid with it (#112).
+     */
     public void transactionRemoved() {
+        if (statusSource == StatusSource.AUTO_MATCHED && status == OccurrenceStatus.PAID) {
+            markDue();
+            return;
+        }
         this.transactionId = null;
         this.recordedTransaction = false;
     }

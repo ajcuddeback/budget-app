@@ -272,9 +272,13 @@ A bill that is a debt's bill row carries the debt plan's one-time prompt on atta
 the reason ADR-0032 gives: no scheduler means nothing falls behind while an instance is
 switched off.
 
-**Matching at import or sync is not built.** A rule acts only through a check-in someone
-completes. Automatic matching for a connected account is still slice 16's, and that is what
-`AUTO_MATCHED` was originally reserved for.
+**A charge rule also acts as a transaction is created (#112, ADR-0041 amended).** A new outflow
+(entered, or a plain row of a file import) that a rule matches within tolerance is attached to the
+bill's nearest unpaid occurrence in its own month, `AUTO_MATCHED`, before any check-in; step 3 then
+finds it already attached and does not ask. The same occurrence can be attached by hand, and
+detached, from the transaction (`bills-and-income.md`, "Attaching an existing transaction"). Payee
+rules still act only through a completed check-in, and matching for a connected account is still
+slice 16's.
 
 ### Step 4: Next week (decisions 1, 2, 5, 6)
 
@@ -295,24 +299,24 @@ unbudgeted(from, to) = −Σ t.amount   over transactions t where
     from ≤ t.date ≤ to
     and t.transfer_group_id IS NULL                       -- transfers are never spending
     and t's account is in the household's base currency
-    and ( t's category has kind EXPENSE                   -- net of refunds, as reporting nets them
-          or (t is uncategorised and t.amount < 0) )
+    and t.amount < 0                                      -- outflows only; inflows never net (#111)
     and t is owned by no bill occurrence, debt payment, goal contribution, envelope entry or
         paycheck, and is not the sale of an asset                -- ADR-0064 widened this
     and t is not interest or a fee on a card that is a debt in the plan
-    and t's category, and that category's parent, is not the category of
-          an unarchived envelope for t's month, or
-          an active bill with an unskipped occurrence in t's month
 ```
 
-- It is computed **with the draft's answers applied**: a row answered "Dining" in step 2 counts
-  as Dining, and a row attached in step 1 or 3 drops out. That is why the desktop page *"watches
+Categories carry no logic here (#111): only ownership counts, so a row filed under an envelope's
+or a bill's category but not linked to it counts in full.
+
+- It is computed **with the draft's answers applied**: a row attached in step 1 or 3 is owned from
+  then on and drops out. A category answer in step 2 does not change it, because a category is only
+  a label. That is why the desktop page *"watches
   the total at the bottom settle as you go"*.
-- **Refunds net**, and a week whose refunds exceed its spending reads negative. Nothing is
-  clamped, following reporting.
-- The category exclusions are the point. Rent paid by direct debit is already in `left` as a bill,
-  and groceries are already there as the envelope's amount. Counting either against the week
-  as well would count them twice, and every week containing the 1st would read as $1,650 over.
+- **Inflows are not netted.** Without categories a refund cannot be told from an unmarked
+  paycheck, and netting the paycheck would overstate what is left. The week is never negative.
+- The weekly figure and What's left are the same sum over different windows, so a month's weeks
+  and its `notInPlan` cannot disagree. Rent paid by direct debit is owned by its bill occurrence
+  once it is marked paid, and groceries logged as envelope entries are owned by those entries.
 
 `weekTarget` is the previous week's completed check-in's `next_week_target`, or `null`.
 `surplus = weekTarget − weekSpending` when there is a target. It is positive when the week came
@@ -1113,9 +1117,10 @@ that reads the week.
   envelope's amount, or a bill's figure. A one-off allocation stays one-off.
 - **Splitting the surplus** across several destinations. The canvas offers one choice.
 - **Reopening or undoing a completed check-in.** Each record it wrote is corrected where it lives.
-- **Applying payee or charge rules anywhere but a completed check-in**: not at import, not on
-  manual entry, not on sync. Doing it would change `file-import.md` rules 8 and 10, which shipped,
-  and needs its own decision and an ADR. Automatic matching for connected accounts is slice 16.
+- **Applying payee rules anywhere but a completed check-in**: not at import, not on manual entry,
+  not on sync. Doing it would change `file-import.md` rules 8 and 10, which shipped, and needs its
+  own decision and an ADR. Charge rules also act as a transaction is created (#112, ADR-0041
+  amended). Automatic matching for connected accounts is slice 16.
 - **A negative rule** ("COMCAST is not a bill, stop asking").
 - **A category-source flag on transactions.** A category set by a rule is indistinguishable in the
   ledger from one typed. Bills have `statusSource`, and transactions have no such column. That is

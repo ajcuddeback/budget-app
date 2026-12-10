@@ -242,6 +242,29 @@ final class FixtureServer implements HttpClientAdapter {
         name.startsWith('check-in') &&
         options.method == 'GET' &&
         (uri.path == '/api/bills' || uri.path == '/api/income');
+    // The plan-link reads (#112) are answered by a test's [intercept]. Unset, they answer 404 as a
+    // server a release behind does: not a miss, and the phone hides the feature.
+    final planLinkRead =
+        options.method == 'GET' &&
+        RegExp(
+          r'^/api/(transactions/[^/]+/plan-candidates|bills/[^/]+/occurrences/[^/]+/transaction-candidates)$',
+        ).hasMatch(uri.path);
+    if (match == null && planLinkRead) {
+      // The shape ApiExceptionHandler gives a route that does not exist (NoResourceFoundException):
+      // code request-rejected. A missing resource is code not-found, which is a different answer.
+      return ResponseBody.fromString(
+        jsonEncode({
+          'type': 'https://budgetowl.app/errors/request-rejected',
+          'title': 'Request rejected',
+          'status': 404,
+          'code': 'request-rejected',
+        }),
+        404,
+        headers: {
+          Headers.contentTypeHeader: ['application/problem+json'],
+        },
+      );
+    }
     if (match == null &&
         options.method == 'GET' &&
         (uri.path == '/api/release-notes' || checkInLists)) {

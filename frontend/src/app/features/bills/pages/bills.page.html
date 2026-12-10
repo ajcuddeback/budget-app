@@ -791,6 +791,16 @@
                           >
                             {{ 'bills.otherAmount' | t }}
                           </button>
+                          @if (occurrence.status === 'DUE') {
+                            <button
+                              type="button"
+                              class="btn btn-secondary btn-small"
+                              [disabled]="busyId() === rowId(occurrence)"
+                              (click)="openUseTransaction(bill, occurrence)"
+                            >
+                              {{ 'bills.useTransaction' | t }}
+                            </button>
+                          }
                           @if (occurrence.status !== 'SKIPPED') {
                             <button
                               type="button"
@@ -1033,7 +1043,25 @@
     [busy]="dialogBusy()"
     [error]="dialogError()"
     (submitted)="submitPayment($event)"
+    (useTransactionRequested)="useTransactionFromPayment()"
     (closed)="closePayment()"
+  />
+}
+
+@if (useDialog(); as target) {
+  <app-use-transaction
+    [bill]="target.bill"
+    [occurrence]="target.occurrence"
+    [transactions]="useRows()"
+    [truncated]="useTruncated()"
+    [accounts]="payableAccounts()"
+    [accountId]="useAccountId()"
+    [loading]="useLoading()"
+    [busy]="dialogBusy()"
+    [error]="dialogError()"
+    (chosen)="useTransaction($event)"
+    (accountChanged)="chooseUseAccount($event)"
+    (closed)="closeUseTransaction()"
   />
 }
 

@@ -101,6 +101,10 @@ Everyday Checking**.
 
 ![The Salary paycheck tagged Received, with In Everyday Checking beside it and an Undo button.](../images/add-your-income--in-account.png)
 
+Already recorded the deposit? Don't mark the paycheck **Received** with **Add to** ticked; the money
+would be counted twice. On **Transactions**, select **Link to a paycheck** on the deposit instead.
+See [Link a transaction to a bill or paycheck](link-a-transaction-to-a-bill-or-paycheck.md).
+
 Got it wrong? Select **Undo**. The paycheck goes back to the plan, and the money it added is taken
 back out of the account.
 

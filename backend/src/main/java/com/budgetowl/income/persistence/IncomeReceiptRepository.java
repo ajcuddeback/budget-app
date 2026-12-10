@@ -44,6 +44,48 @@ public interface IncomeReceiptRepository extends Repository<IncomeReceipt, UUID>
             @Param("sourceId") UUID sourceId,
             @Param("payDate") LocalDate payDate);
 
+    /** The paycheck each of these transactions was received as, for the ledger's chips. */
+    @Query(
+            """
+            select new com.budgetowl.income.persistence.PayingReceipt(
+                r.transactionId, s.id, s.name, r.payDate)
+            from IncomeReceipt r, IncomeSource s
+            where r.householdId = :householdId
+              and s.householdId = :householdId
+              and s.id = r.incomeSourceId
+              and r.transactionId in :transactionIds
+            """)
+    List<PayingReceipt> findPaying(
+            @Param("householdId") UUID householdId,
+            @Param("transactionIds") java.util.Collection<UUID> transactionIds);
+
+    /**
+     * The deposit a paycheck has, as a bare id: read before the source is locked, so no receipt
+     * entity is cached from before the lock and read stale after it.
+     */
+    @Query(
+            """
+            select r.transactionId from IncomeReceipt r
+            where r.householdId = :householdId
+              and r.incomeSourceId = :sourceId
+              and r.payDate = :payDate
+              and r.transactionId is not null
+            """)
+    Optional<UUID> findDepositId(
+            @Param("householdId") UUID householdId,
+            @Param("sourceId") UUID sourceId,
+            @Param("payDate") LocalDate payDate);
+
+    /** The receipt this transaction is the deposit of, if any. */
+    @Query(
+            """
+            select r from IncomeReceipt r
+            where r.householdId = :householdId
+              and r.transactionId = :transactionId
+            """)
+    Optional<IncomeReceipt> findByTransaction(
+            @Param("householdId") UUID householdId, @Param("transactionId") UUID transactionId);
+
     @Query(
             """
             select count(r) from IncomeReceipt r

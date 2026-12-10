@@ -1,0 +1,85 @@
+<dialog appModal class="dialog" aria-labelledby="use-transaction-title" (dismissed)="closed.emit()">
+  <div class="stack">
+    <h2 class="card-title" id="use-transaction-title">{{ 'bills.useTransaction' | t }}</h2>
+    <p>{{ 'bills.useTransactionLede' | t: { name: bill().name } }}</p>
+
+    <app-error-alert [error]="error()" />
+
+    @if (accounts().length > 1) {
+      <div class="field">
+        <label for="use-transaction-account">{{ 'bills.useTransactionAccount' | t }}</label>
+        <select
+          id="use-transaction-account"
+          class="input"
+          [value]="accountId()"
+          (change)="pickAccount($event)"
+        >
+          <option value="">{{ 'bills.useTransactionAny' | t }}</option>
+          @for (account of accounts(); track account.id) {
+            <option [value]="account.id">{{ account.name }}</option>
+          }
+        </select>
+      </div>
+    }
+
+    @if (loading()) {
+      <p role="status">{{ 'common.loading' | t }}</p>
+    } @else if (transactions().length === 0) {
+      <p class="field-hint">{{ 'bills.useTransactionNone' | t }}</p>
+    } @else {
+      <ul class="use-transaction-list">
+        @for (transaction of transactions(); track transaction.id) {
+          <li class="use-transaction-row cluster">
+            <span class="use-transaction-main">
+              <bdi dir="auto">{{ transaction.payeeName ?? transaction.accountName }}</bdi>
+              <span class="field-hint">
+                {{ transaction.date | dateOnly }} · {{ transaction.accountName }}
+              </span>
+            </span>
+            <span class="use-transaction-amount">
+              {{ transaction.amount | money: transaction.currency }}
+            </span>
+            <button
+              type="button"
+              class="btn btn-secondary btn-small"
+              [disabled]="busy()"
+              [attr.aria-label]="
+                'bills.useTransactionUseFor'
+                  | t
+                    : {
+                        payee: transaction.payeeName ?? transaction.accountName,
+                        date: (transaction.date | dateOnly),
+                        name: bill().name,
+                      }
+              "
+              (click)="choose(transaction)"
+            >
+              {{ 'bills.useTransactionUse' | t }}
+            </button>
+          </li>
+        }
+      </ul>
+    }
+
+    @if (truncated()) {
+      <p class="field-hint">{{ 'planLink.truncated' | t }}</p>
+    }
+
+    @if (debtName(); as debt) {
+      <label class="checkbox">
+        <input
+          type="checkbox"
+          [checked]="recordDebt()"
+          (change)="recordDebt.set($any($event.target).checked)"
+        />
+        {{ 'planLink.recordDebt' | t: { debt } }}
+      </label>
+    }
+
+    <div class="cluster dialog-actions">
+      <button type="button" class="btn btn-secondary" [disabled]="busy()" (click)="closed.emit()">
+        {{ 'common.cancel' | t }}
+      </button>
+    </div>
+  </div>
+</dialog>

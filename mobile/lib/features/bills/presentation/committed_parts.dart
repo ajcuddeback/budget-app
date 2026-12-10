@@ -148,20 +148,11 @@ class _CommittedPartsState extends State<CommittedParts> {
             ),
             const SizedBox.shrink(),
           ),
-        if (_positive(line.refunds))
-          _row(
-            Text(l.bills_committed_notInPlan_refunds),
-            Text(context.money(s.money(line.refunds))),
-          ),
         if (_positive(line.goalWithdrawals))
           _row(
             Text(l.bills_committed_notInPlan_goalWithdrawals),
             Text(context.money(s.money(line.goalWithdrawals))),
           ),
-        if (line.notCounted.isNotEmpty) ...[
-          CardNote(l.bills_committed_notInPlan_notCounted),
-          ..._notCounted(context, _Part.notInPlan, line.notCounted),
-        ],
       ],
     ]);
   }
@@ -273,7 +264,6 @@ class _CommittedPartsState extends State<CommittedParts> {
         'NOTHING_THIS_MONTH' => l.bills_committed_reason_NOTHING_THIS_MONTH,
         'OTHER_CURRENCY' => l.bills_committed_reason_OTHER_CURRENCY,
         'ARCHIVED' => l.bills_committed_reason_ARCHIVED,
-        'COVERED_BY_PLAN' => l.bills_committed_reason_COVERED_BY_PLAN,
         _ => '',
       };
       final path = switch (key) {
@@ -281,23 +271,8 @@ class _CommittedPartsState extends State<CommittedParts> {
         _Part.envelopes => _envelopesPath(widget.summary.period),
         _Part.debtPayments => '/more/debt-plan/${Uri.encodeComponent(item.id)}',
         _Part.goals => '/more/goals/${Uri.encodeComponent(item.id)}',
-        // A covered category has no screen of its own to open.
         _Part.overPlan || _Part.notInPlan => null,
       };
-      if (key == _Part.notInPlan) {
-        // The heading says why; the reason sits under the name, so the name starts the row.
-        yield _row(
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(item.name),
-              if (why.isNotEmpty) Text(why, style: muted),
-            ],
-          ),
-          const SizedBox.shrink(),
-        );
-        continue;
-      }
       yield _row(
         path == null
             ? Text(item.name)
@@ -335,7 +310,8 @@ class _CommittedPartsState extends State<CommittedParts> {
       children: [
         Expanded(child: start),
         const SizedBox(width: SpaceTokens.s2),
-        Flexible(child: end),
+        // Not flexible: a flexible end would split the free space with the start and sit mid-row.
+        end,
       ],
     ),
   );

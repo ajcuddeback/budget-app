@@ -3,6 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-12-07
 - **Deciders:** Repository owner (issue #108)
+- **Amended:** 2026-12-09 (issue #111) — see "Amendment: a category is a label" below
 - **Amends:** [ADR-0040](0040-next-weeks-figure-is-built-from-the-plan.md) and
   [ADR-0049](0049-whats-left-is-income-less-one-committed-figure.md)
 
@@ -45,12 +46,10 @@ left      = income − committed
    - interest or an annual fee (`card_charge`) on a card that is a debt in the plan (unarchived,
      base currency, not paid off, `balance_from_account`) is excluded, because the debt's payments
      carry it. On a card that is not in the plan it counts;
-   - rows in an EXPENSE category (refunds net against them) and uncategorised outflows count.
-     Uncategorised or INCOME inflows are ignored;
-   - rows in a category, or whose parent is, that an unarchived envelope or a bill with an unskipped
-     occurrence budgets in the month are excluded, and listed once per category under the new
-     `notCounted` reason `COVERED_BY_PLAN`;
-   - `notInPlan = max(0, unplannedNet − goalWithdrawals)`: money taken out of a goal pays for
+   - ~~rows in an EXPENSE category (refunds net against them) and uncategorised outflows count;
+     rows in a budgeted category are excluded as `COVERED_BY_PLAN`~~ — superseded by the
+     amendment below: every unowned outflow counts and inflows are ignored;
+   - `notInPlan = max(0, unplanned − goalWithdrawals)`: money taken out of a goal pays for
      spending, so it offsets it and is not counted twice.
 4. **Income is unchanged.**
 5. **The API only grows.** `overPlan`, `notInPlan` and `breakdown.overPlan` and
@@ -98,10 +97,52 @@ summary reads the ledger now: three batched queries more, bounded by the month.
 - A typed envelope entry plus the same purchase imported unfiled double-counts until the imported
   row is filed: the entry counts in `overPlan` or inside the allocation, and the unfiled row counts
   as unplanned.
-- An unfiled row in a category an envelope or bill budgets is not caught: it is `COVERED_BY_PLAN`,
-  so it counts nothing even when it is extra spending, because the plan does not know it is not the
-  entry.
-- The planner's `breakdown` items are chosen under the real plan's categories. Its figures are
-  re-judged under the scenario's.
+- ~~An unfiled row in a category an envelope or bill budgets is not caught.~~ Fixed by the
+  amendment below: a category covers nothing.
 
 **Follow-ups:** the web and phone render the two lines.
+
+## Amendment: a category is a label; only ownership counts (#111, 2026-12-09)
+
+**Trigger.** A $150 "United Explorer Fee" filed under Other, while a bill also used Other, was
+listed as `COVERED_BY_PLAN` and counted nowhere. Coverage by category hid real overspending, which
+is what #108 set out to show.
+
+**Decision (the owner's).** A category is a label and carries no logic. A transaction belongs to the
+plan only when something owns it: an envelope entry, a bill occurrence, a debt payment, a goal
+contribution, an income receipt or an asset sale.
+
+```
+notInPlan(P) = max(0, Σ unowned outflows in P − goalWithdrawals(P))
+```
+
+- The structural exclusions are unchanged: base currency, transfers (so card payments), interest or
+  a fee on a card that is a debt in the plan, an asset sale. An asset purchase still counts.
+- **Removed:** the EXPENSE-kind test, `covered()`, the budgeted-category reading
+  (`budgetedByBills`, `EnvelopePlan.budgetedCategories`, `budgetedIn`) and `COVERED_BY_PLAN` as a
+  live reason. The same rule runs in What's left, the weekly check-in and the planner.
+- **Inflows are not netted.** Without categories a refund cannot be told from an unmarked paycheck,
+  and netting a paycheck would overstate what is left, the unsafe direction. `refunds` is always 0.
+- **API only grows.** `breakdown.notInPlan.refunds` (always 0) and `notCounted` (always empty) stay,
+  and `COVERED_BY_PLAN` stays in the enum so a client built for 0.6.2 still parses it. No field was
+  added.
+- **The check-in** follows the same rule. A category answer no longer changes the weekly figure;
+  attaching a row to a bill, an envelope or a goal does, because that makes it owned. `free(M)` is
+  still `left(M) + notInPlan(M) − unbudgeted(1st..Sunday)`, and both sides are now the same sum, so
+  nothing is lowered twice.
+- **The planner** compares the same ledger figure in both columns: a scenario overlays the plan,
+  not the ledger, so editing an envelope neither covers nor uncovers a row.
+
+**Trade-offs, accepted.**
+
+- A bill payment not yet marked paid (or attached) shows as outside the plan until it is, and the
+  bill's own amount counts as well. Marking it paid attaches it and the double count ends.
+- A purchase that is really an envelope's spending counts as unplanned until it is linked as an
+  envelope entry. Linking it moves it to `overPlan` when it is past the allocation.
+- A refund of an unplanned purchase does not reduce the figure.
+- The earlier double-count gap (a typed entry plus the same purchase imported unfiled) remains until
+  the imported row is linked.
+
+An upgrading instance sees `left` fall, never rise: by every unowned outflow that was filed under
+an envelope's or a bill's category, and by every unowned inflow that used to net against unplanned
+spending as a refund. Linking those outflows to their envelope or bill brings it back.

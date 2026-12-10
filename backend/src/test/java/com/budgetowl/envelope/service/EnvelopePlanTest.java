@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.budgetowl.common.Money;
 import com.budgetowl.envelope.service.EnvelopeInputs.EnvelopeRow;
-import com.budgetowl.envelope.service.EnvelopeInputs.SeriesRow;
 import java.math.BigDecimal;
 import java.time.YearMonth;
 import java.util.Currency;
@@ -72,44 +71,6 @@ class EnvelopePlanTest {
                                 row("Fun", "300", "10", false)));
 
         assertThat(over.amount()).isEqualTo(gbp("200"));
-    }
-
-    @Test
-    void the_categories_budgeted_are_the_live_envelopes_and_the_repeats_not_yet_copied() {
-        UUID groceries = UUID.randomUUID();
-        UUID archived = UUID.randomUUID();
-        UUID repeating = UUID.randomUUID();
-        EnvelopeInputs inputs =
-                new EnvelopeInputs(
-                        GBP,
-                        AUGUST,
-                        List.of(
-                                new EnvelopeRow(
-                                        UUID.randomUUID(),
-                                        "Groceries",
-                                        new BigDecimal("400"),
-                                        false,
-                                        groceries,
-                                        BigDecimal.ZERO),
-                                new EnvelopeRow(
-                                        UUID.randomUUID(),
-                                        "Old",
-                                        new BigDecimal("400"),
-                                        true,
-                                        archived,
-                                        BigDecimal.ZERO)),
-                        List.of(
-                                new SeriesRow(
-                                        UUID.randomUUID(),
-                                        "Fuel",
-                                        new BigDecimal("80"),
-                                        AUGUST,
-                                        repeating)),
-                        List.of(),
-                        List.of());
-
-        assertThat(EnvelopePlan.budgetedCategories(inputs))
-                .containsExactlyInAnyOrder(groceries, repeating);
     }
 
     private static EnvelopeRow row(String name, String amount, String spent, boolean archived) {

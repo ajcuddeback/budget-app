@@ -97,6 +97,8 @@ export interface Transaction {
    */
   envelope?: EnvelopeChip | null;
   bill?: BillChip | null;
+  /** The paycheck this deposit counts as. Absent from an older server. */
+  income?: IncomeChip | null;
   /** On a card item: whether it is paid, and by what. Absent from an older server. */
   cardItem?: CardItemChip | null;
   /** Interest or an annual fee logged on a card. */
@@ -137,6 +139,14 @@ export interface CardItemChip {
   paidFromAccountId: string | null;
   paidFromAccountName: string | null;
   transferGroupId: string | null;
+}
+
+/** The paycheck a deposit is counted as received for. */
+export interface IncomeChip {
+  incomeSourceId: string;
+  name: string;
+  /** `YYYY-MM-DD`. */
+  payDate: string;
 }
 
 /** The bill occurrence a transaction pays. */

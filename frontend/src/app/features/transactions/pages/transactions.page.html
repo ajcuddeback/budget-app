@@ -60,6 +60,20 @@
             <p>{{ said | t }}</p>
           </div>
         }
+        @if (planTarget(); as row) {
+          <!-- A follow-up question about a transaction already saved: inline, ignorable, and
+               never in the way of recording the next one (#112). -->
+          <app-plan-link-panel
+            [transaction]="row"
+            [candidates]="planCandidates()"
+            [loading]="planLoading()"
+            [busy]="planBusy()"
+            [error]="planError()"
+            (attached)="attachPlan($event)"
+            (unlinked)="detachPlan()"
+            (dismissed)="closePlanLink()"
+          />
+        }
 
         <form class="filters" [attr.aria-label]="'transactions.filtersLabel' | t">
           <div class="field">
@@ -184,6 +198,7 @@
             (transferDeleteRequested)="askToDeleteTransfer($event)"
             (pairRequested)="openPair($event)"
             (splitRequested)="askToSplit($event)"
+            (planLinkRequested)="openPlanLink($event)"
             (putInEnvelopeRequested)="openPutInEnvelope($event)"
           />
 

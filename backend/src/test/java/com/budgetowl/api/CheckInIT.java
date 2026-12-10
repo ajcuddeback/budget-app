@@ -52,8 +52,8 @@ class CheckInIT extends CheckInTestBase {
                 .isEqualTo(canvas.id("paycheck").toString());
         assertThat(amount(figures(week).get("weekTarget"))).isEqualTo("550.0000");
         assertThat(amount(figures(week).get("weekSpending")))
-                .as("before any answer the three uncategorised rows count as spending")
-                .isEqualTo("581.1000");
+                .as("before any answer every unowned outflow counts: a category is only a label")
+                .isEqualTo("684.9900");
     }
 
     @Test

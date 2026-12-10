@@ -32,6 +32,7 @@ Future<String?> showTransactionSheet(
   required List<Category> categories,
   Transaction? editing,
   String? defaultAccountId,
+  void Function(Transaction recorded)? onRecorded,
 }) => Navigator.of(context, rootNavigator: true).push<String>(
   MaterialPageRoute(
     fullscreenDialog: true,
@@ -40,6 +41,7 @@ Future<String?> showTransactionSheet(
       categories: categories,
       editing: editing,
       defaultAccountId: defaultAccountId,
+      onRecorded: onRecorded,
     ),
   ),
 );
@@ -63,8 +65,13 @@ class TransactionSheet extends ConsumerStatefulWidget {
     required this.categories,
     this.editing,
     this.defaultAccountId,
+    this.onRecorded,
     super.key,
   });
+
+  /// Told of the transaction as the server saved it, once a new one is recorded: what the ledger
+  /// asks "Is this a bill?" about. Not called for an edit.
+  final void Function(Transaction recorded)? onRecorded;
 
   final List<Account> accounts;
   final List<Category> categories;
@@ -207,7 +214,8 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
       final writer = ref.read(transactionsWriterProvider);
       final editing = _editing;
       if (editing == null) {
-        await writer.create(form);
+        final recorded = await writer.create(form);
+        if (recorded != null) widget.onRecorded?.call(recorded);
         unawaited(
           ref.read(lastAccountProvider.notifier).remember(AccountAction.transaction, accountId),
         );

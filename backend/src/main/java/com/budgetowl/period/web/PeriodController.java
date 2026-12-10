@@ -72,9 +72,9 @@ public class PeriodController {
      * @param overPlan what envelopes were spent past their allocations, and everything spent from
      *     an archived one (ADR-0064). Each envelope counts the greater of its allocation and what
      *     was spent, and underspending never raises {@code left}. New and optional
-     * @param notInPlan spending no bill, envelope, debt payment or goal owns, net of refunds and of
-     *     what was withdrawn from goals, never below zero (ADR-0064). Transfers, card payments and
-     *     paychecks never count. New and optional
+     * @param notInPlan spending no bill, envelope, debt payment or goal owns, less what was
+     *     withdrawn from goals, never below zero (ADR-0064). Transfers, card payments and paychecks
+     *     never count. New and optional
      * @param billsExcludingDebts the bills that pay no debt's minimum
      * @param debtPayments every debt's payment this month, by its bill or at its minimum
      * @param breakdown each part, item by item, with what it leaves out and why
@@ -214,10 +214,9 @@ public class PeriodController {
      * @param items the 50 largest outflows, largest first
      * @param itemCount how many outflows make up the spending
      * @param truncated whether {@code itemCount} is more than {@code items} lists
-     * @param refunds what refunds in the same categories gave back, netted against the spending
+     * @param refunds always zero since #111 (inflows are not netted); kept for older clients
      * @param goalWithdrawals what was taken out of goals, offsetting the spending it paid for
-     * @param notCounted categories left out because a bill or envelope budgets them, reason {@code
-     *     COVERED_BY_PLAN}
+     * @param notCounted always empty since #111 (a category covers nothing); kept for older clients
      */
     public record NotInPlanResponse(
             BigDecimal amount,
@@ -305,8 +304,8 @@ public class PeriodController {
 
     /**
      * @param reason {@code NOTHING_THIS_MONTH}, {@code OTHER_CURRENCY}, {@code ARCHIVED}, or {@code
-     *     COVERED_BY_PLAN} (only in {@code breakdown.notInPlan}). A client shows a reason it does
-     *     not know as the item's name alone
+     *     COVERED_BY_PLAN} (no longer produced since #111). A client shows a reason it does not
+     *     know as the item's name alone
      * @param repeatsFrom {@code 2027-01} for an envelope that repeats every month from a later
      *     month; otherwise null
      */

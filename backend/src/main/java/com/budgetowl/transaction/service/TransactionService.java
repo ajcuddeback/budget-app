@@ -3,6 +3,7 @@ package com.budgetowl.transaction.service;
 import com.budgetowl.account.domain.Account;
 import com.budgetowl.account.persistence.AccountRepository;
 import com.budgetowl.bill.persistence.BillOccurrenceRepository;
+import com.budgetowl.bill.persistence.BillRepository;
 import com.budgetowl.bill.persistence.PayingOccurrence;
 import com.budgetowl.card.domain.CardItems;
 import com.budgetowl.card.persistence.CardItemPaymentRepository;
@@ -27,6 +28,8 @@ import com.budgetowl.goal.persistence.GoalContributionRepository;
 import com.budgetowl.household.domain.Household;
 import com.budgetowl.household.domain.HouseholdMember;
 import com.budgetowl.household.service.MembershipService;
+import com.budgetowl.income.persistence.IncomeReceiptRepository;
+import com.budgetowl.income.persistence.PayingReceipt;
 import com.budgetowl.payee.domain.Payee;
 import com.budgetowl.payee.persistence.PayeeRepository;
 import com.budgetowl.payee.service.PayeeService;
@@ -38,6 +41,7 @@ import com.budgetowl.transaction.service.TransactionView.BillLink;
 import com.budgetowl.transaction.service.TransactionView.CardItemLink;
 import com.budgetowl.transaction.service.TransactionView.EnvelopeLink;
 import com.budgetowl.transaction.service.TransactionView.GoalLink;
+import com.budgetowl.transaction.service.TransactionView.IncomeLink;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -54,6 +58,7 @@ import java.util.Set;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -108,9 +113,12 @@ public class TransactionService {
     private final EnvelopeEntryRepository envelopeEntries;
     private final EntryPlacement placement;
     private final BillOccurrenceRepository billOccurrences;
+    private final BillRepository bills;
     private final CardItemPaymentRepository cardItems;
     private final GoalContributionRepository goalContributions;
     private final SettledTransactionGuard settledGuard;
+    private final ApplicationEventPublisher events;
+    private final IncomeReceiptRepository incomeReceipts;
 
     public TransactionService(
             TransactionRepository transactions,
@@ -122,9 +130,12 @@ public class TransactionService {
             EnvelopeEntryRepository envelopeEntries,
             EntryPlacement placement,
             BillOccurrenceRepository billOccurrences,
+            BillRepository bills,
             CardItemPaymentRepository cardItems,
             GoalContributionRepository goalContributions,
-            SettledTransactionGuard settledGuard) {
+            SettledTransactionGuard settledGuard,
+            ApplicationEventPublisher events,
+            IncomeReceiptRepository incomeReceipts) {
         this.transactions = transactions;
         this.accounts = accounts;
         this.categories = categories;
@@ -134,9 +145,12 @@ public class TransactionService {
         this.envelopeEntries = envelopeEntries;
         this.placement = placement;
         this.billOccurrences = billOccurrences;
+        this.bills = bills;
         this.cardItems = cardItems;
         this.goalContributions = goalContributions;
         this.settledGuard = settledGuard;
+        this.events = events;
+        this.incomeReceipts = incomeReceipts;
     }
 
     /** The ledger, newest first, narrowed by whichever filters were supplied. */
@@ -187,6 +201,20 @@ public class TransactionService {
      */
     @Transactional
     public TransactionView create(UUID actorId, NewTransaction requested) {
+        return create(actorId, requested, true);
+    }
+
+    /**
+     * The same save for a caller that links the new row to its own owner in the same request (an
+     * envelope entry): no charge rule may claim it first, or the owner's link would find it taken
+     * (#112).
+     */
+    @Transactional
+    public TransactionView createForOwner(UUID actorId, NewTransaction requested) {
+        return create(actorId, requested, false);
+    }
+
+    private TransactionView create(UUID actorId, NewTransaction requested, boolean mayAutoAttach) {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
         Household household = membership.household();
         UUID householdId = household.id();
@@ -207,6 +235,10 @@ public class TransactionService {
         transaction.annotate(requested.note());
 
         Transaction saved = transactions.saveAndFlush(transaction);
+        // A charge rule may settle a bill with it (#112), in this same database transaction.
+        if (mayAutoAttach) {
+            events.publishEvent(new TransactionsCreated(householdId, actorId, List.of(saved.id())));
+        }
         log.info(
                 "transaction created householdId={} transactionId={} accountId={} byUserId={}"
                         + " categorised={}",
@@ -365,6 +397,12 @@ public class TransactionService {
         requireNotHalfOfATransfer(transaction);
         holdIfCard(householdId, requireAccount(transaction.accountId(), householdId));
         requireNotPaidCardItem(householdId, transaction);
+        // The app's lock order (accounts above): this row, then the bill of the occurrence it
+        // pays, before that occurrence is read or touched.
+        transactions.findByIdAndHouseholdIdForUpdate(transactionId, householdId);
+        billOccurrences
+                .findBillIdByTransaction(householdId, transactionId)
+                .ifPresent(billId -> bills.findByIdAndHouseholdIdForUpdate(billId, householdId));
 
         // A purchase logged with "Paid with" is one record in two places, so it goes from both. An
         // entry merely put in an envelope is detached by fk_envelope_entries_transaction and keeps
@@ -630,6 +668,17 @@ public class TransactionService {
         transaction.correctAmount(corrected, account.currency());
         transaction.payTo(payeeId);
         transactions.saveAndFlush(transaction);
+    }
+
+    /**
+     * Takes the transaction's row lock for the rest of the caller's database transaction, when the
+     * row is this household's; an absent one is left for the caller's own answer. For a writer that
+     * is about to lock a bill or an income source and must hold the transaction first, so it agrees
+     * with attach and detach on the order (docs/features/bills-and-income.md, "Lock order").
+     */
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY)
+    public void lockRow(UUID householdId, UUID transactionId) {
+        transactions.findByIdAndHouseholdIdForUpdate(transactionId, householdId);
     }
 
     /**
@@ -924,6 +973,13 @@ public class TransactionService {
                     paying.transactionId(),
                     new BillLink(paying.billId(), paying.billName(), paying.dueDate()));
         }
+        Map<UUID, IncomeLink> incomeById = new HashMap<>();
+        for (PayingReceipt paying : incomeReceipts.findPaying(householdId, ids)) {
+            incomeById.put(
+                    paying.transactionId(),
+                    new IncomeLink(
+                            paying.incomeSourceId(), paying.incomeSourceName(), paying.payDate()));
+        }
         Map<UUID, GoalLink> goalsById = new HashMap<>();
         for (FundingContribution funding : goalContributions.findFunding(householdId, ids)) {
             goalsById.put(
@@ -942,7 +998,8 @@ public class TransactionService {
                             envelopesById.get(transaction.id()),
                             billsById.get(transaction.id()),
                             cardItemsById.get(transaction.id()),
-                            goalsById.get(transaction.id())));
+                            goalsById.get(transaction.id()),
+                            incomeById.get(transaction.id())));
         }
         return views;
     }
@@ -1009,7 +1066,8 @@ public class TransactionService {
             EnvelopeLink envelope,
             BillLink bill,
             CardItemLink cardItem,
-            GoalLink goal) {
+            GoalLink goal,
+            IncomeLink income) {
 
         Account account = accountsById.get(transaction.accountId());
         // Unreachable through the API — fk_transactions_account guarantees the row exists and
@@ -1054,7 +1112,8 @@ public class TransactionService {
                 transaction.createdAt(),
                 transaction.updatedAt(),
                 transaction.version(),
-                goal);
+                goal,
+                income);
     }
 
     /**
