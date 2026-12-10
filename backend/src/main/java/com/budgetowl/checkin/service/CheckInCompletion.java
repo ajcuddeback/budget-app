@@ -328,6 +328,45 @@ public class CheckInCompletion {
             List<Item> items = new ArrayList<>(picture.items().values());
             items.sort(java.util.Comparator.comparing(Item::key));
 
+            // Every debt this completion writes to is locked first, in one global order, before
+            // the first bill is settled or payment written (accounts, then debts, then bills). The
+            // writes below would otherwise lock them in item order, and two transactions taking
+            // the same two debts in opposite orders deadlock.
+            CheckInAnswer allocating = byKey.get(ItemKeys.ALLOCATION);
+            List<UUID> debtsToWrite = new ArrayList<>();
+            for (Item item : items) {
+                CheckInAnswer answer = byKey.get(item.key());
+                if (answer != null && answer.recordDebtPayment()) {
+                    UUID bill = answer.billId().orElse(item.billId());
+                    UUID debt = bill == null ? null : picture.debtByBill().get(bill);
+                    if (debt != null) {
+                        debtsToWrite.add(debt);
+                    }
+                }
+            }
+            if (allocating != null && allocating.choice() == AnswerChoice.DEBT) {
+                allocating.debtId().ifPresent(debtsToWrite::add);
+            }
+            if (allocating != null && allocating.accountId().isPresent()) {
+                // Accounts before debts (CardPaymentEffects): the surplus's account is held before
+                // the first debt is.
+                CheckInAnswer from = allocating;
+                guarded(
+                        ItemKeys.ALLOCATION,
+                        () -> {
+                            if (from.choice() == AnswerChoice.DEBT) {
+                                writers.debtPayments.lockAccountFirst(
+                                        actorId, from.accountId().orElseThrow());
+                            } else if (from.choice() == AnswerChoice.GOAL) {
+                                writers.goals.lockAccountsFirst(
+                                        actorId,
+                                        from.goalId().orElseThrow(),
+                                        from.accountId().orElseThrow());
+                            }
+                        });
+            }
+            writers.debtPayments.lockInOrder(actorId, debtsToWrite);
+
             // Step 1: occurrence statuses.
             for (Item item : items) {
                 CheckInAnswer answer = byKey.get(item.key());
@@ -433,36 +472,6 @@ public class CheckInCompletion {
                                             answer.billId().orElseThrow()));
                 }
             }
-            // Every debt this completion writes to is locked first, in one global order, before
-            // the first payment is written. The writes below would otherwise lock them in item
-            // order, and two transactions taking the same two debts in opposite orders deadlock.
-            CheckInAnswer allocating = byKey.get(ItemKeys.ALLOCATION);
-            List<UUID> debtsToWrite = new ArrayList<>();
-            for (DebtPrompt prompt : prompts) {
-                debtsToWrite.add(prompt.debtId());
-            }
-            if (allocating != null && allocating.choice() == AnswerChoice.DEBT) {
-                allocating.debtId().ifPresent(debtsToWrite::add);
-            }
-            if (allocating != null && allocating.accountId().isPresent()) {
-                // Accounts before debts (CardPaymentEffects): the surplus's account is held before
-                // the first debt is.
-                CheckInAnswer from = allocating;
-                guarded(
-                        ItemKeys.ALLOCATION,
-                        () -> {
-                            if (from.choice() == AnswerChoice.DEBT) {
-                                writers.debtPayments.lockAccountFirst(
-                                        actorId, from.accountId().orElseThrow());
-                            } else if (from.choice() == AnswerChoice.GOAL) {
-                                writers.goals.lockAccountsFirst(
-                                        actorId,
-                                        from.goalId().orElseThrow(),
-                                        from.accountId().orElseThrow());
-                            }
-                        });
-            }
-            writers.debtPayments.lockInOrder(actorId, debtsToWrite);
             for (DebtPrompt prompt : prompts) {
                 // The charge's own date, which the household gave it, never moved earlier: a
                 // payment dated the 1st by a household east of UTC stays in the new month.

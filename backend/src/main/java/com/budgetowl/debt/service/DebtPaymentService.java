@@ -571,10 +571,31 @@ public class DebtPaymentService {
     }
 
     /**
-     * Takes back the payments a bill occurrence's debt prompt wrote (#112): those linked to the
-     * occurrence that record no transaction. Each is removed as {@link #delete} removes it, under
-     * the debt's lock and with the debt re-settled, so the balance returns to what it was. Run
-     * before the bill is locked, as every writer takes debts before bills.
+     * {@link #log(UUID, UUID, NewDebtPayment, Currency)} for a payment that attaching a transaction
+     * to a bill asked for (#112): the same payment, marked as that attach's own, which is what
+     * detaching it takes back and nothing else.
+     */
+    @Transactional
+    public DebtPaymentView logForPlanLink(
+            UUID actorId, UUID debtId, NewDebtPayment requested, Currency expected) {
+        DebtPaymentView logged = log(actorId, debtId, requested, expected);
+        if (logged != null) {
+            UUID householdId = memberships.requireWriteAccess(actorId).household().id();
+            DebtPayment payment = requirePayment(householdId, debtId, logged.id());
+            payment.markLoggedByPlanLink();
+            payments.saveAndFlush(payment);
+        }
+        return logged;
+    }
+
+    /**
+     * Takes back the payment that attaching a transaction to a bill logged for this occurrence
+     * (#112): the one marked as the attach's own, which records no transaction. A payment logged by
+     * hand against the occurrence, the check-in prompt's payment (the check-in owns that one), one
+     * that records a transaction, and any other occurrence's are never touched (ADR-0045). Each is
+     * removed as {@link #delete} removes it, under the debt's lock and with the debt re-settled, so
+     * the balance returns to what it was. Run before the bill is locked, as every writer takes
+     * debts before bills.
      *
      * @return how many were removed
      */

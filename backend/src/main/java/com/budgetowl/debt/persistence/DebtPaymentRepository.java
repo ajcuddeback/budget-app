@@ -297,8 +297,8 @@ public interface DebtPaymentRepository extends Repository<DebtPayment, UUID> {
             @Param("householdId") UUID householdId, @Param("transactionId") UUID transactionId);
 
     /**
-     * The payments written for one bill occurrence that record no transaction of their own: the
-     * debt prompt's payment (the check-in's, or an attach's {@code recordDebtPayment}).
+     * The payment an attach with {@code recordDebtPayment} logged for one bill occurrence: marked
+     * as the attach's own, and recording no transaction (#112).
      */
     @Query(
             """
@@ -306,6 +306,7 @@ public interface DebtPaymentRepository extends Repository<DebtPayment, UUID> {
             where p.householdId = :householdId
               and p.billOccurrenceId = :occurrenceId
               and p.transactionId is null
+              and p.loggedByPlanLink = true
             order by p.id asc
             """)
     List<DebtPayment> findLoggedForOccurrence(

@@ -154,6 +154,11 @@ public class PlanLinkService {
                                                     Map.of("field", "recordDebtPayment")));
         }
         Money charge = Money.of(transaction.amount().negate(), household.baseCurrency());
+        if (debt != null) {
+            // Accounts, then debts, then bills (debt-plan.md): the debt is held before the bill
+            // is. The transaction's own row lock, taken above, is first everywhere it is taken.
+            debtPayments.lockInOrder(actorId, List.of(debt.id()));
+        }
 
         UUID occurrenceId =
                 bills.recordFromCheckIn(
@@ -167,14 +172,13 @@ public class PlanLinkService {
                         StatusSource.MANUAL);
         boolean debtPaymentRecorded = false;
         if (debt != null) {
-            // As the check-in does after its attaches: the debt locked first, then the payment,
-            // dated the charge's own day and never later than today.
-            debtPayments.lockInOrder(actorId, List.of(debt.id()));
+            // The payment the check-in's prompt logs, dated the charge's own day and never later
+            // than today, and marked as this attach's own so that detaching removes only it.
             LocalDate paid =
                     HouseholdDay.of(null, clock.instant(), LocalDate.now(clock))
                             .noLaterThanToday(transaction.date());
             debtPaymentRecorded =
-                    debtPayments.log(
+                    debtPayments.logForPlanLink(
                                     actorId,
                                     debt.id(),
                                     new NewDebtPayment(

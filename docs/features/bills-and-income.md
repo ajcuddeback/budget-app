@@ -417,6 +417,10 @@ that, all linking and none writing a second transaction or moving a balance (ADR
   filtered by the due date +/- 14 days (and an account), keeping money out that nothing owns. There
   is no server filter for "unowned", so that last cut is made on the page. The link does not record
   a debt payment as the check-in's debt prompt does; a debt bill says so. A `VIEWER` sees none of it.
+- **Lock order.** A request that touches a debt takes accounts, then debts, then bills
+  (`debt-plan.md`): an attach with `recordDebtPayment` locks the debt before the bill, the weekly
+  check-in locks every prompt debt before it settles its first bill, and the paycheck `PUT` with a
+  `transactionId` locks the transaction before the source, as attaching a deposit does.
 - **A debt's bill (`recordDebtPayment`).** A candidate whose bill pays a debt in the plan (not
   archived, not paid off, in the household's currency: the check-in's own test) carries `debtId`,
   `debtName` and `debtPrompt: true`, so the client knows to ask. Sending `recordDebtPayment: true`
@@ -451,7 +455,13 @@ that, all linking and none writing a second transaction or moving a balance (ADR
   matched; they have owners. Income is never auto-attached.
 - **Detach.** `DELETE /api/transactions/{id}/plan-link` returns the occurrence to `DUE` (amount and
   date cleared, `statusSource MANUAL`) or the paycheck to expected, and leaves the transaction, which
-  counts as unplanned again. `404` when no bill or paycheck is attached. A transaction a payment
+  counts as unplanned again. If the attach asked for `recordDebtPayment`, detaching also removes
+  **exactly the debt payment that attach logged** (the debt locked first, re-settled as deleting a
+  payment does, so the balance returns and the attach can be redone). That payment is the one row
+  marked `debt_payments.logged_by_plan_link` that is linked to this occurrence and records no
+  transaction. A payment logged by hand against the occurrence, the one a check-in's debt prompt
+  logs (the check-in owns it), one that records a transaction, and any other occurrence's are never
+  touched (ADR-0045). `404` when no bill or paycheck is attached. A transaction a payment
   *recorded* ("Paid from", "Record the deposit") is that item's own, so detaching it is `409
   transaction-recorded-by-bill` / `transaction-recorded-by-income`: un-pay or undo the item instead.
 
@@ -992,8 +1002,9 @@ as **Retire** with **Restore** beside the retired list; deleting is separate, de
   than a rule, which is what it is for, but not which person — so a household of two cannot tell
   who ticked a bill off. The column does not exist yet; nothing is lost by adding it later.
 - The server can attach an existing transaction to an occurrence or a paycheck (see [Attaching an
-  existing transaction](#attaching-an-existing-transaction-112)); **neither client offers it yet**.
-  Until they do, a person can only do it through the weekly check-in or a charge rule.
+  existing transaction](#attaching-an-existing-transaction-112)). The web offers it (the ledger's
+  panel and the Bills page's *use a recorded transaction*); **the phone does not yet**, so there a
+  person can only do it through the weekly check-in or a charge rule.
 - Marking a bill unpaid with the occurrence `PUT` (`DUE`) does not remove a debt payment an attach or
   a check-in logged for it; only detaching does.
 - Deleting a transaction, or undoing the import that wrote it, returns an occurrence a charge rule

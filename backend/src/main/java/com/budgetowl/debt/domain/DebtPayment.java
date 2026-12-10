@@ -76,6 +76,13 @@ public class DebtPayment implements HouseholdOwned {
     @Column(name = "provenance", nullable = false)
     private PaymentProvenance provenance = PaymentProvenance.USER_LOGGED;
 
+    /**
+     * Whether attaching a transaction to a bill, asked to record the debt's payment, logged this
+     * row (#112). Detaching removes exactly these. False for every row written before it existed.
+     */
+    @Column(name = "logged_by_plan_link", nullable = false)
+    private boolean loggedByPlanLink;
+
     @Column(name = "transaction_id")
     private UUID transactionId;
 
@@ -199,6 +206,15 @@ public class DebtPayment implements HouseholdOwned {
 
     public BigDecimal balanceAfter() {
         return balanceAfter;
+    }
+
+    public boolean loggedByPlanLink() {
+        return loggedByPlanLink;
+    }
+
+    /** This row is the payment an attach logged; see {@link #loggedByPlanLink}. */
+    public void markLoggedByPlanLink() {
+        this.loggedByPlanLink = true;
     }
 
     public PaymentProvenance provenance() {

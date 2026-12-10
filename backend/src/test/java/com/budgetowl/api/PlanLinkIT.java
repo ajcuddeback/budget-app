@@ -1325,6 +1325,115 @@ class PlanLinkIT extends ImportApiTestBase {
         assertThat(restated.status()).as(restated.body()).isEqualTo(200);
     }
 
+    @Test
+    void detaching_removes_only_the_payment_the_attach_itself_logged() {
+        Household household = seedHousehold();
+        UUID checking = createAccount(household.owner(), "Checking", "1111");
+        UUID billA = bill(household.owner(), "Visa A", "118.00");
+        UUID billB = bill(household.owner(), "Visa B", "118.00");
+        UUID billC = bill(household.owner(), "Visa C", "118.00");
+        UUID debtA = createDebt(household.owner(), "Visa A", "6180.00", "22.900", "118.00", billA);
+        UUID debtB = createDebt(household.owner(), "Visa B", "6180.00", "22.900", "118.00", billB);
+        UUID debtC = createDebt(household.owner(), "Visa C", "6180.00", "22.900", "118.00", billC);
+        UUID spentA = charge(household.owner(), checking, TODAY, "-118.00", "Visa A");
+        UUID spentB = charge(household.owner(), checking, TODAY, "-118.00", "Visa B");
+        UUID spentC = charge(household.owner(), checking, TODAY, "-118.00", "Visa C");
+        String withDebtPayment =
+                "{\"billId\":\"%s\",\"dueDate\":\"%s\",\"recordDebtPayment\":true}";
+        // B and C attach and log the attach's payment; A attaches without one.
+        assertThat(attachBill(household.owner(), spentA, billA, DUE, false).status())
+                .isEqualTo(200);
+        assertThat(
+                        household
+                                .owner()
+                                .post(
+                                        "/api/transactions/" + spentB + "/plan-link",
+                                        withDebtPayment.formatted(billB, DUE))
+                                .status())
+                .isEqualTo(200);
+        assertThat(
+                        household
+                                .owner()
+                                .post(
+                                        "/api/transactions/" + spentC + "/plan-link",
+                                        withDebtPayment.formatted(billC, DUE))
+                                .status())
+                .isEqualTo(200);
+        // A person logs a payment by hand against A's occurrence, as the payment sheet does.
+        UUID occurrenceA =
+                jdbc.queryForObject(
+                        "SELECT id FROM bill_occurrences WHERE bill_id = ?", UUID.class, billA);
+        ApiResponse byHand =
+                household
+                        .owner()
+                        .post(
+                                "/api/debts/" + debtA + "/payments",
+                                "{\"paidDate\":\"%s\",\"amount\":\"118.00\",\"billOccurrenceId\":\"%s\"}"
+                                        .formatted(TODAY, occurrenceA));
+        assertThat(byHand.status()).as(byHand.body()).isEqualTo(201);
+        // B's payment is made to look like one that records a transaction as well.
+        UUID otherCharge = charge(household.owner(), checking, TODAY, "-5.00", "Other");
+        jdbc.update(
+                "UPDATE debt_payments SET transaction_id = ? WHERE debt_id = ?",
+                otherCharge,
+                debtB);
+        String balanceA = household.owner().get("/api/debts/" + debtA).stringField("balance");
+        String balanceC = household.owner().get("/api/debts/" + debtC).stringField("balance");
+        String originalC = "6180.0000";
+
+        assertThat(household.owner().delete("/api/transactions/" + spentA + "/plan-link").status())
+                .isEqualTo(204);
+        assertThat(household.owner().delete("/api/transactions/" + spentB + "/plan-link").status())
+                .isEqualTo(204);
+        assertThat(household.owner().delete("/api/transactions/" + spentC + "/plan-link").status())
+                .isEqualTo(204);
+
+        // A's hand-logged payment survives, as does B's that records a transaction.
+        assertThat(paymentCount(debtA)).isEqualTo(1);
+        assertThat(household.owner().get("/api/debts/" + debtA).stringField("balance"))
+                .isEqualTo(balanceA);
+        assertThat(paymentCount(debtB)).isEqualTo(1);
+        // C's was the attach's own: gone, and the balance is back to where the debt began.
+        assertThat(paymentCount(debtC)).isZero();
+        assertThat(household.owner().get("/api/debts/" + debtC).stringField("balance"))
+                .isNotEqualTo(balanceC)
+                .isEqualTo(originalC);
+    }
+
+    @Test
+    void another_occurrences_attach_payment_survives_a_detach() {
+        Household household = seedHousehold();
+        UUID checking = createAccount(household.owner(), "Checking", "1111");
+        UUID visaBill = bill(household.owner(), "Visa", "118.00");
+        UUID debt = createDebt(household.owner(), "Visa", "6180.00", "22.900", "118.00", visaBill);
+        LocalDate next = DUE.plusMonths(1);
+        UUID thisMonth = charge(household.owner(), checking, TODAY, "-118.00", "Visa");
+        UUID nextMonth = charge(household.owner(), checking, next, "-118.00", "Visa");
+        String body = "{\"billId\":\"%s\",\"dueDate\":\"%s\",\"recordDebtPayment\":true}";
+        household
+                .owner()
+                .post(
+                        "/api/transactions/" + thisMonth + "/plan-link",
+                        body.formatted(visaBill, DUE));
+        household
+                .owner()
+                .post(
+                        "/api/transactions/" + nextMonth + "/plan-link",
+                        body.formatted(visaBill, next));
+        assertThat(paymentCount(debt)).isEqualTo(2);
+
+        household.owner().delete("/api/transactions/" + thisMonth + "/plan-link");
+
+        assertThat(paymentCount(debt)).isEqualTo(1);
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT o.due_date FROM debt_payments p JOIN bill_occurrences o"
+                                        + " ON o.id = p.bill_occurrence_id WHERE p.debt_id = ?",
+                                LocalDate.class,
+                                debt))
+                .isEqualTo(next);
+    }
+
     // ------------------------------------------------------------------------------ helpers
 
     private ApiResponse attachBill(
@@ -1340,6 +1449,11 @@ class PlanLinkIT extends ImportApiTestBase {
         return client.post(
                 "/api/transactions/" + transaction + "/plan-link",
                 "{\"incomeSourceId\":\"%s\",\"payDate\":\"%s\"}".formatted(source, payDate));
+    }
+
+    private long paymentCount(UUID debt) {
+        return jdbc.queryForObject(
+                "SELECT count(*) FROM debt_payments WHERE debt_id = ?", Long.class, debt);
     }
 
     private JsonNode picks(ApiClient client, UUID bill, LocalDate due, UUID account) {

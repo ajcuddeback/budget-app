@@ -378,6 +378,11 @@ public class IncomeService {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
         CalendarRange.within(payDate, "payDate");
         Household household = membership.household();
+        if (transactionId != null) {
+            // The deposit's row first, as attaching a deposit takes it, so the two cannot lock the
+            // transaction and the source in opposite orders. Absent is answered below.
+            deposits.findByIdAndHouseholdIdForUpdate(transactionId, household.id());
+        }
         // Locked: two receipts of one paycheck queue, so the second finds the first's row and
         // amends its deposit instead of writing another.
         IncomeSource source = requireLocked(sourceId, household.id());
