@@ -901,6 +901,43 @@ class PlanLinkIT extends ImportApiTestBase {
     }
 
     @Test
+    void undoing_an_import_leaves_an_occurrence_another_charge_has_since_taken() {
+        Household household = seedHousehold();
+        UUID checking = createAccount(household.owner(), "Checking", "1111");
+        UUID gym = bill(household.owner(), "Gym", "42.00");
+        charge(household.owner(), checking, TODAY.minusMonths(3), "-10.00", "Gym Co");
+        rule(gym, "Gym Co", checking);
+        String file =
+                "Date,Payee,Reference,Amount\n"
+                        + "%s,Gym Co,ref-1,-42.00\n"
+                                .formatted(
+                                        java.time.format.DateTimeFormatter.ofPattern("dd/MM/uuuu")
+                                                .format(TODAY));
+        ApiResponse committed =
+                previewThenCommit(household.owner(), checking, "CSV", utf8(file), CSV_OPTIONS);
+        UUID imported =
+                jdbc.queryForObject(
+                        "SELECT id FROM transactions WHERE import_batch_id IS NOT NULL",
+                        UUID.class);
+        // The import's row is unlinked, and another charge is matched to the occurrence instead.
+        assertThat(
+                        household
+                                .owner()
+                                .delete("/api/transactions/" + imported + "/plan-link")
+                                .status())
+                .isEqualTo(204);
+        UUID other = charge(household.owner(), checking, TODAY, "-42.00", "Gym Co");
+
+        ApiResponse undone =
+                household.owner().delete("/api/imports/" + committed.stringField("id"));
+
+        assertThat(undone.status()).as(undone.body()).isEqualTo(204);
+        JsonNode occurrence = occurrence(household.owner(), gym, DUE);
+        assertThat(occurrence.get("status").asString()).isEqualTo("PAID");
+        assertThat(occurrence.get("transactionId").asString()).isEqualTo(other.toString());
+    }
+
+    @Test
     void a_transaction_a_bill_owns_cannot_also_go_in_an_envelope_a_debt_payment_or_a_goal() {
         Household household = seedHousehold();
         UUID checking = createAccount(household.owner(), "Checking", "1111");

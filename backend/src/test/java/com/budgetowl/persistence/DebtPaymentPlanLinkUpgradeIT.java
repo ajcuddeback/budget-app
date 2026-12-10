@@ -1,6 +1,7 @@
 package com.budgetowl.persistence;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -11,6 +12,7 @@ import org.junit.jupiter.api.DisplayNameGenerator;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -158,5 +160,48 @@ class DebtPaymentPlanLinkUpgradeIT {
                 .isNull();
         assertThat(jdbc.queryForObject("SELECT count(*) FROM debt_payments", Long.class))
                 .isGreaterThanOrEqualTo(2);
+    }
+
+    @Test
+    void a_payment_cannot_name_another_households_charge() {
+        JdbcTemplate jdbc = new JdbcTemplate(dataSource);
+        UUID theirHousehold = UUID.randomUUID();
+        UUID theirAccount = UUID.randomUUID();
+        UUID theirCharge = UUID.randomUUID();
+        // One household per instance is enforced by an index the owning role may drop; this
+        // database is the test's own.
+        try (Connection owner = PayoffPlanExtraUpgradeIT.connect(POSTGRES)) {
+            owner.setAutoCommit(false);
+            try (var drop = owner.createStatement()) {
+                drop.execute("DROP INDEX IF EXISTS uq_households_singleton");
+            }
+            PayoffPlanExtraUpgradeIT.household(
+                    owner, UUID.randomUUID(), "grace@example.com", theirHousehold, "Hopper");
+            PayoffPlanExtraUpgradeIT.update(
+                    owner,
+                    "INSERT INTO accounts (id, household_id, name, type, currency,"
+                            + " opening_balance) VALUES (?, ?, 'Hers', 'CHECKING', 'USD', 0)",
+                    theirAccount,
+                    theirHousehold);
+            PayoffPlanExtraUpgradeIT.update(
+                    owner,
+                    "INSERT INTO transactions (id, household_id, account_id, date, amount)"
+                            + " VALUES (?, ?, ?, CURRENT_DATE, -118)",
+                    theirCharge,
+                    theirHousehold,
+                    theirAccount);
+            owner.commit();
+        } catch (SQLException e) {
+            throw new IllegalStateException(e);
+        }
+
+        assertThatThrownBy(
+                        () ->
+                                jdbc.update(
+                                        "UPDATE debt_payments SET plan_link_transaction_id = ?"
+                                                + " WHERE household_id = ?",
+                                        theirCharge,
+                                        DEMO))
+                .isInstanceOf(DataIntegrityViolationException.class);
     }
 }

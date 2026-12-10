@@ -437,8 +437,8 @@ that, all linking and none writing a second transaction or moving a balance (ADR
     surplus's account, then every prompt debt, then its bills. **This is the one path that takes a
     transaction before an account**; the surplus's account is known only once the answers are
     checked, and taking it first would change which answer a stale draft refuses.
-  - Not covered: deleting a debt payment that recorded a transaction takes the debt, then the
-    transaction.
+  - Not covered: deleting a debt payment that recorded a transaction, and correcting the amount or
+    date of one (which amends that transaction), take the debt, then the transaction.
 - **A debt's bill (`recordDebtPayment`).** A candidate whose bill pays a debt in the plan (not
   archived, not paid off, in the household's currency: the check-in's own test) carries `debtId`,
   `debtName` and `debtPrompt: true`, so the client knows to ask. Sending `recordDebtPayment: true`

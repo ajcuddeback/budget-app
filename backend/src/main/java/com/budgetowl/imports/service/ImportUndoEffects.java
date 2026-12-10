@@ -132,7 +132,14 @@ public class ImportUndoEffects {
         for (AutoMatchedLink link : matched) {
             occurrences
                     .findByIdAndHouseholdId(link.occurrenceId(), householdId)
-                    .filter(each -> each.statusSource() == StatusSource.AUTO_MATCHED)
+                    // Still this batch's row's match: another charge may have taken the occurrence
+                    // since the ids were read, and that match is not this import's to undo.
+                    .filter(
+                            each ->
+                                    each.statusSource() == StatusSource.AUTO_MATCHED
+                                            && each.transactionId()
+                                                    .filter(link.transactionId()::equals)
+                                                    .isPresent())
                     .ifPresent(
                             occurrence -> {
                                 occurrence.markDue();
