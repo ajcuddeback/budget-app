@@ -1,0 +1,224 @@
+import 'dart:async';
+
+import 'package:budget_owl/core/cache/cached_resource.dart';
+import 'package:budget_owl/core/errors/app_error.dart';
+import 'package:budget_owl/core/l10n/l10n.dart';
+import 'package:budget_owl/core/theme/app_theme.dart';
+import 'package:budget_owl/core/theme/tokens.dart';
+import 'package:budget_owl/features/accounts/data/accounts.dart';
+import 'package:budget_owl/features/accounts/presentation/account_choice.dart';
+import 'package:budget_owl/features/bills/domain/bill.dart';
+import 'package:budget_owl/features/transactions/data/plan_link_repository.dart';
+import 'package:budget_owl/features/transactions/domain/plan_link.dart';
+import 'package:budget_owl/shared/widgets/plan_widgets.dart';
+import 'package:budget_owl/shared/widgets/status.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// "Use a transaction already recorded" (#112): settle an unpaid occurrence with money out that is
+/// already in the ledger, instead of recording a second payment beside it.
+///
+/// The server lists the rows (near the due date, nothing a plan item already owns, optionally one
+/// account's), and picking one only reports it: the server marks the occurrence paid from that
+/// transaction as it stands, so no amount is typed or worked out here. A bill that pays a debt asks
+/// whether to record the payment against it too. Pops with the notice to show.
+class UseTransactionSheet extends ConsumerStatefulWidget {
+  const UseTransactionSheet({required this.bill, required this.occurrence, super.key});
+
+  final Bill bill;
+  final BillOccurrence occurrence;
+
+  @override
+  ConsumerState<UseTransactionSheet> createState() => _UseTransactionSheetState();
+}
+
+class _UseTransactionSheetState extends ConsumerState<UseTransactionSheet> {
+  late String _accountId = widget.bill.paidFromAccountId ?? '';
+  BillTransactionCandidates? _found;
+  bool _loading = true;
+  bool _busy = false;
+  bool _recordDebt = false;
+  AppError? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_load());
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final found = await ref
+          .read(planLinkApiProvider)
+          .billTransactions(
+            widget.bill.id,
+            widget.occurrence.dueDate.iso,
+            accountId: _accountId.isEmpty ? null : _accountId,
+          );
+      if (mounted) setState(() => _found = found);
+    } on AppError catch (error) {
+      if (mounted) setState(() => _error = error);
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _use(TransactionCandidate pick) async {
+    final l = context.l10n;
+    final debt = widget.bill.debtName != null && _recordDebt;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final linked = await ref.read(planLinkApiProvider).attach(pick.id, {
+        'billId': widget.bill.id,
+        'dueDate': widget.occurrence.dueDate.iso,
+        if (debt) 'recordDebtPayment': true,
+      });
+      if (mounted) {
+        Navigator.of(context)
+            .pop(linked.debtPaymentRecorded ? l.planLink_doneBillDebt : l.bills_useTransactionDone);
+      }
+    } on AppError catch (error) {
+      if (error.status == 409) ref.read(dataRevisionProvider.notifier).bump();
+      if (mounted) setState(() => _error = error);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final c = context.colors;
+    final text = Theme.of(context).textTheme;
+    final online = canWriteNow(ref);
+    final accounts = payableAccounts(
+      ref.watch(accountsProvider).data ?? const <Account>[],
+      widget.bill.currency,
+    );
+    final found = _found;
+    final debt = widget.bill.debtName;
+    return SheetFrame(
+      title: l.bills_useTransaction,
+      busy: _busy,
+      error: _error,
+      children: [
+        Sentence(l.bills_useTransactionLede(widget.bill.name)),
+        fieldGap,
+        if (accounts.length > 1) ...[
+          DropdownButtonFormField<String>(
+            initialValue: _accountId,
+            isExpanded: true,
+            decoration: InputDecoration(labelText: l.bills_useTransactionAccount),
+            items: [
+              DropdownMenuItem(value: '', child: Text(l.bills_useTransactionAny)),
+              for (final account in accounts)
+                DropdownMenuItem(value: account.id, child: Text(account.label)),
+            ],
+            onChanged: _busy
+                ? null
+                : (chosen) {
+                    setState(() => _accountId = chosen ?? '');
+                    unawaited(_load());
+                  },
+          ),
+          fieldGap,
+        ],
+        if (debt != null) ...[
+          // Above the rows, because picking one sends it: the answer is given first.
+          CheckboxListTile(
+            value: _recordDebt,
+            contentPadding: EdgeInsetsDirectional.zero,
+            controlAffinity: ListTileControlAffinity.leading,
+            title: Text(l.planLink_recordDebt(debt)),
+            onChanged: _busy ? null : (on) => setState(() => _recordDebt = on ?? false),
+          ),
+        ],
+        if (_loading)
+          Semantics(liveRegion: true, child: Text(l.common_loading))
+        else if (found != null && found.transactions.isEmpty)
+          Text(l.bills_useTransactionNone, style: text.bodyMedium?.copyWith(color: c.muted))
+        else if (found != null)
+          for (final pick in found.transactions) ...[
+            _PickRow(
+              pick: pick,
+              billName: widget.bill.name,
+              enabled: !_busy && online,
+              onUse: () => _use(pick),
+            ),
+            const SizedBox(height: SpaceTokens.s2),
+          ],
+        if (found != null && found.truncated) CardNote(l.planLink_truncated),
+        const OfflineNote(),
+      ],
+    );
+  }
+}
+
+/// One transaction the bill could be paid by: who, when and how much, and the button that uses it.
+class _PickRow extends StatelessWidget {
+  const _PickRow({
+    required this.pick,
+    required this.billName,
+    required this.enabled,
+    required this.onUse,
+  });
+
+  final TransactionCandidate pick;
+  final String billName;
+  final bool enabled;
+  final VoidCallback onUse;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final c = context.colors;
+    final text = Theme.of(context).textTheme;
+    final date = context.date(pick.date);
+    return Container(
+      padding: const EdgeInsetsDirectional.all(SpaceTokens.s3),
+      decoration: BoxDecoration(
+        color: c.surface,
+        borderRadius: BorderRadius.circular(RadiusTokens.sm),
+        border: Border.all(color: c.divider),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: SpaceTokens.s2,
+            runSpacing: SpaceTokens.s1,
+            children: [
+              Text(pick.title, style: text.titleSmall),
+              AmountText(pick.amount),
+            ],
+          ),
+          Text('$date · ${pick.accountName}', style: text.bodySmall?.copyWith(color: c.muted)),
+          const SizedBox(height: SpaceTokens.s2),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Semantics(
+              button: true,
+              label: l.bills_useTransactionUseFor(pick.title, date, billName),
+              excludeSemantics: true,
+              enabled: enabled,
+              child: OutlinedButton(
+                style: ButtonStyle(minimumSize: WidgetStateProperty.all(const Size(48, 48))),
+                onPressed: enabled ? onUse : null,
+                child: Text(l.bills_useTransactionUse),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

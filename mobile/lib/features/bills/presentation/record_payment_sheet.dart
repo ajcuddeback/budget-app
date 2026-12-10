@@ -13,6 +13,9 @@ import 'package:budget_owl/features/accounts/presentation/account_choice.dart';
 import 'package:budget_owl/features/bills/data/bills_repository.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
 import 'package:budget_owl/features/bills/domain/requests.dart';
+import 'package:budget_owl/features/bills/presentation/use_transaction_sheet.dart';
+import 'package:budget_owl/features/transactions/data/plan_link_repository.dart'
+    show planLinkSupportProvider;
 import 'package:budget_owl/shared/figures.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
@@ -136,6 +139,15 @@ class _RecordPaymentSheetState extends ConsumerState<RecordPaymentSheet> {
     }
   }
 
+  /// Swaps this form for the picker on the same occurrence; a link made there closes both.
+  Future<void> _useTransaction(BillOccurrence occurrence) async {
+    final notice = await openSheet(
+      context,
+      UseTransactionSheet(bill: widget.bill, occurrence: occurrence),
+    );
+    if (notice != null && mounted) Navigator.of(context).pop(notice);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -228,6 +240,18 @@ class _RecordPaymentSheetState extends ConsumerState<RecordPaymentSheet> {
               style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.colors.muted),
             ),
           ],
+          fieldGap,
+        ],
+        // Money already in the ledger can be linked instead of recording a second payment. Only for
+        // an occurrence that is unpaid; not on a server without the picker.
+        if (occurrence != null &&
+            occurrence.status == OccurrenceStatus.due &&
+            ref.watch(planLinkSupportProvider).billPicker) ...[
+          OutlinedButton(
+            style: ButtonStyle(minimumSize: WidgetStateProperty.all(const Size(48, 48))),
+            onPressed: _busy || !online ? null : () => _useTransaction(occurrence),
+            child: Text(l.bills_useTransaction),
+          ),
           fieldGap,
         ],
         FilledButton(

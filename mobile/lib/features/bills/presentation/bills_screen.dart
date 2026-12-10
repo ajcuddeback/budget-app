@@ -21,8 +21,11 @@ import 'package:budget_owl/features/bills/presentation/income_sheet.dart';
 import 'package:budget_owl/features/bills/presentation/paycheck_sheet.dart';
 import 'package:budget_owl/features/bills/presentation/record_payment_sheet.dart';
 import 'package:budget_owl/features/bills/presentation/schedule_fields.dart';
+import 'package:budget_owl/features/bills/presentation/use_transaction_sheet.dart';
 import 'package:budget_owl/features/categories/data/categories.dart';
 import 'package:budget_owl/features/debt/presentation/planned_extra_sheet.dart';
+import 'package:budget_owl/features/transactions/data/plan_link_repository.dart'
+    show planLinkSupportProvider;
 import 'package:budget_owl/features/transactions/presentation/ledger_focus.dart';
 import 'package:budget_owl/features/transactions/presentation/transactions_screen.dart'
     show canWriteNowFrom;
@@ -336,7 +339,11 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
       useRootNavigator: true,
       context: context,
       isScrollControlled: true,
-      builder: (_) => _CorrectionSheet(bill: bill, occurrence: occurrence),
+      builder: (_) => _CorrectionSheet(
+        bill: bill,
+        occurrence: occurrence,
+        pickerOffered: ref.read(planLinkSupportProvider).billPicker,
+      ),
     );
     if (choice == null || !mounted) return;
     final writer = ref.read(billsWriterProvider);
@@ -345,6 +352,8 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
         await _markPaid(bill, occurrence);
       case _Correction.otherAmount:
         await _openSheet(RecordPaymentSheet(bill: bill, occurrence: occurrence));
+      case _Correction.useTransaction:
+        await _openSheet(UseTransactionSheet(bill: bill, occurrence: occurrence));
       case _Correction.skip:
         await _run(
           _rowId(occurrence),
@@ -1604,15 +1613,20 @@ class _IncomeActionsSheet extends StatelessWidget {
   }
 }
 
-enum _Correction { markPaid, otherAmount, skip, markDue, forget }
+enum _Correction { markPaid, otherAmount, useTransaction, skip, markDue, forget }
 
 /// *Correct this*: Mark paid (on a skipped row), Paid a different amount…, Skip, Mark as due, and
 /// Forget — only on a recorded occurrence, since there is nothing to forget about a projection.
 class _CorrectionSheet extends StatelessWidget {
-  const _CorrectionSheet({required this.bill, required this.occurrence});
+  const _CorrectionSheet({
+    required this.bill,
+    required this.occurrence,
+    required this.pickerOffered,
+  });
 
   final Bill bill;
   final BillOccurrence occurrence;
+  final bool pickerOffered;
 
   @override
   Widget build(BuildContext context) {
@@ -1624,6 +1638,10 @@ class _CorrectionSheet extends StatelessWidget {
         if (o.status == OccurrenceStatus.skipped)
           (_Correction.markPaid, Icons.check, l.bills_markPaid, false),
         (_Correction.otherAmount, Icons.edit_note, l.bills_otherAmount, false),
+        // Link money already in the ledger rather than record a second payment. Not on a server
+        // that has no such picker; the server authorizes either way.
+        if (o.status == OccurrenceStatus.due && pickerOffered)
+          (_Correction.useTransaction, Icons.link, l.bills_useTransaction, false),
         if (o.status != OccurrenceStatus.skipped)
           (_Correction.skip, Icons.redo, l.bills_skip, false),
         if (o.status != OccurrenceStatus.due)
