@@ -27,38 +27,28 @@
   "connect.error.busy": "The server is busy. Try again in a minute.",
   "connect.error.versionMismatch": "Server API is version {server}; this app needs {app}. Update the older one.",
   "connect.error.transport": "The connection to the server failed part-way. Try again.",
-
   "connect.error.phoneNotCleared": "This phone couldn't clear the previous server's data, so nothing connected. Try again.",
-
   "signOut.incomplete": "This phone couldn't finish signing out. Try again, or remove Budget Owl from the phone.",
-
   "trust.through": "Trusted through a certificate authority installed on this phone:",
   "trust.throughUnnamed": "Trusted via an unnamed authority on this phone. Fingerprint begins:",
   "trust.missing": "The authority this server was trusted through is no longer on this phone:",
   "trust.missingHelp": "Connections fail until it's installed again, or you use “{action}” below.",
-
   "login.server": "Signing in to {host}",
   "login.deviceLabel": "Name for this phone",
   "login.deviceLabelHint": "Shown on your devices list, so you can tell which phone to sign out.",
   "login.passwordLoginDisabled": "This server has turned off password sign-in, the only way this app signs in. Use the web.",
-
   "deviceLabel.android": "Phone · Android",
   "deviceLabel.ios": "iPhone · iOS",
-
   "join.pasteHeading": "Paste your invitation link",
   "join.pasteLabel": "Invitation link",
   "join.pasteHint": "The link you were sent. It starts with this server's address and has /join/ in it.",
   "join.problem.notALink": "That isn't an invitation link. It's the server's address plus /join/ and a code.",
   "join.problem.otherHost": "That invitation is for {host}, not your server. Change the server first if needed.",
   "join.existingAccount": "I already have an account on this server",
-
   "noHousehold.bodyPhone": "Not in a household yet. Ask whoever runs this server for an invitation link.",
-
   "accounts.archiveMessagePhone": "History is kept, but it leaves lists. You can restore it.",
-
   "nav.more": "More",
   "nav.import": "Import",
-
   "more.title": "More",
   "more.server": "Server",
   "more.changeServer": "Change server",
@@ -69,7 +59,6 @@
   "more.about": "About",
   "more.appVersion": "This app",
   "more.serverVersion": "Your server",
-
   "offline.write": "You're offline — this needs a connection",
   "offline.versionUnconfirmed": "Changes are off until the server confirms a compatible version. Refresh to check.",
   "offline.noCopy": "You're offline, and this phone has no saved copy of this yet.",
@@ -82,7 +71,6 @@
   "offline.hoursAgo": "{count} hours ago",
   "offline.dayAgo": "1 day ago",
   "offline.daysAgo": "{count} days ago",
-
   "transactions.balanceOf": "{account} balance",
   "transactions.filterButton": "Filter",
   "transactions.searchPlaceholder": "Search payees and notes",
@@ -97,11 +85,9 @@
   "goals.openTrail": "Open ›",
   "goals.openNamed": "Open {name}",
   "goals.backToAll": "Back to all goals",
-
   "devices.thisPhone": "This phone",
   "devices.confirmHeadingPhone": "Sign out of this phone?",
   "devices.confirmMessagePhone": "This is this phone. You'll be signed out and its Budget Owl data erased.",
-
   "preferences.localeHintPhone": "Saved with your membership. This app is English-only for now, whatever you choose.",
   "preferences.themeHeading": "Appearance",
   "preferences.theme": "Theme",
@@ -109,9 +95,7 @@
   "preferences.themeLight": "Light",
   "preferences.themeDark": "Dark",
   "preferences.themeHint": "Automatic follows this phone. Your choice stays on this phone, never sent to your server.",
-
   "privacy.hidden": "Budget Owl is hidden while the app is in the background.",
-
   "checkIn.backToCurrent": "Back to this week",
   "checkIn.next.perDayPhone": "About {amount} a day",
   "checkIn.choice.goalMovesPhone": "{goal} · {from} › {to} of {target}",
@@ -120,7 +104,6 @@
   "import.chooseFile": "Choose a file",
   "import.readFailedPhone": "This phone couldn't open that file. Try choosing it again.",
   "import.kilobytes": "{count} kB",
-
   "home.openCard": "Open {name}",
   "home.comingUp.dueToday": "Due today",
   "home.comingUp.dueTomorrow": "Due tomorrow",
@@ -151,5 +134,15 @@
   "assets.phone.needsAmount": "An account needs an amount above zero.",
   "assets.phone.wholeNote": "The whole asset is sold. It moves to Sold and keeps its history.",
   "bills.phone.notInPlanWhere": "{date} · {account}",
-  "bills.phone.notInPlanOpen": "Open this transaction in the ledger"
+  "bills.phone.notInPlanOpen": "Open this transaction in the ledger",
+  "bills.phone.markPaidTitle": "How was {name} paid?",
+  "bills.phone.useDepositLede": "Pick the money in that was {name}. Nothing new is recorded.",
+  "bills.phone.useDepositNone": "No unlinked deposits near this date.",
+  "bills.phone.noDepositAccount": "This paycheck has no account. Use a deposit you already recorded.",
+  "bills.phone.depositGoesTo": "The deposit is recorded in {account}.",
+  "checkIn.phone.paidFromHint": "Finish records the payment from this account.",
+  "checkIn.phone.paidFrom": "Finish records it from {account}.",
+  "checkIn.phone.usingTransaction": "Finish uses the transaction you picked.",
+  "planLink.phone.suggested": "Suggested",
+  "transactions.phone.planSuggestionIncome": "Looks like {name}, expected {date}."
 }

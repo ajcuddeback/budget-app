@@ -183,6 +183,7 @@ final class BillOccurrence {
     this.recordedTransaction = false,
     this.beforeStart = false,
     this.paidByCardPayment,
+    this.paidWithoutTransaction = false,
   });
 
   factory BillOccurrence.fromJson(JsonMap json) {
@@ -206,8 +207,14 @@ final class BillOccurrence {
       recordedTransaction: json.booleanOr('recordedTransaction', fallback: false),
       beforeStart: json.booleanOr('beforeStart', fallback: false),
       paidByCardPayment: byCard == null ? null : PaidByCardPayment.fromJson(byCard),
+      // Absent from a server a release behind (#115): read as false.
+      paidWithoutTransaction: json.booleanOr('paidWithoutTransaction', fallback: false),
     );
   }
+
+  /// Marked paid and nothing records it: "Paid, no transaction", with a way to link one. Never true
+  /// for a payment a card payment's automatic match settled.
+  final bool paidWithoutTransaction;
 
   /// Set while a card payment's automatic match is what marks this paid (#66, ADR-0058). Absent
   /// from a server a release behind; marking it by hand clears it.

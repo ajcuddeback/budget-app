@@ -1099,6 +1099,21 @@ that reads the week.
   offers nothing rather than guessing. A roll-over never carries an account. A `VIEWER` sees no picker.
 - The answer's `accountId` is read back; an older server omits it and the phone behaves as before.
 
+## As built (phone, #115)
+
+- **Mark paid asks how.** On an overdue bill, *Mark paid* opens a sheet: **Paid from** an account
+  (no "not from an account"; opens on the account last used for a bill, if still open) or **Use a
+  transaction already recorded** (the bill's picker for that due date). The answer is sent as
+  `{choice: MARK_PAID, recordDebtPayment, paidFromAccountId | transactionId, requireTransaction:
+  true}`; nothing is written until Finish. With no spending account the sheet says to add one.
+- **The saved choice is shown** from the answer the server returned: *Finish records it from
+  {account}*, or *Finish uses the transaction you picked*. A bare answer from an older phone says
+  *Paid, no transaction*. Ticking the debt prompt later re-sends the answer **with** the same account
+  or transaction (at the answer's version), so it is never forgotten.
+- **Finish's `409 check-in-stale`** with reason `transaction-attached-elsewhere` reads *This charge
+  is now attached to something else.* on the item. `bill-paid-needs-transaction` on the answer is
+  said in its own words. Like the Budget page, this needs the 0.6.4 server.
+
 ## Edge cases
 
 - **The first check-in ever.** There is no target, so there is no surplus line and nothing to

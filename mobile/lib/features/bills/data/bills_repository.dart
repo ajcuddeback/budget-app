@@ -175,9 +175,9 @@ final class BillsWriter {
   Future<void> record(String billId, CalendarDate dueDate, Map<String, Object?> body) =>
       _write('PUT', _occurrence(billId, dueDate), body, true);
 
-  /// One-tap "I paid it", dated by the phone's own calendar as it is at the tap, and recorded in
-  /// [paidFromAccountId] too when one is given.
-  Future<void> markPaid(String billId, CalendarDate dueDate, {String paidFromAccountId = ''}) =>
+  /// One-tap "I paid it", dated by the phone's own calendar as it is at the tap and **recorded in
+  /// [paidFromAccountId]** (#115): Mark paid on Budget means money moved.
+  Future<void> markPaid(String billId, CalendarDate dueDate, {required String paidFromAccountId}) =>
       record(
         billId,
         dueDate,
@@ -186,6 +186,11 @@ final class BillsWriter {
           paidFromAccountId: paidFromAccountId,
         ),
       );
+
+  /// "Use a transaction already recorded": links it and marks the occurrence paid from it. Nothing
+  /// is written but the link, so no balance moves.
+  Future<void> linkPaid(String billId, CalendarDate dueDate, String transactionId) =>
+      record(billId, dueDate, linkPaidBody(transactionId));
 
   /// Forgets what was recorded, so the date reads as its projection again. **Not** marking it due.
   Future<void> forget(String billId, CalendarDate dueDate) =>
@@ -230,19 +235,23 @@ final class BillsWriter {
 
   Future<void> deleteIncome(IncomeSource source) => _write('DELETE', _income(source.id));
 
-  /// Marks one paycheck received with what arrived, addressed by its pay date (ADR-0044).
-  /// [recordDeposit] null leaves the field out: no choice was offered (#87).
+  /// Marks one paycheck received with what arrived, addressed by its pay date (ADR-0044), and
+  /// records the deposit in the source's account when [recordDeposit] (#87, #115).
   Future<void> receive(
     String sourceId,
     CalendarDate payDate,
     String receivedAmount, {
-    bool? recordDeposit,
+    bool recordDeposit = false,
   }) => _write(
     'PUT',
     _paycheck(sourceId, payDate),
     receiveBody(receivedAmount, recordDeposit: recordDeposit),
     true,
   );
+
+  /// Marks it received from a deposit already recorded: links it, and writes nothing else.
+  Future<void> linkDeposit(String sourceId, CalendarDate payDate, String transactionId) =>
+      _write('PUT', _paycheck(sourceId, payDate), linkDepositBody(transactionId), true);
 
   /// Undo: the paycheck counts its plan figure again.
   Future<void> undoReceipt(String sourceId, CalendarDate payDate) =>

@@ -62,9 +62,6 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
   String? _notice;
   String? _actionError;
 
-  /// The transaction just recorded, while "Is this a bill?" is being asked about it (#112).
-  Transaction? _asking;
-
   @override
   void initState() {
     super.initState();
@@ -99,13 +96,6 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     _query = next;
     _notice = null;
   });
-
-  /// "Is this a bill?" after a recording: never for someone who cannot write, and never on a server
-  /// that has no such route.
-  void _askAbout(Transaction recorded) {
-    if (!mounted || !ref.read(planLinkSupportProvider).candidates) return;
-    setState(() => _asking = recorded);
-  }
 
   void _said(String? notice) {
     if (notice != null && mounted) {
@@ -273,7 +263,6 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                         accounts: accounts,
                         categories: categories,
                         defaultAccountId: defaultAccountId,
-                        onRecorded: _askAbout,
                       ),
                     )
                   : () => setState(() => _actionError = writesOffNow(context, ref)),
@@ -317,18 +306,6 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // The follow-up to a recording sits first, where the person is looking, and never as a
-          // modal: the next entry is not blocked by it.
-          if (_asking case final Transaction recorded when canWrite)
-            PlanLinkSection(
-              key: ValueKey(recorded.id),
-              transaction: recorded,
-              quiet: true,
-              onFinished: (notice) {
-                setState(() => _asking = null);
-                _said(notice);
-              },
-            ),
           Lede(l.transactions_lede),
           Gutter(
             child: TextField(

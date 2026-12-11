@@ -256,7 +256,9 @@ void main() {
       expect(find.text(l.bills_paidFrom), findsOneWidget);
       // The budgeted figure, written as somebody about to edit it would write it.
       expect(find.widgetWithText(TextFormField, '48'), findsOneWidget);
-      await pick(tester, l.moneyFlow_notFromAnAccount, everyday);
+      // Marking paid always records or links: there is no "not from an account" (#115).
+      expect(find.text(l.moneyFlow_notFromAnAccount), findsNothing);
+      await pick(tester, l.transfers_chooseAccount, everyday);
       await tap(tester, l.bills_recordIt);
 
       expect(writes(server), ['PUT /api/bills/bil-0002/occurrences/2026-08-12']);
@@ -288,9 +290,11 @@ void main() {
 
       await tapVisible(tester, below(tester, find.text(l.bills_markPaid), 'Electricity'));
 
-      // The recorded one-tap body with no account: anything else would be a fixture miss.
-      expect(writes(server), ['PUT /api/bills/bil-0003/occurrences/2026-08-18']);
-      expect(server.state, 'paid');
+      // Neither is offered as the account to record from: the person is asked, and nothing is sent.
+      expect(find.text(l.bills_phone_markPaidTitle('Electricity')), findsOneWidget);
+      expect(find.text(l.transfers_chooseAccount), findsOneWidget);
+      expect(find.text(everyday), findsNothing);
+      expect(writes(server), isEmpty);
     });
 
     testWidgets('"Paid from" opens the transaction, whose row says which bill it paid', (

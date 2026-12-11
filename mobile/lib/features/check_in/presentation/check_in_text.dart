@@ -333,6 +333,7 @@ final class CheckInWords {
     'already-recorded' => l.checkIn_stale_already_recorded,
     'bill-inactive' => l.checkIn_stale_bill_inactive,
     'transaction-attached-elsewhere' => l.checkIn_stale_transaction_attached_elsewhere,
+    'pay-the-card' => l.checkIn_stale_pay_the_card,
     'goal-archived' => l.checkIn_stale_goal_archived,
     'debt-paid-off' => l.checkIn_stale_debt_paid_off,
     'limit-reached' => l.checkIn_stale_limit_reached,

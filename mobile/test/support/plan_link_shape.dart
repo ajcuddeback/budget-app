@@ -11,6 +11,8 @@ final class PlanLinkShape {
     this.pickerRows = const [],
     this.pickerTruncated = false,
     this.debtPaymentRecorded = false,
+    this.answerSaves = false,
+    this.answerPuts = false,
   });
 
   /// `GET /api/transactions/{id}/plan-candidates`, by transaction id. An id with none is a 404.
@@ -26,6 +28,33 @@ final class PlanLinkShape {
   /// What an attach says about the debt payment.
   bool debtPaymentRecorded;
 
+  /// `GET /api/plan-candidates` (#115), the form's field. Null answers `404 request-rejected`, as
+  /// a server a release behind does. [formQueries] is every query it was asked, in order.
+  Map<String, Object?>? form;
+  final List<Map<String, String>> formQueries = [];
+
+  /// `GET /api/transactions/duplicates` (#115). Null answers `404 request-rejected`; [duplicatesFail]
+  /// answers a `500`, to show that a failed check does not stop a save.
+  List<Map<String, Object?>>? duplicates;
+  bool duplicatesFail = false;
+  final List<Map<String, String>> duplicateQueries = [];
+
+  /// Answers `POST /api/transactions` and `PATCH /api/transactions/{id}` itself, recording the
+  /// body in [saves]: a save with a `planLink` has no recording to be matched against (#115).
+  final bool answerSaves;
+  final List<String> saveRequests = [];
+  final List<Map<String, Object?>> saves = [];
+
+  /// Answers `PUT /api/bills/{id}/occurrences/{date}` and `PUT /api/income/{id}/paychecks/{date}`
+  /// itself, recording the body in [puts]: Mark paid now sends flags the recordings predate (#115).
+  final bool answerPuts;
+  final List<String> putRequests = [];
+  final List<Map<String, Object?>> puts = [];
+
+  /// Money in the ledger a paycheck could be received from: `GET /api/transactions?from=&to=`.
+  /// Null leaves that read to the recordings.
+  List<Map<String, Object?>>? deposits;
+
   /// Answered once, to the next write.
   HistoryAnswer? refuseNext;
 
@@ -35,8 +64,80 @@ final class PlanLinkShape {
   /// The JSON body of every write received, in order.
   final List<Object?> bodies = [];
 
+  static const _noRoute = (
+    status: 404,
+    body: {'status': 404, 'code': 'request-rejected', 'title': 'Request rejected'},
+  );
+
   HistoryAnswer? answer(String method, Uri uri, Object? body) {
     final s = uri.pathSegments;
+    if (method == 'GET' && uri.path == '/api/plan-candidates') {
+      asked.add('GET ${uri.path}?${uri.query}');
+      formQueries.add(uri.queryParameters);
+      final found = form;
+      return found == null ? _noRoute : (status: 200, body: found);
+    }
+    if (method == 'GET' && uri.path == '/api/transactions/duplicates') {
+      asked.add('GET ${uri.path}?${uri.query}');
+      duplicateQueries.add(uri.queryParameters);
+      if (duplicatesFail) return (status: 500, body: {'status': 500, 'code': 'internal-error'});
+      final found = duplicates;
+      return found == null
+          ? _noRoute
+          : (status: 200, body: {'windowDays': 3, 'duplicates': found, 'truncated': false});
+    }
+    if (answerSaves &&
+        ((method == 'POST' && uri.path == '/api/transactions') ||
+            (method == 'PATCH' && s.length == 3 && s[1] == 'transactions'))) {
+      asked.add('$method ${uri.path}');
+      saveRequests.add('$method ${uri.path}');
+      saves.add((body! as Map).cast<String, Object?>());
+      final refused = refuseNext;
+      if (refused != null) {
+        refuseNext = null;
+        return refused;
+      }
+      return (
+        status: method == 'POST' ? 201 : 200,
+        body: {
+          'id': method == 'POST' ? 'row-new' : s[2],
+          'accountId': 'acc-0001',
+          'accountName': 'Everyday Checking',
+          'date': '2026-08-20',
+          'amount': '-92.1500',
+          'currency': 'USD',
+          'status': 'CLEARED',
+          'transfer': false,
+          'version': 1,
+        },
+      );
+    }
+    if (answerPuts &&
+        method == 'PUT' &&
+        s.length == 5 &&
+        s[0] == 'api' &&
+        (s[1] == 'bills' || s[1] == 'income')) {
+      putRequests.add('PUT ${uri.path}');
+      puts.add((body! as Map).cast<String, Object?>());
+      final refused = refuseNext;
+      if (refused != null) {
+        refuseNext = null;
+        return refused;
+      }
+      return (status: 200, body: <String, Object?>{});
+    }
+    final listing = deposits;
+    if (listing != null &&
+        method == 'GET' &&
+        uri.path == '/api/transactions' &&
+        uri.queryParameters.containsKey('from') &&
+        !uri.queryParameters.containsKey('accountId')) {
+      asked.add('GET ${uri.path}?${uri.query}');
+      return (
+        status: 200,
+        body: {'content': listing, 'page': 0, 'totalElements': listing.length, 'totalPages': 1},
+      );
+    }
     final isCandidates =
         s.length == 4 && s[1] == 'transactions' && s[3] == 'plan-candidates' && method == 'GET';
     final isLink = s.length == 4 && s[1] == 'transactions' && s[3] == 'plan-link';
@@ -94,6 +195,7 @@ Map<String, Object?> billCandidate({
   bool overdue = false,
   bool amountMatches = true,
   String? debtName,
+  bool paidWithoutTransaction = false,
 }) => {
   'billId': billId,
   'billName': name,
@@ -107,6 +209,7 @@ Map<String, Object?> billCandidate({
   'debtId': debtName == null ? null : 'debt-0001',
   'debtName': debtName,
   'debtPrompt': debtName != null,
+  'paidWithoutTransaction': paidWithoutTransaction,
 };
 
 Map<String, Object?> incomeCandidate({
@@ -122,7 +225,7 @@ Map<String, Object?> incomeCandidate({
   'plannedAmount': planned,
   'amountMatches': true,
   'suggested': suggested,
-  'suggestedBy': suggested ? 'AMOUNT_MATCH' : null,
+  'suggestedBy': suggested ? 'RULE_MATCH' : null,
 };
 
 Map<String, Object?> billQuestion(
@@ -176,4 +279,62 @@ Map<String, Object?> pick(
   'currency': 'USD',
   'payeeName': payee,
   'daysFromDue': daysFromDue,
+};
+
+/// What `GET /api/plan-candidates` answers for the entry form: no transaction behind it.
+Map<String, Object?> formQuestion({
+  List<Map<String, Object?>> bills = const [],
+  List<Map<String, Object?>> income = const [],
+  String kind = 'BILL',
+  String? reason,
+}) => {
+  'transactionId': null,
+  'kind': kind,
+  'reason': reason,
+  'currency': 'USD',
+  'bills': bills,
+  'income': income,
+  'truncated': false,
+};
+
+/// One row of `GET /api/transactions/duplicates`.
+Map<String, Object?> duplicateRow({
+  String id = 'row-2026-08-20-acc-0001-out-4.5',
+  String date = '2026-08-19',
+  String? payee = 'Corner Kitchen',
+  String amount = '-4.5000',
+}) => {
+  'id': id,
+  'accountId': 'acc-0001',
+  'accountName': 'Everyday Checking',
+  'date': date,
+  'amount': amount,
+  'currency': 'USD',
+  'payeeName': payee,
+  'status': 'CLEARED',
+  'transfer': false,
+  'daysApart': 1,
+};
+
+/// One ledger row, as `GET /api/transactions` sends it, for a list the phone filters itself.
+Map<String, Object?> ledgerRow(
+  String id, {
+  required String date,
+  required String amount,
+  String? payee,
+  bool transfer = false,
+  Map<String, Object?>? income,
+  String currency = 'USD',
+}) => {
+  'id': id,
+  'accountId': 'acc-0001',
+  'accountName': 'Everyday Checking',
+  'date': date,
+  'amount': amount,
+  'currency': currency,
+  'payeeName': payee,
+  'status': 'CLEARED',
+  'transfer': transfer,
+  'version': 0,
+  'income': ?income,
 };

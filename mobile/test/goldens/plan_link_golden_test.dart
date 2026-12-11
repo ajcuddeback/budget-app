@@ -3,12 +3,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../support/fixture_server.dart';
 import '../support/harness.dart';
+import '../support/overdue_week.dart';
 import '../support/plan_link_shape.dart';
 import 'golden_harness.dart';
 import 'plans_golden_helpers.dart' show below;
 
 /// Attaching a recorded transaction to a bill or paycheck (#112): the question card, linked and
-/// unlinked, on the ledger and on Bills. The plan-link routes are hand-written ([PlanLinkShape]);
+/// unlinked, on the ledger and on Bills; and what #115 added: the entry form's "Pays a bill" field,
+/// "Already recorded?", and Mark paid that records or links. The plan-link routes are hand-written ([PlanLinkShape]);
 /// the ledger and the bills are the recordings. `tools/mobile-check.sh` renders them; **read them**.
 void main() => runGoldens(scenarios);
 
@@ -35,7 +37,7 @@ PlanLinkShape _question() => PlanLinkShape(
     ]),
     northwind: incomeQuestion(northwind, [incomeCandidate(suggested: true)]),
     recorded: billQuestion(recorded, [
-      billCandidate(suggested: true, suggestedBy: 'AMOUNT_MATCH', expected: '4.5000'),
+      billCandidate(suggested: true, suggestedBy: 'NAME_MATCH', expected: '4.5000'),
     ]),
   },
 );
@@ -72,6 +74,106 @@ Future<TestPhone> _ledger(
   return phone;
 }
 
+Future<TestPhone> _form(
+  WidgetTester tester,
+  Variant v,
+  PlanLinkShape shape, {
+  bool open = false,
+  bool link = false,
+  bool save = false,
+}) async {
+  final phone = await _ledger(tester, v, shape);
+  await tester.ensureVisible(find.text('Everyday Checking •4417'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Everyday Checking •4417'));
+  await settle(tester);
+  await tester.tap(find.text('Record a transaction'));
+  await settle(tester);
+  await tester.enterText(find.widgetWithText(TextFormField, 'Amount'), '92.15');
+  await tester.enterText(find.widgetWithText(TextFormField, 'Who it was with'), 'Corner Kitchen');
+  await tester.pump(const Duration(seconds: 1));
+  await settle(tester);
+  final scrollable = find
+      .byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down)
+      .last;
+  Future<void> reveal(Finder f) async {
+    await tester.scrollUntilVisible(f, 200, scrollable: scrollable, maxScrolls: 30);
+    await tester.ensureVisible(f);
+    await tester.pumpAndSettle();
+  }
+
+  if (link) {
+    await reveal(find.text('Link'));
+    await tester.tap(find.text('Link'));
+    await settle(tester);
+  } else if (open) {
+    await reveal(find.text('Pays a bill'));
+    await tester.tap(find.text('Pays a bill'));
+    await settle(tester);
+  } else {
+    await reveal(find.text('Pays a bill'));
+  }
+  if (save) {
+    await reveal(find.widgetWithText(FilledButton, 'Save'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+    await settle(tester);
+  }
+  return phone;
+}
+
+PlanLinkShape _formShape({List<Map<String, Object?>>? duplicates}) =>
+    PlanLinkShape(answerSaves: true)
+      ..duplicates = duplicates
+      ..form = formQuestion(
+        bills: [
+          billCandidate(suggested: true, suggestedBy: 'NAME_MATCH', debtName: 'Car loan'),
+          billCandidate(
+            billId: 'bil-0004',
+            name: 'Internet',
+            dueDate: '2026-08-25',
+            expected: '64.0000',
+            amountMatches: false,
+          ),
+          billCandidate(
+            billId: 'bil-0001',
+            name: 'Rent',
+            dueDate: '2026-08-01',
+            expected: '1450.0000',
+            paidWithoutTransaction: true,
+          ),
+        ],
+      );
+
+Future<TestPhone> _bills(
+  WidgetTester tester,
+  Variant v, {
+  String state = 'plans',
+  PlanLinkShape? shape,
+  void Function(FixtureServer server)? prepare,
+}) async {
+  final server = FixtureServer.load('bills', state: state);
+  (shape ?? PlanLinkShape(answerPuts: true)).on(server);
+  prepare?.call(server);
+  final phone = TestPhone(server: server)..signedIn('owner');
+  await pumpPhone(tester, v, phone);
+  await openTab(tester, 'Budget');
+  return phone;
+}
+
+Future<TestPhone> _overdue(WidgetTester tester, Variant v) async {
+  final server = FixtureServer.load('check-in', state: 'draft');
+  answerOverdueWeek(server, PlanLinkShape(), []);
+  final phone = TestPhone(server: server)
+    ..signedIn('owner')
+    ..now = DateTime.utc(2026, 8, 21, 12);
+  await pumpPhone(tester, v, phone);
+  await tester.tap(find.text('More'));
+  await settle(tester);
+  await tester.tap(find.text('Check-in'));
+  await settle(tester);
+  return phone;
+}
+
 final List<Scenario> scenarios = [
   // The question for an existing row, with every tag and both prompts (rule, debt).
   Scenario('plan-link-question', everyWay, (tester, v) async {
@@ -79,28 +181,6 @@ final List<Scenario> scenarios = [
     await tapVisible(tester, find.text('Greenfield Market').first);
     await tapVisible(tester, find.text('Link to a bill'));
     await tester.pumpAndSettle();
-    return phone;
-  }),
-
-  // Right after recording: an inline card above the ledger, never a modal.
-  Scenario('plan-link-after-record', bothThemes, (tester, v) async {
-    final phone = await _ledger(tester, v, _question());
-    await tester.ensureVisible(find.text('Everyday Checking •4417'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Everyday Checking •4417'));
-    await settle(tester);
-    await tester.tap(find.text('Record a transaction'));
-    await settle(tester);
-    await tester.enterText(find.widgetWithText(TextFormField, 'Amount'), '4.50');
-    await tester.enterText(find.widgetWithText(TextFormField, 'Who it was with'), 'Corner Kitchen');
-    await tester.pump(const Duration(milliseconds: 400));
-    await settle(tester);
-    await tapVisible(tester, find.byType(DropdownButtonFormField<String?>).first);
-    await settle(tester);
-    await tester.tap(find.text('Eating Out').last);
-    await settle(tester);
-    await tapVisible(tester, find.widgetWithText(FilledButton, 'Save'));
-    await settle(tester);
     return phone;
   }),
 
@@ -192,6 +272,107 @@ final List<Scenario> scenarios = [
     await settle(tester);
     await tapVisible(tester, below(tester, find.text('Correct this'), 'Car payment'));
     await tapVisible(tester, find.text('Use a transaction already recorded'));
+    return phone;
+  }),
+
+  // The entry form's "Pays a bill": collapsed, with the server's one suggestion and its Link button.
+  Scenario('pays-a-bill-suggestion', everyWay, (tester, v) => _form(tester, v, _formShape())),
+
+  // Opened and linked: every candidate with its tags, "remember this payee" and the debt option.
+  Scenario('pays-a-bill-open', [
+    light,
+    dark,
+    large,
+  ], (tester, v) => _form(tester, v, _formShape(), link: true)),
+
+  // "Already recorded?" before a new save.
+  Scenario(
+    'already-recorded',
+    [light, dark, large, rtl],
+    (tester, v) => _form(
+      tester,
+      v,
+      _formShape(
+        duplicates: [
+          duplicateRow(),
+          duplicateRow(id: 'b', date: '2026-08-21'),
+        ],
+      ),
+      save: true,
+    ),
+  ),
+
+  // Mark paid on Budget with no account to record from: how was it paid?
+  Scenario('mark-paid-sheet', everyWay, (tester, v) async {
+    final phone = await _bills(tester, v);
+    await tapVisible(tester, below(tester, find.text('Mark paid'), 'Electricity'));
+    return phone;
+  }),
+
+  // Cash only: no spending account, so it says to add one.
+  Scenario('mark-paid-no-account', bothThemes, (tester, v) async {
+    final phone = await _bills(
+      tester,
+      v,
+      prepare: (server) => server.transform = (path, body) {
+        if (path == '/api/accounts' && body is Map<String, Object?>) {
+          return {...body, 'content': <Object?>[], 'totalElements': 0};
+        }
+        return null;
+      },
+    );
+    await tapVisible(tester, below(tester, find.text('Mark paid'), 'Electricity'));
+    return phone;
+  }),
+
+  // A bill marked paid with nothing behind it: said plainly, with a way to link one.
+  Scenario('paid-no-transaction', [light, dark, large], (tester, v) async {
+    final phone = await _bills(tester, v);
+    await tapVisible(tester, find.textContaining('Paid ('));
+    await revealIn(tester, find.text('Link a transaction').first);
+    // Brought down from the top edge, where the row's own date is cut off.
+    await tester.drag(
+      find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).last,
+      const Offset(0, 260),
+    );
+    await settle(tester);
+    return phone;
+  }),
+
+  // A paycheck received: where the deposit goes, and the way to use one already recorded.
+  Scenario('receive-paycheck', bothThemes, (tester, v) async {
+    final phone = await _bills(tester, v, state: 'unmapped');
+    await tapVisible(
+      tester,
+      below(tester, find.widgetWithText(FilledButton, 'Received'), 'Salary'),
+    );
+    return phone;
+  }),
+
+  Scenario('receive-paycheck-no-account', bothThemes, (tester, v) async {
+    final phone = await _bills(tester, v, state: 'unmapped');
+    await tapVisible(
+      tester,
+      below(tester, find.widgetWithText(FilledButton, 'Received'), 'Freelance'),
+    );
+    return phone;
+  }),
+
+  // The weekly check-in's Mark paid on an overdue bill: how was it paid?
+  Scenario('check-in-paid-sheet', bothThemes, (tester, v) async {
+    final phone = await _overdue(tester, v);
+    await tapVisible(tester, find.text('Mark paid').first);
+    return phone;
+  }),
+
+  // …and the choice shown once it is saved, read back from the answer.
+  Scenario('check-in-paid-saved', bothThemes, (tester, v) async {
+    final phone = await _overdue(tester, v);
+    await tapVisible(tester, find.text('Mark paid').first);
+    await tapVisible(tester, find.byType(DropdownButtonFormField<String>).first);
+    await tester.tap(find.textContaining('Chase').last);
+    await settle(tester);
+    await tapVisible(tester, find.widgetWithText(FilledButton, 'Mark paid'));
     return phone;
   }),
 ];
