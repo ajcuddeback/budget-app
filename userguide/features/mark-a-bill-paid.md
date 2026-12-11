@@ -4,10 +4,9 @@ Each bill shows a row for every date it falls on this month, and you tick each o
 it. One button does the ordinary case, and if it didn't go the way you planned, there's a way to
 say that too.
 
-**Marking a bill paid records what you say happened.** If you say which account it was **Paid
-from**, Budget Owl records the payment in that account as well, in the same step. If you don't, it
-records the bill as paid and nothing else — Budget Owl never claims money moved without you saying
-so.
+**Marking a bill paid always records a payment.** Either Budget Owl records it in the account you
+say it was paid from, or it uses a transaction you've already recorded. It never marks a bill paid
+without one, because that would say money moved when nothing shows it.
 
 ## Before you start
 
@@ -34,25 +33,64 @@ so.
 
 3. Select **Mark paid** on the row you've paid.
 
-   ![The Cleaner bill with the Mark paid button on the Nov 20, 2026 row circled.](../images/mark-a-bill-paid--mark-paid.png)
+   ![The Cleaner bill with the Mark paid button on the Dec 18, 2026 row circled.](../images/mark-a-bill-paid--mark-paid.png)
 
-   **Mark paid** means the amount you budgeted, paid today. That's the ordinary case, so it's the
-   only button kept out in the open.
+   **Mark paid** means the amount you budgeted, paid today. What happens next depends on whether
+   Budget Owl knows which account you pay this bill from:
 
-   It's paid from the bill's own **Paid from** account, if you set one when you
-   [added the bill](add-a-bill.md). Otherwise it's the account you last paid a bill from, or no
-   account the first time — use **Paid a different amount…** (below) to choose one for this
-   payment only. If the bill's account has since been archived, **Mark paid** opens that window
-   instead and asks which account you paid from this time.
+   - **It knows the account.** That's the account you chose in **Paid from** when you
+     [added the bill](add-a-bill.md), or the one you last paid a bill from. The payment is recorded
+     in that account at once, with no window. This is the one-tap case.
+   - **It doesn't know yet.** A window titled with the bill's name, such as **Mark Cleaner paid**, asks
+     how it was paid. See [If Mark paid asks how it was paid](#if-mark-paid-asks-how-it-was-paid).
+
+   If the bill's account has since been archived, **Mark paid** opens the **What did you pay for**
+   window instead and asks which account you paid from this time.
 
 4. Check the row.
 
-   ![The Nov 20 row circled, now tagged Paid and You recorded this, showing $40.00 and Paid on Nov 20, 2026.](../images/mark-a-bill-paid--marked.png)
+   ![The Dec 18 row circled, now tagged Paid and You recorded this, showing $40.00, Paid on Dec 18, 2026 and a Paid from Everyday Checking link.](../images/mark-a-bill-paid--marked.png)
 
-   The row is now tagged **Paid** and **You recorded this**, says what was paid and when, and has
-   no **Mark paid** button left. Every other row is untouched.
+   The row is now tagged **Paid** and **You recorded this**, says what was paid and when, and names
+   the account in **Paid from**. It has no **Mark paid** button left. Every other row is untouched.
 
    ![A banner at the top of the page reading Marked paid.](../images/mark-a-bill-paid--banner.png)
+
+   For a bill with its own account, the whole thing is one tap:
+
+   ![The Cleaner bill after one tap on Mark paid: the Dec 18 row is tagged Paid, with a Paid from Everyday Checking link under the bill's name.](../images/mark-a-bill-paid--one-tap.png)
+
+### If Mark paid asks how it was paid
+
+When there's no account to pay from yet, a window opens with the bill's amount and due date and the
+line **Pick where it came from.**
+
+![The Mark Cleaner paid window: $40.00, due Dec 18, 2026, a Paid from list showing Choose an account, and the buttons Record it, Use a transaction already recorded and Cancel.](../images/mark-a-bill-paid--ask-how.png)
+
+You have two ways to answer.
+
+**You paid it from one of your accounts.**
+
+1. Choose the account in **Paid from**.
+
+   ![The same window with Everyday Checking chosen in Paid from.](../images/mark-a-bill-paid--ask-how-chosen.png)
+
+2. Select **Record it**.
+
+   The window closes and you'll see **Marked paid.** Budget Owl records the payment in that account
+   and remembers the account, so next time **Mark paid** is one tap.
+
+**You already recorded the payment in Transactions.**
+
+Select **Use a transaction already recorded** and pick the payment from the list. The bill is
+marked paid using that transaction, and no second payment is recorded. See
+[Link a transaction to a bill or paycheck](link-a-transaction-to-a-bill-or-paycheck.md).
+
+**You have no accounts yet.** The window says **Add an account to record this payment.** with an
+**Add an account** link, and has no **Record it** button. You can still use a transaction you've
+already recorded, or select **Cancel**.
+
+![The Mark Cleaner paid window with no accounts: Add an account to record this payment with an Add an account link, then Use a transaction already recorded and Cancel.](../images/mark-a-bill-paid--no-account.png)
 
 ## What you'll see
 
@@ -89,14 +127,21 @@ Everything else lives under **Correct this**, on the row it applies to.
 
 6. Pick what happened.
 
-   ![Correct this opened under the Nov 6 row, showing Paid a different amount, Skip, Mark as due and Forget.](../images/mark-a-bill-paid--correct-open.png)
+   ![Correct this opened under the Dec 4 row, which is already paid, showing Paid a different amount, Skip, Mark as due and Forget.](../images/mark-a-bill-paid--correct-open.png)
 
    - **Paid a different amount…** — it went out, but not for what you budgeted.
+   - **Paid from another account…** — it's still to pay, and you want to say which account it came
+     from this time. Only on a row that's still **Due**. It opens the same window as **Mark paid**
+     does when it asks how it was paid.
+   - **Use a transaction already recorded** — you've already entered the payment in Transactions.
+     Only on a row that's still **Due**.
    - **Skip** — it doesn't apply this month, and isn't going to be paid.
    - **Mark as due** — you ticked it off and it hadn't gone after all. This is you saying it's
      unpaid.
    - **Forget** — remove what was recorded for that date entirely. Only offered on a row somebody
      has recorded something against.
+
+   ![Correct this opened under a row that is still to pay, showing Paid a different amount, Paid from another account, Use a transaction already recorded and Skip.](../images/mark-a-bill-paid--correct-due.png)
 
    If the payment was **Paid from** an account, **Skip**, **Mark as due** and **Forget** all
    delete the transaction it recorded, and the account gets the money back.
@@ -110,11 +155,34 @@ Everything else lives under **Correct this**, on the row it applies to.
 
 ## When the payment is already in your transactions
 
-If you've already recorded the payment, don't use **Paid from**; it would record the money a second
-time. Under **Correct this**, select **Use a transaction already recorded** and pick the payment
-from the list. The date is marked paid and no new transaction is made. The same button sits beside
-**Paid from** in the **Paid a different amount…** window. See
+If you've already recorded the payment, don't pay it from an account again; that would record the
+money a second time. Under **Correct this**, select **Use a transaction already recorded** and pick
+the payment from the list. The date is marked paid and no new transaction is made. The same button
+is in the window that **Mark paid** opens when it asks how the bill was paid. See
 [Link a transaction to a bill or paycheck](link-a-transaction-to-a-bill-or-paycheck.md).
+
+## Paid, no transaction
+
+Older bills may show a **Paid, no transaction** tag. Before this version, you could tick a bill off
+without saying where the money came from, so nothing recorded the payment. Those rows stay as they
+were, with the tag, and a **Link a transaction** button beside them.
+
+![The first Cleaner row tagged Paid, Paid, no transaction and You recorded this, with a Link a transaction button circled beside it.](../images/mark-a-bill-paid--paid-no-transaction.png)
+
+1. Select **Link a transaction** on the row.
+
+   The **Use a transaction already recorded** window opens, listing recent money out that isn't
+   counted against anything yet.
+
+   ![The Use a transaction already recorded window, listing Greenfield Market for $186.00 and Corner Kitchen for $41.20, each with a Use this one button.](../images/mark-a-bill-paid--link-a-transaction.png)
+
+2. Select **Use this one** beside the payment.
+
+   The tag **Paid, no transaction** goes, and the **Link a transaction** button with it. The
+   payment is now backed by a real transaction.
+
+If you can't find the payment in the list, it may not be in Transactions yet. Record it there first,
+then come back.
 
 ## Paying a different amount
 
@@ -131,9 +199,13 @@ from the list. The date is marked paid and no new transaction is made. The same 
 
    ![The Paid from list in the same window, set to Everyday Checking.](../images/mark-a-bill-paid--paid-from.png)
 
-   It starts on the account you last paid a bill from. Leave it on **Not from an account** to
-   record the bill as paid and nothing else. On a bill that's already paid from an account,
-   choosing another one moves the payment there.
+   It starts on **Choose an account**, and **Record it** needs one. On a bill that's already paid
+   from an account, choosing another one moves the payment there.
+
+   With no accounts at all, the window says **Add an account to record this payment.** and
+   **Record it** stays dimmed.
+
+   ![The What did you pay for Cleaner? window with no accounts: Add an account to record this payment with an Add an account link, and Record it dimmed.](../images/mark-a-bill-paid--different-no-account.png)
 
 10. Select **Record it**.
 
@@ -152,7 +224,7 @@ other than the budgeted amount is flagged.
 A bill you're not going to pay this month — a cleaner who's away, a subscription you've paused —
 gets **Skip**, under **Correct this** on that row.
 
-![The Nov 27 row of the Cleaner bill circled, tagged Skipped and You recorded this, with $40.00 struck through and labelled not counted this month.](../images/mark-a-bill-paid--skipped.png)
+![The Dec 25 row of the Cleaner bill circled, tagged Skipped and You recorded this, with $40.00 struck through and labelled not counted this month.](../images/mark-a-bill-paid--skipped.png)
 
 The row is tagged **Skipped**, the bill stays where it is, and the dates either side are
 unaffected. The amount stays on the row with a line through it and the words **not counted this
@@ -176,7 +248,7 @@ to pay.
 
 ## A bill that's late
 
-![The Council tax bill with its Nov 10, 2026 row tagged Due and Overdue, and marked down the side.](../images/mark-a-bill-paid--overdue.png)
+![The Council tax bill with its Dec 10, 2026 row tagged Due and Overdue, and marked down the side.](../images/mark-a-bill-paid--overdue.png)
 
 A date that's gone by with nothing recorded against it is tagged **Overdue** and marked down the
 side. Those bills are added up for you above the list, beside **Bills this month** and **Still to
@@ -226,10 +298,19 @@ separate, so nothing else is affected.
 
 **"That account is in a different currency."**
 A bill is in your household's currency, so it can only be paid from an account in the same one.
-Choose another account, or **Not from an account**.
+Choose another account in the same currency.
 
 **I deleted the transaction and the bill still says Paid.**
 That's on purpose: you still paid it. The row just no longer says which account it came from.
+
+**Mark paid opened a window instead of just ticking.**
+Budget Owl doesn't know which account you pay this bill from yet. Choose one in **Paid from** and
+select **Record it**; next time it's one tap. To make it one tap from the start, set **Paid from**
+on the bill when you [add or edit it](add-a-bill.md).
+
+**The window says Add an account.**
+A payment has to come from somewhere, and you have no accounts yet. Select **Add an account**, or if
+you've already recorded the payment, select **Use a transaction already recorded**.
 
 **There's no Mark paid button anywhere.**
 Your role is **Viewer**. You can read every figure, and an owner or member records the payments.
