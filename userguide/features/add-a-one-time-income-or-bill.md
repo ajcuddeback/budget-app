@@ -98,12 +98,14 @@ For income:
 
 2. Check **Amount that arrived**, and change it if a different amount landed.
 
-3. Leave **Add to** ticked to add the money to the account.
+3. Under **How did it arrive?**, leave **Add to** chosen to add the money to the account.
 
-   The box is named for the account, like **Add to Everyday Checking**. Untick it if you bring that
-   deposit in from a bank statement instead, or the money would be counted twice.
+   The choice is named for the account, like **Add to Everyday Checking**. If you've already
+   recorded the deposit, or you bring deposits in from a bank statement, choose **Use a deposit
+   already recorded** instead and pick it from the **Deposit** list. Otherwise the money would be
+   counted twice.
 
-   ![The Tax refund window with Amount that arrived 840.00 and Add to Everyday Checking ticked.](../images/add-a-one-time-income-or-bill--received-dialog.png)
+   ![The Tax refund window: How did it arrive? with Add to Everyday Checking chosen and Use a deposit already recorded beside it, and 840 in Amount that arrived.](../images/add-a-one-time-income-or-bill--received-dialog.png)
 
 4. Select **Received**.
 
@@ -112,11 +114,12 @@ For income:
 
    ![The Tax refund paycheck tagged Received, with In Everyday Checking and an Undo button.](../images/add-a-one-time-income-or-bill--received-row.png)
 
-If the income has no account, there is no **Add to** box, and no account balance changes.
+If the income has no account, there is no **Add to** choice. The window says **This income has no
+account. Use a deposit already recorded.** and you pick the deposit from the **Deposit** list.
 
-For a bill, select **Mark paid** on its row. Choosing an account in **Paid from** takes the money
-out of that account. Leaving it out records the payment and moves nothing. See
-[Mark a bill paid](mark-a-bill-paid.md).
+For a bill, select **Mark paid** on its row. Budget Owl either records the payment in the account
+it knows the bill is paid from, or asks you to choose one, or to use a transaction you've already
+recorded. See [Mark a bill paid](mark-a-bill-paid.md).
 
 ## Try one in the Planner
 

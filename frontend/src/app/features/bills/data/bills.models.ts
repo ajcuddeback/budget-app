@@ -93,6 +93,11 @@ export interface BillOccurrence {
    * clears it.
    */
   paidByCardPayment?: { transferGroupId: string; date: string } | null;
+  /**
+   * Paid, and no transaction records it: ticked before "Mark paid" recorded or linked one (#115).
+   * Shown as "Paid, no transaction" with a way to link one. An older server omits it: absent is false.
+   */
+  paidWithoutTransaction?: boolean;
   /** `null` for a projected occurrence, which has no row to be stale against. */
   version: number | null;
 }
@@ -272,6 +277,13 @@ export interface RecordStatusRequest {
   today?: string;
   /** "Paid from": the same save records the spending in this account. `PAID` only. */
   paidFromAccountId?: string;
+  /** "Use a transaction already recorded": links one nothing owns. Sent alone, `PAID` only. */
+  transactionId?: string;
+  /**
+   * This client's opt-in (#115): a `PAID` that would leave the occurrence with no transaction is
+   * refused (`bill-paid-needs-transaction`) rather than ticked. Always sent by this client.
+   */
+  requireTransaction?: boolean;
 }
 
 /** Where an income figure came from. Only `MANUAL_ESTIMATE` is written until slice 13. */
@@ -395,6 +407,8 @@ export interface ReceivePaycheckRequest {
   transactionId?: string;
   /** Record the deposit in the source's account (#87). Never sent with `transactionId`. */
   recordDeposit?: boolean;
+  /** This client's opt-in (#115): a receipt with no deposit behind it is refused. Always sent. */
+  requireDeposit?: boolean;
 }
 
 /**

@@ -20,14 +20,21 @@ enum PlanLinkKind {
 }
 
 /// Which rule picked the suggestion; absent when nothing was suggested.
+///
+/// **A value this phone does not know is [other], not null and not an error**: the suggestion is
+/// still the server's and is still shown, with a plain "Suggested" tag. `AMOUNT_MATCH` is such a
+/// value now: the server stopped suggesting on the amount alone (#115) and a release that still
+/// does is simply "suggested".
 enum SuggestedBy {
   ruleMatch,
-  amountMatch;
+  nameMatch,
+  other;
 
   static SuggestedBy? parse(String? wire) => switch (wire) {
+    null => null,
     'RULE_MATCH' => ruleMatch,
-    'AMOUNT_MATCH' => amountMatch,
-    _ => null,
+    'NAME_MATCH' => nameMatch,
+    _ => other,
   };
 }
 
@@ -45,6 +52,7 @@ final class BillCandidate {
     this.suggestedBy,
     this.debtId,
     this.debtName,
+    this.paidWithoutTransaction = false,
   });
 
   factory BillCandidate.fromJson(JsonMap json, String currency) {
@@ -63,6 +71,8 @@ final class BillCandidate {
       debtName: debtName,
       // Only ever true with a debt to name: a prompt with nothing to say is no prompt.
       debtPrompt: json.booleanOr('debtPrompt', fallback: false) && debtName != null,
+      // Absent from a server a release behind: read as false.
+      paidWithoutTransaction: json.booleanOr('paidWithoutTransaction', fallback: false),
     );
   }
 
@@ -77,6 +87,9 @@ final class BillCandidate {
   final String? debtId;
   final String? debtName;
   final bool debtPrompt;
+
+  /// Already paid and nothing records it (#115); linking fills it in. No debt prompt is offered.
+  final bool paidWithoutTransaction;
 
   String get key => 'bill|$billId|${dueDate.iso}';
 }
@@ -163,6 +176,51 @@ final class PlanCandidates {
     return null;
   }
 
+  /// The server's one suggestion, for the single line under the form's field. Never ranked here.
+  PlanSuggestion? get suggestion {
+    for (final bill in bills) {
+      if (bill.suggested) {
+        return PlanSuggestion(
+          key: bill.key,
+          name: bill.billName,
+          date: bill.dueDate,
+          income: false,
+        );
+      }
+    }
+    for (final paycheck in income) {
+      if (paycheck.suggested) {
+        return PlanSuggestion(
+          key: paycheck.key,
+          name: paycheck.incomeSourceName,
+          date: paycheck.payDate,
+          income: true,
+        );
+      }
+    }
+    return null;
+  }
+
+  /// The listed candidate's name and date for a chosen key, for the collapsed field's summary.
+  PlanSuggestion? describe(String? key) {
+    for (final bill in bills) {
+      if (bill.key == key) {
+        return PlanSuggestion(key: key!, name: bill.billName, date: bill.dueDate, income: false);
+      }
+    }
+    for (final paycheck in income) {
+      if (paycheck.key == key) {
+        return PlanSuggestion(
+          key: key!,
+          name: paycheck.incomeSourceName,
+          date: paycheck.payDate,
+          income: true,
+        );
+      }
+    }
+    return null;
+  }
+
   BillCandidate? billFor(String? key) {
     for (final bill in bills) {
       if (bill.key == key) return bill;
@@ -182,7 +240,8 @@ final class PlanCandidates {
         'billId': bill.billId,
         'dueDate': bill.dueDate.iso,
         if (rememberRule) 'rememberRule': true,
-        if (recordDebt && bill.debtPrompt) 'recordDebtPayment': true,
+        if (recordDebt && bill.debtPrompt && !bill.paidWithoutTransaction)
+          'recordDebtPayment': true,
       };
     }
     for (final paycheck in income) {
@@ -192,6 +251,21 @@ final class PlanCandidates {
     }
     return const {};
   }
+}
+
+/// What the one-line "Looks like Electric, due Dec 12" says.
+final class PlanSuggestion {
+  const PlanSuggestion({
+    required this.key,
+    required this.name,
+    required this.date,
+    required this.income,
+  });
+
+  final String key;
+  final String name;
+  final CalendarDate date;
+  final bool income;
 }
 
 /// One unowned money-out transaction near a bill's due date, for the bill's own picker.
@@ -247,4 +321,46 @@ final class PlanLinked {
   );
 
   final bool debtPaymentRecorded;
+}
+
+/// One row already recorded that looks like the one about to be saved (#115, "Already recorded?").
+final class LikelyDuplicate {
+  const LikelyDuplicate({
+    required this.id,
+    required this.accountName,
+    required this.date,
+    required this.amount,
+    this.payeeName,
+  });
+
+  factory LikelyDuplicate.fromJson(JsonMap json) => LikelyDuplicate(
+    id: json.string('id'),
+    accountName: json.string('accountName'),
+    date: CalendarDate.parse(json.string('date')),
+    amount: Money.fromWire(json.string('amount'), json.string('currency')),
+    payeeName: json.stringOrNull('payeeName'),
+  );
+
+  final String id;
+  final String accountName;
+  final CalendarDate date;
+  final Money amount;
+  final String? payeeName;
+}
+
+/// `GET /api/transactions/duplicates`: what the server found within three days either side.
+final class DuplicateCheck {
+  const DuplicateCheck({required this.duplicates, required this.truncated});
+
+  factory DuplicateCheck.fromJson(JsonMap json) => DuplicateCheck(
+    duplicates: json['duplicates'] == null
+        ? const []
+        : [for (final one in json.objects('duplicates')) LikelyDuplicate.fromJson(one)],
+    truncated: json.booleanOr('truncated', fallback: false),
+  );
+
+  static const none = DuplicateCheck(duplicates: [], truncated: false);
+
+  final List<LikelyDuplicate> duplicates;
+  final bool truncated;
 }

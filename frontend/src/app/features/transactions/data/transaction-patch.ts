@@ -5,6 +5,7 @@ import {
   UpdateTransactionRequest,
 } from './transaction.models';
 import { trimAmount } from '../../../core/money';
+import { AttachRequest } from './plan-link.models';
 
 /**
  * What the entry form holds.
@@ -25,6 +26,8 @@ export interface TransactionFormValue {
   status: TransactionStatus;
   /** "Envelope". `''` is none; only a new transaction sends it. */
   envelopeId: string;
+  /** The bill or paycheck this pays, built by the form from the server's own list. */
+  planLink?: AttachRequest | null;
 }
 
 /**
@@ -71,6 +74,9 @@ export function buildTransactionCreate(form: TransactionFormValue): CreateTransa
   // left behind by switching direction is not sent.
   if (form.envelopeId !== '' && form.direction === 'out') {
     request.envelopeId = form.envelopeId;
+  } else if (form.planLink) {
+    // One owner: an envelope and a bill rule each other out, and the form does not offer both.
+    request.planLink = form.planLink;
   }
   return request;
 }
@@ -119,6 +125,10 @@ export function buildTransactionPatch(
 
   if (form.status !== original.status) {
     patch.status = form.status;
+  }
+
+  if (form.planLink) {
+    patch.planLink = form.planLink;
   }
 
   return patch;

@@ -1,6 +1,7 @@
 import { expect, test } from '../../helpers/doc-capture.js';
 import { mockApi } from '../../helpers/mock-api.js';
 import {
+    DEMO_TRANSACTIONS,
     DEMO_PERIOD_SUMMARY,
     DEMO_PERIOD_SUMMARY_OVERSPENT,
     DEMO_PERIOD_SUMMARY_SHORT,
@@ -325,7 +326,24 @@ test('@doc marking a bill paid', async ({ page, doc }) => {
     step: 3,
   });
 
+  // The Cleaner has no account of its own and nothing is remembered yet, so Mark paid asks.
   await third.getByRole('button', { name: 'Mark paid' }).click();
+  const ask = page.getByRole('dialog');
+  await expect(ask.getByRole('heading', { name: /^Mark Cleaner paid$/ })).toBeVisible();
+  await doc.capture(
+    'ask-how',
+    'The Mark Cleaner paid window: the amount and due date, a Paid from list, and the buttons Record it, Use a transaction already recorded and Cancel.',
+    { focus: ask },
+  );
+
+  await ask.getByLabel('Paid from').selectOption({ label: 'Everyday Checking' });
+  await doc.capture(
+    'ask-how-chosen',
+    'The same window with Everyday Checking chosen in Paid from.',
+    { highlight: ask.getByLabel('Paid from'), focus: ask, step: 1 },
+  );
+
+  await ask.getByRole('button', { name: 'Record it' }).click();
   await expect(page.getByText('Marked paid.')).toBeVisible();
   await doc.capture('banner', 'A banner at the top of the page reading Marked paid.', {
     focus: page.locator('.alert-success'),
@@ -335,6 +353,112 @@ test('@doc marking a bill paid', async ({ page, doc }) => {
     'marked',
     'The Cleaner bill with the third week now tagged Paid and You recorded this, and no Mark paid button left on that row.',
     { highlight: cleaner.locator('.occurrence').nth(2), step: 4 },
+  );
+
+  // The account is remembered, but the bill has none of its own, so the window opens again with
+  // the last-used account already chosen, and Record it confirms.
+  await cleaner.locator('.occurrence').nth(3).getByRole('button', { name: 'Mark paid' }).click();
+  const again = page.getByRole('dialog');
+  await expect(again.getByLabel('Paid from')).toHaveValue('acc-0001');
+  await doc.capture(
+    'ask-how-remembered',
+    'The window opened again for the next Friday, with Everyday Checking already chosen in Paid from and Record it ready.',
+    { focus: again },
+  );
+  await again.getByRole('button', { name: 'Record it' }).click();
+  await expect(page.getByText('Marked paid.')).toBeVisible();
+});
+
+test('@doc Mark paid is one tap when the bill has an account', async ({ page, doc }) => {
+  doc.guide('mark-a-bill-paid');
+  await mockApi(page, {
+    session: 'owner',
+    adjustBills: (bills) => {
+      for (const one of bills) {
+        if (one.name === 'Cleaner') {
+          one.paidFromAccountId = 'acc-0001';
+          one.paidFromAccountName = 'Everyday Checking';
+        }
+      }
+    },
+  });
+  await page.goto('/bills');
+  const cleaner = bill(page, 'Cleaner');
+  await cleaner.locator('.occurrence').nth(2).getByRole('button', { name: 'Mark paid' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByText('Marked paid.')).toBeVisible();
+  await doc.capture(
+    'one-tap',
+    'The Cleaner bill after one tap on Mark paid: a banner reading Marked paid, and the row tagged Paid from Everyday Checking.',
+    { focus: cleaner },
+  );
+});
+
+test('@doc Mark paid with no account to pay from', async ({ page, doc }) => {
+  doc.guide('mark-a-bill-paid');
+  await page.route(/\/api\/accounts(\?.*)?$/, (route) =>
+    route.request().method() === 'GET'
+      ? route.fulfill({
+          json: { content: [], page: 0, size: 50, totalElements: 0, totalPages: 0 },
+        })
+      : route.fallback(),
+  );
+  await page.goto('/bills');
+  const cleaner = bill(page, 'Cleaner');
+  await cleaner.locator('.occurrence').nth(2).getByRole('button', { name: 'Mark paid' }).click();
+  const ask = page.getByRole('dialog');
+  await expect(ask.getByText('Add an account to record this payment.')).toBeVisible();
+  await doc.capture(
+    'no-account',
+    'The Mark Cleaner paid window with no accounts: the line Add an account to record this payment with an Add an account link, and no Record it button.',
+    { focus: ask },
+  );
+  await ask.getByRole('button', { name: 'Cancel' }).click();
+  const row = cleaner.locator('.occurrence').nth(2);
+  await row.getByText('Correct this').click();
+  await row.getByRole('button', { name: 'Paid a different amount…' }).click();
+  const different = page.getByRole('dialog');
+  await expect(different.getByText('Add an account to record this payment.')).toBeVisible();
+  await doc.capture(
+    'different-no-account',
+    'The What did you pay for Cleaner? window with no accounts: the same Add an account line, and Record it dimmed.',
+    { focus: different },
+  );
+});
+
+test('@doc Paid, no transaction on an older bill', async ({ page, doc }) => {
+  doc.guide('mark-a-bill-paid');
+  await mockApi(page, {
+    session: 'owner',
+    adjustBills: (bills) => {
+      for (const one of bills) {
+        if (one.name === 'Cleaner') {
+          const row = one.occurrences[0];
+          Object.assign(row, {
+            status: 'PAID',
+            actualAmount: row.expectedAmount,
+            paidDate: row.dueDate,
+            recorded: true,
+            paidWithoutTransaction: true,
+          });
+        }
+      }
+    },
+  });
+  await page.goto('/bills');
+  const row = bill(page, 'Cleaner').locator('.occurrence').first();
+  await expect(row.getByText('Paid, no transaction')).toBeVisible();
+  await doc.capture(
+    'paid-no-transaction',
+    'The first Cleaner row tagged Paid and Paid, no transaction, with a Link a transaction button beside it.',
+    { highlight: row.getByRole('button', { name: /Link a transaction/ }), focus: row, step: 1 },
+  );
+  await row.getByRole('button', { name: /Link a transaction/ }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await doc.capture(
+    'link-a-transaction',
+    'The Use a transaction already recorded window opened from Link a transaction, listing recent payments with a Use this one button each.',
+    { step: 2 },
   );
 });
 
@@ -349,6 +473,15 @@ test('@doc correcting what was recorded against a bill', async ({ page, doc }) =
     highlight: first.getByText('Correct this'),
     step: 6,
   });
+
+  const unpaid = cleaner.locator('.occurrence').nth(2);
+  await unpaid.getByText('Correct this').click();
+  await doc.capture(
+    'correct-due',
+    'Correct this opened on a row still to pay, showing Paid a different amount, Paid from another account, Use a transaction already recorded and Skip.',
+    { focus: unpaid },
+  );
+  await unpaid.getByText('Correct this').click();
 
   await first.getByText('Correct this').click();
   await doc.capture(
@@ -503,32 +636,71 @@ test('@doc adding an income source on the bills page', async ({ page, doc }) => 
   );
 
   await weekend.locator('.paycheck').nth(1).getByRole('button', { name: 'Received' }).click();
-  await page.getByRole('dialog').getByLabel('Amount that arrived').fill('236.40');
+  await expect(page.getByRole('dialog').getByText('This income has no account.')).toBeVisible();
   await doc.capture(
-    'received',
-    'The window that marks a paycheck received, with what really arrived typed over the plan.',
+    'received-no-account',
+    'The window that marks a Weekend work paycheck received, for a source with no account: This income has no account. Use a deposit already recorded, and a Deposit list.',
+    { focus: page.getByRole('dialog') },
   );
-  await page.getByRole('dialog').getByRole('button', { name: 'Received' }).click();
-  await doc.capture(
-    'received-row',
-    'The received paycheck showing the plan and what arrived, with an Undo button.',
-    { focus: weekend },
-  );
+  await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click();
+
+  // A deposit near the pay date for Use a deposit already recorded to offer.
+  await page.route(/\/api\/transactions\?.*from=/, async (route) => {
+    const url = new URL(route.request().url());
+    const from = url.searchParams.get('from') ?? '';
+    const to = url.searchParams.get('to') ?? '';
+    const mid = new Date((Date.parse(from) + Date.parse(to)) / 2).toISOString().slice(0, 10);
+    return route.fulfill({
+      json: {
+        content: [
+          {
+            ...DEMO_TRANSACTIONS.find((row) => row.payeeName === 'Northwind Systems'),
+            id: 'txn-5100',
+            date: mid,
+            income: null,
+            bill: null,
+          },
+        ],
+        page: 0,
+        size: 50,
+        totalElements: 1,
+        totalPages: 1,
+      },
+    });
+  });
 
   const salary = page.locator('.row').filter({ hasText: 'Salary' }).first();
   await salary.locator('.paycheck').first().getByRole('button', { name: 'Received' }).click();
-  const deposit = page.getByRole('dialog').getByLabel('Add to Everyday Checking');
+  const received = page.getByRole('dialog');
+  const deposit = received.getByLabel('Add to Everyday Checking');
   await expect(deposit).toBeChecked();
   await doc.capture(
     'add-to-account',
-    'The window that marks the Salary paycheck received, with Add to Everyday Checking ticked.',
-    { highlight: deposit },
+    'The window that marks the Salary paycheck received, asking How did it arrive? with Add to Everyday Checking chosen, and Use a deposit already recorded beside it.',
+    { focus: received, highlight: deposit },
   );
-  await page.getByRole('dialog').getByRole('button', { name: 'Received' }).click();
+
+  await received.getByLabel('Use a deposit already recorded').check();
+  await expect(received.getByLabel('Deposit', { exact: true })).toBeVisible();
+  await received.getByLabel('Deposit', { exact: true }).selectOption({ index: 1 });
+  await doc.capture(
+    'use-deposit',
+    'The same window with Use a deposit already recorded chosen: a Deposit list showing the Northwind Systems deposit, and no Amount that arrived box.',
+    { focus: received },
+  );
+
+  await received.getByLabel('Add to Everyday Checking').check();
+  await received.getByLabel('Amount that arrived').fill('3150.00');
+  await doc.capture(
+    'received',
+    'The same window back on Add to Everyday Checking, with 3150.00 typed over the plan in Amount that arrived.',
+    { focus: received },
+  );
+  await received.getByRole('button', { name: 'Received', exact: true }).click();
   await expect(salary.getByText('In Everyday Checking')).toBeVisible();
   await doc.capture(
-    'in-account',
-    'The Salary paycheck tagged Received, with In Everyday Checking beside it and an Undo button.',
+    'received-row',
+    'The Salary paycheck tagged Received, showing the plan and what arrived, with In Everyday Checking and an Undo button.',
     { focus: salary },
   );
 

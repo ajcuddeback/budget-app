@@ -3,9 +3,10 @@
 Income is money arriving on a schedule — a salary, a pension, a regular payment from a
 tenant. Add one and Budget Owl can say what's left once the predictable things are accounted for.
 
-Like a bill, an income source is a **plan**. It doesn't create a transaction. Each paycheck is
-listed under it, and when one lands you can mark it **Received** with what really arrived — so
-past months show what came in, not what you expected.
+Like a bill, an income source is a **plan**. Adding one doesn't create a transaction. Each paycheck
+is listed under it, and when one lands you mark it **Received**, which adds the deposit to the
+account or uses one you've already recorded — so past months show what came in, not what you
+expected.
 
 ## Before you start
 
@@ -75,34 +76,51 @@ is a reminder that the figure is the one you typed, not one Budget Owl worked ou
 
 ## Mark a paycheck received
 
+Marking a paycheck received always records a deposit: Budget Owl either adds the money to the
+income source's account, or uses a deposit you've already recorded. It never marks a paycheck
+received with nothing behind it.
+
 1. Select **Received** on the paycheck's row.
 
-2. Check the **Amount that arrived**. It starts as the plan; type over it with what really landed.
+   A window opens, named for the income source and the pay date.
 
-   ![The window titled Weekend work on its pay date, with 236.40 in Amount that arrived.](../images/add-your-income--received.png)
+2. Under **How did it arrive?**, choose how the money got to you.
 
-3. Look for **Add to** and the name of the account, such as **Add to Everyday Checking**.
+   ![The Salary window asking How did it arrive? with Add to Everyday Checking chosen and circled, Use a deposit already recorded beside it, and 3200 in Amount that arrived.](../images/add-your-income--add-to-account.png)
 
-   It shows only when the income source has an account. It is ticked already.
+   - **Add to** and the account's name, such as **Add to Everyday Checking**. This is chosen
+     already. The money is added to that account.
+   - **Use a deposit already recorded.** Choose this if you've entered the deposit in
+     **Transactions** or brought it in from a bank statement. Adding it again would count the money
+     twice.
 
-   ![The Salary window with Add to Everyday Checking ticked and circled.](../images/add-your-income--add-to-account.png)
+   ![The same window with Use a deposit already recorded chosen: a Deposit list showing Dec 28, 2026, Northwind Systems, $3,200.00, and no Amount that arrived box.](../images/add-your-income--use-deposit.png)
 
-   Leave it ticked and the paycheck's money is added to that account. Untick it if you bring
-   that deposit in from a bank statement instead. Otherwise the money would be counted twice.
+   Pick the deposit from the **Deposit** list. It shows money in near the pay date that nothing else
+   has claimed. If it says **No unlinked deposit near this date.**, record the deposit in
+   **Transactions** first. The paycheck takes the deposit's own amount, so there's no **Amount
+   that arrived** box.
+
+3. If you chose **Add to**, check the **Amount that arrived**. It starts as the plan; type over it
+   with what really landed.
+
+   ![The same window back on Add to Everyday Checking, with 3150.00 typed over the plan in Amount that arrived.](../images/add-your-income--received.png)
 
 4. Select **Received**.
 
-The row now shows both figures, and the month counts what arrived instead of the plan.
+The row now shows both figures, and the month counts what arrived instead of the plan. When the
+money was added to the account, the row says **In** and the account's name.
 
-![A Weekend work paycheck tagged Received, showing Planned $220.00 and Received $236.40, with an Undo button.](../images/add-your-income--received-row.png)
+![The Salary paycheck tagged Received, showing Planned $3,200.00 and Received $3,150.00, with In Everyday Checking beside it and an Undo button.](../images/add-your-income--received-row.png)
 
-When the money was added to the account, the row says **In** and the account's name, such as **In
-Everyday Checking**.
+If the income source has no account, the window says **This income has no account. Use a deposit
+already recorded.** and only the **Deposit** list is offered. With no deposit to pick, **Received**
+is dimmed, and the window says **Record the deposit in Transactions first, then come back and link
+it.** with an **Open Transactions** link.
 
-![The Salary paycheck tagged Received, with In Everyday Checking beside it and an Undo button.](../images/add-your-income--in-account.png)
+![The window for Weekend work, an income source with no account: This income has no account. Use a deposit already recorded, then a Deposit list reading No unlinked deposit near this date, and Received and Cancel buttons.](../images/add-your-income--received-no-account.png)
 
-Already recorded the deposit? Don't mark the paycheck **Received** with **Add to** ticked; the money
-would be counted twice. On **Transactions**, select **Link to a paycheck** on the deposit instead.
+Already recorded the deposit? On **Transactions**, you can also select **Link to a paycheck** on it.
 See [Link a transaction to a bill or paycheck](link-a-transaction-to-a-bill-or-paycheck.md).
 
 Got it wrong? Select **Undo**. The paycheck goes back to the plan, and the money it added is taken
@@ -146,13 +164,13 @@ It needs one. Give it a date the money really arrived on, and Budget Owl counts 
 
 **My income arrived but nothing changed.**
 Mark the paycheck **Received** to count what arrived. If the income source has an account, leave
-**Add to** ticked and the money is added to it. Without an account on the source, nothing is added
-to a balance. Edit the source to choose one.
+**Add to** chosen and the money is added to it. Without an account on the source, you pick a deposit
+you've already recorded instead. Edit the source to choose an account.
 
 **My account balance is too high after I imported my statement.**
 The deposit was counted twice: once when you marked the paycheck received, and once from the
-statement. Select **Undo** on the paycheck, then mark it **Received** again with **Add to**
-unticked.
+statement. Select **Undo** on the paycheck, then mark it **Received** again and choose **Use a
+deposit already recorded**, picking the statement's deposit.
 
 **An old paycheck didn't add money.**
 Paychecks marked received before this update didn't add any. Select **Undo**, then mark it

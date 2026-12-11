@@ -247,11 +247,22 @@ public final class IncomeRequests {
      *     things as an older client expects (a recorded deposit follows the amount, nothing new is
      *     written). Never together with {@code transactionId}. The account is never sent: it is the
      *     source's.
+     * @param requireDeposit optional (#115), a client's opt-in to "receiving a paycheck always
+     *     records or links": a receipt that would end with no deposit behind it ({@code
+     *     recordDeposit} neither true nor a {@code transactionId}, and none already) is {@code 422
+     *     paycheck-needs-deposit}. Absent or false keeps the bare tick older clients send.
      */
     public record ReceivePaycheckRequest(
             @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String receivedAmount,
             UUID transactionId,
-            Boolean recordDeposit) {
+            Boolean recordDeposit,
+            Boolean requireDeposit) {
+
+        /** A request from a client that predates the opt-in. */
+        public ReceivePaycheckRequest(
+                String receivedAmount, UUID transactionId, Boolean recordDeposit) {
+            this(receivedAmount, transactionId, recordDeposit, null);
+        }
 
         /** Redacted — see the class Javadoc. */
         @Override

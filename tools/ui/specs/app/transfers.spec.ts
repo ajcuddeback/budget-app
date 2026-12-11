@@ -180,8 +180,9 @@ test.describe('moving money, as an owner', () => {
     await expect(dialog.getByLabel(/Out of/)).toHaveCount(0);
     await expect(dialog.getByLabel(/Into/)).toHaveCount(0);
     // Opening it reads the pair, because a leg carries none of what the sheet edits.
-    expect(calls.some((call) => call.method === 'GET' && call.path.startsWith('/api/transfers/')))
-      .toBe(true);
+    expect(
+      calls.some((call) => call.method === 'GET' && call.path.startsWith('/api/transfers/')),
+    ).toBe(true);
 
     await ui.shot('transfers-edit');
     expect(await ui.a11y('the edit sheet')).toBe(0);
@@ -208,8 +209,9 @@ test.describe('moving money, as a viewer', () => {
     await mockApi(page, { session: 'viewer' });
     await page.goto('/transactions');
 
-    await expect(page.locator('.ledger-row').filter({ hasText: 'Between your accounts' }).first())
-      .toBeVisible();
+    await expect(
+      page.locator('.ledger-row').filter({ hasText: 'Between your accounts' }).first(),
+    ).toBeVisible();
     await expect(page.getByRole('button', { name: /Move money/ })).toHaveCount(0);
 
     await ui.shot('transfers-viewer');

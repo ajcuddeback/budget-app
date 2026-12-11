@@ -33,6 +33,13 @@ public final class CheckInRequests {
      *     comes out of. Resolved through the household and re-checked when the check-in completes,
      *     which records the surplus there; absent records the payment or contribution alone, as
      *     before. Anything but a debt or goal allocation refuses it
+     * @param paidFromAccountId optional (#115), an overdue bill marked paid only: Finish records
+     *     the payment from this account (a bill's "Paid from"). Never with {@code transactionId}
+     * @param transactionId optional (#115), an overdue bill marked paid only: Finish links this
+     *     existing transaction, which nothing may own by then. Never with {@code paidFromAccountId}
+     * @param requireTransaction optional (#115), a client's opt-in: a MARK_PAID with neither field
+     *     is {@code 422 bill-paid-needs-transaction}. Absent, the bare MARK_PAID older clients send
+     *     is still accepted
      */
     public record AnswerRequest(
             @NotNull AnswerChoice choice,
@@ -46,7 +53,10 @@ public final class CheckInRequests {
             Boolean remember,
             Boolean recordDebtPayment,
             @PositiveOrZero Long version,
-            UUID accountId) {
+            UUID accountId,
+            UUID paidFromAccountId,
+            UUID transactionId,
+            Boolean requireTransaction) {
 
         @Override
         public String toString() {

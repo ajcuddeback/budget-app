@@ -44,19 +44,22 @@ void main() {
 
     test('"Paid from" on the payment sheet and on one-tap Mark paid', () {
       expect(
-        paidBody(actualAmount: '48', paidDate: today, paidFromAccountId: 'acc-0001'),
+        Recorded.withoutFlags(
+          paidBody(actualAmount: '48', paidDate: today, paidFromAccountId: 'acc-0001'),
+        ),
         bills.sent('paycheck-undone', 'PUT', '/api/bills/bil-0002/occurrences/2026-08-12'),
       );
       expect(
-        markPaidBody(today, paidFromAccountId: 'acc-0001'),
+        Recorded.withoutFlags(markPaidBody(today, paidFromAccountId: 'acc-0001')),
         bills.sent('paid-from', 'PUT', '/api/bills/bil-0009/occurrences/2026-08-09'),
       );
-      // None chosen: the body an older phone sends, which keeps whatever is already linked.
-      expect(markPaidBody(today), {'status': 'PAID', 'today': '2026-08-20'});
+      // None chosen on the different-amount sheet keeps whatever is already linked, and still
+      // asks for a transaction behind the payment (#115).
       expect(paidBody(actualAmount: '48', paidDate: today), {
         'status': 'PAID',
         'actualAmount': '48',
         'paidDate': '2026-08-20',
+        'requireTransaction': true,
       });
     });
 

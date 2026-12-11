@@ -13,6 +13,22 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 - The project's front page now describes Budget Owl as it is today.
 
+## [0.6.4] - 2026-12-11
+
+### What's new
+
+- **Pick the bill a transaction pays as you fill it in.** Saving records it and links it. (#115)
+- **The "Is this a bill?" question after saving is gone.** Link to a bill is still on each transaction. (#115)
+- **Mark paid records a payment or links one you already entered**, on Budget and in the weekly check-in. (#115)
+- **Bills marked paid with nothing recorded can be linked later**, and are not counted twice. (#115)
+- **A warning before you save a transaction you already recorded.** (#115)
+
+### Upgrading
+
+- Upgrade the server before the phone app.
+- One additive data change for the weekly check-in. Existing answers keep their meaning.
+- Linking a transfer or a foreign-currency deposit to a paycheck is now refused, as it already was for bills.
+
 ## [0.6.3] - 2026-12-10
 
 ### What's new

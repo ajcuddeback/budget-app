@@ -39,6 +39,14 @@ a goal, you still make that payment or move that money at your bank.
    prepaid** if you paid three months at once, and the next two months are skipped. Select **Leave
    it** if not.
 
+   A bill that's past its date and hasn't been marked paid is asked about too, under **Not marked
+   paid**, with **Mark paid**, **Skip this month** and **Leave it**. **Mark paid** asks how it was
+   paid, the same as on **Budget**: choose the account in **Paid from** and select **Record it**, or
+   select **Use a transaction already recorded** and pick the payment. If you have no accounts, it
+   says **Add an account to record this payment.** Like your other answers, it's kept as you go and takes effect when you finish the check-in.
+
+   ![Step 1, What's new: the Council tax bill under Not marked paid, after Mark paid was selected, with a Paid from list showing Choose an account, a dimmed Record it button and a Use a transaction already recorded button.](../images/do-your-weekly-check-in--overdue-mark-paid.png)
+
    **For your information** lists the paychecks due this week. Each one you haven't marked received
    yet has a **Mark received** button. It's the same as **Received** on **Budget**: enter
    what arrived, and it counts straight away, without waiting for you to finish. When a deposit
@@ -50,12 +58,13 @@ a goal, you still make that payment or move that money at your bank.
 
    ![The check-in's What's new step, with a paycheck from Northwind Systems tagged One time.](../images/add-a-one-time-income-or-bill--check-in.png)
 
-   ![The window opened by Mark received, with 2620 in Amount that arrived and Add to Everyday Checking ticked and circled.](../images/do-your-weekly-check-in--mark-received.png)
+   ![The window opened by Mark received, asking How did it arrive? with Add to Everyday Checking chosen and circled, Use a deposit already recorded beside it, and 2620 in Amount that arrived.](../images/do-your-weekly-check-in--mark-received.png)
 
-   The window has an **Add to** box with your account's name, such as **Add to Everyday Checking**.
-   It's ticked already, so the money is added to that account. Untick it if you import that deposit
-   from a bank statement instead. Once received, the paycheck says **In Everyday Checking**. To take
-   the money back out, select **Undo** on **Budget**.
+   The window asks **How did it arrive?** The first choice is **Add to** and your account's name,
+   such as **Add to Everyday Checking**, and it's chosen already, so the money is added to that
+   account. If you've already recorded the deposit, or import it from a bank statement, choose **Use
+   a deposit already recorded** and pick it from the **Deposit** list. Once received, the paycheck
+   says **In Everyday Checking**. To take the money back out, select **Undo** on **Budget**.
 
    Paychecks you marked received before this update didn't add money. On **Budget**, select
    **Undo**, then mark them **Received** again.
@@ -77,7 +86,7 @@ a goal, you still make that payment or move that money at your bank.
    one. The table under it shows this month's bills and what's still to leave. A bill that happens
    once, like car registration, carries a **One time** tag there.
 
-   **Remember this for** a payee on the **Is this a bill?** card (see
+   **Remember this for** a payee on the transaction form (see
    [Link a transaction to a bill or paycheck](link-a-transaction-to-a-bill-or-paycheck.md)) works
    without a check-in. Those charges link themselves as you enter or import them, so they don't
    wait for this step. Your check-in only asks about charges no rule has handled.

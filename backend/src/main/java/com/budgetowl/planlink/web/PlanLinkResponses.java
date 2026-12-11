@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.UUID;
 
 /** What the plan-link endpoints answer with. Amounts are strings on the wire (ADR-0006). */
-final class PlanLinkResponses {
+public final class PlanLinkResponses {
 
     private PlanLinkResponses() {}
 
@@ -64,6 +64,9 @@ final class PlanLinkResponses {
      * @param debtId the debt this bill pays off when a payment can be recorded on it, else null
      * @param debtPrompt true when {@code debtId} is set: the client asks whether to record a
      *     payment on the debt, and sends {@code recordDebtPayment} with the attach
+     * @param paidWithoutTransaction the occurrence is already paid and nothing records it (#115):
+     *     "Paid, no transaction". Linking fills it in and keeps it paid; {@code expectedAmount} is
+     *     what it was paid at, and no debt prompt is offered
      */
     record BillCandidateResponse(
             UUID billId,
@@ -77,7 +80,8 @@ final class PlanLinkResponses {
             SuggestedBy suggestedBy,
             UUID debtId,
             String debtName,
-            boolean debtPrompt) {
+            boolean debtPrompt,
+            boolean paidWithoutTransaction) {
 
         static BillCandidateResponse of(BillCandidate view) {
             return new BillCandidateResponse(
@@ -92,7 +96,8 @@ final class PlanLinkResponses {
                     view.suggestedBy(),
                     view.debtId(),
                     view.debtName(),
-                    view.debtId() != null);
+                    view.debtId() != null,
+                    view.paidWithoutTransaction());
         }
 
         @Override
@@ -141,7 +146,7 @@ final class PlanLinkResponses {
      * @param debtPaymentRecorded a payment was recorded on the bill's debt (asked for with {@code
      *     recordDebtPayment})
      */
-    record PlanLinkResponse(
+    public record PlanLinkResponse(
             UUID transactionId,
             Kind kind,
             UUID billId,
@@ -156,7 +161,7 @@ final class PlanLinkResponses {
             boolean ruleRemembered,
             boolean debtPaymentRecorded) {
 
-        static PlanLinkResponse of(Attached view) {
+        public static PlanLinkResponse of(Attached view) {
             return new PlanLinkResponse(
                     view.transactionId(),
                     view.kind(),

@@ -38,7 +38,10 @@ test.describe('categories, as an owner', () => {
     ui.noErrors();
   });
 
-  test('keeps archived categories out of the way until they are asked for', async ({ page, ui }) => {
+  test('keeps archived categories out of the way until they are asked for', async ({
+    page,
+    ui,
+  }) => {
     await page.goto('/categories');
 
     await expect(page.getByText('Wedding')).toHaveCount(0);

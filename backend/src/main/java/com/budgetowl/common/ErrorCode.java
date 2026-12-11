@@ -183,6 +183,26 @@ public enum ErrorCode {
             "plan-link-not-applicable", 422, "This transaction cannot be attached to that"),
 
     /**
+     * A client that asked for it (the occurrence {@code PUT}'s {@code requireTransaction}) tried to
+     * mark a bill paid with nothing behind it: no {@code paidFromAccountId} to record the payment
+     * and no {@code transactionId} to link one, and the occurrence has none already. Marking paid
+     * always records or links (#115); a client that does not send the flag keeps the old bare tick.
+     */
+    BILL_PAID_NEEDS_TRANSACTION(
+            "bill-paid-needs-transaction",
+            422,
+            "Marking a bill paid records a payment or links a transaction"),
+
+    /**
+     * The paycheck twin of {@link #BILL_PAID_NEEDS_TRANSACTION}: {@code requireDeposit} was sent
+     * and the paycheck would be received with no deposit recorded or linked (#115).
+     */
+    PAYCHECK_NEEDS_DEPOSIT(
+            "paycheck-needs-deposit",
+            422,
+            "Receiving a paycheck records a deposit or links a transaction"),
+
+    /**
      * A paycheck's receipt recorded this transaction ("Record the deposit"), so it is that
      * paycheck's. Undoing the receipt deletes it, and a goal contribution, debt payment or envelope
      * entry attached to it would go on counting money nothing records (#87).

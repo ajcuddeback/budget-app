@@ -94,9 +94,10 @@ duplicate rows.
 | Method   | Path                                  | Notes                              |
 | -------- | ------------------------------------- | ---------------------------------- |
 | `GET`    | `/api/transactions`                   | The ledger, newest first, filtered |
-| `POST`   | `/api/transactions`                   | `OWNER` / `MEMBER`; optional `envelopeId` |
+| `POST`   | `/api/transactions`                   | `OWNER` / `MEMBER`; optional `envelopeId` or `planLink` (not both) |
+| `GET`    | `/api/transactions/duplicates`        | "Already recorded?", any member; see below |
 | `GET`    | `/api/transactions/{id}`              |                                    |
-| `PATCH`  | `/api/transactions/{id}`              | Requires `version`                 |
+| `PATCH`  | `/api/transactions/{id}`              | Requires `version`; optional `planLink` |
 | `DELETE` | `/api/transactions/{id}`              | `204`                              |
 | `GET`    | `/api/transactions/payee-suggestions` | Names only, at most ten            |
 
@@ -112,6 +113,44 @@ display-only (ADR-0022) and a cross-currency total is a number nobody could chec
 A row carries what it fulfils: `envelope` (`envelopeId`, `entryId`, `name`, `period`) and `bill`
 (`billId`, `name`, `dueDate`), each null when there is none. `envelopeId` on `POST` files money
 leaving in that envelope in the same save; either both are written or neither (`money-flow.md`).
+
+**`planLink` on `POST` and `PATCH` (#115, 0.6.4).** The form's "Pays a bill" / "Paycheck" field. The
+body is that of `POST /api/transactions/{id}/plan-link` (`bills-and-income.md`, "Attaching an
+existing transaction"): `{billId, dueDate, rememberRule?, recordDebtPayment?}` or
+`{incomeSourceId, payDate}`. The transaction is saved and attached in **one database transaction**,
+through the attach the hand attach uses, so the request does everything or nothing: an attach that
+is refused (`404` for a bill or source that is not the household's, `409` for an occurrence already
+settled, `422 plan-link-not-applicable` for money in the wrong direction or another currency) leaves
+no transaction behind and no payee created. Without `planLink` a `POST` behaves exactly as before,
+and charge-rule auto-attach still runs after it. With `planLink` the row is saved the way an
+envelope's is (`createForOwner`), so no charge rule can claim it first; the request names its owner.
+`planLink` and `envelopeId` together are `400` (one owner per transaction). The answer is the usual
+row, with `bill` or `income` chip set, plus `planLink` (the attach's result: `kind`, the bill or
+source and date, `amount`, `statusSource`, `ruleRemembered`, `debtPaymentRecorded`). On `PATCH` the
+edit is applied first, then the attach, so the amount and date the person corrected are the ones
+judged and recorded; a refused attach undoes the edit (`409 stale-version` and the usual edit
+errors apply). A `VIEWER` is `403`; both credential transports behave the same, and the request is
+`@Idempotent` on `POST` like any other.
+
+**`GET /api/transactions/duplicates` (#115).** (Web: see "Link at save" in `bills-and-income.md`.) Before saving, a client asks "Already recorded?":
+`accountId`, `amount` (signed, as the form would save it), `date`, optional `payeeName` (as typed)
+and optional `excludeId` (the row being edited). It answers `{windowDays, duplicates[], truncated}`
+with the rows in **the same account, of the same amount (sign included), with the same payee (or
+none on both), dated within three days either side**, nearest first, at most ten (the whole window is read, ordered, then capped, so `truncated` and the
+rows kept are right; `excludeId` is applied in the query). Each carries `id`,
+`accountId`, `accountName`, `date`, `amount`, `currency`, `payeeName`, `status`, `transfer` and
+`daysApart`. A payee name nobody has recorded matches nothing and is not created by asking. Reads
+only, any member (a `VIEWER` too); an account that is not the household's is `404`. The client
+decides what to do with a match (the web and phone ask "Already recorded?" and let the person save
+anyway).
+
+The file import already does this for statement lines: a line that resembles a recorded row (same
+account, same amount, three days) is a *suspected duplicate* ("Same one?", `file-import.md`
+rule 9, tier 2), including rows typed by hand, so a hand-entered transaction is flagged when its
+statement arrives. It is deliberately looser than the check above: it compares **no payee**,
+because a bank's text is not what a person typed, and requiring it would stop flagging most real
+duplicates. The two share one constant for the window (`DuplicateCheckService.WINDOW_DAYS`, read by
+`ImportClassifier`), and a test fails if they drift.
 
 A `PATCH` of `date` or `amount` on a transaction that is in an envelope carries its entry with it,
 across months too, or is refused with `409 envelope-missing-in-month` (`money-flow.md`, "Linked
@@ -146,6 +185,32 @@ month it is planned in. Spending in the household's currency that fulfils nothin
 envelope**, listing that month's open envelopes. The record form offers **Envelope** for money
 leaving, and opens on the account this person recorded against last. `?transaction=<id>`, from a
 plan item's "Paid from …", opens the ledger on that transaction's account and day.
+
+**On the phone** (#115), the entry form (`transaction_sheet.dart`):
+
+- **Pays a bill** (money out) or **Paycheck** (money in) is an optional field, collapsed on *Not
+  linked*. It asks `GET /api/plan-candidates` for the form as it stands (date, direction, account,
+  payee; the amount only for the informational "amount differs" tag) a moment after any of them
+  changes, and drops a choice the new list no longer offers. If the server names a `suggested`
+  candidate, one line under the field says *Looks like Electricity, due Aug 18* with a **Link**
+  button; nothing is ever chosen for the person. Opened, it lists the candidates with the same tags,
+  *Remember this for {payee}* and the debt option as the row's *Link to a bill* card
+  (`plan_candidate_options.dart` is the one list both use).
+- It is sent as `planLink` on `POST` or `PATCH`, never with an envelope: choosing a bill hides
+  *Envelope*, and choosing an envelope hides this. A `409` or `422` shows the error at the top of the
+  form and keeps every field filled in. An edit of a row a bill or paycheck already counts is not
+  offered it.
+- The field is **hidden**, not an error, when the server has no route (`404` with code
+  `request-rejected`; any other `404` is a real failure and is not remembered), for another
+  currency (`NONE`, `FOREIGN_CURRENCY`), or when the candidates cannot be read. With **nothing near
+  the date** it stays, disabled, saying *No bills due within a week of this date* (*No paychecks
+  expected within a week of this date* for money in), so it does not vanish as the date moves. A
+  line, *You can also link it later from the transaction.*, sits under it. An unknown `suggestedBy` (`NAME_MATCH` is known) reads as a plain *Suggested* tag.
+- **Already recorded?** Before a new save only, `GET /api/transactions/duplicates` is asked; a match
+  opens a small confirm listing each one (date, payee, amount) with **Save anyway** and **Cancel**.
+  A check that fails, or a server without it, saves.
+- The follow-up card after saving ("Is this a bill?") is gone. *Link to a bill* stays on a row's
+  actions, for linking later.
 
 ## Security considerations
 

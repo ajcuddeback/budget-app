@@ -40,7 +40,10 @@ export class UseTransactionComponent {
   readonly closed = output<void>();
 
   /** The debt this bill pays off, asked about as the weekly check-in asks it. */
-  protected readonly debtName = computed(() => this.bill().debtName ?? null);
+  protected readonly debtName = computed(() =>
+    // An occurrence already paid is filled in, never given a second debt payment (#115).
+    this.occurrence().paidWithoutTransaction ? null : (this.bill().debtName ?? null),
+  );
   protected readonly recordDebt = signal(false);
 
   protected choose(transaction: TransactionCandidate): void {

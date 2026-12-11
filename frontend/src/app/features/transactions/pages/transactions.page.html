@@ -257,12 +257,24 @@
     [today]="today()"
     [payeeSuggestions]="payeeSuggestions()"
     [envelopes]="dialogEnvelopes()"
+    [planCandidates]="formCandidates()"
+    [planAvailable]="formPlanAvailable()"
     [busy]="dialogBusy()"
     [error]="dialogError()"
     (submitted)="submit($event)"
+    (planQueryChanged)="requestFormCandidates($event)"
     (payeeTyped)="suggestPayees($event)"
     (periodChosen)="chooseDialogPeriod($event)"
     (closed)="closeDialog()"
+  />
+}
+
+@if (duplicateWarning(); as pending) {
+  <app-duplicate-warning
+    [matches]="pending.matches"
+    [busy]="dialogBusy()"
+    (confirmed)="saveAnyway()"
+    (cancelled)="cancelDuplicate()"
   />
 }
 

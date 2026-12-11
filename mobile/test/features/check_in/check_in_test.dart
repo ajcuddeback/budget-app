@@ -152,10 +152,26 @@ void main() {
       expect(find.textContaining('Nothing to do'), findsNothing);
     });
 
+    /// The recordings predate `recordDeposit` and `requireDeposit` (#87, #115): the PUT is answered
+    /// by hand, moves the server on as the recorded one did, and its body is read.
+    FixtureServer receiving({String? accountName, bool readable = true}) {
+      final server = FixtureServer.load('check-in', state: 'prepaid');
+      if (readable) {
+        server.incomeSource = (_) => (status: 200, body: _northwind(accountName: accountName));
+      }
+      server.intercept = (method, uri, body) {
+        if (method != 'PUT' || !uri.path.contains('/paychecks/')) return null;
+        server.state = 'received';
+        return (status: 200, body: <String, Object?>{});
+      };
+      return server;
+    }
+
     testWidgets("Mark received is Bills & Income's sheet, and the week is read again", (
       tester,
     ) async {
-      final server = await openCheckIn(tester, state: 'prepaid');
+      final server = receiving(accountName: 'Everyday Checking');
+      await openCheckInOn(tester, server);
 
       await tapText(tester, 'Mark received');
       expect(find.text('2620'), findsOneWidget, reason: 'the sheet opens on the plan');
@@ -168,65 +184,51 @@ void main() {
       expect(find.text('Mark received'), findsNothing);
     });
 
-    testWidgets("Mark received offers the source's own account, read from the source (#87)", (
+    testWidgets("Mark received records the deposit in the source's own account (#87, #115)", (
       tester,
     ) async {
-      final server = FixtureServer.load('check-in', state: 'prepaid');
-      final asked = <String>[];
-      server.incomeSource = (id) {
-        asked.add(id);
-        return (status: 200, body: _northwind(accountName: 'Everyday Checking'));
-      };
-      server.intercept = (method, uri, body) {
-        if (method != 'PUT' || !uri.path.contains('/paychecks/')) return null;
-        server.state = 'received';
-        return (status: 200, body: <String, Object?>{'sent': body});
-      };
+      final server = receiving(accountName: 'Everyday Checking');
       await openCheckInOn(tester, server);
 
       await tapText(tester, 'Mark received');
-      expect(asked, ['income-northwind-systems']);
-      expect(find.text('Add to Everyday Checking'), findsOneWidget);
-      expect(tester.widget<CheckboxListTile>(find.byType(CheckboxListTile)).value, isTrue);
-      await tester.tap(find.text('Add to Everyday Checking'));
-      await settle(tester);
+      expect(find.text('The deposit is recorded in Everyday Checking.'), findsOneWidget);
+      expect(find.byType(CheckboxListTile), findsNothing);
       await tapText(tester, 'Received');
 
-      expect(server.handBodies.last, {'receivedAmount': '2620', 'recordDeposit': false});
+      expect(server.handBodies.last, {
+        'receivedAmount': '2620',
+        'recordDeposit': true,
+        'requireDeposit': true,
+      });
     });
 
-    testWidgets('Mark received on a source with no account offers no box', (tester) async {
-      final server = FixtureServer.load('check-in', state: 'prepaid')
-        ..incomeSource = ((_) => (status: 200, body: _northwind(accountName: null)))
-        ..intercept = (method, uri, body) {
-          if (method != 'PUT' || !uri.path.contains('/paychecks/')) return null;
-          return (status: 200, body: <String, Object?>{});
-        };
+    testWidgets('Mark received on a source with no account can only use a deposit', (tester) async {
+      final server = receiving();
       await openCheckInOn(tester, server);
 
       await tapText(tester, 'Mark received');
       expect(find.byType(CheckboxListTile), findsNothing);
-      await tapText(tester, 'Received');
-
-      expect(server.handBodies.last, {'receivedAmount': '2620'});
+      expect(find.text('Use a deposit already recorded'), findsOneWidget);
+      expect(
+        tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Received')).onPressed,
+        isNull,
+      );
+      expect(writes(server), isEmpty);
     });
 
-    testWidgets('an older server cannot be asked for the source: no box, same request', (
+    testWidgets('a source that cannot be read offers no deposit to record, only to link', (
       tester,
     ) async {
-      final server = FixtureServer.load('check-in', state: 'prepaid');
-      server.intercept = (method, uri, body) {
-        if (method != 'PUT' || !uri.path.contains('/paychecks/')) return null;
-        server.state = 'received';
-        return (status: 200, body: <String, Object?>{});
-      };
+      final server = receiving(readable: false);
       await openCheckInOn(tester, server);
 
       await tapText(tester, 'Mark received');
-      expect(find.byType(CheckboxListTile), findsNothing);
-      await tapText(tester, 'Received');
-
-      expect(server.handBodies.last, {'receivedAmount': '2620'});
+      expect(find.text('Use a deposit already recorded'), findsOneWidget);
+      expect(
+        tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Received')).onPressed,
+        isNull,
+      );
+      expect(writes(server), isEmpty);
     });
 
     testWidgets('a category from the sheet, then "always file" replaces it at its version', (

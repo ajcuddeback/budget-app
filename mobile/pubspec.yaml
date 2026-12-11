@@ -2,7 +2,7 @@ name: budget_owl
 description: "Budget Owl for iOS and Android: your household's budget, talking to your own server."
 # Never published to pub.dev. The app ships knowing no server (ADR-0016, ADR-0042).
 publish_to: 'none'
-version: 0.6.3+13
+version: 0.6.4+14
 
 environment:
   sdk: ^3.14.0

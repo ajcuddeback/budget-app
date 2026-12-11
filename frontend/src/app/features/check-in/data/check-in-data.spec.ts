@@ -332,6 +332,7 @@ describe('a stale refusal', () => {
       'limit-reached',
       'surplus-changed',
       'basis-changed',
+      'pay-the-card',
     ]) {
       expect(staleSaid(reason).key).toBe(`checkIn.stale.${reason}`);
     }

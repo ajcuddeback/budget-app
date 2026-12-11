@@ -169,6 +169,48 @@ and **Leave it**. When the bill is a debt's bill row, *Mark paid* carries the de
 one-time prompt (*"Also record this against Car loan?"*, `debt-plan.md` decision 3). The prompt
 is part of the answer and is never assumed.
 
+**How a bill was paid (#115).** On the web, an overdue bill's *Mark paid* opens a panel under the
+row: **Paid from** an account (sends `paidFromAccountId`) or **Use a transaction already recorded**
+(the bill's own candidate list; sends `transactionId`), always with `requireTransaction: true`; with
+no account it links to adding one. The saved choice shows from the answer ("Paid from X." or "Uses a
+transaction already recorded."), and the debt box re-sends it unchanged. *Mark paid* may also say how, so that it records or links like
+every other way of marking a bill paid (ADR-0045). The answer takes one of:
+
+- `paidFromAccountId`: Finish records the payment from that account, exactly as a bill's *Paid
+  from* does (a spending transaction in the account, the occurrence linked and flagged recorded).
+  The account must be the household's, open and in the household's currency (`404`, `409
+  account-archived`, `400` otherwise), checked at save and again at Finish.
+- `transactionId`: Finish links that existing charge to the occurrence through the hand attach
+  (`POST /api/transactions/{id}/plan-link`'s rules): the household's own, money out, not a transfer,
+  in the household's currency, and owned by nothing, else `404`, `409 transaction-already-planned`
+  or `422 plan-link-not-applicable` at save. Nothing is written but the link, so no balance moves.
+  The charge drops out of the week's unplanned spending as soon as it is named, as an attach does.
+- never both (`400`), and neither on any choice but *Mark paid*.
+- `requireTransaction: true` is a client's opt-in: a *Mark paid* with neither is `422
+  bill-paid-needs-transaction` at save. Without it the bare answer older clients send still marks the
+  bill paid with no transaction.
+
+Nothing is written before Finish. At Finish the charge is locked with the week's other rows, the
+account before any debt, and everything is judged again under those locks; a charge that something
+owns by then (linked to another bill, a goal, an envelope) is `409 check-in-stale` for that item
+with reason `transaction-attached-elsewhere`, and nothing at all is applied. The answer comes back
+with `paidFromAccountId` and `transactionId` (null when not said).
+
+- **A linked charge with `recordDebtPayment`** records the debt payment from the charge, as an
+  *Attach* does: the charge's own amount and date (never later than today), and the payment names
+  the charge, so detaching the charge takes the payment back. Without a link it is the budgeted
+  amount, today, naming nothing, as before.
+- **One charge, one answer.** An answer that links a charge cannot share it with another answer
+  that names it (a second link, an *Attach*, a *Prepaid*): the second one saved is `409
+  transaction-already-planned`, and Finish refuses every answer that names it twice (`transaction-
+  attached-elsewhere`). A charge a link names is not attached by its charge rule at Finish.
+- **A card's bill cannot be paid from an account** (`400 validation-failed`, `reason:
+  pay-the-card`, as the bill's own request); at Finish the same refusal is the stale reason
+  `pay-the-card`.
+- **Deleting the charge, or the account, a draft answer names drops that answer** (the answer's
+  foreign keys cascade), and the item is unanswered again. Nothing falls back to a bare *Mark paid*.
+- A `VIEWER` may not answer or finish; Finish takes the lock and writes nothing for one.
+
 **A charge twice its normal size.** An outflow in the window is unusual when:
 
 - its payee has a **charge rule** (step 3) and the amount is at least twice the bill's expected
@@ -685,7 +727,7 @@ outside the window or nonsense, so a key can never be used to ask about a row.
 | Key | Body |
 |---|---|
 | `odd.…` | `{"choice": "PREPAID" \| "LEAVE"}`. The bill and *k* are the server's, never sent |
-| `bill.…` | `{"choice": "MARK_PAID" \| "SKIP" \| "LEAVE", "recordDebtPayment"?: false}` |
+| `bill.…` | `{"choice": "MARK_PAID" \| "SKIP" \| "LEAVE", "recordDebtPayment"?: false, "paidFromAccountId"?: "…" \| "transactionId"?: "…", "requireTransaction"?: false}` |
 | `cat.…` | `{"choice": "CATEGORY", "categoryId": "…", "remember": false}` or `{"choice": "LEAVE"}` |
 | `chg.…` | `{"choice": "ATTACH", "billId": "…", "dueDate": "2026-08-24", "remember": true, "recordDebtPayment"?: false}`, or `{"choice": "NOT_A_BILL" \| "LEAVE"}` |
 | `alloc` | `{"choice": "DEBT", "debtId": "…", "amount": "63.00"}`, `{"choice": "GOAL", "goalId": "…", "amount": "63.00"}` or `{"choice": "ROLL_OVER", "amount": "63.00"}` |
@@ -1056,6 +1098,21 @@ that reads the week.
   goal-not-kept-in-an-account`). The goal's account comes from the goals list; while that is unread the phone
   offers nothing rather than guessing. A roll-over never carries an account. A `VIEWER` sees no picker.
 - The answer's `accountId` is read back; an older server omits it and the phone behaves as before.
+
+## As built (phone, #115)
+
+- **Mark paid asks how.** On an overdue bill, *Mark paid* opens a sheet: **Paid from** an account
+  (no "not from an account"; opens on the account last used for a bill, if still open) or **Use a
+  transaction already recorded** (the bill's picker for that due date). The answer is sent as
+  `{choice: MARK_PAID, recordDebtPayment, paidFromAccountId | transactionId, requireTransaction:
+  true}`; nothing is written until Finish. With no spending account the sheet says to add one.
+- **The saved choice is shown** from the answer the server returned: *Finish records it from
+  {account}*, or *Finish uses the transaction you picked*. A bare answer from an older phone says
+  *Paid, no transaction*. Ticking the debt prompt later re-sends the answer **with** the same account
+  or transaction (at the answer's version), so it is never forgotten.
+- **Finish's `409 check-in-stale`** with reason `transaction-attached-elsewhere` reads *This charge
+  is now attached to something else.* on the item. `bill-paid-needs-transaction` on the answer is
+  said in its own words. Like the Budget page, this needs the 0.6.4 server.
 
 ## Edge cases
 

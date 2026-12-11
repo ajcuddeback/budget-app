@@ -60,7 +60,7 @@
           formControlName="paidFromAccountId"
           aria-describedby="record-paid-from-hint record-paid-from-error"
         >
-          <option value="">{{ 'moneyFlow.notFromAnAccount' | t }}</option>
+          <option value="" disabled>{{ 'bills.paidFromChoose' | t }}</option>
           @for (account of accounts(); track account.id) {
             <option [value]="account.id">{{ account.name }}</option>
           }
@@ -79,6 +79,13 @@
       </div>
     }
 
+    @if (needsAccount()) {
+      <p class="field-hint" role="status">
+        {{ 'bills.addAccountToRecord' | t }}
+        <a class="link" routerLink="/accounts">{{ 'bills.addAnAccount' | t }}</a>
+      </p>
+    }
+
     @if (canUseTransaction()) {
       <div>
         <button
@@ -93,7 +100,7 @@
     }
 
     <div class="cluster dialog-actions">
-      <button type="submit" class="btn btn-primary" [disabled]="busy()">
+      <button type="submit" class="btn btn-primary" [disabled]="busy() || needsAccount()">
         {{ (busy() ? 'common.saving' : 'bills.recordIt') | t }}
       </button>
       <button type="button" class="btn btn-secondary" [disabled]="busy()" (click)="closed.emit()">

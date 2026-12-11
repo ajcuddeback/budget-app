@@ -426,7 +426,8 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
         "goal" : null,
-        "income" : null
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "txn-2026-08-03-everyday-checking-86-4000",
         "accountId" : "acc-everyday-checking",
@@ -451,7 +452,8 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
         "goal" : null,
-        "income" : null
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "txn-2026-08-01-everyday-checking-3200-0000",
         "accountId" : "acc-everyday-checking",
@@ -476,7 +478,8 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
         "goal" : null,
-        "income" : null
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "txn-2026-07-15-old-joint-account-310-0000",
         "accountId" : "acc-old-joint-account",
@@ -501,7 +504,8 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
         "goal" : null,
-        "income" : null
+        "income" : null,
+        "planLink" : null
       } ],
       "pageTotal" : "2762.4000",
       "pageTotalCurrency" : "USD",
@@ -1205,7 +1209,8 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
         "goal" : null,
-        "income" : null
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "txn-2026-08-03-everyday-checking-86-4000",
         "accountId" : "acc-everyday-checking",
@@ -1230,7 +1235,8 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
         "goal" : null,
-        "income" : null
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "txn-2026-08-01-everyday-checking-3200-0000",
         "accountId" : "acc-everyday-checking",
@@ -1255,7 +1261,8 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
         "goal" : null,
-        "income" : null
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "txn-2026-07-15-old-joint-account-310-0000",
         "accountId" : "acc-old-joint-account",
@@ -1280,7 +1287,8 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
         "goal" : null,
-        "income" : null
+        "income" : null,
+        "planLink" : null
       } ],
       "pageTotal" : "2762.4000",
       "pageTotalCurrency" : "USD",
@@ -2029,7 +2037,8 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
         "goal" : null,
-        "income" : null
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "txn-2026-08-03-everyday-checking-86-4000",
         "accountId" : "acc-everyday-checking",
@@ -2054,7 +2063,8 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
         "goal" : null,
-        "income" : null
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "txn-2026-08-01-everyday-checking-3200-0000",
         "accountId" : "acc-everyday-checking",
@@ -2079,7 +2089,8 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
         "goal" : null,
-        "income" : null
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "txn-2026-07-15-old-joint-account-310-0000",
         "accountId" : "acc-old-joint-account",
@@ -2104,7 +2115,8 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
         "goal" : null,
-        "income" : null
+        "income" : null,
+        "planLink" : null
       } ],
       "pageTotal" : "2762.4000",
       "pageTotalCurrency" : "USD",
@@ -2831,7 +2843,8 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
         "goal" : null,
-        "income" : null
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "txn-2026-08-03-everyday-checking-86-4000",
         "accountId" : "acc-everyday-checking",
@@ -2856,7 +2869,8 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
         "goal" : null,
-        "income" : null
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "txn-2026-08-01-everyday-checking-3200-0000",
         "accountId" : "acc-everyday-checking",
@@ -2881,7 +2895,8 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
         "goal" : null,
-        "income" : null
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "txn-2026-07-15-old-joint-account-310-0000",
         "accountId" : "acc-old-joint-account",
@@ -2906,7 +2921,8 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
         "goal" : null,
-        "income" : null
+        "income" : null,
+        "planLink" : null
       } ],
       "pageTotal" : "2762.4000",
       "pageTotalCurrency" : "USD",
@@ -3629,7 +3645,8 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
         "goal" : null,
-        "income" : null
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "txn-2026-08-03-everyday-checking-86-4000",
         "accountId" : "acc-everyday-checking",
@@ -3654,7 +3671,8 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
         "goal" : null,
-        "income" : null
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "txn-2026-08-01-everyday-checking-3200-0000",
         "accountId" : "acc-everyday-checking",
@@ -3679,7 +3697,8 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
         "goal" : null,
-        "income" : null
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "txn-2026-07-15-old-joint-account-310-0000",
         "accountId" : "acc-old-joint-account",
@@ -3704,7 +3723,8 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
         "goal" : null,
-        "income" : null
+        "income" : null,
+        "planLink" : null
       } ],
       "pageTotal" : "2762.4000",
       "pageTotalCurrency" : "USD",
@@ -4427,7 +4447,8 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
         "goal" : null,
-        "income" : null
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "txn-2026-08-03-everyday-checking-86-4000",
         "accountId" : "acc-everyday-checking",
@@ -4452,7 +4473,8 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
         "goal" : null,
-        "income" : null
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "txn-2026-08-01-everyday-checking-3200-0000",
         "accountId" : "acc-everyday-checking",
@@ -4477,7 +4499,8 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
         "goal" : null,
-        "income" : null
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "txn-2026-07-15-old-joint-account-310-0000",
         "accountId" : "acc-old-joint-account",
@@ -4502,7 +4525,8 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
         "goal" : null,
-        "income" : null
+        "income" : null,
+        "planLink" : null
       } ],
       "pageTotal" : "2762.4000",
       "pageTotalCurrency" : "USD",
@@ -5191,7 +5215,8 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
         "goal" : null,
-        "income" : null
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "txn-2026-08-03-everyday-checking-86-4000",
         "accountId" : "acc-everyday-checking",
@@ -5216,7 +5241,8 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
         "goal" : null,
-        "income" : null
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "txn-2026-08-01-everyday-checking-3200-0000",
         "accountId" : "acc-everyday-checking",
@@ -5241,7 +5267,8 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
         "goal" : null,
-        "income" : null
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "txn-2026-07-15-old-joint-account-310-0000",
         "accountId" : "acc-old-joint-account",
@@ -5266,7 +5293,8 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
         "goal" : null,
-        "income" : null
+        "income" : null,
+        "planLink" : null
       } ],
       "pageTotal" : "2762.4000",
       "pageTotalCurrency" : "USD",
@@ -5966,7 +5994,8 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
         "goal" : null,
-        "income" : null
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "txn-2026-08-03-everyday-checking-86-4000",
         "accountId" : "acc-everyday-checking",
@@ -5991,7 +6020,8 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
         "goal" : null,
-        "income" : null
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "txn-2026-08-01-everyday-checking-3200-0000",
         "accountId" : "acc-everyday-checking",
@@ -6016,7 +6046,8 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
         "goal" : null,
-        "income" : null
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "txn-2026-07-15-old-joint-account-310-0000",
         "accountId" : "acc-old-joint-account",
@@ -6041,7 +6072,8 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
         "goal" : null,
-        "income" : null
+        "income" : null,
+        "planLink" : null
       } ],
       "pageTotal" : "2762.4000",
       "pageTotalCurrency" : "USD",
@@ -6776,7 +6808,8 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
         "goal" : null,
-        "income" : null
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "txn-2026-08-03-everyday-checking-86-4000",
         "accountId" : "acc-everyday-checking",
@@ -6801,7 +6834,8 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
         "goal" : null,
-        "income" : null
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "txn-2026-08-01-everyday-checking-3200-0000",
         "accountId" : "acc-everyday-checking",
@@ -6826,7 +6860,8 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
         "goal" : null,
-        "income" : null
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "txn-2026-07-15-old-joint-account-310-0000",
         "accountId" : "acc-old-joint-account",
@@ -6851,7 +6886,8 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
         "goal" : null,
-        "income" : null
+        "income" : null,
+        "planLink" : null
       } ],
       "pageTotal" : "2762.4000",
       "pageTotalCurrency" : "USD",

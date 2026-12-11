@@ -140,6 +140,93 @@
       </div>
     }
 
+    @if (offersPlan()) {
+      <!-- Optional and quiet: nothing is linked unless the person says so (#115). The list is the
+           server's own, a week either side of the date. -->
+      <div class="field">
+        <label for="transaction-plan">{{ planLabelKey() | t }}</label>
+        <select
+          id="transaction-plan"
+          class="input"
+          formControlName="planChoice"
+          aria-describedby="transaction-plan-hint transaction-plan-later"
+        >
+          @if (planEmpty()) {
+            <option value="">
+              {{
+                (outgoing() ? 'transactions.planNoneNear' : 'transactions.planNoneNearIncome') | t
+              }}
+            </option>
+          } @else {
+            <option value="">{{ 'transactions.planNone' | t }}</option>
+          }
+          @if (outgoing()) {
+            @for (bill of planCandidates()?.bills ?? []; track billKey(bill)) {
+              <option [value]="billKey(bill)">
+                {{
+                  'transactions.planBillOption'
+                    | t
+                      : {
+                          name: bill.billName,
+                          date: (bill.dueDate | dateOnly),
+                          amount: (bill.expectedAmount | money: currency()),
+                        }
+                }}
+              </option>
+            }
+          } @else {
+            @for (paycheck of planCandidates()?.income ?? []; track incomeKey(paycheck)) {
+              <option [value]="incomeKey(paycheck)">
+                {{
+                  'transactions.planIncomeOption'
+                    | t
+                      : {
+                          name: paycheck.incomeSourceName,
+                          date: (paycheck.payDate | dateOnly),
+                          amount: (paycheck.plannedAmount | money: currency()),
+                        }
+                }}
+              </option>
+            }
+          }
+        </select>
+        @if (suggestion(); as hint) {
+          <p class="field-hint plan-suggestion" id="transaction-plan-hint">
+            {{
+              'transactions.planSuggestion' | t: { name: hint.name, date: (hint.date | dateOnly) }
+            }}
+            <button
+              type="button"
+              class="btn btn-secondary btn-small"
+              (click)="takeSuggestion(hint.key)"
+            >
+              {{ 'transactions.planLinkIt' | t }}
+            </button>
+          </p>
+        } @else {
+          <p class="field-hint" id="transaction-plan-hint">
+            {{ (outgoing() ? 'transactions.planBillHint' : 'transactions.planIncomeHint') | t }}
+          </p>
+        }
+        <p class="field-hint" id="transaction-plan-later">{{ 'transactions.planLater' | t }}</p>
+        @if (canRemember()) {
+          <label class="checkbox">
+            <input type="checkbox" formControlName="planRemember" />
+            {{ 'planLink.remember' | t: { payee: form.controls.payeeName.value.trim() } }}
+          </label>
+          <p class="field-hint">
+            {{ 'planLink.rememberHint' | t: { payee: form.controls.payeeName.value.trim() } }}
+          </p>
+        }
+        @if (debtName(); as debt) {
+          <label class="checkbox">
+            <input type="checkbox" formControlName="planRecordDebt" />
+            {{ 'planLink.recordDebt' | t: { debt } }}
+          </label>
+        }
+      </div>
+    }
+
     <div class="field">
       <label for="transaction-note">{{ 'transactions.note' | t }}</label>
       <input

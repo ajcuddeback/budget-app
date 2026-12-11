@@ -18,6 +18,7 @@ import 'package:budget_owl/features/bills/presentation/bill_history_sheet.dart';
 import 'package:budget_owl/features/bills/presentation/bill_sheet.dart';
 import 'package:budget_owl/features/bills/presentation/committed_parts.dart';
 import 'package:budget_owl/features/bills/presentation/income_sheet.dart';
+import 'package:budget_owl/features/bills/presentation/mark_paid_sheet.dart';
 import 'package:budget_owl/features/bills/presentation/paycheck_sheet.dart';
 import 'package:budget_owl/features/bills/presentation/record_payment_sheet.dart';
 import 'package:budget_owl/features/bills/presentation/schedule_fields.dart';
@@ -170,22 +171,21 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
     await openSheet(context, BillHistorySheet(bill: bill));
   }
 
-  /// The account one-tap Mark paid records the payment in: the one this person last paid a bill
-  /// from, while it is still open and in the bill's currency; else none.
-  String _lastPaidFrom(Bill bill) =>
-      ref.read(lastAccountProvider.notifier).pick(AccountAction.billPayment, [
-        for (final account in payableAccounts(
-          ref.read(accountsProvider).data ?? const <Account>[],
-          bill.currency,
-        ))
-          account.id,
-      ]);
-
+  /// *Mark paid* records the payment (#115). One tap only when the bill **names its own** account
+  /// to pay from (open, in the bill's currency). Otherwise it opens "How was it paid?" with the
+  /// account this person last paid a bill from pre-selected, so one more tap confirms: money is
+  /// never recorded silently into an account the bill does not name.
   Future<void> _markPaid(Bill bill, BillOccurrence occurrence) async {
-    final account = bill.markPaidAccount(_lastPaidFrom(bill));
-    if (account == null) {
-      // The bill's own account is archived: ask for another rather than guess.
-      await _openSheet(RecordPaymentSheet(bill: bill, occurrence: occurrence));
+    final own = bill.paidFromAccountId;
+    final payable = payableAccounts(
+      ref.read(accountsProvider).data ?? const <Account>[],
+      bill.currency,
+    );
+    if (own == null ||
+        own.isEmpty ||
+        bill.paidFromAccountArchived ||
+        !payable.any((a) => a.id == own)) {
+      await _openSheet(MarkPaidSheet(bill: bill, occurrence: occurrence));
       return;
     }
     await _run(
@@ -193,10 +193,15 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
       bill.name,
       () => ref
           .read(billsWriterProvider)
-          .markPaid(bill.id, occurrence.dueDate, paidFromAccountId: account),
+          .markPaid(bill.id, occurrence.dueDate, paidFromAccountId: own),
       context.l10n.bills_markedPaid,
     );
   }
+
+  /// "Paid, no transaction" → *Link a transaction*: the same picker, through the hand attach, which
+  /// fills the paid occurrence in (#115).
+  Future<void> _linkTransaction(Bill bill, BillOccurrence occurrence) =>
+      _openSheet(UseTransactionSheet(bill: bill, occurrence: occurrence));
 
   Future<void> _refresh() => Future.wait([
     ref.read(billsProvider(_query).notifier).refresh(),
@@ -213,7 +218,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
     final summary = ref.watch(periodSummaryProvider(_period));
     final categories = ref.watch(categoriesProvider).data ?? const <Category>[];
     final accounts = ref.watch(accountsProvider).data ?? const <Account>[];
-    // Read now, so one-tap Mark paid finds the remembered account already loaded.
+    // Read now, so the Mark paid sheet opens on the remembered account already loaded.
     ref
       ..watch(lastAccountProvider)
       // Read now, so a sheet that offers One time already knows whether the server has it (#104).
@@ -305,6 +310,9 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
                   onHistory: _openHistory,
                   onMarkPaid: _markPaid,
                   onCorrect: _correct,
+                  onLinkTransaction: ref.watch(planLinkSupportProvider).billPicker
+                      ? _linkTransaction
+                      : null,
                   onUnmap: (bill, mapping) => _run(
                     mapping.ruleId,
                     bill.name,
@@ -352,7 +360,9 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
         await _markPaid(bill, occurrence);
       case _Correction.otherAmount:
         await _openSheet(RecordPaymentSheet(bill: bill, occurrence: occurrence));
-      case _Correction.useTransaction:
+      case _Correction.paidFrom:
+        await _openSheet(MarkPaidSheet(bill: bill, occurrence: occurrence));
+      case _Correction.useTransaction || _Correction.linkTransaction:
         await _openSheet(UseTransactionSheet(bill: bill, occurrence: occurrence));
       case _Correction.skip:
         await _run(
@@ -862,6 +872,7 @@ class _BillsCard extends StatelessWidget {
     required this.onDelete,
     required this.accountFilter,
     required this.onFilter,
+    this.onLinkTransaction,
   });
 
   final BillsPage page;
@@ -872,6 +883,7 @@ class _BillsCard extends StatelessWidget {
   final void Function(Bill bill) onHistory;
   final void Function(Bill bill, BillOccurrence occurrence) onMarkPaid;
   final void Function(Bill bill, BillOccurrence occurrence) onCorrect;
+  final void Function(Bill bill, BillOccurrence occurrence)? onLinkTransaction;
   final void Function(Bill bill, BillMapping mapping) onUnmap;
   final void Function(Bill bill) onRestore;
   final void Function(Bill bill) onDelete;
@@ -905,6 +917,7 @@ class _BillsCard extends StatelessWidget {
       onHistory: () => onHistory(bill),
       onMarkPaid: (o) => onMarkPaid(bill, o),
       onCorrect: (o) => onCorrect(bill, o),
+      onLinkTransaction: onLinkTransaction == null ? null : (o) => onLinkTransaction!(bill, o),
       onUnmap: (m) => onUnmap(bill, m),
     );
     return PlanCard(
@@ -1086,6 +1099,7 @@ class _BillBlock extends StatelessWidget {
     required this.onMarkPaid,
     required this.onCorrect,
     required this.onUnmap,
+    this.onLinkTransaction,
   });
 
   final Bill bill;
@@ -1096,6 +1110,7 @@ class _BillBlock extends StatelessWidget {
   final VoidCallback onHistory;
   final void Function(BillOccurrence occurrence) onMarkPaid;
   final void Function(BillOccurrence occurrence) onCorrect;
+  final void Function(BillOccurrence occurrence)? onLinkTransaction;
   final void Function(BillMapping mapping) onUnmap;
 
   @override
@@ -1178,6 +1193,7 @@ class _BillBlock extends StatelessWidget {
                 busy: busy == _rowId(o),
                 onMarkPaid: () => onMarkPaid(o),
                 onCorrect: () => onCorrect(o),
+                onLinkTransaction: onLinkTransaction == null ? null : () => onLinkTransaction!(o),
               ),
         ],
       ),
@@ -1251,6 +1267,7 @@ class _OccurrenceRow extends StatelessWidget {
     required this.busy,
     required this.onMarkPaid,
     required this.onCorrect,
+    this.onLinkTransaction,
   });
 
   final Bill bill;
@@ -1259,6 +1276,7 @@ class _OccurrenceRow extends StatelessWidget {
   final bool busy;
   final VoidCallback onMarkPaid;
   final VoidCallback onCorrect;
+  final VoidCallback? onLinkTransaction;
 
   @override
   Widget build(BuildContext context) {
@@ -1315,6 +1333,8 @@ class _OccurrenceRow extends StatelessWidget {
                 Tag(l.bills_beforeStart(context.date(bill.startDate!))),
               // A figure somebody asserted is never shown as one the app inferred.
               if (o.recorded) Tag(context.message(o.sourceKey)),
+              // Paid and nothing records it (#115): said plainly, with a way to link one.
+              if (o.paidWithoutTransaction) Tag(l.bills_paidNoTransaction, strong: true),
               if (skipped)
                 Text(l.bills_notCounted, style: text.bodySmall?.copyWith(color: c.muted)),
             ],
@@ -1351,6 +1371,11 @@ class _OccurrenceRow extends StatelessWidget {
                     FilledButton(
                       onPressed: busy ? null : onMarkPaid,
                       child: Text(l.bills_markPaid),
+                    ),
+                  if (o.paidWithoutTransaction && onLinkTransaction != null)
+                    OutlinedButton(
+                      onPressed: busy ? null : onLinkTransaction,
+                      child: Text(l.bills_linkATransaction),
                     ),
                   TextButton(onPressed: busy ? null : onCorrect, child: Text(l.bills_moreActions)),
                 ],
@@ -1613,7 +1638,16 @@ class _IncomeActionsSheet extends StatelessWidget {
   }
 }
 
-enum _Correction { markPaid, otherAmount, useTransaction, skip, markDue, forget }
+enum _Correction {
+  markPaid,
+  paidFrom,
+  otherAmount,
+  useTransaction,
+  linkTransaction,
+  skip,
+  markDue,
+  forget,
+}
 
 /// *Correct this*: Mark paid (on a skipped row), Paid a different amount…, Skip, Mark as due, and
 /// Forget — only on a recorded occurrence, since there is nothing to forget about a projection.
@@ -1637,11 +1671,21 @@ class _CorrectionSheet extends StatelessWidget {
       actions: [
         if (o.status == OccurrenceStatus.skipped)
           (_Correction.markPaid, Icons.check, l.bills_markPaid, false),
+        // The account can be changed before it is recorded (#115).
+        if (o.status == OccurrenceStatus.due)
+          (
+            _Correction.paidFrom,
+            Icons.account_balance_wallet_outlined,
+            l.bills_paidFromOther,
+            false,
+          ),
         (_Correction.otherAmount, Icons.edit_note, l.bills_otherAmount, false),
         // Link money already in the ledger rather than record a second payment. Not on a server
         // that has no such picker; the server authorizes either way.
         if (o.status == OccurrenceStatus.due && pickerOffered)
           (_Correction.useTransaction, Icons.link, l.bills_useTransaction, false),
+        if (o.paidWithoutTransaction && pickerOffered)
+          (_Correction.linkTransaction, Icons.link, l.bills_linkATransaction, false),
         if (o.status != OccurrenceStatus.skipped)
           (_Correction.skip, Icons.redo, l.bills_skip, false),
         if (o.status != OccurrenceStatus.due)

@@ -34,6 +34,8 @@ class OpenBillOccurrences {
      *
      * @param tolerance the terms in force on the due date, null for a bill with a fixed amount
      * @param gapDays how far the due date is from the date asked about, never negative
+     * @param paidWithoutTransaction already {@code PAID} with nothing recording it (#115); {@code
+     *     expected} is then what it was paid at
      */
     record Open(
             UUID billId,
@@ -44,7 +46,8 @@ class OpenBillOccurrences {
             boolean overdue,
             long gapDays,
             UUID debtId,
-            String debtName) {}
+            String debtName,
+            boolean paidWithoutTransaction) {}
 
     private final BillService bills;
     private final BillTermsHistoryService termHistory;
@@ -58,9 +61,11 @@ class OpenBillOccurrences {
      * Unpaid occurrences of active bills in the month of {@code date} and {@code sides} months
      * either way, nearest the date first (ties: the earlier due date, then the bill's name).
      *
-     * <p>An unpaid occurrence is {@code DUE} with no transaction. An {@code IRREGULAR} bill
-     * projects nothing, so it offers one occurrence on {@code date} itself, which attaching brings
-     * into being (docs/features/bills-and-income.md), unless something is already recorded there.
+     * <p>An unpaid occurrence is {@code DUE} with no transaction. One that is {@code PAID} with
+     * none (#115: marked paid before anything recorded it; a card payment's match is not that) is
+     * offered too, because a transaction may fill it in. An {@code IRREGULAR} bill projects
+     * nothing, so it offers one occurrence on {@code date} itself, which attaching brings into
+     * being (docs/features/bills-and-income.md), unless something is already recorded there.
      */
     List<Open> around(UUID actorId, UUID householdId, LocalDate date, int sides) {
         YearMonth month = YearMonth.from(date);
@@ -72,23 +77,30 @@ class OpenBillOccurrences {
                 if (!bill.active()) {
                     continue;
                 }
-                if (bill.recurrence().kind() == ScheduleKind.IRREGULAR) {
-                    if (offset == 0 && irregularIsFreeOn(bill, date)) {
-                        found.add(new Pending(bill, date, null, false));
-                        billIds.add(bill.id());
-                    }
-                    continue;
+                boolean irregular = bill.recurrence().kind() == ScheduleKind.IRREGULAR;
+                if (irregular && offset == 0 && irregularIsFreeOn(bill, date)) {
+                    found.add(new Pending(bill, date, null, false, false));
+                    billIds.add(bill.id());
                 }
                 for (OccurrenceView occurrence : bill.occurrences()) {
-                    if (occurrence.status() == OccurrenceStatus.DUE
-                            && occurrence.transactionId() == null
-                            && !occurrence.beforeStart()) {
+                    // An irregular bill projects nothing, so only what was recorded is listed.
+                    boolean unpaid =
+                            occurrence.status() == OccurrenceStatus.DUE
+                                    && occurrence.transactionId() == null;
+                    boolean fillable = occurrence.paidWithoutTransaction();
+                    if (irregular && !fillable) {
+                        continue;
+                    }
+                    if ((unpaid || fillable) && !occurrence.beforeStart()) {
                         found.add(
                                 new Pending(
                                         bill,
                                         occurrence.dueDate(),
-                                        occurrence.expectedAmount(),
-                                        occurrence.overdue()));
+                                        fillable && occurrence.actualAmount() != null
+                                                ? occurrence.actualAmount()
+                                                : occurrence.expectedAmount(),
+                                        occurrence.overdue(),
+                                        fillable));
                         billIds.add(bill.id());
                     }
                 }
@@ -117,7 +129,8 @@ class OpenBillOccurrences {
                             each.overdue(),
                             Math.abs(ChronoUnit.DAYS.between(each.dueDate(), date)),
                             each.bill().debt() == null ? null : each.bill().debt().debtId(),
-                            each.bill().debt() == null ? null : each.bill().debt().name()));
+                            each.bill().debt() == null ? null : each.bill().debt().name(),
+                            each.paidWithoutTransaction()));
         }
         open.sort(
                 Comparator.comparingLong(Open::gapDays)
@@ -141,5 +154,10 @@ class OpenBillOccurrences {
         return true;
     }
 
-    private record Pending(BillView bill, LocalDate dueDate, Money expected, boolean overdue) {}
+    private record Pending(
+            BillView bill,
+            LocalDate dueDate,
+            Money expected,
+            boolean overdue,
+            boolean paidWithoutTransaction) {}
 }

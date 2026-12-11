@@ -70,6 +70,54 @@ public interface TransactionRepository extends Repository<Transaction, UUID> {
 
     Optional<Transaction> findByIdAndHouseholdId(UUID id, UUID householdId);
 
+    /**
+     * The rows that look like one about to be saved (#115): same account, same amount (numeric
+     * equality, so {@code 65.00} is {@code 65.0000}), dated within the window, and the same payee,
+     * leaving out {@code excludeId} (an id that matches nothing for "none": a null cannot be bound
+     * here). The whole window is read, up to the page's safety bound; the caller orders and caps.
+     */
+    @Query(
+            """
+            select t from Transaction t
+            where t.householdId = :householdId
+              and t.accountId = :accountId
+              and t.amount = :amount
+              and t.date >= :from and t.date <= :to
+              and t.payeeId = :payeeId
+              and t.id <> :excludeId
+            order by t.date desc, t.id asc
+            """)
+    List<Transaction> likelyDuplicatesWithPayee(
+            @Param("householdId") UUID householdId,
+            @Param("accountId") UUID accountId,
+            @Param("amount") java.math.BigDecimal amount,
+            @Param("from") LocalDate from,
+            @Param("to") LocalDate to,
+            @Param("payeeId") UUID payeeId,
+            @Param("excludeId") UUID excludeId,
+            Pageable page);
+
+    /** {@link #likelyDuplicatesWithPayee} for a row with no payee: both having none is a match. */
+    @Query(
+            """
+            select t from Transaction t
+            where t.householdId = :householdId
+              and t.accountId = :accountId
+              and t.amount = :amount
+              and t.date >= :from and t.date <= :to
+              and t.payeeId is null
+              and t.id <> :excludeId
+            order by t.date desc, t.id asc
+            """)
+    List<Transaction> likelyDuplicatesWithoutPayee(
+            @Param("householdId") UUID householdId,
+            @Param("accountId") UUID accountId,
+            @Param("amount") java.math.BigDecimal amount,
+            @Param("from") LocalDate from,
+            @Param("to") LocalDate to,
+            @Param("excludeId") UUID excludeId,
+            Pageable page);
+
     /** These rows of one household; an id that is not its own is simply absent. */
     List<Transaction> findAllByHouseholdIdAndIdIn(UUID householdId, Collection<UUID> ids);
 

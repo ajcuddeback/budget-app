@@ -146,3 +146,9 @@ notInPlan(P) = max(0, Σ unowned outflows in P − goalWithdrawals(P))
 An upgrading instance sees `left` fall, never rise: by every unowned outflow that was filed under
 an envelope's or a bill's category, and by every unowned inflow that used to net against unplanned
 spending as a refund. Linking those outflows to their envelope or bill brings it back.
+
+**Note (0.6.4, #115).** One more way the double count ends: a bill marked paid before anything
+recorded it counted at its paid amount while the real charge counted again as unplanned spending.
+Linking the charge to that occurrence (by hand, as it is saved, or by a charge rule) makes the
+charge owned and settles the occurrence at the charge's own amount, so `committed` moves by only the
+difference and `notInPlan` does not count the charge.

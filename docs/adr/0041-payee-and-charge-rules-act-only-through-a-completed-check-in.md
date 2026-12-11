@@ -99,3 +99,19 @@ response does not show the match until the next read.
 Unlinking a charge undoes the debt payment that linking that charge recorded, whichever surface
 linked it (an attach by hand, or the check-in's ATTACH answer): the payment names the charge. A
 payment logged by hand, or by the check-in's *Mark paid* (no charge), is never touched.
+
+**Amendment (0.6.4, #115): what is suggested, and what a charge may fill.**
+
+- **A suggestion is never the amount alone.** The attach-time suggestion is a charge rule for the
+  payee and account (`RULE_MATCH`) or a payee whose name is the bill's (`NAME_MATCH`, whole words).
+  `AMOUNT_MATCH` is gone; amount fit remains an informational flag. The owner's case: a $65 payment
+  to ENT was suggested as the TECO bill.
+- **A transaction can be linked as it is saved.** `planLink` on `POST`/`PATCH /api/transactions`
+  attaches in the same database transaction, by the person's choice (the form's field). That row is
+  saved without the auto-attach event, so no rule claims it first. This adds no rule-written
+  attach: a person named it.
+- **A charge rule also fills an occurrence that is `PAID` with no transaction.** The same
+  narrow match as above, with the occurrence's paid amount in place of its budgeted one. It links the
+  transaction and the paid amount and keeps the status and `statusSource` the person set, so it is
+  not shown as inferred and deleting the transaction later leaves the bill paid. A card payment's
+  auto match is excluded: the transfer is its record.

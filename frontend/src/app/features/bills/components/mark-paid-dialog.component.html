@@ -1,0 +1,58 @@
+<dialog appModal class="dialog" aria-labelledby="mark-paid-title" (dismissed)="closed.emit()">
+  <form [formGroup]="form" (ngSubmit)="submit()" class="stack">
+    <h2 class="card-title" id="mark-paid-title">
+      {{ 'bills.markPaidTitle' | t: { name: name() } }}
+    </h2>
+    <p>
+      {{
+        'bills.markPaidLede'
+          | t: { amount: (amount() | money: currency()), date: (dueDate() | dateOnly) }
+      }}
+    </p>
+
+    <app-error-alert [error]="error()" />
+
+    @if (hasAccounts()) {
+      <div class="field">
+        <label for="mark-paid-account">{{ 'bills.paidFrom' | t }}</label>
+        <select
+          id="mark-paid-account"
+          class="input"
+          formControlName="accountId"
+          aria-describedby="mark-paid-account-hint"
+        >
+          <option value="" disabled>{{ 'bills.paidFromChoose' | t }}</option>
+          @for (account of accounts(); track account.id) {
+            <option [value]="account.id">{{ account.name }}</option>
+          }
+        </select>
+        <p class="field-hint" id="mark-paid-account-hint">{{ 'bills.paidFromHint' | t }}</p>
+      </div>
+    } @else {
+      <!-- Cash, or no account yet: a bare tick would say money moved when nothing recorded it. -->
+      <p class="field-hint" role="status">
+        {{ 'bills.addAccountToRecord' | t }}
+        <a class="link" routerLink="/accounts">{{ 'bills.addAnAccount' | t }}</a>
+      </p>
+    }
+
+    <div class="cluster dialog-actions">
+      @if (hasAccounts()) {
+        <button type="submit" class="btn btn-primary" [disabled]="busy()">
+          {{ (busy() ? 'common.saving' : 'bills.recordIt') | t }}
+        </button>
+      }
+      <button
+        type="button"
+        class="btn btn-secondary"
+        [disabled]="busy()"
+        (click)="useTransactionRequested.emit()"
+      >
+        {{ 'bills.useTransaction' | t }}
+      </button>
+      <button type="button" class="btn btn-secondary" [disabled]="busy()" (click)="closed.emit()">
+        {{ 'common.cancel' | t }}
+      </button>
+    </div>
+  </form>
+</dialog>

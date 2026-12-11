@@ -4,6 +4,7 @@ import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/transactions/domain/plan_link.dart';
 import 'package:budget_owl/features/transactions/domain/transaction.dart';
+import 'package:budget_owl/features/transactions/presentation/plan_candidate_options.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:material_ui/material_ui.dart';
@@ -79,7 +80,7 @@ class _PlanLinkCardState extends State<PlanLinkCard> {
 
   String? get _debt {
     final bill = widget.candidates?.billFor(_choice);
-    return bill != null && bill.debtPrompt ? bill.debtName : null;
+    return bill != null && bill.debtPrompt && !bill.paidWithoutTransaction ? bill.debtName : null;
   }
 
   void _submit() {
@@ -149,7 +150,6 @@ class _PlanLinkCardState extends State<PlanLinkCard> {
         ],
       );
     } else if (asking) {
-      final debt = _debt;
       body = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -160,61 +160,21 @@ class _PlanLinkCardState extends State<PlanLinkCard> {
               style: text.labelLarge,
             ),
           ),
-          RadioGroup<String>(
-            groupValue: _choice,
-            onChanged: (key) => setState(() {
+          PlanCandidateOptions(
+            candidates: candidates,
+            choice: _choice,
+            onChoice: (key) => setState(() {
               _choice = key;
               _recordDebt = false;
             }),
-            child: Column(
-              children: [
-                for (final bill in candidates.bills)
-                  RadioListTile<String>(
-                    value: bill.key,
-                    contentPadding: EdgeInsetsDirectional.zero,
-                    title: Text(
-                      '${bill.billName} · ${l.planLink_dueOn(context.date(bill.dueDate), context.money(bill.expectedAmount))}',
-                    ),
-                    subtitle: _tags(
-                      suggested: bill.suggested ? bill.suggestedBy : null,
-                      overdue: bill.overdue,
-                      differs: !bill.amountMatches,
-                    ),
-                  ),
-                for (final paycheck in candidates.income)
-                  RadioListTile<String>(
-                    value: paycheck.key,
-                    contentPadding: EdgeInsetsDirectional.zero,
-                    title: Text(
-                      '${paycheck.incomeSourceName} · ${l.planLink_expectedOn(context.date(paycheck.payDate), context.money(paycheck.plannedAmount))}',
-                    ),
-                    subtitle: _tags(
-                      suggested: paycheck.suggested ? paycheck.suggestedBy : null,
-                      overdue: false,
-                      differs: !paycheck.amountMatches,
-                    ),
-                  ),
-              ],
-            ),
+            outgoing: _outgoing,
+            canRemember: _canRemember,
+            payee: payee,
+            remember: _remember,
+            onRemember: (on) => setState(() => _remember = on),
+            recordDebt: _recordDebt,
+            onRecordDebt: (on) => setState(() => _recordDebt = on),
           ),
-          if (candidates.truncated) CardNote(l.planLink_truncated),
-          if (_canRemember)
-            CheckboxListTile(
-              value: _remember,
-              contentPadding: EdgeInsetsDirectional.zero,
-              controlAffinity: ListTileControlAffinity.leading,
-              title: Text(l.planLink_remember(payee)),
-              subtitle: Text(l.planLink_rememberHint(payee)),
-              onChanged: (on) => setState(() => _remember = on ?? false),
-            ),
-          if (debt != null)
-            CheckboxListTile(
-              value: _recordDebt,
-              contentPadding: EdgeInsetsDirectional.zero,
-              controlAffinity: ListTileControlAffinity.leading,
-              title: Text(l.planLink_recordDebt(debt)),
-              onChanged: (on) => setState(() => _recordDebt = on ?? false),
-            ),
           const SizedBox(height: SpaceTokens.s2),
           Wrap(
             spacing: SpaceTokens.s2,
@@ -279,27 +239,4 @@ class _PlanLinkCardState extends State<PlanLinkCard> {
   static final ButtonStyle _tall = ButtonStyle(
     minimumSize: WidgetStateProperty.all(const Size(48, 48)),
   );
-
-  Widget? _tags({required bool overdue, required bool differs, SuggestedBy? suggested}) {
-    final l = context.l10n;
-    if (suggested == null && !overdue && !differs) return null;
-    return Padding(
-      padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s1),
-      child: Wrap(
-        spacing: SpaceTokens.s2,
-        runSpacing: SpaceTokens.s1,
-        children: [
-          if (suggested != null)
-            Tag(
-              suggested == SuggestedBy.ruleMatch
-                  ? l.planLink_suggestedRule
-                  : l.planLink_suggestedAmount,
-              strong: true,
-            ),
-          if (overdue) Tag(l.planLink_overdue),
-          if (differs) Tag(l.planLink_amountDiffers),
-        ],
-      ),
-    );
-  }
 }

@@ -1,4 +1,3 @@
-import type { Page } from '@playwright/test';
 import { mockApi } from '../../helpers/mock-api.js';
 import { expect, test } from '../../helpers/ui-test.js';
 
@@ -8,70 +7,47 @@ import { expect, test } from '../../helpers/ui-test.js';
  *
  * The rules these assertions hold in place:
  *
- * - **The question is asked once the transaction is saved**, inline, and can be ignored.
+ * - **Nothing is asked after a save.** The question is the form's "Pays a bill" field (see
+ *   `plan-link-at-save.spec.ts`); a saved row is linked later from its own "Link to a bill".
  * - **Only the server's suggestion is preselected**; the UI never ranks.
  * - **A link writes no second transaction.** The POST carries a bill and a date, or a paycheck and
  *   a date, never an amount.
  * - **A VIEWER is offered nothing to click.**
  */
 
-async function recordSpend(page: Page, amount: string, payee: string): Promise<void> {
-  await page.goto('/transactions');
-  await page.getByRole('button', { name: 'Record a transaction' }).click();
-  const dialog = page.getByRole('dialog');
-  await dialog.getByLabel('Amount').fill(amount);
-  await dialog.getByLabel('Who it was with').fill(payee);
-  await dialog.getByRole('button', { name: 'Save' }).click();
-  await expect(page.getByRole('dialog')).toHaveCount(0);
-}
-
-test.describe('is this a bill? after recording, as an owner', () => {
-  test('asks after the save, preselects the suggestion, and links with a remembered rule', async ({
+test.describe('is this a bill? from a row, as an owner', () => {
+  test('asks from the row, preselects the suggestion, and links with a remembered rule', async ({
     page,
     ui,
   }) => {
     const calls = await mockApi(page, { session: 'owner' });
-    await recordSpend(page, '186.00', 'Council');
+    await page.goto('/transactions');
+
+    await page
+      .locator('.ledger')
+      .getByRole('listitem')
+      .filter({ hasText: 'Greenfield Market' })
+      .getByRole('button', { name: /Link to a bill/ })
+      .click();
 
     const panel = page.getByRole('region', { name: 'Is this a bill?' });
     await expect(panel).toBeVisible();
-    await expect(panel.getByLabel(/Council tax/)).toBeChecked();
-    await expect(panel.getByLabel(/Cleaner/)).not.toBeChecked();
-    await expect(panel.getByLabel('Remember this for Council')).toBeVisible();
+    // The suggestion is the server's and only the server's: an amount that fits suggests nothing.
+    await expect(panel.getByRole('radio', { checked: true })).toHaveCount(0);
+    await panel.getByLabel(/Council tax/).check();
+    await panel.getByLabel('Remember this for Greenfield Market').check();
     await ui.shot('plan-link-bill-question');
-
-    await panel.getByLabel('Remember this for Council').check();
     await panel.getByRole('button', { name: 'Mark bill paid' }).click();
 
     await expect(panel).toHaveCount(0);
     await expect(
       page.getByRole('status').filter({ hasText: 'The bill is marked paid' }),
     ).toBeVisible();
-    const link = calls.find((call) => call.path === '/api/transactions/txn-0099/plan-link');
+    const link = calls.find((call) => call.path === '/api/transactions/txn-0010/plan-link');
     expect(link?.body).toEqual({ billId: 'bil-0004', dueDate: '2026-08-10', rememberRule: true });
 
-    await ui.shot('plan-link-bill-linked');
     expect(await ui.a11y('plan link, after linking')).toBe(0);
     await ui.noOverflow();
-    ui.noErrors();
-  });
-
-  test('preselects nothing when no bill fits, and "Not now" leaves the transaction alone', async ({
-    page,
-    ui,
-  }) => {
-    const calls = await mockApi(page, { session: 'owner' });
-    await recordSpend(page, '12.00', 'Corner Shop');
-
-    const panel = page.getByRole('region', { name: 'Is this a bill?' });
-    await expect(panel.getByRole('radio', { checked: true })).toHaveCount(0);
-    await expect(panel.getByRole('button', { name: 'Mark bill paid' })).toBeDisabled();
-    await ui.shot('plan-link-no-suggestion');
-    expect(await ui.a11y('plan link, nothing suggested')).toBe(0);
-
-    await panel.getByRole('button', { name: 'Not now' }).click();
-    await expect(panel).toHaveCount(0);
-    expect(calls.some((call) => call.path.endsWith('/plan-link'))).toBe(false);
     ui.noErrors();
   });
 
@@ -156,33 +132,6 @@ test.describe('is this a bill? after recording, as an owner', () => {
   });
 });
 
-test.describe('a bill that pays a debt', () => {
-  test('asks the check-in debt question and records the payment when ticked', async ({
-    page,
-    ui,
-  }) => {
-    const calls = await mockApi(page, { session: 'owner' });
-    await recordSpend(page, '342.00', 'Ally Auto');
-
-    const panel = page.getByRole('region', { name: 'Is this a bill?' });
-    const record = panel.getByLabel('Also record this against Car loan');
-    await expect(record).not.toBeChecked();
-    await record.check();
-    await ui.shot('plan-link-debt-prompt');
-    expect(await ui.a11y('plan link, debt prompt')).toBe(0);
-    await panel.getByRole('button', { name: 'Mark bill paid' }).click();
-
-    const link = calls.find((call) => call.path.endsWith('/plan-link'));
-    expect(link?.body).toEqual({
-      billId: 'bil-0008',
-      dueDate: '2026-08-05',
-      recordDebtPayment: true,
-    });
-    await expect(page.getByRole('status').filter({ hasText: 'debt payment is recorded' })).toBeVisible();
-    ui.noErrors();
-  });
-});
-
 test.describe('plan link, as a viewer', () => {
   test('offers nothing to click', async ({ page }) => {
     await mockApi(page, { session: 'viewer' });
@@ -222,11 +171,15 @@ test.describe('use a transaction already recorded, on Bills', () => {
     await ui.noOverflow();
 
     await dialog.getByRole('button', { name: /Use Greenfield Market/ }).click();
-    const link = calls.find((call) => call.path.endsWith('/plan-link'));
-    expect(link?.path).toBe('/api/transactions/txn-5001/plan-link');
+    // Mark paid's own request, naming the transaction: the amount and date are its own.
+    const link = calls.find(
+      (call) => call.method === 'PUT' && /\/api\/bills\/bil-0004\/occurrences\//.test(call.path),
+    );
     expect(link?.body).toEqual({
-      billId: 'bil-0004',
-      dueDate: expect.stringMatching(/^\d{4}-\d{2}-10$/),
+      status: 'PAID',
+      today: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+      transactionId: 'txn-5001',
+      requireTransaction: true,
     });
     await expect(
       page.getByRole('status').filter({ hasText: 'The bill is marked paid' }),
@@ -262,7 +215,13 @@ test.describe('plan link, in the dark theme', () => {
   });
 
   test('the question and the picker stay legible', async ({ page, ui }) => {
-    await recordSpend(page, '186.00', 'Council');
+    await page.goto('/transactions');
+    await page
+      .locator('.ledger')
+      .getByRole('listitem')
+      .filter({ hasText: 'Greenfield Market' })
+      .getByRole('button', { name: /Link to a bill/ })
+      .click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await expect(page.getByRole('region', { name: 'Is this a bill?' })).toBeVisible();
     await ui.shot('plan-link-bill-question-dark');

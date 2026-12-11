@@ -1,0 +1,87 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  output,
+} from '@angular/core';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { ApiError } from '../../../core/api-error';
+import { DateOnlyPipe, MoneyPipe } from '../../../core/i18n/format.pipes';
+import { TranslatePipe } from '../../../core/i18n/t.pipe';
+import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
+import { ModalDirective } from '../../../shared/components/modal.directive';
+import { Account } from '../../accounts/data/account.models';
+
+/**
+ * "Mark paid" when there is no remembered account to pay from (#115).
+ *
+ * Marking a bill paid means money moved, so it always records a payment or links one already
+ * recorded: two honest choices, and never a bare tick. *Paid from* records a spending transaction
+ * in the account chosen; *Use a transaction already recorded* hands over to the picker. With no
+ * account to pay from (cash), it says so and links to adding one.
+ *
+ * Presentational: inputs in, outputs out. Nothing is worked out here; the server records it.
+ */
+@Component({
+  selector: 'app-mark-paid-dialog',
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    TranslatePipe,
+    MoneyPipe,
+    DateOnlyPipe,
+    ModalDirective,
+    ErrorAlertComponent,
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './mark-paid-dialog.component.html',
+})
+export class MarkPaidDialogComponent {
+  private readonly fb = inject(NonNullableFormBuilder);
+
+  readonly name = input.required<string>();
+  readonly dueDate = input.required<string>();
+  readonly amount = input.required<string>();
+  readonly currency = input.required<string>();
+  /** Open accounts in the bill's currency. */
+  readonly accounts = input.required<readonly Account[]>();
+  /** The account to open on: the bill's own, or the one last used. `''` for none. */
+  readonly defaultAccountId = input('');
+  readonly busy = input(false);
+  readonly error = input<ApiError | null>(null);
+
+  readonly paidFrom = output<string>();
+  readonly useTransactionRequested = output<void>();
+  readonly closed = output<void>();
+
+  readonly form = this.fb.group({
+    accountId: ['', [Validators.required]],
+  });
+  protected readonly hasAccounts = computed(() => this.accounts().length > 0);
+
+  constructor() {
+    effect(() => {
+      const accounts = this.accounts();
+      const wanted = this.defaultAccountId();
+      const fallback = accounts.length === 1 ? accounts[0].id : '';
+      this.form.reset({
+        accountId: accounts.some((account) => account.id === wanted) ? wanted : fallback,
+      });
+    });
+  }
+
+  protected submit(): void {
+    if (this.busy()) {
+      return;
+    }
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
+    this.paidFrom.emit(this.form.controls.accountId.value);
+  }
+}

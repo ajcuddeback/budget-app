@@ -21,6 +21,7 @@ import com.budgetowl.checkin.service.CheckInViews.ChargeRuleView;
 import com.budgetowl.debt.service.BillDebts;
 import com.budgetowl.debt.service.BillDebts.DebtForBill;
 import com.budgetowl.idempotency.web.Idempotent;
+import com.budgetowl.planlink.service.PlanLinkService;
 import jakarta.validation.Valid;
 import java.net.URI;
 import java.time.LocalDate;
@@ -67,11 +68,17 @@ public class BillController {
     private final BillService bills;
     private final ChargeRuleService chargeRules;
     private final BillDebts billDebts;
+    private final PlanLinkService planLinks;
 
-    public BillController(BillService bills, ChargeRuleService chargeRules, BillDebts billDebts) {
+    public BillController(
+            BillService bills,
+            ChargeRuleService chargeRules,
+            BillDebts billDebts,
+            PlanLinkService planLinks) {
         this.bills = bills;
         this.chargeRules = chargeRules;
         this.billDebts = billDebts;
+        this.planLinks = planLinks;
     }
 
     /**
@@ -213,6 +220,12 @@ public class BillController {
             @PathVariable UUID id,
             @PathVariable LocalDate dueDate,
             @Valid @RequestBody RecordStatusRequest body) {
+        if (body.transactionId() != null) {
+            // Linking an existing transaction is the plan-link attach, rule for rule.
+            return OccurrenceResponse.of(
+                    planLinks.markBillPaidWithTransaction(
+                            caller.userId(), id, dueDate, body.transactionId()));
+        }
         return OccurrenceResponse.of(
                 bills.record(
                         caller.userId(),
@@ -223,7 +236,8 @@ public class BillController {
                                 body.actualAmount(),
                                 body.paidDate(),
                                 body.today(),
-                                body.paidFromAccountId())));
+                                body.paidFromAccountId(),
+                                body.requiresTransaction())));
     }
 
     /**
