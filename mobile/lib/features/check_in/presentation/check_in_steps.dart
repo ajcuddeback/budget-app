@@ -6,6 +6,7 @@ import 'package:budget_owl/features/accounts/data/accounts.dart';
 import 'package:budget_owl/features/check_in/domain/check_in.dart';
 import 'package:budget_owl/features/check_in/domain/requests.dart';
 import 'package:budget_owl/features/check_in/presentation/check_in_text.dart';
+import 'package:budget_owl/l10n/gen/app_localizations.dart';
 import 'package:budget_owl/shared/widgets/pay_link.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -31,6 +32,12 @@ abstract interface class CheckInActions {
   void toggleRemember(Item item, {required bool value});
 
   void pickBill(Item item);
+
+  /// *Mark paid* on an overdue bill: asks how it was paid, then answers (#115).
+  void chooseHowPaid(Item item);
+
+  /// The open account's name for [id], or null while the accounts are unread or it is gone.
+  String? accountName(String id);
 
   /// Bills & Income's Mark received, outside the draft (ADR-0044).
   void receive(IncomeLine line);
@@ -161,9 +168,12 @@ class StepSection extends StatelessWidget {
                       actions.answer(item, choiceOnly(AnswerChoice.prepaid));
                     }),
                 ] else ...[
-                  _choice(item, l.checkIn_overdue_markPaid, AnswerChoice.markPaid, () {
-                    actions.answer(item, markPaid(recordDebtPayment: actions.prompted(item)));
-                  }),
+                  _choice(
+                    item,
+                    l.checkIn_overdue_markPaid,
+                    AnswerChoice.markPaid,
+                    () => actions.chooseHowPaid(item),
+                  ),
                   _choice(item, l.checkIn_overdue_skip, AnswerChoice.skip, () {
                     actions.answer(item, choiceOnly(AnswerChoice.skip));
                   }),
@@ -172,6 +182,7 @@ class StepSection extends StatelessWidget {
                   actions.answer(item, choiceOnly(AnswerChoice.leave));
                 }),
               ]),
+              if (item.answer?.choice == AnswerChoice.markPaid) Muted(_howPaid(l, item.answer!)),
             ] else if (item.answer != null)
               Muted(l.checkIn_chosen(words.choiceName(item.answer!.choice))),
           ],
@@ -567,6 +578,15 @@ class StepSection extends StatelessWidget {
   }
 
   // ---------------------------------------------------------------------------------- parts
+
+  /// What the saved *Mark paid* will do at Finish, from the answer the server returned.
+  String _howPaid(AppLocalizations l, Answer answer) {
+    final account = answer.paidFromAccountId;
+    if (account != null) return l.checkIn_phone_paidFrom(actions.accountName(account) ?? '');
+    if (answer.transactionId != null) return l.checkIn_phone_usingTransaction;
+    // A bare answer from a phone a release behind: still valid, and said plainly.
+    return l.bills_phone_paidWithoutTransaction;
+  }
 
   Widget _prompt(BuildContext context, Item item) => CheckboxListTile(
     contentPadding: EdgeInsetsDirectional.zero,

@@ -7,6 +7,7 @@ import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/accounts/data/accounts.dart';
 import 'package:budget_owl/features/accounts/presentation/account_choice.dart';
+import 'package:budget_owl/features/bills/data/bills_repository.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
 import 'package:budget_owl/features/transactions/data/plan_link_repository.dart';
 import 'package:budget_owl/features/transactions/domain/plan_link.dart';
@@ -22,6 +23,11 @@ import 'package:material_ui/material_ui.dart';
 /// account's), and picking one only reports it: the server marks the occurrence paid from that
 /// transaction as it stands, so no amount is typed or worked out here. A bill that pays a debt asks
 /// whether to record the payment against it too. Pops with the notice to show.
+///
+/// **Two routes, by the state of the occurrence (#115).** An unpaid one is marked paid with `PUT`
+/// and the transaction alone (`requireTransaction`), as *Mark paid* does. A debt payment to record
+/// with it, or an occurrence already **paid with no transaction**, goes through the hand attach,
+/// which carries `recordDebtPayment` and fills the paid occurrence in rather than writing a second.
 class UseTransactionSheet extends ConsumerStatefulWidget {
   const UseTransactionSheet({required this.bill, required this.occurrence, super.key});
 
@@ -39,6 +45,9 @@ class _UseTransactionSheetState extends ConsumerState<UseTransactionSheet> {
   bool _busy = false;
   bool _recordDebt = false;
   AppError? _error;
+
+  /// Already paid, with nothing recording it: no debt payment is offered, the tick logged it.
+  bool get _paidAlready => widget.occurrence.paidWithoutTransaction;
 
   @override
   void initState() {
@@ -69,12 +78,19 @@ class _UseTransactionSheetState extends ConsumerState<UseTransactionSheet> {
 
   Future<void> _use(TransactionCandidate pick) async {
     final l = context.l10n;
-    final debt = widget.bill.debtName != null && _recordDebt;
+    final debt = widget.bill.debtName != null && _recordDebt && !_paidAlready;
     setState(() {
       _busy = true;
       _error = null;
     });
     try {
+      if (widget.occurrence.status == OccurrenceStatus.due && !debt) {
+        await ref
+            .read(billsWriterProvider)
+            .linkPaid(widget.bill.id, widget.occurrence.dueDate, pick.id);
+        if (mounted) Navigator.of(context).pop(l.bills_useTransactionDone);
+        return;
+      }
       final linked = await ref.read(planLinkApiProvider).attach(pick.id, {
         'billId': widget.bill.id,
         'dueDate': widget.occurrence.dueDate.iso,
@@ -103,9 +119,9 @@ class _UseTransactionSheetState extends ConsumerState<UseTransactionSheet> {
       widget.bill.currency,
     );
     final found = _found;
-    final debt = widget.bill.debtName;
+    final debt = _paidAlready ? null : widget.bill.debtName;
     return SheetFrame(
-      title: l.bills_useTransaction,
+      title: _paidAlready ? l.bills_phone_linkTransaction : l.bills_useTransaction,
       busy: _busy,
       error: _error,
       children: [

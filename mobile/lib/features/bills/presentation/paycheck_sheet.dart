@@ -5,6 +5,7 @@ import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/features/bills/data/bills_repository.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
+import 'package:budget_owl/features/bills/presentation/use_deposit_sheet.dart';
 import 'package:budget_owl/shared/figures.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
@@ -40,13 +41,17 @@ class _ReceivePaycheckSheetState extends ConsumerState<ReceivePaycheckSheet> {
   late final TextEditingController _amount = TextEditingController(
     text: trimAmount(widget.paycheck.receivedAmount ?? widget.paycheck.plannedAmount),
   );
-  // A new receipt opens ticked; a received one reflects what it recorded.
-  late bool _recordDeposit = !widget.paycheck.received || widget.paycheck.recordedTransaction;
   AppError? _error;
   bool _busy = false;
 
-  /// A deposit that is only linked is not this sheet's to move: the server would refuse it.
-  bool get _offersDeposit => widget.accountName != null && !widget.paycheck.linkedElsewhere;
+  /// Whether this receipt can **record the deposit** in the source's account: it has one, and the
+  /// paycheck is not already linked to a deposit this sheet did not write (the server would refuse
+  /// to move it). Marking received always records or links a deposit (#115), so with no account
+  /// the only way is to use one already recorded.
+  bool get _canRecord => widget.accountName != null && !widget.paycheck.linkedElsewhere;
+
+  /// A paycheck already linked to a deposit keeps it: re-stating it needs nothing more.
+  bool get _alreadyHasDeposit => widget.paycheck.linkedElsewhere;
 
   @override
   void dispose() {
@@ -68,7 +73,7 @@ class _ReceivePaycheckSheetState extends ConsumerState<ReceivePaycheckSheet> {
             widget.paycheck.incomeSourceId,
             widget.paycheck.payDate,
             _amount.text,
-            recordDeposit: _offersDeposit ? _recordDeposit : null,
+            recordDeposit: _canRecord,
           );
       if (mounted) Navigator.of(context).pop(l.bills_income_receivedDone);
     } on AppError catch (error) {
@@ -79,41 +84,64 @@ class _ReceivePaycheckSheetState extends ConsumerState<ReceivePaycheckSheet> {
     }
   }
 
+  /// Swaps this form for the picker; a deposit linked there closes both.
+  Future<void> _useDeposit() async {
+    final notice = await openSheet(
+      context,
+      UseDepositSheet(
+        name: widget.name,
+        currency: widget.currency,
+        incomeSourceId: widget.paycheck.incomeSourceId,
+        payDate: widget.paycheck.payDate,
+      ),
+    );
+    if (notice != null && mounted) Navigator.of(context).pop(notice);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final online = canWriteNow(ref);
+    final canRecord = _canRecord;
+    final mayRecord = canRecord || _alreadyHasDeposit;
     return SheetFrame(
       title: l.bills_income_receiveTitle(widget.name, context.date(widget.paycheck.payDate)),
       busy: _busy,
       formKey: _form,
       error: _error,
       children: [
-        TextFormField(
-          controller: _amount,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          autocorrect: false,
-          enableSuggestions: false,
-          decoration: InputDecoration(
-            labelText: l.bills_income_receivedAmount,
-            helperText: l.bills_income_receivedAmountHint(widget.currency),
-            helperMaxLines: 3,
+        if (mayRecord) ...[
+          TextFormField(
+            controller: _amount,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            autocorrect: false,
+            enableSuggestions: false,
+            decoration: InputDecoration(
+              labelText: l.bills_income_receivedAmount,
+              helperText: l.bills_income_receivedAmountHint(widget.currency),
+              helperMaxLines: 3,
+            ),
+            validator: (value) => amountProblem(context, value),
           ),
-          validator: (value) => amountProblem(context, value),
-        ),
-        if (_offersDeposit)
-          CheckboxListTile(
-            value: _recordDeposit,
-            contentPadding: EdgeInsetsDirectional.zero,
-            controlAffinity: ListTileControlAffinity.leading,
-            title: Text(l.bills_income_addToAccount(widget.accountName!)),
-            onChanged: _busy ? null : (on) => setState(() => _recordDeposit = on ?? false),
+          if (canRecord) CardNote(l.bills_phone_depositGoesTo(widget.accountName!)),
+          fieldGap,
+          FilledButton(
+            onPressed: _busy || !online ? null : _save,
+            child: Text(_busy ? l.common_saving : l.bills_income_receive),
           ),
-        fieldGap,
-        FilledButton(
-          onPressed: _busy || !online ? null : _save,
-          child: Text(_busy ? l.common_saving : l.bills_income_receive),
-        ),
+        ] else ...[
+          // No account to put the deposit in: say so, and offer the one way left.
+          Sentence(l.bills_phone_noDepositAccount),
+          fieldGap,
+        ],
+        if (!_alreadyHasDeposit) ...[
+          if (mayRecord) fieldGap,
+          OutlinedButton(
+            style: ButtonStyle(minimumSize: WidgetStateProperty.all(const Size(48, 48))),
+            onPressed: _busy || !online ? null : _useDeposit,
+            child: Text(l.bills_phone_useDeposit),
+          ),
+        ],
         const OfflineNote(),
       ],
     );

@@ -1,10 +1,12 @@
 import 'package:budget_owl/core/cache/cached_resource.dart';
+import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/http/api_client.dart';
 import 'package:budget_owl/core/http/reachability.dart';
 import 'package:budget_owl/core/json/json.dart';
 import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/features/transactions/domain/plan_link.dart';
+import 'package:budget_owl/features/transactions/domain/transaction.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:meta/meta.dart';
 
@@ -16,7 +18,12 @@ import 'package:meta/meta.dart';
 /// than signing in again.
 @immutable
 final class PlanLinkSupport {
-  const PlanLinkSupport({this.candidates = true, this.billPicker = true});
+  const PlanLinkSupport({
+    this.candidates = true,
+    this.billPicker = true,
+    this.formCandidates = true,
+    this.duplicates = true,
+  });
 
   /// `GET /api/transactions/{id}/plan-candidates` and `.../plan-link`.
   final bool candidates;
@@ -24,9 +31,22 @@ final class PlanLinkSupport {
   /// `GET /api/bills/{id}/occurrences/{date}/transaction-candidates`.
   final bool billPicker;
 
-  PlanLinkSupport copyWith({bool? candidates, bool? billPicker}) => PlanLinkSupport(
+  /// `GET /api/plan-candidates`, the form's "Pays a bill" field (#115).
+  final bool formCandidates;
+
+  /// `GET /api/transactions/duplicates`, "Already recorded?" (#115).
+  final bool duplicates;
+
+  PlanLinkSupport copyWith({
+    bool? candidates,
+    bool? billPicker,
+    bool? formCandidates,
+    bool? duplicates,
+  }) => PlanLinkSupport(
     candidates: candidates ?? this.candidates,
     billPicker: billPicker ?? this.billPicker,
+    formCandidates: formCandidates ?? this.formCandidates,
+    duplicates: duplicates ?? this.duplicates,
   );
 }
 
@@ -40,6 +60,10 @@ final class PlanLinkSupportNotifier extends Notifier<PlanLinkSupport> {
   void candidatesMissing() => state = state.copyWith(candidates: false);
 
   void billPickerMissing() => state = state.copyWith(billPicker: false);
+
+  void formCandidatesMissing() => state = state.copyWith(formCandidates: false);
+
+  void duplicatesMissing() => state = state.copyWith(duplicates: false);
 }
 
 final planLinkSupportProvider = NotifierProvider<PlanLinkSupportNotifier, PlanLinkSupport>(
@@ -52,10 +76,10 @@ final planLinkSupportProvider = NotifierProvider<PlanLinkSupportNotifier, PlanLi
 /// The API answers a route it does not have through Spring's `NoResourceFoundException`, which
 /// `ApiExceptionHandler` reshapes as `code: request-rejected`; a missing resource is a
 /// `DomainException` with `code: not-found`. A `404` with no problem body at all (a proxy's page)
-/// is also no route of ours. Only these hide the feature: a `not-found` must never switch linking
-/// off for the rest of the sign-in.
-bool isNoSuchRoute(AppError error) =>
-    error.status == 404 && (error.code == null || error.code == 'request-rejected');
+/// is **not** taken for one (#115): only the server's own answer for a route it lacks hides a
+/// feature, so a proxy's page or a `not-found` never switches linking off for the rest of the
+/// sign-in.
+bool isNoSuchRoute(AppError error) => error.status == 404 && error.code == 'request-rejected';
 
 /// Reads and writes for attaching a recorded transaction to a bill or paycheck. It links and writes
 /// no second transaction (ADR-0045). No household id anywhere: the server resolves it (ADR-0017).
@@ -89,6 +113,71 @@ final class PlanLinkApi {
     }
   }
 
+  /// `GET /api/plan-candidates`: what a transaction **not yet saved** could settle (#115). Only the
+  /// date and direction are required; the rest narrows the suggestion, and the amount is only
+  /// read for the informational `amountMatches`. A `404 request-rejected` marks the server as one
+  /// without it, and the field is hidden.
+  Future<PlanCandidates> formCandidates({
+    required CalendarDate date,
+    required bool outgoing,
+    String? amount,
+    String? accountId,
+    String? payeeName,
+    String? currency,
+  }) async {
+    try {
+      return PlanCandidates.fromJson(
+        await _api.getJson(
+          '/api/plan-candidates',
+          query: {
+            'date': date.iso,
+            'direction': outgoing ? 'OUT' : 'IN',
+            if (amount != null && amount.isNotEmpty) 'amount': amount,
+            if (accountId != null && accountId.isNotEmpty) 'accountId': accountId,
+            if (payeeName != null && payeeName.trim().isNotEmpty) 'payeeName': payeeName.trim(),
+            if (currency != null && currency.isNotEmpty) 'currency': currency,
+          },
+        ),
+      );
+    } on AppError catch (error) {
+      if (isNoSuchRoute(error)) {
+        _ref.read(planLinkSupportProvider.notifier).formCandidatesMissing();
+      }
+      rethrow;
+    } on UnexpectedJson {
+      throw const AppError.unexpected();
+    }
+  }
+
+  /// `GET /api/transactions/duplicates`: "Already recorded?". **Advisory**: any failure, an older
+  /// server included, answers "nothing found" so the save goes ahead.
+  Future<DuplicateCheck> duplicates({
+    required String accountId,
+    required String amount,
+    required CalendarDate date,
+    String? payeeName,
+  }) async {
+    if (!_ref.read(planLinkSupportProvider).duplicates) return DuplicateCheck.none;
+    try {
+      return DuplicateCheck.fromJson(
+        await _api.getJson(
+          '/api/transactions/duplicates',
+          query: {
+            'accountId': accountId,
+            'amount': amount,
+            'date': date.iso,
+            if (payeeName != null && payeeName.trim().isNotEmpty) 'payeeName': payeeName.trim(),
+          },
+        ),
+      );
+    } on AppError catch (error) {
+      if (isNoSuchRoute(error)) _ref.read(planLinkSupportProvider.notifier).duplicatesMissing();
+      return DuplicateCheck.none;
+    } on UnexpectedJson {
+      return DuplicateCheck.none;
+    }
+  }
+
   /// The bill's own picker: unowned money out within 14 days of the due date, nearest first.
   Future<BillTransactionCandidates> billTransactions(
     String billId,
@@ -104,6 +193,39 @@ final class PlanLinkApi {
     } on AppError catch (error) {
       if (isNoSuchRoute(error)) _ref.read(planLinkSupportProvider.notifier).billPickerMissing();
       rethrow;
+    } on UnexpectedJson {
+      throw const AppError.unexpected();
+    }
+  }
+
+  /// Money in within 14 days either side of [around], nothing owning it, in [currency], nearest
+  /// first: the deposits a paycheck could be received from (#115). There is no server route for
+  /// this, so it reads the ledger and keeps what could be linked; the server still refuses the rest
+  /// (`409 transaction-already-planned`, `422 plan-link-not-applicable`).
+  Future<List<Transaction>> deposits(CalendarDate around, {required String currency}) async {
+    final day = around.forPicker;
+    CalendarDate shifted(int days) =>
+        CalendarDate.of(DateTime(day.year, day.month, day.day + days));
+    try {
+      final ledger = Ledger.fromJson(
+        await _api.getJson(
+          '/api/transactions',
+          query: LedgerQuery(from: shifted(-14), to: shifted(14)).toQuery(),
+        ),
+      );
+      int apart(Transaction row) => row.date.forPicker.difference(day).inDays.abs();
+      return [
+        for (final row in ledger.content)
+          if (!row.outgoing &&
+              row.amount.amount.sign > 0 &&
+              !row.transfer &&
+              row.envelope == null &&
+              row.bill == null &&
+              row.income == null &&
+              row.goalName == null &&
+              row.amount.currency == currency)
+            row,
+      ]..sort((a, b) => apart(a).compareTo(apart(b)));
     } on UnexpectedJson {
       throw const AppError.unexpected();
     }

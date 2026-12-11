@@ -36,6 +36,7 @@ void main() {
       tapVisible(tester, below(tester, find.text('Correct this'), anchor));
 
   PlanLinkShape shapeWith({bool truncated = false, bool debt = false}) => PlanLinkShape(
+    answerPuts: true,
     pickerRows: [
       pick('txn-a', payee: 'Metro Power', date: '2026-08-15', amount: '-128.3000', daysFromDue: -3),
       pick(
@@ -74,8 +75,14 @@ void main() {
 
     await tapVisible(tester, find.text(l.bills_useTransactionUse).first);
 
-    expect(shape.bodies.single, {'billId': 'bil-0003', 'dueDate': '2026-08-18'});
-    expect(p.writes.last, 'POST /api/transactions/txn-a/plan-link');
+    // An unpaid occurrence is marked paid with the transaction alone (#115).
+    expect(shape.puts.single, {
+      'status': 'PAID',
+      'transactionId': 'txn-a',
+      'requireTransaction': true,
+    });
+    expect(shape.bodies, isEmpty);
+    expect(shape.putRequests.single, 'PUT /api/bills/bil-0003/occurrences/2026-08-18');
     expect(find.text(l.bills_useTransactionDone), findsOneWidget);
   });
 

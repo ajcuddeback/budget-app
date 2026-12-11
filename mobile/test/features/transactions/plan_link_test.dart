@@ -149,6 +149,55 @@ void main() {
       expect(found.attachBody('bill|zzz|2026-08-18'), isEmpty);
     });
 
+    test('a suggestion reason this phone has no word for still reads as suggested (#115)', () {
+      final found = PlanCandidates.fromJson(
+        billQuestion('t', [
+          billCandidate(billId: 'a', suggested: true, suggestedBy: 'NAME_MATCH'),
+          billCandidate(billId: 'b', suggested: true, suggestedBy: 'SOMETHING_NEW'),
+          billCandidate(billId: 'c', suggested: true, suggestedBy: 'AMOUNT_MATCH'),
+        ]),
+      );
+      expect(found.bills[0].suggestedBy, SuggestedBy.nameMatch);
+      expect(found.bills[1].suggestedBy, SuggestedBy.other);
+      expect(found.bills[2].suggestedBy, SuggestedBy.other);
+      expect(SuggestedBy.parse(null), isNull);
+      // None of them throws, and the first suggested one is the suggestion.
+      expect(found.suggestion?.name, 'Electricity');
+    });
+
+    test('a kind or reason it does not know is no question', () {
+      final found = PlanCandidates.fromJson({
+        'kind': 'SOMETHING_NEW',
+        'reason': 'SOMETHING_ELSE',
+        'currency': 'USD',
+        'bills': <Object?>[],
+        'income': <Object?>[],
+      });
+      expect(found.kind, PlanLinkKind.none);
+      expect(found.hasQuestion, isFalse);
+    });
+
+    test('paidWithoutTransaction reads, and is false from a server a release behind', () {
+      final newer = BillCandidate.fromJson(
+        billCandidate(paidWithoutTransaction: true, debtName: 'Car loan'),
+        'USD',
+      );
+      expect(newer.paidWithoutTransaction, isTrue);
+      final older = BillCandidate.fromJson(
+        {...billCandidate()}..remove('paidWithoutTransaction'),
+        'USD',
+      );
+      expect(older.paidWithoutTransaction, isFalse);
+      // A paid occurrence is filled in, and no debt payment is offered with it.
+      final found = PlanCandidates.fromJson(
+        billQuestion('t', [billCandidate(paidWithoutTransaction: true, debtName: 'Car loan')]),
+      );
+      expect(
+        found.attachBody(found.bills.single.key, recordDebt: true).containsKey('recordDebtPayment'),
+        isFalse,
+      );
+    });
+
     test('a paycheck is attached by source and date, never with a rule', () {
       final found = PlanCandidates.fromJson(
         incomeQuestion('t', [incomeCandidate(suggested: true)]),
@@ -172,53 +221,9 @@ void main() {
     });
   });
 
-  group('after recording', () {
-    testWidgets('asks "Is this a bill?", opens on the suggestion only, and links it', (
-      tester,
-    ) async {
-      final shape = PlanLinkShape(
-        candidates: {
-          recorded: billQuestion(recorded, [
-            billCandidate(billId: 'bil-0004', name: 'Internet', dueDate: '2026-08-25'),
-            billCandidate(
-              suggested: true,
-              suggestedBy: 'RULE_MATCH',
-              overdue: true,
-              amountMatches: false,
-            ),
-          ]),
-        },
-      );
-      final (server, _) = await ledger(tester, shape);
-      await recordCoffee(tester);
-
-      expect(find.text(l.planLink_billTitle), findsOneWidget);
-      expect(find.text(l.planLink_suggestedRule), findsOneWidget);
-      expect(find.text(l.planLink_overdue), findsOneWidget);
-      expect(find.text(l.planLink_amountDiffers), findsOneWidget);
-      expect(find.text(l.planLink_remember('Corner Kitchen')), findsOneWidget);
-      // The suggested one is chosen and the other is not.
-      expect(
-        tester.widget<RadioListTile<String>>(find.byType(RadioListTile<String>).last).value,
-        'bill|bil-0003|2026-08-18',
-      );
-      final group = tester.widget<RadioGroup<String>>(find.byType(RadioGroup<String>));
-      expect(group.groupValue, 'bill|bil-0003|2026-08-18');
-      // Nothing about a debt, and the ledger's own notice is still there.
-      expect(find.textContaining('Also record this against'), findsNothing);
-      expect(find.text(l.transactions_created), findsOneWidget);
-
-      await tapVisible(tester, find.widgetWithText(FilledButton, l.planLink_linkBill));
-
-      expect(shape.bodies.single, {'billId': 'bil-0003', 'dueDate': '2026-08-18'});
-      expect(writes(server).last, 'POST /api/transactions/$recorded/plan-link');
-      expect(find.text(l.planLink_doneBill), findsOneWidget);
-      expect(find.text(l.planLink_billTitle), findsNothing);
-    });
-
-    testWidgets('"Remember this for Corner Kitchen" sends rememberRule only when ticked', (
-      tester,
-    ) async {
+  group('there is no follow-up after saving', () {
+    testWidgets('recording a transaction asks nothing about bills (#115)', (tester) async {
+      // Even with a suggestion on offer for the new row, the ledger shows no "Is this a bill?".
       final shape = PlanLinkShape(
         candidates: {
           recorded: billQuestion(recorded, [billCandidate(suggested: true)]),
@@ -227,95 +232,15 @@ void main() {
       await ledger(tester, shape);
       await recordCoffee(tester);
 
-      await tapVisible(tester, find.text(l.planLink_remember('Corner Kitchen')));
-      await tapVisible(tester, find.widgetWithText(FilledButton, l.planLink_linkBill));
-
-      expect(shape.bodies.single, {
-        'billId': 'bil-0003',
-        'dueDate': '2026-08-18',
-        'rememberRule': true,
-      });
-    });
-
-    testWidgets('a bill that pays a debt asks, and says so when the payment was recorded', (
-      tester,
-    ) async {
-      final shape = PlanLinkShape(
-        candidates: {
-          recorded: billQuestion(recorded, [billCandidate(suggested: true, debtName: 'Car loan')]),
-        },
-        debtPaymentRecorded: true,
-      );
-      await ledger(tester, shape);
-      await recordCoffee(tester);
-
-      await tapVisible(tester, find.text(l.planLink_recordDebt('Car loan')));
-      await tapVisible(tester, find.widgetWithText(FilledButton, l.planLink_linkBill));
-
-      expect(shape.bodies.single, containsPair('recordDebtPayment', true));
-      expect(find.text(l.planLink_doneBillDebt), findsOneWidget);
-    });
-
-    testWidgets('nothing is preselected when nothing is suggested, and linking waits', (
-      tester,
-    ) async {
-      final shape = PlanLinkShape(
-        candidates: {
-          recorded: billQuestion(recorded, [billCandidate()]),
-        },
-      );
-      await ledger(tester, shape);
-      await recordCoffee(tester);
-
-      expect(find.text(l.planLink_billTitle), findsOneWidget);
-      expect(find.byType(RadioGroup<String>), findsOneWidget);
-      expect(tester.widget<RadioGroup<String>>(find.byType(RadioGroup<String>)).groupValue, isNull);
-      await revealIn(tester, find.widgetWithText(FilledButton, l.planLink_linkBill));
-      expect(
-        tester
-            .widget<FilledButton>(find.widgetWithText(FilledButton, l.planLink_linkBill))
-            .onPressed,
-        isNull,
-      );
-      expect(shape.bodies, isEmpty);
-    });
-
-    for (final (name, answer) in [
-      ('a transfer or another currency (NONE)', noQuestion(recorded, 'FOREIGN_CURRENCY')),
-      ('nothing near it', billQuestion(recorded, [])),
-    ]) {
-      testWidgets('$name: shows nothing at all', (tester) async {
-        final shape = PlanLinkShape(candidates: {recorded: answer});
-        await ledger(tester, shape);
-        await recordCoffee(tester);
-
-        expect(shape.asked, contains('GET /api/transactions/$recorded/plan-candidates'));
-        expect(find.text(l.planLink_billTitle), findsNothing);
-        expect(find.text(l.planLink_none), findsNothing);
-        expect(find.text(l.transactions_created), findsOneWidget);
-      });
-    }
-
-    testWidgets('a server a release behind answers 404: no card, no error, no row control', (
-      tester,
-    ) async {
-      // No intercept at all: the fixture server answers 404 as an older server does.
-      final server = FixtureServer.load('demo', state: 'demo');
-      final phone = TestPhone(server: server)..signedIn('owner');
-      await pumpApp(tester, phone);
-      await openTab(tester, 'Transactions');
-      await recordCoffee(tester);
-
       expect(find.text(l.planLink_billTitle), findsNothing);
-      expect(find.text(l.error_generic), findsNothing);
       expect(find.text(l.transactions_created), findsOneWidget);
-
-      await openRow(tester, 'Greenfield Market');
-      expect(find.text(l.planLink_open_bill), findsNothing);
-      expect(find.text(l.transactions_putInEnvelope), findsOneWidget);
+      expect(
+        shape.asked.where((q) => q.contains('plan-candidates') && q.contains(recorded)),
+        isEmpty,
+      );
     });
 
-    testWidgets('a VIEWER is asked nothing and offered no link', (tester) async {
+    testWidgets('a VIEWER is offered no link', (tester) async {
       final shape = PlanLinkShape(
         candidates: {
           greenfield: billQuestion(greenfield, [billCandidate(suggested: true)]),
@@ -540,7 +465,8 @@ void main() {
       const resource = AppError(kind: AppErrorKind.http, status: 404, code: 'not-found');
       const bare = AppError(kind: AppErrorKind.http, status: 404);
       expect(isNoSuchRoute(route), isTrue);
-      expect(isNoSuchRoute(bare), isTrue);
+      // A 404 with no problem body is a proxy's page or a real fault, not a missing route (#115).
+      expect(isNoSuchRoute(bare), isFalse);
       expect(isNoSuchRoute(resource), isFalse);
       expect(
         isNoSuchRoute(

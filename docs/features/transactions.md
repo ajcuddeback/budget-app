@@ -186,6 +186,30 @@ envelope**, listing that month's open envelopes. The record form offers **Envelo
 leaving, and opens on the account this person recorded against last. `?transaction=<id>`, from a
 plan item's "Paid from …", opens the ledger on that transaction's account and day.
 
+**On the phone** (#115), the entry form (`transaction_sheet.dart`):
+
+- **Pays a bill** (money out) or **Paycheck** (money in) is an optional field, collapsed on *Not
+  linked*. It asks `GET /api/plan-candidates` for the form as it stands (date, direction, account,
+  payee; the amount only for the informational "amount differs" tag) a moment after any of them
+  changes, and drops a choice the new list no longer offers. If the server names a `suggested`
+  candidate, one line under the field says *Looks like Electricity, due Aug 18* with a **Link**
+  button; nothing is ever chosen for the person. Opened, it lists the candidates with the same tags,
+  *Remember this for {payee}* and the debt option as the row's *Link to a bill* card
+  (`plan_candidate_options.dart` is the one list both use).
+- It is sent as `planLink` on `POST` or `PATCH`, never with an envelope: choosing a bill hides
+  *Envelope*, and choosing an envelope hides this. A `409` or `422` shows the error at the top of the
+  form and keeps every field filled in. An edit of a row a bill or paycheck already counts is not
+  offered it.
+- The field is **hidden**, not an error, when the server has no route (`404` with code
+  `request-rejected`; any other `404` is a real failure and is not remembered), when there is
+  nothing near the date, for another currency (`NONE`, `FOREIGN_CURRENCY`), or when the candidates
+  cannot be read. An unknown `suggestedBy` (`NAME_MATCH` is known) reads as a plain *Suggested* tag.
+- **Already recorded?** Before a new save only, `GET /api/transactions/duplicates` is asked; a match
+  opens a small confirm listing each one (date, payee, amount) with **Save anyway** and **Cancel**.
+  A check that fails, or a server without it, saves.
+- The follow-up card after saving ("Is this a bill?") is gone. *Link to a bill* stays on a row's
+  actions, for linking later.
+
 ## Security considerations
 
 - Every query is scoped by the household from the caller's verified membership, and the composite

@@ -20,6 +20,7 @@ import 'package:budget_owl/features/check_in/domain/requests.dart';
 import 'package:budget_owl/features/check_in/presentation/check_in_sheets.dart';
 import 'package:budget_owl/features/check_in/presentation/check_in_steps.dart';
 import 'package:budget_owl/features/check_in/presentation/check_in_text.dart';
+import 'package:budget_owl/features/check_in/presentation/paid_sheet.dart';
 import 'package:budget_owl/features/goals/data/goals_repository.dart';
 import 'package:budget_owl/features/goals/domain/goal.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart' show openSheet;
@@ -56,6 +57,9 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> implements CheckI
   bool _busy = false;
   AppError? _actionError;
   String? _notice;
+
+  /// A refusal of an answer that needs words of the check-in's own (the code is shared with linking).
+  String? _answerRefusal;
   List<StaleItem> _stale = const [];
 
   /// Another week's unfinished draft, from `409 check-in-draft-open`.
@@ -89,6 +93,7 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> implements CheckI
     setState(() {
       _busy = true;
       _actionError = null;
+      _answerRefusal = null;
       _notice = null;
     });
     try {
@@ -116,6 +121,9 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> implements CheckI
         setState(() => _stale = staleItems(error.params));
         await _reread();
         _showFirstStale();
+      case 'transaction-already-planned':
+        // Another answer this week names that charge. Linking's own sentence would say "unlink it".
+        setState(() => _answerRefusal = l.checkIn_phone_alreadyUsed);
       case 'check-in-draft-open':
         final open = error.params['week'];
         if (open is String && weekPattern.hasMatch(open)) {
@@ -182,7 +190,15 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> implements CheckI
     setState(() => _prompts[item.itemKey] = value);
     final given = item.answer;
     if (given?.choice == AnswerChoice.markPaid) {
-      answer(item, markPaid(recordDebtPayment: value));
+      // Replacing the answer must not forget how it was said to be paid.
+      answer(
+        item,
+        markPaid(
+          recordDebtPayment: value,
+          paidFromAccountId: given?.paidFromAccountId,
+          transactionId: given?.transactionId,
+        ),
+      );
     } else if (given?.choice == AnswerChoice.attach &&
         given?.billId != null &&
         given?.dueDate != null) {
@@ -220,6 +236,29 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> implements CheckI
   void toggleRemember(Item item, {required bool value}) {
     final chosen = item.chosenCategoryId;
     if (chosen != null) answer(item, category(chosen, remember: value));
+  }
+
+  @override
+  Future<void> chooseHowPaid(Item item) async {
+    if (!enabled) return;
+    final pick = await showPaidSheet(context, item: item);
+    if (pick == null || !mounted) return;
+    answer(
+      item,
+      markPaid(
+        recordDebtPayment: prompted(item),
+        paidFromAccountId: pick.accountId,
+        transactionId: pick.transactionId,
+      ),
+    );
+  }
+
+  @override
+  String? accountName(String id) {
+    for (final account in ref.read(accountsProvider).data ?? const <Account>[]) {
+      if (account.id == id) return account.label;
+    }
+    return null;
   }
 
   @override
@@ -542,6 +581,7 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> implements CheckI
               icon: Icons.error_outline,
             ),
           ),
+        if (_answerRefusal != null) Gutter(child: NoticeBanner(text: _answerRefusal!)),
         if (_notice != null) Gutter(child: NoticeBanner(text: _notice!, success: true)),
         if (_draftOpen != null) Gutter(child: _draftOpenBanner(context, _draftOpen!)),
         if (_stale.isNotEmpty)

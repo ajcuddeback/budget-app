@@ -1,0 +1,313 @@
+import 'dart:async';
+
+import 'package:budget_owl/core/dates/calendar_date.dart';
+import 'package:budget_owl/core/errors/app_error.dart';
+import 'package:budget_owl/core/l10n/l10n.dart';
+import 'package:budget_owl/core/theme/app_theme.dart';
+import 'package:budget_owl/core/theme/tokens.dart';
+import 'package:budget_owl/features/transactions/data/plan_link_repository.dart';
+import 'package:budget_owl/features/transactions/domain/plan_link.dart';
+import 'package:budget_owl/features/transactions/presentation/plan_candidate_options.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// "Pays a bill" (money out) or "Paycheck" (money in), on the entry form (#115).
+///
+/// **Optional, collapsed and quiet, and it opens on nothing linked.** The options come from the
+/// server's `GET /api/plan-candidates` for the form as it stands (the date, direction, account and
+/// payee), asked again a moment after any of them changes. The list is the server's: a week either
+/// side of the date, short. If the server names one as `suggested`, one line says so under the field
+/// with a **Link** button. Nothing is ever chosen for the person.
+///
+/// The choice goes back as [onChanged]: the body of `planLink`, built from what the server listed,
+/// or null for nothing linked. The field is **hidden** (and reports null) when there is nothing to
+/// choose, when the server has no such route (`404 request-rejected`), when the household's
+/// currency is not the transaction's, or when the candidates cannot be read: a form that saves
+/// never waits for, or fails on account of, this question.
+class PlanLinkField extends ConsumerStatefulWidget {
+  const PlanLinkField({
+    required this.date,
+    required this.outgoing,
+    required this.accountId,
+    required this.currency,
+    required this.amount,
+    required this.payeeName,
+    required this.onChanged,
+    this.onPending,
+    super.key,
+  });
+
+  final CalendarDate date;
+  final bool outgoing;
+  final String? accountId;
+  final String? currency;
+
+  /// The amount as typed, read only when the question is asked, for the informational "amount
+  /// differs" tag. A change of it asks nothing again.
+  final String Function() amount;
+  final String payeeName;
+
+  /// Told the `planLink` body when the choice changes, null when nothing is linked.
+  final void Function(Map<String, Object>? body) onChanged;
+
+  /// True while a choice is being re-checked against a form that changed under it (a moment after
+  /// the date, direction, account or payee moves). A form should not save then: the link it would
+  /// send is the one for the form as it was.
+  final void Function({required bool pending})? onPending;
+
+  @override
+  ConsumerState<PlanLinkField> createState() => _PlanLinkFieldState();
+}
+
+class _PlanLinkFieldState extends ConsumerState<PlanLinkField> {
+  static const _wait = Duration(milliseconds: 400);
+
+  PlanCandidates? _candidates;
+  String? _choice;
+  bool _remember = false;
+  bool _recordDebt = false;
+  bool _open = false;
+  Timer? _debounce;
+  int _asked = 0;
+  bool _pending = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _schedule(Duration.zero);
+  }
+
+  @override
+  void didUpdateWidget(PlanLinkField old) {
+    super.didUpdateWidget(old);
+    final moved =
+        old.date != widget.date ||
+        old.outgoing != widget.outgoing ||
+        old.accountId != widget.accountId ||
+        old.payeeName.trim() != widget.payeeName.trim();
+    if (moved) {
+      if (_choice != null) _setPending(pending: true);
+      _schedule(_wait);
+    }
+  }
+
+  void _setPending({required bool pending}) {
+    if (_pending == pending) return;
+    _pending = pending;
+    // Not during a build: this is reached from didUpdateWidget.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _pending == pending) widget.onPending?.call(pending: pending);
+    });
+  }
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    super.dispose();
+  }
+
+  void _schedule(Duration after) {
+    _debounce?.cancel();
+    _debounce = Timer(after, () => unawaited(_load()));
+  }
+
+  bool get _canRemember =>
+      widget.outgoing &&
+      widget.payeeName.trim().isNotEmpty &&
+      _candidates?.billFor(_choice) != null;
+
+  Map<String, Object>? get _body {
+    final found = _candidates;
+    final key = _choice;
+    if (found == null || key == null) return null;
+    final body = found.attachBody(
+      key,
+      rememberRule: _canRemember && _remember,
+      recordDebt: _recordDebt,
+    );
+    return body.isEmpty ? null : body;
+  }
+
+  void _report() => widget.onChanged(_body);
+
+  Future<void> _load() async {
+    try {
+      await _ask();
+    } finally {
+      if (mounted) _setPending(pending: false);
+    }
+  }
+
+  Future<void> _ask() async {
+    final accountId = widget.accountId;
+    if (accountId == null || !ref.read(planLinkSupportProvider).formCandidates) {
+      _clear();
+      return;
+    }
+    final turn = ++_asked;
+    try {
+      final found = await ref
+          .read(planLinkApiProvider)
+          .formCandidates(
+            date: widget.date,
+            outgoing: widget.outgoing,
+            amount: widget.amount().trim(),
+            accountId: accountId,
+            payeeName: widget.payeeName,
+            currency: widget.currency,
+          );
+      if (!mounted || turn != _asked) return;
+      setState(() {
+        _candidates = found;
+        // A choice the new list does not offer is dropped, not carried to another bill.
+        if (found.describe(_choice) == null) {
+          _choice = null;
+          _remember = false;
+          _recordDebt = false;
+        }
+      });
+      _report();
+    } on AppError {
+      if (mounted && turn == _asked) _clear();
+    }
+  }
+
+  void _clear() {
+    if (!mounted) return;
+    final had = _choice != null;
+    setState(() {
+      _candidates = null;
+      _choice = null;
+      _remember = false;
+      _recordDebt = false;
+    });
+    if (had) _report();
+  }
+
+  void _choose(String? key) {
+    setState(() {
+      _choice = key;
+      _remember = false;
+      _recordDebt = false;
+    });
+    _report();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final supported = ref.watch(planLinkSupportProvider.select((s) => s.formCandidates));
+    final found = _candidates;
+    if (!supported || found == null || !found.hasQuestion) return const SizedBox.shrink();
+    final l = context.l10n;
+    final c = context.colors;
+    final text = Theme.of(context).textTheme;
+    final suggestion = found.suggestion;
+    final title = widget.outgoing ? l.transactions_paysBill : l.transactions_paycheck;
+    final bill = found.billFor(_choice);
+    final paycheck = found.income.where((one) => one.key == _choice).firstOrNull;
+    final summary = bill != null
+        ? l.transactions_planBillOption(
+            bill.billName,
+            context.date(bill.dueDate),
+            context.money(bill.expectedAmount),
+          )
+        : paycheck != null
+        ? l.transactions_planIncomeOption(
+            paycheck.incomeSourceName,
+            context.date(paycheck.payDate),
+            context.money(paycheck.plannedAmount),
+          )
+        : l.transactions_planNone;
+
+    return Padding(
+      // The gap to the next field belongs to the field, so a hidden one leaves none.
+      padding: const EdgeInsetsDirectional.only(bottom: SpaceTokens.s4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            button: true,
+            expanded: _open,
+            label: '$title, $summary',
+            excludeSemantics: true,
+            child: InkWell(
+              onTap: () => setState(() => _open = !_open),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(title, style: text.labelLarge),
+                          Text(summary, style: text.bodyMedium?.copyWith(color: c.muted)),
+                        ],
+                      ),
+                    ),
+                    Icon(_open ? Icons.expand_less : Icons.expand_more, color: c.muted),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          if (_open) ...[
+            Text(
+              widget.outgoing ? l.transactions_planBillHint : l.transactions_planIncomeHint,
+              style: text.bodySmall?.copyWith(color: c.muted),
+            ),
+            PlanCandidateOptions(
+              candidates: found,
+              choice: _choice,
+              onChoice: _choose,
+              outgoing: widget.outgoing,
+              canRemember: _canRemember,
+              payee: widget.payeeName.trim(),
+              remember: _remember,
+              onRemember: (on) {
+                setState(() => _remember = on);
+                _report();
+              },
+              recordDebt: _recordDebt,
+              onRecordDebt: (on) {
+                setState(() => _recordDebt = on);
+                _report();
+              },
+              noneLabel: l.transactions_planNone,
+            ),
+          ] else if (_choice == null && suggestion != null)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s1),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      suggestion.income
+                          ? l.transactions_phone_planSuggestionIncome(
+                              suggestion.name,
+                              context.date(suggestion.date),
+                            )
+                          : l.transactions_planSuggestion(
+                              suggestion.name,
+                              context.date(suggestion.date),
+                            ),
+                      style: text.bodyMedium,
+                    ),
+                  ),
+                  TextButton(
+                    style: ButtonStyle(minimumSize: WidgetStateProperty.all(const Size(48, 48))),
+                    onPressed: () {
+                      setState(() => _open = true);
+                      _choose(suggestion.key);
+                    },
+                    child: Text(l.transactions_planLinkIt),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}

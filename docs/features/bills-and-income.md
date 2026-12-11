@@ -564,6 +564,38 @@ half, all additive:
   movement; a debt payment only with `recordDebtPayment`) and is a source of "Paid, no transaction"
   rows. See `weekly-check-in.md`.
 
+**As built (phone, #115)**
+
+Built in `mobile/lib/features/bills/` and `mobile/lib/features/transactions/`. It needs the 0.6.4
+server: the phone sends `requireTransaction` and `requireDeposit` on every *Mark paid* and *Received*,
+and an older server refuses fields it does not know, so **upgrade the server first**.
+
+- **Mark paid records or links; there is no bare tick.** With an account to record from (the bill's
+  own *Paid from*, else the one this person used last, while it is open and in the bill's currency)
+  it is still one tap, and sends `{status, today, paidFromAccountId, requireTransaction: true}`.
+  Without one, or when the bill's own account is archived, it opens **How was {bill} paid?**:
+  **Paid from** (an account, no "not from an account"; the choice is remembered for next time) and
+  **Use a transaction already recorded** (the bill's picker, then `{status, transactionId,
+  requireTransaction}` alone). *Correct this* also offers **Paid from another account…** while an
+  occurrence is unpaid, so the account can be changed before it is recorded. The picker sends the
+  hand attach instead when a debt payment is ticked (`recordDebtPayment` lives only there).
+- **No spending account** (cash only): the sheet says *Add an account to record this payment* and
+  links to Accounts. Linking a transaction already recorded still works. The *Paid a different
+  amount* sheet follows the same rule: it asks for an account, sends `requireTransaction`, and is
+  disabled with that note when there is none.
+- **Paid, no transaction.** An occurrence with `paidWithoutTransaction: true` shows that tag and a
+  **Link a transaction** action (on the row and under *Correct this*): the same picker, through the
+  hand attach, which fills the occurrence in and keeps it paid. A server that does not send the field
+  reads as `false`: no tag, no action.
+- **A paycheck received** records the deposit in the source's account (the note says where) and
+  sends `{receivedAmount, recordDeposit: true, requireDeposit: true}`; the tick box is gone, because
+  the choice not to record it is gone. **Use a deposit already recorded** lists money in within 14
+  days of the pay date (read from the ledger, as no route lists them: unowned, not a transfer, in
+  the paycheck's currency, nearest first) and sends `{transactionId, requireDeposit: true}` alone. A
+  source with no account can only link.
+- **Errors** `bill-paid-needs-transaction` and `paycheck-needs-deposit` have their own sentences;
+  `plan-link-not-applicable` and `transaction-already-planned` keep the ones the link flow has.
+
 ### Income is a plan too
 
 ADR-0044. An `IncomeSource` is money arriving on a schedule: a name, its **pay terms**, a schedule,
@@ -1103,8 +1135,8 @@ as **Retire** with **Restore** beside the retired list; deleting is separate, de
   who ticked a bill off. The column does not exist yet; nothing is lost by adding it later.
 - The server can attach an existing transaction to an occurrence or a paycheck (see [Attaching an
   existing transaction](#attaching-an-existing-transaction-112)). The web offers it (the ledger's
-  panel and the Bills page's *use a recorded transaction*); **the phone does not yet**, so there a
-  person can only do it through the weekly check-in or a charge rule.
+  panel and the Bills page's *use a recorded transaction*); the phone has both (#112), and since #115
+  the ledger's follow-up card is gone from both: the entry form carries the question instead.
 - Marking a bill unpaid with the occurrence `PUT` (`DUE`) does not remove a debt payment an attach or
   a check-in logged for it; only unlinking the charge does.
 - Deleting a transaction, or undoing the import that wrote it, returns an occurrence a charge rule
