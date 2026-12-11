@@ -471,6 +471,16 @@ public class BillService {
         return viewOf(household, bill, row);
     }
 
+    /** The row id of the occurrence recorded at this date, for a debt payment that names it. */
+    @Transactional(readOnly = true)
+    public UUID recordedOccurrenceId(UUID actorId, UUID billId, LocalDate dueDate) {
+        UUID householdId = memberships.requireMembership(actorId).household().id();
+        return occurrences
+                .findOne(householdId, billId, dueDate)
+                .map(BillOccurrence::id)
+                .orElseThrow(() -> new NotFoundException("no such occurrence"));
+    }
+
     private OccurrenceView viewOf(Household household, Bill bill, BillOccurrence saved) {
         return BillPlan.occurrenceView(
                 BillRow.of(bill),

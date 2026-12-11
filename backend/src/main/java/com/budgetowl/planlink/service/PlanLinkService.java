@@ -327,6 +327,36 @@ public class PlanLinkService {
     }
 
     /**
+     * Whether this transaction could be linked to a bill occurrence right now, for a draft that
+     * will link it later (a check-in's MARK_PAID answer, #115): the household's own (else {@code
+     * 404}), money out, not a transfer, in the household's currency, and owned by nothing. Reads
+     * only; the link itself re-checks all of it under locks.
+     *
+     * @throws NotFoundException for a transaction that is not the household's
+     * @throws ConflictException {@code transaction-already-planned}
+     * @throws InvalidRequestException {@code plan-link-not-applicable}
+     */
+    @Transactional(readOnly = true)
+    public void requireLinkableOutflow(Household household, UUID transactionId) {
+        Transaction transaction =
+                transactions
+                        .findByIdAndHouseholdId(transactionId, household.id())
+                        .orElseThrow(() -> new NotFoundException("no such transaction"));
+        Refusal refusal = gate.refusal(household, transaction).orElse(null);
+        if (refusal == Refusal.ALREADY_PLANNED) {
+            throw new ConflictException(
+                    ErrorCode.TRANSACTION_ALREADY_PLANNED,
+                    "something in the plan already owns this transaction");
+        }
+        if (refusal != null) {
+            throw notApplicable(refusal.name());
+        }
+        if (transaction.amount().signum() >= 0) {
+            throw notApplicable("WRONG_DIRECTION");
+        }
+    }
+
+    /**
      * Takes the transaction off the bill occurrence or paycheck it settles. The occurrence returns
      * to {@code DUE} (its amount and date cleared) or the paycheck to expected; the transaction
      * stays exactly as it was, and counts as unplanned again until something owns it.

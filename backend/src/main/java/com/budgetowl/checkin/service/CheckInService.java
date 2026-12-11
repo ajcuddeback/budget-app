@@ -11,6 +11,7 @@ import com.budgetowl.checkin.domain.CheckInRefusal.Stale;
 import com.budgetowl.checkin.domain.CheckInStatus;
 import com.budgetowl.checkin.domain.IsoWeek;
 import com.budgetowl.checkin.domain.ItemKeys;
+import com.budgetowl.checkin.domain.ItemKind;
 import com.budgetowl.checkin.domain.StaleReason;
 import com.budgetowl.checkin.persistence.CheckInAnswerRepository;
 import com.budgetowl.checkin.persistence.CheckInRepository;
@@ -31,6 +32,7 @@ import com.budgetowl.household.domain.Household;
 import com.budgetowl.household.domain.HouseholdMember;
 import com.budgetowl.household.service.MembershipService;
 import com.budgetowl.period.persistence.CategoryRow;
+import com.budgetowl.planlink.service.PlanLinkService;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
@@ -87,6 +89,7 @@ public class CheckInService {
     private final CheckInOutcomes outcomes;
     private final AccountRepository accounts;
     private final GoalRepository goals;
+    private final PlanLinkService planLinks;
     private final Clock clock;
 
     public CheckInService(
@@ -98,6 +101,7 @@ public class CheckInService {
             CheckInOutcomes outcomes,
             AccountRepository accounts,
             GoalRepository goals,
+            PlanLinkService planLinks,
             Clock clock) {
         this.memberships = memberships;
         this.checkIns = checkIns;
@@ -107,6 +111,7 @@ public class CheckInService {
         this.outcomes = outcomes;
         this.accounts = accounts;
         this.goals = goals;
+        this.planLinks = planLinks;
         this.clock = clock;
     }
 
@@ -276,6 +281,11 @@ public class CheckInService {
         }
 
         CheckInAnswer answer = existing == null ? blank(checkIn, item) : existing;
+        if (item.kind() == ItemKind.OVERDUE_BILL && command.transactionId() != null) {
+            // The household's own, money out, unowned: the link's rules, asked now so a draft never
+            // holds a charge that cannot be linked. Finish asks again under locks.
+            planLinks.requireLinkableOutflow(household, command.transactionId());
+        }
         Resolved resolved = resolve(household.id(), item, command, picture);
         answer.record(command.choice(), resolved.shape(), resolved.subjectVersion(), actorId);
         answers.saveAndFlush(answer);
@@ -460,8 +470,40 @@ public class CheckInService {
                             "only a debt's bill, marked paid, records a payment",
                             "recordDebtPayment");
                 }
+                if (command.paidFromAccountId() != null || command.transactionId() != null) {
+                    if (choice != AnswerChoice.MARK_PAID) {
+                        throw invalid(
+                                "only a bill marked paid is paid from an account or linked",
+                                command.paidFromAccountId() != null
+                                        ? "paidFromAccountId"
+                                        : "transactionId");
+                    }
+                    if (command.paidFromAccountId() != null && command.transactionId() != null) {
+                        throw new InvalidRequestException(
+                                ErrorCode.VALIDATION_FAILED,
+                                "a payment is recorded or linked, not both",
+                                Map.of("field", "transactionId", "reason", "one-or-the-other"));
+                    }
+                }
+                if (command.requiresTransaction()
+                        && choice == AnswerChoice.MARK_PAID
+                        && command.paidFromAccountId() == null
+                        && command.transactionId() == null) {
+                    throw new InvalidRequestException(
+                            ErrorCode.BILL_PAID_NEEDS_TRANSACTION,
+                            "mark it paid from an account, or link a transaction",
+                            Map.of("field", "paidFromAccountId"));
+                }
+                UUID paidFrom =
+                        command.paidFromAccountId() == null
+                                ? null
+                                : requireSurplusAccount(
+                                        householdId,
+                                        command.paidFromAccountId(),
+                                        picture.weekSpending().currency());
                 yield new Resolved(
-                        AnswerShape.debtPrompt(command.recordsDebtPayment()),
+                        AnswerShape.markPaid(
+                                command.recordsDebtPayment(), paidFrom, command.transactionId()),
                         item.subjectVersion());
             }
             case UNUSUAL_CHARGE -> {

@@ -311,32 +311,6 @@
     "status" : 200,
     "body" : {
       "content" : [ {
-        "id" : "row-2026-08-21-chase-out-81.4",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-21",
-        "amount" : "-81.4000",
-        "currency" : "USD",
-        "payeeId" : "payee-uber-trip",
-        "payeeName" : "UBER *TRIP",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null
-      }, {
         "id" : "row-2026-08-21-chase-out-38",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -363,17 +337,43 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-20-chase-in-2620",
+        "id" : "row-2026-08-21-chase-out-81.4",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-21",
+        "amount" : "-81.4000",
+        "currency" : "USD",
+        "payeeId" : "payee-uber-trip",
+        "payeeName" : "UBER *TRIP",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
+      }, {
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "2620.0000",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "WHOLE FOODS",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -415,17 +415,17 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
+        "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-94.1000",
+        "amount" : "2620.0000",
         "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "WHOLE FOODS",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -4242,32 +4242,6 @@
     "status" : 200,
     "body" : {
       "content" : [ {
-        "id" : "row-2026-08-21-chase-out-81.4",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-21",
-        "amount" : "-81.4000",
-        "currency" : "USD",
-        "payeeId" : "payee-uber-trip",
-        "payeeName" : "UBER *TRIP",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null
-      }, {
         "id" : "row-2026-08-21-chase-out-38",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -4294,17 +4268,43 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-20-chase-in-2620",
+        "id" : "row-2026-08-21-chase-out-81.4",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-21",
+        "amount" : "-81.4000",
+        "currency" : "USD",
+        "payeeId" : "payee-uber-trip",
+        "payeeName" : "UBER *TRIP",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
+      }, {
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "2620.0000",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "WHOLE FOODS",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -4346,17 +4346,17 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
+        "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-94.1000",
+        "amount" : "2620.0000",
         "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "WHOLE FOODS",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -8628,32 +8628,6 @@
     "status" : 200,
     "body" : {
       "content" : [ {
-        "id" : "row-2026-08-21-chase-out-81.4",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-21",
-        "amount" : "-81.4000",
-        "currency" : "USD",
-        "payeeId" : "payee-uber-trip",
-        "payeeName" : "UBER *TRIP",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null
-      }, {
         "id" : "row-2026-08-21-chase-out-38",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -8680,17 +8654,43 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-20-chase-in-2620",
+        "id" : "row-2026-08-21-chase-out-81.4",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-21",
+        "amount" : "-81.4000",
+        "currency" : "USD",
+        "payeeId" : "payee-uber-trip",
+        "payeeName" : "UBER *TRIP",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
+      }, {
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "2620.0000",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "WHOLE FOODS",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -8732,17 +8732,17 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
+        "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-94.1000",
+        "amount" : "2620.0000",
         "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "WHOLE FOODS",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -12574,32 +12574,6 @@
     "status" : 200,
     "body" : {
       "content" : [ {
-        "id" : "row-2026-08-21-chase-out-81.4",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-21",
-        "amount" : "-81.4000",
-        "currency" : "USD",
-        "payeeId" : "payee-uber-trip",
-        "payeeName" : "UBER *TRIP",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null
-      }, {
         "id" : "row-2026-08-21-chase-out-38",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -12626,17 +12600,43 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-20-chase-in-2620",
+        "id" : "row-2026-08-21-chase-out-81.4",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-21",
+        "amount" : "-81.4000",
+        "currency" : "USD",
+        "payeeId" : "payee-uber-trip",
+        "payeeName" : "UBER *TRIP",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
+      }, {
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "2620.0000",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "WHOLE FOODS",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -12678,17 +12678,17 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
+        "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-94.1000",
+        "amount" : "2620.0000",
         "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "WHOLE FOODS",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -16944,32 +16944,6 @@
     "status" : 200,
     "body" : {
       "content" : [ {
-        "id" : "row-2026-08-21-chase-out-81.4",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-21",
-        "amount" : "-81.4000",
-        "currency" : "USD",
-        "payeeId" : "payee-uber-trip",
-        "payeeName" : "UBER *TRIP",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null
-      }, {
         "id" : "row-2026-08-21-chase-out-38",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -16996,17 +16970,43 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-20-chase-in-2620",
+        "id" : "row-2026-08-21-chase-out-81.4",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-21",
+        "amount" : "-81.4000",
+        "currency" : "USD",
+        "payeeId" : "payee-uber-trip",
+        "payeeName" : "UBER *TRIP",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
+      }, {
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "2620.0000",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "WHOLE FOODS",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -17048,17 +17048,17 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
+        "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-94.1000",
+        "amount" : "2620.0000",
         "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "WHOLE FOODS",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -20672,7 +20672,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : [ {
@@ -21341,32 +21343,6 @@
     "status" : 200,
     "body" : {
       "content" : [ {
-        "id" : "row-2026-08-21-chase-out-81.4",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-21",
-        "amount" : "-81.4000",
-        "currency" : "USD",
-        "payeeId" : "payee-uber-trip",
-        "payeeName" : "UBER *TRIP",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null
-      }, {
         "id" : "row-2026-08-21-chase-out-38",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -21393,17 +21369,43 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-20-chase-in-2620",
+        "id" : "row-2026-08-21-chase-out-81.4",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-21",
+        "amount" : "-81.4000",
+        "currency" : "USD",
+        "payeeId" : "payee-uber-trip",
+        "payeeName" : "UBER *TRIP",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
+      }, {
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "2620.0000",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "WHOLE FOODS",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -21445,17 +21447,17 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
+        "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-94.1000",
+        "amount" : "2620.0000",
         "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "WHOLE FOODS",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -21936,7 +21938,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : [ {
@@ -24648,7 +24652,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : [ {
@@ -25336,32 +25342,6 @@
     "status" : 200,
     "body" : {
       "content" : [ {
-        "id" : "row-2026-08-21-chase-out-81.4",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-21",
-        "amount" : "-81.4000",
-        "currency" : "USD",
-        "payeeId" : "payee-uber-trip",
-        "payeeName" : "UBER *TRIP",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null
-      }, {
         "id" : "row-2026-08-21-chase-out-38",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -25388,17 +25368,43 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-20-chase-in-2620",
+        "id" : "row-2026-08-21-chase-out-81.4",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-21",
+        "amount" : "-81.4000",
+        "currency" : "USD",
+        "payeeId" : "payee-uber-trip",
+        "payeeName" : "UBER *TRIP",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
+      }, {
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "2620.0000",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "WHOLE FOODS",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -25440,17 +25446,17 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
+        "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-94.1000",
+        "amount" : "2620.0000",
         "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "WHOLE FOODS",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -25931,7 +25937,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : [ {
@@ -28646,7 +28654,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : [ {
@@ -29110,7 +29120,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : [ {
@@ -29255,7 +29267,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : null,
@@ -29798,32 +29812,6 @@
     "status" : 200,
     "body" : {
       "content" : [ {
-        "id" : "row-2026-08-21-chase-out-81.4",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-21",
-        "amount" : "-81.4000",
-        "currency" : "USD",
-        "payeeId" : "payee-uber-trip",
-        "payeeName" : "UBER *TRIP",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null
-      }, {
         "id" : "row-2026-08-21-chase-out-38",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -29850,17 +29838,43 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-20-chase-in-2620",
+        "id" : "row-2026-08-21-chase-out-81.4",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-21",
+        "amount" : "-81.4000",
+        "currency" : "USD",
+        "payeeId" : "payee-uber-trip",
+        "payeeName" : "UBER *TRIP",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
+      }, {
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "2620.0000",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "WHOLE FOODS",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -29902,17 +29916,17 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
+        "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-94.1000",
+        "amount" : "2620.0000",
         "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "WHOLE FOODS",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -30393,7 +30407,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : [ {
@@ -30538,7 +30554,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : null,
@@ -33124,7 +33142,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : [ {
@@ -33269,7 +33289,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : null,
@@ -33605,7 +33627,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : [ {
@@ -33750,7 +33774,9 @@
               "name" : "Ada"
             },
             "version" : 1,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : null,
@@ -34293,32 +34319,6 @@
     "status" : 200,
     "body" : {
       "content" : [ {
-        "id" : "row-2026-08-21-chase-out-81.4",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-21",
-        "amount" : "-81.4000",
-        "currency" : "USD",
-        "payeeId" : "payee-uber-trip",
-        "payeeName" : "UBER *TRIP",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null
-      }, {
         "id" : "row-2026-08-21-chase-out-38",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -34345,17 +34345,43 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-20-chase-in-2620",
+        "id" : "row-2026-08-21-chase-out-81.4",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-21",
+        "amount" : "-81.4000",
+        "currency" : "USD",
+        "payeeId" : "payee-uber-trip",
+        "payeeName" : "UBER *TRIP",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
+      }, {
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "2620.0000",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "WHOLE FOODS",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -34397,17 +34423,17 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
+        "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-94.1000",
+        "amount" : "2620.0000",
         "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "WHOLE FOODS",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -34888,7 +34914,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : [ {
@@ -35033,7 +35061,9 @@
               "name" : "Ada"
             },
             "version" : 1,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : null,
@@ -37619,7 +37649,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : [ {
@@ -37764,7 +37796,9 @@
               "name" : "Ada"
             },
             "version" : 1,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : null,
@@ -38099,7 +38133,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : [ {
@@ -38214,7 +38250,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         }, {
           "itemKey" : "cat.row-2026-08-19-chase-out-18.5",
@@ -38263,7 +38301,9 @@
               "name" : "Ada"
             },
             "version" : 1,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : null,
@@ -38806,32 +38846,6 @@
     "status" : 200,
     "body" : {
       "content" : [ {
-        "id" : "row-2026-08-21-chase-out-81.4",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-21",
-        "amount" : "-81.4000",
-        "currency" : "USD",
-        "payeeId" : "payee-uber-trip",
-        "payeeName" : "UBER *TRIP",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null
-      }, {
         "id" : "row-2026-08-21-chase-out-38",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -38858,17 +38872,43 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-20-chase-in-2620",
+        "id" : "row-2026-08-21-chase-out-81.4",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-21",
+        "amount" : "-81.4000",
+        "currency" : "USD",
+        "payeeId" : "payee-uber-trip",
+        "payeeName" : "UBER *TRIP",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
+      }, {
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "2620.0000",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "WHOLE FOODS",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -38910,17 +38950,17 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
+        "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-94.1000",
+        "amount" : "2620.0000",
         "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "WHOLE FOODS",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -39401,7 +39441,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : [ {
@@ -39516,7 +39558,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         }, {
           "itemKey" : "cat.row-2026-08-19-chase-out-18.5",
@@ -39565,7 +39609,9 @@
               "name" : "Ada"
             },
             "version" : 1,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : null,
@@ -42151,7 +42197,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : [ {
@@ -42266,7 +42314,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         }, {
           "itemKey" : "cat.row-2026-08-19-chase-out-18.5",
@@ -42315,7 +42365,9 @@
               "name" : "Ada"
             },
             "version" : 1,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : null,
@@ -42650,7 +42702,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : [ {
@@ -42735,7 +42789,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         }, {
           "itemKey" : "cat.row-2026-08-20-chase-out-94.1",
@@ -42784,7 +42840,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         }, {
           "itemKey" : "cat.row-2026-08-19-chase-out-18.5",
@@ -42833,7 +42891,9 @@
               "name" : "Ada"
             },
             "version" : 1,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : null,
@@ -43376,32 +43436,6 @@
     "status" : 200,
     "body" : {
       "content" : [ {
-        "id" : "row-2026-08-21-chase-out-81.4",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-21",
-        "amount" : "-81.4000",
-        "currency" : "USD",
-        "payeeId" : "payee-uber-trip",
-        "payeeName" : "UBER *TRIP",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null
-      }, {
         "id" : "row-2026-08-21-chase-out-38",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -43428,17 +43462,43 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-20-chase-in-2620",
+        "id" : "row-2026-08-21-chase-out-81.4",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-21",
+        "amount" : "-81.4000",
+        "currency" : "USD",
+        "payeeId" : "payee-uber-trip",
+        "payeeName" : "UBER *TRIP",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
+      }, {
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "2620.0000",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "WHOLE FOODS",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -43480,17 +43540,17 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
+        "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-94.1000",
+        "amount" : "2620.0000",
         "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "WHOLE FOODS",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -43971,7 +44031,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : [ {
@@ -44056,7 +44118,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         }, {
           "itemKey" : "cat.row-2026-08-20-chase-out-94.1",
@@ -44105,7 +44169,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         }, {
           "itemKey" : "cat.row-2026-08-19-chase-out-18.5",
@@ -44154,7 +44220,9 @@
               "name" : "Ada"
             },
             "version" : 1,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : null,
@@ -46740,7 +46808,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : [ {
@@ -46825,7 +46895,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         }, {
           "itemKey" : "cat.row-2026-08-20-chase-out-94.1",
@@ -46874,7 +46946,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         }, {
           "itemKey" : "cat.row-2026-08-19-chase-out-18.5",
@@ -46923,7 +46997,9 @@
               "name" : "Ada"
             },
             "version" : 1,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : null,
@@ -47260,7 +47336,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : [ {
@@ -47345,7 +47423,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         }, {
           "itemKey" : "cat.row-2026-08-20-chase-out-94.1",
@@ -47394,7 +47474,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         }, {
           "itemKey" : "cat.row-2026-08-19-chase-out-18.5",
@@ -47443,7 +47525,9 @@
               "name" : "Ada"
             },
             "version" : 1,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : null,
@@ -47515,7 +47599,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : null,
@@ -48089,32 +48175,6 @@
     "status" : 200,
     "body" : {
       "content" : [ {
-        "id" : "row-2026-08-21-chase-out-81.4",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-21",
-        "amount" : "-81.4000",
-        "currency" : "USD",
-        "payeeId" : "payee-uber-trip",
-        "payeeName" : "UBER *TRIP",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null
-      }, {
         "id" : "row-2026-08-21-chase-out-38",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -48141,17 +48201,43 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-20-chase-in-2620",
+        "id" : "row-2026-08-21-chase-out-81.4",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-21",
+        "amount" : "-81.4000",
+        "currency" : "USD",
+        "payeeId" : "payee-uber-trip",
+        "payeeName" : "UBER *TRIP",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
+      }, {
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "2620.0000",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "WHOLE FOODS",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -48193,17 +48279,17 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
+        "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-94.1000",
+        "amount" : "2620.0000",
         "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "WHOLE FOODS",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -48684,7 +48770,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : [ {
@@ -48769,7 +48857,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         }, {
           "itemKey" : "cat.row-2026-08-20-chase-out-94.1",
@@ -48818,7 +48908,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         }, {
           "itemKey" : "cat.row-2026-08-19-chase-out-18.5",
@@ -48867,7 +48959,9 @@
               "name" : "Ada"
             },
             "version" : 1,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : null,
@@ -48939,7 +49033,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : null,
@@ -51556,7 +51652,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : [ {
@@ -51641,7 +51739,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         }, {
           "itemKey" : "cat.row-2026-08-20-chase-out-94.1",
@@ -51690,7 +51790,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         }, {
           "itemKey" : "cat.row-2026-08-19-chase-out-18.5",
@@ -51739,7 +51841,9 @@
               "name" : "Ada"
             },
             "version" : 1,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : null,
@@ -51811,7 +51915,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : null,
@@ -52404,32 +52510,6 @@
     "status" : 200,
     "body" : {
       "content" : [ {
-        "id" : "row-2026-08-21-chase-out-81.4",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-21",
-        "amount" : "-81.4000",
-        "currency" : "USD",
-        "payeeId" : "payee-uber-trip",
-        "payeeName" : "UBER *TRIP",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null
-      }, {
         "id" : "row-2026-08-21-chase-out-38",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -52456,17 +52536,43 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-20-chase-in-2620",
+        "id" : "row-2026-08-21-chase-out-81.4",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-21",
+        "amount" : "-81.4000",
+        "currency" : "USD",
+        "payeeId" : "payee-uber-trip",
+        "payeeName" : "UBER *TRIP",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
+      }, {
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "2620.0000",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "WHOLE FOODS",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -52508,17 +52614,17 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
+        "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-94.1000",
+        "amount" : "2620.0000",
         "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "WHOLE FOODS",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -52999,7 +53105,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : [ {
@@ -53084,7 +53192,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         }, {
           "itemKey" : "cat.row-2026-08-20-chase-out-94.1",
@@ -53133,7 +53243,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         }, {
           "itemKey" : "cat.row-2026-08-19-chase-out-18.5",
@@ -53182,7 +53294,9 @@
               "name" : "Ada"
             },
             "version" : 1,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : null,
@@ -53254,7 +53368,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : null,
@@ -53436,7 +53552,9 @@
               "name" : "Grace"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : null,
@@ -55893,7 +56011,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : [ {
@@ -55978,7 +56098,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         }, {
           "itemKey" : "cat.row-2026-08-20-chase-out-94.1",
@@ -56027,7 +56149,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         }, {
           "itemKey" : "cat.row-2026-08-19-chase-out-18.5",
@@ -56076,7 +56200,9 @@
               "name" : "Ada"
             },
             "version" : 1,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : null,
@@ -56148,7 +56274,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : null,
@@ -56330,7 +56458,9 @@
               "name" : "Grace"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : null,
@@ -56537,7 +56667,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : [ {
@@ -56622,7 +56754,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         }, {
           "itemKey" : "cat.row-2026-08-20-chase-out-94.1",
@@ -56671,7 +56805,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         }, {
           "itemKey" : "cat.row-2026-08-19-chase-out-18.5",
@@ -56720,7 +56856,9 @@
               "name" : "Ada"
             },
             "version" : 1,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : null,
@@ -56792,7 +56930,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : null,
@@ -56974,7 +57114,9 @@
               "name" : "Ada"
             },
             "version" : 1,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : null,
@@ -57388,32 +57530,6 @@
     "status" : 200,
     "body" : {
       "content" : [ {
-        "id" : "row-2026-08-21-chase-out-81.4",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-21",
-        "amount" : "-81.4000",
-        "currency" : "USD",
-        "payeeId" : "payee-uber-trip",
-        "payeeName" : "UBER *TRIP",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null
-      }, {
         "id" : "row-2026-08-21-chase-out-38",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -57440,17 +57556,43 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-20-chase-in-2620",
+        "id" : "row-2026-08-21-chase-out-81.4",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-21",
+        "amount" : "-81.4000",
+        "currency" : "USD",
+        "payeeId" : "payee-uber-trip",
+        "payeeName" : "UBER *TRIP",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
+      }, {
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "2620.0000",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "WHOLE FOODS",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -57492,17 +57634,17 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
+        "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-94.1000",
+        "amount" : "2620.0000",
         "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "WHOLE FOODS",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -57983,7 +58125,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : [ {
@@ -58068,7 +58212,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         }, {
           "itemKey" : "cat.row-2026-08-20-chase-out-94.1",
@@ -58117,7 +58263,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         }, {
           "itemKey" : "cat.row-2026-08-19-chase-out-18.5",
@@ -58166,7 +58314,9 @@
               "name" : "Ada"
             },
             "version" : 1,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : null,
@@ -58238,7 +58388,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : null,
@@ -58420,7 +58572,9 @@
               "name" : "Ada"
             },
             "version" : 1,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : null,
@@ -60877,7 +61031,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : [ {
@@ -60962,7 +61118,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         }, {
           "itemKey" : "cat.row-2026-08-20-chase-out-94.1",
@@ -61011,7 +61169,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         }, {
           "itemKey" : "cat.row-2026-08-19-chase-out-18.5",
@@ -61060,7 +61220,9 @@
               "name" : "Ada"
             },
             "version" : 1,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : null,
@@ -61132,7 +61294,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : null,
@@ -61314,7 +61478,9 @@
               "name" : "Ada"
             },
             "version" : 1,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : null,
@@ -61727,32 +61893,6 @@
     "status" : 200,
     "body" : {
       "content" : [ {
-        "id" : "row-2026-08-21-chase-out-81.4",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-21",
-        "amount" : "-81.4000",
-        "currency" : "USD",
-        "payeeId" : "payee-uber-trip",
-        "payeeName" : "UBER *TRIP",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null
-      }, {
         "id" : "row-2026-08-21-chase-out-38",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -61779,17 +61919,43 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-20-chase-in-2620",
+        "id" : "row-2026-08-21-chase-out-81.4",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-21",
+        "amount" : "-81.4000",
+        "currency" : "USD",
+        "payeeId" : "payee-uber-trip",
+        "payeeName" : "UBER *TRIP",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
+      }, {
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "2620.0000",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "WHOLE FOODS",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -61831,17 +61997,17 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
+        "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-94.1000",
+        "amount" : "2620.0000",
         "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "WHOLE FOODS",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -62322,7 +62488,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : [ {
@@ -62407,7 +62575,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         }, {
           "itemKey" : "cat.row-2026-08-20-chase-out-94.1",
@@ -62456,7 +62626,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         }, {
           "itemKey" : "cat.row-2026-08-19-chase-out-18.5",
@@ -62505,7 +62677,9 @@
               "name" : "Ada"
             },
             "version" : 1,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : null,
@@ -62577,7 +62751,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : null,
@@ -62759,7 +62935,9 @@
               "name" : "Ada"
             },
             "version" : 1,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : null,
@@ -65216,7 +65394,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : [ {
@@ -65301,7 +65481,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         }, {
           "itemKey" : "cat.row-2026-08-20-chase-out-94.1",
@@ -65350,7 +65532,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         }, {
           "itemKey" : "cat.row-2026-08-19-chase-out-18.5",
@@ -65399,7 +65583,9 @@
               "name" : "Ada"
             },
             "version" : 1,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : null,
@@ -65471,7 +65657,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : null,
@@ -65653,7 +65841,9 @@
               "name" : "Ada"
             },
             "version" : 1,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : null,
@@ -66085,32 +66275,6 @@
     "status" : 200,
     "body" : {
       "content" : [ {
-        "id" : "row-2026-08-21-chase-out-81.4",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-21",
-        "amount" : "-81.4000",
-        "currency" : "USD",
-        "payeeId" : "payee-uber-trip",
-        "payeeName" : "UBER *TRIP",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null
-      }, {
         "id" : "row-2026-08-21-chase-out-38",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -66137,17 +66301,43 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-20-chase-in-2620",
+        "id" : "row-2026-08-21-chase-out-81.4",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-21",
+        "amount" : "-81.4000",
+        "currency" : "USD",
+        "payeeId" : "payee-uber-trip",
+        "payeeName" : "UBER *TRIP",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
+      }, {
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "2620.0000",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "WHOLE FOODS",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -66189,17 +66379,17 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
+        "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-94.1000",
+        "amount" : "2620.0000",
         "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "WHOLE FOODS",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -69796,7 +69986,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : [ {
@@ -69881,7 +70073,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         }, {
           "itemKey" : "cat.row-2026-08-20-chase-out-94.1",
@@ -69930,7 +70124,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         }, {
           "itemKey" : "cat.row-2026-08-19-chase-out-18.5",
@@ -69979,7 +70175,9 @@
               "name" : "Ada"
             },
             "version" : 1,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : null,
@@ -70051,7 +70249,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : null,
@@ -70233,7 +70433,9 @@
               "name" : "Ada"
             },
             "version" : 1,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : null,
@@ -70675,32 +70877,6 @@
     "status" : 200,
     "body" : {
       "content" : [ {
-        "id" : "row-2026-08-21-chase-out-81.4",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-21",
-        "amount" : "-81.4000",
-        "currency" : "USD",
-        "payeeId" : "payee-uber-trip",
-        "payeeName" : "UBER *TRIP",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null
-      }, {
         "id" : "row-2026-08-21-chase-out-38",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -70727,43 +70903,17 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-20-chase-in-2620",
+        "id" : "row-2026-08-21-chase-out-81.4",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "2620.0000",
+        "date" : "2026-08-21",
+        "amount" : "-81.4000",
         "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null
-      }, {
-        "id" : "row-2026-08-20-chase-out-56",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-56.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-shell",
-        "payeeName" : "Shell",
-        "categoryId" : "cat-fuel",
-        "categoryName" : "Fuel",
-        "categoryParentName" : "Transport",
+        "payeeId" : "payee-uber-trip",
+        "payeeName" : "UBER *TRIP",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -70801,6 +70951,58 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 1,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
+      }, {
+        "id" : "row-2026-08-20-chase-out-56",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "-56.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-shell",
+        "payeeName" : "Shell",
+        "categoryId" : "cat-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
+      }, {
+        "id" : "row-2026-08-20-chase-in-2620",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "2620.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
         "goal" : null,
         "income" : null,
         "planLink" : null
@@ -71270,7 +71472,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : [ {
@@ -71355,7 +71559,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         }, {
           "itemKey" : "cat.row-2026-08-20-chase-out-94.1",
@@ -71404,7 +71610,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         }, {
           "itemKey" : "cat.row-2026-08-19-chase-out-18.5",
@@ -71453,7 +71661,9 @@
               "name" : "Ada"
             },
             "version" : 1,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : null,
@@ -71525,7 +71735,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : null,
@@ -71707,7 +71919,9 @@
               "name" : "Ada"
             },
             "version" : 1,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : null,
@@ -74164,7 +74378,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : [ {
@@ -74249,7 +74465,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         }, {
           "itemKey" : "cat.row-2026-08-20-chase-out-94.1",
@@ -74298,7 +74516,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         }, {
           "itemKey" : "cat.row-2026-08-19-chase-out-18.5",
@@ -74347,7 +74567,9 @@
               "name" : "Ada"
             },
             "version" : 1,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : null,
@@ -74419,7 +74641,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : null,
@@ -74601,7 +74825,9 @@
               "name" : "Ada"
             },
             "version" : 1,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : null,
@@ -74808,7 +75034,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : [ {
@@ -74893,7 +75121,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         }, {
           "itemKey" : "cat.row-2026-08-20-chase-out-94.1",
@@ -74942,7 +75172,9 @@
               "name" : "Ada"
             },
             "version" : 1,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         }, {
           "itemKey" : "cat.row-2026-08-19-chase-out-18.5",
@@ -74991,7 +75223,9 @@
               "name" : "Ada"
             },
             "version" : 1,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : null,
@@ -75063,7 +75297,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : null,
@@ -75245,7 +75481,9 @@
               "name" : "Ada"
             },
             "version" : 1,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : null,
@@ -75659,32 +75897,6 @@
     "status" : 200,
     "body" : {
       "content" : [ {
-        "id" : "row-2026-08-21-chase-out-81.4",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-21",
-        "amount" : "-81.4000",
-        "currency" : "USD",
-        "payeeId" : "payee-uber-trip",
-        "payeeName" : "UBER *TRIP",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null
-      }, {
         "id" : "row-2026-08-21-chase-out-38",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -75711,43 +75923,17 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-20-chase-in-2620",
+        "id" : "row-2026-08-21-chase-out-81.4",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "2620.0000",
+        "date" : "2026-08-21",
+        "amount" : "-81.4000",
         "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null
-      }, {
-        "id" : "row-2026-08-20-chase-out-56",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-56.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-shell",
-        "payeeName" : "Shell",
-        "categoryId" : "cat-fuel",
-        "categoryName" : "Fuel",
-        "categoryParentName" : "Transport",
+        "payeeId" : "payee-uber-trip",
+        "payeeName" : "UBER *TRIP",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -75785,6 +75971,58 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 1,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
+      }, {
+        "id" : "row-2026-08-20-chase-out-56",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "-56.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-shell",
+        "payeeName" : "Shell",
+        "categoryId" : "cat-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
+      }, {
+        "id" : "row-2026-08-20-chase-in-2620",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "2620.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
         "goal" : null,
         "income" : null,
         "planLink" : null
@@ -76254,7 +76492,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : [ {
@@ -76339,7 +76579,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         }, {
           "itemKey" : "cat.row-2026-08-20-chase-out-94.1",
@@ -76388,7 +76630,9 @@
               "name" : "Ada"
             },
             "version" : 1,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         }, {
           "itemKey" : "cat.row-2026-08-19-chase-out-18.5",
@@ -76437,7 +76681,9 @@
               "name" : "Ada"
             },
             "version" : 1,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : null,
@@ -76509,7 +76755,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : null,
@@ -76691,7 +76939,9 @@
               "name" : "Ada"
             },
             "version" : 1,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : null,
@@ -79148,7 +79398,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : [ {
@@ -79233,7 +79485,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         }, {
           "itemKey" : "cat.row-2026-08-20-chase-out-94.1",
@@ -79282,7 +79536,9 @@
               "name" : "Ada"
             },
             "version" : 1,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         }, {
           "itemKey" : "cat.row-2026-08-19-chase-out-18.5",
@@ -79331,7 +79587,9 @@
               "name" : "Ada"
             },
             "version" : 1,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : null,
@@ -79403,7 +79661,9 @@
               "name" : "Ada"
             },
             "version" : 0,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : null,
@@ -79585,7 +79845,9 @@
               "name" : "Ada"
             },
             "version" : 1,
-            "accountId" : null
+            "accountId" : null,
+            "paidFromAccountId" : null,
+            "transactionId" : null
           }
         } ],
         "income" : null,
@@ -80163,6 +80425,32 @@
     "status" : 200,
     "body" : {
       "content" : [ {
+        "id" : "row-2026-08-21-chase-out-38",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-21",
+        "amount" : "-38.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-amc-theatres",
+        "payeeName" : "AMC Theatres",
+        "categoryId" : "cat-entertainment",
+        "categoryName" : "Entertainment",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
+      }, {
         "id" : "row-2026-08-21-chase-out-81.4",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -80189,17 +80477,43 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-21-chase-out-38",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
-        "date" : "2026-08-21",
-        "amount" : "-38.0000",
+        "date" : "2026-08-20",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-amc-theatres",
-        "payeeName" : "AMC Theatres",
-        "categoryId" : "cat-entertainment",
-        "categoryName" : "Entertainment",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "WHOLE FOODS",
+        "categoryId" : "cat-groceries",
+        "categoryName" : "Groceries",
         "categoryParentName" : null,
+        "note" : "weekly shop",
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 2,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
+      }, {
+        "id" : "row-2026-08-20-chase-out-56",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "-56.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-shell",
+        "payeeName" : "Shell",
+        "categoryId" : "cat-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -80237,58 +80551,6 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null
-      }, {
-        "id" : "row-2026-08-20-chase-out-56",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-56.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-shell",
-        "payeeName" : "Shell",
-        "categoryId" : "cat-fuel",
-        "categoryName" : "Fuel",
-        "categoryParentName" : "Transport",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null
-      }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-94.1000",
-        "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "WHOLE FOODS",
-        "categoryId" : "cat-groceries",
-        "categoryName" : "Groceries",
-        "categoryParentName" : null,
-        "note" : "weekly shop",
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 2,
         "goal" : null,
         "income" : null,
         "planLink" : null
@@ -83552,6 +83814,32 @@
     "status" : 200,
     "body" : {
       "content" : [ {
+        "id" : "row-2026-08-21-chase-out-38",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-21",
+        "amount" : "-38.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-amc-theatres",
+        "payeeName" : "AMC Theatres",
+        "categoryId" : "cat-entertainment",
+        "categoryName" : "Entertainment",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
+      }, {
         "id" : "row-2026-08-21-chase-out-81.4",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -83578,17 +83866,43 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-21-chase-out-38",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
-        "date" : "2026-08-21",
-        "amount" : "-38.0000",
+        "date" : "2026-08-20",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-amc-theatres",
-        "payeeName" : "AMC Theatres",
-        "categoryId" : "cat-entertainment",
-        "categoryName" : "Entertainment",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "WHOLE FOODS",
+        "categoryId" : "cat-groceries",
+        "categoryName" : "Groceries",
         "categoryParentName" : null,
+        "note" : "weekly shop",
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 2,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
+      }, {
+        "id" : "row-2026-08-20-chase-out-56",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "-56.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-shell",
+        "payeeName" : "Shell",
+        "categoryId" : "cat-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -83626,58 +83940,6 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null
-      }, {
-        "id" : "row-2026-08-20-chase-out-56",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-56.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-shell",
-        "payeeName" : "Shell",
-        "categoryId" : "cat-fuel",
-        "categoryName" : "Fuel",
-        "categoryParentName" : "Transport",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null
-      }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-94.1000",
-        "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "WHOLE FOODS",
-        "categoryId" : "cat-groceries",
-        "categoryName" : "Groceries",
-        "categoryParentName" : null,
-        "note" : "weekly shop",
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 2,
         "goal" : null,
         "income" : null,
         "planLink" : null

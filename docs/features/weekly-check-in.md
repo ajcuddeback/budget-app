@@ -169,6 +169,29 @@ and **Leave it**. When the bill is a debt's bill row, *Mark paid* carries the de
 one-time prompt (*"Also record this against Car loan?"*, `debt-plan.md` decision 3). The prompt
 is part of the answer and is never assumed.
 
+**How a bill was paid (#115).** *Mark paid* may also say how, so that it records or links like
+every other way of marking a bill paid (ADR-0045). The answer takes one of:
+
+- `paidFromAccountId`: Finish records the payment from that account, exactly as a bill's *Paid
+  from* does (a spending transaction in the account, the occurrence linked and flagged recorded).
+  The account must be the household's, open and in the household's currency (`404`, `409
+  account-archived`, `400` otherwise), checked at save and again at Finish.
+- `transactionId`: Finish links that existing charge to the occurrence through the hand attach
+  (`POST /api/transactions/{id}/plan-link`'s rules): the household's own, money out, not a transfer,
+  in the household's currency, and owned by nothing, else `404`, `409 transaction-already-planned`
+  or `422 plan-link-not-applicable` at save. Nothing is written but the link, so no balance moves.
+  The charge drops out of the week's unplanned spending as soon as it is named, as an attach does.
+- never both (`400`), and neither on any choice but *Mark paid*.
+- `requireTransaction: true` is a client's opt-in: a *Mark paid* with neither is `422
+  bill-paid-needs-transaction` at save. Without it the bare answer older clients send still marks the
+  bill paid with no transaction.
+
+Nothing is written before Finish. At Finish the charge is locked with the week's other rows, the
+account before any debt, and everything is judged again under those locks; a charge that something
+owns by then (linked to another bill, a goal, an envelope) is `409 check-in-stale` for that item
+with reason `transaction-attached-elsewhere`, and nothing at all is applied. The answer comes back
+with `paidFromAccountId` and `transactionId` (null when not said).
+
 **A charge twice its normal size.** An outflow in the window is unusual when:
 
 - its payee has a **charge rule** (step 3) and the amount is at least twice the bill's expected
@@ -685,7 +708,7 @@ outside the window or nonsense, so a key can never be used to ask about a row.
 | Key | Body |
 |---|---|
 | `odd.…` | `{"choice": "PREPAID" \| "LEAVE"}`. The bill and *k* are the server's, never sent |
-| `bill.…` | `{"choice": "MARK_PAID" \| "SKIP" \| "LEAVE", "recordDebtPayment"?: false}` |
+| `bill.…` | `{"choice": "MARK_PAID" \| "SKIP" \| "LEAVE", "recordDebtPayment"?: false, "paidFromAccountId"?: "…" \| "transactionId"?: "…", "requireTransaction"?: false}` |
 | `cat.…` | `{"choice": "CATEGORY", "categoryId": "…", "remember": false}` or `{"choice": "LEAVE"}` |
 | `chg.…` | `{"choice": "ATTACH", "billId": "…", "dueDate": "2026-08-24", "remember": true, "recordDebtPayment"?: false}`, or `{"choice": "NOT_A_BILL" \| "LEAVE"}` |
 | `alloc` | `{"choice": "DEBT", "debtId": "…", "amount": "63.00"}`, `{"choice": "GOAL", "goalId": "…", "amount": "63.00"}` or `{"choice": "ROLL_OVER", "amount": "63.00"}` |

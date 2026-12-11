@@ -556,12 +556,13 @@ half, all additive:
   every `PAID` / receipt and never a bare tick. *Deprecation:* the bare tick is deprecated now; a
   later release, once no supported client sends one, makes the refusal the default (the flag
   becomes unnecessary, and a client that truly wants a planning-only tick must say so).
-- **The weekly check-in's *Mark paid*** is unchanged and unaffected: it marks an overdue occurrence
-  `PAID` for its expected amount on the household's today, with no transaction and no account
-  movement (and a debt payment only when `recordDebtPayment`). It is a bare tick by design (the
-  check-in is a planning conversation, and writes only what its docs list), and is the main source of
-  "Paid, no transaction" rows going forward. Changing it would change check-in semantics, so it is
-  left for the owner to decide.
+- **The weekly check-in's *Mark paid*** follows the same rule (owner's decision, #115): the answer
+  may say how it was paid, `paidFromAccountId` (Finish records the payment, the bill's own "Paid
+  from") or `transactionId` (Finish links an existing charge through the hand attach), never both,
+  and `requireTransaction: true` refuses a bare one at save with `422 bill-paid-needs-transaction`.
+  An answer with neither, from a 0.6.3 client, is still the bare tick (no transaction, no account
+  movement; a debt payment only with `recordDebtPayment`) and is a source of "Paid, no transaction"
+  rows. See `weekly-check-in.md`.
 
 ### Income is a plan too
 

@@ -180,6 +180,8 @@ public class CheckInAnswer implements HouseholdOwned {
         this.debtId = shape.debtId();
         this.amount = shape.amount();
         this.accountId = shape.accountId();
+        this.paidFromAccountId = shape.paidFromAccountId();
+        this.linkedTransactionId = shape.linkedTransactionId();
         this.remember = shape.remember();
         this.recordDebtPayment = shape.recordDebtPayment();
         this.subjectVersion = newSubjectVersion;

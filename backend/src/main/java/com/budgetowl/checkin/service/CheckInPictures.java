@@ -991,6 +991,11 @@ public class CheckInPictures {
                     attachedAfter.add(item.row().id());
                 }
             }
+            // A charge an overdue bill's MARK_PAID will link is owned from Finish (#115), so it
+            // drops out like an attach does.
+            for (CheckInAnswer answer : answers.values()) {
+                answer.linkedTransactionId().ifPresent(attachedAfter::add);
+            }
             // Whether a row is in the total at all is the unplanned-spending query's own judgement,
             // not the narrower attach-offering predicate: receipts, asset sales and in-plan card
             // interest are out of the groups too, and adjusting for them would subtract nothing
@@ -1394,7 +1399,9 @@ public class CheckInPictures {
                     answer.isByRule(),
                     person(answer.answeredBy().orElse(null), names),
                     answer.version(),
-                    answer.accountId().orElse(null));
+                    answer.accountId().orElse(null),
+                    answer.paidFromAccountId().orElse(null),
+                    answer.linkedTransactionId().orElse(null));
         }
 
         // ------------------------------------------------------------------------- helpers
