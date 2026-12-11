@@ -244,8 +244,8 @@ void main() {
     Future<void> correct(WidgetTester tester, String anchor) =>
         tapVisible(tester, below(tester, find.text(l.bills_moreActions), anchor));
 
-    testWidgets('the payment sheet records it in the account, and one-tap Mark paid then does '
-        'too', (tester) async {
+    testWidgets('the payment sheet records it in the account, and the next Mark paid opens on it '
+        'to confirm', (tester) async {
       final (server, phone, _) = await open(tester, 'bills', 'paycheck-undone');
       await billsTab(tester);
       await openPaid(tester);
@@ -268,7 +268,13 @@ void main() {
         ownerId('bills', 'paid-from'): {'bill-payment': 'acc-0001'},
       });
 
+      final before = writes(server).length;
       await tapVisible(tester, below(tester, find.text(l.bills_markPaid), 'Streaming'));
+      // Not recorded silently: the sheet opens on the account last used, and one more tap confirms.
+      expect(writes(server).length, before);
+      expect(find.text(l.bills_phone_markPaidTitle('Streaming')), findsOneWidget);
+      expect(find.textContaining('Everyday Checking'), findsWidgets);
+      await tap(tester, l.bills_recordIt);
 
       expect(writes(server).last, 'PUT /api/bills/bil-0009/occurrences/2026-08-09');
       expect(server.state, 'marked-from');

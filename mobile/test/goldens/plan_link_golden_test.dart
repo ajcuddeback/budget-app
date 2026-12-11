@@ -278,6 +278,13 @@ final List<Scenario> scenarios = [
   // The entry form's "Pays a bill": collapsed, with the server's one suggestion and its Link button.
   Scenario('pays-a-bill-suggestion', everyWay, (tester, v) => _form(tester, v, _formShape())),
 
+  // Nothing due near the date: the field stays, off, and says so.
+  Scenario(
+    'pays-a-bill-none',
+    bothThemes,
+    (tester, v) => _form(tester, v, PlanLinkShape(answerSaves: true)..form = formQuestion()),
+  ),
+
   // Opened and linked: every candidate with its tags, "remember this payee" and the debt option.
   Scenario('pays-a-bill-open', [
     light,
@@ -355,6 +362,22 @@ final List<Scenario> scenarios = [
       tester,
       below(tester, find.widgetWithText(FilledButton, 'Received'), 'Freelance'),
     );
+    return phone;
+  }),
+
+  // No account and no deposit to use either: Received is off, and it says to record one first.
+  Scenario('receive-paycheck-no-deposit', bothThemes, (tester, v) async {
+    final phone = await _bills(
+      tester,
+      v,
+      state: 'unmapped',
+      shape: PlanLinkShape(answerPuts: true)..deposits = <Map<String, Object?>>[],
+    );
+    await tapVisible(
+      tester,
+      below(tester, find.widgetWithText(FilledButton, 'Received'), 'Freelance'),
+    );
+    await tapVisible(tester, find.widgetWithText(OutlinedButton, 'Use a deposit already recorded'));
     return phone;
   }),
 

@@ -21,8 +21,8 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// Marking a bill paid means money moved, so it either **records the payment** from an account
 /// ("Paid from") or **uses a transaction already recorded**; there is no bare tick. This opens when
-/// the bill has no remembered account to record from, when that account was archived, or when the
-/// person asks to pay from another one.
+/// the bill names no account of its own to record from (the account last used is pre-selected, never
+/// recorded into silently), when its own was archived, or when the person asks to pay from another.
 ///
 /// With no spending account at all (cash only) it says so and links to adding one; linking a
 /// transaction already recorded still works without one. Pops with the notice to show.

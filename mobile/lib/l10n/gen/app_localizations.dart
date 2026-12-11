@@ -3128,6 +3128,12 @@ abstract class AppLocalizations {
   /// **'One-time income is a fixed amount. Hourly pay is not offered.'**
   String get bills_income_oneTimeFixed;
 
+  /// Web en.json "bills.income.openTransactions".
+  ///
+  /// In en, this message translates to:
+  /// **'Open Transactions'**
+  String get bills_income_openTransactions;
+
   /// Web en.json "bills.income.payKind".
   ///
   /// In en, this message translates to:
@@ -3211,6 +3217,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Received'**
   String get bills_income_receivedTag;
+
+  /// Web en.json "bills.income.recordDepositFirst".
+  ///
+  /// In en, this message translates to:
+  /// **'Record the deposit in Transactions first, then come back and link it.'**
+  String get bills_income_recordDepositFirst;
 
   /// Web en.json "bills.income.restored".
   ///
@@ -16837,6 +16849,12 @@ abstract class AppLocalizations {
   /// **'{name}, {date}, {amount}'**
   String transactions_planIncomeOption(String name, String date, String amount);
 
+  /// Web en.json "transactions.planLater".
+  ///
+  /// In en, this message translates to:
+  /// **'You can also link it later from the transaction.'**
+  String get transactions_planLater;
+
   /// Web en.json "transactions.planLinkIt".
   ///
   /// In en, this message translates to:
@@ -16848,6 +16866,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not linked'**
   String get transactions_planNone;
+
+  /// Web en.json "transactions.planNoneNear".
+  ///
+  /// In en, this message translates to:
+  /// **'No bills due within a week of this date'**
+  String get transactions_planNoneNear;
+
+  /// Web en.json "transactions.planNoneNearIncome".
+  ///
+  /// In en, this message translates to:
+  /// **'No paychecks expected within a week of this date'**
+  String get transactions_planNoneNearIncome;
 
   /// Web en.json "transactions.planSuggestion".
   ///

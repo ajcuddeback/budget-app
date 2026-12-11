@@ -78,9 +78,7 @@ void main() {
       expect(find.text(l.bills_markedPaid), findsOneWidget);
     });
 
-    testWidgets('the account is remembered: the next Mark paid is one tap and records there', (
-      tester,
-    ) async {
+    testWidgets('the last account is pre-selected, never recorded into silently', (tester) async {
       final s = shape();
       await bills(tester, s);
 
@@ -90,14 +88,43 @@ void main() {
       s.puts.clear();
 
       await markPaid(tester, 'Internet');
-      // No sheet this time: it recorded from the account last used.
-      expect(find.text(l.bills_phone_markPaidTitle('Internet')), findsNothing);
+      // The sheet opens, on the account last used; nothing is sent until it is confirmed.
+      expect(find.text(l.bills_phone_markPaidTitle('Internet')), findsOneWidget);
+      expect(find.textContaining('Everyday Checking'), findsWidgets);
+      expect(s.puts, isEmpty);
+      await tapVisible(tester, find.widgetWithText(FilledButton, l.bills_recordIt));
       expect(s.puts.single, {
         'status': 'PAID',
         'today': '2026-08-20',
         'paidFromAccountId': 'acc-0001',
         'requireTransaction': true,
       });
+    });
+
+    testWidgets('a bill that names its own account is one tap, recorded there', (tester) async {
+      final s = shape();
+      await bills(
+        tester,
+        s,
+        prepare: (server) => server.transform = (path, body) {
+          if (path.startsWith('/api/bills') && body is Map<String, Object?>) {
+            final bills = body['content'];
+            if (bills is List<Object?>) {
+              for (final bill in bills.cast<Map<String, Object?>>()) {
+                if (bill['id'] == 'bil-0003') {
+                  bill['paidFromAccountId'] = 'acc-0002';
+                  bill['paidFromAccountName'] = 'Emergency Fund';
+                }
+              }
+            }
+          }
+          return body;
+        },
+      );
+
+      await markPaid(tester, 'Electricity');
+      expect(find.text(l.bills_phone_markPaidTitle('Electricity')), findsNothing);
+      expect(s.puts.single['paidFromAccountId'], 'acc-0002');
     });
 
     testWidgets('the account can be changed before it is recorded', (tester) async {
@@ -363,9 +390,19 @@ void main() {
 
       await receive(tester, 'Freelance');
       expect(find.text(l.bills_phone_noDepositAccount), findsOneWidget);
-      expect(find.widgetWithText(FilledButton, 'Received').hitTestable(), findsNothing);
+      // The Received button stays, off.
+      final received = tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Received'));
+      expect(received.onPressed, isNull);
       await tapVisible(tester, find.widgetWithText(OutlinedButton, l.bills_income_useDeposit));
       expect(find.text(l.bills_phone_useDepositNone), findsOneWidget);
+      // With no deposit either, it says what to do next.
+      expect(find.text(l.bills_income_recordDepositFirst), findsOneWidget);
+      await tapVisible(
+        tester,
+        find.widgetWithText(OutlinedButton, l.bills_income_openTransactions),
+      );
+      expect(find.text(l.bills_income_recordDepositFirst), findsNothing);
+      expect(find.text('Record a transaction'), findsWidgets);
       expect(s.puts, isEmpty);
     });
 

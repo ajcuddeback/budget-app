@@ -2719,6 +2719,8 @@
   "bills.linkATransactionFor": "Link a transaction to {name}, due {date}",
   "bills.income.howArrived": "How did it arrive?",
   "bills.income.useDeposit": "Use a deposit already recorded",
+  "bills.income.recordDepositFirst": "Record the deposit in Transactions first, then come back and link it.",
+  "bills.income.openTransactions": "Open Transactions",
   "bills.income.receiveNoAccount": "This income has no account. Use a deposit already recorded.",
   "bills.income.deposit": "Deposit",
   "bills.income.chooseDeposit": "Choose a deposit",

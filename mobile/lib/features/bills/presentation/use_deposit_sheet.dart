@@ -12,6 +12,7 @@ import 'package:budget_owl/features/transactions/domain/transaction.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// "Use a deposit already recorded" (#115): receive a paycheck from money in that is already in
@@ -82,6 +83,15 @@ class _UseDepositSheetState extends ConsumerState<UseDepositSheet> {
     }
   }
 
+  /// Closes this sheet and the paycheck's under it, then opens Transactions to record the deposit.
+  void _openTransactions() {
+    final router = GoRouter.of(context);
+    // Opened from the paycheck's sheet, which is pushed on the same navigator beneath this one.
+    final navigator = Navigator.of(context, rootNavigator: true)..pop();
+    if (navigator.canPop()) navigator.pop();
+    router.go('/transactions');
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -98,9 +108,17 @@ class _UseDepositSheetState extends ConsumerState<UseDepositSheet> {
         fieldGap,
         if (_loading)
           Semantics(liveRegion: true, child: Text(l.common_loading))
-        else if (found != null && found.isEmpty)
-          Text(l.bills_phone_useDepositNone, style: text.bodyMedium?.copyWith(color: c.muted))
-        else if (found != null)
+        else if (found != null && found.isEmpty) ...[
+          Text(l.bills_phone_useDepositNone, style: text.bodyMedium?.copyWith(color: c.muted)),
+          fieldGap,
+          Sentence(l.bills_income_recordDepositFirst),
+          fieldGap,
+          OutlinedButton(
+            style: ButtonStyle(minimumSize: WidgetStateProperty.all(const Size(48, 48))),
+            onPressed: _busy ? null : _openTransactions,
+            child: Text(l.bills_income_openTransactions),
+          ),
+        ] else if (found != null)
           for (final pick in found) ...[
             _DepositRow(
               pick: pick,
