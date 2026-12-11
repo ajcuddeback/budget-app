@@ -375,6 +375,26 @@ public class IncomeService {
             String receivedAmount,
             UUID transactionId,
             Boolean recordDeposit) {
+        return receive(
+                actorId, sourceId, payDate, receivedAmount, transactionId, recordDeposit, false);
+    }
+
+    /**
+     * {@link #receive(UUID, UUID, LocalDate, String, UUID, Boolean)}, for a client that opted in to
+     * "receiving a paycheck always records or links" (#115).
+     *
+     * @param requireDeposit a receipt that would end with no deposit behind it is refused: {@code
+     *     422 paycheck-needs-deposit}, and nothing is written
+     */
+    @Transactional
+    public PaycheckView receive(
+            UUID actorId,
+            UUID sourceId,
+            LocalDate payDate,
+            String receivedAmount,
+            UUID transactionId,
+            Boolean recordDeposit,
+            boolean requireDeposit) {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
         CalendarRange.within(payDate, "payDate");
         Household household = membership.household();
@@ -432,6 +452,13 @@ public class IncomeService {
         Deposit deposit =
                 settleDeposit(
                         household, source, receipt, payDate, amount, transactionId, recordDeposit);
+        if (requireDeposit && deposit.transactionId() == null) {
+            // Rolls back whatever settleDeposit did: nothing is written for a refused receipt.
+            throw new InvalidRequestException(
+                    ErrorCode.PAYCHECK_NEEDS_DEPOSIT,
+                    "record the deposit, or link a transaction",
+                    Map.of("field", "recordDeposit"));
+        }
         receipt.receive(amount, deposit.transactionId(), deposit.recorded(), currency);
 
         IncomeReceipt saved = saveReceiptDistinctly(receipt);

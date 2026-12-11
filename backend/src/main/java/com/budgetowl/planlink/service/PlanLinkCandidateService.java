@@ -49,18 +49,20 @@ import org.springframework.transaction.annotation.Transactional;
  * is due on the 1st, and a bill paid early is due next month. Only unpaid ones are offered, nearest
  * due date first; the list is capped at {@link #MAXIMUM} and says when it was cut.
  *
- * <p><b>The suggestion</b> is at most one candidate, and the person always decides:
+ * <p><b>The suggestion</b> is at most one candidate, and the person always decides. Never on the
+ * amount alone (#115):
  *
  * <ol>
  *   <li>a charge rule for this payee and account maps to a bill, and the charge is that bill's
  *       nearest unpaid occurrence's expected amount (exact, or within the tolerance of a bill that
  *       varies) — {@code RULE_MATCH};
- *   <li>else exactly one bill's nearest unpaid occurrence matches the amount on its own — {@code
- *       AMOUNT_MATCH}. A monthly bill counts once, not once per month in the window.
+ *   <li>else exactly one bill's name is the payee's ({@link NameMatch}) — {@code NAME_MATCH}. A
+ *       monthly bill counts once, not once per month in the window.
  * </ol>
  *
- * <p>For money in, the paycheck equivalent of the second rule: exactly one source's nearest
- * unreceived paycheck whose planned amount fits the deposit.
+ * <p>For money in, only the second: exactly one source whose name is the payee's. An occurrence
+ * that is paid with no transaction is a candidate too (#115). The same code serves the entry form
+ * before the transaction exists ({@link PlanLinkFormService}), which narrows the window to a week.
  *
  * <p>Any member may read, a {@code VIEWER} included; another household's transaction is a 404.
  */
@@ -212,21 +214,72 @@ public class PlanLinkCandidateService {
                     List.of(),
                     false);
         }
+        String payeeName =
+                transaction.payeeId().isEmpty()
+                        ? null
+                        : payees.findByIdAndHouseholdId(transaction.payeeId().get(), household.id())
+                                .map(payee -> payee.name())
+                                .orElse(null);
         return transaction.amount().signum() < 0
-                ? forBills(actorId, household, transaction, currency)
-                : forIncome(actorId, transaction, currency);
+                ? billCandidates(
+                        actorId,
+                        household,
+                        transaction.id(),
+                        transaction.date(),
+                        transaction.amount().negate(),
+                        transaction.payeeId().orElse(null),
+                        payeeName,
+                        transaction.accountId(),
+                        MONTHS_EACH_SIDE,
+                        null)
+                : incomeCandidates(
+                        actorId,
+                        household,
+                        transaction.id(),
+                        transaction.date(),
+                        transaction.amount(),
+                        payeeName,
+                        MONTHS_EACH_SIDE,
+                        null);
     }
 
-    private Candidates forBills(
-            UUID actorId, Household household, Transaction transaction, String currency) {
-        BigDecimal charge = transaction.amount().negate();
+    /**
+     * The unpaid (or paid-without-transaction) occurrences a charge could settle, with at most one
+     * suggested, and never on the amount alone (#115): a charge rule for this payee and account
+     * whose bill's amount fits ({@code RULE_MATCH}), else the one bill whose name is the payee's
+     * ({@code NAME_MATCH}).
+     *
+     * @param charge the positive amount, or null when it is not known yet (the form before an
+     *     amount is typed); only feeds the informational {@code amountMatches}
+     * @param payeeId the payee, or null; with {@code accountId} it finds the charge rule
+     * @param payeeName the payee's name as stored or typed, or null
+     * @param monthsEachSide how many months either side of the date's own are read
+     * @param withinDays only occurrences due this many days either side of the date, or null for
+     *     everything read
+     */
+    Candidates billCandidates(
+            UUID actorId,
+            Household household,
+            UUID transactionId,
+            LocalDate date,
+            BigDecimal charge,
+            UUID payeeId,
+            String payeeName,
+            UUID accountId,
+            int monthsEachSide,
+            Integer withinDays) {
+        String currency = household.baseCurrency().getCurrencyCode();
         List<Open> open =
-                openBills.around(actorId, household.id(), transaction.date(), MONTHS_EACH_SIDE);
+                openBills.around(actorId, household.id(), date, monthsEachSide).stream()
+                        .filter(each -> withinDays == null || each.gapDays() <= withinDays)
+                        .toList();
 
         // The debts a payment can be recorded on, each looked up once.
         Map<UUID, String> debtNames = new HashMap<>();
         for (Open each : open) {
-            if (each.debtId() != null && !debtNames.containsKey(each.debtId())) {
+            if (each.debtId() != null
+                    && !each.paidWithoutTransaction()
+                    && !debtNames.containsKey(each.debtId())) {
                 debtNames.put(
                         each.debtId(),
                         debts.inPlan(household.id(), each.debtId(), household.baseCurrency())
@@ -238,8 +291,12 @@ public class PlanLinkCandidateService {
         Map<UUID, BillCandidate> nearestOfBill = new LinkedHashMap<>();
         for (Open each : open) {
             boolean matches =
-                    ChargeDetection.withinTolerance(
-                            charge, each.expected().amount(), each.tolerance());
+                    charge != null
+                            && ChargeDetection.withinTolerance(
+                                    charge, each.expected().amount(), each.tolerance());
+            // A paid occurrence's debt payment, if any, was recorded when it was marked paid.
+            boolean asksDebt =
+                    !each.paidWithoutTransaction() && debtNames.get(each.debtId()) != null;
             BillCandidate candidate =
                     new BillCandidate(
                             each.billId(),
@@ -252,8 +309,9 @@ public class PlanLinkCandidateService {
                             each.overdue(),
                             matches,
                             null,
-                            debtNames.get(each.debtId()) == null ? null : each.debtId(),
-                            debtNames.get(each.debtId()));
+                            asksDebt ? each.debtId() : null,
+                            asksDebt ? debtNames.get(each.debtId()) : null,
+                            each.paidWithoutTransaction());
             all.add(candidate);
             nearestOfBill.putIfAbsent(each.billId(), candidate);
         }
@@ -261,67 +319,84 @@ public class PlanLinkCandidateService {
         BillCandidate suggested = null;
         SuggestedBy by = null;
         UUID ruleBill =
-                transaction.payeeId().isEmpty()
+                payeeId == null || accountId == null
                         ? null
                         : chargeRules
-                                .findForPair(
-                                        household.id(),
-                                        transaction.payeeId().get(),
-                                        transaction.accountId())
+                                .findForPair(household.id(), payeeId, accountId)
                                 .map(rule -> rule.billId())
                                 .orElse(null);
         BillCandidate ruled = ruleBill == null ? null : nearestOfBill.get(ruleBill);
         if (ruled != null && ruled.amountMatches()) {
             suggested = ruled;
             by = SuggestedBy.RULE_MATCH;
-        } else {
-            List<BillCandidate> matching =
-                    nearestOfBill.values().stream().filter(BillCandidate::amountMatches).toList();
-            if (matching.size() == 1) {
-                suggested = matching.getFirst();
-                by = SuggestedBy.AMOUNT_MATCH;
+        } else if (payeeName != null) {
+            List<BillCandidate> named =
+                    nearestOfBill.values().stream()
+                            .filter(each -> NameMatch.matches(payeeName, each.billName()))
+                            .toList();
+            if (named.size() == 1) {
+                suggested = named.getFirst();
+                by = SuggestedBy.NAME_MATCH;
             }
         }
-
-        List<BillCandidate> listed = new ArrayList<>(all.size());
-        for (BillCandidate each : all) {
-            if (suggested != null && each == suggested) {
-                // First, so the cap below can never cut the suggestion.
-                listed.addFirst(each.suggestedBecause(by));
-            } else {
-                listed.add(each);
-            }
-        }
-        boolean truncated = listed.size() > MAXIMUM;
+        List<BillCandidate> listed =
+                ordered(
+                        all,
+                        suggested,
+                        by,
+                        suggestedFirst(transactionId),
+                        BillCandidate::suggestedBecause);
+        boolean truncated = all.size() > MAXIMUM;
         return new Candidates(
-                transaction.id(),
+                transactionId,
                 Kind.BILL,
                 null,
                 currency,
-                List.copyOf(truncated ? listed.subList(0, MAXIMUM) : listed),
+                List.copyOf(listed),
                 List.of(),
                 truncated);
     }
 
-    private Candidates forIncome(UUID actorId, Transaction transaction, String currency) {
-        BigDecimal deposit = transaction.amount();
-        YearMonth month = YearMonth.from(transaction.date());
+    /**
+     * The unreceived paychecks a deposit could be, suggested only when the payee's name and the
+     * source's are the same words and only one source is (#115). Money in has no charge rules.
+     *
+     * @param deposit the positive amount, or null when not known yet
+     */
+    Candidates incomeCandidates(
+            UUID actorId,
+            Household household,
+            UUID transactionId,
+            LocalDate date,
+            BigDecimal deposit,
+            String payeeName,
+            int monthsEachSide,
+            Integer withinDays) {
+        String currency = household.baseCurrency().getCurrencyCode();
+        YearMonth month = YearMonth.from(date);
         List<IncomeCandidate> all = new ArrayList<>();
         Set<String> seen = new HashSet<>();
-        for (int offset = -MONTHS_EACH_SIDE; offset <= MONTHS_EACH_SIDE; offset++) {
+        for (int offset = -monthsEachSide; offset <= monthsEachSide; offset++) {
             for (IncomeView source :
                     income.list(actorId, month.plusMonths(offset), false).sources()) {
                 if (!source.active()) {
                     continue;
                 }
                 for (PaycheckView paycheck : source.paychecks()) {
-                    if (paycheck.received() || !seen.add(source.id() + "@" + paycheck.payDate())) {
+                    if (paycheck.received()
+                            || (withinDays != null
+                                    && Math.abs(ChronoUnit.DAYS.between(paycheck.payDate(), date))
+                                            > withinDays)
+                            || !seen.add(source.id() + "@" + paycheck.payDate())) {
                         continue;
                     }
                     BigDecimal low = paycheck.plannedAmount().amount();
                     BigDecimal high =
                             source.maxAmount() == null ? low : source.maxAmount().amount();
-                    boolean matches = deposit.compareTo(low) >= 0 && deposit.compareTo(high) <= 0;
+                    boolean matches =
+                            deposit != null
+                                    && deposit.compareTo(low) >= 0
+                                    && deposit.compareTo(high) <= 0;
                     all.add(
                             new IncomeCandidate(
                                     source.id(),
@@ -336,37 +411,84 @@ public class PlanLinkCandidateService {
         all.sort(
                 Comparator.comparingLong(
                                 (IncomeCandidate each) ->
-                                        Math.abs(
-                                                ChronoUnit.DAYS.between(
-                                                        each.payDate(), transaction.date())))
+                                        Math.abs(ChronoUnit.DAYS.between(each.payDate(), date)))
                         .thenComparing(IncomeCandidate::payDate)
                         .thenComparing(each -> each.incomeSourceName().toLowerCase())
                         .thenComparing(IncomeCandidate::incomeSourceId));
 
-        Map<UUID, IncomeCandidate> nearestOfSource = new LinkedHashMap<>();
-        for (IncomeCandidate each : all) {
-            nearestOfSource.putIfAbsent(each.incomeSourceId(), each);
-        }
-        List<IncomeCandidate> matching =
-                nearestOfSource.values().stream().filter(IncomeCandidate::amountMatches).toList();
-        IncomeCandidate suggested = matching.size() == 1 ? matching.getFirst() : null;
-
-        List<IncomeCandidate> listed = new ArrayList<>(all.size());
-        for (IncomeCandidate each : all) {
-            if (each == suggested) {
-                listed.addFirst(each.suggestedBecause(SuggestedBy.AMOUNT_MATCH));
-            } else {
-                listed.add(each);
+        IncomeCandidate suggested = null;
+        if (payeeName != null) {
+            Map<UUID, IncomeCandidate> nearestOfSource = new LinkedHashMap<>();
+            for (IncomeCandidate each : all) {
+                nearestOfSource.putIfAbsent(each.incomeSourceId(), each);
             }
+            List<IncomeCandidate> named =
+                    nearestOfSource.values().stream()
+                            .filter(each -> NameMatch.matches(payeeName, each.incomeSourceName()))
+                            .toList();
+            suggested = named.size() == 1 ? named.getFirst() : null;
         }
-        boolean truncated = listed.size() > MAXIMUM;
+        List<IncomeCandidate> listed =
+                ordered(
+                        all,
+                        suggested,
+                        SuggestedBy.NAME_MATCH,
+                        suggestedFirst(transactionId),
+                        IncomeCandidate::suggestedBecause);
+        boolean truncated = all.size() > MAXIMUM;
         return new Candidates(
-                transaction.id(),
+                transactionId,
                 Kind.INCOME,
                 null,
                 currency,
                 List.of(),
-                List.copyOf(truncated ? listed.subList(0, MAXIMUM) : listed),
+                List.copyOf(listed),
                 truncated);
+    }
+
+    /**
+     * An existing transaction's candidates list the suggestion first (as they always have); the
+     * form's, which has no transaction yet, is strictly nearest first and only flags it (#115).
+     */
+    private static boolean suggestedFirst(UUID transactionId) {
+        return transactionId != null;
+    }
+
+    /**
+     * The list in its final order, capped at {@link #MAXIMUM}, with the suggestion marked and never
+     * cut by the cap (a client that pre-fills it must find it in the list it was given).
+     */
+    private static <T> List<T> ordered(
+            List<T> nearestFirst,
+            T suggested,
+            SuggestedBy by,
+            boolean suggestionFirst,
+            java.util.function.BiFunction<T, SuggestedBy, T> mark) {
+        List<T> listed = new ArrayList<>(nearestFirst.size());
+        T marked = null;
+        for (T each : nearestFirst) {
+            if (suggested != null && each == suggested) {
+                marked = mark.apply(each, by);
+                if (suggestionFirst) {
+                    listed.addFirst(marked);
+                } else {
+                    listed.add(marked);
+                }
+            } else {
+                listed.add(each);
+            }
+        }
+        if (listed.size() <= MAXIMUM) {
+            return listed;
+        }
+        List<T> capped = new ArrayList<>(listed.subList(0, MAXIMUM));
+        boolean kept = false;
+        for (T each : capped) {
+            kept |= each == marked;
+        }
+        if (marked != null && !kept) {
+            capped.set(MAXIMUM - 1, marked);
+        }
+        return capped;
     }
 }

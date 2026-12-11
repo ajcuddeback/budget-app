@@ -21,6 +21,40 @@ public final class PlanLinkViews {
         NONE
     }
 
+    /** Which way the money of a transaction not yet saved moves. */
+    public enum Direction {
+        /** Money leaving: a bill. */
+        OUT,
+        /** Money arriving: a paycheck. */
+        IN
+    }
+
+    /**
+     * A transaction that does not exist yet, as the entry form describes it.
+     *
+     * @param amount the size, as text (ADR-0006); the sign is ignored, {@code direction} says which
+     *     way. Null until typed
+     * @param payeeId an existing payee of the household, or null; wins over {@code payeeName}
+     * @param payeeName what was typed, for a payee that may not exist yet
+     * @param currency the account's, when the client knows it; another than the household's is
+     *     offered nothing
+     */
+    public record FormQuery(
+            LocalDate date,
+            Direction direction,
+            String amount,
+            UUID accountId,
+            UUID payeeId,
+            String payeeName,
+            String currency) {
+
+        /** Redacted: an amount and a payee are somebody's money. */
+        @Override
+        public String toString() {
+            return "FormQuery[date=" + date + ", direction=" + direction + "]";
+        }
+    }
+
     /** Why a transaction is offered nothing. */
     public enum Reason {
         TRANSFER,
@@ -28,12 +62,20 @@ public final class PlanLinkViews {
         ALREADY_PLANNED
     }
 
-    /** What put a candidate forward as the likely one. */
+    /**
+     * What put a candidate forward as the likely one. Never the amount alone (#115): two bills of
+     * one size, or a charge that happens to equal another bill, is a coincidence and not a reason.
+     * {@code AMOUNT_MATCH}, emitted before 0.6.4, is gone; {@code amountMatches} stays as an
+     * informational flag.
+     */
     public enum SuggestedBy {
         /** A charge rule for this payee and account maps to the bill, and the amount fits. */
         RULE_MATCH,
-        /** The only unpaid bill (or paycheck) whose expected amount fits. */
-        AMOUNT_MATCH
+        /**
+         * The payee's name and the bill's (or the paycheck's source's) name are the same words, and
+         * only one bill (or source) is named like that.
+         */
+        NAME_MATCH
     }
 
     /**
@@ -64,6 +106,9 @@ public final class PlanLinkViews {
      * @param debtId the debt this bill pays off, when attaching can also record a payment on it
      *     (the debt is in the plan: not archived, not paid off, in the household's currency); else
      *     null, with {@code debtName}
+     * @param paidWithoutTransaction the occurrence is already {@code PAID} but nothing records it
+     *     (#115): linking a transaction fills that in and keeps it paid, and {@code expectedAmount}
+     *     is what it was paid at
      */
     public record BillCandidate(
             UUID billId,
@@ -75,7 +120,8 @@ public final class PlanLinkViews {
             boolean amountMatches,
             SuggestedBy suggestedBy,
             UUID debtId,
-            String debtName) {
+            String debtName,
+            boolean paidWithoutTransaction) {
 
         public boolean suggested() {
             return suggestedBy != null;
@@ -92,7 +138,8 @@ public final class PlanLinkViews {
                     amountMatches,
                     by,
                     debtId,
-                    debtName);
+                    debtName,
+                    paidWithoutTransaction);
         }
 
         @Override
@@ -156,6 +203,21 @@ public final class PlanLinkViews {
         @Override
         public String toString() {
             return "TransactionPick[id=" + id + "]";
+        }
+    }
+
+    /**
+     * A transaction recorded together with the plan item it settles (#115).
+     *
+     * @param transaction the saved row, as the ledger shows it, chips included
+     * @param link what it was attached to
+     */
+    public record Created(
+            com.budgetowl.transaction.service.TransactionView transaction, Attached link) {
+
+        @Override
+        public String toString() {
+            return "Created[transactionId=" + transaction.id() + "]";
         }
     }
 

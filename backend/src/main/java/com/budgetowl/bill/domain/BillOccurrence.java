@@ -246,6 +246,40 @@ public class BillOccurrence implements HouseholdOwned {
     }
 
     /**
+     * Whether it is {@code PAID} with nothing behind it: no transaction, and not because a card
+     * payment settled it (that payment is a transfer and is its record). Rows like this exist from
+     * before "Mark paid" recorded or linked (#115); a transaction may be linked to one.
+     */
+    public boolean isPaidWithoutTransaction() {
+        return status == OccurrenceStatus.PAID
+                && transactionId == null
+                && cardPaymentTransferGroupId == null;
+    }
+
+    /**
+     * Links a transaction to an occurrence that was already {@code PAID} with none (#115). It stays
+     * paid, by whoever said so and when: the status, source and paid date are the person's
+     * assertion and are kept; only the amount (now the transaction's own) and the link are filled
+     * in. The occurrence does not own the transaction, so un-paying never deletes it.
+     */
+    public void fillTransaction(Money actual, UUID transactionId, Currency baseCurrency) {
+        if (!isPaidWithoutTransaction()) {
+            throw new IllegalStateException("only a paid occurrence with no transaction is filled");
+        }
+        Objects.requireNonNull(actual, "actualAmount");
+        if (!actual.currency().equals(baseCurrency)) {
+            throw new IllegalArgumentException(
+                    "a bill is denominated in the household's base currency");
+        }
+        if (actual.isNegative()) {
+            throw new IllegalArgumentException("a paid amount cannot be negative");
+        }
+        this.actualAmount = actual.amount();
+        this.transactionId = Objects.requireNonNull(transactionId, "transactionId");
+        this.recordedTransaction = false;
+    }
+
+    /**
      * A card payment paid this bill's debt: marked paid automatically, and remembered, so undoing
      * the card payment can return it to unpaid (and only while it is still this).
      */

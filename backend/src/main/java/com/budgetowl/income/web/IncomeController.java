@@ -128,7 +128,8 @@ public class IncomeController {
                         payDate,
                         body.receivedAmount(),
                         body.transactionId(),
-                        body.recordDeposit()));
+                        body.recordDeposit(),
+                        Boolean.TRUE.equals(body.requireDeposit())));
     }
 
     /** Undoes a receipt: the paycheck counts its plan figure again. */

@@ -1,5 +1,6 @@
 package com.budgetowl.transaction.web;
 
+import com.budgetowl.planlink.web.PlanLinkResponses.PlanLinkResponse;
 import com.budgetowl.transaction.domain.CardCharge;
 import com.budgetowl.transaction.domain.TransactionStatus;
 import com.budgetowl.transaction.service.TransactionView;
@@ -37,6 +38,9 @@ public final class TransactionResponses {
      * @param bill the bill occurrence this transaction pays, or null — the row's chip
      * @param goal the goal contribution this transaction is linked to, or null — the row's chip
      * @param income the paycheck this deposit was received as, or null — the row's chip
+     * @param planLink set only on the answer to a create or edit that carried {@code planLink}
+     *     (#115): what the transaction was attached to in that same save. A later read says the
+     *     same through {@code bill} or {@code income}
      */
     public record TransactionResponse(
             UUID id,
@@ -62,7 +66,8 @@ public final class TransactionResponses {
             Instant updatedAt,
             long version,
             GoalChip goal,
-            IncomeChip income) {
+            IncomeChip income,
+            PlanLinkResponse planLink) {
 
         /**
          * Redacted. A generated {@code toString} would put the household's amounts, payees and
@@ -102,7 +107,99 @@ public final class TransactionResponses {
                     transaction.updatedAt(),
                     transaction.version(),
                     GoalChip.of(transaction.goal()),
-                    IncomeChip.of(transaction.income()));
+                    IncomeChip.of(transaction.income()),
+                    null);
+        }
+
+        /** This answer, saying what the same save attached it to. */
+        public TransactionResponse withPlanLink(PlanLinkResponse attached) {
+            return new TransactionResponse(
+                    id,
+                    accountId,
+                    accountName,
+                    date,
+                    amount,
+                    currency,
+                    payeeId,
+                    payeeName,
+                    categoryId,
+                    categoryName,
+                    categoryParentName,
+                    note,
+                    status,
+                    transferGroupId,
+                    transfer,
+                    envelope,
+                    bill,
+                    cardItem,
+                    cardCharge,
+                    createdAt,
+                    updatedAt,
+                    version,
+                    goal,
+                    income,
+                    attached);
+        }
+    }
+
+    /**
+     * Rows already recorded that look like the one about to be saved.
+     *
+     * @param windowDays the days either side of the date that were looked at
+     * @param truncated more matched than the {@code 10} returned; the nearest dates come first
+     */
+    public record DuplicateCheckResponse(
+            int windowDays, java.util.List<LikelyDuplicate> duplicates, boolean truncated) {
+
+        static DuplicateCheckResponse of(com.budgetowl.transaction.service.DuplicateCheck view) {
+            return new DuplicateCheckResponse(
+                    view.windowDays(),
+                    view.duplicates().stream().map(LikelyDuplicate::of).toList(),
+                    view.truncated());
+        }
+
+        @Override
+        public String toString() {
+            return "DuplicateCheckResponse[count=" + duplicates.size() + "]";
+        }
+    }
+
+    /**
+     * One recorded row.
+     *
+     * @param amount signed, as in the ledger
+     * @param daysApart signed: negative when the recorded row is before the date asked about
+     */
+    public record LikelyDuplicate(
+            UUID id,
+            UUID accountId,
+            String accountName,
+            LocalDate date,
+            BigDecimal amount,
+            String currency,
+            String payeeName,
+            TransactionStatus status,
+            boolean transfer,
+            int daysApart) {
+
+        static LikelyDuplicate of(com.budgetowl.transaction.service.DuplicateCheck.Likely view) {
+            return new LikelyDuplicate(
+                    view.id(),
+                    view.accountId(),
+                    view.accountName(),
+                    view.date(),
+                    view.amount().amount(),
+                    view.amount().currency().getCurrencyCode(),
+                    view.payeeName(),
+                    TransactionStatus.valueOf(view.status()),
+                    view.transfer(),
+                    view.daysApart());
+        }
+
+        /** Redacted: an amount and a payee are somebody's money. */
+        @Override
+        public String toString() {
+            return "LikelyDuplicate[id=" + id + "]";
         }
     }
 

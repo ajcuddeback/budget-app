@@ -2,11 +2,11 @@ package com.budgetowl.planlink.service;
 
 import com.budgetowl.bill.domain.Bill;
 import com.budgetowl.bill.domain.BillOccurrence;
-import com.budgetowl.bill.domain.OccurrenceStatus;
 import com.budgetowl.bill.domain.StatusSource;
 import com.budgetowl.bill.persistence.BillOccurrenceRepository;
 import com.budgetowl.bill.persistence.BillRepository;
 import com.budgetowl.bill.service.BillService;
+import com.budgetowl.bill.service.OccurrenceView;
 import com.budgetowl.checkin.service.ChargeRuleService;
 import com.budgetowl.common.CalendarRange;
 import com.budgetowl.common.ConflictException;
@@ -160,16 +160,24 @@ public class PlanLinkService {
             debtPayments.lockInOrder(actorId, List.of(debt.id()));
         }
 
-        UUID occurrenceId =
-                bills.recordFromCheckIn(
+        BillService.LinkedOccurrence linked =
+                bills.attachTransaction(
                         actorId,
                         billId,
                         dueDate,
-                        OccurrenceStatus.PAID,
                         charge,
                         transaction.date(),
                         transaction.id(),
                         StatusSource.MANUAL);
+        UUID occurrenceId = linked.occurrenceId();
+        if (linked.filled() && debt != null) {
+            // Marked paid before anything recorded it (#115): whatever debt payment that tick
+            // logged stands, and a second would count the loan down twice. Rolls the attach back.
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "this occurrence was already paid; no second debt payment is recorded",
+                    Map.of("field", "recordDebtPayment", "reason", "already-paid"));
+        }
         boolean debtPaymentRecorded = false;
         if (debt != null) {
             // The payment the check-in's prompt logs, dated the charge's own day and never later
@@ -272,6 +280,39 @@ public class PlanLinkService {
                 null,
                 false,
                 false);
+    }
+
+    /**
+     * Attaches to whichever the target names; the one dispatch the hand attach, the save-time
+     * attach and the occurrence {@code PUT} share, so their rules cannot drift.
+     */
+    @Transactional
+    public Attached attach(UUID actorId, UUID transactionId, PlanLinkTarget target) {
+        return target.isBill()
+                ? attachToBill(
+                        actorId,
+                        transactionId,
+                        target.billId(),
+                        target.dueDate(),
+                        target.rememberRule(),
+                        target.recordDebtPayment())
+                : attachToIncome(actorId, transactionId, target.incomeSourceId(), target.payDate());
+    }
+
+    /**
+     * The occurrence {@code PUT}'s "Use a transaction already recorded" (#115): marks the
+     * occurrence paid with this transaction, under every rule of the hand attach (household's own,
+     * money out, base currency, not a transfer, nothing owns it, the occurrence unpaid or paid with
+     * no transaction), and answers as the {@code PUT} does.
+     *
+     * @throws com.budgetowl.common.ForbiddenException for a {@code VIEWER}
+     * @throws NotFoundException for a transaction, bill or date that is not this household's
+     */
+    @Transactional
+    public OccurrenceView markBillPaidWithTransaction(
+            UUID actorId, UUID billId, LocalDate dueDate, UUID transactionId) {
+        attachToBill(actorId, transactionId, billId, dueDate, false, false);
+        return bills.recordedOccurrence(actorId, billId, dueDate);
     }
 
     /**

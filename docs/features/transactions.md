@@ -94,9 +94,10 @@ duplicate rows.
 | Method   | Path                                  | Notes                              |
 | -------- | ------------------------------------- | ---------------------------------- |
 | `GET`    | `/api/transactions`                   | The ledger, newest first, filtered |
-| `POST`   | `/api/transactions`                   | `OWNER` / `MEMBER`; optional `envelopeId` |
+| `POST`   | `/api/transactions`                   | `OWNER` / `MEMBER`; optional `envelopeId` or `planLink` (not both) |
+| `GET`    | `/api/transactions/duplicates`        | "Already recorded?", any member; see below |
 | `GET`    | `/api/transactions/{id}`              |                                    |
-| `PATCH`  | `/api/transactions/{id}`              | Requires `version`                 |
+| `PATCH`  | `/api/transactions/{id}`              | Requires `version`; optional `planLink` |
 | `DELETE` | `/api/transactions/{id}`              | `204`                              |
 | `GET`    | `/api/transactions/payee-suggestions` | Names only, at most ten            |
 
@@ -112,6 +113,43 @@ display-only (ADR-0022) and a cross-currency total is a number nobody could chec
 A row carries what it fulfils: `envelope` (`envelopeId`, `entryId`, `name`, `period`) and `bill`
 (`billId`, `name`, `dueDate`), each null when there is none. `envelopeId` on `POST` files money
 leaving in that envelope in the same save; either both are written or neither (`money-flow.md`).
+
+**`planLink` on `POST` and `PATCH` (#115, 0.6.4).** The form's "Pays a bill" / "Paycheck" field. The
+body is that of `POST /api/transactions/{id}/plan-link` (`bills-and-income.md`, "Attaching an
+existing transaction"): `{billId, dueDate, rememberRule?, recordDebtPayment?}` or
+`{incomeSourceId, payDate}`. The transaction is saved and attached in **one database transaction**,
+through the attach the hand attach uses, so the request does everything or nothing: an attach that
+is refused (`404` for a bill or source that is not the household's, `409` for an occurrence already
+settled, `422 plan-link-not-applicable` for money in the wrong direction or another currency) leaves
+no transaction behind and no payee created. Without `planLink` a `POST` behaves exactly as before,
+and charge-rule auto-attach still runs after it. With `planLink` the row is saved the way an
+envelope's is (`createForOwner`), so no charge rule can claim it first; the request names its owner.
+`planLink` and `envelopeId` together are `400` (one owner per transaction). The answer is the usual
+row, with `bill` or `income` chip set, plus `planLink` (the attach's result: `kind`, the bill or
+source and date, `amount`, `statusSource`, `ruleRemembered`, `debtPaymentRecorded`). On `PATCH` the
+edit is applied first, then the attach, so the amount and date the person corrected are the ones
+judged and recorded; a refused attach undoes the edit (`409 stale-version` and the usual edit
+errors apply). A `VIEWER` is `403`; both credential transports behave the same, and the request is
+`@Idempotent` on `POST` like any other.
+
+**`GET /api/transactions/duplicates` (#115).** Before saving, a client asks "Already recorded?":
+`accountId`, `amount` (signed, as the form would save it), `date`, optional `payeeName` (as typed)
+and optional `excludeId` (the row being edited). It answers `{windowDays, duplicates[], truncated}`
+with the rows in **the same account, of the same amount (sign included), with the same payee (or
+none on both), dated within three days either side**, nearest first, at most ten. Each carries `id`,
+`accountId`, `accountName`, `date`, `amount`, `currency`, `payeeName`, `status`, `transfer` and
+`daysApart`. A payee name nobody has recorded matches nothing and is not created by asking. Reads
+only, any member (a `VIEWER` too); an account that is not the household's is `404`. The client
+decides what to do with a match (the web and phone ask "Already recorded?" and let the person save
+anyway).
+
+The file import already does this for statement lines: a line that resembles a recorded row (same
+account, same amount, three days) is a *suspected duplicate* ("Same one?", `file-import.md`
+rule 9, tier 2), including rows typed by hand, so a hand-entered transaction is flagged when its
+statement arrives. It is deliberately looser than the check above: it compares **no payee**,
+because a bank's text is not what a person typed, and requiring it would stop flagging most real
+duplicates. The two share one constant for the window (`DuplicateCheckService.WINDOW_DAYS`, read by
+`ImportClassifier`), and a test fails if they drift.
 
 A `PATCH` of `date` or `amount` on a transaction that is in an envelope carries its entry with it,
 across months too, or is refused with `409 envelope-missing-in-month` (`money-flow.md`, "Linked

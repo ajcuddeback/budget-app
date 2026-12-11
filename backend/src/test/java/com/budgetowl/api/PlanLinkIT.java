@@ -64,7 +64,8 @@ class PlanLinkIT extends ImportApiTestBase {
         assertThat(first.get("dueDate").asString()).isEqualTo(DUE.toString());
         assertThat(first.get("expectedAmount").asString()).isEqualTo("42.0000");
         assertThat(first.get("suggested").asBoolean()).isTrue();
-        assertThat(first.get("suggestedBy").asString()).isEqualTo("AMOUNT_MATCH");
+        // The payee "Gym Co" is the bill "Gym" in other words; the amount alone suggests nothing.
+        assertThat(first.get("suggestedBy").asString()).isEqualTo("NAME_MATCH");
         // This month and the month either side, for each of the two bills.
         assertThat(found.get("bills")).hasSize(6);
         long suggested = 0;
@@ -106,7 +107,7 @@ class PlanLinkIT extends ImportApiTestBase {
     }
 
     @Test
-    void a_rule_whose_amount_does_not_fit_is_not_a_suggestion() {
+    void a_rule_whose_amount_does_not_fit_is_not_a_rule_suggestion() {
         Household household = seedHousehold();
         UUID checking = createAccount(household.owner(), "Checking", "1111");
         UUID netflix = bill(household.owner(), "Netflix", "15.00");
@@ -116,8 +117,13 @@ class PlanLinkIT extends ImportApiTestBase {
         JsonNode found = candidates(household.owner(), spent);
 
         for (JsonNode each : found.get("bills")) {
-            assertThat(each.get("suggested").asBoolean()).isFalse();
             assertThat(each.get("amountMatches").asBoolean()).isFalse();
+            // Never because of the rule: its amount does not fit. The payee is still the bill's
+            // name, which is the only reason left.
+            assertThat(
+                            each.get("suggestedBy").isNull()
+                                    || each.get("suggestedBy").asString().equals("NAME_MATCH"))
+                    .isTrue();
         }
     }
 
@@ -142,7 +148,7 @@ class PlanLinkIT extends ImportApiTestBase {
         Household household = seedHousehold();
         UUID checking = createAccount(household.owner(), "Checking", "1111");
         UUID salary = salary(household.owner(), "2000.00", checking);
-        UUID deposit = charge(household.owner(), checking, MONTH.atDay(1), "2000.00", "Employer");
+        UUID deposit = charge(household.owner(), checking, MONTH.atDay(1), "2000.00", "Salary");
 
         JsonNode found = candidates(household.owner(), deposit);
 
@@ -152,8 +158,23 @@ class PlanLinkIT extends ImportApiTestBase {
         assertThat(first.get("incomeSourceId").asString()).isEqualTo(salary.toString());
         assertThat(first.get("payDate").asString()).isEqualTo(MONTH.atDay(1).toString());
         assertThat(first.get("plannedAmount").asString()).isEqualTo("2000.0000");
+        assertThat(first.get("amountMatches").asBoolean()).isTrue();
         assertThat(first.get("suggested").asBoolean()).isTrue();
-        assertThat(first.get("suggestedBy").asString()).isEqualTo("AMOUNT_MATCH");
+        assertThat(first.get("suggestedBy").asString()).isEqualTo("NAME_MATCH");
+    }
+
+    @Test
+    void a_deposit_of_the_same_size_from_a_payee_with_another_name_is_not_suggested() {
+        Household household = seedHousehold();
+        UUID checking = createAccount(household.owner(), "Checking", "1111");
+        salary(household.owner(), "2000.00", checking);
+        UUID deposit = charge(household.owner(), checking, MONTH.atDay(1), "2000.00", "Employer");
+
+        JsonNode first = candidates(household.owner(), deposit).at("/income/0");
+
+        // The amount fits and is said so, but it is information, not a reason to pre-pick it.
+        assertThat(first.get("amountMatches").asBoolean()).isTrue();
+        assertThat(first.get("suggested").asBoolean()).isFalse();
     }
 
     @Test
@@ -223,7 +244,7 @@ class PlanLinkIT extends ImportApiTestBase {
 
         assertThat(offered.get("billId").asString()).isEqualTo(vetId.toString());
         assertThat(offered.get("dueDate").asString()).isEqualTo(TODAY.toString());
-        assertThat(offered.get("suggestedBy").asString()).isEqualTo("AMOUNT_MATCH");
+        assertThat(offered.get("suggestedBy").asString()).isEqualTo("NAME_MATCH");
         assertThat(attached.status()).as(attached.body()).isEqualTo(200);
         assertThat(occurrence(household.owner(), vetId, TODAY).get("status").asString())
                 .isEqualTo("PAID");

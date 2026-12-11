@@ -405,6 +405,19 @@ public class BillService {
 
         BillOccurrence occurrence = occurrenceToRecord(household, bill, dueDate);
 
+        if (recorded.requireTransaction()
+                && recorded.status() == OccurrenceStatus.PAID
+                && recorded.paidFromAccountId() == null
+                && occurrence.transactionId().isEmpty()) {
+            // Opted in (#115): marking paid records a payment or links a transaction. Re-stating a
+            // payment that already has one is fine; a tick with nothing behind it is not. Refused
+            // before anything is written.
+            throw new InvalidRequestException(
+                    ErrorCode.BILL_PAID_NEEDS_TRANSACTION,
+                    "mark it paid from an account, or link a transaction",
+                    Map.of("field", "paidFromAccountId"));
+        }
+
         switch (recorded.status()) {
             case DUE -> {
                 undoRecordedPayment(household.id(), occurrence);
@@ -436,14 +449,38 @@ public class BillService {
                 dueDate,
                 saved.status(),
                 actorId);
+        return viewOf(household, bill, saved);
+    }
+
+    /**
+     * One recorded occurrence as the occurrence {@code PUT} answers with it. For a writer that
+     * settled the occurrence elsewhere (linking a transaction, #115) and must answer in the same
+     * shape.
+     *
+     * @throws NotFoundException for a bill that is not this household's, or a date nothing is
+     *     recorded at
+     */
+    @Transactional(readOnly = true)
+    public OccurrenceView recordedOccurrence(UUID actorId, UUID billId, LocalDate dueDate) {
+        Household household = memberships.requireMembership(actorId).household();
+        Bill bill = require(billId, household.id());
+        BillOccurrence row =
+                occurrences
+                        .findOne(household.id(), billId, dueDate)
+                        .orElseThrow(() -> new NotFoundException("no such occurrence"));
+        return viewOf(household, bill, row);
+    }
+
+    private OccurrenceView viewOf(Household household, Bill bill, BillOccurrence saved) {
         return BillPlan.occurrenceView(
                 BillRow.of(bill),
                 new ProjectedOccurrence(saved.dueDate(), saved),
-                currency,
+                household.baseCurrency(),
                 today(),
                 paidFrom(household.id(), List.of(saved)),
                 BillTermRow.History.of(
-                        termHistory.timeline(household.id(), List.of(billId)), List.of(billId)));
+                        termHistory.timeline(household.id(), List.of(bill.id())),
+                        List.of(bill.id())));
     }
 
     /**
@@ -668,16 +705,80 @@ public class BillService {
     }
 
     /**
+     * Links an existing transaction to an occurrence, by hand (#112, #115): the occurrence becomes
+     * {@code PAID} for the transaction's amount on its date, or, when it was already {@code PAID}
+     * with no transaction, stays exactly as paid and gains the link and the transaction's amount
+     * (so the bill is not counted twice, and the transaction stops counting as unplanned).
+     *
+     * <p>The same role check, retired-bill and projection gates as {@link #recordFromCheckIn}, and
+     * the bill is locked first. An occurrence that is skipped, or already has a transaction, is a
+     * {@code 409 conflict}: the weekly check-in's settle keeps its own, stricter rule.
+     *
+     * @return the occurrence's row id, for a debt payment that names it, and whether an occurrence
+     *     already paid was filled in
+     * @throws ConflictException {@code bill-inactive}; {@code conflict}
+     */
+    @Transactional
+    public LinkedOccurrence attachTransaction(
+            UUID actorId,
+            UUID billId,
+            LocalDate dueDate,
+            Money actual,
+            LocalDate paidDate,
+            UUID transactionId,
+            StatusSource source) {
+        HouseholdMember membership = memberships.requireWriteAccess(actorId);
+        Household household = membership.household();
+        CalendarRange.within(dueDate, "dueDate");
+        Bill bill = requireLocked(billId, household.id());
+        Currency currency = household.baseCurrency();
+        if (!bill.isActive()) {
+            throw new ConflictException(
+                    ErrorCode.BILL_INACTIVE,
+                    "this bill is retired; restore it to record against it");
+        }
+        BillOccurrence occurrence = occurrenceToRecord(household, bill, dueDate);
+        recordedElsewhere.requireNotRecordedByDebtPaymentOrGoal(household.id(), transactionId);
+        boolean filled = occurrence.isPaidWithoutTransaction();
+        if (filled) {
+            occurrence.fillTransaction(actual, transactionId, currency);
+        } else if (occurrence.status() == OccurrenceStatus.DUE
+                && occurrence.transactionId().isEmpty()) {
+            occurrence.markPaid(actual, paidDate, transactionId, false, source, currency);
+        } else {
+            throw new ConflictException(ErrorCode.CONFLICT, "this occurrence is already recorded");
+        }
+        BillOccurrence saved = saveOccurrenceDistinctly(occurrence);
+        log.info(
+                "transaction linked to a bill occurrence householdId={} billId={} dueDate={}"
+                        + " status={} byUserId={}",
+                household.id(),
+                billId,
+                dueDate,
+                saved.status(),
+                actorId);
+        return new LinkedOccurrence(saved.id(), filled);
+    }
+
+    /**
+     * What {@link #attachTransaction} linked: the occurrence's row id, and whether it was already
+     * paid (so it was filled in, not newly paid).
+     */
+    public record LinkedOccurrence(UUID occurrenceId, boolean filled) {}
+
+    /**
      * A charge rule settles a bill with a transaction just written (#112): marks the occurrence
      * paid with {@code AUTO_MATCHED}, in a transaction of its own, after the transaction was
      * written and committed (#112).
      *
-     * <p><b>Never overwrites and never throws for "not applicable".</b> An occurrence that is paid,
-     * skipped or already linked, a retired bill, a date the schedule does not project, a bill at
-     * its occurrences cap, or a charge dated in the future is answered {@code false} and nothing is
-     * written — the caller (PlanLinkAutoAttach) also isolates each row, so even an unexpected
-     * failure only loses that row's match. The bill is locked first, so two charges racing for one
-     * occurrence queue and the second sees it paid.
+     * <p><b>Never overwrites and never throws for "not applicable".</b> An occurrence that is
+     * {@code PAID} with no transaction is filled in (#115: the link and the charge's amount, the
+     * status and its source untouched). One that is skipped, already linked, or paid by a card
+     * payment, a retired bill, a date the schedule does not project, a bill at its occurrences cap,
+     * or a charge dated in the future is answered {@code false} and nothing is written — the caller
+     * (PlanLinkAutoAttach) also isolates each row, so even an unexpected failure only loses that
+     * row's match. The bill is locked first, so two charges racing for one occurrence queue and the
+     * second sees it paid.
      *
      * @param actual what was charged, positive, in the household's currency
      * @return whether the occurrence was marked paid
@@ -713,11 +814,20 @@ public class BillService {
         if (occurrence == null) {
             occurrence = occurrenceToRecord(household, bill, dueDate);
         }
-        if (occurrence.status() != OccurrenceStatus.DUE || occurrence.transactionId().isPresent()) {
+        if (occurrence.transactionId().isPresent()) {
             return false;
         }
-        occurrence.markPaid(
-                actual, paidOn, transactionId, false, StatusSource.AUTO_MATCHED, currency);
+        if (occurrence.isPaidWithoutTransaction()) {
+            // Paid before anything recorded it (#115): the link is filled in and the person's own
+            // "paid" stands, so it is not re-labelled as inferred, and deleting the transaction
+            // later leaves it paid as it was.
+            occurrence.fillTransaction(actual, transactionId, currency);
+        } else if (occurrence.status() == OccurrenceStatus.DUE) {
+            occurrence.markPaid(
+                    actual, paidOn, transactionId, false, StatusSource.AUTO_MATCHED, currency);
+        } else {
+            return false;
+        }
         saveOccurrenceDistinctly(occurrence);
         log.info(
                 "bill occurrence attached by a charge rule householdId={} billId={} dueDate={}"

@@ -393,10 +393,15 @@ that, all linking and none writing a second transaction or moving a balance (ADR
   already owns gets `kind: NONE` and a `reason` (`TRANSFER`, `FOREIGN_CURRENCY`, `ALREADY_PLANNED`).
   At most one candidate is `suggested`, first in the list: a charge rule for the payee and account
   whose bill's nearest unpaid occurrence fits the amount (`RULE_MATCH`), else the only bill whose
-  nearest unpaid occurrence fits (`AMOUNT_MATCH`; a monthly bill counts once, not once per month).
-  "Fits" is the check-in's test: exact for a fixed bill, within the tolerance for one that varies,
-  judged on the terms in force on the due date. For income, the planned amount (up to `maxAmount`
-  for ranged pay) contains the deposit.
+  name is the payee's (`NAME_MATCH`, #115: whole words, so `SPOTIFY AB` is `Spotify` and `ENT` is not
+  `Entergy`; two bills named alike suggest nothing; a monthly bill counts once, not once per
+  month). **Never the amount alone** (`AMOUNT_MATCH` was dropped in 0.6.4: in the owner's case it
+  picked TECO for a $65 payment to ENT). "Fits" is the check-in's test: exact for a fixed bill,
+  within the tolerance for one that varies, judged on the terms in force on the due date; it stays
+  on each candidate as the informational `amountMatches`. For income, the planned amount (up to
+  `maxAmount` for ranged pay) contains the deposit, and a paycheck is suggested only by a source
+  whose name is the payee's (`NAME_MATCH`). An occurrence that is `PAID` with no transaction
+  (`paidWithoutTransaction`, #115) is a candidate too.
 - **Attach by hand.** `POST /api/transactions/{id}/plan-link` with `{billId, dueDate}` or
   `{incomeSourceId, payDate}`, and optionally `rememberRule` (a bill only, and the transaction needs
   a payee), which writes the charge rule as the check-in does. A bill occurrence becomes `PAID`,
@@ -468,7 +473,10 @@ that, all linking and none writing a second transaction or moving a balance (ADR
   `DUE` with no transaction; the amount within tolerance. That occurrence becomes `PAID` with
   `statusSource AUTO_MATCHED`. It runs after the save has committed, in a transaction of its own per
   row, so it can never fail or roll back the create or the import (the create's own response does
-  not yet show the match; a read does). Anything else is left for a person, quietly. A row the same
+  not yet show the match; a read does). An occurrence that is `PAID` with no transaction (#115) is
+  matched the same way, and **filled in**: it gains the transaction and the charge's amount, stays
+  `PAID`, and keeps its `statusSource` (a person's "paid" is not re-labelled as inferred, and deleting
+  the transaction later leaves it paid as it was). Anything else is left for a person, quietly. A row the same
   request files in an envelope is that envelope's, and is never matched. Rows an import paired, adopted or turned into a card payment are not
   matched; they have owners. Income is never auto-attached.
 - **Detach.** `DELETE /api/transactions/{id}/plan-link` returns the occurrence to `DUE` (amount and
@@ -487,6 +495,68 @@ that, all linking and none writing a second transaction or moving a balance (ADR
   nothing is backfilled: payments written before the upgrade stay when their charge is unlinked. `404` when no bill or paycheck is attached. A transaction a payment
   *recorded* ("Paid from", "Record the deposit") is that item's own, so detaching it is `409
   transaction-recorded-by-bill` / `transaction-recorded-by-income`: un-pay or undo the item instead.
+
+### Link at save, the form's picker, and marking paid always records or links (#115, 0.6.4)
+
+The owner's decisions (issue #115). After 0.6.3's "Is this a bill?" card listed every unpaid bill in
+a three-month window and suggested on amount alone, the form takes the question instead. The server
+half, all additive:
+
+- **Link at create.** `POST /api/transactions` (and `PATCH`) takes an optional `planLink`, the body
+  of the hand attach. Saved and attached in one database transaction; see `transactions.md`. The
+  attach is the same code path (`PlanLinkService.attach`), so every rule above holds, and the lock
+  order is unchanged: the transaction row, then the debt, then the bill or source.
+- **The form's picker.** `GET /api/plan-candidates?date=&direction=OUT|IN&amount=&accountId=&payeeId=
+  &payeeName=&currency=`, for a transaction that does not exist yet. Only `date` and `direction` are
+  required; `amount` is read for its sign-less size, only to fill the informational `amountMatches`.
+  The answer has the shape of `plan-candidates` with `transactionId` null: unpaid occurrences of
+  active bills (or unreceived paychecks) due **within 7 days either side of the date**, nearest
+  first, at most 50, with the suggestion flagged but **not moved to the front**. A `suggested` only
+  for a charge rule for the payee and account (whose bill fits the amount) or a payee whose name is
+  the bill's; the payee is `payeeId` if sent, else `payeeName` looked up by name (never created by
+  asking). An account in another currency, or a `currency` other than the household's, answers
+  `kind: NONE`, `reason: FOREIGN_CURRENCY`. Any member may read (a `VIEWER` too); an `accountId` or
+  `payeeId` that is not the household's is `404`. Same rule, same code, as `plan-candidates`.
+- **Paid, with no transaction.** An occurrence that is `PAID` with no `transaction_id` (marked paid
+  before "Mark paid" recorded or linked; the weekly check-in's *Mark paid*; a recorded transaction
+  later deleted) says `paidWithoutTransaction: true` on every occurrence response, so a client can
+  show "Paid, no transaction". It is **not** that when a card payment's auto match paid it (the
+  transfer is its record). Such an occurrence is offered by both candidate endpoints
+  (`paidWithoutTransaction` on the candidate; its `expectedAmount` is what it was paid at, and no
+  debt prompt is offered) and by auto-attach. Attaching it, by any route, **fills** it: it gains the
+  transaction and `actualAmount` becomes the transaction's size, and it stays `PAID` with its
+  `statusSource` and `paidDate` as they were. No second occurrence is written, and because the
+  transaction is now owned it stops counting as unplanned, so the bill is counted once (a test
+  asserts `committed` moves by only the difference). `recordDebtPayment` on a fill is `400`
+  (`reason: already-paid`): whatever debt payment the tick logged stands. A paid occurrence that
+  already has a transaction stays off-limits (`409 conflict`). **Detaching** a filled occurrence
+  returns it to `DUE`, as every unlink does; the earlier "paid" assertion is not kept separately
+  (there is no column to remember it, and a migration was not warranted for it).
+- **Mark paid always records or links, for clients that say so.** `PUT /api/bills/{id}/occurrences/
+  {date}` for `PAID` has two honest forms: `paidFromAccountId` (records the payment, as before) or
+  the new `transactionId` ("Use a transaction already recorded": links one nothing owns, through
+  the hand attach, so a transfer, money in, another currency, a row something owns and another
+  household's are refused as there, and the amount and date are the transaction's, so
+  `transactionId` is sent alone, `400` otherwise). A client opts in to the rule with
+  `requireTransaction: true`: a `PAID` that would leave the occurrence with no transaction is
+  **`422 bill-paid-needs-transaction`** and nothing is written. Re-stating a payment that already has
+  its transaction is fine. A paycheck's `PUT` has the same: `recordDeposit: true` or `transactionId`
+  (already supported, one-owner checked), and `requireDeposit: true` makes a receipt with neither
+  **`422 paycheck-needs-deposit`**.
+- **Why opt-in, and the plan.** The 0.6.3 web and phone send a bare `PAID` (`{status: "PAID",
+  today}`, with `paidFromAccountId` only when an account is remembered, and on the "Paid a different
+  amount" sheet) and a bare paycheck receipt. The API only grows (CLAUDE.md rule 11) and a phone a
+  release behind must keep working, so the server **still accepts a bare tick** from a client that
+  does not send the flag. The 0.6.4 web and phone send `requireTransaction` / `requireDeposit` on
+  every `PAID` / receipt and never a bare tick. *Deprecation:* the bare tick is deprecated now; a
+  later release, once no supported client sends one, makes the refusal the default (the flag
+  becomes unnecessary, and a client that truly wants a planning-only tick must say so).
+- **The weekly check-in's *Mark paid*** is unchanged and unaffected: it marks an overdue occurrence
+  `PAID` for its expected amount on the household's today, with no transaction and no account
+  movement (and a debt payment only when `recordDebtPayment`). It is a bare tick by design (the
+  check-in is a planning conversation, and writes only what its docs list), and is the main source of
+  "Paid, no transaction" rows going forward. Changing it would change check-in semantics, so it is
+  left for the owner to decide.
 
 ### Income is a plan too
 
@@ -874,17 +944,18 @@ settle two bills, for the reason ADR-0031 gives about envelope entries.
 | ----------------------------------- | ------------------------------------ | --------------------------------------------- |
 | `GET`                               | `/api/bills?period=2026-08`          | Bills with this period's projected occurrence |
 | `POST` · `PATCH` · `DELETE`         | `/api/bills[/{id}]`                  |                                               |
-| `PUT`                               | `/api/bills/{id}/occurrences/{date}` | Record a status; `PAID` takes `paidFromAccountId` |
+| `PUT`                               | `/api/bills/{id}/occurrences/{date}` | Record a status; `PAID` takes `paidFromAccountId` (records) or `transactionId` (links), and `requireTransaction` to refuse a bare tick (#115) |
 | `DELETE`                            | `/api/bills/{id}/occurrences/{date}` | Back to projected — forget what was recorded  |
 | `PATCH`                             | `/api/bills/{id}`                    | A changed amount takes `effectiveFrom` (#61)  |
 | `GET`                               | `/api/bills/{id}/terms`              | The amount history, oldest first (#61)        |
 | `DELETE`                            | `/api/bills/{id}/terms/{termsId}`    | Remove a row; the first stays (#61)           |
 | `GET` · `POST` · `PATCH` · `DELETE` | `/api/income[/{id}]`                 | `PATCH` with terms takes `effectiveFrom`      |
-| `PUT`                               | `/api/income/{id}/paychecks/{date}`  | Mark received. Idempotent; creates the row; `recordDeposit` records the deposit (#87) |
+| `PUT`                               | `/api/income/{id}/paychecks/{date}`  | Mark received. Idempotent; creates the row; `recordDeposit` records the deposit (#87), `transactionId` links one, `requireDeposit` refuses a bare tick (#115) |
 | `DELETE`                            | `/api/income/{id}/paychecks/{date}`  | Undo — back to the plan figure; removes a deposit it recorded |
 | `GET`                               | `/api/periods/{period}/summary`      | Income, bills, envelopes, debts and what is left |
 | `GET`                               | `/api/transactions/{id}/plan-candidates` | The unpaid occurrences or expected paychecks it could settle, one suggested (#112) |
 | `GET`                               | `/api/bills/{id}/occurrences/{date}/transaction-candidates` | The transactions that could have paid it, within 14 days (#112) |
+| `GET`                               | `/api/plan-candidates`               | The same, for a transaction not yet saved: within 7 days of `date`, suggested by rule or name only (#115) |
 | `POST`                              | `/api/transactions/{id}/plan-link`   | Attach it to an occurrence or a paycheck; `rememberRule` writes the charge rule, `recordDebtPayment` the debt's payment (#112) |
 | `DELETE`                            | `/api/transactions/{id}/plan-link`   | Detach: back to `DUE` / expected, transaction stays (#112) |
 

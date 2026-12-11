@@ -11,6 +11,13 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+### What's new
+
+- **Link a transaction to its bill or paycheck as you save it**, and see only bills due within a week. (#115)
+- **Bills marked paid with no transaction can be linked** to one later, and are not counted twice. (#115)
+- **A warning before you save a transaction you already recorded.** (#115)
+- **Mark paid can require a recorded payment or a linked transaction.** Older apps keep working. (#115)
+
 ## [0.6.3] - 2026-12-10
 
 ### What's new
