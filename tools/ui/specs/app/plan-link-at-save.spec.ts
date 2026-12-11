@@ -138,6 +138,39 @@ for (const theme of ['light', 'dark'] as const) {
       ui.noErrors();
     });
 
+    test('stays, disabled, and says so when no bill is due within a week', async ({ page, ui }) => {
+      await mockApi(page, { session: 'owner' });
+      await page.route('**/api/plan-candidates?*', (route) =>
+        route.fulfill({
+          json: {
+            transactionId: null,
+            kind: 'NONE',
+            reason: null,
+            currency: 'USD',
+            bills: [],
+            income: [],
+            truncated: false,
+          },
+        }),
+      );
+      const dialog = await openForm(page);
+      await fillSpend(dialog, '12.00', 'Corner Shop');
+
+      const field = dialog.getByLabel('Pays a bill');
+      await expect(field).toBeVisible();
+      await expect(field).toBeDisabled();
+      await expect(field.locator('option').first()).toHaveText(
+        'No bills due within a week of this date',
+      );
+      await expect(
+        dialog.getByText('You can also link it later from the transaction.'),
+      ).toBeVisible();
+      await ui.shot(`transaction-form-no-bills-near-${theme}`);
+      expect(await ui.a11y(`transaction form, no bills near, ${theme}`)).toBe(0);
+      await ui.noOverflow();
+      ui.noErrors();
+    });
+
     test('adds the link to an edit', async ({ page, ui }) => {
       const calls = await mockApi(page, { session: 'owner' });
       await page.goto('/transactions');
@@ -295,6 +328,38 @@ for (const theme of ['light', 'dark'] as const) {
         paidFromAccountId: 'acc-0001',
         requireTransaction: true,
       });
+      ui.noErrors();
+    });
+
+    test('opens with the account last used chosen, and records only on the next tap', async ({
+      page,
+      ui,
+    }) => {
+      const calls = await mockApi(page, { session: 'owner' });
+      await page.goto('/bills');
+      // Remember a different account first, through the same choice a person would make.
+      await cleanerRow(page)
+        .getByRole('button', { name: /Mark paid/ })
+        .click();
+      const first = page.getByRole('dialog');
+      await first.getByLabel('Paid from').selectOption({ label: 'Everyday Checking' });
+      await first.getByRole('button', { name: 'Record it' }).click();
+      await expect(page.getByRole('status').filter({ hasText: 'Marked paid' })).toBeVisible();
+
+      await cleanerRow(page)
+        .getByRole('button', { name: /Mark paid/ })
+        .click();
+      const dialog = page.getByRole('dialog');
+      await expect(dialog.getByLabel('Paid from')).toHaveValue('acc-0001');
+      const puts = () =>
+        calls.filter((call) => call.method === 'PUT' && call.path.includes('/occurrences/'));
+      // The bill names no account, so nothing is recorded until the person confirms.
+      expect(puts()).toHaveLength(1);
+      await ui.shot(`bills-mark-paid-last-used-${theme}`);
+      expect(await ui.a11y(`mark paid, last used chosen, ${theme}`)).toBe(0);
+      await ui.noOverflow();
+      await dialog.getByRole('button', { name: 'Record it' }).click();
+      await expect.poll(() => puts().length).toBe(2);
       ui.noErrors();
     });
 

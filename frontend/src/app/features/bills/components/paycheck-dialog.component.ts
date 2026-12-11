@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { startWith } from 'rxjs';
 import { ApiError } from '../../../core/api-error';
 import { trimAmount } from '../../../core/money';
@@ -70,6 +71,7 @@ export function receiveRequest(submission: PaycheckSubmission): ReceivePaycheckR
   selector: 'app-paycheck-dialog',
   imports: [
     ReactiveFormsModule,
+    RouterLink,
     TranslatePipe,
     DateOnlyPipe,
     MoneyPipe,
@@ -120,6 +122,18 @@ export class PaycheckDialogComponent {
   protected readonly canRecord = computed(() => this.accountName() !== null && !this.linkedOnly());
   protected readonly canLink = computed(() => !this.linkedOnly());
   protected readonly linking = computed(() => this.canLink() && this.mode() === 'link');
+
+  /**
+   * No account to record into and no deposit to link: Received would have nothing to do. The deposit
+   * has to be recorded first, so the button waits and the way there is shown (#115).
+   */
+  protected readonly noWayToReceive = computed(
+    () =>
+      !this.canRecord() &&
+      this.canLink() &&
+      !this.depositsLoading() &&
+      this.deposits().length === 0,
+  );
 
   constructor() {
     effect(() => {

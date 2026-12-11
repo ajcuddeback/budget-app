@@ -31,7 +31,6 @@ import {
   PlanCandidates,
   billCandidateOf,
   buildAttach,
-  hasCandidates,
   incomeChoiceKey,
   billChoiceKey,
   suggestedCandidate,
@@ -185,22 +184,30 @@ export class TransactionDialogComponent {
   protected readonly outgoing = computed(() => this.formValue().direction !== 'in');
 
   /**
-   * Whether "Pays a bill" / "Paycheck" is offered: only when the server listed something for this
-   * direction. An envelope and a bill rule each other out (one owner), so choosing one hides the
-   * other. Nothing at all is shown when there is nothing to choose: most entries see no extra field.
+   * Whether "Pays a bill" / "Paycheck" is offered (#115): whenever the server answered the list, so
+   * the field does not come and go as the date moves. It is not offered on a server without the
+   * list, on a row already linked, in a foreign-currency account (nothing can be linked there), or
+   * once an envelope is chosen (an envelope and a bill rule each other out: one owner). With nothing
+   * to choose it is shown disabled and says so.
    */
   protected readonly offersPlan = computed(() => {
     const candidates = this.planCandidates();
-    if (!this.planAvailable() || this.alreadyLinked() || !hasCandidates(candidates)) {
+    if (
+      !this.planAvailable() ||
+      this.alreadyLinked() ||
+      candidates === null ||
+      candidates.reason === 'FOREIGN_CURRENCY'
+    ) {
       return false;
     }
-    const wanted = this.outgoing() ? 'BILL' : 'INCOME';
-    return candidates?.kind === wanted && (this.formValue().envelopeId ?? '') === '';
+    return (this.formValue().envelopeId ?? '') === '';
   });
   protected readonly planChoices = computed(() => {
     const candidates = this.planCandidates();
     return this.outgoing() ? (candidates?.bills ?? []) : (candidates?.income ?? []);
   });
+  /** Nothing within a week of the date: the field stays, disabled, and says so. */
+  protected readonly planEmpty = computed(() => this.planChoices().length === 0);
   protected readonly billKey = billChoiceKey;
   protected readonly incomeKey = incomeChoiceKey;
   protected readonly planLabelKey = computed<MessageKey>(() =>
@@ -324,6 +331,16 @@ export class TransactionDialogComponent {
         ...(payee !== '' ? { payeeName: payee } : {}),
         ...(currency !== '' ? { currency } : {}),
       });
+    });
+
+    effect(() => {
+      // A select with nothing to choose is shown, but not reachable.
+      const control = this.form.controls.planChoice;
+      if (this.planEmpty()) {
+        control.disable({ emitEvent: false });
+      } else {
+        control.enable({ emitEvent: false });
+      }
     });
 
     effect(() => {

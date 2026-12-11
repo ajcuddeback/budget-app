@@ -588,15 +588,12 @@ export class BillsPage {
    * a bank app.
    */
   protected async markPaid(bill: Bill, occurrence: BillOccurrence): Promise<void> {
-    const account = markPaidAccount(bill, this.lastPaidFrom());
-    if (account === null) {
-      // The bill's own account is archived: ask for another rather than guess.
-      this.openPayment(bill, occurrence);
-      return;
-    }
+    // One tap only when the bill itself names an open account in its currency. Anything else asks,
+    // with the account last used already chosen: money is never recorded silently into an account
+    // the bill does not name (#115).
+    const own = bill.paidFromAccountId ?? '';
+    const account = this.payableAccounts().some((one) => one.id === own) ? own : '';
     if (account === '') {
-      // Nothing remembered to pay from. Money moved, so a payment is recorded or one is linked:
-      // there is no bare tick (#115).
       this.openMarkPaid(bill, occurrence);
       return;
     }
@@ -657,10 +654,9 @@ export class BillsPage {
     }
   }
 
-  /** The account Mark paid opens on: the bill's own, else the one last used. */
-  protected markPaidDefault(target: UseTarget): string {
-    const account = markPaidAccount(target.bill, this.lastPaidFrom());
-    return account ?? '';
+  /** The account "How was it paid?" opens on: the one this person last paid a bill from. */
+  protected markPaidDefault(): string {
+    return this.lastPaidFrom();
   }
 
   /** What the payment sheet preselects: the bill's own account, else this person's last one. */

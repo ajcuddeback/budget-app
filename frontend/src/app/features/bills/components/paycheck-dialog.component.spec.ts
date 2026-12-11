@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { describe, expect, it } from 'vitest';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { Transaction } from '../../transactions/data/transaction.models';
@@ -41,6 +42,7 @@ class Host {
 }
 
 async function render() {
+  TestBed.configureTestingModule({ providers: [provideRouter([])] });
   const i18n = TestBed.inject(I18nService);
   await i18n.use('en-GB');
   const fixture = TestBed.createComponent(Host);
@@ -82,6 +84,27 @@ describe('PaycheckDialogComponent deposit choice (#115)', () => {
     expect(fixture.nativeElement.textContent).toContain('This income has no account');
     // No bare tick: the amount box gives way to the list of deposits.
     expect(fixture.nativeElement.querySelector('#paycheck-amount')).toBeNull();
+  });
+
+  it('disables Received and says what to do when there is no account and no deposit to link', async () => {
+    const fixture = await render();
+    fixture.componentInstance.account.set(null);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const el: HTMLElement = fixture.nativeElement;
+    const submit = el.querySelector<HTMLButtonElement>('button[type=submit]')!;
+    expect(submit.disabled).toBe(true);
+    expect(el.textContent).toContain('Record the deposit in Transactions first');
+    expect(el.querySelector('a[href="/transactions"]')?.textContent).toContain('Open Transactions');
+
+    // A deposit to link brings the button back.
+    fixture.componentInstance.deposits.set([
+      { id: 't1', date: '2026-08-19', amount: '1100.0000', currency: 'USD' } as Transaction,
+    ]);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(submit.disabled).toBe(false);
+    expect(el.textContent).not.toContain('Record the deposit in Transactions first');
   });
 
   it('asks the page for the deposits when the person chooses to use one, then sends its id', async () => {

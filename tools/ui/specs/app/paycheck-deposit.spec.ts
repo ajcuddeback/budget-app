@@ -99,5 +99,35 @@ for (const theme of ['light', 'dark'] as const) {
       await expect(paycheck).not.toContainText('In Everyday Checking');
       ui.noErrors();
     });
+
+    test('with no account and no deposit to link, says to record one first', async ({
+      page,
+      ui,
+    }) => {
+      // The source has no account, and there is no deposit anywhere near the pay date.
+      await mockApi(page, { session: 'owner', incomeWithoutAccount: true });
+      await page.route('**/api/transactions?*', (route) =>
+        route.fulfill({
+          json: {
+            content: [],
+            pageTotal: '0.00',
+            pageTotalCurrency: 'USD',
+            page: 0,
+            size: 50,
+            totalElements: 0,
+            totalPages: 0,
+          },
+        }),
+      );
+      const { dialog } = await openDialog(page);
+
+      await expect(dialog.getByText('Record the deposit in Transactions first')).toBeVisible();
+      await expect(dialog.getByRole('button', { name: 'Received' })).toBeDisabled();
+      await expect(dialog.getByRole('link', { name: 'Open Transactions' })).toBeVisible();
+      await ui.shot(`bills-received-record-first-${theme}`);
+      expect(await ui.a11y(`the received dialog, record first, ${theme}`)).toBe(0);
+      await ui.noOverflow();
+      ui.noErrors();
+    });
   });
 }

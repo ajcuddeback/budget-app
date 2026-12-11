@@ -149,9 +149,17 @@
           id="transaction-plan"
           class="input"
           formControlName="planChoice"
-          aria-describedby="transaction-plan-hint"
+          aria-describedby="transaction-plan-hint transaction-plan-later"
         >
-          <option value="">{{ 'transactions.planNone' | t }}</option>
+          @if (planEmpty()) {
+            <option value="">
+              {{
+                (outgoing() ? 'transactions.planNoneNear' : 'transactions.planNoneNearIncome') | t
+              }}
+            </option>
+          } @else {
+            <option value="">{{ 'transactions.planNone' | t }}</option>
+          }
           @if (outgoing()) {
             @for (bill of planCandidates()?.bills ?? []; track billKey(bill)) {
               <option [value]="billKey(bill)">
@@ -200,6 +208,7 @@
             {{ (outgoing() ? 'transactions.planBillHint' : 'transactions.planIncomeHint') | t }}
           </p>
         }
+        <p class="field-hint" id="transaction-plan-later">{{ 'transactions.planLater' | t }}</p>
         @if (canRemember()) {
           <label class="checkbox">
             <input type="checkbox" formControlName="planRemember" />

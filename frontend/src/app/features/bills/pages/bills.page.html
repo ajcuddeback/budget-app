@@ -1084,7 +1084,7 @@
     [amount]="target.occurrence.expectedAmount"
     [currency]="target.bill.currency"
     [accounts]="payableAccounts()"
-    [defaultAccountId]="markPaidDefault(target)"
+    [defaultAccountId]="markPaidDefault()"
     [busy]="dialogBusy()"
     [error]="dialogError()"
     (paidFrom)="submitMarkPaid($event)"

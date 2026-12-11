@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { LastAccountService } from '../../../core/last-account.service';
 import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { HouseholdRole } from '../../../core/auth.models';
@@ -829,6 +830,7 @@ describe('BillsPage', () => {
   it('pays from the bill’s own account, and says which on the row', async () => {
     const fixture = await render({
       bills: [{ ...RENT, paidFromAccountId: 'amex', paidFromAccountName: 'AMEX' }],
+      accounts: [{ ...CURRENT, id: 'amex', name: 'AMEX' }],
     });
     bills.record.mockReturnValue(of(due({ status: 'PAID' })));
 
@@ -891,6 +893,30 @@ describe('BillsPage', () => {
         requireTransaction: true,
       });
       expect(text(fixture)).toContain('Marked paid');
+    });
+
+    it('opens with the last-used account chosen when the bill names none, and never records silently', async () => {
+      const fixture = await render({
+        accounts: [CURRENT, { ...CURRENT, id: 'a2', name: 'Savings' }],
+      });
+      TestBed.inject(LastAccountService).remember('bill-payment', 'a2');
+      bills.record.mockReturnValue(of(due({ status: 'PAID' })));
+
+      buttonNamed(root(fixture), /Mark paid/).click();
+      await settle(fixture);
+
+      expect(bills.record).not.toHaveBeenCalled();
+      const dialog = root(fixture).querySelector('dialog')!;
+      expect(dialog.querySelector<HTMLSelectElement>('#mark-paid-account')!.value).toBe('a2');
+      // One more tap confirms it.
+      buttonNamed(dialog, /Record it/).click();
+      await settle(fixture);
+
+      expect(bills.record).toHaveBeenCalledWith(
+        'b1',
+        '2026-08-15',
+        expect.objectContaining({ paidFromAccountId: 'a2' }),
+      );
     });
 
     it('says to add an account when there is none, and never offers a bare tick', async () => {

@@ -540,6 +540,8 @@ export type MockOptions = {
    * week's income line carries the tag on an item that really is one time (#105).
    */
   oneTime?: boolean | 'check-in';
+  /** Every income source has no account, so a receipt can only link a deposit (#115). */
+  incomeWithoutAccount?: boolean;
   /** Where the admin console's settings start. Merged over `DEMO_INSTANCE_SETTINGS`. */
   adminSettings?: Partial<AdminSettingsState>;
   /**
@@ -678,7 +680,8 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       ? DEMO_DEBT_SPLIT_ANSWERED
       : (DEMO_DEBT_DETAIL[id as keyof typeof DEMO_DEBT_DETAIL] ??
         DEMO_DEBT_STATE_DETAIL[id as keyof typeof DEMO_DEBT_STATE_DETAIL])) as
-      { debt: Record<string, unknown> } | undefined;
+      | { debt: Record<string, unknown> }
+      | undefined;
   /** A bill as the list reads it: today's row in force, and the next change already scheduled. */
   const billAsOfToday = <T extends { id: string }>(bill: T): T => {
     const rows = billTerms.get(bill.id);
@@ -2169,6 +2172,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
           const dates = source.active ? datesIn(source.schedule, period) : [];
           return {
             ...source,
+            ...(options.incomeWithoutAccount ? { accountId: null, accountName: null } : {}),
             dates,
             // A paycheck the run marked received (or undid) wins; otherwise the fixture's own row
             // for that date, or the plan figure.

@@ -73,8 +73,21 @@
       </div>
     }
 
+    @if (noWayToReceive()) {
+      <!-- Nothing to record into and nothing to link: say what to do, rather than leave a dead end. -->
+      <p class="field-hint" role="status" id="paycheck-first">
+        {{ 'bills.income.recordDepositFirst' | t }}
+        <a class="link" routerLink="/transactions">{{ 'bills.income.openTransactions' | t }}</a>
+      </p>
+    }
+
     <div class="cluster dialog-actions">
-      <button type="submit" class="btn btn-primary" [disabled]="busy()">
+      <button
+        type="submit"
+        class="btn btn-primary"
+        [disabled]="busy() || noWayToReceive()"
+        [attr.aria-describedby]="noWayToReceive() ? 'paycheck-first' : null"
+      >
         {{ (busy() ? 'common.saving' : 'bills.income.receive') | t }}
       </button>
       <button type="button" class="btn btn-secondary" [disabled]="busy()" (click)="closed.emit()">

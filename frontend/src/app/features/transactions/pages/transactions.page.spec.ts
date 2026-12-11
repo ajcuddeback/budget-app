@@ -720,12 +720,16 @@ describe('TransactionsPage', () => {
       expect(text(fixture)).toContain('recorded and linked');
     });
 
-    it('sends no planLink when nothing is chosen, and shows nothing when nothing is listed', async () => {
+    it('sends no planLink when nothing is chosen, and shows the field disabled when nothing is listed', async () => {
       const fixture = await render();
       service.create.mockReturnValue(of(SHOP));
 
       await openAdd(fixture);
-      expect(planSelect(fixture)).toBeNull();
+      // Said rather than hidden, so the field does not come and go as the date moves.
+      const select = planSelect(fixture)!;
+      expect(select.disabled).toBe(true);
+      expect(select.options[0].textContent).toContain('No bills due within a week of this date');
+      expect(text(fixture)).toContain('You can also link it later from the transaction.');
       await typeInto(fixture, '#transaction-amount', '42.50');
       buttonNamed(root(fixture), /^\s*Save\s*$/).click();
       await settle(fixture);
@@ -761,7 +765,7 @@ describe('TransactionsPage', () => {
       service.create.mockReturnValue(of(SHOP));
 
       await openAdd(fixture);
-      expect(planSelect(fixture)).toBeNull();
+      expect(planSelect(fixture)!.disabled).toBe(true);
       root(fixture).querySelector<HTMLInputElement>('input[value=in]')!.click();
       await settle(fixture);
       await pause();
@@ -778,6 +782,21 @@ describe('TransactionsPage', () => {
 
       expect(service.create).toHaveBeenCalledWith(
         expect.objectContaining({ planLink: { incomeSourceId: 'i1', payDate: '2026-11-11' } }),
+      );
+    });
+
+    it('says no paychecks are near for money in, when none are listed', async () => {
+      const fixture = await render();
+      await openAdd(fixture);
+      root(fixture).querySelector<HTMLInputElement>('input[value=in]')!.click();
+      await settle(fixture);
+      await pause();
+      await settle(fixture);
+
+      const select = planSelect(fixture)!;
+      expect(select.disabled).toBe(true);
+      expect(select.options[0].textContent).toContain(
+        'No paychecks expected within a week of this date',
       );
     });
 

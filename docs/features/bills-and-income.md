@@ -573,13 +573,16 @@ debt's bill, "Also record this against <debt>". It is sent as `planLink`; a bill
 each other. A refusal keeps the form open and filled. A 404 `request-rejected` hides the field for
 the rest of the page (an older server). *"Already recorded?"* (`DuplicateWarningComponent`) is asked
 before a new transaction is saved; **Save anyway** or **Cancel**; any failure just saves.
-*Mark paid* with no remembered account opens `MarkPaidDialogComponent`: **Paid from** an account
-(then remembered, so the next tap is one tap) or **Use a transaction already recorded**; with no
+*Mark paid* is one tap only when the bill names its own open account in the household currency; every
+other bill opens `MarkPaidDialogComponent` ("How was it paid?") with the account last used already
+chosen, never recording silently into an account the bill does not name (the phone does the same).
+It offers **Paid from** an account (then remembered for next time) or **Use a transaction already recorded**; with no
 account it says "Add an account to record this payment" and links to Accounts. A row's menu has
 "Paid from another account…". Every paid request sends `requireTransaction: true`; a chosen
 transaction goes by `PUT {transactionId}` (with a debt payment, or filling a *Paid, no transaction*
 row, by the hand attach). A *Paid, no transaction* row shows that tag and **Link a transaction**.
-Receiving a paycheck offers **Add to <account>** or **Use a deposit already recorded** (the ledger
+A source with no account and no deposit to link disables **Received** and says "Record the deposit in
+Transactions first, then come back and link it." with an **Open Transactions** link. Receiving a paycheck offers **Add to <account>** or **Use a deposit already recorded** (the ledger
 within 14 days, money in nothing owns) and always sends `requireDeposit: true`. Plain messages
 exist for `bill-paid-needs-transaction`, `paycheck-needs-deposit`, `plan-link-not-applicable` and
 `transaction-already-planned`.
@@ -1083,7 +1086,8 @@ picker (previous / next) that every block follows at once:
    **Record a payment**, which chooses the date, because recording against one is what brings its
    occurrence into being — and its amount field opens empty with a hint that says so, rather than
    promising a budgeted figure it has not got. **Paid from** in the payment sheet, and one-tap
-   **Mark paid**, use the account this person last paid a bill from; "Not from an account" is
+   **Mark paid**, preselect the account this person last paid a bill from (one tap only when the bill
+   names its own open account); "Not from an account" is
    always offered. A paid row says **Paid from Everyday Checking**, which opens the transaction.
 4. **Envelopes** — a summary block using `envelopesAllocated`, linking to `/envelopes`. The
    block slice 6 deliberately did not build, because this page did not exist; it is a link and a
