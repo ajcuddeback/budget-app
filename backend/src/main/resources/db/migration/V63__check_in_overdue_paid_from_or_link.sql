@@ -24,10 +24,11 @@
 --                          an account is already refused while it has transactions
 --                          (AccountService.delete), but a draft names accounts that have none yet,
 --                          so the foreign key still has to say what happens.
---   linked_transaction_id  SET NULL (linked_transaction_id), as V62 does for its link, and only
---                          this column (household_id is part of the composite key and must survive).
---                          The answer degrades to a plain MARK_PAID, which is the answer's meaning
---                          before this migration and still a valid, self-consistent row.
+--   linked_transaction_id  CASCADE too, for the same reason: a MARK_PAID that names a charge which is
+--                          gone means nothing, and SET NULL would quietly turn "that charge was it"
+--                          into a bare MARK_PAID that marks the bill paid with nothing behind it, the
+--                          silent fallback #115 removes. Dropping the answer returns the item to
+--                          unanswered, the safer failure.
 --
 -- Additive and data-preserving. Two nullable columns; every existing row gets NULL in both, which is
 -- exactly what every existing answer meant (a MARK_PAID recorded no payment detail). Nothing is
@@ -47,7 +48,7 @@ ALTER TABLE check_in_answers
 ALTER TABLE check_in_answers
     ADD CONSTRAINT fk_check_in_answers_linked_transaction
         FOREIGN KEY (linked_transaction_id, household_id) REFERENCES transactions (id, household_id)
-        ON DELETE SET NULL (linked_transaction_id);
+        ON DELETE CASCADE;
 
 -- Only an overdue bill marked paid takes either, and never both.
 ALTER TABLE check_in_answers
@@ -56,7 +57,7 @@ ALTER TABLE check_in_answers
                OR (item_kind = 'OVERDUE_BILL' AND choice = 'MARK_PAID'
                    AND (paid_from_account_id IS NULL OR linked_transaction_id IS NULL)));
 
--- Every foreign key indexed (database-style.md): the account cascade and the transaction set-null
+-- Every foreign key indexed (database-style.md): the account cascade and the transaction cascade
 -- would otherwise each scan this table. Partial, because most answers carry neither.
 CREATE INDEX ix_check_in_answers_paid_from_account
     ON check_in_answers (paid_from_account_id)
@@ -69,4 +70,4 @@ CREATE INDEX ix_check_in_answers_linked_transaction
 COMMENT ON COLUMN check_in_answers.paid_from_account_id IS
     'MARK_PAID on an overdue bill only: the account Finish records the payment from. NULL records nothing new (#115).';
 COMMENT ON COLUMN check_in_answers.linked_transaction_id IS
-    'MARK_PAID on an overdue bill only: the existing transaction Finish links the occurrence to. Never set with paid_from_account_id (#115).';
+    'MARK_PAID on an overdue bill only: the existing transaction Finish links the occurrence to. Never set with paid_from_account_id. Deleting that transaction deletes the answer (#115).';

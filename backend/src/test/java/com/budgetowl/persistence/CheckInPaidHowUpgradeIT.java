@@ -206,7 +206,7 @@ class CheckInPaidHowUpgradeIT {
     }
 
     @Test
-    void deleting_the_linked_charge_keeps_the_answer_and_deleting_the_account_removes_it() {
+    void deleting_the_linked_charge_or_the_account_removes_the_answer() {
         JdbcTemplate jdbc = new JdbcTemplate(dataSource);
         UUID charge = UUID.randomUUID();
         UUID account = UUID.randomUUID();
@@ -233,12 +233,10 @@ class CheckInPaidHowUpgradeIT {
         jdbc.update("DELETE FROM transactions WHERE id = ?", charge);
         assertThat(
                         jdbc.queryForObject(
-                                "SELECT linked_transaction_id IS NULL AND household_id = ?"
-                                        + " FROM check_in_answers WHERE id = ?",
-                                Boolean.class,
-                                DEMO,
+                                "SELECT count(*) FROM check_in_answers WHERE id = ?",
+                                Long.class,
                                 linked))
-                .isTrue();
+                .isZero();
 
         jdbc.update("DELETE FROM accounts WHERE id = ?", account);
         assertThat(
