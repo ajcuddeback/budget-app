@@ -36,13 +36,13 @@ without one, because that would say money moved when nothing shows it.
    ![The Cleaner bill with the Mark paid button on the Dec 18, 2026 row circled.](../images/mark-a-bill-paid--mark-paid.png)
 
    **Mark paid** means the amount you budgeted, paid today. What happens next depends on whether
-   Budget Owl knows which account you pay this bill from:
+   the bill has its own account:
 
-   - **It knows the account.** That's the account you chose in **Paid from** when you
-     [added the bill](add-a-bill.md), or the one you last paid a bill from. The payment is recorded
-     in that account at once, with no window. This is the one-tap case.
-   - **It doesn't know yet.** A window titled with the bill's name, such as **Mark Cleaner paid**, asks
-     how it was paid. See [If Mark paid asks how it was paid](#if-mark-paid-asks-how-it-was-paid).
+   - **It has its own account.** That's the account you chose in **Paid from** when you
+     [added the bill](add-a-bill.md). The payment is recorded in that account at once, with no
+     window. This is the one-tap case.
+   - **It doesn't.** A window titled with the bill's name, such as **Mark Cleaner paid**, asks
+     where the money came from. See [If Mark paid asks how it was paid](#if-mark-paid-asks-how-it-was-paid).
 
    If the bill's account has since been archived, **Mark paid** opens the **What did you pay for**
    window instead and asks which account you paid from this time.
@@ -67,6 +67,11 @@ line **Pick where it came from.**
 
 ![The Mark Cleaner paid window: $40.00, due Dec 18, 2026, a Paid from list showing Choose an account, and the buttons Record it, Use a transaction already recorded and Cancel.](../images/mark-a-bill-paid--ask-how.png)
 
+The first time, **Paid from** says **Choose an account**. After that it starts on the account you
+last paid a bill from, and **Record it** just confirms it.
+
+![The window opened for the next Friday, with Everyday Checking already chosen in Paid from, and Record it, Use a transaction already recorded and Cancel below.](../images/mark-a-bill-paid--ask-how-remembered.png)
+
 You have two ways to answer.
 
 **You paid it from one of your accounts.**
@@ -78,7 +83,7 @@ You have two ways to answer.
 2. Select **Record it**.
 
    The window closes and you'll see **Marked paid.** Budget Owl records the payment in that account
-   and remembers the account, so next time **Mark paid** is one tap.
+   and remembers it, so next time the window opens with that account already chosen.
 
 **You already recorded the payment in Transactions.**
 
@@ -304,9 +309,8 @@ Choose another account in the same currency.
 That's on purpose: you still paid it. The row just no longer says which account it came from.
 
 **Mark paid opened a window instead of just ticking.**
-Budget Owl doesn't know which account you pay this bill from yet. Choose one in **Paid from** and
-select **Record it**; next time it's one tap. To make it one tap from the start, set **Paid from**
-on the bill when you [add or edit it](add-a-bill.md).
+The bill has no account of its own. Check the account in **Paid from** and select **Record it**. To
+make it one tap, set **Paid from** on the bill when you [add or edit it](add-a-bill.md).
 
 **The window says Add an account.**
 A payment has to come from somewhere, and you have no accounts yet. Select **Add an account**, or if

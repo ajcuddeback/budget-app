@@ -355,9 +355,17 @@ test('@doc marking a bill paid', async ({ page, doc }) => {
     { highlight: cleaner.locator('.occurrence').nth(2), step: 4 },
   );
 
-  // The account is remembered: the next tap does not ask.
+  // The account is remembered, but the bill has none of its own, so the window opens again with
+  // the last-used account already chosen, and Record it confirms.
   await cleaner.locator('.occurrence').nth(3).getByRole('button', { name: 'Mark paid' }).click();
-  await expect(page.getByRole('dialog')).toHaveCount(0);
+  const again = page.getByRole('dialog');
+  await expect(again.getByLabel('Paid from')).toHaveValue('acc-0001');
+  await doc.capture(
+    'ask-how-remembered',
+    'The window opened again for the next Friday, with Everyday Checking already chosen in Paid from and Record it ready.',
+    { focus: again },
+  );
+  await again.getByRole('button', { name: 'Record it' }).click();
   await expect(page.getByText('Marked paid.')).toBeVisible();
 });
 

@@ -114,7 +114,9 @@ money was added to the account, the row says **In** and the account's name.
 ![The Salary paycheck tagged Received, showing Planned $3,200.00 and Received $3,150.00, with In Everyday Checking beside it and an Undo button.](../images/add-your-income--received-row.png)
 
 If the income source has no account, the window says **This income has no account. Use a deposit
-already recorded.** and only the **Deposit** list is offered.
+already recorded.** and only the **Deposit** list is offered. With no deposit to pick, **Received**
+is dimmed, and the window says **Record the deposit in Transactions first, then come back and link
+it.** with an **Open Transactions** link.
 
 ![The window for Weekend work, an income source with no account: This income has no account. Use a deposit already recorded, then a Deposit list reading No unlinked deposit near this date, and Received and Cancel buttons.](../images/add-your-income--received-no-account.png)
 

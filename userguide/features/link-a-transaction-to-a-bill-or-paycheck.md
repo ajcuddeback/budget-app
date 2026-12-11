@@ -24,12 +24,17 @@ You can do it while you record the transaction, or later from the row in your li
    If Budget Owl thinks it knows which bill this was, it says so underneath, such as **Looks like
    Council tax, due Aug 10, 2026**, with a **Link** button.
 
-   ![The Record a transaction window with 186.00 and Council filled in. Pays a bill is set to Not linked, and under it Looks like Council tax, due Aug 10, 2026 with a Link button.](../images/link-a-transaction-to-a-bill-or-paycheck--pays-a-bill.png)
+   ![The Record a transaction window with 186.00 and Council filled in. Pays a bill is set to Not linked, and under it Looks like Council tax, due Aug 10, 2026 with a Link button, then You can also link it later from the transaction.](../images/link-a-transaction-to-a-bill-or-paycheck--pays-a-bill.png)
 
-   The field is optional, and Budget Owl suggests at most one bill. If nothing fits, there is no
-   suggestion and the list stays on **Not linked**.
+   The field is optional, and Budget Owl suggests at most one bill. If bills are due nearby but none
+   fits, there is no suggestion and the list stays on **Not linked**.
 
-   ![The window for a 12.00 payment to Corner Shop: Pays a bill is set to Not linked, with no suggestion under it.](../images/link-a-transaction-to-a-bill-or-paycheck--no-match.png)
+   ![The window for a 12.00 payment to Corner Shop: Pays a bill is set to Not linked, with no suggestion under it, and You can also link it later from the transaction.](../images/link-a-transaction-to-a-bill-or-paycheck--no-match.png)
+
+   If no bill is due within a week of the date, the list is dimmed and reads **No bills due within a
+   week of this date**. Nothing can be chosen.
+
+   ![The Pays a bill list dimmed and reading No bills due within a week of this date, with You can also link it later from the transaction underneath.](../images/link-a-transaction-to-a-bill-or-paycheck--none-near.png)
 
 2. Select **Link** beside the suggestion. Or choose a bill from the **Pays a bill** list yourself.
 
@@ -69,7 +74,8 @@ For money coming in, the same field is called **Paycheck**.
 1. [Record a transaction](record-a-transaction.md), choose **Money in**, and fill in the
    **Amount** and **Who it was with**.
 
-   **Paycheck** appears. If a paycheck fits, Budget Owl says so underneath, such as **Looks like
+   **Paycheck** appears. If no paycheck is expected within a week of the date, it's dimmed and reads
+   **No paychecks expected within a week of this date**. If a paycheck fits, Budget Owl says so underneath, such as **Looks like
    Salary, due Aug 28, 2026**, with a **Link** button.
 
    ![The window with Money in chosen and Northwind Systems typed. The field is called Paycheck, with Looks like Salary, due Aug 28, 2026 and a Link button under it.](../images/link-a-transaction-to-a-bill-or-paycheck--paycheck-field.png)
@@ -170,10 +176,10 @@ lands.
 
 ## Things that can go wrong
 
-**There's no Pays a bill field.**
-It appears only when Budget Owl finds an unpaid bill near the date of the transaction, after you've
-filled in the amount and the date. If you don't see it, record the transaction and link it
-afterwards with **Link to a bill**.
+**Pays a bill is dimmed.**
+No bill is due within a week of the date you entered, so there's nothing to choose. Check the date.
+If it's right, record the transaction and link it afterwards, from the row, with **Link to a
+bill**. The form says so: **You can also link it later from the transaction.**
 
 **There's no Link to a bill button on a row.**
 It's missing on a row that's already linked (it says **See bill link** instead), on a row already put

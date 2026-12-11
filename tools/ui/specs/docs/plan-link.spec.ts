@@ -63,6 +63,35 @@ test('@doc nothing suggested when no bill fits', async ({ page, doc }) => {
   );
 });
 
+test('@doc nothing due near the date', async ({ page, doc }) => {
+  doc.guide('link-a-transaction-to-a-bill-or-paycheck');
+  await page.route(/\/api\/plan-candidates/, (route) =>
+    route.fulfill({
+      json: {
+        transactionId: null,
+        currency: 'USD',
+        kind: 'BILL',
+        reason: null,
+        bills: [],
+        income: [],
+        truncated: false,
+      },
+    }),
+  );
+  await page.goto('/transactions');
+  await page.getByRole('button', { name: 'Record a transaction' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Amount').fill('12.00');
+  await dialog.getByLabel('Who it was with').fill('Corner Shop');
+  await expect(dialog.getByLabel('Pays a bill')).toBeDisabled();
+  await expect(dialog.getByLabel('Pays a bill')).toContainText('No bills due within a week of this date');
+  await doc.capture(
+    'none-near',
+    'The Record a transaction window with the Pays a bill list dimmed and reading No bills due within a week of this date, and You can also link it later from the transaction underneath.',
+    { highlight: dialog.getByLabel('Pays a bill') },
+  );
+});
+
 test('@doc also record against a debt', async ({ page, doc }) => {
   doc.guide('link-a-transaction-to-a-bill-or-paycheck');
   const dialog = await openForm(page, '342.00', 'Ally Auto');
