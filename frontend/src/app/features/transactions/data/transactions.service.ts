@@ -1,6 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
+import { DuplicateCheck, DuplicateQuery } from './plan-link.models';
 import {
   CreateTransactionRequest,
   Ledger,
@@ -70,6 +71,22 @@ export class TransactionsService {
   /** Partial. `request.version` is what makes a concurrent edit a `409` instead of a silent loss. */
   update(id: string, request: UpdateTransactionRequest): Observable<Transaction> {
     return this.http.patch<Transaction>(`${BASE}/${encodeURIComponent(id)}`, request);
+  }
+
+  /**
+   * "Already recorded?" (#115): rows in the same account, of the same amount and payee, within a
+   * few days. Advisory: a caller treats any failure as "no matches" and saves.
+   */
+  duplicates(query: DuplicateQuery): Observable<DuplicateCheck> {
+    const params: Record<string, string> = {
+      accountId: query.accountId,
+      amount: query.amount,
+      date: query.date,
+    };
+    if (query.payeeName && query.payeeName.trim() !== '') {
+      params['payeeName'] = query.payeeName.trim();
+    }
+    return this.http.get<DuplicateCheck>(`${BASE}/duplicates`, { params });
   }
 
   remove(id: string): Observable<void> {

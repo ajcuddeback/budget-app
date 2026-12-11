@@ -115,8 +115,9 @@ for (const theme of ['light', 'dark'] as const) {
       await dialog(page).getByLabel('Name').fill('Tesla gone');
       await dialog(page).getByRole('button', { name: 'Save' }).click();
       await expect(page.getByRole('link', { name: 'Tesla gone' })).toBeVisible();
-      expect(calls.find((c) => c.method === 'PATCH' && c.path.startsWith('/api/scenarios/'))?.body)
-        .toEqual({ name: 'Tesla gone', version: 0 });
+      expect(
+        calls.find((c) => c.method === 'PATCH' && c.path.startsWith('/api/scenarios/'))?.body,
+      ).toEqual({ name: 'Tesla gone', version: 0 });
 
       await page.getByRole('button', { name: 'Duplicate Tesla gone' }).click();
       await dialog(page).getByRole('button', { name: 'Save' }).click();
@@ -157,7 +158,9 @@ for (const theme of ['light', 'dark'] as const) {
       await expect(bills.getByText('Car loan').locator('..').getByText('Added')).toBeVisible();
       await expect(bills.getByText('Rent').locator('..').getByText('Changed')).toBeVisible();
       await expect(bills.getByText('Gym').locator('..').getByText('Removed')).toBeVisible();
-      await expect(bills.getByText('Old streaming').locator('..').getByText('Needs a look')).toBeVisible();
+      await expect(
+        bills.getByText('Old streaming').locator('..').getByText('Needs a look'),
+      ).toBeVisible();
       await expect(region(page, 'Income').getByText('Added')).toBeVisible();
       // One short line for the future-month rule.
       await expect(page.getByText("Later months still count today's unpaid debts.")).toBeVisible();
@@ -264,9 +267,12 @@ for (const theme of ['light', 'dark'] as const) {
       await page.getByRole('button', { name: 'Remove Gym from this scenario' }).click();
       const gym = region(page, 'Bills').getByRole('listitem').filter({ hasText: 'Gym' });
       await expect(gym.getByText('Removed')).toBeVisible();
-      expect(
-        calls.find((c) => c.method === 'POST' && c.path.endsWith('/changes'))?.body,
-      ).toEqual({ kind: 'REMOVE', targetType: 'BILL', targetId: 'bil-0004', payload: {} });
+      expect(calls.find((c) => c.method === 'POST' && c.path.endsWith('/changes'))?.body).toEqual({
+        kind: 'REMOVE',
+        targetType: 'BILL',
+        targetId: 'bil-0004',
+        payload: {},
+      });
       await ui.shot(`planner-removed-${theme}`);
 
       await gym.getByRole('button', { name: 'Put back' }).click();
@@ -282,7 +288,9 @@ for (const theme of ['light', 'dark'] as const) {
       const calls = await mockApi(page, { session: 'owner', planner: 'demo' });
       await open(page, '/planner/scn-0001');
 
-      await region(page, 'Debt plan').getByRole('button', { name: 'Edit Extra each month' }).click();
+      await region(page, 'Debt plan')
+        .getByRole('button', { name: 'Edit Extra each month' })
+        .click();
       await expect(dialog(page).getByLabel('Extra each month')).toHaveValue('400');
       await dialog(page).getByLabel('Extra each month').fill('500');
       await dialog(page).getByRole('button', { name: 'Save' }).click();
@@ -310,9 +318,7 @@ for (const theme of ['light', 'dark'] as const) {
       await dialog(page).getByLabel('Amount', { exact: true }).fill('80');
       await dialog(page).getByRole('button', { name: 'Save' }).click();
       await expect(dialog(page)).toHaveCount(0);
-      expect(
-        calls.find((c) => c.method === 'POST' && c.path.endsWith('/changes'))?.body,
-      ).toEqual({
+      expect(calls.find((c) => c.method === 'POST' && c.path.endsWith('/changes'))?.body).toEqual({
         kind: 'ADD',
         targetType: 'ENVELOPE',
         payload: { name: 'Gifts', month: '2026-09', amount: '80' },
@@ -336,9 +342,7 @@ for (const theme of ['light', 'dark'] as const) {
       await dialog(page).getByRole('button', { name: 'Save' }).click();
       await expect(dialog(page)).toHaveCount(0);
 
-      expect(
-        calls.find((c) => c.method === 'POST' && c.path.endsWith('/changes'))?.body,
-      ).toEqual({
+      expect(calls.find((c) => c.method === 'POST' && c.path.endsWith('/changes'))?.body).toEqual({
         kind: 'REMOVE',
         targetType: 'INCOME',
         targetId: 'inc-0001',
@@ -410,7 +414,9 @@ for (const theme of ['light', 'dark'] as const) {
       await mockApi(page, { session: 'owner', planner: 'demo' });
       await open(page, '/planner/scn-0002');
       // A stale change cannot be applied at all: only removed.
-      await expect(page.getByRole('button', { name: 'Apply Old streaming to my budget' })).toHaveCount(0);
+      await expect(
+        page.getByRole('button', { name: 'Apply Old streaming to my budget' }),
+      ).toHaveCount(0);
       await expect(
         page.getByRole('button', { name: 'Undo change to Old streaming' }).first(),
       ).toBeVisible();

@@ -72,6 +72,9 @@ export interface Answer {
   version: number;
   /** The account a debt or goal surplus comes out of (#88, #89). Absent from an older server. */
   accountId?: string | null;
+  /** How a *Mark paid* was paid (#115): recorded from this account, or linked to this charge. */
+  paidFromAccountId?: string | null;
+  transactionId?: string | null;
 }
 
 export interface DebtPrompt {
@@ -308,7 +311,16 @@ export interface HistoryEntry {
 /** An answer body, exactly as the API takes it for each kind of key. */
 export type AnswerBody =
   | { choice: 'PREPAID' | 'LEAVE' | 'SKIP' | 'NOT_A_BILL'; version?: number }
-  | { choice: 'MARK_PAID'; recordDebtPayment: boolean; version?: number }
+  | {
+      choice: 'MARK_PAID';
+      recordDebtPayment: boolean;
+      /** Finish records the payment from this account, or links this charge: never both. */
+      paidFromAccountId?: string;
+      transactionId?: string;
+      /** This client's opt-in: a *Mark paid* with neither is refused, never a bare tick. */
+      requireTransaction?: boolean;
+      version?: number;
+    }
   | { choice: 'CATEGORY'; categoryId: string; remember: boolean; version?: number }
   | {
       choice: 'ATTACH';

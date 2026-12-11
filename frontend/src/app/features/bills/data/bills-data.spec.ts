@@ -11,6 +11,7 @@ import {
   buildBillPatch,
   buildIncomeCreate,
   buildIncomePatch,
+  buildLinkRecord,
   buildMarkPaidRecord,
   payTermsChanged,
   buildPaidRecord,
@@ -575,7 +576,12 @@ describe('buildPaidRecord', () => {
         paidDate: '2026-08-14',
         paidFromAccountId: '',
       }),
-    ).toEqual({ status: 'PAID', actualAmount: '1300.50', paidDate: '2026-08-14' });
+    ).toEqual({
+      status: 'PAID',
+      requireTransaction: true,
+      actualAmount: '1300.50',
+      paidDate: '2026-08-14',
+    });
   });
 
   it('omits what was left blank rather than sending an empty figure', () => {
@@ -586,7 +592,7 @@ describe('buildPaidRecord', () => {
         paidDate: '',
         paidFromAccountId: '',
       }),
-    ).toEqual({ status: 'PAID' });
+    ).toEqual({ status: 'PAID', requireTransaction: true });
   });
 
   it('names the account it was paid from', () => {
@@ -597,7 +603,7 @@ describe('buildPaidRecord', () => {
         paidDate: '',
         paidFromAccountId: 'acc-1',
       }),
-    ).toEqual({ status: 'PAID', paidFromAccountId: 'acc-1' });
+    ).toEqual({ status: 'PAID', requireTransaction: true, paidFromAccountId: 'acc-1' });
   });
 });
 
@@ -607,6 +613,17 @@ describe('buildMarkPaidRecord', () => {
     expect(buildMarkPaidRecord(new Date(2026, 8, 1, 7, 30))).toEqual({
       status: 'PAID',
       today: '2026-09-01',
+      requireTransaction: true,
+    });
+  });
+
+  it('never ticks a bill with nothing behind it: the flag goes on every paid request', () => {
+    expect(buildMarkPaidRecord(new Date(2026, 8, 1), '').requireTransaction).toBe(true);
+    expect(buildLinkRecord('t1', new Date(2026, 8, 1))).toEqual({
+      status: 'PAID',
+      today: '2026-09-01',
+      transactionId: 't1',
+      requireTransaction: true,
     });
   });
 

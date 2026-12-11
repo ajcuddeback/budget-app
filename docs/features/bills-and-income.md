@@ -412,13 +412,13 @@ that, all linking and none writing a second transaction or moving a balance (ADR
   transaction-already-planned`; the occurrence or paycheck is already settled: `409 conflict`; a
   transfer, another currency, or the wrong direction: `422 plan-link-not-applicable` with
   `params.reason`. The transaction row is locked first, so two attaches queue.
-- **On the web** (`PlanLinkPanelComponent`, `UseTransactionComponent`). After a save, an inline
-  card on the ledger (not a modal, so it never blocks the next entry) asks "Is this a bill?" or "Is
-  this a paycheck you expected?", preselecting only the server's `suggested` candidate, with
-  "Remember this for <payee>" for a bill whose transaction has a payee; nothing is shown for `NONE`
-  or an empty list. Each ordinary row also has "Link to a bill/paycheck" (or "Bill link" with
-  **Unlink** when its `bill` chip is set). On Bills, an unpaid occurrence's *Correct this* menu and
-  the "Paid a different amount" sheet offer "Use a transaction already recorded": the ledger list
+- **On the web** (`PlanLinkPanelComponent`, `UseTransactionComponent`). Nothing is asked after a
+  save (#115 removed the card): the question is the form's "Pays a bill" field, below. Each ordinary
+  row has "Link to a bill/paycheck" (or "Bill link" with **Unlink** when its `bill` chip is set),
+  which opens an inline panel preselecting only the server's `suggested` candidate, with "Remember
+  this for <payee>" for a bill whose transaction has a payee. On Bills, an unpaid occurrence's
+  *Correct this* menu and the "Paid a different amount" sheet offer "Use a transaction already
+  recorded": the ledger list
   filtered by the due date +/- 14 days (and an account), keeping money out that nothing owns. There
   is no server filter for "unowned", so that last cut is made on the page. The link does not record
   a debt payment as the check-in's debt prompt does; a debt bill says so. A `VIEWER` sees none of it.
@@ -563,6 +563,26 @@ half, all additive:
   An answer with neither, from a 0.6.3 client, is still the bare tick (no transaction, no account
   movement; a debt payment only with `recordDebtPayment`) and is a source of "Paid, no transaction"
   rows. See `weekly-check-in.md`.
+
+**On the web (#115).** *The transaction form* (`TransactionDialogComponent`) has an optional
+"Pays a bill" (money out) or "Paycheck" (money in) select, default "Not linked", shown only when
+`GET /api/plan-candidates` lists something; the page re-asks after 300 ms when the date, direction,
+account or payee change. The server's `suggested` is one line, "Looks like X, due D", with a **Link**
+button, never selected for the person. A chosen bill offers "Remember this for <payee>" and, for a
+debt's bill, "Also record this against <debt>". It is sent as `planLink`; a bill and an envelope hide
+each other. A refusal keeps the form open and filled. A 404 `request-rejected` hides the field for
+the rest of the page (an older server). *"Already recorded?"* (`DuplicateWarningComponent`) is asked
+before a new transaction is saved; **Save anyway** or **Cancel**; any failure just saves.
+*Mark paid* with no remembered account opens `MarkPaidDialogComponent`: **Paid from** an account
+(then remembered, so the next tap is one tap) or **Use a transaction already recorded**; with no
+account it says "Add an account to record this payment" and links to Accounts. A row's menu has
+"Paid from another account…". Every paid request sends `requireTransaction: true`; a chosen
+transaction goes by `PUT {transactionId}` (with a debt payment, or filling a *Paid, no transaction*
+row, by the hand attach). A *Paid, no transaction* row shows that tag and **Link a transaction**.
+Receiving a paycheck offers **Add to <account>** or **Use a deposit already recorded** (the ledger
+within 14 days, money in nothing owns) and always sends `requireDeposit: true`. Plain messages
+exist for `bill-paid-needs-transaction`, `paycheck-needs-deposit`, `plan-link-not-applicable` and
+`transaction-already-planned`.
 
 ### Income is a plan too
 

@@ -1,7 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Observable, firstValueFrom } from 'rxjs';
-import { ApiError, asApiError } from '../../../core/api-error';
+import { ApiError, asApiError, isOldServer } from '../../../core/api-error';
 import { AuthService } from '../../../core/auth.service';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { MessageKey } from '../../../core/i18n/messages';
@@ -20,6 +27,7 @@ import { pickableCategories } from '../../categories/data/category-tree';
 import { Envelope } from '../../envelopes/data/envelope.models';
 import { EnvelopesService } from '../../envelopes/data/envelopes.service';
 import { GoalsService } from '../../goals/data/goals.service';
+import { DuplicateWarningComponent } from '../components/duplicate-warning.component';
 import { PlanLinkPanelComponent } from '../components/plan-link-panel.component';
 import { PutInEnvelopeComponent } from '../components/put-in-envelope.component';
 import { TransactionDialogComponent } from '../components/transaction-dialog.component';
@@ -33,9 +41,15 @@ import {
   buildTransactionCreate,
   buildTransactionPatch,
   patchIsEmpty,
+  signedAmount,
 } from '../data/transaction-patch';
 import { Ledger, LedgerQuery, Transaction, transferGroupIdOf } from '../data/transaction.models';
-import { AttachRequest, PlanCandidates, hasCandidates } from '../data/plan-link.models';
+import {
+  AttachRequest,
+  DuplicateMatch,
+  PlanCandidateQuery,
+  PlanCandidates,
+} from '../data/plan-link.models';
 import { PlanLinkService } from '../data/plan-link.service';
 import { LEDGER_PAGE_SIZE, TransactionsService } from '../data/transactions.service';
 import {
@@ -92,6 +106,9 @@ interface PendingTransferDelete {
  *   either of them go to the transfer's own endpoints: a leg on its own is refused with `409
  *   transfer-leg-not-separate`.
  */
+/** How long the form's date, account or payee sit still before the bill list is asked for. */
+const FORM_PLAN_DEBOUNCE_MS = 300;
+
 @Component({
   selector: 'app-transactions-page',
   imports: [
@@ -109,6 +126,7 @@ interface PendingTransferDelete {
     ConfirmDialogComponent,
     PutInEnvelopeComponent,
     PlanLinkPanelComponent,
+    DuplicateWarningComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './transactions.page.html',
@@ -456,6 +474,8 @@ export class TransactionsPage {
 
   protected closeDialog(): void {
     this.dialog.set(null);
+    this.formCandidates.set(null);
+    this.formPlanSequence++;
     this.resetDialogState();
   }
 
@@ -475,14 +495,68 @@ export class TransactionsPage {
     if (!target) {
       return;
     }
+    if (target.transaction === null) {
+      // "Already recorded?" is asked of a new transaction only, and only advises: if the check
+      // cannot be made, the save goes ahead.
+      this.dialogBusy.set(true);
+      this.dialogError.set(null);
+      const matches = await this.findDuplicates(form);
+      if (matches.length > 0) {
+        this.dialogBusy.set(false);
+        this.duplicateWarning.set({ form, matches });
+        return;
+      }
+    }
+    await this.save(form);
+  }
+
+  protected readonly duplicateWarning = signal<{
+    form: TransactionFormValue;
+    matches: readonly DuplicateMatch[];
+  } | null>(null);
+
+  protected cancelDuplicate(): void {
+    this.duplicateWarning.set(null);
+  }
+
+  protected async saveAnyway(): Promise<void> {
+    const pending = this.duplicateWarning();
+    if (!pending) {
+      return;
+    }
+    await this.save(pending.form);
+    this.duplicateWarning.set(null);
+  }
+
+  private async findDuplicates(form: TransactionFormValue): Promise<readonly DuplicateMatch[]> {
+    try {
+      const found = await firstValueFrom(
+        this.service.duplicates({
+          accountId: form.accountId,
+          amount: signedAmount(form),
+          date: form.date,
+          payeeName: form.payeeName,
+        }),
+      );
+      return found.duplicates;
+    } catch {
+      // Advisory: a failed check, or a server without it, must never stop a save.
+      return [];
+    }
+  }
+
+  private async save(form: TransactionFormValue): Promise<void> {
+    const target = this.dialog();
+    if (!target) {
+      return;
+    }
     this.dialogBusy.set(true);
     this.dialogError.set(null);
-    let created: Transaction | null = null;
     try {
       if (target.transaction === null) {
-        created = await firstValueFrom(this.service.create(buildTransactionCreate(form)));
+        await firstValueFrom(this.service.create(buildTransactionCreate(form)));
         this.lastAccount.remember('transaction', form.accountId);
-        this.notice.set('transactions.created');
+        this.notice.set(form.planLink ? 'transactions.createdLinked' : 'transactions.created');
       } else {
         const patch = buildTransactionPatch(target.transaction, form);
         if (patchIsEmpty(patch)) {
@@ -490,22 +564,72 @@ export class TransactionsPage {
           return;
         }
         await firstValueFrom(this.service.update(target.transaction.id, patch));
-        this.notice.set('transactions.updated');
+        this.notice.set(form.planLink ? 'transactions.updatedLinked' : 'transactions.updated');
       }
       this.dialog.set(null);
       await this.reloadLedger();
       // The balances on the accounts screen have moved; this page shows account names from the
       // same list, so it is refreshed rather than left holding a stale copy.
       await this.refreshAccounts();
-      if (created !== null && this.canWrite()) {
-        // Asked at record time, once the transaction exists: "is this a bill?". Quiet when there
-        // is nothing to choose from, so most entries see no extra step at all.
-        await this.openPlanLink(created, true);
-      }
     } catch (thrown) {
+      // Nothing was saved (a refused link rolls the whole request back), so the form stays open
+      // and filled in.
       this.dialogError.set(asApiError(thrown));
     } finally {
       this.dialogBusy.set(false);
+    }
+  }
+
+  // ------------------------------------------------- "Pays a bill" on the form (#115)
+
+  protected readonly formCandidates = signal<PlanCandidates | null>(null);
+  /** `false` once the server says it has no such list (an older release): the field goes away. */
+  protected readonly formPlanAvailable = signal(true);
+  private formPlanTimer: ReturnType<typeof setTimeout> | null = null;
+  private formPlanSequence = 0;
+  private readonly leaving = inject(DestroyRef).onDestroy(() => {
+    // A list asked for after the page is gone would answer nobody.
+    this.formPlanSequence++;
+    if (this.formPlanTimer !== null) {
+      clearTimeout(this.formPlanTimer);
+    }
+  });
+
+  /**
+   * Re-reads the list when the form's date, direction, account or payee change, after a short
+   * pause so typing a payee asks once. A failure leaves the field out: it is a convenience, and the
+   * transaction can be recorded and linked later.
+   */
+  protected requestFormCandidates(query: PlanCandidateQuery | null): void {
+    if (this.formPlanTimer !== null) {
+      clearTimeout(this.formPlanTimer);
+      this.formPlanTimer = null;
+    }
+    const sequence = ++this.formPlanSequence;
+    if (query === null || !this.formPlanAvailable() || !this.canWrite()) {
+      this.formCandidates.set(null);
+      return;
+    }
+    this.formPlanTimer = setTimeout(() => {
+      this.formPlanTimer = null;
+      void this.loadFormCandidates(query, sequence);
+    }, FORM_PLAN_DEBOUNCE_MS);
+  }
+
+  private async loadFormCandidates(query: PlanCandidateQuery, sequence: number): Promise<void> {
+    try {
+      const found = await firstValueFrom(this.planLinks.formCandidates(query));
+      if (sequence === this.formPlanSequence) {
+        this.formCandidates.set(found);
+      }
+    } catch (thrown) {
+      if (sequence !== this.formPlanSequence) {
+        return;
+      }
+      this.formCandidates.set(null);
+      if (isOldServer(asApiError(thrown))) {
+        this.formPlanAvailable.set(false);
+      }
     }
   }
 
@@ -517,35 +641,19 @@ export class TransactionsPage {
   protected readonly planBusy = signal(false);
   protected readonly planError = signal<ApiError | null>(null);
 
-  /**
-   * Asks which bill or paycheck a transaction was.
-   *
-   * @param quiet after a save: shows nothing at all unless there is something to choose, so the
-   *     question never becomes a step on every entry. From a row's own button it always answers.
-   */
-  protected async openPlanLink(transaction: Transaction, quiet = false): Promise<void> {
+  /** Asks which bill or paycheck an already recorded transaction was, from its row's own button. */
+  protected async openPlanLink(transaction: Transaction): Promise<void> {
     if (!this.canWrite()) {
       return;
     }
     this.planError.set(null);
     this.planCandidates.set(null);
-    if (!quiet) {
-      this.planTarget.set(transaction);
-      this.planLoading.set(true);
-    }
+    this.planTarget.set(transaction);
+    this.planLoading.set(true);
     try {
-      const candidates = await firstValueFrom(this.planLinks.candidates(transaction.id));
-      if (quiet && !hasCandidates(candidates)) {
-        return;
-      }
-      this.planCandidates.set(candidates);
-      this.planTarget.set(transaction);
+      this.planCandidates.set(await firstValueFrom(this.planLinks.candidates(transaction.id)));
     } catch (thrown) {
-      // A follow-up question that cannot be read is not worth an error over a transaction that
-      // saved. From the row's button, where the person asked, it is said.
-      if (!quiet) {
-        this.planError.set(asApiError(thrown));
-      }
+      this.planError.set(asApiError(thrown));
     } finally {
       this.planLoading.set(false);
     }

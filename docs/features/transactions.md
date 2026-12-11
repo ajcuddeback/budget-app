@@ -132,7 +132,7 @@ judged and recorded; a refused attach undoes the edit (`409 stale-version` and t
 errors apply). A `VIEWER` is `403`; both credential transports behave the same, and the request is
 `@Idempotent` on `POST` like any other.
 
-**`GET /api/transactions/duplicates` (#115).** Before saving, a client asks "Already recorded?":
+**`GET /api/transactions/duplicates` (#115).** (Web: see "Link at save" in `bills-and-income.md`.) Before saving, a client asks "Already recorded?":
 `accountId`, `amount` (signed, as the form would save it), `date`, optional `payeeName` (as typed)
 and optional `excludeId` (the row being edited). It answers `{windowDays, duplicates[], truncated}`
 with the rows in **the same account, of the same amount (sign included), with the same payee (or
