@@ -81,6 +81,14 @@ public class CheckInAnswer implements HouseholdOwned {
     @Column(name = "account_id")
     private UUID accountId;
 
+    /** MARK_PAID on an overdue bill: the account Finish records the payment from (V63, #115). */
+    @Column(name = "paid_from_account_id")
+    private UUID paidFromAccountId;
+
+    /** MARK_PAID on an overdue bill: the existing transaction Finish links to (V63, #115). */
+    @Column(name = "linked_transaction_id")
+    private UUID linkedTransactionId;
+
     @Column(name = "remember", nullable = false)
     private boolean remember;
 
@@ -246,6 +254,16 @@ public class CheckInAnswer implements HouseholdOwned {
     /** The account the surplus comes out of, if the person named one. */
     public Optional<UUID> accountId() {
         return Optional.ofNullable(accountId);
+    }
+
+    /** The account an overdue bill's MARK_PAID was paid from, if the person named one. */
+    public Optional<UUID> paidFromAccountId() {
+        return Optional.ofNullable(paidFromAccountId);
+    }
+
+    /** The existing transaction an overdue bill's MARK_PAID is linked to, if there is one. */
+    public Optional<UUID> linkedTransactionId() {
+        return Optional.ofNullable(linkedTransactionId);
     }
 
     public boolean remember() {
