@@ -243,6 +243,198 @@ class CheckInMarkPaidIT extends CheckInTestBase {
         assertThat(count("transactions")).isEqualTo(rows);
     }
 
+    @Test
+    void
+            a_linked_mark_paid_that_records_a_debt_payment_uses_the_charge_and_detaching_takes_it_back() {
+        Canvas canvas = canvasWeek();
+        ApiClient owner = canvas.household().owner();
+        UUID chase = canvas.id("chase");
+        UUID store = bill(owner, "Store card", "25.00", 19, null);
+        UUID debt = debt(owner, "Store card", "CREDIT_CARD", "400.00", "9.90", "25.00", store);
+        UUID charge = spend(owner, chase, DUE, "-30.00", "Store", null);
+        String original = owner.get("/api/debts/" + debt).stringField("balance");
+        BigDecimal before = balance(owner, chase);
+
+        answerFirstThenTheCanvas(
+                canvas,
+                owner,
+                key(store),
+                "{\"choice\":\"MARK_PAID\",\"transactionId\":\"%s\",\"recordDebtPayment\":true}"
+                        .formatted(charge));
+        answer(owner, "alloc", "{\"choice\":\"ROLL_OVER\",\"amount\":\"63.00\"}");
+        ok(complete(owner), 200);
+
+        String paid = owner.get("/api/debts/" + debt).stringField("balance");
+        assertThat(new BigDecimal(paid)).isLessThan(new BigDecimal(original));
+        assertThat(balance(owner, chase)).as("a link moves no money").isEqualByComparingTo(before);
+        // The payment is the charge's (30.00, not the 25.00 budgeted) and names it.
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT amount FROM debt_payments WHERE debt_id = ?"
+                                        + " AND plan_link_transaction_id = ?",
+                                BigDecimal.class,
+                                debt,
+                                charge))
+                .isEqualByComparingTo("30.00");
+
+        assertThat(owner.delete("/api/transactions/" + charge + "/plan-link").status())
+                .isEqualTo(204);
+
+        assertThat(owner.get("/api/debts/" + debt).stringField("balance")).isEqualTo(original);
+        assertThat(count("debt_payments WHERE debt_id = '" + debt + "'")).isZero();
+        assertThat(balance(owner, chase)).isEqualByComparingTo(before);
+    }
+
+    @Test
+    void a_charge_cannot_be_named_by_two_answers_and_the_second_one_saved_is_refused() {
+        Canvas canvas = canvasWeek();
+        ApiClient owner = canvas.household().owner();
+        UUID chase = canvas.id("chase");
+        UUID store = bill(owner, "Store card", "25.00", 19, null);
+        UUID second = bill(owner, "Second", "25.00", 20, null);
+        UUID rule = bill(owner, "Rule", "25.00", 21, null);
+        UUID charge = spend(owner, chase, DUE, "-25.00", "Store", null);
+        jdbc.update(
+                "INSERT INTO charge_rules (id, household_id, bill_id, payee_id, account_id)"
+                        + " SELECT gen_random_uuid(), b.household_id, b.id, p.id, CAST(? AS uuid)"
+                        + " FROM bills b, payees p WHERE b.id = ? AND p.name = 'Store'"
+                        + " AND p.household_id = b.household_id",
+                chase,
+                rule);
+        String link = "{\"choice\":\"MARK_PAID\",\"transactionId\":\"%s\"}".formatted(charge);
+        String attach =
+                "{\"choice\":\"ATTACH\",\"billId\":\"%s\",\"dueDate\":\"2026-08-21\"}"
+                        .formatted(rule);
+        String chargeKey = "chg." + charge;
+
+        owner.put(W34, null);
+        ok(owner.put(W34 + "/answers/" + key(store), link), 200);
+        ApiResponse twice = owner.put(W34 + "/answers/bill." + second + ".2026-08-20", link);
+        ApiResponse attachAfterLink = owner.put(W34 + "/answers/" + chargeKey, attach);
+        // Remove the first link: now the attach is saved, and a link to it is the one refused.
+        ok(owner.delete(W34 + "/answers/" + key(store)), 204);
+        ok(owner.put(W34 + "/answers/" + chargeKey, attach), 200);
+        ApiResponse linkAfterAttach = owner.put(W34 + "/answers/" + key(store), link);
+
+        assertThat(twice.status()).as(twice.body()).isEqualTo(409);
+        assertThat(twice.stringField("code")).isEqualTo("transaction-already-planned");
+        assertThat(attachAfterLink.status()).as(attachAfterLink.body()).isEqualTo(409);
+        assertThat(attachAfterLink.stringField("code")).isEqualTo("transaction-already-planned");
+        assertThat(linkAfterAttach.status()).as(linkAfterAttach.body()).isEqualTo(409);
+    }
+
+    @Test
+    void
+            a_rule_does_not_attach_a_charge_a_mark_paid_links_and_two_answers_that_got_in_are_refused() {
+        Canvas canvas = canvasWeek();
+        ApiClient owner = canvas.household().owner();
+        UUID chase = canvas.id("chase");
+        UUID store = bill(owner, "Store card", "25.00", 19, null);
+        UUID second = bill(owner, "Second", "25.00", 20, null);
+        UUID rule = bill(owner, "Rule", "25.00", 21, null);
+        UUID charge = spend(owner, chase, DUE, "-25.00", "Store", null);
+        jdbc.update(
+                "INSERT INTO charge_rules (id, household_id, bill_id, payee_id, account_id)"
+                        + " SELECT gen_random_uuid(), b.household_id, b.id, p.id, CAST(? AS uuid)"
+                        + " FROM bills b, payees p WHERE b.id = ? AND p.name = 'Store'"
+                        + " AND p.household_id = b.household_id",
+                chase,
+                rule);
+        answerFirstThenTheCanvas(
+                canvas,
+                owner,
+                key(store),
+                "{\"choice\":\"MARK_PAID\",\"transactionId\":\"%s\"}".formatted(charge));
+
+        answer(owner, "alloc", "{\"choice\":\"ROLL_OVER\",\"amount\":\"63.00\"}");
+        ApiResponse finish = complete(owner);
+
+        assertThat(finish.status()).as(finish.body()).isEqualTo(200);
+        assertThat(occurrence(owner, store).get("transactionId").asString())
+                .isEqualTo(charge.toString());
+        assertThat(occurrenceOn(owner, rule, "2026-08-21").get("status").asString())
+                .as("the rule did not take the charge a person linked")
+                .isEqualTo("DUE");
+    }
+
+    @Test
+    void two_answers_that_got_onto_one_charge_some_other_way_are_refused_at_finish_whole() {
+        Canvas next = canvasWeek();
+        ApiClient other = next.household().owner();
+        UUID a = bill(other, "A", "25.00", 19, null);
+        UUID b = bill(other, "B", "25.00", 20, null);
+        UUID charge2 = spend(other, next.id("chase"), DUE, "-25.00", "Shop", null);
+        answerFirstThenTheCanvas(
+                next,
+                other,
+                key(a),
+                "{\"choice\":\"MARK_PAID\",\"transactionId\":\"%s\"}".formatted(charge2));
+        answer(other, "bill." + b + ".2026-08-20", "{\"choice\":\"MARK_PAID\"}");
+        answer(other, "alloc", "{\"choice\":\"ROLL_OVER\",\"amount\":\"63.00\"}");
+        jdbc.update(
+                "UPDATE check_in_answers SET linked_transaction_id = ? WHERE bill_id = ?",
+                charge2,
+                b);
+        BigDecimal balanceBefore = balance(other, next.id("chase"));
+
+        ApiResponse refused = complete(other);
+
+        assertThat(refused.status()).as(refused.body()).isEqualTo(409);
+        assertThat(occurrenceOn(other, a, DUE).get("status").asString()).isEqualTo("DUE");
+        assertThat(occurrenceOn(other, b, "2026-08-20").get("status").asString()).isEqualTo("DUE");
+        assertThat(balance(other, next.id("chase"))).isEqualByComparingTo(balanceBefore);
+    }
+
+    @Test
+    void a_card_bill_cannot_be_paid_from_an_account_at_save() {
+        Canvas canvas = canvasWeek();
+        ApiClient owner = canvas.household().owner();
+        UUID chase = canvas.id("chase");
+        UUID card = bill(owner, "Card", "25.00", 19, null);
+        UUID debt = debt(owner, "Card", "CREDIT_CARD", "400.00", "9.90", "25.00", card);
+        jdbc.update(
+                "UPDATE debts SET balance_from_account = true, account_id = ? WHERE id = ?",
+                chase,
+                debt);
+        answerTheCanvas(canvas, owner);
+
+        ApiResponse refused =
+                owner.put(
+                        W34 + "/answers/" + key(card),
+                        "{\"choice\":\"MARK_PAID\",\"paidFromAccountId\":\"%s\"}".formatted(chase));
+
+        assertThat(refused.status()).as(refused.body()).isEqualTo(400);
+        assertThat(refused.body()).contains("pay-the-card");
+    }
+
+    @Test
+    void a_viewer_cannot_finish_a_draft_holding_these_answers_and_nothing_is_applied() {
+        Canvas canvas = canvasWeek();
+        ApiClient owner = canvas.household().owner();
+        UUID chase = canvas.id("chase");
+        UUID store = bill(owner, "Store card", "25.00", 19, null);
+        UUID shop = bill(owner, "Shop", "25.00", 20, null);
+        UUID charge = spend(owner, chase, DUE, "-25.00", "Store", null);
+        answerFirstThenTheCanvas(
+                canvas,
+                owner,
+                key(store),
+                "{\"choice\":\"MARK_PAID\",\"transactionId\":\"%s\"}".formatted(charge));
+        answer(
+                owner,
+                "bill." + shop + ".2026-08-20",
+                "{\"choice\":\"MARK_PAID\",\"paidFromAccountId\":\"%s\"}".formatted(chase));
+        BigDecimal before = balance(owner, chase);
+        long rows = count("transactions");
+
+        ApiResponse finish = complete(canvas.household().viewer());
+
+        assertThat(finish.status()).isEqualTo(403);
+        assertThat(count("transactions")).isEqualTo(rows);
+        assertThat(balance(owner, chase)).isEqualByComparingTo(before);
+        assertThat(occurrence(owner, store).get("status").asString()).isEqualTo("DUE");
+    }
+
     // ------------------------------------------------------------------------------- helpers
 
     /**
@@ -273,6 +465,16 @@ class CheckInMarkPaidIT extends CheckInTestBase {
             }
         }
         throw new AssertionError("no occurrence on " + DUE);
+    }
+
+    private JsonNode occurrenceOn(ApiClient client, UUID bill, String due) {
+        for (JsonNode each :
+                json(client.get("/api/bills/" + bill + "?period=2026-08")).get("occurrences")) {
+            if (due.equals(each.get("dueDate").asString())) {
+                return each;
+            }
+        }
+        throw new AssertionError("no occurrence on " + due);
     }
 
     private BigDecimal balance(ApiClient client, UUID account) {

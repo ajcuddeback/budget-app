@@ -33,6 +33,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -170,6 +171,35 @@ public class CheckInCompletion {
             StaleReason reason = recheck(householdId, answer, picture);
             if (reason != null) {
                 stale.add(new Stale(answer.itemKey(), reason));
+            }
+        }
+        // One charge, one answer (#115): two answers naming the same charge can only both be
+        // applied once, so every answer that names it is refused together.
+        Map<UUID, List<String>> namedBy = new HashMap<>();
+        for (CheckInAnswer answer : stored) {
+            UUID named = null;
+            if (answer.linkedTransactionId().isPresent()) {
+                named = answer.linkedTransactionId().get();
+            } else if (answer.itemKind() != ItemKind.OVERDUE_BILL
+                    && (answer.choice() == AnswerChoice.ATTACH
+                            || answer.choice() == AnswerChoice.PREPAID)) {
+                named = answer.transactionId().orElse(null);
+            }
+            if (named != null) {
+                namedBy.computeIfAbsent(named, key -> new ArrayList<>()).add(answer.itemKey());
+            }
+        }
+        for (List<String> keys : namedBy.values()) {
+            if (keys.size() > 1) {
+                for (String key : keys) {
+                    boolean seen = false;
+                    for (Stale each : stale) {
+                        seen |= key.equals(each.itemKey());
+                    }
+                    if (!seen) {
+                        stale.add(new Stale(key, StaleReason.TRANSACTION_ATTACHED_ELSEWHERE));
+                    }
+                }
             }
         }
         if (!picture.basis().equals(sentBasis)) {
@@ -326,6 +356,9 @@ public class CheckInCompletion {
         private final Map<String, CheckInAnswer> byKey;
         private final HouseholdDay day;
         private final List<DebtPrompt> prompts = new ArrayList<>();
+        // The charges an overdue bill's MARK_PAID links (#115): owned by that answer, so no rule
+        // may attach them first.
+        private final Set<UUID> linked = new HashSet<>();
 
         Application(
                 UUID actorId,
@@ -338,6 +371,9 @@ public class CheckInCompletion {
             this.picture = picture;
             this.byKey = byKey;
             this.day = day;
+            for (CheckInAnswer each : byKey.values()) {
+                each.linkedTransactionId().ifPresent(linked::add);
+            }
         }
 
         void run() {
@@ -363,32 +399,40 @@ public class CheckInCompletion {
             if (allocating != null && allocating.choice() == AnswerChoice.DEBT) {
                 allocating.debtId().ifPresent(debtsToWrite::add);
             }
+            // Every account this completion will write to, in ONE id order, before any debt
+            // (accounts, then debts, then bills): the accounts a MARK_PAID records from (#115), and
+            // the surplus's own, with the account its goal is kept in.
+            SortedSet<UUID> accountsToLock = new TreeSet<>();
+            for (CheckInAnswer answer : byKey.values()) {
+                answer.paidFromAccountId().ifPresent(accountsToLock::add);
+            }
             if (allocating != null && allocating.accountId().isPresent()) {
-                // Accounts before debts (CardPaymentEffects): the surplus's account is held before
-                // the first debt is.
+                CheckInAnswer from = allocating;
+                accountsToLock.add(from.accountId().orElseThrow());
+                if (from.choice() == AnswerChoice.GOAL) {
+                    guarded(
+                            ItemKeys.ALLOCATION,
+                            () ->
+                                    writers.goals
+                                            .keptInAccount(actorId, from.goalId().orElseThrow())
+                                            .ifPresent(accountsToLock::add));
+                }
+            }
+            for (UUID account : accountsToLock) {
+                guarded(null, () -> writers.debtPayments.lockAccountFirst(actorId, account));
+            }
+            if (allocating != null
+                    && allocating.accountId().isPresent()
+                    && allocating.choice() == AnswerChoice.GOAL) {
+                // Already held; this is the goal's own check that the pair is its to move.
                 CheckInAnswer from = allocating;
                 guarded(
                         ItemKeys.ALLOCATION,
-                        () -> {
-                            if (from.choice() == AnswerChoice.DEBT) {
-                                writers.debtPayments.lockAccountFirst(
-                                        actorId, from.accountId().orElseThrow());
-                            } else if (from.choice() == AnswerChoice.GOAL) {
+                        () ->
                                 writers.goals.lockAccountsFirst(
                                         actorId,
                                         from.goalId().orElseThrow(),
-                                        from.accountId().orElseThrow());
-                            }
-                        });
-            }
-            // Accounts a MARK_PAID records from (#115), in id order, before any debt: accounts,
-            // then the transactions (locked above, as this check-in always has), debts, bills.
-            SortedSet<UUID> paidFrom = new TreeSet<>();
-            for (CheckInAnswer answer : byKey.values()) {
-                answer.paidFromAccountId().ifPresent(paidFrom::add);
-            }
-            for (UUID account : paidFrom) {
-                guarded(null, () -> writers.debtPayments.lockAccountFirst(actorId, account));
+                                        from.accountId().orElseThrow()));
             }
             writers.debtPayments.lockInOrder(actorId, debtsToWrite);
 
@@ -467,7 +511,9 @@ public class CheckInCompletion {
                                         item.row().date(),
                                         item.row().id()));
                     }
-                } else if (answer == null && item.reason() == ChargeReason.RULE_MATCH) {
+                } else if (answer == null
+                        && item.reason() == ChargeReason.RULE_MATCH
+                        && !linked.contains(item.row().id())) {
                     attach(item, item.target(), StatusSource.AUTO_MATCHED);
                     CheckInAnswer recorded =
                             CheckInAnswer.aboutTransaction(
@@ -584,15 +630,28 @@ public class CheckInCompletion {
                 case MARK_PAID -> {
                     UUID occurrence = markPaid(item, answer);
                     if (answer.recordDebtPayment()) {
+                        LedgerRow charge = linkedCharge(answer);
                         prompts.add(
-                                new DebtPrompt(
-                                        item.key(),
-                                        picture.debtByBill().get(item.billId()),
-                                        occurrence,
-                                        item.expected(),
-                                        day.markedPaidOn(),
-                                        // Marking paid has no charge: nothing to unlink.
-                                        null));
+                                charge == null
+                                        ? new DebtPrompt(
+                                                item.key(),
+                                                picture.debtByBill().get(item.billId()),
+                                                occurrence,
+                                                item.expected(),
+                                                day.markedPaidOn(),
+                                                // Marking paid has no charge: nothing to unlink.
+                                                null)
+                                        // Linked to a charge: the payment is the charge's, as an
+                                        // ATTACH's is, so detaching the charge takes it back.
+                                        : new DebtPrompt(
+                                                item.key(),
+                                                picture.debtByBill().get(item.billId()),
+                                                occurrence,
+                                                Money.of(
+                                                        charge.amount().negate(),
+                                                        picture.weekSpending().currency()),
+                                                charge.date(),
+                                                charge.id()));
                     }
                 }
                 case SKIP ->
@@ -608,6 +667,16 @@ public class CheckInCompletion {
                     // Leave it: it stays DUE.
                 }
             }
+        }
+
+        /** The charge a MARK_PAID links, as the ledger holds it under the lock, or null. */
+        private LedgerRow linkedCharge(CheckInAnswer answer) {
+            if (answer.linkedTransactionId().isEmpty()) {
+                return null;
+            }
+            List<LedgerRow> rows =
+                    ledger.rows(checkIn.householdId(), List.of(answer.linkedTransactionId().get()));
+            return rows.isEmpty() ? null : rows.getFirst();
         }
 
         /**
@@ -745,6 +814,10 @@ public class CheckInCompletion {
             case GOAL_ARCHIVED -> StaleReason.GOAL_ARCHIVED;
             case DEBT_PAID_OFF -> StaleReason.DEBT_PAID_OFF;
             case BILL_INACTIVE -> StaleReason.BILL_INACTIVE;
+            case VALIDATION_FAILED ->
+                    "pay-the-card".equals(refused.params().get("reason"))
+                            ? StaleReason.PAY_THE_CARD
+                            : StaleReason.SUBJECT_CHANGED;
             case TRANSACTION_ALREADY_PLANNED -> StaleReason.TRANSACTION_ATTACHED_ELSEWHERE;
             case STALE_VERSION -> StaleReason.SUBJECT_CHANGED;
             case NOT_FOUND -> StaleReason.SUBJECT_GONE;

@@ -2,6 +2,7 @@ package com.budgetowl.checkin.service;
 
 import com.budgetowl.account.domain.Account;
 import com.budgetowl.account.persistence.AccountRepository;
+import com.budgetowl.bill.service.BillService;
 import com.budgetowl.checkin.domain.AnswerChoice;
 import com.budgetowl.checkin.domain.AnswerShape;
 import com.budgetowl.checkin.domain.CheckIn;
@@ -90,6 +91,7 @@ public class CheckInService {
     private final AccountRepository accounts;
     private final GoalRepository goals;
     private final PlanLinkService planLinks;
+    private final BillService bills;
     private final Clock clock;
 
     public CheckInService(
@@ -102,6 +104,7 @@ public class CheckInService {
             AccountRepository accounts,
             GoalRepository goals,
             PlanLinkService planLinks,
+            BillService bills,
             Clock clock) {
         this.memberships = memberships;
         this.checkIns = checkIns;
@@ -112,6 +115,7 @@ public class CheckInService {
         this.accounts = accounts;
         this.goals = goals;
         this.planLinks = planLinks;
+        this.bills = bills;
         this.clock = clock;
     }
 
@@ -281,6 +285,14 @@ public class CheckInService {
         }
 
         CheckInAnswer answer = existing == null ? blank(checkIn, item) : existing;
+        requireNotNamedTwice(stored, existing, item, command);
+        if (item.kind() == ItemKind.OVERDUE_BILL
+                && command.choice() == AnswerChoice.MARK_PAID
+                && command.paidFromAccountId() != null) {
+            // A card's bill is paid by paying the card: refused here as the bill's own PUT refuses
+            // it, so a draft never holds a payment Finish cannot record.
+            bills.requirePaidFromAllowed(actorId, item.billId());
+        }
         if (item.kind() == ItemKind.OVERDUE_BILL && command.transactionId() != null) {
             // The household's own, money out, unowned: the link's rules, asked now so a draft never
             // holds a charge that cannot be linked. Finish asks again under locks.
@@ -441,6 +453,46 @@ public class CheckInService {
             case ALLOCATION -> CheckInAnswer.aboutAllocation(checkIn);
             default -> CheckInAnswer.aboutTransaction(checkIn, item.kind(), item.row().id());
         };
+    }
+
+    /**
+     * One charge, one answer (#115): a MARK_PAID that links a charge cannot share it with another
+     * answer that names it (a second link, an ATTACH, a PREPAID), and the reverse. Judged against
+     * the rest of the draft, so the second answer saved is the one refused; Finish asks again.
+     *
+     * @throws ConflictException {@code transaction-already-planned}
+     */
+    private static void requireNotNamedTwice(
+            List<CheckInAnswer> stored, CheckInAnswer existing, Item item, AnswerCommand command) {
+        UUID named = null;
+        boolean asLink = false;
+        if (item.kind() == ItemKind.OVERDUE_BILL) {
+            named = command.transactionId();
+            asLink = true;
+        } else if (item.row() != null
+                && (command.choice() == AnswerChoice.ATTACH
+                        || command.choice() == AnswerChoice.PREPAID)) {
+            named = item.row().id();
+        }
+        if (named == null) {
+            return;
+        }
+        for (CheckInAnswer other : stored) {
+            if (other == existing) {
+                continue;
+            }
+            boolean links = named.equals(other.linkedTransactionId().orElse(null));
+            boolean claims =
+                    asLink
+                            && named.equals(other.transactionId().orElse(null))
+                            && (other.choice() == AnswerChoice.ATTACH
+                                    || other.choice() == AnswerChoice.PREPAID);
+            if (links || claims) {
+                throw new ConflictException(
+                        ErrorCode.TRANSACTION_ALREADY_PLANNED,
+                        "another answer in this check-in already names this charge");
+            }
+        }
     }
 
     /** An answer's shape and subject version, every id resolved among what the picture offers. */

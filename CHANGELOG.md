@@ -18,6 +18,11 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 - **A warning before you save a transaction you already recorded.** (#115)
 - **Mark paid, on Budget and in the weekly check-in, can record a payment or link a transaction.** Older apps keep working. (#115)
 
+### Upgrading
+
+- Upgrade the server before the phone app.
+- Linking a transfer or a foreign-currency deposit to a paycheck is now refused, as it already was for bills.
+
 ## [0.6.3] - 2026-12-10
 
 ### What's new

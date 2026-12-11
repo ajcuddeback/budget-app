@@ -192,6 +192,21 @@ owns by then (linked to another bill, a goal, an envelope) is `409 check-in-stal
 with reason `transaction-attached-elsewhere`, and nothing at all is applied. The answer comes back
 with `paidFromAccountId` and `transactionId` (null when not said).
 
+- **A linked charge with `recordDebtPayment`** records the debt payment from the charge, as an
+  *Attach* does: the charge's own amount and date (never later than today), and the payment names
+  the charge, so detaching the charge takes the payment back. Without a link it is the budgeted
+  amount, today, naming nothing, as before.
+- **One charge, one answer.** An answer that links a charge cannot share it with another answer
+  that names it (a second link, an *Attach*, a *Prepaid*): the second one saved is `409
+  transaction-already-planned`, and Finish refuses every answer that names it twice (`transaction-
+  attached-elsewhere`). A charge a link names is not attached by its charge rule at Finish.
+- **A card's bill cannot be paid from an account** (`400 validation-failed`, `reason:
+  pay-the-card`, as the bill's own request); at Finish the same refusal is the stale reason
+  `pay-the-card`.
+- **Deleting the charge, or the account, a draft answer names drops that answer** (the answer's
+  foreign keys cascade), and the item is unanswered again. Nothing falls back to a bare *Mark paid*.
+- A `VIEWER` may not answer or finish; Finish takes the lock and writes nothing for one.
+
 **A charge twice its normal size.** An outflow in the window is unusual when:
 
 - its payee has a **charge rule** (step 3) and the amount is at least twice the bill's expected

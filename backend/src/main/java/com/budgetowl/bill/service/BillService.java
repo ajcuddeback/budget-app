@@ -385,16 +385,8 @@ public class BillService {
         Bill bill = requireLocked(billId, household.id());
         Currency currency = household.baseCurrency();
 
-        if (recorded.paidFromAccountId() != null
-                && debts.findByHouseholdIdAndBillId(household.id(), billId)
-                        .filter(Debt::isBalanceFromAccount)
-                        .isPresent()) {
-            // The card's ledger is the record of what it owes: Pay a card is how this bill is paid,
-            // and a spending row here would count the payment a second time.
-            throw new InvalidRequestException(
-                    ErrorCode.VALIDATION_FAILED,
-                    "this bill is paid by paying the card",
-                    Map.of("field", "paidFromAccountId", "reason", "pay-the-card"));
+        if (recorded.paidFromAccountId() != null) {
+            requireRecordablePayment(household.id(), billId);
         }
         if (recorded.paidFromAccountId() != null && recorded.status() != OccurrenceStatus.PAID) {
             throw new InvalidRequestException(
@@ -469,6 +461,32 @@ public class BillService {
                         .findOne(household.id(), billId, dueDate)
                         .orElseThrow(() -> new NotFoundException("no such occurrence"));
         return viewOf(household, bill, row);
+    }
+
+    /**
+     * Whether a payment can be recorded from an account for this bill, for a draft that will record
+     * it later (a check-in's MARK_PAID, #115). The very test {@link #record} applies.
+     *
+     * @throws InvalidRequestException {@code validation-failed}, {@code reason: pay-the-card}
+     */
+    @Transactional(readOnly = true)
+    public void requirePaidFromAllowed(UUID actorId, UUID billId) {
+        UUID householdId = memberships.requireMembership(actorId).household().id();
+        require(billId, householdId);
+        requireRecordablePayment(householdId, billId);
+    }
+
+    private void requireRecordablePayment(UUID householdId, UUID billId) {
+        if (debts.findByHouseholdIdAndBillId(householdId, billId)
+                .filter(Debt::isBalanceFromAccount)
+                .isPresent()) {
+            // The card's ledger is the record of what it owes: Pay a card is how this bill is paid,
+            // and a spending row here would count the payment a second time.
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "this bill is paid by paying the card",
+                    Map.of("field", "paidFromAccountId", "reason", "pay-the-card"));
+        }
     }
 
     /** The row id of the occurrence recorded at this date, for a debt payment that names it. */
