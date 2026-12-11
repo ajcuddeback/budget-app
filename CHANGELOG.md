@@ -11,16 +11,20 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+## [0.6.4] - 2026-12-11
+
 ### What's new
 
-- **Link a transaction to its bill or paycheck as you save it**, and see only bills due within a week. (#115)
-- **Bills marked paid with no transaction can be linked** to one later, and are not counted twice. (#115)
+- **Pick the bill a transaction pays as you fill it in.** Saving records it and links it. (#115)
+- **The "Is this a bill?" question after saving is gone.** Link to a bill is still on each transaction. (#115)
+- **Mark paid records a payment or links one you already entered**, on Budget and in the weekly check-in. (#115)
+- **Bills marked paid with nothing recorded can be linked later**, and are not counted twice. (#115)
 - **A warning before you save a transaction you already recorded.** (#115)
-- **Mark paid, on Budget and in the weekly check-in, can record a payment or link a transaction.** Older apps keep working. (#115)
 
 ### Upgrading
 
 - Upgrade the server before the phone app.
+- One additive data change for the weekly check-in. Existing answers keep their meaning.
 - Linking a transfer or a foreign-currency deposit to a paycheck is now refused, as it already was for bills.
 
 ## [0.6.3] - 2026-12-10
