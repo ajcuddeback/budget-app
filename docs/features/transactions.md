@@ -201,9 +201,11 @@ plan item's "Paid from …", opens the ledger on that transaction's account and 
   form and keeps every field filled in. An edit of a row a bill or paycheck already counts is not
   offered it.
 - The field is **hidden**, not an error, when the server has no route (`404` with code
-  `request-rejected`; any other `404` is a real failure and is not remembered), when there is
-  nothing near the date, for another currency (`NONE`, `FOREIGN_CURRENCY`), or when the candidates
-  cannot be read. An unknown `suggestedBy` (`NAME_MATCH` is known) reads as a plain *Suggested* tag.
+  `request-rejected`; any other `404` is a real failure and is not remembered), for another
+  currency (`NONE`, `FOREIGN_CURRENCY`), or when the candidates cannot be read. With **nothing near
+  the date** it stays, disabled, saying *No bills due within a week of this date* (*No paychecks
+  expected within a week of this date* for money in), so it does not vanish as the date moves. A
+  line, *You can also link it later from the transaction.*, sits under it. An unknown `suggestedBy` (`NAME_MATCH` is known) reads as a plain *Suggested* tag.
 - **Already recorded?** Before a new save only, `GET /api/transactions/duplicates` is asked; a match
   opens a small confirm listing each one (date, payee, amount) with **Save anyway** and **Cancel**.
   A check that fails, or a server without it, saves.

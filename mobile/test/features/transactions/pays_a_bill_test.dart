@@ -250,18 +250,35 @@ void main() {
       expect(shape.saves.single.containsKey('planLink'), isFalse);
     });
 
+    testWidgets('another currency: the field is not there', (tester) async {
+      final shape = PlanLinkShape(answerSaves: true)
+        ..form = formQuestion(kind: 'NONE', reason: 'FOREIGN_CURRENCY');
+      await ledger(tester, shape);
+      await openForm(tester);
+      await fill(tester, payee: 'Corner Kitchen');
+
+      expect(find.text(l.transactions_paysBill), findsNothing);
+      expect(find.text(l.transactions_planNoneNear), findsNothing);
+      await save(tester);
+      expect(shape.saves.single.containsKey('planLink'), isFalse);
+    });
+
     for (final (name, answer) in [
-      ('another currency', formQuestion(kind: 'NONE', reason: 'FOREIGN_CURRENCY')),
       ('nothing near the date', formQuestion()),
       ('a kind it does not know', formQuestion(kind: 'SOMETHING_NEW')),
     ]) {
-      testWidgets('$name: the field is not there', (tester) async {
+      testWidgets('$name: the field stays, disabled, and says why', (tester) async {
         final shape = PlanLinkShape(answerSaves: true)..form = answer;
         await ledger(tester, shape);
         await openForm(tester);
         await fill(tester, payee: 'Corner Kitchen');
 
-        expect(find.text(l.transactions_paysBill), findsNothing);
+        await tester.ensureVisible(find.text(l.transactions_paysBill));
+        expect(find.text(l.transactions_paysBill), findsOneWidget);
+        expect(find.text(l.transactions_planNoneNear), findsOneWidget);
+        expect(find.text(l.transactions_planLater), findsOneWidget);
+        // Nothing to open or choose.
+        expect(find.text(l.transactions_planNone), findsNothing);
         await save(tester);
         expect(shape.saves.single.containsKey('planLink'), isFalse);
       });

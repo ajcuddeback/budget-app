@@ -130,8 +130,11 @@ class _ReceivePaycheckSheetState extends ConsumerState<ReceivePaycheckSheet> {
             child: Text(_busy ? l.common_saving : l.bills_income_receive),
           ),
         ] else ...[
-          // No account to put the deposit in: say so, and offer the one way left.
+          // No account to put the deposit in: say so, keep the button but off, and offer the one
+          // way left. The picker says what to do when no deposit is there either.
           Sentence(l.bills_phone_noDepositAccount),
+          fieldGap,
+          FilledButton(onPressed: null, child: Text(l.bills_income_receive)),
           fieldGap,
         ],
         if (!_alreadyHasDeposit) ...[

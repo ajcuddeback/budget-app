@@ -171,29 +171,20 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
     await openSheet(context, BillHistorySheet(bill: bill));
   }
 
-  /// The account one-tap Mark paid records the payment in: the one this person last paid a bill
-  /// from, while it is still open and in the bill's currency; else none.
-  String _lastPaidFrom(Bill bill) =>
-      ref.read(lastAccountProvider.notifier).pick(AccountAction.billPayment, [
-        for (final account in payableAccounts(
-          ref.read(accountsProvider).data ?? const <Account>[],
-          bill.currency,
-        ))
-          account.id,
-      ]);
-
-  /// *Mark paid* records the payment (#115): one tap from the account this bill is paid from, or
-  /// last was, and a choice (Paid from…, or a transaction already recorded) when there is none to
-  /// use. It never ticks a bill with nothing behind it.
+  /// *Mark paid* records the payment (#115). One tap only when the bill **names its own** account
+  /// to pay from (open, in the bill's currency). Otherwise it opens "How was it paid?" with the
+  /// account this person last paid a bill from pre-selected, so one more tap confirms: money is
+  /// never recorded silently into an account the bill does not name.
   Future<void> _markPaid(Bill bill, BillOccurrence occurrence) async {
-    final account = bill.markPaidAccount(_lastPaidFrom(bill));
+    final own = bill.paidFromAccountId;
     final payable = payableAccounts(
       ref.read(accountsProvider).data ?? const <Account>[],
       bill.currency,
     );
-    if (account == null || account.isEmpty || !payable.any((a) => a.id == account)) {
-      // No account to record from (none remembered, the bill's own archived, or no spending
-      // account at all): ask how it was paid rather than guess.
+    if (own == null ||
+        own.isEmpty ||
+        bill.paidFromAccountArchived ||
+        !payable.any((a) => a.id == own)) {
       await _openSheet(MarkPaidSheet(bill: bill, occurrence: occurrence));
       return;
     }
@@ -202,7 +193,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
       bill.name,
       () => ref
           .read(billsWriterProvider)
-          .markPaid(bill.id, occurrence.dueDate, paidFromAccountId: account),
+          .markPaid(bill.id, occurrence.dueDate, paidFromAccountId: own),
       context.l10n.bills_markedPaid,
     );
   }
@@ -227,7 +218,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
     final summary = ref.watch(periodSummaryProvider(_period));
     final categories = ref.watch(categoriesProvider).data ?? const <Category>[];
     final accounts = ref.watch(accountsProvider).data ?? const <Account>[];
-    // Read now, so one-tap Mark paid finds the remembered account already loaded.
+    // Read now, so the Mark paid sheet opens on the remembered account already loaded.
     ref
       ..watch(lastAccountProvider)
       // Read now, so a sheet that offers One time already knows whether the server has it (#104).

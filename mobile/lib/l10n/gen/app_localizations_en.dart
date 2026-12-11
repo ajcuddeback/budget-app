@@ -1795,6 +1795,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'One-time income is a fixed amount. Hourly pay is not offered.';
 
   @override
+  String get bills_income_openTransactions => 'Open Transactions';
+
+  @override
   String get bills_income_payKind => 'How it is paid';
 
   @override
@@ -1842,6 +1845,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bills_income_receivedTag => 'Received';
+
+  @override
+  String get bills_income_recordDepositFirst =>
+      'Record the deposit in Transactions first, then come back and link it.';
 
   @override
   String get bills_income_restored => 'Income source restored.';
@@ -10174,10 +10181,19 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get transactions_planLater => 'You can also link it later from the transaction.';
+
+  @override
   String get transactions_planLinkIt => 'Link';
 
   @override
   String get transactions_planNone => 'Not linked';
+
+  @override
+  String get transactions_planNoneNear => 'No bills due within a week of this date';
+
+  @override
+  String get transactions_planNoneNearIncome => 'No paychecks expected within a week of this date';
 
   @override
   String transactions_planSuggestion(String name, String date) {

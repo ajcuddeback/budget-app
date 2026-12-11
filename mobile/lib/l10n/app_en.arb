@@ -2679,6 +2679,10 @@
   "@bills_income_oneTimeFixed": {
     "description": "Web en.json \"bills.income.oneTimeFixed\"."
   },
+  "bills_income_openTransactions": "Open Transactions",
+  "@bills_income_openTransactions": {
+    "description": "Web en.json \"bills.income.openTransactions\"."
+  },
   "bills_income_payKind": "How it is paid",
   "@bills_income_payKind": {
     "description": "Web en.json \"bills.income.payKind\"."
@@ -2755,6 +2759,10 @@
   "bills_income_receivedTag": "Received",
   "@bills_income_receivedTag": {
     "description": "Web en.json \"bills.income.receivedTag\"."
+  },
+  "bills_income_recordDepositFirst": "Record the deposit in Transactions first, then come back and link it.",
+  "@bills_income_recordDepositFirst": {
+    "description": "Web en.json \"bills.income.recordDepositFirst\"."
   },
   "bills_income_restored": "Income source restored.",
   "@bills_income_restored": {
@@ -15530,6 +15538,10 @@
       }
     }
   },
+  "transactions_planLater": "You can also link it later from the transaction.",
+  "@transactions_planLater": {
+    "description": "Web en.json \"transactions.planLater\"."
+  },
   "transactions_planLinkIt": "Link",
   "@transactions_planLinkIt": {
     "description": "Web en.json \"transactions.planLinkIt\"."
@@ -15537,6 +15549,14 @@
   "transactions_planNone": "Not linked",
   "@transactions_planNone": {
     "description": "Web en.json \"transactions.planNone\"."
+  },
+  "transactions_planNoneNear": "No bills due within a week of this date",
+  "@transactions_planNoneNear": {
+    "description": "Web en.json \"transactions.planNoneNear\"."
+  },
+  "transactions_planNoneNearIncome": "No paychecks expected within a week of this date",
+  "@transactions_planNoneNearIncome": {
+    "description": "Web en.json \"transactions.planNoneNearIncome\"."
   },
   "transactions_planSuggestion": "Looks like {name}, due {date}.",
   "@transactions_planSuggestion": {

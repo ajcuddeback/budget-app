@@ -21,9 +21,10 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// The choice goes back as [onChanged]: the body of `planLink`, built from what the server listed,
 /// or null for nothing linked. The field is **hidden** (and reports null) when there is nothing to
-/// choose, when the server has no such route (`404 request-rejected`), when the household's
-/// currency is not the transaction's, or when the candidates cannot be read: a form that saves
-/// never waits for, or fails on account of, this question.
+/// choose **only** when the server has no such route (`404 request-rejected`), when the account is
+/// in a foreign currency, or when the candidates cannot be read: a form that saves never waits for,
+/// or fails on account of, this question. With nothing to choose it stays, disabled, and says so,
+/// so the field does not come and go as the date moves.
 class PlanLinkField extends ConsumerStatefulWidget {
   const PlanLinkField({
     required this.date,
@@ -197,10 +198,42 @@ class _PlanLinkFieldState extends ConsumerState<PlanLinkField> {
   Widget build(BuildContext context) {
     final supported = ref.watch(planLinkSupportProvider.select((s) => s.formCandidates));
     final found = _candidates;
-    if (!supported || found == null || !found.hasQuestion) return const SizedBox.shrink();
+    if (!supported || found == null || found.reason == 'FOREIGN_CURRENCY') {
+      return const SizedBox.shrink();
+    }
     final l = context.l10n;
     final c = context.colors;
     final text = Theme.of(context).textTheme;
+    if (!found.hasQuestion) {
+      final title = widget.outgoing ? l.transactions_paysBill : l.transactions_paycheck;
+      final none = widget.outgoing
+          ? l.transactions_planNoneNear
+          : l.transactions_planNoneNearIncome;
+      return Padding(
+        padding: const EdgeInsetsDirectional.only(bottom: SpaceTokens.s4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Semantics(
+              label: '$title, $none',
+              excludeSemantics: true,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(title, style: text.labelLarge?.copyWith(color: c.muted)),
+                    Text(none, style: text.bodyMedium?.copyWith(color: c.muted)),
+                  ],
+                ),
+              ),
+            ),
+            Text(l.transactions_planLater, style: text.bodySmall?.copyWith(color: c.muted)),
+          ],
+        ),
+      );
+    }
     final suggestion = found.suggestion;
     final title = widget.outgoing ? l.transactions_paysBill : l.transactions_paycheck;
     final bill = found.billFor(_choice);
@@ -306,6 +339,7 @@ class _PlanLinkFieldState extends ConsumerState<PlanLinkField> {
                 ],
               ),
             ),
+          Text(l.transactions_planLater, style: text.bodySmall?.copyWith(color: c.muted)),
         ],
       ),
     );

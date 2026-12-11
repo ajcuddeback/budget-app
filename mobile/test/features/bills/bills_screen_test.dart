@@ -555,7 +555,11 @@ void main() {
       );
       expect(find.text('Use a deposit already recorded'), findsOneWidget);
       expect(find.byType(CheckboxListTile), findsNothing);
-      expect(find.widgetWithText(FilledButton, 'Received').hitTestable(), findsNothing);
+      // Received stays, off.
+      expect(
+        tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Received')).onPressed,
+        isNull,
+      );
       expect(sent, isEmpty);
     });
 

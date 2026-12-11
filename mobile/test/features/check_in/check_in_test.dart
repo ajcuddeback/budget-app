@@ -209,7 +209,10 @@ void main() {
       await tapText(tester, 'Mark received');
       expect(find.byType(CheckboxListTile), findsNothing);
       expect(find.text('Use a deposit already recorded'), findsOneWidget);
-      expect(find.widgetWithText(FilledButton, 'Received'), findsNothing);
+      expect(
+        tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Received')).onPressed,
+        isNull,
+      );
       expect(writes(server), isEmpty);
     });
 
@@ -221,7 +224,10 @@ void main() {
 
       await tapText(tester, 'Mark received');
       expect(find.text('Use a deposit already recorded'), findsOneWidget);
-      expect(find.widgetWithText(FilledButton, 'Received'), findsNothing);
+      expect(
+        tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Received')).onPressed,
+        isNull,
+      );
       expect(writes(server), isEmpty);
     });
 
