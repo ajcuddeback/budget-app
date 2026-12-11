@@ -6,8 +6,10 @@ import {
   billChoiceKey,
   buildAttach,
   hasCandidates,
+  suggestedCandidate,
   suggestedKey,
 } from './plan-link.models';
+import { shiftDate } from './plan-link.service';
 import { PlanLinkService } from './plan-link.service';
 
 const CANDIDATES: PlanCandidates = {
@@ -140,6 +142,69 @@ describe('PlanLinkService', () => {
       '/api/bills/b1/occurrences/2026-11-10/transaction-candidates?accountId=a1',
     );
     request.flush({});
+  });
+
+  it("asks for the form's list with only the parameters that are set", () => {
+    service
+      .formCandidates({
+        date: '2026-11-11',
+        direction: 'OUT',
+        amount: '42.50',
+        accountId: 'a1',
+        payeeName: '',
+        currency: 'GBP',
+      })
+      .subscribe();
+    const request = http.expectOne((one) => one.url === '/api/plan-candidates');
+    expect(request.request.method).toBe('GET');
+    expect(request.request.params.keys().sort()).toEqual([
+      'accountId',
+      'amount',
+      'currency',
+      'date',
+      'direction',
+    ]);
+    expect(request.request.params.get('direction')).toBe('OUT');
+    request.flush({});
+  });
+
+  it('lists deposits near a pay date: money in that nothing owns, in a 14 day window', () => {
+    let seen: string[] = [];
+    service.deposits('2026-11-11', 'a1').subscribe((rows) => (seen = rows.map((row) => row.id)));
+    const request = http.expectOne((one) => one.url === '/api/transactions');
+    expect(request.request.params.get('from')).toBe('2026-10-28');
+    expect(request.request.params.get('to')).toBe('2026-11-25');
+    expect(request.request.params.get('accountId')).toBe('a1');
+    const row = { amount: '100.0000', transfer: false, bill: null, income: null };
+    request.flush({
+      content: [
+        { ...row, id: 'in' },
+        { ...row, id: 'out', amount: '-5.0000' },
+        { ...row, id: 'transfer', transfer: true },
+        {
+          ...row,
+          id: 'owned',
+          income: { incomeSourceId: 'i', name: 'Pay', payDate: '2026-11-11' },
+        },
+        { ...row, id: 'billed', bill: { billId: 'b', name: 'Rent', dueDate: '2026-11-01' } },
+      ],
+    });
+    expect(seen).toEqual(['in']);
+  });
+
+  it('shifts dates by whole days across a month and a year', () => {
+    expect(shiftDate('2026-12-30', 5)).toBe('2027-01-04');
+    expect(shiftDate('2026-03-01', -1)).toBe('2026-02-28');
+  });
+
+  it('picks the suggestion for the one-line hint, or nothing', () => {
+    expect(suggestedCandidate(null)).toBeNull();
+    expect(suggestedCandidate(CANDIDATES)).toEqual({
+      key: billChoiceKey(CANDIDATES.bills[1]),
+      name: 'Rent',
+      date: '2026-12-01',
+    });
+    expect(suggestedCandidate({ ...CANDIDATES, bills: [CANDIDATES.bills[0]] })).toBeNull();
   });
 
   it('detaches with a DELETE', () => {

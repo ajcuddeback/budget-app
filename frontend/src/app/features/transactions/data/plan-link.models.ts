@@ -9,7 +9,8 @@ export type PlanLinkKind = 'BILL' | 'INCOME' | 'NONE';
 /** Why a transaction cannot be attached: set only with `kind: 'NONE'`. */
 export type PlanLinkReason = 'TRANSFER' | 'FOREIGN_CURRENCY' | 'ALREADY_PLANNED';
 
-export type SuggestedBy = 'RULE_MATCH' | 'AMOUNT_MATCH';
+/** Never the amount alone: a rule for the payee, or a bill named as the payee is. */
+export type SuggestedBy = 'RULE_MATCH' | 'NAME_MATCH';
 
 /** An unpaid bill occurrence the transaction could settle. */
 export interface BillCandidate {
@@ -29,6 +30,8 @@ export interface BillCandidate {
   debtName: string | null;
   /** True when `debtId` is set: ask whether to record a payment on the debt. */
   debtPrompt: boolean;
+  /** Already paid, with no transaction behind it: linking fills it in. Absent from an old server. */
+  paidWithoutTransaction?: boolean;
 }
 
 /** An expected paycheck the deposit could settle. */
@@ -43,7 +46,8 @@ export interface IncomeCandidate {
 }
 
 export interface PlanCandidates {
-  transactionId: string;
+  /** `null` for the form's list: the transaction is not saved yet. */
+  transactionId: string | null;
   kind: PlanLinkKind;
   reason: PlanLinkReason | null;
   currency: string;
@@ -149,4 +153,63 @@ export function buildAttach(
   }
   const income = candidates.income.find((one) => incomeChoiceKey(one) === key);
   return income ? { incomeSourceId: income.incomeSourceId, payDate: income.payDate } : null;
+}
+
+/** What the entry form asks `GET /api/plan-candidates` about a transaction not yet saved (#115). */
+export interface PlanCandidateQuery {
+  /** `YYYY-MM-DD`. */
+  date: string;
+  direction: 'OUT' | 'IN';
+  /** The size the person typed, for the informational `amountMatches` only. Never signed. */
+  amount?: string;
+  accountId?: string;
+  payeeName?: string;
+  currency?: string;
+}
+
+/** One recorded row that looks like the one about to be saved. */
+export interface DuplicateMatch {
+  id: string;
+  accountId: string;
+  accountName: string;
+  date: string;
+  /** Signed, as recorded. */
+  amount: string;
+  currency: string;
+  payeeName: string | null;
+  status: string;
+  transfer: boolean;
+  daysApart: number;
+}
+
+/** `GET /api/transactions/duplicates`: "Already recorded?". Advisory. */
+export interface DuplicateCheck {
+  windowDays: number;
+  duplicates: DuplicateMatch[];
+  truncated: boolean;
+}
+
+export interface DuplicateQuery {
+  accountId: string;
+  /** Signed, as the form would save it. */
+  amount: string;
+  date: string;
+  payeeName?: string;
+}
+
+/** The candidate the server flagged `suggested`, bill or paycheck, for the one-line hint. */
+export function suggestedCandidate(
+  candidates: PlanCandidates | null,
+): { key: string; name: string; date: string } | null {
+  if (!candidates) {
+    return null;
+  }
+  const bill = candidates.bills.find((one) => one.suggested);
+  if (bill) {
+    return { key: billChoiceKey(bill), name: bill.billName, date: bill.dueDate };
+  }
+  const income = candidates.income.find((one) => one.suggested);
+  return income
+    ? { key: incomeChoiceKey(income), name: income.incomeSourceName, date: income.payDate }
+    : null;
 }

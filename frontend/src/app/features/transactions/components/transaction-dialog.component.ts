@@ -7,10 +7,12 @@ import {
   input,
   output,
   signal,
+  untracked,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ApiError } from '../../../core/api-error';
+import { DateOnlyPipe, MoneyPipe } from '../../../core/i18n/format.pipes';
 import { MessageKey } from '../../../core/i18n/messages';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
@@ -24,6 +26,16 @@ import { Account } from '../../accounts/data/account.models';
 import { Category } from '../../categories/data/category.models';
 import { pickableCategories } from '../../categories/data/category-tree';
 import { Envelope } from '../../envelopes/data/envelope.models';
+import {
+  PlanCandidateQuery,
+  PlanCandidates,
+  billCandidateOf,
+  buildAttach,
+  hasCandidates,
+  incomeChoiceKey,
+  billChoiceKey,
+  suggestedCandidate,
+} from '../data/plan-link.models';
 import { TransactionFormValue, directionOf, magnitudeOf } from '../data/transaction-patch';
 import {
   SETTABLE_TRANSACTION_STATUSES,
@@ -60,6 +72,8 @@ const NOTE_MAX_LENGTH = 500;
   imports: [
     ReactiveFormsModule,
     TranslatePipe,
+    MoneyPipe,
+    DateOnlyPipe,
     ModalDirective,
     FieldErrorComponent,
     ErrorAlertComponent,
@@ -82,9 +96,18 @@ export class TransactionDialogComponent {
   readonly payeeSuggestions = input<readonly string[]>([]);
   /** The open envelopes of the month the date is in, for "Envelope". */
   readonly envelopes = input<readonly Envelope[]>([]);
+  /**
+   * The bills or paychecks this could be, from the server's own list for the date, direction,
+   * account and payee on the form (#115). `null` until read, or when it could not be.
+   */
+  readonly planCandidates = input<PlanCandidates | null>(null);
+  /** `false` on a server that does not have the list: the field is then not offered at all. */
+  readonly planAvailable = input(true);
   readonly busy = input(false);
   readonly error = input<ApiError | null>(null);
 
+  /** What to ask the server for, whenever the date, direction, account or payee change. */
+  readonly planQueryChanged = output<PlanCandidateQuery | null>();
   readonly submitted = output<TransactionFormValue>();
   readonly payeeTyped = output<string>();
   /** The month the date is in, `YYYY-MM`, whenever it changes — so the page can list its envelopes. */
@@ -113,10 +136,18 @@ export class TransactionDialogComponent {
     note: ['', [Validators.maxLength(NOTE_MAX_LENGTH)]],
     status: ['CLEARED' as TransactionStatus, [Validators.required]],
     envelopeId: [''],
+    /** "Pays a bill" / "Paycheck": a candidate's key, or `''` for nothing linked. */
+    planChoice: [''],
+    planRemember: [false],
+    planRecordDebt: [false],
   });
 
   private readonly formValue = toSignal(this.form.valueChanges, {
-    initialValue: this.form.getRawValue() as Partial<TransactionFormValue>,
+    initialValue: this.form.getRawValue() as Partial<TransactionFormValue> & {
+      planChoice?: string;
+      planRemember?: boolean;
+      planRecordDebt?: boolean;
+    },
   });
 
   /**
@@ -140,8 +171,59 @@ export class TransactionDialogComponent {
       !this.editing() &&
       this.formValue().direction === 'out' &&
       this.envelopes().length > 0 &&
-      this.currency() === this.envelopes()[0].currency,
+      this.currency() === this.envelopes()[0].currency &&
+      (this.formValue().planChoice ?? '') === '',
   );
+
+  /** Already counted by a bill or paycheck: the field is for a transaction nothing owns yet. */
+  private readonly alreadyLinked = computed(() => {
+    const transaction = this.transaction();
+    return !!transaction && (!!transaction.bill || !!transaction.income);
+  });
+
+  /** The kind of candidate the form's direction is asking about. */
+  protected readonly outgoing = computed(() => this.formValue().direction !== 'in');
+
+  /**
+   * Whether "Pays a bill" / "Paycheck" is offered: only when the server listed something for this
+   * direction. An envelope and a bill rule each other out (one owner), so choosing one hides the
+   * other. Nothing at all is shown when there is nothing to choose: most entries see no extra field.
+   */
+  protected readonly offersPlan = computed(() => {
+    const candidates = this.planCandidates();
+    if (!this.planAvailable() || this.alreadyLinked() || !hasCandidates(candidates)) {
+      return false;
+    }
+    const wanted = this.outgoing() ? 'BILL' : 'INCOME';
+    return candidates?.kind === wanted && (this.formValue().envelopeId ?? '') === '';
+  });
+  protected readonly planChoices = computed(() => {
+    const candidates = this.planCandidates();
+    return this.outgoing() ? (candidates?.bills ?? []) : (candidates?.income ?? []);
+  });
+  protected readonly billKey = billChoiceKey;
+  protected readonly incomeKey = incomeChoiceKey;
+  protected readonly planLabelKey = computed<MessageKey>(() =>
+    this.outgoing() ? 'transactions.paysBill' : 'transactions.paycheck',
+  );
+  protected readonly chosenPlan = computed(() => this.formValue().planChoice ?? '');
+  /** The one line under the field: the server's suggestion, shown until it is taken. */
+  protected readonly suggestion = computed(() =>
+    this.offersPlan() && this.chosenPlan() === ''
+      ? suggestedCandidate(this.planCandidates())
+      : null,
+  );
+  protected readonly chosenBill = computed(() =>
+    billCandidateOf(this.planCandidates(), this.chosenPlan()),
+  );
+  /** "Remember this payee" belongs to a bill, and needs a payee to remember. */
+  protected readonly canRemember = computed(
+    () => this.chosenBill() !== null && (this.formValue().payeeName ?? '').trim() !== '',
+  );
+  protected readonly debtName = computed(() => {
+    const bill = this.chosenBill();
+    return bill?.debtPrompt && bill.debtName ? bill.debtName : null;
+  });
 
   private readonly period = computed(() => (this.formValue().date ?? '').slice(0, 7));
 
@@ -163,6 +245,9 @@ export class TransactionDialogComponent {
               note: transaction.note ?? '',
               status: transaction.status,
               envelopeId: '',
+              planChoice: '',
+              planRemember: false,
+              planRecordDebt: false,
             }
           : {
               accountId: this.defaultAccountId() ?? this.accounts()[0]?.id ?? '',
@@ -176,6 +261,9 @@ export class TransactionDialogComponent {
               note: '',
               status: 'CLEARED',
               envelopeId: '',
+              planChoice: '',
+              planRemember: false,
+              planRecordDebt: false,
             },
       );
     });
@@ -213,6 +301,48 @@ export class TransactionDialogComponent {
     });
 
     effect(() => {
+      // Ask for the list again when what it depends on changes. The amount only decorates it, so it
+      // is read but not watched. The page debounces and tolerates a server that has no such list.
+      const value = this.formValue();
+      const date = value.date ?? '';
+      const accountId = value.accountId ?? '';
+      const payee = (value.payeeName ?? '').trim();
+      const direction = value.direction === 'in' ? 'IN' : 'OUT';
+      const currency = this.currency();
+      if (this.alreadyLinked() || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+        this.planQueryChanged.emit(null);
+        return;
+      }
+      const amount = untracked(() => this.form.controls.amount.value)
+        .trim()
+        .replace(/^[+-]/, '');
+      this.planQueryChanged.emit({
+        date,
+        direction,
+        ...(/^\d+(\.\d+)?$/.test(amount) ? { amount } : {}),
+        ...(accountId !== '' ? { accountId } : {}),
+        ...(payee !== '' ? { payeeName: payee } : {}),
+        ...(currency !== '' ? { currency } : {}),
+      });
+    });
+
+    effect(() => {
+      // A choice the new list no longer has is not left selected, and an envelope and a bill rule
+      // each other out.
+      const chosen = this.formValue().planChoice ?? '';
+      if (chosen === '') {
+        return;
+      }
+      const candidates = this.planCandidates();
+      const listed =
+        billCandidateOf(candidates, chosen) !== null ||
+        (candidates?.income ?? []).some((one) => incomeChoiceKey(one) === chosen);
+      if (!listed || !this.offersPlan()) {
+        this.form.controls.planChoice.setValue('');
+      }
+    });
+
+    effect(() => {
       const typed = this.typedPayee();
       if (typed.length >= 2) {
         // Two characters before asking: one would match most of the household's payees and tell
@@ -220,6 +350,11 @@ export class TransactionDialogComponent {
         this.payeeTyped.emit(typed);
       }
     });
+  }
+
+  /** The suggestion's one-tap "Link": a choice the person makes, never one made for them. */
+  protected takeSuggestion(key: string): void {
+    this.form.controls.planChoice.setValue(key);
   }
 
   protected onPayeeInput(value: string): void {
@@ -236,6 +371,17 @@ export class TransactionDialogComponent {
     }
     // Raw, because a disabled account control is left out of `value` — which on an edit would
     // submit a transaction with no account at all.
-    this.submitted.emit(this.form.getRawValue());
+    const value = this.form.getRawValue();
+    const candidates = this.planCandidates();
+    const link =
+      this.offersPlan() && candidates && value.planChoice !== ''
+        ? buildAttach(
+            candidates,
+            value.planChoice,
+            this.canRemember() && value.planRemember,
+            this.debtName() !== null && value.planRecordDebt,
+          )
+        : null;
+    this.submitted.emit({ ...value, planLink: link });
   }
 }

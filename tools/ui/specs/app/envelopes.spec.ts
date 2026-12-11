@@ -25,7 +25,7 @@ test.describe('envelopes, as an owner', () => {
     await page.goto('/envelopes');
 
     await expect(page.getByRole('heading', { name: 'Envelopes', level: 1 })).toBeVisible();
-    const envelopes = page.getByRole('region', { name: "Your envelopes" });
+    const envelopes = page.getByRole('region', { name: 'Your envelopes' });
 
     await expect(envelopes.getByText('Groceries').first()).toBeVisible();
     // The remaining figure, not the spend, is the big number on each row.
@@ -86,7 +86,10 @@ test.describe('envelopes, as an owner', () => {
     await page.goto('/envelopes');
     const openers = [
       page.getByRole('button', { name: 'Add an envelope' }),
-      page.locator('.envelope').filter({ hasText: 'Groceries' }).getByRole('button', { name: 'Log spend' }),
+      page
+        .locator('.envelope')
+        .filter({ hasText: 'Groceries' })
+        .getByRole('button', { name: 'Log spend' }),
     ];
 
     for (const opener of openers) {

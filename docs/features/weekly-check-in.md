@@ -169,7 +169,11 @@ and **Leave it**. When the bill is a debt's bill row, *Mark paid* carries the de
 one-time prompt (*"Also record this against Car loan?"*, `debt-plan.md` decision 3). The prompt
 is part of the answer and is never assumed.
 
-**How a bill was paid (#115).** *Mark paid* may also say how, so that it records or links like
+**How a bill was paid (#115).** On the web, an overdue bill's *Mark paid* opens a panel under the
+row: **Paid from** an account (sends `paidFromAccountId`) or **Use a transaction already recorded**
+(the bill's own candidate list; sends `transactionId`), always with `requireTransaction: true`; with
+no account it links to adding one. The saved choice shows from the answer ("Paid from X." or "Uses a
+transaction already recorded."), and the debt box re-sends it unchanged. *Mark paid* may also say how, so that it records or links like
 every other way of marking a bill paid (ADR-0045). The answer takes one of:
 
 - `paidFromAccountId`: Finish records the payment from that account, exactly as a bill's *Paid

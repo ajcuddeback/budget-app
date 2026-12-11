@@ -675,6 +675,10 @@
                       @if (occurrence.surprising) {
                         <span class="tag">{{ 'bills.surprising' | t }}</span>
                       }
+                      @if (occurrence.paidWithoutTransaction) {
+                        <!-- Ticked before Mark paid recorded or linked a payment (#115). -->
+                        <span class="tag tag-neutral">{{ 'bills.paidNoTransaction' | t }}</span>
+                      }
                       @if (occurrence.beforeStart && bill.startDate) {
                         <!-- A start date never removes a record; it says so instead. -->
                         <span class="tag tag-neutral">{{
@@ -764,6 +768,20 @@
                             {{ 'bills.markPaid' | t }}
                           </button>
                         }
+                        @if (occurrence.paidWithoutTransaction) {
+                          <button
+                            type="button"
+                            class="btn btn-secondary btn-small"
+                            [disabled]="busyId() === rowId(occurrence)"
+                            [attr.aria-label]="
+                              'bills.linkATransactionFor'
+                                | t: { name: bill.name, date: (occurrence.dueDate | dateOnly) }
+                            "
+                            (click)="openUseTransaction(bill, occurrence)"
+                          >
+                            {{ 'bills.linkATransaction' | t }}
+                          </button>
+                        }
                       </span>
                       <!-- Everything else is a CORRECTION: rarer than the tap above, and one
                          disclosure away rather than competing with it. A <details> because it
@@ -792,6 +810,14 @@
                             {{ 'bills.otherAmount' | t }}
                           </button>
                           @if (occurrence.status === 'DUE') {
+                            <button
+                              type="button"
+                              class="btn btn-secondary btn-small"
+                              [disabled]="busyId() === rowId(occurrence)"
+                              (click)="openMarkPaid(bill, occurrence)"
+                            >
+                              {{ 'bills.paidFromOther' | t }}
+                            </button>
                             <button
                               type="button"
                               class="btn btn-secondary btn-small"
@@ -1015,9 +1041,12 @@
     [name]="target.source.name"
     [paycheck]="target.paycheck"
     [accountName]="target.source.accountName"
+    [deposits]="deposits()"
+    [depositsLoading]="depositsLoading()"
     [busy]="dialogBusy()"
     [error]="dialogError()"
     (submitted)="submitReceive($event)"
+    (depositsWanted)="loadDeposits()"
     (closed)="closeReceive()"
   />
 }
@@ -1045,6 +1074,22 @@
     (submitted)="submitPayment($event)"
     (useTransactionRequested)="useTransactionFromPayment()"
     (closed)="closePayment()"
+  />
+}
+
+@if (markPaidDialog(); as target) {
+  <app-mark-paid-dialog
+    [name]="target.bill.name"
+    [dueDate]="target.occurrence.dueDate"
+    [amount]="target.occurrence.expectedAmount"
+    [currency]="target.bill.currency"
+    [accounts]="payableAccounts()"
+    [defaultAccountId]="markPaidDefault(target)"
+    [busy]="dialogBusy()"
+    [error]="dialogError()"
+    (paidFrom)="submitMarkPaid($event)"
+    (useTransactionRequested)="useTransactionFromMarkPaid()"
+    (closed)="closeMarkPaid()"
   />
 }
 

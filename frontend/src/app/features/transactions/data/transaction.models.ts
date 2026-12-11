@@ -1,4 +1,5 @@
 import { MessageKey } from '../../../core/i18n/messages';
+import type { AttachRequest } from './plan-link.models';
 
 /**
  * How settled a transaction is. A closed set the server also enforces.
@@ -203,6 +204,11 @@ export interface CreateTransactionRequest {
   status?: TransactionStatus;
   /** Also file it in this envelope, in the same save. Money leaving only. */
   envelopeId?: string;
+  /**
+   * "Pays a bill" / "Paycheck" (#115): saved and attached in one request, or neither. Never sent
+   * with `envelopeId`: a transaction has one owner.
+   */
+  planLink?: AttachRequest;
 }
 
 /**
@@ -224,4 +230,6 @@ export interface UpdateTransactionRequest {
   categoryId?: string | null;
   note?: string | null;
   status?: TransactionStatus;
+  /** Attached after the edit is applied; a refusal undoes the edit. */
+  planLink?: AttachRequest;
 }
