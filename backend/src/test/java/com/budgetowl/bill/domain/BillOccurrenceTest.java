@@ -110,6 +110,65 @@ class BillOccurrenceTest {
                                         GBP));
     }
 
+    @Test
+    void aPaidOccurrenceWithNoTransactionIsFilledInAndStaysPaidAsItWas() {
+        BillOccurrence occurrence =
+                occurrence(bill(household(), "42.00", Recurrence.monthly(1)), "42.00");
+        occurrence.markPaid(Money.of("42.00", "GBP"), DUE, null, false, StatusSource.MANUAL, GBP);
+        UUID transaction = UUID.randomUUID();
+        assertThat(occurrence.isPaidWithoutTransaction()).isTrue();
+
+        occurrence.fillTransaction(Money.of("45.00", "GBP"), transaction, GBP);
+
+        assertThat(occurrence.status()).isEqualTo(OccurrenceStatus.PAID);
+        assertThat(occurrence.statusSource()).isEqualTo(StatusSource.MANUAL);
+        assertThat(occurrence.paidDate()).contains(DUE);
+        assertThat(occurrence.actualAmount())
+                .hasValueSatisfying(a -> assertThat(a).isEqualByComparingTo("45.00"));
+        assertThat(occurrence.transactionId()).contains(transaction);
+        assertThat(occurrence.recordedTransaction()).as("linked, never owned").isFalse();
+        assertThat(occurrence.isPaidWithoutTransaction()).isFalse();
+    }
+
+    @Test
+    void onlyAPaidOccurrenceWithNoTransactionCanBeFilled() {
+        BillOccurrence due = occurrence(bill(household(), "42.00", Recurrence.monthly(1)), "42.00");
+        BillOccurrence linked =
+                occurrence(bill(household(), "42.00", Recurrence.monthly(1)), "42.00");
+        linked.markPaid(
+                Money.of("42.00", "GBP"), DUE, UUID.randomUUID(), false, StatusSource.MANUAL, GBP);
+        BillOccurrence byCard =
+                occurrence(bill(household(), "42.00", Recurrence.monthly(1)), "42.00");
+        byCard.paidByCardPayment(Money.of("42.00", "GBP"), DUE, UUID.randomUUID(), GBP);
+
+        assertThat(due.isPaidWithoutTransaction()).isFalse();
+        assertThat(linked.isPaidWithoutTransaction()).isFalse();
+        assertThat(byCard.isPaidWithoutTransaction())
+                .as("a card payment is the record of a card-paid bill")
+                .isFalse();
+        Money forty = Money.of("42.00", "GBP");
+        UUID id = UUID.randomUUID();
+        org.assertj.core.api.Assertions.assertThatIllegalStateException()
+                .isThrownBy(() -> due.fillTransaction(forty, id, GBP));
+        org.assertj.core.api.Assertions.assertThatIllegalStateException()
+                .isThrownBy(() -> linked.fillTransaction(forty, id, GBP));
+        org.assertj.core.api.Assertions.assertThatIllegalStateException()
+                .isThrownBy(() -> byCard.fillTransaction(forty, id, GBP));
+    }
+
+    @Test
+    void aFilledOccurrenceKeepsItsPaymentWhenItsTransactionIsDeleted() {
+        BillOccurrence occurrence =
+                occurrence(bill(household(), "42.00", Recurrence.monthly(1)), "42.00");
+        occurrence.markPaid(Money.of("42.00", "GBP"), DUE, null, false, StatusSource.MANUAL, GBP);
+        occurrence.fillTransaction(Money.of("42.00", "GBP"), UUID.randomUUID(), GBP);
+
+        occurrence.transactionRemoved();
+
+        assertThat(occurrence.status()).isEqualTo(OccurrenceStatus.PAID);
+        assertThat(occurrence.isPaidWithoutTransaction()).isTrue();
+    }
+
     static BillOccurrence occurrence(Bill bill, String expected) {
         return BillOccurrence.recordedFor(bill, AUGUST, DUE, Money.of(expected, "GBP"));
     }

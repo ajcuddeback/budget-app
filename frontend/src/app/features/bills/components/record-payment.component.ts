@@ -8,6 +8,7 @@ import {
   output,
 } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { ApiError } from '../../../core/api-error';
 import { MessageKey } from '../../../core/i18n/messages';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
@@ -33,14 +34,17 @@ const AMOUNT = /^\d{1,15}(\.\d{1,4})?$/;
  * other bill the date is the row that was tapped, and is shown rather than asked for: a date the
  * schedule does not imply is a `404`.
  *
- * **"Paid from" records the payment in an account too**, opening on the one this payment already
- * used, or else the one this person used last. A payment linked to a charge some other way (a
- * check-in) keeps that charge, and says so rather than offering a choice the server would refuse.
+ * **"Paid from" is not optional**: marking a bill paid records a payment in an account, or links a
+ * transaction already recorded (#115), and never just ticks it. It opens on the one this payment
+ * already used, or else the one this person used last. A payment linked to a charge some other way
+ * (a check-in) keeps that charge, and says so rather than offering a choice the server would
+ * refuse. With no account to pay from it says so and links to adding one.
  */
 @Component({
   selector: 'app-record-payment',
   imports: [
     ReactiveFormsModule,
+    RouterLink,
     TranslatePipe,
     ModalDirective,
     FieldErrorComponent,
@@ -78,6 +82,10 @@ export class RecordPaymentComponent {
   });
   /** An unpaid occurrence can be settled by a transaction that already exists. */
   protected readonly canUseTransaction = computed(() => this.occurrence()?.status === 'DUE');
+  /** Nothing to record the payment in, and no charge already behind it: the sheet cannot save. */
+  protected readonly needsAccount = computed(
+    () => !this.linkedElsewhere() && this.accounts().length === 0,
+  );
   protected readonly titleKey = computed<MessageKey>(() =>
     this.choosesDate() ? 'bills.recordTitle' : 'bills.paidTitle',
   );
@@ -120,6 +128,17 @@ export class RecordPaymentComponent {
     });
 
     effect(() => {
+      // Required whenever there is an account to choose, so a payment is never recorded nowhere.
+      const control = this.form.controls.paidFromAccountId;
+      if (!this.linkedElsewhere() && this.accounts().length > 0) {
+        control.addValidators(Validators.required);
+      } else {
+        control.removeValidators(Validators.required);
+      }
+      control.updateValueAndValidity({ emitEvent: false });
+    });
+
+    effect(() => {
       const failure = this.error();
       if (failure) {
         applyServerFieldErrors(this.form, failure);
@@ -128,7 +147,7 @@ export class RecordPaymentComponent {
   }
 
   protected submit(): void {
-    if (this.busy()) {
+    if (this.busy() || this.needsAccount()) {
       return;
     }
     if (this.form.invalid) {

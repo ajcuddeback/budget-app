@@ -52,6 +52,10 @@ import org.springframework.transaction.support.TransactionTemplate;
  *       the check-in's own test. Outside tolerance is a question for a person, not a match.
  * </ul>
  *
+ * <p>An occurrence already {@code PAID} with no transaction (#115) counts as the unpaid one for
+ * this rule, judged on the amount it was paid at; it is filled in rather than re-marked, so its
+ * status and source stay the person's own.
+ *
  * <p>The occurrence is marked {@code PAID} with {@code statusSource AUTO_MATCHED}, the actual
  * amount the charge's size and the paid date its date, through {@link BillService#autoAttach}.
  */

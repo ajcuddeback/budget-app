@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../goldens/plans_golden_helpers.dart' show below;
 import '../../support/fixture_server.dart';
 import '../../support/harness.dart';
+import '../../support/plan_link_shape.dart';
 import '../plans_harness.dart';
 
 /// Bills & income through the widget tree, against `bills.generated.json`: what is shown, what is
@@ -127,7 +128,10 @@ void main() {
       final p = await bills(tester, state: 'viewer', who: 'viewer');
 
       final error = await p.forced(
-        (c) => c.read(billsWriterProvider).markPaid('bil-0003', CalendarDate.parse('2026-08-18')),
+        (c) => c.read(billsWriterProvider).record('bil-0003', CalendarDate.parse('2026-08-18'), {
+          'status': 'PAID',
+          'today': '2026-08-20',
+        }),
       );
 
       expect(error?.status, 403);
@@ -136,31 +140,57 @@ void main() {
   });
 
   group('occurrences', () {
-    testWidgets("Mark paid sends the phone's date, and the month re-reads", (tester) async {
-      final p = await bills(tester);
-      final reads = p.server.served.where((s) => s.startsWith('GET /api/bills?')).length;
+    testWidgets(
+      "Mark paid records from an account, with the phone's date, and the month re-reads",
+      (tester) async {
+        // The recordings predate the account and the flag (#115): the PUT is answered by hand.
+        final shape = PlanLinkShape(answerPuts: true);
+        final p = await bills(tester, prepare: shape.on);
+        final reads = p.server.served.where((s) => s.startsWith('GET /api/bills?')).length;
 
-      await tapVisible(tester, below(tester, find.text('Mark paid'), 'Electricity'));
+        await tapVisible(tester, below(tester, find.text('Mark paid'), 'Electricity'));
+        await tapVisible(tester, find.byType(DropdownButtonFormField<String>).first);
+        await tester.tap(find.textContaining('Everyday Checking').last);
+        await settle(tester);
+        await tapVisible(tester, find.widgetWithText(FilledButton, 'Record it'));
 
-      expect(p.writes, ['PUT /api/bills/bil-0003/occurrences/2026-08-18']);
-      expect(p.server.state, 'paid');
-      expect(find.text('Marked paid.'), findsOneWidget);
-      expect(
-        p.server.served.where((s) => s.startsWith('GET /api/bills?')).length,
-        greaterThan(reads),
-      );
-    });
+        expect(shape.putRequests, ['PUT /api/bills/bil-0003/occurrences/2026-08-18']);
+        expect(shape.puts.single, {
+          'status': 'PAID',
+          'today': '2026-08-20',
+          'paidFromAccountId': 'acc-0001',
+          'requireTransaction': true,
+        });
+        expect(find.text('Marked paid.'), findsOneWidget);
+        expect(
+          p.server.served.where((s) => s.startsWith('GET /api/bills?')).length,
+          greaterThan(reads),
+        );
+      },
+    );
 
-    testWidgets('a different amount sends the figure and the date', (tester) async {
-      final p = await bills(tester, state: 'paid');
+    testWidgets('a different amount sends the figure, the date, the account and the flag', (
+      tester,
+    ) async {
+      final shape = PlanLinkShape(answerPuts: true);
+      final p = await bills(tester, state: 'paid', prepare: shape.on);
 
       await correct(tester, 'Aug 17, 2026');
       await p.tap('Paid a different amount…');
       await tester.enterText(find.widgetWithText(TextFormField, 'Amount paid'), '14.50');
+      await tapVisible(tester, find.byType(DropdownButtonFormField<String>).first);
+      await tester.tap(find.textContaining('Everyday Checking').last);
+      await settle(tester);
       await p.tap('Record it');
 
-      expect(p.writes, ['PUT /api/bills/bil-0005/occurrences/2026-08-17']);
-      expect(p.server.state, 'paid-other');
+      expect(shape.putRequests, ['PUT /api/bills/bil-0005/occurrences/2026-08-17']);
+      expect(shape.puts.single, {
+        'status': 'PAID',
+        'actualAmount': '14.50',
+        'paidDate': '2026-08-20',
+        'paidFromAccountId': 'acc-0001',
+        'requireTransaction': true,
+      });
     });
 
     testWidgets('Skip, then Mark as due, each one tap behind Correct this', (tester) async {
@@ -189,16 +219,22 @@ void main() {
       expect(p.server.state, 'forgotten');
     });
 
-    testWidgets('an irregular bill records a payment on the day it was paid', (tester) async {
-      final p = await bills(tester, state: 'forgotten');
-
+    testWidgets('an irregular bill records a payment on the day it was paid, from an account', (
+      tester,
+    ) async {
+      final shape = PlanLinkShape(answerPuts: true);
+      final p = await bills(tester, state: 'forgotten', prepare: shape.on);
       await p.tapTooltip('Actions for Window cleaner');
       await p.tap('Record a payment');
       await tester.enterText(find.widgetWithText(TextFormField, 'Amount paid'), '25');
+      await tapVisible(tester, find.byType(DropdownButtonFormField<String>).first);
+      await tester.tap(find.textContaining('Everyday Checking').last);
+      await settle(tester);
       await p.tap('Record it');
 
-      expect(p.writes, ['PUT /api/bills/bil-0008/occurrences/2026-08-20']);
-      expect(p.server.state, 'recorded');
+      expect(shape.putRequests, ['PUT /api/bills/bil-0008/occurrences/2026-08-20']);
+      expect(shape.puts.single['paidFromAccountId'], 'acc-0001');
+      expect(shape.puts.single['requireTransaction'], isTrue);
     });
   });
 
@@ -331,7 +367,9 @@ void main() {
 
       await tapVisible(tester, below(tester, find.text('Mark paid'), 'Electricity'));
       expect(find.text('Actions for Electricity'), findsNothing);
-      expect(p.writes, ['PUT /api/bills/bil-0003/occurrences/2026-08-18']);
+      // With no account to record from it asks how, and sends nothing yet (#115).
+      expect(find.text('How was Electricity paid?'), findsOneWidget);
+      expect(p.writes, isEmpty);
     });
 
     testWidgets('reads as one button that says it opens actions, the ⋮ after it', (tester) async {
@@ -479,7 +517,7 @@ void main() {
       expect(p.server.state, 'paycheck-received');
       expect(find.text('Paycheck marked received.'), findsOneWidget);
       expect(sent, [
-        {'receivedAmount': '1812.40', 'recordDeposit': true},
+        {'receivedAmount': '1812.40', 'recordDeposit': true, 'requireDeposit': true},
       ]);
 
       await tapVisible(tester, find.widgetWithText(OutlinedButton, 'Undo'));
@@ -490,38 +528,24 @@ void main() {
       ]);
     });
 
-    testWidgets('a source with an account opens "Add to {account}" ticked, and sends true', (
+    testWidgets('a source with an account says where the deposit goes, and records it', (
       tester,
     ) async {
       final p = await bills(tester, state: 'unmapped');
       final sent = answerReceives(p);
 
       await openSalary(tester);
-      expect(find.text('Add to Everyday Checking'), findsOneWidget);
-      expect(tester.widget<CheckboxListTile>(find.byType(CheckboxListTile)).value, isTrue);
+      expect(find.text('The deposit is recorded in Everyday Checking.'), findsOneWidget);
+      // There is no box to untick: marking received always records or links a deposit (#115).
+      expect(find.byType(CheckboxListTile), findsNothing);
       await tapVisible(tester, find.widgetWithText(FilledButton, 'Received').last);
 
       expect(sent, [
-        {'receivedAmount': '1850', 'recordDeposit': true},
+        {'receivedAmount': '1850', 'recordDeposit': true, 'requireDeposit': true},
       ]);
     });
 
-    testWidgets('unticking sends recordDeposit false: the paycheck alone', (tester) async {
-      final p = await bills(tester, state: 'unmapped');
-      final sent = answerReceives(p);
-
-      await openSalary(tester);
-      await tester.tap(find.text('Add to Everyday Checking'));
-      await settle(tester);
-      expect(tester.widget<CheckboxListTile>(find.byType(CheckboxListTile)).value, isFalse);
-      await tapVisible(tester, find.widgetWithText(FilledButton, 'Received').last);
-
-      expect(sent, [
-        {'receivedAmount': '1850', 'recordDeposit': false},
-      ]);
-    });
-
-    testWidgets('a source with no account offers no box and leaves the field out', (tester) async {
+    testWidgets('a source with no account can only use a deposit already recorded', (tester) async {
       final p = await bills(tester, state: 'unmapped');
       final sent = answerReceives(p);
 
@@ -529,18 +553,14 @@ void main() {
         tester,
         below(tester, find.widgetWithText(FilledButton, 'Received'), 'Freelance'),
       );
-      expect(find.text('Amount that arrived'), findsOneWidget);
+      expect(find.text('Use a deposit already recorded'), findsOneWidget);
       expect(find.byType(CheckboxListTile), findsNothing);
-      await tapVisible(tester, find.widgetWithText(FilledButton, 'Received').last);
-
+      // Received stays, off.
       expect(
-        sent.single,
-        isA<Map<String, Object?>>().having(
-          (m) => m.containsKey('recordDeposit'),
-          'has recordDeposit',
-          isFalse,
-        ),
+        tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Received')).onPressed,
+        isNull,
       );
+      expect(sent, isEmpty);
     });
 
     testWidgets('a received row whose deposit was recorded says "In {account}"', (tester) async {
@@ -578,8 +598,9 @@ void main() {
     ) async {
       final p = await bills(tester);
       final before = p.server.served.length;
-      Future<void> write(ProviderContainer c) =>
-          c.read(billsWriterProvider).markPaid('bil-0003', CalendarDate.parse('2026-08-18'));
+      Future<void> write(ProviderContainer c) => c
+          .read(billsWriterProvider)
+          .markPaid('bil-0003', CalendarDate.parse('2026-08-18'), paidFromAccountId: 'acc-0001');
 
       await p.believeOffline();
       expect((await p.forced(write))?.isConnectivity, isTrue);

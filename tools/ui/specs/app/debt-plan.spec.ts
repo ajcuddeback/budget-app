@@ -419,7 +419,7 @@ test.describe('one debt, as an owner', () => {
     // An amount the generator has no answer for. The preview is a convenience and must never be
     // the thing that stops somebody recording what they paid.
     await sheet.getByLabel('Amount paid').fill('200.00');
-    await expect(sheet).toContainText('Couldn\'t work out the split');
+    await expect(sheet).toContainText("Couldn't work out the split");
     await expect(sheet).not.toContainText('interest ·');
     await expect(sheet.getByRole('button', { name: 'Record it' })).toBeEnabled();
 
@@ -820,7 +820,9 @@ test.describe('old statements on a debt (#73)', () => {
 
     const kept = page.getByRole('region', { name: 'Kept balances' });
     await expect(kept).toBeVisible();
-    await expect(kept.getByRole('button', { name: /Remove the old statement from/ })).toHaveCount(2);
+    await expect(kept.getByRole('button', { name: /Remove the old statement from/ })).toHaveCount(
+      2,
+    );
     await ui.shot('debt-detail-kept-balances');
     expect(await ui.a11y('one debt, kept balances')).toBe(0);
     await ui.noOverflow();
@@ -844,7 +846,9 @@ test.describe('old statements on a debt (#73)', () => {
 
     await expect(sheet).toBeHidden();
     await expect(page.getByText('Old statement added.')).toBeVisible();
-    await expect(kept.getByRole('button', { name: /Remove the old statement from/ })).toHaveCount(3);
+    await expect(kept.getByRole('button', { name: /Remove the old statement from/ })).toHaveCount(
+      3,
+    );
     ui.noErrors();
   });
 
@@ -853,7 +857,10 @@ test.describe('old statements on a debt (#73)', () => {
     await page.goto('/debt-plan/deb-0001?tab=payments');
 
     const kept = page.getByRole('region', { name: 'Kept balances' });
-    await kept.getByRole('button', { name: /Remove the old statement from/ }).first().click();
+    await kept
+      .getByRole('button', { name: /Remove the old statement from/ })
+      .first()
+      .click();
     const sheet = page.getByRole('dialog', { name: 'Remove this old statement?' });
     await expect(sheet).toBeVisible();
     await ui.shot('debt-detail-remove-statement');
@@ -862,7 +869,9 @@ test.describe('old statements on a debt (#73)', () => {
     await sheet.getByRole('button', { name: 'Remove' }).click();
     await expect(sheet).toBeHidden();
     await expect(page.getByText('Old statement removed.')).toBeVisible();
-    await expect(kept.getByRole('button', { name: /Remove the old statement from/ })).toHaveCount(1);
+    await expect(kept.getByRole('button', { name: /Remove the old statement from/ })).toHaveCount(
+      1,
+    );
     ui.noErrors();
   });
 

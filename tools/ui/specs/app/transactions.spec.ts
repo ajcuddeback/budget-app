@@ -149,7 +149,9 @@ test.describe('the ledger, as an owner', () => {
 
     await dialog.getByRole('button', { name: 'Save' }).click();
     await expect(page.getByRole('dialog')).toHaveCount(0);
-    await expect(page.getByRole('status').filter({ hasText: 'Transaction recorded' })).toBeVisible();
+    await expect(
+      page.getByRole('status').filter({ hasText: 'Transaction recorded' }),
+    ).toBeVisible();
 
     ui.noErrors();
   });
@@ -200,7 +202,10 @@ test.describe('the ledger, in the dark theme', () => {
     await page.addInitScript(() => localStorage.setItem('budget-owl.theme', 'dark'));
   });
 
-  test('the rows, the amounts and the needs-a-category marks stay legible', async ({ page, ui }) => {
+  test('the rows, the amounts and the needs-a-category marks stay legible', async ({
+    page,
+    ui,
+  }) => {
     await page.goto('/transactions');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await expect(page.locator('.ledger').getByText('Greenfield Market').first()).toBeVisible();

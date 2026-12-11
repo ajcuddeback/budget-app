@@ -452,7 +452,7 @@ void main() {
         'PUT /api/bills/{id}/occurrences/{dueDate}',
         'PUT',
         '/api/bills/bil-1/occurrences/2026-12-05',
-        (c) => c.read(billsWriterProvider).markPaid('bil-1', day),
+        (c) => c.read(billsWriterProvider).markPaid('bil-1', day, paidFromAccountId: 'acc-1'),
       ),
       (
         'POST /api/debts/{id}/payments',

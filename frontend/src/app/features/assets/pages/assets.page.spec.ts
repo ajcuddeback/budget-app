@@ -376,7 +376,12 @@ describe('AssetsPage', () => {
   });
 
   it('says when a spot price was taken, and what the holding is', async () => {
-    const fixture = await render({ assets: [COINS], open: ['GOLD'] });
+    // Stamp the price now: COINS is built when the file loads, and a long run would age it.
+    const takenAt = new Date(Date.now() - 2 * 3600_000).toISOString();
+    const fixture = await render({
+      assets: [{ ...COINS, price: { ...COINS.price!, takenAt } }],
+      open: ['GOLD'],
+    });
 
     expect(text(fixture)).toContain('Spot $2,341.10/oz, 2 hours ago');
     expect(text(fixture)).toContain('62.2 g, purity 0.9167');

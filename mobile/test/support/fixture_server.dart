@@ -242,12 +242,12 @@ final class FixtureServer implements HttpClientAdapter {
         name.startsWith('check-in') &&
         options.method == 'GET' &&
         (uri.path == '/api/bills' || uri.path == '/api/income');
-    // The plan-link reads (#112) are answered by a test's [intercept]. Unset, they answer 404 as a
+    // The plan-link reads (#112, #115) are answered by a test's [intercept]. Unset, they answer 404 as a
     // server a release behind does: not a miss, and the phone hides the feature.
     final planLinkRead =
         options.method == 'GET' &&
         RegExp(
-          r'^/api/(transactions/[^/]+/plan-candidates|bills/[^/]+/occurrences/[^/]+/transaction-candidates)$',
+          r'^/api/(transactions/[^/]+/plan-candidates|plan-candidates|transactions/duplicates|bills/[^/]+/occurrences/[^/]+/transaction-candidates)$',
         ).hasMatch(uri.path);
     if (match == null && planLinkRead) {
       // The shape ApiExceptionHandler gives a route that does not exist (NoResourceFoundException):
@@ -318,7 +318,7 @@ final class FixtureServer implements HttpClientAdapter {
       for (final h in e.requestHeaders.entries) {
         if (options.headers[h.key] != h.value) return false;
       }
-      return _deepEquals(e.request, body);
+      return _deepEquals(e.request, _withoutNewerFlags(e.request, body));
     }
 
     for (final e in _exchanges) {
@@ -328,6 +328,20 @@ final class FixtureServer implements HttpClientAdapter {
       if (matches(e, exactState: false)) return e;
     }
     return null;
+  }
+
+  /// The flags this phone sends that every recording predates (#115): `requireTransaction` and
+  /// `requireDeposit`. A recorded request that lacks them matches a phone's body that carries them,
+  /// so the old exchanges keep driving the screens; a body is compared with the flag in the
+  /// request builders' tests and in the hand-answered ones, where it is asserted.
+  static Object? _withoutNewerFlags(Object? recorded, Object? body) {
+    if (recorded is! Map || body is! Map) return body;
+    return {
+      for (final e in body.entries)
+        if (recorded.containsKey(e.key) ||
+            (e.key != 'requireTransaction' && e.key != 'requireDeposit'))
+          e.key: e.value,
+    };
   }
 
   /// The hand-written debt history routes, or null when [uri] is not one of them.

@@ -3,6 +3,7 @@ package com.budgetowl.checkin.service;
 import com.budgetowl.bill.service.BillService;
 import com.budgetowl.debt.service.DebtPaymentService;
 import com.budgetowl.goal.service.GoalService;
+import com.budgetowl.planlink.service.PlanLinkService;
 import com.budgetowl.transaction.service.TransactionService;
 import org.springframework.stereotype.Component;
 
@@ -13,7 +14,9 @@ import org.springframework.stereotype.Component;
  * <ul>
  *   <li>a transaction's category, and nothing else about it ({@link
  *       TransactionService#recategorise});
- *   <li>a bill occurrence's status ({@link BillService#recordFromCheckIn});
+ *   <li>a bill occurrence's status ({@link BillService#recordFromCheckIn}); and, for a MARK_PAID
+ *       the person said how they paid (#115), the bill's own "Paid from" ({@link
+ *       BillService#record}) or the hand attach ({@link PlanLinkService});
  *   <li>a goal contribution and a debt payment, each a plan record (ADR-0035);
  *   <li>payee and charge rules.
  * </ul>
@@ -30,6 +33,7 @@ public class CheckInWriters {
     final DebtPaymentService debtPayments;
     final PayeeRuleService payeeRules;
     final ChargeRuleService chargeRules;
+    final PlanLinkService planLinks;
 
     public CheckInWriters(
             TransactionService transactions,
@@ -37,12 +41,14 @@ public class CheckInWriters {
             GoalService goals,
             DebtPaymentService debtPayments,
             PayeeRuleService payeeRules,
-            ChargeRuleService chargeRules) {
+            ChargeRuleService chargeRules,
+            PlanLinkService planLinks) {
         this.transactions = transactions;
         this.bills = bills;
         this.goals = goals;
         this.debtPayments = debtPayments;
         this.payeeRules = payeeRules;
         this.chargeRules = chargeRules;
+        this.planLinks = planLinks;
     }
 }

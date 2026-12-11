@@ -2052,6 +2052,14 @@
   "@bills_add": {
     "description": "Web en.json \"bills.add\"."
   },
+  "bills_addAccountToRecord": "Add an account to record this payment.",
+  "@bills_addAccountToRecord": {
+    "description": "Web en.json \"bills.addAccountToRecord\"."
+  },
+  "bills_addAnAccount": "Add an account",
+  "@bills_addAnAccount": {
+    "description": "Web en.json \"bills.addAnAccount\"."
+  },
   "bills_addFirst": "Add your first bill",
   "@bills_addFirst": {
     "description": "Web en.json \"bills.addFirst\"."
@@ -2516,6 +2524,10 @@
   "@bills_income_arrivalsOne": {
     "description": "Web en.json \"bills.income.arrivalsOne\"."
   },
+  "bills_income_chooseDeposit": "Choose a deposit",
+  "@bills_income_chooseDeposit": {
+    "description": "Web en.json \"bills.income.chooseDeposit\"."
+  },
   "bills_income_created": "Income source added.",
   "@bills_income_created": {
     "description": "Web en.json \"bills.income.created\"."
@@ -2536,6 +2548,10 @@
   "bills_income_deleted": "Income source deleted.",
   "@bills_income_deleted": {
     "description": "Web en.json \"bills.income.deleted\"."
+  },
+  "bills_income_deposit": "Deposit",
+  "@bills_income_deposit": {
+    "description": "Web en.json \"bills.income.deposit\"."
   },
   "bills_income_eachLabel": "Each time",
   "@bills_income_eachLabel": {
@@ -2622,6 +2638,10 @@
   "@bills_income_hoursHint": {
     "description": "Web en.json \"bills.income.hoursHint\"."
   },
+  "bills_income_howArrived": "How did it arrive?",
+  "@bills_income_howArrived": {
+    "description": "Web en.json \"bills.income.howArrived\"."
+  },
   "bills_income_inAccount": "In {account}",
   "@bills_income_inAccount": {
     "description": "Web en.json \"bills.income.inAccount\".",
@@ -2651,9 +2671,17 @@
   "@bills_income_noAccount": {
     "description": "Web en.json \"bills.income.noAccount\"."
   },
+  "bills_income_noDeposits": "No unlinked deposit near this date.",
+  "@bills_income_noDeposits": {
+    "description": "Web en.json \"bills.income.noDeposits\"."
+  },
   "bills_income_oneTimeFixed": "One-time income is a fixed amount. Hourly pay is not offered.",
   "@bills_income_oneTimeFixed": {
     "description": "Web en.json \"bills.income.oneTimeFixed\"."
+  },
+  "bills_income_openTransactions": "Open Transactions",
+  "@bills_income_openTransactions": {
+    "description": "Web en.json \"bills.income.openTransactions\"."
   },
   "bills_income_payKind": "How it is paid",
   "@bills_income_payKind": {
@@ -2691,6 +2719,10 @@
   "@bills_income_receive": {
     "description": "Web en.json \"bills.income.receive\"."
   },
+  "bills_income_receiveNoAccount": "This income has no account. Use a deposit already recorded.",
+  "@bills_income_receiveNoAccount": {
+    "description": "Web en.json \"bills.income.receiveNoAccount\"."
+  },
   "bills_income_receiveTitle": "{name} on {date}",
   "@bills_income_receiveTitle": {
     "description": "Web en.json \"bills.income.receiveTitle\".",
@@ -2727,6 +2759,10 @@
   "bills_income_receivedTag": "Received",
   "@bills_income_receivedTag": {
     "description": "Web en.json \"bills.income.receivedTag\"."
+  },
+  "bills_income_recordDepositFirst": "Record the deposit in Transactions first, then come back and link it.",
+  "@bills_income_recordDepositFirst": {
+    "description": "Web en.json \"bills.income.recordDepositFirst\"."
   },
   "bills_income_restored": "Income source restored.",
   "@bills_income_restored": {
@@ -2790,6 +2826,10 @@
   "@bills_income_updated": {
     "description": "Web en.json \"bills.income.updated\"."
   },
+  "bills_income_useDeposit": "Use a deposit already recorded",
+  "@bills_income_useDeposit": {
+    "description": "Web en.json \"bills.income.useDeposit\"."
+  },
   "bills_irregularHint": "Irregular bills have no set date. Record each payment as it happens.",
   "@bills_irregularHint": {
     "description": "Web en.json \"bills.irregularHint\"."
@@ -2834,6 +2874,22 @@
   "@bills_leftHeading": {
     "description": "Web en.json \"bills.leftHeading\"."
   },
+  "bills_linkATransaction": "Link a transaction",
+  "@bills_linkATransaction": {
+    "description": "Web en.json \"bills.linkATransaction\"."
+  },
+  "bills_linkATransactionFor": "Link a transaction to {name}, due {date}",
+  "@bills_linkATransactionFor": {
+    "description": "Web en.json \"bills.linkATransactionFor\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "bills_markDue": "Mark as due",
   "@bills_markDue": {
     "description": "Web en.json \"bills.markDue\"."
@@ -2841,6 +2897,27 @@
   "bills_markPaid": "Mark paid",
   "@bills_markPaid": {
     "description": "Web en.json \"bills.markPaid\"."
+  },
+  "bills_markPaidLede": "{amount}, due {date}. Pick where it came from.",
+  "@bills_markPaidLede": {
+    "description": "Web en.json \"bills.markPaidLede\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_markPaidTitle": "Mark {name} paid",
+  "@bills_markPaidTitle": {
+    "description": "Web en.json \"bills.markPaidTitle\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "bills_markedDue": "Marked as due.",
   "@bills_markedDue": {
@@ -3033,6 +3110,10 @@
       }
     }
   },
+  "bills_paidFromChoose": "Choose an account",
+  "@bills_paidFromChoose": {
+    "description": "Web en.json \"bills.paidFromChoose\"."
+  },
   "bills_paidFromFixed": "Paid from {account}, by the charge it was matched to.",
   "@bills_paidFromFixed": {
     "description": "Web en.json \"bills.paidFromFixed\".",
@@ -3042,7 +3123,7 @@
       }
     }
   },
-  "bills_paidFromHint": "Records the payment in that account too.",
+  "bills_paidFromHint": "Records the payment in that account.",
   "@bills_paidFromHint": {
     "description": "Web en.json \"bills.paidFromHint\"."
   },
@@ -3050,9 +3131,17 @@
   "@bills_paidFromNone": {
     "description": "Web en.json \"bills.paidFromNone\"."
   },
+  "bills_paidFromOther": "Paid from another account…",
+  "@bills_paidFromOther": {
+    "description": "Web en.json \"bills.paidFromOther\"."
+  },
   "bills_paidLabel": "Paid",
   "@bills_paidLabel": {
     "description": "Web en.json \"bills.paidLabel\"."
+  },
+  "bills_paidNoTransaction": "Paid, no transaction",
+  "@bills_paidNoTransaction": {
+    "description": "Web en.json \"bills.paidNoTransaction\"."
   },
   "bills_paidOnLabel": "Paid on",
   "@bills_paidOnLabel": {
@@ -3096,6 +3185,28 @@
   "@bills_periodLabel": {
     "description": "Web en.json \"bills.periodLabel\"."
   },
+  "bills_phone_depositGoesTo": "The deposit is recorded in {account}.",
+  "@bills_phone_depositGoesTo": {
+    "description": "Mobile only (l10n/mobile.en.json \"bills.phone.depositGoesTo\").",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_phone_markPaidTitle": "How was {name} paid?",
+  "@bills_phone_markPaidTitle": {
+    "description": "Mobile only (l10n/mobile.en.json \"bills.phone.markPaidTitle\").",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_phone_noDepositAccount": "This paycheck has no account. Use a deposit you already recorded.",
+  "@bills_phone_noDepositAccount": {
+    "description": "Mobile only (l10n/mobile.en.json \"bills.phone.noDepositAccount\")."
+  },
   "bills_phone_notInPlanOpen": "Open this transaction in the ledger",
   "@bills_phone_notInPlanOpen": {
     "description": "Mobile only (l10n/mobile.en.json \"bills.phone.notInPlanOpen\")."
@@ -3111,6 +3222,19 @@
         "type": "String"
       }
     }
+  },
+  "bills_phone_useDepositLede": "Pick the money in that was {name}. Nothing new is recorded.",
+  "@bills_phone_useDepositLede": {
+    "description": "Mobile only (l10n/mobile.en.json \"bills.phone.useDepositLede\").",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_phone_useDepositNone": "No unlinked deposits near this date.",
+  "@bills_phone_useDepositNone": {
+    "description": "Mobile only (l10n/mobile.en.json \"bills.phone.useDepositNone\")."
   },
   "bills_previousMonth": "Previous month",
   "@bills_previousMonth": {
@@ -5173,6 +5297,15 @@
   "@checkIn_overdue_markPaid": {
     "description": "Web en.json \"checkIn.overdue.markPaid\"."
   },
+  "checkIn_overdue_paidFrom": "Paid from {account}.",
+  "@checkIn_overdue_paidFrom": {
+    "description": "Web en.json \"checkIn.overdue.paidFrom\".",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
   "checkIn_overdue_reason": "{bill} was due {date} ({amount}) and hasn't been marked paid.",
   "@checkIn_overdue_reason": {
     "description": "Web en.json \"checkIn.overdue.reason\".",
@@ -5191,6 +5324,27 @@
   "checkIn_overdue_skip": "Skip this month",
   "@checkIn_overdue_skip": {
     "description": "Web en.json \"checkIn.overdue.skip\"."
+  },
+  "checkIn_overdue_usesTransaction": "Uses a transaction already recorded.",
+  "@checkIn_overdue_usesTransaction": {
+    "description": "Web en.json \"checkIn.overdue.usesTransaction\"."
+  },
+  "checkIn_phone_paidFrom": "Finish records it from {account}.",
+  "@checkIn_phone_paidFrom": {
+    "description": "Mobile only (l10n/mobile.en.json \"checkIn.phone.paidFrom\").",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "checkIn_phone_paidFromHint": "Finish records the payment from this account.",
+  "@checkIn_phone_paidFromHint": {
+    "description": "Mobile only (l10n/mobile.en.json \"checkIn.phone.paidFromHint\")."
+  },
+  "checkIn_phone_usingTransaction": "Finish uses the transaction you picked.",
+  "@checkIn_phone_usingTransaction": {
+    "description": "Mobile only (l10n/mobile.en.json \"checkIn.phone.usingTransaction\")."
   },
   "checkIn_progress": "{answered} of {shown} answered",
   "@checkIn_progress": {
@@ -5378,6 +5532,10 @@
   "checkIn_stale_limit_reached": "That goal or debt has as many records as it can hold.",
   "@checkIn_stale_limit_reached": {
     "description": "Web en.json \"checkIn.stale.limit-reached\"."
+  },
+  "checkIn_stale_pay_the_card": "A bill can't be paid from the card it pays. Choose another account.",
+  "@checkIn_stale_pay_the_card": {
+    "description": "Web en.json \"checkIn.stale.pay-the-card\"."
   },
   "checkIn_stale_subject_changed": "This changed in the ledger after you answered. Check it again.",
   "@checkIn_stale_subject_changed": {
@@ -9200,6 +9358,10 @@
   "@error_bill_name_taken": {
     "description": "Web en.json \"error.bill-name-taken\"."
   },
+  "error_bill_paid_needs_transaction": "Marking a bill paid needs a payment. Pick an account or a transaction.",
+  "@error_bill_paid_needs_transaction": {
+    "description": "Web en.json \"error.bill-paid-needs-transaction\"."
+  },
   "error_bill_payment_linked": "Linked to a transaction that isn't only this bill's. Mark the bill due, then record again.",
   "@error_bill_payment_linked": {
     "description": "Web en.json \"error.bill-payment-linked\"."
@@ -9563,6 +9725,10 @@
   "@error_past_balance_limit_reached": {
     "description": "Web en.json \"error.past-balance-limit-reached\"."
   },
+  "error_paycheck_needs_deposit": "Marking a paycheck received needs a deposit. Pick an account or a deposit.",
+  "@error_paycheck_needs_deposit": {
+    "description": "Web en.json \"error.paycheck-needs-deposit\"."
+  },
   "error_payee_rule_limit_reached": "This household has reached its payee rule limit. Remove one on Categories first.",
   "@error_payee_rule_limit_reached": {
     "description": "Web en.json \"error.payee-rule-limit-reached\"."
@@ -9706,6 +9872,10 @@
   "@error_transaction_already_planned": {
     "description": "Web en.json \"error.transaction-already-planned\"."
   },
+  "error_transaction_already_planned_check_in": "Another answer this week already uses that transaction.",
+  "@error_transaction_already_planned_check_in": {
+    "description": "Web en.json \"error.transaction-already-planned.check-in\"."
+  },
   "error_transaction_recorded_by_bill": "A bill payment recorded this, so it can't also go in an envelope.",
   "@error_transaction_recorded_by_bill": {
     "description": "Web en.json \"error.transaction-recorded-by-bill\"."
@@ -9797,6 +9967,10 @@
   "error_validation_failed_one_or_the_other": "Add the deposit or link a transaction, not both.",
   "@error_validation_failed_one_or_the_other": {
     "description": "Web en.json \"error.validation-failed.one-or-the-other\"."
+  },
+  "error_validation_failed_paid_from_the_card": "A bill can't be paid from the card it pays. Choose another account.",
+  "@error_validation_failed_paid_from_the_card": {
+    "description": "Web en.json \"error.validation-failed.paid-from-the-card\"."
   },
   "error_validation_failed_pay_the_card": "This bill pays a credit card. Use Pay a card on the Transactions page.",
   "@error_validation_failed_pay_the_card": {
@@ -13382,6 +13556,10 @@
   "@planLink_overdue": {
     "description": "Web en.json \"planLink.overdue\"."
   },
+  "planLink_phone_suggested": "Suggested",
+  "@planLink_phone_suggested": {
+    "description": "Mobile only (l10n/mobile.en.json \"planLink.phone.suggested\")."
+  },
   "planLink_recordDebt": "Also record this against {debt}",
   "@planLink_recordDebt": {
     "description": "Web en.json \"planLink.recordDebt\".",
@@ -13417,9 +13595,9 @@
       }
     }
   },
-  "planLink_suggestedAmount": "Suggested: the amount fits",
-  "@planLink_suggestedAmount": {
-    "description": "Web en.json \"planLink.suggestedAmount\"."
+  "planLink_suggestedName": "Suggested: the name matches",
+  "@planLink_suggestedName": {
+    "description": "Web en.json \"planLink.suggestedName\"."
   },
   "planLink_suggestedRule": "Suggested: you linked this payee before",
   "@planLink_suggestedRule": {
@@ -15083,6 +15261,10 @@
   "@transactions_created": {
     "description": "Web en.json \"transactions.created\"."
   },
+  "transactions_createdLinked": "Transaction recorded and linked.",
+  "@transactions_createdLinked": {
+    "description": "Web en.json \"transactions.createdLinked\"."
+  },
   "transactions_date": "Date",
   "@transactions_date": {
     "description": "Web en.json \"transactions.date\"."
@@ -15110,6 +15292,33 @@
   "transactions_directionOut": "Money out",
   "@transactions_directionOut": {
     "description": "Web en.json \"transactions.directionOut\"."
+  },
+  "transactions_duplicateLede": "These look like the same payment.",
+  "@transactions_duplicateLede": {
+    "description": "Web en.json \"transactions.duplicateLede\"."
+  },
+  "transactions_duplicateRow": "{date}, {payee}, {amount}",
+  "@transactions_duplicateRow": {
+    "description": "Web en.json \"transactions.duplicateRow\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "payee": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_duplicateSaveAnyway": "Save anyway",
+  "@transactions_duplicateSaveAnyway": {
+    "description": "Web en.json \"transactions.duplicateSaveAnyway\"."
+  },
+  "transactions_duplicateTitle": "Already recorded?",
+  "@transactions_duplicateTitle": {
+    "description": "Web en.json \"transactions.duplicateTitle\"."
   },
   "transactions_editTitle": "Edit transaction",
   "@transactions_editTitle": {
@@ -15263,6 +15472,10 @@
   "@transactions_pair": {
     "description": "Web en.json \"transactions.pair\"."
   },
+  "transactions_paycheck": "Paycheck",
+  "@transactions_paycheck": {
+    "description": "Web en.json \"transactions.paycheck\"."
+  },
   "transactions_payee": "Who it was with",
   "@transactions_payee": {
     "description": "Web en.json \"transactions.payee\"."
@@ -15270,6 +15483,92 @@
   "transactions_payeeHint": "Optional. Start typing and we'll suggest ones you've used before.",
   "@transactions_payeeHint": {
     "description": "Web en.json \"transactions.payeeHint\"."
+  },
+  "transactions_paysBill": "Pays a bill",
+  "@transactions_paysBill": {
+    "description": "Web en.json \"transactions.paysBill\"."
+  },
+  "transactions_phone_planSuggestionIncome": "Looks like {name}, expected {date}.",
+  "@transactions_phone_planSuggestionIncome": {
+    "description": "Mobile only (l10n/mobile.en.json \"transactions.phone.planSuggestionIncome\").",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_planBillHint": "Optional. Marks that bill paid with this payment.",
+  "@transactions_planBillHint": {
+    "description": "Web en.json \"transactions.planBillHint\"."
+  },
+  "transactions_planBillOption": "{name}, due {date}, {amount}",
+  "@transactions_planBillOption": {
+    "description": "Web en.json \"transactions.planBillOption\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_planIncomeHint": "Optional. Marks that paycheck received.",
+  "@transactions_planIncomeHint": {
+    "description": "Web en.json \"transactions.planIncomeHint\"."
+  },
+  "transactions_planIncomeOption": "{name}, {date}, {amount}",
+  "@transactions_planIncomeOption": {
+    "description": "Web en.json \"transactions.planIncomeOption\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_planLater": "You can also link it later from the transaction.",
+  "@transactions_planLater": {
+    "description": "Web en.json \"transactions.planLater\"."
+  },
+  "transactions_planLinkIt": "Link",
+  "@transactions_planLinkIt": {
+    "description": "Web en.json \"transactions.planLinkIt\"."
+  },
+  "transactions_planNone": "Not linked",
+  "@transactions_planNone": {
+    "description": "Web en.json \"transactions.planNone\"."
+  },
+  "transactions_planNoneNear": "No bills due within a week of this date",
+  "@transactions_planNoneNear": {
+    "description": "Web en.json \"transactions.planNoneNear\"."
+  },
+  "transactions_planNoneNearIncome": "No paychecks expected within a week of this date",
+  "@transactions_planNoneNearIncome": {
+    "description": "Web en.json \"transactions.planNoneNearIncome\"."
+  },
+  "transactions_planSuggestion": "Looks like {name}, due {date}.",
+  "@transactions_planSuggestion": {
+    "description": "Web en.json \"transactions.planSuggestion\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
   },
   "transactions_putInEnvelope": "Put in envelope",
   "@transactions_putInEnvelope": {
@@ -15378,6 +15677,10 @@
   "transactions_updated": "Transaction saved.",
   "@transactions_updated": {
     "description": "Web en.json \"transactions.updated\"."
+  },
+  "transactions_updatedLinked": "Transaction saved and linked.",
+  "@transactions_updatedLinked": {
+    "description": "Web en.json \"transactions.updatedLinked\"."
   },
   "transfers_accountsFixed": "{from} → {to}",
   "@transfers_accountsFixed": {

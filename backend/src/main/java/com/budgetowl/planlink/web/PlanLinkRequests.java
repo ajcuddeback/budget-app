@@ -1,11 +1,15 @@
 package com.budgetowl.planlink.web;
 
+import com.budgetowl.planlink.service.PlanLinkTarget;
 import jakarta.validation.constraints.AssertTrue;
 import java.time.LocalDate;
 import java.util.UUID;
 
-/** What the plan-link endpoints accept. */
-final class PlanLinkRequests {
+/**
+ * What the plan-link endpoints accept. Public because the transaction form's {@code planLink} field
+ * (#115) takes the very same body as {@code POST /api/transactions/{id}/plan-link}.
+ */
+public final class PlanLinkRequests {
 
     private PlanLinkRequests() {}
 
@@ -19,7 +23,7 @@ final class PlanLinkRequests {
      * <p>The household is never a field: it is the caller's own, and every id here is looked up
      * through it.
      */
-    record AttachToPlanRequest(
+    public record AttachToPlanRequest(
             UUID billId,
             LocalDate dueDate,
             UUID incomeSourceId,
@@ -40,6 +44,12 @@ final class PlanLinkRequests {
                 return false;
             }
             return !paycheck || (!Boolean.TRUE.equals(rememberRule) && !recordsDebtPayment());
+        }
+
+        /** The service-level target; only valid once {@link #isExactlyOneTarget} has passed. */
+        public PlanLinkTarget toTarget() {
+            return new PlanLinkTarget(
+                    billId, dueDate, remembers(), recordsDebtPayment(), incomeSourceId, payDate);
         }
 
         boolean recordsDebtPayment() {

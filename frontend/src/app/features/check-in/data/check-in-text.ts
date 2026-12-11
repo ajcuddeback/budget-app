@@ -547,6 +547,7 @@ const STALE_KEYS: Readonly<Record<string, MessageKey>> = {
   'limit-reached': 'checkIn.stale.limit-reached',
   'surplus-changed': 'checkIn.stale.surplus-changed',
   'basis-changed': 'checkIn.stale.basis-changed',
+  'pay-the-card': 'checkIn.stale.pay-the-card',
 };
 
 export function staleSaid(reason: string): Said {

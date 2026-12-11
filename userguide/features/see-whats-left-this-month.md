@@ -31,7 +31,7 @@ Everyone in your household can read this page, whatever their role.
 
 2. Check the month above the figures.
 
-   ![The month picker with Previous month and Next month either side of November 2026.](../images/see-whats-left-this-month--month.png)
+   ![The month picker with Previous month and Next month either side of December 2026.](../images/see-whats-left-this-month--month.png)
 
    **Previous month** and **Next month** move every block on the page at once, so the income, the
    bills and the totals always belong to the same month.
@@ -141,9 +141,9 @@ comes off **Spent outside your plan**:
   [Log spend in an envelope](log-spend-in-an-envelope.md).
 - **A bill:** if you haven't recorded the payment yet, mark the bill paid with **Paid from**. That
   records the payment for you, linked to the bill. If the payment is already in your transactions,
-  link it so it isn't recorded twice. Answer **Is this a bill?** right after you record it, select
-  **Link to a bill** on the transaction, or select **Use a transaction already recorded** on the
-  bill. The weekly check-in is another way, not the only one. See
+  link it so it isn't recorded twice. Choose the bill in **Pays a bill** when you record the
+  transaction, select **Link to a bill** on the transaction afterwards, or select **Use a
+  transaction already recorded** on the bill. The weekly check-in is another way, not the only one. See
   [Link a transaction to a bill or paycheck](link-a-transaction-to-a-bill-or-paycheck.md),
   [Mark a bill paid](mark-a-bill-paid.md) and [Do your weekly check-in](do-your-weekly-check-in.md).
 - **A debt payment or a goal:** record it as a payment to the debt, or money set aside for the

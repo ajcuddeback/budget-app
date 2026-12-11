@@ -20,6 +20,7 @@ import 'package:budget_owl/shared/figures.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Record a payment that was not simply "what was budgeted, today" (bills-and-income.md, UI).
@@ -29,9 +30,11 @@ import 'package:material_ui/material_ui.dart';
 /// into being (ADR-0032); for every other bill it is the row that was tapped, because a date the
 /// schedule does not imply is a `404`.
 ///
-/// **"Paid from" records the payment in an account too**, opening on the one this payment already
-/// used, or else the one this person used last. A payment linked to a charge some other way (a
-/// check-in) keeps that charge, and says so rather than offering a choice the server would refuse.
+/// **"Paid from" records the payment in an account** (#115: marking paid always records or links),
+/// opening on the one this payment already used, or else the one this person used last. A payment
+/// linked to a charge some other way (a check-in) keeps that charge, and says so rather than
+/// offering a choice the server would refuse. With no spending account to record in, the sheet
+/// says so and links to adding one instead of ticking the bill with nothing behind it.
 class RecordPaymentSheet extends ConsumerStatefulWidget {
   const RecordPaymentSheet({required this.bill, this.occurrence, super.key});
 
@@ -67,6 +70,10 @@ class _RecordPaymentSheetState extends ConsumerState<RecordPaymentSheet> {
   bool get _choosesDate => widget.occurrence == null;
 
   bool get _linkedElsewhere => widget.occurrence?.linkedElsewhere ?? false;
+
+  /// Whether this payment still has to name an account: nothing records it yet. One that already
+  /// has its transaction keeps it, and re-stating it needs no account.
+  bool get _needsAccount => widget.occurrence?.transactionId == null;
 
   List<Account> get _payable =>
       payableAccounts(ref.read(accountsProvider).data ?? const <Account>[], widget.bill.currency);
@@ -113,6 +120,7 @@ class _RecordPaymentSheetState extends ConsumerState<RecordPaymentSheet> {
     final payable = _payable;
     final offered = !_linkedElsewhere && payable.isNotEmpty;
     final paidFrom = offered ? _paidFromNow(payable) : '';
+    if (_needsAccount && paidFrom.isEmpty) return;
     setState(() {
       _busy = true;
       _error = null;
@@ -137,6 +145,12 @@ class _RecordPaymentSheetState extends ConsumerState<RecordPaymentSheet> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  void _addAccount() {
+    final router = GoRouter.of(context);
+    Navigator.of(context).pop();
+    router.go('/accounts');
   }
 
   /// Swaps this form for the picker on the same occurrence; a link made there closes both.
@@ -225,12 +239,25 @@ class _RecordPaymentSheetState extends ConsumerState<RecordPaymentSheet> {
             ),
             fieldGap,
           ],
+        ] else if (payable.isEmpty && _needsAccount) ...[
+          Sentence(l.bills_addAccountToRecord),
+          fieldGap,
+          OutlinedButton(
+            style: ButtonStyle(minimumSize: WidgetStateProperty.all(const Size(48, 48))),
+            onPressed: _busy ? null : _addAccount,
+            child: Text(l.accounts_add),
+          ),
+          fieldGap,
         ] else if (payable.isNotEmpty) ...[
           AccountChoiceField(
             label: l.bills_paidFrom,
-            hint: l.bills_paidFromHint,
+            hint: _needsAccount ? l.bills_paidFromHint : l.bills_paidFromHint,
             accounts: payable,
             value: _paidFromNow(payable),
+            allowNone: !_needsAccount,
+            validator: _needsAccount
+                ? (value) => value == null || value.isEmpty ? l.validation_required : null
+                : null,
             onChanged: (chosen) => setState(() => _paidFrom = chosen),
           ),
           if (widget.bill.paidFromAccountArchived && widget.bill.paidFromAccountName != null) ...[
@@ -255,7 +282,10 @@ class _RecordPaymentSheetState extends ConsumerState<RecordPaymentSheet> {
           fieldGap,
         ],
         FilledButton(
-          onPressed: _busy || !online ? null : _save,
+          // Nothing to record it in, and nothing recording it yet: not a bare tick.
+          onPressed: _busy || !online || (payable.isEmpty && _needsAccount && !_linkedElsewhere)
+              ? null
+              : _save,
           child: Text(_busy ? l.common_saving : l.bills_recordIt),
         ),
         const OfflineNote(),

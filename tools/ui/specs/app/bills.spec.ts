@@ -316,6 +316,15 @@ test.describe('bills and income, as an owner', () => {
     const shown = await row.locator('.occurrence-date').innerText();
     await row.getByRole('button', { name: /Mark paid/ }).click();
 
+    // Cleaner remembers no account, so Mark paid asks where the money came from (#115): it always
+    // records a payment or links one, and never just ticks.
+    const choice = page.getByRole('dialog');
+    await expect(choice).toContainText('Mark Cleaner paid');
+    await ui.shot('bills-mark-paid-choice');
+    expect(await ui.a11y('the Mark paid choice')).toBe(0);
+    await choice.getByLabel('Paid from').selectOption({ label: 'Everyday Checking' });
+    await choice.getByRole('button', { name: 'Record it' }).click();
+
     await expect
       .poll(() =>
         calls.some((call) => call.method === 'PUT' && call.path.includes('/occurrences/')),
@@ -332,7 +341,12 @@ test.describe('bills and income, as an owner', () => {
       const now = new Date();
       return `${now.getFullYear()}-${`${now.getMonth() + 1}`.padStart(2, '0')}-${`${now.getDate()}`.padStart(2, '0')}`;
     });
-    expect(recorded[0].body).toEqual({ status: 'PAID', today });
+    expect(recorded[0].body).toEqual({
+      status: 'PAID',
+      today,
+      paidFromAccountId: 'acc-0001',
+      requireTransaction: true,
+    });
 
     await ui.shot('bills-marked-paid');
     ui.noErrors();
@@ -380,7 +394,11 @@ test.describe('bills and income, as an owner', () => {
     const put = calls.find((call) => call.method === 'PUT')!;
     expect(put.path).toMatch(/\/api\/income\/inc-0001\/paychecks\/\d{4}-\d{2}-28$/);
     // The source has an account, so the box opens ticked and the deposit is recorded (#87).
-    expect(put.body).toEqual({ receivedAmount: '3150.00', recordDeposit: true });
+    expect(put.body).toEqual({
+      receivedAmount: '3150.00',
+      recordDeposit: true,
+      requireDeposit: true,
+    });
 
     // What arrived, beside the plan it replaced, with the way back.
     await expect(paycheck).toContainText('$3,150.00');

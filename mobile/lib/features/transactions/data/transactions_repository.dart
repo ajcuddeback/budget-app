@@ -63,17 +63,10 @@ final class TransactionsWriter {
     return result;
   }
 
-  /// Records one, and returns it as the server saved it — what "Is this a bill?" asks about. Null
-  /// when the answer carried no readable body: the transaction is saved regardless.
-  Future<Transaction?> create(TransactionForm form) async {
-    final saved = await _write('POST', '/api/transactions', createTransactionBody(form), true);
-    if (saved == null) return null;
-    try {
-      return Transaction.fromJson(saved);
-    } on UnexpectedJson {
-      return null;
-    }
-  }
+  /// Records one. With a `planLink` the server saves and attaches it in one database transaction,
+  /// so a refusal (`409`, `422`) leaves nothing behind (transactions.md, #115).
+  Future<void> create(TransactionForm form) =>
+      _write('POST', '/api/transactions', createTransactionBody(form), true);
 
   /// Sends the patch, or nothing when nothing changed. Returns whether anything was sent.
   Future<bool> update(Transaction original, TransactionForm form) async {

@@ -84,7 +84,7 @@
                   <span class="tag">{{
                     (bill.suggestedBy === 'RULE_MATCH'
                       ? 'planLink.suggestedRule'
-                      : 'planLink.suggestedAmount'
+                      : 'planLink.suggestedName'
                     ) | t
                   }}</span>
                 }
@@ -116,7 +116,7 @@
               </span>
               <span class="cluster plan-link-tags">
                 @if (paycheck.suggested) {
-                  <span class="tag">{{ 'planLink.suggestedAmount' | t }}</span>
+                  <span class="tag">{{ 'planLink.suggestedName' | t }}</span>
                 }
                 @if (!paycheck.amountMatches) {
                   <span class="tag tag-neutral">{{ 'planLink.amountDiffers' | t }}</span>

@@ -170,6 +170,8 @@ final class Answer {
     this.amount,
     this.answeredBy,
     this.accountId,
+    this.paidFromAccountId,
+    this.transactionId,
   });
 
   factory Answer.fromJson(JsonMap json) => Answer(
@@ -190,6 +192,9 @@ final class Answer {
         : Person.fromJson(json.object('answeredBy')),
     version: json.integer('version'),
     accountId: json.stringOrNull('accountId'),
+    // How a *Mark paid* was said to be paid (#115); absent from a server a release behind.
+    paidFromAccountId: json.stringOrNull('paidFromAccountId'),
+    transactionId: json.stringOrNull('transactionId'),
   );
 
   final AnswerChoice choice;
@@ -208,6 +213,11 @@ final class Answer {
 
   /// A debt or goal surplus's source account (#88, #89); absent from a server a release behind.
   final String? accountId;
+
+  /// For *Mark paid*: the account Finish will record the payment from, or the transaction it will
+  /// link. Neither is a bare answer from an older phone.
+  final String? paidFromAccountId;
+  final String? transactionId;
 
   /// Sent back when this answer is replaced, so a race with another member is a `409`.
   final int version;

@@ -124,7 +124,10 @@ public class CheckInController {
                                 body.remember(),
                                 body.recordDebtPayment(),
                                 body.version(),
-                                body.accountId())));
+                                body.accountId(),
+                                body.paidFromAccountId(),
+                                body.transactionId(),
+                                body.requireTransaction())));
     }
 
     @DeleteMapping("/{week}/answers/{itemKey}")

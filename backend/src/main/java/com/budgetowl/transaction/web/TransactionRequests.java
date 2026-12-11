@@ -2,7 +2,10 @@ package com.budgetowl.transaction.web;
 
 import com.budgetowl.common.Change;
 import com.budgetowl.payee.domain.Payee;
+import com.budgetowl.planlink.web.PlanLinkRequests.AttachToPlanRequest;
 import com.budgetowl.transaction.domain.Transaction;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
@@ -55,6 +58,11 @@ public final class TransactionRequests {
      * @param status optional, defaulting to {@code CLEARED}
      * @param envelopeId optional: also file it in this envelope, in the same save. Money leaving an
      *     account in the household's currency only, as for "Put in envelope"
+     * @param planLink optional (#115): also attach it to the bill occurrence or expected paycheck
+     *     it pays, in the same save. The body of {@code POST /api/transactions/{id}/plan-link}:
+     *     {@code {billId, dueDate, rememberRule?, recordDebtPayment?}} or {@code {incomeSourceId,
+     *     payDate}}. Either both are written or neither is. An envelope owns a transaction too, and
+     *     one transaction has one owner, so it cannot be sent with {@code envelopeId}
      */
     public record CreateTransactionRequest(
             @NotNull UUID accountId,
@@ -64,7 +72,13 @@ public final class TransactionRequests {
             UUID categoryId,
             @Size(max = Transaction.NOTE_MAX_LENGTH) String note,
             @Pattern(regexp = "PENDING|CLEARED") String status,
-            UUID envelopeId) {
+            UUID envelopeId,
+            @Valid AttachToPlanRequest planLink) {
+
+        @AssertTrue(message = "a transaction has one owner: envelopeId or planLink, not both")
+        boolean isEnvelopeOrPlanLink() {
+            return envelopeId == null || planLink == null;
+        }
 
         /** Redacted — see the class Javadoc. */
         @Override
@@ -112,6 +126,9 @@ public final class TransactionRequests {
         /** Required: optimistic locking only works if the caller says which version it read. */
         @NotNull private Long version;
 
+        /** Optional (#115): attach it to what it pays in the same save, after the edit. */
+        @Valid private AttachToPlanRequest planLink;
+
         public void setDate(LocalDate date) {
             this.date = date;
         }
@@ -142,6 +159,14 @@ public final class TransactionRequests {
 
         public void setVersion(Long version) {
             this.version = version;
+        }
+
+        public void setPlanLink(AttachToPlanRequest planLink) {
+            this.planLink = planLink;
+        }
+
+        public AttachToPlanRequest planLink() {
+            return planLink;
         }
 
         public LocalDate date() {

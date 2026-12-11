@@ -14,9 +14,12 @@ import 'package:budget_owl/features/accounts/data/accounts.dart';
 import 'package:budget_owl/features/categories/data/categories.dart';
 import 'package:budget_owl/features/envelopes/data/envelopes.dart';
 import 'package:budget_owl/features/envelopes/domain/envelope.dart';
+import 'package:budget_owl/features/transactions/data/plan_link_repository.dart';
 import 'package:budget_owl/features/transactions/data/transactions_repository.dart';
 import 'package:budget_owl/features/transactions/domain/requests.dart';
 import 'package:budget_owl/features/transactions/domain/transaction.dart';
+import 'package:budget_owl/features/transactions/presentation/duplicate_dialog.dart';
+import 'package:budget_owl/features/transactions/presentation/plan_link_field.dart';
 import 'package:budget_owl/l10n/gen/app_localizations.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:budget_owl/shared/widgets/write_failure.dart';
@@ -32,7 +35,6 @@ Future<String?> showTransactionSheet(
   required List<Category> categories,
   Transaction? editing,
   String? defaultAccountId,
-  void Function(Transaction recorded)? onRecorded,
 }) => Navigator.of(context, rootNavigator: true).push<String>(
   MaterialPageRoute(
     fullscreenDialog: true,
@@ -41,7 +43,6 @@ Future<String?> showTransactionSheet(
       categories: categories,
       editing: editing,
       defaultAccountId: defaultAccountId,
-      onRecorded: onRecorded,
     ),
   ),
 );
@@ -59,19 +60,19 @@ Future<String?> showTransactionSheet(
 /// - **"Envelope" files new spending in one of its month's envelopes in the same save**, offered
 ///   only for money leaving an account in the household's currency — the server refuses the rest.
 ///   Nothing is chosen for the person: a transaction never files itself.
+/// - **"Pays a bill" / "Paycheck" links it to what it settles in the same save** (#115), an optional
+///   field that opens on nothing. It and "Envelope" rule each other out: choosing one hides the
+///   other, because a transaction has one owner. A refusal keeps the form filled in.
+/// - **A new transaction asks "Already recorded?" first** when the server finds the same payment
+///   within three days. Advisory: if it cannot be asked, the save goes ahead.
 class TransactionSheet extends ConsumerStatefulWidget {
   const TransactionSheet({
     required this.accounts,
     required this.categories,
     this.editing,
     this.defaultAccountId,
-    this.onRecorded,
     super.key,
   });
-
-  /// Told of the transaction as the server saved it, once a new one is recorded: what the ledger
-  /// asks "Is this a bill?" about. Not called for an edit.
-  final void Function(Transaction recorded)? onRecorded;
 
   final List<Account> accounts;
   final List<Category> categories;
@@ -87,11 +88,18 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
   final _amount = TextEditingController();
   final _payee = TextEditingController();
   final _note = TextEditingController();
+  final _scroll = ScrollController();
   late String? _accountId;
   late CalendarDate _date;
   late Direction _direction;
   String? _categoryId;
   String? _envelopeId;
+
+  /// The body of `planLink` for the chosen bill or paycheck; null is nothing linked.
+  Map<String, Object>? _planLink;
+
+  /// The field is re-checking its choice against a form that just changed: not the moment to save.
+  bool _planPending = false;
   TransactionStatus _status = TransactionStatus.cleared;
   List<String> _suggestions = const [];
   Timer? _debounce;
@@ -99,6 +107,15 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
   bool _busy = false;
 
   Transaction? get _editing => widget.editing;
+
+  /// Whether "Pays a bill" / "Paycheck" is offered: a new transaction, or an edit of an ordinary
+  /// row nothing counts yet (a linked row has its own "See bill link"). The household's currency
+  /// and the rest are the server's to say, and it answers with nothing to choose.
+  bool get _offersPlanLink {
+    final editing = _editing;
+    if (editing == null) return true;
+    return !editing.transfer && !editing.linkedToPlan && editing.envelope == null;
+  }
 
   List<Account> get _openAccounts => widget.accounts.where((a) => !a.archived).toList();
 
@@ -133,8 +150,13 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
     _amount.dispose();
     _payee.dispose();
     _note.dispose();
+    _scroll.dispose();
     super.dispose();
   }
+
+  /// Money out unless the person said otherwise: a typed minus sign wins over the toggle, as it
+  /// does when saving.
+  bool get _outgoing => _amount.text.trim().startsWith('-') || _direction == Direction.out;
 
   Account? get _account {
     for (final a in widget.accounts) {
@@ -166,6 +188,8 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
       offered.any((envelope) => envelope.id == _envelopeId) ? _envelopeId : null;
 
   void _payeeTyped(String typed) {
+    // The "Pays a bill" field follows the payee; it waits a moment of its own before asking.
+    setState(() {});
     _debounce?.cancel();
     if (typed.trim().length < 2) {
       setState(() => _suggestions = const []);
@@ -189,8 +213,28 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
     if (picked != null) setState(() => _date = CalendarDate.of(picked));
   }
 
+  /// "Already recorded?": asks the server for the same payment within three days, and if it finds
+  /// one lets the person decide. **Advisory**: a check that cannot be made, or a server without it,
+  /// is no reason to refuse a save, so this answers yes. Only a new transaction is checked.
+  Future<bool> _confirmNotDuplicate(TransactionForm form) async {
+    final found = await ref
+        .read(planLinkApiProvider)
+        .duplicates(
+          accountId: form.accountId,
+          amount: form.signedAmount,
+          date: form.date,
+          payeeName: form.payeeName,
+        );
+    if (found.duplicates.isEmpty || !mounted) return true;
+    final save = await showDialog<bool>(
+      context: context,
+      builder: (_) => DuplicateDialog(matches: found.duplicates),
+    );
+    return save ?? false;
+  }
+
   Future<void> _save() async {
-    if (!(_form.currentState?.validate() ?? false)) return;
+    if (!(_form.currentState?.validate() ?? false) || _planPending) return;
     final accountId = _accountId;
     final amount = parseAmountInput(_amount.text, allowSign: true);
     if (accountId == null || amount is! ValidAmount) return;
@@ -203,7 +247,8 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
       categoryId: _categoryId,
       note: _note.text,
       status: _status,
-      envelopeId: _envelopeIn(_offeredEnvelopes(watch: false)),
+      envelopeId: _planLink == null ? _envelopeIn(_offeredEnvelopes(watch: false)) : null,
+      planLink: _offersPlanLink ? _planLink : null,
     );
     final l = context.l10n;
     setState(() {
@@ -214,8 +259,8 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
       final writer = ref.read(transactionsWriterProvider);
       final editing = _editing;
       if (editing == null) {
-        final recorded = await writer.create(form);
-        if (recorded != null) widget.onRecorded?.call(recorded);
+        if (!await _confirmNotDuplicate(form)) return;
+        await writer.create(form);
         unawaited(
           ref.read(lastAccountProvider.notifier).remember(AccountAction.transaction, accountId),
         );
@@ -228,6 +273,13 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
       // A 409 is shown, and the ledger behind the sheet re-reads (mobile-app.md, Writes).
       if (error.status == 409) ref.read(dataRevisionProvider.notifier).bump();
       if (mounted) setState(() => _error = writeFailureText(context, ref, error));
+      // The refusal is at the top of the form and the person is at the Save button: bring it into
+      // view, keeping everything they typed or chose.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _scroll.hasClients) {
+          _scroll.animateTo(0, duration: const Duration(milliseconds: 200), curve: Curves.easeOut);
+        }
+      });
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -262,6 +314,7 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
         child: Form(
           key: _form,
           child: ListView(
+            controller: _scroll,
             padding: const EdgeInsetsDirectional.all(SpaceTokens.s4),
             children: [
               if (error != null) ...[NoticeBanner(text: error), gap],
@@ -314,6 +367,7 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 autocorrect: false,
                 enableSuggestions: false,
+                onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
                   labelText: l.transactions_amount,
                   helperText: account == null ? null : l.transactions_amountHint(account.currency),
@@ -374,7 +428,7 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
                 onChanged: (value) => setState(() => _categoryId = value),
               ),
               gap,
-              if (envelopes.isNotEmpty) ...[
+              if (envelopes.isNotEmpty && _planLink == null) ...[
                 DropdownButtonFormField<String?>(
                   key: ValueKey('envelope-${_envelopeIn(envelopes)}'),
                   initialValue: _envelopeIn(envelopes),
@@ -392,6 +446,22 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
                   onChanged: (value) => setState(() => _envelopeId = value),
                 ),
                 gap,
+              ],
+              // One owner per transaction: a chosen envelope hides this, and a chosen bill hides
+              // the envelope above.
+              if (_offersPlanLink && _envelopeIn(envelopes) == null) ...[
+                PlanLinkField(
+                  // Stable across the envelope field coming and going above it, or the choice is lost.
+                  key: const ValueKey('plan-link-field'),
+                  date: _date,
+                  outgoing: _outgoing,
+                  accountId: _accountId,
+                  currency: account?.currency,
+                  amount: () => _amount.text,
+                  payeeName: _payee.text,
+                  onChanged: (body) => setState(() => _planLink = body),
+                  onPending: ({required pending}) => setState(() => _planPending = pending),
+                ),
               ],
               TextFormField(
                 controller: _note,
@@ -422,7 +492,7 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
               ),
               gap,
               FilledButton(
-                onPressed: _busy || !online ? null : _save,
+                onPressed: _busy || !online || _planPending ? null : _save,
                 child: Text(_busy ? l.common_saving : l.common_save),
               ),
               const OfflineNote(),

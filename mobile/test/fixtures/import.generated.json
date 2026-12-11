@@ -368,7 +368,8 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
         "goal" : null,
-        "income" : null
+        "income" : null,
+        "planLink" : null
       } ],
       "pageTotal" : "-4.5000",
       "pageTotalCurrency" : "USD",
@@ -998,7 +999,8 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
         "goal" : null,
-        "income" : null
+        "income" : null,
+        "planLink" : null
       } ],
       "pageTotal" : "-4.5000",
       "pageTotalCurrency" : "USD",
@@ -1967,7 +1969,8 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
         "goal" : null,
-        "income" : null
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "gen-0006",
         "accountId" : "acc-everyday-checking",
@@ -1992,7 +1995,8 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
         "goal" : null,
-        "income" : null
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "gen-0007",
         "accountId" : "acc-everyday-checking",
@@ -2017,7 +2021,8 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
         "goal" : null,
-        "income" : null
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-08-04-everyday-checking-out-4.5",
         "accountId" : "acc-everyday-checking",
@@ -2042,7 +2047,8 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
         "goal" : null,
-        "income" : null
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "gen-0008",
         "accountId" : "acc-everyday-checking",
@@ -2067,7 +2073,8 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
         "goal" : null,
-        "income" : null
+        "income" : null,
+        "planLink" : null
       } ],
       "pageTotal" : "2976.3000",
       "pageTotalCurrency" : "USD",
@@ -2873,7 +2880,8 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
         "goal" : null,
-        "income" : null
+        "income" : null,
+        "planLink" : null
       } ],
       "pageTotal" : "-4.5000",
       "pageTotalCurrency" : "USD",
@@ -3633,7 +3641,8 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
         "goal" : null,
-        "income" : null
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-08-04-everyday-checking-out-4.5",
         "accountId" : "acc-everyday-checking",
@@ -3658,7 +3667,8 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
         "goal" : null,
-        "income" : null
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-08-03-everyday-checking-out-86.4",
         "accountId" : "acc-everyday-checking",
@@ -3683,7 +3693,8 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
         "goal" : null,
-        "income" : null
+        "income" : null,
+        "planLink" : null
       } ],
       "pageTotal" : "-219.2000",
       "pageTotalCurrency" : "USD",
