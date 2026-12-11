@@ -47,6 +47,11 @@ public class DuplicateCheckService {
     /** The most rows returned; more are summarised by {@code truncated}. */
     public static final int MAXIMUM = 10;
 
+    /** Rows read from the window before ordering; far above any real ledger. */
+    private static final int WINDOW_BOUND = 1000;
+
+    private static final UUID NO_ROW = new UUID(0L, 0L);
+
     private final MembershipService memberships;
     private final AccountRepository accounts;
     private final PayeeRepository payees;
@@ -87,13 +92,15 @@ public class DuplicateCheckService {
                 AmountText.parse(amount, account.currency(), AmountText.Sign.NON_ZERO, "amount");
         LocalDate from = date.minusDays(WINDOW_DAYS);
         LocalDate to = date.plusDays(WINDOW_DAYS);
-        PageRequest page = PageRequest.of(0, MAXIMUM + 2);
+        // The whole window, ordered and capped below; the bound only guards a pathological ledger.
+        PageRequest page = PageRequest.of(0, WINDOW_BOUND);
+        UUID excluded = excludeId == null ? NO_ROW : excludeId;
 
         List<Transaction> found;
         if (payeeName == null || payeeName.isBlank()) {
             found =
                     transactions.likelyDuplicatesWithoutPayee(
-                            householdId, account.id(), money.amount(), from, to, page);
+                            householdId, account.id(), money.amount(), from, to, excluded, page);
         } else {
             Payee payee = payees.findByName(householdId, payeeName.trim()).orElse(null);
             // A payee nobody has recorded cannot be on any row.
@@ -107,14 +114,10 @@ public class DuplicateCheckService {
                                     from,
                                     to,
                                     payee.id(),
+                                    excluded,
                                     page);
         }
-        List<Transaction> rows = new ArrayList<>(found.size());
-        for (Transaction each : found) {
-            if (!each.id().equals(excludeId)) {
-                rows.add(each);
-            }
-        }
+        List<Transaction> rows = new ArrayList<>(found);
         rows.sort(
                 java.util.Comparator.comparingLong(
                                 (Transaction each) ->

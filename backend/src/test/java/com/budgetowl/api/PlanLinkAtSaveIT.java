@@ -1131,6 +1131,194 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
         assertThat(JSON.readTree(phone.body()).get("duplicates")).hasSize(1);
     }
 
+    // ---------------------------------------------------------------------- review follow-ups
+
+    @Test
+    void the_paycheck_put_refuses_a_transfer_leg_and_a_foreign_currency_deposit() {
+        Household household = seedHousehold();
+        UUID checking = createAccount(household.owner(), "Checking", "1111");
+        UUID savings = createAccount(household.owner(), "Savings", "2222");
+        UUID dollars = account(household.owner(), "Dollars", "USD");
+        UUID salary = salary(household.owner(), "2000.00", checking);
+        LocalDate payDay = MONTH.atDay(1);
+        household
+                .owner()
+                .post(
+                        "/api/transfers",
+                        "{\"fromAccountId\":\"%s\",\"toAccountId\":\"%s\",\"date\":\"%s\",\"amount\":\"5.00\"}"
+                                .formatted(checking, savings, payDay));
+        UUID leg =
+                jdbc.queryForObject(
+                        "SELECT id FROM transactions WHERE transfer_group_id IS NOT NULL"
+                                + " AND amount > 0 LIMIT 1",
+                        UUID.class);
+        UUID abroad = charge(household.owner(), dollars, payDay, "2000.00", "Employer");
+        BigDecimal before = balance(household.owner(), checking);
+
+        ApiResponse transfer =
+                receive(
+                        household.owner(),
+                        salary,
+                        payDay,
+                        "{\"transactionId\":\"%s\"}".formatted(leg));
+        ApiResponse foreign =
+                receive(
+                        household.owner(),
+                        salary,
+                        payDay,
+                        "{\"transactionId\":\"%s\"}".formatted(abroad));
+
+        assertThat(transfer.status()).as(transfer.body()).isEqualTo(422);
+        assertThat(transfer.stringField("code")).isEqualTo("plan-link-not-applicable");
+        assertThat(foreign.status()).as(foreign.body()).isEqualTo(422);
+        assertThat(foreign.stringField("code")).isEqualTo("plan-link-not-applicable");
+        assertThat(paycheck(household.owner(), payDay).get("received").asBoolean()).isFalse();
+        assertThat(balance(household.owner(), checking)).isEqualByComparingTo(before);
+    }
+
+    @Test
+    void
+            the_duplicate_check_keeps_the_nearest_when_more_than_a_page_match_and_excludes_in_the_query() {
+        Household household = seedHousehold();
+        UUID checking = createAccount(household.owner(), "Checking", "1111");
+        // Twelve at three days after (the newest, so a newest-first page would be all of them) and
+        // one on the day itself.
+        for (int index = 0; index < 12; index++) {
+            charge(household.owner(), checking, PAY.plusDays(3), "-5.00", "Cafe");
+        }
+        UUID nearest = charge(household.owner(), checking, PAY, "-5.00", "Cafe");
+
+        JsonNode found = duplicates(household.owner(), checking, "-5.00", PAY, "Cafe", null);
+        JsonNode without = duplicates(household.owner(), checking, "-5.00", PAY, "Cafe", nearest);
+
+        assertThat(found.get("duplicates")).hasSize(10);
+        assertThat(found.get("truncated").asBoolean()).isTrue();
+        assertThat(found.at("/duplicates/0/id").asString()).isEqualTo(nearest.toString());
+        assertThat(without.get("duplicates")).hasSize(10);
+        assertThat(without.get("truncated").asBoolean()).isTrue();
+        assertThat(without.at("/duplicates/0/daysApart").asInt()).isEqualTo(3);
+    }
+
+    @Test
+    void putting_the_transaction_an_occurrence_already_holds_is_a_200_not_a_409() {
+        Household household = seedHousehold();
+        UUID checking = createAccount(household.owner(), "Checking", "1111");
+        UUID gym = bill(household.owner(), "Gym", "42.00", PAY.getDayOfMonth());
+        UUID spent = charge(household.owner(), checking, PAY, "-42.00", "Somebody");
+        String body = "{\"status\":\"PAID\",\"transactionId\":\"%s\"}".formatted(spent);
+        assertThat(markPaid(household.owner(), gym, PAY, body).status()).isEqualTo(200);
+        BigDecimal before = balance(household.owner(), checking);
+
+        ApiResponse again = markPaid(household.owner(), gym, PAY, body);
+
+        assertThat(again.status()).as(again.body()).isEqualTo(200);
+        assertThat(JSON.readTree(again.body()).get("transactionId").asString())
+                .isEqualTo(spent.toString());
+        assertThat(balance(household.owner(), checking)).isEqualByComparingTo(before);
+        assertThat(count("transactions")).isEqualTo(1);
+        // A different transaction for the same occurrence is still a conflict.
+        UUID other = charge(household.owner(), checking, PAY, "-42.00", "Somebody");
+        assertThat(
+                        markPaid(
+                                        household.owner(),
+                                        gym,
+                                        PAY,
+                                        "{\"status\":\"PAID\",\"transactionId\":\"%s\"}"
+                                                .formatted(other))
+                                .status())
+                .isEqualTo(409);
+    }
+
+    @Test
+    void a_viewer_and_a_browser_without_csrf_cannot_patch_with_a_link_or_put_a_transaction() {
+        Household household = seedHousehold();
+        UUID checking = createAccount(household.owner(), "Checking", "1111");
+        UUID gym = bill(household.owner(), "Gym", "42.00", PAY.getDayOfMonth());
+        UUID spent = charge(household.owner(), checking, PAY, "-42.00", "Somebody");
+        long version = household.owner().get("/api/transactions/" + spent).numberField("version");
+        String patch = "{\"version\":%d,\"planLink\":%s}".formatted(version, link(gym, PAY, false));
+        String put = "{\"status\":\"PAID\",\"transactionId\":\"%s\"}".formatted(spent);
+
+        ApiResponse viewer = household.viewer().patch("/api/transactions/" + spent, patch);
+        ApiResponse forgedPatch =
+                signIn(OWNER_EMAIL, OWNER_SECRET)
+                        .withoutCsrfToken()
+                        .patch("/api/transactions/" + spent, patch);
+        ApiResponse forgedPut =
+                signIn(OWNER_EMAIL, OWNER_SECRET)
+                        .withoutCsrfToken()
+                        .put("/api/bills/" + gym + "/occurrences/" + PAY, put);
+        ApiResponse viaPhone =
+                mobile(OWNER_EMAIL, OWNER_SECRET, "Pixel")
+                        .patch("/api/transactions/" + spent, patch);
+
+        assertThat(viewer.status()).isEqualTo(403);
+        assertThat(forgedPatch.status()).isEqualTo(403);
+        assertThat(forgedPut.status()).isEqualTo(403);
+        assertThat(viaPhone.status()).as(viaPhone.body()).isEqualTo(200);
+    }
+
+    @Test
+    void another_households_bill_or_source_in_a_link_is_a_404_and_leaves_nothing_behind() {
+        Household household = seedHousehold();
+        UUID checking = createAccount(household.owner(), "Checking", "1111");
+        seedTheirTransaction();
+        UUID theirHousehold =
+                jdbc.queryForObject("SELECT id FROM households WHERE name = 'Hopper'", UUID.class);
+        UUID theirBill = UUID.randomUUID();
+        UUID theirSource = UUID.randomUUID();
+        jdbc.update(
+                "INSERT INTO bills (id, household_id, name, expected_amount, schedule, anchor_date)"
+                        + " VALUES (?, ?, 'Theirs', 42, 'ONE_TIME', ?)",
+                theirBill,
+                theirHousehold,
+                java.sql.Date.valueOf(PAY));
+        jdbc.update(
+                "INSERT INTO income_sources (id, household_id, name, amount, schedule, anchor_date)"
+                        + " VALUES (?, ?, 'Theirs', 500, 'ONE_TIME', ?)",
+                theirSource,
+                theirHousehold,
+                java.sql.Date.valueOf(PAY));
+        UUID mine = charge(household.owner(), checking, PAY, "-42.00", "Somebody");
+        UUID deposit = charge(household.owner(), checking, PAY, "7.00", "Somebody");
+        long depositVersion =
+                household.owner().get("/api/transactions/" + deposit).numberField("version");
+        long rows = count("transactions");
+        long payees = count("payees");
+        long version = household.owner().get("/api/transactions/" + mine).numberField("version");
+        String theirBillLink = link(theirBill, PAY, false);
+        String theirSourceLink =
+                "{\"incomeSourceId\":\"%s\",\"payDate\":\"%s\"}".formatted(theirSource, PAY);
+
+        ApiResponse postBill =
+                create(household.owner(), checking, PAY, "-1.00", "Fresh Payee", theirBillLink);
+        ApiResponse postSource =
+                create(household.owner(), checking, PAY, "1.00", "Fresh Payee", theirSourceLink);
+        ApiResponse patchBill =
+                household
+                        .owner()
+                        .patch(
+                                "/api/transactions/" + mine,
+                                "{\"version\":%d,\"planLink\":%s}"
+                                        .formatted(version, theirBillLink));
+        ApiResponse patchSource =
+                household
+                        .owner()
+                        .patch(
+                                "/api/transactions/" + deposit,
+                                "{\"version\":%d,\"planLink\":%s}"
+                                        .formatted(depositVersion, theirSourceLink));
+
+        assertThat(postBill.status()).as(postBill.body()).isEqualTo(404);
+        assertThat(postSource.status()).as(postSource.body()).isEqualTo(404);
+        assertThat(patchBill.status()).as(patchBill.body()).isEqualTo(404);
+        assertThat(patchSource.status()).as(patchSource.body()).isEqualTo(404);
+        assertThat(count("transactions")).isEqualTo(rows);
+        assertThat(count("payees")).as("no payee left behind").isEqualTo(payees);
+        assertThat(count("bill_occurrences")).isZero();
+        assertThat(count("income_receipts")).isZero();
+    }
+
     // ------------------------------------------------------------------------------- helpers
 
     private ApiResponse create(

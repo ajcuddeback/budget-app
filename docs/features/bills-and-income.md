@@ -529,7 +529,10 @@ half, all additive:
   transaction is now owned it stops counting as unplanned, so the bill is counted once (a test
   asserts `committed` moves by only the difference). `recordDebtPayment` on a fill is `400`
   (`reason: already-paid`): whatever debt payment the tick logged stands. A paid occurrence that
-  already has a transaction stays off-limits (`409 conflict`). **Detaching** a filled occurrence
+  already has a transaction stays off-limits (`409 conflict`). **Accepted as designed (security review of #115):** a charge rule
+  fills a hand-paid occurrence on its own, with no question asked, because the match is the same
+  narrow one that settles an unpaid bill and the fill changes neither the status nor who said it;
+  it is visible as the transaction link and reversible by detaching. **Detaching** a filled occurrence
   returns it to `DUE`, as every unlink does; the earlier "paid" assertion is not kept separately
   (there is no column to remember it, and a migration was not warranted for it).
 - **Mark paid always records or links, for clients that say so.** `PUT /api/bills/{id}/occurrences/
@@ -537,11 +540,13 @@ half, all additive:
   the new `transactionId` ("Use a transaction already recorded": links one nothing owns, through
   the hand attach, so a transfer, money in, another currency, a row something owns and another
   household's are refused as there, and the amount and date are the transaction's, so
-  `transactionId` is sent alone, `400` otherwise). A client opts in to the rule with
+  `transactionId` is sent alone, `400` otherwise). Putting the transaction the occurrence already holds is an idempotent `200` with its current
+  state, not a `409`; a different transaction is still `409`. A client opts in to the rule with
   `requireTransaction: true`: a `PAID` that would leave the occurrence with no transaction is
   **`422 bill-paid-needs-transaction`** and nothing is written. Re-stating a payment that already has
   its transaction is fine. A paycheck's `PUT` has the same: `recordDeposit: true` or `transactionId`
-  (already supported, one-owner checked), and `requireDeposit: true` makes a receipt with neither
+  (already supported; it now goes through the same gate as the hand attach, so a transfer leg or a
+  deposit in another currency is `422 plan-link-not-applicable`, and one owner is still checked), and `requireDeposit: true` makes a receipt with neither
   **`422 paycheck-needs-deposit`**.
 - **Why opt-in, and the plan.** The 0.6.3 web and phone send a bare `PAID` (`{status: "PAID",
   today}`, with `paidFromAccountId` only when an account is remembered, and on the "Paid a different

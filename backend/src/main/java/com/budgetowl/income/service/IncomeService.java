@@ -26,6 +26,7 @@ import com.budgetowl.income.persistence.IncomeSourceRepository;
 import com.budgetowl.income.persistence.IncomeTermsRepository;
 import com.budgetowl.payee.service.PayeeService;
 import com.budgetowl.planlink.persistence.PlanLinkRepository;
+import com.budgetowl.planlink.service.PlanLinkGate;
 import com.budgetowl.transaction.domain.Transaction;
 import com.budgetowl.transaction.persistence.TransactionAccount;
 import com.budgetowl.transaction.persistence.TransactionRepository;
@@ -99,6 +100,7 @@ public class IncomeService {
     private final PayeeService payees;
     private final MembershipService memberships;
     private final PlanLinkRepository links;
+    private final PlanLinkGate gate;
     private final Clock clock;
 
     public IncomeService(
@@ -112,6 +114,7 @@ public class IncomeService {
             PayeeService payees,
             MembershipService memberships,
             PlanLinkRepository links,
+            PlanLinkGate gate,
             Clock clock) {
         this.sources = sources;
         this.terms = terms;
@@ -123,6 +126,7 @@ public class IncomeService {
         this.payees = payees;
         this.memberships = memberships;
         this.links = links;
+        this.gate = gate;
         this.clock = clock;
     }
 
@@ -576,10 +580,9 @@ public class IncomeService {
             transactions.deleteRecordedUnlessSettled(
                     householdId, current, ErrorCode.INCOME_DEPOSIT_LINKED);
             return new Deposit(
-                    requireDepositOrNull(requestedTransactionId, householdId, null), false);
+                    requireDepositOrNull(requestedTransactionId, household, null), false);
         }
-        return new Deposit(
-                requireDepositOrNull(requestedTransactionId, householdId, current), false);
+        return new Deposit(requireDepositOrNull(requestedTransactionId, household, current), false);
     }
 
     /** Whether a receipt exists at this date whose own deposit is still the receipt's alone. */
@@ -945,7 +948,8 @@ public class IncomeService {
     }
 
     /** A deposit: this household's transaction, and money in. Another household's is a 404. */
-    private UUID requireDepositOrNull(UUID transactionId, UUID householdId, UUID keeping) {
+    private UUID requireDepositOrNull(UUID transactionId, Household household, UUID keeping) {
+        UUID householdId = household.id();
         if (transactionId == null) {
             return null;
         }
@@ -957,6 +961,15 @@ public class IncomeService {
         if (deposit.amount().signum() <= 0) {
             throw refuse("a paycheck is recorded against money in", "transactionId");
         }
+        // The hand attach's own gate (#115): not half of a transfer, in the household's currency.
+        gate.structuralRefusal(household, deposit)
+                .ifPresent(
+                        refusal -> {
+                            throw new InvalidRequestException(
+                                    ErrorCode.PLAN_LINK_NOT_APPLICABLE,
+                                    "this transaction cannot be attached to that",
+                                    Map.of("reason", refusal.name()));
+                        });
         recordedElsewhere.requireNotRecordedByDebtPaymentOrGoal(householdId, deposit.id());
         // One owner per transaction: the receipt may keep the deposit it already has.
         if (!deposit.id().equals(keeping) && links.isOwned(householdId, deposit.id())) {

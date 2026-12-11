@@ -306,12 +306,23 @@ public class PlanLinkService {
      * no transaction), and answers as the {@code PUT} does.
      *
      * @throws com.budgetowl.common.ForbiddenException for a {@code VIEWER}
-     * @throws NotFoundException for a transaction, bill or date that is not this household's
+     * @throws NotFoundException for a transaction, bill or date that is not this household's (an
+     *     occurrence that already holds exactly this transaction is answered as it stands)
      */
     @Transactional
     public OccurrenceView markBillPaidWithTransaction(
             UUID actorId, UUID billId, LocalDate dueDate, UUID transactionId) {
-        attachToBill(actorId, transactionId, billId, dueDate, false, false);
+        UUID householdId = memberships.requireWriteAccess(actorId).household().id();
+        boolean alreadyThis =
+                occurrences
+                        .findOne(householdId, billId, dueDate)
+                        .flatMap(row -> row.transactionId())
+                        .filter(transactionId::equals)
+                        .isPresent();
+        if (!alreadyThis) {
+            attachToBill(actorId, transactionId, billId, dueDate, false, false);
+        }
+        // Idempotent, as the PUT is: the occurrence already holds exactly this transaction.
         return bills.recordedOccurrence(actorId, billId, dueDate);
     }
 

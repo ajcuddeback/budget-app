@@ -136,7 +136,8 @@ errors apply). A `VIEWER` is `403`; both credential transports behave the same, 
 `accountId`, `amount` (signed, as the form would save it), `date`, optional `payeeName` (as typed)
 and optional `excludeId` (the row being edited). It answers `{windowDays, duplicates[], truncated}`
 with the rows in **the same account, of the same amount (sign included), with the same payee (or
-none on both), dated within three days either side**, nearest first, at most ten. Each carries `id`,
+none on both), dated within three days either side**, nearest first, at most ten (the whole window is read, ordered, then capped, so `truncated` and the
+rows kept are right; `excludeId` is applied in the query). Each carries `id`,
 `accountId`, `accountName`, `date`, `amount`, `currency`, `payeeName`, `status`, `transfer` and
 `daysApart`. A payee name nobody has recorded matches nothing and is not created by asking. Reads
 only, any member (a `VIEWER` too); an account that is not the household's is `404`. The client

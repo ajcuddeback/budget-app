@@ -13,10 +13,10 @@ import org.springframework.stereotype.Component;
  * household-scoped look-ups; no transaction of its own.
  */
 @Component
-class PlanLinkGate {
+public class PlanLinkGate {
 
     /** Why not. {@code ALREADY_PLANNED} is the only one that can change by detaching. */
-    enum Refusal {
+    public enum Refusal {
         TRANSFER,
         FOREIGN_CURRENCY,
         ALREADY_PLANNED
@@ -25,12 +25,29 @@ class PlanLinkGate {
     private final AccountRepository accounts;
     private final PlanLinkRepository links;
 
-    PlanLinkGate(AccountRepository accounts, PlanLinkRepository links) {
+    public PlanLinkGate(AccountRepository accounts, PlanLinkRepository links) {
         this.accounts = accounts;
         this.links = links;
     }
 
     Optional<Refusal> refusal(Household household, Transaction transaction) {
+        Optional<Refusal> structural = structuralRefusal(household, transaction);
+        if (structural.isPresent()) {
+            return structural;
+        }
+        if (links.isOwned(household.id(), transaction.id())) {
+            return Optional.of(Refusal.ALREADY_PLANNED);
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * The part of {@link #refusal} that does not depend on who owns the row: half of a transfer, or
+     * in an account that is not in the household's currency. One answer for every route that links
+     * an existing transaction to a plan item (the hand attach, the form, the paycheck {@code PUT}),
+     * so they cannot drift apart (#115). Returns {@code TRANSFER} or {@code FOREIGN_CURRENCY}.
+     */
+    public Optional<Refusal> structuralRefusal(Household household, Transaction transaction) {
         if (transaction.isTransfer()) {
             return Optional.of(Refusal.TRANSFER);
         }
@@ -40,9 +57,6 @@ class PlanLinkGate {
                         .isPresent();
         if (!inBaseCurrency) {
             return Optional.of(Refusal.FOREIGN_CURRENCY);
-        }
-        if (links.isOwned(household.id(), transaction.id())) {
-            return Optional.of(Refusal.ALREADY_PLANNED);
         }
         return Optional.empty();
     }

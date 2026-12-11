@@ -72,8 +72,9 @@ public interface TransactionRepository extends Repository<Transaction, UUID> {
 
     /**
      * The rows that look like one about to be saved (#115): same account, same amount (numeric
-     * equality, so {@code 65.00} is {@code 65.0000}), dated within the window, and the same payee.
-     * Newest first, capped by the page.
+     * equality, so {@code 65.00} is {@code 65.0000}), dated within the window, and the same payee,
+     * leaving out {@code excludeId} (an id that matches nothing for "none": a null cannot be bound
+     * here). The whole window is read, up to the page's safety bound; the caller orders and caps.
      */
     @Query(
             """
@@ -83,6 +84,7 @@ public interface TransactionRepository extends Repository<Transaction, UUID> {
               and t.amount = :amount
               and t.date >= :from and t.date <= :to
               and t.payeeId = :payeeId
+              and t.id <> :excludeId
             order by t.date desc, t.id asc
             """)
     List<Transaction> likelyDuplicatesWithPayee(
@@ -92,6 +94,7 @@ public interface TransactionRepository extends Repository<Transaction, UUID> {
             @Param("from") LocalDate from,
             @Param("to") LocalDate to,
             @Param("payeeId") UUID payeeId,
+            @Param("excludeId") UUID excludeId,
             Pageable page);
 
     /** {@link #likelyDuplicatesWithPayee} for a row with no payee: both having none is a match. */
@@ -103,6 +106,7 @@ public interface TransactionRepository extends Repository<Transaction, UUID> {
               and t.amount = :amount
               and t.date >= :from and t.date <= :to
               and t.payeeId is null
+              and t.id <> :excludeId
             order by t.date desc, t.id asc
             """)
     List<Transaction> likelyDuplicatesWithoutPayee(
@@ -111,6 +115,7 @@ public interface TransactionRepository extends Repository<Transaction, UUID> {
             @Param("amount") java.math.BigDecimal amount,
             @Param("from") LocalDate from,
             @Param("to") LocalDate to,
+            @Param("excludeId") UUID excludeId,
             Pageable page);
 
     /** These rows of one household; an id that is not its own is simply absent. */
