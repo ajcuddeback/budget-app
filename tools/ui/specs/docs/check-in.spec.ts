@@ -68,11 +68,11 @@ test('@doc the weekly check-in, start to finish', async ({ page, doc }) => {
 
   await whatsNew.getByRole('button', { name: 'Mark received' }).click();
   const receive = page.getByRole('dialog');
-  const deposit = receive.getByLabel(/^Add to /);
+  const deposit = receive.getByLabel(/Add to /);
   await expect(deposit).toBeChecked();
   await doc.capture(
     'mark-received',
-    'The window opened by Mark received, with the amount that arrived and the Add to account box ticked.',
+    'The window opened by Mark received: How did it arrive? with Add to Everyday Checking chosen and Use a deposit already recorded beside it, and the amount that arrived.',
     { highlight: deposit },
   );
   await receive.getByRole('button', { name: 'Cancel' }).click();
@@ -153,6 +153,59 @@ test('@doc the weekly check-in, start to finish', async ({ page, doc }) => {
     'done',
     'Check-in done: filed 3 charges, remembered 1 payee, marked Gym prepaid, marked Internet paid and remembered the mapping, recorded $63.00 to Emergency fund, and next week $480.00.',
     { fullPage: true },
+  );
+});
+
+test('@doc an overdue bill in the weekly check-in asks how it was paid', async ({ page, doc }) => {
+  doc.guide('do-your-weekly-check-in');
+  // The generated week has no overdue bill, so this one is added to the started week the server
+  // generated: Council tax, due Aug 10 and still unpaid. Nothing else about the week changes.
+  const week = structuredClone(
+    (CHECK_IN_API as Record<string, unknown>)['PUT /api/check-ins/2026-W34'],
+  ) as unknown as { steps: Array<{ step: string; items: Array<Record<string, unknown>> }> };
+  week.steps
+    .find((one) => one.step === 'WHATS_NEW')
+    ?.items.unshift({
+      itemKey: 'over.bil-0004.2026-08-10',
+      kind: 'OVERDUE_BILL',
+      question: true,
+      transactionId: null,
+      transactionVersion: null,
+      date: null,
+      amount: null,
+      payeeName: null,
+      accountId: null,
+      accountName: null,
+      accountLastFour: null,
+      billId: 'bil-0004',
+      billName: 'Council tax',
+      dueDate: '2026-08-10',
+      expected: { amount: '186.0000', currency: 'USD' },
+      usual: null,
+      multiple: null,
+      skips: null,
+      reason: null,
+      suggestedBillId: null,
+      suggestedDueDate: null,
+      debtPrompt: null,
+      ruleCategoryId: null,
+      ruleCategoryName: null,
+      preAnswer: null,
+      answer: null,
+    });
+  await page.route(/\/api\/check-ins\/(current|2026-W34)$/, (route) =>
+    route.request().method() === 'GET' ? route.fulfill({ json: week }) : route.fallback(),
+  );
+  await page.clock.setFixedTime(new Date('2026-08-20T12:00:00Z'));
+  await page.goto('/check-in');
+  const whatsNew = page.locator('#step-whats-new');
+  await expect(whatsNew.getByText('Council tax', { exact: true })).toBeVisible();
+  await whatsNew.getByRole('button', { name: 'Mark paid' }).click();
+  await expect(whatsNew.getByLabel('Paid from')).toBeVisible();
+  await doc.capture(
+    'overdue-mark-paid',
+    'Step 1, What’s new: the Council tax bill under Not marked paid, after Mark paid, with a Paid from list, a Record it button and a Use a transaction already recorded button.',
+    { focus: whatsNew },
   );
 });
 

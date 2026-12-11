@@ -505,6 +505,12 @@ export type MockOptions = {
    */
   planForm?: 'demo' | 'unsupported';
   /**
+   * Adjusts the bills `GET /api/bills` returns, for a user-guide shot that needs a state the demo
+   * household is not in (a bill with a remembered account, a payment recorded with no transaction).
+   * Called on a copy, once per request; never used by the default captures.
+   */
+  adjustBills?: (bills: Array<Record<string, any>>) => void;
+  /**
    * Gives Rent an amount change scheduled for 1 January 2027, and serves the mortgage (`deb-9003`)
    * with its escrow answered and a rise scheduled for January 2027. Off by default, so the lists
    * the user guide is captured from say nothing about a change that is not there.
@@ -1952,8 +1958,10 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         ...billAsOfToday(bill),
         occurrences: occurrencesIn(bill, period, recordedOccurrences, options.today),
       }));
+      const sent = structuredClone(rows) as Array<Record<string, any>>;
+      options.adjustBills?.(sent);
       return json(route, 200, {
-        content: rows,
+        content: sent,
         total: DEMO_PERIOD_SUMMARY.bills,
         outstanding: DEMO_PERIOD_SUMMARY.billsOutstanding,
         overdue: DEMO_PERIOD_SUMMARY.billsOverdue,

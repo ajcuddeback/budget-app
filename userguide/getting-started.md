@@ -249,13 +249,15 @@ appear in every month they fall in — and Budget Owl can tell you what's left.
 
 4. Select **Mark paid** on a bill's row when you pay it.
 
-   Each date gets its own row, so a weekly bill is ticked off a week at a time.
+   If Budget Owl knows which account you pay the bill from, that's all. If not, it asks you to
+   choose the account, or to use a payment you've already recorded. Each date gets its own row, so a
+   weekly bill is ticked off a week at a time.
 
 ![The What's left this month card: $25.90 left to spend, with income expected $3,640.00, bills this month $2,301.10, set aside in envelopes $700.00, debt minimums $303.00, goals $310.00, and $608.00 of $2,301.10 still to pay.](images/see-whats-left-this-month--whats-left.png)
 
-**A bill is a plan, not a payment.** Marking one paid records what your household says happened.
-It doesn't move money and doesn't create a transaction — only a transaction is ever money that
-really went.
+**A bill is a plan, not a payment.** Marking one paid records the payment: Budget Owl adds a
+transaction to the account you paid from, or uses one you've already recorded. The bill is never
+ticked off with nothing behind it.
 
 **Bills count towards the month whether or not you've paid them.** Rent that has already gone is
 not money you still have, so ticking it off doesn't make **What's left this month** go up. The
