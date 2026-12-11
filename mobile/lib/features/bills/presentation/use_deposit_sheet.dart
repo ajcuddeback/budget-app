@@ -94,12 +94,12 @@ class _UseDepositSheetState extends ConsumerState<UseDepositSheet> {
       busy: _busy,
       error: _error,
       children: [
-        Sentence(l.bills_income_useDepositLede(widget.name)),
+        Sentence(l.bills_phone_useDepositLede(widget.name)),
         fieldGap,
         if (_loading)
           Semantics(liveRegion: true, child: Text(l.common_loading))
         else if (found != null && found.isEmpty)
-          Text(l.bills_income_useDepositNone, style: text.bodyMedium?.copyWith(color: c.muted))
+          Text(l.bills_phone_useDepositNone, style: text.bodyMedium?.copyWith(color: c.muted))
         else if (found != null)
           for (final pick in found) ...[
             _DepositRow(

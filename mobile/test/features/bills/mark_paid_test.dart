@@ -365,7 +365,7 @@ void main() {
       expect(find.text(l.bills_phone_noDepositAccount), findsOneWidget);
       expect(find.widgetWithText(FilledButton, 'Received').hitTestable(), findsNothing);
       await tapVisible(tester, find.widgetWithText(OutlinedButton, l.bills_income_useDeposit));
-      expect(find.text(l.bills_income_useDepositNone), findsOneWidget);
+      expect(find.text(l.bills_phone_useDepositNone), findsOneWidget);
       expect(s.puts, isEmpty);
     });
 
