@@ -302,7 +302,7 @@
     "guide": "add-a-one-time-income-or-bill",
     "caption": "The Add a bill screen in the app with How often set to One time and a single Date.",
     "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "commit": "e85c22a2",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/bill-add-one-time__light.png"
   },
@@ -312,7 +312,7 @@
     "guide": "add-a-one-time-income-or-bill",
     "caption": "The Budget screen in the app: a Tax refund tagged One time, with Once, on its date and a Received button.",
     "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "commit": "e85c22a2",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/bills-one-time__light.png"
   },
@@ -322,7 +322,7 @@
     "guide": "add-a-one-time-income-or-bill",
     "caption": "The Add an income source screen in the app with How often set to One time and a single Date.",
     "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "commit": "e85c22a2",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/income-add-one-time__light.png"
   },
@@ -485,7 +485,7 @@
     "guide": "add-an-old-statement",
     "caption": "The Kept balances card on a debt's Payments tab on the phone.",
     "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "commit": "e85c22a2",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/debt-detail-kept__light.png"
   },
@@ -495,7 +495,7 @@
     "guide": "add-an-old-statement",
     "caption": "The Add an old statement sheet on the phone.",
     "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "commit": "e85c22a2",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/debt-old-statement__light.png"
   },
@@ -1144,7 +1144,7 @@
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The Balance to zero card on the phone: the Actual line, the Today line, the 1 year and All buttons and the numbered list of changes.",
     "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "commit": "e85c22a2",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/debt-plan-history-chart__light.png"
   },
@@ -1865,7 +1865,7 @@
     "guide": "keep-the-value-of-your-home-or-car-over-time",
     "caption": "Value history in the app: Value now, Value over time, and the start of the Add a value form.",
     "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "commit": "e85c22a2",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/asset-values__light.png"
   },
@@ -1875,7 +1875,7 @@
     "guide": "keep-the-value-of-your-home-or-car-over-time",
     "caption": "The Homes and property list in the app, with Value history, Edit and Delete under each home.",
     "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "commit": "e85c22a2",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/assets-tab-property-assets__light.png"
   },
@@ -1885,7 +1885,7 @@
     "guide": "keep-the-value-of-your-home-or-car-over-time",
     "caption": "The Property tab in the app: the total, then Value over time with a stepped line.",
     "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "commit": "e85c22a2",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/assets-tab-property__light.png"
   },
@@ -3659,7 +3659,7 @@
     "guide": "see-your-net-worth",
     "caption": "Net worth over time in the app: the 3 months, 1 year and All switch, a line that crosses a dashed $0.00 line, and the month-end figures underneath.",
     "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "commit": "e85c22a2",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/net-worth-history__light.png"
   },
@@ -3669,7 +3669,7 @@
     "guide": "see-your-net-worth",
     "caption": "The Net worth card on the app's Home tab, with a small line of the past year and a dashed $0.00 line.",
     "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "commit": "e85c22a2",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/home-net-worth__light.png"
   },
@@ -3787,7 +3787,7 @@
     "guide": "sell-an-asset-or-part-of-a-holding",
     "caption": "The History in the app: a sale into Emergency Fund with a gain, two purchases, and Owned before with Set what you paid.",
     "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "commit": "e85c22a2",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/holding-history__light.png"
   },
@@ -3797,7 +3797,7 @@
     "guide": "sell-an-asset-or-part-of-a-holding",
     "caption": "The Buy and sell screen in the app: how much you hold, Sell and Add more buttons, and the start of the History.",
     "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "commit": "e85c22a2",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/holding__light.png"
   },
@@ -3807,7 +3807,7 @@
     "guide": "sell-an-asset-or-part-of-a-holding",
     "caption": "The Sell Gold sovereigns screen in the app, with Into Everyday Checking and the note that the amount is added to that account's balance.",
     "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "commit": "e85c22a2",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/sell-sheet-into__light.png"
   },
@@ -3817,7 +3817,7 @@
     "guide": "sell-an-asset-or-part-of-a-holding",
     "caption": "The Other tab in the app with only a Sold list: the guitar sold for $4,000.00 into Everyday Checking, with Undo sale.",
     "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "commit": "e85c22a2",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/assets-sold__light.png"
   },
@@ -4079,7 +4079,7 @@
     "guide": "track-what-you-own",
     "caption": "The Assets screen in the app: a tab for each kind you hold, the total for that kind, and gold folded into one row with its colour, how many holdings and a total.",
     "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "commit": "e85c22a2",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/assets__light.png"
   },
@@ -4251,7 +4251,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "The certificate authority this server was trusted through is no longer installed on this phone, and connections will fail until it is.",
     "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "commit": "e85c22a2",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/connect-choices-pin-missing__light.png"
   },
@@ -4261,7 +4261,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "The Connect screen saying this phone doesn't trust the server's certificate, so Budget Owl sends nothing to it.",
     "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "commit": "e85c22a2",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/connect-certificate-untrusted__light.png"
   },
@@ -4271,7 +4271,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "Connected to owl.example.test, offering Sign in with my account, I have an invitation link and Use a different server.",
     "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "commit": "e85c22a2",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/connect-choices__light.png"
   },
@@ -4281,7 +4281,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "The Connect to your server screen, with an empty Server address box and a Connect button.",
     "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "commit": "e85c22a2",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/connect__light.png"
   },
@@ -4291,7 +4291,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "The Devices screen, with the row Phone · Android marked This phone and a Sign out here button.",
     "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "commit": "e85c22a2",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/devices__light.png"
   },
@@ -4301,7 +4301,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "Transactions, with Envelope: Groceries under two rows and Corner Kitchen still needing a category.",
     "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "commit": "e85c22a2",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/transactions-chips__light.png"
   },
@@ -4311,7 +4311,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "Home: Add envelope to this month, the weekly check-in, What's left this month, and the bills coming up, two of them overdue.",
     "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "commit": "e85c22a2",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/home__light.png"
   },
@@ -4321,7 +4321,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "Household devices, as an owner sees them: Alan, a Viewer, with a phone and a browser, each with a Sign out button.",
     "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "commit": "e85c22a2",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/devices-household__light.png"
   },
@@ -4331,7 +4331,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "An http:// address refused, saying Budget Owl connects only over HTTPS and naming the page Give your server an HTTPS address.",
     "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "commit": "e85c22a2",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/connect-cleartext-refused__light.png"
   },
@@ -4341,7 +4341,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "Join a household: who can see your finances, then Your name, Choose a password and Accept and join.",
     "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "commit": "e85c22a2",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/join-disclosure__light.png"
   },
@@ -4351,7 +4351,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "The More tab: Check-in, Debt plan, Goals, Assets, Net worth, Envelopes, Categories, Insights, Import, Household, Devices, Preferences, Admin and About, then Server.",
     "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "commit": "e85c22a2",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/more__light.png"
   },
@@ -4361,7 +4361,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "The bottom of the More tab: the server, the certificate authority it is trusted through, Change server, and Sign out.",
     "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "commit": "e85c22a2",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/more-pinned__light.png"
   },
@@ -4371,7 +4371,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "Transactions with the note Last updated 2 hours ago — you're offline, above the list.",
     "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "commit": "e85c22a2",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/transactions-offline-stale__light.png"
   },
@@ -4381,7 +4381,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "Your preferences with Save greyed out and the note You're offline — this needs a connection.",
     "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "commit": "e85c22a2",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/preferences-offline__light.png"
   },
@@ -4391,7 +4391,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "The Sign in screen for owl.example.test, with Email address, Password and Name for this phone, set to Phone · Android.",
     "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "commit": "e85c22a2",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/sign-in__light.png"
   },
@@ -4401,7 +4401,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "The Transactions tab, with the Record a transaction button and the five tabs along the bottom.",
     "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "commit": "e85c22a2",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/transactions__light.png"
   },
@@ -4411,7 +4411,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "Connected to owl.example.test, trusted through a certificate authority installed on this phone: Rivera Household CA, C1:C1:C1:C1.",
     "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "commit": "e85c22a2",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/connect-choices-pinned__light.png"
   },
