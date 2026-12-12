@@ -38,3 +38,5 @@ sell-an-asset-or-part-of-a-holding phone-sold assets-sold The Other tab in the a
 add-a-one-time-income-or-bill phone-income-form income-add-one-time The Add an income source screen in the app with How often set to One time and a single Date.
 add-a-one-time-income-or-bill phone-bill-form bill-add-one-time The Add a bill screen in the app with How often set to One time and a single Date.
 add-a-one-time-income-or-bill phone-budget bills-one-time The Budget screen in the app: a Tax refund tagged One time, with Once, on its date and a Received button.
+import-a-bank-statement phone-shared import-shared The Import a statement screen on the phone after a file was shared in: Selected: 1 kB, and the note Received from another app. Choose the account, then preview before anything is imported.
+import-a-bank-statement phone-shared-too-large import-shared-too-large The Import a statement screen on the phone saying That file is larger than 5 MB, the most Budget Owl reads at once.

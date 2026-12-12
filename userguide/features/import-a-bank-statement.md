@@ -104,6 +104,40 @@ first, or download it again without a password.
 
    If you tick a row in step 6, the number on the button goes up by one.
 
+## Send a file from your bank app
+
+**This works on your phone only.** If your bank's app lets you export or share a statement, you can
+send the file straight to Budget Owl instead of saving it and hunting for it later. On the web, you
+choose the file in **Import**, as in the steps above.
+
+1. In your bank's app, open the statement or the list of transactions.
+
+2. Select **Share** or **Export**, depending on the app.
+   - On Android, choose **Budget Owl** from the list.
+   - On an iPhone, choose **Budget Owl** from the share sheet. If you don't see it, choose **Open
+     in** or **Copy to Budget Owl** where your bank's app offers it.
+
+   Budget Owl opens. If you aren't signed in on this phone, sign in first; the file waits for you.
+
+3. Choose the account in **Account**.
+
+   ![The Import a statement screen on the phone: Statement file shows Selected: 1 kB, and a note says Received from another app. Choose the account, then preview before anything is imported.](../images/import-a-bank-statement--phone-shared.png)
+
+   The file is already loaded, so you don't need **Choose a file**. **Format** is filled in from the
+   file.
+
+4. Select **Preview the import**, check what you see, and import as in steps 4 to 8 above.
+
+Nothing is imported until you confirm at the end. Sharing a file only loads it.
+
+Budget Owl only appears in the list for statement files: **CSV**, **OFX**, **QFX** and **QIF**.
+Files over 5 MB are refused:
+
+![The Import a statement screen on the phone: That file is larger than 5 MB, the most Budget Owl reads at once. Export a shorter date range from your bank and import it in parts.](../images/import-a-bank-statement--phone-shared-too-large.png)
+
+Export a shorter date range from your bank and share each part. If the message says Budget Owl
+couldn't use what was shared, share a CSV, OFX, QFX or QIF statement file.
+
 ## What you'll see
 
 ![Imported 6 transactions into Everyday Checking •4417. They're in Needs a category, ready for you to sort. Below: See them in the ledger, Import another file and Undo this import.](../images/import-a-bank-statement--done.png)
