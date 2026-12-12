@@ -31,6 +31,102 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<!--
+	  A statement file shared or opened from another app (a bank's CSV, OFX, QFX or QIF export):
+	  issue #119. Opened as a COPY, never in place (LSSupportsOpeningDocumentsInPlace is NO): the
+	  system puts it in Documents/Inbox, AppDelegate.swift reads it into memory and deletes it, and
+	  sweeps anything left there at launch. No other document type is claimed.
+	-->
+	<key>CFBundleDocumentTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>Bank statement</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>public.comma-separated-values-text</string>
+				<string>org.ofx.statement</string>
+				<string>com.intuit.qfx</string>
+				<string>com.intuit.qif</string>
+			</array>
+		</dict>
+	</array>
+	<key>UTImportedTypeDeclarations</key>
+	<array>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>org.ofx.statement</string>
+			<key>UTTypeDescription</key>
+			<string>Open Financial Exchange statement</string>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.data</string>
+			</array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>ofx</string>
+				</array>
+				<key>public.mime-type</key>
+				<array>
+					<string>application/x-ofx</string>
+					<string>application/ofx</string>
+				</array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>com.intuit.qfx</string>
+			<key>UTTypeDescription</key>
+			<string>Quicken Financial Exchange statement</string>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.data</string>
+			</array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>qfx</string>
+				</array>
+				<key>public.mime-type</key>
+				<array>
+					<string>application/vnd.intu.qfx</string>
+					<string>application/x-qfx</string>
+				</array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>com.intuit.qif</string>
+			<key>UTTypeDescription</key>
+			<string>Quicken Interchange Format statement</string>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.data</string>
+			</array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>qif</string>
+				</array>
+				<key>public.mime-type</key>
+				<array>
+					<string>application/qif</string>
+					<string>application/x-qif</string>
+					<string>text/x-qif</string>
+				</array>
+			</dict>
+		</dict>
+	</array>
+	<key>LSSupportsOpeningDocumentsInPlace</key>
+	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

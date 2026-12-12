@@ -11781,6 +11781,14 @@
   "@import_outOfDate": {
     "description": "Web en.json \"import.outOfDate\"."
   },
+  "import_phone_sharedNote": "Received from another app. Choose the account, then preview before anything is imported.",
+  "@import_phone_sharedNote": {
+    "description": "Mobile only (l10n/mobile.en.json \"import.phone.sharedNote\")."
+  },
+  "import_phone_sharedUnsupported": "Budget Owl couldn't use what was shared. Share a CSV, OFX, QFX or QIF statement file.",
+  "@import_phone_sharedUnsupported": {
+    "description": "Mobile only (l10n/mobile.en.json \"import.phone.sharedUnsupported\")."
+  },
   "import_preview": "Preview the import",
   "@import_preview": {
     "description": "Web en.json \"import.preview\"."

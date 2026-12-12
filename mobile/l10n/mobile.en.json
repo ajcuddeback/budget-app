@@ -104,6 +104,8 @@
   "import.chooseFile": "Choose a file",
   "import.readFailedPhone": "This phone couldn't open that file. Try choosing it again.",
   "import.kilobytes": "{count} kB",
+  "import.phone.sharedNote": "Received from another app. Choose the account, then preview before anything is imported.",
+  "import.phone.sharedUnsupported": "Budget Owl couldn't use what was shared. Share a CSV, OFX, QFX or QIF statement file.",
   "home.openCard": "Open {name}",
   "home.comingUp.dueToday": "Due today",
   "home.comingUp.dueTomorrow": "Due tomorrow",

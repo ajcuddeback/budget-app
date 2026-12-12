@@ -1,6 +1,7 @@
 import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/http/reachability.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
+import 'package:budget_owl/core/platform/shared_file.dart';
 import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
@@ -45,6 +46,9 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
   String? _accountId;
   ChosenFile? _file;
   String? _fileProblem;
+
+  /// The file came from another app's share sheet (#119), not the picker.
+  bool _fromShare = false;
   ImportFormat? _format;
   ImportSettings _settings = const ImportSettings();
   bool _mapped = false;
@@ -128,6 +132,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
   /// Drops the file and everything read from it.
   void _forgetFile() {
     _file = null;
+    _fromShare = false;
     _settings = const ImportSettings();
     _resetPreview();
   }
@@ -148,14 +153,49 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
       _done = null;
       _undone = null;
       _fileProblem = null;
-      // The size check is a courtesy; the server's is the control (rule 3).
-      if (statement.bytes.length > maxFileBytes) {
-        _fileProblem = l.import_tooLarge;
-        return;
-      }
-      _file = ChosenFile(statement.bytes);
-      _format = formatFromName(statement.name) ?? _format;
+      _adopt(statement, l);
     });
+  }
+
+  /// Takes the file a share-sheet handed over (#119), if one is waiting: the same state a picked
+  /// file leads to, so the account, the format, the preview and the confirmation are all still the
+  /// person's. A `VIEWER` is shown the usual sentence and the file is dropped. Waits while a
+  /// request is in flight, so a preview in progress never meets a different file.
+  void _takeShared() {
+    if (!mounted || _busy != null) return;
+    final shared = ref.read(sharedFileInboxProvider.notifier).consume();
+    if (shared == null) return;
+    if (!(ref.read(signedInProvider)?.membership?.role.canWrite ?? false)) return;
+    final l = context.l10n;
+    setState(() {
+      _forgetFile();
+      _done = null;
+      _undone = null;
+      _fileProblem = null;
+      switch (shared) {
+        case SharedFile(:final name, :final bytes):
+          _adopt(PickedStatement(bytes: bytes, name: name), l);
+          _fromShare = _file != null;
+        case SharedFileRefused(:final problem):
+          _fileProblem = switch (problem) {
+            SharedFileProblem.tooLarge => l.import_tooLarge,
+            SharedFileProblem.unreadable => l.import_readFailedPhone,
+            SharedFileProblem.unsupported => l.import_phone_sharedUnsupported,
+          };
+      }
+    });
+  }
+
+  /// Inside a `setState`: the file as the chosen one, or the reason it is not.
+  void _adopt(PickedStatement statement, AppLocalizations l) {
+    _fromShare = false;
+    // The size check is a courtesy; the server's is the control (rule 3).
+    if (statement.bytes.length > maxFileBytes) {
+      _fileProblem = l.import_tooLarge;
+      return;
+    }
+    _file = ChosenFile(statement.bytes);
+    _format = formatFromName(statement.name) ?? _format;
   }
 
   Future<void> _runPreview({bool update = false}) async {
@@ -315,6 +355,11 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final canWrite = ref.watch(signedInProvider)?.membership?.role.canWrite ?? false;
+    // A shared file waiting for this screen (#119): taken once nothing is in flight. Watched, so a
+    // newer share while this is open, or a request finishing, brings it here.
+    if (ref.watch(sharedFileInboxProvider) != null && _busy == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _takeShared());
+    }
     if (!canWrite) {
       // Not a form that will be refused: a viewer is told plainly. The server's 403 is the
       // control; this is the courtesy. Nothing is fetched for it.
@@ -465,6 +510,11 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
               l.import_chosenFile(l.import_kilobytes(_count((_file!.size + 1023) ~/ 1024))),
               style: text.bodySmall,
             ),
+          ),
+        if (_fromShare)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),
+            child: NoticeBanner(text: l.import_phone_sharedNote, icon: Icons.info_outline),
           ),
         if (_fileProblem != null)
           Padding(

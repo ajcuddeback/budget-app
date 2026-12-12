@@ -380,7 +380,8 @@ been removed; someone reading a bug report or crash log.
 - **App lock (biometrics/PIN)** — the accepted risk above; a later slice.
 - **Push notifications** — would need a service we operate (ADR-0016) or one the self-hoster
   runs; not now.
-- **Home-screen widgets, share-sheet import, background sync** — platform channels, later.
+- **Home-screen widgets, background sync** — platform channels, later. (Share-sheet import shipped
+  in #119: see *As built (#119)*.)
 - **Store publishing** — this slice produces builds the owner installs (a debug APK, and iOS from
   the Mac). App Store and Play Store listings are paperwork, not code. Since 0.5.0 the Android app
   is distributed through GitHub Releases and Obtainium instead (issue #38, ADR-0048): see
@@ -1192,3 +1193,57 @@ empty).
 - **An import history screen** beyond the recent-imports list is not built. The web has none
   either.
 - No backend API gaps were found for these three areas.
+
+## As built (#119): share a statement from your bank app
+
+On the phone, a bank's own export step (Android's share sheet or "Open with", iOS's "Open in")
+lists Budget Owl for a CSV, OFX, QFX or QIF file. It opens **Import** with the file loaded. The
+person still chooses the account and goes through the format, preview and confirm: **nothing is
+imported automatically**. The same screen and the same 5 MiB cap; no second import path.
+
+- **Android** (`AndroidManifest.xml`, `MainActivity.kt`, `SharedFile.kt`): two intent filters on
+  `MainActivity` (still `singleTop`; `onNewIntent` handles a share while the app is open), `SEND`
+  (one `EXTRA_STREAM`) and `VIEW` (`content` scheme), category `DEFAULT`, for exactly these MIME
+  types: `text/csv`, `text/comma-separated-values`, `text/x-csv`, `application/csv`,
+  `application/x-csv`, `application/ofx`, `application/x-ofx`, `application/vnd.intu.qfx`,
+  `application/x-qfx`, `application/qif`, `application/x-qif`, `text/x-qif`. Never `text/plain`,
+  `*/*` or `application/octet-stream`: the app is not offered for every file.
+- **iOS** (`Info.plist`, `AppDelegate.swift`, `SceneDelegate.swift`): `CFBundleDocumentTypes` for
+  `public.comma-separated-values-text`, `org.ofx.statement`, `com.intuit.qfx`, `com.intuit.qif`
+  (the last three declared in `UTImportedTypeDeclarations`, extensions `ofx`, `qfx`, `qif`);
+  `LSSupportsOpeningDocumentsInPlace` is **NO**, so iOS hands over a copy in `Documents/Inbox`.
+- **One channel of our own**, `app.budgetowl/shared_file`, no sharing plugin. Dart calls `take`
+  (cold start, and again whenever native calls `arrived`); the answer is `{name, bytes}`, `{error}`
+  (`tooLarge`, `unreadable`, `unsupported`) or null.
+- **Dart** (`core/platform/shared_file.dart`, `core/routing/shared_file_route.dart`): a one-slot
+  holder, `SharedFileInbox` (a newer share replaces it; cleared on sign-out, a different sign-in
+  and lock; consumed once). `sharedFileRouteProvider` opens `/more/import` only when signed in,
+  in a household and not locked; until then the share waits in memory. `ImportScreen` takes it
+  (waiting out a request in flight), shows a note that it came from another app, and gives a
+  `VIEWER` the usual sentence. A too-large, unreadable or unsupported share is a message on Import,
+  not a loaded file. Strings: `import.phone.sharedNote`, `import.phone.sharedUnsupported`; the
+  too-large and unreadable messages reuse `import.tooLarge` and `import.readFailedPhone`.
+- **There is no app lock yet** (a later slice), so nothing sets `appLockedProvider`. The seam is
+  built and tested (`lock()` clears the share; a share waits while locked); the lock slice only
+  has to call it.
+- **Server and phone**: no API change. A phone build with this works against any server.
+
+Security controls added (the native ones cannot be run here, so `shared_file_config_test` reads
+the manifest, Kotlin, Swift and plist for each):
+
+| Control | Where | Pinned by |
+| ------- | ----- | --------- |
+| Only `content://`; `file://` refused | `SharedFile.allowed` | `shared_file_config_test` |
+| A URI whose authority is our package or `<package>.*` (our FileProvider, the share plugin's) refused: another app cannot make us read and upload our private files | `SharedFile.allowed` | the same |
+| Only the declared statement MIME types, checked again in code (an explicit intent skips the filter) | `SharedFile.read`, `TYPES` | the same, against the manifest |
+| Read as a stream, stopping at 5 MiB + 1 byte; over is `tooLarge`, never truncated | `SharedFile.readCapped`; Swift `read(upToCount:)` | the same |
+| Display name from `OpenableColumns`, cleaned: base name, no control, format or path characters, at most 100 | `SharedFile.cleanName`; Swift `cleanName` | the same; the name is only used for its extension and is never sent |
+| Bytes in memory only, never written to app storage | no file API in `SharedFile.kt`; the Inbox copy is deleted after reading | the same (no write calls) |
+| iOS: only a file inside our own `Documents/Inbox`; deleted after reading; the Inbox swept at launch (except the file the launch was opened with) | `SharedStatement` | the same |
+| Expected failures are typed answers, not exceptions | `read` catches, answers `unreadable` | `shared_file_test` (channel) |
+| A replayed intent (recreated activity, reopened from recents) is not offered twice; the activity's own intent is blanked | `MainActivity.onCreate`, `acceptShare` | the same |
+| Cleared on sign-out, lock; consumed once; never routed before sign-in | `SharedFileInbox`, `canDeliverShare` | `shared_file_test`, `shared_import_test` |
+
+Not verified here: no Android SDK or Xcode, so the Kotlin and Swift have not been compiled, and no
+device has shown the share sheet. See the PR for what to check by hand (share a CSV from a bank app
+on a phone cold and warm; a `file://` share from a test app; a 6 MB file; a UTI on iOS).
