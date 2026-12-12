@@ -56,19 +56,34 @@ void main() {
       }
     });
 
-    test('MainActivity stays singleTop and still has its launcher filter', () {
-      expect(manifest, contains('android:launchMode="singleTop"'));
-      expect(manifest, contains('android.intent.action.MAIN'));
-    });
+    test(
+      'MainActivity is singleTask (no second instance in the sharing app) with its launcher',
+      () {
+        expect(manifest, contains('android:launchMode="singleTask"'));
+        expect(manifest, contains('android:taskAffinity=""'));
+        expect(manifest, contains('android.intent.action.MAIN'));
+      },
+    );
 
     test('the native side takes only content:// not our own, capped at 5 MiB + 1, in memory', () {
       final shared = code('$kotlin/SharedFile.kt');
       expect(shared, contains('ContentResolver.SCHEME_CONTENT.equals(uri.scheme'));
       expect(shared, contains('context.packageName'));
-      expect(shared, contains(r'authority != own && !authority.startsWith("$own.")'));
+      // The own-authority control has three layers; none is a bare string match.
+      expect(shared, contains("'@' in authority"));
+      expect(shared, contains("'@' in encoded"));
+      expect(shared, contains('packageManager.resolveContentProvider(authority, 0)'));
+      expect(
+        shared,
+        contains('provider.packageName.equals(context.packageName, ignoreCase = true)'),
+      );
+      expect(shared, contains('provider.applicationInfo?.uid == Process.myUid()'));
+      expect(shared, contains('resolver.openFileDescriptor(uri, "r")'));
+      expect(shared, contains('Os.fstat(it.fileDescriptor).st_uid == Process.myUid()'));
+      expect(shared, isNot(contains('openInputStream')), reason: 'read from the checked fd only');
       expect(shared, contains('const val MAX_BYTES = 5L * 1024 * 1024'));
       expect(shared, contains('MAX_BYTES + 1 - total'));
-      expect(shared, contains('if (total > MAX_BYTES) return@use null'));
+      expect(shared, contains('if (total > MAX_BYTES) return@let null'));
       expect(shared, contains('OpenableColumns.DISPLAY_NAME'));
       expect(shared, contains('Character.FORMAT'));
       for (final type in types) {
@@ -93,7 +108,42 @@ void main() {
       expect(activity, contains('override fun onNewIntent(intent: Intent)'));
       expect(activity, contains('FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY'));
       expect(activity, contains('savedInstanceState == null'));
+      expect(activity, contains('SharedFile.readAsync('));
+      expect(activity, contains('newSingleThreadExecutor()'));
       expect(activity, contains('SHARED_FILE_CHANNEL = "app.budgetowl/shared_file"'));
+    });
+  });
+
+  group('a read is bounded and always answers once', () {
+    final shared = code('$kotlin/SharedFile.kt');
+
+    test('30 s timeout closes the descriptor; one answer, on the main thread', () {
+      expect(shared, contains('const val TIMEOUT_MS = 30_000L'));
+      expect(shared, contains('main.postDelayed(timeout, TIMEOUT_MS)'));
+      expect(shared, contains('open.get()?.close()'));
+      expect(shared, contains('done.compareAndSet(false, true)'));
+      expect(shared, contains('main.post { deliver(answer) }'));
+      expect(
+        shared,
+        contains('} catch (t: Throwable) {\n                        failure("unreadable")'),
+      );
+    });
+
+    test('crafted extras are "not a share", not a crash', () {
+      expect(shared, contains('} catch (e: RuntimeException) {\n            null'));
+    });
+  });
+
+  group('no OS deep links', () {
+    test('neither platform lets Flutter route a shared file URL', () {
+      expect(
+        File('android/app/src/main/AndroidManifest.xml').readAsStringSync(),
+        matches(RegExp(r'android:name="flutter_deeplinking_enabled"\s+android:value="false"')),
+      );
+      expect(
+        File('ios/Runner/Info.plist').readAsStringSync(),
+        matches(RegExp(r'<key>FlutterDeepLinkingEnabled</key>\s*<false/>')),
+      );
     });
   });
 
@@ -123,10 +173,10 @@ void main() {
       expect(delegate, contains('static let maxBytes = 5 * 1024 * 1024'));
       expect(delegate, contains('upToCount: maxBytes + 1'));
       expect(delegate, contains('try? FileManager.default.removeItem(at: newest)'));
-      expect(
-        delegate,
-        contains('url.isFileURL && canonical(url).hasPrefix(canonical(inbox) + "/")'),
-      );
+      expect(delegate, contains(r'inboxes.contains { path.hasPrefix(canonical($0) + "/") }'));
+      expect(delegate, contains(r'"\(bundle)-Inbox"'));
+      expect(delegate, contains('appendingPathComponent("Inbox"'));
+      expect(delegate, contains('for inbox in inboxes'));
       expect(delegate, contains('contentsOfDirectory'));
       final scene = code('ios/Runner/SceneDelegate.swift');
       expect(scene, contains('openURLContexts'));

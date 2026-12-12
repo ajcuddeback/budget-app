@@ -33,7 +33,7 @@ class MainActivity : FlutterActivity() {
         if (savedInstanceState == null && !fromHistory) acceptShare(intent, notify = false)
     }
 
-    /** A statement shared while the app is already open (the activity is singleTop). */
+    /** A statement shared while the app is already open (the activity is singleTask). */
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         acceptShare(intent, notify = true)
@@ -126,11 +126,10 @@ class MainActivity : FlutterActivity() {
                 result.success(null)
                 return@setMethodCallHandler
             }
-            val context = applicationContext
-            Thread {
-                val answer = SharedFile.read(context, pending)
-                mainHandler.post { result.success(answer) }
-            }.start()
+            // One bounded reader, 30 s at most, and exactly one answer, on the main thread.
+            SharedFile.readAsync(applicationContext, pending, readExecutor, mainHandler) {
+                result.success(it)
+            }
         }
         // The device's IANA time zone name, for the admin screen's one-time default
         // (lib/features/admin/data/admin_repository.dart). Reads nothing else.
@@ -145,6 +144,15 @@ class MainActivity : FlutterActivity() {
     }
 
     private val mainHandler = Handler(Looper.getMainLooper())
+
+    /** Shared files are read here, one at a time, never on the main thread. */
+    private val readExecutor: java.util.concurrent.ExecutorService =
+        java.util.concurrent.Executors.newSingleThreadExecutor()
+
+    override fun onDestroy() {
+        readExecutor.shutdownNow()
+        super.onDestroy()
+    }
 
     /** The newest shared file's address, until Dart takes it. A newer share replaces it. */
     private var pendingShare: SharedFile.Pending? = null

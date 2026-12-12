@@ -116,7 +116,7 @@ import UIKit
 
 /// A bank's CSV, OFX, QFX or QIF export shared or opened into Budget Owl. Info.plist claims those
 /// types only, and sets LSSupportsOpeningDocumentsInPlace to NO, so iOS hands over a COPY in
-/// `Documents/Inbox/`. This reads that copy into memory (stopping at 5 MiB + 1 byte: over the cap
+/// `Documents/Inbox/` (or `tmp/<bundle id>-Inbox/`). This reads that copy into memory (stopping at 5 MiB + 1 byte: over the cap
 /// is a "tooLarge" answer, never a truncated file), **deletes it**, and keeps only the bytes, in
 /// memory, until Dart takes them. Anything else left in the Inbox is swept at launch.
 ///
@@ -150,10 +150,20 @@ enum SharedStatement {
     }
   }
 
-  /// `Documents/Inbox`, where the system puts a document it opens as a copy.
-  private static var inbox: URL {
-    FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-      .appendingPathComponent("Inbox", isDirectory: true)
+  /// Where the system may put a document it opens as a copy. Current iOS can use either: the
+  /// classic `Documents/Inbox`, or `tmp/<bundle id>-Inbox` (where file_selector's copies go, see
+  /// `pickerInboxPaths`). Both are trusted, with the same check, and both are swept.
+  private static var inboxes: [URL] {
+    var roots = [
+      FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        .appendingPathComponent("Inbox", isDirectory: true)
+    ]
+    if let bundle = Bundle.main.bundleIdentifier {
+      roots.append(
+        URL(fileURLWithPath: NSTemporaryDirectory(), isDirectory: true)
+          .appendingPathComponent("\(bundle)-Inbox", isDirectory: true))
+    }
+    return roots
   }
 
   /// Links resolved on both sides of every comparison (`/var` and `/private/var`).
@@ -162,19 +172,24 @@ enum SharedStatement {
   }
 
   private static func isInInbox(_ url: URL) -> Bool {
-    url.isFileURL && canonical(url).hasPrefix(canonical(inbox) + "/")
+    guard url.isFileURL else { return false }
+    let path = canonical(url)
+    return inboxes.contains { path.hasPrefix(canonical($0) + "/") }
   }
 
-  /// Scene start-up: sweeps the Inbox of everything except what this launch was opened with
+  /// Scene start-up: sweeps both Inboxes of everything except what this launch was opened with
   /// (that is read next), then handles it like any later share.
   static func launched(with urls: [URL]) {
     let keep = Set(urls.filter(isInInbox).map(canonical))
     queue.async {
-      let entries = (try? FileManager.default.contentsOfDirectory(
-        at: inbox, includingPropertiesForKeys: nil)) ?? []
-      for entry in entries where !keep.contains(canonical(entry)) {
-        // A link is removed as a link; nothing is followed.
-        try? FileManager.default.removeItem(at: entry)
+      for inbox in inboxes {
+        let entries =
+          (try? FileManager.default.contentsOfDirectory(at: inbox, includingPropertiesForKeys: nil))
+          ?? []
+        for entry in entries where !keep.contains(canonical(entry)) {
+          // A link is removed as a link; nothing is followed.
+          try? FileManager.default.removeItem(at: entry)
+        }
       }
     }
     receive(urls)

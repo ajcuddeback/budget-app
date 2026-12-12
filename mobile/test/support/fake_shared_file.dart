@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:budget_owl/core/platform/shared_file.dart';
@@ -12,12 +13,21 @@ final class FakeSharedFilePlatform implements SharedFilePlatform {
   int takes = 0;
   bool listening = false;
 
+  /// While set, every `take` waits for the test to complete it, in the order they were asked.
+  bool hold = false;
+  final List<Completer<SharedArrival?>> held = [];
+
   @override
-  Future<SharedArrival?> take() async {
+  Future<SharedArrival?> take() {
     takes++;
+    if (hold) {
+      final completer = Completer<SharedArrival?>();
+      held.add(completer);
+      return completer.future;
+    }
     final answer = waiting;
     waiting = null;
-    return answer;
+    return Future.value(answer);
   }
 
   @override

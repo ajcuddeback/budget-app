@@ -191,4 +191,79 @@ void main() {
       expect(phoneState.container.read(sharedFileInboxProvider), isNull);
     });
   });
+
+  group('slow and overlapping reads', () {
+    testWidgets('a slower, older answer never overwrites a newer share', (tester) async {
+      final platform = FakeSharedFilePlatform()..hold = true;
+      final server = FixtureServer.load('import', state: 'ready');
+      final phone = TestPhone(server: server)..signedIn('owner');
+      final container = await pumpApp(
+        tester,
+        phone,
+        overrides: [sharedFilePlatformProvider.overrideWithValue(platform)],
+      );
+      await settle(tester);
+      // The launch's own pull is waiting. A second share arrives and its read is asked for too.
+      platform.arrive(csv());
+      await settle(tester);
+      expect(platform.held, hasLength(2));
+
+      // The newer read finishes first (OFX); the older one (CSV) is late and must be dropped.
+      platform.held[1].complete(sharedStatement(recordedFile('OFX'), name: 'new.qfx'));
+      await settle(tester);
+      platform.held[0].complete(csv());
+      await settle(tester);
+
+      expect(where(container), '/more/import');
+      expect(find.text('OFX or QFX'), findsOneWidget);
+      expect(find.text('CSV (a spreadsheet export)'), findsNothing);
+      expect(container.read(sharedFileInboxProvider), isNull);
+    });
+
+    testWidgets('an older read that is the only answer is still used', (tester) async {
+      final platform = FakeSharedFilePlatform()..hold = true;
+      final phone = TestPhone(server: FixtureServer.load('import', state: 'ready'))
+        ..signedIn('owner');
+      final container = await pumpApp(
+        tester,
+        phone,
+        overrides: [sharedFilePlatformProvider.overrideWithValue(platform)],
+      );
+      await settle(tester);
+      platform.arrive(csv());
+      await settle(tester);
+
+      // The newer ask finds nothing (native handed the file to the older one).
+      platform.held[1].complete(null);
+      platform.held[0].complete(csv());
+      await settle(tester);
+
+      expect(where(container), '/more/import');
+      expect(find.textContaining('Received from another app'), findsOneWidget);
+    });
+
+    testWidgets('a read that finishes after sign-out is dropped', (tester) async {
+      final platform = FakeSharedFilePlatform();
+      final server = FixtureServer.load('demo', state: 'demo');
+      final phone = TestPhone(server: server)..signedIn('owner');
+      final container = await pumpApp(
+        tester,
+        phone,
+        overrides: [sharedFilePlatformProvider.overrideWithValue(platform)],
+      );
+      await settle(tester);
+      platform
+        ..hold = true
+        ..arrive(csv());
+      await settle(tester);
+
+      unawaited(container.read(sessionProvider.notifier).signOut());
+      await untilSignedOut(tester);
+      platform.held.single.complete(csv());
+      await settle(tester);
+
+      expect(container.read(sharedFileInboxProvider), isNull);
+      expect(where(container), isNot('/more/import'));
+    });
+  });
 }

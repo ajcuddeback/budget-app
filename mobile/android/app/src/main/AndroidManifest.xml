@@ -35,7 +35,7 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:launchMode="singleTop"
+            android:launchMode="singleTask"
             android:taskAffinity=""
             android:theme="@style/LaunchTheme"
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
@@ -45,6 +45,16 @@
                  the Android process has started. This theme is visible to the user
                  while the Flutter UI initializes. After that, this theme continues
                  to determine the Window background behind the Flutter UI. -->
+            <!--
+              launchMode is singleTask, not singleTop (#119): with taskAffinity "" a share from
+              another app (SEND/VIEW without NEW_TASK) would otherwise start a SECOND MainActivity
+              and Flutter engine inside the sharing app's task. singleTask routes it to the running
+              instance through onNewIntent, which is what MainActivity.acceptShare handles.
+            -->
+            <!-- The app has no OS deep links: never let Flutter treat a shared file's URI as a route. -->
+            <meta-data
+              android:name="flutter_deeplinking_enabled"
+              android:value="false"/>
             <meta-data
               android:name="io.flutter.embedding.android.NormalTheme"
               android:resource="@style/NormalTheme"

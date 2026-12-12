@@ -1202,7 +1202,7 @@ person still chooses the account and goes through the format, preview and confir
 imported automatically**. The same screen and the same 5 MiB cap; no second import path.
 
 - **Android** (`AndroidManifest.xml`, `MainActivity.kt`, `SharedFile.kt`): two intent filters on
-  `MainActivity` (still `singleTop`; `onNewIntent` handles a share while the app is open), `SEND`
+  `MainActivity` (now **`singleTask`**, with `taskAffinity=""` kept: under `singleTop` a share sent without `NEW_TASK` started a second activity and Flutter engine inside the bank app's task; `singleTask` delivers it to the running instance through `onNewIntent`), `SEND`
   (one `EXTRA_STREAM`) and `VIEW` (`content` scheme), category `DEFAULT`, for exactly these MIME
   types: `text/csv`, `text/comma-separated-values`, `text/x-csv`, `application/csv`,
   `application/x-csv`, `application/ofx`, `application/x-ofx`, `application/vnd.intu.qfx`,
@@ -1211,7 +1211,7 @@ imported automatically**. The same screen and the same 5 MiB cap; no second impo
 - **iOS** (`Info.plist`, `AppDelegate.swift`, `SceneDelegate.swift`): `CFBundleDocumentTypes` for
   `public.comma-separated-values-text`, `org.ofx.statement`, `com.intuit.qfx`, `com.intuit.qif`
   (the last three declared in `UTImportedTypeDeclarations`, extensions `ofx`, `qfx`, `qif`);
-  `LSSupportsOpeningDocumentsInPlace` is **NO**, so iOS hands over a copy in `Documents/Inbox`.
+  `LSSupportsOpeningDocumentsInPlace` is **NO**, so iOS hands over a copy, in `Documents/Inbox` or in `tmp/<bundle id>-Inbox` (current iOS may use either, as for the picker's copies): both are trusted with the same canonical-prefix check, deleted after reading, and swept at launch. `FlutterDeepLinkingEnabled` / `flutter_deeplinking_enabled` are **false** on both platforms: the app has no OS deep links, so a shared file's URL is never treated as a route.
 - **One channel of our own**, `app.budgetowl/shared_file`, no sharing plugin. Dart calls `take`
   (cold start, and again whenever native calls `arrived`); the answer is `{name, bytes}`, `{error}`
   (`tooLarge`, `unreadable`, `unsupported`) or null.
@@ -1234,12 +1234,14 @@ the manifest, Kotlin, Swift and plist for each):
 | Control | Where | Pinned by |
 | ------- | ----- | --------- |
 | Only `content://`; `file://` refused | `SharedFile.allowed` | `shared_file_config_test` |
-| A URI whose authority is our package or `<package>.*` (our FileProvider, the share plugin's) refused: another app cannot make us read and upload our private files | `SharedFile.allowed` | the same |
+| Our own providers refused, in three layers, because a string match on the authority is bypassable (`Uri.getAuthority` keeps a `userId@` prefix that `ContentResolver` strips, so `content://0@<package>.flutter.share_provider/...` named our share cache): (1) an authority containing `@` or `%` is refused; (2) the authority is resolved with `packageManager.resolveContentProvider` and refused if it belongs to our package or uid (a provider that does not resolve is not ours: our own always resolve, and Android 11+ hides other apps); (3) the file is opened with `openFileDescriptor("r")` and refused if `Os.fstat(fd).st_uid` is our uid. Reading is from that descriptor only | `SharedFile.allowed`, `SharedFile.read` | `shared_file_config_test` |
+| A read ends in exactly one answer within 30 s: the work runs on one bounded executor, a stalled provider has its descriptor closed and is answered `unreadable`, any throwable is `unreadable`, and a malformed extra (`BadParcelableException`) is "not a share" | `SharedFile.readAsync`, `pendingFrom` | the same |
+| Dart drops a stale read: each pull is numbered and an older answer never replaces a newer share; a pull that began in a signed-in session is dropped if that session ended or changed meanwhile | `shared_file_route.dart` | `shared_import_test` (overlapping reads, read after sign-out) |
 | Only the declared statement MIME types, checked again in code (an explicit intent skips the filter) | `SharedFile.read`, `TYPES` | the same, against the manifest |
 | Read as a stream, stopping at 5 MiB + 1 byte; over is `tooLarge`, never truncated | `SharedFile.readCapped`; Swift `read(upToCount:)` | the same |
 | Display name from `OpenableColumns`, cleaned: base name, no control, format or path characters, at most 100 | `SharedFile.cleanName`; Swift `cleanName` | the same; the name is only used for its extension and is never sent |
 | Bytes in memory only, never written to app storage | no file API in `SharedFile.kt`; the Inbox copy is deleted after reading | the same (no write calls) |
-| iOS: only a file inside our own `Documents/Inbox`; deleted after reading; the Inbox swept at launch (except the file the launch was opened with) | `SharedStatement` | the same |
+| iOS: only a file inside our own `Documents/Inbox` or `tmp/<bundle id>-Inbox`; deleted after reading; both Inboxes swept at launch (except the file the launch was opened with) | `SharedStatement` | the same |
 | Expected failures are typed answers, not exceptions | `read` catches, answers `unreadable` | `shared_file_test` (channel) |
 | A replayed intent (recreated activity, reopened from recents) is not offered twice; the activity's own intent is blanked | `MainActivity.onCreate`, `acceptShare` | the same |
 | Cleared on sign-out, lock; consumed once; never routed before sign-in | `SharedFileInbox`, `canDeliverShare` | `shared_file_test`, `shared_import_test` |

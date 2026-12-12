@@ -15,9 +15,24 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 final sharedFileRouteProvider = Provider<void>((ref) {
   final platform = ref.watch(sharedFilePlatformProvider);
 
+  // Pulls overlap (a share arrives while an earlier read is slow). The newest share that has
+  // arrived wins: a slower, older answer is dropped, never allowed to overwrite it.
+  var started = 0;
+  var applied = 0;
+
+  /// The signed-in session a pull began under, or null if none was.
+  int? epochOf(SessionState session) => session is SessionSignedIn ? session.epoch : null;
+
   Future<void> pull() async {
+    final sequence = ++started;
+    final epoch = epochOf(ref.read(sessionProvider));
     final arrival = await platform.take();
     if (arrival == null || !ref.mounted) return;
+    if (sequence < applied) return;
+    // A pull that began inside a signed-in session does not outlive it: the sign-out (or a
+    // different sign-in) happened while the file was being read, so it is not this session's.
+    if (epoch != null && epochOf(ref.read(sessionProvider)) != epoch) return;
+    applied = sequence;
     ref.read(sharedFileInboxProvider.notifier).offer(arrival);
   }
 
