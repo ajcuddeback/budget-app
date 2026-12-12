@@ -110,7 +110,8 @@ class SofiShapedCsvTest {
 
     @Test
     void suggestsCommaDelimiterHeaderRowOneIsoDatesAndDotDecimalWithoutApplyingThem() {
-        FileReading reading = reader().read(utf8(ENDING_IN_BLANK_LINE), ImportFormat.CSV, GBP, none());
+        FileReading reading =
+                reader().read(utf8(ENDING_IN_BLANK_LINE), ImportFormat.CSV, GBP, none());
 
         assertThat(reading.needs()).containsExactly(FileReading.Need.MAPPING);
         assertThat(reading.rows()).isNull();
