@@ -2,4 +2,4 @@
 ///
 /// The repository's VERSION file is the release; tools/verify.sh fails when this, pubspec.yaml or
 /// the server's copies disagree with it.
-const appVersion = '0.6.4';
+const appVersion = '0.6.5';

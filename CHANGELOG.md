@@ -11,7 +11,15 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
-- **Share a statement file from your bank app to Budget Owl** on your phone, and it opens in Import. (#119)
+## [0.6.5] - 2026-12-12
+
+### What's new
+
+- **Share a statement file from your bank app to Budget Owl** on your phone, and it opens in Import. You still choose the account and confirm. (#119)
+
+### Upgrading
+
+- Phone app only; no server or data change. Update the phone app to get it.
 
 ## [0.6.4] - 2026-12-11
 
