@@ -20,6 +20,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 ### Upgrading
 
 - Phone app only; no server or data change. Update the phone app to get it.
+- The project's front page (README) now describes Budget Owl as it is today.
 
 ## [0.6.4] - 2026-12-11
 
