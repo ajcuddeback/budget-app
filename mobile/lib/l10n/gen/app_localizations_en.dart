@@ -7682,6 +7682,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'You have changed how the file is read. Update the preview to see what that does before you import.';
 
   @override
+  String get import_phone_sharedNote =>
+      'Received from another app. Choose the account, then preview before anything is imported.';
+
+  @override
+  String get import_phone_sharedUnsupported =>
+      'Budget Owl couldn\'t use what was shared. Share a CSV, OFX, QFX or QIF statement file.';
+
+  @override
   String get import_preview => 'Preview the import';
 
   @override

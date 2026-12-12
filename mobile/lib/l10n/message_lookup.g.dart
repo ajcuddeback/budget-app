@@ -2100,6 +2100,8 @@ String? lookupMessage(
     'import.nothingNew' => l.import_nothingNew,
     'import.nothingWritten' => l.import_nothingWritten,
     'import.outOfDate' => l.import_outOfDate,
+    'import.phone.sharedNote' => l.import_phone_sharedNote,
+    'import.phone.sharedUnsupported' => l.import_phone_sharedUnsupported,
     'import.preview' => l.import_preview,
     'import.readFailed' => l.import_readFailed,
     'import.readFailedPhone' => l.import_readFailedPhone,

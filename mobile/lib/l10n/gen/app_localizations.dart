@@ -12613,6 +12613,18 @@ abstract class AppLocalizations {
   /// **'You have changed how the file is read. Update the preview to see what that does before you import.'**
   String get import_outOfDate;
 
+  /// Mobile only (l10n/mobile.en.json "import.phone.sharedNote").
+  ///
+  /// In en, this message translates to:
+  /// **'Received from another app. Choose the account, then preview before anything is imported.'**
+  String get import_phone_sharedNote;
+
+  /// Mobile only (l10n/mobile.en.json "import.phone.sharedUnsupported").
+  ///
+  /// In en, this message translates to:
+  /// **'Budget Owl couldn\'t use what was shared. Share a CSV, OFX, QFX or QIF statement file.'**
+  String get import_phone_sharedUnsupported;
+
   /// Web en.json "import.preview".
   ///
   /// In en, this message translates to:

@@ -43,9 +43,11 @@ void main() {
       'NSPhotoLibraryUsageDescription',
       'NSPhotoLibraryAddUsageDescription',
       'UIFileSharingEnabled',
-      'LSSupportsOpeningDocumentsInPlace',
     ]) {
       expect(plist, isNot(contains(key)), reason: key);
     }
+    // Opening in place would let another app's file be read where it lies. The key is present only
+    // to say NO: a statement shared from another app is opened as a copy (#119).
+    expect(plist, matches(RegExp(r'<key>LSSupportsOpeningDocumentsInPlace</key>\s*<false/>')));
   });
 }

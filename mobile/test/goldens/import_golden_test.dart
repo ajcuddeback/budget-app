@@ -1,4 +1,5 @@
 import 'package:budget_owl/core/json/json.dart';
+import 'package:budget_owl/core/platform/shared_file.dart';
 import 'package:budget_owl/features/import/data/imports_repository.dart';
 import 'package:budget_owl/features/import/data/statement_file.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../features/import/import_test.dart' show FakePicker, recordedFile;
+import '../support/fake_shared_file.dart';
 import '../support/fixture_server.dart';
 import '../support/harness.dart';
 import '../support/import_questions_shape.dart';
@@ -106,8 +108,37 @@ Future<TestPhone> _cardRules(
   return phone;
 }
 
+/// A statement shared from another app (#119): the app opens on Import with the file loaded.
+Future<TestPhone> _shared(WidgetTester tester, Variant v, SharedArrival arrival) async {
+  final phone = TestPhone(server: FixtureServer.load('import', state: 'ready'))..signedIn('owner');
+  await pumpApp(
+    tester,
+    phone,
+    themeMode: v.dark ? ThemeMode.dark : ThemeMode.light,
+    direction: v.rtl ? TextDirection.rtl : null,
+    textScale: v.textScale,
+    overrides: [sharedFilePlatformProvider.overrideWithValue(FakeSharedFilePlatform(arrival))],
+  );
+  await settle(tester);
+  return phone;
+}
+
 final List<Scenario> scenarios = [
   const Scenario('import', everyWay, _import),
+
+  // Opened from another app's share sheet: the file is loaded, the account is still to choose.
+  Scenario(
+    'import-shared',
+    bothThemes,
+    (tester, v) => _shared(tester, v, sharedStatement(recordedFile('CSV'), name: 'export.csv')),
+  ),
+
+  // The same share, too large: the message, and no file.
+  Scenario(
+    'import-shared-too-large',
+    bothThemes,
+    (tester, v) => _shared(tester, v, const SharedFileRefused(SharedFileProblem.tooLarge)),
+  ),
 
   Scenario('import-chosen', bothThemes, (tester, v) async {
     final phone = await _import(tester, v, format: 'OFX');

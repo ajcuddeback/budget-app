@@ -35,7 +35,7 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:launchMode="singleTop"
+            android:launchMode="singleTask"
             android:taskAffinity=""
             android:theme="@style/LaunchTheme"
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
@@ -45,6 +45,16 @@
                  the Android process has started. This theme is visible to the user
                  while the Flutter UI initializes. After that, this theme continues
                  to determine the Window background behind the Flutter UI. -->
+            <!--
+              launchMode is singleTask, not singleTop (#119): with taskAffinity "" a share from
+              another app (SEND/VIEW without NEW_TASK) would otherwise start a SECOND MainActivity
+              and Flutter engine inside the sharing app's task. singleTask routes it to the running
+              instance through onNewIntent, which is what MainActivity.acceptShare handles.
+            -->
+            <!-- The app has no OS deep links: never let Flutter treat a shared file's URI as a route. -->
+            <meta-data
+              android:name="flutter_deeplinking_enabled"
+              android:value="false"/>
             <meta-data
               android:name="io.flutter.embedding.android.NormalTheme"
               android:resource="@style/NormalTheme"
@@ -52,6 +62,45 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+            <!--
+              A statement shared or opened from another app (a bank's CSV, OFX, QFX or QIF export):
+              issue #119. Only statement MIME types: never text/plain, */* or octet-stream, so
+              Budget Owl is not offered for every file. MainActivity.kt and SharedFile.kt accept
+              only content:// URIs, not our own, and read at most 5 MiB.
+            -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="text/csv"/>
+                <data android:mimeType="text/comma-separated-values"/>
+                <data android:mimeType="text/x-csv"/>
+                <data android:mimeType="application/csv"/>
+                <data android:mimeType="application/x-csv"/>
+                <data android:mimeType="application/ofx"/>
+                <data android:mimeType="application/x-ofx"/>
+                <data android:mimeType="application/vnd.intu.qfx"/>
+                <data android:mimeType="application/x-qfx"/>
+                <data android:mimeType="application/qif"/>
+                <data android:mimeType="application/x-qif"/>
+                <data android:mimeType="text/x-qif"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="content"/>
+                <data android:mimeType="text/csv"/>
+                <data android:mimeType="text/comma-separated-values"/>
+                <data android:mimeType="text/x-csv"/>
+                <data android:mimeType="application/csv"/>
+                <data android:mimeType="application/x-csv"/>
+                <data android:mimeType="application/ofx"/>
+                <data android:mimeType="application/x-ofx"/>
+                <data android:mimeType="application/vnd.intu.qfx"/>
+                <data android:mimeType="application/x-qfx"/>
+                <data android:mimeType="application/qif"/>
+                <data android:mimeType="application/x-qif"/>
+                <data android:mimeType="text/x-qif"/>
             </intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.
