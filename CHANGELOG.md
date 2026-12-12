@@ -11,6 +11,8 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+- The project's front page now describes Budget Owl as it is today.
+
 ## [0.6.4] - 2026-12-11
 
 ### What's new
