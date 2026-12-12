@@ -114,8 +114,8 @@ choose the file in **Import**, as in the steps above.
 
 2. Select **Share** or **Export**, depending on the app.
    - On Android, choose **Budget Owl** from the list.
-   - On an iPhone, choose **Budget Owl** from the share sheet. If you don't see it, choose **Open
-     in** or **Copy to Budget Owl** where your bank's app offers it.
+   - On an iPhone, choose **Budget Owl** from the share sheet. If you don't see it, swipe to the
+     end of the row of apps and select **More**.
 
    Budget Owl opens. If you aren't signed in on this phone, sign in first; the file waits for you.
 
