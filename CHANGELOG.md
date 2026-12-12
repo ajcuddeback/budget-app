@@ -12,6 +12,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 ## [Unreleased]
 
 - The project's front page now describes Budget Owl as it is today.
+- Each new release can now be emailed to you, with what changed and the Android app.
 
 ## [0.6.4] - 2026-12-11
 

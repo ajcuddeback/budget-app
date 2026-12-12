@@ -30,6 +30,10 @@
 #      repository script in a step that holds GH_TOKEN, has exactly one job, runs only for the owner's
 #      own push to main that changes VERSION, and refuses to tag unless android-release requires
 #      a reviewer (the gate on the signing key, ADR-0054).
+#   9. The release-email secrets (secrets.SMTP_*, secrets.RELEASE_EMAIL_*) appear only in
+#      release-apk.yml, in ONE job that is not the signing job and names `environment:
+#      release-email`, only as a step's env mapping, in a step that holds no GH_TOKEN; that job
+#      has no write permission and starts only after the APK is attached (ADR-0065).
 #
 # A YAML-aware linter would be stricter; these are text rules on purpose, so the gate needs
 # nothing that is not already installed. They rely on the two-space indentation both files use.
@@ -159,6 +163,46 @@ check() { # check <dir>; prints one line per problem, exits 1 if any
     while IFS= read -r line; do say "$line"; done <<< "$report"
   fi
 
+  # 9. the release email: its secrets in one read-only job, apart from the key and the token
+  for f in "${files[@]}"; do
+    if [ "$(basename "$f")" != "$RELEASE_WORKFLOW" ] && grep -qE 'secrets[.](SMTP_|RELEASE_EMAIL_)' "$f"; then
+      say "$(basename "$f"): references a release-email secret; only $RELEASE_WORKFLOW may"
+    fi
+  done
+  if ! report=$(awk '
+    function bad(msg) { print FILENAME ":" NR ": " msg; found = 1 }
+    function endstep() { if (s_mail && s_tok) bad("a step holds both a mail secret and GH_TOKEN (step at line " at ")"); s_mail = 0; s_tok = 0 }
+    /^[^[:space:]#]/ { endstep(); top = $1; sub(/:.*/, "", top); injobs = (top == "jobs"); job = "" }
+    injobs && /^  [A-Za-z0-9_-]+:[[:space:]]*$/ { endstep(); job = $1; sub(/:$/, "", job) }
+    /^[[:space:]]*#/ { next }
+    job != "" && /^      - / { endstep(); at = NR }
+    /secrets[.](SMTP_|RELEASE_EMAIL_)/ {
+      if (job == "") bad("mail secret outside a job")
+      else { mail_in[job] = 1; s_mail = 1 }
+      if ($0 !~ /^          [A-Z0-9_]+:[[:space:]]+[$][{][{][[:space:]]*secrets[.](SMTP|RELEASE_EMAIL)_[A-Z0-9_]+[[:space:]]*[}][}][[:space:]]*$/)
+        bad("mail secret used other than as a step env mapping")
+    }
+    /GH_TOKEN/ { s_tok = 1 }
+    /secrets[.]ANDROID_/ && job != "" { signing[job] = 1 }
+    job != "" && /^[[:space:]]+[a-z-]+:[[:space:]]*write/ { writes[job] = 1 }
+    job != "" && /^    environment:[[:space:]]*release-email[[:space:]]*$/ { env_on[job] = 1 }
+    job != "" && /^    needs:.*attach/ { after_attach[job] = 1 }
+    END {
+      endstep()
+      n = 0; for (j in mail_in) { n++; holder = j }
+      if (n > 1) bad("mail secrets must be in one job, found " n)
+      if (n == 1) {
+        if (holder in signing) bad("the mail job holds a signing secret: " holder)
+        if (holder in writes) bad("the mail job has a write permission: " holder)
+        if (!(holder in env_on)) bad("the mail job must name environment: release-email")
+        if (!(holder in after_attach)) bad("the mail job must need the attach job")
+      }
+      for (j in env_on) if (j != holder) bad("release-email named by a job that holds no mail secret: " j)
+      exit found
+    }' "$rel"); then
+    while IFS= read -r line; do say "$line"; done <<< "$report"
+  fi
+
   # A dispatch builds only for a tag on main whose Release the owner or the Actions bot made.
   local live
   live=$(grep -vE '^[[:space:]]*#' "$rel")
@@ -274,6 +318,13 @@ selfcheck() {
     "tagger without the reviewer check|$TAG_WORKFLOW|required reviewer|{ sub(/required_reviewers/, \"anything\"); print }"
     "dispatch without the Release author check|$RELEASE_WORKFLOW|no check for a dispatch: rel_author|{ sub(/rel_author/, \"rel_who\"); print }"
     "dispatch without the re-runner check|$RELEASE_WORKFLOW|no check for a dispatch: TRIGGERING_ACTOR|{ sub(/TRIGGERING_ACTOR/, \"TRIG_ACTOR\"); print }"
+    "mail secret in ci.yml|ci.yml|release-email secret; only|{ print } END { print \"      PW: \${{ secrets.SMTP_PASSWORD }}\" }"
+    "mail secret inline in a script|$RELEASE_WORKFLOW|other than as a step env mapping|{ sub(/SMTP_HOST: /, \"run: mail --host \"); print }"
+    "mail secret beside the token|$RELEASE_WORKFLOW|both a mail secret and GH_TOKEN|{ print } /^          RELEASE_EMAIL_TO:/ { print \"          GH_TOKEN: x\" }"
+    "mail secret in the signing job|$RELEASE_WORKFLOW|mail secrets must be in one job|{ print } /BUDGET_OWL_REQUIRE_RELEASE_KEY/ { print \"          PW: \${{ secrets.SMTP_PASSWORD }}\" }"
+    "mail job may write|$RELEASE_WORKFLOW|mail job has a write permission|{ print } /^  notify:/ { n = 1 } n && /^      contents: read/ { print \"      issues: write\"; n = 0 }"
+    "mail job without its environment|$RELEASE_WORKFLOW|must name environment: release-email|!/^    environment: release-email/ { print }"
+    "mail job before the APK is attached|$RELEASE_WORKFLOW|must need the attach job|{ sub(/needs: [[]build, attach[]]/, \"needs: build\"); print }"
   )
   local entry name file expect prog
   for entry in "${cases[@]}"; do

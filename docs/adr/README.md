@@ -88,3 +88,4 @@ in `memory/gotchas.md`. Reach for an ADR when the _reasoning_ is what needs pres
 | [0062](0062-a-sale-is-a-sold-entry-or-the-assets-state-and-history-is-valued-by-the-day.md) | A sale is a Sold entry or the asset's state, and net worth values a metal by the quantity held that day | Accepted      | 2026-12-05 |
 | [0063](0063-retry-safe-money-writes-with-idempotency-key.md) | Retry-safe money writes with Idempotency-Key | Accepted      | 2026-12-05 |
 | [0064](0064-whats-left-counts-what-was-spent-past-the-plan.md) | What's left counts what was spent past the plan | Accepted      | 2026-12-07 |
+| [0065](0065-each-release-is-emailed-from-ci-with-its-notes-and-apk.md) | Each release is emailed from CI with its notes and APK | Accepted      | 2026-12-12 |

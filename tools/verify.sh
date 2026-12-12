@@ -123,6 +123,8 @@ fi
 run "release notes are cut from the CHANGELOG correctly (tools/release-notes.sh --selfcheck)" tools/release-notes.sh --selfcheck
 run "release notes are short and plain (tools/changelog-check.sh)" tools/changelog-check.sh
 run "the release-notes check refuses what it should (tools/changelog-check.sh --selfcheck)" tools/changelog-check.sh --selfcheck
+# The release email (ADR-0065): message, attachment fallback and header checks, offline.
+run "the release email builds, falls back and refuses bad input (tools/ci/release-email.py --selfcheck)" python3 -I tools/ci/release-email.py --selfcheck
 
 # ---------------------------------------------------------------- backend
 if [ "$TARGET" = "all" ] || [ "$TARGET" = "backend" ]; then

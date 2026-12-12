@@ -49,5 +49,5 @@ next session. Ten seconds in `memory/gotchas.md` saves that forever.
   [Testing](guides/testing-style.md) · [Git & review](guides/git-style.md) ·
   [Flutter](guides/flutter-style.md) ·
   [UI validation](guides/ui-validation.md) · [User docs](guides/user-docs.md) ·
-  [Releasing](guides/releasing.md) · [Android release signing](guides/android-release-signing.md)
+  [Releasing](guides/releasing.md) · [Android release signing](guides/android-release-signing.md) · [Release email](guides/release-email.md)
 - [Roadmap](roadmap.md)

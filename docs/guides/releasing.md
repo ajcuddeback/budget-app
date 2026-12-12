@@ -58,6 +58,8 @@ Release.** They prepare steps 1 and 2 as a pull request; the owner merges it, an
    that neither the owner nor `github-actions[bot]` published. Check that both files are attached
    and that the run's summary shows the certificate SHA-256 in
    [Android release signing](android-release-signing.md#release-certificate).
+   Once the APK is attached, the run's `notify` job emails the notes and the APK to the household
+   ([Release email](release-email.md), a one-time setup).
 
 If `release.yml` refuses (its run shows a warning saying why, such as a missing required reviewer or a denied
 read of the environment), nothing is tagged: tag the merge commit by hand (`git tag -a v<version> -m v<version>`, push it)

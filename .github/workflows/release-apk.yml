@@ -3,6 +3,8 @@ name: Release APK
 # Builds the Android app for a GitHub Release the owner has published, signs it with the owner's
 # release key, and attaches `budget-owl-<version>.apk` and its SHA-256 to that Release, where
 # Obtainium finds it. ADR-0048, ADR-0054, docs/guides/android-release-signing.md.
+# Then `notify` emails the notes and the APK to the owner's household (ADR-0065,
+# docs/guides/release-email.md).
 #
 # Security, in short (tools/workflow-check.sh enforces the first four):
 # - Only two things start it: the owner publishing a Release by hand, or a dispatch on a `v*` tag
@@ -334,3 +336,57 @@ jobs:
           sha256sum --check --strict "$apk.sha256"
           # No --clobber: an APK already attached to this Release is never silently replaced.
           gh release upload "$TAG" "$apk" "$apk.sha256" --repo "$GITHUB_REPOSITORY"
+
+  notify:
+    name: Email the release
+    needs: [build, attach]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # The mail account's secrets and the recipients live in this environment, restricted to `v*`
+    # tags like the signing one, but with no reviewer: it holds no signing key, and by the time this
+    # runs the owner has already approved the build. docs/guides/release-email.md, ADR-0065.
+    environment: release-email
+    # Read only: it fetches the Release's notes. It holds no signing secret and writes nothing.
+    permissions:
+      contents: read
+    steps:
+      # Only for the sender script; the job runs nothing else from the repository.
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+          sparse-checkout: tools/ci/release-email.py
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-apk
+          path: dist
+
+      # Holds the token, not the mail secrets. The notes go to a file, never through a shell value.
+      - name: Fetch the release notes
+        id: release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.build.outputs.tag }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          (cd dist && sha256sum --check --strict "budget-owl-$VERSION.apk.sha256")
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq '.body // ""' > "$RUNNER_TEMP/notes.md"
+          url=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq '.html_url')
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      # Holds the mail secrets, not the token.
+      - name: Send the email
+        env:
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ vars.SMTP_PORT }}
+          SMTP_USERNAME: ${{ secrets.SMTP_USERNAME }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          RELEASE_EMAIL_FROM: ${{ secrets.RELEASE_EMAIL_FROM }}
+          RELEASE_EMAIL_TO: ${{ secrets.RELEASE_EMAIL_TO }}
+          VERSION: ${{ needs.build.outputs.version }}
+          TAG: ${{ needs.build.outputs.tag }}
+          RELEASE_URL: ${{ steps.release.outputs.url }}
+          NOTES_FILE: ${{ runner.temp }}/notes.md
+          APK_FILE: dist/budget-owl-${{ needs.build.outputs.version }}.apk
+        run: python3 -I tools/ci/release-email.py
