@@ -4,8 +4,8 @@ When a release's APK has been built, signed and attached to the GitHub Release, 
 of `.github/workflows/release-apk.yml` emails the release notes and the APK to the addresses you
 choose. Why it works this way: [ADR-0065](../adr/0065-each-release-is-emailed-from-ci-with-its-notes-and-apk.md).
 
-Until you do the setup below, the `notify` job fails (red) with "SMTP_HOST is not set". The APK is
-already attached by then, so the release itself is fine.
+Until you do the setup below and switch it on (step 4), the `notify` job is skipped (grey), not
+failed, so a red run still means something is wrong with the release.
 
 ## What arrives
 
@@ -31,9 +31,14 @@ mailbox used for nothing else, so a leaked password can only send mail.
 
 ### 2. Create the `release-email` environment
 
-**Settings › Environments › New environment**, name it `release-email`, then under **Deployment
-branches and tags** choose **Selected branches and tags**, add a **Tag** rule `v*`, and save. Leave
-**Required reviewers** off: you already approve the build this follows.
+**Settings › Environments**. If `release-email` is already listed, open it: a release run made it,
+with no rules. Otherwise select **New environment** and name it `release-email`. Then under
+**Deployment branches and tags** choose **Selected branches and tags**, add a **Tag** rule `v*`
+(and no other rule), and save. Leave **Required reviewers** off: you already approve the build this
+follows.
+
+The job checks this itself, and refuses to send until the environment allows exactly the `v*` tag:
+without the rule, any workflow pushed on any branch could read the mail password and the addresses.
 
 ### 3. Add the secrets (and one optional variable)
 
@@ -49,16 +54,20 @@ gh variable set SMTP_PORT        --env release-email --body 587   # only if not 
 `RELEASE_EMAIL_TO` is a secret, not a variable, because this repository is public and so are its
 run logs. The job never prints an address; it logs only how many were sent to.
 
-### 4. Try it
+### 4. Switch it on
 
-Re-run only the failed `notify` job of the latest **Release APK** run (**Re-run failed jobs**). It
-does not rebuild or re-sign anything.
+```bash
+gh variable set RELEASE_EMAIL_ENABLED --body true    # a repository variable, not an environment one
+```
+
+The next release emails. Unset it (`gh variable delete RELEASE_EMAIL_ENABLED`) to stop.
 
 ## When it goes wrong
 
 | The `notify` log says | Do this |
 | --- | --- |
+| `must allow exactly one rule, the tag v*` | Fix the environment's deployment rules, step 2 |
 | `SMTP_HOST is not set` (or another name) | Add that secret to the `release-email` environment, step 3 |
-| `SMTPAuthenticationError` | Wrong username or app password; make a new app password |
+| `failed: SMTPAuthenticationError` | Wrong username or app password; make a new app password |
 | `refused the message with the APK` | Expected with Gmail; the email went out with the link |
 | `refused N recipient(s)` | Check the addresses in `RELEASE_EMAIL_TO` |

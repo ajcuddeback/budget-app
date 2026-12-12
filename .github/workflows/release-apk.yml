@@ -340,15 +340,20 @@ jobs:
   notify:
     name: Email the release
     needs: [build, attach]
+    # Off (skipped, not red) until the owner has done the setup and sets this repository variable,
+    # so a normally-failing job never teaches anyone to skim this run.
+    if: vars.RELEASE_EMAIL_ENABLED == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     # The mail account's secrets and the recipients live in this environment, restricted to `v*`
     # tags like the signing one, but with no reviewer: it holds no signing key, and by the time this
     # runs the owner has already approved the build. docs/guides/release-email.md, ADR-0065.
     environment: release-email
-    # Read only: it fetches the Release's notes. It holds no signing secret and writes nothing.
+    # Read only: the Release's notes (contents) and the environment's rules (actions). It holds no
+    # signing secret and writes nothing.
     permissions:
       contents: read
+      actions: read
     steps:
       # Only for the sender script; the job runs nothing else from the repository.
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
@@ -361,6 +366,22 @@ jobs:
         with:
           name: release-apk
           path: dist
+
+      # A run on a release before the setup would have made this environment with no rules at all.
+      # Refuse to send until it is limited to `v*` tags (docs/guides/release-email.md, step 2).
+      - name: Check that the mail environment is limited to release tags
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if ! tags=$(gh api "repos/$GITHUB_REPOSITORY/environments/release-email/deployment-branch-policies" \
+                --jq '[.branch_policies[] | select(.type == "tag" and .name == "v*")] | length'); then
+            echo "::error::Could not read the release-email environment's deployment rules." >&2
+            exit 1
+          fi
+          if [ "$tags" != "1" ] || [ "$(gh api "repos/$GITHUB_REPOSITORY/environments/release-email/deployment-branch-policies" --jq '.total_count')" != "1" ]; then
+            echo "::error::The release-email environment must allow exactly one rule, the tag v* (docs/guides/release-email.md, step 2)." >&2
+            exit 1
+          fi
 
       # Holds the token, not the mail secrets. The notes go to a file, never through a shell value.
       - name: Fetch the release notes

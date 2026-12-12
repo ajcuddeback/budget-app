@@ -28,7 +28,15 @@ through the API, and sends one email with Python's standard `smtplib` from
   build it follows.
 - **Apart from the key and the token.** The job holds no signing secret and has only
   `contents: read`; the step that holds `GH_TOKEN` holds no mail secret, and the step that sends
-  holds no token. `tools/workflow-check.sh` rule 9 enforces this, with sabotage self-checks.
+  holds no token, under any name. The job uses no action but checkout and download-artifact, and
+  the secrets reach only a step's `env:`. `tools/workflow-check.sh` rule 9 enforces this, with
+  sabotage self-checks.
+- **Fail closed on a bare environment.** A release that ran before setup would have made
+  `release-email` with no rules; the job refuses to send unless it allows exactly the `v*` tag.
+- **Off until switched on.** The job runs only when the repository variable
+  `RELEASE_EMAIL_ENABLED` is `true`, so it is skipped, not red, before setup.
+- **Addresses never logged.** A failure prints the error's type and SMTP code, never its text,
+  which servers fill with the refused addresses.
 - **No third-party action.** Mail goes out through the standard library, so no new code runs next
   to the mail password.
 - **TLS only.** Port 465 (implicit TLS) or 587 (STARTTLS, required); any other port is refused.

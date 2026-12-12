@@ -22,7 +22,8 @@ Environment (all required unless a default is given):
 
 Security (ADR-0065):
 - TLS always, with certificate and host checks; there is no plaintext mode to fall back to.
-- Nothing prints a secret or a recipient: the log names only how many people were sent to.
+- Nothing prints a secret or a recipient: the log names only how many people were sent to, and a
+  failure prints the error's type and SMTP code, never its text, which can echo addresses.
 - Header values are checked for line breaks, so no value can add a header or a recipient.
 - If the server refuses the message with the APK (Gmail refuses every .apk attachment, and some
   servers refuse large mail), it is sent again without the APK, with the download link and the
@@ -175,6 +176,12 @@ def report(refused, recipients, how, log):
     return delivered
 
 
+def safe_error(err):
+    """Name a mail failure without its text: SMTP errors often echo addresses back."""
+    code = getattr(err, "smtp_code", None)
+    return f"Sending the release email failed: {type(err).__name__}" + (f" (SMTP {code})" if code else "")
+
+
 def settings_from_env(env):
     def need(name):
         value = env.get(name, "")
@@ -323,6 +330,36 @@ def selfcheck():
                raises(lambda: send(settings, smtp_factory=Unreachable, log=lambda _: None),
                       smtplib.SMTPDataError))
 
+        class AllRefused(FakeSMTP):
+            def send_message(self, msg):
+                raise smtplib.SMTPRecipientsRefused(
+                    {"a@example.com": (550, b"5.1.1 <a@example.com> mailbox unavailable")})
+        try:
+            send(settings, smtp_factory=AllRefused, log=lambda _: None)
+            leaked = None
+        except smtplib.SMTPException as err:
+            leaked = safe_error(err)
+        expect("a refusal of every recipient fails without naming them",
+               leaked is not None and "example" not in leaked)
+
+        import io
+        import contextlib
+        stderr = io.StringIO()
+        real_send = globals()["send"]
+        globals()["send"] = lambda _settings: real_send(_settings, smtp_factory=AllRefused,
+                                                         log=lambda _: None)
+        try:
+            saved = dict(os.environ)
+            os.environ.update(env)
+            with contextlib.redirect_stderr(stderr):
+                rc = main(["release-email.py"])
+        finally:
+            globals()["send"] = real_send
+            os.environ.clear()
+            os.environ.update(saved)
+        expect("main fails the job and prints no address",
+               rc == 1 and "example" not in stderr.getvalue() and "failed" in stderr.getvalue())
+
         expect("a header-injecting recipient is refused",
                raises(lambda: parse_recipients("a@example.com\r\nBcc: x@evil.test")))
         expect("a recipient that is not a plain address is refused",
@@ -355,7 +392,11 @@ def main(argv):
     except (ConfigError, OSError) as err:
         print(f"::error::{err}", file=sys.stderr)
         return 1
-    send(settings)
+    try:
+        send(settings)
+    except (smtplib.SMTPException, OSError) as err:
+        print(f"::error::{safe_error(err)}", file=sys.stderr)
+        return 1
     return 0
 
 
