@@ -11,6 +11,8 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+- A server test that failed now and then by chance no longer does. (#117)
+
 ## [0.6.5] - 2026-12-12
 
 ### What's new

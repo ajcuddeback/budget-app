@@ -78,8 +78,10 @@ class PayoffPlanTest {
                                 Money.of("905.00", "GBP"),
                                 Instant.EPOCH));
 
-        // The monthly amount is a statement of disposable income.
-        assertThat(plan.toString()).contains("AVALANCHE").doesNotContain("905");
+        // The monthly amount is a statement of disposable income. The random id is cut out first:
+        // a UUID's hex can contain "905" by chance, which made this fail now and then (#117).
+        String printed = plan.toString().replace(plan.id().toString(), "");
+        assertThat(printed).contains("AVALANCHE").doesNotContain("905");
     }
 
     @Test
