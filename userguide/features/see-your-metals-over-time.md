@@ -56,11 +56,11 @@ holding**, and what they come to in total.
    The row opens and lists each holding of that metal, with its weight, its purity and where its
    value comes from.
 
-   ![The Gold row opened, with the gold sovereigns underneath and a Holding button beside them.](../images/see-your-metals-over-time--unfolded.png)
+   ![The Gold row opened, with the gold sovereigns underneath and a Buy and sell button beside them.](../images/see-your-metals-over-time--unfolded.png)
 
 2. Select the row again to fold it.
 
-Each holding has a **Holding** button. It opens the page where you sell some or add more. See
+Each holding has a **Buy and sell** button. It opens the page where you sell some or add more. See
 [Sell an asset or part of a holding](sell-an-asset-or-part-of-a-holding.md). A holding you've sold
 out moves to the **Sold** list at the foot of the tab.
 
@@ -89,7 +89,7 @@ prices on, see [Turn on live metal prices](turn-on-live-metal-prices.md).
 
 ## Holdings from before this update
 
-The page where you used to record **Bought** and **Sold** entries is now the **Holding** page. What
+The page where you used to record **Bought** and **Sold** entries is now the **Buy and sell** page. What
 you recorded is still there, in its **History**. A holding you added before has one entry that
 reads **Owned before** and a date. See
 [Sell an asset or part of a holding](sell-an-asset-or-part-of-a-holding.md#say-what-you-paid-for-something-you-owned-before).

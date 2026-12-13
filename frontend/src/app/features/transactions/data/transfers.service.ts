@@ -8,6 +8,7 @@ import {
   Transfer,
   UpdateTransferRequest,
 } from './transfer.models';
+import { IdempotentWrites } from '../../../core/idempotent-writes';
 
 const BASE = '/api/transfers';
 
@@ -28,6 +29,7 @@ const BASE = '/api/transfers';
 @Injectable({ providedIn: 'root' })
 export class TransfersService {
   private readonly http = inject(HttpClient);
+  private readonly writes = inject(IdempotentWrites);
 
   get(transferGroupId: string): Observable<Transfer> {
     return this.http.get<Transfer>(`${BASE}/${encodeURIComponent(transferGroupId)}`);
@@ -35,7 +37,7 @@ export class TransfersService {
 
   /** Creates both legs, in one database transaction. */
   create(request: CreateTransferRequest): Observable<Transfer> {
-    return this.http.post<Transfer>(BASE, request);
+    return this.writes.post<Transfer>(BASE, request);
   }
 
   /**

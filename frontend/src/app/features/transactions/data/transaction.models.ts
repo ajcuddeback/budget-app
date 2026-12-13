@@ -1,4 +1,5 @@
 import { MessageKey } from '../../../core/i18n/messages';
+import type { AttachRequest } from './plan-link.models';
 
 /**
  * How settled a transaction is. A closed set the server also enforces.
@@ -97,6 +98,8 @@ export interface Transaction {
    */
   envelope?: EnvelopeChip | null;
   bill?: BillChip | null;
+  /** The paycheck this deposit counts as. Absent from an older server. */
+  income?: IncomeChip | null;
   /** On a card item: whether it is paid, and by what. Absent from an older server. */
   cardItem?: CardItemChip | null;
   /** Interest or an annual fee logged on a card. */
@@ -137,6 +140,14 @@ export interface CardItemChip {
   paidFromAccountId: string | null;
   paidFromAccountName: string | null;
   transferGroupId: string | null;
+}
+
+/** The paycheck a deposit is counted as received for. */
+export interface IncomeChip {
+  incomeSourceId: string;
+  name: string;
+  /** `YYYY-MM-DD`. */
+  payDate: string;
 }
 
 /** The bill occurrence a transaction pays. */
@@ -193,6 +204,11 @@ export interface CreateTransactionRequest {
   status?: TransactionStatus;
   /** Also file it in this envelope, in the same save. Money leaving only. */
   envelopeId?: string;
+  /**
+   * "Pays a bill" / "Paycheck" (#115): saved and attached in one request, or neither. Never sent
+   * with `envelopeId`: a transaction has one owner.
+   */
+  planLink?: AttachRequest;
 }
 
 /**
@@ -214,4 +230,6 @@ export interface UpdateTransactionRequest {
   categoryId?: string | null;
   note?: string | null;
   status?: TransactionStatus;
+  /** Attached after the edit is applied; a refusal undoes the edit. */
+  planLink?: AttachRequest;
 }

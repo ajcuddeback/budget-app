@@ -285,6 +285,105 @@
                           {{ 'checkIn.leaveIt' | t }}
                         </button>
                       </div>
+                      @if (markPaidSaid(item); as said) {
+                        <p class="row-sub">{{ said.key | t: said.params }}</p>
+                      }
+                      @if (markPaidFor() === item.itemKey) {
+                        <!-- Money moved, so it is recorded or linked: never a bare tick (#115). -->
+                        <div class="stack mark-paid-panel">
+                          @if (markPaidAccounts(item).length > 0) {
+                            <div class="field">
+                              <label [for]="'paid-from-' + item.itemKey">{{
+                                'bills.paidFrom' | t
+                              }}</label>
+                              <select
+                                [id]="'paid-from-' + item.itemKey"
+                                class="input"
+                                [value]="markPaidAccountId()"
+                                (change)="pickMarkPaidAccount($any($event.target).value)"
+                              >
+                                <option value="" [selected]="markPaidAccountId() === ''" disabled>
+                                  {{ 'bills.paidFromChoose' | t }}
+                                </option>
+                                @for (account of markPaidAccounts(item); track account.id) {
+                                  <option
+                                    [value]="account.id"
+                                    [selected]="markPaidAccountId() === account.id"
+                                  >
+                                    {{ account.name }}
+                                  </option>
+                                }
+                              </select>
+                            </div>
+                            <div>
+                              <button
+                                type="button"
+                                class="btn btn-primary btn-small"
+                                [disabled]="busy() !== null || markPaidAccountId() === ''"
+                                (click)="markPaidFrom(item)"
+                              >
+                                {{ 'bills.recordIt' | t }}
+                              </button>
+                            </div>
+                          } @else {
+                            <p class="field-hint" role="status">
+                              {{ 'bills.addAccountToRecord' | t }}
+                              <a class="link" routerLink="/accounts">{{
+                                'bills.addAnAccount' | t
+                              }}</a>
+                            </p>
+                          }
+                          <div>
+                            <button
+                              type="button"
+                              class="btn btn-secondary btn-small"
+                              [disabled]="busy() !== null"
+                              [attr.aria-expanded]="markPaidRowsFor() === item.itemKey"
+                              (click)="showMarkPaidRows(item)"
+                            >
+                              {{ 'bills.useTransaction' | t }}
+                            </button>
+                          </div>
+                          @if (markPaidRowsFor() === item.itemKey) {
+                            @if (markPaidRowsLoading()) {
+                              <p role="status">{{ 'common.loading' | t }}</p>
+                            } @else if (markPaidRows().length === 0) {
+                              <p class="field-hint">{{ 'bills.useTransactionNone' | t }}</p>
+                            } @else {
+                              <ul class="mark-paid-rows">
+                                @for (row of markPaidRows(); track row.id) {
+                                  <li class="cluster mark-paid-row">
+                                    <span>
+                                      <bdi dir="auto">{{ row.payeeName ?? row.accountName }}</bdi>
+                                      <span class="row-sub">
+                                        {{ row.date | dateOnly }} · {{ row.accountName }}
+                                      </span>
+                                    </span>
+                                    <span>{{ row.amount | money: row.currency }}</span>
+                                    <button
+                                      type="button"
+                                      class="btn btn-secondary btn-small"
+                                      [disabled]="busy() !== null"
+                                      [attr.aria-label]="
+                                        'bills.useTransactionUseFor'
+                                          | t
+                                            : {
+                                                payee: row.payeeName ?? row.accountName,
+                                                date: (row.date | dateOnly),
+                                                name: item.billName ?? '',
+                                              }
+                                      "
+                                      (click)="markPaidWith(item, row)"
+                                    >
+                                      {{ 'bills.useTransactionUse' | t }}
+                                    </button>
+                                  </li>
+                                }
+                              </ul>
+                            }
+                          }
+                        </div>
+                      }
                     } @else if (item.answer) {
                       <p class="row-sub">
                         {{
@@ -886,9 +985,12 @@
     [name]="target.name"
     [paycheck]="target.paycheck"
     [accountName]="receiveAccount()"
+    [deposits]="deposits()"
+    [depositsLoading]="depositsLoading()"
     [busy]="busy() === 'receive'"
     [error]="receiveError()"
     (submitted)="submitReceive($event)"
+    (depositsWanted)="loadDeposits()"
     (closed)="closeReceive()"
   />
 }

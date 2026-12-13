@@ -99,8 +99,21 @@ Every collection endpoint is paginated from day one — retrofitting pagination 
 
 ## Idempotency
 
-Endpoints that move money accept an `Idempotency-Key` header and return the original result on
-retry. A network timeout must never be able to create a duplicate transaction.
+Endpoints that record money accept an optional `Idempotency-Key` header and return the original
+result on retry (ADR-0063). A network timeout must never be able to create a duplicate transaction.
+
+- **Sending it.** 8 to 128 characters of `A-Za-z0-9_-` — a UUID per user action, reused on a retry
+  of that action and never for another. Anything else is `400 idempotency-key-invalid`.
+- **What a repeat gets.** The same status and body as the first answer, with
+  `Idempotent-Replayed: true`, and nothing is written. The same key on a different request (another
+  route, path, query or body) is `422 idempotency-key-reused`. Only a success is stored: after a
+  failure the key is free, and the retry runs fresh.
+- **Scope and lifetime.** A key matches within the caller's household and the caller's own user,
+  over either credential transport, for 24 hours. Without the header an endpoint behaves exactly as
+  it did.
+- **Adding one.** Annotate the controller method `@Idempotent`, add it to the ADR's table, and test
+  it with `Retry.twice` and an assertion on the account balance. Annotate only a request that
+  records, moves or removes money.
 
 ## Documentation
 

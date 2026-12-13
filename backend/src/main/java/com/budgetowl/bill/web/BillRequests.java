@@ -8,6 +8,7 @@ import com.budgetowl.common.PayUrls;
 import com.budgetowl.common.schedule.web.ScheduleRequest;
 import com.budgetowl.debt.domain.Debt;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -308,13 +309,42 @@ public final class BillRequests {
      * <p>{@code paidFromAccountId} is optional and belongs to {@code PAID}: "Paid from" records the
      * spending transaction in that account in the same save. Absent, whatever is already linked
      * stays linked — an older client re-stating a payment never orphans its transaction.
+     *
+     * <p>{@code transactionId} (#115) is the other way to mark paid with something behind it: "Use
+     * a transaction already recorded". It links an existing transaction nothing owns, under the
+     * rules of {@code POST /api/transactions/{id}/plan-link}, and the amount and date are the
+     * transaction's own, so it cannot be sent with {@code actualAmount}, {@code paidDate} or {@code
+     * paidFromAccountId} (a payment is recorded or linked, not both). {@code PAID} only.
+     *
+     * <p>{@code requireTransaction} is a client's opt-in to "marking paid always records or links":
+     * a {@code PAID} that would leave the occurrence with no transaction is {@code 422
+     * bill-paid-needs-transaction}. Absent or false, the server behaves as it always did and takes
+     * the bare tick, so a phone a release behind keeps working.
      */
     public record RecordStatusRequest(
             @NotNull OccurrenceStatus status,
             @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String actualAmount,
             LocalDate paidDate,
             LocalDate today,
-            UUID paidFromAccountId) {
+            UUID paidFromAccountId,
+            UUID transactionId,
+            Boolean requireTransaction) {
+
+        @AssertTrue(
+                message =
+                        "transactionId is for a payment, and is sent alone: not with"
+                                + " paidFromAccountId, actualAmount or paidDate")
+        boolean isTransactionIdAlone() {
+            return transactionId == null
+                    || (status == OccurrenceStatus.PAID
+                            && paidFromAccountId == null
+                            && actualAmount == null
+                            && paidDate == null);
+        }
+
+        boolean requiresTransaction() {
+            return Boolean.TRUE.equals(requireTransaction);
+        }
 
         /** Redacted — see the class Javadoc. */
         @Override

@@ -1,7 +1,6 @@
 package com.budgetowl.checkin.service;
 
 import com.budgetowl.checkin.domain.PayeeRule;
-import com.budgetowl.checkin.persistence.CategoryRow;
 import com.budgetowl.checkin.persistence.CheckInLedgerRepository;
 import com.budgetowl.checkin.persistence.IdName;
 import com.budgetowl.checkin.persistence.PayeeRuleRepository;
@@ -13,6 +12,7 @@ import com.budgetowl.common.NotFoundException;
 import com.budgetowl.common.web.PageResponse;
 import com.budgetowl.household.domain.HouseholdMember;
 import com.budgetowl.household.service.MembershipService;
+import com.budgetowl.period.persistence.CategoryRow;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;

@@ -41,6 +41,17 @@ describe('errorMessage', () => {
     expect(paidOff).not.toContain('debt-paid-off');
   });
 
+  it.each([
+    [400, 'idempotency-key-invalid'],
+    [422, 'idempotency-key-reused'],
+    [413, 'idempotency-body-too-large'],
+  ])('words the retry-safety refusal %i %s and never shows its code (ADR-0063)', (status, code) => {
+    const text = errorMessage(i18n, apiError(status, code));
+
+    expect(text).not.toContain(code);
+    expect(text).not.toBe(errorMessage(i18n, apiError(status, 'no-such-code-here')));
+  });
+
   it('prefers the more specific code-and-reason sentence, and fills its numbers', () => {
     const error = apiError(400, 'password-unacceptable', {
       reason: 'too-short',

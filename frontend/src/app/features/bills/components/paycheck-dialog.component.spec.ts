@@ -1,7 +1,9 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { describe, expect, it } from 'vitest';
 import { I18nService } from '../../../core/i18n/i18n.service';
+import { Transaction } from '../../transactions/data/transaction.models';
 import { Paycheck } from '../data/bills.models';
 import {
   PaycheckDialogComponent,
@@ -26,16 +28,21 @@ const PAYCHECK: Paycheck = {
     name="Salary"
     [paycheck]="paycheck()"
     [accountName]="account()"
+    [deposits]="deposits()"
     (submitted)="sent = $event"
+    (depositsWanted)="asked = asked + 1"
   />`,
 })
 class Host {
   readonly paycheck = signal<Paycheck>(PAYCHECK);
   readonly account = signal<string | null>('SoFi');
+  readonly deposits = signal<Transaction[]>([]);
   sent: PaycheckSubmission | null = null;
+  asked = 0;
 }
 
 async function render() {
+  TestBed.configureTestingModule({ providers: [provideRouter([])] });
   const i18n = TestBed.inject(I18nService);
   await i18n.use('en-GB');
   const fixture = TestBed.createComponent(Host);
@@ -44,57 +51,143 @@ async function render() {
   return fixture;
 }
 
-const box = (el: HTMLElement) => el.querySelector<HTMLInputElement>('#paycheck-record-deposit');
+const radio = (el: HTMLElement, value: string) =>
+  el.querySelector<HTMLInputElement>(`input[type=radio][value=${value}]`);
 
-describe('PaycheckDialogComponent deposit option', () => {
-  it('opens ticked for a paycheck not yet received', async () => {
+describe('PaycheckDialogComponent deposit choice (#115)', () => {
+  it('opens on recording the deposit, with the other choice beside it', async () => {
     const fixture = await render();
-    expect(box(fixture.nativeElement)?.checked).toBe(true);
+    expect(radio(fixture.nativeElement, 'record')?.checked).toBe(true);
+    expect(radio(fixture.nativeElement, 'link')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('#paycheck-amount')).not.toBeNull();
   });
 
-  it('reflects recordedTransaction on a received paycheck', async () => {
+  it('records the deposit and always sends requireDeposit', async () => {
     const fixture = await render();
-    fixture.componentInstance.paycheck.set({ ...PAYCHECK, received: true, receivedAmount: '1100' });
-    fixture.detectChanges();
+    const button = [...fixture.nativeElement.querySelectorAll('button')].find(
+      (one: HTMLButtonElement) => one.type === 'submit',
+    ) as HTMLButtonElement;
+    button.click();
     await fixture.whenStable();
-    expect(box(fixture.nativeElement)?.checked).toBe(false);
-
-    fixture.componentInstance.paycheck.set({
-      ...PAYCHECK,
-      received: true,
+    expect(fixture.componentInstance.sent).toEqual({
       receivedAmount: '1100',
-      transactionId: 't1',
-      recordedTransaction: true,
+      deposit: { kind: 'record' },
     });
-    fixture.detectChanges();
-    await fixture.whenStable();
-    expect(box(fixture.nativeElement)?.checked).toBe(true);
   });
 
-  it('offers nothing for a deposit that is only linked, or a source with no account', async () => {
+  it('offers only the deposit already recorded for a source with no account', async () => {
     const fixture = await render();
-    fixture.componentInstance.paycheck.set({
-      ...PAYCHECK,
-      received: true,
-      receivedAmount: '1100',
-      transactionId: 't1',
-    });
-    fixture.detectChanges();
-    expect(box(fixture.nativeElement)).toBeNull();
-
-    fixture.componentInstance.paycheck.set(PAYCHECK);
     fixture.componentInstance.account.set(null);
     fixture.detectChanges();
-    expect(box(fixture.nativeElement)).toBeNull();
+    await fixture.whenStable();
+    expect(radio(fixture.nativeElement, 'record')).toBeNull();
+    expect(fixture.nativeElement.textContent).toContain('This income has no account');
+    // No bare tick: the amount box gives way to the list of deposits.
+    expect(fixture.nativeElement.querySelector('#paycheck-amount')).toBeNull();
   });
 
-  it('builds the request from the choice', () => {
-    expect(receiveRequest({ receivedAmount: '5', recordDeposit: false })).toEqual({
-      receivedAmount: '5',
-      recordDeposit: false,
+  it('disables Received and says what to do when there is no account and no deposit to link', async () => {
+    const fixture = await render();
+    fixture.componentInstance.account.set(null);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const el: HTMLElement = fixture.nativeElement;
+    const submit = el.querySelector<HTMLButtonElement>('button[type=submit]')!;
+    expect(submit.disabled).toBe(true);
+    expect(el.textContent).toContain('Record the deposit in Transactions first');
+    expect(el.querySelector('a[href="/transactions"]')?.textContent).toContain('Open Transactions');
+
+    // A deposit to link brings the button back.
+    fixture.componentInstance.deposits.set([
+      { id: 't1', date: '2026-08-19', amount: '1100.0000', currency: 'USD' } as Transaction,
+    ]);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(submit.disabled).toBe(false);
+    expect(el.textContent).not.toContain('Record the deposit in Transactions first');
+  });
+
+  it('asks the page for the deposits when the person chooses to use one, then sends its id', async () => {
+    const fixture = await render();
+    radio(fixture.nativeElement, 'link')!.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(fixture.componentInstance.asked).toBe(1);
+
+    fixture.componentInstance.deposits.set([
+      {
+        id: 't5',
+        accountName: 'SoFi',
+        date: '2026-08-19',
+        amount: '1100.0000',
+        currency: 'USD',
+        payeeName: 'Acme',
+      } as Transaction,
+    ]);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const select = fixture.nativeElement.querySelector('#paycheck-deposit') as HTMLSelectElement;
+    select.value = 't5';
+    select.dispatchEvent(new Event('change'));
+    fixture.nativeElement.querySelector('button[type=submit]').click();
+    await fixture.whenStable();
+
+    expect(fixture.componentInstance.sent).toEqual({
+      receivedAmount: '',
+      deposit: { kind: 'link', transactionId: 't5' },
     });
-    expect(receiveRequest({ receivedAmount: '5', recordDeposit: null })).toEqual({
+  });
+
+  it('does not submit a link with no deposit chosen', async () => {
+    const fixture = await render();
+    radio(fixture.nativeElement, 'link')!.click();
+    fixture.detectChanges();
+    fixture.componentInstance.deposits.set([
+      {
+        id: 't5',
+        accountName: 'SoFi',
+        date: '2026-08-19',
+        amount: '1',
+        currency: 'USD',
+      } as Transaction,
+    ]);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.nativeElement.querySelector('button[type=submit]').click();
+    expect(fixture.componentInstance.sent).toBeNull();
+  });
+
+  it('keeps a linked deposit and only corrects the amount', async () => {
+    const fixture = await render();
+    fixture.componentInstance.paycheck.set({
+      ...PAYCHECK,
+      received: true,
+      receivedAmount: '1100',
+      transactionId: 't1',
+    });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(radio(fixture.nativeElement, 'record')).toBeNull();
+    expect(radio(fixture.nativeElement, 'link')).toBeNull();
+    fixture.nativeElement.querySelector('button[type=submit]').click();
+    expect(fixture.componentInstance.sent?.deposit).toEqual({ kind: 'keep' });
+  });
+
+  it('builds the request from the choice, always requiring a deposit', () => {
+    expect(receiveRequest({ receivedAmount: '5', deposit: { kind: 'record' } })).toEqual({
       receivedAmount: '5',
+      recordDeposit: true,
+      requireDeposit: true,
+    });
+    expect(
+      receiveRequest({ receivedAmount: '', deposit: { kind: 'link', transactionId: 't5' } }),
+    ).toEqual({
+      transactionId: 't5',
+      requireDeposit: true,
+    });
+    expect(receiveRequest({ receivedAmount: '5', deposit: { kind: 'keep' } })).toEqual({
+      receivedAmount: '5',
+      requireDeposit: true,
     });
   });
 });

@@ -405,6 +405,10 @@ describe('ValueEntriesPage', () => {
 
       buttonNamed(root(fixture), /^\s*Sell/).click();
       await settle(fixture);
+      const into = root(fixture).querySelector<HTMLSelectElement>('#holding-account')!;
+      into.value = '';
+      into.dispatchEvent(new Event('change', { bubbles: true }));
+      await settle(fixture);
       expect(root(fixture).querySelector('dialog')?.textContent).toContain('No money will move');
       type(root(fixture), '#holding-amount', '420000');
       inDialog(fixture, 'Sell')?.click();

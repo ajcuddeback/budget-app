@@ -1,0 +1,180 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  inject,
+  input,
+  output,
+  viewChild,
+} from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { startWith } from 'rxjs';
+import { ApiError } from '../../../core/api-error';
+import { DateOnlyPipe, MoneyPipe } from '../../../core/i18n/format.pipes';
+import { MessageKey } from '../../../core/i18n/messages';
+import { TranslatePipe } from '../../../core/i18n/t.pipe';
+import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
+import { Transaction } from '../data/transaction.models';
+import {
+  AttachRequest,
+  BillCandidate,
+  IncomeCandidate,
+  PlanCandidates,
+  billCandidateOf,
+  billChoiceKey,
+  buildAttach,
+  hasCandidates,
+  incomeChoiceKey,
+  suggestedKey,
+} from '../data/plan-link.models';
+
+/**
+ * "Is this a bill?" / "Is this a paycheck you expected?" (#112).
+ *
+ * An inline card on the ledger, not a modal: the transaction is already saved, so this is a
+ * follow-up question that can be ignored with "Not now" and never blocks recording the next one.
+ * It opens on the server's `suggested` candidate and on nothing else: this component never ranks or
+ * guesses, and never works out an amount. Linking marks the occurrence paid, or the paycheck
+ * received, from the transaction as recorded. It writes no second transaction and moves no money.
+ *
+ * Presentational: inputs in, outputs out.
+ */
+@Component({
+  selector: 'app-plan-link-panel',
+  imports: [ReactiveFormsModule, TranslatePipe, MoneyPipe, DateOnlyPipe, ErrorAlertComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './plan-link-panel.component.html',
+  styleUrl: './plan-link-panel.component.css',
+})
+export class PlanLinkPanelComponent {
+  private readonly fb = inject(NonNullableFormBuilder);
+
+  readonly transaction = input.required<Transaction>();
+  /** `null` while loading, or when the candidates could not be read. */
+  readonly candidates = input<PlanCandidates | null>(null);
+  readonly loading = input(false);
+  readonly busy = input(false);
+  readonly error = input<ApiError | null>(null);
+
+  readonly attached = output<AttachRequest>();
+  readonly unlinked = output<void>();
+  readonly dismissed = output<void>();
+
+  private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
+
+  readonly form = this.fb.group({
+    choice: this.fb.control(''),
+    remember: this.fb.control(false),
+    recordDebt: this.fb.control(false),
+  });
+  private readonly chosen = toSignal(
+    this.form.controls.choice.valueChanges.pipe(startWith(this.form.controls.choice.value)),
+    { initialValue: '' },
+  );
+  /** The debt-plan prompt, as the weekly check-in asks it: only for the chosen bill's debt. */
+  protected readonly debtPrompt = computed(() => {
+    const bill = billCandidateOf(this.candidates(), this.chosen());
+    return bill?.debtPrompt && bill.debtName ? bill.debtName : null;
+  });
+
+  protected readonly outgoing = computed(() =>
+    this.transaction().amount.trimStart().startsWith('-'),
+  );
+  protected readonly billChoices = computed<readonly BillCandidate[]>(
+    () => this.candidates()?.bills ?? [],
+  );
+  protected readonly incomeChoices = computed<readonly IncomeCandidate[]>(
+    () => this.candidates()?.income ?? [],
+  );
+  protected readonly asking = computed(() => hasCandidates(this.candidates()));
+  protected readonly linkedBill = computed(() => this.transaction().bill ?? null);
+  /** Already counted by something in the plan, so the question is "unlink?" and not "which?". */
+  protected readonly linkedIncome = computed(() => this.transaction().income ?? null);
+  protected readonly linked = computed(
+    () =>
+      this.linkedBill() !== null ||
+      this.linkedIncome() !== null ||
+      this.candidates()?.reason === 'ALREADY_PLANNED',
+  );
+  protected readonly canUnlink = computed(
+    () =>
+      this.linkedBill() !== null ||
+      this.linkedIncome() !== null ||
+      (this.linked() && !this.outgoing()),
+  );
+  protected readonly payee = computed(
+    () => this.transaction().payeeName ?? this.transaction().accountName,
+  );
+  /** "Remember this for <payee>" is for a bill, and only a transaction with a payee can have a rule. */
+  protected readonly canRemember = computed(
+    () => this.outgoing() && this.transaction().payeeName !== null,
+  );
+  protected readonly titleKey = computed<MessageKey>(() =>
+    this.linked()
+      ? 'planLink.linkedTitle'
+      : this.outgoing()
+        ? 'planLink.billTitle'
+        : 'planLink.incomeTitle',
+  );
+  protected readonly submitKey = computed<MessageKey>(() =>
+    this.outgoing() ? 'planLink.linkBill' : 'planLink.linkIncome',
+  );
+  protected readonly billKey = billChoiceKey;
+  protected readonly incomeKey = incomeChoiceKey;
+
+  /** What the failure says here, where a code means something particular to linking. */
+  protected readonly specificError = computed<MessageKey | null>(() => {
+    switch (this.error()?.code) {
+      case 'transaction-recorded-by-bill':
+        return 'planLink.recordedByBill';
+      case 'transaction-recorded-by-income':
+        return 'planLink.recordedByIncome';
+      case 'conflict':
+        return 'planLink.conflict';
+      default:
+        return null;
+    }
+  });
+
+  constructor() {
+    effect(() => {
+      const candidates = this.candidates();
+      this.form.reset({
+        choice: candidates ? suggestedKey(candidates) : '',
+        remember: false,
+        recordDebt: false,
+      });
+    });
+    // Keyboard and screen-reader users arrive at the question, not at a card they have to find.
+    effect(() => {
+      const target = this.heading();
+      if (target && !this.loading()) {
+        target.nativeElement.focus();
+      }
+    });
+  }
+
+  protected submit(): void {
+    const candidates = this.candidates();
+    if (this.busy() || !candidates) {
+      return;
+    }
+    const { choice, remember, recordDebt } = this.form.getRawValue();
+    const request = buildAttach(
+      candidates,
+      choice,
+      this.canRemember() && remember,
+      this.debtPrompt() !== null && recordDebt,
+    );
+    if (request) {
+      this.attached.emit(request);
+    }
+  }
+
+  protected nameOf(candidate: BillCandidate | IncomeCandidate): string {
+    return 'billName' in candidate ? candidate.billName : candidate.incomeSourceName;
+  }
+}

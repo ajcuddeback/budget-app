@@ -11,6 +11,73 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+- A server test that failed now and then by chance no longer does. (#117)
+
+## [0.6.5] - 2026-12-12
+
+### What's new
+
+- **Share a statement file from your bank app to Budget Owl** on your phone, and it opens in Import. You still choose the account and confirm. (#119)
+
+### Upgrading
+
+- Phone app only; no server or data change. Update the phone app to get it.
+- The project's front page (README) now describes Budget Owl as it is today.
+
+## [0.6.4] - 2026-12-11
+
+### What's new
+
+- **Pick the bill a transaction pays as you fill it in.** Saving records it and links it. (#115)
+- **The "Is this a bill?" question after saving is gone.** Link to a bill is still on each transaction. (#115)
+- **Mark paid records a payment or links one you already entered**, on Budget and in the weekly check-in. (#115)
+- **Bills marked paid with nothing recorded can be linked later**, and are not counted twice. (#115)
+- **A warning before you save a transaction you already recorded.** (#115)
+
+### Upgrading
+
+- Upgrade the server before the phone app.
+- One additive data change for the weekly check-in. Existing answers keep their meaning.
+- Linking a transfer or a foreign-currency deposit to a paycheck is now refused, as it already was for bills.
+
+## [0.6.3] - 2026-12-10
+
+### What's new
+
+- **Is this a bill?** Recording a transaction asks which bill or paycheck it was, and marks it paid or received. (#112)
+- **Bills tick themselves off.** Once you remember a payee, its charges mark the bill paid when entered or imported. (#112)
+- **Use a transaction already recorded.** Mark a bill paid with a payment that is already in your transactions. (#112)
+
+### Fixed
+
+- **What's left counts what isn't linked.** A category no longer hides spending, and a refund no longer lowers it. (#111)
+
+### Upgrading
+
+- Upgrade the server before the phone app.
+- Two additive changes to your data. Nothing you already have changes meaning.
+- What's left may be lower after the upgrade. Link purchases to their envelope or bill to bring it back.
+- Charges that match a payee you already remembered will start marking bills paid as they arrive.
+
+## [0.6.2] - 2026-12-07
+
+### What's new
+
+- **Buy and sell.** The metal button and page that said Holding now say Buy and sell. Sell and Add more pick your account when only one fits. (#105)
+
+### Fixed
+
+- What's left now goes down when you spend more than an envelope holds, or spend money that no bill, envelope or goal covers. Transfers and card payments do not count. (#108)
+- A sale that is too big now shows one message, not two. In the Sold list, tap an item's name to see its history. (#105)
+- Saving a payment twice on a bad connection no longer records it twice, on the web and on the phone. (#55)
+
+### Upgrading
+
+- Upgrade the server before the phone app.
+- One additive change to your data. After it, nothing you see changes.
+- The phone sends its retry protection only to a 0.6.2 server.
+- If you spent past your plan this month, What's left is lower after the upgrade. Nothing in your data changes.
+
 ## [0.6.1] - 2026-12-05
 
 ### What's new

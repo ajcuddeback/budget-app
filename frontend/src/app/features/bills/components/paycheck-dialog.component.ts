@@ -7,49 +7,74 @@ import {
   input,
   output,
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { startWith } from 'rxjs';
 import { ApiError } from '../../../core/api-error';
 import { trimAmount } from '../../../core/money';
+import { DateOnlyPipe, MoneyPipe } from '../../../core/i18n/format.pipes';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
-import { DateOnlyPipe } from '../../../core/i18n/format.pipes';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
 import { FieldErrorComponent } from '../../../shared/components/field-error.component';
 import { ModalDirective } from '../../../shared/components/modal.directive';
 import { applyServerFieldErrors } from '../../../shared/forms/validators';
+import { Transaction } from '../../transactions/data/transaction.models';
 import { Paycheck, ReceivePaycheckRequest } from '../data/bills.models';
 
 const AMOUNT = /^\d{1,15}(\.\d{1,4})?$/;
 
-/** What the dialog hands back. `recordDeposit` is null when there is no choice to make. */
+/** How the paycheck's money is accounted for. Receiving never leaves it as a bare tick (#115). */
+export type DepositChoice =
+  /** Record the deposit in the source's account. */
+  | { kind: 'record' }
+  /** Use a deposit already recorded; its own amount is the paycheck's. */
+  | { kind: 'link'; transactionId: string }
+  /** A deposit is already behind it (linked by hand); only the amount is corrected. */
+  | { kind: 'keep' };
+
+/** What the dialog hands back. */
 export interface PaycheckSubmission {
   receivedAmount: string;
-  recordDeposit: boolean | null;
+  deposit: DepositChoice;
 }
 
-/** The request for a submission: `recordDeposit` is sent as chosen, and left out when not offered. */
+/** The request for a submission. `requireDeposit` is always sent: a receipt records or links. */
 export function receiveRequest(submission: PaycheckSubmission): ReceivePaycheckRequest {
-  return submission.recordDeposit === null
-    ? { receivedAmount: submission.receivedAmount }
-    : { receivedAmount: submission.receivedAmount, recordDeposit: submission.recordDeposit };
+  switch (submission.deposit.kind) {
+    case 'record':
+      return {
+        receivedAmount: submission.receivedAmount,
+        recordDeposit: true,
+        requireDeposit: true,
+      };
+    case 'link':
+      // The deposit's own amount is the paycheck's, so none is sent beside it.
+      return { transactionId: submission.deposit.transactionId, requireDeposit: true };
+    case 'keep':
+      return { receivedAmount: submission.receivedAmount, requireDeposit: true };
+  }
 }
 
 /**
  * Mark a paycheck received with what really arrived (ADR-0044).
  *
- * The amount opens filled in with the plan figure — for an hourly wage, the low end — because
- * that is the number to correct, and what is entered replaces the plan for this paycheck only.
+ * Receiving means money arrived, so it **records the deposit in the source's account** or **uses a
+ * deposit already recorded** (#115). There is no third choice of ticking it with nothing behind it.
+ * The amount opens filled in with the plan figure (for an hourly wage, the low end), and is the
+ * thing to correct when recording; a deposit that is used brings its own amount.
  *
- * **"Add to {account}"** (#87) is offered only when the income source has an account, and a
- * paycheck whose deposit is a transaction it did not record (a link) offers nothing, since the
- * server would refuse to change it. It opens ticked for a new receipt, and for a received one it
- * reflects `recordedTransaction`.
+ * A paycheck whose deposit is a transaction this receipt did not record keeps it, and only the
+ * amount can change. With no account on the source, the choice is the deposit already recorded.
  */
 @Component({
   selector: 'app-paycheck-dialog',
   imports: [
     ReactiveFormsModule,
+    RouterLink,
     TranslatePipe,
     DateOnlyPipe,
+    MoneyPipe,
     ModalDirective,
     FieldErrorComponent,
     ErrorAlertComponent,
@@ -63,35 +88,77 @@ export class PaycheckDialogComponent {
   /** The income source's name, for the title. */
   readonly name = input.required<string>();
   readonly paycheck = input.required<Paycheck>();
-  /** The source's account, from which the deposit would be recorded; null when it has none. */
+  /** The source's account, into which the deposit would be recorded; null when it has none. */
   readonly accountName = input<string | null>(null);
+  /** Money in near the pay date that nothing owns, from the page. */
+  readonly deposits = input<readonly Transaction[]>([]);
+  readonly depositsLoading = input(false);
   readonly busy = input(false);
   readonly error = input<ApiError | null>(null);
 
   /** The amount, as typed: a string from the keystroke to the database (ADR-0006). */
   readonly submitted = output<PaycheckSubmission>();
+  /** The person chose "Use a deposit already recorded": the page reads the candidates. */
+  readonly depositsWanted = output<void>();
   readonly closed = output<void>();
 
   readonly form = this.fb.group({
     receivedAmount: ['', [Validators.required, Validators.pattern(AMOUNT)]],
-    recordDeposit: [true],
+    mode: ['record' as 'record' | 'link'],
+    transactionId: [''],
   });
+  private readonly mode = toSignal(
+    this.form.controls.mode.valueChanges.pipe(startWith(this.form.controls.mode.value)),
+    { initialValue: 'record' as 'record' | 'link' },
+  );
 
   /** A deposit that is only linked is not this dialog's to move. */
-  protected readonly offersDeposit = computed(() => {
+  protected readonly linkedOnly = computed(() => {
     const paycheck = this.paycheck();
-    const recorded = paycheck.recordedTransaction === true;
-    const linkedOnly = paycheck.received && paycheck.transactionId !== null && !recorded;
-    return this.accountName() !== null && !linkedOnly;
+    return (
+      paycheck.received && paycheck.transactionId !== null && paycheck.recordedTransaction !== true
+    );
   });
+  protected readonly canRecord = computed(() => this.accountName() !== null && !this.linkedOnly());
+  protected readonly canLink = computed(() => !this.linkedOnly());
+  protected readonly linking = computed(() => this.canLink() && this.mode() === 'link');
+
+  /**
+   * No account to record into and no deposit to link: Received would have nothing to do. The deposit
+   * has to be recorded first, so the button waits and the way there is shown (#115).
+   */
+  protected readonly noWayToReceive = computed(
+    () =>
+      !this.canRecord() &&
+      this.canLink() &&
+      !this.depositsLoading() &&
+      this.deposits().length === 0,
+  );
 
   constructor() {
     effect(() => {
       const paycheck = this.paycheck();
       this.form.reset({
         receivedAmount: trimAmount(paycheck.receivedAmount ?? paycheck.plannedAmount),
-        recordDeposit: paycheck.received ? paycheck.recordedTransaction === true : true,
+        mode: this.canRecord() ? 'record' : 'link',
+        transactionId: '',
       });
+    });
+
+    effect(() => {
+      // A used deposit brings its own amount, so the typed one is not asked for (or checked).
+      const amount = this.form.controls.receivedAmount;
+      if (this.linking()) {
+        amount.disable({ emitEvent: false });
+      } else {
+        amount.enable({ emitEvent: false });
+      }
+    });
+
+    effect(() => {
+      if (this.linking()) {
+        this.depositsWanted.emit();
+      }
     });
 
     effect(() => {
@@ -106,14 +173,26 @@ export class PaycheckDialogComponent {
     if (this.busy()) {
       return;
     }
+    if (this.linking()) {
+      const transactionId = this.form.controls.transactionId.value;
+      if (transactionId === '') {
+        this.form.controls.transactionId.markAsTouched();
+        return;
+      }
+      this.submitted.emit({
+        receivedAmount: '',
+        deposit: { kind: 'link', transactionId },
+      });
+      return;
+    }
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
     }
-    const value = this.form.getRawValue();
+    const receivedAmount = this.form.controls.receivedAmount.value.trim();
     this.submitted.emit({
-      receivedAmount: value.receivedAmount.trim(),
-      recordDeposit: this.offersDeposit() ? value.recordDeposit : null,
+      receivedAmount,
+      deposit: this.linkedOnly() ? { kind: 'keep' } : { kind: 'record' },
     });
   }
 }

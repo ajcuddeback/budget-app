@@ -27,7 +27,12 @@ public record MonthTerm(Money amount, List<Item> items, List<NotCounted> notCoun
     public enum Reason {
         NOTHING_THIS_MONTH,
         OTHER_CURRENCY,
-        ARCHIVED
+        ARCHIVED,
+        /**
+         * No longer produced (#111): a category is a label and covers nothing, so only ownership
+         * counts. Kept so a client built against 0.6.2 still parses the value (ADR-0064).
+         */
+        COVERED_BY_PLAN
     }
 
     public record Item(UUID id, String name, Money amount) {

@@ -14,9 +14,7 @@ test.describe('first-run setup', () => {
     await expect(page).toHaveURL(/\/setup$/);
     await expect(page.getByRole('heading', { name: 'Set up Budget Owl', level: 1 })).toBeVisible();
     // The operator is told what the operator can see — the other half of the join disclosure.
-    await expect(
-      page.getByText(/you can see everything your household records/i),
-    ).toBeVisible();
+    await expect(page.getByText(/you can see everything your household records/i)).toBeVisible();
 
     await ui.shot('setup-empty');
     expect(await ui.a11y('setup, empty')).toBe(0);

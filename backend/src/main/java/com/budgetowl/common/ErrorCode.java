@@ -164,6 +164,45 @@ public enum ErrorCode {
             "transaction-recorded-by-bill", 409, "A bill payment recorded this transaction"),
 
     /**
+     * Something in the plan already owns this transaction (an envelope entry, a bill, a debt
+     * payment, a goal contribution, a paycheck or an asset sale), so attaching it to a bill or a
+     * paycheck by hand would count the same money twice (#112, ADR-0045). Detach it first.
+     */
+    TRANSACTION_ALREADY_PLANNED(
+            "transaction-already-planned",
+            409,
+            "Something in the plan already owns this transaction"),
+
+    /**
+     * The transaction cannot be attached to what was named: half of a transfer, in another currency
+     * from the household's, or money in for a bill and money out for a paycheck. {@code
+     * params.reason} is {@code TRANSFER}, {@code FOREIGN_CURRENCY} or {@code WRONG_DIRECTION}
+     * (#112).
+     */
+    PLAN_LINK_NOT_APPLICABLE(
+            "plan-link-not-applicable", 422, "This transaction cannot be attached to that"),
+
+    /**
+     * A client that asked for it (the occurrence {@code PUT}'s {@code requireTransaction}) tried to
+     * mark a bill paid with nothing behind it: no {@code paidFromAccountId} to record the payment
+     * and no {@code transactionId} to link one, and the occurrence has none already. Marking paid
+     * always records or links (#115); a client that does not send the flag keeps the old bare tick.
+     */
+    BILL_PAID_NEEDS_TRANSACTION(
+            "bill-paid-needs-transaction",
+            422,
+            "Marking a bill paid records a payment or links a transaction"),
+
+    /**
+     * The paycheck twin of {@link #BILL_PAID_NEEDS_TRANSACTION}: {@code requireDeposit} was sent
+     * and the paycheck would be received with no deposit recorded or linked (#115).
+     */
+    PAYCHECK_NEEDS_DEPOSIT(
+            "paycheck-needs-deposit",
+            422,
+            "Receiving a paycheck records a deposit or links a transaction"),
+
+    /**
      * A paycheck's receipt recorded this transaction ("Record the deposit"), so it is that
      * paycheck's. Undoing the receipt deletes it, and a goal contribution, debt payment or envelope
      * entry attached to it would go on counting money nothing records (#87).
@@ -505,6 +544,32 @@ public enum ErrorCode {
      * one was chosen to give way. Nothing was written; the same request can simply be sent again.
      */
     RECORD_BUSY("record-busy", 409, "Someone else is changing this right now"),
+
+    /**
+     * The {@code Idempotency-Key} header is not 8 to 128 characters of {@code A-Za-z0-9_-}, or it
+     * was sent more than once (ADR-0063). Nothing was written.
+     */
+    IDEMPOTENCY_KEY_INVALID("idempotency-key-invalid", 400, "The Idempotency-Key is not valid"),
+
+    /**
+     * The same {@code Idempotency-Key} was sent with a different request (ADR-0063). A {@code 422}:
+     * the key is well-formed, but reusing it for something else is a client defect that must not be
+     * answered with the first request's response. Nothing was written.
+     */
+    IDEMPOTENCY_KEY_REUSED(
+            "idempotency-key-reused",
+            422,
+            "This Idempotency-Key was already used for a different request"),
+
+    /**
+     * A request that carries an {@code Idempotency-Key} has a body too large to fingerprint
+     * (ADR-0063). Money-recording bodies are a few hundred bytes; this bounds what the server will
+     * buffer for one. Refused rather than sent through unprotected.
+     */
+    IDEMPOTENCY_BODY_TOO_LARGE(
+            "idempotency-body-too-large",
+            413,
+            "The request body is too large to be retried safely"),
 
     /**
      * All three of {@code apr}, {@code payment} and the horizon were entered.

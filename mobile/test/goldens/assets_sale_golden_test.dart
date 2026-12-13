@@ -42,7 +42,7 @@ Future<TestPhone> _holding(
   final phone = await _phone(tester, v, who: who, state: state);
   await _openAssets(tester);
   await toggleMetal(tester, 'GOLD');
-  await tapVisible(tester, find.bySemanticsLabel('Holding, Gold sovereigns'));
+  await tapVisible(tester, find.bySemanticsLabel('Buy and sell, Gold sovereigns'));
   return phone;
 }
 

@@ -169,6 +169,48 @@ and **Leave it**. When the bill is a debt's bill row, *Mark paid* carries the de
 one-time prompt (*"Also record this against Car loan?"*, `debt-plan.md` decision 3). The prompt
 is part of the answer and is never assumed.
 
+**How a bill was paid (#115).** On the web, an overdue bill's *Mark paid* opens a panel under the
+row: **Paid from** an account (sends `paidFromAccountId`) or **Use a transaction already recorded**
+(the bill's own candidate list; sends `transactionId`), always with `requireTransaction: true`; with
+no account it links to adding one. The saved choice shows from the answer ("Paid from X." or "Uses a
+transaction already recorded."), and the debt box re-sends it unchanged. *Mark paid* may also say how, so that it records or links like
+every other way of marking a bill paid (ADR-0045). The answer takes one of:
+
+- `paidFromAccountId`: Finish records the payment from that account, exactly as a bill's *Paid
+  from* does (a spending transaction in the account, the occurrence linked and flagged recorded).
+  The account must be the household's, open and in the household's currency (`404`, `409
+  account-archived`, `400` otherwise), checked at save and again at Finish.
+- `transactionId`: Finish links that existing charge to the occurrence through the hand attach
+  (`POST /api/transactions/{id}/plan-link`'s rules): the household's own, money out, not a transfer,
+  in the household's currency, and owned by nothing, else `404`, `409 transaction-already-planned`
+  or `422 plan-link-not-applicable` at save. Nothing is written but the link, so no balance moves.
+  The charge drops out of the week's unplanned spending as soon as it is named, as an attach does.
+- never both (`400`), and neither on any choice but *Mark paid*.
+- `requireTransaction: true` is a client's opt-in: a *Mark paid* with neither is `422
+  bill-paid-needs-transaction` at save. Without it the bare answer older clients send still marks the
+  bill paid with no transaction.
+
+Nothing is written before Finish. At Finish the charge is locked with the week's other rows, the
+account before any debt, and everything is judged again under those locks; a charge that something
+owns by then (linked to another bill, a goal, an envelope) is `409 check-in-stale` for that item
+with reason `transaction-attached-elsewhere`, and nothing at all is applied. The answer comes back
+with `paidFromAccountId` and `transactionId` (null when not said).
+
+- **A linked charge with `recordDebtPayment`** records the debt payment from the charge, as an
+  *Attach* does: the charge's own amount and date (never later than today), and the payment names
+  the charge, so detaching the charge takes the payment back. Without a link it is the budgeted
+  amount, today, naming nothing, as before.
+- **One charge, one answer.** An answer that links a charge cannot share it with another answer
+  that names it (a second link, an *Attach*, a *Prepaid*): the second one saved is `409
+  transaction-already-planned`, and Finish refuses every answer that names it twice (`transaction-
+  attached-elsewhere`). A charge a link names is not attached by its charge rule at Finish.
+- **A card's bill cannot be paid from an account** (`400 validation-failed`, `reason:
+  pay-the-card`, as the bill's own request); at Finish the same refusal is the stale reason
+  `pay-the-card`.
+- **Deleting the charge, or the account, a draft answer names drops that answer** (the answer's
+  foreign keys cascade), and the item is unanswered again. Nothing falls back to a bare *Mark paid*.
+- A `VIEWER` may not answer or finish; Finish takes the lock and writes nothing for one.
+
 **A charge twice its normal size.** An outflow in the window is unusual when:
 
 - its payee has a **charge rule** (step 3) and the amount is at least twice the bill's expected
@@ -272,9 +314,13 @@ A bill that is a debt's bill row carries the debt plan's one-time prompt on atta
 the reason ADR-0032 gives: no scheduler means nothing falls behind while an instance is
 switched off.
 
-**Matching at import or sync is not built.** A rule acts only through a check-in someone
-completes. Automatic matching for a connected account is still slice 16's, and that is what
-`AUTO_MATCHED` was originally reserved for.
+**A charge rule also acts as a transaction is created (#112, ADR-0041 amended).** A new outflow
+(entered, or a plain row of a file import) that a rule matches within tolerance is attached to the
+bill's nearest unpaid occurrence in its own month, `AUTO_MATCHED`, before any check-in; step 3 then
+finds it already attached and does not ask. The same occurrence can be attached by hand, and
+detached, from the transaction (`bills-and-income.md`, "Attaching an existing transaction"). Payee
+rules still act only through a completed check-in, and matching for a connected account is still
+slice 16's.
 
 ### Step 4: Next week (decisions 1, 2, 5, 6)
 
@@ -295,22 +341,24 @@ unbudgeted(from, to) = −Σ t.amount   over transactions t where
     from ≤ t.date ≤ to
     and t.transfer_group_id IS NULL                       -- transfers are never spending
     and t's account is in the household's base currency
-    and ( t's category has kind EXPENSE                   -- net of refunds, as reporting nets them
-          or (t is uncategorised and t.amount < 0) )
-    and t is attached to no bill occurrence, debt payment, goal contribution or envelope entry
-    and t's category, and that category's parent, is not the category of
-          an unarchived envelope for t's month, or
-          an active bill with an unskipped occurrence in t's month
+    and t.amount < 0                                      -- outflows only; inflows never net (#111)
+    and t is owned by no bill occurrence, debt payment, goal contribution, envelope entry or
+        paycheck, and is not the sale of an asset                -- ADR-0064 widened this
+    and t is not interest or a fee on a card that is a debt in the plan
 ```
 
-- It is computed **with the draft's answers applied**: a row answered "Dining" in step 2 counts
-  as Dining, and a row attached in step 1 or 3 drops out. That is why the desktop page *"watches
+Categories carry no logic here (#111): only ownership counts, so a row filed under an envelope's
+or a bill's category but not linked to it counts in full.
+
+- It is computed **with the draft's answers applied**: a row attached in step 1 or 3 is owned from
+  then on and drops out. A category answer in step 2 does not change it, because a category is only
+  a label. That is why the desktop page *"watches
   the total at the bottom settle as you go"*.
-- **Refunds net**, and a week whose refunds exceed its spending reads negative. Nothing is
-  clamped, following reporting.
-- The category exclusions are the point. Rent paid by direct debit is already in `left` as a bill,
-  and groceries are already there as the envelope's amount. Counting either against the week
-  as well would count them twice, and every week containing the 1st would read as $1,650 over.
+- **Inflows are not netted.** Without categories a refund cannot be told from an unmarked
+  paycheck, and netting the paycheck would overstate what is left. The week is never negative.
+- The weekly figure and What's left are the same sum over different windows, so a month's weeks
+  and its `notInPlan` cannot disagree. Rent paid by direct debit is owned by its bill occurrence
+  once it is marked paid, and groceries logged as envelope entries are owned by those entries.
 
 `weekTarget` is the previous week's completed check-in's `next_week_target`, or `null`.
 `surplus = weekTarget − weekSpending` when there is a target. It is positive when the week came
@@ -322,7 +370,7 @@ Next week's figure comes from the plan the household already has: the shipped **
 figure from Bills & Income.
 
 ```
-free(M)  = left(M)                                   -- GET /api/periods/{M}/summary, all five terms
+free(M)  = left(M) + notInPlan(M)                    -- GET /api/periods/{M}/summary (ADR-0064)
          − unbudgeted(first day of M, min(week's Sunday, last day of M))
          − Σ debt payments with provenance CHECK_IN dated in M
 
@@ -334,6 +382,11 @@ base     = Σ daily(d) over the seven days d of next week
 held     = surplus when surplus > 0 and free(M) ≥ surplus, else 0
 ```
 
+- **`left(M)` already lost the month's unplanned spending** (ADR-0064), and `unbudgeted` is that
+  same spending through the week, defined once in `UnplannedSpending` and shared. `notInPlan(M)` is
+  put back before the week's `unbudgeted` is taken off, so nothing is subtracted twice. The
+  check-in reads `left` and `notInPlan` from the period summary and the rule from the period
+  package, and still depends on no envelope service.
 - **`held`** sets the surplus aside, so all three choices start from the same `base`. Debt and
   goal take it out of the month. *Roll over* gives the whole of it to next week:
   `next_week_target = base + surplus`. That is the canvas's $480 and $543.
@@ -674,7 +727,7 @@ outside the window or nonsense, so a key can never be used to ask about a row.
 | Key | Body |
 |---|---|
 | `odd.…` | `{"choice": "PREPAID" \| "LEAVE"}`. The bill and *k* are the server's, never sent |
-| `bill.…` | `{"choice": "MARK_PAID" \| "SKIP" \| "LEAVE", "recordDebtPayment"?: false}` |
+| `bill.…` | `{"choice": "MARK_PAID" \| "SKIP" \| "LEAVE", "recordDebtPayment"?: false, "paidFromAccountId"?: "…" \| "transactionId"?: "…", "requireTransaction"?: false}` |
 | `cat.…` | `{"choice": "CATEGORY", "categoryId": "…", "remember": false}` or `{"choice": "LEAVE"}` |
 | `chg.…` | `{"choice": "ATTACH", "billId": "…", "dueDate": "2026-08-24", "remember": true, "recordDebtPayment"?: false}`, or `{"choice": "NOT_A_BILL" \| "LEAVE"}` |
 | `alloc` | `{"choice": "DEBT", "debtId": "…", "amount": "63.00"}`, `{"choice": "GOAL", "goalId": "…", "amount": "63.00"}` or `{"choice": "ROLL_OVER", "amount": "63.00"}` |
@@ -1046,6 +1099,21 @@ that reads the week.
   offers nothing rather than guessing. A roll-over never carries an account. A `VIEWER` sees no picker.
 - The answer's `accountId` is read back; an older server omits it and the phone behaves as before.
 
+## As built (phone, #115)
+
+- **Mark paid asks how.** On an overdue bill, *Mark paid* opens a sheet: **Paid from** an account
+  (no "not from an account"; opens on the account last used for a bill, if still open) or **Use a
+  transaction already recorded** (the bill's picker for that due date). The answer is sent as
+  `{choice: MARK_PAID, recordDebtPayment, paidFromAccountId | transactionId, requireTransaction:
+  true}`; nothing is written until Finish. With no spending account the sheet says to add one.
+- **The saved choice is shown** from the answer the server returned: *Finish records it from
+  {account}*, or *Finish uses the transaction you picked*. A bare answer from an older phone says
+  *Paid, no transaction*. Ticking the debt prompt later re-sends the answer **with** the same account
+  or transaction (at the answer's version), so it is never forgotten.
+- **Finish's `409 check-in-stale`** with reason `transaction-attached-elsewhere` reads *This charge
+  is now attached to something else.* on the item. `bill-paid-needs-transaction` on the answer is
+  said in its own words. Like the Budget page, this needs the 0.6.4 server.
+
 ## Edge cases
 
 - **The first check-in ever.** There is no target, so there is no surplus line and nothing to
@@ -1106,9 +1174,10 @@ that reads the week.
   envelope's amount, or a bill's figure. A one-off allocation stays one-off.
 - **Splitting the surplus** across several destinations. The canvas offers one choice.
 - **Reopening or undoing a completed check-in.** Each record it wrote is corrected where it lives.
-- **Applying payee or charge rules anywhere but a completed check-in**: not at import, not on
-  manual entry, not on sync. Doing it would change `file-import.md` rules 8 and 10, which shipped,
-  and needs its own decision and an ADR. Automatic matching for connected accounts is slice 16.
+- **Applying payee rules anywhere but a completed check-in**: not at import, not on manual entry,
+  not on sync. Doing it would change `file-import.md` rules 8 and 10, which shipped, and needs its
+  own decision and an ADR. Charge rules also act as a transaction is created (#112, ADR-0041
+  amended). Automatic matching for connected accounts is slice 16.
 - **A negative rule** ("COMCAST is not a bill, stop asking").
 - **A category-source flag on transactions.** A category set by a rule is indistinguishable in the
   ledger from one typed. Bills have `statusSource`, and transactions have no such column. That is

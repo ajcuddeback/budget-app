@@ -1,0 +1,252 @@
+package com.budgetowl.planlink.service;
+
+import com.budgetowl.bill.domain.StatusSource;
+import com.budgetowl.common.Money;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.UUID;
+
+/** What the plan-link service answers with. Redacted: every one carries amounts or names. */
+public final class PlanLinkViews {
+
+    private PlanLinkViews() {}
+
+    /** Which kind of plan item a transaction can settle. */
+    public enum Kind {
+        /** Money out: an unpaid bill occurrence. */
+        BILL,
+        /** Money in: an expected paycheck. */
+        INCOME,
+        /** Neither; {@link Candidates#reason()} says why. */
+        NONE
+    }
+
+    /** Which way the money of a transaction not yet saved moves. */
+    public enum Direction {
+        /** Money leaving: a bill. */
+        OUT,
+        /** Money arriving: a paycheck. */
+        IN
+    }
+
+    /**
+     * A transaction that does not exist yet, as the entry form describes it.
+     *
+     * @param amount the size, as text (ADR-0006); the sign is ignored, {@code direction} says which
+     *     way. Null until typed
+     * @param payeeId an existing payee of the household, or null; wins over {@code payeeName}
+     * @param payeeName what was typed, for a payee that may not exist yet
+     * @param currency the account's, when the client knows it; another than the household's is
+     *     offered nothing
+     */
+    public record FormQuery(
+            LocalDate date,
+            Direction direction,
+            String amount,
+            UUID accountId,
+            UUID payeeId,
+            String payeeName,
+            String currency) {
+
+        /** Redacted: an amount and a payee are somebody's money. */
+        @Override
+        public String toString() {
+            return "FormQuery[date=" + date + ", direction=" + direction + "]";
+        }
+    }
+
+    /** Why a transaction is offered nothing. */
+    public enum Reason {
+        TRANSFER,
+        FOREIGN_CURRENCY,
+        ALREADY_PLANNED
+    }
+
+    /**
+     * What put a candidate forward as the likely one. Never the amount alone (#115): two bills of
+     * one size, or a charge that happens to equal another bill, is a coincidence and not a reason.
+     * {@code AMOUNT_MATCH}, emitted before 0.6.4, is gone; {@code amountMatches} stays as an
+     * informational flag.
+     */
+    public enum SuggestedBy {
+        /** A charge rule for this payee and account maps to the bill, and the amount fits. */
+        RULE_MATCH,
+        /**
+         * The payee's name and the bill's (or the paycheck's source's) name are the same words, and
+         * only one bill (or source) is named like that.
+         */
+        NAME_MATCH
+    }
+
+    /**
+     * @param reason set only when {@code kind} is {@code NONE}
+     * @param truncated more candidates exist than were returned; the nearest are first
+     */
+    public record Candidates(
+            UUID transactionId,
+            Kind kind,
+            Reason reason,
+            String currency,
+            List<BillCandidate> bills,
+            List<IncomeCandidate> income,
+            boolean truncated) {
+
+        @Override
+        public String toString() {
+            return "Candidates[transactionId=" + transactionId + ", kind=" + kind + "]";
+        }
+    }
+
+    /**
+     * An unpaid occurrence the charge could pay.
+     *
+     * @param tolerance null for a bill whose amount is fixed
+     * @param amountMatches the charge is the expected amount, or within the tolerance of it
+     * @param suggestedBy null unless this is the suggested one
+     * @param debtId the debt this bill pays off, when attaching can also record a payment on it
+     *     (the debt is in the plan: not archived, not paid off, in the household's currency); else
+     *     null, with {@code debtName}
+     * @param paidWithoutTransaction the occurrence is already {@code PAID} but nothing records it
+     *     (#115): linking a transaction fills that in and keeps it paid, and {@code expectedAmount}
+     *     is what it was paid at
+     */
+    public record BillCandidate(
+            UUID billId,
+            String billName,
+            LocalDate dueDate,
+            Money expectedAmount,
+            Money tolerance,
+            boolean overdue,
+            boolean amountMatches,
+            SuggestedBy suggestedBy,
+            UUID debtId,
+            String debtName,
+            boolean paidWithoutTransaction) {
+
+        public boolean suggested() {
+            return suggestedBy != null;
+        }
+
+        BillCandidate suggestedBecause(SuggestedBy by) {
+            return new BillCandidate(
+                    billId,
+                    billName,
+                    dueDate,
+                    expectedAmount,
+                    tolerance,
+                    overdue,
+                    amountMatches,
+                    by,
+                    debtId,
+                    debtName,
+                    paidWithoutTransaction);
+        }
+
+        @Override
+        public String toString() {
+            return "BillCandidate[billId=" + billId + ", dueDate=" + dueDate + "]";
+        }
+    }
+
+    /** An expected paycheck the deposit could be. */
+    public record IncomeCandidate(
+            UUID incomeSourceId,
+            String incomeSourceName,
+            LocalDate payDate,
+            Money plannedAmount,
+            boolean amountMatches,
+            SuggestedBy suggestedBy) {
+
+        public boolean suggested() {
+            return suggestedBy != null;
+        }
+
+        IncomeCandidate suggestedBecause(SuggestedBy by) {
+            return new IncomeCandidate(
+                    incomeSourceId, incomeSourceName, payDate, plannedAmount, amountMatches, by);
+        }
+
+        @Override
+        public String toString() {
+            return "IncomeCandidate[incomeSourceId="
+                    + incomeSourceId
+                    + ", payDate="
+                    + payDate
+                    + "]";
+        }
+    }
+
+    /**
+     * Money-out transactions nothing owns, near a bill's due date, for choosing which one paid it.
+     *
+     * @param truncated more were found than the {@code 50} returned; the nearest are first
+     */
+    public record TransactionPicks(
+            String currency, List<TransactionPick> transactions, boolean truncated) {
+
+        @Override
+        public String toString() {
+            return "TransactionPicks[count=" + transactions.size() + "]";
+        }
+    }
+
+    /** One such transaction; {@code amount} is signed, as in the ledger. */
+    public record TransactionPick(
+            UUID id,
+            UUID accountId,
+            String accountName,
+            LocalDate date,
+            Money amount,
+            String payeeName,
+            int daysFromDue) {
+
+        @Override
+        public String toString() {
+            return "TransactionPick[id=" + id + "]";
+        }
+    }
+
+    /**
+     * A transaction recorded together with the plan item it settles (#115).
+     *
+     * @param transaction the saved row, as the ledger shows it, chips included
+     * @param link what it was attached to
+     */
+    public record Created(
+            com.budgetowl.transaction.service.TransactionView transaction, Attached link) {
+
+        @Override
+        public String toString() {
+            return "Created[transactionId=" + transaction.id() + "]";
+        }
+    }
+
+    /**
+     * A transaction attached to a bill occurrence or a paycheck.
+     *
+     * @param amount what the occurrence now records as paid, or the paycheck as received
+     * @param statusSource {@code MANUAL} for a bill attached by hand; null for a paycheck
+     * @param ruleRemembered a charge rule was written or updated by this attach
+     * @param debtPaymentRecorded a payment was recorded on the bill's debt, linked to the
+     *     occurrence
+     */
+    public record Attached(
+            UUID transactionId,
+            Kind kind,
+            UUID billId,
+            String billName,
+            LocalDate dueDate,
+            UUID incomeSourceId,
+            String incomeSourceName,
+            LocalDate payDate,
+            Money amount,
+            StatusSource statusSource,
+            boolean ruleRemembered,
+            boolean debtPaymentRecorded) {
+
+        @Override
+        public String toString() {
+            return "Attached[transactionId=" + transactionId + ", kind=" + kind + "]";
+        }
+    }
+}

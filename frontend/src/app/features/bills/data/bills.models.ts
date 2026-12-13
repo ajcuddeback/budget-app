@@ -93,6 +93,11 @@ export interface BillOccurrence {
    * clears it.
    */
   paidByCardPayment?: { transferGroupId: string; date: string } | null;
+  /**
+   * Paid, and no transaction records it: ticked before "Mark paid" recorded or linked one (#115).
+   * Shown as "Paid, no transaction" with a way to link one. An older server omits it: absent is false.
+   */
+  paidWithoutTransaction?: boolean;
   /** `null` for a projected occurrence, which has no row to be stale against. */
   version: number | null;
 }
@@ -272,6 +277,13 @@ export interface RecordStatusRequest {
   today?: string;
   /** "Paid from": the same save records the spending in this account. `PAID` only. */
   paidFromAccountId?: string;
+  /** "Use a transaction already recorded": links one nothing owns. Sent alone, `PAID` only. */
+  transactionId?: string;
+  /**
+   * This client's opt-in (#115): a `PAID` that would leave the occurrence with no transaction is
+   * refused (`bill-paid-needs-transaction`) rather than ticked. Always sent by this client.
+   */
+  requireTransaction?: boolean;
 }
 
 /** Where an income figure came from. Only `MANUAL_ESTIMATE` is written until slice 13. */
@@ -395,6 +407,8 @@ export interface ReceivePaycheckRequest {
   transactionId?: string;
   /** Record the deposit in the source's account (#87). Never sent with `transactionId`. */
   recordDeposit?: boolean;
+  /** This client's opt-in (#115): a receipt with no deposit behind it is refused. Always sent. */
+  requireDeposit?: boolean;
 }
 
 /**
@@ -464,10 +478,15 @@ export interface PeriodSummary {
   /** Every debt's payment this month: by its bill, or at its minimum. */
   debtPayments?: string;
   breakdown?: CommittedBreakdown;
+  /** Envelopes spent past their allocation (ADR-0064). Absent from a server older than #108. */
+  overPlan?: string;
+  /** Spending nothing in the plan owns (ADR-0064). Absent from a server older than #108. */
+  notInPlan?: string;
 }
 
 /** Why an item adds nothing to the month. A reason this client does not know shows no words. */
-export type NotCountedReason = 'NOTHING_THIS_MONTH' | 'OTHER_CURRENCY' | 'ARCHIVED';
+export type NotCountedReason =
+  'NOTHING_THIS_MONTH' | 'OTHER_CURRENCY' | 'ARCHIVED' | 'COVERED_BY_PLAN';
 
 export interface CommittedItem {
   id: string;
@@ -521,6 +540,49 @@ export interface CommittedBreakdown {
     plannedExtras?: BreakdownPlannedExtra[];
   };
   goals: CommittedLine;
+  /** New with ADR-0064; absent from an older server, which renders as before. */
+  overPlan?: OverPlanLine;
+  notInPlan?: NotInPlanLine;
+}
+
+/** One envelope spent past its allocation, or an archived one that was spent from. */
+export interface OverPlanItem {
+  id: string;
+  name: string;
+  allocated: string;
+  spent: string;
+  /** The part over: `spent − allocated`, or all of `spent` when archived. */
+  amount: string;
+  archived: boolean;
+}
+
+export interface OverPlanLine {
+  amount: string;
+  items: OverPlanItem[];
+}
+
+/** One outflow no bill, envelope, debt, goal or paycheck owns. */
+export interface NotInPlanItem {
+  transactionId: string;
+  /** `YYYY-MM-DD`. */
+  date: string;
+  payeeName: string | null;
+  accountName: string;
+  amount: string;
+}
+
+export interface NotInPlanLine {
+  amount: string;
+  /** The largest outflows, at most 50. */
+  items: NotInPlanItem[];
+  itemCount: number;
+  truncated: boolean;
+  /** Always "0.0000" since ADR-0064's amendment; still sent, never shown. */
+  refunds: string;
+  /** Money taken out of a goal, netted against the spending. */
+  goalWithdrawals: string;
+  /** Always empty since ADR-0064's amendment; still sent, never shown. */
+  notCounted: NotCountedItem[];
 }
 
 /** Whether a figure the server sent is negative, read from its sign and never from a parse. */

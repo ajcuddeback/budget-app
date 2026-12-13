@@ -19,6 +19,7 @@ import com.budgetowl.envelope.web.EnvelopeRequests.UpdateEnvelopeRequest;
 import com.budgetowl.envelope.web.EnvelopeResponses.EntryResponse;
 import com.budgetowl.envelope.web.EnvelopeResponses.EnvelopePageResponse;
 import com.budgetowl.envelope.web.EnvelopeResponses.EnvelopeResponse;
+import com.budgetowl.idempotency.web.Idempotent;
 import jakarta.validation.Valid;
 import java.net.URI;
 import java.time.YearMonth;
@@ -192,6 +193,7 @@ public class EnvelopeController {
      * already recorded, in which case the figure comes from it.
      */
     @PostMapping("/{id}/entries")
+    @Idempotent
     ResponseEntity<EntryResponse> logEntry(
             TransportAuthentication caller,
             @PathVariable UUID id,

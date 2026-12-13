@@ -1,6 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
+import { DuplicateCheck, DuplicateQuery } from './plan-link.models';
 import {
   CreateTransactionRequest,
   Ledger,
@@ -8,6 +9,7 @@ import {
   Transaction,
   UpdateTransactionRequest,
 } from './transaction.models';
+import { IdempotentWrites } from '../../../core/idempotent-writes';
 
 const BASE = '/api/transactions';
 
@@ -23,6 +25,7 @@ export const LEDGER_PAGE_SIZE = 50;
 @Injectable({ providedIn: 'root' })
 export class TransactionsService {
   private readonly http = inject(HttpClient);
+  private readonly writes = inject(IdempotentWrites);
 
   /**
    * One page of the ledger, newest first.
@@ -62,12 +65,28 @@ export class TransactionsService {
   }
 
   create(request: CreateTransactionRequest): Observable<Transaction> {
-    return this.http.post<Transaction>(BASE, request);
+    return this.writes.post<Transaction>(BASE, request);
   }
 
   /** Partial. `request.version` is what makes a concurrent edit a `409` instead of a silent loss. */
   update(id: string, request: UpdateTransactionRequest): Observable<Transaction> {
     return this.http.patch<Transaction>(`${BASE}/${encodeURIComponent(id)}`, request);
+  }
+
+  /**
+   * "Already recorded?" (#115): rows in the same account, of the same amount and payee, within a
+   * few days. Advisory: a caller treats any failure as "no matches" and saves.
+   */
+  duplicates(query: DuplicateQuery): Observable<DuplicateCheck> {
+    const params: Record<string, string> = {
+      accountId: query.accountId,
+      amount: query.amount,
+      date: query.date,
+    };
+    if (query.payeeName && query.payeeName.trim() !== '') {
+      params['payeeName'] = query.payeeName.trim();
+    }
+    return this.http.get<DuplicateCheck>(`${BASE}/duplicates`, { params });
   }
 
   remove(id: string): Observable<void> {

@@ -38,4 +38,12 @@ final class Recorded {
     for (final e in _exchanges)
       if (e['state'] == state && e['method'] != 'GET') '${e['method']} ${e['path']}',
   ];
+
+  /// [body] without the flags this phone sends **on top of** what the recorded request carried
+  /// (#115): `requireTransaction` and `requireDeposit` post-date the recording, so a body is
+  /// compared with the real one once they are set aside, and the flag itself is asserted apart.
+  static Map<String, Object?> withoutFlags(Map<String, Object?> body) => {
+    for (final e in body.entries)
+      if (e.key != 'requireTransaction' && e.key != 'requireDeposit') e.key: e.value,
+  };
 }

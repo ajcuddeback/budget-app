@@ -9,6 +9,7 @@ import {
   MetalRange,
   RecordedMetalEntry,
 } from './metal-history.models';
+import { IdempotentWrites } from '../../../core/idempotent-writes';
 
 const BASE = '/api/assets';
 
@@ -20,6 +21,7 @@ const BASE = '/api/assets';
 @Injectable({ providedIn: 'root' })
 export class MetalHistoryService {
   private readonly http = inject(HttpClient);
+  private readonly writes = inject(IdempotentWrites);
 
   history(range: MetalRange): Observable<MetalHistory> {
     return this.http.get<MetalHistory>(`${BASE}/metals/history`, { params: { range } });
@@ -33,7 +35,7 @@ export class MetalHistoryService {
   }
 
   add(assetId: string, request: CreateMetalEntryRequest): Observable<RecordedMetalEntry> {
-    return this.http.post<RecordedMetalEntry>(this.entriesUrl(assetId), request);
+    return this.writes.post<RecordedMetalEntry>(this.entriesUrl(assetId), request);
   }
 
   /** Says what was paid for the opening entry. Records the price only: no money moves. */

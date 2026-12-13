@@ -71,7 +71,16 @@ interface Point {
   value: string;
 }
 
-export function demoAssetValues(now: Date = new Date()) {
+/**
+ * `soldOn` says the day an asset was sold, or null. The real server (`AssetValueHistoryCalculator
+ * .closedOn`, checked over HTTP by `AssetSaleValueHistoryIT`, #105) keeps a sold asset's values up
+ * to the day before and counts it for nothing from the day it was sold, today included; this
+ * mock does the same, so a chart read after a sale drops to zero.
+ */
+export function demoAssetValues(
+  now: Date = new Date(),
+  soldOn: (id: string) => string | null = () => null,
+) {
   const today = iso(now);
   const entry = (id: string, date: string, value: string): MockValueEntry => ({
     id,
@@ -126,7 +135,14 @@ export function demoAssetValues(now: Date = new Date()) {
 
   /** What the server sends: a point where the value changes, the range's start and today. */
   const line = (id: string, range: string | null): Point[] => {
-    const entries = sorted(id);
+    const closedOn = soldOn(id);
+    const entries =
+      closedOn === null
+        ? sorted(id)
+        : [
+            ...sorted(id).filter((e) => e.date < closedOn),
+            { ...entry('sold', closedOn, '0.0000'), id: 'sold' },
+          ];
     const start = startOf(range);
     const points: Point[] = [];
     if (start !== null) {

@@ -28,11 +28,24 @@ Body choiceOnly(AnswerChoice choice) {
   return {'choice': choice.wire};
 }
 
-/// An overdue bill marked paid, with the debt-plan prompt's answer — never assumed.
-Body markPaid({required bool recordDebtPayment}) => {
-  'choice': AnswerChoice.markPaid.wire,
-  'recordDebtPayment': recordDebtPayment,
-};
+/// An overdue bill marked paid, with the debt-plan prompt's answer — never assumed — and **how it
+/// was paid** (#115): [paidFromAccountId] (Finish records the payment from that account) or
+/// [transactionId] (Finish links that transaction), never both. `requireTransaction` is always
+/// sent, so a *Mark paid* with neither is refused when the answer is saved
+/// (`422 bill-paid-needs-transaction`) instead of ticking the bill with nothing behind it.
+Body markPaid({required bool recordDebtPayment, String? paidFromAccountId, String? transactionId}) {
+  assert(
+    paidFromAccountId == null || transactionId == null,
+    'a payment is recorded or linked, not both',
+  );
+  return {
+    'choice': AnswerChoice.markPaid.wire,
+    'recordDebtPayment': recordDebtPayment,
+    'paidFromAccountId': ?paidFromAccountId,
+    'transactionId': ?transactionId,
+    'requireTransaction': true,
+  };
+}
 
 /// A category for a row, and whether to file the payee there from now on (off by default).
 Body category(String categoryId, {required bool remember}) => {

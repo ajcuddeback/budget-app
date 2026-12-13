@@ -12,10 +12,7 @@ import { expect, test } from '../../helpers/ui-test.js';
 for (const theme of ['light', 'dark'] as const) {
   test.describe(`one-time items, ${theme} theme`, () => {
     test.beforeEach(async ({ page }) => {
-      await page.addInitScript(
-        (value) => localStorage.setItem('budget-owl.theme', value),
-        theme,
-      );
+      await page.addInitScript((value) => localStorage.setItem('budget-owl.theme', value), theme);
       await mockApi(page, { session: 'owner', oneTime: true });
     });
 
@@ -65,9 +62,12 @@ for (const theme of ['light', 'dark'] as const) {
     });
 
     test('adds a one-time bill with one date', async ({ page, ui }) => {
-      await page
-        .goto('/bills')
-        .then(() => page.getByRole('button', { name: /Add a bill|Add your first bill/ }).first().click());
+      await page.goto('/bills').then(() =>
+        page
+          .getByRole('button', { name: /Add a bill|Add your first bill/ })
+          .first()
+          .click(),
+      );
       const dialog = page.getByRole('dialog');
       await dialog.getByLabel('How often').selectOption('ONE_TIME');
 

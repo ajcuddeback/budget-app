@@ -65,6 +65,9 @@ public final class BillResponses {
      * @param version null for a projected occurrence, which has no row to be stale against
      * @param paidByCardPayment {@code {transferGroupId, date}} while a card payment's automatic
      *     match is what marks it paid (ADR-0058); null otherwise
+     * @param paidWithoutTransaction paid, and no transaction records it (a payment marked before
+     *     "Mark paid" recorded or linked, or whose transaction was deleted): the client shows
+     *     "Paid, no transaction" and offers to link one (#115). False for a card payment's match
      */
     public record OccurrenceResponse(
             UUID billId,
@@ -83,7 +86,8 @@ public final class BillResponses {
             boolean surprising,
             boolean beforeStart,
             Long version,
-            OccurrenceView.PaidByCardPayment paidByCardPayment) {
+            OccurrenceView.PaidByCardPayment paidByCardPayment,
+            boolean paidWithoutTransaction) {
 
         /** Redacted: a generated one would put what somebody pays for their home into a log. */
         @Override
@@ -109,7 +113,8 @@ public final class BillResponses {
                     view.surprising(),
                     view.beforeStart(),
                     view.version(),
-                    view.paidByCardPayment());
+                    view.paidByCardPayment(),
+                    view.paidWithoutTransaction());
         }
     }
 

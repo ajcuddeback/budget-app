@@ -24,6 +24,7 @@ import com.budgetowl.goal.web.GoalResponses.ContributionResponse;
 import com.budgetowl.goal.web.GoalResponses.DraftResponse;
 import com.budgetowl.goal.web.GoalResponses.GoalResponse;
 import com.budgetowl.goal.web.GoalResponses.PlanStepResponse;
+import com.budgetowl.idempotency.web.Idempotent;
 import jakarta.validation.Valid;
 import java.net.URI;
 import java.time.YearMonth;
@@ -222,6 +223,7 @@ public class GoalController {
      * where it went (#89).
      */
     @PostMapping("/{id}/contributions")
+    @Idempotent
     ResponseEntity<ContributionResponse> contribute(
             TransportAuthentication caller,
             @PathVariable UUID id,

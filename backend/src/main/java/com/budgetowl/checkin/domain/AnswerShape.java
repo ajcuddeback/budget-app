@@ -20,7 +20,34 @@ public record AnswerShape(
         BigDecimal amount,
         boolean remember,
         boolean recordDebtPayment,
-        UUID accountId) {
+        UUID accountId,
+        UUID paidFromAccountId,
+        UUID linkedTransactionId) {
+
+    /** A shape that names no account and no payment: most answers. */
+    public AnswerShape(
+            UUID categoryId,
+            UUID billId,
+            LocalDate dueDate,
+            UUID goalId,
+            UUID debtId,
+            BigDecimal amount,
+            boolean remember,
+            boolean recordDebtPayment,
+            UUID accountId) {
+        this(
+                categoryId,
+                billId,
+                dueDate,
+                goalId,
+                debtId,
+                amount,
+                remember,
+                recordDebtPayment,
+                accountId,
+                null,
+                null);
+    }
 
     /** A shape that names no account: every answer but a surplus paid from one. */
     public AnswerShape(
@@ -58,6 +85,26 @@ public record AnswerShape(
                 null, billId, dueDate, null, null, null, remember, recordDebtPayment);
     }
 
+    /**
+     * An overdue bill marked paid (#115): optionally recorded from an account, or linked to an
+     * existing transaction, never both. Neither is the bare tick older clients send.
+     */
+    public static AnswerShape markPaid(
+            boolean recordDebtPayment, UUID paidFromAccountId, UUID linkedTransactionId) {
+        return new AnswerShape(
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                false,
+                recordDebtPayment,
+                null,
+                paidFromAccountId,
+                linkedTransactionId);
+    }
+
     public static AnswerShape debtPrompt(boolean recordDebtPayment) {
         return new AnswerShape(null, null, null, null, null, null, false, recordDebtPayment);
     }
@@ -78,6 +125,13 @@ public record AnswerShape(
     void requireFits(ItemKind kind, AnswerChoice choice) {
         if (accountId != null
                 && (kind != ItemKind.ALLOCATION || choice == AnswerChoice.ROLL_OVER)) {
+            throw new IllegalArgumentException("that answer does not fit this kind of item");
+        }
+        boolean paidHow = paidFromAccountId != null || linkedTransactionId != null;
+        if (paidHow
+                && (kind != ItemKind.OVERDUE_BILL
+                        || choice != AnswerChoice.MARK_PAID
+                        || (paidFromAccountId != null && linkedTransactionId != null))) {
             throw new IllegalArgumentException("that answer does not fit this kind of item");
         }
         boolean fits =

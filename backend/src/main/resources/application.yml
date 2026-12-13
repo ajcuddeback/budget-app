@@ -148,6 +148,10 @@ budgetowl:
   net-worth-history:
     scheduler-enabled: true
     check-interval: 3m
+  # Stored responses for Idempotency-Key (ADR-0063) are purged hourly after 24 hours. Off in the
+  # test suite, which calls the purge itself.
+  idempotency:
+    scheduler-enabled: true
 
 logging:
   level:

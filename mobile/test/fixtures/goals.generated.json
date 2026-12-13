@@ -400,6 +400,8 @@
       "committed" : "0.0000",
       "billsExcludingDebts" : "0.0000",
       "debtPayments" : "0.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "0.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "0.0000",
@@ -421,6 +423,19 @@
         "goals" : {
           "amount" : "0.0000",
           "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "itemCount" : 0,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
       }
@@ -877,7 +892,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -1391,6 +1408,8 @@
       "committed" : "2945.3000",
       "billsExcludingDebts" : "1730.3000",
       "debtPayments" : "905.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "0.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "1730.3000",
@@ -1484,6 +1503,19 @@
             "reason" : "NOTHING_THIS_MONTH",
             "repeatsFrom" : null
           } ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "itemCount" : 0,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
+          "notCounted" : [ ]
         }
       }
     }
@@ -1540,7 +1572,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : 0,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : true
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -1592,7 +1625,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : 0,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : true
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-10",
@@ -1610,7 +1644,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : 0,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-17",
@@ -1628,7 +1663,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-24",
@@ -1646,7 +1682,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-31",
@@ -1664,7 +1701,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -1716,7 +1754,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : 0,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : true
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -1768,7 +1807,8 @@
           "surprising" : true,
           "beforeStart" : false,
           "version" : 0,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : true
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -1820,7 +1860,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -1872,7 +1913,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ {
           "ruleId" : "rul-0001",
@@ -2047,7 +2089,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -2099,7 +2142,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -2151,7 +2195,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-14",
@@ -2169,7 +2214,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-21",
@@ -2187,7 +2233,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-28",
@@ -2205,7 +2252,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -2257,7 +2305,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -2309,7 +2358,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -2361,7 +2411,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ {
           "ruleId" : "rul-0001",
@@ -6302,7 +6353,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -6816,6 +6869,8 @@
       "committed" : "2945.3000",
       "billsExcludingDebts" : "1730.3000",
       "debtPayments" : "905.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "0.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "1730.3000",
@@ -6909,6 +6964,19 @@
             "reason" : "NOTHING_THIS_MONTH",
             "repeatsFrom" : null
           } ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "itemCount" : 0,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
+          "notCounted" : [ ]
         }
       }
     }
@@ -6965,7 +7033,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : 0,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : true
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -7017,7 +7086,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : 0,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : true
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-10",
@@ -7035,7 +7105,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : 0,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-17",
@@ -7053,7 +7124,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-24",
@@ -7071,7 +7143,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-31",
@@ -7089,7 +7162,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -7141,7 +7215,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : 0,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : true
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -7193,7 +7268,8 @@
           "surprising" : true,
           "beforeStart" : false,
           "version" : 0,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : true
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -7245,7 +7321,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -7297,7 +7374,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ {
           "ruleId" : "rul-0001",
@@ -7472,7 +7550,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -7524,7 +7603,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -7576,7 +7656,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-14",
@@ -7594,7 +7675,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-21",
@@ -7612,7 +7694,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-28",
@@ -7630,7 +7713,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -7682,7 +7766,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -7734,7 +7819,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -7786,7 +7872,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ {
           "ruleId" : "rul-0001",
@@ -11377,7 +11464,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -11891,6 +11980,8 @@
       "committed" : "2945.3000",
       "billsExcludingDebts" : "1730.3000",
       "debtPayments" : "905.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "0.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "1730.3000",
@@ -11989,6 +12080,19 @@
             "reason" : "NOTHING_THIS_MONTH",
             "repeatsFrom" : null
           } ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "itemCount" : 0,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
+          "notCounted" : [ ]
         }
       }
     }
@@ -12045,7 +12149,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : 0,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : true
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -12097,7 +12202,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : 0,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : true
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-10",
@@ -12115,7 +12221,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : 0,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-17",
@@ -12133,7 +12240,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-24",
@@ -12151,7 +12259,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-31",
@@ -12169,7 +12278,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -12221,7 +12331,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : 0,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : true
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -12273,7 +12384,8 @@
           "surprising" : true,
           "beforeStart" : false,
           "version" : 0,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : true
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -12325,7 +12437,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -12377,7 +12490,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ {
           "ruleId" : "rul-0001",
@@ -12552,7 +12666,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -12604,7 +12719,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -12656,7 +12772,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-14",
@@ -12674,7 +12791,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-21",
@@ -12692,7 +12810,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-28",
@@ -12710,7 +12829,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -12762,7 +12882,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -12814,7 +12935,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -12866,7 +12988,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ {
           "ruleId" : "rul-0001",
@@ -16455,7 +16578,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -16969,6 +17094,8 @@
       "committed" : "2945.3000",
       "billsExcludingDebts" : "1730.3000",
       "debtPayments" : "905.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "0.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "1730.3000",
@@ -17067,6 +17194,19 @@
             "reason" : "NOTHING_THIS_MONTH",
             "repeatsFrom" : null
           } ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "itemCount" : 0,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
+          "notCounted" : [ ]
         }
       }
     }
@@ -17123,7 +17263,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : 0,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : true
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -17175,7 +17316,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : 0,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : true
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-10",
@@ -17193,7 +17335,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : 0,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-17",
@@ -17211,7 +17354,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-24",
@@ -17229,7 +17373,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-31",
@@ -17247,7 +17392,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -17299,7 +17445,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : 0,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : true
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -17351,7 +17498,8 @@
           "surprising" : true,
           "beforeStart" : false,
           "version" : 0,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : true
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -17403,7 +17551,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -17455,7 +17604,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ {
           "ruleId" : "rul-0001",
@@ -17630,7 +17780,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -17682,7 +17833,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -17734,7 +17886,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-14",
@@ -17752,7 +17905,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-21",
@@ -17770,7 +17924,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-28",
@@ -17788,7 +17943,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -17840,7 +17996,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -17892,7 +18049,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -17944,7 +18102,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ {
           "ruleId" : "rul-0001",
@@ -21627,7 +21786,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -22141,6 +22302,8 @@
       "committed" : "2945.3000",
       "billsExcludingDebts" : "1730.3000",
       "debtPayments" : "905.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "0.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "1730.3000",
@@ -22239,6 +22402,19 @@
             "reason" : "NOTHING_THIS_MONTH",
             "repeatsFrom" : null
           } ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "itemCount" : 0,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
+          "notCounted" : [ ]
         }
       }
     }
@@ -22295,7 +22471,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : 0,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : true
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -22347,7 +22524,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : 0,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : true
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-10",
@@ -22365,7 +22543,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : 0,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-17",
@@ -22383,7 +22562,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-24",
@@ -22401,7 +22581,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-31",
@@ -22419,7 +22600,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -22471,7 +22653,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : 0,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : true
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -22523,7 +22706,8 @@
           "surprising" : true,
           "beforeStart" : false,
           "version" : 0,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : true
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -22575,7 +22759,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -22627,7 +22812,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ {
           "ruleId" : "rul-0001",
@@ -22802,7 +22988,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -22854,7 +23041,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -22906,7 +23094,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-14",
@@ -22924,7 +23113,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-21",
@@ -22942,7 +23132,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-28",
@@ -22960,7 +23151,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -23012,7 +23204,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -23064,7 +23257,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -23116,7 +23310,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ {
           "ruleId" : "rul-0001",
@@ -26817,7 +27012,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -27331,6 +27528,8 @@
       "committed" : "2945.3000",
       "billsExcludingDebts" : "1730.3000",
       "debtPayments" : "905.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "0.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "1730.3000",
@@ -27429,6 +27628,19 @@
             "reason" : "NOTHING_THIS_MONTH",
             "repeatsFrom" : null
           } ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "itemCount" : 0,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "50.0000",
+          "notCounted" : [ ]
         }
       }
     }
@@ -27485,7 +27697,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : 0,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : true
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -27537,7 +27750,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : 0,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : true
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-10",
@@ -27555,7 +27769,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : 0,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-17",
@@ -27573,7 +27788,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-24",
@@ -27591,7 +27807,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-31",
@@ -27609,7 +27826,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -27661,7 +27879,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : 0,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : true
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -27713,7 +27932,8 @@
           "surprising" : true,
           "beforeStart" : false,
           "version" : 0,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : true
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -27765,7 +27985,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -27817,7 +28038,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ {
           "ruleId" : "rul-0001",
@@ -27992,7 +28214,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -28044,7 +28267,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -28096,7 +28320,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-14",
@@ -28114,7 +28339,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-21",
@@ -28132,7 +28358,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-28",
@@ -28150,7 +28377,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -28202,7 +28430,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -28254,7 +28483,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -28306,7 +28536,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ {
           "ruleId" : "rul-0001",
@@ -32094,7 +32325,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -32608,6 +32841,8 @@
       "committed" : "2945.3000",
       "billsExcludingDebts" : "1730.3000",
       "debtPayments" : "905.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "0.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "1730.3000",
@@ -32706,6 +32941,19 @@
             "reason" : "NOTHING_THIS_MONTH",
             "repeatsFrom" : null
           } ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "itemCount" : 0,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "50.0000",
+          "notCounted" : [ ]
         }
       }
     }
@@ -32762,7 +33010,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : 0,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : true
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -32814,7 +33063,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : 0,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : true
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-10",
@@ -32832,7 +33082,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : 0,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-17",
@@ -32850,7 +33101,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-24",
@@ -32868,7 +33120,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-31",
@@ -32886,7 +33139,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -32938,7 +33192,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : 0,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : true
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -32990,7 +33245,8 @@
           "surprising" : true,
           "beforeStart" : false,
           "version" : 0,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : true
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -33042,7 +33298,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -33094,7 +33351,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ {
           "ruleId" : "rul-0001",
@@ -33269,7 +33527,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -33321,7 +33580,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -33373,7 +33633,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-14",
@@ -33391,7 +33652,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-21",
@@ -33409,7 +33671,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-28",
@@ -33427,7 +33690,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -33479,7 +33743,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -33531,7 +33796,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -33583,7 +33849,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ {
           "ruleId" : "rul-0001",
@@ -37373,7 +37640,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -37887,6 +38156,8 @@
       "committed" : "3000.3000",
       "billsExcludingDebts" : "1730.3000",
       "debtPayments" : "905.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "0.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "1730.3000",
@@ -37985,6 +38256,19 @@
             "reason" : "NOTHING_THIS_MONTH",
             "repeatsFrom" : null
           } ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "itemCount" : 0,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "50.0000",
+          "notCounted" : [ ]
         }
       }
     }
@@ -38041,7 +38325,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : 0,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : true
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -38093,7 +38378,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : 0,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : true
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-10",
@@ -38111,7 +38397,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : 0,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-17",
@@ -38129,7 +38416,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-24",
@@ -38147,7 +38435,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-31",
@@ -38165,7 +38454,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -38217,7 +38507,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : 0,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : true
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -38269,7 +38560,8 @@
           "surprising" : true,
           "beforeStart" : false,
           "version" : 0,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : true
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -38321,7 +38613,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -38373,7 +38666,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ {
           "ruleId" : "rul-0001",
@@ -38548,7 +38842,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -38600,7 +38895,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -38652,7 +38948,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-14",
@@ -38670,7 +38967,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-21",
@@ -38688,7 +38986,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-28",
@@ -38706,7 +39005,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -38758,7 +39058,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -38810,7 +39111,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -38862,7 +39164,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ {
           "ruleId" : "rul-0001",
@@ -42538,7 +42841,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -43052,6 +43357,8 @@
       "committed" : "3000.3000",
       "billsExcludingDebts" : "1730.3000",
       "debtPayments" : "905.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "0.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "1730.3000",
@@ -43150,6 +43457,19 @@
             "reason" : "NOTHING_THIS_MONTH",
             "repeatsFrom" : null
           } ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "itemCount" : 0,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "50.0000",
+          "notCounted" : [ ]
         }
       }
     }
@@ -43206,7 +43526,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : 0,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : true
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -43258,7 +43579,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : 0,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : true
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-10",
@@ -43276,7 +43598,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : 0,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-17",
@@ -43294,7 +43617,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-24",
@@ -43312,7 +43636,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-31",
@@ -43330,7 +43655,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -43382,7 +43708,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : 0,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : true
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -43434,7 +43761,8 @@
           "surprising" : true,
           "beforeStart" : false,
           "version" : 0,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : true
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -43486,7 +43814,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -43538,7 +43867,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ {
           "ruleId" : "rul-0001",
@@ -43713,7 +44043,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -43765,7 +44096,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -43817,7 +44149,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-14",
@@ -43835,7 +44168,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-21",
@@ -43853,7 +44187,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-28",
@@ -43871,7 +44206,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -43923,7 +44259,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -43975,7 +44312,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -44027,7 +44365,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ {
           "ruleId" : "rul-0001",
@@ -47715,7 +48054,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -48229,6 +48570,8 @@
       "committed" : "3000.3000",
       "billsExcludingDebts" : "1730.3000",
       "debtPayments" : "905.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "0.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "1730.3000",
@@ -48327,6 +48670,19 @@
             "reason" : "NOTHING_THIS_MONTH",
             "repeatsFrom" : null
           } ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "itemCount" : 0,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "50.0000",
+          "notCounted" : [ ]
         }
       }
     }
@@ -48383,7 +48739,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : 0,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : true
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -48435,7 +48792,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : 0,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : true
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-10",
@@ -48453,7 +48811,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : 0,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-17",
@@ -48471,7 +48830,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-24",
@@ -48489,7 +48849,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-31",
@@ -48507,7 +48868,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -48559,7 +48921,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : 0,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : true
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -48611,7 +48974,8 @@
           "surprising" : true,
           "beforeStart" : false,
           "version" : 0,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : true
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -48663,7 +49027,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -48715,7 +49080,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ {
           "ruleId" : "rul-0001",
@@ -48890,7 +49256,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -48942,7 +49309,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -48994,7 +49362,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-14",
@@ -49012,7 +49381,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-21",
@@ -49030,7 +49400,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-28",
@@ -49048,7 +49419,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -49100,7 +49472,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -49152,7 +49525,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -49204,7 +49578,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ {
           "ruleId" : "rul-0001",
@@ -52892,7 +53267,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -53406,6 +53783,8 @@
       "committed" : "3000.3000",
       "billsExcludingDebts" : "1730.3000",
       "debtPayments" : "905.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "0.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "1730.3000",
@@ -53504,6 +53883,19 @@
             "reason" : "NOTHING_THIS_MONTH",
             "repeatsFrom" : null
           } ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "itemCount" : 0,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "50.0000",
+          "notCounted" : [ ]
         }
       }
     }
@@ -53560,7 +53952,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : 0,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : true
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -53612,7 +54005,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : 0,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : true
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-10",
@@ -53630,7 +54024,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : 0,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-17",
@@ -53648,7 +54043,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-24",
@@ -53666,7 +54062,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-31",
@@ -53684,7 +54081,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -53736,7 +54134,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : 0,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : true
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -53788,7 +54187,8 @@
           "surprising" : true,
           "beforeStart" : false,
           "version" : 0,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : true
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -53840,7 +54240,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -53892,7 +54293,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ {
           "ruleId" : "rul-0001",
@@ -54067,7 +54469,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -54119,7 +54522,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -54171,7 +54575,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-14",
@@ -54189,7 +54594,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-21",
@@ -54207,7 +54613,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-28",
@@ -54225,7 +54632,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -54277,7 +54685,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -54329,7 +54738,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -54381,7 +54791,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ {
           "ruleId" : "rul-0001",
@@ -58040,7 +58451,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -58554,6 +58967,8 @@
       "committed" : "3000.3000",
       "billsExcludingDebts" : "1730.3000",
       "debtPayments" : "905.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "0.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "1730.3000",
@@ -58647,6 +59062,19 @@
             "reason" : "NOTHING_THIS_MONTH",
             "repeatsFrom" : null
           } ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "itemCount" : 0,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "50.0000",
+          "notCounted" : [ ]
         }
       }
     }
@@ -58703,7 +59131,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : 0,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : true
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -58755,7 +59184,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : 0,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : true
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-10",
@@ -58773,7 +59203,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : 0,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-17",
@@ -58791,7 +59222,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-24",
@@ -58809,7 +59241,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-31",
@@ -58827,7 +59260,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -58879,7 +59313,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : 0,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : true
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -58931,7 +59366,8 @@
           "surprising" : true,
           "beforeStart" : false,
           "version" : 0,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : true
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -58983,7 +59419,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -59035,7 +59472,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ {
           "ruleId" : "rul-0001",
@@ -59210,7 +59648,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -59262,7 +59701,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -59314,7 +59754,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-14",
@@ -59332,7 +59773,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-21",
@@ -59350,7 +59792,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-28",
@@ -59368,7 +59811,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -59420,7 +59864,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -59472,7 +59917,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -59524,7 +59970,8 @@
           "surprising" : false,
           "beforeStart" : false,
           "version" : null,
-          "paidByCardPayment" : null
+          "paidByCardPayment" : null,
+          "paidWithoutTransaction" : false
         } ],
         "mappings" : [ {
           "ruleId" : "rul-0001",

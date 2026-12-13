@@ -19,6 +19,7 @@ import com.budgetowl.asset.web.AssetResponses.SaleResponse;
 import com.budgetowl.asset.web.AssetResponses.ValueResponse;
 import com.budgetowl.auth.service.TransportAuthentication;
 import com.budgetowl.common.web.PageResponse;
+import com.budgetowl.idempotency.web.Idempotent;
 import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.UUID;
@@ -75,6 +76,7 @@ public class AssetController {
 
     /** {@code OWNER} or {@code MEMBER}. {@code Location} names the id, never the name. */
     @PostMapping("/assets")
+    @Idempotent
     ResponseEntity<AssetResponse> create(
             TransportAuthentication caller, @Valid @RequestBody CreateAssetRequest body) {
         AssetView created =
@@ -133,6 +135,7 @@ public class AssetController {
      * OWNER} or {@code MEMBER}.
      */
     @PostMapping("/assets/{id}/sale")
+    @Idempotent
     SaleResponse sell(
             TransportAuthentication caller,
             @PathVariable UUID id,

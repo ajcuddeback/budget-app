@@ -65,7 +65,7 @@ in `memory/gotchas.md`. Reach for an ADR when the _reasoning_ is what needs pres
 | [0038](0038-an-imported-file-is-never-stored.md) | An imported file is never stored — not its bytes, not its name, not its hash | Accepted      | 2026-11-25 |
 | [0039](0039-reports-are-per-currency-until-rates-exist.md) | Reports are per currency; exchange rates and the roll-up get their own slice | Accepted      | 2026-11-25 |
 | [0040](0040-next-weeks-figure-is-built-from-the-plan.md) | Next week's spending figure is built from the plan, not from balances | Accepted      | 2026-11-26 |
-| [0041](0041-payee-and-charge-rules-act-only-through-a-completed-check-in.md) | Payee and charge rules act only through a completed check-in | Accepted      | 2026-11-26 |
+| [0041](0041-payee-and-charge-rules-act-only-through-a-completed-check-in.md) | Payee and charge rules act only through a completed check-in | Accepted (amended #112) | 2026-11-26 |
 | [0042](0042-the-mobile-app-reaches-a-server-over-verified-https-and-keeps-an-encrypted-cache.md) | The mobile app reaches a server only over verified HTTPS, and keeps an encrypted, read-only cache | Accepted      | 2026-11-26 |
 | [0043](0043-interest-is-charged-once-per-debt-per-month.md) | Interest is charged once per debt per calendar month | Accepted      | 2026-11-27 |
 | [0044](0044-income-projects-paychecks-and-its-terms-are-effective-dated.md) | Income projects paychecks, and its pay terms are effective-dated | Accepted      | 2026-11-28 |
@@ -86,3 +86,5 @@ in `memory/gotchas.md`. Reach for an ADR when the _reasoning_ is what needs pres
 | [0059](0059-an-import-acts-on-a-recorded-row-only-on-a-per-row-answer.md) | An import acts on a recorded row only on a per-row answer | Accepted      | 2026-12-04 |
 | [0061](0061-a-planner-scenario-is-an-overlay-of-changes-not-a-copy.md) | A planner scenario is an overlay of changes, not a copy | Accepted      | 2026-12-04 |
 | [0062](0062-a-sale-is-a-sold-entry-or-the-assets-state-and-history-is-valued-by-the-day.md) | A sale is a Sold entry or the asset's state, and net worth values a metal by the quantity held that day | Accepted      | 2026-12-05 |
+| [0063](0063-retry-safe-money-writes-with-idempotency-key.md) | Retry-safe money writes with Idempotency-Key | Accepted      | 2026-12-05 |
+| [0064](0064-whats-left-counts-what-was-spent-past-the-plan.md) | What's left counts what was spent past the plan | Accepted      | 2026-12-07 |

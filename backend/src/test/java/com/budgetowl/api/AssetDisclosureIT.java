@@ -21,6 +21,7 @@ import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.regex.Pattern;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.slf4j.LoggerFactory;
@@ -44,6 +45,7 @@ class AssetDisclosureIT extends ApiTestBase {
     private static final String VALUE = "1234.56";
     private static final String NEW_VALUE = "2345.67";
     private static final String REJECTED = "98765.4321";
+    private static final Pattern STANDALONE_REJECTED = Pattern.compile("(?<![0-9])98765(?![0-9])");
     private static final String QUANTITY = "7.654321";
     private static final String SPOT = "2468.1357";
 
@@ -186,7 +188,9 @@ class AssetDisclosureIT extends ApiTestBase {
                 .noneMatch(line -> line.contains("Elm Street"))
                 .noneMatch(line -> line.contains(VALUE))
                 .noneMatch(line -> line.contains(NEW_VALUE))
-                .noneMatch(line -> line.contains("98765"))
+                // Not inside a longer number: Hibernate's timing lines (e.g. "2298765 ns") are not
+                // the rejected value.
+                .noneMatch(line -> STANDALONE_REJECTED.matcher(line).find())
                 .noneMatch(line -> line.contains(QUANTITY))
                 .noneMatch(line -> line.contains("2468.13"));
 

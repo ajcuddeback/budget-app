@@ -39,7 +39,10 @@ public record Comparison(
     }
 
     /**
-     * What a month comes to. {@code committed} is its four parts; {@code left} is income less it.
+     * What a month comes to. {@code committed} is its four parts and the two for what was spent
+     * past the plan (ADR-0064); {@code left} is income less it. {@code overPlan} and {@code
+     * notInPlan} are the same on both sides unless a change adds, removes or re-budgets an
+     * envelope, which moves what counts as over plan or as covered.
      */
     public record Figures(
             Money income,
@@ -48,7 +51,9 @@ public record Comparison(
             Money debtPayments,
             Money goalsSetAside,
             Money committed,
-            Money left) {
+            Money left,
+            Money overPlan,
+            Money notInPlan) {
 
         Figures minus(Figures other) {
             return new Figures(
@@ -58,7 +63,9 @@ public record Comparison(
                     debtPayments.minus(other.debtPayments),
                     goalsSetAside.minus(other.goalsSetAside),
                     committed.minus(other.committed),
-                    left.minus(other.left));
+                    left.minus(other.left),
+                    overPlan.minus(other.overPlan),
+                    notInPlan.minus(other.notInPlan));
         }
     }
 

@@ -30,6 +30,10 @@ import { Paycheck } from '../../bills/data/bills.models';
 import { AccountsService } from '../../accounts/data/accounts.service';
 import { Account } from '../../accounts/data/account.models';
 import { GoalsService } from '../../goals/data/goals.service';
+import { LastAccountService } from '../../../core/last-account.service';
+import { PlanLinkService } from '../../transactions/data/plan-link.service';
+import { TransactionCandidate } from '../../transactions/data/plan-link.models';
+import { Transaction } from '../../transactions/data/transaction.models';
 import { BillsService } from '../../bills/data/bills.service';
 import { IncomeService } from '../../bills/data/income.service';
 import { CategoriesService } from '../../categories/data/categories.service';
@@ -159,6 +163,8 @@ export class CheckInPage {
   private readonly billsService = inject(BillsService);
   private readonly accountsService = inject(AccountsService);
   private readonly goalsService = inject(GoalsService);
+  private readonly planLinks = inject(PlanLinkService);
+  private readonly lastAccount = inject(LastAccountService);
   private readonly auth = inject(AuthService);
   private readonly i18n = inject(I18nService);
 
@@ -191,6 +197,10 @@ export class CheckInPage {
   protected readonly receiveError = signal<ApiError | null>(null);
   /** The source's own account (not the matched hint's), so the dialog can offer the deposit. */
   protected readonly receiveAccount = signal<string | null>(null);
+  private readonly receiveAccountId = signal<string | null>(null);
+  /** Money in near the pay date that nothing owns, for "Use a deposit already recorded" (#115). */
+  protected readonly deposits = signal<readonly Transaction[]>([]);
+  protected readonly depositsLoading = signal(false);
 
   /**
    * Cards the person said *Not yet* to, for as long as this page is open. Nothing is stored: the
@@ -567,7 +577,10 @@ export class CheckInPage {
    */
   protected async openReceive(line: IncomeLine): Promise<void> {
     this.receiveError.set(null);
-    this.receiveAccount.set(await this.sourceAccount(line));
+    this.deposits.set([]);
+    const account = await this.sourceAccount(line);
+    this.receiveAccount.set(account?.name ?? null);
+    this.receiveAccountId.set(account?.id ?? null);
     this.receiving.set({
       name: line.name,
       paycheck: {
@@ -591,14 +604,37 @@ export class CheckInPage {
    * account is the deposit it was matched to, which is not the source's. Null means the dialog
    * offers no deposit and the request leaves `recordDeposit` out, as before.
    */
-  private async sourceAccount(line: IncomeLine): Promise<string | null> {
+  private async sourceAccount(
+    line: IncomeLine,
+  ): Promise<{ id: string | null; name: string } | null> {
     try {
       const source = await firstValueFrom(
         this.income.get(line.incomeSourceId, line.expectedDate.slice(0, 7)),
       );
-      return source.accountName;
+      return source.accountName === null
+        ? null
+        : { id: source.accountId ?? null, name: source.accountName };
     } catch {
       return null;
+    }
+  }
+
+  protected async loadDeposits(): Promise<void> {
+    const target = this.receiving();
+    if (!target) {
+      return;
+    }
+    this.depositsLoading.set(true);
+    try {
+      this.deposits.set(
+        await firstValueFrom(
+          this.planLinks.deposits(target.paycheck.payDate, this.receiveAccountId()),
+        ),
+      );
+    } catch (thrown) {
+      this.receiveError.set(asApiError(thrown));
+    } finally {
+      this.depositsLoading.set(false);
     }
   }
 
@@ -642,6 +678,16 @@ export class CheckInPage {
     } else if (error.code === 'check-in-completed') {
       this.actionError.set(error);
       await this.reread();
+    } else if (error.code === 'transaction-already-planned') {
+      // Here it means another answer this week already names that charge, not a plan item.
+      this.actionError.set(
+        new ApiError(error.status, error.code, { ...error.params, reason: 'check-in' }),
+      );
+    } else if (error.code === 'validation-failed' && error.params['reason'] === 'pay-the-card') {
+      // The account chosen is the card this bill pays.
+      this.actionError.set(
+        new ApiError(error.status, error.code, { ...error.params, reason: 'paid-from-the-card' }),
+      );
     } else {
       this.actionError.set(error);
     }
@@ -692,8 +738,111 @@ export class CheckInPage {
     void this.answer(item, { choice: 'NOT_A_BILL' });
   }
 
+  // -------------------------------------------------------- Mark paid records or links (#115)
+
+  /** The item whose "how was it paid?" panel is open, or `null`. */
+  protected readonly markPaidFor = signal<string | null>(null);
+  protected readonly markPaidAccountId = signal('');
+  protected readonly markPaidRows = signal<readonly TransactionCandidate[]>([]);
+  protected readonly markPaidRowsLoading = signal(false);
+  protected readonly markPaidRowsFor = signal<string | null>(null);
+
+  /** Open the choice: *Paid from* an account, or *Use a transaction already recorded*. */
   protected markPaid(item: Item): void {
-    void this.answer(item, { choice: 'MARK_PAID', recordDebtPayment: this.prompted(item) });
+    if (this.markPaidFor() === item.itemKey) {
+      this.markPaidFor.set(null);
+      return;
+    }
+    const choices = this.markPaidAccounts(item);
+    const saved = item.answer?.paidFromAccountId ?? '';
+    const remembered = this.lastAccount.pick('bill-payment', choices);
+    this.markPaidAccountId.set(
+      choices.some((account) => account.id === saved)
+        ? saved
+        : remembered !== ''
+          ? remembered
+          : choices.length === 1
+            ? choices[0].id
+            : '',
+    );
+    this.markPaidRows.set([]);
+    this.markPaidRowsFor.set(null);
+    this.markPaidFor.set(item.itemKey);
+  }
+
+  /** Open accounts in the bill's currency: where the payment could be recorded. */
+  protected markPaidAccounts(item: Item): readonly Account[] {
+    const currency = item.expected?.currency;
+    return currency === undefined ? [] : this.surplusAccountsFor(currency);
+  }
+
+  protected pickMarkPaidAccount(accountId: string): void {
+    this.markPaidAccountId.set(accountId);
+  }
+
+  protected async markPaidFrom(item: Item): Promise<void> {
+    const accountId = this.markPaidAccountId();
+    if (accountId === '') {
+      return;
+    }
+    await this.answer(item, {
+      choice: 'MARK_PAID',
+      recordDebtPayment: this.prompted(item),
+      paidFromAccountId: accountId,
+      requireTransaction: true,
+    });
+    if (this.actionError() === null) {
+      this.lastAccount.remember('bill-payment', accountId);
+      this.markPaidFor.set(null);
+    }
+  }
+
+  /** The charges near the due date that nothing owns, from the server's own bill-side list. */
+  protected async showMarkPaidRows(item: Item): Promise<void> {
+    if (item.billId === null || item.dueDate === null) {
+      return;
+    }
+    this.markPaidRowsFor.set(item.itemKey);
+    this.markPaidRowsLoading.set(true);
+    try {
+      const found = await firstValueFrom(
+        this.planLinks.billTransactions(item.billId, item.dueDate),
+      );
+      this.markPaidRows.set(found.transactions);
+    } catch (thrown) {
+      this.actionError.set(asApiError(thrown));
+    } finally {
+      this.markPaidRowsLoading.set(false);
+    }
+  }
+
+  protected async markPaidWith(item: Item, transaction: TransactionCandidate): Promise<void> {
+    await this.answer(item, {
+      choice: 'MARK_PAID',
+      recordDebtPayment: this.prompted(item),
+      transactionId: transaction.id,
+      requireTransaction: true,
+    });
+    if (this.actionError() === null) {
+      this.markPaidFor.set(null);
+    }
+  }
+
+  /** What the saved answer says: the account it comes from, or that a charge is linked. */
+  protected markPaidSaid(item: Item): { key: MessageKey; params: MessageParams } | null {
+    const answer = item.answer;
+    if (answer?.choice !== 'MARK_PAID') {
+      return null;
+    }
+    if (answer.paidFromAccountId) {
+      const account =
+        this.accounts().find((one) => one.id === answer.paidFromAccountId)?.name ?? '';
+      return { key: 'checkIn.overdue.paidFrom', params: { account } };
+    }
+    if (answer.transactionId) {
+      return { key: 'checkIn.overdue.usesTransaction', params: {} };
+    }
+    return null;
   }
 
   /** The debt-plan prompt: never assumed, and part of the answer it is ticked with. */
@@ -705,7 +854,14 @@ export class CheckInPage {
     this.prompts.update((prompts) => ({ ...prompts, [item.itemKey]: checked }));
     const answer = item.answer;
     if (answer?.choice === 'MARK_PAID') {
-      void this.answer(item, { choice: 'MARK_PAID', recordDebtPayment: checked });
+      // The debt box changes one part of the answer; how it was paid is kept as it was saved.
+      void this.answer(item, {
+        choice: 'MARK_PAID',
+        recordDebtPayment: checked,
+        ...(answer.paidFromAccountId ? { paidFromAccountId: answer.paidFromAccountId } : {}),
+        ...(answer.transactionId ? { transactionId: answer.transactionId } : {}),
+        requireTransaction: true,
+      });
     } else if (answer?.choice === 'ATTACH' && answer.billId && answer.dueDate) {
       void this.answer(item, {
         choice: 'ATTACH',

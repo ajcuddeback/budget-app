@@ -20,6 +20,8 @@ import { AccountsService } from '../../accounts/data/accounts.service';
 import { CategoriesService } from '../../categories/data/categories.service';
 import { Category } from '../../categories/data/category.models';
 import { Ledger, Transaction } from '../data/transaction.models';
+import { PlanCandidates } from '../data/plan-link.models';
+import { PlanLinkService } from '../data/plan-link.service';
 import { TransactionsService } from '../data/transactions.service';
 import { TransactionsPage } from './transactions.page';
 
@@ -105,6 +107,60 @@ describe('TransactionsPage', () => {
     update: vi.fn(),
     remove: vi.fn(),
     suggestPayees: vi.fn(),
+    duplicates: vi.fn(),
+  };
+  const planLinks = {
+    candidates: vi.fn(),
+    formCandidates: vi.fn(),
+    attach: vi.fn(),
+    detach: vi.fn(),
+  };
+  const NONE: PlanCandidates = {
+    transactionId: 't1',
+    kind: 'NONE',
+    reason: 'TRANSFER',
+    currency: 'GBP',
+    bills: [],
+    income: [],
+    truncated: false,
+  };
+  const BILLS: PlanCandidates = {
+    transactionId: 't1',
+    kind: 'BILL',
+    reason: null,
+    currency: 'GBP',
+    bills: [
+      {
+        billId: 'b1',
+        billName: 'Water',
+        dueDate: '2026-11-10',
+        expectedAmount: '40.0000',
+        tolerance: null,
+        overdue: false,
+        amountMatches: false,
+        suggested: false,
+        suggestedBy: null,
+        debtId: null,
+        debtName: null,
+        debtPrompt: false,
+      },
+      {
+        billId: 'b2',
+        billName: 'Groceries club',
+        dueDate: '2026-11-12',
+        expectedAmount: '42.5000',
+        tolerance: null,
+        overdue: false,
+        amountMatches: true,
+        suggested: true,
+        suggestedBy: 'NAME_MATCH',
+        debtId: null,
+        debtName: null,
+        debtPrompt: false,
+      },
+    ],
+    income: [],
+    truncated: false,
   };
   const accountsService = { list: vi.fn() };
   const categoriesService = { list: vi.fn() };
@@ -126,6 +182,10 @@ describe('TransactionsPage', () => {
     for (const fn of Object.values(service)) fn.mockReset();
     accountsService.list.mockReset();
     categoriesService.list.mockReset();
+    for (const fn of Object.values(planLinks)) fn.mockReset();
+    planLinks.candidates.mockReturnValue(of(NONE));
+    planLinks.formCandidates.mockReturnValue(of({ ...NONE, transactionId: null }));
+    service.duplicates.mockReturnValue(of({ windowDays: 3, duplicates: [], truncated: false }));
 
     service.list.mockReturnValue(
       of(ledger(options.transactions ?? [UNFILED, SHOP], options.ledgerOverrides)),
@@ -151,6 +211,7 @@ describe('TransactionsPage', () => {
         provideHttpClientTesting(),
         { provide: AuthService, useValue: auth },
         { provide: TransactionsService, useValue: service },
+        { provide: PlanLinkService, useValue: planLinks },
         { provide: AccountsService, useValue: accountsService },
         { provide: CategoriesService, useValue: categoriesService },
         ...(options.query
@@ -443,5 +504,479 @@ describe('TransactionsPage', () => {
     await settle(fixture);
 
     expect(root(fixture).querySelector('dialog')).toBeNull();
+  });
+  describe('Linking a recorded transaction to a bill or paycheck (#112)', () => {
+    it('names the paycheck a deposit counts as', async () => {
+      const paid: Transaction = {
+        ...SHOP,
+        amount: '1200.0000',
+        income: { incomeSourceId: 'i1', name: 'Acme pay', payDate: '2026-11-11' },
+      };
+      const fixture = await render({ transactions: [paid] });
+      planLinks.candidates.mockReturnValue(of({ ...NONE, reason: 'ALREADY_PLANNED' }));
+
+      buttonNamed(root(fixture), /See paycheck link/).click();
+      await settle(fixture);
+
+      expect(text(fixture)).toContain('Counted as the Acme pay paycheck');
+      expect(text(fixture)).toContain('Paycheck: Acme pay');
+    });
+
+    it('asks "Is this a paycheck you expected?" for money in, from the row, and links it without a rule', async () => {
+      const deposit: Transaction = { ...SHOP, id: 't9', amount: '1200.0000', payeeName: 'Acme' };
+      const fixture = await render({ transactions: [deposit] });
+      planLinks.candidates.mockReturnValue(
+        of({
+          ...NONE,
+          transactionId: 't9',
+          kind: 'INCOME',
+          reason: null,
+          income: [
+            {
+              incomeSourceId: 'i1',
+              incomeSourceName: 'Acme pay',
+              payDate: '2026-11-11',
+              plannedAmount: '1200.0000',
+              amountMatches: true,
+              suggested: true,
+              suggestedBy: 'NAME_MATCH',
+            },
+          ],
+        }),
+      );
+      planLinks.attach.mockReturnValue(of({}));
+
+      buttonNamed(root(fixture), /Link to a paycheck/).click();
+      await settle(fixture);
+
+      expect(text(fixture)).toContain('Is this a paycheck you expected?');
+      expect(root(fixture).querySelector('input[type=checkbox]')).toBeNull();
+      buttonNamed(root(fixture), /Mark paycheck received/).click();
+      await settle(fixture);
+
+      expect(planLinks.attach).toHaveBeenCalledWith('t9', {
+        incomeSourceId: 'i1',
+        payDate: '2026-11-11',
+      });
+    });
+
+    it('shows what a linked row counts as and unlinks it', async () => {
+      const linked: Transaction = {
+        ...SHOP,
+        bill: { billId: 'b1', name: 'Water', dueDate: '2026-11-10' },
+      };
+      const fixture = await render({ transactions: [linked] });
+      planLinks.candidates.mockReturnValue(of({ ...NONE, reason: 'ALREADY_PLANNED' }));
+      planLinks.detach.mockReturnValue(of(undefined));
+
+      buttonNamed(root(fixture), /See bill link/).click();
+      await settle(fixture);
+      expect(text(fixture)).toContain('Counted as the Water bill');
+
+      buttonNamed(root(fixture), /Unlink/).click();
+      await settle(fixture);
+
+      expect(planLinks.detach).toHaveBeenCalledWith('t1');
+      expect(text(fixture)).toContain('Unlinked');
+    });
+
+    it('explains that a bill recorded the transaction when unlinking is refused', async () => {
+      const linked: Transaction = {
+        ...SHOP,
+        bill: { billId: 'b1', name: 'Water', dueDate: '2026-11-10' },
+      };
+      const fixture = await render({ transactions: [linked] });
+      planLinks.candidates.mockReturnValue(of({ ...NONE, reason: 'ALREADY_PLANNED' }));
+      planLinks.detach.mockReturnValue(
+        throwError(() => apiError(409, 'transaction-recorded-by-bill')),
+      );
+
+      buttonNamed(root(fixture), /See bill link/).click();
+      await settle(fixture);
+      buttonNamed(root(fixture), /Unlink/).click();
+      await settle(fixture);
+
+      expect(text(fixture)).toContain('Un-pay the bill on Budget');
+    });
+
+    it('offers a viewer no link controls and never asks', async () => {
+      const fixture = await render({ role: 'VIEWER' });
+
+      expect(text(fixture)).not.toContain('Link to a bill');
+      expect(planLinks.candidates).not.toHaveBeenCalled();
+    });
+
+    it('links a bill from the row, with the remember choice, and says why when refused', async () => {
+      const fixture = await render({ transactions: [SHOP] });
+      planLinks.candidates.mockReturnValue(of({ ...BILLS, transactionId: 't1' }));
+      planLinks.attach.mockReturnValueOnce(
+        throwError(() => apiError(409, 'transaction-already-planned')),
+      );
+
+      buttonNamed(root(fixture), /Link to a bill/).click();
+      await settle(fixture);
+      expect(text(fixture)).toContain('Is this a bill?');
+      root(fixture).querySelector<HTMLInputElement>('input[type=checkbox]')!.click();
+      await settle(fixture);
+      buttonNamed(root(fixture), /Mark bill paid/).click();
+      await settle(fixture);
+
+      expect(planLinks.attach).toHaveBeenCalledWith('t1', {
+        billId: 'b2',
+        dueDate: '2026-11-12',
+        rememberRule: true,
+      });
+      expect(text(fixture)).toContain('already counts this transaction');
+    });
+
+    it('never asks after a save: the question is on the form instead', async () => {
+      const fixture = await render();
+      service.create.mockReturnValue(of(SHOP));
+
+      await openAdd(fixture);
+      await typeInto(fixture, '#transaction-amount', '42.50');
+      buttonNamed(root(fixture), /^\s*Save\s*$/).click();
+      await settle(fixture);
+
+      expect(text(fixture)).toContain('Transaction recorded');
+      expect(planLinks.candidates).not.toHaveBeenCalled();
+      expect(root(fixture).querySelector('app-plan-link-panel')).toBeNull();
+    });
+  });
+
+  // A pause longer than the page's own, so the debounced list has been asked for.
+  const pause = () => new Promise<void>((resolve) => setTimeout(resolve, 380));
+
+  async function openAdd(fixture: ComponentFixture<TransactionsPage>): Promise<void> {
+    buttonNamed(root(fixture), /Record a transaction/).click();
+    await settle(fixture);
+    await pause();
+    await settle(fixture);
+  }
+
+  async function typeInto(
+    fixture: ComponentFixture<TransactionsPage>,
+    selector: string,
+    value: string,
+  ): Promise<void> {
+    const input = root(fixture).querySelector<HTMLInputElement>(selector)!;
+    input.value = value;
+    input.dispatchEvent(new Event('input'));
+    await settle(fixture);
+  }
+
+  const planSelect = (fixture: ComponentFixture<TransactionsPage>) =>
+    root(fixture).querySelector<HTMLSelectElement>('#transaction-plan');
+
+  describe('"Pays a bill" on the form (#115)', () => {
+    const FORM_BILLS: PlanCandidates = { ...BILLS, transactionId: null };
+
+    it('asks for the list for the date, direction and account, and shows it unselected', async () => {
+      const fixture = await render();
+      planLinks.formCandidates.mockReturnValue(of(FORM_BILLS));
+
+      await openAdd(fixture);
+      await typeInto(fixture, '#transaction-amount', '42.50');
+
+      expect(planLinks.formCandidates).toHaveBeenCalledWith(
+        expect.objectContaining({ direction: 'OUT', accountId: 'a1', currency: 'GBP' }),
+      );
+      const select = planSelect(fixture)!;
+      expect(root(fixture).querySelector('label[for=transaction-plan]')?.textContent).toContain(
+        'Pays a bill',
+      );
+      // Nothing is linked unless the person says so, and the suggestion is never taken for them.
+      expect(select.value).toBe('');
+      const options = Array.from(select.options).map((option) => option.textContent?.trim() ?? '');
+      expect(options).toContain('Not linked');
+      expect(options.some((label) => label.includes('Water'))).toBe(true);
+    });
+
+    it('shows the suggestion as one line with a Link button, and sends the chosen bill', async () => {
+      const fixture = await render();
+      planLinks.formCandidates.mockReturnValue(of(FORM_BILLS));
+      service.create.mockReturnValue(of(SHOP));
+
+      await openAdd(fixture);
+      expect(text(fixture)).toContain('Looks like Groceries club');
+      await typeInto(fixture, '#transaction-amount', '42.50');
+      await typeInto(fixture, '#transaction-payee', 'Tesco');
+      buttonNamed(root(fixture), /^\s*Link\s*$/).click();
+      await settle(fixture);
+      expect(planSelect(fixture)!.value).toContain('b2');
+      expect(text(fixture)).not.toContain('Looks like');
+      expect(text(fixture)).toContain('Remember this for Tesco');
+      root(fixture).querySelector<HTMLInputElement>('input[type=checkbox]')!.click();
+      await settle(fixture);
+
+      buttonNamed(root(fixture), /^\s*Save\s*$/).click();
+      await settle(fixture);
+
+      expect(service.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          planLink: { billId: 'b2', dueDate: '2026-11-12', rememberRule: true },
+        }),
+      );
+      expect(text(fixture)).toContain('recorded and linked');
+    });
+
+    it('sends no planLink when nothing is chosen, and shows the field disabled when nothing is listed', async () => {
+      const fixture = await render();
+      service.create.mockReturnValue(of(SHOP));
+
+      await openAdd(fixture);
+      // Said rather than hidden, so the field does not come and go as the date moves.
+      const select = planSelect(fixture)!;
+      expect(select.disabled).toBe(true);
+      expect(select.options[0].textContent).toContain('No bills due within a week of this date');
+      expect(text(fixture)).toContain('You can also link it later from the transaction.');
+      await typeInto(fixture, '#transaction-amount', '42.50');
+      buttonNamed(root(fixture), /^\s*Save\s*$/).click();
+      await settle(fixture);
+
+      expect(service.create.mock.calls[0][0]).not.toHaveProperty('planLink');
+    });
+
+    it('offers "Paycheck" for money in and sends the pay date', async () => {
+      const fixture = await render();
+      planLinks.formCandidates.mockImplementation((query: { direction: string }) =>
+        of(
+          query.direction === 'IN'
+            ? {
+                ...NONE,
+                transactionId: null,
+                kind: 'INCOME',
+                reason: null,
+                income: [
+                  {
+                    incomeSourceId: 'i1',
+                    incomeSourceName: 'Acme pay',
+                    payDate: '2026-11-11',
+                    plannedAmount: '1200.0000',
+                    amountMatches: true,
+                    suggested: false,
+                    suggestedBy: null,
+                  },
+                ],
+              }
+            : { ...NONE, transactionId: null },
+        ),
+      );
+      service.create.mockReturnValue(of(SHOP));
+
+      await openAdd(fixture);
+      expect(planSelect(fixture)!.disabled).toBe(true);
+      root(fixture).querySelector<HTMLInputElement>('input[value=in]')!.click();
+      await settle(fixture);
+      await pause();
+      await settle(fixture);
+      expect(root(fixture).querySelector('label[for=transaction-plan]')?.textContent).toContain(
+        'Paycheck',
+      );
+      const select = planSelect(fixture)!;
+      select.value = select.options[1].value;
+      select.dispatchEvent(new Event('change'));
+      await typeInto(fixture, '#transaction-amount', '1200');
+      buttonNamed(root(fixture), /^\s*Save\s*$/).click();
+      await settle(fixture);
+
+      expect(service.create).toHaveBeenCalledWith(
+        expect.objectContaining({ planLink: { incomeSourceId: 'i1', payDate: '2026-11-11' } }),
+      );
+    });
+
+    it('says no paychecks are near for money in, when none are listed', async () => {
+      const fixture = await render();
+      await openAdd(fixture);
+      root(fixture).querySelector<HTMLInputElement>('input[value=in]')!.click();
+      await settle(fixture);
+      await pause();
+      await settle(fixture);
+
+      const select = planSelect(fixture)!;
+      expect(select.disabled).toBe(true);
+      expect(select.options[0].textContent).toContain(
+        'No paychecks expected within a week of this date',
+      );
+    });
+
+    it('hides the field on an older server, and asks no more', async () => {
+      const fixture = await render();
+      planLinks.formCandidates.mockReturnValue(throwError(() => apiError(404, 'request-rejected')));
+      await openAdd(fixture);
+      expect(planSelect(fixture)).toBeNull();
+      expect(planLinks.formCandidates).toHaveBeenCalledTimes(1);
+
+      // Not again on every keystroke: the server has been found not to have the list.
+      await typeInto(fixture, '#transaction-payee', 'Tesco');
+      await pause();
+      expect(planLinks.formCandidates).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps asking after a 404 that is a real error', async () => {
+      const fixture = await render();
+      planLinks.formCandidates.mockReturnValue(throwError(() => apiError(404, 'not-found')));
+      await openAdd(fixture);
+      await typeInto(fixture, '#transaction-payee', 'Tesco');
+      await pause();
+      expect(planLinks.formCandidates.mock.calls.length).toBeGreaterThan(1);
+    });
+
+    it('keeps the form open and filled when the link is refused', async () => {
+      const fixture = await render();
+      planLinks.formCandidates.mockReturnValue(of(FORM_BILLS));
+      service.create.mockReturnValue(throwError(() => apiError(409, 'conflict')));
+
+      await openAdd(fixture);
+      await typeInto(fixture, '#transaction-amount', '42.50');
+      buttonNamed(root(fixture), /^\s*Link\s*$/).click();
+      await settle(fixture);
+      buttonNamed(root(fixture), /^\s*Save\s*$/).click();
+      await settle(fixture);
+
+      expect(root(fixture).querySelector('dialog [role="alert"]')).not.toBeNull();
+      expect(root(fixture).querySelector<HTMLInputElement>('#transaction-amount')!.value).toBe(
+        '42.50',
+      );
+      expect(planSelect(fixture)!.value).toContain('b2');
+    });
+
+    it('sends planLink on an edit', async () => {
+      const fixture = await render({ transactions: [SHOP] });
+      planLinks.formCandidates.mockReturnValue(of(FORM_BILLS));
+      service.update.mockReturnValue(of(SHOP));
+
+      buttonNamed(root(fixture), /Edit/).click();
+      await settle(fixture);
+      await pause();
+      await settle(fixture);
+      const select = planSelect(fixture)!;
+      select.value = select.options[1].value;
+      select.dispatchEvent(new Event('change'));
+      await settle(fixture);
+      buttonNamed(root(fixture), /^\s*Save\s*$/).click();
+      await settle(fixture);
+
+      expect(service.update).toHaveBeenCalledWith(
+        't1',
+        expect.objectContaining({
+          version: 2,
+          planLink: expect.objectContaining({ billId: 'b1' }),
+        }),
+      );
+    });
+
+    it('hides the field when the server says the currency is foreign', async () => {
+      const fixture = await render();
+      planLinks.formCandidates.mockReturnValue(
+        of({ ...NONE, transactionId: null, reason: 'FOREIGN_CURRENCY' }),
+      );
+      await openAdd(fixture);
+      expect(planSelect(fixture)).toBeNull();
+    });
+  });
+
+  describe('"Already recorded?" (#115)', () => {
+    const MATCH = {
+      id: 't7',
+      accountId: 'a1',
+      accountName: 'Current',
+      date: '2026-11-10',
+      amount: '-42.5000',
+      currency: 'GBP',
+      payeeName: 'Tesco',
+      status: 'CLEARED',
+      transfer: false,
+      daysApart: 1,
+    };
+
+    async function fill(fixture: ComponentFixture<TransactionsPage>): Promise<void> {
+      await openAdd(fixture);
+      await typeInto(fixture, '#transaction-amount', '42.50');
+      await typeInto(fixture, '#transaction-date', '2026-11-11');
+      await typeInto(fixture, '#transaction-payee', 'Tesco');
+    }
+
+    it('asks before saving a new transaction that looks recorded, and saves on Save anyway', async () => {
+      const fixture = await render();
+      service.duplicates.mockReturnValue(
+        of({ windowDays: 3, duplicates: [MATCH], truncated: false }),
+      );
+      service.create.mockReturnValue(of(SHOP));
+
+      await fill(fixture);
+      buttonNamed(root(fixture), /^\s*Save\s*$/).click();
+      await settle(fixture);
+
+      expect(service.duplicates).toHaveBeenCalledWith({
+        accountId: 'a1',
+        amount: '-42.50',
+        date: '2026-11-11',
+        payeeName: 'Tesco',
+      });
+      expect(text(fixture)).toContain('Already recorded?');
+      expect(root(fixture).querySelector('app-duplicate-warning')?.textContent).toContain('Tesco');
+      expect(service.create).not.toHaveBeenCalled();
+
+      buttonNamed(root(fixture).querySelector('app-duplicate-warning')!, /Save anyway/).click();
+      await settle(fixture);
+
+      expect(service.create).toHaveBeenCalledTimes(1);
+      expect(text(fixture)).not.toContain('Already recorded?');
+    });
+
+    it('goes back to the form untouched on Cancel', async () => {
+      const fixture = await render();
+      service.duplicates.mockReturnValue(
+        of({ windowDays: 3, duplicates: [MATCH], truncated: false }),
+      );
+
+      await fill(fixture);
+      buttonNamed(root(fixture), /^\s*Save\s*$/).click();
+      await settle(fixture);
+      buttonNamed(root(fixture).querySelector('app-duplicate-warning')!, /Cancel/).click();
+      await settle(fixture);
+
+      expect(service.create).not.toHaveBeenCalled();
+      expect(root(fixture).querySelector('app-duplicate-warning')).toBeNull();
+      expect(root(fixture).querySelector<HTMLInputElement>('#transaction-amount')!.value).toBe(
+        '42.50',
+      );
+    });
+
+    it('just saves when nothing matches, when the check fails, or on an older server', async () => {
+      const checks = [
+        () => of({ windowDays: 3, duplicates: [], truncated: false }),
+        () => throwError(() => apiError(500)),
+        () => throwError(() => apiError(404, 'request-rejected')),
+      ];
+      for (const check of checks) {
+        TestBed.resetTestingModule();
+        const fixture = await render();
+        service.duplicates.mockReturnValue(check());
+        service.create.mockReturnValue(of(SHOP));
+
+        await fill(fixture);
+        buttonNamed(root(fixture), /^\s*Save\s*$/).click();
+        await settle(fixture);
+
+        expect(service.create).toHaveBeenCalledTimes(1);
+        expect(root(fixture).querySelector('app-duplicate-warning')).toBeNull();
+      }
+    });
+
+    it('does not ask on an edit', async () => {
+      const fixture = await render({ transactions: [SHOP] });
+      service.update.mockReturnValue(of(SHOP));
+
+      buttonNamed(root(fixture), /Edit/).click();
+      await settle(fixture);
+      await typeInto(fixture, '#transaction-note', 'changed');
+      buttonNamed(root(fixture), /^\s*Save\s*$/).click();
+      await settle(fixture);
+
+      expect(service.duplicates).not.toHaveBeenCalled();
+      expect(service.update).toHaveBeenCalled();
+    });
   });
 });

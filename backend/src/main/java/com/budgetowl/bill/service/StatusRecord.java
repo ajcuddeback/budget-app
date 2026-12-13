@@ -18,10 +18,25 @@ import java.util.UUID;
  *     means when {@code paidDate} is null
  * @param paidFromAccountId for {@code PAID} only, and optional: "Paid from" — the same save records
  *     the spending transaction in this account. Null leaves whatever is linked as it is
+ * @param requireTransaction the client's opt-in to "Mark paid always records or links" (#115): a
+ *     {@code PAID} that would leave the occurrence with no transaction is refused with {@code 422
+ *     bill-paid-needs-transaction}. False keeps the bare tick older clients send
  */
 public record StatusRecord(
         OccurrenceStatus status,
         String actualAmount,
         LocalDate paidDate,
         LocalDate today,
-        UUID paidFromAccountId) {}
+        UUID paidFromAccountId,
+        boolean requireTransaction) {
+
+    /** A statement from a client that does not opt in: the bare tick is accepted. */
+    public StatusRecord(
+            OccurrenceStatus status,
+            String actualAmount,
+            LocalDate paidDate,
+            LocalDate today,
+            UUID paidFromAccountId) {
+        this(status, actualAmount, paidDate, today, paidFromAccountId, false);
+    }
+}

@@ -130,7 +130,7 @@ It's the only one the asset has. Add the value you want to keep first, then dele
 Your server hasn't been updated yet. Ask whoever runs it.
 
 **There's no Value history on my gold or silver.**
-Metals have a **Holding** page and a [chart that follows the price](see-your-metals-over-time.md)
+Metals have a **Buy and sell** page and a [chart that follows the price](see-your-metals-over-time.md)
 instead.
 
 ## Related

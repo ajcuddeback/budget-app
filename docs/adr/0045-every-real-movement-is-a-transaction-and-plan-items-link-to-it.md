@@ -50,3 +50,15 @@ arrive in an import; step 4 of the build order (import matching, always asked) a
 surpluses (#89) have adopted it. A debt payment records its spending only when the request says so
 (`recordTransaction`), so a client from before it still writes the payment alone; a transaction
 recorded by a debt payment or a goal contribution cannot be linked to any other plan item.
+
+**Amendment (0.6.4, #115): marking paid always records or links.** Decision 3's "leaving the account
+empty records the plan item alone" is what produced bills that are `PAID` with no transaction and
+balances that drift from the plan. The owner's rule is now: marking a bill paid, or receiving a
+paycheck, either **records** the movement (`paidFromAccountId`, `recordDeposit`) or **links** an
+existing transaction (`transactionId`, under the hand attach's rules); there is no bare tick. The
+API only grows, so the rule is enforced for a client that opts in (`requireTransaction`,
+`requireDeposit`: `422 bill-paid-needs-transaction` / `paycheck-needs-deposit`) and a client from
+before keeps its bare tick, which is deprecated and becomes the refusal by default in a later release
+once no supported client sends one. The weekly check-in's *Mark paid* is not changed by this. A
+transaction entered later may fill an occurrence already paid with none, in place of counting it
+twice (ADR-0041's amendment). Planner scenarios still touch no account.

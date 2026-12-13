@@ -22,12 +22,17 @@ for (const theme of ['light', 'dark'] as const) {
       }
     });
 
-    test('a card’s page shows what it owes, its limit and its unpaid items', async ({ page, ui }) => {
+    test('a card’s page shows what it owes, its limit and its unpaid items', async ({
+      page,
+      ui,
+    }) => {
       await mockApi(page, { session: 'owner' });
       await page.goto('/accounts');
       await page.getByRole('link', { name: 'Travel Card •8820' }).click();
 
-      await expect(page.getByRole('heading', { name: 'Travel Card •8820', level: 1 })).toBeVisible();
+      await expect(
+        page.getByRole('heading', { name: 'Travel Card •8820', level: 1 }),
+      ).toBeVisible();
       await expect(page.getByText('6% of your $5,000.00 limit')).toBeVisible();
       await expect(page.getByText('Unpaid 15 days')).toBeVisible();
       await ui.shot(`card-page-${theme}`);

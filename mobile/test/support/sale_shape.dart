@@ -18,6 +18,8 @@ final class SaleFake {
     this.release = '0.6.1',
     this.guitarSold = false,
     this.goldSoldOut = false,
+    this.oneUsdAccount = false,
+    this.valueRoutes = false,
   }) {
     guitarSoldNow = guitarSold;
     entries = [
@@ -76,6 +78,13 @@ final class SaleFake {
   final String? release;
   final bool guitarSold;
   final bool goldSoldOut;
+
+  /// Everyday Checking is the household's only open dollar account (#105), so Sell and Add more
+  /// preselect it. Off, there are two, and nothing is chosen for the person.
+  final bool oneUsdAccount;
+
+  /// The server has the value routes (#102), so a non-metal's name links to its Value history.
+  final bool valueRoutes;
 
   static const gold = 'ast-0002';
   static const guitar = 'ast-0003';
@@ -173,10 +182,40 @@ final class SaleFake {
     // The value routes (#102) are another fake's (ValuesFake): here a server without them, so a
     // tab for a kind reads no chart and links no Value history, and nothing is a miss.
     if (method == 'GET' && uri.path == '/api/assets/values/history') {
+      if (valueRoutes) {
+        return (
+          status: 200,
+          body: {
+            'kind': uri.queryParameters['kind'],
+            'currency': 'USD',
+            'total': <Object?>[],
+            'series': <Object?>[],
+          },
+        );
+      }
       return (status: 404, body: {'code': 'not-found'});
     }
     if (path.length < 4 || path[0] != 'api' || path[1] != 'assets') return null;
     final id = path[2];
+    // A page for a sold asset's Value history to open on; it has no entries of its own here.
+    if (valueRoutes && method == 'GET' && path[3] == 'value-entries') {
+      return (
+        status: 200,
+        body: {'content': <Object?>[], 'page': 0, 'size': 200, 'totalElements': 0, 'totalPages': 0},
+      );
+    }
+    if (valueRoutes && method == 'GET' && path[3] == 'value-history') {
+      return (
+        status: 200,
+        body: {
+          'assetId': id,
+          'name': 'asset',
+          'kind': 'OTHER',
+          'currency': 'USD',
+          'points': <Object?>[],
+        },
+      );
+    }
     if (path[3] == 'sale') return _sale(method, id, body);
     if (path[3] == 'metal-entries' && id == gold) {
       return _entries(method, path.length == 5 ? path[4] : null, body);
@@ -340,7 +379,12 @@ final class SaleFake {
         ...body,
         'content': [
           for (final a in body['content']! as List<Object?>)
-            if (a is Map<String, Object?>)
+            if (a is Map<String, Object?> &&
+                oneUsdAccount &&
+                a['currency'] == 'USD' &&
+                a['id'] != 'acc-0001')
+              ..._none
+            else if (a is Map<String, Object?>)
               {
                 ...a,
                 'balance':
@@ -404,3 +448,6 @@ final class SaleFake {
       ..transform = transform;
   }
 }
+
+/// Spread in place of an account the household does not have.
+const _none = <Object?>[];

@@ -76,7 +76,8 @@ test.describe('the weekly check-in, as an owner', () => {
       .locator('li', { hasText: 'UBER *TRIP' })
       .getByRole('combobox')
       .selectOption({ label: 'Transport' });
-    await expect(page.getByText('Spent $487.00 so far this week')).toBeVisible();
+    // The repeating Comcast charge is still unanswered, so it still counts as spending.
+    await expect(page.getByText('Spent $558.99 so far this week')).toBeVisible();
     if (phone) {
       await ui.shot('check-in-phone-categorize');
       await page.getByRole('button', { name: 'Next: bills' }).click();
@@ -87,6 +88,10 @@ test.describe('the weekly check-in, as an owner', () => {
     await page.getByRole('button', { name: 'Yes, map it' }).click();
     await expect(page.getByText(/Attached to Internet/)).toBeVisible();
     await expect(page.getByRole('table')).toBeVisible();
+    if (!phone) {
+      // Attached to its bill, the charge is the bill's, not spending: the canvas's own $487.
+      await expect(page.getByText('Spent $487.00 so far this week')).toBeVisible();
+    }
     if (phone) {
       await page.getByRole('button', { name: 'Next: next week' }).click();
     }
@@ -168,7 +173,8 @@ test.describe('the weekly check-in, as an owner', () => {
       .locator('li', { hasText: 'UBER *TRIP' })
       .getByRole('combobox')
       .selectOption({ label: 'Transport' });
-    await expect(page.getByText('Spent $487.00 so far this week')).toBeVisible();
+    // The repeating Comcast charge is still unanswered, so it still counts as spending.
+    await expect(page.getByText('Spent $558.99 so far this week')).toBeVisible();
     if (phone) {
       await page.getByRole('button', { name: 'Next: bills' }).click();
     }

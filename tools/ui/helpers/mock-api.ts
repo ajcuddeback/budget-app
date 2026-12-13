@@ -17,6 +17,7 @@ import {
   DEMO_API,
   DEMO_HOUSEHOLD,
   DEMO_INCOME,
+  DEMO_CHECK_IN_ONE_TIME_INCOME,
   DEMO_INCOME_ACTIVE,
   DEMO_INVITATION,
   DEMO_ME,
@@ -281,42 +282,65 @@ function datesIn(
 }
 
 /** A one-time bill and income source for the #104 checks: built for whichever month is asked, as the server lists one only in its own. */
-const oneTimeBill = (period: string) => ({
-  ...DEMO_BILLS[0],
-  id: 'bil-1040',
-  name: 'Vet visit',
-  categoryId: null,
-  categoryName: null,
-  categoryParentName: null,
-  expectedAmount: '180.0000',
-  schedule: {
-    kind: 'ONE_TIME',
-    dayOfMonth: null,
-    month: null,
-    dayOfWeek: null,
-    anchorDate: `${period}-18`,
-  },
-  occurrences: [],
-}) as unknown as (typeof DEMO_BILLS)[number];
+const oneTimeBill = (period: string) =>
+  ({
+    ...DEMO_BILLS[0],
+    id: 'bil-1040',
+    name: 'Vet visit',
+    categoryId: null,
+    categoryName: null,
+    categoryParentName: null,
+    expectedAmount: '180.0000',
+    schedule: {
+      kind: 'ONE_TIME',
+      dayOfMonth: null,
+      month: null,
+      dayOfWeek: null,
+      anchorDate: `${period}-18`,
+    },
+    occurrences: [],
+  }) as unknown as (typeof DEMO_BILLS)[number];
 
-const oneTimeIncome = (period: string) => ({
-  ...DEMO_INCOME[0],
-  id: 'inc-1040',
-  name: 'Tax refund',
-  amount: '840.0000',
-  accountId: 'acc-0001',
-  accountName: 'Everyday Checking',
-  schedule: {
-    kind: 'ONE_TIME',
-    dayOfMonth: null,
-    month: null,
-    dayOfWeek: null,
-    anchorDate: `${period}-12`,
-  },
-  dates: [`${period}-12`],
-  paychecks: [],
-  expectedForPeriod: '840.0000',
-}) as unknown as (typeof DEMO_INCOME)[number];
+const oneTimeIncome = (period: string) =>
+  ({
+    ...DEMO_INCOME[0],
+    id: 'inc-1040',
+    name: 'Tax refund',
+    amount: '840.0000',
+    accountId: 'acc-0001',
+    accountName: 'Everyday Checking',
+    schedule: {
+      kind: 'ONE_TIME',
+      dayOfMonth: null,
+      month: null,
+      dayOfWeek: null,
+      anchorDate: `${period}-12`,
+    },
+    dates: [`${period}-12`],
+    paychecks: [],
+    expectedForPeriod: '840.0000',
+  }) as unknown as (typeof DEMO_INCOME)[number];
+
+/** The check-in's one-time income, as the income list sends it (data: `DEMO_CHECK_IN_ONE_TIME_INCOME`). */
+const checkInOneTimeIncome = () =>
+  ({
+    ...DEMO_INCOME[0],
+    id: DEMO_CHECK_IN_ONE_TIME_INCOME.id,
+    name: DEMO_CHECK_IN_ONE_TIME_INCOME.name,
+    amount: DEMO_CHECK_IN_ONE_TIME_INCOME.amount,
+    accountId: DEMO_CHECK_IN_ONE_TIME_INCOME.accountId,
+    accountName: DEMO_CHECK_IN_ONE_TIME_INCOME.accountName,
+    schedule: {
+      kind: 'ONE_TIME',
+      dayOfMonth: null,
+      month: null,
+      dayOfWeek: null,
+      anchorDate: DEMO_CHECK_IN_ONE_TIME_INCOME.date,
+    },
+    dates: [DEMO_CHECK_IN_ONE_TIME_INCOME.date],
+    paychecks: [],
+    expectedForPeriod: DEMO_CHECK_IN_ONE_TIME_INCOME.amount,
+  }) as unknown as (typeof DEMO_INCOME)[number];
 
 /**
  * One bill's occurrences in a month: the projected dates, carrying the fixture's recorded
@@ -451,6 +475,11 @@ export type MockOptions = {
    */
   withSold?: boolean;
   /**
+   * The household has exactly one open account in dollars, Everyday Checking, so Sell and Add more
+   * preselect it as Into and From (#105). Without it the demo has several, and nothing is chosen.
+   */
+  oneUsdAccount?: boolean;
+  /**
    * A non-metal asset's dated values and their history (#102): `demo` (default) gives the car, the
    * guitar and (with `withHome`) the home several values each, kept per page so an add or a delete
    * shows when the screen reads it back; `unsupported` answers 404 on every route, as a server a
@@ -469,6 +498,18 @@ export type MockOptions = {
    * answers 404, as a server a release behind does (the history sections are then not drawn).
    */
   termsHistory?: 'demo' | 'unsupported';
+  /**
+   * Whether the server has the transaction form's bill list and the "Already recorded?" check
+   * (#115). `unsupported` answers 404 `request-rejected` to both, as a release behind does, and
+   * the form then offers neither.
+   */
+  planForm?: 'demo' | 'unsupported';
+  /**
+   * Adjusts the bills `GET /api/bills` returns, for a user-guide shot that needs a state the demo
+   * household is not in (a bill with a remembered account, a payment recorded with no transaction).
+   * Called on a copy, once per request; never used by the default captures.
+   */
+  adjustBills?: (bills: Array<Record<string, any>>) => void;
   /**
    * Gives Rent an amount change scheduled for 1 January 2027, and serves the mortgage (`deb-9003`)
    * with its escrow answered and a rise scheduled for January 2027. Off by default, so the lists
@@ -500,10 +541,13 @@ export type MockOptions = {
   payACard?: 'demo' | 'unsupported';
   /**
    * Adds a one-time tax refund (income) and vet visit (bill) to whichever month is listed (#104).
-   * `'check-in'` also lists the generated check-in's Northwind Systems paycheck (`gen-0004`) as a
-   * one-time income, in the check-in's own month, so the week's income line carries the tag.
+   * `'check-in'` also lists a genuine one-time income (`DEMO_CHECK_IN_ONE_TIME_INCOME`, a garage
+   * sale) in the check-in's own month and as an income line of the check-in's first step, so the
+   * week's income line carries the tag on an item that really is one time (#105).
    */
   oneTime?: boolean | 'check-in';
+  /** Every income source has no account, so a receipt can only link a deposit (#115). */
+  incomeWithoutAccount?: boolean;
   /** Where the admin console's settings start. Merged over `DEMO_INSTANCE_SETTINGS`. */
   adminSettings?: Partial<AdminSettingsState>;
   /**
@@ -604,6 +648,8 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
   const recordedOccurrences = new Map<string, Record<string, unknown>>();
   /** What this run has marked received, keyed `incomeSourceId|payDate`, for the same reason. */
   const recordedPaychecks = new Map<string, Record<string, unknown> | null>();
+  /** The amount and payee last sent to `POST /api/transactions`, so plan candidates fit what was typed. */
+  let lastCreated = { amount: '-1.00', payeeName: null as string | null };
   let session: MockSession = options.session ?? 'owner';
   let setupComplete = !options.freshInstance;
 
@@ -615,11 +661,12 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
   // edits and removes leave them (#61). Per page, never shared. A bill or debt with no entry has
   // had no change, and `GET .../terms` then answers its one starting row.
   const termsOn = options.termsHistory !== 'unsupported';
+  const planFormOn = options.planForm !== 'unsupported';
   // Each metal holding's Bought and Sold entries (#80). Per page, never shared.
   const metalEntries = demoMetalEntries();
   // A non-metal asset's whole sale (#103), kept per page so a sale or an undo shows on read-back.
   const assetSales = demoAssetSales(options.withSold === true);
-  const assetValues = demoAssetValues();
+  const assetValues = demoAssetValues(new Date(), (id) => assetSales.get(id)?.soldOn ?? null);
   const billTerms = new Map<string, BillTermsFixture[]>();
   const debtTerms = new Map<string, DebtTermsFixture[]>();
   if (termsOn) {
@@ -787,17 +834,42 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       : card;
   /** The Bills step with the cards still to ask about; every other step as it was. */
   const withCardQuestions = (week: unknown): unknown => {
-    if (payACard !== 'demo' || typeof week !== 'object' || week === null) {
+    if (typeof week !== 'object' || week === null) {
       return week;
     }
-    const steps = (week as { steps?: { step: string }[] }).steps ?? [];
+    const steps = (week as { steps?: { step: string; income?: unknown[] | null }[] }).steps ?? [];
+    const oneTime = DEMO_CHECK_IN_ONE_TIME_INCOME;
     return {
       ...week,
-      steps: steps.map((one) =>
-        one.step === 'BILLS'
-          ? { ...one, cardsDue: CARDS_DUE.filter((due) => !cardsPaid.has(due.accountId)) }
-          : one,
-      ),
+      steps: steps.map((one) => {
+        if (payACard === 'demo' && one.step === 'BILLS') {
+          return { ...one, cardsDue: CARDS_DUE.filter((due) => !cardsPaid.has(due.accountId)) };
+        }
+        // The week's own income line for the one-time garage sale: expected, not yet received.
+        if (options.oneTime === 'check-in' && Array.isArray(one.income)) {
+          return {
+            ...one,
+            income: [
+              ...one.income,
+              {
+                incomeSourceId: oneTime.id,
+                name: oneTime.name,
+                expectedDate: oneTime.date,
+                expected: { amount: oneTime.amount, currency: 'USD' },
+                received: false,
+                receivedAmount: null,
+                transactionId: null,
+                date: null,
+                actual: null,
+                accountId: oneTime.accountId,
+                accountName: oneTime.accountName,
+                accountLastFour: null,
+              },
+            ],
+          };
+        }
+        return one;
+      }),
     };
   };
 
@@ -1036,7 +1108,11 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
     if (at === 'GET /api/accounts') {
       const all = url.searchParams.get('includeArchived') === 'true';
       const listed = all ? DEMO_ACCOUNTS : DEMO_ACCOUNTS_ACTIVE;
-      const rows = payACard === 'demo' ? [...listed, AMEX_ACCOUNT] : listed;
+      const withCard = payACard === 'demo' ? [...listed, AMEX_ACCOUNT] : listed;
+      // `oneUsdAccount`: Everyday Checking is the household's only open dollar account (#105).
+      const rows = options.oneUsdAccount
+        ? withCard.filter((account) => account.currency !== 'USD' || account.id === 'acc-0001')
+        : withCard;
       return json(route, 200, {
         content: rows,
         page: 0,
@@ -1332,7 +1408,140 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         DEMO_PAYEE_SUGGESTIONS.filter((name) => name.toLowerCase().startsWith(typed)),
       );
     }
+    // ---- the form's bill list and "Already recorded?" (#115) -----------------------------------
+    // A server a release behind has neither route, and answers a missing one with 404
+    // `request-rejected`, which is what tells a client to leave the field out.
+    if (
+      !planFormOn &&
+      (at === 'GET /api/plan-candidates' || at === 'GET /api/transactions/duplicates')
+    ) {
+      return json(route, 404, {
+        type: 'https://budgetowl.app/errors/request-rejected',
+        title: 'Request rejected',
+        status: 404,
+        code: 'request-rejected',
+        correlationId: 'demo0000000000000000000000000099',
+      });
+    }
+    if (at === 'GET /api/plan-candidates') {
+      const direction = url.searchParams.get('direction');
+      const payee = (url.searchParams.get('payeeName') ?? '').toLowerCase();
+      const amount = url.searchParams.get('amount') ?? '';
+      const base = {
+        transactionId: null,
+        currency: 'USD',
+        bills: [] as unknown[],
+        income: [] as unknown[],
+        truncated: false,
+      };
+      if (direction === 'IN') {
+        const named = payee.includes('northwind');
+        return json(route, 200, {
+          ...base,
+          kind: 'INCOME',
+          reason: null,
+          income: [
+            {
+              incomeSourceId: 'inc-0001',
+              incomeSourceName: 'Salary',
+              payDate: '2026-08-28',
+              plannedAmount: '3200.0000',
+              amountMatches: amount.startsWith('3200'),
+              suggested: named,
+              suggestedBy: named ? 'NAME_MATCH' : null,
+            },
+          ],
+        });
+      }
+      const car = payee.includes('ally');
+      const council = payee.includes('council');
+      return json(route, 200, {
+        ...base,
+        kind: 'BILL',
+        reason: null,
+        bills: [
+          {
+            billId: 'bil-0004',
+            billName: 'Council tax',
+            dueDate: '2026-08-10',
+            expectedAmount: '186.0000',
+            tolerance: null,
+            overdue: true,
+            amountMatches: amount.startsWith('186'),
+            suggested: council,
+            suggestedBy: council ? 'NAME_MATCH' : null,
+            debtId: null,
+            debtName: null,
+            debtPrompt: false,
+          },
+          {
+            billId: 'bil-0002',
+            billName: 'Cleaner',
+            dueDate: '2026-08-21',
+            expectedAmount: '45.0000',
+            tolerance: null,
+            overdue: false,
+            amountMatches: amount.startsWith('45'),
+            suggested: false,
+            suggestedBy: null,
+            debtId: null,
+            debtName: null,
+            debtPrompt: false,
+          },
+          {
+            billId: 'bil-0008',
+            billName: 'Car payment',
+            dueDate: '2026-08-05',
+            expectedAmount: '342.0000',
+            tolerance: null,
+            overdue: true,
+            amountMatches: amount.startsWith('342'),
+            suggested: car,
+            suggestedBy: car ? 'RULE_MATCH' : null,
+            debtId: 'deb-0002',
+            debtName: 'Car loan',
+            debtPrompt: true,
+          },
+        ],
+      });
+    }
+    if (at === 'GET /api/transactions/duplicates') {
+      // The same account, amount and payee within three days: here, the grocery row the ledger
+      // already holds.
+      const same =
+        url.searchParams.get('payeeName') === 'Greenfield Market' &&
+        url.searchParams.get('amount') === '-92.15';
+      return json(route, 200, {
+        windowDays: 3,
+        duplicates: same
+          ? [
+              {
+                id: 'txn-0010',
+                accountId: 'acc-0001',
+                accountName: 'Everyday Checking',
+                date: '2026-08-20',
+                amount: '-92.1500',
+                currency: 'USD',
+                payeeName: 'Greenfield Market',
+                status: 'PENDING',
+                transfer: false,
+                daysApart: 1,
+              },
+            ]
+          : [],
+        truncated: false,
+      });
+    }
     if (at === 'POST /api/transactions') {
+      const sentLink = field('planLink');
+      const linked =
+        typeof sentLink === 'object' && sentLink !== null
+          ? (sentLink as Record<string, unknown>)
+          : null;
+      lastCreated = {
+        amount: String(field('amount') ?? '-1.00'),
+        payeeName: (field('payeeName') as string | undefined) ?? null,
+      };
       const account = DEMO_ACCOUNTS.find((one) => one.id === field('accountId'));
       const categoryId = field('categoryId') ?? null;
       const chosen = DEMO_CATEGORIES.find((one) => one.id === categoryId);
@@ -1364,9 +1573,190 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
               period: chosenEnvelope.period,
             }
           : null,
-        bill: null,
+        // "Pays a bill" on the form attaches in the same save (#115): the row comes back with the
+        // chip the attach gives it, and the request carried an owner and no amount of its own.
+        bill:
+          linked && typeof linked['billId'] === 'string'
+            ? {
+                billId: linked['billId'],
+                name: DEMO_BILLS.find((one) => one.id === linked['billId'])?.name ?? 'Bill',
+                dueDate: linked['dueDate'],
+              }
+            : null,
+        income:
+          linked && typeof linked['incomeSourceId'] === 'string'
+            ? {
+                incomeSourceId: linked['incomeSourceId'],
+                name: 'Salary',
+                payDate: linked['payDate'],
+              }
+            : null,
         version: 0,
       });
+    }
+    // ---- bill or paycheck link (#112) ------------------------------------------------------
+    // What a transaction could settle, worked out from the fixture the way the server's rules read:
+    // a transfer or an already-owned row gets NONE with its reason, money in gets the expected
+    // paycheck, money out gets the unpaid bills, and the one whose amount fits is the suggestion.
+    const billPicks = /^\/api\/bills\/([^/]+)\/occurrences\/([^/]+)\/transaction-candidates$/.exec(
+      url.pathname,
+    );
+    if (billPicks && method === 'GET') {
+      const due = billPicks[2];
+      const near = (days: number): string => {
+        const [y, m, d] = due.split('-').map(Number);
+        return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
+      };
+      const pick = (
+        id: string,
+        days: number,
+        amount: string,
+        payeeName: string,
+        account: string,
+      ) => ({
+        id,
+        accountId: account === 'Travel Card' ? 'acc-0003' : 'acc-0001',
+        accountName: account,
+        date: near(days),
+        amount,
+        currency: 'USD',
+        payeeName,
+        daysFromDue: days,
+      });
+      const accountId = url.searchParams.get('accountId');
+      const all = [
+        pick('txn-5001', -2, '-186.00', 'Greenfield Market', 'Everyday Checking'),
+        pick('txn-5002', 3, '-41.20', 'Corner Kitchen', 'Travel Card'),
+      ];
+      return json(route, 200, {
+        currency: 'USD',
+        transactions: all.filter((one) => !accountId || one.accountId === accountId),
+        truncated: false,
+      });
+    }
+    const planPath = /^\/api\/transactions\/([^/]+)\/plan-(candidates|link)$/.exec(url.pathname);
+    if (planPath) {
+      const [, id, which] = planPath;
+      const row =
+        id === 'txn-0099'
+          ? { ...lastCreated, transfer: false, bill: null }
+          : DEMO_TRANSACTIONS.find((one) => one.id === id);
+      if (which === 'candidates' && method === 'GET') {
+        const base = {
+          transactionId: id,
+          currency: 'USD',
+          bills: [] as unknown[],
+          income: [] as unknown[],
+          truncated: false,
+        };
+        if (!row) {
+          return problem(route, DEMO_PROBLEMS.notFound);
+        }
+        if (row.transfer) {
+          return json(route, 200, { ...base, kind: 'NONE', reason: 'TRANSFER' });
+        }
+        if ('bill' in row && row.bill) {
+          return json(route, 200, { ...base, kind: 'NONE', reason: 'ALREADY_PLANNED' });
+        }
+        if (!row.amount.startsWith('-')) {
+          return json(route, 200, {
+            ...base,
+            kind: 'INCOME',
+            reason: null,
+            income: [
+              {
+                incomeSourceId: 'inc-0001',
+                incomeSourceName: 'Salary',
+                payDate: '2026-08-28',
+                plannedAmount: '3200.0000',
+                amountMatches: row.amount.startsWith('3200'),
+                suggested: row.amount.startsWith('3200'),
+                suggestedBy: row.amount.startsWith('3200') ? 'NAME_MATCH' : null,
+              },
+            ],
+          });
+        }
+        if (row.payeeName === 'Ally Auto') {
+          // A bill that pays a debt in the plan: the client asks the check-in's debt question.
+          return json(route, 200, {
+            ...base,
+            kind: 'BILL',
+            reason: null,
+            bills: [
+              {
+                billId: 'bil-0008',
+                billName: 'Car payment',
+                dueDate: '2026-08-05',
+                expectedAmount: '342.0000',
+                tolerance: null,
+                overdue: false,
+                amountMatches: true,
+                suggested: true,
+                suggestedBy: 'NAME_MATCH',
+                debtId: 'deb-0002',
+                debtName: 'Car loan',
+                debtPrompt: true,
+              },
+            ],
+          });
+        }
+        const fits = row.amount.startsWith('-186');
+        return json(route, 200, {
+          ...base,
+          kind: 'BILL',
+          reason: null,
+          bills: [
+            {
+              billId: 'bil-0004',
+              billName: 'Council tax',
+              dueDate: '2026-08-10',
+              expectedAmount: '186.0000',
+              tolerance: null,
+              overdue: true,
+              amountMatches: fits,
+              suggested: fits,
+              suggestedBy: fits ? 'RULE_MATCH' : null,
+              debtId: null,
+              debtName: null,
+              debtPrompt: false,
+            },
+            {
+              billId: 'bil-0002',
+              billName: 'Cleaner',
+              dueDate: '2026-08-21',
+              expectedAmount: '45.0000',
+              tolerance: null,
+              overdue: false,
+              amountMatches: false,
+              suggested: false,
+              suggestedBy: null,
+              debtId: null,
+              debtName: null,
+              debtPrompt: false,
+            },
+          ],
+        });
+      }
+      if (which === 'link' && method === 'POST') {
+        return json(route, 200, {
+          transactionId: id,
+          kind: field('billId') ? 'BILL' : 'INCOME',
+          billId: field('billId') ?? null,
+          billName: field('billId') ? 'Council tax' : null,
+          dueDate: field('dueDate') ?? null,
+          incomeSourceId: field('incomeSourceId') ?? null,
+          incomeSourceName: field('incomeSourceId') ? 'Salary' : null,
+          payDate: field('payDate') ?? null,
+          amount: row?.amount.replace('-', '') ?? '0',
+          currency: 'USD',
+          statusSource: field('billId') ? 'MANUAL' : null,
+          ruleRemembered: field('rememberRule') === true,
+          debtPaymentRecorded: field('recordDebtPayment') === true,
+        });
+      }
+      if (which === 'link' && method === 'DELETE') {
+        return route.fulfill({ status: 204 });
+      }
     }
     const transaction = /^\/api\/transactions\/([^/]+)$/.exec(url.pathname);
     if (transaction) {
@@ -1568,8 +1958,10 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         ...billAsOfToday(bill),
         occurrences: occurrencesIn(bill, period, recordedOccurrences, options.today),
       }));
+      const sent = structuredClone(rows) as Array<Record<string, any>>;
+      options.adjustBills?.(sent);
       return json(route, 200, {
-        content: rows,
+        content: sent,
         total: DEMO_PERIOD_SUMMARY.bills,
         outstanding: DEMO_PERIOD_SUMMARY.billsOutstanding,
         overdue: DEMO_PERIOD_SUMMARY.billsOverdue,
@@ -1611,6 +2003,12 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       const paidFrom = paid
         ? DEMO_ACCOUNTS.find((one) => one.id === field('paidFromAccountId'))
         : undefined;
+      // "Use a transaction already recorded" (#115): linked, so nothing is recorded and the
+      // amount and date are the transaction's own.
+      const linkedId =
+        paid && typeof field('transactionId') === 'string'
+          ? (field('transactionId') as string)
+          : null;
       const written = {
         billId,
         dueDate,
@@ -1618,10 +2016,12 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         status,
         actualAmount,
         paidDate: paid ? (field('paidDate') ?? dueDate) : null,
-        transactionId: paidFrom ? 'txn-0098' : null,
+        transactionId: paidFrom ? 'txn-0098' : linkedId,
         paidFromAccountId: paidFrom?.id ?? null,
         paidFromAccountName: paidFrom?.name ?? null,
         recordedTransaction: paidFrom !== undefined,
+        // A bare tick from a client that does not say otherwise (#115).
+        paidWithoutTransaction: paid && paidFrom === undefined && linkedId === null,
         statusSource: 'MANUAL',
         recorded: true,
         overdue: false,
@@ -1730,28 +2130,35 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       // says when the repeat starts. Its committed figure and what is left move by exactly that.
       if (summaryRoute[1] === '2026-07') {
         const allocated = Number(DEMO_PERIOD_SUMMARY.envelopesAllocated);
-        return json(route, 200, summaryWithExtras({
-          ...DEMO_PERIOD_SUMMARY,
-          period: '2026-07',
-          envelopesAllocated: '0.0000',
-          committed: (Number(DEMO_PERIOD_SUMMARY.committed) - allocated).toFixed(4),
-          left: (Number(DEMO_PERIOD_SUMMARY.left) + allocated).toFixed(4),
-          breakdown: {
-            ...DEMO_PERIOD_SUMMARY.breakdown,
-            envelopes: {
-              amount: '0.0000',
-              items: [],
-              notCounted: [
-                {
-                  id: 'ser-0001',
-                  name: 'Groceries',
-                  reason: 'NOTHING_THIS_MONTH',
-                  repeatsFrom: '2026-08',
+        return json(
+          route,
+          200,
+          summaryWithExtras(
+            {
+              ...DEMO_PERIOD_SUMMARY,
+              period: '2026-07',
+              envelopesAllocated: '0.0000',
+              committed: (Number(DEMO_PERIOD_SUMMARY.committed) - allocated).toFixed(4),
+              left: (Number(DEMO_PERIOD_SUMMARY.left) + allocated).toFixed(4),
+              breakdown: {
+                ...DEMO_PERIOD_SUMMARY.breakdown,
+                envelopes: {
+                  amount: '0.0000',
+                  items: [],
+                  notCounted: [
+                    {
+                      id: 'ser-0001',
+                      name: 'Groceries',
+                      reason: 'NOTHING_THIS_MONTH',
+                      repeatsFrom: '2026-08',
+                    },
+                  ],
                 },
-              ],
+              },
             },
-          },
-        }, '2026-07'));
+            '2026-07',
+          ),
+        );
       }
       return json(
         route,
@@ -1765,36 +2172,39 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       const period = url.searchParams.get('period') ?? '2026-08';
       const base = all ? DEMO_INCOME : DEMO_INCOME_ACTIVE;
       const withTag =
-        options.oneTime === 'check-in' && period === '2026-08'
-          ? [...base, { ...oneTimeIncome(period), id: 'gen-0004', name: 'Northwind Systems' }]
+        options.oneTime === 'check-in' && period === DEMO_CHECK_IN_ONE_TIME_INCOME.period
+          ? [...base, checkInOneTimeIncome()]
           : base;
-      const rows = (options.oneTime ? [...withTag, oneTimeIncome(period)] : withTag).map((source) => {
-        const dates = source.active ? datesIn(source.schedule, period) : [];
-        return {
-          ...source,
-          dates,
-          // A paycheck the run marked received (or undid) wins; otherwise the fixture's own row
-          // for that date, or the plan figure.
-          paychecks: dates.map((payDate) => {
-            const key = `${source.id}|${payDate}`;
-            const recorded = recordedPaychecks.get(key);
-            const fixture = source.paychecks.find((one) => one.payDate === payDate);
-            const planned = {
-              incomeSourceId: source.id,
-              payDate,
-              plannedAmount: source.amount,
-              receivedAmount: null,
-              currency: 'USD',
-              transactionId: null,
-              received: false,
-            };
-            if (recordedPaychecks.has(key)) {
-              return recorded ?? planned;
-            }
-            return fixture ?? planned;
-          }),
-        };
-      });
+      const rows = (options.oneTime ? [...withTag, oneTimeIncome(period)] : withTag).map(
+        (source) => {
+          const dates = source.active ? datesIn(source.schedule, period) : [];
+          return {
+            ...source,
+            ...(options.incomeWithoutAccount ? { accountId: null, accountName: null } : {}),
+            dates,
+            // A paycheck the run marked received (or undid) wins; otherwise the fixture's own row
+            // for that date, or the plan figure.
+            paychecks: dates.map((payDate) => {
+              const key = `${source.id}|${payDate}`;
+              const recorded = recordedPaychecks.get(key);
+              const fixture = source.paychecks.find((one) => one.payDate === payDate);
+              const planned = {
+                incomeSourceId: source.id,
+                payDate,
+                plannedAmount: source.amount,
+                receivedAmount: null,
+                currency: 'USD',
+                transactionId: null,
+                received: false,
+              };
+              if (recordedPaychecks.has(key)) {
+                return recorded ?? planned;
+              }
+              return fixture ?? planned;
+            }),
+          };
+        },
+      );
       return json(route, 200, {
         content: rows,
         total: DEMO_PERIOD_SUMMARY.income,
@@ -2032,7 +2442,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       if (at === 'PUT /api/check-ins/2026-W34') {
         const created = checkInWeek === null;
         checkInWeek ??= generatedCheckIn(at) ?? null;
-        return json(route, created ? 201 : 200, checkInWeek);
+        return json(route, created ? 201 : 200, withCardQuestions(checkInWeek));
       }
       if (at === 'DELETE /api/check-ins/2026-W34') {
         // Discarding writes nothing outside the check-in: the week reads as it did before it began.
@@ -2046,7 +2456,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
           return notGenerated(key);
         }
         checkInWeek = answer;
-        return json(route, 200, answer);
+        return json(route, 200, withCardQuestions(answer));
       }
       if (at === 'POST /api/check-ins/2026-W34/complete') {
         checkInWeek = generatedCheckIn(at) ?? null;
@@ -2185,7 +2595,11 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
           );
         }
         const amount = 'amount' in sent ? canonicalAmount(String(field('amount'))) : null;
-        if (pinned && amount !== null && (minorUnits(amount) ?? 0n) < (minorUnits(row.paid) ?? 0n)) {
+        if (
+          pinned &&
+          amount !== null &&
+          (minorUnits(amount) ?? 0n) < (minorUnits(row.paid) ?? 0n)
+        ) {
           return json(
             route,
             422,
@@ -2336,13 +2750,18 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       if (method === 'POST') {
         const date = String(field('date'));
         const amount = String(field('amount'));
-        const into = typeof field('intoAccountId') === 'string' ? String(field('intoAccountId')) : undefined;
+        const into =
+          typeof field('intoAccountId') === 'string' ? String(field('intoAccountId')) : undefined;
         const received = `${amount.split('.')[0]}.${(amount.split('.')[1] ?? '').padEnd(4, '0').slice(0, 4)}`;
         if (isMetal) {
-          const quantity = typeof field('quantity') === 'string' ? String(field('quantity')) : undefined;
+          const quantity =
+            typeof field('quantity') === 'string' ? String(field('quantity')) : undefined;
           const sold = metalEntries.sell(soldId, { date, amount, quantity, intoAccountId: into });
           if ('negativeOn' in sold) {
-            return refuse(400, 'metal-quantity-negative', { field: 'quantity', date: sold.negativeOn });
+            return refuse(400, 'metal-quantity-negative', {
+              field: 'quantity',
+              date: sold.negativeOn,
+            });
           }
           return json(route, 200, {
             assetId: soldId,
@@ -2365,7 +2784,10 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
           return refuse(409, 'asset-already-sold');
         }
         if (field('quantity') !== undefined) {
-          return refuse(400, 'validation-failed', { field: 'quantity', reason: 'not-for-whole-sale' });
+          return refuse(400, 'validation-failed', {
+            field: 'quantity',
+            reason: 'not-for-whole-sale',
+          });
         }
         const sale = assetSales.sell(soldId, { date, amount, intoAccountId: into });
         return json(route, 200, {
@@ -2394,9 +2816,10 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       }
     }
     // ---- a non-metal asset's dated values and their history (#102) ---------------------------
-    const valueRoute = /^\/api\/assets\/(values\/history|[^/]+\/value-history|[^/]+\/value-entries(?:\/[^/]+)?)$/.exec(
-      url.pathname,
-    );
+    const valueRoute =
+      /^\/api\/assets\/(values\/history|[^/]+\/value-history|[^/]+\/value-entries(?:\/[^/]+)?)$/.exec(
+        url.pathname,
+      );
     if (valueRoute) {
       if (options.assetValues === 'unsupported') {
         return json(route, 404, DEMO_PROBLEMS.notFound, 'application/problem+json');
@@ -2824,47 +3247,45 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       if (debtId === null) {
         const list = ASSET_API['GET /api/assets'];
         const seeded = options.withSold ? demoSoldAssets() : [];
-        const base = [
-          ...list.content,
-          ...(options.withHome ? [DEMO_HOME] : []),
-          ...seeded,
-        ].map((asset) => {
-          const latest = assetValues.latest(asset.id);
-          if (metalEntries.has(asset.id)) {
-            // A holding sold down to nothing is sold from the day of the last sale (#103).
-            const soldOn = metalEntries.soldOutOn(asset.id);
-            const held = { ...asset, quantity: metalEntries.quantityOf(asset.id) };
-            return soldOn === null
-              ? { ...held, sold: false, soldOn: null }
-              : { ...held, value: '0.0000', sold: true, soldOn };
-          }
-          const whole = assetSales.get(asset.id);
-          if (whole) {
-            return {
-              ...asset,
-              value: '0.0000',
-              sold: true,
-              soldOn: whole.soldOn,
-              soldAmount: whole.soldAmount,
-              soldTransactionId: whole.transactionId,
-              soldAccountId: whole.accountId,
-            };
-          }
-          if ('sold' in asset && asset.sold === true) {
-            // The seeded sold flat, its sale undone: back in the assets at what it was worth.
-            return {
-              ...asset,
-              value: '265000.0000',
-              sold: false,
-              soldOn: null,
-              soldAmount: null,
-              soldTransactionId: null,
-              soldAccountId: null,
-            };
-          }
-          // A value added or deleted on the Value history page is the asset's value now.
-          return latest ? { ...asset, value: latest.value, valueAsOf: latest.date } : asset;
-        });
+        const base = [...list.content, ...(options.withHome ? [DEMO_HOME] : []), ...seeded].map(
+          (asset) => {
+            const latest = assetValues.latest(asset.id);
+            if (metalEntries.has(asset.id)) {
+              // A holding sold down to nothing is sold from the day of the last sale (#103).
+              const soldOn = metalEntries.soldOutOn(asset.id);
+              const held = { ...asset, quantity: metalEntries.quantityOf(asset.id) };
+              return soldOn === null
+                ? { ...held, sold: false, soldOn: null }
+                : { ...held, value: '0.0000', sold: true, soldOn };
+            }
+            const whole = assetSales.get(asset.id);
+            if (whole) {
+              return {
+                ...asset,
+                value: '0.0000',
+                sold: true,
+                soldOn: whole.soldOn,
+                soldAmount: whole.soldAmount,
+                soldTransactionId: whole.transactionId,
+                soldAccountId: whole.accountId,
+              };
+            }
+            if ('sold' in asset && asset.sold === true) {
+              // The seeded sold flat, its sale undone: back in the assets at what it was worth.
+              return {
+                ...asset,
+                value: '265000.0000',
+                sold: false,
+                soldOn: null,
+                soldAmount: null,
+                soldTransactionId: null,
+                soldAccountId: null,
+              };
+            }
+            // A value added or deleted on the Value history page is the asset's value now.
+            return latest ? { ...asset, value: latest.value, valueAsOf: latest.date } : asset;
+          },
+        );
         const gold = list.content.find((asset) => asset.id === 'ast-0002')!;
         const silver = list.content.find((asset) => asset.id === 'ast-0003')!;
         const more = (metal: 'GOLD' | 'SILVER' | 'PLATINUM' | 'PALLADIUM', n: number) => {
@@ -2878,7 +3299,12 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
           }));
         };
         const extra = options.manyMetals
-          ? [...more('GOLD', 12), ...more('SILVER', 8), ...more('PLATINUM', 1), ...more('PALLADIUM', 1)]
+          ? [
+              ...more('GOLD', 12),
+              ...more('SILVER', 8),
+              ...more('PLATINUM', 1),
+              ...more('PALLADIUM', 1),
+            ]
           : [];
         const everyone = [...base, ...extra];
         const status = url.searchParams.get('status');

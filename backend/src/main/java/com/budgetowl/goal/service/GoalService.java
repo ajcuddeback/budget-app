@@ -603,6 +603,18 @@ public class GoalService {
     }
 
     /**
+     * The account a goal is kept in, or empty, for a writer that must lock every account it will
+     * touch in one id order (a check-in's Finish).
+     *
+     * @throws NotFoundException for a goal that is not this household's
+     */
+    @Transactional(readOnly = true)
+    public java.util.Optional<UUID> keptInAccount(UUID actorId, UUID goalId) {
+        Household household = memberships.requireMembership(actorId).household();
+        return require(goalId, household.id()).accountId();
+    }
+
+    /**
      * Locks the accounts a check-in's surplus to this goal will touch, in the order every goal
      * writer takes them, <b>before</b> the check-in locks any debt (accounts, debts, bills).
      *
@@ -1300,6 +1312,9 @@ public class GoalService {
                     "a paycheck recorded this transaction");
         }
         recordedElsewhere.requireNotRecordedByDebtPayment(householdId, named.id());
+        // Locked above, so an attach to a bill or paycheck racing this one waits and is seen
+        // (#112).
+        recordedElsewhere.requireNotLinkedToBillOrPaycheck(householdId, named.id());
         List<UUID> movement = new ArrayList<>(List.of(named.id()));
         if (named.transferGroupId().isPresent()) {
             for (Transaction leg :

@@ -444,7 +444,8 @@ export function buildIncomePatch(
  * from the keystroke to the database (ADR-0006) — nothing here parses it.
  */
 export function buildPaidRecord(form: OccurrenceFormValue): RecordStatusRequest {
-  const request: RecordStatusRequest = { status: 'PAID' };
+  // `requireTransaction` always: Mark paid records a payment or links one, never a bare tick.
+  const request: RecordStatusRequest = { status: 'PAID', requireTransaction: true };
   const actual = form.actualAmount.trim();
   if (actual !== '') {
     request.actualAmount = actual;
@@ -472,11 +473,23 @@ export function buildMarkPaidRecord(
   paidFromAccountId = '',
 ): RecordStatusRequest {
   const today = `${now.getFullYear()}-${`${now.getMonth() + 1}`.padStart(2, '0')}-${`${now.getDate()}`.padStart(2, '0')}`;
-  const request: RecordStatusRequest = { status: 'PAID', today };
+  const request: RecordStatusRequest = { status: 'PAID', today, requireTransaction: true };
   if (paidFromAccountId !== '') {
     request.paidFromAccountId = paidFromAccountId;
   }
   return request;
+}
+
+/**
+ * "Use a transaction already recorded": the occurrence is paid by that transaction as it stands.
+ * Sent alone: the amount and date are the transaction's, so none is sent beside it.
+ */
+export function buildLinkRecord(
+  transactionId: string,
+  now: Date = new Date(),
+): RecordStatusRequest {
+  const today = `${now.getFullYear()}-${`${now.getMonth() + 1}`.padStart(2, '0')}-${`${now.getDate()}`.padStart(2, '0')}`;
+  return { status: 'PAID', today, transactionId, requireTransaction: true };
 }
 
 /** Whether a patch would change anything beyond the version it has to carry. */

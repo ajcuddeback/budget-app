@@ -76,7 +76,7 @@ test('@doc the Metals tab: each metal folded into one row', async ({ page, doc }
   });
   await gold.click();
   await expect(gold).toHaveAttribute('aria-expanded', 'true');
-  await doc.capture('unfolded', 'The Gold row opened, with the gold sovereigns underneath and a Holding button beside them.', {
+  await doc.capture('unfolded', 'The Gold row opened, with the gold sovereigns underneath and a Buy and sell button beside them.', {
     focus: page.locator('section[aria-labelledby="assets-PRECIOUS_METAL"]'),
   });
 });

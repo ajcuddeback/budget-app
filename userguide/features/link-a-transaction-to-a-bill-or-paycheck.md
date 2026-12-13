@@ -1,0 +1,204 @@
+# Link a transaction to a bill or paycheck
+
+Tell Budget Owl that a payment you made was one of your bills, or that a deposit was a paycheck you
+were expecting. The bill is marked paid, or the paycheck marked received, **using the transaction**.
+Nothing is recorded a second time, so your account balance changes once and only once.
+
+You can do it while you record the transaction, or later from the row in your list.
+
+## Before you start
+
+- You need a bill or an income source to link to. See [Add a bill](add-a-bill.md) and
+  [Add your income](add-your-income.md).
+- You need to be an **owner** or a **member**. A **viewer** is never offered these buttons.
+- This guide has pictures from the web app. The phone app has the same field and the same buttons,
+  in the same words, but isn't pictured here.
+
+## Link a payment to a bill while you record it
+
+1. [Record a transaction](record-a-transaction.md) for money going out. Fill in the **Amount** and
+   **Who it was with**.
+
+   A list called **Pays a bill** appears under **Category**. It starts on **Not linked**.
+
+   If Budget Owl thinks it knows which bill this was, it says so underneath, such as **Looks like
+   Council tax, due Aug 10, 2026**, with a **Link** button.
+
+   ![The Record a transaction window with 186.00 and Council filled in. Pays a bill is set to Not linked, and under it Looks like Council tax, due Aug 10, 2026 with a Link button, then You can also link it later from the transaction.](../images/link-a-transaction-to-a-bill-or-paycheck--pays-a-bill.png)
+
+   The field is optional, and Budget Owl suggests at most one bill. If bills are due nearby but none
+   fits, there is no suggestion and the list stays on **Not linked**.
+
+   ![The window for a 12.00 payment to Corner Shop: Pays a bill is set to Not linked, with no suggestion under it, and You can also link it later from the transaction.](../images/link-a-transaction-to-a-bill-or-paycheck--no-match.png)
+
+   If no bill is due within a week of the date, the list is dimmed and reads **No bills due within a
+   week of this date**. Nothing can be chosen.
+
+   ![The Pays a bill list dimmed and reading No bills due within a week of this date, with You can also link it later from the transaction underneath.](../images/link-a-transaction-to-a-bill-or-paycheck--none-near.png)
+
+2. Select **Link** beside the suggestion. Or choose a bill from the **Pays a bill** list yourself.
+
+   The list shows each bill with its due date and amount. The bill you picked now shows in the
+   list.
+
+   ![The same window with Council tax, due Aug 10, 2026, $186.00 chosen in Pays a bill, and a Remember this for Council box under it.](../images/link-a-transaction-to-a-bill-or-paycheck--bill-chosen.png)
+
+3. Tick **Remember this for** the payee, if you want it. This is optional.
+
+   Next time that payee is charged to the same account, the bill is marked paid on its own when you
+   enter or import the charge. It only does this when the amount is within what that bill allows,
+   so a very different charge still asks you.
+
+4. If the bill pays a debt, such as a car payment, tick **Also record this against** the debt.
+   Skip this step if there's no such box.
+
+   ![The window with Car payment chosen in Pays a bill, and Also record this against Car loan ticked and circled.](../images/link-a-transaction-to-a-bill-or-paycheck--debt.png)
+
+   Leave it unticked and only the bill is marked paid. Ticked, the payment is logged on the debt
+   as well.
+
+5. Select **Save**.
+
+   The window closes and you'll see **Transaction recorded and linked.** at the top of
+   **Transactions**. The bill is marked paid.
+
+   ![The message Transaction recorded and linked. at the top of Transactions, after the window closes.](../images/link-a-transaction-to-a-bill-or-paycheck--linked.png)
+
+If you leave **Pays a bill** on **Not linked**, you'll see **Transaction recorded.** and nothing
+else happens. You can link it later (see below).
+
+## Link a deposit to a paycheck while you record it
+
+For money coming in, the same field is called **Paycheck**.
+
+1. [Record a transaction](record-a-transaction.md), choose **Money in**, and fill in the
+   **Amount** and **Who it was with**.
+
+   **Paycheck** appears. If no paycheck is expected within a week of the date, it's dimmed and reads
+   **No paychecks expected within a week of this date**. If a paycheck fits, Budget Owl says so underneath, such as **Looks like
+   Salary, due Aug 28, 2026**, with a **Link** button.
+
+   ![The window with Money in chosen and Northwind Systems typed. The field is called Paycheck, with Looks like Salary, due Aug 28, 2026 and a Link button under it.](../images/link-a-transaction-to-a-bill-or-paycheck--paycheck-field.png)
+
+2. Select **Link**, then **Save**.
+
+   You'll see **Transaction recorded and linked.** The paycheck is marked received, for the amount of
+   the deposit. There's no **Remember this** box for a paycheck.
+
+## If it says "Already recorded?"
+
+Before saving a new transaction, Budget Owl checks whether you've already got one that looks the
+same: the same account, amount and payee, within a few days. If it finds one, a window stops you
+first.
+
+![The Already recorded? window: These look like the same payment, one row for Aug 20, 2026, Greenfield Market, -$92.15, and the buttons Save anyway and Cancel.](../images/link-a-transaction-to-a-bill-or-paycheck--already-recorded.png)
+
+- Select **Save anyway** if it really is a second one. It's recorded as you entered it.
+- Select **Cancel** to go back to the form, where nothing you typed has been lost. If the first one
+  was the real one, close the form.
+
+It only asks about a new transaction, and it only warns. It never blocks you.
+
+## Link a transaction you recorded earlier
+
+Any row on **Transactions** that isn't linked yet has a button for it: **Link to a bill** on money
+out, **Link to a paycheck** on money in.
+
+1. Go to **Transactions**.
+
+2. Select **Link to a paycheck** on the deposit.
+
+   ![A Northwind Systems deposit of $3,200.00 in the list, with Link to a paycheck circled.](../images/link-a-transaction-to-a-bill-or-paycheck--paycheck-button.png)
+
+   A card called **Is this a paycheck you expected?** opens. For money out, **Link to a bill** opens
+   a card called **Is this a bill?** instead.
+
+3. Check the paycheck under **Which paycheck?**
+
+   ![The Is this a paycheck you expected? card with the Salary paycheck picked and Mark paycheck received below it.](../images/link-a-transaction-to-a-bill-or-paycheck--paycheck-question.png)
+
+   Budget Owl picks the likely one for you and says why, such as **Suggested: the name matches**.
+   For a bill, you can also tick **Remember this for** the payee here.
+
+4. Select **Mark paycheck received**. For a bill, it's **Mark bill paid**.
+
+   You'll see a message that the paycheck is marked received. The amount that arrived is the
+   amount of the deposit. Select **Not now** instead to leave the transaction as it is.
+
+## See what a transaction counts as, and unlink it
+
+A linked row has a tag under it, such as **Bill: Rent** or **Paycheck: Salary**, and its button
+now says **See bill link** or **See paycheck link**.
+
+1. Select **See bill link** on the row.
+
+   ![The Rent transaction with the See bill link button circled and the tag Bill: Rent beneath it.](../images/link-a-transaction-to-a-bill-or-paycheck--linked-row.png)
+
+   A card called **Counted in your plan** opens.
+
+   ![The Counted in your plan card saying Counted as the Rent bill due Aug 1, 2026, with Unlink and Close buttons.](../images/link-a-transaction-to-a-bill-or-paycheck--unlink.png)
+
+2. Select **Unlink**.
+
+   You'll see **Unlinked.** The bill goes back to due. The transaction stays in your list and so
+   does its money. If the link also logged a debt payment, that payment is removed.
+
+Select **Close** to leave it as it is.
+
+## Use a payment that's already recorded, from Budget
+
+If you're on **Budget** and the bill's payment is already in your transactions, don't mark it
+paid from an account. That would record the payment twice. Pick the transaction instead.
+
+1. Go to **Budget** and find the bill in **Your bills**.
+
+2. Select **Correct this** on the date, then **Use a transaction already recorded**.
+
+   ![The Council tax row opened under Correct this, with Use a transaction already recorded circled beside Paid a different amount and Paid from another account.](../images/link-a-transaction-to-a-bill-or-paycheck--bills-button.png)
+
+   The same button appears in the window that **Mark paid** opens when the bill has no account to
+   pay from. See [Mark a bill paid](mark-a-bill-paid.md).
+
+   A window lists recent money out that isn't counted against anything yet, with its date and
+   account. Change **Account** at the top to narrow it.
+
+   ![The Use a transaction already recorded window listing Greenfield Market for $186.00 and Corner Kitchen for $41.20, each with a Use this one button.](../images/link-a-transaction-to-a-bill-or-paycheck--bills-picker.png)
+
+3. Select **Use this one** beside the payment.
+
+   The window closes and the bill's date is marked paid, using that transaction.
+
+## Refunds
+
+A refund is money coming in, so it isn't a bill. If you're expecting one and want it in your plan,
+add it as a [one-time income](add-a-one-time-income-or-bill.md), then link the deposit to it when it
+lands.
+
+## Things that can go wrong
+
+**Pays a bill is dimmed.**
+No bill is due within a week of the date you entered, so there's nothing to choose. Check the date.
+If it's right, record the transaction and link it afterwards, from the row, with **Link to a
+bill**. The form says so: **You can also link it later from the transaction.**
+
+**There's no Link to a bill button on a row.**
+It's missing on a row that's already linked (it says **See bill link** instead), on a row already put
+in an envelope, and for a viewer.
+
+**Unlink says a bill payment recorded it.**
+The screen reads "A bill payment recorded this. Un-pay the bill on Budget instead." You marked the
+bill paid from an account, so the bill made that transaction and owns it. Go to the bill on
+**Budget** and undo the payment there, under **Correct this**. A paycheck says the same with "Undo
+the paycheck on Budget instead." See [Mark a bill paid](mark-a-bill-paid.md).
+
+**The bill I paid isn't in the list.**
+The list shows only bills that are still to pay near the date of the transaction. Choose the nearest
+one, or leave it on **Not linked** and mark the bill paid from **Budget**.
+
+## Related
+
+- [Mark a bill paid](mark-a-bill-paid.md)
+- [Add your income](add-your-income.md)
+- [Record a transaction](record-a-transaction.md)
+- [Do your weekly check-in](do-your-weekly-check-in.md)
+- [See what's left this month](see-whats-left-this-month.md)

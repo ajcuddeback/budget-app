@@ -5,6 +5,7 @@ import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/http/reachability.dart';
 import 'package:budget_owl/core/http/transport_failure.dart';
 import 'package:budget_owl/core/json/json.dart';
+import 'package:budget_owl/core/server/idempotency.dart';
 import 'package:budget_owl/core/server/server_address.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
@@ -28,6 +29,9 @@ import 'package:flutter/foundation.dart';
 ///   but a `GET` is refused before it is sent, whoever calls. The screens disable their write
 ///   controls on the same fact (`Reachability.unconfirmed`); this is the backstop for a caller that
 ///   forgets. A revocation is not a write in this sense and is never held back.
+/// - **A write that records money is retry-safe** (#55, ADR-0063): `write(..., idempotent: true)`
+///   carries an `Idempotency-Key`, one per user action, the same on every send of that action — and
+///   only to a server whose release notes say it has the header. Unknown is "no".
 final class ApiClient {
   ApiClient({
     required this.server,
@@ -37,6 +41,7 @@ final class ApiClient {
     required void Function(Reachability) onOutcome,
     required this.versionConfirmed,
     bool logRequests = kDebugMode,
+    this.idempotencyGateWait = const Duration(seconds: 5),
   }) : _dio = Dio(
          BaseOptions(
            baseUrl: server.stored,
@@ -60,6 +65,18 @@ final class ApiClient {
 
   final ServerAddress server;
   final Dio _dio;
+
+  final IdempotencyKeys _keys = IdempotencyKeys();
+
+  /// Whether this server has retry-safe writes, once it has said so. Read from its release notes
+  /// ([serverHasIdempotency]); a server only ever moves to a newer release, so a "yes" stays. A "no"
+  /// is kept for this launch, as the version check is. Null until read, and after a failed read.
+  bool? _serverHasKeys;
+
+  Future<bool>? _gateRead;
+
+  /// The longest a covered write waits for the gate's read before it goes without a key.
+  final Duration idempotencyGateWait;
 
   /// Whether `/api/meta` has confirmed this server's version this launch. Until it says so, only
   /// reads are sent.
@@ -87,20 +104,56 @@ final class ApiClient {
   /// A write. Returns the decoded body, or null for a `204`.
   ///
   /// [headers] is for the CSRF pair a public write needs; [public] sends no bearer.
+  ///
+  /// [idempotent] marks a write that records money (ADR-0063). It is sent with an
+  /// `Idempotency-Key` that stays the same for every send of this same request until one succeeds,
+  /// so the person tapping again after a dropped connection cannot record it twice. No key goes to
+  /// a server that has not said it knows the header, or while that is unknown.
   Future<JsonMap?> write(
     String method,
     String path, {
     Object? body,
     Map<String, String> headers = const {},
     bool public = false,
+    bool idempotent = false,
   }) async {
-    final response = await _send(method, path, body: body, headers: headers, public: public);
+    // Read before the key, so an unconfirmed server is refused as offline before any request.
+    final keyed = idempotent && versionConfirmed() && await _serverHasIdempotency();
+    final response = await _send(
+      method,
+      path,
+      body: body,
+      headers: {...headers, if (keyed) idempotencyKeyHeader: _keys.keyFor(method, path, body)},
+      public: public,
+    );
+    if (keyed) _keys.succeeded(method, path, body);
     final text = response.data;
     if (text == null || text.isEmpty) return null;
     try {
       return decodeObject(text);
     } on UnexpectedJson {
       throw AppError.unexpected(status: response.statusCode);
+    }
+  }
+
+  /// Whether a covered write may carry a key. It **waits** for the read of the release notes — the
+  /// one already in flight, or a fresh one — for at most [idempotencyGateWait], because the first
+  /// write after a launch is when a flaky connection matters most. Only a read that failed or took
+  /// too long means "no key"; the write still goes. Concurrent writes share one read.
+  Future<bool> _serverHasIdempotency() {
+    final known = _serverHasKeys;
+    if (known != null) return Future.value(known);
+    return (_gateRead ??= _readGate()).timeout(idempotencyGateWait, onTimeout: () => false);
+  }
+
+  Future<bool> _readGate() async {
+    try {
+      final has = serverHasIdempotency(await getText('/api/release-notes'));
+      return _serverHasKeys = has;
+    } on AppError {
+      return false;
+    } finally {
+      _gateRead = null;
     }
   }
 

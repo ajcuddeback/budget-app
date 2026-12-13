@@ -39,7 +39,10 @@ async function reachCardQuestion(page: Page): Promise<void> {
   if (phone) {
     const bar = page.getByRole('progressbar');
     for (const reached of ['2', '3']) {
-      await page.getByRole('button', { name: /^Next:/ }).first().click();
+      await page
+        .getByRole('button', { name: /^Next:/ })
+        .first()
+        .click();
       await expect(bar).toHaveAttribute('aria-valuenow', reached);
     }
   }

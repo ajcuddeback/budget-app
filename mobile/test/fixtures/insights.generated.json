@@ -377,7 +377,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-08-16-emergency-fund-in-500",
         "accountId" : "acc-emergency-fund",
@@ -401,7 +403,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-08-16-everyday-checking-out-500",
         "accountId" : "acc-everyday-checking",
@@ -425,7 +429,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-08-15-everyday-checking-out-128.3",
         "accountId" : "acc-everyday-checking",
@@ -449,7 +455,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-08-12-everyday-checking-out-104.75",
         "accountId" : "acc-everyday-checking",
@@ -473,7 +481,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-08-09-travel-card-out-41.2",
         "accountId" : "acc-travel-card",
@@ -504,7 +514,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-08-05-travel-card-out-62",
         "accountId" : "acc-travel-card",
@@ -535,7 +547,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-08-03-everyday-checking-out-86.4",
         "accountId" : "acc-everyday-checking",
@@ -559,31 +573,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
-      }, {
-        "id" : "row-2026-08-01-everyday-checking-in-3200",
-        "accountId" : "acc-everyday-checking",
-        "accountName" : "Everyday Checking",
-        "date" : "2026-08-01",
-        "amount" : "3200.0000",
-        "currency" : "USD",
-        "payeeId" : null,
-        "payeeName" : null,
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-08-01-everyday-checking-out-1450",
         "accountId" : "acc-everyday-checking",
@@ -607,7 +599,35 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
+      }, {
+        "id" : "row-2026-08-01-everyday-checking-in-3200",
+        "accountId" : "acc-everyday-checking",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-08-01",
+        "amount" : "3200.0000",
+        "currency" : "USD",
+        "payeeId" : null,
+        "payeeName" : null,
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-07-24-travel-card-out-33.15",
         "accountId" : "acc-travel-card",
@@ -638,7 +658,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-07-17-everyday-checking-out-126.85",
         "accountId" : "acc-everyday-checking",
@@ -662,31 +684,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
-      }, {
-        "id" : "row-2026-07-16-everyday-checking-out-300",
-        "accountId" : "acc-everyday-checking",
-        "accountName" : "Everyday Checking",
-        "date" : "2026-07-16",
-        "amount" : "-300.0000",
-        "currency" : "USD",
-        "payeeId" : null,
-        "payeeName" : null,
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : "gen-0004",
-        "transfer" : true,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-07-16-emergency-fund-in-300",
         "accountId" : "acc-emergency-fund",
@@ -710,7 +710,35 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
+      }, {
+        "id" : "row-2026-07-16-everyday-checking-out-300",
+        "accountId" : "acc-everyday-checking",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-07-16",
+        "amount" : "-300.0000",
+        "currency" : "USD",
+        "payeeId" : null,
+        "payeeName" : null,
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : "gen-0004",
+        "transfer" : true,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-07-15-everyday-checking-out-101.3",
         "accountId" : "acc-everyday-checking",
@@ -734,7 +762,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-07-11-travel-card-out-71.2",
         "accountId" : "acc-travel-card",
@@ -765,7 +795,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-07-05-travel-card-out-62",
         "accountId" : "acc-travel-card",
@@ -796,7 +828,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-07-03-everyday-checking-out-98.6",
         "accountId" : "acc-everyday-checking",
@@ -820,31 +854,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
-      }, {
-        "id" : "row-2026-07-01-everyday-checking-out-1450",
-        "accountId" : "acc-everyday-checking",
-        "accountName" : "Everyday Checking",
-        "date" : "2026-07-01",
-        "amount" : "-1450.0000",
-        "currency" : "USD",
-        "payeeId" : null,
-        "payeeName" : null,
-        "categoryId" : "cat-rent",
-        "categoryName" : "Rent",
-        "categoryParentName" : "Bills",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-07-01-everyday-checking-in-3200",
         "accountId" : "acc-everyday-checking",
@@ -868,7 +880,35 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
+      }, {
+        "id" : "row-2026-07-01-everyday-checking-out-1450",
+        "accountId" : "acc-everyday-checking",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-07-01",
+        "amount" : "-1450.0000",
+        "currency" : "USD",
+        "payeeId" : null,
+        "payeeName" : null,
+        "categoryId" : "cat-rent",
+        "categoryName" : "Rent",
+        "categoryParentName" : "Bills",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-06-26-travel-card-out-39.95",
         "accountId" : "acc-travel-card",
@@ -899,7 +939,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-06-19-everyday-checking-out-119.35",
         "accountId" : "acc-everyday-checking",
@@ -923,7 +965,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-06-15-everyday-checking-out-88.75",
         "accountId" : "acc-everyday-checking",
@@ -947,7 +991,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-06-12-travel-card-out-52.4",
         "accountId" : "acc-travel-card",
@@ -978,7 +1024,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-06-06-everyday-checking-out-350",
         "accountId" : "acc-everyday-checking",
@@ -1002,7 +1050,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-06-05-travel-card-out-62",
         "accountId" : "acc-travel-card",
@@ -1033,7 +1083,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-06-04-everyday-checking-out-108.75",
         "accountId" : "acc-everyday-checking",
@@ -1057,31 +1109,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
-      }, {
-        "id" : "row-2026-06-01-everyday-checking-in-3200",
-        "accountId" : "acc-everyday-checking",
-        "accountName" : "Everyday Checking",
-        "date" : "2026-06-01",
-        "amount" : "3200.0000",
-        "currency" : "USD",
-        "payeeId" : null,
-        "payeeName" : null,
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-06-01-everyday-checking-out-1450",
         "accountId" : "acc-everyday-checking",
@@ -1105,7 +1135,35 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
+      }, {
+        "id" : "row-2026-06-01-everyday-checking-in-3200",
+        "accountId" : "acc-everyday-checking",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-06-01",
+        "amount" : "3200.0000",
+        "currency" : "USD",
+        "payeeId" : null,
+        "payeeName" : null,
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-05-22-everyday-checking-out-133.1",
         "accountId" : "acc-everyday-checking",
@@ -1129,7 +1187,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-05-16-travel-card-out-67.85",
         "accountId" : "acc-travel-card",
@@ -1160,7 +1220,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-05-15-everyday-checking-out-94.2",
         "accountId" : "acc-everyday-checking",
@@ -1184,7 +1246,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-05-09-everyday-checking-out-1200",
         "accountId" : "acc-everyday-checking",
@@ -1208,7 +1272,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-05-05-everyday-checking-out-115.4",
         "accountId" : "acc-everyday-checking",
@@ -1232,7 +1298,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-05-05-travel-card-out-62",
         "accountId" : "acc-travel-card",
@@ -1263,7 +1331,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-05-01-everyday-checking-in-3200",
         "accountId" : "acc-everyday-checking",
@@ -1287,7 +1357,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-05-01-everyday-checking-out-1450",
         "accountId" : "acc-everyday-checking",
@@ -1311,7 +1383,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-04-17-everyday-checking-out-129.6",
         "accountId" : "acc-everyday-checking",
@@ -1335,7 +1409,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-04-16-emergency-fund-in-300",
         "accountId" : "acc-emergency-fund",
@@ -1359,7 +1435,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-04-16-everyday-checking-out-300",
         "accountId" : "acc-everyday-checking",
@@ -1383,7 +1461,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-04-15-everyday-checking-out-108.45",
         "accountId" : "acc-everyday-checking",
@@ -1407,7 +1487,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-04-10-travel-card-out-44.3",
         "accountId" : "acc-travel-card",
@@ -1438,7 +1520,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-04-05-travel-card-out-62",
         "accountId" : "acc-travel-card",
@@ -1469,7 +1553,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-04-03-everyday-checking-out-101.2",
         "accountId" : "acc-everyday-checking",
@@ -1493,7 +1579,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-04-01-everyday-checking-in-3200",
         "accountId" : "acc-everyday-checking",
@@ -1517,7 +1605,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-04-01-everyday-checking-out-1450",
         "accountId" : "acc-everyday-checking",
@@ -1541,7 +1631,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-03-27-travel-card-out-58.25",
         "accountId" : "acc-travel-card",
@@ -1572,7 +1664,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-03-20-everyday-checking-out-114.95",
         "accountId" : "acc-everyday-checking",
@@ -1596,7 +1690,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-03-15-everyday-checking-out-132.6",
         "accountId" : "acc-everyday-checking",
@@ -1620,7 +1716,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-03-13-travel-card-out-41.6",
         "accountId" : "acc-travel-card",
@@ -1651,7 +1749,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       } ],
       "pageTotal" : "4455.4000",
       "pageTotalCurrency" : "USD",
@@ -1804,11 +1904,13 @@
       "goalsCounted" : 0,
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "0.0000",
+      "left" : "-1964.8000",
       "currency" : "USD",
-      "committed" : "0.0000",
+      "committed" : "1964.8000",
       "billsExcludingDebts" : "0.0000",
       "debtPayments" : "0.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "1964.8000",
       "breakdown" : {
         "bills" : {
           "amount" : "0.0000",
@@ -1830,6 +1932,61 @@
         "goals" : {
           "amount" : "0.0000",
           "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "1964.8000",
+          "items" : [ {
+            "transactionId" : "row-2026-08-01-everyday-checking-out-1450",
+            "date" : "2026-08-01",
+            "payeeName" : null,
+            "accountName" : "Everyday Checking",
+            "amount" : "1450.0000"
+          }, {
+            "transactionId" : "row-2026-08-15-everyday-checking-out-128.3",
+            "date" : "2026-08-15",
+            "payeeName" : null,
+            "accountName" : "Everyday Checking",
+            "amount" : "128.3000"
+          }, {
+            "transactionId" : "row-2026-08-12-everyday-checking-out-104.75",
+            "date" : "2026-08-12",
+            "payeeName" : null,
+            "accountName" : "Everyday Checking",
+            "amount" : "104.7500"
+          }, {
+            "transactionId" : "row-2026-08-20-everyday-checking-out-92.15",
+            "date" : "2026-08-20",
+            "payeeName" : null,
+            "accountName" : "Everyday Checking",
+            "amount" : "92.1500"
+          }, {
+            "transactionId" : "row-2026-08-03-everyday-checking-out-86.4",
+            "date" : "2026-08-03",
+            "payeeName" : null,
+            "accountName" : "Everyday Checking",
+            "amount" : "86.4000"
+          }, {
+            "transactionId" : "row-2026-08-05-travel-card-out-62",
+            "date" : "2026-08-05",
+            "payeeName" : null,
+            "accountName" : "Travel Card",
+            "amount" : "62.0000"
+          }, {
+            "transactionId" : "row-2026-08-09-travel-card-out-41.2",
+            "date" : "2026-08-09",
+            "payeeName" : null,
+            "accountName" : "Travel Card",
+            "amount" : "41.2000"
+          } ],
+          "itemCount" : 7,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
       }
@@ -2937,7 +3094,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-08-16-emergency-fund-in-500",
         "accountId" : "acc-emergency-fund",
@@ -2961,7 +3120,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-08-16-everyday-checking-out-500",
         "accountId" : "acc-everyday-checking",
@@ -2985,7 +3146,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-08-15-everyday-checking-out-128.3",
         "accountId" : "acc-everyday-checking",
@@ -3009,7 +3172,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-08-12-everyday-checking-out-104.75",
         "accountId" : "acc-everyday-checking",
@@ -3033,7 +3198,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-08-09-travel-card-out-41.2",
         "accountId" : "acc-travel-card",
@@ -3064,7 +3231,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-08-05-travel-card-out-62",
         "accountId" : "acc-travel-card",
@@ -3095,7 +3264,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-08-03-everyday-checking-out-86.4",
         "accountId" : "acc-everyday-checking",
@@ -3119,31 +3290,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
-      }, {
-        "id" : "row-2026-08-01-everyday-checking-in-3200",
-        "accountId" : "acc-everyday-checking",
-        "accountName" : "Everyday Checking",
-        "date" : "2026-08-01",
-        "amount" : "3200.0000",
-        "currency" : "USD",
-        "payeeId" : null,
-        "payeeName" : null,
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-08-01-everyday-checking-out-1450",
         "accountId" : "acc-everyday-checking",
@@ -3167,7 +3316,35 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
+      }, {
+        "id" : "row-2026-08-01-everyday-checking-in-3200",
+        "accountId" : "acc-everyday-checking",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-08-01",
+        "amount" : "3200.0000",
+        "currency" : "USD",
+        "payeeId" : null,
+        "payeeName" : null,
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-07-24-travel-card-out-33.15",
         "accountId" : "acc-travel-card",
@@ -3198,7 +3375,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-07-17-everyday-checking-out-126.85",
         "accountId" : "acc-everyday-checking",
@@ -3222,31 +3401,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
-      }, {
-        "id" : "row-2026-07-16-everyday-checking-out-300",
-        "accountId" : "acc-everyday-checking",
-        "accountName" : "Everyday Checking",
-        "date" : "2026-07-16",
-        "amount" : "-300.0000",
-        "currency" : "USD",
-        "payeeId" : null,
-        "payeeName" : null,
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : "gen-0004",
-        "transfer" : true,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-07-16-emergency-fund-in-300",
         "accountId" : "acc-emergency-fund",
@@ -3270,7 +3427,35 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
+      }, {
+        "id" : "row-2026-07-16-everyday-checking-out-300",
+        "accountId" : "acc-everyday-checking",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-07-16",
+        "amount" : "-300.0000",
+        "currency" : "USD",
+        "payeeId" : null,
+        "payeeName" : null,
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : "gen-0004",
+        "transfer" : true,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-07-15-everyday-checking-out-101.3",
         "accountId" : "acc-everyday-checking",
@@ -3294,7 +3479,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-07-11-travel-card-out-71.2",
         "accountId" : "acc-travel-card",
@@ -3325,7 +3512,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-07-05-travel-card-out-62",
         "accountId" : "acc-travel-card",
@@ -3356,7 +3545,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-07-03-everyday-checking-out-98.6",
         "accountId" : "acc-everyday-checking",
@@ -3380,31 +3571,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
-      }, {
-        "id" : "row-2026-07-01-everyday-checking-out-1450",
-        "accountId" : "acc-everyday-checking",
-        "accountName" : "Everyday Checking",
-        "date" : "2026-07-01",
-        "amount" : "-1450.0000",
-        "currency" : "USD",
-        "payeeId" : null,
-        "payeeName" : null,
-        "categoryId" : "cat-rent",
-        "categoryName" : "Rent",
-        "categoryParentName" : "Bills",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-07-01-everyday-checking-in-3200",
         "accountId" : "acc-everyday-checking",
@@ -3428,7 +3597,35 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
+      }, {
+        "id" : "row-2026-07-01-everyday-checking-out-1450",
+        "accountId" : "acc-everyday-checking",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-07-01",
+        "amount" : "-1450.0000",
+        "currency" : "USD",
+        "payeeId" : null,
+        "payeeName" : null,
+        "categoryId" : "cat-rent",
+        "categoryName" : "Rent",
+        "categoryParentName" : "Bills",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-06-26-travel-card-out-39.95",
         "accountId" : "acc-travel-card",
@@ -3459,7 +3656,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-06-19-everyday-checking-out-119.35",
         "accountId" : "acc-everyday-checking",
@@ -3483,7 +3682,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-06-15-everyday-checking-out-88.75",
         "accountId" : "acc-everyday-checking",
@@ -3507,7 +3708,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-06-12-travel-card-out-52.4",
         "accountId" : "acc-travel-card",
@@ -3538,7 +3741,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-06-06-everyday-checking-out-350",
         "accountId" : "acc-everyday-checking",
@@ -3562,7 +3767,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-06-05-travel-card-out-62",
         "accountId" : "acc-travel-card",
@@ -3593,7 +3800,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-06-04-everyday-checking-out-108.75",
         "accountId" : "acc-everyday-checking",
@@ -3617,31 +3826,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
-      }, {
-        "id" : "row-2026-06-01-everyday-checking-in-3200",
-        "accountId" : "acc-everyday-checking",
-        "accountName" : "Everyday Checking",
-        "date" : "2026-06-01",
-        "amount" : "3200.0000",
-        "currency" : "USD",
-        "payeeId" : null,
-        "payeeName" : null,
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-06-01-everyday-checking-out-1450",
         "accountId" : "acc-everyday-checking",
@@ -3665,7 +3852,35 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
+      }, {
+        "id" : "row-2026-06-01-everyday-checking-in-3200",
+        "accountId" : "acc-everyday-checking",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-06-01",
+        "amount" : "3200.0000",
+        "currency" : "USD",
+        "payeeId" : null,
+        "payeeName" : null,
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-05-22-everyday-checking-out-133.1",
         "accountId" : "acc-everyday-checking",
@@ -3689,7 +3904,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-05-16-travel-card-out-67.85",
         "accountId" : "acc-travel-card",
@@ -3720,7 +3937,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-05-15-everyday-checking-out-94.2",
         "accountId" : "acc-everyday-checking",
@@ -3744,7 +3963,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-05-09-everyday-checking-out-1200",
         "accountId" : "acc-everyday-checking",
@@ -3768,7 +3989,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-05-05-everyday-checking-out-115.4",
         "accountId" : "acc-everyday-checking",
@@ -3792,7 +4015,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-05-05-travel-card-out-62",
         "accountId" : "acc-travel-card",
@@ -3823,7 +4048,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-05-01-everyday-checking-in-3200",
         "accountId" : "acc-everyday-checking",
@@ -3847,7 +4074,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-05-01-everyday-checking-out-1450",
         "accountId" : "acc-everyday-checking",
@@ -3871,7 +4100,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-04-17-everyday-checking-out-129.6",
         "accountId" : "acc-everyday-checking",
@@ -3895,7 +4126,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-04-16-emergency-fund-in-300",
         "accountId" : "acc-emergency-fund",
@@ -3919,7 +4152,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-04-16-everyday-checking-out-300",
         "accountId" : "acc-everyday-checking",
@@ -3943,7 +4178,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-04-15-everyday-checking-out-108.45",
         "accountId" : "acc-everyday-checking",
@@ -3967,7 +4204,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-04-10-travel-card-out-44.3",
         "accountId" : "acc-travel-card",
@@ -3998,7 +4237,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-04-05-travel-card-out-62",
         "accountId" : "acc-travel-card",
@@ -4029,7 +4270,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-04-03-everyday-checking-out-101.2",
         "accountId" : "acc-everyday-checking",
@@ -4053,7 +4296,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-04-01-everyday-checking-in-3200",
         "accountId" : "acc-everyday-checking",
@@ -4077,7 +4322,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-04-01-everyday-checking-out-1450",
         "accountId" : "acc-everyday-checking",
@@ -4101,7 +4348,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-03-27-travel-card-out-58.25",
         "accountId" : "acc-travel-card",
@@ -4132,7 +4381,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-03-20-everyday-checking-out-114.95",
         "accountId" : "acc-everyday-checking",
@@ -4156,7 +4407,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-03-15-everyday-checking-out-132.6",
         "accountId" : "acc-everyday-checking",
@@ -4180,7 +4433,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-03-13-travel-card-out-41.6",
         "accountId" : "acc-travel-card",
@@ -4211,7 +4466,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       } ],
       "pageTotal" : "4455.4000",
       "pageTotalCurrency" : "USD",
@@ -4364,11 +4621,13 @@
       "goalsCounted" : 0,
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "0.0000",
+      "left" : "-1964.8000",
       "currency" : "USD",
-      "committed" : "0.0000",
+      "committed" : "1964.8000",
       "billsExcludingDebts" : "0.0000",
       "debtPayments" : "0.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "1964.8000",
       "breakdown" : {
         "bills" : {
           "amount" : "0.0000",
@@ -4390,6 +4649,61 @@
         "goals" : {
           "amount" : "0.0000",
           "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "1964.8000",
+          "items" : [ {
+            "transactionId" : "row-2026-08-01-everyday-checking-out-1450",
+            "date" : "2026-08-01",
+            "payeeName" : null,
+            "accountName" : "Everyday Checking",
+            "amount" : "1450.0000"
+          }, {
+            "transactionId" : "row-2026-08-15-everyday-checking-out-128.3",
+            "date" : "2026-08-15",
+            "payeeName" : null,
+            "accountName" : "Everyday Checking",
+            "amount" : "128.3000"
+          }, {
+            "transactionId" : "row-2026-08-12-everyday-checking-out-104.75",
+            "date" : "2026-08-12",
+            "payeeName" : null,
+            "accountName" : "Everyday Checking",
+            "amount" : "104.7500"
+          }, {
+            "transactionId" : "row-2026-08-20-everyday-checking-out-92.15",
+            "date" : "2026-08-20",
+            "payeeName" : null,
+            "accountName" : "Everyday Checking",
+            "amount" : "92.1500"
+          }, {
+            "transactionId" : "row-2026-08-03-everyday-checking-out-86.4",
+            "date" : "2026-08-03",
+            "payeeName" : null,
+            "accountName" : "Everyday Checking",
+            "amount" : "86.4000"
+          }, {
+            "transactionId" : "row-2026-08-05-travel-card-out-62",
+            "date" : "2026-08-05",
+            "payeeName" : null,
+            "accountName" : "Travel Card",
+            "amount" : "62.0000"
+          }, {
+            "transactionId" : "row-2026-08-09-travel-card-out-41.2",
+            "date" : "2026-08-09",
+            "payeeName" : null,
+            "accountName" : "Travel Card",
+            "amount" : "41.2000"
+          } ],
+          "itemCount" : 7,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
       }

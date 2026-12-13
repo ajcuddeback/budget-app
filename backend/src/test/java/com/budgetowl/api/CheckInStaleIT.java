@@ -194,7 +194,9 @@ class CheckInStaleIT extends CheckInTestBase {
         assertStale(
                 canvas -> jdbc.update("DELETE FROM charge_rules"),
                 "alloc:ROLL_OVER",
-                List.of("odd:gymCharge=subject-changed"),
+                // Without its rule the gym charge is no longer pre-attached, so it counts as
+                // spending and the surplus moves with it (#111).
+                List.of("odd:gymCharge=subject-changed", "alloc=surplus-changed"),
                 true);
     }
 

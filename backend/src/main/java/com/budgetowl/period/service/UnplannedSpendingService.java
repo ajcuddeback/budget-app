@@ -1,0 +1,87 @@
+package com.budgetowl.period.service;
+
+import com.budgetowl.household.domain.Household;
+import com.budgetowl.household.service.MembershipService;
+import com.budgetowl.period.persistence.PeriodLedgerRepository;
+import com.budgetowl.period.persistence.SpendingGroup;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.util.Collection;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * Loads what {@link UnplannedSpending} judges, for the caller's household (ADR-0064). The household
+ * comes from the caller's verified membership, never from a request. Read-only: the one query path
+ * for unplanned spending, used by What's left and by the weekly check-in alike.
+ */
+@Service
+public class UnplannedSpendingService {
+
+    private final MembershipService memberships;
+    private final PeriodLedgerRepository ledger;
+
+    public UnplannedSpendingService(MembershipService memberships, PeriodLedgerRepository ledger) {
+        this.memberships = memberships;
+        this.ledger = ledger;
+    }
+
+    /** The month's ledger inputs: two batched queries and one for goals, whatever the size. */
+    @Transactional(readOnly = true)
+    public UnplannedInputs inputsFor(UUID actorId, YearMonth period) {
+        Household household = memberships.requireMembership(actorId).household();
+        UUID householdId = household.id();
+        String code = household.baseCurrency().getCurrencyCode();
+        LocalDate from = period.atDay(1);
+        LocalDate to = period.atEndOfMonth();
+        BigDecimal withdrawn =
+                ledger.goalWithdrawals(householdId, code, from).orElse(BigDecimal.ZERO).negate();
+        return new UnplannedInputs(
+                household.baseCurrency(),
+                ledger.spendingGroups(householdId, code, from, to),
+                ledger.largestItems(
+                        householdId,
+                        code,
+                        from,
+                        to,
+                        PageRequest.of(0, UnplannedSpending.LISTED_ITEMS)),
+                withdrawn);
+    }
+
+    /** The one definition of unplanned spending, for the household's base currency. */
+    @Transactional(readOnly = true)
+    public UnplannedSpending rule(UUID actorId) {
+        return new UnplannedSpending(
+                memberships.requireMembership(actorId).household().baseCurrency());
+    }
+
+    /** The unowned rows in {@code [from, to]}, grouped, for {@link UnplannedSpending#between}. */
+    @Transactional(readOnly = true)
+    public List<SpendingGroup> groups(UUID actorId, LocalDate from, LocalDate to) {
+        Household household = memberships.requireMembership(actorId).household();
+        return ledger.spendingGroups(
+                household.id(), household.baseCurrency().getCurrencyCode(), from, to);
+    }
+
+    /**
+     * Which of the rows are in the unplanned-spending groups at all, by the one definition's own
+     * predicates. A row outside them contributes nothing to adjust.
+     */
+    @Transactional(readOnly = true)
+    public Set<UUID> counted(UUID actorId, Collection<UUID> transactionIds) {
+        if (transactionIds.isEmpty()) {
+            return Set.of();
+        }
+        Household household = memberships.requireMembership(actorId).household();
+        return Set.copyOf(
+                ledger.countedAmong(
+                        household.id(),
+                        household.baseCurrency().getCurrencyCode(),
+                        transactionIds));
+    }
+}

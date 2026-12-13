@@ -27,7 +27,7 @@ import java.util.OptionalInt;
  * rows it is given; the service indexes history by {@code (payee, account)} first, so nothing is
  * matched pairwise across the window (the slice-12 lesson).
  */
-final class ChargeDetection {
+public final class ChargeDetection {
 
     /** "A charge twice its normal size." Assumed in the feature doc. */
     static final BigDecimal UNUSUAL_MULTIPLE = BigDecimal.valueOf(2);
@@ -75,7 +75,7 @@ final class ChargeDetection {
      *
      * @param tolerance null for a fixed bill
      */
-    static boolean withinTolerance(
+    public static boolean withinTolerance(
             BigDecimal magnitude, BigDecimal expected, BigDecimal tolerance) {
         BigDecimal allowed = tolerance == null ? BigDecimal.ZERO : tolerance;
         return magnitude.subtract(expected).abs().compareTo(allowed) <= 0;

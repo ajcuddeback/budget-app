@@ -501,6 +501,14 @@ of them, before committing.
 - **Never contacts anything off the instance** (ADR-0016). No institution lookup, no logo fetch,
   no currency rate, and no URL inside the file is ever dereferenced.
 
+### 10a. Shared to the phone app from a bank app (#119)
+
+On Android and iOS, a statement file shared or opened from another app opens the phone's Import
+screen with the file loaded. It is the **same flow and the same limits**: the person picks the
+account, the format comes from the name, the 5 MiB cap applies (over it is refused, not cut), and
+nothing is written until they confirm the preview. The phone reads the file into memory and does not
+store it. No API change. Details and the native security controls: `mobile-app.md`, *As built (#119)*.
+
 ### 11. The raw file is never stored
 
 Decided (decision 10), and recorded as an ADR at the start of implementation.

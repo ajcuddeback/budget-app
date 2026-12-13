@@ -33,6 +33,30 @@ public final class EnvelopePlan {
     }
 
     /**
+     * What the month's envelopes were spent beyond what they set aside (ADR-0064). Each unarchived
+     * envelope adds {@code max(0, spent - allocated)}, and an archived one adds everything spent
+     * from it, because its allocation counts nothing. Underspending adds nothing and takes nothing
+     * off, so together with the allocated line each envelope counts {@code max(allocated, spent)}.
+     */
+    public static OverPlan overPlan(EnvelopeInputs inputs) {
+        Money total = Money.zero(inputs.currency());
+        List<OverPlan.Item> items = new ArrayList<>();
+        for (EnvelopeRow row : inputs.month()) {
+            Money spent = Money.of(row.spent(), inputs.currency());
+            Money allocated = Money.of(row.amount(), inputs.currency());
+            Money over = row.archived() ? spent : spent.minus(allocated);
+            if (!over.isPositive()) {
+                continue;
+            }
+            total = total.plus(over);
+            items.add(
+                    new OverPlan.Item(
+                            row.id(), row.name(), allocated, spent, over, row.archived()));
+        }
+        return new OverPlan(total, items);
+    }
+
+    /**
      * {@link #allocated} envelope by envelope, with the envelopes that add nothing and why
      * (ADR-0049). A month with no envelopes lists the latest earlier month's as {@code
      * NOTHING_THIS_MONTH}, which is the usual reason the line reads zero, and each repeat that

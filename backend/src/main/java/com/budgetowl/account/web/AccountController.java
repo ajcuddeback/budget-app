@@ -10,6 +10,7 @@ import com.budgetowl.account.web.AccountRequests.UpdateAccountRequest;
 import com.budgetowl.account.web.AccountResponses.AccountResponse;
 import com.budgetowl.auth.service.TransportAuthentication;
 import com.budgetowl.common.web.PageResponse;
+import com.budgetowl.idempotency.web.Idempotent;
 import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.UUID;
@@ -78,6 +79,7 @@ public class AccountController {
 
     /** {@code OWNER} or {@code MEMBER}, enforced in the service. */
     @PostMapping
+    @Idempotent
     ResponseEntity<AccountResponse> create(
             TransportAuthentication caller, @Valid @RequestBody CreateAccountRequest body) {
         AccountView created =

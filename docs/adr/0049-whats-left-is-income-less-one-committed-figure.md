@@ -3,6 +3,8 @@
 - **Status:** Accepted
 - **Date:** 2026-11-29
 - **Deciders:** Repository owner
+- **Amended by:** [ADR-0064](0064-whats-left-counts-what-was-spent-past-the-plan.md): `committed`
+  and `left` now also carry `overPlan` and `notInPlan`
 
 ## Context
 

@@ -22,7 +22,8 @@ public record PlanInputs(
         IncomeInputs income,
         EnvelopeInputs envelopes,
         DebtInputs debts,
-        GoalInputs goals) {
+        GoalInputs goals,
+        UnplannedInputs unplanned) {
 
     public PlanInputs {
         Objects.requireNonNull(period, "period");
@@ -31,6 +32,7 @@ public record PlanInputs(
         Objects.requireNonNull(envelopes, "envelopes");
         Objects.requireNonNull(debts, "debts");
         Objects.requireNonNull(goals, "goals");
+        Objects.requireNonNull(unplanned, "unplanned");
     }
 
     @Override
