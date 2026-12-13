@@ -1627,3 +1627,24 @@ _Added 2026-11-30 — the fixture recorders that broke CI the day after they wer
   the owner's server (`MAVEN_MIRROR_URL` unset) still fetch from Central.
 
 - **Every workflow that runs Gradle or Maven needs `tools/ci/use-central-mirror.sh`, the release APK build included.** The 0.6.0 APK build failed on a Maven Central 429 because only `ci.yml` had the mirror. A workflow dispatched on a tag runs the workflow file *at that tag*, so a fix to the workflow cannot rescue a release already tagged: re-run its failed job, or ship the next patch.
+
+## An Idempotency-Key belongs to the request it was first sent with, so the client derives it from the request
+
+**Symptom.** Reusing one key "for the screen" across a retry works until the person edits the amount
+between the failure and the second tap: the same key now carries a different body and the server
+answers `422 idempotency-key-reused`. Making a fresh key for every tap fails the other way, and a
+dropped connection records the payment twice.
+
+**What to do.** Both clients key an action by method, URL and body (`IdempotentWrites` on the web,
+`IdempotencyKeys` on the phone): the same request sent again keeps its key, an edited form gets a new
+one, and a success forgets it. Mark a request as covered only where ADR-0063 lists it; a key on a
+request the server does not annotate is ignored, but a hidden "key every POST" interceptor would
+silently swallow two deliberate identical payments.
+
+**The phone's gate costs a read.** There is no capability flag, so the phone decides from
+`GET /api/release-notes` (`serverHasReleaseAfter(versions, '0.6.1')`). Reading the screens'
+`releaseNotesProvider` for it does not work: it is `autoDispose` (a read from a writer is gone before
+it answers) and refreshes on every write. `ApiClient` asks once per launch instead and sends no key
+until it has a yes. A covered write waits for that read (up to 5 s) rather than going without a key; only a failed or timed-out read means no key.
+
+_Added 2026-12-05 — #55 clients._

@@ -64,6 +64,9 @@ export interface Figures {
   goalsSetAside: string;
   committed: string;
   left: string;
+  /** New with ADR-0064; absent from an older server. */
+  overPlan?: string;
+  notInPlan?: string;
 }
 
 /** One bill, income source or envelope in the chosen month. `null` where it is not on that side. */

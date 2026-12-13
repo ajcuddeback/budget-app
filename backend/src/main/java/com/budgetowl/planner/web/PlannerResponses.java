@@ -148,7 +148,9 @@ public final class PlannerResponses {
             BigDecimal debtPayments,
             BigDecimal goalsSetAside,
             BigDecimal committed,
-            BigDecimal left) {
+            BigDecimal left,
+            BigDecimal overPlan,
+            BigDecimal notInPlan) {
 
         static FiguresResponse of(Comparison.Figures figures) {
             return new FiguresResponse(
@@ -158,7 +160,9 @@ public final class PlannerResponses {
                     figures.debtPayments().amount(),
                     figures.goalsSetAside().amount(),
                     figures.committed().amount(),
-                    figures.left().amount());
+                    figures.left().amount(),
+                    figures.overPlan().amount(),
+                    figures.notInPlan().amount());
         }
     }
 

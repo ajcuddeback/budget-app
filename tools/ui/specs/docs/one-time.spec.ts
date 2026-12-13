@@ -120,10 +120,14 @@ test('@doc a one-time income in the weekly check-in', async ({ page, doc }) => {
   await page.goto('/check-in');
   await page.getByRole('button', { name: 'Start check-in' }).click();
   await expect(page.getByText('In progress')).toBeVisible();
-  const tag = page.locator('#step-whats-new').getByText('One time');
+  const step = page.locator('#step-whats-new');
+  // The tag is on the garage sale, which pays once; the regular paycheck beside it has none (#105).
+  await expect(step.getByText('Garage sale')).toBeVisible();
+  await expect(step.getByText('One time')).toHaveCount(1);
+  const tag = step.getByText('One time');
   await expect(tag).toBeVisible();
   await tag.scrollIntoViewIfNeeded();
-  await doc.capture('check-in', 'The check-in\'s What\'s new step, with a paycheck from Northwind Systems tagged One time.', {
+  await doc.capture('check-in', 'The check-in\'s What\'s new step, with a Garage sale income tagged One time under the regular paycheck from Northwind Systems.', {
     highlight: tag,
     step: 1,
   });

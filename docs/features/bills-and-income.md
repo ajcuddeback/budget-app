@@ -56,7 +56,11 @@ skipped one contributes nothing. The outstanding figure is reported alongside, s
 
 ```
 left = income − bills − envelopesAllocated − debtMinimumsNotInBills − goalsSetAside
+              − overPlan − notInPlan
 ```
+
+The last two terms arrived with ADR-0064 (#108): What's left counts what was spent past the plan. See
+**Over plan and not in your plan** below.
 
 ### Committed this month
 
@@ -64,6 +68,7 @@ ADR-0049. The page states the same subtraction as one figure and its parts:
 
 ```
 committed           = billsExcludingDebts + envelopesAllocated + debtPayments + goalsSetAside
+                    + overPlan + notInPlan
 left                = income − committed
 debtPayments        = debtMinimumsNotInBills + Σ month amount of each moved bill
 billsExcludingDebts = bills − Σ month amount of each moved bill
@@ -95,6 +100,71 @@ billsExcludingDebts = bills − Σ month amount of each moved bill
   `repeatsFrom`) or *"No envelopes for December — add one"*.
 - **The fields are new and optional.** `bills`, `envelopesAllocated`, `debtMinimumsNotInBills`,
   `goalsSetAside` and `left` keep their meaning, so an older phone shows what it showed.
+
+### Over plan and not in your plan (ADR-0064, #108)
+
+`left` used to use only the plan, so spending past it changed nothing. Two terms now count it:
+
+```
+overPlan(P)  = Σ max(0, spent − allocated) over unarchived envelopes of P
+             + Σ spent over archived envelopes of P
+notInPlan(P) = max(0, unplanned(P) − goalWithdrawals(P))
+```
+
+- **Bills do not change.** A paid occurrence already counts what was paid, so a bill paid $200 over
+  its amount already lowers `left`, and once it is paid, money under its amount is free.
+- **Envelopes count `max(allocated, spent)`.** The Envelopes line stays `allocated`; `overPlan` is
+  the rest. An envelope with $50 spent of $200 still counts $200: underspending never raises `left`
+  before the month ends, the rule goals use. `spent` is the sum of the envelope's entries. All
+  spending from an archived envelope counts, because its allocation counts nothing.
+- **`unplanned` is the check-in's unbudgeted spending over the month, one definition**
+  (`UnplannedSpending`, `weekly-check-in.md` decision 2). **A category is a label and carries no
+  logic (#111): only ownership counts.** An outflow counts when it is in a base-currency account of
+  any type, dated in the month, not a transfer, and owned by no envelope entry, bill occurrence,
+  debt payment, goal contribution or paycheck. A card payment is a transfer and never counts, so an
+  envelope spend on a card and then the payment count once, as the entry. A $150 fee filed under
+  Other counts $150 whatever a bill in Other has done. **Inflows are not netted**: without
+  categories a refund cannot be told from an unmarked paycheck, and netting the paycheck would
+  overstate what is left. So a refund of an unplanned purchase does not reduce the figure.
+- **Money out for an asset counts and money in does not.** Gold bought from checking is a row no
+  plan record owns and reduces spendable cash, so it counts. The sale of an asset is money in and is
+  ignored.
+- **Interest and fees on a card that is a debt in the plan are not counted**: the debt's payments
+  carry them. The card must be unarchived, in the base currency, not paid off, and read from its
+  account. On any other card they count.
+- **No category is left out.** `breakdown.notInPlan.notCounted` is always empty and `refunds` is
+  always 0; both stay in the response, and `COVERED_BY_PLAN` stays a known reason, so older clients
+  keep parsing. A bill's payment not yet marked paid (or attached) counts as unplanned until it is,
+  next to the bill's own amount: marking it paid attaches it and it leaves.
+- **Goal withdrawals offset it.** Money taken out of a goal pays for spending, so it is subtracted
+  and the result never goes below zero.
+- **Income is unchanged.** Money coming in does not raise `left` here.
+- **Both terms are in `committed`**, so `income − committed = left` still holds to the cent.
+  `left` and `committed` keep their names and now include the two terms, so a household that has
+  spent past its plan sees a lower figure than before the upgrade. The two fields are new and
+  optional, and every other field keeps its meaning.
+- **`breakdown.overPlan`** has the `amount` and its `items`: each envelope's `id`, `name`,
+  `allocated`, `spent`, `amount` and whether it is `archived`. **`breakdown.notInPlan`** has the
+  `amount`, the 50 largest outflows (`transactionId`, `date`, `payeeName`, `accountName`, `amount`),
+  `itemCount`, `truncated`, `refunds`, `goalWithdrawals` and `notCounted`.
+- **Known gaps.** A typed envelope entry plus the same purchase imported unfiled double-counts until
+  the imported row is linked as the entry.
+
+**On the web** (#108): the Committed list gains *Spent past envelopes* (each envelope as name, "spent X of Y", the amount over, archived marked) and *Spent outside your plan* (date, payee, account, amount, each linked to `/transactions?transaction=`, "and N more" when truncated, and goal withdrawals as a netting line). Since #111 neither client renders `refunds` or the not-counted list under it, which the server now always sends as 0 and empty. Each shows only when present and above zero, so an older server renders as before. The planner comparison shows both as rows when either side is not zero.
+
+**A short month says why** (#108): when What's left is below zero but income covers the plan without
+the two new terms (`income − (committed − overPlan − notInPlan) ≥ 0`), the note reads *You've spent
+past your plan this month.* instead of *Income doesn't cover your bills and set-asides this month.*
+The one netting line reads *Less money taken from goals*. Both clients.
+
+**On the phone** (#108): the same two lines, same copy, from the same keys, in
+`mobile/lib/features/bills/presentation/committed_parts.dart` — the Budget tab's committed list
+gains *Spent past envelopes* and *Spent outside your plan* under the four parts, each opening its
+items. Home shows the one `income − committed` sentence as it always did, so the terms reach it
+through that figure. A transaction row opens the ledger focused on it (`ledgerFocusProvider`, the
+route *Paid from…* uses). Both lines appear only when the field is present and its amount is above
+zero, and an unknown `notCounted` reason on the other parts shows the name alone. Amounts sit at the row's end. The
+Planner card shows both as rows beside the other parts.
 
 **The fifth term arrived with slice 11** (`goals.md`, decision 2):
 
@@ -303,9 +373,255 @@ therefore eventually be false.
 
 ### Every status says how it was reached
 
-`statusSource` is `MANUAL` or `AUTO_MATCHED`. Slice 7 only ever writes `MANUAL` — auto-matching
-needs a connected account (slice 16). The field exists now so that a figure somebody asserted
-never becomes indistinguishable from one the app inferred, which is the whole reason for it.
+`statusSource` is `MANUAL` or `AUTO_MATCHED`. `AUTO_MATCHED` is written by a pre-answered
+check-in charge, a card payment that pays the bill's debt, and a charge rule matching a
+transaction as it is created (#112). The field exists so that a figure somebody asserted never
+becomes indistinguishable from one the app inferred, which is the whole reason for it.
+
+### Attaching an existing transaction (#112)
+
+A transaction counts as planned only when something owns it (ADR-0064), so a charge that was
+entered or imported before anyone ticked the bill off is unplanned spending. Three things settle
+that, all linking and none writing a second transaction or moving a balance (ADR-0045):
+
+- **Candidates.** `GET /api/transactions/{id}/plan-candidates`. For money out, the household's
+  **unpaid** (`DUE`, no transaction) occurrences of active bills in the transaction's month and the
+  month either side (rent paid on the 30th is due on the 1st; a bill can be paid early), nearest due
+  date first, at most 50 (`truncated` says when it was cut). An `IRREGULAR` bill offers one occurrence
+  on the transaction's own date. For money in, the unreceived paychecks of active sources in the
+  same three months. Any member may read. A transfer, a row in another currency or one something
+  already owns gets `kind: NONE` and a `reason` (`TRANSFER`, `FOREIGN_CURRENCY`, `ALREADY_PLANNED`).
+  At most one candidate is `suggested`, first in the list: a charge rule for the payee and account
+  whose bill's nearest unpaid occurrence fits the amount (`RULE_MATCH`), else the only bill whose
+  name is the payee's (`NAME_MATCH`, #115: whole words, so `SPOTIFY AB` is `Spotify` and `ENT` is not
+  `Entergy`; two bills named alike suggest nothing; a monthly bill counts once, not once per
+  month). **Never the amount alone** (`AMOUNT_MATCH` was dropped in 0.6.4: in the owner's case it
+  picked TECO for a $65 payment to ENT). "Fits" is the check-in's test: exact for a fixed bill,
+  within the tolerance for one that varies, judged on the terms in force on the due date; it stays
+  on each candidate as the informational `amountMatches`. For income, the planned amount (up to
+  `maxAmount` for ranged pay) contains the deposit, and a paycheck is suggested only by a source
+  whose name is the payee's (`NAME_MATCH`). An occurrence that is `PAID` with no transaction
+  (`paidWithoutTransaction`, #115) is a candidate too.
+- **Attach by hand.** `POST /api/transactions/{id}/plan-link` with `{billId, dueDate}` or
+  `{incomeSourceId, payDate}`, and optionally `rememberRule` (a bill only, and the transaction needs
+  a payee), which writes the charge rule as the check-in does. A bill occurrence becomes `PAID`,
+  `actualAmount` the transaction's size, `paidDate` its date, `statusSource MANUAL`, through
+  `BillService.recordFromCheckIn`; a paycheck is received through the paycheck `PUT`'s
+  `transactionId` path, with the deposit's own amount. `VIEWER` is `403`; a transaction, bill, source
+  or date that is not this household's is `404`. Something already owns the transaction: `409
+  transaction-already-planned`; the occurrence or paycheck is already settled: `409 conflict`; a
+  transfer, another currency, or the wrong direction: `422 plan-link-not-applicable` with
+  `params.reason`. The transaction row is locked first, so two attaches queue.
+- **On the web** (`PlanLinkPanelComponent`, `UseTransactionComponent`). Nothing is asked after a
+  save (#115 removed the card): the question is the form's "Pays a bill" field, below. Each ordinary
+  row has "Link to a bill/paycheck" (or "Bill link" with **Unlink** when its `bill` chip is set),
+  which opens an inline panel preselecting only the server's `suggested` candidate, with "Remember
+  this for <payee>" for a bill whose transaction has a payee. On Bills, an unpaid occurrence's
+  *Correct this* menu and the "Paid a different amount" sheet offer "Use a transaction already
+  recorded": the ledger list
+  filtered by the due date +/- 14 days (and an account), keeping money out that nothing owns. There
+  is no server filter for "unowned", so that last cut is made on the page. The link does not record
+  a debt payment as the check-in's debt prompt does; a debt bill says so. A `VIEWER` sees none of it.
+- **Lock order.** Writers that take more than one of these take them in this order, so none waits
+  on another that waits on it: **accounts** (in id order), then the **transaction row**, then
+  **debts**, then **bills and income sources**. By path:
+  - *Attach to a bill:* the transaction, then the debt (`recordDebtPayment`), then the bill.
+    *Attach a deposit:* the transaction, then the source.
+  - *Detach:* the transaction, then the debt whose payment it takes back, then the bill (or the
+    transaction, then the source).
+  - *Occurrence `PUT` (every status, so un-pay too) and `DELETE`:* the account it is paid from and
+    the account of the transaction it already recorded, then that transaction, then the bill.
+  - *Paycheck `PUT` and undo:* the deposit it is given and the one it already has, in id order,
+    then the source.
+  - *Delete a transaction:* its account (a card is held), then the transaction, then the bill of
+    the occurrence it pays, then the occurrence. *Undo an import:* its cards, then each
+    auto-matched row's transaction, then each bill, in id order, then the occurrences.
+  - *Log or correct a debt payment that names a transaction:* any account it is paid from, then the
+    transaction, then the debt.
+  - *The weekly check-in:* its rows' transactions (`ledger.lock`, in id order) first, then the
+    surplus's account, then every prompt debt, then its bills. **This is the one path that takes a
+    transaction before an account**; the surplus's account is known only once the answers are
+    checked, and taking it first would change which answer a stale draft refuses.
+  - Not covered: deleting a debt payment that recorded a transaction, and correcting the amount or
+    date of one (which amends that transaction), take the debt, then the transaction.
+- **A debt's bill (`recordDebtPayment`).** A candidate whose bill pays a debt in the plan (not
+  archived, not paid off, in the household's currency: the check-in's own test) carries `debtId`,
+  `debtName` and `debtPrompt: true`, so the client knows to ask. Sending `recordDebtPayment: true`
+  with the attach does what the check-in's debt prompt does, through the same `DebtPaymentService`:
+  the debt is locked, then a payment is logged, linked to the occurrence, dated the charge's day
+  (never later than today), for the charge's amount less escrow, insurance and fees (ADR-0047). No
+  transaction is written (the charge is already in the ledger), so no account balance moves. On a bill
+  that pays no debt it is `400 validation-failed` naming `recordDebtPayment`, and nothing is attached.
+  `debtPaymentRecorded` in the answer says whether a payment was written. Detaching takes that payment
+  back (the debt locked first, re-settled as deleting a payment does), so the debt balance returns to
+  what it was and the attach can be redone. Auto-attach never records
+  one, as the check-in's rule pre-answer does not.
+- **The bill's own picker.** `GET /api/bills/{billId}/occurrences/{dueDate}/transaction-candidates
+  ?accountId=` lists money-out transactions in the household's currency that nothing owns (the
+  What's left test, so transfers, refunds and anything already attached are out), within 14 days
+  either side of the due date, nearest first, at most 50 (`truncated`). `accountId` narrows it. Any
+  member may read; a bill or account that is not the household's is `404`; the occurrence need not
+  exist yet. Pick one and attach it with `POST /api/transactions/{id}/plan-link`.
+- **The ledger's chips.** A transaction's `bill` chip names the occurrence whichever way it was
+  linked (a check-in, by hand, by a rule, or recorded by "Paid from"), and a new `income` chip
+  (`{incomeSourceId, name, payDate}`) names the paycheck a deposit was received as.
+
+- **Auto-attach.** When a transaction is created (`POST /api/transactions`, or a plain row of a file
+  import), a charge rule for its payee and account attaches it, under the rule in ADR-0041's
+  amendment: an outflow with a payee, in the household's currency, owned by nothing, not dated in the
+  future; the rule's bill active; the bill's unpaid occurrence nearest its date **in its own month**
+  `DUE` with no transaction; the amount within tolerance. That occurrence becomes `PAID` with
+  `statusSource AUTO_MATCHED`. It runs after the save has committed, in a transaction of its own per
+  row, so it can never fail or roll back the create or the import (the create's own response does
+  not yet show the match; a read does). An occurrence that is `PAID` with no transaction (#115) is
+  matched the same way, and **filled in**: it gains the transaction and the charge's amount, stays
+  `PAID`, and keeps its `statusSource` (a person's "paid" is not re-labelled as inferred, and deleting
+  the transaction later leaves it paid as it was). Anything else is left for a person, quietly. A row the same
+  request files in an envelope is that envelope's, and is never matched. Rows an import paired, adopted or turned into a card payment are not
+  matched; they have owners. Income is never auto-attached.
+- **Detach.** `DELETE /api/transactions/{id}/plan-link` returns the occurrence to `DUE` (amount and
+  date cleared, `statusSource MANUAL`) or the paycheck to expected, and leaves the transaction, which
+  counts as unplanned again. Unlinking undoes the debt payment that linking **this
+  charge** recorded, whichever surface linked it: an attach with `recordDebtPayment`, or the weekly
+  check-in's ATTACH answer with `recordDebtPayment`. The payment names the charge
+  (`debt_payments.plan_link_transaction_id`, V62), so detach removes exactly the row that names this
+  transaction, is linked to this occurrence and records no transaction of its own. The debt is
+  locked first and re-settled as deleting a payment does, so the balance returns and the attach can
+  be redone. Never touched (ADR-0045): a payment logged by hand, the payment a check-in's *Mark
+  paid* logged (there is no charge, so it names none), one that records a transaction, one another
+  charge's linking logged (so un-paying, then attaching a different charge, then detaching it
+  leaves the first charge's payment), and any other occurrence's. Deleting the named charge leaves
+  the payment and un-names it. Nothing before V62 recorded which charge a payment came from, so
+  nothing is backfilled: payments written before the upgrade stay when their charge is unlinked. `404` when no bill or paycheck is attached. A transaction a payment
+  *recorded* ("Paid from", "Record the deposit") is that item's own, so detaching it is `409
+  transaction-recorded-by-bill` / `transaction-recorded-by-income`: un-pay or undo the item instead.
+
+### Link at save, the form's picker, and marking paid always records or links (#115, 0.6.4)
+
+The owner's decisions (issue #115). After 0.6.3's "Is this a bill?" card listed every unpaid bill in
+a three-month window and suggested on amount alone, the form takes the question instead. The server
+half, all additive:
+
+- **Link at create.** `POST /api/transactions` (and `PATCH`) takes an optional `planLink`, the body
+  of the hand attach. Saved and attached in one database transaction; see `transactions.md`. The
+  attach is the same code path (`PlanLinkService.attach`), so every rule above holds, and the lock
+  order is unchanged: the transaction row, then the debt, then the bill or source.
+- **The form's picker.** `GET /api/plan-candidates?date=&direction=OUT|IN&amount=&accountId=&payeeId=
+  &payeeName=&currency=`, for a transaction that does not exist yet. Only `date` and `direction` are
+  required; `amount` is read for its sign-less size, only to fill the informational `amountMatches`.
+  The answer has the shape of `plan-candidates` with `transactionId` null: unpaid occurrences of
+  active bills (or unreceived paychecks) due **within 7 days either side of the date**, nearest
+  first, at most 50, with the suggestion flagged but **not moved to the front**. A `suggested` only
+  for a charge rule for the payee and account (whose bill fits the amount) or a payee whose name is
+  the bill's; the payee is `payeeId` if sent, else `payeeName` looked up by name (never created by
+  asking). An account in another currency, or a `currency` other than the household's, answers
+  `kind: NONE`, `reason: FOREIGN_CURRENCY`. Any member may read (a `VIEWER` too); an `accountId` or
+  `payeeId` that is not the household's is `404`. Same rule, same code, as `plan-candidates`.
+- **Paid, with no transaction.** An occurrence that is `PAID` with no `transaction_id` (marked paid
+  before "Mark paid" recorded or linked; the weekly check-in's *Mark paid*; a recorded transaction
+  later deleted) says `paidWithoutTransaction: true` on every occurrence response, so a client can
+  show "Paid, no transaction". It is **not** that when a card payment's auto match paid it (the
+  transfer is its record). Such an occurrence is offered by both candidate endpoints
+  (`paidWithoutTransaction` on the candidate; its `expectedAmount` is what it was paid at, and no
+  debt prompt is offered) and by auto-attach. Attaching it, by any route, **fills** it: it gains the
+  transaction and `actualAmount` becomes the transaction's size, and it stays `PAID` with its
+  `statusSource` and `paidDate` as they were. No second occurrence is written, and because the
+  transaction is now owned it stops counting as unplanned, so the bill is counted once (a test
+  asserts `committed` moves by only the difference). `recordDebtPayment` on a fill is `400`
+  (`reason: already-paid`): whatever debt payment the tick logged stands. A paid occurrence that
+  already has a transaction stays off-limits (`409 conflict`). **Accepted as designed (security review of #115):** a charge rule
+  fills a hand-paid occurrence on its own, with no question asked, because the match is the same
+  narrow one that settles an unpaid bill and the fill changes neither the status nor who said it;
+  it is visible as the transaction link and reversible by detaching. **Detaching** a filled occurrence
+  returns it to `DUE`, as every unlink does; the earlier "paid" assertion is not kept separately
+  (there is no column to remember it, and a migration was not warranted for it).
+- **Mark paid always records or links, for clients that say so.** `PUT /api/bills/{id}/occurrences/
+  {date}` for `PAID` has two honest forms: `paidFromAccountId` (records the payment, as before) or
+  the new `transactionId` ("Use a transaction already recorded": links one nothing owns, through
+  the hand attach, so a transfer, money in, another currency, a row something owns and another
+  household's are refused as there, and the amount and date are the transaction's, so
+  `transactionId` is sent alone, `400` otherwise). Putting the transaction the occurrence already holds is an idempotent `200` with its current
+  state, not a `409`; a different transaction is still `409`. A client opts in to the rule with
+  `requireTransaction: true`: a `PAID` that would leave the occurrence with no transaction is
+  **`422 bill-paid-needs-transaction`** and nothing is written. Re-stating a payment that already has
+  its transaction is fine. A paycheck's `PUT` has the same: `recordDeposit: true` or `transactionId`
+  (already supported; it now goes through the same gate as the hand attach, so a transfer leg or a
+  deposit in another currency is `422 plan-link-not-applicable`, and one owner is still checked), and `requireDeposit: true` makes a receipt with neither
+  **`422 paycheck-needs-deposit`**.
+- **Why opt-in, and the plan.** The 0.6.3 web and phone send a bare `PAID` (`{status: "PAID",
+  today}`, with `paidFromAccountId` only when an account is remembered, and on the "Paid a different
+  amount" sheet) and a bare paycheck receipt. The API only grows (CLAUDE.md rule 11) and a phone a
+  release behind must keep working, so the server **still accepts a bare tick** from a client that
+  does not send the flag. The 0.6.4 web and phone send `requireTransaction` / `requireDeposit` on
+  every `PAID` / receipt and never a bare tick. *Deprecation:* the bare tick is deprecated now; a
+  later release, once no supported client sends one, makes the refusal the default (the flag
+  becomes unnecessary, and a client that truly wants a planning-only tick must say so).
+- **The weekly check-in's *Mark paid*** follows the same rule (owner's decision, #115): the answer
+  may say how it was paid, `paidFromAccountId` (Finish records the payment, the bill's own "Paid
+  from") or `transactionId` (Finish links an existing charge through the hand attach), never both,
+  and `requireTransaction: true` refuses a bare one at save with `422 bill-paid-needs-transaction`.
+  An answer with neither, from a 0.6.3 client, is still the bare tick (no transaction, no account
+  movement; a debt payment only with `recordDebtPayment`) and is a source of "Paid, no transaction"
+  rows. See `weekly-check-in.md`.
+
+**On the web (#115).** *The transaction form* (`TransactionDialogComponent`) has an optional
+"Pays a bill" (money out) or "Paycheck" (money in) select, default "Not linked", shown only when
+`GET /api/plan-candidates` lists something; the page re-asks after 300 ms when the date, direction,
+account or payee change. The server's `suggested` is one line, "Looks like X, due D", with a **Link**
+button, never selected for the person. A chosen bill offers "Remember this for <payee>" and, for a
+debt's bill, "Also record this against <debt>". It is sent as `planLink`; a bill and an envelope hide
+each other. A refusal keeps the form open and filled. A 404 `request-rejected` hides the field for
+the rest of the page (an older server). *"Already recorded?"* (`DuplicateWarningComponent`) is asked
+before a new transaction is saved; **Save anyway** or **Cancel**; any failure just saves.
+*Mark paid* is one tap only when the bill names its own open account in the household currency; every
+other bill opens `MarkPaidDialogComponent` ("How was it paid?") with the account last used already
+chosen, never recording silently into an account the bill does not name (the phone does the same).
+It offers **Paid from** an account (then remembered for next time) or **Use a transaction already recorded**; with no
+account it says "Add an account to record this payment" and links to Accounts. A row's menu has
+"Paid from another account…". Every paid request sends `requireTransaction: true`; a chosen
+transaction goes by `PUT {transactionId}` (with a debt payment, or filling a *Paid, no transaction*
+row, by the hand attach). A *Paid, no transaction* row shows that tag and **Link a transaction**.
+A source with no account and no deposit to link disables **Received** and says "Record the deposit in
+Transactions first, then come back and link it." with an **Open Transactions** link. Receiving a paycheck offers **Add to <account>** or **Use a deposit already recorded** (the ledger
+within 14 days, money in nothing owns) and always sends `requireDeposit: true`. Plain messages
+exist for `bill-paid-needs-transaction`, `paycheck-needs-deposit`, `plan-link-not-applicable` and
+`transaction-already-planned`.
+
+**As built (phone, #115)**
+
+Built in `mobile/lib/features/bills/` and `mobile/lib/features/transactions/`. It needs the 0.6.4
+server: the phone sends `requireTransaction` and `requireDeposit` on every *Mark paid* and *Received*,
+and an older server refuses fields it does not know, so **upgrade the server first**.
+
+- **Mark paid records or links; there is no bare tick.** With an account to record from (the bill's
+  own *Paid from*, while it is open and in the bill's currency) it is one tap, and sends
+  `{status, today, paidFromAccountId, requireTransaction: true}`. Otherwise (no own account, or it
+  is archived) it opens **How was {bill} paid?** with the account this person used last
+  **pre-selected**, never recording silently into an account the bill does not name (the web asks
+  the same way):
+  **Paid from** (an account, no "not from an account"; the choice is remembered for next time) and
+  **Use a transaction already recorded** (the bill's picker, then `{status, transactionId,
+  requireTransaction}` alone). *Correct this* also offers **Paid from another account…** while an
+  occurrence is unpaid, so the account can be changed before it is recorded. The picker sends the
+  hand attach instead when a debt payment is ticked (`recordDebtPayment` lives only there).
+- **No spending account** (cash only): the sheet says *Add an account to record this payment* and
+  links to Accounts. Linking a transaction already recorded still works. The *Paid a different
+  amount* sheet follows the same rule: it asks for an account, sends `requireTransaction`, and is
+  disabled with that note when there is none.
+- **Paid, no transaction.** An occurrence with `paidWithoutTransaction: true` shows that tag and a
+  **Link a transaction** action (on the row and under *Correct this*): the same picker, through the
+  hand attach, which fills the occurrence in and keeps it paid. A server that does not send the field
+  reads as `false`: no tag, no action.
+- **A paycheck received** records the deposit in the source's account (the note says where) and
+  sends `{receivedAmount, recordDeposit: true, requireDeposit: true}`; the tick box is gone, because
+  the choice not to record it is gone. **Use a deposit already recorded** lists money in within 14
+  days of the pay date (read from the ledger, as no route lists them: unowned, not a transfer, in
+  the paycheck's currency, nearest first) and sends `{transactionId, requireDeposit: true}` alone. A
+  source with no account can only link: **Received** stays, off, and when no deposit is there to
+  link either, the picker says *Record the deposit in Transactions first, then come back and link
+  it* with **Open Transactions** (#115 polish).
+- **Errors** `bill-paid-needs-transaction` and `paycheck-needs-deposit` have their own sentences;
+  `plan-link-not-applicable` and `transaction-already-planned` keep the ones the link flow has.
 
 ### Income is a plan too
 
@@ -693,15 +1009,20 @@ settle two bills, for the reason ADR-0031 gives about envelope entries.
 | ----------------------------------- | ------------------------------------ | --------------------------------------------- |
 | `GET`                               | `/api/bills?period=2026-08`          | Bills with this period's projected occurrence |
 | `POST` · `PATCH` · `DELETE`         | `/api/bills[/{id}]`                  |                                               |
-| `PUT`                               | `/api/bills/{id}/occurrences/{date}` | Record a status; `PAID` takes `paidFromAccountId` |
+| `PUT`                               | `/api/bills/{id}/occurrences/{date}` | Record a status; `PAID` takes `paidFromAccountId` (records) or `transactionId` (links), and `requireTransaction` to refuse a bare tick (#115) |
 | `DELETE`                            | `/api/bills/{id}/occurrences/{date}` | Back to projected — forget what was recorded  |
 | `PATCH`                             | `/api/bills/{id}`                    | A changed amount takes `effectiveFrom` (#61)  |
 | `GET`                               | `/api/bills/{id}/terms`              | The amount history, oldest first (#61)        |
 | `DELETE`                            | `/api/bills/{id}/terms/{termsId}`    | Remove a row; the first stays (#61)           |
 | `GET` · `POST` · `PATCH` · `DELETE` | `/api/income[/{id}]`                 | `PATCH` with terms takes `effectiveFrom`      |
-| `PUT`                               | `/api/income/{id}/paychecks/{date}`  | Mark received. Idempotent; creates the row; `recordDeposit` records the deposit (#87) |
+| `PUT`                               | `/api/income/{id}/paychecks/{date}`  | Mark received. Idempotent; creates the row; `recordDeposit` records the deposit (#87), `transactionId` links one, `requireDeposit` refuses a bare tick (#115) |
 | `DELETE`                            | `/api/income/{id}/paychecks/{date}`  | Undo — back to the plan figure; removes a deposit it recorded |
 | `GET`                               | `/api/periods/{period}/summary`      | Income, bills, envelopes, debts and what is left |
+| `GET`                               | `/api/transactions/{id}/plan-candidates` | The unpaid occurrences or expected paychecks it could settle, one suggested (#112) |
+| `GET`                               | `/api/bills/{id}/occurrences/{date}/transaction-candidates` | The transactions that could have paid it, within 14 days (#112) |
+| `GET`                               | `/api/plan-candidates`               | The same, for a transaction not yet saved: within 7 days of `date`, suggested by rule or name only (#115) |
+| `POST`                              | `/api/transactions/{id}/plan-link`   | Attach it to an occurrence or a paycheck; `rememberRule` writes the charge rule, `recordDebtPayment` the debt's payment (#112) |
+| `DELETE`                            | `/api/transactions/{id}/plan-link`   | Detach: back to `DUE` / expected, transaction stays (#112) |
 
 `PUT` rather than `POST` for an occurrence: the URL is valid before anything exists at it, and
 recording the same status twice is the same request twice. `{date}` is the occurrence's due date,
@@ -769,7 +1090,8 @@ picker (previous / next) that every block follows at once:
    **Record a payment**, which chooses the date, because recording against one is what brings its
    occurrence into being — and its amount field opens empty with a hint that says so, rather than
    promising a budgeted figure it has not got. **Paid from** in the payment sheet, and one-tap
-   **Mark paid**, use the account this person last paid a bill from; "Not from an account" is
+   **Mark paid**, preselect the account this person last paid a bill from (one tap only when the bill
+   names its own open account); "Not from an account" is
    always offered. A paid row says **Paid from Everyday Checking**, which opens the transaction.
 4. **Envelopes** — a summary block using `envelopesAllocated`, linking to `/envelopes`. The
    block slice 6 deliberately did not build, because this page did not exist; it is a link and a
@@ -839,13 +1161,26 @@ as **Retire** with **Restore** beside the retired list; deleting is separate, de
 - **An occurrence does not record who settled it.** `statusSource` says a person did it rather
   than a rule, which is what it is for, but not which person — so a household of two cannot tell
   who ticked a bill off. The column does not exist yet; nothing is lost by adding it later.
-- An occurrence cannot yet be attached to an existing transaction by hand; "Paid from" records
-  a new one. A paycheck's `PUT` takes a `transactionId` (this household's, money in, one paycheck per deposit),
-  but neither client offers choosing one yet.
+- The server can attach an existing transaction to an occurrence or a paycheck (see [Attaching an
+  existing transaction](#attaching-an-existing-transaction-112)). The web offers it (the ledger's
+  panel and the Bills page's *use a recorded transaction*); the phone has both (#112), and since #115
+  the ledger's follow-up card is gone from both: the entry form carries the question instead.
+- Marking a bill unpaid with the occurrence `PUT` (`DUE`) does not remove a debt payment an attach or
+  a check-in logged for it; only unlinking the charge does.
+- Deleting a transaction, or undoing the import that wrote it, returns an occurrence a charge rule
+  auto-matched to `DUE`. One a person attached keeps its `PAID` record, unlinked, as it always did.
+- An envelope entry, a goal contribution or a debt payment cannot link a transaction a bill or a
+  paycheck already owns (`409 transaction-already-planned`); each takes the transaction's row lock
+  first, as attaching does, so the two cannot both succeed.
 - An `IRREGULAR` income source projects no paychecks, so it takes no receipts.
 
 ## Testing notes
 
+- `PlanLinkIT` — candidates (suggestion by rule and by amount, ambiguity, paid ones not offered,
+  money in, transfer / foreign / owned), attach (balance and transaction count unchanged, What's left
+  drops by the amount), `409` for a second attach, a settled occurrence and an owned row, `403` for a
+  `VIEWER`, `404` across households, `400` for a malformed body, CSRF and bearer, detach, and
+  auto-attach on create and on import (tolerance, other account, paid and skipped never touched).
 - `BillIT` — projection across all five schedules, the clamped month end, overdue derivation,
   idempotent `PUT`, and that a projected period and an untouched one read identically.
 - `BillPaidDateIT` — at 23:00 UTC on Aug 31, a mark-paid sent with `today` Sep 1 is paid on Sep 1,

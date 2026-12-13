@@ -189,6 +189,27 @@ describe('buildTransactionPatch', () => {
   });
 });
 
+describe('planLink in the create and the patch (#115)', () => {
+  const link = { billId: 'b1', dueDate: '2026-11-12' };
+
+  it('sends the chosen link on a new transaction', () => {
+    expect(buildTransactionCreate(form({ planLink: link })).planLink).toEqual(link);
+    expect(buildTransactionCreate(form({ planLink: null }))).not.toHaveProperty('planLink');
+  });
+
+  it('never sends a link beside an envelope', () => {
+    const request = buildTransactionCreate(form({ envelopeId: 'e1', planLink: link }));
+    expect(request.envelopeId).toBe('e1');
+    expect(request).not.toHaveProperty('planLink');
+  });
+
+  it('puts the link on an edit, which then is not an empty patch', () => {
+    const patch = buildTransactionPatch(SHOP, form({ amount: '42.5', planLink: link }));
+    expect(patch).toEqual({ version: 2, planLink: link });
+    expect(patchIsEmpty(patch)).toBe(false);
+  });
+});
+
 describe('SETTABLE_TRANSACTION_STATUSES', () => {
   it('does not offer RECONCILED, which the server refuses from a caller', () => {
     // A transaction the server has marked reconciled must still be displayable, so the full list
@@ -276,6 +297,24 @@ describe('TransactionsService', () => {
     const request = http.expectOne((candidate) => candidate.url === '/api/transactions');
     expect(request.request.params.get('uncategorised')).toBe('true');
     flushLedger(request);
+  });
+
+  it('asks whether a new transaction is already recorded, with the payee only when typed', () => {
+    service
+      .duplicates({ accountId: 'a1', amount: '-42.50', date: '2026-11-11', payeeName: ' Tesco ' })
+      .subscribe();
+    const request = http.expectOne((candidate) => candidate.url === '/api/transactions/duplicates');
+    expect(request.request.method).toBe('GET');
+    expect(request.request.params.get('amount')).toBe('-42.50');
+    expect(request.request.params.get('payeeName')).toBe('Tesco');
+    request.flush({ windowDays: 3, duplicates: [], truncated: false });
+
+    service
+      .duplicates({ accountId: 'a1', amount: '-5', date: '2026-11-11', payeeName: ' ' })
+      .subscribe();
+    const bare = http.expectOne((candidate) => candidate.url === '/api/transactions/duplicates');
+    expect(bare.request.params.has('payeeName')).toBe(false);
+    bare.flush({ windowDays: 3, duplicates: [], truncated: false });
   });
 
   it('encodes an id so it cannot alter the path it is placed in', () => {

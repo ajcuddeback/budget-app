@@ -76,7 +76,13 @@
           }
         </p>
 
-        @if (transaction.envelope || transaction.bill || transaction.cardItem || transaction.goal) {
+        @if (
+          transaction.envelope ||
+          transaction.bill ||
+          transaction.income ||
+          transaction.cardItem ||
+          transaction.goal
+        ) {
           <!-- What this fulfils in the plan. Each opens the page it is planned on. -->
           <p class="cluster row-chips">
             @if (transaction.cardItem; as item) {
@@ -108,6 +114,14 @@
                 routerLink="/bills"
                 [queryParams]="{ period: periodOf(bill.dueDate) }"
                 >{{ 'transactions.fulfilsBill' | t: { name: bill.name } }}</a
+              >
+            }
+            @if (transaction.income; as income) {
+              <a
+                class="tag"
+                routerLink="/bills"
+                [queryParams]="{ period: periodOf(income.payDate) }"
+                >{{ 'transactions.fulfilsIncome' | t: { name: income.name } }}</a
               >
             }
             @if (transaction.goal; as goal) {
@@ -168,6 +182,24 @@
                 (click)="putInEnvelopeRequested.emit(transaction)"
               >
                 {{ 'transactions.putInEnvelope' | t }}
+              </button>
+            }
+            @if (canLinkToPlan(transaction)) {
+              <button
+                type="button"
+                class="btn btn-secondary btn-small"
+                [attr.aria-label]="
+                  'planLink.openFor'
+                    | t
+                      : {
+                          action: (planLinkKey(transaction) | t),
+                          payee: transaction.payeeName ?? transaction.accountName,
+                        }
+                "
+                [disabled]="busyId() === transaction.id"
+                (click)="planLinkRequested.emit(transaction)"
+              >
+                {{ planLinkKey(transaction) | t }}
               </button>
             }
             @if (transaction.status === 'PENDING') {

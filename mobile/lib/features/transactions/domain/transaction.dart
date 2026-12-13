@@ -56,6 +56,7 @@ final class Transaction {
     this.transferGroupId,
     this.envelope,
     this.bill,
+    this.income,
     this.goalName,
   });
 
@@ -83,6 +84,11 @@ final class Transaction {
       },
       bill: switch (json.objectOrNull('bill')) {
         final JsonMap chip => BillChip.fromJson(chip),
+        null => null,
+      },
+      // Absent from a server older than #112: read as counting as no paycheck.
+      income: switch (json.objectOrNull('income')) {
+        final JsonMap chip => IncomeChip.fromJson(chip),
         null => null,
       },
       // Absent from a server older than money-flow step 3.
@@ -116,6 +122,9 @@ final class Transaction {
   /// The bill occurrence this pays, for the row's chip.
   final BillChip? bill;
 
+  /// The paycheck this deposit counts as received, for the row's chip.
+  final IncomeChip? income;
+
   /// The goal a contribution linked to this row counts toward, for the row's chip.
   final String? goalName;
   final int version;
@@ -131,6 +140,19 @@ final class Transaction {
       envelope == null &&
       bill == null &&
       amount.currency == envelopeCurrency;
+
+  /// Whether "Link to a bill / paycheck" is offered: an ordinary row nothing else has taken, in the
+  /// household's currency ([baseCurrency]). A row a bill or paycheck already counts is offered too,
+  /// as its link, so it can be undone. The server refuses the rest; this only keeps the control off
+  /// rows where it could not work.
+  bool canLinkToPlan(String baseCurrency) =>
+      !transfer &&
+      envelope == null &&
+      goalName == null &&
+      (baseCurrency.isEmpty || amount.currency == baseCurrency);
+
+  /// Counted by a bill or a paycheck already: the question is "unlink?", not "which?".
+  bool get linkedToPlan => bill != null || income != null;
 
   bool get needsCategory => categoryId == null && !transfer;
 
@@ -177,6 +199,21 @@ final class BillChip {
   final String billId;
   final String name;
   final CalendarDate dueDate;
+}
+
+/// The paycheck a deposit is counted as received for.
+final class IncomeChip {
+  const IncomeChip({required this.incomeSourceId, required this.name, required this.payDate});
+
+  factory IncomeChip.fromJson(JsonMap json) => IncomeChip(
+    incomeSourceId: json.string('incomeSourceId'),
+    name: json.string('name'),
+    payDate: CalendarDate.parse(json.string('payDate')),
+  );
+
+  final String incomeSourceId;
+  final String name;
+  final CalendarDate payDate;
 }
 
 /// A page of the ledger. `pageTotal` is the server's, and null when the page mixes currencies —

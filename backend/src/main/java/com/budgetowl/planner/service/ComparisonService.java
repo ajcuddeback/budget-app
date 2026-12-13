@@ -126,7 +126,9 @@ public class ComparisonService {
                 summary.debtPayments(),
                 summary.goalsSetAside(),
                 summary.committed(),
-                summary.left());
+                summary.left(),
+                summary.overPlan(),
+                summary.notInPlan());
     }
 
     /**

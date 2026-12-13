@@ -61,7 +61,9 @@ test.describe('a debt’s planned extras, as an owner', () => {
 
     // The payment that counts toward August's row says so in the history.
     await expect(
-      page.locator("text=/Counts \\$200\\.00 toward August 2026's planned extra/ >> visible=true").first(),
+      page
+        .locator("text=/Counts \\$200\\.00 toward August 2026's planned extra/ >> visible=true")
+        .first(),
     ).toBeVisible();
 
     await ui.shot('planned-extras-payments-tab');
@@ -85,8 +87,14 @@ test.describe('a debt’s planned extras, as an owner', () => {
     await ui.noOverflow();
 
     await dialog(page).getByRole('button', { name: 'Save' }).click();
-    await expect.poll(() => calls.some((call) => call.method === 'POST' && call.path.endsWith('planned-extras'))).toBe(true);
-    const post = calls.find((call) => call.method === 'POST' && call.path.endsWith('planned-extras'))!;
+    await expect
+      .poll(() =>
+        calls.some((call) => call.method === 'POST' && call.path.endsWith('planned-extras')),
+      )
+      .toBe(true);
+    const post = calls.find(
+      (call) => call.method === 'POST' && call.path.endsWith('planned-extras'),
+    )!;
     expect(post.body).toEqual({
       debtId: 'deb-0001',
       month: '2027-01',
@@ -128,9 +136,7 @@ test.describe('a debt’s planned extras, as an owner', () => {
 
     await dialog(page).getByLabel('Amount').fill('100');
     await dialog(page).getByRole('button', { name: 'Save' }).click();
-    await expect(dialog(page).getByRole('alert')).toContainText(
-      "can't be less than what is paid",
-    );
+    await expect(dialog(page).getByRole('alert')).toContainText("can't be less than what is paid");
 
     await ui.shot('planned-extras-pinned-edit');
     expect(await ui.a11y('the change sheet, a row with payments')).toBe(0);
@@ -190,7 +196,9 @@ test.describe('logging a payment and Pay extra', () => {
     const link = dialog(page).getByLabel("Counts toward August 2026's planned extra");
     await expect(link).not.toBeChecked();
     await expect(dialog(page)).toContainText('$300.00 of the $500.00 planned is unpaid');
-    await expect(dialog(page).getByLabel('How much of this payment counts toward it')).toHaveCount(0);
+    await expect(dialog(page).getByLabel('How much of this payment counts toward it')).toHaveCount(
+      0,
+    );
 
     await ui.shot('planned-extras-log-payment');
     expect(await ui.a11y('the log sheet, link offered')).toBe(0);
@@ -314,7 +322,9 @@ test.describe('the Budget page', () => {
     const detail = left.locator('#committed-debtPayments');
     await expect(detail).toContainText('Planned extra: Visa');
     await expect(detail).toContainText('$500.00');
-    await expect(left.getByRole('button', { name: 'Add a planned extra debt payment' })).toBeVisible();
+    await expect(
+      left.getByRole('button', { name: 'Add a planned extra debt payment' }),
+    ).toBeVisible();
 
     await ui.shot('planned-extras-budget');
     expect(await ui.a11y('the Budget page, planned extras')).toBe(0);
@@ -339,9 +349,13 @@ test.describe('the Budget page', () => {
 
     await dialog(page).getByRole('button', { name: 'Save' }).click();
     await expect
-      .poll(() => calls.some((call) => call.method === 'POST' && call.path.endsWith('planned-extras')))
+      .poll(() =>
+        calls.some((call) => call.method === 'POST' && call.path.endsWith('planned-extras')),
+      )
       .toBe(true);
-    const post = calls.find((call) => call.method === 'POST' && call.path.endsWith('planned-extras'))!;
+    const post = calls.find(
+      (call) => call.method === 'POST' && call.path.endsWith('planned-extras'),
+    )!;
     expect(post.body).toEqual({ month: '2026-08', amount: '250' });
     await expect(page.getByText('Planned extra added.')).toBeVisible();
     ui.noErrors();
@@ -350,11 +364,15 @@ test.describe('the Budget page', () => {
   test('offers no add for a viewer, nor for a month that has passed', async ({ page }) => {
     await open(page, '/bills');
     await page.getByRole('button', { name: /Previous month/ }).click();
-    await expect(page.getByRole('button', { name: 'Add a planned extra debt payment' })).toHaveCount(0);
+    await expect(
+      page.getByRole('button', { name: 'Add a planned extra debt payment' }),
+    ).toHaveCount(0);
 
     await mockApi(page, { session: 'viewer', plannedExtras: 'demo' });
     await page.reload();
-    await expect(page.getByRole('button', { name: 'Add a planned extra debt payment' })).toHaveCount(0);
+    await expect(
+      page.getByRole('button', { name: 'Add a planned extra debt payment' }),
+    ).toHaveCount(0);
   });
 });
 

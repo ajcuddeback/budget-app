@@ -88,9 +88,15 @@ final class EnvelopesWriter {
     return api;
   }
 
-  Future<JsonMap?> _write(String method, String path, [Object? body]) async {
+  Future<JsonMap?> _write(
+    String method,
+    String path, [
+    Object? body,
+    // Records money: sent with an Idempotency-Key, one per action (ADR-0063).
+    bool idempotent = false,
+  ]) async {
     if (!_ref.read(reachabilityProvider).canWrite) throw const AppError.offline();
-    final result = await _api.write(method, path, body: body);
+    final result = await _api.write(method, path, body: body, idempotent: idempotent);
     _ref.read(dataRevisionProvider.notifier).bump();
     return result;
   }
@@ -129,11 +135,11 @@ final class EnvelopesWriter {
   Future<void> delete(Envelope envelope) => _write('DELETE', _one(envelope.id));
 
   Future<void> logEntry(Envelope envelope, EntryForm form) =>
-      _write('POST', '${_one(envelope.id)}/entries', createEntryBody(form));
+      _write('POST', '${_one(envelope.id)}/entries', createEntryBody(form), true);
 
   /// "Put in envelope": counts a transaction already recorded against [envelopeId].
   Future<void> putIn(String envelopeId, String transactionId) =>
-      _write('POST', '${_one(envelopeId)}/entries', putInEnvelopeBody(transactionId));
+      _write('POST', '${_one(envelopeId)}/entries', putInEnvelopeBody(transactionId), true);
 
   Future<bool> updateEntry(Envelope envelope, EnvelopeEntry original, EntryForm form) async {
     final patch = entryPatch(original, form);

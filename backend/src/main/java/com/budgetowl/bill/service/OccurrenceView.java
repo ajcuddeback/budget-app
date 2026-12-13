@@ -46,6 +46,17 @@ public record OccurrenceView(
         Long version,
         PaidByCardPayment paidByCardPayment) {
 
+    /**
+     * Paid, and nothing records it: no transaction behind it and not a card payment's auto match.
+     * What a client shows as "Paid, no transaction" and offers to link (#115). Derived, never
+     * stored.
+     */
+    public boolean paidWithoutTransaction() {
+        return status == OccurrenceStatus.PAID
+                && transactionId == null
+                && paidByCardPayment == null;
+    }
+
     /** The card payment that marked an occurrence paid: its transfer, and the day it was paid. */
     public record PaidByCardPayment(UUID transferGroupId, LocalDate date) {}
 

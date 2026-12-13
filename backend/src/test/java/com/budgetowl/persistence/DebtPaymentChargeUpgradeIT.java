@@ -1,0 +1,101 @@
+package com.budgetowl.persistence;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.sql.Connection;
+import java.sql.SQLException;
+import java.util.UUID;
+import javax.sql.DataSource;
+import org.junit.jupiter.api.DisplayNameGeneration;
+import org.junit.jupiter.api.DisplayNameGenerator;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.testcontainers.containers.PostgreSQLContainer;
+
+/**
+ * A database that already ran {@code V61} (#112), with payments its flag marked, upgrading across
+ * {@code V62}: the flag column goes, every payment stays as it was, and none names a charge,
+ * because the flag never said which.
+ */
+@SpringBootTest
+@DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
+class DebtPaymentChargeUpgradeIT {
+
+    private static final PostgreSQLContainer<?> POSTGRES = PayoffPlanExtraUpgradeIT.container();
+
+    private static final UUID OWNER = UUID.fromString("00000000-0000-0000-0000-0000000000a1");
+    private static final UUID DEMO = UUID.fromString("00000000-0000-0000-0000-0000000000b1");
+
+    static {
+        POSTGRES.start();
+        PayoffPlanExtraUpgradeIT.migrate(POSTGRES, "61");
+        try (Connection owner = PayoffPlanExtraUpgradeIT.connect(POSTGRES)) {
+            owner.setAutoCommit(false);
+            PayoffPlanExtraUpgradeIT.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
+            UUID visa = UUID.randomUUID();
+            try (var insert =
+                    owner.prepareStatement(
+                            "INSERT INTO debts (id, household_id, name, kind, type, currency, apr,"
+                                    + " minimum_payment, anchor_balance, anchor_date,"
+                                    + " balance_source) VALUES (?, ?, 'Visa', 'CREDIT_CARD',"
+                                    + " 'CREDIT_CARD', 'USD', 22.9, 118, 6180, CURRENT_DATE,"
+                                    + " 'CONFIRMED')")) {
+                insert.setObject(1, visa);
+                insert.setObject(2, DEMO);
+                insert.executeUpdate();
+            }
+            PayoffPlanExtraUpgradeIT.payment(owner, DEMO, visa, "100.00");
+            PayoffPlanExtraUpgradeIT.payment(owner, DEMO, visa, "50.00");
+            try (var flag =
+                    owner.prepareStatement(
+                            "UPDATE debt_payments SET logged_by_plan_link = true"
+                                    + " WHERE amount = 100")) {
+                flag.executeUpdate();
+            }
+            owner.commit();
+        } catch (SQLException e) {
+            throw new IllegalStateException("could not seed the V61 database", e);
+        }
+    }
+
+    @Autowired private DataSource dataSource;
+
+    @DynamicPropertySource
+    static void datasourceProperties(DynamicPropertyRegistry registry) {
+        registry.add("spring.datasource.url", POSTGRES::getJdbcUrl);
+        registry.add("spring.datasource.username", POSTGRES::getUsername);
+        registry.add("spring.datasource.password", POSTGRES::getPassword);
+        registry.add("spring.flyway.user", POSTGRES::getUsername);
+        registry.add("spring.flyway.password", POSTGRES::getPassword);
+    }
+
+    @Test
+    void v62_applies_cleanly_and_the_payments_the_flag_marked_stay_unnamed() {
+        JdbcTemplate jdbc = new JdbcTemplate(dataSource);
+
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT count(*) FROM information_schema.columns WHERE"
+                                        + " table_name = 'debt_payments' AND column_name ="
+                                        + " 'logged_by_plan_link'",
+                                Long.class))
+                .isZero();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM debt_payments", Long.class))
+                .isEqualTo(2);
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT sum(amount) FROM debt_payments",
+                                java.math.BigDecimal.class))
+                .isEqualByComparingTo("150.00");
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT count(*) FROM debt_payments"
+                                        + " WHERE plan_link_transaction_id IS NOT NULL",
+                                Long.class))
+                .isZero();
+    }
+}

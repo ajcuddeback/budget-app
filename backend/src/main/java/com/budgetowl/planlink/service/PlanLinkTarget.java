@@ -1,0 +1,42 @@
+package com.budgetowl.planlink.service;
+
+import com.budgetowl.common.ErrorCode;
+import com.budgetowl.common.InvalidRequestException;
+import java.time.LocalDate;
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * What a transaction is to be attached to: one bill occurrence, or one expected paycheck. Built by
+ * the web layer from a validated request; the constructor still refuses anything but exactly one,
+ * so a service caller cannot build an ambiguous one.
+ *
+ * @param rememberRule a bill only: also write the charge rule for the payee and account
+ * @param recordDebtPayment a bill only: also record a payment on the debt it pays off
+ */
+public record PlanLinkTarget(
+        UUID billId,
+        LocalDate dueDate,
+        boolean rememberRule,
+        boolean recordDebtPayment,
+        UUID incomeSourceId,
+        LocalDate payDate) {
+
+    public PlanLinkTarget {
+        boolean bill = billId != null && dueDate != null;
+        boolean paycheck = incomeSourceId != null && payDate != null;
+        boolean stray =
+                (billId != null) != (dueDate != null)
+                        || (incomeSourceId != null) != (payDate != null);
+        if (stray || bill == paycheck || (paycheck && (rememberRule || recordDebtPayment))) {
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "name either a bill with its due date, or an income source with its pay date",
+                    Map.of("field", "planLink"));
+        }
+    }
+
+    boolean isBill() {
+        return billId != null;
+    }
+}

@@ -22,6 +22,7 @@ import { GoalsService } from '../../goals/data/goals.service';
 import { CategoriesService } from '../../categories/data/categories.service';
 import { IncomeLine, Item, Money, Step, Week } from '../data/check-in.models';
 import { CheckInService } from '../data/check-in.service';
+import { PlanLinkService } from '../../transactions/data/plan-link.service';
 import { CheckInPage } from './check-in.page';
 
 const usd = (amount: string): Money => ({ amount, currency: 'USD' });
@@ -153,6 +154,7 @@ describe('CheckInPage', () => {
   const categories = { list: vi.fn() };
   const income = { receive: vi.fn(), get: vi.fn() };
   const accountsService = { list: vi.fn() };
+  const planLinks = { deposits: vi.fn(), billTransactions: vi.fn() };
   const goalsService = { list: vi.fn() };
 
   async function render(
@@ -170,11 +172,15 @@ describe('CheckInPage', () => {
       income.get,
       accountsService.list,
       goalsService.list,
+      planLinks.deposits,
+      planLinks.billTransactions,
     ]) {
       fn.mockReset();
     }
     accountsService.list.mockReturnValue(of({ content: options.accounts ?? [] }));
     goalsService.list.mockReturnValue(of({ content: options.goals ?? [] }));
+    planLinks.deposits.mockReturnValue(of([]));
+    localStorage.clear();
     service.current.mockReturnValue(of(options.week ?? DRAFT));
     categories.list.mockReturnValue(
       of({
@@ -225,6 +231,7 @@ describe('CheckInPage', () => {
         { provide: CategoriesService, useValue: categories },
         { provide: IncomeService, useValue: income },
         { provide: AccountsService, useValue: accountsService },
+        { provide: PlanLinkService, useValue: planLinks },
         { provide: GoalsService, useValue: goalsService },
       ],
     });
@@ -540,17 +547,18 @@ describe('CheckInPage', () => {
       dialog?.dispatchEvent(new Event('submit'));
       await settle(fixture);
 
-      // The source's own account decides the box, and it opens ticked.
+      // The source's own account is where the deposit is recorded, and it is the choice on open.
       expect(dialog?.textContent).toContain('Add to SoFi');
       expect(income.receive).toHaveBeenCalledWith('i1', '2026-08-20', {
         receivedAmount: '2620',
         recordDeposit: true,
+        requireDeposit: true,
       });
       expect(service.current).toHaveBeenCalledTimes(2);
       expect(text(fixture)).toContain('Paycheck received');
     });
 
-    it('offers no deposit when the source has no account', async () => {
+    it('offers only a deposit already recorded when the source has no account', async () => {
       const fixture = await render({ week: whatsNew([paycheck]) });
       income.receive.mockReturnValue(of({}));
       income.get.mockReturnValue(of({ accountName: null }));
@@ -558,11 +566,13 @@ describe('CheckInPage', () => {
       buttonNamed(root(fixture), 'Mark received').click();
       await settle(fixture);
       const dialog = root(fixture).querySelector('app-paycheck-dialog form');
-      expect(dialog?.querySelector('#paycheck-record-deposit')).toBeNull();
+      expect(dialog?.querySelector('input[value=record]')).toBeNull();
+      expect(dialog?.textContent).toContain('This income has no account');
+      // No bare tick: submitting with no deposit chosen sends nothing.
       dialog?.dispatchEvent(new Event('submit'));
       await settle(fixture);
 
-      expect(income.receive).toHaveBeenCalledWith('i1', '2026-08-20', { receivedAmount: '2620' });
+      expect(income.receive).not.toHaveBeenCalled();
     });
 
     it('gives a viewer the paychecks and no Mark received', async () => {
@@ -713,10 +723,17 @@ describe('CheckInPage', () => {
       ],
     };
 
+    const CHECKING: Partial<Account> = {
+      id: 'acc1',
+      name: 'Checking',
+      currency: 'USD',
+      archived: false,
+    };
+
     const sent = (): unknown[] => service.answer.mock.calls.map((call) => [call[1], call[2]]);
 
     it('sends each answer in exactly the shape its kind takes', async () => {
-      const fixture = await render({ week: FULL });
+      const fixture = await render({ week: FULL, accounts: [CHECKING] });
       service.answer.mockReturnValue(of(FULL));
       const page = root(fixture);
 
@@ -729,6 +746,13 @@ describe('CheckInPage', () => {
       await settle(fixture);
       buttonNamed(page, 'Mark paid').click();
       await settle(fixture);
+      // Money moved, so it says how: from an account, never a bare tick.
+      const from = page.querySelector<HTMLSelectElement>('#paid-from-bill\\.b-store\\.2026-08-19');
+      from!.value = 'acc1';
+      from!.dispatchEvent(new Event('change'));
+      await settle(fixture);
+      buttonNamed(page, 'Record it').click();
+      await settle(fixture);
       buttonNamed(page, 'Skip this month').click();
       await settle(fixture);
       buttonNamed(page, 'Yes, map it').click();
@@ -738,7 +762,15 @@ describe('CheckInPage', () => {
 
       expect(sent()).toEqual([
         ['odd.t2', { choice: 'PREPAID' }],
-        ['bill.b-store.2026-08-19', { choice: 'MARK_PAID', recordDebtPayment: true }],
+        [
+          'bill.b-store.2026-08-19',
+          {
+            choice: 'MARK_PAID',
+            recordDebtPayment: true,
+            paidFromAccountId: 'acc1',
+            requireTransaction: true,
+          },
+        ],
         ['bill.b-store.2026-08-19', { choice: 'SKIP' }],
         [
           'chg.t3',
@@ -753,6 +785,126 @@ describe('CheckInPage', () => {
         ['chg.t3', { choice: 'NOT_A_BILL' }],
       ]);
       expect(text(fixture)).toContain('Still to leave this month');
+    });
+
+    describe('Mark paid records or links (#115)', () => {
+      const rowSelector = '#paid-from-bill\\.b-store\\.2026-08-19';
+
+      it('says to add an account when there is none, and sends nothing', async () => {
+        const fixture = await render({ week: FULL });
+        service.answer.mockReturnValue(of(FULL));
+
+        buttonNamed(root(fixture), 'Mark paid').click();
+        await settle(fixture);
+
+        expect(text(fixture)).toContain('Add an account to record this payment');
+        expect(root(fixture).querySelector('a[href="/accounts"]')).not.toBeNull();
+        expect(root(fixture).querySelector(rowSelector)).toBeNull();
+        expect(service.answer).not.toHaveBeenCalled();
+      });
+
+      it('links a transaction already recorded, from the bill’s own list, and sends its id', async () => {
+        const fixture = await render({ week: FULL, accounts: [CHECKING] });
+        service.answer.mockReturnValue(of(FULL));
+        planLinks.billTransactions.mockReturnValue(
+          of({
+            currency: 'USD',
+            transactions: [
+              {
+                id: 'tx9',
+                accountId: 'acc1',
+                accountName: 'Checking',
+                date: '2026-08-18',
+                amount: '-25.0000',
+                currency: 'USD',
+                payeeName: 'STORE CARD PMT',
+                daysFromDue: -1,
+              },
+            ],
+            truncated: false,
+          }),
+        );
+
+        buttonNamed(root(fixture), 'Mark paid').click();
+        await settle(fixture);
+        buttonNamed(root(fixture), 'Use a transaction already recorded').click();
+        await settle(fixture);
+        expect(planLinks.billTransactions).toHaveBeenCalledWith('b-store', '2026-08-19');
+        buttonNamed(root(fixture), 'Use this one').click();
+        await settle(fixture);
+
+        expect(service.answer).toHaveBeenCalledWith('2026-W34', 'bill.b-store.2026-08-19', {
+          choice: 'MARK_PAID',
+          recordDebtPayment: false,
+          transactionId: 'tx9',
+          requireTransaction: true,
+        });
+      });
+
+      it('says plainly when another answer already uses the transaction, or the card is the account', async () => {
+        const fixture = await render({ week: FULL, accounts: [CHECKING] });
+        service.answer.mockReturnValueOnce(
+          throwError(() => apiError(409, 'transaction-already-planned')),
+        );
+        buttonNamed(root(fixture), 'Mark paid').click();
+        await settle(fixture);
+        const from = root(fixture).querySelector<HTMLSelectElement>(rowSelector)!;
+        from.value = 'acc1';
+        from.dispatchEvent(new Event('change'));
+        await settle(fixture);
+        buttonNamed(root(fixture), 'Record it').click();
+        await settle(fixture);
+        expect(text(fixture)).toContain('Another answer this week already uses that transaction.');
+
+        service.answer.mockReturnValueOnce(
+          throwError(() => apiError(400, 'validation-failed', { reason: 'pay-the-card' })),
+        );
+        buttonNamed(root(fixture), 'Record it').click();
+        await settle(fixture);
+        expect(text(fixture)).toContain("can't be paid from the card it pays");
+      });
+
+      it('shows the saved choice from the answer, and keeps it when the debt box changes', async () => {
+        const saved: Week = {
+          ...FULL,
+          steps: FULL.steps.map((step) => ({
+            ...step,
+            items: step.items.map((item) =>
+              item.itemKey === OVERDUE.itemKey
+                ? {
+                    ...item,
+                    answer: {
+                      choice: 'MARK_PAID',
+                      recordDebtPayment: false,
+                      paidFromAccountId: 'acc1',
+                      transactionId: null,
+                      version: 1,
+                    } as Item['answer'],
+                  }
+                : item,
+            ),
+          })),
+        };
+        const fixture = await render({ week: saved, accounts: [CHECKING] });
+        service.answer.mockReturnValue(of(saved));
+
+        expect(text(fixture)).toContain('Paid from Checking.');
+        root(fixture)
+          .querySelector<HTMLInputElement>('#item-bill-b-store-2026-08-19 input[type="checkbox"]')!
+          .click();
+        await settle(fixture);
+
+        expect(service.answer).toHaveBeenCalledWith(
+          '2026-W34',
+          'bill.b-store.2026-08-19',
+          expect.objectContaining({
+            choice: 'MARK_PAID',
+            recordDebtPayment: true,
+            paidFromAccountId: 'acc1',
+            requireTransaction: true,
+          }),
+        );
+      });
     });
 
     it('attaches a charge to a different bill, chosen with its date', async () => {

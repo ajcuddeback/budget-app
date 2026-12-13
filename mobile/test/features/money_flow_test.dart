@@ -244,8 +244,8 @@ void main() {
     Future<void> correct(WidgetTester tester, String anchor) =>
         tapVisible(tester, below(tester, find.text(l.bills_moreActions), anchor));
 
-    testWidgets('the payment sheet records it in the account, and one-tap Mark paid then does '
-        'too', (tester) async {
+    testWidgets('the payment sheet records it in the account, and the next Mark paid opens on it '
+        'to confirm', (tester) async {
       final (server, phone, _) = await open(tester, 'bills', 'paycheck-undone');
       await billsTab(tester);
       await openPaid(tester);
@@ -256,7 +256,9 @@ void main() {
       expect(find.text(l.bills_paidFrom), findsOneWidget);
       // The budgeted figure, written as somebody about to edit it would write it.
       expect(find.widgetWithText(TextFormField, '48'), findsOneWidget);
-      await pick(tester, l.moneyFlow_notFromAnAccount, everyday);
+      // Marking paid always records or links: there is no "not from an account" (#115).
+      expect(find.text(l.moneyFlow_notFromAnAccount), findsNothing);
+      await pick(tester, l.transfers_chooseAccount, everyday);
       await tap(tester, l.bills_recordIt);
 
       expect(writes(server), ['PUT /api/bills/bil-0002/occurrences/2026-08-12']);
@@ -266,7 +268,13 @@ void main() {
         ownerId('bills', 'paid-from'): {'bill-payment': 'acc-0001'},
       });
 
+      final before = writes(server).length;
       await tapVisible(tester, below(tester, find.text(l.bills_markPaid), 'Streaming'));
+      // Not recorded silently: the sheet opens on the account last used, and one more tap confirms.
+      expect(writes(server).length, before);
+      expect(find.text(l.bills_phone_markPaidTitle('Streaming')), findsOneWidget);
+      expect(find.textContaining('Everyday Checking'), findsWidgets);
+      await tap(tester, l.bills_recordIt);
 
       expect(writes(server).last, 'PUT /api/bills/bil-0009/occurrences/2026-08-09');
       expect(server.state, 'marked-from');
@@ -288,9 +296,11 @@ void main() {
 
       await tapVisible(tester, below(tester, find.text(l.bills_markPaid), 'Electricity'));
 
-      // The recorded one-tap body with no account: anything else would be a fixture miss.
-      expect(writes(server), ['PUT /api/bills/bil-0003/occurrences/2026-08-18']);
-      expect(server.state, 'paid');
+      // Neither is offered as the account to record from: the person is asked, and nothing is sent.
+      expect(find.text(l.bills_phone_markPaidTitle('Electricity')), findsOneWidget);
+      expect(find.text(l.transfers_chooseAccount), findsOneWidget);
+      expect(find.text(everyday), findsNothing);
+      expect(writes(server), isEmpty);
     });
 
     testWidgets('"Paid from" opens the transaction, whose row says which bill it paid', (

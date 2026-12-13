@@ -180,6 +180,7 @@ class WeeklyFigureTest {
                                         AUGUST,
                                         Money.of("100001", "JPY"),
                                         Money.of("0", "JPY"),
+                                        Money.of("0", "JPY"),
                                         Money.of("0", "JPY"))),
                         null);
 
@@ -197,8 +198,21 @@ class WeeklyFigureTest {
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
+    @Test
+    void unplanned_spending_is_taken_off_once_not_twice() {
+        // left(M) already lost the month's 300.00 of unplanned spending. The week's own 120.00 of
+        // it
+        // is in that 300.00, so free(M) puts the 300.00 back and takes the week's 120.00 off.
+        MonthTerms month =
+                new MonthTerms(AUGUST, usd("1000.00"), usd("300.00"), usd("120.00"), usd("0"));
+
+        assertThat(month.free()).isEqualTo(usd("1180.00"));
+        assertThat(WeeklyFigure.of(LocalDate.of(2026, 8, 24), List.of(month), null).free())
+                .isEqualTo(usd("1180.00"));
+    }
+
     private static MonthTerms terms(YearMonth month, String left, String spent, String paid) {
-        return new MonthTerms(month, usd(left), usd(spent), usd(paid));
+        return new MonthTerms(month, usd(left), usd("0"), usd(spent), usd(paid));
     }
 
     private static Money usd(String amount) {

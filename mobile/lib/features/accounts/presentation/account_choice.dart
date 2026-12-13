@@ -19,6 +19,8 @@ class AccountChoiceField extends StatelessWidget {
     required this.accounts,
     required this.value,
     required this.onChanged,
+    this.allowNone = true,
+    this.validator,
     super.key,
   });
 
@@ -28,19 +30,31 @@ class AccountChoiceField extends StatelessWidget {
   final String value;
   final ValueChanged<String> onChanged;
 
+  /// False where the money must come from an account (Mark paid on Budget records a transaction,
+  /// #115): there is then no "Not from an account", and an empty [value] reads "Choose an account".
+  final bool allowNone;
+  final FormFieldValidator<String>? validator;
+
   @override
   Widget build(BuildContext context) => DropdownButtonFormField<String>(
     // Keyed by the choice, so a default that arrives after the sheet opened (the remembered
     // account, read from the phone) is the one shown.
     key: ValueKey('account-choice-$value'),
-    initialValue: value,
+    initialValue: value.isEmpty && !allowNone ? null : value,
     isExpanded: true,
-    decoration: InputDecoration(labelText: label, helperText: hint, helperMaxLines: 6),
+    decoration: InputDecoration(
+      labelText: label,
+      helperText: hint,
+      helperMaxLines: 6,
+      hintText: allowNone ? null : context.l10n.transfers_chooseAccount,
+    ),
     items: [
-      DropdownMenuItem(value: '', child: Text(context.l10n.moneyFlow_notFromAnAccount)),
+      if (allowNone)
+        DropdownMenuItem(value: '', child: Text(context.l10n.moneyFlow_notFromAnAccount)),
       for (final account in accounts)
         DropdownMenuItem(value: account.id, child: Text(account.label)),
     ],
+    validator: validator,
     onChanged: (chosen) => onChanged(chosen ?? ''),
   );
 }

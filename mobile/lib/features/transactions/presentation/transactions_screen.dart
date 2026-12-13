@@ -15,11 +15,13 @@ import 'package:budget_owl/features/accounts/data/cards.dart' show cardPaymentsU
 import 'package:budget_owl/features/accounts/domain/card_payment.dart' show isOpenCard;
 import 'package:budget_owl/features/accounts/presentation/pay_a_card_sheet.dart';
 import 'package:budget_owl/features/categories/data/categories.dart';
+import 'package:budget_owl/features/transactions/data/plan_link_repository.dart';
 import 'package:budget_owl/features/transactions/data/transactions_repository.dart';
 import 'package:budget_owl/features/transactions/domain/transaction.dart';
 import 'package:budget_owl/features/transactions/presentation/ledger_focus.dart';
 import 'package:budget_owl/features/transactions/presentation/ledger_row.dart';
 import 'package:budget_owl/features/transactions/presentation/pair_sheet.dart';
+import 'package:budget_owl/features/transactions/presentation/plan_link_section.dart';
 import 'package:budget_owl/features/transactions/presentation/put_in_envelope_sheet.dart';
 import 'package:budget_owl/features/transactions/presentation/transaction_sheet.dart';
 import 'package:budget_owl/features/transactions/presentation/transfer_sheet.dart';
@@ -143,8 +145,12 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
       context: context,
       // Large text can make the list taller than half the screen: it grows, then scrolls.
       isScrollControlled: true,
-      builder: (sheetContext) =>
-          _RowActionsSheet(row: row, online: online, canPutInEnvelope: row.canPutInEnvelope(base)),
+      builder: (sheetContext) => _RowActionsSheet(
+        row: row,
+        online: online,
+        canPutInEnvelope: row.canPutInEnvelope(base),
+        canLinkToPlan: row.canLinkToPlan(base) && ref.read(planLinkSupportProvider).candidates,
+      ),
     );
     if (choice == null || !mounted) return;
     switch (choice) {
@@ -161,6 +167,8 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
         _said(await showPairSheet(context, row: row, ledger: ledger));
       case _RowAction.putInEnvelope:
         _said(await openSheet(context, PutInEnvelopeSheet(transaction: row)));
+      case _RowAction.linkToPlan:
+        _said(await openSheet(context, PlanLinkSheet(transaction: row)));
       case _RowAction.delete:
         final confirmed = await confirmAction(
           context,
@@ -564,6 +572,7 @@ class _LedgerBody extends StatelessWidget {
 enum _RowAction {
   categorise,
   putInEnvelope,
+  linkToPlan,
   edit,
   pair,
   delete,
@@ -573,11 +582,17 @@ enum _RowAction {
 }
 
 class _RowActionsSheet extends StatelessWidget {
-  const _RowActionsSheet({required this.row, required this.online, required this.canPutInEnvelope});
+  const _RowActionsSheet({
+    required this.row,
+    required this.online,
+    required this.canPutInEnvelope,
+    required this.canLinkToPlan,
+  });
 
   final Transaction row;
   final bool online;
   final bool canPutInEnvelope;
+  final bool canLinkToPlan;
 
   @override
   Widget build(BuildContext context) {
@@ -621,6 +636,12 @@ class _RowActionsSheet extends StatelessWidget {
                 action(_RowAction.categorise, Icons.category_outlined, l.transactions_categorise),
               if (canPutInEnvelope)
                 action(_RowAction.putInEnvelope, Icons.mail_outline, l.transactions_putInEnvelope),
+              if (canLinkToPlan)
+                action(
+                  _RowAction.linkToPlan,
+                  Icons.event_available_outlined,
+                  planLinkActionLabel(context, row),
+                ),
               action(_RowAction.edit, Icons.edit_outlined, l.common_edit),
               action(_RowAction.pair, Icons.link, l.transactions_pair),
               action(_RowAction.delete, Icons.delete_outline, l.common_delete, danger: true),

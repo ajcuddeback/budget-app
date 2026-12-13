@@ -50,15 +50,23 @@ final class TransactionsWriter {
     return api;
   }
 
-  Future<JsonMap?> _write(String method, String path, [Object? body]) async {
+  Future<JsonMap?> _write(
+    String method,
+    String path, [
+    Object? body,
+    // Records money: sent with an Idempotency-Key, one per action (ADR-0063).
+    bool idempotent = false,
+  ]) async {
     if (!_ref.read(reachabilityProvider).canWrite) throw const AppError.offline();
-    final result = await _api.write(method, path, body: body);
+    final result = await _api.write(method, path, body: body, idempotent: idempotent);
     _ref.read(dataRevisionProvider.notifier).bump();
     return result;
   }
 
+  /// Records one. With a `planLink` the server saves and attaches it in one database transaction,
+  /// so a refusal (`409`, `422`) leaves nothing behind (transactions.md, #115).
   Future<void> create(TransactionForm form) =>
-      _write('POST', '/api/transactions', createTransactionBody(form));
+      _write('POST', '/api/transactions', createTransactionBody(form), true);
 
   /// Sends the patch, or nothing when nothing changed. Returns whether anything was sent.
   Future<bool> update(Transaction original, TransactionForm form) async {
@@ -95,8 +103,12 @@ final class TransactionsWriter {
     await _api.getJson('/api/transfers/${Uri.encodeComponent(transferGroupId)}'),
   );
 
-  Future<void> createTransfer(TransferForm form, {required bool crossCurrency}) =>
-      _write('POST', '/api/transfers', createTransferBody(form, crossCurrency: crossCurrency));
+  Future<void> createTransfer(TransferForm form, {required bool crossCurrency}) => _write(
+    'POST',
+    '/api/transfers',
+    createTransferBody(form, crossCurrency: crossCurrency),
+    true,
+  );
 
   Future<bool> updateTransfer(Transfer original, TransferForm form) async {
     final patch = transferPatch(original, form);

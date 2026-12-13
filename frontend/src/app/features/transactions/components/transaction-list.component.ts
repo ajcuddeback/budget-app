@@ -56,6 +56,8 @@ export class TransactionListComponent {
   /** "Split into two rows", on a transfer leg. The page resolves the pair and its version. */
   readonly splitRequested = output<Transaction>();
   readonly putInEnvelopeRequested = output<Transaction>();
+  /** "Link to a bill" / "Link to a paycheck" (#112): opens the plan-link question for the row. */
+  readonly planLinkRequested = output<Transaction>();
 
   protected readonly statusKey = transactionStatusKey;
 
@@ -89,6 +91,32 @@ export class TransactionListComponent {
       !transaction.bill &&
       transaction.currency === this.envelopeCurrency()
     );
+  }
+
+  /**
+   * The plan-link question is offered on an ordinary row nothing else has taken: not a transfer,
+   * not in an envelope, not a goal's or a card item's, and in the household's currency. A row a bill
+   * already counts is offered too, as "See bill link", so it can be unlinked. The server refuses the
+   * rest; this only keeps the button off rows where it could not work.
+   */
+  protected canLinkToPlan(transaction: Transaction): boolean {
+    return (
+      !transaction.transfer &&
+      !transaction.envelope &&
+      !transaction.goal &&
+      !transaction.cardItem &&
+      (this.envelopeCurrency() === '' || transaction.currency === this.envelopeCurrency())
+    );
+  }
+
+  protected planLinkKey(transaction: Transaction): MessageKey {
+    if (transaction.bill) {
+      return 'planLink.open.linked';
+    }
+    if (transaction.income) {
+      return 'planLink.open.linkedIncome';
+    }
+    return this.outgoing(transaction) ? 'planLink.open.bill' : 'planLink.open.income';
   }
 
   /** Today, as the list was made: an unpaid item's age is counted to it. */

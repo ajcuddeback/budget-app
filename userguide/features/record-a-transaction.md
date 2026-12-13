@@ -78,19 +78,38 @@ the thing you'll do most, so it's built to be quick — and you never have to ti
    **Money out** in an account in your household's currency. Choosing one counts this spending in
    that envelope as well, in the same step.
 
-10. Add a **Note** if you want one.
+10. Choose what it pays, if you want to. It's called **Pays a bill** for money out and **Paycheck**
+    for money in.
 
-   Anything that'll help you remember — "birthday present", "split with Sam".
+    The field appears only when Budget Owl finds an unpaid bill, or an expected paycheck, near
+    the date. If it suggests one, you'll see **Looks like** and its name, with a **Link** button.
 
-11. Leave **Status** as **Cleared**.
+    ![The Pays a bill list set to Not linked, with Looks like Council tax, due Aug 10, 2026 and a Link button under it.](../images/link-a-transaction-to-a-bill-or-paycheck--pays-a-bill.png)
+
+    Optional. Choosing a bill marks it paid when you save, using this transaction, with nothing
+    recorded twice. See
+    [Link a transaction to a bill or paycheck](link-a-transaction-to-a-bill-or-paycheck.md).
+
+11. Add a **Note** if you want one.
+
+    Anything that'll help you remember — "birthday present", "split with Sam".
+
+12. Leave **Status** as **Cleared**.
 
     Change it to **Pending** only if you're recording something you expect to settle later, like a
     cheque you've posted.
 
-12. Select **Save**.
+13. Select **Save**.
 
     The window closes, your transaction appears at the top of the list, and the account's balance
     on the **Accounts** screen has already changed to match.
+
+    If you chose a bill or paycheck in step 10, you'll see **Transaction recorded and linked.**
+
+    If Budget Owl finds a transaction that looks the same as this one, a window called **Already
+    recorded?** asks first. Select **Save anyway** if it's a second one, or **Cancel** to go back to
+    the form. See
+    [Link a transaction to a bill or paycheck](link-a-transaction-to-a-bill-or-paycheck.md#if-it-says-already-recorded).
 
 ## Put a transaction in an envelope
 

@@ -30,15 +30,33 @@ void main() {
   );
 
   group('occurrences', () {
-    test("Mark paid sends the phone's own date, and no amount, paid date or version", () {
+    test("Mark paid sends the phone's own date, the account, and requireTransaction (#115)", () {
+      final body = markPaidBody(CalendarDate.parse('2026-08-20'), paidFromAccountId: 'acc-0001');
+      // The real API took this with its account; the flag is the one thing recorded before it.
       expect(
-        markPaidBody(CalendarDate.parse('2026-08-20')),
-        recorded.sent('plans', 'PUT', '/api/bills/bil-0003/occurrences/2026-08-18'),
+        Recorded.withoutFlags(body),
+        recorded.sent('paid-from', 'PUT', '/api/bills/bil-0009/occurrences/2026-08-09'),
       );
-      expect(markPaidBody(CalendarDate.parse('2026-09-01')), {
+      expect(body['requireTransaction'], isTrue);
+      expect(markPaidBody(CalendarDate.parse('2026-09-01'), paidFromAccountId: 'acc-9'), {
         'status': 'PAID',
         'today': '2026-09-01',
+        'paidFromAccountId': 'acc-9',
+        'requireTransaction': true,
       });
+    });
+
+    test('"Use a transaction already recorded" sends the transaction alone (#115)', () {
+      expect(linkPaidBody('txn-1'), {
+        'status': 'PAID',
+        'transactionId': 'txn-1',
+        'requireTransaction': true,
+      });
+      // Nothing else: the amount and the date are the transaction's, and the server refuses more.
+      expect(
+        linkPaidBody('txn-1').keys,
+        unorderedEquals(['status', 'transactionId', 'requireTransaction']),
+      );
     });
 
     test('Skip and Mark as due send the status alone, with no version', () {
@@ -53,18 +71,22 @@ void main() {
     });
 
     test('a different amount sends the figure and the date, trimmed', () {
+      final body = paidBody(actualAmount: ' 14.50 ', paidDate: CalendarDate.parse('2026-08-20'));
       expect(
-        paidBody(actualAmount: ' 14.50 ', paidDate: CalendarDate.parse('2026-08-20')),
+        Recorded.withoutFlags(body),
         recorded.sent('paid', 'PUT', '/api/bills/bil-0005/occurrences/2026-08-17'),
       );
+      expect(body['requireTransaction'], isTrue);
       expect(
-        paidBody(actualAmount: '25', paidDate: CalendarDate.parse('2026-08-20')),
+        Recorded.withoutFlags(
+          paidBody(actualAmount: '25', paidDate: CalendarDate.parse('2026-08-20')),
+        ),
         recorded.sent('forgotten', 'PUT', '/api/bills/bil-0008/occurrences/2026-08-20'),
       );
     });
 
     test('an empty amount is left out, not sent as zero', () {
-      expect(paidBody(actualAmount: '  '), {'status': 'PAID'});
+      expect(paidBody(actualAmount: '  '), {'status': 'PAID', 'requireTransaction': true});
     });
   });
 
@@ -372,21 +394,23 @@ void main() {
 
     test('marking a paycheck received sends what arrived and no version', () {
       expect(
-        receiveBody('1812.40'),
+        Recorded.withoutFlags(receiveBody('1812.40')),
         recorded.sent('unmapped', 'PUT', '/api/income/inc-0001/paychecks/2026-08-14'),
       );
+      expect(receiveBody('1812.40')['requireDeposit'], isTrue);
     });
 
-    test('recordDeposit is sent as chosen and left out when no choice was offered (#87)', () {
+    test('a receipt records the deposit or leaves it out, and always asks for one (#87, #115)', () {
       expect(receiveBody('1812.40', recordDeposit: true), {
         'receivedAmount': '1812.40',
         'recordDeposit': true,
+        'requireDeposit': true,
       });
-      expect(receiveBody('1812.40', recordDeposit: false), {
-        'receivedAmount': '1812.40',
-        'recordDeposit': false,
-      });
-      expect(receiveBody('1812.40').containsKey('recordDeposit'), isFalse);
+      expect(receiveBody('1812.40'), {'receivedAmount': '1812.40', 'requireDeposit': true});
+    });
+
+    test('"Use a deposit already recorded" sends the transaction alone (#115)', () {
+      expect(linkDepositBody('txn-9'), {'transactionId': 'txn-9', 'requireDeposit': true});
     });
 
     test('a paycheck from an older server reads as nothing recorded, nothing linked', () {

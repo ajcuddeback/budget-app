@@ -2,6 +2,10 @@ package com.budgetowl.imports.service;
 
 import com.budgetowl.account.domain.Account;
 import com.budgetowl.account.persistence.AccountRepository;
+import com.budgetowl.bill.domain.StatusSource;
+import com.budgetowl.bill.persistence.AutoMatchedLink;
+import com.budgetowl.bill.persistence.BillOccurrenceRepository;
+import com.budgetowl.bill.persistence.BillRepository;
 import com.budgetowl.card.service.CardService;
 import com.budgetowl.imports.domain.ImportPair;
 import com.budgetowl.imports.domain.ImportPairAllocation;
@@ -55,8 +59,10 @@ public class ImportUndoEffects {
     private final CardService cards;
     private final ImportAdopter adopter;
     private final ImportPairAllocationRepository allocations;
+    private final BillOccurrenceRepository occurrences;
+    private final BillRepository bills;
 
-    /** Eight collaborators: one for each thing an import can have done (rule 13). */
+    /** Nine collaborators: one for each thing an import can have done (rule 13). */
     public ImportUndoEffects(
             ImportLedgerRepository ledger,
             ImportPairRepository pairs,
@@ -65,7 +71,9 @@ public class ImportUndoEffects {
             TransferService transfers,
             CardService cards,
             ImportAdopter adopter,
-            ImportPairAllocationRepository allocations) {
+            ImportPairAllocationRepository allocations,
+            BillOccurrenceRepository occurrences,
+            BillRepository bills) {
         this.ledger = ledger;
         this.pairs = pairs;
         this.transactions = transactions;
@@ -74,6 +82,8 @@ public class ImportUndoEffects {
         this.cards = cards;
         this.adopter = adopter;
         this.allocations = allocations;
+        this.occurrences = occurrences;
+        this.bills = bills;
     }
 
     /** What an undo took back. */
@@ -104,6 +114,37 @@ public class ImportUndoEffects {
                                     accounts.findByIdAndHouseholdIdForUpdate(
                                             card.id(), householdId))
                     .ifPresent(card -> cardsOf.put(card.id(), card));
+        }
+
+        // Bills a charge rule settled with this batch's rows go back to unpaid before the rows go
+        // (#112); what a person attached by hand or in a check-in keeps its record. Locked in the
+        // app's order, after the cards above: each transaction's row, then each bill, both in id
+        // order, and only then are the occurrences read.
+        List<AutoMatchedLink> matched =
+                occurrences.findAutoMatchedByImportBatch(householdId, batchId);
+        for (UUID transactionId :
+                new TreeSet<>(matched.stream().map(AutoMatchedLink::transactionId).toList())) {
+            transactions.findByIdAndHouseholdIdForUpdate(transactionId, householdId);
+        }
+        for (UUID billId : new TreeSet<>(matched.stream().map(AutoMatchedLink::billId).toList())) {
+            bills.findByIdAndHouseholdIdForUpdate(billId, householdId);
+        }
+        for (AutoMatchedLink link : matched) {
+            occurrences
+                    .findByIdAndHouseholdId(link.occurrenceId(), householdId)
+                    // Still this batch's row's match: another charge may have taken the occurrence
+                    // since the ids were read, and that match is not this import's to undo.
+                    .filter(
+                            each ->
+                                    each.statusSource() == StatusSource.AUTO_MATCHED
+                                            && each.transactionId()
+                                                    .filter(link.transactionId()::equals)
+                                                    .isPresent())
+                    .ifPresent(
+                            occurrence -> {
+                                occurrence.markDue();
+                                occurrences.saveAndFlush(occurrence);
+                            });
         }
 
         int deleted = 0;

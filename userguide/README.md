@@ -35,13 +35,14 @@ account to seeing your first month's budget.
 | [Organise your categories](features/organise-your-categories.md)                | Rename, group and retire the categories you file things under                                                    |
 | [Set up an envelope](features/set-up-an-envelope.md)                            | Set money aside for the spending that changes week to week                                                       |
 | [Log spend in an envelope](features/log-spend-in-an-envelope.md)                | Write down what you spent and see what's left, straight away                                                     |
-| [See what's left this month](features/see-whats-left-this-month.md)             | The one figure the Budget page is for, and why paying a bill doesn't change it                           |
+| [See what's left this month](features/see-whats-left-this-month.md)             | The one figure the Budget page is for, why paying a bill doesn't change it, and why it drops when you overspend                         |
 | [Try changes in the Planner](features/try-changes-in-the-planner.md) | Ask "what if?" with a scenario, compare one month with your real budget, and apply a single change when you're ready |
 | [Add your income](features/add-your-income.md)                                  | What arrives on a schedule, and how many times it arrives this month                                             |
 | [Add a one-time income or bill](features/add-a-one-time-income-or-bill.md) | A bonus, a refund or a one-off bill: one date, counted in that month only, and what moves when you mark it received or paid |
 | [Add a bill](features/add-a-bill.md)                                            | Something that leaves on a date, the six kinds of schedule, and retiring one you've stopped paying              |
 | [Change a bill or debt from a date](features/change-a-bill-or-debt-from-a-date.md) | A rent rise, a new escrow figure or a refinance: earlier months keep the old amount, and you can take a change back |
-| [Mark a bill paid](features/mark-a-bill-paid.md)                                | Tick a bill off, say you paid a different amount, skip it, or undo what was recorded                             |
+| [Link a transaction to a bill or paycheck](features/link-a-transaction-to-a-bill-or-paycheck.md) | Pick "Pays a bill" or "Paycheck" on the form, "Already recorded?", link one you recorded earlier, remember a payee, and unlink |
+| [Mark a bill paid](features/mark-a-bill-paid.md)                                | Tick a bill off and say how it was paid, pay a different amount, link an older "Paid, no transaction" bill, skip it, or undo what was recorded                             |
 | [Pay a credit card](features/pay-a-credit-card.md)                              | See what a card owes and what's unpaid, pay it from an account, log interest, and add it to your debt plan       |
 | [Pay a card](features/pay-a-card.md)                                            | Pay one card or several from Transactions, and see what it does to your debt plan, your bill and your check-in    |
 | [Move money between your own accounts](features/move-money-between-accounts.md) | Record a transfer, why it shows up as two rows, and what to do when the two accounts are in different currencies |

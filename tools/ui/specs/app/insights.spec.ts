@@ -28,7 +28,8 @@ async function open(page: Page): Promise<void> {
   await expect(page.getByRole('heading', { level: 1, name: 'Insights' })).toBeVisible();
 }
 
-const incomeCard = (page: Page) => page.locator('section[aria-labelledby="insights-income-heading"]');
+const incomeCard = (page: Page) =>
+  page.locator('section[aria-labelledby="insights-income-heading"]');
 const whereCard = (page: Page) => page.locator('section[aria-labelledby="insights-where-heading"]');
 
 test.describe('insights, as an owner', () => {
@@ -48,7 +49,11 @@ test.describe('insights, as an owner', () => {
     await expect(page.locator('#insights-income-chart-description')).toContainText('Spending:');
     // Last month's rows, each with its change in words.
     await expect(whereCard(page).getByText('Groceries')).toBeVisible();
-    await expect(whereCard(page).getByText(/down \d+%|up \d+%|flat/).first()).toBeVisible();
+    await expect(
+      whereCard(page)
+        .getByText(/down \d+%|up \d+%|flat/)
+        .first(),
+    ).toBeVisible();
     await expect(whereCard(page).getByText('Archived')).toBeVisible();
 
     await ui.shot('insights');
@@ -57,7 +62,10 @@ test.describe('insights, as an owner', () => {
     ui.noErrors();
   });
 
-  test('draws the two lines differently in dash and weight, not colour alone', async ({ page, ui }) => {
+  test('draws the two lines differently in dash and weight, not colour alone', async ({
+    page,
+    ui,
+  }) => {
     await open(page);
 
     const lines = incomeCard(page).locator('polyline');
@@ -99,7 +107,10 @@ test.describe('insights, as an owner', () => {
     await open(page);
 
     await page.getByRole('button', { name: 'Last 3 months' }).click();
-    await expect(page.getByRole('button', { name: 'Last 3 months' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('button', { name: 'Last 3 months' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
     await page.getByText('Show the figures').click();
     await expect(incomeCard(page).locator('tbody tr')).toHaveCount(3);
 
@@ -114,7 +125,9 @@ test.describe('insights, as an owner', () => {
     await expect(page.getByRole('heading', { name: 'Where June 2026 went' })).toBeVisible();
     await page.getByRole('button', { name: 'Next month' }).click();
     await page.getByRole('button', { name: 'Next month' }).click();
-    await expect(page.getByRole('heading', { name: 'Where August 2026 has gone so far' })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'Where August 2026 has gone so far' }),
+    ).toBeVisible();
     await expect(page.getByRole('button', { name: 'Next month' })).toBeDisabled();
     await expect(whereCard(page).getByText(/Needs a category/)).toBeVisible();
 
@@ -132,7 +145,9 @@ test.describe('insights, as an owner', () => {
 
     const download = page.waitForEvent('download');
     await page.getByRole('button', { name: /Download CSV of income and spending/ }).click();
-    expect((await download).suggestedFilename()).toBe('budget-owl-income-and-spending-2025-09-2026-08.csv');
+    expect((await download).suggestedFilename()).toBe(
+      'budget-owl-income-and-spending-2025-09-2026-08.csv',
+    );
     ui.noErrors();
   });
 
@@ -141,7 +156,10 @@ test.describe('insights, as an owner', () => {
 
     await incomeCard(page).getByRole('link', { name: 'Give them a category' }).click();
     await expect(page).toHaveURL(/\/transactions\?filter=uncategorised$/);
-    await expect(page.getByRole('button', { name: /Needs a category/ })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('button', { name: /Needs a category/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
     ui.noErrors();
   });
 });
@@ -179,7 +197,9 @@ test.describe('insights, with nothing recorded', () => {
     await mockApi(page, { session: 'owner', reports: 'empty' });
     await open(page);
 
-    await expect(page.getByText('Nothing recorded between September 2025 and August 2026 yet.')).toBeVisible();
+    await expect(
+      page.getByText('Nothing recorded between September 2025 and August 2026 yet.'),
+    ).toBeVisible();
     await expect(page.getByText(/logged straight into an envelope/)).toBeVisible();
     await expect(page.getByRole('img', { name: 'Income and spending by month' })).toHaveCount(0);
     await expect(page.getByText('Avg kept')).toHaveCount(0);
@@ -199,7 +219,10 @@ test.describe('insights, with two currencies', () => {
     const usd = page.getByRole('button', { name: 'USD', exact: true });
     await expect(usd).toHaveAttribute('aria-pressed', 'true');
     await page.getByRole('button', { name: 'EUR', exact: true }).click();
-    await expect(page.getByRole('button', { name: 'EUR', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('button', { name: 'EUR', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
     await expect(page.locator('#insights-income-chart-description')).toContainText('€');
 
     await ui.shot('insights-two-currencies');

@@ -143,6 +143,8 @@ abstract class PlannerTestBase extends ApiTestBase {
         "debtPayments",
         "goalsSetAside",
         "committed",
-        "left"
+        "left",
+        "overPlan",
+        "notInPlan"
     };
 }

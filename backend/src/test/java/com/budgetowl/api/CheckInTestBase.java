@@ -30,11 +30,12 @@ import tools.jackson.databind.json.JsonMapper;
  *       days) is {@code 7 × 1,178.57 ÷ 15 = 549.9993 → 550.00}: the canvas's target.
  *   <li>A late $80 parking charge dated Aug 14 arrives after it: Aug 1–16 is now 430.44.
  *   <li><b>Week 34</b> (Aug 17–23), on Friday the 21st: unbudgeted spending with the draft's
- *       answers applied is 42.30 + 250.80 + 18.50 + 56.00 + 38.00 + 81.40 = <b>487.00</b> (Whole
- *       Foods answered Groceries drops out; the gym and Comcast are budgeted by their bills), so
- *       the surplus is <b>63</b>. {@code free = 1,529.01 − 917.44 = 611.57}; {@code held = 63};
- *       next week is 7 of 8 remaining days: {@code 7 × 548.57 ÷ 8 = 479.99875 → 480.00}, rolled
- *       over <b>543.00</b>. The emergency fund's 2,340 becomes <b>2,403</b>.
+ *       answers applied is 42.30 + 156.70 + 18.50 + 94.10 + 56.00 + 38.00 + 81.40 = <b>487.00</b>
+ *       (a category is only a label, so Whole Foods counts whatever it is answered; the gym and
+ *       Comcast are attached to their bills), so the surplus is <b>63</b>. {@code free = 1,529.01 −
+ *       917.44 = 611.57}; {@code held = 63}; next week is 7 of 8 remaining days: {@code 7 × 548.57
+ *       ÷ 8 = 479.99875 → 480.00}, rolled over <b>543.00</b>. The emergency fund's 2,340 becomes
+ *       <b>2,403</b>.
  * </ul>
  */
 @Import(ReportTestBase.ReportClock.class)

@@ -15,6 +15,7 @@ public enum StaleReason {
     DEBT_PAID_OFF("debt-paid-off"),
     LIMIT_REACHED("limit-reached"),
     SURPLUS_CHANGED("surplus-changed"),
+    PAY_THE_CARD("pay-the-card"),
     BASIS_CHANGED("basis-changed");
 
     private final String code;

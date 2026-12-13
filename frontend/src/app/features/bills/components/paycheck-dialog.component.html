@@ -6,40 +6,88 @@
 
     <app-error-alert [error]="error()" />
 
-    <div class="field">
-      <label for="paycheck-amount">{{ 'bills.income.receivedAmount' | t }}</label>
-      <!-- type="text" with inputmode="decimal": a number input hands back a double (ADR-0006). -->
-      <input
-        id="paycheck-amount"
-        class="input"
-        type="text"
-        inputmode="decimal"
-        autocomplete="off"
-        formControlName="receivedAmount"
-        aria-describedby="paycheck-amount-hint paycheck-amount-error"
-        [attr.aria-invalid]="
-          form.controls.receivedAmount.invalid && form.controls.receivedAmount.touched
-            ? 'true'
-            : null
-        "
-      />
-      <p class="field-hint" id="paycheck-amount-hint">
-        {{ 'bills.income.receivedAmountHint' | t: { currency: paycheck().currency } }}
-      </p>
-      <app-field-error [control]="form.controls.receivedAmount" errorId="paycheck-amount-error" />
-    </div>
-
-    @if (offersDeposit()) {
-      <div class="field">
-        <label class="checkbox" for="paycheck-record-deposit">
-          <input id="paycheck-record-deposit" type="checkbox" formControlName="recordDeposit" />
-          <span>{{ 'bills.income.addToAccount' | t: { account: accountName() ?? '' } }}</span>
+    @if (canRecord() && canLink()) {
+      <fieldset class="field">
+        <legend>{{ 'bills.income.howArrived' | t }}</legend>
+        <label class="choice">
+          <input type="radio" formControlName="mode" value="record" />
+          {{ 'bills.income.addToAccount' | t: { account: accountName() ?? '' } }}
         </label>
+        <label class="choice">
+          <input type="radio" formControlName="mode" value="link" />
+          {{ 'bills.income.useDeposit' | t }}
+        </label>
+      </fieldset>
+    } @else if (!canRecord() && canLink()) {
+      <p class="field-hint" role="status">{{ 'bills.income.receiveNoAccount' | t }}</p>
+    }
+
+    @if (linking()) {
+      <div class="field">
+        <label for="paycheck-deposit">{{ 'bills.income.deposit' | t }}</label>
+        @if (depositsLoading()) {
+          <p role="status">{{ 'common.loading' | t }}</p>
+        } @else if (deposits().length === 0) {
+          <p class="field-hint">{{ 'bills.income.noDeposits' | t }}</p>
+        } @else {
+          <select id="paycheck-deposit" class="input" formControlName="transactionId">
+            <option value="" disabled>{{ 'bills.income.chooseDeposit' | t }}</option>
+            @for (row of deposits(); track row.id) {
+              <option [value]="row.id">
+                {{
+                  'transactions.duplicateRow'
+                    | t
+                      : {
+                          date: (row.date | dateOnly),
+                          payee: row.payeeName ?? row.accountName,
+                          amount: (row.amount | money: row.currency),
+                        }
+                }}
+              </option>
+            }
+          </select>
+        }
+      </div>
+    } @else {
+      <div class="field">
+        <label for="paycheck-amount">{{ 'bills.income.receivedAmount' | t }}</label>
+        <!-- type="text" with inputmode="decimal": a number input hands back a double (ADR-0006). -->
+        <input
+          id="paycheck-amount"
+          class="input"
+          type="text"
+          inputmode="decimal"
+          autocomplete="off"
+          formControlName="receivedAmount"
+          aria-describedby="paycheck-amount-hint paycheck-amount-error"
+          [attr.aria-invalid]="
+            form.controls.receivedAmount.invalid && form.controls.receivedAmount.touched
+              ? 'true'
+              : null
+          "
+        />
+        <p class="field-hint" id="paycheck-amount-hint">
+          {{ 'bills.income.receivedAmountHint' | t: { currency: paycheck().currency } }}
+        </p>
+        <app-field-error [control]="form.controls.receivedAmount" errorId="paycheck-amount-error" />
       </div>
     }
 
+    @if (noWayToReceive()) {
+      <!-- Nothing to record into and nothing to link: say what to do, rather than leave a dead end. -->
+      <p class="field-hint" role="status" id="paycheck-first">
+        {{ 'bills.income.recordDepositFirst' | t }}
+        <a class="link" routerLink="/transactions">{{ 'bills.income.openTransactions' | t }}</a>
+      </p>
+    }
+
     <div class="cluster dialog-actions">
-      <button type="submit" class="btn btn-primary" [disabled]="busy()">
+      <button
+        type="submit"
+        class="btn btn-primary"
+        [disabled]="busy() || noWayToReceive()"
+        [attr.aria-describedby]="noWayToReceive() ? 'paycheck-first' : null"
+      >
         {{ (busy() ? 'common.saving' : 'bills.income.receive') | t }}
       </button>
       <button type="button" class="btn btn-secondary" [disabled]="busy()" (click)="closed.emit()">

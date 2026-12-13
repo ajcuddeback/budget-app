@@ -215,7 +215,9 @@ public final class CheckInViews {
             boolean byRule,
             Person answeredBy,
             long version,
-            UUID accountId) {
+            UUID accountId,
+            UUID paidFromAccountId,
+            UUID transactionId) {
 
         @Override
         public String toString() {

@@ -9,6 +9,10 @@ page is for, and Home shows it too.
 > minimums out of the sum, and then your goals, so the card showed more left than you really had.
 > It now counts both. See [What changed, and why](#what-changed-and-why) below.
 
+> **This figure can also go down after you spend.** If you spend more than an envelope holds, or
+> spend money that no envelope, bill, debt or goal covers, **What's left this month** drops by that
+> amount. See [When you spend more than you planned](#when-you-spend-more-than-you-planned).
+
 ## Before you start
 
 The figure is only as good as what you've told Budget Owl. If the page looks empty, start with
@@ -27,7 +31,7 @@ Everyone in your household can read this page, whatever their role.
 
 2. Check the month above the figures.
 
-   ![The month picker with Previous month and Next month either side of November 2026.](../images/see-whats-left-this-month--month.png)
+   ![The month picker with Previous month and Next month either side of December 2026.](../images/see-whats-left-this-month--month.png)
 
    **Previous month** and **Next month** move every block on the page at once, so the income, the
    bills and the totals always belong to the same month.
@@ -54,6 +58,100 @@ Everyone in your household can read this page, whatever their role.
    Each part opens into the bills, envelopes, debts or goals it adds up. Select it again to close
    it. The car payment is listed under **Debt payments**, with the car loan it pays, rather than
    under **Bills**: it's counted once, in the place it belongs.
+
+## When you spend more than you planned
+
+![The What's left this month card after overspending: Spent past envelopes $60.00 and Spent outside your plan $143.40 under the usual four parts, the figure at -$177.50 short this month, and the note "You've spent past your plan this month." at the foot.](../images/see-whats-left-this-month--overspent.png)
+
+**What's left can go down when you spend, even if you haven't touched a bill.** Budget Owl takes
+off the plan first. Money you spend beyond that plan is gone too, so it comes off as well. Two
+extra lines appear under the usual four, but only in a month when they apply. If you've stayed
+inside your plan, you won't see them and your figure is what it was.
+
+Here is the sum for the card above. Before any overspending, **$25.90** was left. Then:
+
+- Groceries went **$60.00** past its envelope.
+- **$143.40** went out that isn't tied to an envelope, bill, debt payment, goal, paycheck or asset.
+
+$25.90 − $60.00 − $143.40 leaves **−$177.50**, shown as _short this month_. Nothing went missing.
+The figure is now telling you how much of this month's spending the plan never counted.
+
+**The note at the foot of the card says why.** When your income covers your whole plan and the
+figure is below zero only because of what you spent past it, the card says _"You've spent past
+your plan this month."_ Your plan is fine. The overspending is what took it below zero. When your
+income doesn't cover the plan even before any overspending, you see _"Income doesn't cover your
+bills and set-asides this month."_ instead. That one means the plan itself needs changing.
+
+**Spending less than a plan never adds money back.** An envelope with $50.00 spent of $400.00
+still counts $400.00 until the month is over, because you may still spend the rest. Only spending
+past the plan changes the figure.
+
+A bill you pay for more than its amount works the same way, and it always has: What's left counts
+what you actually paid.
+
+### See which envelopes went over
+
+1. Select **Spent past envelopes** on the What's left card.
+
+   ![Spent past envelopes opened: Groceries, spent $460.00 of $400.00, $60.00.](../images/see-whats-left-this-month--over-envelopes.png)
+
+   It opens into one line for each envelope that has gone over. Each says how much you **spent**
+   and **of** how much the envelope holds, and the amount on the right is how far over you are.
+   Spending from an archived envelope counts in full, and its name says **(archived)**.
+
+### See what was spent outside your plan
+
+1. Select **Spent outside your plan** on the What's left card.
+
+   ![Spent outside your plan opened: Hardware Hut $129.90 and Corner Pharmacy $38.50 with their dates and account, and 2 more, then Less money taken from goals $25.00.](../images/see-whats-left-this-month--outside-plan.png)
+
+   It lists the transactions, each with its date, who you paid and the account it
+   left. The amount on the right is what it cost.
+
+2. Select a payee's name to open that transaction.
+
+   You go to **Transactions** with that one selected, where you can give it a category or put it
+   in an envelope. See [Record a transaction](record-a-transaction.md).
+
+   The list shows the first few. When there are more, it says **and 2 more**, and the figure
+   at the top still counts all of them.
+
+**A category doesn't take a purchase out of this line.** A category is only a label. Every
+purchase that isn't tied to something in your plan counts here, whatever category it has. That
+includes a purchase in a category like **Eating Out** that you have an envelope for, unless you
+have recorded it as a purchase *from* that envelope.
+
+Under the list you may also see:
+
+- **Less money taken from goals** — money you took out of a [goal](save-towards-a-goal.md).
+  That money was already set aside, so spending it isn't new spending, and it's subtracted.
+
+A refund doesn't bring this figure down. Only money going out is counted here.
+
+Payments between your own accounts, such as paying a credit card, aren't spending and never appear
+here. Money you spent from an envelope, or paid toward a bill, debt or goal, shows in that
+envelope, bill, debt or goal and isn't counted a second time.
+
+### Keep a purchase out of Spent outside your plan
+
+Link the purchase to the part of your plan it belongs to. Once it's linked, it moves there and
+comes off **Spent outside your plan**:
+
+- **An envelope:** record it as a purchase from the envelope. See
+  [Log spend in an envelope](log-spend-in-an-envelope.md).
+- **A bill:** if you haven't recorded the payment yet, mark the bill paid with **Paid from**. That
+  records the payment for you, linked to the bill. If the payment is already in your transactions,
+  link it so it isn't recorded twice. Choose the bill in **Pays a bill** when you record the
+  transaction, select **Link to a bill** on the transaction afterwards, or select **Use a
+  transaction already recorded** on the bill. The weekly check-in is another way, not the only one. See
+  [Link a transaction to a bill or paycheck](link-a-transaction-to-a-bill-or-paycheck.md),
+  [Mark a bill paid](mark-a-bill-paid.md) and [Do your weekly check-in](do-your-weekly-check-in.md).
+- **A debt payment or a goal:** record it as a payment to the debt, or money set aside for the
+  goal. See [Add a debt](add-a-debt.md) and [Save towards a goal](save-towards-a-goal.md).
+
+Choosing a category on its own changes nothing here.
+
+A line only shows while it has something in it.
 
 ## When a part says $0.00
 
@@ -251,3 +349,6 @@ ticked off. A yearly bill in a month it doesn't fall in says **Nothing due this 
 - [Choose how to clear your debts](choose-how-to-clear-your-debts.md)
 - [Plan an extra payment](plan-an-extra-payment.md)
 - [Save towards a goal](save-towards-a-goal.md)
+- [Log spend in an envelope](log-spend-in-an-envelope.md)
+- [Do your weekly check-in](do-your-weekly-check-in.md)
+- [Try changes in the Planner](try-changes-in-the-planner.md)

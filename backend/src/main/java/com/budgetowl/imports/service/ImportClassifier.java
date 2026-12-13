@@ -43,7 +43,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class ImportClassifier {
 
     /** Days either side for a suspected duplicate (rule 9, tier 2). */
-    static final int RESEMBLANCE_DAYS = 3;
+    static final int RESEMBLANCE_DAYS =
+            com.budgetowl.transaction.service.DuplicateCheckService.WINDOW_DAYS;
 
     /** External ids per {@code IN} query. */
     private static final int CHUNK = 1000;

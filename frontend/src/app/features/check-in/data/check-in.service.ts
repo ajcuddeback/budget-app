@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Page } from '../../../core/auth.models';
 import { AnswerBody, ChargeRule, HistoryEntry, PayeeRule, Week } from './check-in.models';
+import { IdempotentWrites } from '../../../core/idempotent-writes';
 
 const BASE = '/api/check-ins';
 
@@ -26,6 +27,7 @@ export const WEEK_PATTERN = /^\d{4}-W\d{2}$/;
 @Injectable({ providedIn: 'root' })
 export class CheckInService {
   private readonly http = inject(HttpClient);
+  private readonly writes = inject(IdempotentWrites);
 
   /** The week containing the server's today: what the ledger prompt and `/check-in` open. */
   current(): Observable<Week> {
@@ -76,7 +78,7 @@ export class CheckInService {
    */
   complete(week: string, version: number, basis: string, now: Date = new Date()): Observable<Week> {
     const today = `${now.getFullYear()}-${`${now.getMonth() + 1}`.padStart(2, '0')}-${`${now.getDate()}`.padStart(2, '0')}`;
-    return this.http.post<Week>(`${BASE}/${encodeURIComponent(week)}/complete`, {
+    return this.writes.post<Week>(`${BASE}/${encodeURIComponent(week)}/complete`, {
       version,
       basis,
       today,

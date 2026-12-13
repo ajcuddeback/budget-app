@@ -20,6 +20,7 @@ import com.budgetowl.debt.web.DebtResponses.PaymentPageResponse;
 import com.budgetowl.debt.web.DebtResponses.PaymentPreviewResponse;
 import com.budgetowl.debt.web.DebtResponses.PaymentResponse;
 import com.budgetowl.debt.web.DebtResponses.ScheduleResponse;
+import com.budgetowl.idempotency.web.Idempotent;
 import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.UUID;
@@ -84,6 +85,7 @@ public class DebtController {
 
     /** {@code OWNER} or {@code MEMBER}, enforced in the service. */
     @PostMapping
+    @Idempotent
     ResponseEntity<DebtDetailResponse> create(
             TransportAuthentication caller, @Valid @RequestBody CreateDebtRequest body) {
         DebtDetailResponse created =
@@ -248,6 +250,7 @@ public class DebtController {
      * recorded.
      */
     @PostMapping("/{id}/payments")
+    @Idempotent
     ResponseEntity<PaymentResponse> logPayment(
             TransportAuthentication caller,
             @PathVariable UUID id,

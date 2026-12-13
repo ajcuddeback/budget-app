@@ -1100,6 +1100,12 @@ abstract class AppLocalizations {
   /// **'Optional. Leave blank if you\'re not sure.'**
   String get assets_buy_paidHint;
 
+  /// Web en.json "assets.buy.paidIn".
+  ///
+  /// In en, this message translates to:
+  /// **'What you paid, optional ({currency})'**
+  String assets_buy_paidIn(String currency);
+
   /// Web en.json "assets.buy.quantity".
   ///
   /// In en, this message translates to:
@@ -1649,7 +1655,7 @@ abstract class AppLocalizations {
   /// Web en.json "assets.history2.link".
   ///
   /// In en, this message translates to:
-  /// **'Holding'**
+  /// **'Buy and sell'**
   String get assets_history2_link;
 
   /// Web en.json "assets.history2.noAccount".
@@ -1675,6 +1681,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Paid {amount}'**
   String assets_history2_paid(String amount);
+
+  /// Web en.json "assets.history2.paidIn".
+  ///
+  /// In en, this message translates to:
+  /// **'What you paid ({currency})'**
+  String assets_history2_paidIn(String currency);
 
   /// Web en.json "assets.history2.paidNote".
   ///
@@ -1721,7 +1733,7 @@ abstract class AppLocalizations {
   /// Web en.json "assets.history2.title".
   ///
   /// In en, this message translates to:
-  /// **'Holding'**
+  /// **'Buy and sell'**
   String get assets_history2_title;
 
   /// Web en.json "assets.history2.undoAlone".
@@ -1877,7 +1889,7 @@ abstract class AppLocalizations {
   /// Mobile only (l10n/mobile.en.json "assets.phone.holdingFor").
   ///
   /// In en, this message translates to:
-  /// **'Holding, {name}'**
+  /// **'Buy and sell, {name}'**
   String assets_phone_holdingFor(String name);
 
   /// Mobile only (l10n/mobile.en.json "assets.phone.needsAmount").
@@ -1939,6 +1951,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'What you got'**
   String get assets_sell_amount;
+
+  /// Web en.json "assets.sell.amountIn".
+  ///
+  /// In en, this message translates to:
+  /// **'What you got ({currency})'**
+  String assets_sell_amountIn(String currency);
 
   /// Web en.json "assets.sell.date".
   ///
@@ -2378,6 +2396,18 @@ abstract class AppLocalizations {
   /// **'Add a bill'**
   String get bills_add;
 
+  /// Web en.json "bills.addAccountToRecord".
+  ///
+  /// In en, this message translates to:
+  /// **'Add an account to record this payment.'**
+  String get bills_addAccountToRecord;
+
+  /// Web en.json "bills.addAnAccount".
+  ///
+  /// In en, this message translates to:
+  /// **'Add an account'**
+  String get bills_addAnAccount;
+
   /// Web en.json "bills.addFirst".
   ///
   /// In en, this message translates to:
@@ -2527,6 +2557,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not counted this month:'**
   String get bills_committed_notCounted;
+
+  /// Web en.json "bills.committed.notInPlan".
+  ///
+  /// In en, this message translates to:
+  /// **'Spent outside your plan'**
+  String get bills_committed_notInPlan;
+
+  /// Web en.json "bills.committed.notInPlan.goalWithdrawals".
+  ///
+  /// In en, this message translates to:
+  /// **'Less money taken from goals'**
+  String get bills_committed_notInPlan_goalWithdrawals;
+
+  /// Web en.json "bills.committed.notInPlan.more".
+  ///
+  /// In en, this message translates to:
+  /// **'and {count} more'**
+  String bills_committed_notInPlan_more(String count);
+
+  /// Web en.json "bills.committed.notInPlan.noPayee".
+  ///
+  /// In en, this message translates to:
+  /// **'No payee'**
+  String get bills_committed_notInPlan_noPayee;
+
+  /// Web en.json "bills.committed.overPlan".
+  ///
+  /// In en, this message translates to:
+  /// **'Spent past envelopes'**
+  String get bills_committed_overPlan;
+
+  /// Web en.json "bills.committed.overPlan.archived".
+  ///
+  /// In en, this message translates to:
+  /// **'archived'**
+  String get bills_committed_overPlan_archived;
+
+  /// Web en.json "bills.committed.overPlan.item".
+  ///
+  /// In en, this message translates to:
+  /// **'spent {spent} of {allocated}'**
+  String bills_committed_overPlan_item(String spent, String allocated);
 
   /// Web en.json "bills.committed.paidBy".
   ///
@@ -2870,6 +2942,12 @@ abstract class AppLocalizations {
   /// **'1 arrival this month'**
   String get bills_income_arrivalsOne;
 
+  /// Web en.json "bills.income.chooseDeposit".
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a deposit'**
+  String get bills_income_chooseDeposit;
+
   /// Web en.json "bills.income.created".
   ///
   /// In en, this message translates to:
@@ -2893,6 +2971,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Income source deleted.'**
   String get bills_income_deleted;
+
+  /// Web en.json "bills.income.deposit".
+  ///
+  /// In en, this message translates to:
+  /// **'Deposit'**
+  String get bills_income_deposit;
 
   /// Web en.json "bills.income.eachLabel".
   ///
@@ -2990,6 +3074,12 @@ abstract class AppLocalizations {
   /// **'The plan counts the fewest hours until a paycheck arrives, then what really arrived.'**
   String get bills_income_hoursHint;
 
+  /// Web en.json "bills.income.howArrived".
+  ///
+  /// In en, this message translates to:
+  /// **'How did it arrive?'**
+  String get bills_income_howArrived;
+
   /// Web en.json "bills.income.inAccount".
   ///
   /// In en, this message translates to:
@@ -3026,11 +3116,23 @@ abstract class AppLocalizations {
   /// **'No account'**
   String get bills_income_noAccount;
 
+  /// Web en.json "bills.income.noDeposits".
+  ///
+  /// In en, this message translates to:
+  /// **'No unlinked deposit near this date.'**
+  String get bills_income_noDeposits;
+
   /// Web en.json "bills.income.oneTimeFixed".
   ///
   /// In en, this message translates to:
   /// **'One-time income is a fixed amount. Hourly pay is not offered.'**
   String get bills_income_oneTimeFixed;
+
+  /// Web en.json "bills.income.openTransactions".
+  ///
+  /// In en, this message translates to:
+  /// **'Open Transactions'**
+  String get bills_income_openTransactions;
 
   /// Web en.json "bills.income.payKind".
   ///
@@ -3074,6 +3176,12 @@ abstract class AppLocalizations {
   /// **'Received'**
   String get bills_income_receive;
 
+  /// Web en.json "bills.income.receiveNoAccount".
+  ///
+  /// In en, this message translates to:
+  /// **'This income has no account. Use a deposit already recorded.'**
+  String get bills_income_receiveNoAccount;
+
   /// Web en.json "bills.income.receiveTitle".
   ///
   /// In en, this message translates to:
@@ -3109,6 +3217,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Received'**
   String get bills_income_receivedTag;
+
+  /// Web en.json "bills.income.recordDepositFirst".
+  ///
+  /// In en, this message translates to:
+  /// **'Record the deposit in Transactions first, then come back and link it.'**
+  String get bills_income_recordDepositFirst;
 
   /// Web en.json "bills.income.restored".
   ///
@@ -3188,6 +3302,12 @@ abstract class AppLocalizations {
   /// **'Income source saved.'**
   String get bills_income_updated;
 
+  /// Web en.json "bills.income.useDeposit".
+  ///
+  /// In en, this message translates to:
+  /// **'Use a deposit already recorded'**
+  String get bills_income_useDeposit;
+
   /// Web en.json "bills.irregularHint".
   ///
   /// In en, this message translates to:
@@ -3254,6 +3374,18 @@ abstract class AppLocalizations {
   /// **'What\'s left this month'**
   String get bills_leftHeading;
 
+  /// Web en.json "bills.linkATransaction".
+  ///
+  /// In en, this message translates to:
+  /// **'Link a transaction'**
+  String get bills_linkATransaction;
+
+  /// Web en.json "bills.linkATransactionFor".
+  ///
+  /// In en, this message translates to:
+  /// **'Link a transaction to {name}, due {date}'**
+  String bills_linkATransactionFor(String name, String date);
+
   /// Web en.json "bills.markDue".
   ///
   /// In en, this message translates to:
@@ -3265,6 +3397,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Mark paid'**
   String get bills_markPaid;
+
+  /// Web en.json "bills.markPaidLede".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount}, due {date}. Pick where it came from.'**
+  String bills_markPaidLede(String amount, String date);
+
+  /// Web en.json "bills.markPaidTitle".
+  ///
+  /// In en, this message translates to:
+  /// **'Mark {name} paid'**
+  String bills_markPaidTitle(String name);
 
   /// Web en.json "bills.markedDue".
   ///
@@ -3367,6 +3511,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Overdue'**
   String get bills_overdueLabel;
+
+  /// Web en.json "bills.overspentNote".
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve spent past your plan this month.'**
+  String get bills_overspentNote;
 
   /// Web en.json "bills.owed.asOfToday".
   ///
@@ -3482,6 +3632,12 @@ abstract class AppLocalizations {
   /// **'Paid from {account} · archived'**
   String bills_paidFromArchivedLine(String account);
 
+  /// Web en.json "bills.paidFromChoose".
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an account'**
+  String get bills_paidFromChoose;
+
   /// Web en.json "bills.paidFromFixed".
   ///
   /// In en, this message translates to:
@@ -3491,7 +3647,7 @@ abstract class AppLocalizations {
   /// Web en.json "bills.paidFromHint".
   ///
   /// In en, this message translates to:
-  /// **'Records the payment in that account too.'**
+  /// **'Records the payment in that account.'**
   String get bills_paidFromHint;
 
   /// Web en.json "bills.paidFromNone".
@@ -3500,11 +3656,23 @@ abstract class AppLocalizations {
   /// **'Not set'**
   String get bills_paidFromNone;
 
+  /// Web en.json "bills.paidFromOther".
+  ///
+  /// In en, this message translates to:
+  /// **'Paid from another account…'**
+  String get bills_paidFromOther;
+
   /// Web en.json "bills.paidLabel".
   ///
   /// In en, this message translates to:
   /// **'Paid'**
   String get bills_paidLabel;
+
+  /// Web en.json "bills.paidNoTransaction".
+  ///
+  /// In en, this message translates to:
+  /// **'Paid, no transaction'**
+  String get bills_paidNoTransaction;
 
   /// Web en.json "bills.paidOnLabel".
   ///
@@ -3553,6 +3721,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose a month'**
   String get bills_periodLabel;
+
+  /// Mobile only (l10n/mobile.en.json "bills.phone.depositGoesTo").
+  ///
+  /// In en, this message translates to:
+  /// **'The deposit is recorded in {account}.'**
+  String bills_phone_depositGoesTo(String account);
+
+  /// Mobile only (l10n/mobile.en.json "bills.phone.markPaidTitle").
+  ///
+  /// In en, this message translates to:
+  /// **'How was {name} paid?'**
+  String bills_phone_markPaidTitle(String name);
+
+  /// Mobile only (l10n/mobile.en.json "bills.phone.noDepositAccount").
+  ///
+  /// In en, this message translates to:
+  /// **'This paycheck has no account. Use a deposit you already recorded.'**
+  String get bills_phone_noDepositAccount;
+
+  /// Mobile only (l10n/mobile.en.json "bills.phone.notInPlanOpen").
+  ///
+  /// In en, this message translates to:
+  /// **'Open this transaction in the ledger'**
+  String get bills_phone_notInPlanOpen;
+
+  /// Mobile only (l10n/mobile.en.json "bills.phone.notInPlanWhere").
+  ///
+  /// In en, this message translates to:
+  /// **'{date} · {account}'**
+  String bills_phone_notInPlanWhere(String date, String account);
+
+  /// Mobile only (l10n/mobile.en.json "bills.phone.useDepositLede").
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the money in that was {name}. Nothing new is recorded.'**
+  String bills_phone_useDepositLede(String name);
+
+  /// Mobile only (l10n/mobile.en.json "bills.phone.useDepositNone").
+  ///
+  /// In en, this message translates to:
+  /// **'No unlinked deposits near this date.'**
+  String get bills_phone_useDepositNone;
 
   /// Web en.json "bills.previousMonth".
   ///
@@ -3841,6 +4051,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Bill saved.'**
   String get bills_updated;
+
+  /// Web en.json "bills.useTransaction".
+  ///
+  /// In en, this message translates to:
+  /// **'Use a transaction already recorded'**
+  String get bills_useTransaction;
+
+  /// Web en.json "bills.useTransactionAccount".
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get bills_useTransactionAccount;
+
+  /// Web en.json "bills.useTransactionAny".
+  ///
+  /// In en, this message translates to:
+  /// **'All accounts'**
+  String get bills_useTransactionAny;
+
+  /// Web en.json "bills.useTransactionDone".
+  ///
+  /// In en, this message translates to:
+  /// **'Linked. The bill is marked paid.'**
+  String get bills_useTransactionDone;
+
+  /// Web en.json "bills.useTransactionLede".
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the money out that paid {name}. No second payment is recorded.'**
+  String bills_useTransactionLede(String name);
+
+  /// Web en.json "bills.useTransactionNone".
+  ///
+  /// In en, this message translates to:
+  /// **'No unlinked spending near the due date. Use Paid from to record one.'**
+  String get bills_useTransactionNone;
+
+  /// Web en.json "bills.useTransactionUse".
+  ///
+  /// In en, this message translates to:
+  /// **'Use this one'**
+  String get bills_useTransactionUse;
+
+  /// Web en.json "bills.useTransactionUseFor".
+  ///
+  /// In en, this message translates to:
+  /// **'Use {payee} on {date} for {name}'**
+  String bills_useTransactionUseFor(String payee, String date, String name);
 
   /// Web en.json "bills.variesBy".
   ///
@@ -5564,6 +5822,12 @@ abstract class AppLocalizations {
   /// **'Mark paid'**
   String get checkIn_overdue_markPaid;
 
+  /// Web en.json "checkIn.overdue.paidFrom".
+  ///
+  /// In en, this message translates to:
+  /// **'Paid from {account}.'**
+  String checkIn_overdue_paidFrom(String account);
+
   /// Web en.json "checkIn.overdue.reason".
   ///
   /// In en, this message translates to:
@@ -5575,6 +5839,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Skip this month'**
   String get checkIn_overdue_skip;
+
+  /// Web en.json "checkIn.overdue.usesTransaction".
+  ///
+  /// In en, this message translates to:
+  /// **'Uses a transaction already recorded.'**
+  String get checkIn_overdue_usesTransaction;
+
+  /// Mobile only (l10n/mobile.en.json "checkIn.phone.paidFrom").
+  ///
+  /// In en, this message translates to:
+  /// **'Finish records it from {account}.'**
+  String checkIn_phone_paidFrom(String account);
+
+  /// Mobile only (l10n/mobile.en.json "checkIn.phone.paidFromHint").
+  ///
+  /// In en, this message translates to:
+  /// **'Finish records the payment from this account.'**
+  String get checkIn_phone_paidFromHint;
+
+  /// Mobile only (l10n/mobile.en.json "checkIn.phone.usingTransaction").
+  ///
+  /// In en, this message translates to:
+  /// **'Finish uses the transaction you picked.'**
+  String get checkIn_phone_usingTransaction;
 
   /// Web en.json "checkIn.progress".
   ///
@@ -5767,6 +6055,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'That goal or debt has as many records as it can hold.'**
   String get checkIn_stale_limit_reached;
+
+  /// Web en.json "checkIn.stale.pay-the-card".
+  ///
+  /// In en, this message translates to:
+  /// **'A bill can\'t be paid from the card it pays. Choose another account.'**
+  String get checkIn_stale_pay_the_card;
 
   /// Web en.json "checkIn.stale.subject-changed".
   ///
@@ -9578,6 +9872,12 @@ abstract class AppLocalizations {
   /// **'You already have a bill with that name.'**
   String get error_bill_name_taken;
 
+  /// Web en.json "error.bill-paid-needs-transaction".
+  ///
+  /// In en, this message translates to:
+  /// **'Marking a bill paid needs a payment. Pick an account or a transaction.'**
+  String get error_bill_paid_needs_transaction;
+
   /// Web en.json "error.bill-payment-linked".
   ///
   /// In en, this message translates to:
@@ -9775,6 +10075,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The plan can only change up to two years ahead. Choose an earlier month.'**
   String get error_goal_plan_period_too_far;
+
+  /// Web en.json "error.idempotency-body-too-large".
+  ///
+  /// In en, this message translates to:
+  /// **'That is too large to send safely. Nothing has been saved.'**
+  String get error_idempotency_body_too_large;
+
+  /// Web en.json "error.idempotency-key-invalid".
+  ///
+  /// In en, this message translates to:
+  /// **'This could not be sent safely. Reload the page and try again.'**
+  String get error_idempotency_key_invalid;
+
+  /// Web en.json "error.idempotency-key-reused".
+  ///
+  /// In en, this message translates to:
+  /// **'That was already sent with different details. Nothing has been changed — start again.'**
+  String get error_idempotency_key_reused;
 
   /// Web en.json "error.import-content-encoding-refused".
   ///
@@ -10070,11 +10388,41 @@ abstract class AppLocalizations {
   /// **'This debt already has the most old statements it can keep. Remove one to add another.'**
   String get error_past_balance_limit_reached;
 
+  /// Web en.json "error.paycheck-needs-deposit".
+  ///
+  /// In en, this message translates to:
+  /// **'Marking a paycheck received needs a deposit. Pick an account or a deposit.'**
+  String get error_paycheck_needs_deposit;
+
   /// Web en.json "error.payee-rule-limit-reached".
   ///
   /// In en, this message translates to:
   /// **'This household has reached its payee rule limit. Remove one on Categories first.'**
   String get error_payee_rule_limit_reached;
+
+  /// Web en.json "error.plan-link-not-applicable".
+  ///
+  /// In en, this message translates to:
+  /// **'This transaction can\'t be linked to that.'**
+  String get error_plan_link_not_applicable;
+
+  /// Web en.json "error.plan-link-not-applicable.FOREIGN_CURRENCY".
+  ///
+  /// In en, this message translates to:
+  /// **'This transaction is in a different currency from your household\'s, so it can\'t be linked.'**
+  String get error_plan_link_not_applicable_FOREIGN_CURRENCY;
+
+  /// Web en.json "error.plan-link-not-applicable.TRANSFER".
+  ///
+  /// In en, this message translates to:
+  /// **'A transfer between your own accounts isn\'t a bill or a paycheck.'**
+  String get error_plan_link_not_applicable_TRANSFER;
+
+  /// Web en.json "error.plan-link-not-applicable.WRONG_DIRECTION".
+  ///
+  /// In en, this message translates to:
+  /// **'Money out pays a bill and money in is a paycheck. This one goes the other way.'**
+  String get error_plan_link_not_applicable_WRONG_DIRECTION;
 
   /// Web en.json "error.planned-extra-amount-required".
   ///
@@ -10232,6 +10580,18 @@ abstract class AppLocalizations {
   /// **'The first terms have always applied, so they stay. Remove a later change instead.'**
   String get error_terms_first_row_required;
 
+  /// Web en.json "error.transaction-already-planned".
+  ///
+  /// In en, this message translates to:
+  /// **'Something in your plan already counts this transaction. Unlink it first.'**
+  String get error_transaction_already_planned;
+
+  /// Web en.json "error.transaction-already-planned.check-in".
+  ///
+  /// In en, this message translates to:
+  /// **'Another answer this week already uses that transaction.'**
+  String get error_transaction_already_planned_check_in;
+
   /// Web en.json "error.transaction-recorded-by-bill".
   ///
   /// In en, this message translates to:
@@ -10369,6 +10729,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add the deposit or link a transaction, not both.'**
   String get error_validation_failed_one_or_the_other;
+
+  /// Web en.json "error.validation-failed.paid-from-the-card".
+  ///
+  /// In en, this message translates to:
+  /// **'A bill can\'t be paid from the card it pays. Choose another account.'**
+  String get error_validation_failed_paid_from_the_card;
 
   /// Web en.json "error.validation-failed.pay-the-card".
   ///
@@ -12247,6 +12613,18 @@ abstract class AppLocalizations {
   /// **'You have changed how the file is read. Update the preview to see what that does before you import.'**
   String get import_outOfDate;
 
+  /// Mobile only (l10n/mobile.en.json "import.phone.sharedNote").
+  ///
+  /// In en, this message translates to:
+  /// **'Received from another app. Choose the account, then preview before anything is imported.'**
+  String get import_phone_sharedNote;
+
+  /// Mobile only (l10n/mobile.en.json "import.phone.sharedUnsupported").
+  ///
+  /// In en, this message translates to:
+  /// **'Budget Owl couldn\'t use what was shared. Share a CSV, OFX, QFX or QIF statement file.'**
+  String get import_phone_sharedUnsupported;
+
   /// Web en.json "import.preview".
   ///
   /// In en, this message translates to:
@@ -14059,6 +14437,234 @@ abstract class AppLocalizations {
   /// **'Pair this with the other half of a transfer'**
   String get pairing_title;
 
+  /// Web en.json "planLink.amountDiffers".
+  ///
+  /// In en, this message translates to:
+  /// **'Amount differs'**
+  String get planLink_amountDiffers;
+
+  /// Web en.json "planLink.billLede".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} to {payee}, {date}. Pick the bill it paid. No second payment is recorded.'**
+  String planLink_billLede(String amount, String payee, String date);
+
+  /// Web en.json "planLink.billLegend".
+  ///
+  /// In en, this message translates to:
+  /// **'Which bill?'**
+  String get planLink_billLegend;
+
+  /// Web en.json "planLink.billTitle".
+  ///
+  /// In en, this message translates to:
+  /// **'Is this a bill?'**
+  String get planLink_billTitle;
+
+  /// Web en.json "planLink.conflict".
+  ///
+  /// In en, this message translates to:
+  /// **'That bill or paycheck was already settled. Reload the page and choose again.'**
+  String get planLink_conflict;
+
+  /// Web en.json "planLink.doneBill".
+  ///
+  /// In en, this message translates to:
+  /// **'Linked. The bill is marked paid.'**
+  String get planLink_doneBill;
+
+  /// Web en.json "planLink.doneBillDebt".
+  ///
+  /// In en, this message translates to:
+  /// **'Linked. The bill is marked paid and the debt payment is recorded.'**
+  String get planLink_doneBillDebt;
+
+  /// Web en.json "planLink.doneIncome".
+  ///
+  /// In en, this message translates to:
+  /// **'Linked. The paycheck is marked received.'**
+  String get planLink_doneIncome;
+
+  /// Web en.json "planLink.dueOn".
+  ///
+  /// In en, this message translates to:
+  /// **'due {date}, {amount}'**
+  String planLink_dueOn(String date, String amount);
+
+  /// Web en.json "planLink.expectedOn".
+  ///
+  /// In en, this message translates to:
+  /// **'{date}, {amount} planned'**
+  String planLink_expectedOn(String date, String amount);
+
+  /// Web en.json "planLink.incomeLede".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} from {payee}, {date}. Pick the paycheck it was. Nothing new is recorded.'**
+  String planLink_incomeLede(String amount, String payee, String date);
+
+  /// Web en.json "planLink.incomeLegend".
+  ///
+  /// In en, this message translates to:
+  /// **'Which paycheck?'**
+  String get planLink_incomeLegend;
+
+  /// Web en.json "planLink.incomeTitle".
+  ///
+  /// In en, this message translates to:
+  /// **'Is this a paycheck you expected?'**
+  String get planLink_incomeTitle;
+
+  /// Web en.json "planLink.linkBill".
+  ///
+  /// In en, this message translates to:
+  /// **'Mark bill paid'**
+  String get planLink_linkBill;
+
+  /// Web en.json "planLink.linkIncome".
+  ///
+  /// In en, this message translates to:
+  /// **'Mark paycheck received'**
+  String get planLink_linkIncome;
+
+  /// Web en.json "planLink.linkedBill".
+  ///
+  /// In en, this message translates to:
+  /// **'Counted as the {name} bill due {date}.'**
+  String planLink_linkedBill(String name, String date);
+
+  /// Web en.json "planLink.linkedIncome".
+  ///
+  /// In en, this message translates to:
+  /// **'Counted as the {name} paycheck of {date}.'**
+  String planLink_linkedIncome(String name, String date);
+
+  /// Web en.json "planLink.linkedOther".
+  ///
+  /// In en, this message translates to:
+  /// **'Something in your plan already counts this transaction.'**
+  String get planLink_linkedOther;
+
+  /// Web en.json "planLink.linkedTitle".
+  ///
+  /// In en, this message translates to:
+  /// **'Counted in your plan'**
+  String get planLink_linkedTitle;
+
+  /// Web en.json "planLink.none".
+  ///
+  /// In en, this message translates to:
+  /// **'There is no unpaid bill or expected paycheck near this date to link it to.'**
+  String get planLink_none;
+
+  /// Web en.json "planLink.notNow".
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get planLink_notNow;
+
+  /// Web en.json "planLink.open.bill".
+  ///
+  /// In en, this message translates to:
+  /// **'Link to a bill'**
+  String get planLink_open_bill;
+
+  /// Web en.json "planLink.open.income".
+  ///
+  /// In en, this message translates to:
+  /// **'Link to a paycheck'**
+  String get planLink_open_income;
+
+  /// Web en.json "planLink.open.linked".
+  ///
+  /// In en, this message translates to:
+  /// **'See bill link'**
+  String get planLink_open_linked;
+
+  /// Web en.json "planLink.open.linkedIncome".
+  ///
+  /// In en, this message translates to:
+  /// **'See paycheck link'**
+  String get planLink_open_linkedIncome;
+
+  /// Web en.json "planLink.openFor".
+  ///
+  /// In en, this message translates to:
+  /// **'{action}: {payee}'**
+  String planLink_openFor(String action, String payee);
+
+  /// Web en.json "planLink.overdue".
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get planLink_overdue;
+
+  /// Mobile only (l10n/mobile.en.json "planLink.phone.suggested").
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested'**
+  String get planLink_phone_suggested;
+
+  /// Web en.json "planLink.recordDebt".
+  ///
+  /// In en, this message translates to:
+  /// **'Also record this against {debt}'**
+  String planLink_recordDebt(String debt);
+
+  /// Web en.json "planLink.recordedByBill".
+  ///
+  /// In en, this message translates to:
+  /// **'A bill payment recorded this. Un-pay the bill on Budget instead.'**
+  String get planLink_recordedByBill;
+
+  /// Web en.json "planLink.recordedByIncome".
+  ///
+  /// In en, this message translates to:
+  /// **'A paycheck recorded this. Undo the paycheck on Budget instead.'**
+  String get planLink_recordedByIncome;
+
+  /// Web en.json "planLink.remember".
+  ///
+  /// In en, this message translates to:
+  /// **'Remember this for {payee}'**
+  String planLink_remember(String payee);
+
+  /// Web en.json "planLink.rememberHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Next time {payee} is charged to this account, this bill is marked paid on its own.'**
+  String planLink_rememberHint(String payee);
+
+  /// Web en.json "planLink.suggestedName".
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested: the name matches'**
+  String get planLink_suggestedName;
+
+  /// Web en.json "planLink.suggestedRule".
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested: you linked this payee before'**
+  String get planLink_suggestedRule;
+
+  /// Web en.json "planLink.truncated".
+  ///
+  /// In en, this message translates to:
+  /// **'Showing the 50 nearest. Find the rest on Budget.'**
+  String get planLink_truncated;
+
+  /// Web en.json "planLink.unlink".
+  ///
+  /// In en, this message translates to:
+  /// **'Unlink'**
+  String get planLink_unlink;
+
+  /// Web en.json "planLink.unlinked".
+  ///
+  /// In en, this message translates to:
+  /// **'Unlinked. The transaction stays and counts as unplanned again.'**
+  String get planLink_unlinked;
+
   /// Web en.json "plannedExtra.add".
   ///
   /// In en, this message translates to:
@@ -14784,6 +15390,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'What\'s left'**
   String get planner_figures_left;
+
+  /// Web en.json "planner.figures.notInPlan".
+  ///
+  /// In en, this message translates to:
+  /// **'Spent outside your plan'**
+  String get planner_figures_notInPlan;
+
+  /// Web en.json "planner.figures.overPlan".
+  ///
+  /// In en, this message translates to:
+  /// **'Spent past envelopes'**
+  String get planner_figures_overPlan;
 
   /// Web en.json "planner.figures.real".
   ///
@@ -15931,6 +16549,12 @@ abstract class AppLocalizations {
   /// **'Transaction recorded.'**
   String get transactions_created;
 
+  /// Web en.json "transactions.createdLinked".
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction recorded and linked.'**
+  String get transactions_createdLinked;
+
   /// Web en.json "transactions.date".
   ///
   /// In en, this message translates to:
@@ -15972,6 +16596,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Money out'**
   String get transactions_directionOut;
+
+  /// Web en.json "transactions.duplicateLede".
+  ///
+  /// In en, this message translates to:
+  /// **'These look like the same payment.'**
+  String get transactions_duplicateLede;
+
+  /// Web en.json "transactions.duplicateRow".
+  ///
+  /// In en, this message translates to:
+  /// **'{date}, {payee}, {amount}'**
+  String transactions_duplicateRow(String date, String payee, String amount);
+
+  /// Web en.json "transactions.duplicateSaveAnyway".
+  ///
+  /// In en, this message translates to:
+  /// **'Save anyway'**
+  String get transactions_duplicateSaveAnyway;
+
+  /// Web en.json "transactions.duplicateTitle".
+  ///
+  /// In en, this message translates to:
+  /// **'Already recorded?'**
+  String get transactions_duplicateTitle;
 
   /// Web en.json "transactions.editTitle".
   ///
@@ -16032,6 +16680,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Envelope: {name}'**
   String transactions_fulfilsEnvelope(String name);
+
+  /// Web en.json "transactions.fulfilsIncome".
+  ///
+  /// In en, this message translates to:
+  /// **'Paycheck: {name}'**
+  String transactions_fulfilsIncome(String name);
 
   /// Web en.json "transactions.goToAccounts".
   ///
@@ -16153,6 +16807,12 @@ abstract class AppLocalizations {
   /// **'This is a transfer…'**
   String get transactions_pair;
 
+  /// Web en.json "transactions.paycheck".
+  ///
+  /// In en, this message translates to:
+  /// **'Paycheck'**
+  String get transactions_paycheck;
+
   /// Web en.json "transactions.payee".
   ///
   /// In en, this message translates to:
@@ -16164,6 +16824,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Optional. Start typing and we\'ll suggest ones you\'ve used before.'**
   String get transactions_payeeHint;
+
+  /// Web en.json "transactions.paysBill".
+  ///
+  /// In en, this message translates to:
+  /// **'Pays a bill'**
+  String get transactions_paysBill;
+
+  /// Mobile only (l10n/mobile.en.json "transactions.phone.planSuggestionIncome").
+  ///
+  /// In en, this message translates to:
+  /// **'Looks like {name}, expected {date}.'**
+  String transactions_phone_planSuggestionIncome(String name, String date);
+
+  /// Web en.json "transactions.planBillHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. Marks that bill paid with this payment.'**
+  String get transactions_planBillHint;
+
+  /// Web en.json "transactions.planBillOption".
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, due {date}, {amount}'**
+  String transactions_planBillOption(String name, String date, String amount);
+
+  /// Web en.json "transactions.planIncomeHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. Marks that paycheck received.'**
+  String get transactions_planIncomeHint;
+
+  /// Web en.json "transactions.planIncomeOption".
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, {date}, {amount}'**
+  String transactions_planIncomeOption(String name, String date, String amount);
+
+  /// Web en.json "transactions.planLater".
+  ///
+  /// In en, this message translates to:
+  /// **'You can also link it later from the transaction.'**
+  String get transactions_planLater;
+
+  /// Web en.json "transactions.planLinkIt".
+  ///
+  /// In en, this message translates to:
+  /// **'Link'**
+  String get transactions_planLinkIt;
+
+  /// Web en.json "transactions.planNone".
+  ///
+  /// In en, this message translates to:
+  /// **'Not linked'**
+  String get transactions_planNone;
+
+  /// Web en.json "transactions.planNoneNear".
+  ///
+  /// In en, this message translates to:
+  /// **'No bills due within a week of this date'**
+  String get transactions_planNoneNear;
+
+  /// Web en.json "transactions.planNoneNearIncome".
+  ///
+  /// In en, this message translates to:
+  /// **'No paychecks expected within a week of this date'**
+  String get transactions_planNoneNearIncome;
+
+  /// Web en.json "transactions.planSuggestion".
+  ///
+  /// In en, this message translates to:
+  /// **'Looks like {name}, due {date}.'**
+  String transactions_planSuggestion(String name, String date);
 
   /// Web en.json "transactions.putInEnvelope".
   ///
@@ -16302,6 +17034,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Transaction saved.'**
   String get transactions_updated;
+
+  /// Web en.json "transactions.updatedLinked".
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction saved and linked.'**
+  String get transactions_updatedLinked;
 
   /// Web en.json "transfers.accountsFixed".
   ///

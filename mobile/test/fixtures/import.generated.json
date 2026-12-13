@@ -367,7 +367,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       } ],
       "pageTotal" : "-4.5000",
       "pageTotalCurrency" : "USD",
@@ -470,11 +472,13 @@
       "goalsCounted" : 0,
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "0.0000",
+      "left" : "-4.5000",
       "currency" : "USD",
-      "committed" : "0.0000",
+      "committed" : "4.5000",
       "billsExcludingDebts" : "0.0000",
       "debtPayments" : "0.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "4.5000",
       "breakdown" : {
         "bills" : {
           "amount" : "0.0000",
@@ -496,6 +500,25 @@
         "goals" : {
           "amount" : "0.0000",
           "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "4.5000",
+          "items" : [ {
+            "transactionId" : "row-2026-08-04-everyday-checking-out-4.5",
+            "date" : "2026-08-04",
+            "payeeName" : "Corner Kitchen",
+            "accountName" : "Everyday Checking",
+            "amount" : "4.5000"
+          } ],
+          "itemCount" : 1,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
       }
@@ -975,7 +998,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       } ],
       "pageTotal" : "-4.5000",
       "pageTotalCurrency" : "USD",
@@ -1078,11 +1103,13 @@
       "goalsCounted" : 0,
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "0.0000",
+      "left" : "-4.5000",
       "currency" : "USD",
-      "committed" : "0.0000",
+      "committed" : "4.5000",
       "billsExcludingDebts" : "0.0000",
       "debtPayments" : "0.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "4.5000",
       "breakdown" : {
         "bills" : {
           "amount" : "0.0000",
@@ -1104,6 +1131,25 @@
         "goals" : {
           "amount" : "0.0000",
           "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "4.5000",
+          "items" : [ {
+            "transactionId" : "row-2026-08-04-everyday-checking-out-4.5",
+            "date" : "2026-08-04",
+            "payeeName" : "Corner Kitchen",
+            "accountName" : "Everyday Checking",
+            "amount" : "4.5000"
+          } ],
+          "itemCount" : 1,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
       }
@@ -1922,7 +1968,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "gen-0006",
         "accountId" : "acc-everyday-checking",
@@ -1946,7 +1994,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "gen-0007",
         "accountId" : "acc-everyday-checking",
@@ -1970,7 +2020,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-08-04-everyday-checking-out-4.5",
         "accountId" : "acc-everyday-checking",
@@ -1994,7 +2046,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "gen-0008",
         "accountId" : "acc-everyday-checking",
@@ -2018,7 +2072,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       } ],
       "pageTotal" : "2976.3000",
       "pageTotalCurrency" : "USD",
@@ -2261,11 +2317,13 @@
       "goalsCounted" : 0,
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "0.0000",
+      "left" : "-223.7000",
       "currency" : "USD",
-      "committed" : "0.0000",
+      "committed" : "223.7000",
       "billsExcludingDebts" : "0.0000",
       "debtPayments" : "0.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "223.7000",
       "breakdown" : {
         "bills" : {
           "amount" : "0.0000",
@@ -2287,6 +2345,43 @@
         "goals" : {
           "amount" : "0.0000",
           "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "223.7000",
+          "items" : [ {
+            "transactionId" : "gen-0006",
+            "date" : "2026-08-15",
+            "payeeName" : "METRO POWER",
+            "accountName" : "Everyday Checking",
+            "amount" : "128.3000"
+          }, {
+            "transactionId" : "gen-0008",
+            "date" : "2026-08-03",
+            "payeeName" : "GREENFIELD MARKET",
+            "accountName" : "Everyday Checking",
+            "amount" : "86.4000"
+          }, {
+            "transactionId" : "gen-0007",
+            "date" : "2026-08-05",
+            "payeeName" : "Corner Kitchen",
+            "accountName" : "Everyday Checking",
+            "amount" : "4.5000"
+          }, {
+            "transactionId" : "row-2026-08-04-everyday-checking-out-4.5",
+            "date" : "2026-08-04",
+            "payeeName" : "Corner Kitchen",
+            "accountName" : "Everyday Checking",
+            "amount" : "4.5000"
+          } ],
+          "itemCount" : 4,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
       }
@@ -2784,7 +2879,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       } ],
       "pageTotal" : "-4.5000",
       "pageTotalCurrency" : "USD",
@@ -2887,11 +2984,13 @@
       "goalsCounted" : 0,
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "0.0000",
+      "left" : "-4.5000",
       "currency" : "USD",
-      "committed" : "0.0000",
+      "committed" : "4.5000",
       "billsExcludingDebts" : "0.0000",
       "debtPayments" : "0.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "4.5000",
       "breakdown" : {
         "bills" : {
           "amount" : "0.0000",
@@ -2913,6 +3012,25 @@
         "goals" : {
           "amount" : "0.0000",
           "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "4.5000",
+          "items" : [ {
+            "transactionId" : "row-2026-08-04-everyday-checking-out-4.5",
+            "date" : "2026-08-04",
+            "payeeName" : "Corner Kitchen",
+            "accountName" : "Everyday Checking",
+            "amount" : "4.5000"
+          } ],
+          "itemCount" : 1,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
       }
@@ -3522,7 +3640,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-08-04-everyday-checking-out-4.5",
         "accountId" : "acc-everyday-checking",
@@ -3546,7 +3666,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       }, {
         "id" : "row-2026-08-03-everyday-checking-out-86.4",
         "accountId" : "acc-everyday-checking",
@@ -3570,7 +3692,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
       } ],
       "pageTotal" : "-219.2000",
       "pageTotalCurrency" : "USD",
@@ -3753,11 +3877,13 @@
       "goalsCounted" : 0,
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "0.0000",
+      "left" : "-219.2000",
       "currency" : "USD",
-      "committed" : "0.0000",
+      "committed" : "219.2000",
       "billsExcludingDebts" : "0.0000",
       "debtPayments" : "0.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "219.2000",
       "breakdown" : {
         "bills" : {
           "amount" : "0.0000",
@@ -3779,6 +3905,37 @@
         "goals" : {
           "amount" : "0.0000",
           "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "219.2000",
+          "items" : [ {
+            "transactionId" : "row-2026-08-15-everyday-checking-out-128.3",
+            "date" : "2026-08-15",
+            "payeeName" : "METRO POWER",
+            "accountName" : "Everyday Checking",
+            "amount" : "128.3000"
+          }, {
+            "transactionId" : "row-2026-08-03-everyday-checking-out-86.4",
+            "date" : "2026-08-03",
+            "payeeName" : "GREENFIELD MARKET",
+            "accountName" : "Everyday Checking",
+            "amount" : "86.4000"
+          }, {
+            "transactionId" : "row-2026-08-04-everyday-checking-out-4.5",
+            "date" : "2026-08-04",
+            "payeeName" : "Corner Kitchen",
+            "accountName" : "Everyday Checking",
+            "amount" : "4.5000"
+          } ],
+          "itemCount" : 3,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
       }

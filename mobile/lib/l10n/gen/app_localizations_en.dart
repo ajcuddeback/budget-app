@@ -573,6 +573,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assets_buy_paidHint => 'Optional. Leave blank if you\'re not sure.';
 
   @override
+  String assets_buy_paidIn(String currency) {
+    return 'What you paid, optional ($currency)';
+  }
+
+  @override
   String get assets_buy_quantity => 'How much to add';
 
   @override
@@ -899,7 +904,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get assets_history2_link => 'Holding';
+  String get assets_history2_link => 'Buy and sell';
 
   @override
   String get assets_history2_noAccount => 'No account changed';
@@ -915,6 +920,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String assets_history2_paid(String amount) {
     return 'Paid $amount';
+  }
+
+  @override
+  String assets_history2_paidIn(String currency) {
+    return 'What you paid ($currency)';
   }
 
   @override
@@ -943,7 +953,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assets_history2_soldNote => 'You\'ve sold all of this. Add more to hold it again.';
 
   @override
-  String get assets_history2_title => 'Holding';
+  String get assets_history2_title => 'Buy and sell';
 
   @override
   String assets_history2_undoAlone(String quantity) {
@@ -1043,7 +1053,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String assets_phone_holdingFor(String name) {
-    return 'Holding, $name';
+    return 'Buy and sell, $name';
   }
 
   @override
@@ -1086,6 +1096,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get assets_sell_amount => 'What you got';
+
+  @override
+  String assets_sell_amountIn(String currency) {
+    return 'What you got ($currency)';
+  }
 
   @override
   String get assets_sell_date => 'Date sold';
@@ -1352,6 +1367,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_add => 'Add a bill';
 
   @override
+  String get bills_addAccountToRecord => 'Add an account to record this payment.';
+
+  @override
+  String get bills_addAnAccount => 'Add an account';
+
+  @override
   String get bills_addFirst => 'Add your first bill';
 
   @override
@@ -1438,6 +1459,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bills_committed_notCounted => 'Not counted this month:';
+
+  @override
+  String get bills_committed_notInPlan => 'Spent outside your plan';
+
+  @override
+  String get bills_committed_notInPlan_goalWithdrawals => 'Less money taken from goals';
+
+  @override
+  String bills_committed_notInPlan_more(String count) {
+    return 'and $count more';
+  }
+
+  @override
+  String get bills_committed_notInPlan_noPayee => 'No payee';
+
+  @override
+  String get bills_committed_overPlan => 'Spent past envelopes';
+
+  @override
+  String get bills_committed_overPlan_archived => 'archived';
+
+  @override
+  String bills_committed_overPlan_item(String spent, String allocated) {
+    return 'spent $spent of $allocated';
+  }
 
   @override
   String bills_committed_paidBy(String debt, String bill) {
@@ -1642,6 +1688,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_income_arrivalsOne => '1 arrival this month';
 
   @override
+  String get bills_income_chooseDeposit => 'Choose a deposit';
+
+  @override
   String get bills_income_created => 'Income source added.';
 
   @override
@@ -1655,6 +1704,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bills_income_deleted => 'Income source deleted.';
+
+  @override
+  String get bills_income_deposit => 'Deposit';
 
   @override
   String get bills_income_eachLabel => 'Each time';
@@ -1713,6 +1765,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'The plan counts the fewest hours until a paycheck arrives, then what really arrived.';
 
   @override
+  String get bills_income_howArrived => 'How did it arrive?';
+
+  @override
   String bills_income_inAccount(String account) {
     return 'In $account';
   }
@@ -1733,8 +1788,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_income_noAccount => 'No account';
 
   @override
+  String get bills_income_noDeposits => 'No unlinked deposit near this date.';
+
+  @override
   String get bills_income_oneTimeFixed =>
       'One-time income is a fixed amount. Hourly pay is not offered.';
+
+  @override
+  String get bills_income_openTransactions => 'Open Transactions';
 
   @override
   String get bills_income_payKind => 'How it is paid';
@@ -1760,6 +1821,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_income_receive => 'Received';
 
   @override
+  String get bills_income_receiveNoAccount =>
+      'This income has no account. Use a deposit already recorded.';
+
+  @override
   String bills_income_receiveTitle(String name, String date) {
     return '$name on $date';
   }
@@ -1780,6 +1845,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bills_income_receivedTag => 'Received';
+
+  @override
+  String get bills_income_recordDepositFirst =>
+      'Record the deposit in Transactions first, then come back and link it.';
 
   @override
   String get bills_income_restored => 'Income source restored.';
@@ -1827,6 +1896,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_income_updated => 'Income source saved.';
 
   @override
+  String get bills_income_useDeposit => 'Use a deposit already recorded';
+
+  @override
   String get bills_irregularHint =>
       'Irregular bills have no set date. Record each payment as it happens.';
 
@@ -1861,10 +1933,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_leftHeading => 'What\'s left this month';
 
   @override
+  String get bills_linkATransaction => 'Link a transaction';
+
+  @override
+  String bills_linkATransactionFor(String name, String date) {
+    return 'Link a transaction to $name, due $date';
+  }
+
+  @override
   String get bills_markDue => 'Mark as due';
 
   @override
   String get bills_markPaid => 'Mark paid';
+
+  @override
+  String bills_markPaidLede(String amount, String date) {
+    return '$amount, due $date. Pick where it came from.';
+  }
+
+  @override
+  String bills_markPaidTitle(String name) {
+    return 'Mark $name paid';
+  }
 
   @override
   String get bills_markedDue => 'Marked as due.';
@@ -1918,6 +2008,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bills_overdueLabel => 'Overdue';
+
+  @override
+  String get bills_overspentNote => 'You\'ve spent past your plan this month.';
 
   @override
   String get bills_owed_asOfToday => 'Totals are as of today, not the month shown.';
@@ -1995,18 +2088,27 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get bills_paidFromChoose => 'Choose an account';
+
+  @override
   String bills_paidFromFixed(String account) {
     return 'Paid from $account, by the charge it was matched to.';
   }
 
   @override
-  String get bills_paidFromHint => 'Records the payment in that account too.';
+  String get bills_paidFromHint => 'Records the payment in that account.';
 
   @override
   String get bills_paidFromNone => 'Not set';
 
   @override
+  String get bills_paidFromOther => 'Paid from another account…';
+
+  @override
   String get bills_paidLabel => 'Paid';
+
+  @override
+  String get bills_paidNoTransaction => 'Paid, no transaction';
 
   @override
   String get bills_paidOnLabel => 'Paid on';
@@ -2036,6 +2138,36 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bills_periodLabel => 'Choose a month';
+
+  @override
+  String bills_phone_depositGoesTo(String account) {
+    return 'The deposit is recorded in $account.';
+  }
+
+  @override
+  String bills_phone_markPaidTitle(String name) {
+    return 'How was $name paid?';
+  }
+
+  @override
+  String get bills_phone_noDepositAccount =>
+      'This paycheck has no account. Use a deposit you already recorded.';
+
+  @override
+  String get bills_phone_notInPlanOpen => 'Open this transaction in the ledger';
+
+  @override
+  String bills_phone_notInPlanWhere(String date, String account) {
+    return '$date · $account';
+  }
+
+  @override
+  String bills_phone_useDepositLede(String name) {
+    return 'Pick the money in that was $name. Nothing new is recorded.';
+  }
+
+  @override
+  String get bills_phone_useDepositNone => 'No unlinked deposits near this date.';
 
   @override
   String get bills_previousMonth => 'Previous month';
@@ -2202,6 +2334,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bills_updated => 'Bill saved.';
+
+  @override
+  String get bills_useTransaction => 'Use a transaction already recorded';
+
+  @override
+  String get bills_useTransactionAccount => 'Account';
+
+  @override
+  String get bills_useTransactionAny => 'All accounts';
+
+  @override
+  String get bills_useTransactionDone => 'Linked. The bill is marked paid.';
+
+  @override
+  String bills_useTransactionLede(String name) {
+    return 'Pick the money out that paid $name. No second payment is recorded.';
+  }
+
+  @override
+  String get bills_useTransactionNone =>
+      'No unlinked spending near the due date. Use Paid from to record one.';
+
+  @override
+  String get bills_useTransactionUse => 'Use this one';
+
+  @override
+  String bills_useTransactionUseFor(String payee, String date, String name) {
+    return 'Use $payee on $date for $name';
+  }
 
   @override
   String get bills_variesBy => 'Varies by up to';
@@ -3282,12 +3443,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkIn_overdue_markPaid => 'Mark paid';
 
   @override
+  String checkIn_overdue_paidFrom(String account) {
+    return 'Paid from $account.';
+  }
+
+  @override
   String checkIn_overdue_reason(String bill, String date, String amount) {
     return '$bill was due $date ($amount) and hasn\'t been marked paid.';
   }
 
   @override
   String get checkIn_overdue_skip => 'Skip this month';
+
+  @override
+  String get checkIn_overdue_usesTransaction => 'Uses a transaction already recorded.';
+
+  @override
+  String checkIn_phone_paidFrom(String account) {
+    return 'Finish records it from $account.';
+  }
+
+  @override
+  String get checkIn_phone_paidFromHint => 'Finish records the payment from this account.';
+
+  @override
+  String get checkIn_phone_usingTransaction => 'Finish uses the transaction you picked.';
 
   @override
   String checkIn_progress(String answered, String shown) {
@@ -3407,6 +3587,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get checkIn_stale_limit_reached => 'That goal or debt has as many records as it can hold.';
+
+  @override
+  String get checkIn_stale_pay_the_card =>
+      'A bill can\'t be paid from the card it pays. Choose another account.';
 
   @override
   String get checkIn_stale_subject_changed =>
@@ -5789,6 +5973,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get error_bill_name_taken => 'You already have a bill with that name.';
 
   @override
+  String get error_bill_paid_needs_transaction =>
+      'Marking a bill paid needs a payment. Pick an account or a transaction.';
+
+  @override
   String get error_bill_payment_linked =>
       'Linked to a transaction that isn\'t only this bill\'s. Mark the bill due, then record again.';
 
@@ -5915,6 +6103,18 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get error_goal_plan_period_too_far =>
       'The plan can only change up to two years ahead. Choose an earlier month.';
+
+  @override
+  String get error_idempotency_body_too_large =>
+      'That is too large to send safely. Nothing has been saved.';
+
+  @override
+  String get error_idempotency_key_invalid =>
+      'This could not be sent safely. Reload the page and try again.';
+
+  @override
+  String get error_idempotency_key_reused =>
+      'That was already sent with different details. Nothing has been changed — start again.';
 
   @override
   String get error_import_content_encoding_refused =>
@@ -6105,8 +6305,27 @@ class AppLocalizationsEn extends AppLocalizations {
       'This debt already has the most old statements it can keep. Remove one to add another.';
 
   @override
+  String get error_paycheck_needs_deposit =>
+      'Marking a paycheck received needs a deposit. Pick an account or a deposit.';
+
+  @override
   String get error_payee_rule_limit_reached =>
       'This household has reached its payee rule limit. Remove one on Categories first.';
+
+  @override
+  String get error_plan_link_not_applicable => 'This transaction can\'t be linked to that.';
+
+  @override
+  String get error_plan_link_not_applicable_FOREIGN_CURRENCY =>
+      'This transaction is in a different currency from your household\'s, so it can\'t be linked.';
+
+  @override
+  String get error_plan_link_not_applicable_TRANSFER =>
+      'A transfer between your own accounts isn\'t a bill or a paycheck.';
+
+  @override
+  String get error_plan_link_not_applicable_WRONG_DIRECTION =>
+      'Money out pays a bill and money in is a paycheck. This one goes the other way.';
 
   @override
   String get error_planned_extra_amount_required =>
@@ -6213,6 +6432,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'The first terms have always applied, so they stay. Remove a later change instead.';
 
   @override
+  String get error_transaction_already_planned =>
+      'Something in your plan already counts this transaction. Unlink it first.';
+
+  @override
+  String get error_transaction_already_planned_check_in =>
+      'Another answer this week already uses that transaction.';
+
+  @override
   String get error_transaction_recorded_by_bill =>
       'A bill payment recorded this, so it can\'t also go in an envelope.';
 
@@ -6300,6 +6527,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get error_validation_failed_one_or_the_other =>
       'Add the deposit or link a transaction, not both.';
+
+  @override
+  String get error_validation_failed_paid_from_the_card =>
+      'A bill can\'t be paid from the card it pays. Choose another account.';
 
   @override
   String get error_validation_failed_pay_the_card =>
@@ -7451,6 +7682,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'You have changed how the file is read. Update the preview to see what that does before you import.';
 
   @override
+  String get import_phone_sharedNote =>
+      'Received from another app. Choose the account, then preview before anything is imported.';
+
+  @override
+  String get import_phone_sharedUnsupported =>
+      'Budget Owl couldn\'t use what was shared. Share a CSV, OFX, QFX or QIF statement file.';
+
+  @override
   String get import_preview => 'Preview the import';
 
   @override
@@ -8519,6 +8758,145 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pairing_title => 'Pair this with the other half of a transfer';
 
   @override
+  String get planLink_amountDiffers => 'Amount differs';
+
+  @override
+  String planLink_billLede(String amount, String payee, String date) {
+    return '$amount to $payee, $date. Pick the bill it paid. No second payment is recorded.';
+  }
+
+  @override
+  String get planLink_billLegend => 'Which bill?';
+
+  @override
+  String get planLink_billTitle => 'Is this a bill?';
+
+  @override
+  String get planLink_conflict =>
+      'That bill or paycheck was already settled. Reload the page and choose again.';
+
+  @override
+  String get planLink_doneBill => 'Linked. The bill is marked paid.';
+
+  @override
+  String get planLink_doneBillDebt =>
+      'Linked. The bill is marked paid and the debt payment is recorded.';
+
+  @override
+  String get planLink_doneIncome => 'Linked. The paycheck is marked received.';
+
+  @override
+  String planLink_dueOn(String date, String amount) {
+    return 'due $date, $amount';
+  }
+
+  @override
+  String planLink_expectedOn(String date, String amount) {
+    return '$date, $amount planned';
+  }
+
+  @override
+  String planLink_incomeLede(String amount, String payee, String date) {
+    return '$amount from $payee, $date. Pick the paycheck it was. Nothing new is recorded.';
+  }
+
+  @override
+  String get planLink_incomeLegend => 'Which paycheck?';
+
+  @override
+  String get planLink_incomeTitle => 'Is this a paycheck you expected?';
+
+  @override
+  String get planLink_linkBill => 'Mark bill paid';
+
+  @override
+  String get planLink_linkIncome => 'Mark paycheck received';
+
+  @override
+  String planLink_linkedBill(String name, String date) {
+    return 'Counted as the $name bill due $date.';
+  }
+
+  @override
+  String planLink_linkedIncome(String name, String date) {
+    return 'Counted as the $name paycheck of $date.';
+  }
+
+  @override
+  String get planLink_linkedOther => 'Something in your plan already counts this transaction.';
+
+  @override
+  String get planLink_linkedTitle => 'Counted in your plan';
+
+  @override
+  String get planLink_none =>
+      'There is no unpaid bill or expected paycheck near this date to link it to.';
+
+  @override
+  String get planLink_notNow => 'Not now';
+
+  @override
+  String get planLink_open_bill => 'Link to a bill';
+
+  @override
+  String get planLink_open_income => 'Link to a paycheck';
+
+  @override
+  String get planLink_open_linked => 'See bill link';
+
+  @override
+  String get planLink_open_linkedIncome => 'See paycheck link';
+
+  @override
+  String planLink_openFor(String action, String payee) {
+    return '$action: $payee';
+  }
+
+  @override
+  String get planLink_overdue => 'Overdue';
+
+  @override
+  String get planLink_phone_suggested => 'Suggested';
+
+  @override
+  String planLink_recordDebt(String debt) {
+    return 'Also record this against $debt';
+  }
+
+  @override
+  String get planLink_recordedByBill =>
+      'A bill payment recorded this. Un-pay the bill on Budget instead.';
+
+  @override
+  String get planLink_recordedByIncome =>
+      'A paycheck recorded this. Undo the paycheck on Budget instead.';
+
+  @override
+  String planLink_remember(String payee) {
+    return 'Remember this for $payee';
+  }
+
+  @override
+  String planLink_rememberHint(String payee) {
+    return 'Next time $payee is charged to this account, this bill is marked paid on its own.';
+  }
+
+  @override
+  String get planLink_suggestedName => 'Suggested: the name matches';
+
+  @override
+  String get planLink_suggestedRule => 'Suggested: you linked this payee before';
+
+  @override
+  String get planLink_truncated => 'Showing the 50 nearest. Find the rest on Budget.';
+
+  @override
+  String get planLink_unlink => 'Unlink';
+
+  @override
+  String get planLink_unlinked => 'Unlinked. The transaction stays and counts as unplanned again.';
+
+  @override
   String get plannedExtra_add => 'Add a planned extra';
 
   @override
@@ -8956,6 +9334,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planner_figures_left => 'What\'s left';
+
+  @override
+  String get planner_figures_notInPlan => 'Spent outside your plan';
+
+  @override
+  String get planner_figures_overPlan => 'Spent past envelopes';
 
   @override
   String get planner_figures_real => 'Real';
@@ -9623,6 +10007,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transactions_created => 'Transaction recorded.';
 
   @override
+  String get transactions_createdLinked => 'Transaction recorded and linked.';
+
+  @override
   String get transactions_date => 'Date';
 
   @override
@@ -9643,6 +10030,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transactions_directionOut => 'Money out';
+
+  @override
+  String get transactions_duplicateLede => 'These look like the same payment.';
+
+  @override
+  String transactions_duplicateRow(String date, String payee, String amount) {
+    return '$date, $payee, $amount';
+  }
+
+  @override
+  String get transactions_duplicateSaveAnyway => 'Save anyway';
+
+  @override
+  String get transactions_duplicateTitle => 'Already recorded?';
 
   @override
   String get transactions_editTitle => 'Edit transaction';
@@ -9679,6 +10080,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String transactions_fulfilsEnvelope(String name) {
     return 'Envelope: $name';
+  }
+
+  @override
+  String transactions_fulfilsIncome(String name) {
+    return 'Paycheck: $name';
   }
 
   @override
@@ -9749,11 +10155,58 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transactions_pair => 'This is a transfer…';
 
   @override
+  String get transactions_paycheck => 'Paycheck';
+
+  @override
   String get transactions_payee => 'Who it was with';
 
   @override
   String get transactions_payeeHint =>
       'Optional. Start typing and we\'ll suggest ones you\'ve used before.';
+
+  @override
+  String get transactions_paysBill => 'Pays a bill';
+
+  @override
+  String transactions_phone_planSuggestionIncome(String name, String date) {
+    return 'Looks like $name, expected $date.';
+  }
+
+  @override
+  String get transactions_planBillHint => 'Optional. Marks that bill paid with this payment.';
+
+  @override
+  String transactions_planBillOption(String name, String date, String amount) {
+    return '$name, due $date, $amount';
+  }
+
+  @override
+  String get transactions_planIncomeHint => 'Optional. Marks that paycheck received.';
+
+  @override
+  String transactions_planIncomeOption(String name, String date, String amount) {
+    return '$name, $date, $amount';
+  }
+
+  @override
+  String get transactions_planLater => 'You can also link it later from the transaction.';
+
+  @override
+  String get transactions_planLinkIt => 'Link';
+
+  @override
+  String get transactions_planNone => 'Not linked';
+
+  @override
+  String get transactions_planNoneNear => 'No bills due within a week of this date';
+
+  @override
+  String get transactions_planNoneNearIncome => 'No paychecks expected within a week of this date';
+
+  @override
+  String transactions_planSuggestion(String name, String date) {
+    return 'Looks like $name, due $date.';
+  }
 
   @override
   String get transactions_putInEnvelope => 'Put in envelope';
@@ -9831,6 +10284,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transactions_updated => 'Transaction saved.';
+
+  @override
+  String get transactions_updatedLinked => 'Transaction saved and linked.';
 
   @override
   String transfers_accountsFixed(String from, String to) {

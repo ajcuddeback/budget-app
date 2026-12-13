@@ -12,6 +12,7 @@ import {
   SellRequest,
   UpdateAssetRequest,
 } from './asset.models';
+import { IdempotentWrites } from '../../../core/idempotent-writes';
 
 const BASE = '/api/assets';
 
@@ -25,6 +26,7 @@ const BASE = '/api/assets';
 @Injectable({ providedIn: 'root' })
 export class AssetsService {
   private readonly http = inject(HttpClient);
+  private readonly writes = inject(IdempotentWrites);
 
   /**
    * At most 100 assets per household, so one page of 200 holds them all. With no `status` the
@@ -39,7 +41,7 @@ export class AssetsService {
 
   /** Sell an asset, or part of a metal holding. No account named: the sale alone, no money moves. */
   sell(id: string, request: SellRequest): Observable<Sale> {
-    return this.http.post<Sale>(`${BASE}/${encodeURIComponent(id)}/sale`, request);
+    return this.writes.post<Sale>(`${BASE}/${encodeURIComponent(id)}/sale`, request);
   }
 
   /** Undo the whole sale of a non-metal asset, and what the sale recorded. */
@@ -53,7 +55,7 @@ export class AssetsService {
   }
 
   create(request: CreateAssetRequest): Observable<Asset> {
-    return this.http.post<Asset>(BASE, request);
+    return this.writes.post<Asset>(BASE, request);
   }
 
   update(id: string, request: UpdateAssetRequest): Observable<Asset> {

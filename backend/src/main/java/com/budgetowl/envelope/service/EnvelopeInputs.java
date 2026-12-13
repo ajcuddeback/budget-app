@@ -23,11 +23,27 @@ public record EnvelopeInputs(
         List<SeriesRow> startingLater,
         List<EnvelopeRow> latestEarlier) {
 
-    /** One envelope of one month, as a value. */
-    public record EnvelopeRow(UUID id, String name, BigDecimal amount, boolean archived) {}
+    /**
+     * One envelope of one month, as a value.
+     *
+     * @param categoryId the category it budgets, or null for none
+     * @param spent the sum of its entries: what was spent from it, whatever its allocation
+     */
+    public record EnvelopeRow(
+            UUID id,
+            String name,
+            BigDecimal amount,
+            boolean archived,
+            UUID categoryId,
+            BigDecimal spent) {}
 
-    /** One repeating envelope, as a value. */
-    public record SeriesRow(UUID id, String name, BigDecimal amount, YearMonth firstPeriod) {}
+    /**
+     * One repeating envelope, as a value.
+     *
+     * @param categoryId the category its copies budget, or null for none
+     */
+    public record SeriesRow(
+            UUID id, String name, BigDecimal amount, YearMonth firstPeriod, UUID categoryId) {}
 
     /** The same inputs with another month and other repeats: what an overlay builds. */
     public EnvelopeInputs with(List<EnvelopeRow> otherMonth, List<SeriesRow> otherUnfilled) {

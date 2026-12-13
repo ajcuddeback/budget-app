@@ -325,12 +325,21 @@ Map<String, Object?> retireIncomePatch(int version, CalendarDate endDate) => {
 };
 
 /// Marking a paycheck received. **No version**, as for an occurrence: the same statement twice is
-/// the same statement. [recordDeposit] (#87) is sent as chosen, and left out (null) when the
-/// sheet offered no choice, so an older server and a source with no account see what they always
-/// did.
-Map<String, Object?> receiveBody(String receivedAmount, {bool? recordDeposit}) => {
+/// the same statement. [recordDeposit] (#87) writes the deposit in the source's account; it is
+/// left out when the source has no account to write it in (a deposit already recorded is linked
+/// instead, [linkDepositBody]). `requireDeposit` is always sent (#115): a receipt that would leave
+/// no deposit is refused (`422 paycheck-needs-deposit`) instead of ticked.
+Map<String, Object?> receiveBody(String receivedAmount, {bool recordDeposit = false}) => {
   'receivedAmount': receivedAmount.trim(),
-  'recordDeposit': ?recordDeposit,
+  if (recordDeposit) 'recordDeposit': true,
+  'requireDeposit': true,
+};
+
+/// "Use a deposit already recorded": the transaction alone. The amount is the deposit's own, and
+/// `recordDeposit` is never sent with it (`400 one-or-the-other`).
+Map<String, Object?> linkDepositBody(String transactionId) => {
+  'transactionId': transactionId,
+  'requireDeposit': true,
 };
 
 /// Retiring or restoring: the version and the flag, nothing else.
@@ -343,18 +352,30 @@ Map<String, Object?> activePatch(int version, {required bool active}) => {
 /// anything exists at it, and recording the same status twice is the same request twice.
 Map<String, Object?> statusBody(OccurrenceStatus status) => {'status': status.wire};
 
-/// One-tap Mark paid: what was budgeted, on [today], the phone's own date. The server's clock is
-/// UTC, so without it the morning of the 1st east of UTC is recorded in the month before.
-/// [paidFromAccountId] is the account this person last paid a bill from, so the tap records the
-/// payment there too; `''` sends none.
-Map<String, Object?> markPaidBody(CalendarDate today, {String paidFromAccountId = ''}) => {
+/// One-tap Mark paid: what was budgeted, on [today], the phone's own date, **recorded in
+/// [paidFromAccountId]** (#115). The server's clock is UTC, so without [today] the morning of the
+/// 1st east of UTC is recorded in the month before.
+///
+/// `requireTransaction` is always sent: Mark paid on Budget means money moved, so a payment that
+/// would leave no transaction is refused (`422 bill-paid-needs-transaction`) instead of ticked.
+Map<String, Object?> markPaidBody(CalendarDate today, {required String paidFromAccountId}) => {
   'status': OccurrenceStatus.paid.wire,
   'today': today.iso,
-  if (paidFromAccountId.isNotEmpty) 'paidFromAccountId': paidFromAccountId,
+  'paidFromAccountId': paidFromAccountId,
+  'requireTransaction': true,
+};
+
+/// "Use a transaction already recorded": the transaction alone. Its amount and date are the
+/// payment's, so nothing else is sent (the server refuses more with a `400`).
+Map<String, Object?> linkPaidBody(String transactionId) => {
+  'status': OccurrenceStatus.paid.wire,
+  'transactionId': transactionId,
+  'requireTransaction': true,
 };
 
 /// A payment that was not simply "what was budgeted, today". Both figures are left out when empty.
-/// "Paid from" is left out when `''`, which keeps whatever is already linked.
+/// "Paid from" is left out when `''`, which keeps whatever is already linked. `requireTransaction`
+/// is always sent (#115), so a payment with no account and none already kept is refused, not ticked.
 Map<String, Object?> paidBody({
   required String actualAmount,
   CalendarDate? paidDate,
@@ -364,6 +385,7 @@ Map<String, Object?> paidBody({
   if (actualAmount.trim().isNotEmpty) 'actualAmount': actualAmount.trim(),
   if (paidDate != null) 'paidDate': paidDate.iso,
   if (paidFromAccountId.isNotEmpty) 'paidFromAccountId': paidFromAccountId,
+  'requireTransaction': true,
 };
 
 /// Whether a patch would change anything beyond the version it carries.

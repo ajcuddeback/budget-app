@@ -18,6 +18,7 @@ final class TransactionForm {
     this.note = '',
     this.status = TransactionStatus.cleared,
     this.envelopeId,
+    this.planLink,
   });
 
   /// An existing row, for editing it.
@@ -48,6 +49,12 @@ final class TransactionForm {
   /// "Envelope": also file it there, in the same save. Only a new transaction sends it.
   final String? envelopeId;
 
+  /// "Pays a bill" / "Paycheck": the body of the hand attach, `{billId, dueDate, rememberRule?,
+  /// recordDebtPayment?}` or `{incomeSourceId, payDate}`, built from what the server listed. Saved
+  /// and attached in one request, so a refusal leaves nothing behind. **Never sent with
+  /// [envelopeId]**: one owner per transaction.
+  final Map<String, Object>? planLink;
+
   String get signedAmount => direction == Direction.out ? '-${amount.text}' : amount.text;
 }
 
@@ -65,6 +72,9 @@ Map<String, Object?> createTransactionBody(TransactionForm form) => {
   // Only money leaving can be envelope spending: a choice left behind by switching direction is
   // not sent.
   if (form.envelopeId != null && form.direction == Direction.out) 'envelopeId': form.envelopeId,
+  // One owner per transaction: the envelope wins if both were somehow set, and the form offers
+  // only one of the two at a time.
+  if (form.planLink != null && form.envelopeId == null) 'planLink': form.planLink,
 };
 
 /// The patch for an edit: the version and **only what changed**.
@@ -88,6 +98,8 @@ Map<String, Object?> transactionPatch(Transaction original, TransactionForm form
       ? TransactionStatus.cleared
       : null;
   if (originalStatus != null && form.status != originalStatus) patch['status'] = form.status.wire;
+  // The edit is applied first and the attach judged on what was corrected (transactions.md).
+  if (form.planLink != null) patch['planLink'] = form.planLink;
   return patch;
 }
 

@@ -58,18 +58,24 @@ final class MetalEntriesWriter {
 
   final Ref _ref;
 
-  Future<JsonMap?> _send(String method, String path, Object? body) async {
+  Future<JsonMap?> _send(
+    String method,
+    String path,
+    Object? body, {
+    // Records money: sent with an Idempotency-Key, one per action (ADR-0063).
+    bool idempotent = false,
+  }) async {
     if (!_ref.read(reachabilityProvider).canWrite) throw const AppError.offline();
     final api = _ref.read(apiClientProvider);
     if (api == null) throw const AppError.unexpected();
-    final answer = await api.write(method, path, body: body);
+    final answer = await api.write(method, path, body: body, idempotent: idempotent);
     _ref.read(dataRevisionProvider.notifier).bump();
     return answer;
   }
 
   /// Returns the holding's quantity after the entry, as the server's string.
   Future<String> add(String assetId, Map<String, Object?> body) async {
-    final answer = await _send('POST', _entries(assetId), body);
+    final answer = await _send('POST', _entries(assetId), body, idempotent: true);
     final quantity = answer?['holdingQuantity'];
     if (quantity is! String) throw const AppError.unexpected();
     return quantity;

@@ -2,11 +2,11 @@ package com.budgetowl.checkin.service;
 
 import com.budgetowl.bill.domain.OccurrenceStatus;
 import com.budgetowl.checkin.domain.ItemKind;
-import com.budgetowl.checkin.persistence.CategoryRow;
 import com.budgetowl.checkin.persistence.LedgerRow;
 import com.budgetowl.checkin.service.CheckInViews.ChargeReason;
 import com.budgetowl.checkin.service.CheckInViews.WeekView;
 import com.budgetowl.common.Money;
+import com.budgetowl.period.persistence.CategoryRow;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.List;

@@ -14,6 +14,7 @@ import {
   SetPlanRequest,
   UpdateGoalRequest,
 } from './goal.models';
+import { IdempotentWrites } from '../../../core/idempotent-writes';
 
 const BASE = '/api/goals';
 
@@ -31,6 +32,7 @@ const BASE = '/api/goals';
 @Injectable({ providedIn: 'root' })
 export class GoalsService {
   private readonly http = inject(HttpClient);
+  private readonly writes = inject(IdempotentWrites);
 
   /** Every goal with its figures, archived ones included so the page can show them apart. */
   list(includeArchived = true, page = 0, size = 50): Observable<GoalPage> {
@@ -86,7 +88,10 @@ export class GoalsService {
 
   /** Writes no transaction and moves no account balance (ADR-0035). */
   contribute(id: string, request: CreateContributionRequest): Observable<Contribution> {
-    return this.http.post<Contribution>(`${BASE}/${encodeURIComponent(id)}/contributions`, request);
+    return this.writes.post<Contribution>(
+      `${BASE}/${encodeURIComponent(id)}/contributions`,
+      request,
+    );
   }
 
   removeContribution(id: string, contributionId: string): Observable<void> {

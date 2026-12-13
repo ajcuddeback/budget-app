@@ -95,6 +95,31 @@ class _ComparisonCardState extends State<ComparisonCard> {
             currency: c.currency,
             compact: true,
           ),
+          // ADR-0064 (#108): two more terms of Committed, absent from an older server.
+          if (c.real.overPlan != null &&
+              c.scenario.overPlan != null &&
+              c.difference.overPlan != null)
+            _FigureBlock(
+              label: l.planner_figures_overPlan,
+              real: c.real.overPlan!,
+              scenario: c.scenario.overPlan!,
+              difference: c.difference.overPlan!,
+              currency: c.currency,
+              moreIsGood: false,
+              compact: true,
+            ),
+          if (c.real.notInPlan != null &&
+              c.scenario.notInPlan != null &&
+              c.difference.notInPlan != null)
+            _FigureBlock(
+              label: l.planner_figures_notInPlan,
+              real: c.real.notInPlan!,
+              scenario: c.scenario.notInPlan!,
+              difference: c.difference.notInPlan!,
+              currency: c.currency,
+              moreIsGood: false,
+              compact: true,
+            ),
         ],
         const Divider(),
         _FigureBlock(

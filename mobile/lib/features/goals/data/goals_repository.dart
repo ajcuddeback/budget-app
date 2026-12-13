@@ -115,11 +115,18 @@ final class GoalsWriter {
 
   final Ref _ref;
 
-  Future<JsonMap?> _send(String method, String path, Object? body, {required bool bump}) async {
+  Future<JsonMap?> _send(
+    String method,
+    String path,
+    Object? body, {
+    required bool bump,
+    // Records money: sent with an Idempotency-Key, one per action (ADR-0063).
+    bool idempotent = false,
+  }) async {
     if (!_ref.read(reachabilityProvider).canWrite) throw const AppError.offline();
     final api = _ref.read(apiClientProvider);
     if (api == null) throw const AppError.unexpected();
-    final result = await api.write(method, path, body: body);
+    final result = await api.write(method, path, body: body, idempotent: idempotent);
     if (bump) _ref.read(dataRevisionProvider.notifier).bump();
     return result;
   }
@@ -160,7 +167,7 @@ final class GoalsWriter {
 
   /// Writes no transaction and moves no account balance (ADR-0035).
   Future<void> contribute(Goal goal, Map<String, Object?> body) =>
-      _send('POST', '${_goal(goal.id)}/contributions', body, bump: true);
+      _send('POST', '${_goal(goal.id)}/contributions', body, bump: true, idempotent: true);
 
   Future<void> removeContribution(Goal goal, Contribution contribution) => _send(
     'DELETE',

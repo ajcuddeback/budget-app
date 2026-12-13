@@ -14,6 +14,7 @@ import com.budgetowl.asset.web.MetalResponses.MetalHistoryResponse;
 import com.budgetowl.asset.web.MetalResponses.RecordedEntryResponse;
 import com.budgetowl.auth.service.TransportAuthentication;
 import com.budgetowl.common.web.PageResponse;
+import com.budgetowl.idempotency.web.Idempotent;
 import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.UUID;
@@ -79,6 +80,7 @@ public class MetalController {
 
     /** {@code OWNER} or {@code MEMBER}. {@code Location} names the ids, never a quantity. */
     @PostMapping("/{id}/metal-entries")
+    @Idempotent
     ResponseEntity<RecordedEntryResponse> add(
             TransportAuthentication caller,
             @PathVariable UUID id,

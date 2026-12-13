@@ -2,6 +2,7 @@ package com.budgetowl.transfer.web;
 
 import com.budgetowl.auth.service.TransportAuthentication;
 import com.budgetowl.goal.service.GoalService;
+import com.budgetowl.idempotency.web.Idempotent;
 import com.budgetowl.transaction.web.TransactionResponses.TransactionResponse;
 import com.budgetowl.transfer.service.NewTransfer;
 import com.budgetowl.transfer.service.TransferChanges;
@@ -56,6 +57,7 @@ public class TransferController {
      * "Counts toward a goal": a contribution of what arrived is recorded with it, in one save.
      */
     @PostMapping
+    @Idempotent
     ResponseEntity<TransferResponse> create(
             TransportAuthentication caller, @Valid @RequestBody CreateTransferRequest body) {
         NewTransfer requested =

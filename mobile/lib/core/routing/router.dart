@@ -29,6 +29,7 @@ abstract final class Routes {
   static const String transactions = '/transactions';
   static const String checkIn = '/more/check-in';
   static const String more = '/more';
+  static const String importStatement = '/more/import';
 
   /// Reachable without signing in, once a server is chosen.
   static const Set<String> signedOut = {connect, signIn, setup, join};

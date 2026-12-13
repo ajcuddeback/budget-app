@@ -7,9 +7,9 @@ import java.time.YearMonth;
  * What a household has left to spend in one month.
  *
  * <p><b>One subtraction, and the page leads with it:</b> {@code left = income − bills − envelopes −
- * debtMinimumsNotInBills − debtPlanExtra − goalsSetAside}. The terms are reported alongside so the
- * figure can be explained without a second request, and so a household that disagrees with it can
- * see which term it disagrees with.
+ * debtMinimumsNotInBills − debtPlanExtra − goalsSetAside − overPlan − notInPlan}. The terms are
+ * reported alongside so the figure can be explained without a second request, and so a household
+ * that disagrees with it can see which term it disagrees with.
  *
  * <p><b>The fourth term arrived with slice 10</b>, and it changed a figure that had already shipped
  * (the repository owner's decision, recorded in {@code docs/features/debt-plan.md}). It is the
@@ -48,10 +48,17 @@ import java.time.YearMonth;
  * @param debtPlanExtraExceedsLeft always false now that the extra is inside {@code left}; kept so a
  *     client that reads it still decodes
  * @param left the headline. It <b>goes negative</b>, and a client must render that rather than
- *     clamping it: "you are £180 short this month" is the information
- * @param committed {@code income − left}: the same terms as one figure (ADR-0049)
+ *     clamping it: "you are £180 short this month" is the information. <b>It now also loses {@code
+ *     overPlan} and {@code notInPlan}</b> (ADR-0064): {@code income − committed}
+ * @param committed bills, envelopes, debt payments and goals as planned, <b>plus {@code overPlan}
+ *     and {@code notInPlan}</b>, so {@code income − committed = left} (ADR-0049, ADR-0064). A
+ *     client from before ADR-0064 shows the figure it is sent, which is now the larger one
  * @param billsExcludingDebts {@code bills} less the bills that carry a debt's minimum
  * @param debtPayments {@code debtMinimumsNotInBills} plus those bills
+ * @param overPlan what envelopes were spent past their allocations, or archived ones spent from
+ *     (ADR-0064). Zero for a household that spent within every envelope; part of {@code committed}
+ * @param notInPlan spending that no bill, envelope, debt payment or goal owns, net of refunds and
+ *     of what was withdrawn from goals, never below zero (ADR-0064). Part of {@code committed}
  * @param breakdown each part of {@code committed}, item by item
  */
 public record PeriodSummary(
@@ -73,6 +80,8 @@ public record PeriodSummary(
         Money committed,
         Money billsExcludingDebts,
         Money debtPayments,
+        Money overPlan,
+        Money notInPlan,
         Breakdown breakdown) {
 
     /** Redacted: a generated one is a household's whole month, in one line. */

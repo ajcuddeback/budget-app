@@ -27,6 +27,8 @@ const ROWS: readonly FigureRow[] = [
   },
   { name: 'debtPayments', labelKey: 'planner.figures.debt', part: true, headline: false },
   { name: 'goalsSetAside', labelKey: 'planner.figures.goals', part: true, headline: false },
+  { name: 'overPlan', labelKey: 'planner.figures.overPlan', part: true, headline: false },
+  { name: 'notInPlan', labelKey: 'planner.figures.notInPlan', part: true, headline: false },
   { name: 'left', labelKey: 'planner.figures.left', part: false, headline: true },
 ];
 
@@ -62,22 +64,34 @@ export class ComparisonFiguresComponent {
 
   protected readonly rows = computed(() => {
     const comparison = this.comparison();
-    return ROWS.map((row) => {
-      const difference = comparison.difference[row.name];
+    return ROWS.filter((row) => shown(comparison, row.name)).map((row) => {
+      const difference = comparison.difference[row.name] ?? '0';
       const direction = directionOf(difference);
       return {
         ...row,
-        real: comparison.real[row.name],
-        scenario: comparison.scenario[row.name],
+        real: comparison.real[row.name] ?? '0',
+        scenario: comparison.scenario[row.name] ?? '0',
         amount: magnitude(difference),
         direction,
         tone: toneOf(row.name, direction),
         diffKey: diffKey(row.name, direction),
-        negative: row.headline && directionOf(comparison.scenario[row.name]) === 'less',
-        realNegative: row.headline && directionOf(comparison.real[row.name]) === 'less',
+        negative: row.headline && directionOf(comparison.scenario[row.name] ?? '0') === 'less',
+        realNegative: row.headline && directionOf(comparison.real[row.name] ?? '0') === 'less',
       };
     });
   });
+}
+
+/**
+ * The two ADR-0064 terms show only when the server sent them and one side is not zero, so an old
+ * server, or a month that spent within its plan, renders exactly as before.
+ */
+function shown(comparison: Comparison, name: FigureName): boolean {
+  if (name !== 'overPlan' && name !== 'notInPlan') {
+    return true;
+  }
+  const sides = [comparison.real[name], comparison.scenario[name]];
+  return sides.some((side) => side !== undefined && directionOf(side) !== 'same');
 }
 
 function diffKey(name: FigureName, direction: Direction): MessageKey {

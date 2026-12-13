@@ -1806,7 +1806,9 @@ item links to it. Bills, envelopes and paychecks did this first; manual debt pay
   Both additive. Upgrade the server before the phone.
 - Lock order is accounts, then debts, then bills: `log` and the check-in's surplus lock the
   `paidFrom` account **before** the debt (a card is locked too, never refused). A deadlock PostgreSQL
-  breaks is `409 record-busy`, as a lock timeout is.
+  breaks is `409 record-busy`, as a lock timeout is. A transaction's row sits between accounts and
+  debts, and the bill occurrence and paycheck writers follow the same order (#112;
+  `bills-and-income.md`, "Attaching an existing transaction", Lock order).
 - `DebtPaymentService.log`, `logFromCheckIn(…, paidFromAccountId)`, `correct` and `delete` go through
   `TransactionService.recordSpendingLocked` / `amendRecordedConservatively` / `deleteRecorded`,
   which join the caller's transaction.

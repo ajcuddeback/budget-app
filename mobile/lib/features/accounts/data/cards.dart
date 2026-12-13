@@ -237,11 +237,17 @@ final class CardsWriter {
 
   final Ref _ref;
 
-  Future<JsonMap?> _send(String method, String path, Object? body) async {
+  Future<JsonMap?> _send(
+    String method,
+    String path,
+    Object? body, {
+    // Records money: sent with an Idempotency-Key, one per action (ADR-0063).
+    bool idempotent = false,
+  }) async {
     if (!_ref.read(reachabilityProvider).canWrite) throw const AppError.offline();
     final api = _ref.read(apiClientProvider);
     if (api == null) throw const AppError.unexpected();
-    final answer = await api.write(method, path, body: body);
+    final answer = await api.write(method, path, body: body, idempotent: idempotent);
     _ref.read(dataRevisionProvider.notifier).bump();
     return answer;
   }
@@ -262,7 +268,7 @@ final class CardsWriter {
       'amount': amount,
       'date': date.iso,
       'itemIds': itemIds,
-    });
+    }, idempotent: true);
     return answer == null ? const CardPaymentEffects() : CardPaymentEffects.fromJson(answer);
   }
 
@@ -277,6 +283,7 @@ final class CardsWriter {
       'POST',
       '/api/card-payments',
       cardPaymentsBody(fromAccountId: fromAccountId, date: date.iso, cards: cards),
+      idempotent: true,
     );
     if (answer == null) throw const AppError.unexpected();
     try {
@@ -298,11 +305,14 @@ final class CardsWriter {
     'kind': kind,
     'amount': amount,
     'date': date.iso,
-  });
+  }, idempotent: true);
 
   /// **Add to debt plan**.
   Future<void> addToPlan(String cardId, {required String minimumPayment, required String apr}) =>
-      _send('POST', '${_card(cardId)}/debt', {'minimumPayment': minimumPayment, 'apr': apr});
+      _send('POST', '${_card(cardId)}/debt', {
+        'minimumPayment': minimumPayment,
+        'apr': apr,
+      }, idempotent: true);
 
   /// **Undo**: deletes the payment's transfer; its items are unpaid again.
   Future<void> undo(CardPayment payment) =>

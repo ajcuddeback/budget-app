@@ -4,6 +4,7 @@ import android.content.ClipData
 import android.content.ClipDescription
 import android.content.ClipboardManager
 import android.os.Build
+import android.content.Intent
 import android.os.Bundle
 import android.os.PersistableBundle
 import android.os.Handler
@@ -25,6 +26,29 @@ class MainActivity : FlutterActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             setRecentsScreenshotEnabled(false)
         }
+        // A statement shared to the app starts it here (cold start). Not when Android re-creates
+        // the activity (savedInstanceState) or reopens it from the recents screen: both hand back
+        // the intent that first started it, which would offer the same file a second time.
+        val fromHistory = (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0
+        if (savedInstanceState == null && !fromHistory) acceptShare(intent, notify = false)
+    }
+
+    /** A statement shared while the app is already open (the activity is singleTask). */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        acceptShare(intent, notify = true)
+    }
+
+    /**
+     * Remembers the address of a shared file until Dart takes it, then blanks the activity's own
+     * intent so the address is not kept (or replayed). Only an address is held here: the bytes are
+     * read, capped, when Dart asks (lib/core/platform/shared_file.dart), and never stored.
+     */
+    private fun acceptShare(intent: Intent, notify: Boolean) {
+        val share = SharedFile.pendingFrom(intent) ?: return
+        setIntent(Intent())
+        pendingShare = share
+        if (notify) sharedFileChannel?.invokeMethod(SHARE_ARRIVED, null)
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -85,6 +109,28 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+        // A statement file shared to the app (#119). "take" answers with the newest share, once:
+        // {name, bytes}, {error}, or null when nothing is waiting. The read is off the main thread.
+        // A newer share while Dart is listening also calls "arrived" the other way.
+        val shared =
+            MethodChannel(flutterEngine.dartExecutor.binaryMessenger, SHARED_FILE_CHANNEL)
+        sharedFileChannel = shared
+        shared.setMethodCallHandler { call, result ->
+            if (call.method != TAKE_SHARE) {
+                result.notImplemented()
+                return@setMethodCallHandler
+            }
+            val pending = pendingShare
+            pendingShare = null
+            if (pending == null) {
+                result.success(null)
+                return@setMethodCallHandler
+            }
+            // One bounded reader, 30 s at most, and exactly one answer, on the main thread.
+            SharedFile.readAsync(applicationContext, pending, readExecutor, mainHandler) {
+                result.success(it)
+            }
+        }
         // The device's IANA time zone name, for the admin screen's one-time default
         // (lib/features/admin/data/admin_repository.dart). Reads nothing else.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, TIME_CHANNEL)
@@ -98,6 +144,20 @@ class MainActivity : FlutterActivity() {
     }
 
     private val mainHandler = Handler(Looper.getMainLooper())
+
+    /** Shared files are read here, one at a time, never on the main thread. */
+    private val readExecutor: java.util.concurrent.ExecutorService =
+        java.util.concurrent.Executors.newSingleThreadExecutor()
+
+    override fun onDestroy() {
+        readExecutor.shutdownNow()
+        super.onDestroy()
+    }
+
+    /** The newest shared file's address, until Dart takes it. A newer share replaces it. */
+    private var pendingShare: SharedFile.Pending? = null
+
+    private var sharedFileChannel: MethodChannel? = null
 
     /**
      * What recognises one copy: its ClipDescription timestamp (Android 8+), or a digest of its
@@ -201,6 +261,9 @@ class MainActivity : FlutterActivity() {
         const val DEFERRED = "deferred"
         const val TIMESTAMP = "timestamp"
         const val DIGEST = "digest"
+        const val SHARED_FILE_CHANNEL = "app.budgetowl/shared_file"
+        const val TAKE_SHARE = "take"
+        const val SHARE_ARRIVED = "arrived"
         const val TIME_CHANNEL = "app.budgetowl/time"
         const val TIME_ZONE = "zone"
     }

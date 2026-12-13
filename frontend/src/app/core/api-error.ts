@@ -49,6 +49,14 @@ export function isApiError(candidate: unknown): candidate is ApiError {
   return candidate instanceof ApiError;
 }
 
+/**
+ * A server a release behind: the route is not there, so the request is rejected before any
+ * handler runs (404, `request-rejected`). A client hides its new UI on this. Any other 404 is real.
+ */
+export function isOldServer(error: ApiError): boolean {
+  return error.status === 404 && error.code === 'request-rejected';
+}
+
 /** Narrows anything thrown to an {@link ApiError}, wrapping what is not one. */
 export function asApiError(thrown: unknown): ApiError {
   return isApiError(thrown) ? thrown : new ApiError(0, null);

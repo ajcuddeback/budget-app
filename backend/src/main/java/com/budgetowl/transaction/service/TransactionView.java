@@ -27,6 +27,7 @@ import java.util.UUID;
  *     as income or expense
  * @param envelope the envelope entry this transaction fills, or null — the row's chip
  * @param bill the bill occurrence this transaction pays, or null — the row's chip
+ * @param income the paycheck this deposit was received as, or null — the row's chip
  */
 public record TransactionView(
         UUID id,
@@ -50,13 +51,17 @@ public record TransactionView(
         Instant createdAt,
         Instant updatedAt,
         long version,
-        GoalLink goal) {
+        GoalLink goal,
+        IncomeLink income) {
 
     /** The goal contribution a transaction is linked to: the row's goal chip. */
     public record GoalLink(UUID goalId, String name, UUID contributionId) {}
 
     /** The envelope entry a transaction fills. */
     public record EnvelopeLink(UUID envelopeId, UUID entryId, String name, YearMonth period) {}
+
+    /** The paycheck a transaction was received as. */
+    public record IncomeLink(UUID incomeSourceId, String name, LocalDate payDate) {}
 
     /** The bill occurrence a transaction pays. */
     public record BillLink(UUID billId, String name, LocalDate dueDate) {}

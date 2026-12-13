@@ -36,8 +36,51 @@ void main() {
     }
   });
 
-  test('mark paid carries the debt-plan prompt, never assumed', () {
-    expect(markPaid(recordDebtPayment: false), {'choice': 'MARK_PAID', 'recordDebtPayment': false});
+  test('mark paid carries the debt-plan prompt, never assumed, and always asks for a payment', () {
+    // No account and no transaction is what an answer with nothing behind it looks like: the
+    // server refuses it at save (422 bill-paid-needs-transaction) because of the flag (#115).
+    expect(markPaid(recordDebtPayment: false), {
+      'choice': 'MARK_PAID',
+      'recordDebtPayment': false,
+      'requireTransaction': true,
+    });
+  });
+
+  test('mark paid says how: an account to record from, or a transaction to link, never both', () {
+    expect(markPaid(recordDebtPayment: true, paidFromAccountId: 'acc-1'), {
+      'choice': 'MARK_PAID',
+      'recordDebtPayment': true,
+      'paidFromAccountId': 'acc-1',
+      'requireTransaction': true,
+    });
+    expect(markPaid(recordDebtPayment: false, transactionId: 'txn-1'), {
+      'choice': 'MARK_PAID',
+      'recordDebtPayment': false,
+      'transactionId': 'txn-1',
+      'requireTransaction': true,
+    });
+    expect(
+      () => markPaid(recordDebtPayment: false, paidFromAccountId: 'a', transactionId: 't'),
+      throwsA(isA<AssertionError>()),
+    );
+  });
+
+  test('the saved answer says how a bill was paid; a server a release behind says nothing', () {
+    final base = {
+      'choice': 'MARK_PAID',
+      'remember': false,
+      'recordDebtPayment': false,
+      'byRule': false,
+      'version': 3,
+    };
+    final newer = Answer.fromJson({...base, 'paidFromAccountId': 'acc-1', 'transactionId': null});
+    expect(newer.paidFromAccountId, 'acc-1');
+    expect(newer.transactionId, isNull);
+    final linked = Answer.fromJson({...base, 'transactionId': 'txn-1'});
+    expect(linked.transactionId, 'txn-1');
+    final older = Answer.fromJson(base);
+    expect(older.paidFromAccountId, isNull);
+    expect(older.transactionId, isNull);
   });
 
   test('a category, with "always file" off unless ticked', () {
