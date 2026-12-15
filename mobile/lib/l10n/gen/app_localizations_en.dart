@@ -1494,6 +1494,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_committed_planExtra => 'Debt plan extra';
 
   @override
+  String bills_committed_plannedExtraDelete(String label) {
+    return 'Delete. $label';
+  }
+
+  @override
+  String bills_committed_plannedExtraEdit(String label) {
+    return 'Edit. $label';
+  }
+
+  @override
   String bills_committed_plannedExtraFor(String name) {
     return 'Planned extra: $name';
   }

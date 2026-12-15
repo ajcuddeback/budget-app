@@ -435,6 +435,8 @@ String? lookupMessage(
     'bills.committed.overPlan.item' => l.bills_committed_overPlan_item(a('spent'), a('allocated')),
     'bills.committed.paidBy' => l.bills_committed_paidBy(a('debt'), a('bill')),
     'bills.committed.planExtra' => l.bills_committed_planExtra,
+    'bills.committed.plannedExtraDelete' => l.bills_committed_plannedExtraDelete(a('label')),
+    'bills.committed.plannedExtraEdit' => l.bills_committed_plannedExtraEdit(a('label')),
     'bills.committed.plannedExtraFor' => l.bills_committed_plannedExtraFor(a('name')),
     'bills.committed.plannedExtraNotCounted' => l.bills_committed_plannedExtraNotCounted,
     'bills.committed.plannedExtraPlan' => l.bills_committed_plannedExtraPlan,

@@ -2612,6 +2612,18 @@ abstract class AppLocalizations {
   /// **'Debt plan extra'**
   String get bills_committed_planExtra;
 
+  /// Web en.json "bills.committed.plannedExtraDelete".
+  ///
+  /// In en, this message translates to:
+  /// **'Delete. {label}'**
+  String bills_committed_plannedExtraDelete(String label);
+
+  /// Web en.json "bills.committed.plannedExtraEdit".
+  ///
+  /// In en, this message translates to:
+  /// **'Edit. {label}'**
+  String bills_committed_plannedExtraEdit(String label);
+
   /// Web en.json "bills.committed.plannedExtraFor".
   ///
   /// In en, this message translates to:

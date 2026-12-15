@@ -13,7 +13,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [0.6.6] - 2026-12-15
 
-### Fixed
+### What's new
 
 - **Planned extra debt payments can be changed or removed from Budget and the Debt plan page**, including ones set to Let the plan decide, which could not be changed anywhere before. (#124)
 

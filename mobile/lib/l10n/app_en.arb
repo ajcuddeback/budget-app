@@ -2251,6 +2251,24 @@
   "@bills_committed_planExtra": {
     "description": "Web en.json \"bills.committed.planExtra\"."
   },
+  "bills_committed_plannedExtraDelete": "Delete. {label}",
+  "@bills_committed_plannedExtraDelete": {
+    "description": "Web en.json \"bills.committed.plannedExtraDelete\".",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_committed_plannedExtraEdit": "Edit. {label}",
+  "@bills_committed_plannedExtraEdit": {
+    "description": "Web en.json \"bills.committed.plannedExtraEdit\".",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
   "bills_committed_plannedExtraFor": "Planned extra: {name}",
   "@bills_committed_plannedExtraFor": {
     "description": "Web en.json \"bills.committed.plannedExtraFor\".",
