@@ -79,6 +79,11 @@ test('@doc planned extras on the Budget page', async ({ page, doc }) => {
     'The Debt payments line of What is left on the Budget page opened out, with a Planned extra: Visa row and an add button.',
     { highlight: left.getByRole('button', { name: 'Add a planned extra debt payment' }), step: 1 },
   );
+  await doc.capture(
+    'budget-row-buttons',
+    'The Debt payments line opened out on the Budget page: the Planned extra: Visa row has an Edit and a Delete button at its right.',
+    { highlight: left.getByRole('button', { name: /^Edit\. Planned extra: Visa/ }), step: 1 },
+  );
 
   await page.getByRole('button', { name: 'Add a planned extra debt payment' }).click();
   await expect(dialog(page)).toContainText('For August 2026.');
@@ -100,6 +105,11 @@ test('@doc what the plan does with planned extras', async ({ page, doc }) => {
     'plan-upcoming',
     'The Debt plan page with an Upcoming planned extras list: August 2026, November 2026 (Let the plan decide, Visa now) and December 2026.',
     { highlight: list, step: 1 },
+  );
+  await doc.capture(
+    'plan-upcoming-buttons',
+    'The Upcoming planned extras list on the Debt plan page: each row, including the Let the plan decide one, has an Edit and a Delete button at its right.',
+    { highlight: list.getByRole('button', { name: 'Edit the planned extra for November 2026' }), step: 1 },
   );
   const payExtra = page.getByRole('link', { name: 'Pay extra on Visa' });
   await payExtra.scrollIntoViewIfNeeded();
