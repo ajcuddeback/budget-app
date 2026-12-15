@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { CommittedBreakdown } from '../data/bills.models';
 import { CommittedPartsComponent } from './committed-parts.component';
@@ -39,6 +39,12 @@ const BREAKDOWN: CommittedBreakdown = {
 
 async function render(
   breakdown: CommittedBreakdown = BREAKDOWN,
+  options: {
+    canWrite?: boolean;
+    period?: string;
+    onEdit?: (id: string) => void;
+    onRemove?: (id: string) => void;
+  } = {},
 ): Promise<{ root: HTMLElement; detect: () => void }> {
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({ providers: [provideRouter([])] });
@@ -46,7 +52,10 @@ async function render(
   const fixture = TestBed.createComponent(CommittedPartsComponent);
   fixture.componentRef.setInput('breakdown', breakdown);
   fixture.componentRef.setInput('currency', 'USD');
-  fixture.componentRef.setInput('period', '2026-12');
+  fixture.componentRef.setInput('period', options.period ?? '2026-12');
+  fixture.componentRef.setInput('canWrite', options.canWrite ?? false);
+  if (options.onEdit) fixture.componentInstance.extraEdited.subscribe(options.onEdit);
+  if (options.onRemove) fixture.componentInstance.extraRemoved.subscribe(options.onRemove);
   fixture.detectChanges();
   return { root: fixture.nativeElement as HTMLElement, detect: () => fixture.detectChanges() };
 }
@@ -233,6 +242,65 @@ describe('CommittedPartsComponent', () => {
     expect(root.querySelector('#committed-debtPayments')?.textContent).not.toContain(
       'Planned extra',
     );
+  });
+});
+
+describe('CommittedPartsComponent planned extra controls (#124)', () => {
+  const WITH_EXTRAS: CommittedBreakdown = {
+    ...BREAKDOWN,
+    debtPayments: {
+      ...BREAKDOWN.debtPayments,
+      plannedExtras: [
+        {
+          id: 'pe-2',
+          debtId: null,
+          debtName: null,
+          target: { debtId: 'deb-1', name: 'Car loan', reason: null },
+          amount: '300.0000',
+          counted: '300.0000',
+        },
+      ],
+    },
+  };
+  const buttons = (root: HTMLElement) =>
+    Array.from(root.querySelectorAll<HTMLButtonElement>('#committed-debtPayments .item button'));
+
+  it('gives a Let the plan decide row Edit and Delete for a member, emitting its id', async () => {
+    const onEdit = vi.fn();
+    const onRemove = vi.fn();
+    const { root, detect } = await render(WITH_EXTRAS, {
+      canWrite: true,
+      period: '2099-12',
+      onEdit,
+      onRemove,
+    });
+    toggle(root, 'Debt payments').click();
+    detect();
+
+    const [edit, remove] = buttons(root);
+    expect(edit.getAttribute('aria-label')).toBe(
+      'Edit. Planned extra: let the plan decide (Car loan now)',
+    );
+    edit.click();
+    remove.click();
+    expect(onEdit).toHaveBeenCalledWith('pe-2');
+    expect(onRemove).toHaveBeenCalledWith('pe-2');
+  });
+
+  it('shows a viewer no control', async () => {
+    const { root, detect } = await render(WITH_EXTRAS, { canWrite: false });
+    toggle(root, 'Debt payments').click();
+    detect();
+
+    expect(buttons(root)).toHaveLength(0);
+  });
+
+  it('leaves only Delete on a month that has passed', async () => {
+    const { root, detect } = await render(WITH_EXTRAS, { canWrite: true, period: '2020-01' });
+    toggle(root, 'Debt payments').click();
+    detect();
+
+    expect(buttons(root).map((one) => one.textContent?.trim())).toEqual(['Delete']);
   });
 });
 

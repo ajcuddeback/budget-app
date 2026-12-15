@@ -925,6 +925,16 @@ the server upgrades first.
   the payment, and follows the amount until edited. `plannedExtraId` and `plannedExtraPart` are sent
   only when linked. Pay extra on the plan opens the debt page with `?payExtra`. The web has no
   payment-edit screen; the correction request types carry the link fields for it.
+- **Change or remove a planned extra (#124, web):** each row gets *Edit* and *Delete* in the two
+  places that list a household's rows without a debt-scoped card: the Budget page's rows under Debt
+  payments, and the Debt plan page's *Upcoming planned extras*. This is the only way to reach a
+  *Let the plan decide* row (no `debtId`), which a debt's card never lists. Both reuse the debt
+  page's sheet and delete confirmation (and its `planned-extra-has-payments` reason). Members only; a
+  VIEWER sees the rows and no control. A past month has *Delete* and no *Edit*; a row with payments
+  linked has its month and debt locked in the sheet. The plan page already holds the full rows
+  (`plan.plannedExtras[]`); the Budget breakdown row carries only `{ id, debtId, debtName, target,
+  amount, counted }`, so *Edit* reads `GET /api/debt-plan/planned-extras?month=` and finds the row by
+  id for its version, paid state and note. After a change the page re-reads its own data.
 - **Not built:** the *"Visa is paid off with $X to spare"* warning, as no API field carries it.
 
 #### As built (phone, #68)

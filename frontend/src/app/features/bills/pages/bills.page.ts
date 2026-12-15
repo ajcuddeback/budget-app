@@ -26,8 +26,13 @@ import { Debt } from '../../debt/data/debt.models';
 import { DebtsService } from '../../debt/data/debts.service';
 import { DebtPlanService } from '../../debt/data/debt-plan.service';
 import { PlannedExtrasService } from '../../debt/data/planned-extras.service';
-import { buildCreatePlannedExtra, planTopRungName } from '../../debt/data/planned-extra';
-import { PlannedExtraFormValue } from '../../debt/data/planned-extra.models';
+import {
+  buildCreatePlannedExtra,
+  buildUpdatePlannedExtra,
+  planTopRungName,
+  plannedExtraPatchIsEmpty,
+} from '../../debt/data/planned-extra';
+import { PlannedExtra, PlannedExtraFormValue } from '../../debt/data/planned-extra.models';
 import {
   DebtChoice,
   PlannedExtraDialogComponent,
@@ -258,7 +263,15 @@ export class BillsPage {
    * The *Add a planned extra debt payment* sheet (#68, ADR-0057), with the name *Let the plan
    * decide* would go to now. `null` when closed.
    */
-  protected readonly extraDialog = signal<{ readonly planTarget: string | null } | null>(null);
+  protected readonly extraDialog = signal<{
+    readonly planTarget: string | null;
+    /** The row being changed, or `null` when adding. */
+    readonly row: PlannedExtra | null;
+  } | null>(null);
+  /** The earliest month a planned extra can be set for: this one. */
+  protected readonly thisMonth = currentPeriod();
+  /** The planned extra the household is asked to confirm deleting, by id. */
+  protected readonly removingExtra = signal<string | null>(null);
 
   /** The debts a planned extra can be for. */
   protected readonly debtChoices = computed<readonly DebtChoice[]>(() =>
@@ -444,7 +457,63 @@ export class BillsPage {
   protected async openAddExtra(): Promise<void> {
     this.resetDialogState();
     const plan = await firstValueFrom(this.debtPlan.get()).catch(() => null);
-    this.extraDialog.set({ planTarget: planTopRungName(plan) });
+    this.extraDialog.set({ planTarget: planTopRungName(plan), row: null });
+  }
+
+  /**
+   * Edit on a planned extra's row. The breakdown carries only what its line shows, so the full row
+   * (month, paid, version) is read from the list for this month; a *Let the plan decide* row has no
+   * debt to ask by, which is why it is read by month and found by id.
+   */
+  protected async openEditExtra(id: string): Promise<void> {
+    this.resetDialogState();
+    this.busyId.set(id);
+    try {
+      const [page, plan] = await Promise.all([
+        firstValueFrom(this.plannedExtras.list({ month: this.period() })),
+        firstValueFrom(this.debtPlan.get()).catch(() => null),
+      ]);
+      const row = page.content.find((one) => one.id === id) ?? null;
+      if (row === null) {
+        // Deleted from another screen meanwhile: the month is re-read and the row is gone.
+        await this.reload();
+        return;
+      }
+      this.extraDialog.set({ planTarget: planTopRungName(plan), row });
+    } catch (thrown) {
+      this.actionError.set(asApiError(thrown));
+    } finally {
+      this.busyId.set(null);
+    }
+  }
+
+  protected askRemoveExtra(id: string): void {
+    this.resetDialogState();
+    this.removingExtra.set(id);
+  }
+
+  protected cancelRemoveExtra(): void {
+    this.removingExtra.set(null);
+  }
+
+  /** Deletes the confirmed row. Payments linked to it stay, unlinked. */
+  protected async removeExtra(): Promise<void> {
+    const id = this.removingExtra();
+    if (id === null || this.busyId() !== null) {
+      return;
+    }
+    this.busyId.set(id);
+    this.actionError.set(null);
+    try {
+      await firstValueFrom(this.plannedExtras.remove(id));
+      this.notice.set('plannedExtra.removed');
+      await this.reload();
+    } catch (thrown) {
+      this.actionError.set(asApiError(thrown));
+    } finally {
+      this.removingExtra.set(null);
+      this.busyId.set(null);
+    }
   }
 
   protected closeAddExtra(): void {
@@ -453,14 +522,23 @@ export class BillsPage {
   }
 
   protected async submitExtra(form: PlannedExtraFormValue): Promise<void> {
+    const row = this.extraDialog()?.row ?? null;
     this.dialogBusy.set(true);
     this.dialogError.set(null);
     try {
-      await firstValueFrom(
-        this.plannedExtras.create(buildCreatePlannedExtra({ ...form, month: this.period() })),
-      );
+      if (row === null) {
+        await firstValueFrom(
+          this.plannedExtras.create(buildCreatePlannedExtra({ ...form, month: this.period() })),
+        );
+        this.notice.set('plannedExtra.added');
+      } else {
+        const patch = buildUpdatePlannedExtra(row, form);
+        if (!plannedExtraPatchIsEmpty(patch)) {
+          await firstValueFrom(this.plannedExtras.update(row.id, patch));
+          this.notice.set('plannedExtra.saved');
+        }
+      }
       this.extraDialog.set(null);
-      this.notice.set('plannedExtra.added');
       await this.reload();
     } catch (thrown) {
       this.dialogError.set(asApiError(thrown));

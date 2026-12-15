@@ -2464,6 +2464,8 @@
   "bills.committed.plannedExtraFor": "Planned extra: {name}",
   "bills.committed.plannedExtraPlanNow": "Planned extra: let the plan decide ({name} now)",
   "bills.committed.plannedExtraPlan": "Planned extra: let the plan decide",
+  "bills.committed.plannedExtraEdit": "Edit. {label}",
+  "bills.committed.plannedExtraDelete": "Delete. {label}",
   "bills.committed.plannedExtraNotCounted": "No debt can take it, so it is not counted.",
   "debt.payExtra.action": "Pay extra",
   "debt.payExtra.named": "Pay extra on {name}",

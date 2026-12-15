@@ -15,6 +15,7 @@ import {
   sameAmount,
   trimAmount,
 } from '../../../core/money';
+import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog.component';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
 import { FieldErrorComponent } from '../../../shared/components/field-error.component';
 import {
@@ -30,6 +31,10 @@ import { Bill } from '../../bills/data/bills.models';
 import { BillsService } from '../../bills/data/bills.service';
 import { currentPeriod } from '../../../core/period';
 import { DebtDialogComponent } from '../components/debt-dialog.component';
+import {
+  DebtChoice,
+  PlannedExtraDialogComponent,
+} from '../components/planned-extra-dialog.component';
 import {
   DebtFormValue,
   buildDebtCreate,
@@ -71,8 +76,15 @@ import {
   todayMarker,
 } from '../data/debt-history.models';
 import { DebtPlanService } from '../data/debt-plan.service';
-import { plannedExtraProgress } from '../data/planned-extra';
-import { PlannedExtra } from '../data/planned-extra.models';
+import {
+  buildUpdatePlannedExtra,
+  isPastMonth,
+  plannedExtraPatchIsEmpty,
+  plannedExtraProgress,
+  planTopRungName,
+} from '../data/planned-extra';
+import { PlannedExtra, PlannedExtraFormValue } from '../data/planned-extra.models';
+import { PlannedExtrasService } from '../data/planned-extras.service';
 import { DebtsService } from '../data/debts.service';
 
 /** A translated sentence waiting for its parameters — the template does no logic (style guide). */
@@ -157,6 +169,11 @@ interface PaidMonthView {
 /** One line of *Upcoming planned extras*. */
 interface UpcomingExtraView {
   readonly id: string;
+  /** The full row, for the edit sheet. */
+  readonly row: PlannedExtra;
+  /** A past month is history: deleted, never changed. */
+  readonly editable: boolean;
+  readonly monthLabel: string;
   /** `YYYY-MM`, for the period pipe. */
   readonly month: string;
   readonly amount: string;
@@ -265,6 +282,8 @@ const WHAT_IF_STEP = '50';
     NoHouseholdComponent,
     LineChartComponent,
     DebtDialogComponent,
+    PlannedExtraDialogComponent,
+    ConfirmDialogComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './debt-plan.page.html',
@@ -274,6 +293,7 @@ export class DebtPlanPage {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly debtsService = inject(DebtsService);
   private readonly plans = inject(DebtPlanService);
+  private readonly plannedExtraService = inject(PlannedExtrasService);
   private readonly accountsService = inject(AccountsService);
   private readonly billsService = inject(BillsService);
   private readonly auth = inject(AuthService);
@@ -305,6 +325,15 @@ export class DebtPlanPage {
   protected readonly dialogError = signal<ApiError | null>(null);
   protected readonly actionError = signal<ApiError | null>(null);
   protected readonly notice = signal<MessageKey | null>(null);
+
+  /** The planned extra being changed (Edit on *Upcoming planned extras*), or `null`. */
+  protected readonly extraDialog = signal<{ readonly row: PlannedExtra } | null>(null);
+  protected readonly removingExtra = signal<PlannedExtra | null>(null);
+  protected readonly thisMonth = currentPeriod();
+  protected readonly debtChoices = computed<readonly DebtChoice[]>(() =>
+    (this.debts()?.debts ?? []).map((debt) => ({ id: debt.id, name: debt.name })),
+  );
+  protected readonly planTarget = computed(() => planTopRungName(this.plan()));
 
   protected readonly savingStrategy = signal(false);
   protected readonly savingAmount = signal(false);
@@ -840,6 +869,71 @@ export class DebtPlanPage {
     this.dialog.set({ debt });
   }
 
+  protected openEditExtra(row: PlannedExtra): void {
+    this.dialogError.set(null);
+    this.actionError.set(null);
+    this.notice.set(null);
+    this.extraDialog.set({ row });
+  }
+
+  protected askRemoveExtra(row: PlannedExtra): void {
+    this.actionError.set(null);
+    this.notice.set(null);
+    this.removingExtra.set(row);
+  }
+
+  protected closeExtraDialogs(): void {
+    this.extraDialog.set(null);
+    this.removingExtra.set(null);
+    this.dialogBusy.set(false);
+    this.dialogError.set(null);
+  }
+
+  /** Saves a change to a planned extra; a refusal is said in the sheet, in the server's reasons. */
+  protected async submitExtra(form: PlannedExtraFormValue): Promise<void> {
+    const row = this.extraDialog()?.row;
+    if (!row || this.dialogBusy()) {
+      return;
+    }
+    const patch = buildUpdatePlannedExtra(row, form);
+    if (plannedExtraPatchIsEmpty(patch)) {
+      this.closeExtraDialogs();
+      return;
+    }
+    this.dialogBusy.set(true);
+    this.dialogError.set(null);
+    try {
+      await firstValueFrom(this.plannedExtraService.update(row.id, patch));
+      this.closeExtraDialogs();
+      this.notice.set('plannedExtra.saved');
+      await this.reload();
+    } catch (thrown) {
+      this.dialogError.set(asApiError(thrown));
+    } finally {
+      this.dialogBusy.set(false);
+    }
+  }
+
+  /** Deletes the confirmed row. Payments linked to it stay, unlinked. */
+  protected async removeExtra(): Promise<void> {
+    const row = this.removingExtra();
+    if (!row || this.dialogBusy()) {
+      return;
+    }
+    this.dialogBusy.set(true);
+    try {
+      await firstValueFrom(this.plannedExtraService.remove(row.id));
+      this.closeExtraDialogs();
+      this.notice.set('plannedExtra.removed');
+      await this.reload();
+    } catch (thrown) {
+      this.closeExtraDialogs();
+      this.actionError.set(asApiError(thrown));
+    } finally {
+      this.dialogBusy.set(false);
+    }
+  }
+
   protected closeDialog(): void {
     this.dialog.set(null);
     this.dialogBusy.set(false);
@@ -987,6 +1081,9 @@ export class DebtPlanPage {
           : { key: 'plannedExtra.letThePlanDecide' };
     return {
       id: extra.id,
+      row: extra,
+      editable: !isPastMonth(extra.month, currentPeriod()),
+      monthLabel: this.i18n.formatMonth(extra.month),
       month: extra.month,
       amount: extra.amount,
       currency: extra.currency,

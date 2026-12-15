@@ -3,12 +3,13 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthService } from '../../../core/auth.service';
 import { HouseholdRole } from '../../../core/auth.models';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import {
   FakeAuth,
+  apiError,
   OWNER,
   OWNER_MEMBERSHIP,
   buttonNamed,
@@ -22,6 +23,7 @@ import { CurrencyGroup, Debt, DebtList, Plan, Rung, StrategyProjection } from '.
 import { PlanHistory } from '../data/debt-history.models';
 import { DebtPlanService } from '../data/debt-plan.service';
 import { DebtsService } from '../data/debts.service';
+import { PlannedExtrasService } from '../data/planned-extras.service';
 import { extra } from '../../../testing/planned-extras';
 import { DebtPlanPage } from './debt-plan.page';
 
@@ -226,6 +228,7 @@ describe('DebtPlanPage', () => {
   const plans = { get: vi.fn(), update: vi.fn(), projection: vi.fn(), history: vi.fn() };
   const accountsService = { list: vi.fn() };
   const billsService = { list: vi.fn() };
+  const plannedExtras = { update: vi.fn(), remove: vi.fn() };
   /** This month's summary, for the one sentence comparing the plan's extra with what is left. */
 
   async function render(
@@ -252,6 +255,8 @@ describe('DebtPlanPage', () => {
       ...Object.values(plans),
       accountsService.list,
       billsService.list,
+      plannedExtras.update,
+      plannedExtras.remove,
     ]) {
       fn.mockReset();
     }
@@ -296,6 +301,7 @@ describe('DebtPlanPage', () => {
         { provide: DebtPlanService, useValue: plans },
         { provide: AccountsService, useValue: accountsService },
         { provide: BillsService, useValue: billsService },
+        { provide: PlannedExtrasService, useValue: plannedExtras },
       ],
     });
     await TestBed.inject(I18nService).use('en-GB');
@@ -1615,6 +1621,117 @@ describe('DebtPlanPage', () => {
 
       const older = await render();
       expect(root(older).textContent).not.toContain('Upcoming planned extras');
+    });
+
+    describe('changing and deleting a planned extra (#124)', () => {
+      beforeEach(() => {
+        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.setSystemTime(new Date(2026, 11, 15, 9, 0));
+      });
+      afterEach(() => vi.useRealTimers());
+
+      const row = (fixture: ComponentFixture<DebtPlanPage>, index = 0) =>
+        root(fixture).querySelectorAll('.upcoming li')[index] as HTMLElement;
+      const button = (fixture: ComponentFixture<DebtPlanPage>, name: RegExp, index = 0) =>
+        Array.from(row(fixture, index).querySelectorAll('button')).find((one) =>
+          name.test(one.getAttribute('aria-label') ?? ''),
+        ) ?? null;
+      const decide = () =>
+        planned({
+          id: 'pe-2',
+          debtId: null,
+          debtName: null,
+          amount: '300.0000',
+          remaining: '300.0000',
+          target: { debtId: 'd1', name: 'Visa', reason: null },
+        });
+
+      it('offers a member Edit and Delete on each row, and a viewer nothing', async () => {
+        const member = await render({ plan: withExtras(planned(), decide()) });
+        expect(button(member, /^Edit the planned extra/, 0)).not.toBeNull();
+        expect(button(member, /^Delete the planned extra/, 0)).not.toBeNull();
+        expect(button(member, /^Edit the planned extra/, 1)).not.toBeNull();
+
+        const viewer = await render({ role: 'VIEWER', plan: withExtras(planned(), decide()) });
+        expect(row(viewer).querySelectorAll('button')).toHaveLength(0);
+      });
+
+      it('offers a row for a month that has passed Delete and no Edit', async () => {
+        const fixture = await render({ plan: withExtras(planned({ month: '2026-10' })) });
+
+        expect(button(fixture, /^Edit the planned extra/)).toBeNull();
+        expect(button(fixture, /^Delete the planned extra/)).not.toBeNull();
+      });
+
+      it('opens Edit prefilled, and saves only what changed with the version read', async () => {
+        const fixture = await render({ plan: withExtras(decide()) });
+        plannedExtras.update.mockReturnValue(of({}));
+
+        button(fixture, /^Edit the planned extra/)!.click();
+        await settle(fixture);
+        const dialog = root(fixture).querySelector('dialog') as HTMLElement;
+        expect(dialog.querySelector<HTMLInputElement>('#planned-extra-amount')!.value).toBe('300');
+        // A Let the plan decide row has no debt, and the picker says so.
+        expect(dialog.querySelector<HTMLSelectElement>('#planned-extra-debt')!.value).toBe('');
+
+        type(dialog, '#planned-extra-amount', '450');
+        await settle(fixture);
+        buttonNamed(dialog, /^\s*Save\s*$/).click();
+        await settle(fixture);
+
+        expect(plannedExtras.update).toHaveBeenCalledWith('pe-2', { version: 3, amount: '450' });
+        expect(plans.get).toHaveBeenCalledTimes(2);
+        expect(text(fixture)).toContain('Planned extra saved.');
+      });
+
+      it('locks the month and the debt on a row with payments counted toward it', async () => {
+        const fixture = await render({
+          plan: withExtras(planned({ paid: '500.0000', remaining: '1500.0000' })),
+        });
+
+        button(fixture, /^Edit the planned extra/)!.click();
+        await settle(fixture);
+        const dialog = root(fixture).querySelector('dialog') as HTMLElement;
+        expect(dialog.querySelector<HTMLSelectElement>('#planned-extra-debt')!.disabled).toBe(true);
+        expect(dialog.querySelector<HTMLInputElement>('#planned-extra-month')!.disabled).toBe(true);
+      });
+
+      it('confirms before deleting, then reads the plan again', async () => {
+        const fixture = await render({ plan: withExtras(decide()) });
+        plannedExtras.remove.mockReturnValue(of(undefined));
+
+        button(fixture, /^Delete the planned extra/)!.click();
+        await settle(fixture);
+        const dialog = root(fixture).querySelector('dialog') as HTMLElement;
+        expect(dialog.textContent).toContain('Delete this planned extra?');
+        expect(plannedExtras.remove).not.toHaveBeenCalled();
+
+        buttonNamed(dialog, /^\s*Delete\s*$/).click();
+        await settle(fixture);
+
+        expect(plannedExtras.remove).toHaveBeenCalledWith('pe-2');
+        expect(plans.get).toHaveBeenCalledTimes(2);
+        expect(root(fixture).querySelector('dialog')).toBeNull();
+        expect(text(fixture)).toContain('Planned extra deleted.');
+      });
+
+      it('says the server’s refusal when a row cannot be changed, and keeps the row', async () => {
+        const fixture = await render({ plan: withExtras(planned({ paid: '500.0000' })) });
+        plannedExtras.update.mockReturnValue(
+          throwError(() => apiError(422, 'planned-extra-has-payments', { reason: 'below-paid' })),
+        );
+
+        button(fixture, /^Edit the planned extra/)!.click();
+        await settle(fixture);
+        const dialog = root(fixture).querySelector('dialog') as HTMLElement;
+        type(dialog, '#planned-extra-amount', '100');
+        await settle(fixture);
+        buttonNamed(dialog, /^\s*Save\s*$/).click();
+        await settle(fixture);
+
+        expect(root(fixture).querySelector('dialog [role="alert"]')).not.toBeNull();
+        expect(plans.get).toHaveBeenCalledTimes(1);
+      });
     });
 
     it('shows what part of each month went to a planned extra, only when there was one', async () => {
