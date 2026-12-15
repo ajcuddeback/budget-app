@@ -14851,6 +14851,18 @@ abstract class AppLocalizations {
   /// **'Paid {paid} of {amount}'**
   String plannedExtra_partlyPaid(String paid, String amount);
 
+  /// Mobile only (l10n/mobile.en.json "plannedExtra.phone.deleteNamedLabel").
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the planned extra for {name} in {month}'**
+  String plannedExtra_phone_deleteNamedLabel(String name, String month);
+
+  /// Mobile only (l10n/mobile.en.json "plannedExtra.phone.editNamedLabel").
+  ///
+  /// In en, this message translates to:
+  /// **'Edit the planned extra for {name} in {month}'**
+  String plannedExtra_phone_editNamedLabel(String name, String month);
+
   /// Web en.json "plannedExtra.removeBody".
   ///
   /// In en, this message translates to:

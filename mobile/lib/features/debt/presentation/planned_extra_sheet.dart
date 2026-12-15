@@ -163,6 +163,13 @@ class _PlannedExtraSheetState extends ConsumerState<PlannedExtraSheet> {
               ),
               for (final debt in debts ?? const <Debt>[])
                 DropdownMenuItem<String>(value: debt.id, child: Text(debt.name)),
+              // The row's own debt, when the list has not arrived (or no longer holds it, an
+              // archived one): the menu must always carry the value it shows.
+              if (_debtId.isNotEmpty && !(debts ?? const <Debt>[]).any((d) => d.id == _debtId))
+                DropdownMenuItem<String>(
+                  value: _debtId,
+                  child: Text(widget.row?.debtName ?? widget.debtName ?? ''),
+                ),
             ],
             onChanged: _busy || _pinned ? null : (id) => setState(() => _debtId = id ?? ''),
           ),

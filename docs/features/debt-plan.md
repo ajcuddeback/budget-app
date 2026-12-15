@@ -959,6 +959,32 @@ against a release behind (404) every part below is simply absent.
 - **Not built:** the *"paid off with $X to spare"* warning (no API field), and a payment-edit screen
   (the phone has none; the web has none either).
 
+#### As built (phone, #124)
+
+A *Let the plan decide* row has no debt, so it never shows on a debt's *Planned extra payments*
+card. It is listed on the Budget and on the plan, and both now carry its controls.
+
+- **Where:** each planned-extra row under Debt payments on the Budget, and each row of *Upcoming
+  planned extras* on the plan screen, has **Edit** and **Delete** buttons, named for the debt (or
+  *Let the plan decide*) and the month for a screen reader, since several rows share a month.
+- **Rules, as on the debt page:** members only (a VIEWER sees the rows and no control; the server
+  still enforces the role). A month that has passed offers Delete and no Edit. A row with payments
+  counted toward it has its month and debt locked in the sheet, and the server's
+  `planned-extra-has-payments` refusal is shown in its own words.
+- **One implementation:** `presentation/planned_extra_actions.dart` holds the confirm-and-delete
+  flow (`confirmDeletePlannedExtra`, also used by the debt page), the edit sheet opener and the
+  buttons (`plannedExtraButtons`). The Edit sheet is `PlannedExtraSheet(row:, pickDebt: true)`, so
+  the debt can be changed or set back to *Let the plan decide*.
+- **The Budget's row is thin:** `breakdown.debtPayments.plannedExtras[]` carries
+  `{ id, debtId|null, debtName|null, target, amount, counted }`, with no note, paid part or
+  version. Edit and Delete first read the whole row with the existing
+  `GET /api/debt-plan/planned-extras?month=` (`plannedExtraReaderProvider`) and pick it out by
+  `id`. A row somebody else deleted meanwhile is gone from that list; the page re-reads and the row
+  disappears. The plan's rows are whole already.
+- **Refresh:** a successful write bumps the data revision, so the Budget and the plan re-read. A
+  `409` or `404` refusal re-reads them too.
+- **Server:** no change; works against any server with the #68 routes.
+
 ### Payments
 
 **A `DebtPayment` is a plan record that can record its own transaction** (ADR-0035, amended by

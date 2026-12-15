@@ -145,6 +145,8 @@
   "checkIn.phone.paidFromHint": "Finish records the payment from this account.",
   "checkIn.phone.paidFrom": "Finish records it from {account}.",
   "checkIn.phone.usingTransaction": "Finish uses the transaction you picked.",
+  "plannedExtra.phone.editNamedLabel": "Edit the planned extra for {name} in {month}",
+  "plannedExtra.phone.deleteNamedLabel": "Delete the planned extra for {name} in {month}",
   "planLink.phone.suggested": "Suggested",
   "transactions.phone.planSuggestionIncome": "Looks like {name}, expected {date}."
 }

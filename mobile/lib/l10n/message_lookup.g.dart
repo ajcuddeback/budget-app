@@ -2473,6 +2473,8 @@ String? lookupMessage(
     'plannedExtra.notNeededNote' => l.plannedExtra_notNeededNote,
     'plannedExtra.paid' => l.plannedExtra_paid,
     'plannedExtra.partlyPaid' => l.plannedExtra_partlyPaid(a('paid'), a('amount')),
+    'plannedExtra.phone.deleteNamedLabel' => l.plannedExtra_phone_deleteNamedLabel(a('name'), a('month')),
+    'plannedExtra.phone.editNamedLabel' => l.plannedExtra_phone_editNamedLabel(a('name'), a('month')),
     'plannedExtra.removeBody' => l.plannedExtra_removeBody,
     'plannedExtra.removeTitle' => l.plannedExtra_removeTitle,
     'plannedExtra.removed' => l.plannedExtra_removed,
