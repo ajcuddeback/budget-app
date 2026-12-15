@@ -223,6 +223,32 @@ final openPlannedExtrasProvider = NotifierProvider.autoDispose
       OpenPlannedExtrasResource.new,
     );
 
+/// One planned extra, read whole: the Budget lists a row by id, debt and amounts only, and the edit
+/// sheet needs the note, the paid part and the version. `GET /api/debt-plan/planned-extras?month=`
+/// (the existing list call), then the row with this id. Null when it is gone (someone deleted it).
+/// Throws the [AppError] of a failed read.
+final plannedExtraReaderProvider =
+    Provider<Future<PlannedExtra?> Function(String month, String id)>(
+      (ref) => (month, id) async {
+        final api = ref.read(apiClientProvider);
+        if (api == null) throw const AppError.unexpected();
+        final body = await api.getText(
+          '/api/debt-plan/planned-extras',
+          query: {'month': month, 'size': '100'},
+        );
+        final PlannedExtraPage page;
+        try {
+          page = PlannedExtraPage.fromJson(decodeObject(body));
+        } on Object {
+          throw const AppError.unexpected();
+        }
+        for (final row in page.content) {
+          if (row.id == id) return row;
+        }
+        return null;
+      },
+    );
+
 /// Every write the debt screens make, each sent only when the last request reached the server.
 /// **Nothing is queued**; after a success every screen re-reads. Each body is the web's.
 final class DebtWriter {

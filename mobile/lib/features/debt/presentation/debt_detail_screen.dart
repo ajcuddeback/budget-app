@@ -30,6 +30,7 @@ import 'package:budget_owl/features/debt/presentation/debt_plan_screen.dart' sho
 import 'package:budget_owl/features/debt/presentation/debt_sheet.dart';
 import 'package:budget_owl/features/debt/presentation/log_payment_sheet.dart';
 import 'package:budget_owl/features/debt/presentation/old_statement_sheet.dart';
+import 'package:budget_owl/features/debt/presentation/planned_extra_actions.dart';
 import 'package:budget_owl/features/debt/presentation/planned_extra_sheet.dart';
 import 'package:budget_owl/features/transactions/presentation/transactions_screen.dart'
     show canWriteNowFrom;
@@ -153,28 +154,13 @@ class _DebtDetailScreenState extends ConsumerState<DebtDetailScreen> {
   /// Asks first, then deletes the row, a past one too. Payments counted toward it stay, unlinked.
   Future<void> _removeExtra(PlannedExtra row) async {
     if (_offline()) return;
-    final l = context.l10n;
-    final sure = await confirmAction(
-      context,
-      heading: l.plannedExtra_removeTitle,
-      message: l.plannedExtra_removeBody,
-      action: l.common_delete,
-      destructive: true,
-    );
-    if (!sure || !mounted) return;
+    final outcome = await confirmDeletePlannedExtra(context, ref, row);
+    if (!mounted || (outcome.said == null && outcome.error == null)) return;
     setState(() {
-      _extrasError = null;
+      _extrasError = outcome.error;
       _notice = null;
     });
-    try {
-      await ref.read(debtWriterProvider).deletePlannedExtra(row);
-      _said(l.plannedExtra_removed);
-    } on AppError catch (error) {
-      if (error.status == 409 || error.status == 404) {
-        ref.read(dataRevisionProvider.notifier).bump();
-      }
-      if (mounted) setState(() => _extrasError = error);
-    }
+    _said(outcome.said);
   }
 
   Future<void> _addStatement(Debt debt) async {
@@ -1283,23 +1269,14 @@ class _PlannedExtrasCard extends StatelessWidget {
             runSpacing: SpaceTokens.s1,
             children: [
               AmountText(Money.fromWire(row.amount, row.currency)),
-              if (canWrite && !past)
-                Semantics(
-                  label: l.plannedExtra_editLabel(month),
-                  button: true,
-                  excludeSemantics: true,
-                  child: OutlinedButton(onPressed: () => onEdit(row), child: Text(l.common_edit)),
-                ),
-              if (canWrite)
-                Semantics(
-                  label: l.plannedExtra_deleteLabel(month),
-                  button: true,
-                  excludeSemantics: true,
-                  child: OutlinedButton(
-                    onPressed: () => onRemove(row),
-                    child: Text(l.common_delete),
-                  ),
-                ),
+              ...plannedExtraButtons(
+                context,
+                month: row.month,
+                canWrite: canWrite,
+                past: past,
+                onEdit: () => onEdit(row),
+                onDelete: () => onRemove(row),
+              ),
             ],
           ),
         ],

@@ -1,3 +1,4 @@
+import 'package:budget_owl/core/json/json.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/fixture_server.dart';
@@ -34,7 +35,54 @@ Future<TestPhone> extrasPhone(
   return phone;
 }
 
+/// The Budget page with a Visa row and a *Let the plan decide* row under Debt payments (#124),
+/// each with Edit and Delete. The breakdown is the recorded one with the rows added.
+Future<TestPhone> budgetExtrasPhone(WidgetTester tester, Variant v, {String who = 'owner'}) async {
+  final shape = PlannedExtrasShape(demoPlannedExtras());
+  final server = FixtureServer.load('bills', state: who == 'owner' ? 'plans' : 'viewer')
+    ..plannedExtras = shape.answer
+    ..transform = (path, body) {
+      if (path != '/api/periods/2026-08/summary' || body is! Map) return null;
+      final breakdown = Map<String, Object?>.of((body as JsonMap)['breakdown']! as JsonMap);
+      final debt = Map<String, Object?>.of(breakdown['debtPayments']! as JsonMap);
+      debt['plannedExtras'] = [
+        {
+          'id': 'pex-2',
+          'debtId': 'deb-0001',
+          'debtName': 'Visa',
+          'target': {'debtId': 'deb-0001', 'name': 'Visa', 'reason': null},
+          'amount': '500.0000',
+          'counted': '500.0000',
+        },
+        {
+          'id': 'pex-5',
+          'debtId': null,
+          'debtName': null,
+          'target': {'debtId': 'deb-0001', 'name': 'Visa', 'reason': null},
+          'amount': '40.0000',
+          'counted': '40.0000',
+        },
+      ];
+      breakdown['debtPayments'] = debt;
+      return {...body, 'breakdown': breakdown};
+    };
+  final phone = TestPhone(server: server)..signedIn(who);
+  await pumpPhone(tester, v, phone);
+  await tapText(tester, 'Budget');
+  await tapText(tester, 'Debt payments');
+  await scrollTo(tester, 'Planned extra: Visa');
+  return phone;
+}
+
 final List<Scenario> scenarios = [
+  const Scenario('planned-extras-budget', bothThemes, budgetExtrasPhone),
+
+  Scenario(
+    'planned-extras-budget-viewer',
+    bothThemes,
+    (tester, v) => budgetExtrasPhone(tester, v, who: 'viewer'),
+  ),
+
   Scenario('planned-extras-card', [light, dark, rtl, large], (tester, v) async {
     final phone = await extrasPhone(tester, v);
     await tapText(tester, 'Payments');

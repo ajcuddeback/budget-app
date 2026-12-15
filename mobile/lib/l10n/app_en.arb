@@ -13795,6 +13795,30 @@
       }
     }
   },
+  "plannedExtra_phone_deleteNamedLabel": "Delete the planned extra for {name} in {month}",
+  "@plannedExtra_phone_deleteNamedLabel": {
+    "description": "Mobile only (l10n/mobile.en.json \"plannedExtra.phone.deleteNamedLabel\").",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "plannedExtra_phone_editNamedLabel": "Edit the planned extra for {name} in {month}",
+  "@plannedExtra_phone_editNamedLabel": {
+    "description": "Mobile only (l10n/mobile.en.json \"plannedExtra.phone.editNamedLabel\").",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
   "plannedExtra_removeBody": "The plan stops counting it. Payments already logged toward it are untouched.",
   "@plannedExtra_removeBody": {
     "description": "Web en.json \"plannedExtra.removeBody\"."

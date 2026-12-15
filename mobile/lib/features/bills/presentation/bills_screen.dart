@@ -24,6 +24,8 @@ import 'package:budget_owl/features/bills/presentation/record_payment_sheet.dart
 import 'package:budget_owl/features/bills/presentation/schedule_fields.dart';
 import 'package:budget_owl/features/bills/presentation/use_transaction_sheet.dart';
 import 'package:budget_owl/features/categories/data/categories.dart';
+import 'package:budget_owl/features/debt/domain/planned_extra.dart';
+import 'package:budget_owl/features/debt/presentation/planned_extra_actions.dart';
 import 'package:budget_owl/features/debt/presentation/planned_extra_sheet.dart';
 import 'package:budget_owl/features/transactions/data/plan_link_repository.dart'
     show planLinkSupportProvider;
@@ -165,6 +167,50 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
     );
   }
 
+  /// *Edit* on a planned extra row of the Budget (#124). The row carries only its id, debt and
+  /// amounts, so the whole row is read first (the existing list call) for the sheet's note, paid
+  /// part and version. A row somebody else deleted meanwhile just goes from the page.
+  Future<void> _editPlannedExtra(BreakdownPlannedExtra extra) async {
+    if (_offline()) return;
+    setState(() {
+      _notice = null;
+      _actionError = null;
+      _actionSubject = null;
+    });
+    final PlannedExtra? row;
+    try {
+      row = await readPlannedExtra(ref, _period.wire, extra.id);
+    } on AppError catch (error) {
+      if (mounted) setState(() => _actionError = error);
+      return;
+    }
+    if (row == null || !mounted) return;
+    _said(await editPlannedExtraSheet(context, ref, row));
+  }
+
+  /// *Delete* on a planned extra row of the Budget, a past month's too: asks first, and says the
+  /// server's refusal as the debt page does.
+  Future<void> _deletePlannedExtra(BreakdownPlannedExtra extra) async {
+    if (_offline()) return;
+    setState(() {
+      _notice = null;
+      _actionError = null;
+      _actionSubject = null;
+    });
+    final PlannedExtra? row;
+    try {
+      row = await readPlannedExtra(ref, _period.wire, extra.id);
+    } on AppError catch (error) {
+      if (mounted) setState(() => _actionError = error);
+      return;
+    }
+    if (row == null || !mounted) return;
+    final outcome = await confirmDeletePlannedExtra(context, ref, row);
+    if (!mounted) return;
+    if (outcome.error != null) setState(() => _actionError = outcome.error);
+    _said(outcome.said);
+  }
+
   /// A `VIEWER`'s read-only *Amount history*. Not through [_openSheet]: it writes nothing, so it
   /// opens offline too, from the cached copy.
   Future<void> _openHistory(Bill bill) async {
@@ -266,6 +312,10 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
                           _period.compareTo(currentPeriod(ref.read(clockProvider)())) >= 0
                       ? () => _addPlannedExtra(data.summary)
                       : null,
+                  canWrite: canWrite,
+                  pastMonth: _period.compareTo(currentPeriod(ref.read(clockProvider)())) < 0,
+                  onEditExtra: _editPlannedExtra,
+                  onDeleteExtra: _deletePlannedExtra,
                 ),
                 _IncomeCard(
                   income: data.income,
@@ -562,12 +612,25 @@ class _PeriodBar extends StatelessWidget {
 
 /// 1. What's left — the one figure the page is for, what it is made of, and what it means.
 class _LeftCard extends StatelessWidget {
-  const _LeftCard({required this.summary, this.onAddExtra});
+  const _LeftCard({
+    required this.summary,
+    this.onAddExtra,
+    this.canWrite = false,
+    this.pastMonth = false,
+    this.onEditExtra,
+    this.onDeleteExtra,
+  });
 
   final PeriodSummary summary;
 
   /// *Add a planned extra debt payment* for the month on screen; null offers nothing.
   final VoidCallback? onAddExtra;
+
+  /// Members only: Edit and Delete on each planned extra row (#124).
+  final bool canWrite;
+  final bool pastMonth;
+  final void Function(BreakdownPlannedExtra extra)? onEditExtra;
+  final void Function(BreakdownPlannedExtra extra)? onDeleteExtra;
 
   @override
   Widget build(BuildContext context) {
@@ -600,7 +663,13 @@ class _LeftCard extends StatelessWidget {
         if (s.committed != null && s.breakdown != null) ...[
           // ADR-0049: income less one committed figure, whose four parts open their items.
           FigureLine(label: l.bills_committed, figure: AmountText(s.money(s.committed!))),
-          CommittedParts(summary: s),
+          CommittedParts(
+            summary: s,
+            canWrite: canWrite,
+            pastMonth: pastMonth,
+            onEditExtra: onEditExtra,
+            onDeleteExtra: onDeleteExtra,
+          ),
           if (onAddExtra != null)
             Align(
               alignment: AlignmentDirectional.centerStart,

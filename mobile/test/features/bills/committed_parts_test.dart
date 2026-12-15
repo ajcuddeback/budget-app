@@ -183,6 +183,110 @@ void main() {
     expect(find.widgetWithText(TextButton, 'Groceries repeats from August 2026'), findsOneWidget);
   });
 
+  group('planned extra rows carry Edit and Delete for members (#124)', () {
+    final withRows = PeriodSummary.fromJson({
+      'period': '2026-08',
+      'income': '0.0000',
+      'bills': '0.0000',
+      'billsOutstanding': '0.0000',
+      'billsOverdue': '0.0000',
+      'envelopesAllocated': '0.0000',
+      'owed': '0.0000',
+      'debtCount': 1,
+      'debtMinimums': '0.0000',
+      'debtMinimumsNotInBills': '0.0000',
+      'goalsSetAside': '0.0000',
+      'goalsCounted': 0,
+      'debtPlanExtraExceedsLeft': false,
+      'left': '0.0000',
+      'currency': 'USD',
+      'committed': '540.0000',
+      'breakdown': {
+        'bills': {'amount': '0.0000', 'items': none, 'notCounted': none},
+        'envelopes': {'amount': '0.0000', 'items': none, 'notCounted': none},
+        'debtPayments': {
+          'amount': '540.0000',
+          'items': none,
+          'notCounted': none,
+          'plannedExtras': [
+            {
+              'id': 'pex-2',
+              'debtId': 'deb-1',
+              'debtName': 'Visa',
+              'target': {'debtId': 'deb-1', 'name': 'Visa', 'reason': null},
+              'amount': '500.0000',
+              'counted': '500.0000',
+            },
+            {
+              'id': 'pex-5',
+              'debtId': null,
+              'debtName': null,
+              'target': {'debtId': 'deb-1', 'name': 'Visa', 'reason': null},
+              'amount': '40.0000',
+              'counted': '40.0000',
+            },
+          ],
+        },
+        'goals': {'amount': '0.0000', 'items': none, 'notCounted': none},
+      },
+    });
+
+    Future<void> open(
+      WidgetTester tester, {
+      bool canWrite = true,
+      bool pastMonth = false,
+      List<String>? edited,
+      List<String>? deleted,
+    }) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: CommittedParts(
+                summary: withRows,
+                canWrite: canWrite,
+                pastMonth: pastMonth,
+                onEditExtra: (extra) => edited?.add(extra.id),
+                onDeleteExtra: (extra) => deleted?.add(extra.id),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Debt payments'));
+      await tester.pump();
+    }
+
+    testWidgets('a member can edit and delete each row, a debt-less one included', (tester) async {
+      final edited = <String>[];
+      final deleted = <String>[];
+      await open(tester, edited: edited, deleted: deleted);
+
+      expect(find.widgetWithText(OutlinedButton, 'Edit'), findsNWidgets(2));
+      expect(find.widgetWithText(OutlinedButton, 'Delete'), findsNWidgets(2));
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Edit').last);
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Delete').first);
+      expect(edited, ['pex-5']);
+      expect(deleted, ['pex-2']);
+    });
+
+    testWidgets('a viewer sees the rows and no control', (tester) async {
+      await open(tester, canWrite: false);
+
+      expect(find.text('Planned extra: Visa'), findsOneWidget);
+      expect(find.byType(OutlinedButton), findsNothing);
+    });
+
+    testWidgets('a month that has passed can only delete', (tester) async {
+      await open(tester, pastMonth: true);
+
+      expect(find.widgetWithText(OutlinedButton, 'Edit'), findsNothing);
+      expect(find.widgetWithText(OutlinedButton, 'Delete'), findsNWidgets(2));
+    });
+  });
+
   test('an older server sends no committed figure, and the summary still reads', () {
     final older = PeriodSummary.fromJson({
       'period': '2026-08',

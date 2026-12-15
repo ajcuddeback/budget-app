@@ -571,6 +571,118 @@ void main() {
       expect(find.text('Pay extra', skipOffstage: false), findsNothing);
       expect(p.writes, isEmpty);
     });
+
+    testWidgets('a VIEWER has no Edit or Delete on an upcoming row (#124)', (tester) async {
+      final p = await plan(tester, state: 'viewer', who: 'viewer');
+
+      expect(text('Upcoming planned extras'), findsOneWidget);
+      for (final control in ['Edit', 'Delete']) {
+        expect(
+          find.widgetWithText(OutlinedButton, control, skipOffstage: false),
+          findsNothing,
+          reason: control,
+        );
+      }
+      expect(p.writes, isEmpty);
+    });
+
+    testWidgets('every upcoming row has Edit and Delete, named for its debt and month (#124)', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await plan(tester);
+
+      expect(find.bySemanticsLabel('Edit the planned extra for Visa in August 2026'), findsOne);
+      expect(
+        find.bySemanticsLabel('Edit the planned extra for Let the plan decide in December 2026'),
+        findsOne,
+      );
+      expect(
+        find.bySemanticsLabel('Delete the planned extra for Let the plan decide in January 2027'),
+        findsOne,
+      );
+      handle.dispose();
+    });
+
+    testWidgets('Edit opens the sheet filled in, a debt-less row on Let the plan decide', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await plan(tester);
+
+      await tapLabelled(tester, 'Edit the planned extra for Let the plan decide in December 2026');
+
+      expect(find.text('Change a planned extra payment'), findsOneWidget);
+      expect(fieldText(tester, 'Amount'), '2000');
+      expect(find.textContaining('Let the plan decide ('), findsWidgets);
+      handle.dispose();
+    });
+
+    testWidgets('Edit saves a changed amount, with the version, and the plan re-reads', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      final p = await plan(tester);
+      final reads = p.server.served.where((s) => s == 'GET /api/debt-plan').length;
+
+      await tapLabelled(tester, 'Edit the planned extra for Visa in August 2026');
+      expect(fieldText(tester, 'Amount'), '500');
+      await type(tester, 'Amount', '600');
+      await p.tap('Save');
+
+      expect(shape.writes.single.method, 'PATCH');
+      expect(shape.writes.single.id, 'pex-2');
+      expect(shape.writes.single.body, {'version': 0, 'amount': '600'});
+      expect(find.text('Planned extra saved.'), findsOneWidget);
+      expect(p.server.served.where((s) => s == 'GET /api/debt-plan').length, greaterThan(reads));
+      handle.dispose();
+    });
+
+    testWidgets('Delete asks first, then deletes a debt-less row and says so', (tester) async {
+      final handle = tester.ensureSemantics();
+      final p = await plan(tester);
+
+      await tapLabelled(
+        tester,
+        'Delete the planned extra for Let the plan decide in December 2026',
+      );
+      expect(find.text('Delete this planned extra?'), findsOneWidget);
+      expect(shape.writes, isEmpty);
+      await tapVisible(
+        tester,
+        find.descendant(of: find.byType(AlertDialog), matching: find.text('Delete')),
+      );
+
+      expect(shape.writes.single.method, 'DELETE');
+      expect(shape.writes.single.id, 'pex-4');
+      expect(
+        find.text('Planned extra deleted. Payments counted toward it stay, unlinked.'),
+        findsOneWidget,
+      );
+      expect(p.writes, ['DELETE /api/debt-plan/planned-extras/pex-4']);
+      handle.dispose();
+    });
+
+    testWidgets("a refused delete is said in the server's words, and nothing is lost", (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await plan(tester);
+
+      shape.refuse = (status: 409, code: 'planned-extra-has-payments', params: <String, Object?>{});
+      await tapLabelled(tester, 'Delete the planned extra for Visa in August 2026');
+      await tapVisible(
+        tester,
+        find.descendant(of: find.byType(AlertDialog), matching: find.text('Delete')),
+      );
+
+      expect(
+        find.textContaining("Payments are counted toward this planned extra, so it can't"),
+        findsOneWidget,
+      );
+      expect(text('Upcoming planned extras'), findsOneWidget);
+      handle.dispose();
+    });
   });
 
   group('the schedule', () {
@@ -714,6 +826,164 @@ void main() {
         'month': '2026-08',
         'amount': '75.50',
       });
+    });
+
+    /// Both Budget rows exist on the server too: the second is *Let the plan decide*, no debt.
+    void bothRows(FixtureServer s) => withExtras(
+      s,
+      rows: [
+        ...demoPlannedExtras(),
+        plannedExtraJson(
+          id: 'pex-5',
+          month: '2026-08',
+          amount: '40.0000',
+          debtId: null,
+          debtName: null,
+          note: 'Spare',
+          target: {'debtId': null, 'name': null, 'reason': 'no-rung'},
+        ),
+      ],
+    );
+
+    Future<Plans> budgetWithRows(WidgetTester tester) => Plans.open(
+      tester,
+      file: 'bills',
+      prepare: (s) {
+        bothRows(s);
+        s
+          ..intercept = answerDebts
+          ..transform = withRows;
+      },
+      on: (p) async {
+        await p.tap('Budget');
+        await p.tap('Debt payments');
+      },
+    );
+
+    testWidgets('each row has Edit and Delete, named for its debt and month (#124)', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await budgetWithRows(tester);
+
+      expect(find.bySemanticsLabel('Edit the planned extra for Visa in August 2026'), findsOne);
+      expect(
+        find.bySemanticsLabel('Edit the planned extra for Let the plan decide in August 2026'),
+        findsOne,
+      );
+      expect(
+        find.bySemanticsLabel('Delete the planned extra for Let the plan decide in August 2026'),
+        findsOne,
+      );
+      handle.dispose();
+    });
+
+    testWidgets('Edit on a debt-less row reads the whole row, and opens it filled in', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      final p = await budgetWithRows(tester);
+
+      await tapLabelled(tester, 'Edit the planned extra for Let the plan decide in August 2026');
+
+      // The breakdown row has no note or version: the list call supplied them.
+      expect(
+        p.server.served.where((s) => s.startsWith('GET /api/debt-plan/planned-extras?')),
+        contains(predicate<String>((s) => s.contains('month=2026-08'))),
+      );
+      expect(find.text('Change a planned extra payment'), findsOneWidget);
+      expect(fieldText(tester, 'Amount'), '40');
+      expect(fieldText(tester, 'Note'), 'Spare');
+      expect(find.textContaining('Let the plan decide ('), findsWidgets);
+      await type(tester, 'Amount', '45');
+      await p.tap('Save');
+
+      expect(shape.writes.single.method, 'PATCH');
+      expect(shape.writes.single.id, 'pex-5');
+      expect(shape.writes.single.body, {'version': 0, 'amount': '45'});
+      expect(find.text('Planned extra saved.'), findsOneWidget);
+      handle.dispose();
+    });
+
+    testWidgets('Edit on a row with payments says it is pinned', (tester) async {
+      final handle = tester.ensureSemantics();
+      await budgetWithRows(tester);
+
+      await tapLabelled(tester, 'Edit the planned extra for Visa in August 2026');
+
+      expect(find.textContaining('Payments count toward this'), findsOneWidget);
+      expect(fieldText(tester, 'Amount'), '500');
+      handle.dispose();
+    });
+
+    testWidgets('Delete asks first, deletes, and the Budget re-reads (#124)', (tester) async {
+      final handle = tester.ensureSemantics();
+      final p = await budgetWithRows(tester);
+      final reads = p.server.served.where((s) => s.startsWith('GET $summary')).length;
+
+      await tapLabelled(tester, 'Delete the planned extra for Let the plan decide in August 2026');
+      expect(find.text('Delete this planned extra?'), findsOneWidget);
+      expect(shape.writes, isEmpty);
+      await tapVisible(
+        tester,
+        find.descendant(of: find.byType(AlertDialog), matching: find.text('Delete')),
+      );
+
+      expect(shape.writes.single.method, 'DELETE');
+      expect(shape.writes.single.id, 'pex-5');
+      expect(
+        find.text('Planned extra deleted. Payments counted toward it stay, unlinked.'),
+        findsOneWidget,
+      );
+      expect(p.server.served.where((s) => s.startsWith('GET $summary')).length, greaterThan(reads));
+      handle.dispose();
+    });
+
+    testWidgets('cancelling the confirm deletes nothing', (tester) async {
+      final handle = tester.ensureSemantics();
+      await budgetWithRows(tester);
+
+      await tapLabelled(tester, 'Delete the planned extra for Visa in August 2026');
+      await tapVisible(
+        tester,
+        find.descendant(of: find.byType(AlertDialog), matching: find.text('Cancel')),
+      );
+
+      expect(shape.writes, isEmpty);
+      handle.dispose();
+    });
+
+    testWidgets("a delete the server refuses is said in the server's words", (tester) async {
+      final handle = tester.ensureSemantics();
+      await budgetWithRows(tester);
+
+      shape.refuse = (status: 409, code: 'planned-extra-has-payments', params: <String, Object?>{});
+      await tapLabelled(tester, 'Delete the planned extra for Visa in August 2026');
+      await tapVisible(
+        tester,
+        find.descendant(of: find.byType(AlertDialog), matching: find.text('Delete')),
+      );
+
+      expect(
+        find.textContaining("Payments are counted toward this planned extra, so it can't"),
+        findsOneWidget,
+      );
+      handle.dispose();
+    });
+
+    testWidgets('a VIEWER has no Edit or Delete on a Budget row (#124)', (tester) async {
+      final p = await budget(tester, state: 'viewer', who: 'viewer');
+      await p.tap('Debt payments');
+
+      expect(text('Planned extra: Visa'), findsOneWidget);
+      for (final control in ['Edit', 'Delete']) {
+        expect(
+          find.widgetWithText(OutlinedButton, control, skipOffstage: false),
+          findsNothing,
+          reason: control,
+        );
+      }
+      expect(p.writes, isEmpty);
     });
 
     testWidgets('a VIEWER is offered nothing', (tester) async {

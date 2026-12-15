@@ -9013,6 +9013,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String plannedExtra_phone_deleteNamedLabel(String name, String month) {
+    return 'Delete the planned extra for $name in $month';
+  }
+
+  @override
+  String plannedExtra_phone_editNamedLabel(String name, String month) {
+    return 'Edit the planned extra for $name in $month';
+  }
+
+  @override
   String get plannedExtra_removeBody =>
       'The plan stops counting it. Payments already logged toward it are untouched.';
 

@@ -17,11 +17,13 @@ import 'package:budget_owl/features/debt/domain/debt.dart';
 import 'package:budget_owl/features/debt/domain/history.dart';
 import 'package:budget_owl/features/debt/domain/history_view.dart';
 import 'package:budget_owl/features/debt/domain/plan_view.dart';
+import 'package:budget_owl/features/debt/domain/planned_extra.dart';
 import 'package:budget_owl/features/debt/domain/planned_extra_view.dart';
 import 'package:budget_owl/features/debt/domain/requests.dart';
 import 'package:budget_owl/features/debt/presentation/debt_formats.dart';
 import 'package:budget_owl/features/debt/presentation/debt_sheet.dart';
 import 'package:budget_owl/features/debt/presentation/log_payment_sheet.dart';
+import 'package:budget_owl/features/debt/presentation/planned_extra_actions.dart';
 import 'package:budget_owl/features/transactions/presentation/transactions_screen.dart'
     show canWriteNowFrom;
 import 'package:budget_owl/shared/figures.dart';
@@ -186,6 +188,33 @@ class _DebtPlanScreenState extends ConsumerState<DebtPlanScreen> {
     if (said != null && mounted) setState(() => _notice = said);
   }
 
+  /// *Edit* on an upcoming planned extra (#124): the debt page's sheet, the debt choosable.
+  Future<void> _editExtra(PlannedExtra row) async {
+    if (_offline()) return;
+    setState(() {
+      _notice = null;
+      _actionError = null;
+    });
+    final said = await editPlannedExtraSheet(context, ref, row);
+    if (said != null && mounted) setState(() => _notice = said);
+  }
+
+  /// *Delete* on an upcoming planned extra: asks first; the server's refusal is said as on the
+  /// debt page. The plan re-reads on success.
+  Future<void> _deleteExtra(PlannedExtra row) async {
+    if (_offline()) return;
+    setState(() {
+      _notice = null;
+      _actionError = null;
+    });
+    final outcome = await confirmDeletePlannedExtra(context, ref, row);
+    if (!mounted) return;
+    setState(() {
+      if (outcome.said != null) _notice = outcome.said;
+      if (outcome.error != null) _actionError = outcome.error;
+    });
+  }
+
   /// What the history read has to show. **Failure-tolerant**: a server a release behind (404) and a
   /// read that fails both leave the chart as it was, with no range switch and no error.
   PlanHistory? _historyOf(Snapshot<PlanHistory> snapshot) {
@@ -277,6 +306,8 @@ class _DebtPlanScreenState extends ConsumerState<DebtPlanScreen> {
               onAdd: () => _openSheet(currency: data.debts.currency),
               onEdit: (debt) => _openSheet(debt: debt, currency: debt.currency),
               onPayExtra: _payExtra,
+              onEditExtra: _editExtra,
+              onDeleteExtra: _deleteExtra,
             ),
           ),
         ],
@@ -314,6 +345,8 @@ class _PlanBody extends StatelessWidget {
     required this.onAdd,
     required this.onEdit,
     required this.onPayExtra,
+    required this.onEditExtra,
+    required this.onDeleteExtra,
   });
 
   final Plan plan;
@@ -339,6 +372,8 @@ class _PlanBody extends StatelessWidget {
   final VoidCallback onAdd;
   final void Function(Debt debt) onEdit;
   final void Function(Debt debt) onPayExtra;
+  final void Function(PlannedExtra row) onEditExtra;
+  final void Function(PlannedExtra row) onDeleteExtra;
 
   @override
   Widget build(BuildContext context) {
@@ -485,6 +520,9 @@ class _PlanBody extends StatelessWidget {
             paidAll: paidAll,
             onRange: onRange,
             onPaidAll: onPaidAll,
+            canWrite: canWrite,
+            onEditExtra: onEditExtra,
+            onDeleteExtra: onDeleteExtra,
           ),
           if (savedOf(g.interestSaved, g.currency, f) case final lines when lines.isNotEmpty)
             PlanCard(
@@ -679,8 +717,14 @@ class _ChartCard extends StatelessWidget {
     required this.paidAll,
     required this.onRange,
     required this.onPaidAll,
+    required this.canWrite,
+    required this.onEditExtra,
+    required this.onDeleteExtra,
   });
 
+  final bool canWrite;
+  final void Function(PlannedExtra row) onEditExtra;
+  final void Function(PlannedExtra row) onDeleteExtra;
   final Plan plan;
   final CurrencyGroup group;
   final Formats f;
@@ -805,6 +849,8 @@ class _ChartCard extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final muted = text.bodySmall?.copyWith(color: c.muted);
     final locale = context.localeName;
+    final thisMonth =
+        '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}';
     return [
       const SizedBox(height: SpaceTokens.s4),
       Semantics(header: true, child: Text(l.plannedExtra_upcoming_heading, style: text.titleSmall)),
@@ -848,6 +894,14 @@ class _ChartCard extends StatelessWidget {
                       children: [
                         AmountText(Money.fromWire(extra.amount, extra.currency)),
                         if (extra.notNeeded) Tag(l.plannedExtra_notNeeded),
+                        PlannedExtraControls(
+                          month: extra.month,
+                          canWrite: canWrite,
+                          debtName: extra.debtName,
+                          past: isPastMonth(extra.month, thisMonth),
+                          onEdit: () => onEditExtra(extra),
+                          onDelete: () => onDeleteExtra(extra),
+                        ),
                       ],
                     ),
                   ],
