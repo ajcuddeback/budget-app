@@ -750,6 +750,11 @@ The projection keeps starting from today's balance.
    - add, edit and delete, with a month picker that starts at the current month;
    - a warning when the amount is more than the debt will owe: *"Visa is paid off with $340.00 to
      spare; that goes to Amex."*
+   - **The balance chart** gains an *"In your plan, with planned extras"* line (#126), drawn from
+     the plan's allocation for this debt, when a planned extra reaches it (its own row, or a
+     *Let the plan decide* row it receives), with the note *"Gone by uses your regular {amount} a
+     month..."*. *Gone by* and the *pace* and *at minimum* lines stay the debt's own projection,
+     which never includes a planned extra.
 2. **Budget page:** *Add a planned extra debt payment* for the viewed month, when it is the current
    month or a later one. It asks for a debt, with *Let the plan decide (Visa now)* listed first,
    and an amount.
@@ -771,6 +776,12 @@ A VIEWER reads everything and writes nothing.
 - The payment request gains optional `plannedExtraId` and `plannedExtraPart`, and the payment
   response gains the same two fields.
 - Plan, period summary and history responses gain only optional fields.
+- `GET /api/debts/{id}` (and every response that carries the debt detail) gains a last field
+  `inYourPlan` (#126): `[{ "month": "2026-08", "balance": "6180.0000" }, ...]`, the same shape as
+  `pace`, from the plan's month 1 and from the plan's allocation for this debt. Never null. It is
+  `[]` unless the allocation is non-empty and a planned extra adds to at least one of its months,
+  so a household without planned extras sees no change. `seriesMonthStride` is the largest of the
+  three lines' strides.
 - Upgrade: V50 is additive. No plan, date or What's left moves until somebody adds a planned extra.
 
 **Edge cases:** more than the remaining balance; a past month; an archived or deleted debt; a debt

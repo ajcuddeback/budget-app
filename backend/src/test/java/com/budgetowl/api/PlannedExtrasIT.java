@@ -1267,6 +1267,98 @@ class PlannedExtrasIT extends ApiTestBase {
                 .containsEntry("planned_extra_part", null);
     }
 
+    // ------------------------------------------------------------- the debt page's own line (#126)
+
+    @Test
+    void the_debt_page_has_no_in_your_plan_line_without_a_planned_extra() {
+        Seed seed = seedDemo();
+
+        JsonNode detail = json(seed.household().owner().get("/api/debts/" + seed.visa()));
+
+        assertThat(detail.get("inYourPlan").isArray()).isTrue();
+        assertThat(detail.get("inYourPlan")).isEmpty();
+        assertThat(detail.get("pace")).isNotEmpty();
+    }
+
+    @Test
+    void a_debts_own_planned_extra_draws_the_in_your_plan_line_below_the_pace_line() {
+        Seed seed = seedDemo();
+        ApiClient owner = seed.household().owner();
+        JsonNode before = json(owner.get("/api/debts/" + seed.visa()));
+        assertThat(plan(owner, seed.visa(), "2026-12", "2000.00", null).status()).isEqualTo(201);
+
+        JsonNode after = json(owner.get("/api/debts/" + seed.visa()));
+
+        JsonNode line = after.get("inYourPlan");
+        assertThat(line).isNotEmpty();
+        assertThat(after.get("pace"))
+                .as("Gone by and the pace line stay the debt's own terms")
+                .isEqualTo(before.get("pace"));
+        Map<String, BigDecimal> planned = balances(line);
+        Map<String, BigDecimal> pace = balances(after.get("pace"));
+        assertThat(planned.get("2027-01")).isLessThan(pace.get("2027-01"));
+        assertThat(planned.get("2026-12"))
+                .as("December opens before December's payment")
+                .isEqualByComparingTo(pace.get("2026-12"));
+        JsonNode last = line.get(line.size() - 1);
+        JsonNode paceLast = after.get("pace").get(after.get("pace").size() - 1);
+        assertThat(decimal(last.get("balance"))).isEqualByComparingTo(BigDecimal.ZERO);
+        assertThat(last.get("month").asString())
+                .isLessThanOrEqualTo(paceLast.get("month").asString());
+        assertThat(after.get("seriesMonthStride").asInt()).isPositive();
+    }
+
+    @Test
+    void a_let_the_plan_decide_row_draws_the_line_on_the_debt_it_reaches() {
+        Seed seed = seedDemo();
+        ApiClient owner = seed.household().owner();
+        assertThat(plan(owner, null, "2026-12", "2000.00", null).status()).isEqualTo(201);
+
+        assertThat(json(owner.get("/api/debts/" + seed.visa())).get("inYourPlan"))
+                .as("avalanche's top rung")
+                .isNotEmpty();
+    }
+
+    @Test
+    void another_households_planned_extra_does_not_draw_the_line() {
+        Seed seed = seedDemo();
+        otherHouseholdsRow();
+
+        assertThat(
+                        json(seed.household().owner().get("/api/debts/" + seed.visa()))
+                                .get("inYourPlan"))
+                .isEmpty();
+    }
+
+    @Test
+    void the_plans_balance_chart_drops_after_a_planned_extra_month() {
+        Seed seed = seedDemo();
+        ApiClient owner = seed.household().owner();
+        Map<String, BigDecimal> before = balances(selectedSeries(owner));
+
+        assertThat(plan(owner, null, "2026-12", "2000.00", null).status()).isEqualTo(201);
+        Map<String, BigDecimal> after = balances(selectedSeries(owner));
+
+        assertThat(after.get("2026-12")).isEqualByComparingTo(before.get("2026-12"));
+        assertThat(after.get("2027-01")).isLessThan(before.get("2027-01"));
+    }
+
+    private JsonNode selectedSeries(ApiClient owner) {
+        return json(owner.get("/api/debt-plan"))
+                .get("currencies")
+                .get(0)
+                .get("selected")
+                .get("series");
+    }
+
+    private static Map<String, BigDecimal> balances(JsonNode series) {
+        Map<String, BigDecimal> byMonth = new LinkedHashMap<>();
+        for (JsonNode point : series) {
+            byMonth.put(point.get("month").asString(), decimal(point.get("balance")));
+        }
+        return byMonth;
+    }
+
     // ------------------------------------------------------------------------------ fixtures
 
     private record Seed(Household household, UUID visa, UUID car, UUID student, UUID small) {}

@@ -849,14 +849,37 @@ public class DebtService {
                                 debt.currency());
             }
         }
+        BalanceSeries.Series inYourPlan = inYourPlanSeries(allocation);
         return new DebtDetailView(
                 view(facts, allocation, terms),
                 pace.points(),
                 atMinimum.points(),
-                Math.max(pace.stride(), atMinimum.stride()),
+                Math.max(Math.max(pace.stride(), atMinimum.stride()), inYourPlan.stride()),
                 terms.payment() != null && terms.payment().equals(facts.terms().minimumPayment()),
                 saved,
-                beforeAfter);
+                beforeAfter,
+                inYourPlan.points());
+    }
+
+    /**
+     * The plan's allocation for this debt, drawn only when a planned extra reaches it (#126). From
+     * the plan's month 1, as {@code beforeAfterOf} draws the plan line. Empty otherwise, so a
+     * household without planned extras sees nothing new.
+     */
+    private BalanceSeries.Series inYourPlanSeries(PlanAllocation allocation) {
+        if (allocation == null || allocation.months().isEmpty()) {
+            return BalanceSeries.Series.empty();
+        }
+        boolean reached = false;
+        for (ProjectionMonth month : allocation.months()) {
+            reached |= month.plannedExtra().isPositive();
+        }
+        return reached
+                ? BalanceSeries.of(
+                        YearMonth.from(balances.today()),
+                        BalanceSeries.openings(allocation.months()),
+                        PayoffPlanService.MAXIMUM_SERIES_POINTS)
+                : BalanceSeries.Series.empty();
     }
 
     private static PlanView.BeforeAfter beforeAfterOf(

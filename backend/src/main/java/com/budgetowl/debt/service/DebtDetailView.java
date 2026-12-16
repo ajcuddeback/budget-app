@@ -10,8 +10,11 @@ import java.util.List;
  * @param atMinimum what it would do at its minimum, which is the <em>"if you'd paid the
  *     minimum"</em> comparison line. Empty when the minimum never clears the balance, which is the
  *     common real case for a card and not an error
- * @param seriesMonthStride how many months one point of either line stands for. Both lines share
- *     it, so they plot against one axis
+ * @param inYourPlan the plan's allocation for this debt, from the plan's month 1, with planned
+ *     extras in it (ADR-0057, #126). Empty unless a planned extra reaches this debt, so a household
+ *     without them sees no new line. Never null
+ * @param seriesMonthStride how many months one point of a line stands for. The lines share it, so
+ *     they plot against one axis
  * @param atMinimumIsTheSameLine true when the debt is already paying exactly its minimum, so the
  *     two lines coincide. Reported rather than left for a client to discover by comparing arrays —
  *     <em>"paying $260 extra is buying you 27 months"</em> is a sentence with nothing in it when
@@ -24,11 +27,13 @@ public record DebtDetailView(
         int seriesMonthStride,
         boolean atMinimumIsTheSameLine,
         InterestSaved interestSaved,
-        PlanView.BeforeAfter beforeAfter) {
+        PlanView.BeforeAfter beforeAfter,
+        List<PlanView.SeriesPoint> inYourPlan) {
 
     public DebtDetailView {
         pace = List.copyOf(pace);
         atMinimum = List.copyOf(atMinimum);
+        inYourPlan = inYourPlan == null ? List.of() : List.copyOf(inYourPlan);
     }
 
     /** Redacted — see {@code DebtView}. */
