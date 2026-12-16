@@ -1156,6 +1156,8 @@ String? lookupMessage(
     'debt.chart.coincide' => l.debt_chart_coincide(a('lines')),
     'debt.chart.detailAssumes' => l.debt_chart_detailAssumes(a('amount')),
     'debt.chart.help' => l.debt_chart_help,
+    'debt.chart.inYourPlan' => l.debt_chart_inYourPlan,
+    'debt.chart.inYourPlanNote' => l.debt_chart_inYourPlanNote(a('amount')),
     'debt.chart.marker' => l.debt_chart_marker(a('month')),
     'debt.chart.minimumsOnly' => l.debt_chart_minimumsOnly,
     'debt.chart.noLine' => l.debt_chart_noLine(a('reason')),

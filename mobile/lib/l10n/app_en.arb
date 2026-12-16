@@ -6410,6 +6410,19 @@
   "@debt_chart_help": {
     "description": "Web en.json \"debt.chart.help\"."
   },
+  "debt_chart_inYourPlan": "In your plan, with planned extras",
+  "@debt_chart_inYourPlan": {
+    "description": "Web en.json \"debt.chart.inYourPlan\"."
+  },
+  "debt_chart_inYourPlanNote": "Gone by uses your regular {amount} a month. The In your plan line adds your planned extra payments, so it can reach zero sooner.",
+  "@debt_chart_inYourPlanNote": {
+    "description": "Web en.json \"debt.chart.inYourPlanNote\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "debt_chart_marker": "Debt-free {month}",
   "@debt_chart_marker": {
     "description": "Web en.json \"debt.chart.marker\".",

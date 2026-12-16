@@ -1086,6 +1086,8 @@
   "debt.chart.atMinimum": "At the minimum — the comparison",
   "debt.chart.detailAssumes": "The first line assumes {amount} a month.",
   "debt.chart.clearsMarker": "Gone by {month}",
+  "debt.chart.inYourPlan": "In your plan, with planned extras",
+  "debt.chart.inYourPlanNote": "Gone by uses your regular {amount} a month. The In your plan line adds your planned extra payments, so it can reach zero sooner.",
   "debt.bothDates": "Gone by {own} on its own payment · {plan} in your plan",
   "debt.bothDatesRollOver": "Gone by {own} on its own payment · {plan} in your plan (roll-over from {from})",
   "debt.split.heading": "What the bill pays",

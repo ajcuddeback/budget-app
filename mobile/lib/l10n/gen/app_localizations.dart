@@ -6938,6 +6938,18 @@ abstract class AppLocalizations {
   /// **'The comparison line assumes the minimum never changes. A card\'s real minimum falls as the balance falls, which stretches it out further, so the comparison is kinder to the minimum than reality is.'**
   String get debt_chart_help;
 
+  /// Web en.json "debt.chart.inYourPlan".
+  ///
+  /// In en, this message translates to:
+  /// **'In your plan, with planned extras'**
+  String get debt_chart_inYourPlan;
+
+  /// Web en.json "debt.chart.inYourPlanNote".
+  ///
+  /// In en, this message translates to:
+  /// **'Gone by uses your regular {amount} a month. The In your plan line adds your planned extra payments, so it can reach zero sooner.'**
+  String debt_chart_inYourPlanNote(String amount);
+
   /// Web en.json "debt.chart.marker".
   ///
   /// In en, this message translates to:
