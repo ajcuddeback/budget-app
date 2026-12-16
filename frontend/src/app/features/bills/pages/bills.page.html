@@ -1089,6 +1089,7 @@
     [currency]="target.bill.currency"
     [accounts]="payableAccounts()"
     [defaultAccountId]="markPaidDefault()"
+    [debtName]="target.bill.debtName ?? null"
     [busy]="dialogBusy()"
     [error]="dialogError()"
     (paidFrom)="submitMarkPaid($event)"

@@ -7,6 +7,7 @@ import {
   input,
   output,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ApiError } from '../../../core/api-error';
@@ -109,9 +110,18 @@ export class RecordPaymentComponent {
     actualAmount: ['', [Validators.required, Validators.pattern(AMOUNT)]],
     paidDate: [''],
     paidFromAccountId: [''],
+    recordDebt: [true],
   });
 
+  /** The debt this bill pays, if any: the box to also record it there shows only with one. */
+  protected readonly debtName = computed(() => this.bill().debtName ?? null);
+
   constructor() {
+    // Disabled and unticked while there is no account to name, ticked again once there is one.
+    this.form.controls.paidFromAccountId.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.syncDebtBox());
+
     effect(() => {
       const occurrence = this.occurrence();
       this.form.reset({
@@ -124,7 +134,9 @@ export class RecordPaymentComponent {
           : occurrence?.transactionId
             ? ''
             : this.defaultAccountId(),
+        recordDebt: true,
       });
+      this.syncDebtBox();
     });
 
     effect(() => {
@@ -146,6 +158,17 @@ export class RecordPaymentComponent {
     });
   }
 
+  private syncDebtBox(): void {
+    const box = this.form.controls.recordDebt;
+    if (this.form.controls.paidFromAccountId.value === '') {
+      box.setValue(false, { emitEvent: false });
+      box.disable({ emitEvent: false });
+    } else if (box.disabled) {
+      box.enable({ emitEvent: false });
+      box.setValue(true, { emitEvent: false });
+    }
+  }
+
   protected submit(): void {
     if (this.busy() || this.needsAccount()) {
       return;
@@ -154,6 +177,10 @@ export class RecordPaymentComponent {
       this.form.markAllAsTouched();
       return;
     }
-    this.submitted.emit(this.form.getRawValue());
+    const { recordDebt, ...value } = this.form.getRawValue();
+    this.submitted.emit({
+      ...value,
+      recordDebtPayment: this.debtName() !== null && recordDebt && value.paidFromAccountId !== '',
+    });
   }
 }

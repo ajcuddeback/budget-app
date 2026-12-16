@@ -973,6 +973,107 @@ describe('BillsPage', () => {
     });
   });
 
+  describe('Mark paid also records the debt payment (#127)', () => {
+    const DEBT_BILL = { ...RENT, debtId: 'd1', debtName: 'Car loan' };
+    const checkbox = (fixture: ComponentFixture<BillsPageComponent>): HTMLInputElement | null =>
+      root(fixture).querySelector<HTMLInputElement>('dialog input[type=checkbox]');
+
+    it('shows the box ticked for a debt bill, with its hint, and sends the flag', async () => {
+      const fixture = await render({ bills: [DEBT_BILL], accounts: [CURRENT] });
+      bills.record.mockReturnValue(of(due({ status: 'PAID' })));
+
+      buttonNamed(root(fixture), /Mark paid/).click();
+      await settle(fixture);
+      const dialog = root(fixture).querySelector('dialog')!;
+      expect(dialog.textContent).toContain('Also record this against Car loan');
+      expect(dialog.textContent).toContain('Logs the payment on Car loan');
+      expect(checkbox(fixture)!.checked).toBe(true);
+
+      buttonNamed(dialog, /Record it/).click();
+      await settle(fixture);
+
+      expect(bills.record).toHaveBeenCalledWith('b1', '2026-08-15', {
+        status: 'PAID',
+        today: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+        paidFromAccountId: 'a1',
+        requireTransaction: true,
+        recordDebtPayment: true,
+      });
+    });
+
+    it('asks even with a remembered account, rather than deciding on one tap', async () => {
+      const fixture = await render({
+        bills: [{ ...DEBT_BILL, ...REMEMBERED }],
+        accounts: [CURRENT],
+      });
+
+      buttonNamed(root(fixture), /Mark paid/).click();
+      await settle(fixture);
+
+      expect(bills.record).not.toHaveBeenCalled();
+      expect(checkbox(fixture)!.checked).toBe(true);
+    });
+
+    it('sends nothing about the debt when unticked', async () => {
+      const fixture = await render({ bills: [DEBT_BILL], accounts: [CURRENT] });
+      bills.record.mockReturnValue(of(due({ status: 'PAID' })));
+
+      buttonNamed(root(fixture), /Mark paid/).click();
+      await settle(fixture);
+      checkbox(fixture)!.click();
+      await settle(fixture);
+      buttonNamed(root(fixture).querySelector('dialog')!, /Record it/).click();
+      await settle(fixture);
+
+      expect(bills.record.mock.calls[0][2].recordDebtPayment).toBeUndefined();
+    });
+
+    it('disables and unticks the box until an account is chosen', async () => {
+      const fixture = await render({
+        bills: [DEBT_BILL],
+        accounts: [CURRENT, { ...CURRENT, id: 'a2', name: 'Savings' }],
+      });
+
+      buttonNamed(root(fixture), /Mark paid/).click();
+      await settle(fixture);
+      expect(checkbox(fixture)!.disabled).toBe(true);
+      expect(checkbox(fixture)!.checked).toBe(false);
+
+      await chooseAccount(fixture, 'a2');
+      expect(checkbox(fixture)!.disabled).toBe(false);
+      expect(checkbox(fixture)!.checked).toBe(true);
+    });
+
+    it('shows no box for a bill with no debt', async () => {
+      const fixture = await render({ accounts: [CURRENT] });
+
+      buttonNamed(root(fixture), /Mark paid/).click();
+      await settle(fixture);
+
+      expect(checkbox(fixture)).toBeNull();
+      expect(text(fixture)).not.toContain('Also record this against');
+    });
+
+    it('offers the box on the "Paid a different amount" sheet and sends the flag', async () => {
+      const fixture = await render({ bills: [DEBT_BILL], accounts: [CURRENT] });
+      bills.record.mockReturnValue(of(due({ status: 'PAID' })));
+
+      buttonNamed(root(fixture), /Paid a different amount/).click();
+      await settle(fixture);
+      expect(checkbox(fixture)!.disabled).toBe(true);
+      await chooseAccount(fixture, 'a1');
+      expect(checkbox(fixture)!.checked).toBe(true);
+      buttonNamed(root(fixture).querySelector('dialog')!, /Record it/).click();
+      await settle(fixture);
+
+      expect(bills.record).toHaveBeenCalledWith(
+        'b1',
+        '2026-08-15',
+        expect.objectContaining({ paidFromAccountId: 'a1', recordDebtPayment: true }),
+      );
+    });
+  });
+
   describe('Paid, no transaction (#115)', () => {
     const NO_TRANSACTION = {
       ...RENT,
@@ -2121,27 +2222,40 @@ describe('BillsPage', () => {
       expect(text(fixture)).toContain('The bill is marked paid');
     });
 
-    it('asks the debt question for a debt bill and records the payment when ticked', async () => {
+    it('asks the debt question for a debt bill, ticked, and sends recordDebtPayment on the PUT', async () => {
       const fixture = await open([pick()], false, {
         ...RENT,
         debtId: 'd1',
         debtName: 'Car loan',
       });
-      planLinks.attach.mockReturnValue(of({ debtPaymentRecorded: true }));
+      bills.record.mockReturnValue(of(due({ status: 'PAID' })));
       expect(text(fixture)).toContain('Also record this against Car loan');
-
       const box = root(fixture).querySelector<HTMLInputElement>('dialog input[type=checkbox]')!;
-      box.click();
+      expect(box.checked).toBe(true);
+
+      buttonNamed(root(fixture), /Use this one/).click();
+      await settle(fixture);
+
+      expect(bills.record).toHaveBeenCalledWith(
+        'b1',
+        '2026-08-15',
+        expect.objectContaining({ transactionId: 'tx1', recordDebtPayment: true }),
+      );
+      expect(planLinks.attach).not.toHaveBeenCalled();
+      expect(text(fixture)).toContain('debt payment is recorded');
+    });
+
+    it('leaves the debt alone when the box is unticked', async () => {
+      const fixture = await open([pick()], false, { ...RENT, debtId: 'd1', debtName: 'Car loan' });
+      bills.record.mockReturnValue(of(due({ status: 'PAID' })));
+
+      root(fixture).querySelector<HTMLInputElement>('dialog input[type=checkbox]')!.click();
       await settle(fixture);
       buttonNamed(root(fixture), /Use this one/).click();
       await settle(fixture);
 
-      expect(planLinks.attach).toHaveBeenCalledWith('tx1', {
-        billId: 'b1',
-        dueDate: '2026-08-15',
-        recordDebtPayment: true,
-      });
-      expect(text(fixture)).toContain('debt payment is recorded');
+      const sent = bills.record.mock.calls[0][2];
+      expect(sent.recordDebtPayment).toBeUndefined();
     });
 
     it('says why when the transaction was taken meanwhile', async () => {

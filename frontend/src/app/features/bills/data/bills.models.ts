@@ -284,6 +284,11 @@ export interface RecordStatusRequest {
    * refused (`bill-paid-needs-transaction`) rather than ticked. Always sent by this client.
    */
   requireTransaction?: boolean;
+  /**
+   * Also logs the payment on the debt the bill pays (#127). `PAID` only, and only with
+   * `paidFromAccountId` or `transactionId`; omitted, the server behaves as before.
+   */
+  recordDebtPayment?: boolean;
 }
 
 /** Where an income figure came from. Only `MANUAL_ESTIMATE` is written until slice 13. */

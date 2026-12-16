@@ -7,6 +7,7 @@ import {
   input,
   output,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ApiError } from '../../../core/api-error';
@@ -54,24 +55,44 @@ export class MarkPaidDialogComponent {
   readonly busy = input(false);
   readonly error = input<ApiError | null>(null);
 
-  readonly paidFrom = output<string>();
+  /** The debt the bill pays, or `null`: the box to also record it there shows only with one. */
+  readonly debtName = input<string | null>(null);
+
+  readonly paidFrom = output<{ accountId: string; recordDebtPayment: boolean }>();
   readonly useTransactionRequested = output<void>();
   readonly closed = output<void>();
 
   readonly form = this.fb.group({
     accountId: ['', [Validators.required]],
+    recordDebt: [true],
   });
   protected readonly hasAccounts = computed(() => this.accounts().length > 0);
 
   constructor() {
+    // Ticked by default, but a payment needs an account (or a transaction) to name: with none the
+    // box is disabled and unticked, and ticks itself again once an account is chosen.
+    this.form.controls.accountId.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe((id) => this.syncDebtBox(id));
     effect(() => {
       const accounts = this.accounts();
       const wanted = this.defaultAccountId();
       const fallback = accounts.length === 1 ? accounts[0].id : '';
-      this.form.reset({
-        accountId: accounts.some((account) => account.id === wanted) ? wanted : fallback,
-      });
+      const accountId = accounts.some((account) => account.id === wanted) ? wanted : fallback;
+      this.form.reset({ accountId, recordDebt: true });
+      this.syncDebtBox(accountId);
     });
+  }
+
+  private syncDebtBox(accountId: string): void {
+    const box = this.form.controls.recordDebt;
+    if (accountId === '') {
+      box.setValue(false, { emitEvent: false });
+      box.disable({ emitEvent: false });
+    } else if (box.disabled) {
+      box.enable({ emitEvent: false });
+      box.setValue(true, { emitEvent: false });
+    }
   }
 
   protected submit(): void {
@@ -82,6 +103,9 @@ export class MarkPaidDialogComponent {
       this.form.markAllAsTouched();
       return;
     }
-    this.paidFrom.emit(this.form.controls.accountId.value);
+    this.paidFrom.emit({
+      accountId: this.form.controls.accountId.value,
+      recordDebtPayment: this.debtName() !== null && this.form.controls.recordDebt.value,
+    });
   }
 }

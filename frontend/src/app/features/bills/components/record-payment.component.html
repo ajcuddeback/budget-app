@@ -79,6 +79,23 @@
       </div>
     }
 
+    @if (debtName(); as debt) {
+      <div class="field">
+        <label class="checkbox" for="record-debt">
+          <input
+            id="record-debt"
+            type="checkbox"
+            formControlName="recordDebt"
+            aria-describedby="record-debt-hint"
+          />
+          {{ 'bills.markPaid.recordDebt' | t: { debt } }}
+        </label>
+        <p class="field-hint" id="record-debt-hint">
+          {{ 'bills.markPaid.recordDebtHint' | t: { debt } }}
+        </p>
+      </div>
+    }
+
     @if (needsAccount()) {
       <p class="field-hint" role="status">
         {{ 'bills.addAccountToRecord' | t }}
