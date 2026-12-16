@@ -38,10 +38,13 @@ without one, because that would say money moved when nothing shows it.
    **Mark paid** means the amount you budgeted, paid today. What happens next depends on whether
    the bill has its own account:
 
-   - **It has its own account.** That's the account you chose in **Paid from** when you
+   - **It has its own account, and doesn't pay a debt.** That's the account you chose in **Paid from** when you
      [added the bill](add-a-bill.md). The payment is recorded in that account at once, with no
      window. This is the one-tap case.
-   - **It doesn't.** A window titled with the bill's name, such as **Mark Cleaner paid**, asks
+   - **It pays a debt**, such as a car payment that pays down your car loan. A window opens
+     even when the bill has its own account, so you can see the box described in
+     [If the bill pays a debt](#if-the-bill-pays-a-debt).
+   - **It has no account of its own.** A window titled with the bill's name, such as **Mark Cleaner paid**, asks
      where the money came from. See [If Mark paid asks how it was paid](#if-mark-paid-asks-how-it-was-paid).
 
    If the bill's account has since been archived, **Mark paid** opens the **What did you pay for**
@@ -96,6 +99,38 @@ marked paid using that transaction, and no second payment is recorded. See
 already recorded, or select **Cancel**.
 
 ![The Mark Cleaner paid window with no accounts: Add an account to record this payment with an Add an account link, then Use a transaction already recorded and Cancel.](../images/mark-a-bill-paid--no-account.png)
+
+## If the bill pays a debt
+
+When a bill is set up to pay a debt, such as **Car payment** paying **Car loan**, **Mark paid**
+never ticks it off in one tap. The window opens so you can see one more choice.
+
+![The Mark Car payment paid window with Everyday Checking chosen in Paid from, and the box Also record this against Car loan ticked.](../images/mark-a-bill-paid--debt-box.png)
+
+On the phone, the same choice is on the sheet that opens, titled **How was Car payment paid?**
+
+![The phone sheet How was Car payment paid? with Everyday Checking chosen, the box Also record this against Car loan ticked, and the buttons Record it and Use a transaction already recorded.](../images/mark-a-bill-paid--phone-debt-box.png)
+
+The box says **Also record this against Car loan**, with the note **Logs the payment on Car loan,
+so its balance and history move too.** It is ticked for you.
+
+- **Leave it ticked** and select **Record it.** The payment comes out of the account you chose, and
+  it also shows on the debt, so the debt's balance and payment history move too.
+- **Untick it** if you don't want the debt to change. The bill is still marked paid and the money
+  still leaves your account.
+
+The box is greyed out until you choose an account in **Paid from**, and a bill that doesn't pay a
+debt doesn't show it. You'll see the same box under **Correct this**, whether you choose
+**Paid a different amount**, **Paid from another account** or **Use a transaction already recorded**.
+
+**Marking it unpaid takes the debt payment back.** If you use **Mark as due**, **Skip** or **Forget**
+on that row, or delete the transaction it recorded, the debt payment it recorded is removed too.
+Payments you logged on the debt another way stay where they are.
+
+**Payments from before this change aren't updated.** A bill you marked paid earlier didn't touch
+the debt. To fix one, use **Correct this**, select **Mark as due**, then select **Mark paid** again
+with the box ticked. Or open the debt, go to its **Payments** tab, and select **Add a past
+payment**.
 
 ## What you'll see
 
@@ -309,7 +344,7 @@ Choose another account in the same currency.
 That's on purpose: you still paid it. The row just no longer says which account it came from.
 
 **Mark paid opened a window instead of just ticking.**
-The bill has no account of its own. Check the account in **Paid from** and select **Record it**. To
+The bill either pays a debt, so the window shows the box described above, or it has no account of its own. Check the account in **Paid from** and select **Record it**. To
 make it one tap, set **Paid from** on the bill when you [add or edit it](add-a-bill.md).
 
 **The window says Add an account.**
