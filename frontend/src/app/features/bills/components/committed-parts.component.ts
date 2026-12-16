@@ -1,11 +1,20 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { DateOnlyPipe, MoneyPipe } from '../../../core/i18n/format.pipes';
 import { MessageKey } from '../../../core/i18n/messages';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { sameAmount } from '../../../core/money';
+import { currentPeriod } from '../../../core/period';
 import {
   CommittedBreakdown,
   CommittedLine,
@@ -131,6 +140,34 @@ const REASONS: Record<string, MessageKey> = {
                         }
                       </span>
                       <span class="item-amount">{{ planned.counted | money: currency() }}</span>
+                      @if (canWrite()) {
+                        <span class="item-buttons">
+                          @if (!pastMonth()) {
+                            <button
+                              type="button"
+                              class="btn btn-secondary btn-small"
+                              [disabled]="extrasBusy()"
+                              [attr.aria-label]="
+                                'bills.committed.plannedExtraEdit' | t: { label: planned.label }
+                              "
+                              (click)="extraEdited.emit(planned.id)"
+                            >
+                              {{ 'common.edit' | t }}
+                            </button>
+                          }
+                          <button
+                            type="button"
+                            class="btn btn-secondary btn-small"
+                            [disabled]="extrasBusy()"
+                            [attr.aria-label]="
+                              'bills.committed.plannedExtraDelete' | t: { label: planned.label }
+                            "
+                            (click)="extraRemoved.emit(planned.id)"
+                          >
+                            {{ 'common.delete' | t }}
+                          </button>
+                        </span>
+                      }
                     </li>
                   }
                 </ul>
@@ -338,6 +375,13 @@ const REASONS: Record<string, MessageKey> = {
       padding: var(--space-1) 0;
     }
 
+    .item-buttons {
+      display: flex;
+      gap: var(--space-2);
+      flex-basis: 100%;
+      justify-content: flex-end;
+    }
+
     .reason {
       color: var(--color-muted);
     }
@@ -358,6 +402,17 @@ export class CommittedPartsComponent {
   readonly currency = input.required<string>();
   /** The month on screen, `YYYY-MM`: the Envelopes part links to that month's envelopes. */
   readonly period = input.required<string>();
+  /** A member may change a planned extra; a viewer sees the rows and no control (#124). */
+  readonly canWrite = input(false);
+  /** A request for one of the rows is in flight. */
+  readonly extrasBusy = input(false);
+
+  /** Edit asks the page for the row's full data; Delete asks it to confirm. By the row's id. */
+  readonly extraEdited = output<string>();
+  readonly extraRemoved = output<string>();
+
+  /** A month that has passed is history: a planned extra in it is deleted, never changed. */
+  protected readonly pastMonth = computed(() => this.period() < currentPeriod());
 
   protected readonly monthName = computed(() => this.i18n.formatMonth(this.period()));
 

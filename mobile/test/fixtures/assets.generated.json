@@ -8954,7 +8954,8 @@
           "balance" : "882.1800"
         } ],
         "seriesMonthStride" : 1
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "plans",

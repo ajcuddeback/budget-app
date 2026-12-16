@@ -750,6 +750,11 @@ The projection keeps starting from today's balance.
    - add, edit and delete, with a month picker that starts at the current month;
    - a warning when the amount is more than the debt will owe: *"Visa is paid off with $340.00 to
      spare; that goes to Amex."*
+   - **The balance chart** gains an *"In your plan, with planned extras"* line (#126), drawn from
+     the plan's allocation for this debt, when a planned extra reaches it (its own row, or a
+     *Let the plan decide* row it receives), with the note *"Gone by uses your regular {amount} a
+     month..."*. *Gone by* and the *pace* and *at minimum* lines stay the debt's own projection,
+     which never includes a planned extra.
 2. **Budget page:** *Add a planned extra debt payment* for the viewed month, when it is the current
    month or a later one. It asks for a debt, with *Let the plan decide (Visa now)* listed first,
    and an amount.
@@ -771,6 +776,12 @@ A VIEWER reads everything and writes nothing.
 - The payment request gains optional `plannedExtraId` and `plannedExtraPart`, and the payment
   response gains the same two fields.
 - Plan, period summary and history responses gain only optional fields.
+- `GET /api/debts/{id}` (and every response that carries the debt detail) gains a last field
+  `inYourPlan` (#126): `[{ "month": "2026-08", "balance": "6180.0000" }, ...]`, the same shape as
+  `pace`, from the plan's month 1 and from the plan's allocation for this debt. Never null. It is
+  `[]` unless the allocation is non-empty and a planned extra adds to at least one of its months,
+  so a household without planned extras sees no change. `seriesMonthStride` is the largest of the
+  three lines' strides.
 - Upgrade: V50 is additive. No plan, date or What's left moves until somebody adds a planned extra.
 
 **Edge cases:** more than the remaining balance; a past month; an archived or deleted debt; a debt
@@ -925,6 +936,16 @@ the server upgrades first.
   the payment, and follows the amount until edited. `plannedExtraId` and `plannedExtraPart` are sent
   only when linked. Pay extra on the plan opens the debt page with `?payExtra`. The web has no
   payment-edit screen; the correction request types carry the link fields for it.
+- **Change or remove a planned extra (#124, web):** each row gets *Edit* and *Delete* in the two
+  places that list a household's rows without a debt-scoped card: the Budget page's rows under Debt
+  payments, and the Debt plan page's *Upcoming planned extras*. This is the only way to reach a
+  *Let the plan decide* row (no `debtId`), which a debt's card never lists. Both reuse the debt
+  page's sheet and delete confirmation (and its `planned-extra-has-payments` reason). Members only; a
+  VIEWER sees the rows and no control. A past month has *Delete* and no *Edit*; a row with payments
+  linked has its month and debt locked in the sheet. The plan page already holds the full rows
+  (`plan.plannedExtras[]`); the Budget breakdown row carries only `{ id, debtId, debtName, target,
+  amount, counted }`, so *Edit* reads `GET /api/debt-plan/planned-extras?month=` and finds the row by
+  id for its version, paid state and note. After a change the page re-reads its own data.
 - **Not built:** the *"Visa is paid off with $X to spare"* warning, as no API field carries it.
 
 #### As built (phone, #68)
@@ -958,6 +979,32 @@ against a release behind (404) every part below is simply absent.
   opens the sheet in place, where the web navigates to the debt page with `?payExtra`.
 - **Not built:** the *"paid off with $X to spare"* warning (no API field), and a payment-edit screen
   (the phone has none; the web has none either).
+
+#### As built (phone, #124)
+
+A *Let the plan decide* row has no debt, so it never shows on a debt's *Planned extra payments*
+card. It is listed on the Budget and on the plan, and both now carry its controls.
+
+- **Where:** each planned-extra row under Debt payments on the Budget, and each row of *Upcoming
+  planned extras* on the plan screen, has **Edit** and **Delete** buttons, named for the debt (or
+  *Let the plan decide*) and the month for a screen reader, since several rows share a month.
+- **Rules, as on the debt page:** members only (a VIEWER sees the rows and no control; the server
+  still enforces the role). A month that has passed offers Delete and no Edit. A row with payments
+  counted toward it has its month and debt locked in the sheet, and the server's
+  `planned-extra-has-payments` refusal is shown in its own words.
+- **One implementation:** `presentation/planned_extra_actions.dart` holds the confirm-and-delete
+  flow (`confirmDeletePlannedExtra`, also used by the debt page), the edit sheet opener and the
+  buttons (`plannedExtraButtons`). The Edit sheet is `PlannedExtraSheet(row:, pickDebt: true)`, so
+  the debt can be changed or set back to *Let the plan decide*.
+- **The Budget's row is thin:** `breakdown.debtPayments.plannedExtras[]` carries
+  `{ id, debtId|null, debtName|null, target, amount, counted }`, with no note, paid part or
+  version. Edit and Delete first read the whole row with the existing
+  `GET /api/debt-plan/planned-extras?month=` (`plannedExtraReaderProvider`) and pick it out by
+  `id`. A row somebody else deleted meanwhile is gone from that list; the page re-reads and the row
+  disappears. The plan's rows are whole already.
+- **Refresh:** a successful write bumps the data revision, so the Budget and the plan re-read. A
+  `409` or `404` refusal re-reads them too.
+- **Server:** no change; works against any server with the #68 routes.
 
 ### Payments
 

@@ -389,7 +389,8 @@ public final class DebtResponses {
             int seriesMonthStride,
             boolean atMinimumIsTheSameLine,
             InterestSavedResponse interestSaved,
-            BeforeAfterResponse beforeAfter) {
+            BeforeAfterResponse beforeAfter,
+            List<SeriesPointResponse> inYourPlan) {
 
         static DebtDetailResponse of(DebtDetailView view) {
             return new DebtDetailResponse(
@@ -399,7 +400,8 @@ public final class DebtResponses {
                     view.seriesMonthStride(),
                     view.atMinimumIsTheSameLine(),
                     InterestSavedResponse.of(view.interestSaved()),
-                    BeforeAfterResponse.of(view.beforeAfter()));
+                    BeforeAfterResponse.of(view.beforeAfter()),
+                    seriesOf(view.inYourPlan()));
         }
 
         /** Redacted — see {@link DebtResponse}. */

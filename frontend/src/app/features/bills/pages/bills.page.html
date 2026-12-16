@@ -64,6 +64,10 @@
             [breakdown]="sums.breakdown"
             [currency]="sums.currency"
             [period]="sums.period"
+            [canWrite]="canWrite()"
+            [extrasBusy]="busyId() !== null"
+            (extraEdited)="openEditExtra($event)"
+            (extraRemoved)="askRemoveExtra($event)"
           />
           <!-- #68: money known in advance for this month, for a debt or for the plan to place. -->
           @if (canPlanExtra()) {
@@ -1124,16 +1128,29 @@
 
 @if (extraDialog(); as target) {
   <app-planned-extra-dialog
+    [row]="target.row"
     [debtId]="''"
     [choices]="debtChoices()"
     [planTarget]="target.planTarget"
     [month]="period()"
-    [monthLocked]="true"
-    [minMonth]="period()"
+    [monthLocked]="target.row === null"
+    [minMonth]="thisMonth"
     [currency]="currency()"
     [busy]="dialogBusy()"
     [error]="dialogError()"
     (submitted)="submitExtra($event)"
     (closed)="closeAddExtra()"
+  />
+}
+
+@if (removingExtra()) {
+  <app-confirm-dialog
+    [heading]="'plannedExtra.removeTitle' | t"
+    [message]="'plannedExtra.removeBody' | t"
+    [confirmLabel]="'common.delete' | t"
+    tone="destructive"
+    [busy]="busyId() !== null"
+    (confirmed)="removeExtra()"
+    (cancelled)="cancelRemoveExtra()"
   />
 }

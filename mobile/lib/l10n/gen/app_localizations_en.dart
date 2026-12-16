@@ -1494,6 +1494,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_committed_planExtra => 'Debt plan extra';
 
   @override
+  String bills_committed_plannedExtraDelete(String label) {
+    return 'Delete. $label';
+  }
+
+  @override
+  String bills_committed_plannedExtraEdit(String label) {
+    return 'Edit. $label';
+  }
+
+  @override
   String bills_committed_plannedExtraFor(String name) {
     return 'Planned extra: $name';
   }
@@ -4135,6 +4145,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get debt_chart_help =>
       'The comparison line assumes the minimum never changes. A card\'s real minimum falls as the balance falls, which stretches it out further, so the comparison is kinder to the minimum than reality is.';
+
+  @override
+  String get debt_chart_inYourPlan => 'In your plan, with planned extras';
+
+  @override
+  String debt_chart_inYourPlanNote(String amount) {
+    return 'Gone by uses your regular $amount a month. In your plan adds your planned extras.';
+  }
 
   @override
   String debt_chart_marker(String month) {
@@ -9010,6 +9028,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String plannedExtra_partlyPaid(String paid, String amount) {
     return 'Paid $paid of $amount';
+  }
+
+  @override
+  String plannedExtra_phone_deleteNamedLabel(String name, String month) {
+    return 'Delete the planned extra for $name in $month';
+  }
+
+  @override
+  String plannedExtra_phone_editNamedLabel(String name, String month) {
+    return 'Edit the planned extra for $name in $month';
   }
 
   @override

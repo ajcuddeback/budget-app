@@ -2251,6 +2251,24 @@
   "@bills_committed_planExtra": {
     "description": "Web en.json \"bills.committed.planExtra\"."
   },
+  "bills_committed_plannedExtraDelete": "Delete. {label}",
+  "@bills_committed_plannedExtraDelete": {
+    "description": "Web en.json \"bills.committed.plannedExtraDelete\".",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_committed_plannedExtraEdit": "Edit. {label}",
+  "@bills_committed_plannedExtraEdit": {
+    "description": "Web en.json \"bills.committed.plannedExtraEdit\".",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
   "bills_committed_plannedExtraFor": "Planned extra: {name}",
   "@bills_committed_plannedExtraFor": {
     "description": "Web en.json \"bills.committed.plannedExtraFor\".",
@@ -6391,6 +6409,19 @@
   "debt_chart_help": "The comparison line assumes the minimum never changes. A card's real minimum falls as the balance falls, which stretches it out further, so the comparison is kinder to the minimum than reality is.",
   "@debt_chart_help": {
     "description": "Web en.json \"debt.chart.help\"."
+  },
+  "debt_chart_inYourPlan": "In your plan, with planned extras",
+  "@debt_chart_inYourPlan": {
+    "description": "Web en.json \"debt.chart.inYourPlan\"."
+  },
+  "debt_chart_inYourPlanNote": "Gone by uses your regular {amount} a month. In your plan adds your planned extras.",
+  "@debt_chart_inYourPlanNote": {
+    "description": "Web en.json \"debt.chart.inYourPlanNote\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
   },
   "debt_chart_marker": "Debt-free {month}",
   "@debt_chart_marker": {
@@ -13791,6 +13822,30 @@
         "type": "String"
       },
       "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "plannedExtra_phone_deleteNamedLabel": "Delete the planned extra for {name} in {month}",
+  "@plannedExtra_phone_deleteNamedLabel": {
+    "description": "Mobile only (l10n/mobile.en.json \"plannedExtra.phone.deleteNamedLabel\").",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "plannedExtra_phone_editNamedLabel": "Edit the planned extra for {name} in {month}",
+  "@plannedExtra_phone_editNamedLabel": {
+    "description": "Mobile only (l10n/mobile.en.json \"plannedExtra.phone.editNamedLabel\").",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "month": {
         "type": "String"
       }
     }

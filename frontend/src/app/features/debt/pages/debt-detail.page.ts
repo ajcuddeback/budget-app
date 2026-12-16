@@ -982,14 +982,41 @@ export class DebtDetailPage {
       return [];
     }
     const pace = this.lineOf(detail.pace, debt, 'debt.chart.pace', 'pace', 'selected');
+    // The planned-extras line is its own answer, so it is drawn whether or not the minimum line is.
+    const planned = detail.inYourPlan ?? [];
+    const inYourPlan =
+      planned.length > 0
+        ? [
+            {
+              ...this.lineOf(planned, debt, 'debt.chart.inYourPlan', 'in-your-plan', 'compared'),
+              tone: 'accent-2' as const,
+            },
+          ]
+        : [];
     if (detail.atMinimumIsTheSameLine) {
       // Paying the minimum IS the plan here, so there is one line and one story.
-      return [pace];
+      return [pace, ...inYourPlan];
     }
     return [
       pace,
       this.lineOf(detail.atMinimum, debt, 'debt.chart.atMinimum', 'at-minimum', 'compared'),
+      ...inYourPlan,
     ];
+  });
+
+  /** Whether the planned-extras line is on screen — the note about it is pointless otherwise. */
+  protected readonly inYourPlanDrawn = computed(() =>
+    this.chart().some((line) => line.id === 'in-your-plan' && line.points.length >= 2),
+  );
+
+  protected readonly inYourPlanNote = computed(() => {
+    const debt = this.debt();
+    if (!debt) {
+      return '';
+    }
+    return this.i18n.t('debt.chart.inYourPlanNote', {
+      amount: this.i18n.formatMoney(debt.payment ?? debt.minimumPayment, debt.currency),
+    });
   });
 
   /**
@@ -1010,7 +1037,9 @@ export class DebtDetailPage {
 
   /** Whether the comparison line is on screen — the note about it is pointless otherwise. */
   protected readonly comparisonDrawn = computed(
-    () => this.chart().filter((line) => line.points.length >= 2).length > 1,
+    () =>
+      this.chart().filter((line) => line.id !== 'in-your-plan' && line.points.length >= 2).length >
+      1,
   );
 
   protected readonly chartMarker = computed<ChartMarker | null>(() => {

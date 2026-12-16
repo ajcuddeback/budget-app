@@ -4376,7 +4376,8 @@
           "balance" : "20.2800"
         } ],
         "seriesMonthStride" : 1
-      }
+      },
+      "inYourPlan" : [ ]
     },
     "then" : "card-in-plan"
   }, {

@@ -105,6 +105,33 @@ with the debt each goes to. A **Let the plan decide** row says which debt it is 
 - **Paid each month** shows **of which planned extra** under a month's total when a payment counted
   toward one.
 
+## See it on the debt's chart
+
+When a planned extra reaches a debt, that debt's own page shows what it does to the balance.
+
+1. Select **Debt plan** in the menu across the top, then open the debt.
+
+2. Find the **Balance over time** chart.
+
+   A third line appears, **In your plan, with planned extras**, next to **What you are paying** and
+   **At the minimum — the comparison**. It drops sooner than the other two, because it counts your
+   planned extras in the months you chose.
+
+   ![The Balance over time chart on the Visa page. The legend lists What you are paying, At the minimum, the comparison, and In your plan, with planned extras. The green line falls fastest. Under the chart: Gone by uses your regular $445.00 a month. In your plan adds your planned extras.](../images/plan-an-extra-payment--debt-chart-in-your-plan.png)
+
+3. Read the note under the chart.
+
+   It says **Gone by uses your regular $445.00 a month. In your plan adds your planned extras.** So
+   the **Gone by** date doesn't change when you add a planned extra. The third line is where you
+   see the difference.
+
+The third line shows up when a planned extra goes to this debt, either on its own row or through a
+**Let the plan decide** row that is going to it now. With none, the chart has two lines, as before.
+
+On the phone, the chart and the note are in the same place on the debt's page.
+
+![The debt's page in the app. Balance over time has three lines, including In your plan, with planned extras, and the note that Gone by uses your regular $445.00 a month.](../images/plan-an-extra-payment--phone-debt-chart.png)
+
 ### What's left
 
 A planned extra for the month on your screen is counted in **Debt payments**, and so in **What's
@@ -183,9 +210,41 @@ payment**, with the amount empty and the planned extra already counted.
 
    The payment is saved, the same as any other.
 
+## Change or remove a planned extra payment
+
+If you added one and can't find it again, look in one of these three places. Each row has an **Edit**
+and a **Delete** button. This includes rows set to **Let the plan decide**.
+
+- **Budget.** Select **Budget**, then **Debt payments** in the **What's left this month** card. The
+  planned extra is listed as its own row, such as **Planned extra: Visa**.
+
+  ![The Debt payments line opened out on the Budget page. The Planned extra: Visa row, $500.00, has an Edit and a Delete button under it, with Edit circled.](../images/plan-an-extra-payment--budget-row-buttons.png)
+
+  On the phone, the buttons sit under each planned extra row in the same place.
+
+  ![The Budget screen on the phone. Under Debt payments, Planned extra: Visa, $500.00, and Planned extra: let the plan decide (Visa now), $40.00, each have an Edit and a Delete button.](../images/plan-an-extra-payment--phone-budget.png)
+
+- **Debt plan.** Select **Debt plan**. Under the chart, **Upcoming planned extras** lists this month's
+  and later ones.
+
+  ![The Upcoming planned extras list on the Debt plan page. Each of August 2026, November 2026 (Let the plan decide, Visa now) and December 2026 has an Edit and a Delete button, with the one for November circled.](../images/plan-an-extra-payment--plan-upcoming-buttons.png)
+
+- **A debt's Payments tab.** Open the debt from **Debt plan**, then select **Payments**. The
+  **Planned extra payments** card lists that debt's planned extras.
+
+Select **Edit** to change the amount or the note. Select **Delete** to remove it. The two sections
+below say what each does.
+
+Some rows have fewer buttons:
+
+- **A month that has passed** has only **Delete**. It stays as history.
+- **A row with payments counted toward it** keeps its month and its debt. You can still change the
+  note and raise the amount.
+- **If you are a viewer**, you see no buttons at all.
+
 ## Change a planned extra
 
-1. Open the debt and select the **Payments** tab.
+1. Find the row in [one of the three places above](#change-or-remove-a-planned-extra-payment).
 
 2. Select **Edit** on the row.
 
@@ -214,7 +273,7 @@ one. Your payments are kept as payments.
 
 ## Delete a planned extra
 
-1. Select **Delete** on the row.
+1. Select **Delete** on the row, in any of the three places.
 
    A window asks **Delete this planned extra?**
 

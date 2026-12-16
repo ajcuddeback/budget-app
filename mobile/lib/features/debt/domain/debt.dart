@@ -677,7 +677,10 @@ List<SeriesPoint> _series(JsonMap json, String key) => [
   for (final p in json.objects(key)) SeriesPoint.fromJson(p),
 ];
 
-/// One debt and the two lines its chart draws. `seriesMonthStride` is how many months one point
+List<SeriesPoint> _optionalSeries(JsonMap json, String key) =>
+    json[key] == null ? const [] : _series(json, key);
+
+/// One debt and the lines its chart draws. `seriesMonthStride` is how many months one point
 /// stands for: the server thins a long line rather than truncating it.
 final class DebtDetail {
   const DebtDetail({
@@ -686,6 +689,7 @@ final class DebtDetail {
     required this.atMinimum,
     required this.seriesMonthStride,
     required this.atMinimumIsTheSameLine,
+    this.inYourPlan = const [],
     this.interestSaved,
     this.beforeAfter,
     this.knowsSchedule = false,
@@ -697,6 +701,7 @@ final class DebtDetail {
     atMinimum: _series(json, 'atMinimum'),
     seriesMonthStride: json.integer('seriesMonthStride'),
     atMinimumIsTheSameLine: json.boolean('atMinimumIsTheSameLine'),
+    inYourPlan: _optionalSeries(json, 'inYourPlan'),
     interestSaved: _savedOrNull(json),
     beforeAfter: _beforeAfterOrNull(json),
     // The server sends the key, null or not, from the release that also serves the schedule.
@@ -715,6 +720,10 @@ final class DebtDetail {
   final List<SeriesPoint> atMinimum;
   final int seriesMonthStride;
   final bool atMinimumIsTheSameLine;
+
+  /// The balance with the planned extra payments that reach this debt, from the current month.
+  /// Empty when none does, and from a server a release behind, which does not send it.
+  final List<SeriesPoint> inYourPlan;
 }
 
 /// The card payment that logged a debt payment. The name is null once its account is gone.

@@ -171,6 +171,9 @@
             @if (chartSaid(); as said) {
               <p class="headline">{{ said.key | t: said.params }}</p>
             }
+            @if (inYourPlanDrawn()) {
+              <p class="card-note">{{ inYourPlanNote() }}</p>
+            }
             <!-- The at-minimum line is kinder than reality: a real card minimum falls as the balance
                falls, which stretches the payoff well beyond what a flat figure projects. Said only
                where that line was actually drawn. -->

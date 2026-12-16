@@ -2612,6 +2612,18 @@ abstract class AppLocalizations {
   /// **'Debt plan extra'**
   String get bills_committed_planExtra;
 
+  /// Web en.json "bills.committed.plannedExtraDelete".
+  ///
+  /// In en, this message translates to:
+  /// **'Delete. {label}'**
+  String bills_committed_plannedExtraDelete(String label);
+
+  /// Web en.json "bills.committed.plannedExtraEdit".
+  ///
+  /// In en, this message translates to:
+  /// **'Edit. {label}'**
+  String bills_committed_plannedExtraEdit(String label);
+
   /// Web en.json "bills.committed.plannedExtraFor".
   ///
   /// In en, this message translates to:
@@ -6925,6 +6937,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The comparison line assumes the minimum never changes. A card\'s real minimum falls as the balance falls, which stretches it out further, so the comparison is kinder to the minimum than reality is.'**
   String get debt_chart_help;
+
+  /// Web en.json "debt.chart.inYourPlan".
+  ///
+  /// In en, this message translates to:
+  /// **'In your plan, with planned extras'**
+  String get debt_chart_inYourPlan;
+
+  /// Web en.json "debt.chart.inYourPlanNote".
+  ///
+  /// In en, this message translates to:
+  /// **'Gone by uses your regular {amount} a month. In your plan adds your planned extras.'**
+  String debt_chart_inYourPlanNote(String amount);
 
   /// Web en.json "debt.chart.marker".
   ///
@@ -14850,6 +14874,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Paid {paid} of {amount}'**
   String plannedExtra_partlyPaid(String paid, String amount);
+
+  /// Mobile only (l10n/mobile.en.json "plannedExtra.phone.deleteNamedLabel").
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the planned extra for {name} in {month}'**
+  String plannedExtra_phone_deleteNamedLabel(String name, String month);
+
+  /// Mobile only (l10n/mobile.en.json "plannedExtra.phone.editNamedLabel").
+  ///
+  /// In en, this message translates to:
+  /// **'Edit the planned extra for {name} in {month}'**
+  String plannedExtra_phone_editNamedLabel(String name, String month);
 
   /// Web en.json "plannedExtra.removeBody".
   ///

@@ -6,6 +6,7 @@ import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
 import 'package:budget_owl/features/debt/domain/planned_extra.dart' show BreakdownPlannedExtra;
 import 'package:budget_owl/features/debt/domain/planned_extra_view.dart';
+import 'package:budget_owl/features/debt/presentation/planned_extra_actions.dart';
 import 'package:budget_owl/features/envelopes/domain/envelope.dart' show periodName;
 import 'package:budget_owl/features/transactions/presentation/ledger_focus.dart';
 import 'package:budget_owl/shared/figures.dart' show signOf;
@@ -21,9 +22,25 @@ enum _Part { bills, envelopes, debtPayments, goals, overPlan, notInPlan }
 /// zero with items behind it says why, each linked to where it is changed; a bill is on this
 /// screen already. Every figure is the server's.
 class CommittedParts extends StatefulWidget {
-  const CommittedParts({required this.summary, super.key});
+  const CommittedParts({
+    required this.summary,
+    this.canWrite = false,
+    this.pastMonth = false,
+    this.onEditExtra,
+    this.onDeleteExtra,
+    super.key,
+  });
 
   final PeriodSummary summary;
+
+  /// Members only: a `VIEWER` is offered no Edit or Delete on a planned extra (#124). The server
+  /// enforces the role regardless.
+  final bool canWrite;
+
+  /// The month on screen has passed: a planned extra there can be deleted, never changed.
+  final bool pastMonth;
+  final void Function(BreakdownPlannedExtra extra)? onEditExtra;
+  final void Function(BreakdownPlannedExtra extra)? onDeleteExtra;
 
   @override
   State<CommittedParts> createState() => _CommittedPartsState();
@@ -214,7 +231,7 @@ class _CommittedPartsState extends State<CommittedParts> {
               _row(Text(l.bills_committed_planExtra), Text(context.money(s.money(extra)))),
             // #68: each planned extra in this month is its own row, counted whether or not it is
             // paid yet. What the plan cannot spend is said, not hidden.
-            for (final planned in line.plannedExtras ?? const <BreakdownPlannedExtra>[])
+            for (final planned in line.plannedExtras ?? const <BreakdownPlannedExtra>[]) ...[
               _row(
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -229,6 +246,25 @@ class _CommittedPartsState extends State<CommittedParts> {
                 ),
                 Text(context.money(s.money(planned.counted))),
               ),
+              if (widget.canWrite && widget.onDeleteExtra != null)
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(
+                    start: SpaceTokens.s6,
+                    top: SpaceTokens.s1,
+                  ),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: PlannedExtraControls(
+                      month: s.period,
+                      canWrite: true,
+                      debtName: planned.debtName,
+                      past: widget.pastMonth || widget.onEditExtra == null,
+                      onEdit: () => widget.onEditExtra?.call(planned),
+                      onDelete: () => widget.onDeleteExtra!(planned),
+                    ),
+                  ),
+                ),
+            ],
             if (!zero && line.notCounted.isNotEmpty) ...[
               CardNote(l.bills_committed_notCounted),
               ..._notCounted(context, key, line.notCounted),

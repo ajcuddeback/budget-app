@@ -8,7 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../goldens/plans_golden_helpers.dart' show below, settlePreview;
+import '../../goldens/plans_golden_helpers.dart' show below, settlePreview, withInYourPlan;
 import '../../support/harness.dart';
 import '../plans_harness.dart';
 import '../recorded.dart';
@@ -545,6 +545,63 @@ void main() {
         DebtTab.schedule,
         DebtTab.terms,
       ]);
+    });
+
+    test('the in-your-plan line is parsed when sent, and empty when missing or null', () {
+      final recorded = Recorded('debt');
+      final json = Map<String, Object?>.of(recorded.answer('plans', '/api/debts/deb-0001'));
+
+      expect(DebtDetail.fromJson(json).inYourPlan, isEmpty);
+      expect(DebtDetail.fromJson({...json, 'inYourPlan': null}).inYourPlan, isEmpty);
+      final sent = DebtDetail.fromJson({
+        ...json,
+        'inYourPlan': [
+          {'month': '2026-08', 'balance': '6180.0000'},
+          {'month': '2026-09', 'balance': '5000.5000'},
+        ],
+      });
+      expect(sent.inYourPlan.map((p) => (p.month, p.balance)), [
+        ('2026-08', '6180.0000'),
+        ('2026-09', '5000.5000'),
+      ]);
+    });
+
+    group('the in-your-plan line', () {
+      Future<Plans> opened(WidgetTester tester, {required bool sent}) async {
+        final p = await Plans.open(
+          tester,
+          file: 'debt',
+          prepare: (s) {
+            if (sent) s.transform = withInYourPlan;
+          },
+          on: (p) async {
+            await p.tap('More');
+            await p.tap('Debt plan');
+          },
+        );
+        await tapVisible(tester, below(tester, find.text('Open'), 'RUNG 1'));
+        return p;
+      }
+
+      testWidgets('is drawn, keyed and explained when a planned extra reaches the debt', (
+        tester,
+      ) async {
+        await opened(tester, sent: true);
+
+        expect(find.text('In your plan, with planned extras', skipOffstage: false), findsWidgets);
+        expect(
+          find.textContaining('Gone by uses your regular', skipOffstage: false),
+          findsOneWidget,
+        );
+        expect(find.bySemanticsLabel(RegExp('In your plan, with planned extras')), findsWidgets);
+      });
+
+      testWidgets('is absent, with no note, when none does', (tester) async {
+        await opened(tester, sent: false);
+
+        expect(find.text('In your plan, with planned extras', skipOffstage: false), findsNothing);
+        expect(find.textContaining('Gone by uses your regular', skipOffstage: false), findsNothing);
+      });
     });
 
     testWidgets('a debt with a schedule has the tab, and the schedule is not read until opened', (

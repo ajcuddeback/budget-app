@@ -30,6 +30,7 @@ import 'package:budget_owl/features/debt/presentation/debt_plan_screen.dart' sho
 import 'package:budget_owl/features/debt/presentation/debt_sheet.dart';
 import 'package:budget_owl/features/debt/presentation/log_payment_sheet.dart';
 import 'package:budget_owl/features/debt/presentation/old_statement_sheet.dart';
+import 'package:budget_owl/features/debt/presentation/planned_extra_actions.dart';
 import 'package:budget_owl/features/debt/presentation/planned_extra_sheet.dart';
 import 'package:budget_owl/features/transactions/presentation/transactions_screen.dart'
     show canWriteNowFrom;
@@ -153,28 +154,13 @@ class _DebtDetailScreenState extends ConsumerState<DebtDetailScreen> {
   /// Asks first, then deletes the row, a past one too. Payments counted toward it stay, unlinked.
   Future<void> _removeExtra(PlannedExtra row) async {
     if (_offline()) return;
-    final l = context.l10n;
-    final sure = await confirmAction(
-      context,
-      heading: l.plannedExtra_removeTitle,
-      message: l.plannedExtra_removeBody,
-      action: l.common_delete,
-      destructive: true,
-    );
-    if (!sure || !mounted) return;
+    final outcome = await confirmDeletePlannedExtra(context, ref, row);
+    if (!mounted || (outcome.said == null && outcome.error == null)) return;
     setState(() {
-      _extrasError = null;
+      _extrasError = outcome.error;
       _notice = null;
     });
-    try {
-      await ref.read(debtWriterProvider).deletePlannedExtra(row);
-      _said(l.plannedExtra_removed);
-    } on AppError catch (error) {
-      if (error.status == 409 || error.status == 404) {
-        ref.read(dataRevisionProvider.notifier).bump();
-      }
-      if (mounted) setState(() => _extrasError = error);
-    }
+    _said(outcome.said);
   }
 
   Future<void> _addStatement(Debt debt) async {
@@ -1069,13 +1055,20 @@ class _OverTimeCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final debt = detail.debt;
-    ChartSeries line(List<SeriesPoint> points, String name, String id, {required bool compared}) {
+    ChartSeries line(
+      List<SeriesPoint> points,
+      String name,
+      String id, {
+      required bool compared,
+      bool accent2 = false,
+    }) {
       final first = points.isEmpty ? null : points.first;
       final last = points.isEmpty ? null : points.last;
       return ChartSeries(
         id: id,
         name: name,
         compared: compared,
+        accent2: accent2,
         points: [for (final p in points) ChartPoint(p.month, p.balance)],
         said: first == null || last == null
             ? l.debt_chart_saidNothing(
@@ -1094,13 +1087,23 @@ class _OverTimeCard extends StatelessWidget {
 
     final pace = line(detail.pace, l.debt_chart_pace, 'pace', compared: false);
     // Paying the minimum is the plan here: one line, one story.
-    final lines = detail.atMinimumIsTheSameLine
+    final inPlan = detail.inYourPlan.isEmpty
+        ? null
+        : line(
+            detail.inYourPlan,
+            l.debt_chart_inYourPlan,
+            'in-your-plan',
+            compared: false,
+            accent2: true,
+          );
+    final base = detail.atMinimumIsTheSameLine
         ? [pace]
         : [pace, line(detail.atMinimum, l.debt_chart_atMinimum, 'at-minimum', compared: true)];
-    final drawn = lines.where((s) => s.points.length >= 2).length;
-    final assumes = l.debt_chart_detailAssumes(
-      f.money(debt.payment ?? debt.minimumPayment, debt.currency),
-    );
+    final lines = [...base, ?inPlan];
+    // The two answers the page always drew; the plan line is on top of them, not one of them.
+    final drawn = base.where((s) => s.points.length >= 2).length;
+    final regular = f.money(debt.payment ?? debt.minimumPayment, debt.currency);
+    final assumes = l.debt_chart_detailAssumes(regular);
     final buying = buyingOf(detail, f);
     return PlanCard(
       title: l.debt_detail_overTime,
@@ -1127,6 +1130,7 @@ class _OverTimeCard extends StatelessWidget {
           Sentence(context.said(buying), style: Theme.of(context).textTheme.titleSmall),
         ],
         // Kinder than reality — said only where that line was drawn.
+        if (inPlan != null) CardNote(l.debt_chart_inYourPlanNote(regular)),
         if (drawn > 1) ...[
           CardNote(l.debt_chart_atMinimumNote),
           HelpToggle(text: l.debt_chart_help, label: l.common_helpToggle),
@@ -1283,23 +1287,14 @@ class _PlannedExtrasCard extends StatelessWidget {
             runSpacing: SpaceTokens.s1,
             children: [
               AmountText(Money.fromWire(row.amount, row.currency)),
-              if (canWrite && !past)
-                Semantics(
-                  label: l.plannedExtra_editLabel(month),
-                  button: true,
-                  excludeSemantics: true,
-                  child: OutlinedButton(onPressed: () => onEdit(row), child: Text(l.common_edit)),
-                ),
-              if (canWrite)
-                Semantics(
-                  label: l.plannedExtra_deleteLabel(month),
-                  button: true,
-                  excludeSemantics: true,
-                  child: OutlinedButton(
-                    onPressed: () => onRemove(row),
-                    child: Text(l.common_delete),
-                  ),
-                ),
+              ...plannedExtraButtons(
+                context,
+                month: row.month,
+                canWrite: canWrite,
+                past: past,
+                onEdit: () => onEdit(row),
+                onDelete: () => onRemove(row),
+              ),
             ],
           ),
         ],

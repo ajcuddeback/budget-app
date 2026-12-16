@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../support/fixture_server.dart';
 import '../support/harness.dart';
 import 'golden_harness.dart';
 import 'plans_golden_helpers.dart';
@@ -142,6 +143,18 @@ final List<Scenario> scenarios = [
 
   Scenario('debt-detail-chart', everyWay, (tester, v) async {
     final phone = await detailPhone(tester, v);
+    await scrollTo(tester, 'Balance over time');
+    return phone;
+  }),
+
+  Scenario('debt-detail-in-your-plan', bothThemes, (tester, v) async {
+    final phone = TestPhone(
+      server: FixtureServer.load('debt', state: 'plans')..transform = withInYourPlan,
+    )..signedIn('owner');
+    await pumpPhone(tester, v, phone);
+    await _openPlan(tester);
+    await tapText(tester, 'Your debts');
+    await tapVisible(tester, below(tester, find.text('Open'), 'RUNG 1'));
     await scrollTo(tester, 'Balance over time');
     return phone;
   }),

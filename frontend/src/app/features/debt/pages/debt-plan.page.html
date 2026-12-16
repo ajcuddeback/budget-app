@@ -247,6 +247,34 @@
                     @if (extra.notNeeded) {
                       <span class="tag tag-neutral">{{ 'plannedExtra.notNeeded' | t }}</span>
                     }
+                    @if (canWrite()) {
+                      <span class="upcoming-buttons">
+                        @if (extra.editable) {
+                          <button
+                            type="button"
+                            class="btn btn-secondary btn-small"
+                            [disabled]="dialogBusy()"
+                            [attr.aria-label]="
+                              'plannedExtra.editLabel' | t: { month: extra.monthLabel }
+                            "
+                            (click)="openEditExtra(extra.row)"
+                          >
+                            {{ 'common.edit' | t }}
+                          </button>
+                        }
+                        <button
+                          type="button"
+                          class="btn btn-secondary btn-small"
+                          [disabled]="dialogBusy()"
+                          [attr.aria-label]="
+                            'plannedExtra.deleteLabel' | t: { month: extra.monthLabel }
+                          "
+                          (click)="askRemoveExtra(extra.row)"
+                        >
+                          {{ 'common.delete' | t }}
+                        </button>
+                      </span>
+                    }
                   </span>
                 </li>
               }
@@ -707,5 +735,33 @@
     [error]="dialogError()"
     (submitted)="submit($event)"
     (closed)="closeDialog()"
+  />
+}
+
+@if (extraDialog(); as target) {
+  <app-planned-extra-dialog
+    [row]="target.row"
+    [debtId]="target.row.debtId ?? ''"
+    [choices]="debtChoices()"
+    [planTarget]="planTarget()"
+    [month]="target.row.month"
+    [minMonth]="thisMonth"
+    [currency]="target.row.currency"
+    [busy]="dialogBusy()"
+    [error]="dialogError()"
+    (submitted)="submitExtra($event)"
+    (closed)="closeExtraDialogs()"
+  />
+}
+
+@if (removingExtra()) {
+  <app-confirm-dialog
+    [heading]="'plannedExtra.removeTitle' | t"
+    [message]="'plannedExtra.removeBody' | t"
+    [confirmLabel]="'common.delete' | t"
+    tone="destructive"
+    [busy]="dialogBusy()"
+    (confirmed)="removeExtra()"
+    (cancelled)="closeExtraDialogs()"
   />
 }

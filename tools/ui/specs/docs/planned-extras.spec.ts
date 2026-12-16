@@ -79,6 +79,11 @@ test('@doc planned extras on the Budget page', async ({ page, doc }) => {
     'The Debt payments line of What is left on the Budget page opened out, with a Planned extra: Visa row and an add button.',
     { highlight: left.getByRole('button', { name: 'Add a planned extra debt payment' }), step: 1 },
   );
+  await doc.capture(
+    'budget-row-buttons',
+    'The Debt payments line opened out on the Budget page: the Planned extra: Visa row has an Edit and a Delete button at its right.',
+    { highlight: left.getByRole('button', { name: /^Edit\. Planned extra: Visa/ }), step: 1 },
+  );
 
   await page.getByRole('button', { name: 'Add a planned extra debt payment' }).click();
   await expect(dialog(page)).toContainText('For August 2026.');
@@ -100,6 +105,11 @@ test('@doc what the plan does with planned extras', async ({ page, doc }) => {
     'plan-upcoming',
     'The Debt plan page with an Upcoming planned extras list: August 2026, November 2026 (Let the plan decide, Visa now) and December 2026.',
     { highlight: list, step: 1 },
+  );
+  await doc.capture(
+    'plan-upcoming-buttons',
+    'The Upcoming planned extras list on the Debt plan page: each row, including the Let the plan decide one, has an Edit and a Delete button at its right.',
+    { highlight: list.getByRole('button', { name: 'Edit the planned extra for November 2026' }), step: 1 },
   );
   const payExtra = page.getByRole('link', { name: 'Pay extra on Visa' });
   await payExtra.scrollIntoViewIfNeeded();
@@ -157,5 +167,18 @@ test('@doc a viewer and planned extras', async ({ page, doc }) => {
     'viewer',
     'The Planned extra payments card as a viewer sees it: the same rows, with no Add, Edit or Delete buttons.',
     { highlight: card(page), step: 1 },
+  );
+});
+
+test('@doc the debt chart with planned extras', async ({ page, doc }) => {
+  doc.guide('plan-an-extra-payment');
+  await open(page, '/debt-plan/deb-0001');
+  const chart = page.getByRole('img', { name: 'Balance over time' });
+  await expect(chart).toBeVisible();
+  await expect(page.getByText('In your plan, with planned extras', { exact: true })).toBeVisible();
+  await doc.capture(
+    'debt-chart-in-your-plan',
+    'The Balance over time chart on the Visa page, with a third line, In your plan, with planned extras, and a note under the chart saying what it adds.',
+    { highlight: page.locator('section', { has: chart }).last(), step: 1 },
   );
 });

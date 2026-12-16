@@ -106,6 +106,32 @@ test.describe('a debt’s planned extras, as an owner', () => {
     ui.noErrors();
   });
 
+  test('draws the In your plan line on the debt chart, and says what it adds', async ({
+    page,
+    ui,
+  }) => {
+    await open(page, '/debt-plan/deb-0001');
+
+    const chart = page.getByRole('img', { name: 'Balance over time' });
+    await expect(chart).toBeVisible();
+    const figure = page.locator('figure', { has: chart });
+    await expect(figure.locator('.chart-legend')).toContainText(
+      'In your plan, with planned extras',
+    );
+    const described = await chart.getAttribute('aria-describedby');
+    await expect(page.locator(`#${described}`)).toContainText('In your plan, with planned extras');
+    await expect(
+      page.getByText('In your plan adds your planned extras'),
+    ).toBeVisible();
+    await ui.shot('planned-extras-in-your-plan');
+    expect(await ui.a11y('the debt chart, in your plan')).toBe(0);
+    await page.getByRole('button', { name: 'Switch to dark theme' }).click();
+    await ui.shot('planned-extras-in-your-plan-dark');
+    expect(await ui.a11y('the debt chart, in your plan, dark')).toBe(0);
+    await ui.noOverflow();
+    ui.noErrors();
+  });
+
   test('refuses a month in the past in the sheet, in the server’s words', async ({ page, ui }) => {
     await open(page, '/debt-plan/deb-0001?tab=payments');
 
@@ -299,6 +325,14 @@ test.describe('a debt’s planned extras, as a viewer', () => {
 });
 
 test.describe('a server a release behind', () => {
+  test('draws no In your plan line and no note about it', async ({ page }) => {
+    await mockApi(page, { session: 'owner' });
+    await open(page, '/debt-plan/deb-0001');
+    await expect(page.getByRole('img', { name: 'Balance over time' })).toBeVisible();
+    await expect(page.getByText('In your plan, with planned extras')).toHaveCount(0);
+    await expect(page.getByText('The In your plan line')).toHaveCount(0);
+  });
+
   test('draws no card and no error', async ({ page, ui }) => {
     await mockApi(page, { session: 'owner' });
     await open(page, '/debt-plan/deb-0001?tab=payments');
@@ -374,6 +408,46 @@ test.describe('the Budget page', () => {
       page.getByRole('button', { name: 'Add a planned extra debt payment' }),
     ).toHaveCount(0);
   });
+  test('changes or removes a month’s planned extra from its row (#124)', async ({ page, ui }) => {
+    const calls = await mockApi(page, { session: 'owner', plannedExtras: 'demo' });
+    await open(page, '/bills');
+
+    const left = page.getByRole('region', { name: /What's left/ });
+    await left.getByRole('button', { name: /Debt payments/ }).click();
+    const detail = left.locator('#committed-debtPayments');
+    await ui.shot('planned-extras-budget-controls');
+    expect(await ui.a11y('the Budget page, planned extra controls')).toBe(0);
+    await ui.noOverflow();
+
+    // August's row has a payment counted toward it, so its month and debt are fixed.
+    await detail.getByRole('button', { name: /^Edit\. Planned extra: Visa/ }).click();
+    await expect(dialog(page).getByLabel('Which debt')).toBeDisabled();
+    await expect(dialog(page).getByLabel('Which month')).toBeDisabled();
+    await ui.shot('planned-extras-budget-edit');
+    expect(await ui.a11y('the Budget edit sheet')).toBe(0);
+    await dialog(page).getByLabel('Amount').fill('600');
+    await dialog(page).getByRole('button', { name: 'Save' }).click();
+    await expect(page.getByText('Planned extra saved.')).toBeVisible();
+    expect(
+      calls.find((call) => call.method === 'PATCH' && call.path.endsWith('pe-0001'))?.body,
+    ).toEqual({ version: 0, amount: '600' });
+
+    await detail.getByRole('button', { name: /^Delete\. Planned extra: Visa/ }).click();
+    await expect(dialog(page)).toContainText('Delete this planned extra?');
+    await dialog(page).getByRole('button', { name: 'Delete' }).click();
+    await expect(page.getByText(/Planned extra deleted/)).toBeVisible();
+    await expect(detail).not.toContainText('Planned extra: Visa');
+    ui.noErrors();
+  });
+
+  test('gives a viewer no planned extra control', async ({ page }) => {
+    await mockApi(page, { session: 'viewer', plannedExtras: 'demo' });
+    await open(page, '/bills');
+    const left = page.getByRole('region', { name: /What's left/ });
+    await left.getByRole('button', { name: /Debt payments/ }).click();
+    await expect(left.locator('#committed-debtPayments')).toContainText('Planned extra: Visa');
+    await expect(left.locator('#committed-debtPayments').getByRole('button')).toHaveCount(0);
+  });
 });
 
 test.describe('the debt plan', () => {
@@ -403,6 +477,49 @@ test.describe('the debt plan', () => {
     expect(await ui.a11y('the debt plan, planned extras')).toBe(0);
     await ui.noOverflow();
     ui.noErrors();
+  });
+
+  test('edits and deletes a Let the plan decide row from the list (#124)', async ({ page, ui }) => {
+    const calls = await mockApi(page, { session: 'owner', plannedExtras: 'demo' });
+    await open(page, '/debt-plan');
+
+    const rows = page.getByRole('list', { name: 'Upcoming planned extras' }).getByRole('listitem');
+    await expect(rows).toHaveCount(3);
+    await ui.shot('planned-extras-plan-controls');
+    expect(await ui.a11y('the debt plan, planned extra controls')).toBe(0);
+    await ui.noOverflow();
+
+    await rows
+      .nth(1)
+      .getByRole('button', { name: /^Edit the planned extra/ })
+      .click();
+    await expect(dialog(page).getByLabel('Amount')).toHaveValue('300');
+    await expect(dialog(page).getByLabel('Which debt')).toHaveValue('');
+    await ui.shot('planned-extras-plan-edit');
+    expect(await ui.a11y('the plan edit sheet')).toBe(0);
+    await dialog(page).getByLabel('Amount').fill('350');
+    await dialog(page).getByRole('button', { name: 'Save' }).click();
+    await expect(page.getByText('Planned extra saved.')).toBeVisible();
+    expect(
+      calls.find((call) => call.method === 'PATCH' && call.path.endsWith('pe-0004'))?.body,
+    ).toEqual({ version: 0, amount: '350' });
+
+    await rows
+      .nth(1)
+      .getByRole('button', { name: /^Delete the planned extra/ })
+      .click();
+    await dialog(page).getByRole('button', { name: 'Delete' }).click();
+    await expect(page.getByText(/Planned extra deleted/)).toBeVisible();
+    await expect(rows).toHaveCount(2);
+    ui.noErrors();
+  });
+
+  test('gives a viewer no planned extra control on the plan', async ({ page }) => {
+    await mockApi(page, { session: 'viewer', plannedExtras: 'demo' });
+    await open(page, '/debt-plan');
+    const list = page.getByRole('list', { name: 'Upcoming planned extras' });
+    await expect(list.getByRole('listitem')).toHaveCount(3);
+    await expect(list.getByRole('button')).toHaveCount(0);
   });
 
   test('Pay extra on a debt opens the debt page’s form', async ({ page, ui }) => {

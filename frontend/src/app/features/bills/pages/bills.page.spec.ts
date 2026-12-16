@@ -15,13 +15,15 @@ import {
   buttonNamed,
   fakeAuth,
   settle,
+  type,
 } from '../../../testing/helpers';
 import { Account } from '../../accounts/data/account.models';
 import { AccountsService } from '../../accounts/data/accounts.service';
 import { DebtsService } from '../../debt/data/debts.service';
 import { DebtPlanService } from '../../debt/data/debt-plan.service';
 import { PlannedExtrasService } from '../../debt/data/planned-extras.service';
-import { currentPeriod } from '../../../core/period';
+import { extra } from '../../../testing/planned-extras';
+import { currentPeriod, shiftPeriod } from '../../../core/period';
 import { CheckInService } from '../../check-in/data/check-in.service';
 import { CategoriesService } from '../../categories/data/categories.service';
 import {
@@ -256,7 +258,7 @@ describe('BillsPage', () => {
   const planLinks = { attach: vi.fn(), billTransactions: vi.fn(), deposits: vi.fn() };
   const summaries = { get: vi.fn() };
   const debtPlan = { get: vi.fn(() => throwError(() => ({ status: 404 }))) };
-  const plannedExtras = { create: vi.fn() };
+  const plannedExtras = { create: vi.fn(), list: vi.fn(), update: vi.fn(), remove: vi.fn() };
   const categoriesService = { list: vi.fn() };
   const accountsService = { list: vi.fn() };
   const debtsService = {
@@ -1871,8 +1873,8 @@ describe('BillsPage', () => {
         row.textContent?.replace(/\s+/g, ' ').trim(),
       );
       expect(rows).toEqual([
-        'Planned extra: Visa £500.00',
-        'Planned extra: let the plan decide (Car loan now) £300.00',
+        'Planned extra: Visa £500.00 Edit Delete',
+        'Planned extra: let the plan decide (Car loan now) £300.00 Edit Delete',
       ]);
     });
 
@@ -1921,6 +1923,149 @@ describe('BillsPage', () => {
       expect(root(fixture).querySelector('dialog [role="alert"]')?.textContent).toContain(
         'this month or a later one',
       );
+    });
+    describe('changing and deleting a planned extra (#124)', () => {
+      const breakdownRow = (over: Record<string, unknown> = {}) => ({
+        id: 'pe-1',
+        debtId: null,
+        debtName: null,
+        target: { debtId: 'd1', name: 'Visa', reason: null },
+        amount: '300.0000',
+        counted: '300.0000',
+        ...over,
+      });
+      const fullRow = (over: Parameters<typeof extra>[0] = {}) =>
+        extra({
+          id: 'pe-1',
+          debtId: null,
+          debtName: null,
+          currency: 'GBP',
+          month: currentPeriod(),
+          amount: '300.0000',
+          remaining: '300.0000',
+          ...over,
+        });
+      const open = async (fixture: ComponentFixture<BillsPageComponent>) => {
+        buttonNamedOrNull(root(fixture), /Debt payments/)!.click();
+        await settle(fixture);
+      };
+      const rowButton = (fixture: ComponentFixture<BillsPageComponent>, label: RegExp) =>
+        Array.from(
+          root(fixture).querySelectorAll<HTMLButtonElement>('#committed-debtPayments button'),
+        ).find((one) => label.test(one.getAttribute('aria-label') ?? '')) ?? null;
+
+      beforeEach(() => {
+        plannedExtras.list.mockReset();
+        plannedExtras.update.mockReset();
+        plannedExtras.remove.mockReset();
+      });
+
+      it('shows a member Edit and Delete on a row, a viewer none', async () => {
+        const member = await render({ summary: withBreakdown([breakdownRow()]) });
+        await open(member);
+        expect(rowButton(member, /^Edit\./)).not.toBeNull();
+        expect(rowButton(member, /^Delete\./)).not.toBeNull();
+
+        const viewer = await render({ role: 'VIEWER', summary: withBreakdown([breakdownRow()]) });
+        await open(viewer);
+        expect(root(viewer).querySelectorAll('#committed-debtPayments button')).toHaveLength(0);
+      });
+
+      it('offers only Delete for a month that has passed', async () => {
+        const fixture = await render({ summary: withBreakdown([breakdownRow()]) });
+        summaries.get.mockReturnValue(
+          of({ ...withBreakdown([breakdownRow()]), period: shiftPeriod(currentPeriod(), -1) }),
+        );
+        buttonNamedOrNull(root(fixture), /Previous month/)!.click();
+        await settle(fixture);
+        await open(fixture);
+
+        expect(rowButton(fixture, /^Edit\./)).toBeNull();
+        expect(rowButton(fixture, /^Delete\./)).not.toBeNull();
+      });
+
+      it('edits a Let the plan decide row: reads it by month, prefilled, then saves the change', async () => {
+        const fixture = await render({ summary: withBreakdown([breakdownRow()]) });
+        plannedExtras.list.mockReturnValue(
+          of({ content: [fullRow()], page: 0, size: 100, totalElements: 1, totalPages: 1 }),
+        );
+        plannedExtras.update.mockReturnValue(of({}));
+        await open(fixture);
+
+        rowButton(fixture, /^Edit\./)!.click();
+        await settle(fixture);
+
+        expect(plannedExtras.list).toHaveBeenCalledWith({ month: currentPeriod() });
+        const dialog = root(fixture).querySelector('dialog') as HTMLElement;
+        expect(dialog.querySelector<HTMLInputElement>('#planned-extra-amount')!.value).toBe('300');
+        expect(dialog.querySelector<HTMLSelectElement>('#planned-extra-debt')!.value).toBe('');
+
+        type(dialog, '#planned-extra-amount', '350');
+        await settle(fixture);
+        buttonNamed(dialog, /^\s*Save\s*$/).click();
+        await settle(fixture);
+
+        expect(plannedExtras.update).toHaveBeenCalledWith('pe-1', { version: 3, amount: '350' });
+        expect(summaries.get).toHaveBeenCalledTimes(2);
+        expect(text(fixture)).toContain('Planned extra saved.');
+      });
+
+      it('locks the month and debt of a row with payments counted toward it', async () => {
+        const fixture = await render({ summary: withBreakdown([breakdownRow()]) });
+        plannedExtras.list.mockReturnValue(
+          of({
+            content: [fullRow({ paid: '100.0000', remaining: '200.0000' })],
+            page: 0,
+            size: 100,
+            totalElements: 1,
+            totalPages: 1,
+          }),
+        );
+        await open(fixture);
+
+        rowButton(fixture, /^Edit\./)!.click();
+        await settle(fixture);
+
+        const dialog = root(fixture).querySelector('dialog') as HTMLElement;
+        expect(dialog.querySelector<HTMLSelectElement>('#planned-extra-debt')!.disabled).toBe(true);
+        expect(dialog.querySelector<HTMLInputElement>('#planned-extra-month')!.disabled).toBe(true);
+      });
+
+      it('confirms before deleting, then re-reads the month', async () => {
+        const fixture = await render({ summary: withBreakdown([breakdownRow()]) });
+        plannedExtras.remove.mockReturnValue(of(undefined));
+        await open(fixture);
+
+        rowButton(fixture, /^Delete\./)!.click();
+        await settle(fixture);
+        const dialog = root(fixture).querySelector('dialog') as HTMLElement;
+        expect(dialog.textContent).toContain('Delete this planned extra?');
+        expect(plannedExtras.remove).not.toHaveBeenCalled();
+
+        buttonNamed(dialog, /^\s*Delete\s*$/).click();
+        await settle(fixture);
+
+        expect(plannedExtras.remove).toHaveBeenCalledWith('pe-1');
+        expect(summaries.get).toHaveBeenCalledTimes(2);
+        expect(root(fixture).querySelector('dialog')).toBeNull();
+        expect(text(fixture)).toContain('Planned extra deleted.');
+      });
+
+      it('says the server’s refusal when a delete is refused', async () => {
+        const fixture = await render({ summary: withBreakdown([breakdownRow()]) });
+        plannedExtras.remove.mockReturnValue(
+          throwError(() => apiError(422, 'planned-extra-has-payments', { reason: 'has-payments' })),
+        );
+        await open(fixture);
+
+        rowButton(fixture, /^Delete\./)!.click();
+        await settle(fixture);
+        buttonNamed(root(fixture).querySelector('dialog')!, /^\s*Delete\s*$/).click();
+        await settle(fixture);
+
+        expect(root(fixture).querySelector('[role="alert"]')).not.toBeNull();
+        expect(summaries.get).toHaveBeenCalledTimes(1);
+      });
     });
   });
   describe('Use a transaction already recorded (#112)', () => {
