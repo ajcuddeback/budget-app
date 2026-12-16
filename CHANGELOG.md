@@ -15,11 +15,12 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ### What's new
 
-- **Planned extra debt payments can be changed or removed from Budget and the Debt plan page**, including ones set to Let the plan decide, which could not be changed anywhere before. (#124)
+- **Planned extra debt payments can be changed or removed from Budget and the Debt plan page**, including Let the plan decide ones. (#124)
+- **A debt's balance chart shows your planned extra payments** as an *In your plan* line. *Gone by* still uses your regular payment. (#126)
 
 ### Upgrading
 
-- No server or data change. Web and phone both get the new buttons.
+- No data change. The server adds one optional field to a debt's details (`inYourPlan`), so update the server before the phone. A phone a release behind keeps working and doesn't show the new line.
 - Two server tests that failed now and then by chance no longer do. (#117)
 
 ## [0.6.5] - 2026-12-12
