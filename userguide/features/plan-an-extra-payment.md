@@ -105,6 +105,33 @@ with the debt each goes to. A **Let the plan decide** row says which debt it is 
 - **Paid each month** shows **of which planned extra** under a month's total when a payment counted
   toward one.
 
+## See it on the debt's chart
+
+When a planned extra reaches a debt, that debt's own page shows what it does to the balance.
+
+1. Select **Debt plan** in the menu across the top, then open the debt.
+
+2. Find the **Balance over time** chart.
+
+   A third line appears, **In your plan, with planned extras**, next to **What you are paying** and
+   **At the minimum — the comparison**. It drops sooner than the other two, because it counts your
+   planned extras in the months you chose.
+
+   ![The Balance over time chart on the Visa page. The legend lists What you are paying, At the minimum, the comparison, and In your plan, with planned extras. The green line falls fastest. Under the chart: Gone by uses your regular $445.00 a month. In your plan adds your planned extras.](../images/plan-an-extra-payment--debt-chart-in-your-plan.png)
+
+3. Read the note under the chart.
+
+   It says **Gone by uses your regular $445.00 a month. In your plan adds your planned extras.** So
+   the **Gone by** date doesn't change when you add a planned extra. The third line is where you
+   see the difference.
+
+The third line shows up when a planned extra goes to this debt, either on its own row or through a
+**Let the plan decide** row that is going to it now. With none, the chart has two lines, as before.
+
+On the phone, the chart and the note are in the same place on the debt's page.
+
+![The debt's page in the app. Balance over time has three lines, including In your plan, with planned extras, and the note that Gone by uses your regular $445.00 a month.](../images/plan-an-extra-payment--phone-debt-chart.png)
+
 ### What's left
 
 A planned extra for the month on your screen is counted in **Debt payments**, and so in **What's

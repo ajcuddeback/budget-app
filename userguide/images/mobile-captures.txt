@@ -41,3 +41,4 @@ add-a-one-time-income-or-bill phone-budget bills-one-time The Budget screen in t
 import-a-bank-statement phone-shared import-shared The Import a statement screen on the phone after a file was shared in: Selected: 1 kB, and the note Received from another app. Choose the account, then preview before anything is imported.
 import-a-bank-statement phone-shared-too-large import-shared-too-large The Import a statement screen on the phone saying That file is larger than 5 MB, the most Budget Owl reads at once.
 plan-an-extra-payment phone-budget planned-extras-budget The Budget page on the phone: under Debt payments, each planned extra row has an Edit and a Delete button, including the one set to Let the plan decide.
+plan-an-extra-payment phone-debt-chart debt-detail-in-your-plan The debt's page in the app: the Balance over time chart with three lines, including In your plan, with planned extras, and a note that Gone by uses your regular $445.00 a month.

@@ -121,7 +121,7 @@ test.describe('a debt’s planned extras, as an owner', () => {
     const described = await chart.getAttribute('aria-describedby');
     await expect(page.locator(`#${described}`)).toContainText('In your plan, with planned extras');
     await expect(
-      page.getByText('The In your plan line adds your planned extra payments'),
+      page.getByText('In your plan adds your planned extras'),
     ).toBeVisible();
     await ui.shot('planned-extras-in-your-plan');
     expect(await ui.a11y('the debt chart, in your plan')).toBe(0);
