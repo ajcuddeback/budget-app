@@ -20,7 +20,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 ### Upgrading
 
 - No server or data change. Web and phone both get the new buttons.
-- A server test that failed now and then by chance no longer does. (#117)
+- Two server tests that failed now and then by chance no longer do. (#117)
 
 ## [0.6.5] - 2026-12-12
 

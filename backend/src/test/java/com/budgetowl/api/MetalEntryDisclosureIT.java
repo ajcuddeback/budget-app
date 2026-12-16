@@ -99,23 +99,29 @@ class MetalEntryDisclosureIT extends ApiTestBase {
         assertThat(values).as("the history had a point to leak").isNotEmpty();
 
         List<String> logged = loggedLines();
-        assertThat(logged)
-                .as("a quantity says how much metal is in the house")
-                .noneMatch(line -> line.contains(OPENING))
-                .noneMatch(line -> line.contains(BOUGHT))
-                .noneMatch(line -> line.contains("4321.98"))
-                .noneMatch(line -> line.contains(MALFORMED))
-                .noneMatch(line -> line.contains("13579"))
-                .noneMatch(line -> line.contains(TOO_MANY))
-                .noneMatch(line -> line.contains("99999"))
-                .noneMatch(line -> line.contains("2468.13"));
+        for (String leak :
+                List.of(OPENING, BOUGHT, "4321.98", MALFORMED, "13579", TOO_MANY, "99999", SPOT)) {
+            assertThat(logged)
+                    .as("a quantity says how much metal is in the house: %s", leak)
+                    .noneMatch(line -> mentions(line, leak));
+        }
         for (String value : values) {
-            assertThat(logged).as("a history value").noneMatch(line -> line.contains(value));
+            assertThat(logged).as("a history value").noneMatch(line -> mentions(line, value));
         }
         assertThat(logged)
                 .as("the journey really did run, so the assertions above had something to find")
                 .anyMatch(line -> line.contains("metal entry added"))
                 .anyMatch(line -> line.contains("metal entry deleted"));
+    }
+
+    /**
+     * Whether {@code number} appears in {@code line} as the start of a number of its own, not
+     * inside a longer run of digits or letters such as an object's identity hash ({@code
+     * HikariProxyConnection@1950135791} contains {@code 13579}) or a hex id. A leaked quantity
+     * follows a quote, a space, an {@code =} or a {@code :}, so it still matches.
+     */
+    private static boolean mentions(String line, String number) {
+        return Pattern.compile("(?<![0-9A-Za-z])" + Pattern.quote(number)).matcher(line).find();
     }
 
     private static String body(String kind, String quantity) {
