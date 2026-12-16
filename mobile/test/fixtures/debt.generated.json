@@ -8697,7 +8697,8 @@
           "balance" : "1069.3600"
         } ],
         "seriesMonthStride" : 1
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "plans",
@@ -9551,7 +9552,8 @@
           "balance" : "882.1800"
         } ],
         "seriesMonthStride" : 1
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "plans",
@@ -10475,7 +10477,8 @@
           "balance" : "928.8700"
         } ],
         "seriesMonthStride" : 2
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "plans",
@@ -18797,7 +18800,8 @@
           "balance" : "1069.3600"
         } ],
         "seriesMonthStride" : 1
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "viewer",
@@ -19651,7 +19655,8 @@
           "balance" : "882.1800"
         } ],
         "seriesMonthStride" : 1
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "viewer",
@@ -20575,7 +20580,8 @@
           "balance" : "928.8700"
         } ],
         "seriesMonthStride" : 2
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "viewer",
@@ -28568,7 +28574,8 @@
           "balance" : "893.9600"
         } ],
         "seriesMonthStride" : 1
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "payment-logged",
@@ -29435,7 +29442,8 @@
           "balance" : "855.1200"
         } ],
         "seriesMonthStride" : 1
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "payment-logged",
@@ -30359,7 +30367,8 @@
           "balance" : "906.2800"
         } ],
         "seriesMonthStride" : 2
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "payment-logged",
@@ -31069,7 +31078,8 @@
           "balance" : "893.9600"
         } ],
         "seriesMonthStride" : 1
-      }
+      },
+      "inYourPlan" : [ ]
     },
     "then" : "terms-edited"
   }, {
@@ -38984,7 +38994,8 @@
           "balance" : "893.9600"
         } ],
         "seriesMonthStride" : 1
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "terms-edited",
@@ -39851,7 +39862,8 @@
           "balance" : "855.1200"
         } ],
         "seriesMonthStride" : 1
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "terms-edited",
@@ -40775,7 +40787,8 @@
           "balance" : "906.2800"
         } ],
         "seriesMonthStride" : 2
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "terms-edited",
@@ -41371,7 +41384,8 @@
           "balance" : "106.6100"
         } ],
         "seriesMonthStride" : 1
-      }
+      },
+      "inYourPlan" : [ ]
     },
     "then" : "debt-added"
   }, {
@@ -49597,7 +49611,8 @@
           "balance" : "1147.8600"
         } ],
         "seriesMonthStride" : 1
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "debt-added",
@@ -50470,7 +50485,8 @@
           "balance" : "880.0200"
         } ],
         "seriesMonthStride" : 1
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "debt-added",
@@ -51394,7 +51410,8 @@
           "balance" : "916.7900"
         } ],
         "seriesMonthStride" : 2
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "debt-added",
@@ -52216,7 +52233,8 @@
           "balance" : "1147.8600"
         } ],
         "seriesMonthStride" : 1
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "debt-added",
@@ -53089,7 +53107,8 @@
           "balance" : "880.0200"
         } ],
         "seriesMonthStride" : 1
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "debt-added",
@@ -54013,7 +54032,8 @@
           "balance" : "916.7900"
         } ],
         "seriesMonthStride" : 2
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "debt-added",
@@ -54600,7 +54620,8 @@
           "balance" : "106.6100"
         } ],
         "seriesMonthStride" : 1
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "debt-added",
@@ -55181,7 +55202,8 @@
           "balance" : "103.9600"
         } ],
         "seriesMonthStride" : 1
-      }
+      },
+      "inYourPlan" : [ ]
     },
     "then" : "estimate-corrected"
   }, {
@@ -63407,7 +63429,8 @@
           "balance" : "1142.9500"
         } ],
         "seriesMonthStride" : 1
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "estimate-corrected",
@@ -64280,7 +64303,8 @@
           "balance" : "879.1000"
         } ],
         "seriesMonthStride" : 1
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "estimate-corrected",
@@ -65204,7 +65228,8 @@
           "balance" : "916.0400"
         } ],
         "seriesMonthStride" : 2
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "estimate-corrected",
@@ -65782,7 +65807,8 @@
           "balance" : "103.9600"
         } ],
         "seriesMonthStride" : 1
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "estimate-corrected",
@@ -65932,7 +65958,8 @@
         "reason" : "baseline-never-clears",
         "excludedNoRate" : 0
       },
-      "beforeAfter" : null
+      "beforeAfter" : null,
+      "inYourPlan" : [ ]
     },
     "then" : "stale-added"
   }, {
@@ -72845,7 +72872,8 @@
           "balance" : "1323.4300"
         } ],
         "seriesMonthStride" : 1
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "stale-added",
@@ -73718,7 +73746,8 @@
           "balance" : "902.4700"
         } ],
         "seriesMonthStride" : 1
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "stale-added",
@@ -74642,7 +74671,8 @@
           "balance" : "931.9900"
         } ],
         "seriesMonthStride" : 2
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "stale-added",
@@ -75356,7 +75386,8 @@
           "balance" : "185.9000"
         } ],
         "seriesMonthStride" : 1
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "stale-added",
@@ -76203,7 +76234,8 @@
           "balance" : "1323.4300"
         } ],
         "seriesMonthStride" : 1
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "stale-added",
@@ -77076,7 +77108,8 @@
           "balance" : "902.4700"
         } ],
         "seriesMonthStride" : 1
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "stale-added",
@@ -78000,7 +78033,8 @@
           "balance" : "931.9900"
         } ],
         "seriesMonthStride" : 2
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "stale-added",
@@ -78714,7 +78748,8 @@
           "balance" : "185.9000"
         } ],
         "seriesMonthStride" : 1
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "stale-added",
@@ -78855,7 +78890,8 @@
         "reason" : "baseline-never-clears",
         "excludedNoRate" : 0
       },
-      "beforeAfter" : null
+      "beforeAfter" : null,
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "stale-added",
@@ -78980,7 +79016,8 @@
         "reason" : "baseline-never-clears",
         "excludedNoRate" : 0
       },
-      "beforeAfter" : null
+      "beforeAfter" : null,
+      "inYourPlan" : [ ]
     },
     "then" : "stale-confirmed"
   }, {
@@ -85893,7 +85930,8 @@
           "balance" : "1323.4300"
         } ],
         "seriesMonthStride" : 1
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "stale-confirmed",
@@ -86766,7 +86804,8 @@
           "balance" : "902.4700"
         } ],
         "seriesMonthStride" : 1
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "stale-confirmed",
@@ -87690,7 +87729,8 @@
           "balance" : "931.9900"
         } ],
         "seriesMonthStride" : 2
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "stale-confirmed",
@@ -88404,7 +88444,8 @@
           "balance" : "185.9000"
         } ],
         "seriesMonthStride" : 1
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "stale-confirmed",
@@ -88545,7 +88586,8 @@
         "reason" : "baseline-never-clears",
         "excludedNoRate" : 0
       },
-      "beforeAfter" : null
+      "beforeAfter" : null,
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "stale-confirmed",
@@ -96588,7 +96630,8 @@
           "balance" : "1323.4300"
         } ],
         "seriesMonthStride" : 1
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "snowball",
@@ -97509,7 +97552,8 @@
           "balance" : "1025.1600"
         } ],
         "seriesMonthStride" : 1
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "snowball",
@@ -98433,7 +98477,8 @@
           "balance" : "846.5500"
         } ],
         "seriesMonthStride" : 2
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "snowball",
@@ -99147,7 +99192,8 @@
           "balance" : "185.9000"
         } ],
         "seriesMonthStride" : 1
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "snowball",
@@ -99288,7 +99334,8 @@
         "reason" : "baseline-never-clears",
         "excludedNoRate" : 0
       },
-      "beforeAfter" : null
+      "beforeAfter" : null,
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "snowball",
@@ -107241,7 +107288,8 @@
           "balance" : "1323.4300"
         } ],
         "seriesMonthStride" : 1
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "avalanche",
@@ -108114,7 +108162,8 @@
           "balance" : "902.4700"
         } ],
         "seriesMonthStride" : 1
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "avalanche",
@@ -109038,7 +109087,8 @@
           "balance" : "931.9900"
         } ],
         "seriesMonthStride" : 2
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "avalanche",
@@ -109752,7 +109802,8 @@
           "balance" : "185.9000"
         } ],
         "seriesMonthStride" : 1
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "avalanche",
@@ -109893,7 +109944,8 @@
         "reason" : "baseline-never-clears",
         "excludedNoRate" : 0
       },
-      "beforeAfter" : null
+      "beforeAfter" : null,
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "avalanche",
@@ -117847,7 +117899,8 @@
           "balance" : "1323.4300"
         } ],
         "seriesMonthStride" : 1
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "custom",
@@ -118720,7 +118773,8 @@
           "balance" : "902.4700"
         } ],
         "seriesMonthStride" : 1
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "custom",
@@ -119644,7 +119698,8 @@
           "balance" : "931.9900"
         } ],
         "seriesMonthStride" : 2
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "custom",
@@ -120358,7 +120413,8 @@
           "balance" : "185.9000"
         } ],
         "seriesMonthStride" : 1
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "custom",
@@ -120499,7 +120555,8 @@
         "reason" : "baseline-never-clears",
         "excludedNoRate" : 0
       },
-      "beforeAfter" : null
+      "beforeAfter" : null,
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "custom",
@@ -128468,7 +128525,8 @@
           "balance" : "1330.7200"
         } ],
         "seriesMonthStride" : 1
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "custom-moved",
@@ -129341,7 +129399,8 @@
           "balance" : "903.5500"
         } ],
         "seriesMonthStride" : 1
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "custom-moved",
@@ -130265,7 +130324,8 @@
           "balance" : "933.1500"
         } ],
         "seriesMonthStride" : 2
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "custom-moved",
@@ -130843,7 +130903,8 @@
           "balance" : "103.9600"
         } ],
         "seriesMonthStride" : 1
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "custom-moved",
@@ -130976,7 +131037,8 @@
         "reason" : "baseline-never-clears",
         "excludedNoRate" : 0
       },
-      "beforeAfter" : null
+      "beforeAfter" : null,
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "custom-moved",
@@ -137693,7 +137755,8 @@
           "balance" : "365.0800"
         } ],
         "seriesMonthStride" : 1
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "amount",
@@ -138482,7 +138545,8 @@
           "balance" : "439.2400"
         } ],
         "seriesMonthStride" : 1
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "amount",
@@ -139298,7 +139362,8 @@
           "balance" : "447.1700"
         } ],
         "seriesMonthStride" : 2
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "amount",
@@ -139840,7 +139905,8 @@
           "balance" : "43.4600"
         } ],
         "seriesMonthStride" : 1
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "amount",
@@ -139991,7 +140057,8 @@
         "reason" : "baseline-never-clears",
         "excludedNoRate" : 0
       },
-      "beforeAfter" : null
+      "beforeAfter" : null,
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "amount",
@@ -149686,7 +149753,8 @@
           "balance" : "2843.3200"
         } ],
         "seriesMonthStride" : 1
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "minimums",
@@ -150612,7 +150680,8 @@
           "balance" : "1027.5000"
         } ],
         "seriesMonthStride" : 1
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "minimums",
@@ -151638,7 +151707,8 @@
           "balance" : "1323.6900"
         } ],
         "seriesMonthStride" : 2
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "minimums",
@@ -152513,7 +152583,8 @@
           "balance" : "720.3400"
         } ],
         "seriesMonthStride" : 1
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "minimums",
@@ -152646,7 +152717,8 @@
         "reason" : "baseline-never-clears",
         "excludedNoRate" : 0
       },
-      "beforeAfter" : null
+      "beforeAfter" : null,
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "minimums",
@@ -160931,7 +161003,8 @@
           "balance" : "2457.9100"
         } ],
         "seriesMonthStride" : 1
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "paid-off",
@@ -161857,7 +161930,8 @@
           "balance" : "1027.5000"
         } ],
         "seriesMonthStride" : 1
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "paid-off",
@@ -162853,7 +162927,8 @@
           "balance" : "1216.6300"
         } ],
         "seriesMonthStride" : 2
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "paid-off",
@@ -162951,7 +163026,8 @@
       "seriesMonthStride" : 1,
       "atMinimumIsTheSameLine" : false,
       "interestSaved" : null,
-      "beforeAfter" : null
+      "beforeAfter" : null,
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "paid-off",
@@ -163150,7 +163226,8 @@
         "reason" : "baseline-never-clears",
         "excludedNoRate" : 0
       },
-      "beforeAfter" : null
+      "beforeAfter" : null,
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "paid-off",
@@ -171348,7 +171425,8 @@
           "balance" : "1564.1300"
         } ],
         "seriesMonthStride" : 1
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "freed",
@@ -172245,7 +172323,8 @@
           "balance" : "980.8700"
         } ],
         "seriesMonthStride" : 1
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "freed",
@@ -173199,7 +173278,8 @@
           "balance" : "1053.9900"
         } ],
         "seriesMonthStride" : 2
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "freed",
@@ -173297,7 +173377,8 @@
       "seriesMonthStride" : 1,
       "atMinimumIsTheSameLine" : false,
       "interestSaved" : null,
-      "beforeAfter" : null
+      "beforeAfter" : null,
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "freed",
@@ -173463,7 +173544,8 @@
         "reason" : "baseline-never-clears",
         "excludedNoRate" : 0
       },
-      "beforeAfter" : null
+      "beforeAfter" : null,
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "freed",
@@ -183354,7 +183436,8 @@
           "balance" : "104557.7600"
         } ],
         "seriesMonthStride" : 6
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "mortgage",
@@ -184425,7 +184508,8 @@
           "balance" : "93310.8800"
         } ],
         "seriesMonthStride" : 6
-      }
+      },
+      "inYourPlan" : [ ]
     },
     "then" : "mortgage-answered"
   }, {
@@ -192947,7 +193031,8 @@
           "balance" : "93310.8800"
         } ],
         "seriesMonthStride" : 6
-      }
+      },
+      "inYourPlan" : [ ]
     }
   }, {
     "state" : "mortgage-answered",
