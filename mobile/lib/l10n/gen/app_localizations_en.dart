@@ -4151,7 +4151,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String debt_chart_inYourPlanNote(String amount) {
-    return 'Gone by uses your regular $amount a month. The In your plan line adds your planned extra payments, so it can reach zero sooner.';
+    return 'Gone by uses your regular $amount a month. In your plan adds your planned extras.';
   }
 
   @override

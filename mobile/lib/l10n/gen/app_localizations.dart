@@ -6947,7 +6947,7 @@ abstract class AppLocalizations {
   /// Web en.json "debt.chart.inYourPlanNote".
   ///
   /// In en, this message translates to:
-  /// **'Gone by uses your regular {amount} a month. The In your plan line adds your planned extra payments, so it can reach zero sooner.'**
+  /// **'Gone by uses your regular {amount} a month. In your plan adds your planned extras.'**
   String debt_chart_inYourPlanNote(String amount);
 
   /// Web en.json "debt.chart.marker".

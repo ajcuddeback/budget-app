@@ -76,3 +76,27 @@ Future<void> settlePreview(WidgetTester tester) async {
   await tester.pump(const Duration(milliseconds: 400));
   await settle(tester);
 }
+
+/// The Visa's detail answered with an `inYourPlan` line — the recording predates it. Starts at
+/// the pace line and falls faster, reaching zero a few months sooner.
+Object? withInYourPlan(String path, Object? body) {
+  if (path != '/api/debts/deb-0001' || body is! Map<String, Object?>) return null;
+  final pace = body['pace']! as List<Object?>;
+  final line = <Map<String, Object?>>[];
+  for (var i = 0; i < pace.length; i++) {
+    final point = pace[i]! as Map<String, Object?>;
+    final fraction = (pace.length - 1 - i * 1.4) / (pace.length - 1);
+    // Whole-cent arithmetic on integers: no double ever stands for a balance.
+    final cents = BigInt.parse((point['balance']! as String).replaceAll('.', ''));
+    final scaled = fraction <= 0
+        ? BigInt.zero
+        : cents * BigInt.from((fraction * 1000).round()) ~/ BigInt.from(1000);
+    final text = scaled.toString().padLeft(5, '0');
+    line.add({
+      'month': point['month'],
+      'balance': '${text.substring(0, text.length - 4)}.${text.substring(text.length - 4)}',
+    });
+    if (fraction <= 0) break;
+  }
+  return {...body, 'inYourPlan': line};
+}

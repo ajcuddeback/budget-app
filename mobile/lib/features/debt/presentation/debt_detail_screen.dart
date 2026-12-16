@@ -1055,13 +1055,20 @@ class _OverTimeCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final debt = detail.debt;
-    ChartSeries line(List<SeriesPoint> points, String name, String id, {required bool compared}) {
+    ChartSeries line(
+      List<SeriesPoint> points,
+      String name,
+      String id, {
+      required bool compared,
+      bool accent2 = false,
+    }) {
       final first = points.isEmpty ? null : points.first;
       final last = points.isEmpty ? null : points.last;
       return ChartSeries(
         id: id,
         name: name,
         compared: compared,
+        accent2: accent2,
         points: [for (final p in points) ChartPoint(p.month, p.balance)],
         said: first == null || last == null
             ? l.debt_chart_saidNothing(
@@ -1080,13 +1087,23 @@ class _OverTimeCard extends StatelessWidget {
 
     final pace = line(detail.pace, l.debt_chart_pace, 'pace', compared: false);
     // Paying the minimum is the plan here: one line, one story.
-    final lines = detail.atMinimumIsTheSameLine
+    final inPlan = detail.inYourPlan.isEmpty
+        ? null
+        : line(
+            detail.inYourPlan,
+            l.debt_chart_inYourPlan,
+            'in-your-plan',
+            compared: false,
+            accent2: true,
+          );
+    final base = detail.atMinimumIsTheSameLine
         ? [pace]
         : [pace, line(detail.atMinimum, l.debt_chart_atMinimum, 'at-minimum', compared: true)];
-    final drawn = lines.where((s) => s.points.length >= 2).length;
-    final assumes = l.debt_chart_detailAssumes(
-      f.money(debt.payment ?? debt.minimumPayment, debt.currency),
-    );
+    final lines = [...base, ?inPlan];
+    // The two answers the page always drew; the plan line is on top of them, not one of them.
+    final drawn = base.where((s) => s.points.length >= 2).length;
+    final regular = f.money(debt.payment ?? debt.minimumPayment, debt.currency);
+    final assumes = l.debt_chart_detailAssumes(regular);
     final buying = buyingOf(detail, f);
     return PlanCard(
       title: l.debt_detail_overTime,
@@ -1113,6 +1130,7 @@ class _OverTimeCard extends StatelessWidget {
           Sentence(context.said(buying), style: Theme.of(context).textTheme.titleSmall),
         ],
         // Kinder than reality — said only where that line was drawn.
+        if (inPlan != null) CardNote(l.debt_chart_inYourPlanNote(regular)),
         if (drawn > 1) ...[
           CardNote(l.debt_chart_atMinimumNote),
           HelpToggle(text: l.debt_chart_help, label: l.common_helpToggle),
