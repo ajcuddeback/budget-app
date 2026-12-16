@@ -8,6 +8,7 @@ import 'package:budget_owl/features/accounts/data/accounts.dart';
 import 'package:budget_owl/features/accounts/presentation/account_choice.dart';
 import 'package:budget_owl/features/bills/data/bills_repository.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
+import 'package:budget_owl/features/bills/presentation/record_debt_tile.dart';
 import 'package:budget_owl/features/bills/presentation/use_transaction_sheet.dart';
 import 'package:budget_owl/features/transactions/data/plan_link_repository.dart'
     show planLinkSupportProvider;
@@ -41,6 +42,7 @@ class _MarkPaidSheetState extends ConsumerState<MarkPaidSheet> {
   String? _paidFrom;
   AppError? _error;
   bool _busy = false;
+  bool _recordDebt = true;
 
   List<Account> get _payable =>
       payableAccounts(ref.read(accountsProvider).data ?? const <Account>[], widget.bill.currency);
@@ -68,7 +70,12 @@ class _MarkPaidSheetState extends ConsumerState<MarkPaidSheet> {
     try {
       await ref
           .read(billsWriterProvider)
-          .markPaid(widget.bill.id, widget.occurrence.dueDate, paidFromAccountId: paidFrom);
+          .markPaid(
+            widget.bill.id,
+            widget.occurrence.dueDate,
+            paidFromAccountId: paidFrom,
+            recordDebtPayment: RecordDebtTile.offeredFor(widget.bill) && _recordDebt,
+          );
       unawaited(
         ref.read(lastAccountProvider.notifier).remember(AccountAction.billPayment, paidFrom),
       );
@@ -134,6 +141,13 @@ class _MarkPaidSheetState extends ConsumerState<MarkPaidSheet> {
             CardNote(l.bills_paidFromArchivedAsk(widget.bill.paidFromAccountName!)),
           ],
           fieldGap,
+          RecordDebtTile(
+            bill: widget.bill,
+            ticked: _recordDebt,
+            enabled: !_busy && _paidFromNow(payable).isNotEmpty,
+            onChanged: (on) => setState(() => _recordDebt = on),
+          ),
+          if (RecordDebtTile.offeredFor(widget.bill)) fieldGap,
           FilledButton(
             onPressed: _busy || !online ? null : _record,
             child: Text(_busy ? l.common_saving : l.bills_recordIt),

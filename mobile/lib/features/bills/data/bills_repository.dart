@@ -9,6 +9,7 @@ import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
 import 'package:budget_owl/features/bills/domain/requests.dart';
 import 'package:budget_owl/features/bills/domain/terms.dart';
+import 'package:budget_owl/features/debt/data/debt_repository.dart';
 import 'package:budget_owl/features/whats_new/data/release_notes.dart';
 import 'package:budget_owl/shared/year_month.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -172,25 +173,45 @@ final class BillsWriter {
 
   /// Records a status against one occurrence, addressed by **its own due date** — keying on the
   /// month would cap a weekly bill at one settled payment out of four or five.
-  Future<void> record(String billId, CalendarDate dueDate, Map<String, Object?> body) =>
-      _write('PUT', _occurrence(billId, dueDate), body, true);
+  Future<void> record(String billId, CalendarDate dueDate, Map<String, Object?> body) async {
+    await _write('PUT', _occurrence(billId, dueDate), body, true);
+    // A payment recorded against the bill's debt moved that debt's balance, history and plan (#127).
+    if (body['recordDebtPayment'] == true) {
+      _ref
+        ..invalidate(debtsProvider)
+        ..invalidate(debtPlanProvider)
+        ..invalidate(debtDetailProvider)
+        ..invalidate(debtPaymentsProvider)
+        ..invalidate(debtScheduleProvider)
+        ..invalidate(planHistoryProvider);
+    }
+  }
 
   /// One-tap "I paid it", dated by the phone's own calendar as it is at the tap and **recorded in
   /// [paidFromAccountId]** (#115): Mark paid on Budget means money moved.
-  Future<void> markPaid(String billId, CalendarDate dueDate, {required String paidFromAccountId}) =>
-      record(
-        billId,
-        dueDate,
-        markPaidBody(
-          CalendarDate.of(_ref.read(clockProvider)()),
-          paidFromAccountId: paidFromAccountId,
-        ),
-      );
+  Future<void> markPaid(
+    String billId,
+    CalendarDate dueDate, {
+    required String paidFromAccountId,
+    bool recordDebtPayment = false,
+  }) => record(
+    billId,
+    dueDate,
+    markPaidBody(
+      CalendarDate.of(_ref.read(clockProvider)()),
+      paidFromAccountId: paidFromAccountId,
+      recordDebtPayment: recordDebtPayment,
+    ),
+  );
 
   /// "Use a transaction already recorded": links it and marks the occurrence paid from it. Nothing
   /// is written but the link, so no balance moves.
-  Future<void> linkPaid(String billId, CalendarDate dueDate, String transactionId) =>
-      record(billId, dueDate, linkPaidBody(transactionId));
+  Future<void> linkPaid(
+    String billId,
+    CalendarDate dueDate,
+    String transactionId, {
+    bool recordDebtPayment = false,
+  }) => record(billId, dueDate, linkPaidBody(transactionId, recordDebtPayment: recordDebtPayment));
 
   /// Forgets what was recorded, so the date reads as its projection again. **Not** marking it due.
   Future<void> forget(String billId, CalendarDate dueDate) =>

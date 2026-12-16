@@ -133,7 +133,7 @@ void main() {
     expect(find.text(l.bills_useTransactionUse), findsNothing);
   });
 
-  testWidgets('a bill that pays a debt asks, and says so when the payment was recorded', (
+  testWidgets('a bill that pays a debt asks, ticked, and the one request carries it', (
     tester,
   ) async {
     final shape = shapeWith(debt: true);
@@ -141,11 +141,26 @@ void main() {
     await correct(tester, 'Car payment');
     await p.tap(l.bills_useTransaction);
 
-    await p.tap(l.planLink_recordDebt('Car loan'));
+    expect(find.text(l.bills_markPaid_recordDebt('Car loan')), findsOneWidget);
     await p.tap(l.bills_useTransactionUse);
 
-    expect(shape.bodies.single, containsPair('recordDebtPayment', true));
+    // #127: the PUT itself takes the debt payment; no second call to the hand attach.
+    expect(shape.puts.single, containsPair('recordDebtPayment', true));
+    expect(shape.puts.single, contains('transactionId'));
+    expect(shape.bodies, isEmpty);
     expect(find.text(l.planLink_doneBillDebt), findsOneWidget);
+  });
+
+  testWidgets('unticking the debt box sends the transaction alone', (tester) async {
+    final shape = shapeWith(debt: true);
+    final p = await bills(tester, shape, nextMonth: true);
+    await correct(tester, 'Car payment');
+    await p.tap(l.bills_useTransaction);
+
+    await p.tap(l.bills_markPaid_recordDebt('Car loan'));
+    await p.tap(l.bills_useTransactionUse);
+
+    expect(shape.puts.single.containsKey('recordDebtPayment'), isFalse);
   });
 
   testWidgets('also offered beside Paid from, on the different-amount form', (tester) async {

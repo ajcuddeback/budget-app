@@ -13,6 +13,7 @@ import 'package:budget_owl/features/accounts/presentation/account_choice.dart';
 import 'package:budget_owl/features/bills/data/bills_repository.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
 import 'package:budget_owl/features/bills/domain/requests.dart';
+import 'package:budget_owl/features/bills/presentation/record_debt_tile.dart';
 import 'package:budget_owl/features/bills/presentation/use_transaction_sheet.dart';
 import 'package:budget_owl/features/transactions/data/plan_link_repository.dart'
     show planLinkSupportProvider;
@@ -63,11 +64,21 @@ class _RecordPaymentSheetState extends ConsumerState<RecordPaymentSheet> {
   );
   AppError? _error;
   bool _busy = false;
+  bool _recordDebt = true;
 
   /// "Paid from", once the person has chosen; until then [_paidFromNow] decides.
   String? _paidFrom;
 
   bool get _choosesDate => widget.occurrence == null;
+
+  /// The bill pays a debt, and this payment is one the box applies to (not one linked some other
+  /// way, which the server would refuse a debt payment for).
+  bool get _debtOffered => RecordDebtTile.offeredFor(widget.bill) && !_linkedElsewhere;
+
+  /// A debt payment needs a transaction behind it: an account to record from, or one this payment
+  /// already recorded.
+  bool _debtEnabled(String paidFrom) =>
+      paidFrom.isNotEmpty || (widget.occurrence?.recordedTransaction ?? false);
 
   bool get _linkedElsewhere => widget.occurrence?.linkedElsewhere ?? false;
 
@@ -131,7 +142,12 @@ class _RecordPaymentSheetState extends ConsumerState<RecordPaymentSheet> {
           .record(
             widget.bill.id,
             widget.occurrence?.dueDate ?? _dueDate,
-            paidBody(actualAmount: _amount.text, paidDate: _paidDate, paidFromAccountId: paidFrom),
+            paidBody(
+              actualAmount: _amount.text,
+              paidDate: _paidDate,
+              paidFromAccountId: paidFrom,
+              recordDebtPayment: _debtOffered && _debtEnabled(paidFrom) && _recordDebt,
+            ),
           );
       if (offered) {
         unawaited(
@@ -278,6 +294,15 @@ class _RecordPaymentSheetState extends ConsumerState<RecordPaymentSheet> {
             style: ButtonStyle(minimumSize: WidgetStateProperty.all(const Size(48, 48))),
             onPressed: _busy || !online ? null : () => _useTransaction(occurrence),
             child: Text(l.bills_useTransaction),
+          ),
+          fieldGap,
+        ],
+        if (_debtOffered) ...[
+          RecordDebtTile(
+            bill: widget.bill,
+            ticked: _recordDebt,
+            enabled: !_busy && _debtEnabled(_paidFromNow(payable)),
+            onChanged: (on) => setState(() => _recordDebt = on),
           ),
           fieldGap,
         ],

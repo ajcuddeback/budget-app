@@ -9,6 +9,7 @@ import 'package:budget_owl/features/accounts/data/accounts.dart';
 import 'package:budget_owl/features/accounts/presentation/account_choice.dart';
 import 'package:budget_owl/features/bills/data/bills_repository.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
+import 'package:budget_owl/features/bills/presentation/record_debt_tile.dart';
 import 'package:budget_owl/features/transactions/data/plan_link_repository.dart';
 import 'package:budget_owl/features/transactions/domain/plan_link.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
@@ -43,7 +44,7 @@ class _UseTransactionSheetState extends ConsumerState<UseTransactionSheet> {
   BillTransactionCandidates? _found;
   bool _loading = true;
   bool _busy = false;
-  bool _recordDebt = false;
+  bool _recordDebt = true;
   AppError? _error;
 
   /// Already paid, with nothing recording it: no debt payment is offered, the tick logged it.
@@ -78,17 +79,20 @@ class _UseTransactionSheetState extends ConsumerState<UseTransactionSheet> {
 
   Future<void> _use(TransactionCandidate pick) async {
     final l = context.l10n;
-    final debt = widget.bill.debtName != null && _recordDebt && !_paidAlready;
+    final debt = RecordDebtTile.offeredFor(widget.bill) && _recordDebt && !_paidAlready;
     setState(() {
       _busy = true;
       _error = null;
     });
     try {
-      if (widget.occurrence.status == OccurrenceStatus.due && !debt) {
+      if (widget.occurrence.status == OccurrenceStatus.due) {
+        // The PUT takes the debt payment itself (#127), so a ticked box is still one request.
         await ref
             .read(billsWriterProvider)
-            .linkPaid(widget.bill.id, widget.occurrence.dueDate, pick.id);
-        if (mounted) Navigator.of(context).pop(l.bills_useTransactionDone);
+            .linkPaid(widget.bill.id, widget.occurrence.dueDate, pick.id, recordDebtPayment: debt);
+        if (mounted) {
+          Navigator.of(context).pop(debt ? l.planLink_doneBillDebt : l.bills_useTransactionDone);
+        }
         return;
       }
       final linked = await ref.read(planLinkApiProvider).attach(pick.id, {
@@ -119,7 +123,7 @@ class _UseTransactionSheetState extends ConsumerState<UseTransactionSheet> {
       widget.bill.currency,
     );
     final found = _found;
-    final debt = _paidAlready ? null : widget.bill.debtName;
+    final offerDebt = RecordDebtTile.offeredFor(widget.bill) && !_paidAlready;
     return SheetFrame(
       title: _paidAlready ? l.bills_linkATransaction : l.bills_useTransaction,
       busy: _busy,
@@ -146,14 +150,14 @@ class _UseTransactionSheetState extends ConsumerState<UseTransactionSheet> {
           ),
           fieldGap,
         ],
-        if (debt != null) ...[
-          // Above the rows, because picking one sends it: the answer is given first.
-          CheckboxListTile(
-            value: _recordDebt,
-            contentPadding: EdgeInsetsDirectional.zero,
-            controlAffinity: ListTileControlAffinity.leading,
-            title: Text(l.planLink_recordDebt(debt)),
-            onChanged: _busy ? null : (on) => setState(() => _recordDebt = on ?? false),
+        if (offerDebt) ...[
+          // Above the rows, because picking one sends it: the answer is given first. Picking a row
+          // is choosing the transaction, so the box is always usable here.
+          RecordDebtTile(
+            bill: widget.bill,
+            ticked: _recordDebt,
+            enabled: !_busy,
+            onChanged: (on) => setState(() => _recordDebt = on),
           ),
         ],
         if (_loading)

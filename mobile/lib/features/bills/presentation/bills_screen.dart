@@ -20,6 +20,7 @@ import 'package:budget_owl/features/bills/presentation/committed_parts.dart';
 import 'package:budget_owl/features/bills/presentation/income_sheet.dart';
 import 'package:budget_owl/features/bills/presentation/mark_paid_sheet.dart';
 import 'package:budget_owl/features/bills/presentation/paycheck_sheet.dart';
+import 'package:budget_owl/features/bills/presentation/record_debt_tile.dart';
 import 'package:budget_owl/features/bills/presentation/record_payment_sheet.dart';
 import 'package:budget_owl/features/bills/presentation/schedule_fields.dart';
 import 'package:budget_owl/features/bills/presentation/use_transaction_sheet.dart';
@@ -227,7 +228,9 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
       ref.read(accountsProvider).data ?? const <Account>[],
       bill.currency,
     );
-    if (own == null ||
+    // A bill that pays a debt asks first (#127): the one-tap has nowhere to show the box.
+    if (RecordDebtTile.offeredFor(bill) ||
+        own == null ||
         own.isEmpty ||
         bill.paidFromAccountArchived ||
         !payable.any((a) => a.id == own)) {

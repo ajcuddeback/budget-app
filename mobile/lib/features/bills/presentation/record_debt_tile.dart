@@ -1,0 +1,48 @@
+import 'package:budget_owl/core/l10n/l10n.dart';
+import 'package:budget_owl/core/theme/app_theme.dart';
+import 'package:budget_owl/features/bills/domain/bill.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// "Also record this against {debt}" (#127): shown on every flow that marks a bill's occurrence
+/// paid, for a bill that pays a debt, and **nowhere else**.
+///
+/// Ticked by default, because paying a debt bill and leaving the debt unmoved is the surprise. It
+/// is disabled, and reads unticked, while nothing says where the money came from ([enabled] false):
+/// the server refuses a debt payment with no transaction behind it (`needs-account`), so the box
+/// does not offer one. Whether the bill really pays a debt is the server's call; this only reads
+/// `debtId`/`debtName`.
+class RecordDebtTile extends StatelessWidget {
+  const RecordDebtTile({
+    required this.bill,
+    required this.ticked,
+    required this.enabled,
+    required this.onChanged,
+    super.key,
+  });
+
+  final Bill bill;
+  final bool ticked;
+  final bool enabled;
+  final ValueChanged<bool> onChanged;
+
+  /// Whether this bill gets the box at all.
+  static bool offeredFor(Bill bill) => bill.debtId != null && bill.debtName != null;
+
+  @override
+  Widget build(BuildContext context) {
+    final debt = bill.debtName;
+    if (bill.debtId == null || debt == null) return const SizedBox.shrink();
+    final l = context.l10n;
+    return CheckboxListTile(
+      value: enabled && ticked,
+      contentPadding: EdgeInsetsDirectional.zero,
+      controlAffinity: ListTileControlAffinity.leading,
+      title: Text(l.bills_markPaid_recordDebt(debt)),
+      subtitle: Text(
+        l.bills_markPaid_recordDebtHint(debt),
+        style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.colors.muted),
+      ),
+      onChanged: enabled ? (on) => onChanged(on ?? false) : null,
+    );
+  }
+}

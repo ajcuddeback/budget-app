@@ -316,6 +316,19 @@ final List<Scenario> scenarios = [
     return phone;
   }),
 
+  // A bill that pays a debt (#127): the box, ticked, beneath Paid from.
+  Scenario('mark-paid-debt-sheet', everyWay, (tester, v) async {
+    final phone = await _bills(tester, v);
+    await tester.tap(find.byTooltip('Next month'));
+    await settle(tester);
+    await tapVisible(tester, below(tester, find.text('Mark paid'), 'Car payment'));
+    // Pick the account, so the box reads as it does once the payment can be recorded: ticked.
+    await tapVisible(tester, find.byType(DropdownButtonFormField<String>).first);
+    await tester.tap(find.textContaining('Everyday Checking').last);
+    await settle(tester);
+    return phone;
+  }),
+
   // Cash only: no spending account, so it says to add one.
   Scenario('mark-paid-no-account', bothThemes, (tester, v) async {
     final phone = await _bills(
