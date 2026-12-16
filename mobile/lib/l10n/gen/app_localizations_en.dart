@@ -1957,6 +1957,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_markPaid => 'Mark paid';
 
   @override
+  String bills_markPaid_recordDebt(String debt) {
+    return 'Also record this against $debt';
+  }
+
+  @override
+  String bills_markPaid_recordDebtHint(String debt) {
+    return 'Logs the payment on $debt, so its balance and history move too.';
+  }
+
+  @override
   String bills_markPaidLede(String amount, String date) {
     return '$amount, due $date. Pick where it came from.';
   }

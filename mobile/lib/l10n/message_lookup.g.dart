@@ -568,6 +568,8 @@ String? lookupMessage(
     'bills.linkATransactionFor' => l.bills_linkATransactionFor(a('name'), a('date')),
     'bills.markDue' => l.bills_markDue,
     'bills.markPaid' => l.bills_markPaid,
+    'bills.markPaid.recordDebt' => l.bills_markPaid_recordDebt(a('debt')),
+    'bills.markPaid.recordDebtHint' => l.bills_markPaid_recordDebtHint(a('debt')),
     'bills.markPaidLede' => l.bills_markPaidLede(a('amount'), a('date')),
     'bills.markPaidTitle' => l.bills_markPaidTitle(a('name')),
     'bills.markedDue' => l.bills_markedDue,
