@@ -586,6 +586,41 @@ describe('DebtDetailPage', () => {
     expect(text(fixture)).not.toContain('is buying you');
   });
 
+  describe('the In your plan line', () => {
+    const PLAN: SeriesPoint[] = [
+      { month: '2026-08', balance: '6180.0000' },
+      { month: '2027-02', balance: '3000.0000' },
+      { month: '2027-09', balance: '0.0000' },
+    ];
+
+    it('draws a third line and its note when a planned extra reaches the debt', async () => {
+      const fixture = await render({ detail: detailOf(VISA, { inYourPlan: PLAN }) });
+      const root = fixture.nativeElement as HTMLElement;
+
+      expect(root.querySelectorAll('polyline')).toHaveLength(3);
+      expect(text(fixture)).toContain('In your plan, with planned extras');
+      expect(text(fixture)).toContain('Gone by uses your regular £445.00 a month');
+      // The accessible summary reads the line too.
+      expect(root.innerHTML).toContain('In your plan, with planned extras: ');
+    });
+
+    it('draws nothing extra when it is empty', async () => {
+      const fixture = await render({ detail: detailOf(VISA, { inYourPlan: [] }) });
+      const root = fixture.nativeElement as HTMLElement;
+
+      expect(root.querySelectorAll('polyline')).toHaveLength(2);
+      expect(text(fixture)).not.toContain('In your plan');
+    });
+
+    it('draws nothing extra when an older server omits it', async () => {
+      const fixture = await render();
+      const root = fixture.nativeElement as HTMLElement;
+
+      expect(root.querySelectorAll('polyline')).toHaveLength(2);
+      expect(text(fixture)).not.toContain('In your plan');
+    });
+  });
+
   it('says how every payment got here, and tells a correction from a payment', async () => {
     const fixture = await render();
     await openTab(fixture, 'Payments');

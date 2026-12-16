@@ -158,3 +158,17 @@ export function historyWithPlannedExtras<T extends { paidByMonth: readonly { mon
     })),
   };
 }
+
+/**
+ * The "In your plan, with planned extras" line for the debt the extras go to: a shape fixture
+ * derived from the pace line, so it sits below it and clears no later. Nothing pins the
+ * application's arithmetic (the server computes the real series).
+ */
+export function inYourPlanFrom(
+  pace: readonly { month: string; balance: string }[],
+): { month: string; balance: string }[] {
+  return pace.map((point) => ({
+    month: point.month,
+    balance: (Number(point.balance) * 0.8).toFixed(4),
+  }));
+}

@@ -64,6 +64,7 @@ import {
   breakdownPlannedExtras,
   demoPlannedExtras,
   historyWithPlannedExtras,
+  inYourPlanFrom,
   paymentsWithLinks,
   plannedExtraView,
   scheduleWithPlannedExtras,
@@ -686,8 +687,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       ? DEMO_DEBT_SPLIT_ANSWERED
       : (DEMO_DEBT_DETAIL[id as keyof typeof DEMO_DEBT_DETAIL] ??
         DEMO_DEBT_STATE_DETAIL[id as keyof typeof DEMO_DEBT_STATE_DETAIL])) as
-      | { debt: Record<string, unknown> }
-      | undefined;
+      { debt: Record<string, unknown> } | undefined;
   /** A bill as the list reads it: today's row in force, and the next change already scheduled. */
   const billAsOfToday = <T extends { id: string }>(bill: T): T => {
     const rows = billTerms.get(bill.id);
@@ -3135,12 +3135,20 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         : json(
             route,
             200,
-            payACard === 'demo' && debtId[1] === 'deb-0001'
-              ? // Held at the Travel Card: a manually tracked debt linked to it (ADR-0058).
-                { ...detail, debt: { ...detail.debt, accountId: card.accountId } }
-              : termsOn
-                ? debtWithNextChange(detail, debtId[1])
-                : detail,
+            extrasMode === 'demo' && debtId[1] === 'deb-0001' && 'pace' in detail
+              ? // The plan with the planned extras added: only the debt they go to has the line.
+                {
+                  ...detail,
+                  inYourPlan: inYourPlanFrom(
+                    (detail as { pace: { month: string; balance: string }[] }).pace,
+                  ),
+                }
+              : payACard === 'demo' && debtId[1] === 'deb-0001'
+                ? // Held at the Travel Card: a manually tracked debt linked to it (ADR-0058).
+                  { ...detail, debt: { ...detail.debt, accountId: card.accountId } }
+                : termsOn
+                  ? debtWithNextChange(detail, debtId[1])
+                  : detail,
           );
     }
     if (method === 'PATCH' && debtId) {

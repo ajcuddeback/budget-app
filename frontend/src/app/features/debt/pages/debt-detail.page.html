@@ -179,6 +179,9 @@
                 {{ 'debt.chart.atMinimumNote' | t }} <app-help-toggle key="debt.chart.help" />
               </p>
             }
+            @if (inYourPlanDrawn()) {
+              <p class="card-note">{{ inYourPlanNote() }}</p>
+            }
           </section>
         }
         @case ('payments') {

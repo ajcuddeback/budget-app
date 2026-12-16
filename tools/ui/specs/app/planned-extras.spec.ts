@@ -106,6 +106,32 @@ test.describe('a debt’s planned extras, as an owner', () => {
     ui.noErrors();
   });
 
+  test('draws the In your plan line on the debt chart, and says what it adds', async ({
+    page,
+    ui,
+  }) => {
+    await open(page, '/debt-plan/deb-0001');
+
+    const chart = page.getByRole('img', { name: 'Balance over time' });
+    await expect(chart).toBeVisible();
+    const figure = page.locator('figure', { has: chart });
+    await expect(figure.locator('.chart-legend')).toContainText(
+      'In your plan, with planned extras',
+    );
+    const described = await chart.getAttribute('aria-describedby');
+    await expect(page.locator(`#${described}`)).toContainText('In your plan, with planned extras');
+    await expect(
+      page.getByText('The In your plan line adds your planned extra payments'),
+    ).toBeVisible();
+    await ui.shot('planned-extras-in-your-plan');
+    expect(await ui.a11y('the debt chart, in your plan')).toBe(0);
+    await page.getByRole('button', { name: 'Switch to dark theme' }).click();
+    await ui.shot('planned-extras-in-your-plan-dark');
+    expect(await ui.a11y('the debt chart, in your plan, dark')).toBe(0);
+    await ui.noOverflow();
+    ui.noErrors();
+  });
+
   test('refuses a month in the past in the sheet, in the server’s words', async ({ page, ui }) => {
     await open(page, '/debt-plan/deb-0001?tab=payments');
 
@@ -299,6 +325,14 @@ test.describe('a debt’s planned extras, as a viewer', () => {
 });
 
 test.describe('a server a release behind', () => {
+  test('draws no In your plan line and no note about it', async ({ page }) => {
+    await mockApi(page, { session: 'owner' });
+    await open(page, '/debt-plan/deb-0001');
+    await expect(page.getByRole('img', { name: 'Balance over time' })).toBeVisible();
+    await expect(page.getByText('In your plan, with planned extras')).toHaveCount(0);
+    await expect(page.getByText('The In your plan line')).toHaveCount(0);
+  });
+
   test('draws no card and no error', async ({ page, ui }) => {
     await mockApi(page, { session: 'owner' });
     await open(page, '/debt-plan/deb-0001?tab=payments');

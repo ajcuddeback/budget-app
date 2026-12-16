@@ -438,6 +438,11 @@ export interface DebtDetail {
   debt: Debt;
   pace: SeriesPoint[];
   atMinimum: SeriesPoint[];
+  /**
+   * The plan with the household's planned extra payments added. Non-empty only when a planned extra
+   * reaches this debt. An older server omits it, so read a missing field as empty.
+   */
+  inYourPlan?: SeriesPoint[] | null;
   seriesMonthStride: number;
   /** True when paying the minimum *is* the plan, so one line is the whole story. */
   atMinimumIsTheSameLine: boolean;
