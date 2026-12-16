@@ -224,10 +224,15 @@ public class BillController {
             // Linking an existing transaction is the plan-link attach, rule for rule.
             return OccurrenceResponse.of(
                     planLinks.markBillPaidWithTransaction(
-                            caller.userId(), id, dueDate, body.transactionId()));
+                            caller.userId(),
+                            id,
+                            dueDate,
+                            body.transactionId(),
+                            body.recordsDebtPayment()));
         }
+        // Through the plan-link service so the debt's side (#127) is taken in the lock order.
         return OccurrenceResponse.of(
-                bills.record(
+                planLinks.recordOccurrence(
                         caller.userId(),
                         id,
                         dueDate,
@@ -237,7 +242,8 @@ public class BillController {
                                 body.paidDate(),
                                 body.today(),
                                 body.paidFromAccountId(),
-                                body.requiresTransaction())));
+                                body.requiresTransaction()),
+                        body.recordsDebtPayment()));
     }
 
     /**
@@ -252,6 +258,6 @@ public class BillController {
             TransportAuthentication caller,
             @PathVariable UUID id,
             @PathVariable LocalDate dueDate) {
-        bills.forget(caller.userId(), id, dueDate);
+        planLinks.forgetOccurrence(caller.userId(), id, dueDate);
     }
 }

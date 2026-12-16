@@ -2528,11 +2528,19 @@ they decide what a balance reads as:
 solving a rate needs a balance, and taking the pre-estimate figure is the one order that
 terminates.
 
-**Not built, and deliberately:** decision 3's prompt on marking a linked bill's occurrence paid.
-That is a change to `PUT /api/bills/{id}/occurrences/{date}` and a UI prompt, neither of which is
-one of the sixteen endpoints here. The column, the uniqueness rule and the scoped resolution all
-exist — `POST /api/debts/{id}/payments` accepts a `billOccurrenceId` and refuses another
-household's or a second payment against the same occurrence — so the prompt is the only part left.
+**Decision 3, built as an explicit checkbox (#127).** The Mark paid sheet of a debt's bill carries
+*Also record this against {debtName}*, **ticked by default**; a person who paid some other way
+unticks it. It sends `recordDebtPayment: true` with the occurrence `PUT`
+(`PUT /api/bills/{id}/occurrences/{date}`). The server resolves the debt from the bill (never the
+request) and logs the payment through the same `DebtPaymentService.logForPlanLink` the attach and the
+check-in use, linked to the occurrence (`bill_occurrence_id`), for the occurrence's paid amount less
+escrow, insurance and fees (ADR-0047), dated the day it was paid (never later than today). It records
+no transaction of its own: the mark already recorded the spending, so the account is debited once.
+One payment per occurrence holds, so a repeat is a success that writes no second. Un-paying
+(`DUE`, `SKIPPED`, or `DELETE` of the occurrence) takes back the payment that names the transaction
+the mark recorded, and nothing else (ADR-0045): a payment an attach, a check-in or the log sheet
+wrote is never touched. The full contract, the refusals and the lock order are in
+`bills-and-income.md`.
 
 **Deviation from the controls table:** the degrees-of-freedom rule is enforced in the **service**
 (`422 terms-over-determined`, naming the fields) and by `ck_debts_degrees_of_freedom`, rather than

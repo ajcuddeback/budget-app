@@ -320,6 +320,13 @@ public final class BillRequests {
      * a {@code PAID} that would leave the occurrence with no transaction is {@code 422
      * bill-paid-needs-transaction}. Absent or false, the server behaves as it always did and takes
      * the bare tick, so a phone a release behind keeps working.
+     *
+     * <p>{@code recordDebtPayment} (#127) also records a payment on the debt this bill pays off,
+     * for {@code PAID} on a bill whose debt is in the plan, as the plan-link attach's field of the
+     * same name does. The debt is the bill's, never named here. It needs {@code paidFromAccountId}
+     * or {@code transactionId} (or an occurrence this payment already recorded), because the
+     * payment names the transaction behind it so that un-paying takes back exactly that one. Absent
+     * or false, nothing about the occurrence {@code PUT} changes.
      */
     public record RecordStatusRequest(
             @NotNull OccurrenceStatus status,
@@ -328,7 +335,12 @@ public final class BillRequests {
             LocalDate today,
             UUID paidFromAccountId,
             UUID transactionId,
-            Boolean requireTransaction) {
+            Boolean requireTransaction,
+            Boolean recordDebtPayment) {
+
+        boolean recordsDebtPayment() {
+            return Boolean.TRUE.equals(recordDebtPayment);
+        }
 
         @AssertTrue(
                 message =

@@ -606,6 +606,16 @@ public class DebtPaymentService {
     }
 
     /**
+     * Whether a payment already answers this bill occurrence, however it was logged: the one-per-
+     * occurrence rule, so a writer can answer idempotently rather than with a conflict (#127).
+     */
+    @Transactional(readOnly = true)
+    public boolean hasPaymentForOccurrence(UUID actorId, UUID occurrenceId) {
+        return payments.existsForOccurrence(
+                memberships.requireMembership(actorId).household().id(), occurrenceId);
+    }
+
+    /**
      * Takes back the payment that linking {@code charge} logged for this occurrence (#112): the one
      * naming that charge, linked to the occurrence, recording no transaction. A payment logged by
      * hand, one a check-in's MARK_PAID logged, one that records a transaction, one another charge's
