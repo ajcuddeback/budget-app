@@ -104,6 +104,31 @@ final class PlannedExtraPage {
   final int totalElements;
 }
 
+/// The most one month can take of a planned extra without overpaying (#128). [debtId] null is
+/// *Let the plan decide*. [maximum] is a decimal string and stays one; `0` means the debt is
+/// cleared by then.
+final class PlannedExtraLimit {
+  const PlannedExtraLimit({required this.currency, required this.maximum, this.debtId});
+
+  factory PlannedExtraLimit.fromJson(JsonMap json) => PlannedExtraLimit(
+    debtId: json.stringOrNull('debtId'),
+    currency: json.string('currency'),
+    maximum: json.string('maximum'),
+  );
+
+  final String? debtId;
+  final String currency;
+  final String maximum;
+
+  /// Nothing more can be planned: the debt is cleared by that month.
+  bool get cleared => sameAmount(maximum, '0');
+}
+
+/// `GET /api/debt-plan/planned-extras/limits` body: the limits, *Let the plan decide* first.
+List<PlannedExtraLimit> plannedExtraLimitsFromJson(JsonMap json) => [
+  for (final row in json.objects('limits')) PlannedExtraLimit.fromJson(row),
+];
+
 /// How far along a planned extra is, said as one of three sentences.
 enum PlannedExtraProgress { unpaid, partly, paid }
 

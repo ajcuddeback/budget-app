@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:budget_owl/core/cache/cached_resource.dart';
 import 'package:budget_owl/core/config/environment.dart';
 import 'package:budget_owl/core/errors/app_error.dart';
@@ -12,6 +14,7 @@ import 'package:budget_owl/shared/figures.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:budget_owl/shared/year_month.dart';
+import 'package:decimal/decimal.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -74,6 +77,65 @@ class _PlannedExtraSheetState extends ConsumerState<PlannedExtraSheet> {
   AppError? _error;
   bool _busy = false;
 
+  /// What each target can take in [_month] (#128), or null while unknown: a server a release
+  /// behind, a read that failed, or one not answered yet. Then the sheet behaves as it did.
+  List<PlannedExtraLimit>? _limits;
+  int _limitsRead = 0;
+
+  /// The server refused the amount as over what is owed: its own maximum, kept until the household
+  /// changes the amount, month or debt.
+  String? _refusedMaximum;
+
+  @override
+  void initState() {
+    super.initState();
+    _amount.addListener(_amountChanged);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _readLimits());
+  }
+
+  void _amountChanged() {
+    if (mounted) setState(() => _refusedMaximum = null);
+  }
+
+  /// Reads the limits for [_month], leaving out the row being edited (its own amount is not yet
+  /// spent). A later read wins over an earlier one still on its way.
+  Future<void> _readLimits() async {
+    final read = ++_limitsRead;
+    final limits = await ref.read(plannedExtraLimitsReaderProvider)(
+      _month,
+      excludeId: widget.row?.id,
+    );
+    if (!mounted || read != _limitsRead) return;
+    setState(() {
+      _limits = limits;
+      // A debt that is cleared by the new month is no longer a choice — unless it is the row's own.
+      if (_debtId.isNotEmpty && _debtId != (widget.row?.debtId ?? '') && widget.pickDebt) {
+        final own = _limitFor(_debtId);
+        if (own != null && own.cleared) _debtId = '';
+      }
+    });
+  }
+
+  PlannedExtraLimit? _limitFor(String debtId) {
+    for (final limit in _limits ?? const <PlannedExtraLimit>[]) {
+      if ((limit.debtId ?? '') == debtId) return limit;
+    }
+    return null;
+  }
+
+  /// The wire maximum for what is chosen now, or null when unknown.
+  String? get _maximum => _refusedMaximum ?? _limitFor(_debtId)?.maximum;
+
+  /// Whether the typed amount is above [_maximum]. Decimal comparison, never a `double`.
+  bool get _over {
+    final maximum = _maximum;
+    final typed = parseAmountInput(_amount.text);
+    if (maximum == null || typed is! ValidAmount) return false;
+    final max = Decimal.tryParse(maximum);
+    final value = Decimal.tryParse(typed.text);
+    return max != null && value != null && value > max;
+  }
+
   /// Payments count toward this row: it stays where it is, and cannot go below what they are.
   bool get _pinned => widget.row != null && hasPaymentsLinked(widget.row!);
 
@@ -110,6 +172,12 @@ class _PlannedExtraSheetState extends ConsumerState<PlannedExtraSheet> {
         Navigator.of(context).pop();
       }
     } on AppError catch (error) {
+      final maximum = error.params['maximum'];
+      if (error.status == 422 && error.code == 'planned-extra-over-balance' && maximum is String) {
+        // Said at the amount, in the same words as the sheet's own check.
+        if (mounted) setState(() => _refusedMaximum = maximum);
+        return;
+      }
       if (error.status == 409) ref.read(dataRevisionProvider.notifier).bump();
       if (mounted) setState(() => _error = error);
     } finally {
@@ -123,6 +191,36 @@ class _PlannedExtraSheetState extends ConsumerState<PlannedExtraSheet> {
     final months = [for (var i = 0; i <= plannedExtraMonthsAhead; i++) first.shift(i).wire];
     if (!months.contains(_month)) months.insert(0, _month);
     return months;
+  }
+
+  /// *At most {amount}* for what is chosen, or null when the limit is not known.
+  String? _maximumHint(BuildContext context) {
+    final limit = _limitFor(_debtId);
+    if (limit == null) return null;
+    final amount = context.money(Money.fromWire(limit.maximum, limit.currency));
+    if (_debtId.isEmpty) return context.l10n.plannedExtra_dialog_atMostPlan(amount);
+    final name = _debtName();
+    return name == null ? null : context.l10n.plannedExtra_dialog_atMost(amount, name);
+  }
+
+  String? _debtName() {
+    for (final debt in ref.read(debtsProvider).data?.debts ?? const <Debt>[]) {
+      if (debt.id == _debtId) return debt.name;
+    }
+    if (_debtId == (widget.row?.debtId ?? widget.debtId)) {
+      return widget.row?.debtName ?? widget.debtName;
+    }
+    return widget.debtName;
+  }
+
+  String? _overBalanceText(BuildContext context) {
+    final maximum = _maximum;
+    if (maximum == null) return null;
+    final currency = _limitFor(_debtId)?.currency ?? widget.currency;
+    return context.l10n.plannedExtra_dialog_overBalance(
+      monthText(_month, context.localeName),
+      context.money(Money.fromWire(maximum, currency)),
+    );
   }
 
   @override
@@ -162,7 +260,10 @@ class _PlannedExtraSheetState extends ConsumerState<PlannedExtraSheet> {
                 ),
               ),
               for (final debt in debts ?? const <Debt>[])
-                DropdownMenuItem<String>(value: debt.id, child: Text(debt.name)),
+                // A debt the plan clears before this month takes nothing more (#128), except the
+                // row's own, which must stay choosable (#124).
+                if (!(_limitFor(debt.id)?.cleared ?? false) || debt.id == widget.row?.debtId)
+                  DropdownMenuItem<String>(value: debt.id, child: Text(debt.name)),
               // The row's own debt, when the list has not arrived (or no longer holds it, an
               // archived one): the menu must always carry the value it shows.
               if (_debtId.isNotEmpty && !(debts ?? const <Debt>[]).any((d) => d.id == _debtId))
@@ -171,7 +272,12 @@ class _PlannedExtraSheetState extends ConsumerState<PlannedExtraSheet> {
                   child: Text(widget.row?.debtName ?? widget.debtName ?? ''),
                 ),
             ],
-            onChanged: _busy || _pinned ? null : (id) => setState(() => _debtId = id ?? ''),
+            onChanged: _busy || _pinned
+                ? null
+                : (id) => setState(() {
+                    _debtId = id ?? '';
+                    _refusedMaximum = null;
+                  }),
           ),
         ],
         fieldGap,
@@ -189,7 +295,13 @@ class _PlannedExtraSheetState extends ConsumerState<PlannedExtraSheet> {
             ],
             onChanged: _busy || _pinned
                 ? null
-                : (month) => setState(() => _month = month ?? _month),
+                : (month) {
+                    setState(() {
+                      _month = month ?? _month;
+                      _refusedMaximum = null;
+                    });
+                    unawaited(_readLimits());
+                  },
           ),
         fieldGap,
         TextFormField(
@@ -204,10 +316,14 @@ class _PlannedExtraSheetState extends ConsumerState<PlannedExtraSheet> {
                 ? l.plannedExtra_dialog_amountHintPaid(
                     context.money(Money.fromWire(widget.row!.paid, widget.currency)),
                   )
-                : l.plannedExtra_dialog_amountHint,
+                : (_maximumHint(context) ?? l.plannedExtra_dialog_amountHint),
             helperMaxLines: 3,
+            errorMaxLines: 3,
           ),
-          validator: (value) => aboveZeroProblem(context, value),
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          forceErrorText: _refusedMaximum == null ? null : _overBalanceText(context),
+          validator: (value) =>
+              aboveZeroProblem(context, value) ?? (_over ? _overBalanceText(context) : null),
         ),
         fieldGap,
         TextFormField(
@@ -218,7 +334,7 @@ class _PlannedExtraSheetState extends ConsumerState<PlannedExtraSheet> {
         ),
         const SizedBox(height: SpaceTokens.s2),
         FilledButton(
-          onPressed: _busy || !online ? null : _save,
+          onPressed: _busy || !online || _over ? null : _save,
           child: Text(_busy ? l.common_saving : l.plannedExtra_dialog_save),
         ),
         const OfflineNote(),

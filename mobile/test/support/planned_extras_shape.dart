@@ -19,9 +19,24 @@ final class PlannedExtrasShape {
   /// A problem the next write answers with, once: `(status, code, params)`.
   ({int status, String code, Map<String, Object?> params})? refuse;
 
+  /// The limits the server answers for `(month, excludeId)` (#128), `Let the plan decide` first;
+  /// null is a server a release behind (404), which is what every other test sees.
+  List<Map<String, Object?>> Function(String month, String? excludeId)? limits;
+
+  /// Every limits read, as `month` or `month excluding id`.
+  final List<String> limitReads = [];
+
   int _next = 100;
 
   HistoryAnswer answer(String method, String? id, Uri uri, Object? body) {
+    if (method == 'GET' && id == 'limits') {
+      final month = uri.queryParameters['month']!;
+      final exclude = uri.queryParameters['excludeId'];
+      final make = limits;
+      if (make == null) return (status: 404, body: {'code': 'not-found'});
+      limitReads.add(exclude == null ? month : '$month excluding $exclude');
+      return (status: 200, body: {'month': month, 'limits': make(month, exclude)});
+    }
     if (method == 'GET') return (status: 200, body: _page(uri.queryParameters));
     writes.add((method: method, id: id, body: body));
     final refusal = refuse;
@@ -125,3 +140,10 @@ List<Map<String, Object?>> demoPlannedExtras() => [
   ),
   plannedExtraJson(id: 'pex-3', month: '2026-12', amount: '2000.0000'),
 ];
+
+/// One entry of the limits answer.
+Map<String, Object?> limitJson(String? debtId, String maximum, {String currency = 'USD'}) => {
+  'debtId': debtId,
+  'currency': currency,
+  'maximum': maximum,
+};
