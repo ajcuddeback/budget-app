@@ -151,3 +151,18 @@ test('@doc try a one-time bonus in the Planner', async ({ page, doc }) => {
     { focus: dialog },
   );
 });
+
+test('@doc two one-time incomes with the same name', async ({ page, doc }) => {
+  doc.guide('add-a-one-time-income-or-bill');
+  await mockApi(page, { session: 'owner', twoBonuses: true });
+  await page.goto('/bills');
+  const income = page.getByRole('region', { name: 'Income' });
+  const bonuses = income.getByRole('listitem').filter({ hasText: /^\s*Bonus/ });
+  await expect(bonuses).toHaveCount(2);
+  await bonuses.first().scrollIntoViewIfNeeded();
+  await doc.capture(
+    'two-bonuses',
+    'The Income card with two one-time sources both named Bonus, each showing its date beside the name.',
+    { highlight: bonuses.first(), step: 1 },
+  );
+});

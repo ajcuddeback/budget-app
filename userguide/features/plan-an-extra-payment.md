@@ -84,6 +84,40 @@ You can also add one while you are looking at the month's budget. This is where 
 The Budget page only adds for the month on your screen, and not for a month that has passed. To
 plan a different month, go to that month first, or add it from the debt's **Payments** tab.
 
+## How much you can plan
+
+A planned extra can't be more than you owe. After you choose the month, the window only offers
+debts that are still owed then, and tells you the most you can plan.
+
+1. Choose the month. On the Budget page it is the month on your screen. On a debt's **Payments** tab
+   it is **Which month**.
+
+   Your plan works out which debts it has paid off by then. A debt that is gone by that month is
+   left out of **Which debt**. **Let the plan decide** is always there. If you are changing a
+   planned extra, its own debt stays in the list.
+
+2. Look under **Amount**.
+
+   A line says the most you can plan, such as **At most $2,000.00: that clears every debt in the
+   plan that month.** for **Let the plan decide**. With a debt chosen it names it, such as **At most
+   $1,200.00: that clears Visa that month.**
+
+   ![The Add a planned extra payment window with Let the plan decide chosen. Under Amount it says At most $2,000.00: that clears every debt in the plan that month.](../images/plan-an-extra-payment--limit-hint.png)
+
+3. Enter an **Amount** no higher than that.
+
+   If it is higher, a message in red says **That's more than is owed in August 2026. Plan at most
+   $1,200.00.** and **Save** is greyed out. Lower the amount and **Save** works again.
+
+   ![The same window for the Visa with 1500 in Amount. A red message says That's more than is owed in August 2026. Plan at most $1,200.00. Save is greyed out.](../images/plan-an-extra-payment--over-balance.png)
+
+On the phone, the line under **Amount** is in the same place.
+
+![The Add a planned extra payment screen in the app. Under Amount, a line says At most $1,500.00: that clears every debt in the plan that month.](../images/plan-an-extra-payment--phone-limit-hint.png)
+
+A planned extra you added before this limit existed stays as it was, even if it is over. When you
+change one, the new amount has to fit.
+
 ## What the plan does with it
 
 Open **Debt plan**. Under the chart, **Upcoming planned extras** lists this month's and later ones,
@@ -297,6 +331,13 @@ payment**.
 **"I don't see Planned extra payments."**
 Your server may be a version behind. Upgrade it, as in [Installing Budget Owl](../installing.md).
 A viewer sees the card but no buttons.
+
+**"A debt I own isn't in Which debt."**
+Your plan has paid it off by the month you chose. Choose an earlier month, or choose **Let the plan
+decide**.
+
+**"Save is greyed out and the amount is red."**
+The amount is more than is owed that month. Use the amount the message gives, or less.
 
 **"I can't pick last month."**
 A planned extra is for this month or later. Log a payment for a month that has passed instead. See
