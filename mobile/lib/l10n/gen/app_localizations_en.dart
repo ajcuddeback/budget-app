@@ -8958,6 +8958,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String plannedExtra_dialog_atMost(String amount, String name) {
+    return 'At most $amount: that clears $name that month.';
+  }
+
+  @override
+  String plannedExtra_dialog_atMostPlan(String amount) {
+    return 'At most $amount: that clears every debt in the plan that month.';
+  }
+
+  @override
   String get plannedExtra_dialog_debt => 'Which debt';
 
   @override
@@ -8982,6 +8992,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get plannedExtra_dialog_note => 'Note';
+
+  @override
+  String plannedExtra_dialog_overBalance(String month, String amount) {
+    return 'That\'s more than is owed in $month. Plan at most $amount.';
+  }
 
   @override
   String get plannedExtra_dialog_pinned =>
