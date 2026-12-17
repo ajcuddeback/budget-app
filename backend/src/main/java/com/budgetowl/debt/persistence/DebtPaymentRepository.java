@@ -315,6 +315,16 @@ public interface DebtPaymentRepository extends Repository<DebtPayment, UUID> {
             @Param("occurrenceId") UUID occurrenceId,
             @Param("transactionId") UUID transactionId);
 
+    /** Whether any payment, however it was logged, answers this bill occurrence (#127). */
+    @Query(
+            """
+            select count(p) > 0 from DebtPayment p
+            where p.householdId = :householdId
+              and p.billOccurrenceId = :occurrenceId
+            """)
+    boolean existsForOccurrence(
+            @Param("householdId") UUID householdId, @Param("occurrenceId") UUID occurrenceId);
+
     /**
      * How much of each planned extra has been paid: the parts of the payments linked to it, for
      * every planned extra of the household at once (ADR-0057).

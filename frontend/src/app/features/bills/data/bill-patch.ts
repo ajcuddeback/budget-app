@@ -148,6 +148,8 @@ export interface OccurrenceFormValue {
   paidDate: string;
   /** "Paid from". `''` sends nothing, which leaves whatever is linked as it is. */
   paidFromAccountId: string;
+  /** The "Also record this against {debt}" box. Absent or false sends nothing. */
+  recordDebtPayment?: boolean;
 }
 
 const BLANK_SCHEDULE: Omit<ScheduleFormValue, 'kind'> = {
@@ -455,6 +457,9 @@ export function buildPaidRecord(form: OccurrenceFormValue): RecordStatusRequest 
   }
   if (form.paidFromAccountId !== '') {
     request.paidFromAccountId = form.paidFromAccountId;
+    if (form.recordDebtPayment) {
+      request.recordDebtPayment = true;
+    }
   }
   return request;
 }
@@ -471,11 +476,15 @@ export function buildPaidRecord(form: OccurrenceFormValue): RecordStatusRequest 
 export function buildMarkPaidRecord(
   now: Date = new Date(),
   paidFromAccountId = '',
+  recordDebtPayment = false,
 ): RecordStatusRequest {
   const today = `${now.getFullYear()}-${`${now.getMonth() + 1}`.padStart(2, '0')}-${`${now.getDate()}`.padStart(2, '0')}`;
   const request: RecordStatusRequest = { status: 'PAID', today, requireTransaction: true };
   if (paidFromAccountId !== '') {
     request.paidFromAccountId = paidFromAccountId;
+    if (recordDebtPayment) {
+      request.recordDebtPayment = true;
+    }
   }
   return request;
 }
@@ -487,9 +496,16 @@ export function buildMarkPaidRecord(
 export function buildLinkRecord(
   transactionId: string,
   now: Date = new Date(),
+  recordDebtPayment = false,
 ): RecordStatusRequest {
   const today = `${now.getFullYear()}-${`${now.getMonth() + 1}`.padStart(2, '0')}-${`${now.getDate()}`.padStart(2, '0')}`;
-  return { status: 'PAID', today, transactionId, requireTransaction: true };
+  return {
+    status: 'PAID',
+    today,
+    transactionId,
+    requireTransaction: true,
+    ...(recordDebtPayment ? { recordDebtPayment: true } : {}),
+  };
 }
 
 /** Whether a patch would change anything beyond the version it has to carry. */

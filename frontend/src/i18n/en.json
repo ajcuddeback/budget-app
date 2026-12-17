@@ -2692,6 +2692,8 @@
   "planLink.open.linkedIncome": "See paycheck link",
   "transactions.fulfilsIncome": "Paycheck: {name}",
   "planLink.recordDebt": "Also record this against {debt}",
+  "bills.markPaid.recordDebt": "Also record this against {debt}",
+  "bills.markPaid.recordDebtHint": "Logs the payment on {debt}, so its balance and history move too.",
   "transactions.paysBill": "Pays a bill",
   "transactions.paycheck": "Paycheck",
   "transactions.planNone": "Not linked",

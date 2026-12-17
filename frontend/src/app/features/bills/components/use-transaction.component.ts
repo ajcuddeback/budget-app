@@ -44,7 +44,7 @@ export class UseTransactionComponent {
     // An occurrence already paid is filled in, never given a second debt payment (#115).
     this.occurrence().paidWithoutTransaction ? null : (this.bill().debtName ?? null),
   );
-  protected readonly recordDebt = signal(false);
+  protected readonly recordDebt = signal(true);
 
   protected choose(transaction: TransactionCandidate): void {
     this.chosen.emit({ transaction, recordDebt: this.debtName() !== null && this.recordDebt() });

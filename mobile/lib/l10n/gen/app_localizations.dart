@@ -3410,6 +3410,18 @@ abstract class AppLocalizations {
   /// **'Mark paid'**
   String get bills_markPaid;
 
+  /// Web en.json "bills.markPaid.recordDebt".
+  ///
+  /// In en, this message translates to:
+  /// **'Also record this against {debt}'**
+  String bills_markPaid_recordDebt(String debt);
+
+  /// Web en.json "bills.markPaid.recordDebtHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Logs the payment on {debt}, so its balance and history move too.'**
+  String bills_markPaid_recordDebtHint(String debt);
+
   /// Web en.json "bills.markPaidLede".
   ///
   /// In en, this message translates to:

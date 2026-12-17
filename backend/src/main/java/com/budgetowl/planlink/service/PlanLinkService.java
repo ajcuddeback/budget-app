@@ -2,11 +2,14 @@ package com.budgetowl.planlink.service;
 
 import com.budgetowl.bill.domain.Bill;
 import com.budgetowl.bill.domain.BillOccurrence;
+import com.budgetowl.bill.domain.OccurrenceStatus;
 import com.budgetowl.bill.domain.StatusSource;
 import com.budgetowl.bill.persistence.BillOccurrenceRepository;
 import com.budgetowl.bill.persistence.BillRepository;
+import com.budgetowl.bill.service.BeforeTheBill;
 import com.budgetowl.bill.service.BillService;
 import com.budgetowl.bill.service.OccurrenceView;
+import com.budgetowl.bill.service.StatusRecord;
 import com.budgetowl.checkin.service.ChargeRuleService;
 import com.budgetowl.common.CalendarRange;
 import com.budgetowl.common.ConflictException;
@@ -29,6 +32,7 @@ import com.budgetowl.planlink.service.PlanLinkViews.Attached;
 import com.budgetowl.planlink.service.PlanLinkViews.Kind;
 import com.budgetowl.transaction.domain.Transaction;
 import com.budgetowl.transaction.persistence.TransactionRepository;
+import com.budgetowl.transaction.service.OwnedChargeDeletion;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
@@ -59,7 +63,7 @@ import org.springframework.transaction.annotation.Transactional;
  * household is the caller's verified one, never a request field.
  */
 @Service
-public class PlanLinkService {
+public class PlanLinkService implements OwnedChargeDeletion {
 
     private static final Logger log = LoggerFactory.getLogger(PlanLinkService.class);
 
@@ -312,6 +316,22 @@ public class PlanLinkService {
     @Transactional
     public OccurrenceView markBillPaidWithTransaction(
             UUID actorId, UUID billId, LocalDate dueDate, UUID transactionId) {
+        return markBillPaidWithTransaction(actorId, billId, dueDate, transactionId, false);
+    }
+
+    /**
+     * {@link #markBillPaidWithTransaction(UUID, UUID, LocalDate, UUID)} that can also record the
+     * payment on the debt the bill pays off (#127), exactly as the hand attach's {@code
+     * recordDebtPayment} does. Putting the transaction the occurrence already holds changes
+     * nothing, and so records nothing.
+     */
+    @Transactional
+    public OccurrenceView markBillPaidWithTransaction(
+            UUID actorId,
+            UUID billId,
+            LocalDate dueDate,
+            UUID transactionId,
+            boolean recordDebtPayment) {
         UUID householdId = memberships.requireWriteAccess(actorId).household().id();
         boolean alreadyThis =
                 occurrences
@@ -320,10 +340,163 @@ public class PlanLinkService {
                         .filter(transactionId::equals)
                         .isPresent();
         if (!alreadyThis) {
-            attachToBill(actorId, transactionId, billId, dueDate, false, false);
+            attachToBill(actorId, transactionId, billId, dueDate, false, recordDebtPayment);
         }
         // Idempotent, as the PUT is: the occurrence already holds exactly this transaction.
         return bills.recordedOccurrence(actorId, billId, dueDate);
+    }
+
+    /**
+     * The occurrence {@code PUT} when the debt it may pay is in play (#127): the same {@link
+     * BillService#record}, with the debt side added in the lock order (accounts, transaction,
+     * debts, bills) through {@link BeforeTheBill}.
+     *
+     * <ul>
+     *   <li><b>Paid, with {@code recordDebtPayment}</b>: the payment is logged on the debt the bill
+     *       pays off, the very {@link DebtPaymentService#logForPlanLink} an attach calls, linked to
+     *       the occurrence and naming the transaction the mark recorded. It records no transaction
+     *       of its own, so the account is debited once. The debt comes from the bill on the server,
+     *       never the request. A payment already answering the occurrence (a repeat, or a
+     *       check-in's) stands and no second is written.
+     *   <li><b>Un-paying or skipping</b> (and {@link #forgetOccurrence}): the payment that names
+     *       the transaction this payment recorded goes with it (ADR-0045). A transaction that was
+     *       linked rather than recorded names payments an attach or a check-in logged, and those
+     *       are never touched.
+     *   <li><b>Re-stating a paid occurrence</b> rebuilds that payment, so a changed amount, date or
+     *       account is followed rather than left stale.
+     * </ul>
+     *
+     * @throws InvalidRequestException {@code validation-failed} naming {@code recordDebtPayment}
+     *     for a status that is not {@code PAID}, a bill that pays no debt in the plan, or a mark
+     *     with no account and no transaction of its own to name
+     */
+    @Transactional
+    public OccurrenceView recordOccurrence(
+            UUID actorId,
+            UUID billId,
+            LocalDate dueDate,
+            StatusRecord statement,
+            boolean recordDebtPayment) {
+        Household household = memberships.requireWriteAccess(actorId).household();
+        boolean paid = statement.status() == OccurrenceStatus.PAID;
+        if (recordDebtPayment && !paid) {
+            throw refusedDebtPayment("only a payment records a debt payment", "not-a-payment");
+        }
+        DebtSide side = new DebtSide();
+        OccurrenceView view =
+                bills.record(
+                        actorId,
+                        billId,
+                        dueDate,
+                        statement,
+                        held -> {
+                            side.debt =
+                                    debts.payingDebtOf(
+                                                    household.id(),
+                                                    billId,
+                                                    household.baseCurrency())
+                                            .orElse(null);
+                            if (held != null && held.ownsTransaction()) {
+                                // The old payment's debt and the bill's current one (they differ
+                                // when the bill's debt changed) go in one global order, before
+                                // either is written.
+                                side.removed =
+                                        debtPayments.deleteLoggedByLinking(
+                                                actorId,
+                                                held.occurrenceId(),
+                                                held.transactionId(),
+                                                side.debt == null
+                                                        ? List.of()
+                                                        : List.of(side.debt.id()));
+                            }
+                            if (!paid || !(recordDebtPayment || side.removed > 0)) {
+                                // Nothing to write on the debt after this one.
+                                side.debt = null;
+                                return;
+                            }
+                            if (recordDebtPayment) {
+                                if (side.debt == null) {
+                                    throw refusedDebtPayment(
+                                            "only a debt's bill records a payment", "no-debt");
+                                }
+                                if (statement.paidFromAccountId() == null
+                                        && (held == null || !held.ownsTransaction())) {
+                                    // Nothing this mark owns to name: undoing it could not tell
+                                    // the payment from one logged another way (ADR-0045).
+                                    throw refusedDebtPayment(
+                                            "pay from an account to record a debt payment",
+                                            "needs-account");
+                                }
+                            }
+                            if (side.debt != null) {
+                                debtPayments.lockInOrder(actorId, List.of(side.debt.id()));
+                            }
+                        });
+        if (paid
+                && side.debt != null
+                && view.recordedTransaction()
+                && view.transactionId() != null) {
+            UUID occurrenceId = bills.recordedOccurrenceId(actorId, billId, dueDate);
+            if (!debtPayments.hasPaymentForOccurrence(actorId, occurrenceId)) {
+                LocalDate paidOn =
+                        HouseholdDay.of(null, clock.instant(), LocalDate.now(clock))
+                                .noLaterThanToday(view.paidDate());
+                debtPayments.logForPlanLink(
+                        actorId,
+                        side.debt.id(),
+                        new NewDebtPayment(
+                                paidOn,
+                                view.actualAmount().amount().toPlainString(),
+                                null,
+                                occurrenceId,
+                                null,
+                                null),
+                        household.baseCurrency(),
+                        view.transactionId());
+            }
+        }
+        return view;
+    }
+
+    /**
+     * {@code DELETE} of an occurrence: forgets it, and the debt payment this mark recorded with it
+     * (#127), as {@link #recordOccurrence} does for un-paying.
+     */
+    @Transactional
+    public void forgetOccurrence(UUID actorId, UUID billId, LocalDate dueDate) {
+        bills.forget(
+                actorId,
+                billId,
+                dueDate,
+                held -> {
+                    if (held != null && held.ownsTransaction()) {
+                        debtPayments.deleteLoggedByLinking(
+                                actorId, held.occurrenceId(), held.transactionId());
+                    }
+                });
+    }
+
+    /**
+     * A ledger delete of a charge a bill's mark recorded: the debt payment that names it goes first
+     * (ADR-0045, #127), so the debt is not left credited for money that is gone.
+     */
+    @Override
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY)
+    public void beforeDelete(UUID actorId, UUID occurrenceId, UUID transactionId) {
+        debtPayments.deleteLoggedByLinking(actorId, occurrenceId, transactionId);
+    }
+
+    /** What the hook decided, for the step after the occurrence is written. */
+    private static final class DebtSide {
+        private int removed;
+        private Debt debt;
+    }
+
+    private static InvalidRequestException refusedDebtPayment(String message, String reason) {
+        return new InvalidRequestException(
+                ErrorCode.VALIDATION_FAILED,
+                message,
+                Map.of("field", "recordDebtPayment", "reason", reason));
     }
 
     /**

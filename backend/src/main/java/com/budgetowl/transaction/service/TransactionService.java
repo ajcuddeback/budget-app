@@ -2,6 +2,7 @@ package com.budgetowl.transaction.service;
 
 import com.budgetowl.account.domain.Account;
 import com.budgetowl.account.persistence.AccountRepository;
+import com.budgetowl.bill.domain.BillOccurrence;
 import com.budgetowl.bill.persistence.BillOccurrenceRepository;
 import com.budgetowl.bill.persistence.BillRepository;
 import com.budgetowl.bill.persistence.PayingOccurrence;
@@ -119,6 +120,8 @@ public class TransactionService {
     private final SettledTransactionGuard settledGuard;
     private final ApplicationEventPublisher events;
     private final IncomeReceiptRepository incomeReceipts;
+    private final org.springframework.beans.factory.ObjectProvider<OwnedChargeDeletion>
+            ownedChargeDeletion;
 
     public TransactionService(
             TransactionRepository transactions,
@@ -135,7 +138,9 @@ public class TransactionService {
             GoalContributionRepository goalContributions,
             SettledTransactionGuard settledGuard,
             ApplicationEventPublisher events,
-            IncomeReceiptRepository incomeReceipts) {
+            IncomeReceiptRepository incomeReceipts,
+            org.springframework.beans.factory.ObjectProvider<OwnedChargeDeletion>
+                    ownedChargeDeletion) {
         this.transactions = transactions;
         this.accounts = accounts;
         this.categories = categories;
@@ -151,6 +156,7 @@ public class TransactionService {
         this.settledGuard = settledGuard;
         this.events = events;
         this.incomeReceipts = incomeReceipts;
+        this.ownedChargeDeletion = ownedChargeDeletion;
     }
 
     /** The ledger, newest first, narrowed by whichever filters were supplied. */
@@ -400,6 +406,22 @@ public class TransactionService {
         // The app's lock order (accounts above): this row, then the bill of the occurrence it
         // pays, before that occurrence is read or touched.
         transactions.findByIdAndHouseholdIdForUpdate(transactionId, householdId);
+        // A charge a bill's "Mark paid" recorded takes the debt payment that names it with it
+        // (#127, ADR-0045); debts are locked before the bill. A charge only linked keeps what was
+        // logged against it.
+        billOccurrences
+                .findByTransaction(householdId, transactionId)
+                .filter(BillOccurrence::recordedTransaction)
+                .ifPresent(
+                        owner ->
+                                ownedChargeDeletion
+                                        .orderedStream()
+                                        .forEach(
+                                                step ->
+                                                        step.beforeDelete(
+                                                                actorId,
+                                                                owner.id(),
+                                                                transactionId)));
         billOccurrences
                 .findBillIdByTransaction(householdId, transactionId)
                 .ifPresent(billId -> bills.findByIdAndHouseholdIdForUpdate(billId, householdId));

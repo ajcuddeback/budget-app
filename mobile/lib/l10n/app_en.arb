@@ -2916,6 +2916,24 @@
   "@bills_markPaid": {
     "description": "Web en.json \"bills.markPaid\"."
   },
+  "bills_markPaid_recordDebt": "Also record this against {debt}",
+  "@bills_markPaid_recordDebt": {
+    "description": "Web en.json \"bills.markPaid.recordDebt\".",
+    "placeholders": {
+      "debt": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_markPaid_recordDebtHint": "Logs the payment on {debt}, so its balance and history move too.",
+  "@bills_markPaid_recordDebtHint": {
+    "description": "Web en.json \"bills.markPaid.recordDebtHint\".",
+    "placeholders": {
+      "debt": {
+        "type": "String"
+      }
+    }
+  },
   "bills_markPaidLede": "{amount}, due {date}. Pick where it came from.",
   "@bills_markPaidLede": {
     "description": "Web en.json \"bills.markPaidLede\".",

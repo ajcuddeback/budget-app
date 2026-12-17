@@ -72,8 +72,9 @@
           [checked]="recordDebt()"
           (change)="recordDebt.set($any($event.target).checked)"
         />
-        {{ 'planLink.recordDebt' | t: { debt } }}
+        {{ 'bills.markPaid.recordDebt' | t: { debt } }}
       </label>
+      <p class="field-hint">{{ 'bills.markPaid.recordDebtHint' | t: { debt } }}</p>
     }
 
     <div class="cluster dialog-actions">

@@ -374,15 +374,33 @@ public class BillService {
     @Transactional
     public OccurrenceView record(
             UUID actorId, UUID billId, LocalDate dueDate, StatusRecord recorded) {
+        return record(actorId, billId, dueDate, recorded, null);
+    }
+
+    /**
+     * {@link #record(UUID, UUID, LocalDate, StatusRecord)}, running {@code beforeTheBill} once the
+     * accounts and the transaction are held and the bill is shown to be the household's, and before
+     * the bill is locked (#127: the debt payment's lock goes there).
+     */
+    @Transactional
+    public OccurrenceView record(
+            UUID actorId,
+            UUID billId,
+            LocalDate dueDate,
+            StatusRecord recorded,
+            BeforeTheBill beforeTheBill) {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
         CalendarRange.within(dueDate, "dueDate");
         // The household's today, not the server's UTC one: east of UTC, the morning of the 1st is
         // still the 31st on the server, and a one-tap payment would land in the month before.
         HouseholdDay day = HouseholdDay.of(recorded.today(), clock.instant(), today());
         Household household = membership.household();
-        lockBeforeTheBill(household.id(), billId, dueDate, recorded.paidFromAccountId());
+        UUID readTransactionId =
+                lockBeforeTheBill(household.id(), billId, dueDate, recorded.paidFromAccountId());
+        runBeforeTheBill(household.id(), billId, dueDate, beforeTheBill);
         // Locked, so a hand-set status and a card payment's automatic match of the same bill queue.
         Bill bill = requireLocked(billId, household.id());
+        requireUnchanged(household.id(), billId, dueDate, readTransactionId);
         Currency currency = household.baseCurrency();
 
         if (recorded.paidFromAccountId() != null) {
@@ -593,7 +611,7 @@ public class BillService {
      * is paid from, and the one the transaction it recorded is in), then that transaction's row. An
      * attach and a detach take the transaction first and the bill last, so the three agree.
      */
-    private void lockBeforeTheBill(
+    private UUID lockBeforeTheBill(
             UUID householdId, UUID billId, LocalDate dueDate, UUID paidFromAccountId) {
         UUID recordedId =
                 occurrences.findLinkedTransactionId(householdId, billId, dueDate).orElse(null);
@@ -614,6 +632,43 @@ public class BillService {
         if (recordedId != null) {
             transactions.lockRow(householdId, recordedId);
         }
+        return recordedId;
+    }
+
+    /**
+     * The accounts and the transaction were locked for the occurrence as it stood before the bill
+     * was. A writer that got in between (it held the bill) may have recorded or replaced the
+     * transaction, whose account and row this one then never locked, and whose debt payment this
+     * one's hook never saw. Nothing is written on a stale read: the caller retries (409
+     * stale-version, nothing changed).
+     */
+    private void requireUnchanged(
+            UUID householdId, UUID billId, LocalDate dueDate, UUID readTransactionId) {
+        UUID now = occurrences.findLinkedTransactionId(householdId, billId, dueDate).orElse(null);
+        if (!Objects.equals(now, readTransactionId)) {
+            throw new ConflictException(
+                    ErrorCode.STALE_VERSION, "the occurrence changed while it was being recorded");
+        }
+    }
+
+    private void runBeforeTheBill(
+            UUID householdId, UUID billId, LocalDate dueDate, BeforeTheBill beforeTheBill) {
+        if (beforeTheBill == null) {
+            return;
+        }
+        // A bill that is not the household's is a 404 before anything else looks at it.
+        require(billId, householdId);
+        beforeTheBill.hold(
+                occurrences
+                        .findOne(householdId, billId, dueDate)
+                        .map(
+                                row ->
+                                        new BeforeTheBill.Held(
+                                                row.id(),
+                                                row.transactionId().orElse(null),
+                                                row.transactionId().isPresent()
+                                                        && ownsTransaction(householdId, row)))
+                        .orElse(null));
     }
 
     /** Un-paying removes a transaction the payment recorded; a linked one is only unlinked. */
@@ -1083,11 +1138,19 @@ public class BillService {
      */
     @Transactional
     public void forget(UUID actorId, UUID billId, LocalDate dueDate) {
+        forget(actorId, billId, dueDate, null);
+    }
+
+    /** {@link #forget(UUID, UUID, LocalDate)} with a {@link BeforeTheBill} step (#127). */
+    @Transactional
+    public void forget(UUID actorId, UUID billId, LocalDate dueDate, BeforeTheBill beforeTheBill) {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
         CalendarRange.within(dueDate, "dueDate");
         UUID householdId = membership.household().id();
-        lockBeforeTheBill(householdId, billId, dueDate, null);
+        UUID readTransactionId = lockBeforeTheBill(householdId, billId, dueDate, null);
+        runBeforeTheBill(householdId, billId, dueDate, beforeTheBill);
         requireLocked(billId, householdId);
+        requireUnchanged(householdId, billId, dueDate, readTransactionId);
 
         BillOccurrence occurrence =
                 occurrences

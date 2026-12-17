@@ -28,6 +28,22 @@
         </select>
         <p class="field-hint" id="mark-paid-account-hint">{{ 'bills.paidFromHint' | t }}</p>
       </div>
+      @if (debtName(); as debt) {
+        <div class="field">
+          <label class="checkbox" for="mark-paid-record-debt">
+            <input
+              id="mark-paid-record-debt"
+              type="checkbox"
+              formControlName="recordDebt"
+              aria-describedby="mark-paid-record-debt-hint"
+            />
+            {{ 'bills.markPaid.recordDebt' | t: { debt } }}
+          </label>
+          <p class="field-hint" id="mark-paid-record-debt-hint">
+            {{ 'bills.markPaid.recordDebtHint' | t: { debt } }}
+          </p>
+        </div>
+      }
     } @else {
       <!-- Cash, or no account yet: a bare tick would say money moved when nothing recorded it. -->
       <p class="field-hint" role="status">

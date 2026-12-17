@@ -496,6 +496,51 @@ that, all linking and none writing a second transaction or moving a balance (ADR
   *recorded* ("Paid from", "Record the deposit") is that item's own, so detaching it is `409
   transaction-recorded-by-bill` / `transaction-recorded-by-income`: un-pay or undo the item instead.
 
+### Mark paid records the debt payment too (#127)
+
+`PUT /api/bills/{id}/occurrences/{date}` takes an optional `recordDebtPayment: Boolean`. Absent or
+false, everything is as before (an older phone keeps working). With `true`:
+
+- **The bill must pay a debt in the plan** (not archived, not paid off, in the household's
+  currency), resolved server-side from the bill. Otherwise `400 validation-failed`, `field:
+  recordDebtPayment`, `reason: no-debt`, and nothing is written (the attach's own refusal; there is no
+  422 code for it). `status` other than `PAID` is `400` (`reason: not-a-payment`).
+- **The payment names a transaction**, so it needs `paidFromAccountId` (the mark records the
+  spending), `transactionId` (links an existing one, through the hand attach: the same
+  `recordDebtPayment` as the plan-link, nothing moves), or an occurrence this mark already
+  recorded a transaction for (tick it later). A bare tick with the flag is `400`, `reason:
+  needs-account`.
+- **What is written.** One `USER_LOGGED` debt payment linked to the occurrence, the occurrence's paid
+  amount less escrow, insurance and fees, dated the paid date (never later than today), written by
+  `DebtPaymentService.logForPlanLink` with `plan_link_transaction_id` set to the mark's transaction
+  and no transaction of its own. The account is debited once (by the spending the mark recorded); the
+  debt balance and history move. A payment already answering the occurrence (a repeat, or a
+  check-in's) stands and a second is not written: `200`.
+- **Undo (ADR-0045).** `DUE`, `SKIPPED` and `DELETE` of an occurrence whose transaction the mark
+  *recorded* delete the payment that names that transaction, with the debt re-settled, before the
+  transaction goes. A transaction that was only linked (an attach, a check-in) names payments those
+  paths logged, and they stay, as above. Re-stating a paid occurrence rebuilds the payment, so an
+  amount, date or account edit is followed. The origin is told apart by `plan_link_transaction_id`
+  against an owned transaction; no new column.
+- **Deleting the ledger row.** `DELETE /api/transactions/{id}` of a transaction the mark *recorded*
+  (the occurrence owns it) first deletes the payment that names it, under the debt's lock (accounts,
+  transaction, debt, then bill), so the debt is not left credited for money that is gone. A
+  transaction that was only linked keeps the payments logged against it, as today.
+- **Concurrent writers.** The accounts and the transaction are locked before the bill, from the
+  occurrence as it was read. After the bill is locked the occurrence is read again, and if its
+  transaction is no longer the one that was locked (another request recorded, replaced or removed
+  it in between) nothing is written and the answer is `409 stale-version`; the client re-reads and
+  tries again. So a debt payment never outlives, or goes without, the money it names. When the
+  bill's debt changed since an old payment was logged, the old payment's debt and the bill's
+  current one are locked together in the global debt order before either is written.
+- **Roles and transports.** `VIEWER` is `403`; another household's bill is `404`, with or without
+  the flag; session cookie and bearer token behave alike (same controller path).
+- **Lock order** is unchanged: accounts, the transaction row, then the debt (taken in
+  `BeforeTheBill`, between the transaction and the bill), then the bill.
+- **What a client reads.** `BillResponse.debtId` and `debtName` say the bill pays a debt (show *Also
+  record this against {debtName}*, ticked); the amount to show is the occurrence's `actualAmount`
+  (the sheet's amount). The payment itself is in `GET /api/debts/{id}/payments`.
+
 ### Link at save, the form's picker, and marking paid always records or links (#115, 0.6.4)
 
 The owner's decisions (issue #115). After 0.6.3's "Is this a bill?" card listed every unpaid bill in
@@ -1166,7 +1211,8 @@ as **Retire** with **Restore** beside the retired list; deleting is separate, de
   panel and the Bills page's *use a recorded transaction*); the phone has both (#112), and since #115
   the ledger's follow-up card is gone from both: the entry form carries the question instead.
 - Marking a bill unpaid with the occurrence `PUT` (`DUE`) does not remove a debt payment an attach or
-  a check-in logged for it; only unlinking the charge does.
+  a check-in logged for it; only unlinking the charge does. It does remove the one *this* mark
+  recorded (next section).
 - Deleting a transaction, or undoing the import that wrote it, returns an occurrence a charge rule
   auto-matched to `DUE`. One a person attached keeps its `PAID` record, unlinked, as it always did.
 - An envelope entry, a goal contribution or a debt payment cannot link a transaction a bill or a

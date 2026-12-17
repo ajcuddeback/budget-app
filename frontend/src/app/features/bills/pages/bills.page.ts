@@ -671,7 +671,9 @@ export class BillsPage {
     // the bill does not name (#115).
     const own = bill.paidFromAccountId ?? '';
     const account = this.payableAccounts().some((one) => one.id === own) ? own : '';
-    if (account === '') {
+    // A bill that pays a debt asks first (#127): the box to also record it there is ticked, and
+    // one tap would decide that for the person without showing it.
+    if (account === '' || bill.debtId) {
       this.openMarkPaid(bill, occurrence);
       return;
     }
@@ -699,7 +701,11 @@ export class BillsPage {
   }
 
   /** Records the payment from the chosen account, and remembers it so the next tap is one tap. */
-  protected async submitMarkPaid(accountId: string): Promise<void> {
+  protected async submitMarkPaid(pick: {
+    accountId: string;
+    recordDebtPayment: boolean;
+  }): Promise<void> {
+    const { accountId, recordDebtPayment } = pick;
     const target = this.markPaidDialog();
     if (!target) {
       return;
@@ -711,13 +717,14 @@ export class BillsPage {
         this.bills.record(
           target.bill.id,
           target.occurrence.dueDate,
-          buildMarkPaidRecord(new Date(), accountId),
+          buildMarkPaidRecord(new Date(), accountId, recordDebtPayment),
         ),
       );
       this.lastAccount.remember('bill-payment', accountId);
       this.notice.set('bills.markedPaid');
       this.markPaidDialog.set(null);
       await this.reload();
+      await this.refreshDebts(recordDebtPayment);
     } catch (thrown) {
       this.dialogError.set(asApiError(thrown));
     } finally {
@@ -734,7 +741,20 @@ export class BillsPage {
 
   /** The account "How was it paid?" opens on: the one this person last paid a bill from. */
   protected markPaidDefault(): string {
-    return this.lastPaidFrom();
+    const bill = this.markPaidDialog()?.bill;
+    const own = bill?.paidFromAccountId ?? '';
+    return bill?.debtId && this.payableAccounts().some((one) => one.id === own)
+      ? own
+      : this.lastPaidFrom();
+  }
+
+  /** A debt payment was just logged: re-read the debts this page lists, so none is stale (#127). */
+  private async refreshDebts(recorded: boolean): Promise<void> {
+    if (!recorded) {
+      return;
+    }
+    const debts = await firstValueFrom(this.debtsService.list()).catch(() => null);
+    this.debts.set(debts?.debts ?? this.debts());
   }
 
   /** What the payment sheet preselects: the bill's own account, else this person's last one. */
@@ -844,6 +864,7 @@ export class BillsPage {
       this.notice.set('bills.markedPaid');
       this.paymentDialog.set(null);
       await this.reload();
+      await this.refreshDebts(form.recordDebtPayment === true);
     } catch (thrown) {
       this.dialogError.set(asApiError(thrown));
     } finally {
@@ -927,16 +948,17 @@ export class BillsPage {
       // An unpaid occurrence is marked paid by the transaction through its own `PUT` (Mark paid).
       // Recording a payment on its debt, or filling an occurrence already paid with no transaction,
       // is the hand attach's: the same server code, with the options the `PUT` does not carry.
-      const viaMarkPaid = target.occurrence.status === 'DUE' && !pick.recordDebt;
+      const viaMarkPaid = target.occurrence.status === 'DUE';
       let debtRecorded = false;
       if (viaMarkPaid) {
         await firstValueFrom(
           this.bills.record(
             target.bill.id,
             target.occurrence.dueDate,
-            buildLinkRecord(pick.transaction.id),
+            buildLinkRecord(pick.transaction.id, new Date(), pick.recordDebt),
           ),
         );
+        debtRecorded = pick.recordDebt;
       } else {
         const linked = await firstValueFrom(
           this.planLinks.attach(pick.transaction.id, {
@@ -950,6 +972,7 @@ export class BillsPage {
       this.useDialog.set(null);
       this.notice.set(debtRecorded ? 'planLink.doneBillDebt' : 'bills.useTransactionDone');
       await this.reload();
+      await this.refreshDebts(debtRecorded);
     } catch (thrown) {
       this.dialogError.set(asApiError(thrown));
     } finally {

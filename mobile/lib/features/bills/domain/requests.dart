@@ -358,19 +358,28 @@ Map<String, Object?> statusBody(OccurrenceStatus status) => {'status': status.wi
 ///
 /// `requireTransaction` is always sent: Mark paid on Budget means money moved, so a payment that
 /// would leave no transaction is refused (`422 bill-paid-needs-transaction`) instead of ticked.
-Map<String, Object?> markPaidBody(CalendarDate today, {required String paidFromAccountId}) => {
+///
+/// [recordDebtPayment] (#127) is sent only when true, and only the server decides whether the bill
+/// pays a debt: an older server ignores the key and a phone that never sets it behaves as before.
+Map<String, Object?> markPaidBody(
+  CalendarDate today, {
+  required String paidFromAccountId,
+  bool recordDebtPayment = false,
+}) => {
   'status': OccurrenceStatus.paid.wire,
   'today': today.iso,
   'paidFromAccountId': paidFromAccountId,
   'requireTransaction': true,
+  if (recordDebtPayment) 'recordDebtPayment': true,
 };
 
 /// "Use a transaction already recorded": the transaction alone. Its amount and date are the
 /// payment's, so nothing else is sent (the server refuses more with a `400`).
-Map<String, Object?> linkPaidBody(String transactionId) => {
+Map<String, Object?> linkPaidBody(String transactionId, {bool recordDebtPayment = false}) => {
   'status': OccurrenceStatus.paid.wire,
   'transactionId': transactionId,
   'requireTransaction': true,
+  if (recordDebtPayment) 'recordDebtPayment': true,
 };
 
 /// A payment that was not simply "what was budgeted, today". Both figures are left out when empty.
@@ -380,12 +389,14 @@ Map<String, Object?> paidBody({
   required String actualAmount,
   CalendarDate? paidDate,
   String paidFromAccountId = '',
+  bool recordDebtPayment = false,
 }) => {
   'status': OccurrenceStatus.paid.wire,
   if (actualAmount.trim().isNotEmpty) 'actualAmount': actualAmount.trim(),
   if (paidDate != null) 'paidDate': paidDate.iso,
   if (paidFromAccountId.isNotEmpty) 'paidFromAccountId': paidFromAccountId,
   'requireTransaction': true,
+  if (recordDebtPayment) 'recordDebtPayment': true,
 };
 
 /// Whether a patch would change anything beyond the version it carries.
