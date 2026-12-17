@@ -390,6 +390,30 @@ describe('BillsPage', () => {
 
   // ------------------------------------------------------------------------ 1. what's left
 
+  it('tells two one-time sources with the same name apart by their dates (#129)', async () => {
+    const bonus = (id: string, anchorDate: string): IncomeSource => ({
+      ...SALARY,
+      id,
+      name: 'Bonus',
+      schedule: { kind: 'ONE_TIME', dayOfMonth: null, month: null, dayOfWeek: null, anchorDate },
+      dates: [anchorDate],
+      paychecks: [],
+    });
+    const fixture = await render({
+      income: [SALARY, bonus('i2', '2027-03-03'), bonus('i3', '2027-06-10')],
+    });
+
+    const titles = Array.from(root(fixture).querySelectorAll<HTMLElement>('.row-title'))
+      .map((el) => el.textContent?.replace(/\s+/g, ' ').trim() ?? '')
+      .filter((t) => t.startsWith('Bonus'));
+    expect(titles).toEqual(['Bonus · 3 Mar 2027', 'Bonus · 10 Jun 2027']);
+    // A recurring source is unchanged: no date beside its name.
+    const salary = Array.from(root(fixture).querySelectorAll<HTMLElement>('.row-title')).find(
+      (el) => el.textContent?.includes('Salary'),
+    );
+    expect(salary?.querySelector('.row-date')).toBeNull();
+  });
+
   it('leads with what is left, and renders it negative rather than clamping it', async () => {
     const fixture = await render();
 

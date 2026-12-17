@@ -13723,6 +13723,27 @@
       }
     }
   },
+  "plannedExtra_dialog_atMost": "At most {amount}: that clears {name} that month.",
+  "@plannedExtra_dialog_atMost": {
+    "description": "Web en.json \"plannedExtra.dialog.atMost\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "plannedExtra_dialog_atMostPlan": "At most {amount}: that clears every debt in the plan that month.",
+  "@plannedExtra_dialog_atMostPlan": {
+    "description": "Web en.json \"plannedExtra.dialog.atMostPlan\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "plannedExtra_dialog_debt": "Which debt",
   "@plannedExtra_dialog_debt": {
     "description": "Web en.json \"plannedExtra.dialog.debt\"."
@@ -13760,6 +13781,18 @@
   "plannedExtra_dialog_note": "Note",
   "@plannedExtra_dialog_note": {
     "description": "Web en.json \"plannedExtra.dialog.note\"."
+  },
+  "plannedExtra_dialog_overBalance": "That's more than is owed in {month}. Plan at most {amount}.",
+  "@plannedExtra_dialog_overBalance": {
+    "description": "Web en.json \"plannedExtra.dialog.overBalance\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
   },
   "plannedExtra_dialog_pinned": "Payments count toward this, so its month and debt are fixed.",
   "@plannedExtra_dialog_pinned": {

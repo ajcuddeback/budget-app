@@ -43,3 +43,5 @@ import-a-bank-statement phone-shared-too-large import-shared-too-large The Impor
 plan-an-extra-payment phone-budget planned-extras-budget The Budget page on the phone: under Debt payments, each planned extra row has an Edit and a Delete button, including the one set to Let the plan decide.
 plan-an-extra-payment phone-debt-chart debt-detail-in-your-plan The debt's page in the app: the Balance over time chart with three lines, including In your plan, with planned extras, and a note that Gone by uses your regular $445.00 a month.
 mark-a-bill-paid phone-debt-box mark-paid-debt-sheet The Mark paid sheet on the phone for a bill that pays a debt, with the box Also record this against Car loan ticked.
+plan-an-extra-payment phone-limit-hint planned-extra-limit-hint The Add a planned extra screen in the app. Under Amount it says At most with the amount that clears the debt that month.
+add-a-one-time-income-or-bill phone-two-bonuses bills-income-same-name The Income list in the app with two one-time sources named Bonus, each with its date beside the name.

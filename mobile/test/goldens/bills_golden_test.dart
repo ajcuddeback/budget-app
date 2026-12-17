@@ -194,7 +194,19 @@ final List<Scenario> scenarios = [
   // One-time income and bills (#104): the page with one of each, and the two sheets with One time.
   Scenario('bills-one-time', [light, dark, large], (tester, v) async {
     final phone = await _oneTimePhone(tester, v);
-    await scrollTo(tester, 'Tax refund');
+    await scrollTo(tester, 'Tax refund · Aug 14, 2026');
+    return phone;
+  }),
+
+  // Two one-time sources with the same name (#129): the date is what tells them apart.
+  Scenario('bills-income-same-name', bothThemes, (tester, v) async {
+    final server = FixtureServer.load('bills', state: 'plans');
+    serveReleases(server, const ['0.7.0', '0.6.0']);
+    server.transform = withSameNamedBonuses;
+    final phone = TestPhone(server: server)..signedIn('owner');
+    await pumpPhone(tester, v, phone);
+    await _openBills(tester);
+    await scrollTo(tester, 'Bonus · Aug 3, 2026');
     return phone;
   }),
 

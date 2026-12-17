@@ -185,6 +185,69 @@ class IncomeIT extends ApiTestBase {
         assertThat(again.body()).contains("income-name-taken");
     }
 
+    private static String oneTime(String date) {
+        return "{\"kind\":\"ONE_TIME\",\"anchorDate\":\"" + date + "\"}";
+    }
+
+    @Test
+    void one_time_sources_may_share_a_name_even_in_another_case() {
+        Household household = seedHousehold();
+
+        ApiResponse first =
+                createIncomeResponse(
+                        household.owner(), "Bonus", "500.00", oneTime("2099-03-12"), null);
+        ApiResponse second =
+                createIncomeResponse(
+                        household.owner(), "bonus", "300.00", oneTime("2099-05-20"), null);
+
+        assertThat(first.status()).isEqualTo(201);
+        assertThat(second.status()).isEqualTo(201);
+        assertThat(second.body()).contains("2099-05-20");
+    }
+
+    @Test
+    void a_one_time_source_may_share_a_name_with_a_recurring_one() {
+        Household household = seedHousehold();
+        createIncome(household.owner(), "Salary", "2400.00", monthly(28), null);
+
+        assertThat(
+                        createIncomeResponse(
+                                        household.owner(),
+                                        "Salary",
+                                        "100.00",
+                                        oneTime("2099-03-12"),
+                                        null)
+                                .status())
+                .isEqualTo(201);
+        assertThat(
+                        createIncomeResponse(household.owner(), "SALARY", "1.00", monthly(1), null)
+                                .status())
+                .as("the recurring names stay unique")
+                .isEqualTo(409);
+    }
+
+    @Test
+    void making_a_one_time_source_recurring_under_a_taken_name_is_a_conflict() {
+        Household household = seedHousehold();
+        createIncome(household.owner(), "Salary", "2400.00", monthly(28), null);
+        UUID bonus =
+                createIncome(household.owner(), "Salary", "100.00", oneTime("2099-03-12"), null);
+
+        ApiResponse recurring =
+                household
+                        .owner()
+                        .patch(
+                                "/api/income/" + bonus,
+                                "{\"schedule\":"
+                                        + monthly(5)
+                                        + ",\"version\":"
+                                        + versionOf(household, bonus)
+                                        + "}");
+
+        assertThat(recurring.status()).isEqualTo(409);
+        assertThat(recurring.body()).contains("income-name-taken");
+    }
+
     @Test
     void an_amount_over_the_scale_money_has_is_refused_rather_than_rounded() {
         Household household = seedHousehold();

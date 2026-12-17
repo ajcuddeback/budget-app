@@ -5,6 +5,7 @@ import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/features/bills/data/bills_repository.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
+import 'package:budget_owl/features/bills/presentation/income_label.dart';
 import 'package:budget_owl/features/bills/presentation/use_deposit_sheet.dart';
 import 'package:budget_owl/shared/figures.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
@@ -190,7 +191,7 @@ class _RetireIncomeSheetState extends ConsumerState<RetireIncomeSheet> {
     final l = context.l10n;
     final online = canWriteNow(ref);
     return SheetFrame(
-      title: l.bills_income_retireHeading(widget.source.name),
+      title: l.bills_income_retireHeading(incomeLabel(context, widget.source)),
       busy: _busy,
       formKey: _form,
       error: _error,

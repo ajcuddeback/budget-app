@@ -249,6 +249,27 @@ final plannedExtraReaderProvider =
       },
     );
 
+/// `GET /api/debt-plan/planned-extras/limits?month=[&excludeId=]` (#128): the most each target can
+/// take that month without overpaying. **Null when there is no answer** — a server a release behind
+/// (404), unreachable, or a body this build cannot read — and the sheet then behaves as before; the
+/// server still refuses an overpayment (`422 planned-extra-over-balance`).
+final plannedExtraLimitsReaderProvider =
+    Provider<Future<List<PlannedExtraLimit>?> Function(String month, {String? excludeId})>(
+      (ref) => (month, {excludeId}) async {
+        final api = ref.read(apiClientProvider);
+        if (api == null) return null;
+        try {
+          final body = await api.getText(
+            '/api/debt-plan/planned-extras/limits',
+            query: {'month': month, 'excludeId': ?excludeId},
+          );
+          return plannedExtraLimitsFromJson(decodeObject(body));
+        } on Object {
+          return null;
+        }
+      },
+    );
+
 /// Every write the debt screens make, each sent only when the last request reached the server.
 /// **Nothing is queued**; after a success every screen re-reads. Each body is the web's.
 final class DebtWriter {

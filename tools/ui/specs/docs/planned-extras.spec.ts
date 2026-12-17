@@ -182,3 +182,26 @@ test('@doc the debt chart with planned extras', async ({ page, doc }) => {
     { highlight: page.locator('section', { has: chart }).last(), step: 1 },
   );
 });
+
+test('@doc the most a planned extra can be', async ({ page, doc }) => {
+  doc.guide('plan-an-extra-payment');
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await mockApi(page, { session: 'owner', plannedExtras: 'demo', plannedExtraLimits: true });
+  await page.clock.setFixedTime(FROZEN);
+  await page.goto('/bills');
+  await page.getByRole('button', { name: 'Add a planned extra debt payment' }).click();
+  await expect(dialog(page)).toContainText('At most $2,000.00: that clears every debt');
+  await doc.capture(
+    'limit-hint',
+    'The Add a planned extra payment window with Let the plan decide chosen. Under Amount it says At most $2,000.00: that clears every debt in the plan that month.',
+    { focus: dialog(page) },
+  );
+  await dialog(page).getByLabel('Which debt').selectOption('deb-0001');
+  await dialog(page).getByLabel('Amount').fill('1500');
+  await expect(dialog(page)).toContainText("That's more than is owed in August 2026.");
+  await doc.capture(
+    'over-balance',
+    'The same window for the Visa with an amount of 1500. A message says it is more than is owed in August 2026 and to plan at most $1,200.00, and Save is greyed out.',
+    { focus: dialog(page) },
+  );
+});

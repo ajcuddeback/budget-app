@@ -683,6 +683,15 @@ an optional start date, and the account it lands in. It carries a `sourceOfTruth
   today); each paycheck uses the terms in effect on its pay date. A change from a date replaces
   any terms that started on or after it. Name, schedule and account are not dated: changing the
   schedule re-projects past paychecks nobody recorded, as it does for a bill (ADR-0032).
+- **Names are unique among recurring sources only** (#129, V64). `ux_income_sources_household_name`
+  is a partial unique index on `(household_id, lower(name)) WHERE schedule <> 'ONE_TIME'`, so
+  several one-time sources may be called "Bonus", whatever the case. Two recurring sources may not
+  share a name (`409 income-name-taken`), nor may a one-time source be changed to recurring under
+  a recurring source's name. A one-time and a recurring source may share a name (the one-time one
+  is outside the index). Nothing looks a source up by name: deposit matching (`NAME_MATCH`) already
+  suggests nothing when more than one source matches, so duplicates are never guessed between.
+  Responses already carry a one-time source's date (`schedule.anchorDate`) for clients to show
+  beside the name.
 - **Income projects paychecks**, as a bill projects occurrences (ADR-0032): one per date the
   schedule implies, within the start date and, once retired, the end date. Nothing is written
   until a paycheck is marked **received** with what really arrived — pre-filled with the plan

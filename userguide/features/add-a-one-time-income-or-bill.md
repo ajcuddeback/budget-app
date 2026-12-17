@@ -86,6 +86,20 @@ tag, in the week its date falls in.
 
 ![The check-in's What's new step, with a Garage sale income tagged One time under the regular paycheck from Northwind Systems.](../images/add-a-one-time-income-or-bill--check-in.png)
 
+## Add more than one with the same name
+
+You can add several one-time incomes with the same name, such as a **Bonus** each quarter. Each one
+is its own item. In **Income**, a one-time item shows its date beside its name, so you can tell
+them apart: **Bonus · Dec 5, 2026** and **Bonus · Dec 20, 2026**.
+
+![The Income card with two one-time sources named Bonus: Bonus · Dec 5, 2026 for $300.00, circled, and Bonus · Dec 20, 2026 for $450.00. Each has a One time tag.](../images/add-a-one-time-income-or-bill--two-bonuses.png)
+
+On the phone, the date is beside the name in the same way.
+
+![The Income list in the app with two one-time sources named Bonus, Aug 3, 2026 and Aug 21, 2026, each with a One time tag and a Received button.](../images/add-a-one-time-income-or-bill--phone-two-bonuses.png)
+
+Two sources that repeat, such as two paychecks, can't share a name. Give them different names.
+
 ## When it arrives or you pay it
 
 **Received** and **Mark paid** work as they do for any other item.

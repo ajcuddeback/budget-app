@@ -4,7 +4,11 @@ import { ApiError } from '../../../core/api-error';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { extra } from '../../../testing/planned-extras';
 import { type } from '../../../testing/helpers';
-import { PlannedExtra, PlannedExtraFormValue } from '../data/planned-extra.models';
+import {
+  PlannedExtra,
+  PlannedExtraFormValue,
+  PlannedExtraLimits,
+} from '../data/planned-extra.models';
 import { DebtChoice, PlannedExtraDialogComponent } from './planned-extra-dialog.component';
 
 interface Options {
@@ -13,6 +17,7 @@ interface Options {
   planTarget?: string | null;
   monthLocked?: boolean;
   error?: ApiError | null;
+  limits?: PlannedExtraLimits | null;
 }
 
 async function render(options: Options = {}) {
@@ -30,11 +35,14 @@ async function render(options: Options = {}) {
   set('minMonth', '2026-12');
   set('currency', 'USD');
   set('error', options.error ?? null);
+  set('limits', options.limits ?? null);
+  const months: string[] = [];
+  fixture.componentInstance.monthChange.subscribe((month) => months.push(month));
   fixture.detectChanges();
   const submitted: PlannedExtraFormValue[] = [];
   fixture.componentInstance.submitted.subscribe((value) => submitted.push(value));
   const root = fixture.nativeElement as HTMLElement;
-  return { fixture, root, submitted };
+  return { fixture, root, submitted, months };
 }
 
 const submit = (root: HTMLElement) =>
@@ -130,5 +138,130 @@ describe('PlannedExtraDialogComponent', () => {
     expect(root.querySelector('[role="alert"]')?.textContent).toContain(
       "can't be less than what is paid",
     );
+  });
+
+  describe('limits (#128)', () => {
+    const limits: PlannedExtraLimits = {
+      month: '2026-12',
+      limits: [
+        { debtId: null, currency: 'USD', maximum: '5000.0000' },
+        { debtId: 'deb-0001', currency: 'USD', maximum: '1200.0000' },
+        { debtId: 'deb-0002', currency: 'USD', maximum: '0.0000' },
+      ],
+    };
+    const choices = [
+      { id: 'deb-0001', name: 'Visa' },
+      { id: 'deb-0002', name: 'Car loan' },
+    ];
+    const optionNames = (root: HTMLElement) =>
+      Array.from(root.querySelectorAll('#planned-extra-debt option')).map((o) =>
+        o.textContent?.trim(),
+      );
+    const hint = (root: HTMLElement) =>
+      root.querySelector('#planned-extra-amount-limit')?.textContent?.replace(/\s+/g, ' ').trim();
+
+    it('asks for the limits of the month it is on', async () => {
+      const { months } = await render({ choices });
+      expect(months).toEqual(['2026-12']);
+    });
+
+    it('hides a debt the plan has cleared, and keeps Let the plan decide', async () => {
+      const { root } = await render({ choices, limits });
+      expect(optionNames(root)).toEqual(['Let the plan decide', 'Visa']);
+    });
+
+    it('keeps the edited row own debt even when it is cleared', async () => {
+      const { root } = await render({
+        choices,
+        limits,
+        row: extra({ debtId: 'deb-0002' }),
+      });
+      expect(optionNames(root)).toEqual(['Let the plan decide', 'Visa', 'Car loan']);
+    });
+
+    it('ignores limits fetched for another month', async () => {
+      const { root } = await render({ choices, limits: { ...limits, month: '2027-01' } });
+      expect(optionNames(root)).toEqual(['Let the plan decide', 'Visa', 'Car loan']);
+      expect(hint(root)).toBe('');
+    });
+
+    it('states the most a debt can take, and the most the plan can', async () => {
+      const { fixture, root } = await render({ choices, limits });
+      expect(hint(root)).toBe('At most $5,000.00: that clears every debt in the plan that month.');
+
+      const select = root.querySelector<HTMLSelectElement>('#planned-extra-debt')!;
+      select.value = 'deb-0001';
+      select.dispatchEvent(new Event('change'));
+      fixture.detectChanges();
+      expect(hint(root)).toBe('At most $1,200.00: that clears Visa that month.');
+    });
+
+    it('refuses more than the ceiling and says what it is', async () => {
+      const { fixture, root, submitted } = await render({ choices, limits });
+      const select = root.querySelector<HTMLSelectElement>('#planned-extra-debt')!;
+      select.value = 'deb-0001';
+      select.dispatchEvent(new Event('change'));
+
+      type(root, '#planned-extra-amount', '1200.01');
+      fixture.detectChanges();
+
+      expect(root.querySelector('.field-error')?.textContent).toContain(
+        "That's more than is owed in December 2026. Plan at most $1,200.00.",
+      );
+      const save = root.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+      expect(save.disabled).toBe(true);
+      save.click();
+      expect(submitted).toEqual([]);
+
+      type(root, '#planned-extra-amount', '1200.00');
+      fixture.detectChanges();
+      expect(root.querySelector('.field-error')).toBeNull();
+      expect(save.disabled).toBe(false);
+      save.click();
+      expect(submitted).toHaveLength(1);
+    });
+
+    it('shows the server refusal for the amount that was refused', async () => {
+      TestBed.resetTestingModule();
+      await TestBed.inject(I18nService).use('en-US');
+      const fixture = TestBed.createComponent(PlannedExtraDialogComponent);
+      const set = (name: string, value: unknown) => fixture.componentRef.setInput(name, value);
+      set('debtId', 'deb-0001');
+      set('debtName', 'Visa');
+      set('month', '2026-12');
+      set('minMonth', '2026-12');
+      set('currency', 'USD');
+      fixture.detectChanges();
+      const root = fixture.nativeElement as HTMLElement;
+      type(root, '#planned-extra-amount', '2000');
+      set(
+        'error',
+        new ApiError(422, 'planned-extra-over-balance', {
+          field: 'amount',
+          maximum: '900.0000',
+          month: '2026-12',
+        }),
+      );
+      fixture.detectChanges();
+
+      expect(root.querySelector('.field-error')?.textContent).toContain(
+        "That's more than is owed in December 2026. Plan at most $900.00.",
+      );
+      // The refusal is the field's to say, not the alert's.
+      expect(root.querySelector('[role="alert"]')).toBeNull();
+
+      type(root, '#planned-extra-amount', '900');
+      fixture.detectChanges();
+      expect(root.querySelector('.field-error')).toBeNull();
+    });
+
+    it('behaves as before with no limits (an older server)', async () => {
+      const { root, submitted } = await render({ choices, limits: null });
+      expect(optionNames(root)).toEqual(['Let the plan decide', 'Visa', 'Car loan']);
+      expect(hint(root)).toBe('');
+      type(root, '#planned-extra-amount', '999999');
+      submit(root);
+      expect(submitted).toHaveLength(1);
+    });
   });
 });

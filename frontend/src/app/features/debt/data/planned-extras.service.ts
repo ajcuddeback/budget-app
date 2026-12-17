@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 import {
   CreatePlannedExtraRequest,
   PlannedExtra,
+  PlannedExtraLimits,
   PlannedExtraPage,
   UpdatePlannedExtraRequest,
 } from './planned-extra.models';
@@ -33,6 +34,19 @@ export class PlannedExtrasService {
       params = params.set(name, value);
     }
     return this.http.get<PlannedExtraPage>(BASE, { params });
+  }
+
+  /**
+   * The most each debt, and the plan as a whole, can take in `month` without overpaying (#128).
+   * `excludeId` leaves the row being edited out of the sum. A past month is
+   * `422 planned-extra-month-past`; a server a release behind answers 404.
+   */
+  limits(month: string, excludeId?: string): Observable<PlannedExtraLimits> {
+    let params = new HttpParams().set('month', month);
+    if (excludeId) {
+      params = params.set('excludeId', excludeId);
+    }
+    return this.http.get<PlannedExtraLimits>(`${BASE}/limits`, { params });
   }
 
   /** This month or later; a past month is `422 planned-extra-month-past`. */

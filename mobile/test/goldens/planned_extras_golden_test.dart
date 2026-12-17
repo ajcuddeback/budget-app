@@ -1,6 +1,8 @@
 import 'package:budget_owl/core/json/json.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../features/recorded.dart';
 import '../support/fixture_server.dart';
 import '../support/harness.dart';
 import '../support/planned_extras_shape.dart';
@@ -74,7 +76,42 @@ Future<TestPhone> budgetExtrasPhone(WidgetTester tester, Variant v, {String who 
   return phone;
 }
 
+/// The add sheet on the Budget with what the month can take (#128), typing [amount] when given.
+Future<TestPhone> limitsPhone(WidgetTester tester, Variant v, {String? amount}) async {
+  final debts = Recorded('debt').answer('plans', '/api/debts?includeArchived=false');
+  final shape = PlannedExtrasShape(demoPlannedExtras())
+    ..limits = (month, exclude) => [
+      limitJson(null, '1500.0000'),
+      limitJson('deb-0001', '1200.0000'),
+      limitJson('deb-0002', '800.0000'),
+      limitJson('deb-0003', '300.0000'),
+    ];
+  final server = FixtureServer.load('bills', state: 'plans')
+    ..plannedExtras = shape.answer
+    ..intercept = (method, uri, body) =>
+        method == 'GET' && uri.path == '/api/debts' ? (status: 200, body: debts) : null;
+  final phone = TestPhone(server: server)..signedIn('owner');
+  await pumpPhone(tester, v, phone);
+  await tapText(tester, 'Budget');
+  await tapText(tester, 'Debt payments');
+  await tapText(tester, 'Add a planned extra debt payment');
+  await settle(tester);
+  if (amount != null) {
+    await tester.enterText(find.byKey(const ValueKey('planned-extra-amount')), amount);
+    await settle(tester);
+  }
+  return phone;
+}
+
 final List<Scenario> scenarios = [
+  const Scenario('planned-extra-limit-hint', bothThemes, limitsPhone),
+
+  Scenario(
+    'planned-extra-over-balance',
+    bothThemes,
+    (tester, v) => limitsPhone(tester, v, amount: '1700'),
+  ),
+
   const Scenario('planned-extras-budget', bothThemes, budgetExtrasPhone),
 
   Scenario(

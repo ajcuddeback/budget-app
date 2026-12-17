@@ -14755,6 +14755,18 @@ abstract class AppLocalizations {
   /// **'Digits and a dot. {paid} is already paid toward this, so it cannot be less.'**
   String plannedExtra_dialog_amountHintPaid(String paid);
 
+  /// Web en.json "plannedExtra.dialog.atMost".
+  ///
+  /// In en, this message translates to:
+  /// **'At most {amount}: that clears {name} that month.'**
+  String plannedExtra_dialog_atMost(String amount, String name);
+
+  /// Web en.json "plannedExtra.dialog.atMostPlan".
+  ///
+  /// In en, this message translates to:
+  /// **'At most {amount}: that clears every debt in the plan that month.'**
+  String plannedExtra_dialog_atMostPlan(String amount);
+
   /// Web en.json "plannedExtra.dialog.debt".
   ///
   /// In en, this message translates to:
@@ -14796,6 +14808,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Note'**
   String get plannedExtra_dialog_note;
+
+  /// Web en.json "plannedExtra.dialog.overBalance".
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s more than is owed in {month}. Plan at most {amount}.'**
+  String plannedExtra_dialog_overBalance(String month, String amount);
 
   /// Web en.json "plannedExtra.dialog.pinned".
   ///

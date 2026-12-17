@@ -338,3 +338,10 @@
 .one-time-tag {
   align-self: flex-start;
 }
+
+/* A one-time source's date, beside its name: sources may share a name (#129). */
+.row-date {
+  color: var(--color-muted);
+  font-weight: 400;
+  white-space: nowrap;
+}

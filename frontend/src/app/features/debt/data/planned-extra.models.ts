@@ -76,3 +76,18 @@ export interface PlannedExtraLink {
   plannedExtraId: string;
   plannedExtraPart: string;
 }
+
+/** One debt's ceiling for a month. `debtId` of `null` is *Let the plan decide*, the whole pool. */
+export interface PlannedExtraLimit {
+  debtId: string | null;
+  currency: string;
+  /** The most that month can take without overpaying; `0` when the plan has it cleared by then. */
+  maximum: string;
+}
+
+/** `GET /api/debt-plan/planned-extras/limits`: the plan-decides entry first (#128). */
+export interface PlannedExtraLimits {
+  /** `YYYY-MM`. */
+  month: string;
+  limits: PlannedExtraLimit[];
+}

@@ -152,6 +152,7 @@ public class PlannedExtraService {
         Money amount =
                 AmountText.parse(requested.amount(), currency, AmountText.Sign.POSITIVE, "amount");
 
+        requireWithinWhatIsOwed(household, month, requested.debtId(), amount, null);
         DebtPlannedExtra row =
                 DebtPlannedExtra.of(
                         household.id(), requested.debtId(), month, amount, requested.note());
@@ -241,6 +242,12 @@ public class PlannedExtraService {
             throw hasPayments("below-paid");
         }
 
+        if (moves || retargets || amount.amount().compareTo(row.amount()) != 0) {
+            // A write that leaves the row as it was (a note alone) is not held to the cap, so a
+            // row already over it stays editable in its note (#128).
+            requireWithinWhatIsOwed(household, month, debtId, amount, row.id());
+        }
+
         boolean planChanges = moves || retargets || amount.amount().compareTo(row.amount()) != 0;
         row.reschedule(month);
         row.retarget(debtId);
@@ -285,7 +292,63 @@ public class PlannedExtraService {
                 actorId);
     }
 
+    /**
+     * The most a planned extra can be in {@code month}, for each debt and for Let the plan decide,
+     * as the plan projects the balances without the row being edited (#128). A debt the plan has
+     * cleared before the month is {@code 0}; clients leave it out of the picker.
+     *
+     * @param excludedId the row being edited, or null
+     * @throws InvalidRequestException {@code planned-extra-month-past}
+     */
+    @Transactional(readOnly = true)
+    public PlannedExtraLimits limits(UUID actorId, YearMonth month, UUID excludedId) {
+        Household household = memberships.requireMembership(actorId).household();
+        requireNotPast(month);
+        PayoffPlanService.OwedAtStart owed =
+                plans.owedAtStart(
+                        household, balances.factsFor(household.id(), false), month, excludedId);
+        List<PlannedExtraLimits.Limit> limits = new ArrayList<>();
+        limits.add(
+                new PlannedExtraLimits.Limit(
+                        null, household.baseCurrency(), owed.baseTotal().amount()));
+        for (Map.Entry<UUID, Money> entry : owed.byDebt().entrySet()) {
+            limits.add(
+                    new PlannedExtraLimits.Limit(
+                            entry.getKey(),
+                            entry.getValue().currency(),
+                            entry.getValue().amount()));
+        }
+        return new PlannedExtraLimits(month, limits);
+    }
+
     // ------------------------------------------------------------------------------- internals
+
+    /**
+     * Refuses an amount above what the plan projects is owed at the start of the row's month,
+     * computed with every other row but not this one (#128). A debt's row is held to that debt; a
+     * Let-the-plan-decide row to the base currency ladder's total. A debt that is not in the plan's
+     * facts (archived) is not checked: its rows count for nothing.
+     */
+    private void requireWithinWhatIsOwed(
+            Household household, YearMonth month, UUID debtId, Money amount, UUID excludedId) {
+        PayoffPlanService.OwedAtStart owed =
+                plans.owedAtStart(
+                        household, balances.factsFor(household.id(), false), month, excludedId);
+        Money maximum = debtId == null ? owed.baseTotal() : owed.byDebt().get(debtId);
+        if (maximum == null || amount.amount().compareTo(maximum.amount()) <= 0) {
+            return;
+        }
+        throw new InvalidRequestException(
+                ErrorCode.PLANNED_EXTRA_OVER_BALANCE,
+                "the amount is more than the plan says is owed in " + month,
+                Map.of(
+                        "field",
+                        "amount",
+                        "maximum",
+                        maximum.amount().toPlainString(),
+                        "month",
+                        month.toString()));
+    }
 
     private PlannedExtraView one(Household household, UUID id) {
         for (PlannedExtraView view : every(household)) {

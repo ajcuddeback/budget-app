@@ -166,7 +166,13 @@
           @for (source of activeIncome(); track source.id) {
             <li class="row" [class.is-busy]="busyId() === source.id">
               <span class="row-main">
-                <span class="row-title">{{ source.name }}</span>
+                <span class="row-title"
+                  >{{ source.name }}
+                  @if (source.schedule.kind === 'ONE_TIME' && source.schedule.anchorDate) {
+                    <!-- One-time sources may share a name (#129); the date tells them apart. -->
+                    <span class="row-date">· {{ source.schedule.anchorDate | dateOnly }}</span>
+                  }
+                </span>
                 <span class="row-sub">{{ said(source.schedule) }}</span>
                 @if (source.schedule.kind === 'ONE_TIME') {
                   <span class="tag tag-neutral one-time-tag">{{ 'bills.kind.ONE_TIME' | t }}</span>
@@ -327,7 +333,13 @@
           @for (source of retiredIncome(); track source.id) {
             <li class="row retired" [class.is-busy]="busyId() === source.id">
               <span class="row-main">
-                <span class="row-title">{{ source.name }}</span>
+                <span class="row-title"
+                  >{{ source.name }}
+                  @if (source.schedule.kind === 'ONE_TIME' && source.schedule.anchorDate) {
+                    <!-- One-time sources may share a name (#129); the date tells them apart. -->
+                    <span class="row-date">· {{ source.schedule.anchorDate | dateOnly }}</span>
+                  }
+                </span>
                 <span class="row-sub">{{ said(source.schedule) }}</span>
                 @if (source.schedule.kind === 'ONE_TIME') {
                   <span class="tag tag-neutral one-time-tag">{{ 'bills.kind.ONE_TIME' | t }}</span>
@@ -1139,6 +1151,8 @@
     [currency]="currency()"
     [busy]="dialogBusy()"
     [error]="dialogError()"
+    [limits]="limits.value()"
+    (monthChange)="limits.load($event, target.row?.id)"
     (submitted)="submitExtra($event)"
     (closed)="closeAddExtra()"
   />

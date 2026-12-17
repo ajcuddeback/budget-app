@@ -120,9 +120,7 @@ test.describe('a debt’s planned extras, as an owner', () => {
     );
     const described = await chart.getAttribute('aria-describedby');
     await expect(page.locator(`#${described}`)).toContainText('In your plan, with planned extras');
-    await expect(
-      page.getByText('In your plan adds your planned extras'),
-    ).toBeVisible();
+    await expect(page.getByText('In your plan adds your planned extras')).toBeVisible();
     await ui.shot('planned-extras-in-your-plan');
     expect(await ui.a11y('the debt chart, in your plan')).toBe(0);
     await page.getByRole('button', { name: 'Switch to dark theme' }).click();
@@ -586,6 +584,62 @@ test.describe('planned extras, in the dark theme', () => {
     await ui.shot('planned-extras-budget-dark');
     expect(await ui.a11y('the Budget page, dark')).toBe(0);
     await ui.noOverflow();
+    ui.noErrors();
+  });
+});
+
+test.describe('the ceiling on a planned extra (#128)', () => {
+  test('hides a cleared debt, says the most, and refuses more', async ({ page, ui }) => {
+    await mockApi(page, { session: 'owner', plannedExtras: 'demo', plannedExtraLimits: true });
+    await open(page, '/bills');
+
+    await page.getByRole('button', { name: 'Add a planned extra debt payment' }).click();
+    const debt = dialog(page).getByLabel('Which debt');
+    // The second debt is cleared by then, so it is not offered.
+    await expect(debt.locator('option')).toHaveCount(3);
+    await expect(debt.locator('option', { hasText: 'Let the plan decide' })).toHaveCount(1);
+    await expect(dialog(page)).toContainText('At most $2,000.00: that clears every debt');
+
+    await debt.selectOption('deb-0001');
+    await expect(dialog(page)).toContainText('At most $1,200.00: that clears Visa that month.');
+    await dialog(page).getByLabel('Amount').fill('1500');
+    await expect(dialog(page)).toContainText(
+      "That's more than is owed in August 2026. Plan at most $1,200.00.",
+    );
+    await expect(dialog(page).getByRole('button', { name: 'Save' })).toBeDisabled();
+    await ui.shot('planned-extras-over-balance');
+    expect(await ui.a11y('the add sheet, over the ceiling')).toBe(0);
+    await ui.noOverflow();
+
+    await dialog(page).getByLabel('Amount').fill('1200');
+    await expect(dialog(page).getByRole('button', { name: 'Save' })).toBeEnabled();
+    ui.noErrors();
+  });
+
+  test('reads correctly in the dark, over the ceiling', async ({ page, ui }) => {
+    await page.addInitScript(() => localStorage.setItem('budget-owl.theme', 'dark'));
+    await mockApi(page, { session: 'owner', plannedExtras: 'demo', plannedExtraLimits: true });
+    await open(page, '/bills');
+
+    await page.getByRole('button', { name: 'Add a planned extra debt payment' }).click();
+    await dialog(page).getByLabel('Which debt').selectOption('deb-0003');
+    await dialog(page).getByLabel('Amount').fill('900');
+    await expect(dialog(page)).toContainText('Plan at most $800.00.');
+    await ui.shot('planned-extras-over-balance-dark');
+    expect(await ui.a11y('the add sheet, over the ceiling, dark')).toBe(0);
+    await ui.noOverflow();
+    ui.noErrors();
+  });
+
+  test('on a server a release behind offers every debt and no hint', async ({ page, ui }) => {
+    await mockApi(page, { session: 'owner', plannedExtras: 'demo' });
+    await open(page, '/bills');
+
+    await page.getByRole('button', { name: 'Add a planned extra debt payment' }).click();
+    await expect(dialog(page).getByLabel('Which debt').locator('option')).toHaveCount(4);
+    await expect(dialog(page)).not.toContainText('At most');
+    await dialog(page).getByLabel('Amount').fill('99999');
+    await expect(dialog(page).getByRole('button', { name: 'Save' })).toBeEnabled();
     ui.noErrors();
   });
 });

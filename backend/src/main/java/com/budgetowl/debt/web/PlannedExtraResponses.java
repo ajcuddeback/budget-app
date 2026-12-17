@@ -87,6 +87,39 @@ public final class PlannedExtraResponses {
         }
     }
 
+    /**
+     * What a planned extra can be at most in a month (#128).
+     *
+     * @param limits Let the plan decide first ({@code debtId} null), then each open debt. A {@code
+     *     maximum} of zero means the plan has that debt cleared before the month
+     */
+    public record PlannedExtraLimitsResponse(String month, List<LimitResponse> limits) {
+
+        public static PlannedExtraLimitsResponse of(
+                com.budgetowl.debt.service.PlannedExtraLimits limits) {
+            return new PlannedExtraLimitsResponse(
+                    limits.month().toString(),
+                    limits.limits().stream()
+                            .map(
+                                    limit ->
+                                            new LimitResponse(
+                                                    limit.debtId(),
+                                                    limit.currency().getCurrencyCode(),
+                                                    limit.maximum()))
+                            .toList());
+        }
+    }
+
+    /** One limit: a debt's, or Let the plan decide's when {@code debtId} is null. */
+    public record LimitResponse(UUID debtId, String currency, BigDecimal maximum) {
+
+        /** Redacted: no amounts in logs. */
+        @Override
+        public String toString() {
+            return "LimitResponse[debtId=" + debtId + "]";
+        }
+    }
+
     /** The page envelope every collection returns (docs/guides/api-style.md). */
     public record PlannedExtraPageResponse(
             List<PlannedExtraResponse> content,

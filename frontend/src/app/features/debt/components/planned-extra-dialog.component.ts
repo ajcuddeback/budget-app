@@ -6,9 +6,19 @@ import {
   inject,
   input,
   output,
+  signal,
+  untracked,
 } from '@angular/core';
-import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import {
+  AbstractControl,
+  NonNullableFormBuilder,
+  ReactiveFormsModule,
+  ValidationErrors,
+  Validators,
+} from '@angular/forms';
 import { ApiError } from '../../../core/api-error';
+import { compareAmounts } from '../../../core/money';
 import { MoneyPipe, PeriodPipe } from '../../../core/i18n/format.pipes';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
@@ -20,7 +30,11 @@ import {
   positiveAmount,
 } from '../../../shared/forms/validators';
 import { hasPaymentsLinked } from '../data/planned-extra';
-import { PlannedExtra, PlannedExtraFormValue } from '../data/planned-extra.models';
+import {
+  PlannedExtra,
+  PlannedExtraFormValue,
+  PlannedExtraLimits,
+} from '../data/planned-extra.models';
 
 /** The one thing the picker needs to know about a debt. */
 export interface DebtChoice {
@@ -74,13 +88,52 @@ export class PlannedExtraDialogComponent {
   readonly busy = input(false);
   readonly error = input<ApiError | null>(null);
 
+  /**
+   * What each debt can take in the month on the sheet (#128), or `null` when not known: not loaded
+   * yet, a past month, or a server a release behind. Nothing is filtered or capped without it.
+   */
+  readonly limits = input<PlannedExtraLimits | null>(null);
+
   readonly submitted = output<PlannedExtraFormValue>();
   readonly closed = output<void>();
+  /** The month on the sheet, once it is a month: the page answers by loading `limits`. */
+  readonly monthChange = output<string>();
+
+  private readonly monthValue = signal('');
+  private readonly debtValue = signal('');
+  private readonly amountValue = signal('');
+  /** The server's own refusal for over-planning, kept with the amount it refused. */
+  private readonly serverOver = signal<{
+    maximum: string;
+    month: string;
+    amount: string;
+  } | null>(null);
+
+  /** Limits only count for the month they were fetched for. */
+  private readonly activeLimits = computed(() => {
+    const found = this.limits();
+    return found !== null && found.month === this.monthValue() ? found : null;
+  });
+
+  /** The ceiling for the chosen debt (or the pool) this month; `null` when unknown. */
+  protected readonly maximum = computed<string | null>(() => {
+    const debt = this.debtValue() || null;
+    const entry = this.activeLimits()?.limits.find((limit) => limit.debtId === debt);
+    return entry ? entry.maximum : null;
+  });
 
   readonly form = this.fb.group({
     debtId: [''],
     month: ['', [Validators.required, Validators.pattern(/^\d{4}-\d{2}$/)]],
-    amount: ['', [Validators.required, positiveAmount, aboveZero]],
+    amount: [
+      '',
+      [
+        Validators.required,
+        positiveAmount,
+        aboveZero,
+        (control: AbstractControl) => this.overBalance(control),
+      ],
+    ],
     note: ['', [Validators.maxLength(500)]],
   });
 
@@ -92,7 +145,58 @@ export class PlannedExtraDialogComponent {
     return row !== null && hasPaymentsLinked(row);
   });
 
+  /** The debts that can still take something that month, plus the edited row's own. */
+  protected readonly visibleChoices = computed(() => {
+    const debts = this.choices();
+    const known = this.activeLimits();
+    if (debts === null || known === null) {
+      return debts;
+    }
+    const own = this.row()?.debtId ?? null;
+    return debts.filter((debt) => {
+      const entry = known.limits.find((limit) => limit.debtId === debt.id);
+      return debt.id === own || entry === undefined || compareAmounts(entry.maximum, '0') !== 0;
+    });
+  });
+
+  protected readonly clientOver = computed(() => {
+    const max = this.maximum();
+    const typed = this.amountValue().trim();
+    return max !== null && typed !== '' && compareAmounts(typed, max) === 1;
+  });
+
+  /** The ceiling to show under the amount: the client's, or the server's if it said so. */
+  protected readonly overShown = computed<{ maximum: string; month: string } | null>(() => {
+    const max = this.maximum();
+    if (this.clientOver() && max !== null) {
+      return { maximum: max, month: this.monthValue() };
+    }
+    const refused = this.serverOver();
+    return refused !== null && refused.amount === this.amountValue().trim() ? refused : null;
+  });
+
+  /** The name the ceiling is about, or `null` for the whole plan. */
+  protected readonly limitName = computed<string | null>(() => {
+    const debt = this.debtValue();
+    if (debt === '') {
+      return null;
+    }
+    return this.choices()?.find((choice) => choice.id === debt)?.name ?? this.debtName();
+  });
+
+  /** The alert shows every refusal but this one, which the amount field says itself. */
+  protected readonly alertError = computed(() => {
+    const failure = this.error();
+    return failure?.code === 'planned-extra-over-balance' ? null : failure;
+  });
+
   constructor() {
+    this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.syncValues());
+    effect(() => {
+      // A ceiling arriving or changing re-judges the amount already typed.
+      this.maximum();
+      this.form.controls.amount.updateValueAndValidity();
+    });
     effect(() => {
       const row = this.row();
       this.form.reset(
@@ -104,6 +208,7 @@ export class PlannedExtraDialogComponent {
         },
         { emitEvent: false },
       );
+      this.syncValues();
       // A row with payments counted toward it does not move or change debt.
       const pinned = row !== null && hasPaymentsLinked(row);
       for (const control of [this.form.controls.debtId, this.form.controls.month]) {
@@ -115,11 +220,43 @@ export class PlannedExtraDialogComponent {
       }
     });
     effect(() => {
+      const month = this.monthValue();
+      if (/^\d{4}-\d{2}$/.test(month)) {
+        this.monthChange.emit(month);
+      }
+    });
+    effect(() => {
       const failure = this.error();
       if (failure) {
+        if (failure.code === 'planned-extra-over-balance') {
+          const maximum = failure.params['maximum'];
+          const month = failure.params['month'];
+          this.serverOver.set({
+            maximum: typeof maximum === 'string' ? maximum : '0',
+            month: typeof month === 'string' ? month : untracked(this.monthValue),
+            amount: untracked(this.amountValue).trim(),
+          });
+        }
         applyServerFieldErrors(this.form, failure);
       }
     });
+  }
+
+  private syncValues(): void {
+    const value = this.form.getRawValue();
+    this.monthValue.set(value.month);
+    this.debtValue.set(value.debtId);
+    this.amountValue.set(value.amount);
+  }
+
+  /** More than the debt, or the plan, can take that month: the server would refuse it. */
+  private overBalance(control: AbstractControl): ValidationErrors | null {
+    const max = this.maximum();
+    const value: unknown = control.value;
+    if (max === null || typeof value !== 'string' || value.trim() === '') {
+      return null;
+    }
+    return compareAmounts(value.trim(), max) === 1 ? { overBalance: true } : null;
   }
 
   protected submit(): void {

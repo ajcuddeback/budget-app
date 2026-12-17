@@ -85,6 +85,7 @@ import {
 } from '../data/planned-extra';
 import { PlannedExtra, PlannedExtraFormValue } from '../data/planned-extra.models';
 import { PlannedExtrasService } from '../data/planned-extras.service';
+import { PlannedExtraLimitsLoader } from '../data/planned-extra-limits.loader';
 import { DebtsService } from '../data/debts.service';
 
 /** A translated sentence waiting for its parameters — the template does no logic (style guide). */
@@ -294,6 +295,7 @@ export class DebtPlanPage {
   private readonly debtsService = inject(DebtsService);
   private readonly plans = inject(DebtPlanService);
   private readonly plannedExtraService = inject(PlannedExtrasService);
+  protected readonly limits = new PlannedExtraLimitsLoader(this.plannedExtraService);
   private readonly accountsService = inject(AccountsService);
   private readonly billsService = inject(BillsService);
   private readonly auth = inject(AuthService);

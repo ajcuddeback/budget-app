@@ -17,6 +17,7 @@ import 'package:budget_owl/features/bills/domain/requests.dart';
 import 'package:budget_owl/features/bills/presentation/bill_history_sheet.dart';
 import 'package:budget_owl/features/bills/presentation/bill_sheet.dart';
 import 'package:budget_owl/features/bills/presentation/committed_parts.dart';
+import 'package:budget_owl/features/bills/presentation/income_label.dart';
 import 'package:budget_owl/features/bills/presentation/income_sheet.dart';
 import 'package:budget_owl/features/bills/presentation/mark_paid_sheet.dart';
 import 'package:budget_owl/features/bills/presentation/paycheck_sheet.dart';
@@ -329,7 +330,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
                   onActions: (source) => _incomeActions(source, accounts, data.summary.currency),
                   onReceive: (source, paycheck) => _openSheet(
                     ReceivePaycheckSheet(
-                      name: source.name,
+                      name: incomeLabel(context, source),
                       currency: source.currency,
                       paycheck: paycheck,
                       accountName: source.accountName,
@@ -337,13 +338,13 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
                   ),
                   onUndo: (source, paycheck) => _run(
                     _paycheckId(paycheck),
-                    source.name,
+                    incomeLabel(context, source),
                     () => ref.read(billsWriterProvider).undoReceipt(source.id, paycheck.payDate),
                     l.bills_income_undone,
                   ),
                   onRestore: (source) => _run(
                     source.id,
-                    source.name,
+                    incomeLabel(context, source),
                     () => ref.read(billsWriterProvider).setIncomeActive(source, active: true),
                     l.bills_income_restored,
                   ),
@@ -521,6 +522,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
 
   Future<void> _incomeActions(IncomeSource source, List<Account> accounts, String currency) async {
     final l = context.l10n;
+    final label = incomeLabel(context, source);
     final choice = await showModalBottomSheet<_BillAction>(
       useRootNavigator: true,
       context: context,
@@ -539,18 +541,13 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
         if (_offline()) return;
         final confirmed = await confirmAction(
           context,
-          heading: l.bills_income_deleteHeading(source.name),
+          heading: l.bills_income_deleteHeading(label),
           message: l.bills_income_deleteMessage,
           action: l.common_delete,
           destructive: true,
         );
         if (confirmed) {
-          await _run(
-            source.id,
-            source.name,
-            () => writer.deleteIncome(source),
-            l.bills_income_deleted,
-          );
+          await _run(source.id, label, () => writer.deleteIncome(source), l.bills_income_deleted);
         }
       case _BillAction.recordPayment:
         return;
@@ -768,7 +765,7 @@ class _IncomeCard extends StatelessWidget {
           ),
           for (final source in active) ...[
             _Row(
-              title: source.name,
+              title: incomeLabel(context, source),
               tag: source.schedule.kind == ScheduleKind.oneTime ? l.bills_kind_ONE_TIME : null,
               busy: busy == source.id,
               lines: [
@@ -792,7 +789,7 @@ class _IncomeCard extends StatelessWidget {
               figure: AmountText(Money.fromWire(source.expectedForPeriod, source.currency)),
               note: '${l.bills_income_eachLabel} ${_each(context, source)}',
               onActions: canWrite ? () => onActions(source) : null,
-              actionsLabel: l.transactions_actionsFor(source.name),
+              actionsLabel: l.transactions_actionsFor(incomeLabel(context, source)),
             ),
             ..._paychecks(source),
           ],
@@ -801,7 +798,7 @@ class _IncomeCard extends StatelessWidget {
           _Subheading(l.bills_income_retiredHeading),
           for (final source in retired) ...[
             _Row(
-              title: source.name,
+              title: incomeLabel(context, source),
               tag: source.schedule.kind == ScheduleKind.oneTime ? l.bills_kind_ONE_TIME : null,
               muted: true,
               busy: busy == source.id,
@@ -1700,7 +1697,7 @@ class _IncomeActionsSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     return _ActionsSheet<_BillAction>(
-      heading: l.transactions_actionsFor(source.name),
+      heading: l.transactions_actionsFor(incomeLabel(context, source)),
       actions: [
         (_BillAction.edit, Icons.edit_outlined, l.common_edit, false),
         (_BillAction.retire, Icons.archive_outlined, l.bills_retire, false),

@@ -197,10 +197,37 @@ void main() {
       await bills(tester, withItems: true);
 
       expect(find.text('Car registration', skipOffstage: false), findsWidgets);
-      expect(find.text('Tax refund', skipOffstage: false), findsWidgets);
+      expect(find.textContaining('Tax refund', skipOffstage: false), findsWidgets);
       expect(find.text('One time', skipOffstage: false), findsNWidgets(2));
       expect(find.text('Once, on Aug 27, 2026', skipOffstage: false), findsOneWidget);
       expect(find.text('Once, on Aug 14, 2026', skipOffstage: false), findsOneWidget);
+    });
+
+    testWidgets('a one-time source shows its date beside its name; a recurring one does not', (
+      tester,
+    ) async {
+      await bills(tester, withItems: true);
+
+      expect(find.text('Tax refund · Aug 14, 2026', skipOffstage: false), findsOneWidget);
+      expect(find.text('Salary', skipOffstage: false), findsWidgets);
+      expect(find.textContaining('Salary ·', skipOffstage: false), findsNothing);
+    });
+
+    testWidgets('two one-time sources called Bonus are told apart by their dates', (tester) async {
+      final p = await Plans.open(
+        tester,
+        file: 'bills',
+        prepare: (s) {
+          serveReleases(s, const ['0.7.0', '0.6.0']);
+          s.transform = withSameNamedBonuses;
+        },
+        on: (p) => p.tap('Budget'),
+      );
+
+      expect(find.text('Bonus · Aug 3, 2026', skipOffstage: false), findsOneWidget);
+      expect(find.text('Bonus · Aug 21, 2026', skipOffstage: false), findsOneWidget);
+      expect(find.text('Once, on Aug 3, 2026', skipOffstage: false), findsOneWidget);
+      expect(p.writes, isEmpty);
     });
 
     testWidgets('a bill sheet offers One time and asks for its date alone', (tester) async {

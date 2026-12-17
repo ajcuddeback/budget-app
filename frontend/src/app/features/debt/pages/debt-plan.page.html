@@ -749,6 +749,8 @@
     [currency]="target.row.currency"
     [busy]="dialogBusy()"
     [error]="dialogError()"
+    [limits]="limits.value()"
+    (monthChange)="limits.load($event, target.row.id)"
     (submitted)="submitExtra($event)"
     (closed)="closeExtraDialogs()"
   />
