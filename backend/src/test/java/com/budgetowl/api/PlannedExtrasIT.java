@@ -272,7 +272,8 @@ class PlannedExtrasIT extends ApiTestBase {
         ApiClient owner = seed.household().owner();
         BigDecimal decemberBefore = decemberTotal(owner, seed);
 
-        plan(owner, seed.visa(), "2026-12", "20000.00", null);
+        // Rows already over the cap stay and the plan still rolls them on (#128 refuses new ones).
+        pastRow(seed, "2026-12-01", "20000.00", seed.visa());
 
         JsonNode visa = months(owner, seed.visa()).get("2026-12");
         assertThat(decimal(visa.get("closingBalance")))
@@ -293,10 +294,14 @@ class PlannedExtrasIT extends ApiTestBase {
         // Paid off by a payment today, so by December it has cleared.
         assertThat(pay(owner, seed.visa(), TODAY, "6400.00", "").status()).isEqualTo(201);
 
-        ApiResponse created = plan(owner, seed.visa(), "2026-12", "400.00", null);
+        assertThat(plan(owner, seed.visa(), "2026-12", "400.00", null).status())
+                .as("a new row for a debt already cleared is refused (#128)")
+                .isEqualTo(422);
+        UUID existing = pastRow(seed, "2026-12-01", "400.00", seed.visa());
 
-        assertThat(created.status()).as(created.body()).isEqualTo(201);
-        assertThat(json(created).get("target").get("reason").asString()).isEqualTo("paid-off");
+        assertThat(json(owner.get(BASE)).get("content")).hasSize(1);
+        assertThat(row(owner, existing).get("target").get("reason").asString())
+                .isEqualTo("paid-off");
         assertThat(months(owner, seed.car()).get("2026-12").get("plannedExtra").asString())
                 .as("the whole of it rolled on to the plan's top rung")
                 .isEqualTo("400.0000");
@@ -1621,5 +1626,195 @@ class PlannedExtrasIT extends ApiTestBase {
                 row,
                 household);
         return row;
+    }
+
+    // ------------------------------------------------------------- the cap on a write (#128)
+
+    @Test
+    void a_debts_row_over_what_the_plan_says_it_owes_is_refused_with_the_most_it_can_be() {
+        Seed seed = seedDemo();
+        ApiClient owner = seed.household().owner();
+        BigDecimal maximum = limit(owner, "2026-12", seed.visa(), null);
+        assertThat(maximum).isPositive();
+
+        ApiResponse over =
+                plan(
+                        owner,
+                        seed.visa(),
+                        "2026-12",
+                        maximum.add(new BigDecimal("0.01")).toString(),
+                        null);
+
+        assertThat(over.status()).as(over.body()).isEqualTo(422);
+        assertThat(over.stringField("code")).isEqualTo("planned-extra-over-balance");
+        JsonNode params = json(over).get("params");
+        assertThat(new BigDecimal(params.get("maximum").asString())).isEqualByComparingTo(maximum);
+        assertThat(params.get("month").asString()).isEqualTo("2026-12");
+        assertThat(params.get("field").asString()).isEqualTo("amount");
+        assertThat(json(owner.get(BASE)).get("content")).as("nothing was written").isEmpty();
+
+        ApiResponse exactly = plan(owner, seed.visa(), "2026-12", maximum.toString(), null);
+        assertThat(exactly.status()).as(exactly.body()).isEqualTo(201);
+        assertThat(decimal(months(owner, seed.visa()).get("2026-12").get("closingBalance")))
+                .as("exactly the maximum clears the Visa in December, with nothing overpaid")
+                .isEqualByComparingTo("0");
+        assertThat(months(owner, seed.car()).get("2026-12").get("plannedExtra").isNull())
+                .as("so nothing rolled on to the next rung")
+                .isTrue();
+    }
+
+    @Test
+    void the_current_month_is_capped_at_the_balance_today() {
+        Seed seed = seedDemo();
+        ApiClient owner = seed.household().owner();
+
+        BigDecimal maximum = limit(owner, "2026-08", seed.visa(), null);
+        assertThat(maximum).isPositive().isLessThan(new BigDecimal("6180.00"));
+        assertThat(
+                        plan(
+                                        owner,
+                                        seed.visa(),
+                                        "2026-08",
+                                        maximum.add(new BigDecimal("0.01")).toString(),
+                                        null)
+                                .status())
+                .isEqualTo(422);
+        assertThat(plan(owner, seed.visa(), "2026-08", maximum.toString(), null).status())
+                .isEqualTo(201);
+    }
+
+    @Test
+    void a_month_after_the_plan_clears_the_debt_has_a_maximum_of_zero_and_refuses_any_row() {
+        Seed seed = seedDemo();
+        ApiClient owner = seed.household().owner();
+        JsonNode visa =
+                rung(
+                        json(owner.get("/api/debt-plan")).get("currencies").get(0).get("selected"),
+                        "Visa");
+        String payoff = visa.get("payoffMonth").asString();
+        String after = java.time.YearMonth.parse(payoff).plusMonths(1).toString();
+
+        assertThat(limit(owner, after, seed.visa(), null)).isEqualByComparingTo("0");
+        ApiResponse refused = plan(owner, seed.visa(), after, "1.00", null);
+
+        assertThat(refused.status()).isEqualTo(422);
+        assertThat(refused.stringField("code")).isEqualTo("planned-extra-over-balance");
+        assertThat(new BigDecimal(json(refused).get("params").get("maximum").asString()))
+                .isEqualByComparingTo("0");
+        assertThat(limit(owner, payoff, seed.visa(), null))
+                .as("in its payoff month the plan's payment is at most what is owed")
+                .isNotNegative();
+    }
+
+    @Test
+    void an_edit_is_checked_without_the_row_itself_and_with_the_others() {
+        Seed seed = seedDemo();
+        ApiClient owner = seed.household().owner();
+        UUID mine = id(plan(owner, seed.visa(), "2026-12", "100.00", null));
+        BigDecimal maximum = limit(owner, "2026-12", seed.visa(), mine);
+
+        String atMost = maximum.toString();
+        ApiResponse fits =
+                owner.patch(BASE + "/" + mine, "{\"amount\":\"" + atMost + "\",\"version\":0}");
+        assertThat(fits.status()).as(fits.body()).isEqualTo(200);
+        ApiResponse over =
+                owner.patch(
+                        BASE + "/" + mine,
+                        "{\"amount\":\""
+                                + maximum.add(new BigDecimal("0.01"))
+                                + "\",\"version\":1}");
+        assertThat(over.status()).isEqualTo(422);
+        assertThat(over.stringField("code")).isEqualTo("planned-extra-over-balance");
+
+        // Another row, in an earlier month, lowers what the plan has left in December.
+        assertThat(plan(owner, seed.visa(), "2026-09", "2000.00", null).status()).isEqualTo(201);
+        assertThat(limit(owner, "2026-12", seed.visa(), mine)).isLessThan(maximum);
+    }
+
+    @Test
+    void a_row_already_over_the_cap_stays_listed_and_keeps_its_note_but_cannot_grow() {
+        Seed seed = seedDemo();
+        ApiClient owner = seed.household().owner();
+        BigDecimal maximum = limit(owner, "2026-12", seed.visa(), null);
+        UUID stays = id(plan(owner, seed.visa(), "2026-12", maximum.toString(), null));
+        assertThat(plan(owner, seed.visa(), "2026-09", "2000.00", null).status()).isEqualTo(201);
+
+        assertThat(json(owner.get(BASE + "?month=2026-12")).get("content")).hasSize(1);
+        ApiResponse note = owner.patch(BASE + "/" + stays, "{\"note\":\"Bonus\",\"version\":0}");
+        assertThat(note.status()).as(note.body()).isEqualTo(200);
+        assertThat(
+                        owner.patch(
+                                        BASE + "/" + stays,
+                                        "{\"amount\":\""
+                                                + maximum.add(BigDecimal.ONE)
+                                                + "\",\"version\":1}")
+                                .status())
+                .isEqualTo(422);
+    }
+
+    @Test
+    void let_the_plan_decide_is_capped_at_what_the_ladder_owes_in_total() {
+        Seed seed = seedDemo();
+        ApiClient owner = seed.household().owner();
+        BigDecimal total = limit(owner, "2026-12", null, null);
+        BigDecimal sum =
+                limit(owner, "2026-12", seed.visa(), null)
+                        .add(limit(owner, "2026-12", seed.car(), null))
+                        .add(limit(owner, "2026-12", seed.student(), null));
+        assertThat(total).isEqualByComparingTo(sum);
+
+        ApiResponse over =
+                plan(owner, null, "2026-12", total.add(new BigDecimal("0.01")).toString(), null);
+        assertThat(over.status()).isEqualTo(422);
+        assertThat(over.stringField("code")).isEqualTo("planned-extra-over-balance");
+        assertThat(new BigDecimal(json(over).get("params").get("maximum").asString()))
+                .isEqualByComparingTo(total);
+        assertThat(plan(owner, null, "2026-12", total.toString(), null).status()).isEqualTo(201);
+    }
+
+    @Test
+    void the_limits_name_every_open_debt_and_refuse_a_past_month() {
+        Seed seed = seedDemo();
+        ApiClient owner = seed.household().owner();
+
+        JsonNode limits = json(owner.get(BASE + "/limits?month=2026-12"));
+
+        assertThat(limits.get("month").asString()).isEqualTo("2026-12");
+        assertThat(limits.get("limits")).hasSize(4);
+        assertThat(limits.get("limits").get(0).get("debtId").isNull()).isTrue();
+        assertThat(limits.get("limits").get(0).get("currency").asString()).isEqualTo("GBP");
+        assertThat(owner.get(BASE + "/limits?month=2026-07").status()).isEqualTo(422);
+    }
+
+    @Test
+    void another_households_debt_is_a_404_and_a_viewer_writes_nothing_under_the_cap() {
+        Seed seed = seedDemo();
+        ApiClient owner = seed.household().owner();
+        otherHouseholdsRow();
+        UUID theirDebt = otherHouseholdsDebt();
+
+        assertThat(plan(owner, theirDebt, "2026-12", "1.00", null).status()).isEqualTo(404);
+        ApiClient viewer = seed.household().viewer();
+        assertThat(viewer.get(BASE + "/limits?month=2026-12").status()).isEqualTo(200);
+        assertThat(plan(viewer, seed.visa(), "2026-12", "999999.00", null).status()).isEqualTo(403);
+    }
+
+    private BigDecimal limit(ApiClient client, String month, UUID debt, UUID exclude) {
+        JsonNode limits =
+                json(
+                        client.get(
+                                BASE
+                                        + "/limits?month="
+                                        + month
+                                        + (exclude == null ? "" : "&excludeId=" + exclude)));
+        for (JsonNode limit : limits.get("limits")) {
+            JsonNode id = limit.get("debtId");
+            if (debt == null
+                    ? id == null || id.isNull()
+                    : !id.isNull() && id.asString().equals(debt.toString())) {
+                return new BigDecimal(limit.get("maximum").asString());
+            }
+        }
+        throw new AssertionError("no limit for " + debt);
     }
 }

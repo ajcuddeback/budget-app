@@ -249,10 +249,76 @@ public class PayoffPlanService {
      */
     @Transactional(readOnly = true)
     public Map<UUID, PlanAllocation> allocationsFor(Household household, List<DebtFacts> facts) {
+        return allocationsFor(household, facts, ledger.book(household.id(), firstMonth()));
+    }
+
+    /**
+     * What the plan can still pay each debt, and the base currency's ladder as a whole, in {@code
+     * month} without overpaying it (opening + interest − what the plan already pays), with every
+     * planned extra except {@code excludedRowId} (#128). Past the debt's payoff month it is zero.
+     *
+     * @param facts the household's non-archived debts, as the caller derived them
+     * @param excludedRowId the planned extra being written, or null
+     */
+    @Transactional(readOnly = true)
+    public OwedAtStart owedAtStart(
+            Household household, List<DebtFacts> facts, YearMonth month, UUID excludedRowId) {
+        PlannedExtraBook book = ledger.book(household.id(), firstMonth()).without(excludedRowId);
+        Map<UUID, PlanAllocation> allocations = allocationsFor(household, facts, book);
+        Currency base = household.baseCurrency();
+        Map<UUID, Money> byDebt = new LinkedHashMap<>();
+        Money baseTotal = Money.zero(base);
+        for (DebtFacts debt : facts) {
+            if (debt.debt().isArchived()) {
+                continue;
+            }
+            Currency currency = debt.debt().currency();
+            Money owed = Money.zero(currency);
+            PlanAllocation allocation = allocations.get(debt.id());
+            if (allocation != null) {
+                owed = owedAt(allocation.months(), month, currency);
+            } else if (debt.isInThePlan()) {
+                // Ranked but not projected: nothing says it clears, so it still owes today's.
+                owed = debt.balance();
+            }
+            byDebt.put(debt.id(), owed);
+            if (currency.equals(base)) {
+                baseTotal = baseTotal.plus(owed);
+            }
+        }
+        return new OwedAtStart(Map.copyOf(byDebt), baseTotal);
+    }
+
+    /** What the plan can still pay the debts in a month before overpaying them. */
+    public record OwedAtStart(Map<UUID, Money> byDebt, Money baseTotal) {}
+
+    /**
+     * What more the plan could pay the debt in {@code month} before it is overpaid: the opening
+     * balance plus that month's interest, less everything the plan already pays it then. That is
+     * the closing balance of the month's row, floored at zero. A month with no row is one the debt
+     * has cleared before.
+     */
+    private static Money owedAt(List<ProjectionMonth> rows, YearMonth month, Currency currency) {
+        ProjectionMonth last = null;
+        for (ProjectionMonth row : rows) {
+            if (row.month().equals(month)) {
+                return row.balance().plus(row.interest()).minus(row.amount()).isPositive()
+                        ? row.balance().plus(row.interest()).minus(row.amount())
+                        : Money.zero(currency);
+            }
+            last = row;
+        }
+        // Beyond the rows: cleared (zero), or the plan stopped at its cap still owing.
+        return last != null && last.balanceAfter().isPositive()
+                ? last.balanceAfter()
+                : Money.zero(currency);
+    }
+
+    private Map<UUID, PlanAllocation> allocationsFor(
+            Household household, List<DebtFacts> facts, PlannedExtraBook book) {
         PayoffPlan plan = plans.findByHouseholdId(household.id()).orElse(null);
         PayoffStrategy strategy = strategyOf(plan);
         Currency base = household.baseCurrency();
-        PlannedExtraBook book = ledger.book(household.id(), firstMonth());
         Map<UUID, PlanAllocation> allocations = new HashMap<>();
         for (Map.Entry<Currency, List<DebtFacts>> group : groupByCurrency(facts).entrySet()) {
             Money amount = groupAmount(plan, base, group.getKey(), group.getValue(), facts);

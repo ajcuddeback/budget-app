@@ -6,6 +6,7 @@ import com.budgetowl.debt.service.PlannedExtraChanges;
 import com.budgetowl.debt.service.PlannedExtraService;
 import com.budgetowl.debt.web.PlannedExtraRequests.CreatePlannedExtraRequest;
 import com.budgetowl.debt.web.PlannedExtraRequests.UpdatePlannedExtraRequest;
+import com.budgetowl.debt.web.PlannedExtraResponses.PlannedExtraLimitsResponse;
 import com.budgetowl.debt.web.PlannedExtraResponses.PlannedExtraPageResponse;
 import com.budgetowl.debt.web.PlannedExtraResponses.PlannedExtraResponse;
 import jakarta.validation.Valid;
@@ -60,6 +61,23 @@ public class PlannedExtraController {
             @RequestParam(defaultValue = "50") int size) {
         return PlannedExtraPageResponse.of(
                 plannedExtras.list(caller.userId(), debtId, month, from, page, size));
+    }
+
+    /**
+     * The most a planned extra can be in a month: what the plan projects each debt (and Let the
+     * plan decide) can still be paid in it without overpaying (opening balance plus interest, less
+     * what the plan already pays). A {@code VIEWER} may read it.
+     *
+     * @param month {@code 2026-12}; this month or later, else {@code 422}
+     * @param excludeId the row being edited, so its own amount is not counted against it
+     */
+    @GetMapping("/limits")
+    PlannedExtraLimitsResponse limits(
+            TransportAuthentication caller,
+            @RequestParam YearMonth month,
+            @RequestParam(required = false) UUID excludeId) {
+        return PlannedExtraLimitsResponse.of(
+                plannedExtras.limits(caller.userId(), month, excludeId));
     }
 
     /** Plans an extra for this month or a later one. A past month is {@code 422}. */

@@ -330,6 +330,18 @@ public enum ErrorCode {
             "planned-extra-month-past", 422, "A planned extra needs this month or a later one"),
 
     /**
+     * A planned extra for a debt is more than the plan can still pay that debt in its month (#128),
+     * or a Let-the-plan-decide row is more than the plan's ladder owes in total then. {@code
+     * params} carry {@code field} ({@code amount}), {@code maximum} (a money string, zero for a
+     * debt already cleared by then) and {@code month}. Only writes are checked; rows already over
+     * the cap stay.
+     */
+    PLANNED_EXTRA_OVER_BALANCE(
+            "planned-extra-over-balance",
+            422,
+            "A planned extra cannot be more than the plan says is owed that month"),
+
+    /**
      * A payment's link to a planned extra is refused (ADR-0057). {@code params.reason} says why:
      * {@code month-differs} (the payment is dated in another month than the row), {@code
      * other-debt} (the row is for a different debt), {@code currency-differs} (a

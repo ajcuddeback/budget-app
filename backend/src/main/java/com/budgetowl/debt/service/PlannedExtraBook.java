@@ -64,6 +64,17 @@ public record PlannedExtraBook(
         return new PlannedExtraBook(current, List.of(), Map.of());
     }
 
+    /** The same book with one row left out: the plan as it reads before that row is written. */
+    public PlannedExtraBook without(UUID rowId) {
+        if (rowId == null) {
+            return this;
+        }
+        return new PlannedExtraBook(
+                current,
+                rows.stream().filter(row -> !row.id().equals(rowId)).toList(),
+                linkedThisMonthByDebt);
+    }
+
     public boolean isEmpty() {
         return rows.isEmpty();
     }

@@ -866,6 +866,27 @@ the server upgrades first.
   with payments linked to it cannot move month or debt or go below what is paid (`422
   planned-extra-has-payments`, `params.reason` `has-payments` or `below-paid`); an archived debt
   is `409 conflict`.
+- **The cap (#128).** A create or an update that changes a row's amount, month or debt is refused
+  `422 planned-extra-over-balance` when the amount would overpay the debt in the row's month. The
+  most a row can be is the debt's opening balance for that month, plus that month's interest, minus
+  everything else the plan already pays it then (its minimum or regular payment, its share of the
+  regular extra, rolled-over money and the other planned extras), floored at `0`. It is read from
+  the plan's own projection without this row (an update leaves out the row being edited), so
+  exactly the maximum clears the debt in that month with nothing overpaid and one cent more is
+  refused. A debt the plan clears that month or earlier even without the row has a maximum of `0`.
+  A *Let the plan decide* row is capped at the sum of that figure across the base-currency ladder.
+  `params`: `field` (`amount`), `maximum` (a plain money string, in the row's currency) and `month`
+  (`2026-12`). Only writes are checked: rows already over the cap stay listed and counted as
+  before, and an edit that leaves amount, month and debt alone (a note) is not refused. A debt that
+  is archived is not checked.
+- **Limits (#128).** `GET /api/debt-plan/planned-extras/limits?month=2026-12[&excludeId=<row>]`
+  (any member, `VIEWER` included) returns `{ month, limits: [{ debtId, currency, maximum }] }`: the
+  *Let the plan decide* limit first (`debtId` null, base currency), then one per open debt, each
+  `maximum` the figure above that the write is checked against (`excludeId`: the row being edited,
+  left out of the projection). A `maximum` of `0` means the debt is cleared that month without the
+  row, so the picker leaves it out; a row being edited keeps its own debt in the list (#124). A
+  past month is `422 planned-extra-month-past`. The sheet shows *"at most $X"* from `maximum`.
+  `GET /api/debt-plan` needs no change: its rungs already carry `payoffMonth`.
 - **Payments.** `plannedExtraId` and `plannedExtraPart` are optional on the log and on the edit
   request, and on the response. With an id and no part the part is what is left of the row, capped
   at the payment. A refusal is `422 planned-extra-link-invalid` with `params.reason`: `month-differs`,
