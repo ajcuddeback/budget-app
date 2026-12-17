@@ -144,3 +144,37 @@ void serveReleases(
     return also?.call(method, uri, body);
   };
 }
+
+/// A one-time source called "Bonus" on [date] (`YYYY-MM-DD`), as the server lists it once one-time
+/// sources may share a name (#129).
+Map<String, Object?> bonusIncome(String id, String date, String amount) {
+  final source = oneTimeIncome();
+  final paycheck = (source['paychecks']! as List<Object?>).single! as Map<String, Object?>;
+  return {
+    ...source,
+    'id': id,
+    'name': 'Bonus',
+    'amount': amount,
+    'expectedForPeriod': amount,
+    'schedule': {...(source['schedule']! as Map<String, Object?>), 'anchorDate': date},
+    'dates': [date],
+    'paychecks': [
+      {...paycheck, 'incomeSourceId': id, 'payDate': date, 'plannedAmount': amount},
+    ],
+  };
+}
+
+/// The month with two one-time sources both called "Bonus", on different days.
+Object? withSameNamedBonuses(String path, Object? body) {
+  if (path != '/api/income' || body is! Map<String, Object?> || body['content'] is! List<Object?>) {
+    return null;
+  }
+  return {
+    ...body,
+    'content': [
+      ...body['content']! as List<Object?>,
+      bonusIncome('inc-bonus-1', '2026-08-03', '500.0000'),
+      bonusIncome('inc-bonus-2', '2026-08-21', '250.0000'),
+    ],
+  };
+}
