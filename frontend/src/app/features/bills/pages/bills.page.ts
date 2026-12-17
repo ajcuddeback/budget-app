@@ -26,6 +26,7 @@ import { Debt } from '../../debt/data/debt.models';
 import { DebtsService } from '../../debt/data/debts.service';
 import { DebtPlanService } from '../../debt/data/debt-plan.service';
 import { PlannedExtrasService } from '../../debt/data/planned-extras.service';
+import { PlannedExtraLimitsLoader } from '../../debt/data/planned-extra-limits.loader';
 import {
   buildCreatePlannedExtra,
   buildUpdatePlannedExtra,
@@ -183,6 +184,7 @@ export class BillsPage {
   private readonly debtsService = inject(DebtsService);
   private readonly debtPlan = inject(DebtPlanService);
   private readonly plannedExtras = inject(PlannedExtrasService);
+  protected readonly limits = new PlannedExtraLimitsLoader(this.plannedExtras);
   private readonly auth = inject(AuthService);
   private readonly i18n = inject(I18nService);
   private readonly checkIns = inject(CheckInService);

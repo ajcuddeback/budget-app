@@ -125,6 +125,25 @@ describe('One time on the income form', () => {
   });
 });
 
+describe('Same-named one-time income (#129)', () => {
+  it('lets a one-time income reuse a name: the form sends it, nothing blocks it client-side', async () => {
+    await setup();
+    for (let i = 0; i < 2; i += 1) {
+      const fixture = TestBed.createComponent(IncomeHost);
+      fixture.detectChanges();
+      const root = fixture.nativeElement as HTMLElement;
+      pick(root, '#income-kind', 'ONE_TIME');
+      fixture.detectChanges();
+      type(root, '#income-name', 'Bonus');
+      type(root, '#income-amount', '500');
+      type(root, '#income-anchor', i === 0 ? '2027-03-03' : '2027-06-10');
+      root.querySelector<HTMLFormElement>('form')!.dispatchEvent(new Event('submit'));
+      const sent = fixture.componentInstance.sent!;
+      expect(buildIncomeCreate(sent).name).toBe('Bonus');
+    }
+  });
+});
+
 describe('One time on the bill form', () => {
   it('offers One time, with a single date and no repeating fields', async () => {
     await setup();

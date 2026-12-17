@@ -89,6 +89,7 @@ import {
 } from '../data/planned-extra';
 import { PlannedExtra, PlannedExtraFormValue } from '../data/planned-extra.models';
 import { PlannedExtrasService } from '../data/planned-extras.service';
+import { PlannedExtraLimitsLoader } from '../data/planned-extra-limits.loader';
 
 /** A translated sentence waiting for its parameters — the template does no logic. */
 interface Said {
@@ -190,6 +191,7 @@ interface PaymentRow {
 export class DebtDetailPage {
   private readonly debtsService = inject(DebtsService);
   private readonly plannedExtrasService = inject(PlannedExtrasService);
+  protected readonly limits = new PlannedExtraLimitsLoader(this.plannedExtrasService);
   private readonly assetsService = inject(AssetsService);
   private readonly accountsService = inject(AccountsService);
   private readonly billsService = inject(BillsService);

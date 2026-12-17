@@ -302,6 +302,14 @@ const oneTimeBill = (period: string) =>
     occurrences: [],
   }) as unknown as (typeof DEMO_BILLS)[number];
 
+/** What a month can take without overpaying (#128), the plan-decides entry first. */
+const EXTRA_LIMITS = [
+  { debtId: null, maximum: '2000.0000' },
+  { debtId: 'deb-0001', maximum: '1200.0000' },
+  { debtId: 'deb-0002', maximum: '0.0000' },
+  { debtId: 'deb-0003', maximum: '800.0000' },
+] as const;
+
 const oneTimeIncome = (period: string) =>
   ({
     ...DEMO_INCOME[0],
@@ -320,6 +328,24 @@ const oneTimeIncome = (period: string) =>
     dates: [`${period}-12`],
     paychecks: [],
     expectedForPeriod: '840.0000',
+  }) as unknown as (typeof DEMO_INCOME)[number];
+
+/** A one-time "Bonus" (#129): several may share a name, so each is told apart by its date. */
+const bonusIncome = (period: string, id: string, day: string, amount: string) =>
+  ({
+    ...oneTimeIncome(period),
+    id,
+    name: 'Bonus',
+    amount,
+    schedule: {
+      kind: 'ONE_TIME',
+      dayOfMonth: null,
+      month: null,
+      dayOfWeek: null,
+      anchorDate: `${period}-${day}`,
+    },
+    dates: [`${period}-${day}`],
+    expectedForPeriod: amount,
   }) as unknown as (typeof DEMO_INCOME)[number];
 
 /** The check-in's one-time income, as the income list sends it (data: `DEMO_CHECK_IN_ONE_TIME_INCOME`). */
@@ -526,6 +552,13 @@ export type MockOptions = {
    */
   plannedExtras?: 'demo' | 'empty' | 'unsupported';
   /**
+   * The ceiling each debt can take in a month (#128), on top of `plannedExtras`: Visa $1,200, the
+   * second debt already cleared, the third $800, the whole plan $2,000. Without it the limits route
+   * is a 404, as on a server a release behind. A save over the ceiling is refused with
+   * `planned-extra-over-balance`, as the server does.
+   */
+  plannedExtraLimits?: boolean;
+  /**
    * The Planner (#54, ADR-0061). `unsupported` (default) leaves every `/api/scenarios` call
    * unanswered, so the captures the user guide is made from never see it; `empty` has the feature
    * and no scenarios; `demo` has two (see `fixtures/planner.ts`), kept per page so a change, an undo
@@ -547,6 +580,8 @@ export type MockOptions = {
    * week's income line carries the tag on an item that really is one time (#105).
    */
   oneTime?: boolean | 'check-in';
+  /** Two one-time income sources both called "Bonus" (#129), on different dates. */
+  twoBonuses?: boolean;
   /** Every income source has no account, so a receipt can only link a deposit (#115). */
   incomeWithoutAccount?: boolean;
   /** Where the admin console's settings start. Merged over `DEMO_INSTANCE_SETTINGS`. */
@@ -2175,36 +2210,42 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         options.oneTime === 'check-in' && period === DEMO_CHECK_IN_ONE_TIME_INCOME.period
           ? [...base, checkInOneTimeIncome()]
           : base;
-      const rows = (options.oneTime ? [...withTag, oneTimeIncome(period)] : withTag).map(
-        (source) => {
-          const dates = source.active ? datesIn(source.schedule, period) : [];
-          return {
-            ...source,
-            ...(options.incomeWithoutAccount ? { accountId: null, accountName: null } : {}),
-            dates,
-            // A paycheck the run marked received (or undid) wins; otherwise the fixture's own row
-            // for that date, or the plan figure.
-            paychecks: dates.map((payDate) => {
-              const key = `${source.id}|${payDate}`;
-              const recorded = recordedPaychecks.get(key);
-              const fixture = source.paychecks.find((one) => one.payDate === payDate);
-              const planned = {
-                incomeSourceId: source.id,
-                payDate,
-                plannedAmount: source.amount,
-                receivedAmount: null,
-                currency: 'USD',
-                transactionId: null,
-                received: false,
-              };
-              if (recordedPaychecks.has(key)) {
-                return recorded ?? planned;
-              }
-              return fixture ?? planned;
-            }),
-          };
-        },
-      );
+      const withOneTime = options.oneTime ? [...withTag, oneTimeIncome(period)] : withTag;
+      const withBonuses = options.twoBonuses
+        ? [
+            ...withOneTime,
+            bonusIncome(period, 'inc-1051', '05', '300.0000'),
+            bonusIncome(period, 'inc-1052', '20', '450.0000'),
+          ]
+        : withOneTime;
+      const rows = withBonuses.map((source) => {
+        const dates = source.active ? datesIn(source.schedule, period) : [];
+        return {
+          ...source,
+          ...(options.incomeWithoutAccount ? { accountId: null, accountName: null } : {}),
+          dates,
+          // A paycheck the run marked received (or undid) wins; otherwise the fixture's own row
+          // for that date, or the plan figure.
+          paychecks: dates.map((payDate) => {
+            const key = `${source.id}|${payDate}`;
+            const recorded = recordedPaychecks.get(key);
+            const fixture = source.paychecks.find((one) => one.payDate === payDate);
+            const planned = {
+              incomeSourceId: source.id,
+              payDate,
+              plannedAmount: source.amount,
+              receivedAmount: null,
+              currency: 'USD',
+              transactionId: null,
+              received: false,
+            };
+            if (recordedPaychecks.has(key)) {
+              return recorded ?? planned;
+            }
+            return fixture ?? planned;
+          }),
+        };
+      });
       return json(route, 200, {
         content: rows,
         total: DEMO_PERIOD_SUMMARY.income,
@@ -2505,6 +2546,15 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
     }
     // ---- planned extra payments (#68, ADR-0057) ---------------------------------------------
     // Registered ahead of the catch-alls, so a write changes what the screen reads back.
+    if (url.pathname === '/api/debt-plan/planned-extras/limits') {
+      if (extrasMode === 'unsupported' || !options.plannedExtraLimits) {
+        return json(route, 404, DEMO_PROBLEMS.notFound, 'application/problem+json');
+      }
+      return json(route, 200, {
+        month: url.searchParams.get('month'),
+        limits: EXTRA_LIMITS.map((limit) => ({ ...limit, currency: 'USD' })),
+      });
+    }
     const extrasRoute = /^\/api\/debt-plan\/planned-extras(?:\/([^/]+))?$/.exec(url.pathname);
     if (extrasRoute) {
       if (extrasMode === 'unsupported') {
@@ -2532,6 +2582,28 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
           totalElements: content.length,
           totalPages: 1,
         });
+      }
+      if ((method === 'POST' || method === 'PATCH') && options.plannedExtraLimits) {
+        const target = (field('debtId') as string | null | undefined) ?? row?.debtId ?? null;
+        const ceiling = EXTRA_LIMITS.find((limit) => limit.debtId === target)?.maximum;
+        const sent = field('amount');
+        if (ceiling !== undefined && typeof sent === 'string' && Number(sent) > Number(ceiling)) {
+          return json(
+            route,
+            422,
+            {
+              title: 'Unprocessable',
+              status: 422,
+              code: 'planned-extra-over-balance',
+              params: {
+                field: 'amount',
+                maximum: ceiling,
+                month: String(field('month') ?? row?.month),
+              },
+            },
+            'application/problem+json',
+          );
+        }
       }
       if (method === 'POST') {
         const month = String(field('month') ?? '');

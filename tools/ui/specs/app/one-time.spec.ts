@@ -42,6 +42,23 @@ for (const theme of ['light', 'dark'] as const) {
       ui.noErrors();
     });
 
+    test('tells two one-time Bonus sources apart by date (#129)', async ({ page, ui }) => {
+      await mockApi(page, { session: 'owner', twoBonuses: true });
+      await page.goto('/bills');
+      const bonuses = page
+        .getByRole('region', { name: 'Income' })
+        .getByRole('listitem')
+        .filter({ hasText: /^\s*Bonus/ });
+      await expect(bonuses).toHaveCount(2);
+      await expect(bonuses.nth(0)).toContainText(/Bonus\s*·\s*\w+ 5, \d{4}/);
+      await expect(bonuses.nth(1)).toContainText(/Bonus\s*·\s*\w+ 20, \d{4}/);
+
+      await ui.shot(`one-time-two-bonuses-${theme}`);
+      expect(await ui.a11y(`two same-named one-time incomes, ${theme}`)).toBe(0);
+      await ui.noOverflow();
+      ui.noErrors();
+    });
+
     test('adds a one-time income with one date and no hourly pay', async ({ page, ui }) => {
       await page.goto('/bills');
       await page.getByRole('button', { name: 'Add an income source' }).first().click();

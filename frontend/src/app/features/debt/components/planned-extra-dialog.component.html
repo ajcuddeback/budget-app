@@ -4,7 +4,7 @@
       {{ (editing() ? 'plannedExtra.dialog.editTitle' : 'plannedExtra.dialog.addTitle') | t }}
     </h2>
 
-    <app-error-alert [error]="error()" />
+    <app-error-alert [error]="alertError()" />
 
     <p class="card-note">
       @if (debtName(); as name) {
@@ -18,7 +18,7 @@
       <p class="card-note" role="note">{{ 'plannedExtra.dialog.pinned' | t }}</p>
     }
 
-    @if (choices(); as debts) {
+    @if (choices() !== null) {
       <div class="field">
         <label for="planned-extra-debt">{{ 'plannedExtra.dialog.debt' | t }}</label>
         <select id="planned-extra-debt" class="input" formControlName="debtId">
@@ -29,7 +29,7 @@
               {{ 'plannedExtra.letThePlanDecide' | t }}
             }
           </option>
-          @for (debt of debts; track debt.id) {
+          @for (debt of visibleChoices(); track debt.id) {
             <option [value]="debt.id">{{ debt.name }}</option>
           }
         </select>
@@ -68,9 +68,11 @@
         inputmode="decimal"
         autocomplete="off"
         formControlName="amount"
-        aria-describedby="planned-extra-amount-hint planned-extra-amount-error"
+        aria-describedby="planned-extra-amount-hint planned-extra-amount-limit planned-extra-amount-error"
         [attr.aria-invalid]="
-          form.controls.amount.invalid && form.controls.amount.touched ? 'true' : null
+          (form.controls.amount.invalid && form.controls.amount.touched) || overShown()
+            ? 'true'
+            : null
         "
       />
       <p class="field-hint" id="planned-extra-amount-hint">
@@ -83,7 +85,29 @@
           {{ 'plannedExtra.dialog.amountHint' | t }}
         }
       </p>
-      <app-field-error [control]="form.controls.amount" errorId="planned-extra-amount-error" />
+      <p class="field-hint" id="planned-extra-amount-limit">
+        @if (maximum(); as most) {
+          @if (limitName(); as name) {
+            {{
+              'plannedExtra.dialog.atMost' | t: { amount: (most | money: currency()), name: name }
+            }}
+          } @else {
+            {{ 'plannedExtra.dialog.atMostPlan' | t: { amount: (most | money: currency()) } }}
+          }
+        }
+      </p>
+      @if (overShown(); as over) {
+        <div id="planned-extra-amount-error" aria-live="polite">
+          <p class="field-error">
+            {{
+              'plannedExtra.dialog.overBalance'
+                | t: { month: (over.month | period), amount: (over.maximum | money: currency()) }
+            }}
+          </p>
+        </div>
+      } @else {
+        <app-field-error [control]="form.controls.amount" errorId="planned-extra-amount-error" />
+      }
     </div>
 
     <div class="field">
@@ -99,7 +123,7 @@
     </div>
 
     <div class="cluster dialog-actions">
-      <button type="submit" class="btn btn-primary" [disabled]="busy()">
+      <button type="submit" class="btn btn-primary" [disabled]="busy() || clientOver()">
         {{ (busy() ? 'common.saving' : 'plannedExtra.dialog.save') | t }}
       </button>
       <button type="button" class="btn btn-secondary" [disabled]="busy()" (click)="closed.emit()">
