@@ -111,7 +111,14 @@ public final class PlannedExtraResponses {
     }
 
     /** One limit: a debt's, or Let the plan decide's when {@code debtId} is null. */
-    public record LimitResponse(UUID debtId, String currency, BigDecimal maximum) {}
+    public record LimitResponse(UUID debtId, String currency, BigDecimal maximum) {
+
+        /** Redacted: no amounts in logs. */
+        @Override
+        public String toString() {
+            return "LimitResponse[debtId=" + debtId + "]";
+        }
+    }
 
     /** The page envelope every collection returns (docs/guides/api-style.md). */
     public record PlannedExtraPageResponse(

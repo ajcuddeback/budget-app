@@ -340,10 +340,7 @@ public class PlannedExtraService {
         }
         throw new InvalidRequestException(
                 ErrorCode.PLANNED_EXTRA_OVER_BALANCE,
-                "the plan projects at most "
-                        + maximum.amount().toPlainString()
-                        + " owed in "
-                        + month,
+                "the amount is more than the plan says is owed in " + month,
                 Map.of(
                         "field",
                         "amount",

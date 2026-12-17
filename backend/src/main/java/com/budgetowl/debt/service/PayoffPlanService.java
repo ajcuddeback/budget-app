@@ -290,7 +290,14 @@ public class PayoffPlanService {
     }
 
     /** What the plan can still pay the debts in a month before overpaying them. */
-    public record OwedAtStart(Map<UUID, Money> byDebt, Money baseTotal) {}
+    public record OwedAtStart(Map<UUID, Money> byDebt, Money baseTotal) {
+
+        /** Redacted: no amounts in logs. */
+        @Override
+        public String toString() {
+            return "OwedAtStart[debts=" + byDebt.size() + "]";
+        }
+    }
 
     /**
      * What more the plan could pay the debt in {@code month} before it is overpaid: the opening
