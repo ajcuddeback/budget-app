@@ -627,10 +627,25 @@ public class DebtPaymentService {
      */
     @Transactional
     public int deleteLoggedByLinking(UUID actorId, UUID occurrenceId, UUID charge) {
+        return deleteLoggedByLinking(actorId, occurrenceId, charge, List.of());
+    }
+
+    /**
+     * As above, first taking the locks of the payments' debts together with {@code alsoLock} (a
+     * debt the caller will write next) in one global order, so no writer locks two debts out of it.
+     */
+    @Transactional
+    public int deleteLoggedByLinking(
+            UUID actorId, UUID occurrenceId, UUID charge, Collection<UUID> alsoLock) {
         UUID householdId = memberships.requireWriteAccess(actorId).household().id();
+        List<DebtPayment> logged = payments.findLoggedByLinking(householdId, occurrenceId, charge);
+        java.util.Set<UUID> toLock = new java.util.HashSet<>(alsoLock);
+        logged.forEach(payment -> toLock.add(payment.debtId()));
+        if (!toLock.isEmpty()) {
+            locks.lockInOrder(householdId, toLock);
+        }
         int removed = 0;
-        for (DebtPayment payment :
-                payments.findLoggedByLinking(householdId, occurrenceId, charge)) {
+        for (DebtPayment payment : logged) {
             delete(actorId, payment.debtId(), payment.id());
             removed++;
         }

@@ -522,6 +522,17 @@ false, everything is as before (an older phone keeps working). With `true`:
   paths logged, and they stay, as above. Re-stating a paid occurrence rebuilds the payment, so an
   amount, date or account edit is followed. The origin is told apart by `plan_link_transaction_id`
   against an owned transaction; no new column.
+- **Deleting the ledger row.** `DELETE /api/transactions/{id}` of a transaction the mark *recorded*
+  (the occurrence owns it) first deletes the payment that names it, under the debt's lock (accounts,
+  transaction, debt, then bill), so the debt is not left credited for money that is gone. A
+  transaction that was only linked keeps the payments logged against it, as today.
+- **Concurrent writers.** The accounts and the transaction are locked before the bill, from the
+  occurrence as it was read. After the bill is locked the occurrence is read again, and if its
+  transaction is no longer the one that was locked (another request recorded, replaced or removed
+  it in between) nothing is written and the answer is `409 stale-version`; the client re-reads and
+  tries again. So a debt payment never outlives, or goes without, the money it names. When the
+  bill's debt changed since an old payment was logged, the old payment's debt and the bill's
+  current one are locked together in the global debt order before either is written.
 - **Roles and transports.** `VIEWER` is `403`; another household's bill is `404`, with or without
   the flag; session cookie and bearer token behave alike (same controller path).
 - **Lock order** is unchanged: accounts, the transaction row, then the debt (taken in

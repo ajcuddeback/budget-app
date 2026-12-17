@@ -395,10 +395,12 @@ public class BillService {
         // still the 31st on the server, and a one-tap payment would land in the month before.
         HouseholdDay day = HouseholdDay.of(recorded.today(), clock.instant(), today());
         Household household = membership.household();
-        lockBeforeTheBill(household.id(), billId, dueDate, recorded.paidFromAccountId());
+        UUID readTransactionId =
+                lockBeforeTheBill(household.id(), billId, dueDate, recorded.paidFromAccountId());
         runBeforeTheBill(household.id(), billId, dueDate, beforeTheBill);
         // Locked, so a hand-set status and a card payment's automatic match of the same bill queue.
         Bill bill = requireLocked(billId, household.id());
+        requireUnchanged(household.id(), billId, dueDate, readTransactionId);
         Currency currency = household.baseCurrency();
 
         if (recorded.paidFromAccountId() != null) {
@@ -609,7 +611,7 @@ public class BillService {
      * is paid from, and the one the transaction it recorded is in), then that transaction's row. An
      * attach and a detach take the transaction first and the bill last, so the three agree.
      */
-    private void lockBeforeTheBill(
+    private UUID lockBeforeTheBill(
             UUID householdId, UUID billId, LocalDate dueDate, UUID paidFromAccountId) {
         UUID recordedId =
                 occurrences.findLinkedTransactionId(householdId, billId, dueDate).orElse(null);
@@ -629,6 +631,23 @@ public class BillService {
         }
         if (recordedId != null) {
             transactions.lockRow(householdId, recordedId);
+        }
+        return recordedId;
+    }
+
+    /**
+     * The accounts and the transaction were locked for the occurrence as it stood before the bill
+     * was. A writer that got in between (it held the bill) may have recorded or replaced the
+     * transaction, whose account and row this one then never locked, and whose debt payment this
+     * one's hook never saw. Nothing is written on a stale read: the caller retries (409
+     * stale-version, nothing changed).
+     */
+    private void requireUnchanged(
+            UUID householdId, UUID billId, LocalDate dueDate, UUID readTransactionId) {
+        UUID now = occurrences.findLinkedTransactionId(householdId, billId, dueDate).orElse(null);
+        if (!Objects.equals(now, readTransactionId)) {
+            throw new ConflictException(
+                    ErrorCode.STALE_VERSION, "the occurrence changed while it was being recorded");
         }
     }
 
@@ -1128,9 +1147,10 @@ public class BillService {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
         CalendarRange.within(dueDate, "dueDate");
         UUID householdId = membership.household().id();
-        lockBeforeTheBill(householdId, billId, dueDate, null);
+        UUID readTransactionId = lockBeforeTheBill(householdId, billId, dueDate, null);
         runBeforeTheBill(householdId, billId, dueDate, beforeTheBill);
         requireLocked(billId, householdId);
+        requireUnchanged(householdId, billId, dueDate, readTransactionId);
 
         BillOccurrence occurrence =
                 occurrences

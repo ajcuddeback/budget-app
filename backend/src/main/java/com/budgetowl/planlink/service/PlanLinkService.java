@@ -32,6 +32,7 @@ import com.budgetowl.planlink.service.PlanLinkViews.Attached;
 import com.budgetowl.planlink.service.PlanLinkViews.Kind;
 import com.budgetowl.transaction.domain.Transaction;
 import com.budgetowl.transaction.persistence.TransactionRepository;
+import com.budgetowl.transaction.service.OwnedChargeDeletion;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
@@ -62,7 +63,7 @@ import org.springframework.transaction.annotation.Transactional;
  * household is the caller's verified one, never a request field.
  */
 @Service
-public class PlanLinkService {
+public class PlanLinkService implements OwnedChargeDeletion {
 
     private static final Logger log = LoggerFactory.getLogger(PlanLinkService.class);
 
@@ -389,20 +390,30 @@ public class PlanLinkService {
                         dueDate,
                         statement,
                         held -> {
-                            if (held != null && held.ownsTransaction()) {
-                                side.removed =
-                                        debtPayments.deleteLoggedByLinking(
-                                                actorId, held.occurrenceId(), held.transactionId());
-                            }
-                            if (!paid || !(recordDebtPayment || side.removed > 0)) {
-                                return;
-                            }
                             side.debt =
                                     debts.payingDebtOf(
                                                     household.id(),
                                                     billId,
                                                     household.baseCurrency())
                                             .orElse(null);
+                            if (held != null && held.ownsTransaction()) {
+                                // The old payment's debt and the bill's current one (they differ
+                                // when the bill's debt changed) go in one global order, before
+                                // either is written.
+                                side.removed =
+                                        debtPayments.deleteLoggedByLinking(
+                                                actorId,
+                                                held.occurrenceId(),
+                                                held.transactionId(),
+                                                side.debt == null
+                                                        ? List.of()
+                                                        : List.of(side.debt.id()));
+                            }
+                            if (!paid || !(recordDebtPayment || side.removed > 0)) {
+                                // Nothing to write on the debt after this one.
+                                side.debt = null;
+                                return;
+                            }
                             if (recordDebtPayment) {
                                 if (side.debt == null) {
                                     throw refusedDebtPayment(
@@ -463,6 +474,16 @@ public class PlanLinkService {
                                 actorId, held.occurrenceId(), held.transactionId());
                     }
                 });
+    }
+
+    /**
+     * A ledger delete of a charge a bill's mark recorded: the debt payment that names it goes first
+     * (ADR-0045, #127), so the debt is not left credited for money that is gone.
+     */
+    @Override
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY)
+    public void beforeDelete(UUID actorId, UUID occurrenceId, UUID transactionId) {
+        debtPayments.deleteLoggedByLinking(actorId, occurrenceId, transactionId);
     }
 
     /** What the hook decided, for the step after the occurrence is written. */
