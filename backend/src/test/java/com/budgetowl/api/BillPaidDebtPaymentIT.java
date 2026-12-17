@@ -3,10 +3,18 @@ package com.budgetowl.api;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.math.BigDecimal;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
@@ -307,6 +315,272 @@ class BillPaidDebtPaymentIT extends ImportApiTestBase {
         assertThat(plain.path("debtId").isMissingNode() || plain.path("debtId").isNull()).isTrue();
     }
 
+    @Test
+    void another_households_account_is_not_found_and_nothing_is_written() {
+        Setup s = setup();
+        Theirs theirs = theirs();
+        long transactionsBefore = count("transactions");
+
+        ApiResponse refused =
+                s.household
+                        .owner()
+                        .put(
+                                "/api/bills/" + s.bill + "/occurrences/" + DUE,
+                                "{\"status\":\"PAID\",\"actualAmount\":\"118.00\",\"paidFromAccountId\":\"%s\",\"recordDebtPayment\":true}"
+                                        .formatted(theirs.account));
+
+        assertThat(refused.status()).as(refused.body()).isEqualTo(404);
+        assertThat(count("transactions")).isEqualTo(transactionsBefore);
+        assertThat(count("debt_payments")).isZero();
+        assertThat(count("bill_occurrences")).isZero();
+    }
+
+    @Test
+    void another_households_transaction_is_not_found_and_nothing_is_written() {
+        Setup s = setup();
+        Theirs theirs = theirs();
+
+        ApiResponse refused =
+                s.household
+                        .owner()
+                        .put(
+                                "/api/bills/" + s.bill + "/occurrences/" + DUE,
+                                "{\"status\":\"PAID\",\"transactionId\":\"%s\",\"recordDebtPayment\":true}"
+                                        .formatted(theirs.transaction));
+
+        assertThat(refused.status()).as(refused.body()).isEqualTo(404);
+        assertThat(count("debt_payments")).isZero();
+        assertThat(count("bill_occurrences")).isZero();
+    }
+
+    @Test
+    void a_viewer_cannot_undo_or_forget_a_marked_payment() {
+        Setup s = setup();
+        assertThat(markPaid(s.household.owner(), s, true).status()).isEqualTo(200);
+        BigDecimal debtWithPayment = debtBalance(s);
+
+        ApiResponse due =
+                s.household
+                        .viewer()
+                        .put(
+                                "/api/bills/" + s.bill + "/occurrences/" + DUE,
+                                "{\"status\":\"DUE\"}");
+        ApiResponse forgotten =
+                s.household.viewer().delete("/api/bills/" + s.bill + "/occurrences/" + DUE);
+
+        assertThat(due.status()).isEqualTo(403);
+        assertThat(forgotten.status()).isEqualTo(403);
+        assertThat(count("debt_payments")).isEqualTo(1);
+        assertThat(debtBalance(s)).isEqualByComparingTo(debtWithPayment);
+    }
+
+    @Test
+    void the_bearer_transport_marks_and_undoes_with_the_same_checks() {
+        Setup s = setup();
+        ApiClient phone = mobile(OWNER_EMAIL, OWNER_SECRET, "Ada's phone");
+        ApiClient viewersPhone = mobile(VIEWER_EMAIL, VIEWER_SECRET, "Alan's phone");
+        BigDecimal accountBefore = accountBalance(s, s.checking);
+
+        ApiResponse marked = markPaid(phone, s, true);
+        ApiResponse refused =
+                viewersPhone.put(
+                        "/api/bills/" + s.bill + "/occurrences/" + DUE, "{\"status\":\"DUE\"}");
+
+        assertThat(marked.status()).as(marked.body()).isEqualTo(200);
+        assertThat(refused.status()).isEqualTo(403);
+        assertThat(count("debt_payments")).isEqualTo(1);
+        assertThat(accountBalance(s, s.checking))
+                .isEqualByComparingTo(accountBefore.subtract(new BigDecimal("118.00")));
+        ApiResponse undone =
+                phone.put("/api/bills/" + s.bill + "/occurrences/" + DUE, "{\"status\":\"DUE\"}");
+        assertThat(undone.status()).as(undone.body()).isEqualTo(200);
+        assertThat(count("debt_payments")).isZero();
+        assertThat(accountBalance(s, s.checking)).isEqualByComparingTo(accountBefore);
+    }
+
+    @Test
+    void a_write_without_the_csrf_token_is_refused_and_writes_nothing() {
+        Setup s = setup();
+        ApiClient noToken = signIn(OWNER_EMAIL, OWNER_SECRET).withoutCsrfToken();
+
+        ApiResponse refused = markPaid(noToken, s, true);
+
+        assertThat(refused.status()).as(refused.body()).isEqualTo(403);
+        assertThat(count("debt_payments")).isZero();
+        assertThat(count("bill_occurrences")).isZero();
+    }
+
+    @Test
+    void restating_paid_from_another_account_moves_the_payment_and_the_debit() {
+        Setup s = setup();
+        UUID savings = createAccount(s.household.owner(), "Savings", "2222");
+        BigDecimal checkingBefore = accountBalance(s, s.checking);
+        BigDecimal savingsBefore = accountBalance(s, savings);
+        BigDecimal debtBefore = debtBalance(s);
+        assertThat(markPaid(s.household.owner(), s, true).status()).isEqualTo(200);
+
+        ApiResponse restated =
+                s.household
+                        .owner()
+                        .put(
+                                "/api/bills/" + s.bill + "/occurrences/" + DUE,
+                                "{\"status\":\"PAID\",\"actualAmount\":\"118.00\",\"paidFromAccountId\":\"%s\",\"recordDebtPayment\":true}"
+                                        .formatted(savings));
+
+        assertThat(restated.status()).as(restated.body()).isEqualTo(200);
+        assertThat(count("debt_payments")).isEqualTo(1);
+        assertThat(paymentsNamingTheTransaction(s)).isEqualTo(1);
+        assertThat(accountBalance(s, s.checking)).isEqualByComparingTo(checkingBefore);
+        assertThat(accountBalance(s, savings))
+                .isEqualByComparingTo(savingsBefore.subtract(new BigDecimal("118.00")));
+        assertThat(debtBalance(s)).isLessThan(debtBefore);
+    }
+
+    @Test
+    void deleting_the_transaction_a_mark_recorded_takes_the_debt_payment_with_it() {
+        Setup s = setup();
+        BigDecimal accountBefore = accountBalance(s, s.checking);
+        BigDecimal debtBefore = debtBalance(s);
+        ApiResponse marked = markPaid(s.household.owner(), s, true);
+        assertThat(marked.status()).as(marked.body()).isEqualTo(200);
+        UUID recorded = UUID.fromString(marked.stringField("transactionId"));
+
+        ApiResponse deleted = s.household.owner().delete("/api/transactions/" + recorded);
+
+        assertThat(deleted.status()).as(deleted.body()).isEqualTo(204);
+        assertThat(count("debt_payments")).isZero();
+        assertThat(accountBalance(s, s.checking)).isEqualByComparingTo(accountBefore);
+        assertThat(debtBalance(s)).isEqualByComparingTo(debtBefore);
+    }
+
+    @Test
+    void deleting_a_transaction_that_was_only_linked_leaves_the_attach_payment() {
+        Setup s = setup();
+        UUID spent = charge(s, "-118.00");
+        ApiResponse attached =
+                s.household
+                        .owner()
+                        .post(
+                                "/api/transactions/" + spent + "/plan-link",
+                                "{\"billId\":\"%s\",\"dueDate\":\"%s\",\"recordDebtPayment\":true}"
+                                        .formatted(s.bill, DUE));
+        assertThat(attached.status()).as(attached.body()).isEqualTo(200);
+        BigDecimal debtWithPayment = debtBalance(s);
+
+        ApiResponse deleted = s.household.owner().delete("/api/transactions/" + spent);
+
+        assertThat(deleted.status()).as(deleted.body()).isEqualTo(204);
+        assertThat(count("debt_payments")).isEqualTo(1);
+        assertThat(debtBalance(s)).isEqualByComparingTo(debtWithPayment);
+    }
+
+    // ------------------------------------------------------------------ concurrent writers
+
+    @Test
+    void a_due_write_racing_the_first_paid_one_never_leaves_a_payment_without_its_money()
+            throws Exception {
+        Setup s = setup();
+        BigDecimal accountBefore = accountBalance(s, s.checking);
+
+        List<ApiResponse> answers =
+                raceBehindTheBillLock(
+                        s,
+                        () -> markPaid(s.household.owner(), s, true),
+                        () ->
+                                s.household
+                                        .owner()
+                                        .put(
+                                                "/api/bills/" + s.bill + "/occurrences/" + DUE,
+                                                "{\"status\":\"DUE\"}"));
+
+        assertThat(answers.get(0).status()).as(answers.get(0).body()).isEqualTo(200);
+        int second = answers.get(1).status();
+        assertThat(second).as(answers.get(1).body()).isIn(200, 409);
+        // Either the mark stands with its payment and its debit, or the second undid both.
+        long payments = count("debt_payments");
+        BigDecimal debit = accountBefore.subtract(accountBalance(s, s.checking));
+        if (payments == 1) {
+            assertThat(debit).isEqualByComparingTo("118.00");
+            assertThat(paymentsNamingTheTransaction(s)).isEqualTo(1);
+        } else {
+            assertThat(payments).isZero();
+            assertThat(debit).isEqualByComparingTo("0");
+        }
+    }
+
+    @Test
+    void a_paid_write_from_another_account_racing_the_first_one_stays_consistent()
+            throws Exception {
+        Setup s = setup();
+        UUID savings = createAccount(s.household.owner(), "Savings", "2222");
+        BigDecimal checkingBefore = accountBalance(s, s.checking);
+        BigDecimal savingsBefore = accountBalance(s, savings);
+
+        List<ApiResponse> answers =
+                raceBehindTheBillLock(
+                        s,
+                        () -> markPaid(s.household.owner(), s, true),
+                        () ->
+                                s.household
+                                        .owner()
+                                        .put(
+                                                "/api/bills/" + s.bill + "/occurrences/" + DUE,
+                                                "{\"status\":\"PAID\",\"actualAmount\":\"118.00\",\"paidFromAccountId\":\"%s\"}"
+                                                        .formatted(savings)));
+
+        assertThat(answers.get(0).status()).as(answers.get(0).body()).isIn(200, 409);
+        assertThat(answers.get(1).status()).as(answers.get(1).body()).isIn(200, 409);
+        assertThat(answers.stream().filter(a -> a.status() == 200)).isNotEmpty();
+        BigDecimal checkingDebit = checkingBefore.subtract(accountBalance(s, s.checking));
+        BigDecimal savingsDebit = savingsBefore.subtract(accountBalance(s, savings));
+        // Exactly one account is debited, and the payment exists exactly when it was checking.
+        assertThat(checkingDebit.add(savingsDebit)).isEqualByComparingTo("118.00");
+        assertThat(count("debt_payments")).isEqualTo(checkingDebit.signum() > 0 ? 1 : 0);
+        assertThat(count("transactions")).as("one ledger row for the one payment").isEqualTo(1);
+    }
+
+    /**
+     * Runs {@code first} and then {@code second} so that both are waiting on the bill's row lock
+     * (held here), in that order, and releases it: PostgreSQL grants a row lock to its waiters in
+     * the order they queued, so the order is the one the test asks for rather than a lucky one.
+     */
+    private List<ApiResponse> raceBehindTheBillLock(
+            Setup s, Callable<ApiResponse> first, Callable<ApiResponse> second) throws Exception {
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        try (Connection holder = jdbc.getDataSource().getConnection()) {
+            holder.setAutoCommit(false);
+            try (PreparedStatement lock =
+                    holder.prepareStatement("SELECT id FROM bills WHERE id = ? FOR UPDATE")) {
+                lock.setObject(1, s.bill);
+                lock.executeQuery().close();
+            }
+            Future<ApiResponse> a = pool.submit(first);
+            awaitWaiters(1);
+            Future<ApiResponse> b = pool.submit(second);
+            awaitWaiters(2);
+            holder.commit();
+            return List.of(a.get(60, TimeUnit.SECONDS), b.get(60, TimeUnit.SECONDS));
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+
+    private void awaitWaiters(int expected) throws InterruptedException {
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(30);
+        while (System.nanoTime() < deadline) {
+            Long waiting =
+                    jdbc.queryForObject(
+                            "SELECT count(*) FROM pg_stat_activity WHERE wait_event_type = 'Lock'"
+                                    + " AND query ILIKE '%from bills%'",
+                            Long.class);
+            if (waiting != null && waiting >= expected) {
+                return;
+            }
+            Thread.sleep(25);
+        }
+        throw new AssertionError("writers never queued on the bill lock");
+    }
+
     // ------------------------------------------------------------------------------ helpers
 
     private record Setup(
@@ -378,12 +652,22 @@ class BillPaidDebtPaymentIT extends ImportApiTestBase {
         return UUID.fromString(response.stringField("id"));
     }
 
-    /** A bill in a second household, which the first must never reach. */
+    private record Theirs(UUID bill, UUID account, UUID transaction) {}
+
     private UUID theirBill() {
+        return theirs().bill;
+    }
+
+    /**
+     * A bill, an account and a transaction in a second household, which the first must never reach.
+     */
+    private Theirs theirs() {
         jdbc.execute("DROP INDEX IF EXISTS uq_households_singleton");
         UUID household = UUID.randomUUID();
         UUID owner = UUID.randomUUID();
         UUID bill = UUID.randomUUID();
+        UUID account = UUID.randomUUID();
+        UUID transaction = UUID.randomUUID();
         new TransactionTemplate(transactionManager)
                 .executeWithoutResult(
                         status -> {
@@ -408,7 +692,20 @@ class BillPaidDebtPaymentIT extends ImportApiTestBase {
                                             + " VALUES (?, ?, 'Their rent', 777.00, 'MONTHLY', 15)",
                                     bill,
                                     household);
+                            jdbc.update(
+                                    "INSERT INTO accounts (id, household_id, name, type, currency,"
+                                            + " opening_balance) VALUES (?, ?, 'Theirs',"
+                                            + " 'CHECKING', 'GBP', 500.00)",
+                                    account,
+                                    household);
+                            jdbc.update(
+                                    "INSERT INTO transactions (id, household_id, account_id, date,"
+                                            + " amount) VALUES (?, ?, ?, ?, -118.00)",
+                                    transaction,
+                                    household,
+                                    account,
+                                    TODAY);
                         });
-        return bill;
+        return new Theirs(bill, account, transaction);
     }
 }
