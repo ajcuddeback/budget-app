@@ -645,7 +645,7 @@ public class BillService {
     private void requireUnchanged(
             UUID householdId, UUID billId, LocalDate dueDate, UUID readTransactionId) {
         UUID now = occurrences.findLinkedTransactionId(householdId, billId, dueDate).orElse(null);
-        if (!java.util.Objects.equals(now, readTransactionId)) {
+        if (!Objects.equals(now, readTransactionId)) {
             throw new ConflictException(
                     ErrorCode.STALE_VERSION, "the occurrence changed while it was being recorded");
         }

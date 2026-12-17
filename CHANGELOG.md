@@ -22,6 +22,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 - No data change. The server accepts one new optional field, so update the server before the phone. A phone a release behind marks bills paid as before.
 - Bills you already marked paid are not changed. To record one, mark it unpaid and then paid with the box ticked, or use *Add a past payment* on the debt.
+- A security fix for the tools that build the web app. Nothing changes in how it works.
 
 ## [0.6.6] - 2026-12-15
 
