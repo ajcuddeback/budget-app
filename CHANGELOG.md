@@ -11,6 +11,20 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+## [0.6.8] - 2026-12-17
+
+### What's new
+
+- **A planned extra payment can't be more than the debt still owes that month.** The form says how much you can plan. (#128)
+- When you plan a month, debts already paid off by then are left out of the list. (#128)
+- **You can add several one-time incomes with the same name**, like a Bonus each quarter. Each shows its date. (#129)
+
+### Upgrading
+
+- One small database change lets one-time incomes share a name. Nothing you have changes.
+- Planned extras you already saved stay as they are, even if they are over the new limit. Changing one has to fit.
+- Update the server before the phone. A phone a release behind keeps working without the limit hints.
+
 ## [0.6.7] - 2026-12-16
 
 ### What's new
