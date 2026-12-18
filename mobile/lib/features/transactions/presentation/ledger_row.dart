@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 String rowTitle(BuildContext context, Transaction t) {
   final l = context.l10n;
   if (t.transfer) return t.outgoing ? l.transactions_transferOut : l.transactions_transferIn;
+  if (t.balanceCorrection) return l.transactions_balanceCorrection;
   return t.payeeName ?? l.transactions_noPayee;
 }
 
@@ -17,6 +18,7 @@ String rowTitle(BuildContext context, Transaction t) {
 String rowCategory(BuildContext context, Transaction t) {
   final l = context.l10n;
   if (t.transfer) return l.transactions_betweenAccounts;
+  if (t.balanceCorrection) return l.transactions_balanceCorrectionHint;
   final name = t.categoryName;
   if (name == null) return l.transactions_needsCategory;
   final parent = t.categoryParentName;
@@ -57,7 +59,8 @@ class LedgerRow extends StatelessWidget {
     final c = palette.tokens;
     final text = Theme.of(context).textTheme;
     final l = context.l10n;
-    final incoming = !t.outgoing && !t.transfer;
+    // A correction is neither income nor spending, so it is never styled as a deposit.
+    final incoming = !t.outgoing && !t.transfer && !t.balanceCorrection;
     final category = rowCategory(context, t);
     final secondary = [category, if (showAccount) t.accountName].join(' · ');
     final amount = context.money(t.amount);
@@ -85,12 +88,14 @@ class LedgerRow extends StatelessWidget {
         shape: BoxShape.circle,
         color: incoming
             ? palette.avatarIncoming
-            : t.needsCategory || t.transfer
+            : t.needsCategory || t.transfer || t.balanceCorrection
             ? c.surface
             : palette.avatar,
       ),
       child: t.transfer
           ? Icon(Icons.swap_horiz, size: 18, color: c.text)
+          : t.balanceCorrection
+          ? Icon(Icons.balance, size: 18, color: c.text)
           : Text(
               incoming
                   ? '↓'

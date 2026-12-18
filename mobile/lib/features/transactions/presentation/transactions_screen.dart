@@ -18,6 +18,7 @@ import 'package:budget_owl/features/categories/data/categories.dart';
 import 'package:budget_owl/features/transactions/data/plan_link_repository.dart';
 import 'package:budget_owl/features/transactions/data/transactions_repository.dart';
 import 'package:budget_owl/features/transactions/domain/transaction.dart';
+import 'package:budget_owl/features/transactions/presentation/balance_correction_note_sheet.dart';
 import 'package:budget_owl/features/transactions/presentation/ledger_focus.dart';
 import 'package:budget_owl/features/transactions/presentation/ledger_row.dart';
 import 'package:budget_owl/features/transactions/presentation/pair_sheet.dart';
@@ -163,6 +164,8 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
             editing: row,
           ),
         );
+      case _RowAction.editNote:
+        _said(await openSheet(context, BalanceCorrectionNoteSheet(transaction: row)));
       case _RowAction.pair:
         _said(await showPairSheet(context, row: row, ledger: ledger));
       case _RowAction.putInEnvelope:
@@ -579,6 +582,7 @@ enum _RowAction {
   editTransfer,
   split,
   deleteTransfer,
+  editNote,
 }
 
 class _RowActionsSheet extends StatelessWidget {
@@ -622,7 +626,11 @@ class _RowActionsSheet extends StatelessWidget {
             ),
             if (row.transfer && transferId == null)
               Lede(l.transactions_transferPairOnly)
-            else if (row.transfer) ...[
+            else if (row.balanceCorrection) ...[
+              // Fixed by the server (`409 balance-correction-fixed`): a note, or take it back.
+              action(_RowAction.editNote, Icons.edit_outlined, l.common_edit),
+              action(_RowAction.delete, Icons.delete_outline, l.common_delete, danger: true),
+            ] else if (row.transfer) ...[
               action(_RowAction.editTransfer, Icons.edit_outlined, l.common_edit),
               action(_RowAction.split, Icons.call_split, l.transactions_split),
               action(
