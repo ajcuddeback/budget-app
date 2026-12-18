@@ -14959,6 +14959,12 @@ abstract class AppLocalizations {
   /// **'Let the plan decide'**
   String get plannedExtra_letThePlanDecide;
 
+  /// Web en.json "plannedExtra.letThePlanDecideIn".
+  ///
+  /// In en, this message translates to:
+  /// **'Let the plan decide ({name} in {month})'**
+  String plannedExtra_letThePlanDecideIn(String name, String month);
+
   /// Web en.json "plannedExtra.letThePlanDecideNow".
   ///
   /// In en, this message translates to:

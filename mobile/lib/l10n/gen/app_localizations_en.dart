@@ -9089,6 +9089,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get plannedExtra_letThePlanDecide => 'Let the plan decide';
 
   @override
+  String plannedExtra_letThePlanDecideIn(String name, String month) {
+    return 'Let the plan decide ($name in $month)';
+  }
+
+  @override
   String plannedExtra_letThePlanDecideNow(String name) {
     return 'Let the plan decide ($name now)';
   }

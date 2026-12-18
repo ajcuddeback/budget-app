@@ -2444,6 +2444,7 @@
   "plannedExtra.removeBody": "The plan stops counting it. Payments already logged toward it are untouched.",
   "plannedExtra.letThePlanDecide": "Let the plan decide",
   "plannedExtra.letThePlanDecideNow": "Let the plan decide ({name} now)",
+  "plannedExtra.letThePlanDecideIn": "Let the plan decide ({name} in {month})",
   "plannedExtra.forDebt": "{name}",
   "plannedExtra.upcoming.heading": "Upcoming planned extras",
   "plannedExtra.notNeeded": "Not needed",

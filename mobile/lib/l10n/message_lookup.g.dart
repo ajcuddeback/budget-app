@@ -2491,6 +2491,7 @@ String? lookupMessage(
     'plannedExtra.history' => l.plannedExtra_history,
     'plannedExtra.lede' => l.plannedExtra_lede,
     'plannedExtra.letThePlanDecide' => l.plannedExtra_letThePlanDecide,
+    'plannedExtra.letThePlanDecideIn' => l.plannedExtra_letThePlanDecideIn(a('name'), a('month')),
     'plannedExtra.letThePlanDecideNow' => l.plannedExtra_letThePlanDecideNow(a('name')),
     'plannedExtra.none' => l.plannedExtra_none,
     'plannedExtra.notNeeded' => l.plannedExtra_notNeeded,

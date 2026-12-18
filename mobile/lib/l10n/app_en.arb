@@ -13923,6 +13923,18 @@
   "@plannedExtra_letThePlanDecide": {
     "description": "Web en.json \"plannedExtra.letThePlanDecide\"."
   },
+  "plannedExtra_letThePlanDecideIn": "Let the plan decide ({name} in {month})",
+  "@plannedExtra_letThePlanDecideIn": {
+    "description": "Web en.json \"plannedExtra.letThePlanDecideIn\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
   "plannedExtra_letThePlanDecideNow": "Let the plan decide ({name} now)",
   "@plannedExtra_letThePlanDecideNow": {
     "description": "Web en.json \"plannedExtra.letThePlanDecideNow\".",
