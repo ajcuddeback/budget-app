@@ -197,9 +197,12 @@ Future<ProviderContainer> pumpApp(
   // A feature's own platform seams (a share sheet, a document picker) stood in for by its test.
   List<Override> overrides = const [],
 }) async {
+  // 1 for every golden in the repository. tools/promo.sh passes
+  // --dart-define=GOLDEN_PIXEL_RATIO=3 to draw the same screens sharp enough for video.
+  const pixelRatio = int.fromEnvironment('GOLDEN_PIXEL_RATIO', defaultValue: 1);
   tester.view
-    ..physicalSize = size
-    ..devicePixelRatio = 1;
+    ..physicalSize = size * pixelRatio.toDouble()
+    ..devicePixelRatio = pixelRatio.toDouble();
   addTearDown(tester.view.reset);
   // flutter_test draws elevation as a solid black outline by default, which made every floating
   // button in the goldens look ringed in black. Real shadows, as the phone draws them.
