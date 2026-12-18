@@ -85,6 +85,52 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accounts_conflictUseLatest => 'Use theirs';
 
   @override
+  String get accounts_correctBalance => 'Correct balance';
+
+  @override
+  String get accounts_correctBalance_asOf => 'On this date';
+
+  @override
+  String accounts_correctBalance_difference(String amount) {
+    return 'Correction: $amount';
+  }
+
+  @override
+  String accounts_correctBalance_have(String amount) {
+    return 'Budget Owl has $amount';
+  }
+
+  @override
+  String accounts_correctBalance_heading(String name) {
+    return 'Correct the balance of $name';
+  }
+
+  @override
+  String accounts_correctBalance_later(String date, String amount) {
+    return 'Entries after $date still count. Today\'s balance will be $amount.';
+  }
+
+  @override
+  String get accounts_correctBalance_lede =>
+      'Type what your bank says. One correction is added so it matches.';
+
+  @override
+  String get accounts_correctBalance_matches => 'Already matches. Nothing to correct.';
+
+  @override
+  String get accounts_correctBalance_note => 'Note (optional)';
+
+  @override
+  String get accounts_correctBalance_save => 'Correct balance';
+
+  @override
+  String get accounts_correctBalance_saved =>
+      'Balance corrected. Delete the correction in Transactions to undo.';
+
+  @override
+  String get accounts_correctBalance_stated => 'Balance at the bank';
+
+  @override
   String get accounts_creditLimit => 'Credit limit';
 
   @override
@@ -5994,6 +6040,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get error_authentication_failed => 'The email address or password is not right.';
 
   @override
+  String get error_balance_already_matches => 'The balance already matches. Nothing was changed.';
+
+  @override
+  String get error_balance_correction_fixed =>
+      'A balance correction can\'t be changed. Delete it and correct again.';
+
+  @override
+  String get error_balance_out_of_range => 'That balance is too large to record.';
+
+  @override
   String get error_bill_inactive =>
       'This bill is retired. Restore it to record anything new; what\'s recorded is kept.';
 
@@ -10022,6 +10078,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String transactions_amountHint(String currency) {
     return 'In $currency, the currency of the account you chose.';
   }
+
+  @override
+  String get transactions_balanceCorrection => 'Balance correction';
+
+  @override
+  String get transactions_balanceCorrectionHint =>
+      'Made the balance match the bank. Not income or spending.';
 
   @override
   String transactions_balanceOf(String account) {

@@ -101,6 +101,77 @@
   "@accounts_conflictUseLatest": {
     "description": "Web en.json \"accounts.conflictUseLatest\"."
   },
+  "accounts_correctBalance": "Correct balance",
+  "@accounts_correctBalance": {
+    "description": "Web en.json \"accounts.correctBalance\"."
+  },
+  "accounts_correctBalance_asOf": "On this date",
+  "@accounts_correctBalance_asOf": {
+    "description": "Web en.json \"accounts.correctBalance.asOf\"."
+  },
+  "accounts_correctBalance_difference": "Correction: {amount}",
+  "@accounts_correctBalance_difference": {
+    "description": "Web en.json \"accounts.correctBalance.difference\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "accounts_correctBalance_have": "Budget Owl has {amount}",
+  "@accounts_correctBalance_have": {
+    "description": "Web en.json \"accounts.correctBalance.have\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "accounts_correctBalance_heading": "Correct the balance of {name}",
+  "@accounts_correctBalance_heading": {
+    "description": "Web en.json \"accounts.correctBalance.heading\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "accounts_correctBalance_later": "Entries after {date} still count. Today's balance will be {amount}.",
+  "@accounts_correctBalance_later": {
+    "description": "Web en.json \"accounts.correctBalance.later\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "accounts_correctBalance_lede": "Type what your bank says. One correction is added so it matches.",
+  "@accounts_correctBalance_lede": {
+    "description": "Web en.json \"accounts.correctBalance.lede\"."
+  },
+  "accounts_correctBalance_matches": "Already matches. Nothing to correct.",
+  "@accounts_correctBalance_matches": {
+    "description": "Web en.json \"accounts.correctBalance.matches\"."
+  },
+  "accounts_correctBalance_note": "Note (optional)",
+  "@accounts_correctBalance_note": {
+    "description": "Web en.json \"accounts.correctBalance.note\"."
+  },
+  "accounts_correctBalance_save": "Correct balance",
+  "@accounts_correctBalance_save": {
+    "description": "Web en.json \"accounts.correctBalance.save\"."
+  },
+  "accounts_correctBalance_saved": "Balance corrected. Delete the correction in Transactions to undo.",
+  "@accounts_correctBalance_saved": {
+    "description": "Web en.json \"accounts.correctBalance.saved\"."
+  },
+  "accounts_correctBalance_stated": "Balance at the bank",
+  "@accounts_correctBalance_stated": {
+    "description": "Web en.json \"accounts.correctBalance.stated\"."
+  },
   "accounts_creditLimit": "Credit limit",
   "@accounts_creditLimit": {
     "description": "Web en.json \"accounts.creditLimit\"."
@@ -9399,6 +9470,18 @@
   "@error_authentication_failed": {
     "description": "Web en.json \"error.authentication-failed\"."
   },
+  "error_balance_already_matches": "The balance already matches. Nothing was changed.",
+  "@error_balance_already_matches": {
+    "description": "Web en.json \"error.balance-already-matches\"."
+  },
+  "error_balance_correction_fixed": "A balance correction can't be changed. Delete it and correct again.",
+  "@error_balance_correction_fixed": {
+    "description": "Web en.json \"error.balance-correction-fixed\"."
+  },
+  "error_balance_out_of_range": "That balance is too large to record.",
+  "@error_balance_out_of_range": {
+    "description": "Web en.json \"error.balance-out-of-range\"."
+  },
   "error_bill_inactive": "This bill is retired. Restore it to record anything new; what's recorded is kept.",
   "@error_bill_inactive": {
     "description": "Web en.json \"error.bill-inactive\"."
@@ -15313,6 +15396,14 @@
         "type": "String"
       }
     }
+  },
+  "transactions_balanceCorrection": "Balance correction",
+  "@transactions_balanceCorrection": {
+    "description": "Web en.json \"transactions.balanceCorrection\"."
+  },
+  "transactions_balanceCorrectionHint": "Made the balance match the bank. Not income or spending.",
+  "@transactions_balanceCorrectionHint": {
+    "description": "Web en.json \"transactions.balanceCorrectionHint\"."
   },
   "transactions_balanceOf": "{account} balance",
   "@transactions_balanceOf": {

@@ -224,6 +224,78 @@ abstract class AppLocalizations {
   /// **'Use theirs'**
   String get accounts_conflictUseLatest;
 
+  /// Web en.json "accounts.correctBalance".
+  ///
+  /// In en, this message translates to:
+  /// **'Correct balance'**
+  String get accounts_correctBalance;
+
+  /// Web en.json "accounts.correctBalance.asOf".
+  ///
+  /// In en, this message translates to:
+  /// **'On this date'**
+  String get accounts_correctBalance_asOf;
+
+  /// Web en.json "accounts.correctBalance.difference".
+  ///
+  /// In en, this message translates to:
+  /// **'Correction: {amount}'**
+  String accounts_correctBalance_difference(String amount);
+
+  /// Web en.json "accounts.correctBalance.have".
+  ///
+  /// In en, this message translates to:
+  /// **'Budget Owl has {amount}'**
+  String accounts_correctBalance_have(String amount);
+
+  /// Web en.json "accounts.correctBalance.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Correct the balance of {name}'**
+  String accounts_correctBalance_heading(String name);
+
+  /// Web en.json "accounts.correctBalance.later".
+  ///
+  /// In en, this message translates to:
+  /// **'Entries after {date} still count. Today\'s balance will be {amount}.'**
+  String accounts_correctBalance_later(String date, String amount);
+
+  /// Web en.json "accounts.correctBalance.lede".
+  ///
+  /// In en, this message translates to:
+  /// **'Type what your bank says. One correction is added so it matches.'**
+  String get accounts_correctBalance_lede;
+
+  /// Web en.json "accounts.correctBalance.matches".
+  ///
+  /// In en, this message translates to:
+  /// **'Already matches. Nothing to correct.'**
+  String get accounts_correctBalance_matches;
+
+  /// Web en.json "accounts.correctBalance.note".
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get accounts_correctBalance_note;
+
+  /// Web en.json "accounts.correctBalance.save".
+  ///
+  /// In en, this message translates to:
+  /// **'Correct balance'**
+  String get accounts_correctBalance_save;
+
+  /// Web en.json "accounts.correctBalance.saved".
+  ///
+  /// In en, this message translates to:
+  /// **'Balance corrected. Delete the correction in Transactions to undo.'**
+  String get accounts_correctBalance_saved;
+
+  /// Web en.json "accounts.correctBalance.stated".
+  ///
+  /// In en, this message translates to:
+  /// **'Balance at the bank'**
+  String get accounts_correctBalance_stated;
+
   /// Web en.json "accounts.creditLimit".
   ///
   /// In en, this message translates to:
@@ -9896,6 +9968,24 @@ abstract class AppLocalizations {
   /// **'The email address or password is not right.'**
   String get error_authentication_failed;
 
+  /// Web en.json "error.balance-already-matches".
+  ///
+  /// In en, this message translates to:
+  /// **'The balance already matches. Nothing was changed.'**
+  String get error_balance_already_matches;
+
+  /// Web en.json "error.balance-correction-fixed".
+  ///
+  /// In en, this message translates to:
+  /// **'A balance correction can\'t be changed. Delete it and correct again.'**
+  String get error_balance_correction_fixed;
+
+  /// Web en.json "error.balance-out-of-range".
+  ///
+  /// In en, this message translates to:
+  /// **'That balance is too large to record.'**
+  String get error_balance_out_of_range;
+
   /// Web en.json "error.bill-inactive".
   ///
   /// In en, this message translates to:
@@ -16554,6 +16644,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'In {currency}, the currency of the account you chose.'**
   String transactions_amountHint(String currency);
+
+  /// Web en.json "transactions.balanceCorrection".
+  ///
+  /// In en, this message translates to:
+  /// **'Balance correction'**
+  String get transactions_balanceCorrection;
+
+  /// Web en.json "transactions.balanceCorrectionHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Made the balance match the bank. Not income or spending.'**
+  String get transactions_balanceCorrectionHint;
 
   /// Mobile only (l10n/mobile.en.json "transactions.balanceOf").
   ///
