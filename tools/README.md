@@ -8,6 +8,7 @@
 | `userguide-capture.sh` | Capture annotated screenshots for the customer-facing guide in `userguide/`. |
 | `userguide-check.sh` | Find user-guide screenshots that are missing, orphaned, or older than the UI they show. |
 | `update-skills.sh` | Refresh the vendored third-party agent skills (Angular's) and show the diff to review. |
+| `promo.sh` | Make the promo video from the demo household's screens. See [`promo/README.md`](promo/README.md). |
 
 ## verify.sh
 

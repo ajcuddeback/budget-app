@@ -11,6 +11,8 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+- The project can now make its own promo video. Nothing changes in the app.
+
 ## [0.6.8] - 2026-12-17
 
 ### What's new
