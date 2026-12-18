@@ -697,8 +697,14 @@ The projection keeps starting from today's balance.
   to the next rung that takes roll-over, like freed money. If the debt has cleared by then, the
   whole amount rolls on.
 - **A *Let the plan decide* row** joins the month's pool with the plan's extra and goes to the top
-  rung, with overflow rolling down. The target is derived on read, never stored, and is shown as
-  *"Let the plan decide (Visa now)"*.
+  rung, with overflow rolling down. The target is derived on read, never stored, **per month** (#134):
+  it is the first rung, in the selected strategy's order, that takes roll-over and still owes at
+  the start of the row's month in the plan's own projection (opening balance above zero, with the
+  household's planned extras). So the current month's row names today's top rung, and once that
+  rung clears a later month's row names the next one. It is shown as *"Let the plan decide (Visa
+  now)"* for the current month and *"Let the plan decide (Erica Discover in June 2027)"* for a
+  later one; when no rung owes in the month it is plain *"Let the plan decide"* and the row is
+  *not needed*.
 - **Archived debts** don't count their rows until they are unarchived.
 - **No rung left to take it:** the row is not committed, and the plan says *"not needed"*.
 - **Everything follows from that one projection:** payoff dates, interest saved, *Balance to zero*,
@@ -853,8 +859,9 @@ the server upgrades first.
   counted in `debtPayments.amount`, `debtPayments`, `committed` and `left`, from the same objects
   that are listed, so a row and a total cannot disagree. The weekly check-in's figure is derived
   from `left` (ADR-0040), so it falls by the same amount in that month and in no other.
-- **`target`** is `{ debtId, name, reason }`: the debt that takes the money now (a debt's own row,
-  or the top rung that takes roll-over for a *Let the plan decide* row), or no `debtId` with
+- **`target`** is `{ debtId, name, reason }`: the debt that takes the money (a debt's own row, or
+  for a *Let the plan decide* row the first rung that takes roll-over and still owes at the start
+  of the row's own month, #134), or no `debtId` with
   `reason` `no-rung`; a debt's row carries `archived` or `paid-off` (it rolls on to the top rung).
   Never stored.
 - **Routes.** `GET /api/debt-plan/planned-extras` (`debtId`, `month`, `from`, `page`, `size`; the
@@ -886,6 +893,11 @@ the server upgrades first.
   left out of the projection). A `maximum` of `0` means the debt is cleared that month without the
   row, so the picker leaves it out; a row being edited keeps its own debt in the list (#124). A
   past month is `422 planned-extra-month-past`. The sheet shows *"at most $X"* from `maximum`.
+  The *Let the plan decide* entry (and only it) also carries optional `targetDebtId` and
+  `targetName` (#134): the rung its money pays in the month asked, from the same projection. Both
+  are absent when no rung still owes then. The sheet words its first option from them: *"(X now)"*
+  for the current month, *"(X in June 2027)"* for a later one, plain when absent. A server without
+  them leaves the label as it was (today's rung, named *now*).
   `GET /api/debt-plan` needs no change: its rungs already carry `payoffMonth`.
 - **Payments.** `plannedExtraId` and `plannedExtraPart` are optional on the log and on the edit
   request, and on the response. With an id and no part the part is what is left of the row, capped
@@ -945,8 +957,8 @@ the server upgrades first.
   VIEWER sees the rows and no control. A server a release behind (404) draws no card.
 - **Budget page:** *Add a planned extra debt payment* for the viewed month (this month or later,
   members only, only when the breakdown carries `plannedExtras`). The picker lists *Let the plan
-  decide (Visa now)* first; the name is the first base-currency rung that takes roll-over, read
-  from the plan. Each `breakdown.debtPayments.plannedExtras[]` row is its own line under Debt
+  decide (Visa now)* first; the name is the rung the plan pays in the month on the sheet (the
+  limits' `targetName`, #134), so a later month reads *(Erica Discover in June 2027)*. Each `breakdown.debtPayments.plannedExtras[]` row is its own line under Debt
   payments, at its `counted`.
 - **Plan page:** an *Upcoming planned extras* list under the chart, per currency, with *Not needed*
   where `notNeeded`. *Paid each month* says *of which planned extra* when non-zero. The planned-extra

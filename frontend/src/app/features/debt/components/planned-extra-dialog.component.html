@@ -23,10 +23,18 @@
         <label for="planned-extra-debt">{{ 'plannedExtra.dialog.debt' | t }}</label>
         <select id="planned-extra-debt" class="input" formControlName="debtId">
           <option value="">
-            @if (planTarget(); as target) {
-              {{ 'plannedExtra.letThePlanDecideNow' | t: { name: target } }}
-            } @else {
-              {{ 'plannedExtra.letThePlanDecide' | t }}
+            @switch (poolLabel().kind) {
+              @case ('now') {
+                {{ 'plannedExtra.letThePlanDecideNow' | t: { name: poolName() } }}
+              }
+              @case ('in') {
+                {{
+                  'plannedExtra.letThePlanDecideIn' | t: { name: poolName(), month: poolMonth() }
+                }}
+              }
+              @default {
+                {{ 'plannedExtra.letThePlanDecide' | t }}
+              }
             }
           </option>
           @for (debt of visibleChoices(); track debt.id) {

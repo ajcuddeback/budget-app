@@ -108,17 +108,31 @@ final class PlannedExtraPage {
 /// *Let the plan decide*. [maximum] is a decimal string and stays one; `0` means the debt is
 /// cleared by then.
 final class PlannedExtraLimit {
-  const PlannedExtraLimit({required this.currency, required this.maximum, this.debtId});
+  const PlannedExtraLimit({
+    required this.currency,
+    required this.maximum,
+    this.debtId,
+    this.targetDebtId,
+    this.targetName,
+  });
 
   factory PlannedExtraLimit.fromJson(JsonMap json) => PlannedExtraLimit(
     debtId: json.stringOrNull('debtId'),
     currency: json.string('currency'),
     maximum: json.string('maximum'),
+    targetDebtId: json.stringOrNull('targetDebtId'),
+    targetName: json.stringOrNull('targetName'),
   );
 
   final String? debtId;
   final String currency;
   final String maximum;
+
+  /// On *Let the plan decide*'s entry only (#134): the debt its money pays in the month asked, the
+  /// first rung that still owes at the start of it. Null when none does, and from a server that
+  /// does not say.
+  final String? targetDebtId;
+  final String? targetName;
 
   /// Nothing more can be planned: the debt is cleared by that month.
   bool get cleared => sameAmount(maximum, '0');

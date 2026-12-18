@@ -313,7 +313,7 @@ class PlannedExtrasIT extends ApiTestBase {
     void let_the_plan_decide_follows_the_strategy_and_is_never_stored() {
         Seed seed = seedWithASmallLoan();
         ApiClient owner = seed.household().owner();
-        UUID row = UUID.fromString(plan(owner, null, "2026-12", "500.00", null).stringField("id"));
+        UUID row = UUID.fromString(plan(owner, null, "2026-08", "500.00", null).stringField("id"));
 
         assertThat(row(owner, row).get("target").get("debtId").asString())
                 .as("avalanche: the dearest rate")
@@ -340,7 +340,7 @@ class PlannedExtrasIT extends ApiTestBase {
                                 row))
                 .isNull();
         assertThat(
-                        json(owner.get("/api/periods/2026-12/summary"))
+                        json(owner.get("/api/periods/2026-08/summary"))
                                 .get("breakdown")
                                 .get("debtPayments")
                                 .get("plannedExtras")
@@ -349,6 +349,14 @@ class PlannedExtrasIT extends ApiTestBase {
                                 .get("name")
                                 .asString())
                 .isEqualTo("Small loan");
+
+        // The target is the rung that owes in the row's own month (#134): by December the small
+        // loan has cleared under snowball, so a December row pays the next rung, not the name
+        // that is top today.
+        UUID december =
+                UUID.fromString(plan(owner, null, "2026-12", "10.00", null).stringField("id"));
+        assertThat(row(owner, december).get("target").get("debtId").asString())
+                .isNotEqualTo(seed.small().toString());
     }
 
     @Test
@@ -1784,6 +1792,76 @@ class PlannedExtrasIT extends ApiTestBase {
         assertThat(limits.get("limits").get(0).get("debtId").isNull()).isTrue();
         assertThat(limits.get("limits").get(0).get("currency").asString()).isEqualTo("GBP");
         assertThat(owner.get(BASE + "/limits?month=2026-07").status()).isEqualTo(422);
+    }
+
+    @Test
+    void let_the_plan_decide_names_the_rung_that_owes_in_its_own_month() {
+        Seed seed = seedDemo();
+        ApiClient owner = seed.household().owner();
+        JsonNode selected =
+                json(owner.get("/api/debt-plan")).get("currencies").get(0).get("selected");
+        JsonNode first = null;
+        JsonNode second = null;
+        for (JsonNode rung : selected.get("rungs")) {
+            if (rung.get("rung").asInt() == 1) {
+                first = rung;
+            } else if (rung.get("rung").asInt() == 2) {
+                second = rung;
+            }
+        }
+        assertThat(first).isNotNull();
+        assertThat(second).isNotNull();
+        java.time.YearMonth cleared =
+                java.time.YearMonth.parse(first.get("payoffMonth").asString());
+        String afterTop = cleared.plusMonths(1).toString();
+        String allClear =
+                java.time.YearMonth.parse(selected.get("debtFreeMonth").asString())
+                        .plusMonths(1)
+                        .toString();
+
+        // The month the top rung is still owing in names it; the month after names the next rung.
+        JsonNode thisMonth = limits(owner, "2026-08").get(0);
+        assertThat(thisMonth.get("targetName").asString()).isEqualTo(first.get("name").asString());
+        assertThat(thisMonth.get("targetDebtId").asString())
+                .isEqualTo(first.get("debtId").asString());
+        JsonNode later = limits(owner, afterTop).get(0);
+        assertThat(later.get("debtId").isNull()).isTrue();
+        assertThat(later.get("targetName").asString()).isEqualTo(second.get("name").asString());
+        assertThat(later.get("targetDebtId").asString()).isEqualTo(second.get("debtId").asString());
+        for (JsonNode debtLimit : limits(owner, afterTop)) {
+            if (!debtLimit.get("debtId").isNull()) {
+                assertThat(debtLimit.has("targetName"))
+                        .as("only the pool names a target")
+                        .isFalse();
+            }
+        }
+        JsonNode done = limits(owner, allClear).get(0);
+        assertThat(done.has("targetName")).as("nothing owes: no target").isFalse();
+        assertThat(done.has("targetDebtId")).isFalse();
+
+        // The rows say the same: the current month's row pays the top rung, a later one the next.
+        UUID current =
+                UUID.fromString(plan(owner, null, "2026-08", "10.00", null).stringField("id"));
+        UUID future = UUID.fromString(plan(owner, null, afterTop, "10.00", null).stringField("id"));
+        assertThat(row(owner, current).get("target").get("name").asString())
+                .isEqualTo(first.get("name").asString());
+        assertThat(row(owner, future).get("target").get("name").asString())
+                .isEqualTo(second.get("name").asString());
+        assertThat(row(owner, future).get("target").get("debtId").asString())
+                .isEqualTo(second.get("debtId").asString());
+        JsonNode upcoming = json(owner.get("/api/debt-plan")).get("plannedExtras");
+        for (JsonNode view : upcoming) {
+            String expected =
+                    view.get("month").asString().equals("2026-08")
+                            ? first.get("name").asString()
+                            : second.get("name").asString();
+            assertThat(view.get("target").get("name").asString()).isEqualTo(expected);
+        }
+        assertThat(upcoming).hasSize(2);
+    }
+
+    private JsonNode limits(ApiClient client, String month) {
+        return json(client.get(BASE + "/limits?month=" + month)).get("limits");
     }
 
     @Test

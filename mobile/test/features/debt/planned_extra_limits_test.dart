@@ -35,6 +35,21 @@ void main() {
       expect(limits.map((l) => l.debtId), [null, 'deb-0001', 'deb-0002']);
       expect(limits.map((l) => l.maximum), ['2400.0000', '0.0000', '1234.5000']);
       expect(limits.map((l) => l.cleared), [false, true, false]);
+      expect(limits.map((l) => l.targetName), [null, null, null]);
+    });
+
+    test('carries where Let the plan decide pays that month, absent when no rung owes', () {
+      final limits = plannedExtraLimitsFromJson({
+        'month': '2027-06',
+        'limits': [
+          limitJson(null, '2400.0000', targetDebtId: 'deb-0002', targetName: 'Erica Discover'),
+          limitJson('deb-0002', '1234.5000'),
+        ],
+      });
+
+      expect(limits.first.targetDebtId, 'deb-0002');
+      expect(limits.first.targetName, 'Erica Discover');
+      expect(limits.last.targetName, isNull);
     });
   });
 
@@ -185,6 +200,25 @@ void main() {
 
       expect(shape.limitReads, ['2026-08 excluding pex-5', '2026-12 excluding pex-5']);
       expect(await debtChoices(tester), ['Car loan', 'Student loan']);
+    });
+
+    testWidgets('Let the plan decide names the rung that owes in the month chosen (#134)', (
+      tester,
+    ) async {
+      await openEdit(tester, 'Edit the planned extra for Let the plan decide in August 2026');
+      // The month the top rung is still owing in: today's rung, with no month.
+      shape.limits = (month, exclude) => [
+        limitJson(
+          null,
+          '1500.0000',
+          targetDebtId: month == '2026-08' ? 'deb-0001' : 'deb-0002',
+          targetName: month == '2026-08' ? 'Visa' : 'Car loan',
+        ),
+      ];
+
+      await chooseMonth(tester, 'December 2026');
+
+      expect(find.text('Let the plan decide (Car loan in December 2026)'), findsOneWidget);
     });
 
     testWidgets("the row's own debt stays on offer even when cleared by then", (tester) async {

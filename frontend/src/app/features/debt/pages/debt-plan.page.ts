@@ -1079,7 +1079,12 @@ export class DebtPlanPage {
       extra.debtId !== null
         ? { key: 'plannedExtra.forDebt', params: { name: extra.debtName ?? '' } }
         : target?.debtId
-          ? { key: 'plannedExtra.letThePlanDecideNow', params: { name: target.name ?? '' } }
+          ? extra.month > currentPeriod()
+            ? {
+                key: 'plannedExtra.letThePlanDecideIn',
+                params: { name: target.name ?? '', month: this.i18n.formatMonth(extra.month) },
+              }
+            : { key: 'plannedExtra.letThePlanDecideNow', params: { name: target.name ?? '' } }
           : { key: 'plannedExtra.letThePlanDecide' };
     return {
       id: extra.id,

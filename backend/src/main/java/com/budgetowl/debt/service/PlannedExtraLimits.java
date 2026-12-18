@@ -22,8 +22,21 @@ public record PlannedExtraLimits(YearMonth month, List<Limit> limits) {
     /**
      * @param debtId the debt, or null for Let the plan decide
      * @param maximum zero when the plan has the debt cleared before the month
+     * @param targetDebtId on Let the plan decide's entry only (#134): the rung its money pays in
+     *     the month, or null when no rung still owes then
+     * @param targetName that rung's name
      */
-    public record Limit(UUID debtId, Currency currency, BigDecimal maximum) {
+    public record Limit(
+            UUID debtId,
+            Currency currency,
+            BigDecimal maximum,
+            UUID targetDebtId,
+            String targetName) {
+
+        /** A limit with no pool target: a debt's own. */
+        public Limit(UUID debtId, Currency currency, BigDecimal maximum) {
+            this(debtId, currency, maximum, null, null);
+        }
 
         @Override
         public String toString() {

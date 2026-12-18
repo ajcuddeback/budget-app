@@ -105,13 +105,30 @@ public final class PlannedExtraResponses {
                                             new LimitResponse(
                                                     limit.debtId(),
                                                     limit.currency().getCurrencyCode(),
-                                                    limit.maximum()))
+                                                    limit.maximum(),
+                                                    limit.targetDebtId(),
+                                                    limit.targetName()))
                             .toList());
         }
     }
 
-    /** One limit: a debt's, or Let the plan decide's when {@code debtId} is null. */
-    public record LimitResponse(UUID debtId, String currency, BigDecimal maximum) {
+    /**
+     * One limit: a debt's, or Let the plan decide's when {@code debtId} is null.
+     *
+     * @param targetDebtId Let the plan decide's entry only (#134): the debt its money pays in the
+     *     month asked, absent when no rung still owes then
+     * @param targetName that debt's name
+     */
+    public record LimitResponse(
+            UUID debtId,
+            String currency,
+            BigDecimal maximum,
+            @com.fasterxml.jackson.annotation.JsonInclude(
+                            com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+                    UUID targetDebtId,
+            @com.fasterxml.jackson.annotation.JsonInclude(
+                            com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+                    String targetName) {
 
         /** Redacted: no amounts in logs. */
         @Override

@@ -83,6 +83,13 @@ export interface PlannedExtraLimit {
   currency: string;
   /** The most that month can take without overpaying; `0` when the plan has it cleared by then. */
   maximum: string;
+  /**
+   * On *Let the plan decide*'s entry only (#134): the debt its money pays in the month asked, the
+   * first rung that still owes at the start of it. Absent when no rung does, and from an older
+   * server.
+   */
+  targetDebtId?: string;
+  targetName?: string;
 }
 
 /** `GET /api/debt-plan/planned-extras/limits`: the plan-decides entry first (#128). */

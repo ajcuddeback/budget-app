@@ -29,7 +29,9 @@ import {
   applyServerFieldErrors,
   positiveAmount,
 } from '../../../shared/forms/validators';
-import { hasPaymentsLinked } from '../data/planned-extra';
+import { hasPaymentsLinked, poolLabelFor, PoolLabel } from '../data/planned-extra';
+import { currentPeriod } from '../../../core/period';
+import { I18nService } from '../../../core/i18n/i18n.service';
 import {
   PlannedExtra,
   PlannedExtraFormValue,
@@ -67,6 +69,7 @@ export interface DebtChoice {
 })
 export class PlannedExtraDialogComponent {
   private readonly fb = inject(NonNullableFormBuilder);
+  private readonly i18n = inject(I18nService);
 
   /** The row being changed, or `null` when adding. */
   readonly row = input<PlannedExtra | null>(null);
@@ -113,6 +116,35 @@ export class PlannedExtraDialogComponent {
   private readonly activeLimits = computed(() => {
     const found = this.limits();
     return found !== null && found.month === this.monthValue() ? found : null;
+  });
+
+  /**
+   * What *Let the plan decide* reads on the debt picker (#134): where the money goes in the month
+   * on the sheet, from the limits' pool entry. The current month names today's rung; a later one
+   * says *"(X in June 2027)"*; no rung owing says nothing. Without limits for that month, the
+   * name the page passed in.
+   */
+  protected readonly poolLabel = computed<PoolLabel>(() => {
+    const month = this.monthValue();
+    const pool = this.activeLimits()?.limits.find((limit) => limit.debtId === null);
+    if (pool === undefined) {
+      return poolLabelFor(this.planTarget(), month, currentPeriod());
+    }
+    const named = poolLabelFor(pool.targetName, month, currentPeriod());
+    // A current month with no name from the server is an older server: today's name stands.
+    return named.kind === 'none' && month <= currentPeriod()
+      ? poolLabelFor(this.planTarget(), month, currentPeriod())
+      : named;
+  });
+
+  protected readonly poolName = computed(() => {
+    const label = this.poolLabel();
+    return label.kind === 'none' ? '' : label.name;
+  });
+
+  protected readonly poolMonth = computed(() => {
+    const label = this.poolLabel();
+    return label.kind === 'in' ? this.i18n.formatMonth(label.month) : '';
   });
 
   /** The ceiling for the chosen debt (or the pool) this month; `null` when unknown. */

@@ -466,7 +466,7 @@ test.describe('the debt plan', () => {
     await expect(rows.nth(0)).toContainText('August 2026');
     await expect(rows.nth(0)).toContainText('Paid $200.00 of $500.00');
     await expect(rows.nth(1)).toContainText('November 2026');
-    await expect(rows.nth(1)).toContainText('Let the plan decide (Visa now)');
+    await expect(rows.nth(1)).toContainText('Let the plan decide (Visa in November 2026)');
     await expect(rows.nth(2)).toContainText('December 2026');
     await expect(rows.nth(2)).toContainText('$2,000.00');
     await expect(page.locator('.paid-table')).toContainText('of which planned extra $200.00');
@@ -627,6 +627,48 @@ test.describe('the ceiling on a planned extra (#128)', () => {
     await expect(dialog(page)).toContainText('Plan at most $800.00.');
     await ui.shot('planned-extras-over-balance-dark');
     expect(await ui.a11y('the add sheet, over the ceiling, dark')).toBe(0);
+    await ui.noOverflow();
+    ui.noErrors();
+  });
+
+  test('names the rung that owes in the month, with the month when it is later (#134)', async ({
+    page,
+    ui,
+  }) => {
+    await mockApi(page, { session: 'owner', plannedExtras: 'demo', plannedExtraLimits: true });
+    await open(page, '/bills');
+
+    await page.getByRole('button', { name: 'Add a planned extra debt payment' }).click();
+    const first = dialog(page).getByLabel('Which debt').locator('option').first();
+    // This month: today's rung, said as now.
+    await expect(first).toHaveText('Let the plan decide (Visa now)');
+    await ui.shot('planned-extras-pool-now');
+    await dialog(page).getByRole('button', { name: 'Cancel' }).click();
+
+    // A later month: the plan has cleared the Visa by then, so the next rung is named with the month.
+    await open(page, '/bills?period=2027-01');
+    await page.getByRole('button', { name: 'Add a planned extra debt payment' }).click();
+    await expect(dialog(page)).toContainText('For January 2027.');
+    await expect(dialog(page).getByLabel('Which debt').locator('option').first()).toHaveText(
+      'Let the plan decide (Car loan in January 2027)',
+    );
+    await ui.shot('planned-extras-pool-later');
+    expect(await ui.a11y('the add sheet, a later month')).toBe(0);
+    await ui.noOverflow();
+    ui.noErrors();
+  });
+
+  test('reads correctly in the dark, in a later month (#134)', async ({ page, ui }) => {
+    await page.addInitScript(() => localStorage.setItem('budget-owl.theme', 'dark'));
+    await mockApi(page, { session: 'owner', plannedExtras: 'demo', plannedExtraLimits: true });
+    await open(page, '/bills?period=2027-01');
+
+    await page.getByRole('button', { name: 'Add a planned extra debt payment' }).click();
+    await expect(dialog(page).getByLabel('Which debt').locator('option').first()).toHaveText(
+      'Let the plan decide (Car loan in January 2027)',
+    );
+    await ui.shot('planned-extras-pool-later-dark');
+    expect(await ui.a11y('the add sheet, a later month, dark')).toBe(0);
     await ui.noOverflow();
     ui.noErrors();
   });

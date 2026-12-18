@@ -542,7 +542,7 @@ void main() {
       await plan(tester);
 
       expect(text('Upcoming planned extras'), findsOneWidget);
-      expect(text('Let the plan decide (Visa now)'), findsOneWidget);
+      expect(text('Let the plan decide (Visa in December 2026)'), findsOneWidget);
       expect(text('Let the plan decide'), findsOneWidget);
       expect(text(r'Paid $200.00 of $500.00'), findsOneWidget);
       expect(text('Not needed'), findsOneWidget);

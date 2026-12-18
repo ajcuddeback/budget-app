@@ -67,6 +67,7 @@ import {
   inYourPlanFrom,
   paymentsWithLinks,
   plannedExtraView,
+  poolTargetIn,
   scheduleWithPlannedExtras,
   upcomingPlannedExtras,
 } from '../fixtures/planned-extras.js';
@@ -1157,8 +1158,8 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
     if (at === 'GET /api/accounts') {
       const all = url.searchParams.get('includeArchived') === 'true';
       const listed = all ? DEMO_ACCOUNTS : DEMO_ACCOUNTS_ACTIVE;
-      const withCard = (payACard === 'demo' ? [...listed, AMEX_ACCOUNT] : listed).map(
-        withCorrectedBalance,
+      const withCard = (payACard === 'demo' ? [...listed, AMEX_ACCOUNT] : listed).map((row) =>
+        withCorrectedBalance(row),
       );
       // `oneUsdAccount`: Everyday Checking is the household's only open dollar account (#105).
       const rows = options.oneUsdAccount
@@ -1488,7 +1489,11 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       const to = url.searchParams.get('to');
       const search = (url.searchParams.get('search') ?? '').toLowerCase();
 
-      const rows = [...corrections, ...DEMO_TRANSACTIONS].filter((one) => {
+      // A recorded correction has the fixture rows' shape; the cast keeps their field types.
+      const rows = [
+        ...(corrections as unknown as typeof DEMO_TRANSACTIONS),
+        ...DEMO_TRANSACTIONS,
+      ].filter((one) => {
         if (accountId && one.accountId !== accountId) return false;
         // Transfers have no category and never will: moving money between your own accounts is
         // neither income nor spending, so they stay out of the work queue (the server agrees).
@@ -2638,7 +2643,18 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       }
       return json(route, 200, {
         month: url.searchParams.get('month'),
-        limits: EXTRA_LIMITS.map((limit) => ({ ...limit, currency: 'USD' })),
+        limits: EXTRA_LIMITS.map((limit) => {
+          const month = url.searchParams.get('month') ?? '';
+          // Only the pool entry names where its money pays in the month asked (#134).
+          return limit.debtId === null
+            ? {
+                ...limit,
+                currency: 'USD',
+                targetDebtId: poolTargetIn(month).debtId,
+                targetName: poolTargetIn(month).name,
+              }
+            : { ...limit, currency: 'USD' };
+        }),
       });
     }
     const extrasRoute = /^\/api\/debt-plan\/planned-extras(?:\/([^/]+))?$/.exec(url.pathname);

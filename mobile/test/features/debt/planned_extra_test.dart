@@ -352,8 +352,11 @@ void main() {
           target: {'debtId': 'deb-0001', 'name': 'Visa', 'reason': null},
         ),
       );
-      expect(upcomingNameOf(decide).key, 'plannedExtra.letThePlanDecideNow');
-      expect(upcomingNameOf(decide).params, {'name': 'Visa'});
+      expect(
+        upcomingNameOf(decide, thisMonth: '2026-12', f: f).key,
+        'plannedExtra.letThePlanDecideNow',
+      );
+      expect(upcomingNameOf(decide, thisMonth: '2026-12', f: f).params, {'name': 'Visa'});
       final nowhere = row(
         plannedExtraJson(
           id: 'p',
@@ -364,7 +367,10 @@ void main() {
           target: {'debtId': null, 'name': null, 'reason': 'no-rung'},
         ),
       );
-      expect(upcomingNameOf(nowhere).key, 'plannedExtra.letThePlanDecide');
+      expect(
+        upcomingNameOf(nowhere, thisMonth: '2026-12', f: f).key,
+        'plannedExtra.letThePlanDecide',
+      );
       final cleared = row(
         plannedExtraJson(
           id: 'p',
@@ -375,9 +381,33 @@ void main() {
           target: {'debtId': 'deb-0001', 'name': 'Visa', 'reason': 'paid-off'},
         ),
       );
-      expect(upcomingNameOf(cleared).key, 'plannedExtra.forDebt');
+      expect(upcomingNameOf(cleared, thisMonth: '2026-12', f: f).key, 'plannedExtra.forDebt');
       expect(rollsOnOf(cleared)!.params, {'name': 'Amex', 'target': 'Visa'});
       expect(rollsOnOf(decide), isNull);
+    });
+
+    test('a later month names the rung with the month, this month says now (#134)', () {
+      PlannedExtra decideIn(String month, String name) => row(
+        plannedExtraJson(
+          id: 'p',
+          month: month,
+          amount: '1',
+          debtId: null,
+          debtName: null,
+          target: {'debtId': 'deb-0002', 'name': name, 'reason': null},
+        ),
+      );
+      final later = upcomingNameOf(
+        decideIn('2027-06', 'Erica Discover'),
+        thisMonth: '2026-12',
+        f: f,
+      );
+      expect(later.key, 'plannedExtra.letThePlanDecideIn');
+      expect(later.params, {'name': 'Erica Discover', 'month': '2027-06'});
+      final now = upcomingNameOf(decideIn('2026-12', 'City Home'), thisMonth: '2026-12', f: f);
+      expect(now.key, 'plannedExtra.letThePlanDecideNow');
+      expect(poolSaid(null, '2027-06', '2026-12', f).key, 'plannedExtra.letThePlanDecide');
+      expect(poolSaid('', '2027-06', '2026-12', f).key, 'plannedExtra.letThePlanDecide');
     });
 
     test('history is rows from the past, and the list puts this month and later first', () {

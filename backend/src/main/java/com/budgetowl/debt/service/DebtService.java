@@ -272,7 +272,7 @@ public class DebtService {
                         book,
                         base,
                         byId,
-                        plans.topRungNow(inputs.plan(), base, inputs.facts()).orElse(null),
+                        plans.poolTargets(inputs.plan(), base, inputs.facts(), book),
                         null,
                         false)) {
             if (view.month().equals(month) && view.amount().currency().equals(base)) {

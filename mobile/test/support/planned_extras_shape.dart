@@ -142,8 +142,17 @@ List<Map<String, Object?>> demoPlannedExtras() => [
 ];
 
 /// One entry of the limits answer.
-Map<String, Object?> limitJson(String? debtId, String maximum, {String currency = 'USD'}) => {
+Map<String, Object?> limitJson(
+  String? debtId,
+  String maximum, {
+  String currency = 'USD',
+  String? targetDebtId,
+  String? targetName,
+}) => {
   'debtId': debtId,
   'currency': currency,
   'maximum': maximum,
+  // Absent, as the server sends them, when no rung owes (#134).
+  'targetDebtId': ?targetDebtId,
+  'targetName': ?targetName,
 };
