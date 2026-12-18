@@ -117,6 +117,8 @@ export class TransactionDialogComponent {
   protected readonly statuses = SETTABLE_TRANSACTION_STATUSES;
   protected readonly statusKey = transactionStatusKey;
   protected readonly editing = computed(() => this.transaction() !== null);
+  /** A balance correction: only its note can change, so only its note is shown. */
+  protected readonly isCorrection = computed(() => this.transaction()?.balanceCorrection === true);
   protected readonly titleKey = computed<MessageKey>(() =>
     this.editing() ? 'transactions.editTitle' : 'transactions.addTitle',
   );
@@ -177,7 +179,10 @@ export class TransactionDialogComponent {
   /** Already counted by a bill or paycheck: the field is for a transaction nothing owns yet. */
   private readonly alreadyLinked = computed(() => {
     const transaction = this.transaction();
-    return !!transaction && (!!transaction.bill || !!transaction.income);
+    return (
+      !!transaction &&
+      (!!transaction.bill || !!transaction.income || !!transaction.balanceCorrection)
+    );
   });
 
   /** The kind of candidate the form's direction is asking about. */

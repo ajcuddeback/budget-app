@@ -1,4 +1,5 @@
 import { MessageKey } from '../../../core/i18n/messages';
+import type { Transaction } from '../../transactions/data/transaction.models';
 
 /**
  * What kind of place the money sits in. A closed set the server also enforces — an unknown value
@@ -148,4 +149,39 @@ export interface UpdateAccountRequest {
   statementDay?: number | null;
   dueDay?: number | null;
   apr?: string | null;
+}
+
+/**
+ * "Correct balance" (#133): the bank's figure and the day it was true. `asOf` and `note` are
+ * optional; the server defaults the date to today. The preview ignores the note.
+ */
+export interface BalanceCorrectionRequest {
+  /** A signed decimal string. Never a number (ADR-0006). */
+  statedBalance: string;
+  /** `YYYY-MM-DD`. */
+  asOf?: string;
+  note?: string;
+}
+
+/**
+ * What a correction works out to. **Every figure is the server's**: the client never subtracts one
+ * balance from another.
+ */
+export interface BalanceCorrectionPreview {
+  currency: string;
+  asOf: string;
+  /** What Budget Owl had at the end of `asOf`. */
+  balanceAsOf: string;
+  statedBalance: string;
+  /** The correction, signed. Zero when the balance already matches. */
+  difference: string;
+  /** Today's balance once the correction is recorded. */
+  balance: string;
+  /** Rows dated after `asOf` exist and still count. */
+  laterEntries: boolean;
+}
+
+/** The write's answer: the same figures, and the row it recorded. */
+export interface BalanceCorrectionResult extends BalanceCorrectionPreview {
+  transaction: Transaction;
 }

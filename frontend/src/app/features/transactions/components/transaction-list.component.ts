@@ -59,6 +59,10 @@ export class TransactionListComponent {
   /** "Link to a bill" / "Link to a paycheck" (#112): opens the plan-link question for the row. */
   readonly planLinkRequested = output<Transaction>();
 
+  protected isCorrection(transaction: Transaction): boolean {
+    return transaction.balanceCorrection === true;
+  }
+
   protected readonly statusKey = transactionStatusKey;
 
   /**

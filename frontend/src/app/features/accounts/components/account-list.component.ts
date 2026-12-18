@@ -49,6 +49,7 @@ export class AccountListComponent {
   readonly busyId = input<string | null>(null);
 
   readonly editRequested = output<Account>();
+  readonly correctBalanceRequested = output<Account>();
   readonly archiveRequested = output<Account>();
   readonly unarchiveRequested = output<Account>();
   readonly deleteRequested = output<Account>();

@@ -99,6 +99,15 @@
                     type="button"
                     class="btn btn-secondary btn-small"
                     [disabled]="busyId() === account.id"
+                    (click)="correctBalanceRequested.emit(account)"
+                  >
+                    {{ 'accounts.correctBalance' | t }}
+                    <span class="visually-hidden">{{ account.name }}</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-small"
+                    [disabled]="busyId() === account.id"
                     (click)="archiveRequested.emit(account)"
                   >
                     {{ 'accounts.archive' | t }}
