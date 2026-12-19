@@ -157,10 +157,12 @@ that currency down, which is what you owe doing its job.
 
 **The balance is out by the same amount on every account.**
 Check the opening balance of the account the difference came from. Select **Edit**, correct
-**Opening balance**, and select **Save account**.
+**Opening balance**, and select **Save account**. If the account has been in use for a while, use
+[Correct an account balance](correct-an-account-balance.md) instead, which leaves a record.
 
 ## Related
 
+- [Correct an account balance](correct-an-account-balance.md) — make an account match your bank without editing its opening balance
 - [Archive or delete an account](archive-or-delete-an-account.md) — retiring one you have closed
 - [Your display currency and language](your-display-settings.md) — the currency your totals appear in
 - [See who is in your household](manage-members.md) — who is allowed to change accounts
