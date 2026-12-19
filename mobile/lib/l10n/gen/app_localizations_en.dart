@@ -7273,6 +7273,47 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String home_spending_all(String count) {
+    return 'All categories ($count)';
+  }
+
+  @override
+  String home_spending_empty(String month) {
+    return 'No spending yet in $month';
+  }
+
+  @override
+  String get home_spending_heading => 'Spending by category';
+
+  @override
+  String home_spending_lastMonth(String month, String amount) {
+    return '$month: $amount in all';
+  }
+
+  @override
+  String home_spending_list(String month) {
+    return 'Spending by category in $month, largest first';
+  }
+
+  @override
+  String home_spending_needsCategory(String amount, String count) {
+    return '$amount needs a category ($count)';
+  }
+
+  @override
+  String home_spending_otherCurrencies(String count) {
+    return 'and spending in $count other currencies';
+  }
+
+  @override
+  String get home_spending_otherCurrencyOne => 'and spending in 1 other currency';
+
+  @override
+  String home_spending_soFar(String amount, String month) {
+    return '$amount spent so far in $month';
+  }
+
+  @override
   String get household_baseCurrency => 'Base currency';
 
   @override

@@ -11186,6 +11186,86 @@
       }
     }
   },
+  "home_spending_all": "All categories ({count})",
+  "@home_spending_all": {
+    "description": "Web en.json \"home.spending.all\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "home_spending_empty": "No spending yet in {month}",
+  "@home_spending_empty": {
+    "description": "Web en.json \"home.spending.empty\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "home_spending_heading": "Spending by category",
+  "@home_spending_heading": {
+    "description": "Web en.json \"home.spending.heading\"."
+  },
+  "home_spending_lastMonth": "{month}: {amount} in all",
+  "@home_spending_lastMonth": {
+    "description": "Web en.json \"home.spending.lastMonth\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "home_spending_list": "Spending by category in {month}, largest first",
+  "@home_spending_list": {
+    "description": "Web en.json \"home.spending.list\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "home_spending_needsCategory": "{amount} needs a category ({count})",
+  "@home_spending_needsCategory": {
+    "description": "Web en.json \"home.spending.needsCategory\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "home_spending_otherCurrencies": "and spending in {count} other currencies",
+  "@home_spending_otherCurrencies": {
+    "description": "Web en.json \"home.spending.otherCurrencies\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "home_spending_otherCurrencyOne": "and spending in 1 other currency",
+  "@home_spending_otherCurrencyOne": {
+    "description": "Web en.json \"home.spending.otherCurrencyOne\"."
+  },
+  "home_spending_soFar": "{amount} spent so far in {month}",
+  "@home_spending_soFar": {
+    "description": "Web en.json \"home.spending.soFar\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
   "household_baseCurrency": "Base currency",
   "@household_baseCurrency": {
     "description": "Web en.json \"household.baseCurrency\"."

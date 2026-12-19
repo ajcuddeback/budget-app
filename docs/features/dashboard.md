@@ -4,7 +4,7 @@
   delegated its shape ("I'll leave it to you for the initial version and we can iterate"); this doc
   is the choice.
 - **Owner:** Repository owner
-- **Last updated:** 2026-11-29
+- **Last updated:** 2026-12-19 (Spending by category card, #142)
 - **Related:** ADR-0040 (one "what you can spend" figure), ADR-0044, ADR-0022 (no cross-currency
   sums), `bills-and-income.md`, `envelopes.md`, `accounts.md`, `goals.md`, `debt-plan.md`,
   `weekly-check-in.md`, `money-flow.md`, `mobile-app.md`
@@ -39,12 +39,50 @@ Same cards, same fields, same order on every viewport (`design/README.md` rule 1
 |---|---|---|---|---|---|
 | 1 | **Check-in** | `GET /api/check-ins/current` | The existing prompt: "Due Sunday. 3 charges waiting on a category." from the `CATEGORIZE` step's counts; **Start now** / **Continue** | Hidden when the week is `COMPLETED`, or on any error | `/check-in` |
 | 2 | **What's left** | `GET /api/periods/{M}/summary` | `left` as the headline, negative rendered negative; "£3,200.00 income − £2,363.00 committed" from `income` and `committed` when the server sends it (ADR-0049); the sentence "£266.00 of £1,200.00 still to pay" from `billsOutstanding` and `bills`, left out when `bills` is zero | Every term zero: "Nothing planned for November yet" | `/bills` |
-| 3 | **Coming up** | `GET /api/bills?period={M}`, plus `{M+1}` when the window crosses month end | `DUE` occurrences that are `overdue` or due within today..today+13, overdue first then by date, at most 5: name, date ("In 3 days"), `expectedAmount`, an **Overdue** tag | "Nothing due in the next two weeks" | `/bills` |
-| 4 | **Envelopes** | `GET /api/envelopes?period={M}` | The 3 unarchived envelopes with least left as a share of their amount (`core/money.ts#amountFraction`; a zero amount, which it returns `null` for, sorts first; ties by name): "£42.10 left of £750.00" or "Over by £18.00"; "All envelopes (8)" | "No envelopes for November" | `/envelopes` |
-| 5 | **Accounts** | `GET /api/accounts` (open only) | Up to 6 accounts, name ·•lastFour · `balance`, in the endpoint's order, grouped by currency (in currency-code order, as Accounts does) only when the rows shown are in more than one; **no total or subtotal**; "All accounts (9)" | "No accounts yet" | `/accounts` |
-| 6 | **Goals** | `GET /api/goals` (open only, first page) | Up to 3, not-reached first, else the server's order (soonest target month): the shared goal row, "£890.00 of £3,500.00" and its bar | "No goals yet" | `/goals/{id}` per row; header to `/goals` |
-| 7 | **Debt** | `GET /api/debt-plan` | The plan currency's group: `owed`, `debtCount`, and the selected strategy's `debtFreeMonth` ("Debt-free March 2029", the debt plan's own wording); "and debts in 1 other currency" when `mixedCurrency` | Hidden when `debtCount` is 0. No `debtFreeMonth` (below minimums): owed only, "See the plan" | `/debt-plan` |
-| 8 | **Net worth** | `GET /api/net-worth` | `netWorth` as the headline and the sentence "Assets £… · accounts £… · debts £…" from its three parts, in the base currency only (`assets.md`) | Hidden when `assetCount` is 0, or on any error (an older server has no endpoint) | `/net-worth` |
+| 3 | **Spending by category** (#142, 0.6.10) | `GET /api/reports/spending-by-category?from={M}&to={M}` | A horizontal bar chart of this month's spending so far, by top-level category. [Below](#spending-by-category-137) | "No spending yet in December" | `/insights` |
+| 4 | **Coming up** | `GET /api/bills?period={M}`, plus `{M+1}` when the window crosses month end | `DUE` occurrences that are `overdue` or due within today..today+13, overdue first then by date, at most 5: name, date ("In 3 days"), `expectedAmount`, an **Overdue** tag | "Nothing due in the next two weeks" | `/bills` |
+| 5 | **Envelopes** | `GET /api/envelopes?period={M}` | The 3 unarchived envelopes with least left as a share of their amount (`core/money.ts#amountFraction`; a zero amount, which it returns `null` for, sorts first; ties by name): "£42.10 left of £750.00" or "Over by £18.00"; "All envelopes (8)" | "No envelopes for November" | `/envelopes` |
+| 6 | **Accounts** | `GET /api/accounts` (open only) | Up to 6 accounts, name ·•lastFour · `balance`, in the endpoint's order, grouped by currency (in currency-code order, as Accounts does) only when the rows shown are in more than one; **no total or subtotal**; "All accounts (9)" | "No accounts yet" | `/accounts` |
+| 7 | **Goals** | `GET /api/goals` (open only, first page) | Up to 3, not-reached first, else the server's order (soonest target month): the shared goal row, "£890.00 of £3,500.00" and its bar | "No goals yet" | `/goals/{id}` per row; header to `/goals` |
+| 8 | **Debt** | `GET /api/debt-plan` | The plan currency's group: `owed`, `debtCount`, and the selected strategy's `debtFreeMonth` ("Debt-free March 2029", the debt plan's own wording); "and debts in 1 other currency" when `mixedCurrency` | Hidden when `debtCount` is 0. No `debtFreeMonth` (below minimums): owed only, "See the plan" | `/debt-plan` |
+| 9 | **Net worth** | `GET /api/net-worth` | `netWorth` as the headline and the sentence "Assets £… · accounts £… · debts £…" from its three parts, in the base currency only (`assets.md`) | Hidden when `assetCount` is 0, or on any error (an older server has no endpoint) | `/net-worth` |
+
+### Spending by category (#142)
+
+The owner asked for a bar chart on Home of where the month's spending is going. It is a window onto
+Insights' *Where {month} went* card: the same endpoint and the same figures, drawn as bars.
+
+- **Reads** `GET /api/reports/spending-by-category?from={M}&to={M}`, the endpoint Insights already
+  calls on web and phone. **No server change.**
+- **Currency.** The group whose `currency` is `baseCurrency`; if there is none, the first group.
+  Other groups are never summed or converted (ADR-0022): a line says "and spending in 1 other
+  currency" / "in {count} other currencies", as the Debt card does.
+- **Headline.** "{amount} spent so far in {month}", from the group's `spending`. Under it,
+  "{last month}: {amount} in all" from `comparedSpending`, left out when that is zero.
+- **No percentage change on Home.** The endpoint compares the range with the one before it, so a
+  month in progress would be set against a whole month, and *"down 40%"* on the 10th means nothing.
+  Insights keeps the change for completed months; Home states both totals and lets the reader judge.
+- **Bars.** One row per **top-level** category with a non-null `share` (positive spending), in the
+  server's order (largest first), **at most 6**. Each row: the name (its own `dir="auto"` element),
+  the amount, and a bar. A bar's length is the row's `spending` as a fraction of the **first** row's,
+  through `core/money.ts#amountFraction` (the phone's equivalent), a dimensionless ratio, so the
+  largest category fills the track. A non-zero bar is at least 2px so a small category stays visible.
+  Children are not shown; Insights opens them.
+- **More.** When more rows qualify than are shown, "All categories ({count})" links to Insights.
+  Nothing is summed into an "Everything else" row: Home never adds figures (Rules).
+- **Needs a category.** When `uncategorised.count > 0`: "{amount} needs a category ({count})",
+  linking to Transactions' uncategorised filter (web) or Transactions (phone).
+- **Empty.** No qualifying row and no uncategorised spending: "No spending yet in {month}".
+- **Accessibility.** The rows are a list (`ul`) named "Spending by category in {month}, largest
+  first"; every name and amount is text. The bars are `aria-hidden`: they draw only what the row
+  text already says, the reporting proportion-bar rule. Colour carries nothing on its own.
+- **Tokens.** Bar fill `--color-accent`, track `--color-goal-track`, `--radius-sm` ends, bar height `--space-2`, row gap `--space-3`; dark mode from the
+  tokens' dark block. Phone: the app theme's matching colours, no literals.
+- **Position.** Third, after What's left: "how is the month going" reads income, then where it
+  went. Desktop: top of the right column. Narrow and phone: one column, in the table's order.
+- **VIEWER** sees it unchanged; it has no control.
+- **Older server.** The endpoint exists since reporting shipped; a failed read shows the card's own
+  "Couldn't load this".
 
 **Check-in's "needs you" items stay in the check-in.** Home shows the count the prompt already
 shows and a button into the check-in; it does not list or answer items. Answering is a versioned
@@ -58,7 +96,7 @@ card's heading opens its page, where adding happens.
 
 ## Endpoint decision: compose, no new endpoint
 
-Home makes eight or nine parallel `GET`s to endpoints that exist, are household-scoped from the
+Home makes nine or ten parallel `GET`s to endpoints that exist, are household-scoped from the
 caller's membership, and are what the linked pages already call. **No server change.**
 
 - *Correct:* `PeriodController` exists as one endpoint so a headline cannot disagree with blocks
@@ -117,6 +155,7 @@ caller's membership, and are what the linked pages already call. **No server cha
   figure is what ADR-0040 refused; paydays add a third bills-like source to one card.
 - **The debt plan's "4 months earlier" delta:** slice 10 stores snapshots but no endpoint reads one.
 - **Income vs spending chart and recent transactions:** they live on Insights and Transactions.
+  (Spending by category joined Home in #142.)
 - **"Running over your usual pace" nudges:** reporting decision 7 refused a baseline.
 - **Greeting, Owl, customisable or reorderable cards, unplanned spending** (`money-flow.md` step 5,
   not built), **card items and due dates** (step 2, not built).

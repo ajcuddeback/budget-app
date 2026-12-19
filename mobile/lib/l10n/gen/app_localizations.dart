@@ -11894,6 +11894,60 @@ abstract class AppLocalizations {
   /// **'Open {name}'**
   String home_openCard(String name);
 
+  /// Web en.json "home.spending.all".
+  ///
+  /// In en, this message translates to:
+  /// **'All categories ({count})'**
+  String home_spending_all(String count);
+
+  /// Web en.json "home.spending.empty".
+  ///
+  /// In en, this message translates to:
+  /// **'No spending yet in {month}'**
+  String home_spending_empty(String month);
+
+  /// Web en.json "home.spending.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Spending by category'**
+  String get home_spending_heading;
+
+  /// Web en.json "home.spending.lastMonth".
+  ///
+  /// In en, this message translates to:
+  /// **'{month}: {amount} in all'**
+  String home_spending_lastMonth(String month, String amount);
+
+  /// Web en.json "home.spending.list".
+  ///
+  /// In en, this message translates to:
+  /// **'Spending by category in {month}, largest first'**
+  String home_spending_list(String month);
+
+  /// Web en.json "home.spending.needsCategory".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} needs a category ({count})'**
+  String home_spending_needsCategory(String amount, String count);
+
+  /// Web en.json "home.spending.otherCurrencies".
+  ///
+  /// In en, this message translates to:
+  /// **'and spending in {count} other currencies'**
+  String home_spending_otherCurrencies(String count);
+
+  /// Web en.json "home.spending.otherCurrencyOne".
+  ///
+  /// In en, this message translates to:
+  /// **'and spending in 1 other currency'**
+  String get home_spending_otherCurrencyOne;
+
+  /// Web en.json "home.spending.soFar".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} spent so far in {month}'**
+  String home_spending_soFar(String amount, String month);
+
   /// Web en.json "household.baseCurrency".
   ///
   /// In en, this message translates to:
