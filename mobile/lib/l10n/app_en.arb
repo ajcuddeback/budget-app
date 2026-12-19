@@ -101,6 +101,77 @@
   "@accounts_conflictUseLatest": {
     "description": "Web en.json \"accounts.conflictUseLatest\"."
   },
+  "accounts_correctBalance": "Correct balance",
+  "@accounts_correctBalance": {
+    "description": "Web en.json \"accounts.correctBalance\"."
+  },
+  "accounts_correctBalance_asOf": "On this date",
+  "@accounts_correctBalance_asOf": {
+    "description": "Web en.json \"accounts.correctBalance.asOf\"."
+  },
+  "accounts_correctBalance_difference": "Correction: {amount}",
+  "@accounts_correctBalance_difference": {
+    "description": "Web en.json \"accounts.correctBalance.difference\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "accounts_correctBalance_have": "Budget Owl has {amount}",
+  "@accounts_correctBalance_have": {
+    "description": "Web en.json \"accounts.correctBalance.have\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "accounts_correctBalance_heading": "Correct the balance of {name}",
+  "@accounts_correctBalance_heading": {
+    "description": "Web en.json \"accounts.correctBalance.heading\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "accounts_correctBalance_later": "Entries after {date} still count. Today's balance will be {amount}.",
+  "@accounts_correctBalance_later": {
+    "description": "Web en.json \"accounts.correctBalance.later\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "accounts_correctBalance_lede": "Type what your bank says. One correction is added so it matches.",
+  "@accounts_correctBalance_lede": {
+    "description": "Web en.json \"accounts.correctBalance.lede\"."
+  },
+  "accounts_correctBalance_matches": "Already matches. Nothing to correct.",
+  "@accounts_correctBalance_matches": {
+    "description": "Web en.json \"accounts.correctBalance.matches\"."
+  },
+  "accounts_correctBalance_note": "Note (optional)",
+  "@accounts_correctBalance_note": {
+    "description": "Web en.json \"accounts.correctBalance.note\"."
+  },
+  "accounts_correctBalance_save": "Correct balance",
+  "@accounts_correctBalance_save": {
+    "description": "Web en.json \"accounts.correctBalance.save\"."
+  },
+  "accounts_correctBalance_saved": "Balance corrected. Delete the correction in Transactions to undo.",
+  "@accounts_correctBalance_saved": {
+    "description": "Web en.json \"accounts.correctBalance.saved\"."
+  },
+  "accounts_correctBalance_stated": "Balance at the bank",
+  "@accounts_correctBalance_stated": {
+    "description": "Web en.json \"accounts.correctBalance.stated\"."
+  },
   "accounts_creditLimit": "Credit limit",
   "@accounts_creditLimit": {
     "description": "Web en.json \"accounts.creditLimit\"."
@@ -9399,6 +9470,18 @@
   "@error_authentication_failed": {
     "description": "Web en.json \"error.authentication-failed\"."
   },
+  "error_balance_already_matches": "The balance already matches. Nothing was changed.",
+  "@error_balance_already_matches": {
+    "description": "Web en.json \"error.balance-already-matches\"."
+  },
+  "error_balance_correction_fixed": "A balance correction can't be changed. Delete it and correct again.",
+  "@error_balance_correction_fixed": {
+    "description": "Web en.json \"error.balance-correction-fixed\"."
+  },
+  "error_balance_out_of_range": "That balance is too large to record.",
+  "@error_balance_out_of_range": {
+    "description": "Web en.json \"error.balance-out-of-range\"."
+  },
   "error_bill_inactive": "This bill is retired. Restore it to record anything new; what's recorded is kept.",
   "@error_bill_inactive": {
     "description": "Web en.json \"error.bill-inactive\"."
@@ -13840,6 +13923,18 @@
   "@plannedExtra_letThePlanDecide": {
     "description": "Web en.json \"plannedExtra.letThePlanDecide\"."
   },
+  "plannedExtra_letThePlanDecideIn": "Let the plan decide ({name} in {month})",
+  "@plannedExtra_letThePlanDecideIn": {
+    "description": "Web en.json \"plannedExtra.letThePlanDecideIn\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
   "plannedExtra_letThePlanDecideNow": "Let the plan decide ({name} now)",
   "@plannedExtra_letThePlanDecideNow": {
     "description": "Web en.json \"plannedExtra.letThePlanDecideNow\".",
@@ -13945,6 +14040,15 @@
   "@planner_apply_confirm": {
     "description": "Web en.json \"planner.apply.confirm\"."
   },
+  "planner_apply_debtStays": "Your real budget still counts {debt}'s minimum. Pay it off or archive it there.",
+  "@planner_apply_debtStays": {
+    "description": "Web en.json \"planner.apply.debtStays\".",
+    "placeholders": {
+      "debt": {
+        "type": "String"
+      }
+    }
+  },
   "planner_apply_done": "Applied. {name} is updated in your budget.",
   "@planner_apply_done": {
     "description": "Web en.json \"planner.apply.done\".",
@@ -13966,6 +14070,33 @@
       }
     }
   },
+  "planner_apply_doneGoal": "Applied. {name} is now {amount} a month from {month}.",
+  "@planner_apply_doneGoal": {
+    "description": "Web en.json \"planner.apply.doneGoal\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_apply_donePause": "Applied. {name} is paused from {month}.",
+  "@planner_apply_donePause": {
+    "description": "Web en.json \"planner.apply.donePause\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
   "planner_apply_field_amount": "Amount",
   "@planner_apply_field_amount": {
     "description": "Web en.json \"planner.apply.field.amount\"."
@@ -13977,6 +14108,10 @@
   "planner_apply_field_endDate": "Last pay date",
   "@planner_apply_field_endDate": {
     "description": "Web en.json \"planner.apply.field.endDate\"."
+  },
+  "planner_apply_field_fromPeriod": "From",
+  "@planner_apply_field_fromPeriod": {
+    "description": "Web en.json \"planner.apply.field.fromPeriod\"."
   },
   "planner_apply_field_month": "Month",
   "@planner_apply_field_month": {
@@ -14061,11 +14196,35 @@
       }
     }
   },
+  "planner_apply_sum_EDIT_GOAL": "Change {name}'s monthly amount from {month} in your real budget.",
+  "@planner_apply_sum_EDIT_GOAL": {
+    "description": "Web en.json \"planner.apply.sum.EDIT.GOAL\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
   "planner_apply_sum_EDIT_INCOME": "Change {name} in your real budget.",
   "@planner_apply_sum_EDIT_INCOME": {
     "description": "Web en.json \"planner.apply.sum.EDIT.INCOME\".",
     "placeholders": {
       "name": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_apply_sum_PAUSE_GOAL": "Pause {name} from {month} in your real budget.",
+  "@planner_apply_sum_PAUSE_GOAL": {
+    "description": "Web en.json \"planner.apply.sum.PAUSE.GOAL\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "month": {
         "type": "String"
       }
     }
@@ -14138,6 +14297,15 @@
     "description": "Web en.json \"planner.change.editNamed\".",
     "placeholders": {
       "name": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_change_fromMonth": "From {month}",
+  "@planner_change_fromMonth": {
+    "description": "Web en.json \"planner.change.fromMonth\".",
+    "placeholders": {
+      "month": {
         "type": "String"
       }
     }
@@ -14257,6 +14425,27 @@
   "planner_dialog_fromHint": "Only used when the amount changes.",
   "@planner_dialog_fromHint": {
     "description": "Web en.json \"planner.dialog.fromHint\"."
+  },
+  "planner_dialog_goal": "Change {name}'s monthly amount",
+  "@planner_dialog_goal": {
+    "description": "Web en.json \"planner.dialog.goal\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_dialog_goalAmount": "Monthly amount",
+  "@planner_dialog_goalAmount": {
+    "description": "Web en.json \"planner.dialog.goalAmount\"."
+  },
+  "planner_dialog_goalFrom": "From",
+  "@planner_dialog_goalFrom": {
+    "description": "Web en.json \"planner.dialog.goalFrom\"."
+  },
+  "planner_dialog_goalHint": "Enter 0 to pause the goal from that month.",
+  "@planner_dialog_goalHint": {
+    "description": "Web en.json \"planner.dialog.goalHint\"."
   },
   "planner_dialog_lastPay": "Last pay date",
   "@planner_dialog_lastPay": {
@@ -14417,6 +14606,14 @@
   "@planner_figures_scenario": {
     "description": "Web en.json \"planner.figures.scenario\"."
   },
+  "planner_goals_heading": "Goals",
+  "@planner_goals_heading": {
+    "description": "Web en.json \"planner.goals.heading\"."
+  },
+  "planner_goals_hint": "A plan only. No money moves into or out of a goal.",
+  "@planner_goals_hint": {
+    "description": "Web en.json \"planner.goals.hint\"."
+  },
   "planner_heading": "Scenarios",
   "@planner_heading": {
     "description": "Web en.json \"planner.heading\"."
@@ -14478,9 +14675,27 @@
       }
     }
   },
+  "planner_kind_EDIT_GOAL": "Change {name}'s monthly amount",
+  "@planner_kind_EDIT_GOAL": {
+    "description": "Web en.json \"planner.kind.EDIT.GOAL\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "planner_kind_EDIT_INCOME": "Change income {name}",
   "@planner_kind_EDIT_INCOME": {
     "description": "Web en.json \"planner.kind.EDIT.INCOME\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_kind_PAUSE_GOAL": "Pause goal {name}",
+  "@planner_kind_PAUSE_GOAL": {
+    "description": "Web en.json \"planner.kind.PAUSE.GOAL\".",
     "placeholders": {
       "name": {
         "type": "String"
@@ -14531,6 +14746,22 @@
       }
     }
   },
+  "planner_line_changesFrom": "Changes to {amount} from {month}.",
+  "@planner_line_changesFrom": {
+    "description": "Web en.json \"planner.line.changesFrom\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_line_debtGoesToo": "Its debt's minimum goes too, in this scenario only.",
+  "@planner_line_debtGoesToo": {
+    "description": "Web en.json \"planner.line.debtGoesToo\"."
+  },
   "planner_line_editNamed": "Edit {name}",
   "@planner_line_editNamed": {
     "description": "Web en.json \"planner.line.editNamed\".",
@@ -14547,6 +14778,24 @@
   "planner_line_none": "Nothing this month.",
   "@planner_line_none": {
     "description": "Web en.json \"planner.line.none\"."
+  },
+  "planner_line_pausedFrom": "Paused from {month}.",
+  "@planner_line_pausedFrom": {
+    "description": "Web en.json \"planner.line.pausedFrom\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_line_pausesFrom": "Pauses from {month}.",
+  "@planner_line_pausesFrom": {
+    "description": "Web en.json \"planner.line.pausesFrom\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
   },
   "planner_line_putBack": "Put back",
   "@planner_line_putBack": {
@@ -15313,6 +15562,14 @@
         "type": "String"
       }
     }
+  },
+  "transactions_balanceCorrection": "Balance correction",
+  "@transactions_balanceCorrection": {
+    "description": "Web en.json \"transactions.balanceCorrection\"."
+  },
+  "transactions_balanceCorrectionHint": "Made the balance match the bank. Not income or spending.",
+  "@transactions_balanceCorrectionHint": {
+    "description": "Web en.json \"transactions.balanceCorrectionHint\"."
   },
   "transactions_balanceOf": "{account} balance",
   "@transactions_balanceOf": {

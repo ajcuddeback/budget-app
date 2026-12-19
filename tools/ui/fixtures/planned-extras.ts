@@ -24,6 +24,15 @@ const THIS_MONTH = PLANNED_EXTRAS_TODAY.slice(0, 7);
 /** The debt a *Let the plan decide* row goes to now: the top rung that takes roll-over. */
 export const PLAN_TARGET = { debtId: 'deb-0001', name: 'Visa' } as const;
 
+/**
+ * Where a *Let the plan decide* row pays in a month (#134): the first rung that still owes at its
+ * start. A shape, not the plan's arithmetic: the Visa until the end of 2026 and the Car loan from
+ * January 2027, as if the plan cleared the Visa then, so a later month names the next rung.
+ */
+export function poolTargetIn(month: string): { debtId: string; name: string } {
+  return month >= '2027-01' ? { debtId: 'deb-0002', name: 'Car loan' } : PLAN_TARGET;
+}
+
 export interface PlannedExtraRow {
   id: string;
   debtId: string | null;
@@ -86,7 +95,7 @@ export function plannedExtraView(row: PlannedExtraRow) {
     counted: past ? '0.0000' : row.month === THIS_MONTH ? remaining : row.amount,
     target:
       row.debtId === null
-        ? { debtId: PLAN_TARGET.debtId, name: PLAN_TARGET.name, reason: null }
+        ? { debtId: poolTargetIn(row.month).debtId, name: poolTargetIn(row.month).name, reason: null }
         : { debtId: row.debtId, name: row.debtName, reason: null },
   };
 }

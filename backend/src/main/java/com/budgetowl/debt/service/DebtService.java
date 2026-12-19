@@ -160,7 +160,8 @@ public class DebtService {
                         YearMonth.from(balances.today()),
                         Set.of(),
                         null,
-                        List.of());
+                        List.of(),
+                        Set.of());
         return new DebtsView(
                 List.copyOf(views),
                 plans.selectedStrategyFor(household.id()),
@@ -239,7 +240,8 @@ public class DebtService {
                         month,
                         billsAlreadyCounted,
                         plans.extraFor(inputs.plan(), inputs.base(), facts, month).orElse(null),
-                        inputs.archived());
+                        inputs.archived(),
+                        inputs.goneDebts());
         return new DebtFigures(
                 figures.owed(),
                 figures.count(),
@@ -272,7 +274,7 @@ public class DebtService {
                         book,
                         base,
                         byId,
-                        plans.topRungNow(inputs.plan(), base, inputs.facts()).orElse(null),
+                        plans.poolTargets(inputs.plan(), base, inputs.facts(), book),
                         null,
                         false)) {
             if (view.month().equals(month) && view.amount().currency().equals(base)) {
@@ -1244,7 +1246,8 @@ public class DebtService {
             YearMonth month,
             Set<UUID> billsAlreadyCounted,
             Money planExtra,
-            List<MonthTerm.NotCounted> archived) {
+            List<MonthTerm.NotCounted> archived,
+            Set<UUID> goneDebts) {
         Money owed = Money.zero(base);
         Money minimums = Money.zero(base);
         Money notInBills = Money.zero(base);
@@ -1266,6 +1269,11 @@ public class DebtService {
                 continue;
             }
             owed = owed.plus(debt.balance());
+            if (goneDebts.contains(debt.id())) {
+                // A scenario says this debt is gone (#135): it still counts as owed and in the
+                // plan, but it asks for no minimum this month and has no share.
+                continue;
+            }
             // The minimum the row in force in this month says (ADR-0056): a past month keeps the
             // minimum it had, and next January's change does not touch this one.
             Money minimum = debt.monthly().minimumIn(month);

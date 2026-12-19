@@ -4,6 +4,7 @@ import { ApiError } from '../../../core/api-error';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { extra } from '../../../testing/planned-extras';
 import { type } from '../../../testing/helpers';
+import { currentPeriod } from '../../../core/period';
 import {
   PlannedExtra,
   PlannedExtraFormValue,
@@ -18,6 +19,7 @@ interface Options {
   monthLocked?: boolean;
   error?: ApiError | null;
   limits?: PlannedExtraLimits | null;
+  month?: string;
 }
 
 async function render(options: Options = {}) {
@@ -30,7 +32,7 @@ async function render(options: Options = {}) {
   set('planTarget', options.planTarget ?? null);
   set('debtId', options.row?.debtId ?? (options.choices ? '' : 'deb-0001'));
   set('debtName', options.choices ? null : 'Visa');
-  set('month', '2026-12');
+  set('month', options.month ?? '2026-12');
   set('monthLocked', options.monthLocked ?? false);
   set('minMonth', '2026-12');
   set('currency', 'USD');
@@ -159,6 +161,68 @@ describe('PlannedExtraDialogComponent', () => {
       );
     const hint = (root: HTMLElement) =>
       root.querySelector('#planned-extra-amount-limit')?.textContent?.replace(/\s+/g, ' ').trim();
+
+    describe('where Let the plan decide pays in the month (#134)', () => {
+      const pool = (extra: object) => ({
+        month: '2099-06',
+        limits: [{ debtId: null, currency: 'USD', maximum: '5000.0000', ...extra }],
+      });
+      const first = (root: HTMLElement) =>
+        root.querySelector('#planned-extra-debt option')?.textContent?.trim();
+
+      it('names the rung that owes in a later month, with the month', async () => {
+        const { root } = await render({
+          choices,
+          planTarget: 'City Home Credit Card',
+          month: '2099-06',
+          limits: pool({ targetDebtId: 'deb-0002', targetName: 'Erica Discover' }),
+        });
+        expect(first(root)).toBe('Let the plan decide (Erica Discover in June 2099)');
+      });
+
+      it('says "now" for the current month, with the name the server gave', async () => {
+        const month = currentPeriod();
+        const { root } = await render({
+          choices,
+          planTarget: 'Stale name',
+          month,
+          limits: {
+            month,
+            limits: [
+              {
+                debtId: null,
+                currency: 'USD',
+                maximum: '1.0000',
+                targetDebtId: 'deb-0001',
+                targetName: 'City Home Credit Card',
+              },
+            ],
+          },
+        });
+        expect(first(root)).toBe('Let the plan decide (City Home Credit Card now)');
+      });
+
+      it('is plain when no rung still owes in that month', async () => {
+        const { root } = await render({
+          choices,
+          planTarget: 'City Home Credit Card',
+          month: '2099-06',
+          limits: pool({}),
+        });
+        expect(first(root)).toBe('Let the plan decide');
+      });
+
+      it("keeps today's name in the current month from a server that sends no target", async () => {
+        const month = currentPeriod();
+        const { root } = await render({
+          choices,
+          planTarget: 'Visa',
+          month,
+          limits: { month, limits: [{ debtId: null, currency: 'USD', maximum: '1.0000' }] },
+        });
+        expect(first(root)).toBe('Let the plan decide (Visa now)');
+      });
+    });
 
     it('asks for the limits of the month it is on', async () => {
       const { months } = await render({ choices });

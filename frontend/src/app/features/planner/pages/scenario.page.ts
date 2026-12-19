@@ -24,6 +24,8 @@ import {
   editBase,
   monthOptions,
   needsVersion,
+  goalChangesAfter,
+  pausesGoal,
   previewRows,
   requestAsSchedule,
 } from '../data/planner-logic';
@@ -128,6 +130,22 @@ export class ScenarioPage {
     () => this.comparison()?.currency ?? this.auth.membership()?.baseCurrency ?? '',
   );
   protected readonly changes = computed(() => this.comparison()?.changes ?? []);
+  protected readonly goalLines = computed<ComparisonLine[]>(() => {
+    const later = goalChangesAfter(this.changes(), this.month());
+    return (this.comparison()?.goals ?? []).map((line) => ({
+      ...line,
+      startsLater: line.pausedFrom ? null : (later.get(line.id) ?? null),
+    }));
+  });
+
+  /** The months a goal's plan can change from: the picker's, plus the one a change already has. */
+  protected readonly goalMonths = computed(() => {
+    const choices = this.monthChoices();
+    const held = this.changeTarget()?.base?.period;
+    return held && !choices.some((choice) => choice.value === held)
+      ? [{ value: held, name: this.i18n.formatMonth(held) }, ...choices]
+      : choices;
+  });
   protected readonly full = computed(() => this.changes().length >= MAX_CHANGES);
   protected readonly maxChanges = MAX_CHANGES;
 
@@ -334,7 +352,12 @@ export class ScenarioPage {
       });
       return;
     }
-    const real = await this.readReal(type, id);
+    // A goal's plan is read for the month its change starts from, so "real" is what is in force then.
+    const real = await this.readReal(
+      type,
+      id,
+      type === 'GOAL' ? (existing?.payload.fromPeriod ?? this.month()) : undefined,
+    );
     if (!real) {
       return;
     }
@@ -447,11 +470,15 @@ export class ScenarioPage {
     await this.refresh();
   }
 
-  private async readReal(type: TargetType, id: string | null): Promise<RealItem | null> {
+  private async readReal(
+    type: TargetType,
+    id: string | null,
+    month: string = this.month(),
+  ): Promise<RealItem | null> {
     this.actionError.set(null);
     this.notice.set(null);
     try {
-      return await firstValueFrom(this.real.read(type, id, this.month()));
+      return await firstValueFrom(this.real.read(type, id, month));
     } catch (thrown) {
       this.actionError.set(asApiError(thrown));
       return null;
@@ -470,7 +497,7 @@ export class ScenarioPage {
     }
     try {
       const live = await firstValueFrom(
-        this.real.read(change.targetType, change.targetId, this.month()),
+        this.real.read(change.targetType, change.targetId, this.readMonth(change)),
       );
       this.applying.set({ change, live, notice: null, canConfirm: true });
     } catch (thrown) {
@@ -481,6 +508,13 @@ export class ScenarioPage {
         this.actionError.set(error);
       }
     }
+  }
+
+  /** The month a real item is read for: the chosen one, or for a goal the one its change starts. */
+  private readMonth(change: ScenarioChange): string {
+    return change.targetType === 'GOAL'
+      ? (change.payload.fromPeriod ?? this.month())
+      : this.month();
   }
 
   protected closeApply(): void {
@@ -520,13 +554,13 @@ export class ScenarioPage {
     if (error.status === 409 && error.code === 'stale-version') {
       try {
         const live = await firstValueFrom(
-          this.real.read(change.targetType, change.targetId, this.month()),
+          this.real.read(change.targetType, change.targetId, this.readMonth(change)),
         );
         this.applying.set({ change, live, notice: 'planner.apply.stale', canConfirm: true });
       } catch {
         this.applying.set({ change, live: null, notice: 'planner.apply.gone', canConfirm: false });
       }
-    } else if (error.status === 422) {
+    } else if (error.status === 422 && error.code === 'scenario-change-not-applicable') {
       this.applying.set({ change, live: null, notice: 'planner.apply.gone', canConfirm: false });
       await this.refresh();
     } else if (error.status === 404) {
@@ -541,6 +575,16 @@ export class ScenarioPage {
 
   private appliedText(change: ScenarioChange): string {
     const name = this.subjectOf(change);
+    if (change.targetType === 'GOAL') {
+      return this.i18n.t(
+        pausesGoal(change) ? 'planner.apply.donePause' : 'planner.apply.doneGoal',
+        {
+          name,
+          amount: this.i18n.formatMoney(change.payload.monthlyAmount ?? '0', this.currency()),
+          month: this.i18n.formatMonth(change.payload.fromPeriod ?? this.month()),
+        },
+      );
+    }
     const amount =
       change.payload.expectedAmount ?? change.payload.amount ?? change.payload.extraAmount;
     return amount
@@ -568,11 +612,23 @@ export class ScenarioPage {
       return '';
     }
     const { change } = target;
-    const key = `planner.apply.sum.${change.kind}.${change.targetType}` as MessageKey;
+    const key = (
+      pausesGoal(change)
+        ? 'planner.apply.sum.PAUSE.GOAL'
+        : `planner.apply.sum.${change.kind}.${change.targetType}`
+    ) as MessageKey;
     return this.i18n.t(key, {
       name: this.subjectOf(change),
-      month: this.i18n.formatMonth(change.payload.month ?? this.month()),
+      month: this.i18n.formatMonth(
+        change.payload.month ?? change.payload.fromPeriod ?? this.month(),
+      ),
     });
+  });
+
+  /** Removing a bill that pays a debt only retires the bill: the real budget keeps the minimum. */
+  protected readonly applyWarning = computed<string | null>(() => {
+    const debt = this.applying()?.change.debtRemoved;
+    return debt ? this.i18n.t('planner.apply.debtStays', { debt: debt.debtName }) : null;
   });
 
   /** Each field the apply writes, the real value now beside the new one, in words. */
@@ -601,6 +657,7 @@ export class ScenarioPage {
           };
         }
         case 'month':
+        case 'fromPeriod':
           return { label, from: null, to: this.i18n.formatMonth(row.to) };
         case 'startDate':
         case 'effectiveFrom':

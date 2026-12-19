@@ -1,5 +1,6 @@
 package com.budgetowl.planner.service;
 
+import com.budgetowl.common.CalendarRange;
 import com.budgetowl.common.ErrorCode;
 import com.budgetowl.common.InvalidRequestException;
 import com.budgetowl.common.schedule.web.ScheduleRequest;
@@ -71,7 +72,8 @@ final class ChangePayloads {
                     @Override
                     public LocalDate deserialize(
                             JsonParser parser, DeserializationContext context) {
-                        return LocalDate.parse(isoText(parser, context, LocalDate.class));
+                        LocalDate date = LocalDate.parse(isoText(parser, context, LocalDate.class));
+                        return inRange(date.getYear(), context, LocalDate.class) ? date : null;
                     }
                 });
         module.addDeserializer(
@@ -80,10 +82,23 @@ final class ChangePayloads {
                     @Override
                     public YearMonth deserialize(
                             JsonParser parser, DeserializationContext context) {
-                        return YearMonth.parse(isoText(parser, context, YearMonth.class));
+                        YearMonth month =
+                                YearMonth.parse(isoText(parser, context, YearMonth.class));
+                        return inRange(month.getYear(), context, YearMonth.class) ? month : null;
                     }
                 });
         return module;
+    }
+
+    /**
+     * The years the live writes take ({@link CalendarRange}): {@code +10000-01} parses, and the
+     * phone cannot read it back, so it is refused at the edge like any malformed date.
+     */
+    private static boolean inRange(int year, DeserializationContext context, Class<?> target) {
+        if (year < CalendarRange.EARLIEST_YEAR || year > CalendarRange.LATEST_YEAR) {
+            context.reportInputMismatch(target, "a date outside the calendar range");
+        }
+        return true;
     }
 
     private static String isoText(
@@ -96,7 +111,7 @@ final class ChangePayloads {
 
     private ChangePayloads() {}
 
-    /** The seven shapes a change can carry. */
+    /** The shapes a change can carry. */
     sealed interface Payload {}
 
     /** A new bill. */
@@ -205,6 +220,22 @@ final class ChangePayloads {
         }
     }
 
+    /**
+     * A goal's monthly set-aside from a month on, the body of {@code PUT
+     * /api/goals/{id}/contribution-plan/{fromPeriod}} (#136). Zero pauses the goal from that month.
+     * Both fields are required: an edit with neither has nothing to say.
+     */
+    record GoalEdit(
+            @NotNull YearMonth fromPeriod,
+            @NotNull @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String monthlyAmount)
+            implements Payload {
+
+        @Override
+        public String toString() {
+            return "GoalEdit[redacted]";
+        }
+    }
+
     /** A removal that needs nothing said: retire a bill, delete an envelope. */
     record Nothing() implements Payload {}
 
@@ -231,6 +262,9 @@ final class ChangePayloads {
                                 case REMOVE -> Nothing.class;
                             };
                     case DEBT_PLAN -> kind == ChangeKind.EDIT ? DebtPlanEdit.class : null;
+                    // Only a goal's monthly amount from a month: adding or removing a goal is not
+                    // something a plan step can say (#136).
+                    case GOAL -> kind == ChangeKind.EDIT ? GoalEdit.class : null;
                 };
         return Optional.ofNullable(shape);
     }

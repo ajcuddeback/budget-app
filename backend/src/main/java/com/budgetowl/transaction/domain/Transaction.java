@@ -122,6 +122,13 @@ public class Transaction implements HouseholdOwned {
     @Column(name = "card_charge", updatable = false)
     private CardCharge cardCharge;
 
+    /**
+     * True for the row Correct balance records (V65, #133): money that is neither income nor
+     * spending. Set once, when the row is written, and never by an update.
+     */
+    @Column(name = "balance_correction", nullable = false, updatable = false)
+    private boolean balanceCorrection;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -240,6 +247,30 @@ public class Transaction implements HouseholdOwned {
             throw new IllegalStateException("a card charge is money leaving the card");
         }
         this.cardCharge = Objects.requireNonNull(charge, "charge");
+    }
+
+    /** The one row Correct balance records. It has no payee or category and links to nothing. */
+    public boolean isBalanceCorrection() {
+        return balanceCorrection;
+    }
+
+    /**
+     * Marks a new row as a balance correction.
+     *
+     * @throws IllegalStateException for a row that already has a payee, category, transfer, card
+     *     charge or import provenance, none of which a correction can carry
+     */
+    public void correctedBalance() {
+        if (payeeId != null
+                || categoryId != null
+                || transferGroupId != null
+                || cardCharge != null
+                || cardPaymentGroupId != null
+                || importBatchId != null
+                || externalId != null) {
+            throw new IllegalStateException("a balance correction is a plain row");
+        }
+        this.balanceCorrection = true;
     }
 
     public Instant createdAt() {

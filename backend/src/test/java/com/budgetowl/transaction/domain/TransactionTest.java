@@ -2,6 +2,7 @@ package com.budgetowl.transaction.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 
 import com.budgetowl.account.domain.Account;
@@ -12,7 +13,12 @@ import com.budgetowl.household.domain.Household;
 import java.time.LocalDate;
 import java.util.Currency;
 import java.util.UUID;
+import java.util.function.Consumer;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 /**
  * The guards {@code Transaction} enforces on its own, for a caller that never passes through a
@@ -196,6 +202,55 @@ class TransactionTest {
 
     private static Transaction transaction(String amount) {
         return Transaction.of(account(), DATE, Money.of(amount, "GBP"), TransactionStatus.CLEARED);
+    }
+
+    @Test
+    void aPlainRowBecomesABalanceCorrection() {
+        Transaction transaction = plain();
+
+        transaction.correctedBalance();
+
+        assertThat(transaction.isBalanceCorrection()).isTrue();
+    }
+
+    static Stream<Arguments> whatACorrectionCannotCarry() {
+        return Stream.of(
+                Arguments.of("payee", (Consumer<Transaction>) t -> t.payTo(UUID.randomUUID())),
+                Arguments.of(
+                        "category", (Consumer<Transaction>) t -> t.fileUnder(UUID.randomUUID())),
+                Arguments.of(
+                        "transfer",
+                        (Consumer<Transaction>) t -> t.linkToTransfer(UUID.randomUUID())),
+                Arguments.of(
+                        "card charge",
+                        (Consumer<Transaction>) t -> t.chargedAs(CardCharge.INTEREST)),
+                Arguments.of(
+                        "card payment group",
+                        (Consumer<Transaction>)
+                                t -> {
+                                    t.linkToTransfer(UUID.randomUUID());
+                                    t.inCardPaymentGroup(UUID.randomUUID());
+                                }),
+                Arguments.of(
+                        "import batch",
+                        (Consumer<Transaction>) t -> t.importedIn(UUID.randomUUID())),
+                Arguments.of("external id", (Consumer<Transaction>) t -> t.importedAs("bank-1")));
+    }
+
+    @ParameterizedTest(name = "a row with a {0} cannot become a correction")
+    @MethodSource("whatACorrectionCannotCarry")
+    void aRowCarryingAnythingIsRefusedAsACorrection(String what, Consumer<Transaction> carry) {
+        Transaction transaction = plain();
+        carry.accept(transaction);
+
+        assertThatIllegalStateException()
+                .isThrownBy(transaction::correctedBalance)
+                .withMessageContaining("plain row");
+        assertThat(transaction.isBalanceCorrection()).isFalse();
+    }
+
+    private static Transaction plain() {
+        return Transaction.of(account(), DATE, Money.of("-5.00", "GBP"), TransactionStatus.CLEARED);
     }
 
     private static Account account() {

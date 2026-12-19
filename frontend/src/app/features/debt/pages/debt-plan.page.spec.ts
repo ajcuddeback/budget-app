@@ -1565,7 +1565,7 @@ describe('DebtPlanPage', () => {
           planned({ paid: '500.0000', remaining: '1500.0000', note: 'bonus' }),
           planned({
             id: 'pe-2',
-            month: '2027-01',
+            month: '2099-01',
             debtId: null,
             debtName: null,
             amount: '300.0000',
@@ -1583,7 +1583,8 @@ describe('DebtPlanPage', () => {
       expect(rows[0]).toContain('Paid £500.00 of £2,000.00');
       expect(rows[0]).toContain('bonus');
       expect(rows[0]).toContain('£2,000.00');
-      expect(rows[1]).toContain('Let the plan decide (Visa now)');
+      expect(rows[1]).toContain('Let the plan decide (Visa in January 2099)');
+      expect(rows[1]).not.toContain('now)');
       expect(rows[1]).toContain('Not paid yet');
     });
 

@@ -130,6 +130,16 @@
                 (acted)="onLine('ENVELOPE', $event)"
               />
               <app-comparison-lines
+                [heading]="'planner.goals.heading' | t"
+                [hint]="'planner.goals.hint' | t"
+                [lines]="goalLines()"
+                [currency]="figures.currency"
+                [canWrite]="canWrite()"
+                [full]="full()"
+                [removable]="false"
+                (acted)="onLine('GOAL', $event)"
+              />
+              <app-comparison-lines
                 [heading]="'planner.debt.heading' | t"
                 [lines]="debtLines()"
                 [currency]="figures.currency"
@@ -153,6 +163,7 @@
     [base]="target.base"
     [subject]="target.subject"
     [monthName]="monthName()"
+    [months]="goalMonths()"
     [today]="today"
     [busy]="changeBusy()"
     [error]="changeError()"
@@ -179,6 +190,7 @@
     [summary]="applySummary()"
     [rows]="applyRows()"
     [notice]="target.notice ? (target.notice | t) : null"
+    [warning]="applyWarning()"
     [canConfirm]="target.canConfirm"
     [busy]="applyBusy()"
     [error]="applyError()"

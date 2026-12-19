@@ -18,7 +18,15 @@ import {
   buildAccountPatch,
   differingFields,
 } from '../data/account-patch';
-import { Account, accountTypeKey, isKnownToHaveHistory } from '../data/account.models';
+import {
+  Account,
+  BalanceCorrectionPreview,
+  BalanceCorrectionRequest,
+  accountTypeKey,
+  isKnownToHaveHistory,
+} from '../data/account.models';
+import { localToday } from '../data/card.models';
+import { CorrectBalanceComponent } from '../components/correct-balance.component';
 import { AccountsService } from '../data/accounts.service';
 
 /** What the dialog is open for. A `null` account means "add one". */
@@ -30,6 +38,9 @@ interface PendingAction {
   kind: 'archive' | 'delete';
   account: Account;
 }
+
+/** How long typing must pause before the server is asked for the figures. */
+const PREVIEW_DEBOUNCE_MS = 350;
 
 const FIELD_LABEL_KEY: Readonly<Record<AccountField, MessageKey>> = {
   name: 'accounts.name',
@@ -64,6 +75,7 @@ const FIELD_LABEL_KEY: Readonly<Record<AccountField, MessageKey>> = {
     NoHouseholdComponent,
     AccountListComponent,
     AccountDialogComponent,
+    CorrectBalanceComponent,
     ConfirmDialogComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -124,6 +136,19 @@ export class AccountsPage {
     const account = this.dialog()?.account;
     return account ? isKnownToHaveHistory(account) : false;
   });
+
+  /** Correct balance (#133). The preview is the server's; nothing here works out a figure. */
+  protected readonly today = localToday();
+  protected readonly correction = signal<Account | null>(null);
+  protected readonly correctionPreview = signal<BalanceCorrectionPreview | null>(null);
+  protected readonly correctionPreviewing = signal(false);
+  protected readonly correctionPreviewError = signal<ApiError | null>(null);
+  protected readonly correctionMatches = signal(false);
+  protected readonly correctionBusy = signal(false);
+  protected readonly correctionError = signal<ApiError | null>(null);
+  /** Bumped on every change, so an answer for what was typed a moment ago is dropped. */
+  private previewTicket = 0;
+  private previewTimer: ReturnType<typeof setTimeout> | undefined;
 
   protected readonly busyId = signal<string | null>(null);
   protected readonly actionError = signal<ApiError | null>(null);
@@ -198,6 +223,103 @@ export class AccountsPage {
   protected openEdit(account: Account): void {
     this.resetDialogState();
     this.dialog.set({ account });
+  }
+
+  protected openCorrection(account: Account): void {
+    this.resetDialogState();
+    this.notice.set(null);
+    this.actionError.set(null);
+    this.actionErrorAccount.set(null);
+    this.resetCorrectionFigures();
+    this.correctionError.set(null);
+    this.correction.set(account);
+  }
+
+  protected closeCorrection(): void {
+    this.previewTicket += 1;
+    clearTimeout(this.previewTimer);
+    this.correction.set(null);
+    this.resetCorrectionFigures();
+    this.correctionError.set(null);
+  }
+
+  private resetCorrectionFigures(): void {
+    this.correctionPreview.set(null);
+    this.correctionPreviewing.set(false);
+    this.correctionPreviewError.set(null);
+    this.correctionMatches.set(false);
+  }
+
+  /** The form changed: forget the old figures at once, ask for new ones once typing pauses. */
+  protected previewCorrection(request: BalanceCorrectionRequest | null): void {
+    const account = this.correction();
+    const ticket = ++this.previewTicket;
+    clearTimeout(this.previewTimer);
+    this.resetCorrectionFigures();
+    if (!account || !request) {
+      return;
+    }
+    this.correctionPreviewing.set(true);
+    this.previewTimer = setTimeout(() => {
+      void this.fetchPreview(account.id, request, ticket);
+    }, PREVIEW_DEBOUNCE_MS);
+  }
+
+  private async fetchPreview(
+    id: string,
+    request: BalanceCorrectionRequest,
+    ticket: number,
+  ): Promise<void> {
+    try {
+      const preview = await firstValueFrom(this.service.previewCorrection(id, request));
+      if (ticket === this.previewTicket) {
+        this.correctionPreview.set(preview);
+      }
+    } catch (thrown) {
+      if (ticket === this.previewTicket) {
+        this.correctionPreviewError.set(asApiError(thrown));
+      }
+    } finally {
+      if (ticket === this.previewTicket) {
+        this.correctionPreviewing.set(false);
+      }
+    }
+  }
+
+  protected async submitCorrection(request: BalanceCorrectionRequest): Promise<void> {
+    const account = this.correction();
+    if (!account || this.correctionBusy()) {
+      return;
+    }
+    this.correctionBusy.set(true);
+    this.correctionError.set(null);
+    try {
+      const result = await firstValueFrom(this.service.correctBalance(account.id, request));
+      this.replace({ ...account, balance: result.balance });
+      this.closeCorrection();
+      this.notice.set('accounts.correctBalance.saved');
+      await this.refresh();
+    } catch (thrown) {
+      const error = asApiError(thrown);
+      if (error.status === 422 && error.code === 'balance-already-matches') {
+        this.correctionMatches.set(true);
+      } else {
+        this.correctionError.set(error);
+      }
+    } finally {
+      this.correctionBusy.set(false);
+    }
+  }
+
+  /** Re-reads the list quietly, so the balance shown is the server's and not a patched copy. */
+  private async refresh(): Promise<void> {
+    try {
+      const page = await firstValueFrom(this.service.list());
+      this.accounts.set(orderedByName(page.content));
+      this.totalElements.set(page.totalElements);
+    } catch {
+      // The patched balance stays; the next visit reads the list again.
+    }
   }
 
   /** A notice is about the last thing that happened, and that moment has passed. */

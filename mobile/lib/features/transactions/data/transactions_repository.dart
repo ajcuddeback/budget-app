@@ -83,6 +83,14 @@ final class TransactionsWriter {
     {'version': row.version, 'status': TransactionStatus.cleared.wire},
   );
 
+  /// Only the note, with the version as read: the one thing a balance correction lets change.
+  /// An empty note clears it.
+  Future<void> setNote(Transaction row, String note) => _write(
+    'PATCH',
+    '/api/transactions/${Uri.encodeComponent(row.id)}',
+    {'version': row.version, 'note': note.trim().isEmpty ? null : note.trim()},
+  );
+
   /// One transaction, for opening it from the plan item it paid ("Paid from …").
   Future<Transaction> get(String id) async {
     try {

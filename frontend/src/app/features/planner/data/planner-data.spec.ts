@@ -14,7 +14,9 @@ import {
   magnitude,
   monthOptions,
   needsVersion,
+  pausesGoal,
   previewRows,
+  stepInForce,
 } from './planner-logic';
 import { RealItem, ScenarioChange } from './planner.models';
 import { PlannerService } from './planner.service';
@@ -34,6 +36,7 @@ function form(overrides: Partial<ChangeFormValue> = {}): ChangeFormValue {
     schedule: { ...newScheduleForm(), dayOfMonth: '1' },
     startDate: '',
     date: '2026-12-04',
+    month: '2027-02',
     ...overrides,
   };
 }
@@ -302,5 +305,78 @@ describe('PlannerService', () => {
     expect(request.request.method).toBe('PATCH');
     expect(request.request.body).toEqual({ payload: { amount: '90' } });
     http.verify();
+  });
+});
+
+describe('a goal change (#136)', () => {
+  const GOAL: RealItem = {
+    name: 'Japan',
+    amount: '110.0000',
+    schedule: null,
+    startDate: null,
+    version: 4,
+    period: '2027-02',
+  };
+
+  it('sends the month and the amount as the strings typed', () => {
+    expect(buildPayload('GOAL', 'EDIT', form({ amount: '200.50' }), GOAL, '2027-01')).toEqual({
+      fromPeriod: '2027-02',
+      monthlyAmount: '200.50',
+    });
+  });
+
+  it('sends 0 to pause, and still sends the month with it', () => {
+    expect(buildPayload('GOAL', 'EDIT', form({ amount: '0' }), GOAL, '2027-01')).toEqual({
+      fromPeriod: '2027-02',
+      monthlyAmount: '0',
+    });
+  });
+
+  it('sends nothing when the amount and month are what the real plan has in force', () => {
+    expect(buildPayload('GOAL', 'EDIT', form({ amount: '110.00' }), GOAL, '2027-01')).toBeNull();
+    // A different month is a change even at the same amount: it dates a step.
+    expect(
+      buildPayload('GOAL', 'EDIT', form({ amount: '110', month: '2027-03' }), GOAL, '2027-01'),
+    ).not.toBeNull();
+  });
+
+  it('reads the amount, the pause and the month a change carries', () => {
+    const paused = change({
+      targetType: 'GOAL',
+      payload: { fromPeriod: '2027-03', monthlyAmount: '0.00' },
+    });
+    expect(pausesGoal(paused)).toBe(true);
+    expect(
+      pausesGoal(
+        change({ targetType: 'GOAL', payload: { fromPeriod: '2027-03', monthlyAmount: '5' } }),
+      ),
+    ).toBe(false);
+    expect(addBase(paused.payload).period).toBe('2027-03');
+    expect(editBase(GOAL, paused.payload)).toMatchObject({ amount: '0.00', period: '2027-03' });
+  });
+
+  it('says what the apply will write: the amount real to new, and the month', () => {
+    const rows = previewRows(
+      change({ targetType: 'GOAL', payload: { fromPeriod: '2027-03', monthlyAmount: '200' } }),
+      GOAL,
+    );
+
+    expect(rows).toEqual([
+      { field: 'amount', from: '110.0000', to: '200' },
+      { field: 'fromPeriod', from: null, to: '2027-03' },
+    ]);
+  });
+
+  it('picks the step in force, the latest at or before the month, and zero before the first', () => {
+    const steps = [
+      { fromPeriod: '2027-06', monthlyAmount: '300.0000' },
+      { fromPeriod: '2026-12', monthlyAmount: '110.0000' },
+    ];
+
+    expect(stepInForce(steps, '2026-11')).toBe('0');
+    expect(stepInForce(steps, '2026-12')).toBe('110.0000');
+    expect(stepInForce(steps, '2027-05')).toBe('110.0000');
+    expect(stepInForce(steps, '2027-06')).toBe('300.0000');
+    expect(stepInForce(steps, '2029-01')).toBe('300.0000');
   });
 });

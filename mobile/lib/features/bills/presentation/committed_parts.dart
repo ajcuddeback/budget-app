@@ -26,6 +26,7 @@ class CommittedParts extends StatefulWidget {
     required this.summary,
     this.canWrite = false,
     this.pastMonth = false,
+    this.laterMonth = false,
     this.onEditExtra,
     this.onDeleteExtra,
     super.key,
@@ -39,6 +40,10 @@ class CommittedParts extends StatefulWidget {
 
   /// The month on screen has passed: a planned extra there can be deleted, never changed.
   final bool pastMonth;
+
+  /// The month on screen is after this one, so *Let the plan decide* names its rung *in* that month
+  /// and not *now* (#134).
+  final bool laterMonth;
   final void Function(BreakdownPlannedExtra extra)? onEditExtra;
   final void Function(BreakdownPlannedExtra extra)? onDeleteExtra;
 
@@ -236,7 +241,14 @@ class _CommittedPartsState extends State<CommittedParts> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(context.said(committedExtraLabel(planned))),
+                    Text(
+                      context.said(
+                        committedExtraLabel(
+                          planned,
+                          month: widget.laterMonth ? _monthName(context) : null,
+                        ),
+                      ),
+                    ),
                     if (committedExtraUncounted(planned))
                       Text(
                         l.bills_committed_plannedExtraNotCounted,

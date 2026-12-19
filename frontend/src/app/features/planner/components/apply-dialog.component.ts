@@ -30,6 +30,9 @@ export interface ApplyRow {
             <p>{{ said }}</p>
           </div>
         }
+        @if (warning(); as warned) {
+          <p class="apply-warning" role="note">{{ warned }}</p>
+        }
         <app-error-alert [error]="error()" />
 
         @if (rows().length > 0) {
@@ -72,6 +75,13 @@ export interface ApplyRow {
     </dialog>
   `,
   styles: `
+    .apply-warning {
+      margin: 0;
+      padding: var(--space-3);
+      border: 1px solid var(--color-divider);
+      border-radius: var(--radius-md);
+      background: var(--color-surface);
+    }
     .apply-rows {
       margin: 0;
       display: grid;
@@ -97,6 +107,8 @@ export class ApplyDialogComponent {
   readonly rows = input<readonly ApplyRow[]>([]);
   /** A short reason to look again: the real plan moved, or the target is gone. */
   readonly notice = input<string | null>(null);
+  /** What the real budget keeps doing after this apply, e.g. a debt's minimum still counting. */
+  readonly warning = input<string | null>(null);
   readonly canConfirm = input(true);
   readonly busy = input(false);
   readonly error = input<ApiError | null>(null);

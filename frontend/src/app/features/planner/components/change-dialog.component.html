@@ -1,10 +1,10 @@
 <dialog appModal class="dialog" aria-labelledby="change-title" (dismissed)="closed.emit()">
   <form [formGroup]="form" (ngSubmit)="submit()" class="stack">
-    <h2 class="card-title" id="change-title">{{ titleKey() | t }}</h2>
+    <h2 class="card-title" id="change-title">{{ titleKey() | t: { name: subject() } }}</h2>
 
     <p class="card-note" role="note">{{ 'planner.banner' | t }}</p>
 
-    @if (subject()) {
+    @if (subject() && targetType() !== 'GOAL') {
       <p class="card-note">{{ subject() }}</p>
     }
     @if (monthName() && targetType() === 'ENVELOPE') {
@@ -37,6 +37,23 @@
       </div>
     }
 
+    @if (hasMonth()) {
+      <div class="field">
+        <label for="chg-month">{{ 'planner.dialog.goalFrom' | t }}</label>
+        <select
+          id="chg-month"
+          class="input"
+          formControlName="month"
+          aria-describedby="chg-month-error"
+        >
+          @for (choice of months(); track choice.value) {
+            <option [value]="choice.value">{{ choice.name }}</option>
+          }
+        </select>
+        <app-field-error [control]="form.controls.month" errorId="chg-month-error" />
+      </div>
+    }
+
     @if (hasAmount()) {
       <div class="field">
         <label for="chg-amount">{{ amountLabelKey() | t }}</label>
@@ -53,6 +70,9 @@
             form.controls.amount.invalid && form.controls.amount.touched ? 'true' : null
           "
         />
+        @if (hasMonth()) {
+          <p class="field-hint">{{ 'planner.dialog.goalHint' | t }}</p>
+        }
         <app-field-error [control]="form.controls.amount" errorId="chg-amount-error" />
       </div>
     }

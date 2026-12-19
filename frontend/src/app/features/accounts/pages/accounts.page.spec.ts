@@ -84,6 +84,8 @@ describe('AccountsPage', () => {
     archive: vi.fn(),
     unarchive: vi.fn(),
     remove: vi.fn(),
+    previewCorrection: vi.fn(),
+    correctBalance: vi.fn(),
   };
 
   async function render(
@@ -610,5 +612,178 @@ describe('AccountsPage', () => {
     expect(dialog(fixture).textContent).toContain('Enter exactly four digits');
     expect(dialog(fixture).textContent).toContain('Enter an amount using digits and a dot');
     expect(dialog(fixture).textContent).toContain('This field is required.');
+  });
+
+  describe('Correct balance', () => {
+    const PREVIEW = {
+      currency: 'GBP',
+      asOf: '2026-12-10',
+      balanceAsOf: '1000.0000',
+      statedBalance: '1234.5600',
+      difference: '234.5600',
+      balance: '1234.5600',
+      laterEntries: false,
+    };
+
+    const wait = async (fixture: ComponentFixture<AccountsPage>): Promise<void> => {
+      await new Promise((resolve) => setTimeout(resolve, 450));
+      await settle(fixture);
+    };
+
+    async function open(fixture: ComponentFixture<AccountsPage>): Promise<void> {
+      buttonNamed(root(fixture), 'Correct balance').click();
+      await settle(fixture);
+    }
+
+    async function fill(fixture: ComponentFixture<AccountsPage>, date = '2026-12-10') {
+      typeInto(dialog(fixture), '#correct-balance-stated', '1234.56');
+      typeInto(dialog(fixture), '#correct-balance-date', date);
+      await wait(fixture);
+    }
+
+    it('is offered beside Edit on an active account, to a writer', async () => {
+      const fixture = await render({ accounts: [SAVINGS, CLOSED] });
+
+      const names = rows(fixture).map((row) => row.textContent);
+      expect(names).toHaveLength(1);
+      expect(names[0]).toContain('Correct balance');
+      expect(names[0]).toContain('Savings');
+      expect(buttonNamed(root(fixture), 'Correct balance').textContent).toContain('Savings');
+    });
+
+    it('is not offered to a viewer', async () => {
+      const viewer = await render({ role: 'VIEWER', accounts: [SAVINGS] });
+      expect(() => buttonNamed(root(viewer), 'Correct balance')).toThrow();
+    });
+
+    it('is not offered on an archived account', async () => {
+      const owner = await render({ accounts: [CLOSED] });
+      buttonNamed(root(owner), 'Show 1 archived').click();
+      await settle(owner);
+      expect(() => buttonNamed(root(owner), 'Correct balance')).toThrow();
+    });
+
+    it('caps the date at today and offers today', async () => {
+      const fixture = await render({ accounts: [SAVINGS] });
+      await open(fixture);
+
+      const date = dialog(fixture).querySelector<HTMLInputElement>('#correct-balance-date');
+      const today = fixture.componentInstance['today'];
+      expect(date?.max).toBe(today);
+      expect(date?.value).toBe(today);
+      expect(dialog(fixture).textContent).toContain('Correct the balance of Savings');
+    });
+
+    it('shows the server’s figures, and the later-entries line only when it says so', async () => {
+      const fixture = await render({ accounts: [SAVINGS] });
+      service.previewCorrection.mockReturnValue(of(PREVIEW));
+      await open(fixture);
+      await fill(fixture);
+
+      expect(service.previewCorrection).toHaveBeenCalledWith('a2', {
+        statedBalance: '1234.56',
+        asOf: '2026-12-10',
+      });
+      const shown = dialog(fixture).textContent ?? '';
+      expect(shown).toContain('Budget Owl has £1,000.00');
+      expect(shown).toContain('Correction: £234.56');
+      expect(shown).not.toContain('still count');
+
+      service.previewCorrection.mockReturnValue(of({ ...PREVIEW, laterEntries: true }));
+      typeInto(dialog(fixture), '#correct-balance-stated', '1234.57');
+      service.previewCorrection.mockReturnValue(
+        of({ ...PREVIEW, statedBalance: '1234.5700', laterEntries: true }),
+      );
+      await wait(fixture);
+      expect(dialog(fixture).textContent).toContain(
+        "Entries after 10 Dec 2026 still count. Today's balance will be £1,234.56.",
+      );
+    });
+
+    it('says it already matches and keeps Save off when the difference is zero', async () => {
+      const fixture = await render({ accounts: [SAVINGS] });
+      service.previewCorrection.mockReturnValue(of({ ...PREVIEW, difference: '0.0000' }));
+      await open(fixture);
+      await fill(fixture);
+
+      expect(dialog(fixture).textContent).toContain('Already matches. Nothing to correct.');
+      expect(buttonNamed(dialog(fixture), 'Correct balance').disabled).toBe(true);
+    });
+
+    it('sends the typed values and refreshes the list on save', async () => {
+      const fixture = await render({ accounts: [SAVINGS] });
+      service.previewCorrection.mockReturnValue(of(PREVIEW));
+      service.correctBalance.mockReturnValue(of({ ...PREVIEW, transaction: {} }));
+      await open(fixture);
+      await fill(fixture);
+      typeInto(dialog(fixture), '#correct-balance-note', ' Statement ');
+      await wait(fixture);
+      service.list.mockReturnValue(page([{ ...SAVINGS, balance: '1234.5600' }]));
+
+      const form = dialog(fixture).querySelector('form');
+      form?.dispatchEvent(new Event('submit'));
+      await settle(fixture);
+
+      expect(service.correctBalance).toHaveBeenCalledWith('a2', {
+        statedBalance: '1234.56',
+        asOf: '2026-12-10',
+        note: 'Statement',
+      });
+      expect(root(fixture).querySelector('dialog')).toBeNull();
+      expect(text(fixture)).toContain('Balance corrected.');
+      expect(text(fixture)).toContain('£1,234.56');
+    });
+
+    it('turns balance-already-matches into the friendly state', async () => {
+      const fixture = await render({ accounts: [SAVINGS] });
+      service.previewCorrection.mockReturnValue(of(PREVIEW));
+      service.correctBalance.mockReturnValue(
+        throwError(() => apiError(422, 'balance-already-matches')),
+      );
+      await open(fixture);
+      await fill(fixture);
+
+      dialog(fixture).querySelector('form')?.dispatchEvent(new Event('submit'));
+      await settle(fixture);
+
+      expect(dialog(fixture).textContent).toContain('Already matches. Nothing to correct.');
+      expect(dialog(fixture).querySelector('[role=alert]')).toBeNull();
+      expect(buttonNamed(dialog(fixture), 'Correct balance').disabled).toBe(true);
+    });
+
+    it('shows any other failure through the usual error text', async () => {
+      const fixture = await render({ accounts: [SAVINGS] });
+      service.previewCorrection.mockReturnValue(of(PREVIEW));
+      service.correctBalance.mockReturnValue(
+        throwError(() => apiError(422, 'balance-out-of-range')),
+      );
+      await open(fixture);
+      await fill(fixture);
+
+      dialog(fixture).querySelector('form')?.dispatchEvent(new Event('submit'));
+      await settle(fixture);
+
+      expect(dialog(fixture).textContent).toContain('too large to record');
+    });
+
+    it('shows the server’s error when the preview route is missing', async () => {
+      const fixture = await render({ accounts: [SAVINGS] });
+      service.previewCorrection.mockReturnValue(throwError(() => apiError(404, 'not-found')));
+      await open(fixture);
+      await fill(fixture);
+
+      expect(dialog(fixture).querySelector('[role=alert]')).not.toBeNull();
+      expect(buttonNamed(dialog(fixture), 'Correct balance').disabled).toBe(true);
+    });
+
+    it('does not ask the server about a date after today', async () => {
+      const fixture = await render({ accounts: [SAVINGS] });
+      await open(fixture);
+      typeInto(dialog(fixture), '#correct-balance-stated', '10');
+      typeInto(dialog(fixture), '#correct-balance-date', '2999-01-01');
+      await wait(fixture);
+
+      expect(service.previewCorrection).not.toHaveBeenCalled();
+    });
   });
 });

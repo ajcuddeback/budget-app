@@ -18,6 +18,8 @@ public final class CardItems {
                 && transaction.accountId().equals(account.id())
                 && transaction.amount().signum() < 0
                 && !transaction.isTransfer()
+                // A correction is not a purchase, and Pay a card never offers it (#133).
+                && !transaction.isBalanceCorrection()
                 && !transaction.createdAt().isBefore(since(account));
     }
 

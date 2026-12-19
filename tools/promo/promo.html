@@ -1,0 +1,1891 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Budget Owl promo</title>
+    <style>
+      /* Layout: one 1920x1080 stage; every scene is an absolutely placed layer driven by one GSAP timeline. */
+      @font-face {
+        font-family: "Caprasimo";
+        src: url("../../design/fonts/caprasimo-latin.woff2") format("woff2");
+        font-weight: 400;
+      }
+      @font-face {
+        font-family: "Figtree";
+        src: url("../../design/fonts/figtree-variable-latin.woff2") format("woff2");
+        font-weight: 400 700;
+      }
+      :root {
+        --bg: #1a1613;
+        --surface: #241e19;
+        --card: #2d2620;
+        --edge: #4a4037;
+        --ink: #f9f4ed;
+        --muted: #c0b6a5;
+        --accent: #f6a06b;
+        --accent-deep: #c67139;
+        --olive: #56633f;
+        --olive-light: #aebf92;
+        --line: rgba(249, 244, 237, 0.16);
+        --display: "Caprasimo", Georgia, serif;
+        --body: "Figtree", system-ui, sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        background: #000;
+      }
+      #stage {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--body);
+      }
+      .glow {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(140px);
+        opacity: 0.5;
+      }
+      .g1 {
+        width: 900px;
+        height: 900px;
+        left: -260px;
+        top: -320px;
+        background: #8c491a;
+      }
+      .g2 {
+        width: 1000px;
+        height: 1000px;
+        right: -340px;
+        bottom: -420px;
+        background: #3d472b;
+      }
+      .grain {
+        position: absolute;
+        inset: 0;
+        opacity: 0.06;
+        mix-blend-mode: overlay;
+        pointer-events: none;
+      }
+      .scene {
+        position: absolute;
+        inset: 0;
+        visibility: hidden;
+        opacity: 0;
+      }
+      .wipe {
+        position: absolute;
+        left: 0;
+        top: -200px;
+        width: 2600px;
+        height: 1480px;
+        z-index: 50;
+      }
+
+      h1,
+      h2,
+      .display {
+        font-family: var(--display);
+        font-weight: 400;
+        letter-spacing: -0.01em;
+        line-height: 1.02;
+      }
+      .ln {
+        display: block;
+        overflow: hidden;
+        padding-bottom: 0.08em;
+      }
+      .ln > span {
+        display: inline-block;
+      }
+      .acc {
+        color: var(--accent);
+      }
+      .eyebrow {
+        font: 700 26px var(--body);
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--accent);
+      }
+      .sub {
+        font: 500 40px/1.3 var(--body);
+        color: var(--muted);
+      }
+      .chips {
+        display: flex;
+        gap: 20px;
+        flex-wrap: wrap;
+      }
+      .chip {
+        font: 400 30px var(--display);
+        padding: 16px 32px;
+        border-radius: 999px;
+        border: 2px solid var(--edge);
+        background: rgba(45, 38, 32, 0.8);
+        white-space: nowrap;
+      }
+      .chip.on {
+        background: var(--accent);
+        color: #2e2b25;
+        border-color: var(--accent);
+      }
+
+      .phone {
+        position: relative;
+        width: var(--w, 330px);
+        aspect-ratio: 390 / 844;
+        border-radius: calc(var(--w, 330px) * 0.13);
+        border: calc(var(--w, 330px) * 0.026) solid #0d0a08;
+        outline: 2px solid var(--edge);
+        overflow: hidden;
+        background: var(--bg);
+        box-shadow:
+          0 50px 100px rgba(0, 0, 0, 0.55),
+          0 10px 30px rgba(0, 0, 0, 0.4);
+      }
+      .phone img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: top;
+        display: block;
+      }
+      .win {
+        position: relative;
+        border-radius: 20px;
+        overflow: hidden;
+        background: var(--bg);
+        border: 1px solid var(--edge);
+        box-shadow:
+          0 60px 120px rgba(0, 0, 0, 0.55),
+          0 12px 30px rgba(0, 0, 0, 0.4);
+      }
+      .win .bar {
+        height: 48px;
+        background: #2d2620;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 0 20px;
+        border-bottom: 1px solid var(--edge);
+      }
+      .win .bar i {
+        width: 13px;
+        height: 13px;
+        border-radius: 50%;
+        background: #5d5247;
+      }
+      .win .bar .url {
+        margin-left: 24px;
+        font: 500 17px var(--body);
+        color: var(--muted);
+        background: #1a1613;
+        padding: 6px 22px;
+        border-radius: 999px;
+      }
+      .win .view {
+        position: relative;
+        height: calc(100% - 48px);
+        overflow: hidden;
+      }
+      .win .view img {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        display: block;
+      }
+      .p3d {
+        perspective: 2200px;
+      }
+
+      /* S0 / outro */
+      #tile,
+      #tile2 {
+        position: absolute;
+        width: 260px;
+        height: 260px;
+        border-radius: 62px;
+        overflow: hidden;
+        left: 830px;
+        top: 370px;
+        box-shadow: 0 40px 90px rgba(0, 0, 0, 0.5);
+      }
+      #word,
+      #word2 {
+        position: absolute;
+        top: 398px;
+        font: 400 176px/1.15 var(--display);
+        white-space: nowrap;
+      }
+      #word .ch,
+      #word2 .ch {
+        display: inline-block;
+      }
+      #tag {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 690px;
+        text-align: center;
+        font: 500 46px var(--body);
+        color: var(--muted);
+      }
+
+      /* S1 */
+      #s1 h1 {
+        position: absolute;
+        left: 150px;
+        top: 170px;
+        font-size: 190px;
+      }
+      #s1 .chips {
+        position: absolute;
+        left: 156px;
+        top: 850px;
+      }
+
+      /* text columns */
+      .col {
+        position: absolute;
+        left: 150px;
+        top: 250px;
+        width: 800px;
+        display: flex;
+        flex-direction: column;
+        gap: 34px;
+      }
+      .col h2 {
+        font-size: 118px;
+      }
+      .col.right {
+        left: 1040px;
+        width: 760px;
+      }
+
+      /* S2 */
+      #s2 .win {
+        position: absolute;
+        left: 930px;
+        top: 170px;
+        width: 900px;
+        height: 640px;
+      }
+      #s2 .phone {
+        position: absolute;
+        left: 1500px;
+        top: 250px;
+        --w: 340px;
+      }
+      .callout {
+        position: absolute;
+        background: var(--card);
+        border: 1px solid var(--edge);
+        border-radius: 28px;
+        padding: 28px 36px;
+        box-shadow: 0 30px 70px rgba(0, 0, 0, 0.5);
+      }
+      .callout .k {
+        font: 400 30px var(--display);
+      }
+      .callout .v {
+        font: 700 84px var(--body);
+        font-variant-numeric: tabular-nums;
+        line-height: 1.1;
+      }
+      .callout .s {
+        font: 500 24px var(--body);
+        color: var(--muted);
+      }
+      #left {
+        left: 800px;
+        top: 700px;
+      }
+
+      /* S3 */
+      #s3 .head {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 70px;
+        text-align: center;
+      }
+      #s3 .head h2 {
+        font-size: 104px;
+      }
+      #s3 .head .sub {
+        margin-top: 18px;
+      }
+      #s3 .fan {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 370px;
+        display: flex;
+        justify-content: center;
+        gap: 70px;
+      }
+      #s3 .fan .phone {
+        --w: 380px;
+      }
+      #s3 .tagrow {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 400px;
+        display: flex;
+        justify-content: center;
+        gap: 316px;
+        z-index: 3;
+      }
+
+      /* S4 */
+      #s4 .chart {
+        position: absolute;
+        left: 130px;
+        top: 200px;
+        width: 860px;
+        background: var(--surface);
+        border: 1px solid var(--edge);
+        border-radius: 32px;
+        padding: 40px 44px 34px;
+        box-shadow: 0 50px 110px rgba(0, 0, 0, 0.5);
+      }
+      #s4 .chart h3 {
+        font: 400 44px var(--display);
+        margin-bottom: 22px;
+      }
+      #s4 .seg {
+        position: relative;
+        display: flex;
+        gap: 14px;
+        margin-bottom: 26px;
+      }
+      #s4 .seg .chip {
+        position: relative;
+        z-index: 2;
+        background: transparent;
+        font-size: 26px;
+        padding: 12px 26px;
+      }
+      #s4 .seg .pill {
+        position: absolute;
+        z-index: 1;
+        top: 0;
+        left: 0;
+        height: 100%;
+        border-radius: 999px;
+        background: var(--accent);
+      }
+      #s4 svg {
+        display: block;
+        width: 100%;
+      }
+      #s4 .legend {
+        display: flex;
+        gap: 34px;
+        margin-top: 16px;
+        font: 500 22px var(--body);
+        color: var(--muted);
+      }
+      #s4 .legend i {
+        display: inline-block;
+        width: 34px;
+        height: 0;
+        border-top: 4px solid var(--accent);
+        vertical-align: middle;
+        margin-right: 10px;
+      }
+      #s4 .legend i.d {
+        border-top: 4px dotted var(--muted);
+      }
+      .stats {
+        display: flex;
+        gap: 44px;
+      }
+      .stat .n {
+        font: 700 76px var(--body);
+        font-variant-numeric: tabular-nums;
+        color: var(--accent);
+        line-height: 1.05;
+        white-space: nowrap;
+      }
+      .stat .l {
+        font: 500 28px var(--body);
+        color: var(--muted);
+      }
+
+      /* S5 */
+      #s5 .goals {
+        position: absolute;
+        left: 1010px;
+        top: 190px;
+        width: 500px;
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+      }
+      .goal {
+        background: var(--card);
+        border: 1px solid var(--edge);
+        border-radius: 26px;
+        padding: 26px 30px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+      }
+      .goal .t {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        font: 600 25px var(--body);
+        margin-bottom: 16px;
+      }
+      .goal .t b {
+        font: 700 25px var(--body);
+        font-variant-numeric: tabular-nums;
+      }
+      .goal .t span {
+        color: var(--muted);
+        font-size: 21px;
+      }
+      .track {
+        height: 14px;
+        border-radius: 999px;
+        background: var(--line);
+        overflow: hidden;
+      }
+      .track i {
+        display: block;
+        height: 100%;
+        border-radius: 999px;
+        background: var(--olive-light);
+        transform-origin: left;
+      }
+      .goal .done {
+        margin-top: 12px;
+        font: 600 21px var(--body);
+        color: var(--olive-light);
+      }
+      #s5 .phone {
+        position: absolute;
+        left: 1550px;
+        top: 150px;
+        --w: 320px;
+      }
+      #s5 .nw {
+        left: 1250px;
+        top: 760px;
+      }
+
+      /* S6 */
+      #s6 .phone {
+        position: absolute;
+        top: 130px;
+        --w: 380px;
+      }
+      #s6 .pa {
+        left: 1050px;
+      }
+      #s6 .pb {
+        left: 1470px;
+        top: 190px;
+      }
+      #s6 .files {
+        position: absolute;
+        left: 150px;
+        top: 790px;
+        display: flex;
+        gap: 18px;
+      }
+      #s6 .files .chip {
+        font-family: var(--body);
+        font-weight: 700;
+        letter-spacing: 0.06em;
+      }
+
+      /* S7 */
+      #s7 .rows {
+        position: absolute;
+        left: -400px;
+        top: -120px;
+        width: 2800px;
+        display: flex;
+        flex-direction: column;
+        gap: 34px;
+        transform: rotate(-7deg);
+      }
+      #s7 .row {
+        display: flex;
+        gap: 34px;
+      }
+      #s7 .row .tile {
+        flex: none;
+        width: 620px;
+        height: 400px;
+        border-radius: 24px;
+        overflow: hidden;
+        border: 1px solid var(--edge);
+        background: var(--bg);
+      }
+      #s7 .row .tile img {
+        width: 100%;
+        display: block;
+      }
+      #s7 .scrim {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(
+          ellipse at center,
+          rgba(26, 22, 19, 0.95) 0%,
+          rgba(26, 22, 19, 0.86) 34%,
+          rgba(26, 22, 19, 0.35) 100%
+        );
+      }
+      #s7 .mid {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 330px;
+        text-align: center;
+      }
+      #s7 .mid .sub {
+        font-size: 46px;
+      }
+      #s7 .words {
+        position: relative;
+        height: 210px;
+        margin-top: 10px;
+      }
+      #s7 .words span {
+        position: absolute;
+        left: 0;
+        right: 0;
+        font: 400 170px/1.2 var(--display);
+        color: var(--accent);
+        white-space: nowrap;
+      }
+
+      /* S8 */
+      #s8 .head {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 64px;
+        text-align: center;
+      }
+      #s8 .head h2 {
+        font-size: 100px;
+      }
+      #s8 .win {
+        position: absolute;
+        left: 250px;
+        top: 300px;
+        width: 1080px;
+        height: 690px;
+      }
+      #s8 .phone {
+        position: absolute;
+        left: 1290px;
+        top: 260px;
+        --w: 350px;
+      }
+      .lightlayer {
+        position: absolute;
+        inset: 0;
+        --p: 0;
+        clip-path: polygon(
+          0 0,
+          calc(var(--p) * 135%) 0,
+          calc(var(--p) * 135% - 35%) 100%,
+          0 100%
+        );
+      }
+      .win .lightlayer {
+        top: 0;
+      }
+
+      /* S9 */
+      #s9 svg.srv {
+        position: absolute;
+        left: 200px;
+        top: 250px;
+        width: 560px;
+        height: 560px;
+      }
+      #s9 .col {
+        left: 860px;
+        width: 940px;
+        top: 240px;
+      }
+      #s9 .col h2 {
+        font-size: 112px;
+      }
+
+      /* brand bug */
+      #bug {
+        position: absolute;
+        left: 64px;
+        bottom: 52px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        font: 400 30px var(--display);
+        z-index: 20;
+        visibility: hidden;
+        opacity: 0;
+      }
+      #bug svg {
+        width: 52px;
+        height: 52px;
+        border-radius: 13px;
+      }
+
+      /* outro */
+      #o-sub {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 680px;
+        text-align: center;
+        font: 500 46px var(--body);
+        color: var(--muted);
+      }
+      #o-url {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 800px;
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+      }
+      #o-url .chip {
+        font-family: var(--body);
+        font-weight: 600;
+        font-size: 32px;
+      }
+      /* Tuned after reviewing rendered frames. Later rules win. */
+      .scene > .p3d:not(.fan) { position: absolute; inset: 0; }
+      #s5 .col h2 { font-size: 106px; }
+      #s6 .col { width: 880px; }
+      #s6 .col h2 { font-size: 98px; }
+      #s9 .col h2 { font-size: 102px; }
+      #s1 .chips { top: 840px; gap: 24px; }
+      #s1 .chip { font-size: 40px; padding: 20px 40px; }
+      #ghost { position: absolute; right: -90px; top: 150px; width: 760px; height: 760px; opacity: .09; }
+      #s2 .win { left: 1000px; top: 170px; width: 840px; height: 610px; }
+      #left { left: 880px; top: 690px; }
+      #s3 .fan { top: 410px; }
+      #bug { left: 48px; bottom: 40px; gap: 12px; font-size: 23px; }
+      #bug svg { width: 40px; height: 40px; border-radius: 10px; }
+      #s7 .row .tile img { margin-top: -46px; }
+      #s8 .win .view img { top: -78px; }
+      /* Tuned after reviewing rendered frames. Later rules win. */
+      .chip { font-size: 34px; }
+      #s4 .chart { top: 215px; width: 880px; }
+      #s4 .col.right { top: 265px; left: 1070px; width: 760px; }
+      #s7 .words span { font-size: 150px; }
+      #s7 .scrim { background: radial-gradient(ellipse at center, rgba(26, 22, 19, .9) 0%, rgba(26, 22, 19, .74) 36%, rgba(26, 22, 19, .22) 100%); }
+      #s9 svg.srv { top: 280px; }
+      #s9 .col { top: 290px; }
+      /* Tuned after reviewing rendered frames. Later rules win. */
+      #ghost { right: -270px; top: 190px; }
+      #s9 .chips { flex-wrap: nowrap; gap: 16px; }
+      #s9 .chip { font-size: 29px; padding: 14px 26px; }
+      #s7 .scrim { background: radial-gradient(ellipse at center, rgba(26, 22, 19, .88) 0%, rgba(26, 22, 19, .66) 38%, rgba(26, 22, 19, .12) 100%); }
+    </style>
+  </head>
+  <body>
+    <div id="stage">
+      <div class="glow g1"></div>
+      <div class="glow g2"></div>
+
+      <!-- S0: logo -->
+      <section class="scene" id="s0">
+        <div id="tile">
+          <svg viewBox="0 0 100 100" width="260" height="260">
+            <rect width="100" height="100" fill="#56633f" />
+            <path
+              id="brow"
+              pathLength="1"
+              d="M17 29 L35 39 L50 33 L65 39 L83 29"
+              fill="none"
+              stroke="#f9f4ed"
+              stroke-width="7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <g id="eyeL">
+              <circle
+                class="ring"
+                pathLength="1"
+                cx="34"
+                cy="55"
+                r="14"
+                fill="none"
+                stroke="#f9f4ed"
+                stroke-width="7"
+              />
+              <circle class="pupil" cx="34" cy="55" r="5" fill="#f9f4ed" />
+            </g>
+            <g id="eyeR">
+              <circle
+                class="ring"
+                pathLength="1"
+                cx="66"
+                cy="55"
+                r="14"
+                fill="none"
+                stroke="#f9f4ed"
+                stroke-width="7"
+              />
+              <circle class="pupil" cx="66" cy="55" r="5" fill="#f9f4ed" />
+            </g>
+            <path id="beak" d="M45 70 L55 70 L50 79 Z" fill="#f6a06b" />
+          </svg>
+        </div>
+        <div id="word">Budget Owl</div>
+        <div id="tag">Budgeting that stays home.</div>
+      </section>
+
+      <!-- S1: statement -->
+      <section class="scene" id="s1">
+<svg id="ghost" viewBox="0 0 100 100" fill="none" stroke="#f9f4ed" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 29 L35 39 L50 33 L65 39 L83 29"/><circle cx="34" cy="55" r="14"/><circle cx="66" cy="55" r="14"/><circle cx="34" cy="55" r="4" fill="#f9f4ed"/><circle cx="66" cy="55" r="4" fill="#f9f4ed"/><path d="M45 70 L55 70 L50 79 Z" fill="#f9f4ed"/></svg>
+        <h1>
+          <span class="ln"><span>Your money.</span></span
+          ><span class="ln"><span>Your hardware.</span></span
+          ><span class="ln"><span class="acc">Your rules.</span></span>
+        </h1>
+        <div class="chips">
+          <div class="chip">Self-hosted</div>
+          <div class="chip">Open source</div>
+          <div class="chip">No cloud</div>
+          <div class="chip">No tracking</div>
+        </div>
+      </section>
+
+      <!-- S2: home -->
+      <section class="scene" id="s2">
+        <div class="col">
+          <div class="eyebrow">Home</div>
+          <h2>
+            <span class="ln"><span>Know what's</span></span
+            ><span class="ln"><span class="acc">left.</span></span>
+          </h2>
+          <p class="sub">
+            Income, bills, envelopes and goals, boiled down to one number.
+          </p>
+        </div>
+        <div class="p3d">
+          <div class="win">
+            <div class="bar">
+              <i></i><i></i><i></i><span class="url">budget.home.lan</span>
+            </div>
+            <div class="view"><img src="assets/d-home-dark.jpg" /></div>
+          </div>
+          <div class="phone"><img src="assets/p-home-dark.png" /></div>
+        </div>
+        <div class="callout" id="left">
+          <div class="k">What's left</div>
+          <div class="v" id="leftv">$0.00</div>
+          <div class="s">left to spend this month</div>
+        </div>
+      </section>
+
+      <!-- S3: budget -->
+      <section class="scene" id="s3">
+        <div class="head">
+          <h2>
+            <span class="ln"
+              ><span
+                >Bills. Paychecks. <span class="acc">Envelopes.</span></span
+              ></span
+            >
+          </h2>
+          <p class="sub">Plan the month, then tick things off as they clear.</p>
+        </div>
+        <div class="fan p3d">
+          <div class="phone"><img src="assets/p-bills-dark.png" /></div>
+          <div class="phone"><img src="assets/p-envelopes-dark.png" /></div>
+          <div class="phone"><img src="assets/p-transactions-dark.png" /></div>
+        </div>
+      </section>
+
+      <!-- S4: debt -->
+      <section class="scene" id="s4">
+        <div class="chart">
+          <h3>Balance to zero</h3>
+          <div class="seg">
+            <div class="pill"></div>
+            <div class="chip" id="c1">Avalanche</div>
+            <div class="chip" id="c2">Snowball</div>
+            <div class="chip" id="c3">Your own order</div>
+          </div>
+          <svg viewBox="0 0 770 352">
+            <g stroke="rgba(249,244,237,.1)" stroke-width="1">
+              <line x1="0" y1="20" x2="770" y2="20" />
+              <line x1="0" y1="115" x2="770" y2="115" />
+              <line x1="0" y1="210" x2="770" y2="210" />
+            </g>
+            <line
+              x1="0"
+              y1="305"
+              x2="770"
+              y2="305"
+              stroke="rgba(249,244,237,.3)"
+              stroke-width="2"
+            />
+            <path
+              id="noextra"
+              pathLength="1"
+              d="M0 20 C 250 60, 520 160, 760 305"
+              fill="none"
+              stroke="#c0b6a5"
+              stroke-width="4"
+              stroke-linecap="round"
+            />
+            <path
+              id="plan"
+              pathLength="1"
+              d="M0 20 C 160 70, 330 190, 500 305"
+              fill="none"
+              stroke="#f6a06b"
+              stroke-width="7"
+              stroke-linecap="round"
+            />
+            <circle id="dotp" cx="500" cy="305" r="12" fill="#f6a06b" />
+            <circle id="dotn" cx="760" cy="305" r="8" fill="#c0b6a5" />
+            <g
+              id="lblp"
+              font-family="Figtree"
+              font-weight="700"
+              font-size="24"
+              fill="#f9f4ed"
+            >
+              <text x="500" y="340" text-anchor="middle">April 2029</text>
+            </g>
+            <g
+              id="lbln"
+              font-family="Figtree"
+              font-weight="600"
+              font-size="20"
+              fill="#c0b6a5"
+            >
+              <text x="766" y="340" text-anchor="end">November 2030</text>
+            </g>
+          </svg>
+          <div class="legend">
+            <span><i></i>With your extra</span
+            ><span><i class="d"></i>No extra</span>
+          </div>
+        </div>
+        <div class="col right">
+          <div class="eyebrow">Debt plan</div>
+          <h2>
+            <span class="ln"><span>Debt-free,</span></span
+            ><span class="ln"><span class="acc">sooner.</span></span>
+          </h2>
+          <div class="stats">
+            <div class="stat">
+              <div class="n" id="mo">0</div>
+              <div class="l">months sooner</div>
+            </div>
+            <div class="stat">
+              <div class="n" id="int">$0</div>
+              <div class="l">less interest</div>
+            </div>
+          </div>
+          <p class="sub" style="font-size: 30px">
+            Figures from the built-in demo household.
+          </p>
+        </div>
+      </section>
+
+      <!-- S5: goals + net worth -->
+      <section class="scene" id="s5">
+        <div class="col">
+          <div class="eyebrow">Goals · Net worth</div>
+          <h2>
+            <span class="ln"><span>Save for what</span></span
+            ><span class="ln"><span class="acc">matters.</span></span>
+          </h2>
+          <p class="sub">Goals, assets and net worth, tracked over time.</p>
+        </div>
+        <div class="goals">
+          <div class="goal">
+            <div class="t">
+              <span style="color: var(--ink); font-size: 25px"
+                >Japan, November 2027</span
+              ><span><b>$890</b> of $3,500</span>
+            </div>
+            <div class="track"><i data-w=".254"></i></div>
+          </div>
+          <div class="goal">
+            <div class="t">
+              <span style="color: var(--ink); font-size: 25px"
+                >Emergency fund</span
+              ><span><b>$2,340</b> of $6,000</span>
+            </div>
+            <div class="track"><i data-w=".39"></i></div>
+          </div>
+          <div class="goal">
+            <div class="t">
+              <span style="color: var(--ink); font-size: 25px">New laptop</span
+              ><span><b>$1,250</b> of $1,200</span>
+            </div>
+            <div class="track"><i data-w="1"></i></div>
+            <div class="done">Reached ✓</div>
+          </div>
+        </div>
+        <div class="p3d">
+          <div class="phone"><img src="assets/p-networth-dark.png" /></div>
+        </div>
+        <div class="callout nw">
+          <div class="k">Net worth</div>
+          <div class="v" id="nwv">$0.00</div>
+        </div>
+      </section>
+
+      <!-- S6: check-in + import -->
+      <section class="scene" id="s6">
+        <div class="col" id="s6a">
+          <div class="eyebrow">Weekly check-in</div>
+          <h2>
+            <span class="ln"><span>A few questions</span></span
+            ><span class="ln"><span class="acc">every Sunday.</span></span>
+          </h2>
+          <p class="sub">
+            What's new, what needs a category, which bills cleared.
+          </p>
+        </div>
+        <div class="col" id="s6b">
+          <div class="eyebrow">Import</div>
+          <h2>
+            <span class="ln"><span>Straight from</span></span
+            ><span class="ln"><span class="acc">your bank.</span></span>
+          </h2>
+          <p class="sub">
+            Share a statement file to the app. See every row before it's added.
+          </p>
+        </div>
+        <div class="files">
+          <div class="chip">CSV</div>
+          <div class="chip">OFX</div>
+          <div class="chip">QFX</div>
+          <div class="chip">QIF</div>
+        </div>
+        <div class="p3d">
+          <div class="phone pa"><img src="assets/p-checkin-dark.png" /></div>
+          <div class="phone pb"><img src="assets/p-import-dark.png" /></div>
+        </div>
+      </section>
+
+      <!-- S7: montage -->
+      <section class="scene" id="s7">
+        <div class="rows">
+          <div class="row" id="r1"></div>
+          <div class="row" id="r2"></div>
+          <div class="row" id="r3"></div>
+        </div>
+        <div class="scrim"></div>
+        <div class="mid">
+          <p class="sub">And there's more.</p>
+          <div class="words">
+            <span>Planner</span><span>Insights</span
+            ><span>Assets &amp; metals</span><span>Transfers</span
+            ><span>Multi-currency</span><span>Shared households</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- S8: platforms + themes -->
+      <section class="scene" id="s8">
+        <div class="head">
+          <h2>
+            <span class="ln"
+              ><span
+                >Web and phone. <span class="acc">Light and dark.</span></span
+              ></span
+            >
+          </h2>
+        </div>
+        <div class="p3d">
+          <div class="win">
+            <div class="bar">
+              <i></i><i></i><i></i><span class="url">budget.home.lan</span>
+            </div>
+            <div class="view">
+              <img src="assets/d-insights-dark.jpg" />
+              <div class="lightlayer">
+                <img src="assets/d-insights-light.jpg" />
+              </div>
+            </div>
+          </div>
+          <div class="phone">
+            <img src="assets/p-home-dark.png" />
+            <div class="lightlayer"><img src="assets/p-home-light.png" /></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- S9: privacy -->
+      <section class="scene" id="s9">
+        <svg
+          class="srv"
+          viewBox="0 0 280 280"
+          fill="none"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <g stroke="#f9f4ed" stroke-width="7">
+            <rect
+              class="dr"
+              pathLength="1"
+              x="30"
+              y="40"
+              width="220"
+              height="58"
+              rx="16"
+            />
+            <rect
+              class="dr"
+              pathLength="1"
+              x="30"
+              y="111"
+              width="220"
+              height="58"
+              rx="16"
+            />
+            <rect
+              class="dr"
+              pathLength="1"
+              x="30"
+              y="182"
+              width="220"
+              height="58"
+              rx="16"
+            />
+          </g>
+          <g fill="#aebf92" stroke="none">
+            <circle class="led" cx="62" cy="69" r="8" />
+            <circle class="led" cx="62" cy="140" r="8" />
+            <circle class="led" cx="62" cy="211" r="8" />
+          </g>
+          <g id="lock">
+            <circle
+              cx="212"
+              cy="212"
+              r="56"
+              fill="#f6a06b"
+              stroke="#1a1613"
+              stroke-width="10"
+            />
+            <rect
+              x="192"
+              y="206"
+              width="40"
+              height="32"
+              rx="7"
+              fill="#2e2b25"
+              stroke="none"
+            />
+            <path
+              d="M200 206 v-10 a12 12 0 0 1 24 0 v10"
+              stroke="#2e2b25"
+              stroke-width="7"
+            />
+          </g>
+        </svg>
+        <div class="col">
+          <div class="eyebrow">Privacy by architecture</div>
+          <h2>
+            <span class="ln"><span>Your data never</span></span
+            ><span class="ln"
+              ><span>leaves <span class="acc">your server.</span></span></span
+            >
+          </h2>
+          <div class="chips">
+            <div class="chip">Docker Compose</div>
+            <div class="chip">No account with us</div>
+            <div class="chip">AGPL-3.0</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- S10: outro -->
+      <section class="scene" id="s10">
+        <div id="tile2">
+          <svg viewBox="0 0 100 100" width="260" height="260">
+            <rect width="100" height="100" fill="#56633f" />
+            <path
+              d="M17 29 L35 39 L50 33 L65 39 L83 29"
+              fill="none"
+              stroke="#f9f4ed"
+              stroke-width="7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <g id="eyeL2">
+              <circle
+                cx="34"
+                cy="55"
+                r="14"
+                fill="none"
+                stroke="#f9f4ed"
+                stroke-width="7"
+              />
+              <circle cx="34" cy="55" r="5" fill="#f9f4ed" />
+            </g>
+            <g id="eyeR2">
+              <circle
+                cx="66"
+                cy="55"
+                r="14"
+                fill="none"
+                stroke="#f9f4ed"
+                stroke-width="7"
+              />
+              <circle cx="66" cy="55" r="5" fill="#f9f4ed" />
+            </g>
+            <path d="M45 70 L55 70 L50 79 Z" fill="#f6a06b" />
+          </svg>
+        </div>
+        <div id="word2">Budget Owl</div>
+        <div id="o-sub">Self-hosted budgeting for your household.</div>
+        <div id="o-url">
+          <div class="chip on">Free and open source</div>
+          <div class="chip">github.com/ajcuddeback/budget-app</div>
+        </div>
+      </section>
+
+      <div id="bug">
+        <svg viewBox="0 0 100 100">
+          <rect width="100" height="100" fill="#56633f" />
+          <path
+            d="M17 29 L35 39 L50 33 L65 39 L83 29"
+            fill="none"
+            stroke="#f9f4ed"
+            stroke-width="7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <circle
+            cx="34"
+            cy="55"
+            r="14"
+            fill="none"
+            stroke="#f9f4ed"
+            stroke-width="7"
+          />
+          <circle
+            cx="66"
+            cy="55"
+            r="14"
+            fill="none"
+            stroke="#f9f4ed"
+            stroke-width="7"
+          />
+          <circle cx="34" cy="55" r="5" fill="#f9f4ed" />
+          <circle cx="66" cy="55" r="5" fill="#f9f4ed" />
+          <path d="M45 70 L55 70 L50 79 Z" fill="#f6a06b" />
+        </svg>
+        Budget Owl
+      </div>
+
+      <svg class="grain" width="1920" height="1080">
+        <filter id="n">
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency=".9"
+            numOctaves="2"
+            seed="7"
+          />
+          <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .6 0" />
+        </filter>
+        <rect width="1920" height="1080" filter="url(#n)" />
+      </svg>
+    </div>
+
+    <script src="node_modules/gsap/dist/gsap.min.js"></script>
+    <script>
+      const $ = (s, r = document) => r.querySelector(s);
+      const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+      const stage = $("#stage");
+      const T = { s0: 0, s1: 4, s2: 8, s3: 12, s4: 16, s5: 22, s6: 28, s7: 34, s8: 38, s9: 42, s10: 46, end: 51 };
+      const tl = gsap.timeline({
+        paused: true,
+        defaults: { overwrite: false },
+      });
+      const money = (v) =>
+        "$" +
+        v.toLocaleString("en-US", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        });
+
+      function splitChars(el) {
+        const text = el.textContent;
+        el.textContent = "";
+        return [...text].map((c) => {
+          const s = document.createElement("span");
+          s.className = "ch";
+          s.textContent = c === " " ? "\u00a0" : c;
+          el.appendChild(s);
+          return s;
+        });
+      }
+      function show(id, a, b) {
+        tl.set(id, { autoAlpha: 1 }, a);
+        tl.set(id, { autoAlpha: 0 }, b);
+      }
+      function rise(targets, at, o = {}) {
+        tl.fromTo(
+          targets,
+          { y: o.y ?? 70, autoAlpha: 0 },
+          {
+            y: 0,
+            autoAlpha: 1,
+            duration: o.d ?? 0.6,
+            ease: o.ease ?? "power3.out",
+            stagger: o.stagger ?? 0.08,
+          },
+          at,
+        );
+      }
+      function pop(targets, at, o = {}) {
+        tl.fromTo(
+          targets,
+          { scale: 0.6, autoAlpha: 0, transformOrigin: "50% 50%" },
+          {
+            scale: 1,
+            autoAlpha: 1,
+            duration: o.d ?? 0.5,
+            ease: "back.out(2)",
+            stagger: o.stagger ?? 0.09,
+          },
+          at,
+        );
+      }
+      function lines(scope, at, o = {}) {
+        tl.fromTo(
+          $$(scope + " .ln > span"),
+          { yPercent: 118 },
+          {
+            yPercent: 0,
+            duration: o.d ?? 0.75,
+            ease: "expo.out",
+            stagger: o.stagger ?? 0.11,
+          },
+          at,
+        );
+      }
+      function leave(targets, at) {
+        tl.to(
+          targets,
+          {
+            y: -60,
+            autoAlpha: 0,
+            duration: 0.32,
+            ease: "power2.in",
+            stagger: 0.025,
+          },
+          at,
+        );
+      }
+      function wipe(at, color) {
+        const w = document.createElement("div");
+        w.className = "wipe";
+        w.style.background = color;
+        stage.appendChild(w);
+        gsap.set(w, { skewX: -16, x: -3000 });
+        tl.fromTo(
+          w,
+          { x: -3000 },
+          { x: 2400, duration: 0.9, ease: "power3.inOut" },
+          at - 0.45,
+        );
+      }
+      function count(el, to, at, d, fmt) {
+        const o = { v: 0 };
+        el.textContent = fmt(0);
+        tl.to(
+          o,
+          {
+            v: to,
+            duration: d,
+            ease: "power2.out",
+            onUpdate: () => {
+              el.textContent = fmt(o.v);
+            },
+          },
+          at,
+        );
+      }
+      function draw(targets, at, d = 0.6, stagger = 0) {
+        gsap.set(targets, {
+          strokeDasharray: 1,
+          strokeDashoffset: 1,
+          autoAlpha: 0,
+        });
+        tl.set(targets, { autoAlpha: 1 }, at);
+        tl.to(
+          targets,
+          { strokeDashoffset: 0, duration: d, ease: "power2.inOut", stagger },
+          at,
+        );
+        tl.set(targets, { strokeDasharray: "none" }, at + d + stagger * 3 + 0.01);
+      }
+      function blink(l, r, at) {
+        [
+          [l, "34 55"],
+          [r, "66 55"],
+        ].forEach(([id, o]) => {
+          tl.to(
+            id,
+            { scaleY: 0.08, svgOrigin: o, duration: 0.07, ease: "power1.in" },
+            at,
+          );
+          tl.to(
+            id,
+            { scaleY: 1, svgOrigin: o, duration: 0.12, ease: "power1.out" },
+            at + 0.08,
+          );
+        });
+      }
+
+      function build() {
+        // ambient
+        tl.fromTo(
+          ".g1",
+          { x: 0, y: 0 },
+          { x: 520, y: 260, duration: T.end, ease: "none" },
+          0,
+        );
+        tl.fromTo(
+          ".g2",
+          { x: 0, y: 0 },
+          { x: -620, y: -300, duration: T.end, ease: "none" },
+          0,
+        );
+
+        // ---------- S0 logo
+        show("#s0", 0, T.s1);
+        const word = $("#word");
+        const chars = splitChars(word);
+        const total = 260 + 60 + word.offsetWidth;
+        const tileX = -(total / 2) + 130;
+        word.style.left = 960 - total / 2 + 320 + "px";
+        tl.fromTo(
+          "#tile",
+          { scale: 0, rotation: -25 },
+          { scale: 1, rotation: 0, duration: 0.7, ease: "back.out(1.8)" },
+          0.1,
+        );
+        draw("#brow", 0.35, 0.5);
+        draw("#eyeL .ring, #eyeR .ring", 0.6, 0.5, 0.08);
+        tl.fromTo(
+          "#eyeL .pupil, #eyeR .pupil",
+          { scale: 0, transformOrigin: "50% 50%" },
+          { scale: 1, duration: 0.3, ease: "back.out(3)", stagger: 0.06 },
+          1.0,
+        );
+        tl.fromTo(
+          "#beak",
+          { y: -14, autoAlpha: 0 },
+          { y: 0, autoAlpha: 1, duration: 0.3, ease: "back.out(3)" },
+          1.15,
+        );
+        blink("#eyeL", "#eyeR", 1.5);
+        tl.to("#tile", { x: tileX, duration: 0.7, ease: "expo.inOut" }, 1.55);
+        tl.fromTo(
+          chars,
+          { y: 120, autoAlpha: 0, rotation: 8 },
+          {
+            y: 0,
+            autoAlpha: 1,
+            rotation: 0,
+            duration: 0.6,
+            ease: "back.out(1.6)",
+            stagger: 0.035,
+          },
+          1.8,
+        );
+        rise("#tag", 2.35, { y: 30 });
+        blink("#eyeL", "#eyeR", 2.75);
+        wipe(T.s1, "#f6a06b");
+
+        // ---------- S1 statement
+        show("#s1", T.s1, T.s2);
+        lines("#s1", T.s1 + 0.15, { stagger: 0.22 });
+        pop("#s1 .chip", T.s1 + 1.5);
+        tl.fromTo("#ghost", { rotation: -14, scale: 0.9, x: 120 }, { rotation: 4, scale: 1.05, x: 0, duration: T.s2 - T.s1, ease: "sine.out" }, T.s1);
+        wipe(T.s2, "#56633f");
+
+        // ---------- S2 home
+        show("#s2", T.s2, T.s3);
+        show("#bug", T.s2, T.s10 - 0.3);
+        rise("#s2 .eyebrow", T.s2 + 0.2, { y: 20 });
+        lines("#s2", T.s2 + 0.25);
+        rise("#s2 .sub", T.s2 + 0.7, { y: 30 });
+        tl.fromTo(
+          "#s2 .win",
+          { x: 900, rotationY: -35, autoAlpha: 0 },
+          {
+            x: 0,
+            rotationY: -10,
+            autoAlpha: 1,
+            duration: 1.0,
+            ease: "expo.out",
+          },
+          T.s2 + 0.2,
+        );
+        tl.fromTo(
+          "#s2 .win img",
+          { y: -600 }, { y: -890, duration: 3.6, ease: "power1.inOut" },
+          T.s2 + 0.9,
+        );
+        tl.fromTo(
+          "#s2 .phone",
+          { y: 700, rotationY: -30, rotation: 10 },
+          {
+            y: 0,
+            rotationY: -14,
+            rotation: 0,
+            duration: 1.0,
+            ease: "expo.out",
+          },
+          T.s2 + 0.45,
+        );
+        tl.to(
+          "#s2 .win",
+          { rotationY: -4, duration: 3.6, ease: "sine.inOut" },
+          T.s2 + 1.2,
+        );
+        tl.to(
+          "#s2 .phone",
+          { rotationY: -6, y: -30, duration: 3.4, ease: "sine.inOut" },
+          T.s2 + 1.45,
+        );
+        pop("#left", T.s2 + 1.5);
+        count($("#leftv"), 857.1, T.s2 + 1.5, 1.2, money);
+        leave(["#s2 .col > *", "#left", "#s2 .win", "#s2 .phone"], T.s3 - 0.38);
+
+        // ---------- S3 budget
+        show("#s3", T.s3, T.s4);
+        lines("#s3 .head", T.s3 + 0.05);
+        rise("#s3 .head .sub", T.s3 + 0.4, { y: 30 });
+        const fan = $$("#s3 .fan .phone");
+        tl.fromTo(
+          fan,
+          { y: 900, rotation: (i) => [-14, 0, 14][i] },
+          {
+            y: 0,
+            rotation: (i) => [-5, 0, 5][i],
+            duration: 1.0,
+            ease: "expo.out",
+            stagger: 0.1,
+          },
+          T.s3 + 0.15,
+        );
+        tl.to(
+          fan,
+          { y: (i) => [-50, -110, -50][i], duration: 3.2, ease: "sine.inOut" },
+          T.s3 + 1.15,
+        );
+        leave(["#s3 .head > *", ...fan], T.s4 - 0.38);
+
+        // ---------- S4 debt
+        show("#s4", T.s4, T.s5);
+        tl.fromTo(
+          "#s4 .chart",
+          { x: -900, rotation: -6, autoAlpha: 0 },
+          { x: 0, rotation: 0, autoAlpha: 1, duration: 0.9, ease: "expo.out" },
+          T.s4 + 0.05,
+        );
+        const c1 = $("#c1"),
+          c2 = $("#c2"),
+          c3 = $("#c3");
+        const pill = (c) => ({ x: c.offsetLeft, width: c.offsetWidth });
+        gsap.set("#s4 .pill", pill(c1));
+        gsap.set(c1, { color: "#2e2b25" });
+        tl.to(
+          "#s4 .pill",
+          { ...pill(c2), duration: 0.45, ease: "expo.inOut" },
+          T.s4 + 2.5,
+        );
+        tl.to(c1, { color: "#f9f4ed", duration: 0.2 }, T.s4 + 2.6);
+        tl.to(c2, { color: "#2e2b25", duration: 0.2 }, T.s4 + 2.7);
+        tl.to(
+          "#s4 .pill",
+          { ...pill(c3), duration: 0.45, ease: "expo.inOut" },
+          T.s4 + 3.5,
+        );
+        tl.to(c2, { color: "#f9f4ed", duration: 0.2 }, T.s4 + 3.6);
+        tl.to(c3, { color: "#2e2b25", duration: 0.2 }, T.s4 + 3.7);
+        gsap.set("#noextra", { strokeDasharray: "0.012 0.02" });
+        tl.fromTo(
+          "#noextra",
+          { clipPath: "inset(0 100% 0 0)" },
+          { clipPath: "inset(0 0% 0 0)", duration: 1.1, ease: "power2.inOut" },
+          T.s4 + 0.7,
+        );
+        draw("#plan", T.s4 + 0.9, 1.2);
+        tl.fromTo(
+          "#dotn",
+          { scale: 0, transformOrigin: "50% 50%" },
+          { scale: 1, duration: 0.3, ease: "back.out(3)" },
+          T.s4 + 1.75,
+        );
+        tl.fromTo(
+          "#dotp",
+          { scale: 0, transformOrigin: "50% 50%" },
+          { scale: 1, duration: 0.4, ease: "back.out(4)" },
+          T.s4 + 2.05,
+        );
+        tl.fromTo(
+          "#lbln",
+          { autoAlpha: 0, y: 10 },
+          { autoAlpha: 1, y: 0, duration: 0.3 },
+          T.s4 + 1.85,
+        );
+        tl.fromTo(
+          "#lblp",
+          { autoAlpha: 0, y: 10 },
+          { autoAlpha: 1, y: 0, duration: 0.3 },
+          T.s4 + 2.15,
+        );
+        rise("#s4 .eyebrow", T.s4 + 0.3, { y: 20 });
+        lines("#s4 .col", T.s4 + 0.35);
+        rise("#s4 .stat", T.s4 + 1.5, { y: 40, stagger: 0.15 });
+        count($("#mo"), 18, T.s4 + 1.6, 1.3, (v) => String(Math.round(v)));
+        count($("#int"), 2769.4, T.s4 + 1.75, 1.5, money);
+        rise("#s4 .col .sub", T.s4 + 2.4, { y: 20 });
+        leave(["#s4 .chart", "#s4 .col > *"], T.s5 - 0.38);
+
+        // ---------- S5 goals + net worth
+        show("#s5", T.s5, T.s6);
+        rise("#s5 .eyebrow", T.s5 + 0.15, { y: 20 });
+        lines("#s5 .col", T.s5 + 0.2);
+        rise("#s5 .col .sub", T.s5 + 0.65, { y: 30 });
+        tl.fromTo(
+          "#s5 .goal",
+          { x: 500, autoAlpha: 0 },
+          {
+            x: 0,
+            autoAlpha: 1,
+            duration: 0.8,
+            ease: "expo.out",
+            stagger: 0.12,
+          },
+          T.s5 + 0.25,
+        );
+        $$("#s5 .track i").forEach((bar, i) => {
+          tl.fromTo(
+            bar,
+            { scaleX: 0 },
+            { scaleX: Number(bar.dataset.w), duration: 1.1, ease: "expo.out" },
+            T.s5 + 0.8 + i * 0.15,
+          );
+        });
+        pop("#s5 .done", T.s5 + 1.9);
+        tl.fromTo(
+          "#s5 .phone",
+          { y: 900, rotationY: -28 },
+          { y: 0, rotationY: -12, duration: 1.0, ease: "expo.out" },
+          T.s5 + 0.5,
+        );
+        tl.to(
+          "#s5 .phone",
+          { y: -40, rotationY: -6, duration: 3, ease: "sine.inOut" },
+          T.s5 + 1.5,
+        );
+        pop("#s5 .nw", T.s5 + 2.0);
+        count($("#nwv"), 2071.58, T.s5 + 2.05, 1.5, money);
+        leave(
+          ["#s5 .col > *", "#s5 .goal", "#s5 .phone", "#s5 .nw"],
+          T.s6 - 0.38,
+        );
+
+        // ---------- S6 check-in + import (two beats)
+        const mid6 = T.s6 + 3.0;
+        show("#s6", T.s6, T.s7);
+        gsap.set("#s6b", { autoAlpha: 1 });
+        rise("#s6a .eyebrow", T.s6 + 0.15, { y: 20 });
+        lines("#s6a", T.s6 + 0.2);
+        rise("#s6a .sub", T.s6 + 0.65, { y: 30 });
+        tl.fromTo(
+          "#s6 .pa",
+          { y: 950, rotationY: -26 },
+          { y: 0, rotationY: -10, duration: 1.0, ease: "expo.out" },
+          T.s6 + 0.25,
+        );
+        tl.fromTo(
+          "#s6 .pb",
+          { y: 950, rotationY: -26, autoAlpha: 0.0 },
+          {
+            y: 0,
+            rotationY: -10,
+            autoAlpha: 1,
+            duration: 1.0,
+            ease: "expo.out",
+          },
+          T.s6 + 0.45,
+        );
+        tl.to(
+          "#s6 .pb",
+          { filter: "brightness(.45)", duration: 0.01 },
+          T.s6 + 0.45,
+        );
+        leave("#s6a > *", mid6 - 0.3);
+        tl.to(
+          "#s6 .pa",
+          {
+            filter: "brightness(.45)",
+            scale: 0.94,
+            duration: 0.5,
+            ease: "power2.inOut",
+          },
+          mid6 - 0.2,
+        );
+        tl.to(
+          "#s6 .pb",
+          {
+            filter: "brightness(1)",
+            scale: 1.06,
+            y: -40,
+            duration: 0.5,
+            ease: "power2.inOut",
+          },
+          mid6 - 0.2,
+        );
+        tl.fromTo(
+          "#s6b .eyebrow",
+          { y: 20, autoAlpha: 0 },
+          { y: 0, autoAlpha: 1, duration: 0.5, ease: "power3.out" },
+          mid6 + 0.05,
+        );
+        lines("#s6b", mid6 + 0.1);
+        tl.fromTo(
+          "#s6b .sub",
+          { y: 30, autoAlpha: 0 },
+          { y: 0, autoAlpha: 1, duration: 0.5, ease: "power3.out" },
+          mid6 + 0.5,
+        );
+        pop("#s6 .files .chip", mid6 + 1.0, { stagger: 0.08 });
+        wipe(T.s7, "#f6a06b");
+
+        // ---------- S7 montage
+        show("#s7", T.s7, T.s8);
+        const tiles = [
+          [
+            "home",
+            "insights",
+            "assets",
+            "accounts",
+            "transactions",
+            "net-worth",
+          ],
+          ["envelopes", "debt-plan", "goals", "bills", "check-in", "home"],
+          [
+            "insights",
+            "net-worth",
+            "assets",
+            "goals",
+            "transactions",
+            "envelopes",
+          ],
+        ];
+        tiles.forEach((names, r) => {
+          const row = $("#r" + (r + 1));
+          names.forEach((n) => {
+            const t = document.createElement("div");
+            t.className = "tile";
+            const im = new Image();
+            im.src = "assets/d-" + n + "-dark.jpg";
+            t.appendChild(im);
+            row.appendChild(t);
+          });
+        });
+        const d7 = T.s8 - T.s7 + 0.6;
+        tl.fromTo(
+          "#r1",
+          { x: 0 },
+          { x: -620, duration: d7, ease: "none" },
+          T.s7 - 0.3,
+        );
+        tl.fromTo(
+          "#r2",
+          { x: -700 },
+          { x: -80, duration: d7, ease: "none" },
+          T.s7 - 0.3,
+        );
+        tl.fromTo(
+          "#r3",
+          { x: -100 },
+          { x: -720, duration: d7, ease: "none" },
+          T.s7 - 0.3,
+        );
+        rise("#s7 .mid .sub", T.s7 + 0.3, { y: 20 });
+        const ws = $$("#s7 .words span");
+        gsap.set(ws, { autoAlpha: 0 });
+        const step = 0.5;
+        ws.forEach((w, i) => {
+          const at = T.s7 + 0.5 + i * step;
+          tl.fromTo(
+            w,
+            { yPercent: 60, autoAlpha: 0, scale: 0.9 },
+            {
+              yPercent: 0,
+              autoAlpha: 1,
+              scale: 1,
+              duration: 0.22,
+              ease: "back.out(2)",
+            },
+            at,
+          );
+          if (i < ws.length - 1)
+            tl.to(
+              w,
+              {
+                yPercent: -60,
+                autoAlpha: 0,
+                duration: 0.16,
+                ease: "power2.in",
+              },
+              at + step - 0.16,
+            );
+        });
+        wipe(T.s8, "#56633f");
+
+        // ---------- S8 platforms + themes
+        show("#s8", T.s8, T.s9);
+        lines("#s8 .head", T.s8 + 0.15);
+        tl.fromTo(
+          "#s8 .win",
+          { y: 800, rotationX: 25 },
+          { y: 0, rotationX: 0, duration: 1.0, ease: "expo.out" },
+          T.s8 + 0.1,
+        );
+        tl.fromTo(
+          "#s8 .phone",
+          { y: 900, rotation: 12 },
+          { y: 0, rotation: 0, duration: 1.0, ease: "expo.out" },
+          T.s8 + 0.3,
+        );
+        tl.fromTo(
+          "#s8 .lightlayer",
+          { "--p": 0 },
+          { "--p": 1, duration: 1.1, ease: "power3.inOut", stagger: 0.12 },
+          T.s8 + 1.5,
+        );
+        tl.to(
+          "#s8 .lightlayer",
+          { "--p": 0, duration: 0.9, ease: "power3.inOut", stagger: 0.1 },
+          T.s8 + 3.0,
+        );
+        leave(["#s8 .head > *", "#s8 .win", "#s8 .phone"], T.s9 - 0.38);
+
+        // ---------- S9 privacy
+        show("#s9", T.s9, T.s10);
+        draw("#s9 .dr", T.s9 + 0.1, 0.7, 0.12);
+        pop("#s9 .led", T.s9 + 0.7, { stagger: 0.1, d: 0.3 });
+        tl.fromTo(
+          "#lock",
+          { scale: 0, svgOrigin: "212 212", rotation: -40 },
+          { scale: 1, rotation: 0, duration: 0.6, ease: "back.out(2.2)" },
+          T.s9 + 1.0,
+        );
+        rise("#s9 .eyebrow", T.s9 + 0.2, { y: 20 });
+        lines("#s9 .col", T.s9 + 0.25);
+        pop("#s9 .chip", T.s9 + 1.5);
+        tl.to(
+          "#s9 .led",
+          {
+            opacity: 0.35,
+            duration: 0.25,
+            stagger: { each: 0.12, repeat: 3, yoyo: true },
+          },
+          T.s9 + 1.6,
+        );
+        wipe(T.s10, "#f6a06b");
+
+        // ---------- S10 outro
+        show("#s10", T.s10, T.end + 1);
+        const w2 = $("#word2");
+        const ch2 = splitChars(w2);
+        const tot2 = 260 + 60 + w2.offsetWidth;
+        gsap.set("#tile2", { x: -(tot2 / 2) + 130, y: -70 });
+        w2.style.left = 960 - tot2 / 2 + 320 + "px";
+        w2.style.top = "328px";
+        tl.fromTo(
+          "#tile2",
+          { scale: 0.4, rotation: -20, autoAlpha: 0 },
+          {
+            scale: 1,
+            rotation: 0,
+            autoAlpha: 1,
+            duration: 0.7,
+            ease: "back.out(1.8)",
+          },
+          T.s10 + 0.25,
+        );
+        tl.fromTo(
+          ch2,
+          { y: 120, autoAlpha: 0, rotation: 8 },
+          {
+            y: 0,
+            autoAlpha: 1,
+            rotation: 0,
+            duration: 0.6,
+            ease: "back.out(1.6)",
+            stagger: 0.035,
+          },
+          T.s10 + 0.4,
+        );
+        gsap.set("#o-sub", { top: 610 });
+        gsap.set("#o-url", { top: 730 });
+        rise("#o-sub", T.s10 + 1.0, { y: 30 });
+        pop("#o-url .chip", T.s10 + 1.5, { stagger: 0.12 });
+        blink("#eyeL2", "#eyeR2", T.s10 + 2.2);
+        blink("#eyeL2", "#eyeR2", T.s10 + 3.4);
+        tl.to(
+          "#stage",
+          { opacity: 0, duration: 0.5, ease: "power1.in" },
+          T.end - 0.5,
+        );
+
+        tl.seek(0);
+      }
+
+      window.__duration = T.end;
+      window.__seek = (t) => {
+        tl.seek(t, false);
+      };
+      window.__ready = (async () => {
+        await document.fonts.load("400 100px Caprasimo");
+        await document.fonts.load("600 40px Figtree");
+        await document.fonts.ready;
+        build();
+        await Promise.all(
+          $$("img").map((im) =>
+            im.complete
+              ? im.decode().catch(() => {})
+              : new Promise((res) => {
+                  im.onload = im.onerror = res;
+                }),
+          ),
+        );
+        return true;
+      })();
+    </script>
+  </body>
+</html>

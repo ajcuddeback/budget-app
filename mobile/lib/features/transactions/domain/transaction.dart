@@ -58,6 +58,7 @@ final class Transaction {
     this.bill,
     this.income,
     this.goalName,
+    this.balanceCorrection = false,
   });
 
   factory Transaction.fromJson(JsonMap json) {
@@ -94,6 +95,8 @@ final class Transaction {
       // Absent from a server older than money-flow step 3.
       goalName: json.objectOrNull('goal')?.string('name'),
       version: json.integer('version'),
+      // Absent from a server older than #133: an ordinary row.
+      balanceCorrection: json.booleanOr('balanceCorrection', fallback: false),
     );
   }
 
@@ -129,12 +132,18 @@ final class Transaction {
   final String? goalName;
   final int version;
 
+  /// A balance correction (#133): the difference between the books and the bank, with no payee
+  /// and no category, and never "Needs a category". Only its note can change, and it can be
+  /// deleted; the server refuses the rest (`409 balance-correction-fixed`).
+  final bool balanceCorrection;
+
   bool get outgoing => amount.isNegative;
 
   /// Whether "Put in envelope" is offered: spending that fulfils nothing yet, in the envelopes'
   /// currency ([envelopeCurrency], the household's). The server refuses the rest; this only keeps
   /// the action off rows where it could not work.
   bool canPutInEnvelope(String envelopeCurrency) =>
+      !balanceCorrection &&
       !transfer &&
       outgoing &&
       envelope == null &&
@@ -146,6 +155,7 @@ final class Transaction {
   /// as its link, so it can be undone. The server refuses the rest; this only keeps the control off
   /// rows where it could not work.
   bool canLinkToPlan(String baseCurrency) =>
+      !balanceCorrection &&
       !transfer &&
       envelope == null &&
       goalName == null &&
@@ -154,7 +164,7 @@ final class Transaction {
   /// Counted by a bill or a paycheck already: the question is "unlink?", not "which?".
   bool get linkedToPlan => bill != null || income != null;
 
-  bool get needsCategory => categoryId == null && !transfer;
+  bool get needsCategory => categoryId == null && !transfer && !balanceCorrection;
 
   /// The transfer this row is half of, or null when there is none **to act on**. A group id on a
   /// row not marked as a transfer is a server this client does not take the word of, and a missing

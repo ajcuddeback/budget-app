@@ -728,6 +728,24 @@ public enum ErrorCode {
     SCENARIO_CHANGE_NOT_APPLICABLE(
             "scenario-change-not-applicable", 422, "This change can no longer be applied"),
 
+    /**
+     * Correct balance when the account already holds the stated figure at the end of that day: a
+     * correction of zero would be a ledger row that moves no money (#133).
+     */
+    BALANCE_ALREADY_MATCHES(
+            "balance-already-matches", 422, "The balance already matches that figure"),
+
+    /** The correction would be too large to store. Never a 500 (#133). */
+    BALANCE_OUT_OF_RANGE(
+            "balance-out-of-range", 422, "That balance is too far from the recorded one"),
+
+    /**
+     * A balance correction keeps its amount, date, payee, category and status; only its note can be
+     * edited. Delete it and correct again (#133).
+     */
+    BALANCE_CORRECTION_FIXED(
+            "balance-correction-fixed", 409, "A balance correction can only have its note changed"),
+
     RATE_LIMITED("rate-limited", 429, "Too many attempts"),
     INTERNAL_ERROR("internal-error", 500, "Internal error");
 

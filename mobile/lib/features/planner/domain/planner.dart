@@ -1,6 +1,8 @@
 import 'package:budget_owl/core/json/json.dart';
+import 'package:budget_owl/core/money/money.dart' show sameAmount;
 import 'package:budget_owl/features/bills/domain/bill.dart' show Schedule;
 import 'package:budget_owl/shared/figures.dart';
+import 'package:budget_owl/shared/year_month.dart';
 
 /// The Planner's wire shapes (planner.md, API). Every amount is the server's string, checked by the
 /// strict lexer at the boundary and never parsed to a `double` (ADR-0006). Every difference is the
@@ -32,7 +34,10 @@ enum TargetType {
   bill('BILL'),
   income('INCOME'),
   envelope('ENVELOPE'),
-  debtPlan('DEBT_PLAN');
+  debtPlan('DEBT_PLAN'),
+
+  /// A goal's monthly set-aside from a month on; edit only (#136).
+  goal('GOAL');
 
   TargetType(this.wire);
 
@@ -42,6 +47,14 @@ enum TargetType {
     (t) => t.wire == wire,
     orElse: () => throw const UnexpectedJson('unknown target type'),
   );
+
+  /// The type a wire string names, or null for one a newer server invents.
+  static TargetType? tryParse(String? wire) {
+    for (final t in values) {
+      if (t.wire == wire) return t;
+    }
+    return null;
+  }
 }
 
 /// `targetChanged` still applies; `targetGone` and `unreadable` are skipped and shown. A status a
@@ -94,6 +107,8 @@ final class ChangePayload {
     this.effectiveFrom,
     this.endDate,
     this.month,
+    this.fromPeriod,
+    this.monthlyAmount,
   });
 
   factory ChangePayload.fromJson(JsonMap json) => ChangePayload(
@@ -108,6 +123,8 @@ final class ChangePayload {
     effectiveFrom: json.stringOrNull('effectiveFrom'),
     endDate: json.stringOrNull('endDate'),
     month: json.monthOrNull('month'),
+    fromPeriod: json.monthOrNull('fromPeriod'),
+    monthlyAmount: json.amountOrNull('monthlyAmount'),
   );
 
   final String? name;
@@ -132,8 +149,31 @@ final class ChangePayload {
   /// An added envelope's month, `YYYY-MM`.
   final String? month;
 
+  /// A goal's plan changes from this month on, `YYYY-MM` (#136).
+  final String? fromPeriod;
+
+  /// A goal's monthly set-aside from [fromPeriod]; zero pauses it.
+  final String? monthlyAmount;
+
   /// The amount a payload sets, whichever field its target keeps it in.
-  String? get anyAmount => expectedAmount ?? amount ?? extraAmount;
+  String? get anyAmount => expectedAmount ?? amount ?? extraAmount ?? monthlyAmount;
+}
+
+/// The debt a removed bill pays: its minimum goes too in the scenario, and stays in the real
+/// budget (#135). Absent from an older server's answer.
+final class DebtRemoved {
+  const DebtRemoved({required this.debtId, required this.debtName});
+
+  factory DebtRemoved.fromJson(JsonMap json) =>
+      DebtRemoved(debtId: json.string('debtId'), debtName: json.string('debtName'));
+
+  static DebtRemoved? maybe(JsonMap json) {
+    final raw = json.objectOrNull('debtRemoved');
+    return raw == null ? null : DebtRemoved.fromJson(raw);
+  }
+
+  final String debtId;
+  final String debtName;
 }
 
 final class ScenarioChange {
@@ -146,6 +186,7 @@ final class ScenarioChange {
     required this.payload,
     this.targetId,
     this.targetName,
+    this.debtRemoved,
   });
 
   factory ScenarioChange.fromJson(JsonMap json) => ScenarioChange(
@@ -159,7 +200,15 @@ final class ScenarioChange {
     payload: json.objectOrNull('payload') == null
         ? const ChangePayload()
         : ChangePayload.fromJson(json.object('payload')),
+    debtRemoved: DebtRemoved.maybe(json),
   );
+
+  /// A change of a kind of target this build does not know (a newer server's) is left out of a
+  /// list rather than failing the whole screen.
+  static ScenarioChange? tryFromJson(JsonMap json) =>
+      TargetType.tryParse(json.stringOrNull('targetType')) == null
+      ? null
+      : ScenarioChange.fromJson(json);
 
   final String id;
   final int seq;
@@ -169,6 +218,9 @@ final class ScenarioChange {
   final String? targetName;
   final ChangeStatus status;
   final ChangePayload payload;
+
+  /// On the removal of a bill that pays a debt: that debt's minimum goes too, in the scenario only.
+  final DebtRemoved? debtRemoved;
 
   /// An edit or a removal carries the real item's version; an add carries none.
   bool get needsVersion => kind != ChangeKind.add;
@@ -196,7 +248,7 @@ final class Scenario {
     // Empty in a list.
     changes: json['changes'] == null
         ? const []
-        : [for (final c in json.objects('changes')) ScenarioChange.fromJson(c)],
+        : [for (final c in json.objects('changes')) ?ScenarioChange.tryFromJson(c)],
   );
 
   final String id;
@@ -256,7 +308,16 @@ final class Figures {
 
 /// One bill, income source or envelope in the chosen month. Null on a side where it is not.
 final class ComparisonLine {
-  const ComparisonLine({required this.id, required this.name, this.real, this.scenario, this.mark});
+  const ComparisonLine({
+    required this.id,
+    required this.name,
+    this.real,
+    this.scenario,
+    this.mark,
+    this.debtRemoved,
+    this.pausedFrom,
+    this.startsLater,
+  });
 
   factory ComparisonLine.fromJson(JsonMap json) => ComparisonLine(
     id: json.string('id'),
@@ -264,6 +325,8 @@ final class ComparisonLine {
     real: json.amountOrNull('real'),
     scenario: json.amountOrNull('scenario'),
     mark: LineMark.parse(json.stringOrNull('mark')),
+    debtRemoved: DebtRemoved.maybe(json),
+    pausedFrom: json.monthOrNull('pausedFrom'),
   );
 
   final String id;
@@ -271,6 +334,58 @@ final class ComparisonLine {
   final String? real;
   final String? scenario;
   final LineMark? mark;
+
+  /// On a removed bill that pays a debt: that debt's minimum goes too, in the scenario only.
+  final DebtRemoved? debtRemoved;
+
+  /// On a goal the scenario pauses (a monthly amount of zero): the month it is paused from, `YYYY-MM`.
+  final String? pausedFrom;
+
+  /// Worked out on the phone from the scenario's changes, never sent: on a goal whose change starts
+  /// after the month shown, that change, so the line can say when it starts.
+  final GoalChangeAhead? startsLater;
+
+  ComparisonLine withStartsLater(GoalChangeAhead? ahead) => ComparisonLine(
+    id: id,
+    name: name,
+    real: real,
+    scenario: scenario,
+    mark: mark,
+    debtRemoved: debtRemoved,
+    pausedFrom: pausedFrom,
+    startsLater: ahead,
+  );
+}
+
+/// A goal change that starts after the month shown (#136): the line shows the same real and
+/// scenario amount until then.
+final class GoalChangeAhead {
+  const GoalChangeAhead({required this.fromPeriod, required this.monthlyAmount});
+
+  final String fromPeriod;
+  final String monthlyAmount;
+
+  bool get pauses => sameAmount(monthlyAmount, '0');
+}
+
+/// The goal changes that start after [month], by goal id. A pause already in force is the line's own
+/// `pausedFrom`, so the caller leaves those lines alone.
+Map<String, GoalChangeAhead> goalChangesAfter(List<ScenarioChange> changes, YearMonth month) {
+  final later = <String, GoalChangeAhead>{};
+  for (final change in changes) {
+    final from = YearMonth.tryParse(change.payload.fromPeriod);
+    final amount = change.payload.monthlyAmount;
+    final id = change.targetId;
+    if (change.targetType == TargetType.goal &&
+        change.kind == ChangeKind.edit &&
+        id != null &&
+        amount != null &&
+        from != null &&
+        from > month) {
+      later[id] = GoalChangeAhead(fromPeriod: from.wire, monthlyAmount: amount);
+    }
+  }
+  return later;
 }
 
 final class DebtPlanLine {
@@ -299,6 +414,7 @@ final class Comparison {
     required this.envelopes,
     required this.debtPlanExtra,
     required this.changes,
+    this.goals = const [],
     this.noteCode,
   });
 
@@ -312,7 +428,11 @@ final class Comparison {
     income: [for (final l in json.objects('income')) ComparisonLine.fromJson(l)],
     envelopes: [for (final l in json.objects('envelopes')) ComparisonLine.fromJson(l)],
     debtPlanExtra: DebtPlanLine.fromJson(json.object('debtPlanExtra')),
-    changes: [for (final c in json.objects('changes')) ScenarioChange.fromJson(c)],
+    changes: [for (final c in json.objects('changes')) ?ScenarioChange.tryFromJson(c)],
+    // Absent from a server before #136.
+    goals: json['goals'] == null
+        ? const []
+        : [for (final l in json.objects('goals')) ComparisonLine.fromJson(l)],
     // The client words the note from its code (ADR-0023); the server's message is never shown.
     noteCode: json.objectOrNull('note')?.stringOrNull('code'),
   );
@@ -329,6 +449,9 @@ final class Comparison {
   final List<ComparisonLine> income;
   final List<ComparisonLine> envelopes;
   final DebtPlanLine debtPlanExtra;
+
+  /// Each unarchived goal's set-aside for the month (#136).
+  final List<ComparisonLine> goals;
   final List<ScenarioChange> changes;
   final String? noteCode;
 }
@@ -342,6 +465,7 @@ final class RealItem {
     required this.version,
     this.schedule,
     this.startDate,
+    this.period,
   });
 
   /// A bill (`expectedAmount`), an income source (`amount`) or an envelope (`amount`).
@@ -362,11 +486,23 @@ final class RealItem {
     version: json.integer('version'),
   );
 
+  /// A goal: its name and version, and the amount its plan has in force in [period] (the month
+  /// the change starts from), picked from the plan's steps.
+  factory RealItem.fromGoal(JsonMap goal, String amount, String period) => RealItem(
+    name: goal.string('name'),
+    amount: amount,
+    version: goal.integer('version'),
+    period: period,
+  );
+
   final String name;
   final String amount;
   final Schedule? schedule;
   final String? startDate;
   final int version;
+
+  /// A goal's plan: the month the amount is read for, `YYYY-MM`.
+  final String? period;
 }
 
 /// Which way a server-computed difference points, read from its sign. String inspection: any

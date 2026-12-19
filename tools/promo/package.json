@@ -1,0 +1,9 @@
+{
+  "name": "budget-owl-promo",
+  "private": true,
+  "type": "module",
+  "description": "Renders the Budget Owl promo video. See README.md.",
+  "dependencies": {
+    "gsap": "3.12.5"
+  }
+}

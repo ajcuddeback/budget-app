@@ -477,7 +477,12 @@ export class CommittedPartsComponent {
         extra.debtId !== null
           ? this.i18n.t('bills.committed.plannedExtraFor', { name: extra.debtName ?? '' })
           : extra.target?.debtId && extra.target.name
-            ? this.i18n.t('bills.committed.plannedExtraPlanNow', { name: extra.target.name })
+            ? this.period() > currentPeriod()
+              ? this.i18n.t('plannedExtra.letThePlanDecideIn', {
+                  name: extra.target.name,
+                  month: this.monthName(),
+                })
+              : this.i18n.t('bills.committed.plannedExtraPlanNow', { name: extra.target.name })
             : this.i18n.t('bills.committed.plannedExtraPlan'),
     }));
   }

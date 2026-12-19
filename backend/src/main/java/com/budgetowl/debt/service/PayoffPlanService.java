@@ -259,12 +259,14 @@ public class PayoffPlanService {
      *
      * @param facts the household's non-archived debts, as the caller derived them
      * @param excludedRowId the planned extra being written, or null
+     * @return with the pool's target in {@code month} (#134): null when no rung owes then
      */
     @Transactional(readOnly = true)
     public OwedAtStart owedAtStart(
             Household household, List<DebtFacts> facts, YearMonth month, UUID excludedRowId) {
         PlannedExtraBook book = ledger.book(household.id(), firstMonth()).without(excludedRowId);
-        Map<UUID, PlanAllocation> allocations = allocationsFor(household, facts, book);
+        Projected projected = projected(household, facts, book);
+        Map<UUID, PlanAllocation> allocations = projected.allocations();
         Currency base = household.baseCurrency();
         Map<UUID, Money> byDebt = new LinkedHashMap<>();
         Money baseTotal = Money.zero(base);
@@ -286,11 +288,12 @@ public class PayoffPlanService {
                 baseTotal = baseTotal.plus(owed);
             }
         }
-        return new OwedAtStart(Map.copyOf(byDebt), baseTotal);
+        return new OwedAtStart(Map.copyOf(byDebt), baseTotal, projected.pool().at(month));
     }
 
     /** What the plan can still pay the debts in a month before overpaying them. */
-    public record OwedAtStart(Map<UUID, Money> byDebt, Money baseTotal) {
+    public record OwedAtStart(
+            Map<UUID, Money> byDebt, Money baseTotal, PlannedExtraView.Target poolTarget) {
 
         /** Redacted: no amounts in logs. */
         @Override
@@ -323,10 +326,23 @@ public class PayoffPlanService {
 
     private Map<UUID, PlanAllocation> allocationsFor(
             Household household, List<DebtFacts> facts, PlannedExtraBook book) {
-        PayoffPlan plan = plans.findByHouseholdId(household.id()).orElse(null);
-        PayoffStrategy strategy = strategyOf(plan);
-        Currency base = household.baseCurrency();
+        return projected(household, facts, book).allocations();
+    }
+
+    /** What the plan allocates to each debt, and where its pool rows pay in each month (#134). */
+    private record Projected(Map<UUID, PlanAllocation> allocations, PoolTargets pool) {}
+
+    private Projected projected(Household household, List<DebtFacts> facts, PlannedExtraBook book) {
+        PlanRow plan = plans.findByHouseholdId(household.id()).map(PlanRow::of).orElse(null);
+        return projected(plan, household.baseCurrency(), facts, book);
+    }
+
+    private Projected projected(
+            PlanRow plan, Currency base, List<DebtFacts> facts, PlannedExtraBook book) {
+        PayoffStrategy strategy =
+                plan == null ? PayoffStrategy.AVALANCHE : strategyNamed(plan.strategy());
         Map<UUID, PlanAllocation> allocations = new HashMap<>();
+        PoolTargets pool = PoolTargets.NONE;
         for (Map.Entry<Currency, List<DebtFacts>> group : groupByCurrency(facts).entrySet()) {
             Money amount = groupAmount(plan, base, group.getKey(), group.getValue(), facts);
             PayoffProjection projection =
@@ -338,6 +354,9 @@ public class PayoffPlanService {
                             paidOutsideTheLadder(facts, group.getKey(), book),
                             plannedFor(book, base, group.getKey(), facts, group.getValue()));
             if (projection instanceof PayoffProjection.Ranked ranked) {
+                if (group.getKey().equals(base)) {
+                    pool = PoolTargets.of(ranked);
+                }
                 for (PayoffProjection.Rung rung : ranked.rungs()) {
                     allocations.put(
                             rung.debt().id(),
@@ -353,7 +372,29 @@ public class PayoffPlanService {
                 }
             }
         }
-        return Map.copyOf(allocations);
+        return new Projected(Map.copyOf(allocations), pool);
+    }
+
+    /**
+     * Where <b>Let the plan decide</b> pays in each month (#134), from the plan's own projection
+     * with the household's planned extras: the first rung that takes roll-over and still owes at
+     * the start of the month. Derived on every read and never stored.
+     *
+     * @param plan the plan row, or null for a household with none
+     * @param facts the household's debts, as the caller derived them
+     * @return a function from a month to its target, null when no rung owes then
+     */
+    public java.util.function.Function<YearMonth, PlannedExtraView.Target> poolTargets(
+            PlanRow plan, Currency base, List<DebtFacts> facts, PlannedExtraBook book) {
+        PoolTargets pool = projected(plan, base, facts, book).pool();
+        return pool::at;
+    }
+
+    /** The same over the household's own plan row. */
+    @Transactional(readOnly = true)
+    public java.util.function.Function<YearMonth, PlannedExtraView.Target> poolTargets(
+            Household household, List<DebtFacts> facts, PlannedExtraBook book) {
+        return projected(household, facts, book).pool()::at;
     }
 
     /**
@@ -557,6 +598,7 @@ public class PayoffPlanService {
         Currency base = household.baseCurrency();
         Map<Currency, List<DebtFacts>> grouped = groupByCurrency(facts);
         Map<Currency, Map<YearMonth, Money>> plannedSpent = new HashMap<>();
+        PoolTargets[] pool = {PoolTargets.NONE};
 
         List<PlanView.CurrencyGroup> groups = new ArrayList<>(grouped.size());
         Money minimumsInBase = Money.zero(base);
@@ -594,7 +636,8 @@ public class PayoffPlanService {
                             book,
                             paidOutsideTheLadder(facts, currency, book),
                             typeGroups,
-                            plannedSpent));
+                            plannedSpent,
+                            pool));
         }
         Set<String> rankedTypes = new HashSet<>();
         for (PlanView.TypeGroup group : typeGroups) {
@@ -612,7 +655,7 @@ public class PayoffPlanService {
                 List.copyOf(groups),
                 plan == null ? 0L : plan.version(),
                 sorted(typeGroups),
-                upcomingPlannedExtras(household, strategy, facts, book, plannedSpent));
+                upcomingPlannedExtras(household, facts, book, plannedSpent, pool[0]));
     }
 
     /**
@@ -631,7 +674,8 @@ public class PayoffPlanService {
             PlannedExtraBook book,
             Money paidOutside,
             List<PlanView.TypeGroup> typeGroupsOut,
-            Map<Currency, Map<YearMonth, Money>> plannedSpentOut) {
+            Map<Currency, Map<YearMonth, Money>> plannedSpentOut,
+            PoolTargets[] poolOut) {
         Money amount = minimums.plus(surplus);
         List<LadderDebt> ladderDebts = ladderDebts(inCurrency, book);
         PlannedExtras planned = plannedFor(book, base, currency, allDebts, inCurrency);
@@ -714,6 +758,9 @@ public class PayoffPlanService {
         typeGroupsOut.addAll(typeGroups(runs.get(strategy), inCurrency, currency, saved));
         if (!planned.isEmpty() && runs.get(strategy) instanceof PayoffProjection.Ranked chosen) {
             plannedSpentOut.put(currency, plannedSpent(chosen));
+            if (planCurrency) {
+                poolOut[0] = PoolTargets.of(chosen);
+            }
         }
 
         // The chart's comparison line, "No extra": the same order at the minimums alone, with no
@@ -1301,10 +1348,10 @@ public class PayoffPlanService {
      */
     private List<PlannedExtraView> upcomingPlannedExtras(
             Household household,
-            PayoffStrategy strategy,
             List<DebtFacts> facts,
             PlannedExtraBook book,
-            Map<Currency, Map<YearMonth, Money>> plannedSpent) {
+            Map<Currency, Map<YearMonth, Money>> plannedSpent,
+            PoolTargets pool) {
         if (book.isEmpty()) {
             return List.of();
         }
@@ -1313,56 +1360,7 @@ public class PayoffPlanService {
             byId.put(debt.id(), debt);
         }
         return PlannedExtraViews.of(
-                book,
-                household.baseCurrency(),
-                byId,
-                topRung(strategy, household.baseCurrency(), facts, book).orElse(null),
-                plannedSpent,
-                true);
-    }
-
-    /**
-     * Where <b>Let the plan decide</b> pays now: the top rung of the base-currency ladder that
-     * takes roll-over, under the selected strategy. Derived on every read and never stored, so a
-     * change of strategy retargets it.
-     *
-     * @param facts the household's debts, as the caller derived them
-     * @return empty when no base-currency debt in the plan takes roll-over
-     */
-    @Transactional(readOnly = true)
-    public Optional<PlannedExtraView.Target> topRungNow(
-            Household household, List<DebtFacts> facts) {
-        return topRungNow(
-                plans.findByHouseholdId(household.id()).map(PlanRow::of).orElse(null),
-                household.baseCurrency(),
-                facts);
-    }
-
-    /** The same over a plan row already loaded (ADR-0061). */
-    public Optional<PlannedExtraView.Target> topRungNow(
-            PlanRow plan, Currency base, List<DebtFacts> facts) {
-        PayoffStrategy strategy =
-                plan == null ? PayoffStrategy.AVALANCHE : strategyNamed(plan.strategy());
-        return topRung(strategy, base, facts, PlannedExtraBook.empty(firstMonth()));
-    }
-
-    private Optional<PlannedExtraView.Target> topRung(
-            PayoffStrategy strategy, Currency base, List<DebtFacts> facts, PlannedExtraBook book) {
-        List<DebtFacts> ranked = new ArrayList<>();
-        for (DebtFacts debt : facts) {
-            if (debt.isInThePlan() && debt.debt().currency().equals(base)) {
-                ranked.add(debt);
-            }
-        }
-        if (ranked.isEmpty()) {
-            return Optional.empty();
-        }
-        for (LadderDebt rung : PayoffLadder.rank(strategy, ladderDebts(ranked, book))) {
-            if (rung.takesRollOver()) {
-                return Optional.of(new PlannedExtraView.Target(rung.id(), rung.name(), null));
-            }
-        }
-        return Optional.empty();
+                book, household.baseCurrency(), byId, pool::at, plannedSpent, true);
     }
 
     /**
@@ -1409,6 +1407,25 @@ public class PayoffPlanService {
      * @param inCurrency the group's ranked debts
      * @param all every debt the household has, for the ones it has paid off
      */
+    private static Money groupAmount(
+            PlanRow plan,
+            Currency base,
+            Currency currency,
+            List<DebtFacts> inCurrency,
+            List<DebtFacts> all) {
+        Money committed =
+                totalMinimums(inCurrency)
+                        .plus(
+                                freedIn(
+                                        plan == null ? null : plan.freedSince(),
+                                        all,
+                                        currency,
+                                        null));
+        return currency.equals(base)
+                ? committed.plus(plan == null ? Money.zero(currency) : plan.extraAmount(currency))
+                : committed;
+    }
+
     private static Money groupAmount(
             PayoffPlan plan,
             Currency base,

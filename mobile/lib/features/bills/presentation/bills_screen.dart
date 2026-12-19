@@ -318,6 +318,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
                       : null,
                   canWrite: canWrite,
                   pastMonth: _period.compareTo(currentPeriod(ref.read(clockProvider)())) < 0,
+                  laterMonth: _period.compareTo(currentPeriod(ref.read(clockProvider)())) > 0,
                   onEditExtra: _editPlannedExtra,
                   onDeleteExtra: _deletePlannedExtra,
                 ),
@@ -617,6 +618,7 @@ class _LeftCard extends StatelessWidget {
     this.onAddExtra,
     this.canWrite = false,
     this.pastMonth = false,
+    this.laterMonth = false,
     this.onEditExtra,
     this.onDeleteExtra,
   });
@@ -629,6 +631,10 @@ class _LeftCard extends StatelessWidget {
   /// Members only: Edit and Delete on each planned extra row (#124).
   final bool canWrite;
   final bool pastMonth;
+
+  /// The month on screen is after this one: a *Let the plan decide* row names its rung with the
+  /// month (#134).
+  final bool laterMonth;
   final void Function(BreakdownPlannedExtra extra)? onEditExtra;
   final void Function(BreakdownPlannedExtra extra)? onDeleteExtra;
 
@@ -667,6 +673,7 @@ class _LeftCard extends StatelessWidget {
             summary: s,
             canWrite: canWrite,
             pastMonth: pastMonth,
+            laterMonth: laterMonth,
             onEditExtra: onEditExtra,
             onDeleteExtra: onDeleteExtra,
           ),

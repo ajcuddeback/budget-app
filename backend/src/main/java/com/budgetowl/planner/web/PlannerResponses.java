@@ -66,7 +66,8 @@ public final class PlannerResponses {
             String targetName,
             String status,
             JsonNode payload,
-            Instant createdAt) {
+            Instant createdAt,
+            DebtRemovedResponse debtRemoved) {
 
         static ChangeResponse of(ChangeView view) {
             return new ChangeResponse(
@@ -78,12 +79,26 @@ public final class PlannerResponses {
                     view.targetName(),
                     view.status().name(),
                     view.payload(),
-                    view.createdAt());
+                    view.createdAt(),
+                    DebtRemovedResponse.of(view.debtRemoved()));
         }
 
         @Override
         public String toString() {
             return "ChangeResponse[id=" + id + "]";
+        }
+    }
+
+    /**
+     * The debt a removed bill pays. In the scenario its minimum goes with the bill; in the real
+     * budget it stays until the debt is paid off or archived (#135). Absent otherwise.
+     */
+    public record DebtRemovedResponse(UUID debtId, String debtName) {
+
+        static DebtRemovedResponse of(ChangeView.DebtRemoved removed) {
+            return removed == null
+                    ? null
+                    : new DebtRemovedResponse(removed.debtId(), removed.debtName());
         }
     }
 
@@ -113,6 +128,7 @@ public final class PlannerResponses {
             List<LineResponse> bills,
             List<LineResponse> income,
             List<LineResponse> envelopes,
+            List<LineResponse> goals,
             PlanLineResponse debtPlanExtra,
             List<ChangeResponse> changes,
             NoteResponse note) {
@@ -127,6 +143,7 @@ public final class PlannerResponses {
                     comparison.bills().stream().map(LineResponse::of).toList(),
                     comparison.income().stream().map(LineResponse::of).toList(),
                     comparison.envelopes().stream().map(LineResponse::of).toList(),
+                    comparison.goals().stream().map(LineResponse::of).toList(),
                     PlanLineResponse.of(comparison.debtPlanExtra()),
                     comparison.changes().stream().map(ChangeResponse::of).toList(),
                     comparison.note() == null
@@ -168,9 +185,19 @@ public final class PlannerResponses {
 
     /**
      * @param mark {@code ADDED}, {@code EDITED}, {@code REMOVED}, {@code STALE}, or null
+     * @param debtRemoved on a removed bill that pays a debt, the debt that goes with it in the
+     *     scenario; absent otherwise
+     * @param pausedFrom on a goal's line the scenario pauses (a monthly amount of zero) from a
+     *     month at or before the one shown, as {@code 2027-03}; absent otherwise (#136)
      */
     public record LineResponse(
-            UUID id, String name, BigDecimal real, BigDecimal scenario, String mark) {
+            UUID id,
+            String name,
+            BigDecimal real,
+            BigDecimal scenario,
+            String mark,
+            DebtRemovedResponse debtRemoved,
+            String pausedFrom) {
 
         static LineResponse of(Comparison.Line line) {
             return new LineResponse(
@@ -178,7 +205,9 @@ public final class PlannerResponses {
                     line.name(),
                     amount(line.real()),
                     amount(line.scenario()),
-                    line.mark() == null ? null : line.mark().name());
+                    line.mark() == null ? null : line.mark().name(),
+                    DebtRemovedResponse.of(line.debtRemoved()),
+                    line.pausedFrom() == null ? null : line.pausedFrom().toString());
         }
 
         @Override

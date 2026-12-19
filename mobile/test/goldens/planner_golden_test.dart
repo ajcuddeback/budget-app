@@ -40,10 +40,11 @@ Future<TestPhone> scenarioPhone(
   String state = 'bill-and-extra-added',
   String who = 'owner',
   bool month = false,
+  String name = 'Raise in October',
   void Function(FixtureServer server)? prepare,
 }) async {
   final phone = await plannerPhone(tester, v, state: state, who: who, prepare: prepare);
-  await tapText(tester, 'Raise in October');
+  await tapText(tester, name);
   if (month) await tapText(tester, 'Month');
   return phone;
 }
@@ -136,6 +137,17 @@ final List<Scenario> scenarios = [
     return phone;
   }),
 
+  Scenario('scenario-month-debt-removed', bothThemes, (tester, v) async {
+    final phone = await scenarioPhone(
+      tester,
+      v,
+      month: true,
+      prepare: (s) => removeCarPayment(s, Hand()),
+    );
+    await scrollTo(tester, 'Car payment');
+    return phone;
+  }),
+
   Scenario('scenario-month-lines', bothThemes, (tester, v) async {
     final phone = await scenarioPhone(tester, v, month: true);
     await pickMonth(tester, 'October 2026');
@@ -214,6 +226,53 @@ final List<Scenario> scenarios = [
 
   Scenario('apply-confirm', bothThemes, (tester, v) async {
     final phone = await scenarioPhone(tester, v);
+    await tapVisible(tester, find.text('Apply to my budget…').first);
+    return phone;
+  }),
+
+  // Goals (#136): Japan lowered from October, Roof paused from November.
+  Scenario('scenario-changes-goals', bothThemes, (tester, v) {
+    return scenarioPhone(tester, v, state: 'goal-changes-added', name: 'Save a little less');
+  }),
+
+  Scenario('scenario-month-goals', bothThemes, (tester, v) async {
+    final phone = await scenarioPhone(
+      tester,
+      v,
+      state: 'goal-changes-added',
+      name: 'Save a little less',
+      month: true,
+    );
+    await pickMonth(tester, 'November 2026');
+    await scrollTo(tester, 'Paused from November 2026.');
+    return phone;
+  }),
+
+  Scenario('change-sheet-goal', bothThemes, (tester, v) async {
+    final phone = await scenarioPhone(
+      tester,
+      v,
+      state: 'goal-changes-added',
+      name: 'Save a little less',
+      month: true,
+    );
+    await tapVisible(tester, named('Edit Japan'));
+    return phone;
+  }),
+
+  Scenario('apply-confirm-goal', bothThemes, (tester, v) async {
+    final phone = await scenarioPhone(
+      tester,
+      v,
+      state: 'goal-changes-added',
+      name: 'Save a little less',
+    );
+    await tapVisible(tester, find.text('Apply to my budget…').first);
+    return phone;
+  }),
+
+  Scenario('apply-confirm-debt-removed', bothThemes, (tester, v) async {
+    final phone = await scenarioPhone(tester, v, prepare: (s) => removeCarPayment(s, Hand()));
     await tapVisible(tester, find.text('Apply to my budget…').first);
     return phone;
   }),

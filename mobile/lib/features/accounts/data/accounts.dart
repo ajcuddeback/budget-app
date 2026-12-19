@@ -1,12 +1,14 @@
 import 'dart:collection';
 
 import 'package:budget_owl/core/cache/cached_resource.dart';
+import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/http/api_client.dart';
 import 'package:budget_owl/core/http/reachability.dart';
 import 'package:budget_owl/core/json/json.dart';
 import 'package:budget_owl/core/money/money.dart';
 import 'package:budget_owl/core/session/session.dart';
+import 'package:budget_owl/features/accounts/domain/balance_correction.dart';
 import 'package:budget_owl/features/accounts/domain/requests.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -158,6 +160,50 @@ final class AccountsWriter {
   Future<void> archive(Account account) => _write('POST', '${_one(account.id)}/archive');
 
   Future<void> unarchive(Account account) => _write('POST', '${_one(account.id)}/unarchive');
+
+  /// What a balance correction would do, worked out by the server. Writes nothing and bumps
+  /// nothing; a `POST` only so the balance never sits in a URL or a log (#133).
+  Future<BalanceCorrectionFigures> previewCorrection(
+    Account account, {
+    required String statedBalance,
+    required CalendarDate asOf,
+  }) async {
+    if (!_ref.read(reachabilityProvider).canWrite) throw const AppError.offline();
+    final result = await _api.write(
+      'POST',
+      '${_one(account.id)}/balance-corrections/preview',
+      body: balanceCorrectionBody(statedBalance: statedBalance, asOf: asOf),
+    );
+    if (result == null) throw const AppError.unexpected();
+    return _figures(result);
+  }
+
+  /// Records the correction: one ledger row for the difference. Sent with an `Idempotency-Key`.
+  Future<BalanceCorrectionFigures> correctBalance(
+    Account account, {
+    required String statedBalance,
+    required CalendarDate asOf,
+    String? note,
+  }) async {
+    final result = await _write(
+      'POST',
+      '${_one(account.id)}/balance-corrections',
+      balanceCorrectionBody(statedBalance: statedBalance, asOf: asOf, note: note),
+      true,
+    );
+    if (result == null) throw const AppError.unexpected();
+    return _figures(result);
+  }
+
+  static BalanceCorrectionFigures _figures(JsonMap json) {
+    try {
+      return BalanceCorrectionFigures.fromJson(json);
+    } on UnexpectedJson {
+      throw const AppError.unexpected();
+    } on FormatException {
+      throw const AppError.unexpected();
+    }
+  }
 
   /// Offered only while the account is empty; otherwise `409 account-not-empty`.
   Future<void> delete(Account account) => _write('DELETE', _one(account.id));

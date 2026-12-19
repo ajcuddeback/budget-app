@@ -33,7 +33,10 @@ public final class AmountText {
         NOT_NEGATIVE,
 
         /** A log entry: zero used none of the envelope, so there is nothing to record. */
-        POSITIVE
+        POSITIVE,
+
+        /** A balance the bank states: negative is owed, and zero is a real balance (#133). */
+        SIGNED
     }
 
     /**
@@ -74,6 +77,9 @@ public final class AmountText {
                 if (parsed.signum() <= 0) {
                     throw refuse("an amount must be more than zero", field);
                 }
+            }
+            case SIGNED -> {
+                // Any sign, zero included: nothing to refuse.
             }
         }
         return Money.of(parsed, currency);

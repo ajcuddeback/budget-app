@@ -58,6 +58,7 @@ public final class PlanLinkViews {
     /** Why a transaction is offered nothing. */
     public enum Reason {
         TRANSFER,
+        BALANCE_CORRECTION,
         FOREIGN_CURRENCY,
         ALREADY_PLANNED
     }

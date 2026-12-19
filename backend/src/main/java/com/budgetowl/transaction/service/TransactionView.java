@@ -28,6 +28,8 @@ import java.util.UUID;
  * @param envelope the envelope entry this transaction fills, or null — the row's chip
  * @param bill the bill occurrence this transaction pays, or null — the row's chip
  * @param income the paycheck this deposit was received as, or null — the row's chip
+ * @param balanceCorrection true for the row Correct balance recorded (#133): neither income nor
+ *     spending, labelled as such, and only its note can be edited
  */
 public record TransactionView(
         UUID id,
@@ -52,7 +54,8 @@ public record TransactionView(
         Instant updatedAt,
         long version,
         GoalLink goal,
-        IncomeLink income) {
+        IncomeLink income,
+        boolean balanceCorrection) {
 
     /** The goal contribution a transaction is linked to: the row's goal chip. */
     public record GoalLink(UUID goalId, String name, UUID contributionId) {}

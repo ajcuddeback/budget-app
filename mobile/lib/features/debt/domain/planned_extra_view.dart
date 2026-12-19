@@ -19,12 +19,23 @@ Said plannedExtraProgressSaid(PlannedExtra row, Formats f) => switch (plannedExt
   }),
 };
 
-/// Who an upcoming row is for: the debt's name, or *Let the plan decide (Visa now)*.
-Said upcomingNameOf(PlannedExtra extra) {
+/// Who an upcoming row is for: the debt's name, or *Let the plan decide (Visa now)* in this month
+/// and *Let the plan decide (Erica Discover in June 2027)* in a later one (#134): the rung that
+/// owes changes as they clear, and the server names the one for the row's own month.
+///
+/// [thisMonth] is the current `YYYY-MM`; [f] words the row's month.
+Said upcomingNameOf(PlannedExtra extra, {required String thisMonth, required Formats f}) {
   if (extra.debtId != null) return Said('plannedExtra.forDebt', {'name': extra.debtName ?? ''});
   final name = extra.target?.debtId == null ? null : extra.target?.name;
-  return name == null
-      ? const Said('plannedExtra.letThePlanDecide')
+  return poolSaid(name, extra.month, thisMonth, f);
+}
+
+/// *Let the plan decide* with where it pays in [month]: *(X now)* in [thisMonth] or before, *(X in
+/// Month)* after it, and plain when no rung owes then ([name] null or empty).
+Said poolSaid(String? name, String month, String thisMonth, Formats f) {
+  if (name == null || name.isEmpty) return const Said('plannedExtra.letThePlanDecide');
+  return month.compareTo(thisMonth) > 0
+      ? Said('plannedExtra.letThePlanDecideIn', {'name': name, 'month': f.month(month)})
       : Said('plannedExtra.letThePlanDecideNow', {'name': name});
 }
 
@@ -50,15 +61,17 @@ Said? linkedPaymentSaid(DebtPayment payment, Formats f) {
 }
 
 /// A Budget row's label: *"Planned extra: Visa"*, *"Planned extra: let the plan decide (Visa
-/// now)"* or *"Planned extra: let the plan decide"*.
-Said committedExtraLabel(BreakdownPlannedExtra extra) {
+/// now)"* or *"Planned extra: let the plan decide"*. For a later month ([month], worded) it reads
+/// *"Let the plan decide (Visa in June 2027)"* (#134).
+Said committedExtraLabel(BreakdownPlannedExtra extra, {String? month}) {
   if (extra.debtId != null) {
     return Said('bills.committed.plannedExtraFor', {'name': extra.debtName ?? ''});
   }
   final name = extra.target?.debtId == null ? null : extra.target?.name;
-  return name == null || name.isEmpty
-      ? const Said('bills.committed.plannedExtraPlan')
-      : Said('bills.committed.plannedExtraPlanNow', {'name': name});
+  if (name == null || name.isEmpty) return const Said('bills.committed.plannedExtraPlan');
+  return month == null
+      ? Said('bills.committed.plannedExtraPlanNow', {'name': name})
+      : Said('plannedExtra.letThePlanDecideIn', {'name': name, 'month': month});
 }
 
 /// The plan can spend none of it: no debt can take the money. Said, not hidden.

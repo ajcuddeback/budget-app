@@ -224,6 +224,78 @@ abstract class AppLocalizations {
   /// **'Use theirs'**
   String get accounts_conflictUseLatest;
 
+  /// Web en.json "accounts.correctBalance".
+  ///
+  /// In en, this message translates to:
+  /// **'Correct balance'**
+  String get accounts_correctBalance;
+
+  /// Web en.json "accounts.correctBalance.asOf".
+  ///
+  /// In en, this message translates to:
+  /// **'On this date'**
+  String get accounts_correctBalance_asOf;
+
+  /// Web en.json "accounts.correctBalance.difference".
+  ///
+  /// In en, this message translates to:
+  /// **'Correction: {amount}'**
+  String accounts_correctBalance_difference(String amount);
+
+  /// Web en.json "accounts.correctBalance.have".
+  ///
+  /// In en, this message translates to:
+  /// **'Budget Owl has {amount}'**
+  String accounts_correctBalance_have(String amount);
+
+  /// Web en.json "accounts.correctBalance.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Correct the balance of {name}'**
+  String accounts_correctBalance_heading(String name);
+
+  /// Web en.json "accounts.correctBalance.later".
+  ///
+  /// In en, this message translates to:
+  /// **'Entries after {date} still count. Today\'s balance will be {amount}.'**
+  String accounts_correctBalance_later(String date, String amount);
+
+  /// Web en.json "accounts.correctBalance.lede".
+  ///
+  /// In en, this message translates to:
+  /// **'Type what your bank says. One correction is added so it matches.'**
+  String get accounts_correctBalance_lede;
+
+  /// Web en.json "accounts.correctBalance.matches".
+  ///
+  /// In en, this message translates to:
+  /// **'Already matches. Nothing to correct.'**
+  String get accounts_correctBalance_matches;
+
+  /// Web en.json "accounts.correctBalance.note".
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get accounts_correctBalance_note;
+
+  /// Web en.json "accounts.correctBalance.save".
+  ///
+  /// In en, this message translates to:
+  /// **'Correct balance'**
+  String get accounts_correctBalance_save;
+
+  /// Web en.json "accounts.correctBalance.saved".
+  ///
+  /// In en, this message translates to:
+  /// **'Balance corrected. Delete the correction in Transactions to undo.'**
+  String get accounts_correctBalance_saved;
+
+  /// Web en.json "accounts.correctBalance.stated".
+  ///
+  /// In en, this message translates to:
+  /// **'Balance at the bank'**
+  String get accounts_correctBalance_stated;
+
   /// Web en.json "accounts.creditLimit".
   ///
   /// In en, this message translates to:
@@ -9896,6 +9968,24 @@ abstract class AppLocalizations {
   /// **'The email address or password is not right.'**
   String get error_authentication_failed;
 
+  /// Web en.json "error.balance-already-matches".
+  ///
+  /// In en, this message translates to:
+  /// **'The balance already matches. Nothing was changed.'**
+  String get error_balance_already_matches;
+
+  /// Web en.json "error.balance-correction-fixed".
+  ///
+  /// In en, this message translates to:
+  /// **'A balance correction can\'t be changed. Delete it and correct again.'**
+  String get error_balance_correction_fixed;
+
+  /// Web en.json "error.balance-out-of-range".
+  ///
+  /// In en, this message translates to:
+  /// **'That balance is too large to record.'**
+  String get error_balance_out_of_range;
+
   /// Web en.json "error.bill-inactive".
   ///
   /// In en, this message translates to:
@@ -14869,6 +14959,12 @@ abstract class AppLocalizations {
   /// **'Let the plan decide'**
   String get plannedExtra_letThePlanDecide;
 
+  /// Web en.json "plannedExtra.letThePlanDecideIn".
+  ///
+  /// In en, this message translates to:
+  /// **'Let the plan decide ({name} in {month})'**
+  String plannedExtra_letThePlanDecideIn(String name, String month);
+
   /// Web en.json "plannedExtra.letThePlanDecideNow".
   ///
   /// In en, this message translates to:
@@ -14971,6 +15067,12 @@ abstract class AppLocalizations {
   /// **'Apply'**
   String get planner_apply_confirm;
 
+  /// Web en.json "planner.apply.debtStays".
+  ///
+  /// In en, this message translates to:
+  /// **'Your real budget still counts {debt}\'s minimum. Pay it off or archive it there.'**
+  String planner_apply_debtStays(String debt);
+
   /// Web en.json "planner.apply.done".
   ///
   /// In en, this message translates to:
@@ -14982,6 +15084,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Applied. {name} is now {amount} in your budget.'**
   String planner_apply_doneAmount(String name, String amount);
+
+  /// Web en.json "planner.apply.doneGoal".
+  ///
+  /// In en, this message translates to:
+  /// **'Applied. {name} is now {amount} a month from {month}.'**
+  String planner_apply_doneGoal(String name, String amount, String month);
+
+  /// Web en.json "planner.apply.donePause".
+  ///
+  /// In en, this message translates to:
+  /// **'Applied. {name} is paused from {month}.'**
+  String planner_apply_donePause(String name, String month);
 
   /// Web en.json "planner.apply.field.amount".
   ///
@@ -15000,6 +15114,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Last pay date'**
   String get planner_apply_field_endDate;
+
+  /// Web en.json "planner.apply.field.fromPeriod".
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get planner_apply_field_fromPeriod;
 
   /// Web en.json "planner.apply.field.month".
   ///
@@ -15079,11 +15199,23 @@ abstract class AppLocalizations {
   /// **'Change {name} for {month} in your real budget.'**
   String planner_apply_sum_EDIT_ENVELOPE(String name, String month);
 
+  /// Web en.json "planner.apply.sum.EDIT.GOAL".
+  ///
+  /// In en, this message translates to:
+  /// **'Change {name}\'s monthly amount from {month} in your real budget.'**
+  String planner_apply_sum_EDIT_GOAL(String name, String month);
+
   /// Web en.json "planner.apply.sum.EDIT.INCOME".
   ///
   /// In en, this message translates to:
   /// **'Change {name} in your real budget.'**
   String planner_apply_sum_EDIT_INCOME(String name);
+
+  /// Web en.json "planner.apply.sum.PAUSE.GOAL".
+  ///
+  /// In en, this message translates to:
+  /// **'Pause {name} from {month} in your real budget.'**
+  String planner_apply_sum_PAUSE_GOAL(String name, String month);
 
   /// Web en.json "planner.apply.sum.REMOVE.BILL".
   ///
@@ -15150,6 +15282,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Edit change to {name}'**
   String planner_change_editNamed(String name);
+
+  /// Web en.json "planner.change.fromMonth".
+  ///
+  /// In en, this message translates to:
+  /// **'From {month}'**
+  String planner_change_fromMonth(String month);
 
   /// Web en.json "planner.change.none".
   ///
@@ -15294,6 +15432,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Only used when the amount changes.'**
   String get planner_dialog_fromHint;
+
+  /// Web en.json "planner.dialog.goal".
+  ///
+  /// In en, this message translates to:
+  /// **'Change {name}\'s monthly amount'**
+  String planner_dialog_goal(String name);
+
+  /// Web en.json "planner.dialog.goalAmount".
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly amount'**
+  String get planner_dialog_goalAmount;
+
+  /// Web en.json "planner.dialog.goalFrom".
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get planner_dialog_goalFrom;
+
+  /// Web en.json "planner.dialog.goalHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 0 to pause the goal from that month.'**
+  String get planner_dialog_goalHint;
 
   /// Web en.json "planner.dialog.lastPay".
   ///
@@ -15481,6 +15643,18 @@ abstract class AppLocalizations {
   /// **'Scenario'**
   String get planner_figures_scenario;
 
+  /// Web en.json "planner.goals.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Goals'**
+  String get planner_goals_heading;
+
+  /// Web en.json "planner.goals.hint".
+  ///
+  /// In en, this message translates to:
+  /// **'A plan only. No money moves into or out of a goal.'**
+  String get planner_goals_hint;
+
   /// Web en.json "planner.heading".
   ///
   /// In en, this message translates to:
@@ -15535,11 +15709,23 @@ abstract class AppLocalizations {
   /// **'Change envelope {name}'**
   String planner_kind_EDIT_ENVELOPE(String name);
 
+  /// Web en.json "planner.kind.EDIT.GOAL".
+  ///
+  /// In en, this message translates to:
+  /// **'Change {name}\'s monthly amount'**
+  String planner_kind_EDIT_GOAL(String name);
+
   /// Web en.json "planner.kind.EDIT.INCOME".
   ///
   /// In en, this message translates to:
   /// **'Change income {name}'**
   String planner_kind_EDIT_INCOME(String name);
+
+  /// Web en.json "planner.kind.PAUSE.GOAL".
+  ///
+  /// In en, this message translates to:
+  /// **'Pause goal {name}'**
+  String planner_kind_PAUSE_GOAL(String name);
 
   /// Web en.json "planner.kind.REMOVE.BILL".
   ///
@@ -15577,6 +15763,18 @@ abstract class AppLocalizations {
   /// **'You have {count} scenarios. Delete one to add more.'**
   String planner_limit(String count);
 
+  /// Web en.json "planner.line.changesFrom".
+  ///
+  /// In en, this message translates to:
+  /// **'Changes to {amount} from {month}.'**
+  String planner_line_changesFrom(String amount, String month);
+
+  /// Web en.json "planner.line.debtGoesToo".
+  ///
+  /// In en, this message translates to:
+  /// **'Its debt\'s minimum goes too, in this scenario only.'**
+  String get planner_line_debtGoesToo;
+
   /// Web en.json "planner.line.editNamed".
   ///
   /// In en, this message translates to:
@@ -15594,6 +15792,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Nothing this month.'**
   String get planner_line_none;
+
+  /// Web en.json "planner.line.pausedFrom".
+  ///
+  /// In en, this message translates to:
+  /// **'Paused from {month}.'**
+  String planner_line_pausedFrom(String month);
+
+  /// Web en.json "planner.line.pausesFrom".
+  ///
+  /// In en, this message translates to:
+  /// **'Pauses from {month}.'**
+  String planner_line_pausesFrom(String month);
 
   /// Web en.json "planner.line.putBack".
   ///
@@ -16554,6 +16764,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'In {currency}, the currency of the account you chose.'**
   String transactions_amountHint(String currency);
+
+  /// Web en.json "transactions.balanceCorrection".
+  ///
+  /// In en, this message translates to:
+  /// **'Balance correction'**
+  String get transactions_balanceCorrection;
+
+  /// Web en.json "transactions.balanceCorrectionHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Made the balance match the bank. Not income or spending.'**
+  String get transactions_balanceCorrectionHint;
 
   /// Mobile only (l10n/mobile.en.json "transactions.balanceOf").
   ///

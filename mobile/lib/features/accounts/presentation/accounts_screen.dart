@@ -10,6 +10,7 @@ import 'package:budget_owl/features/accounts/data/accounts.dart';
 import 'package:budget_owl/features/accounts/domain/requests.dart';
 import 'package:budget_owl/features/accounts/presentation/account_sheet.dart';
 import 'package:budget_owl/features/accounts/presentation/card_screen.dart';
+import 'package:budget_owl/features/accounts/presentation/correct_balance_sheet.dart';
 import 'package:budget_owl/shared/widgets/grouped_row.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
@@ -38,7 +39,7 @@ class AccountsScreen extends ConsumerStatefulWidget {
   ConsumerState<AccountsScreen> createState() => _AccountsScreenState();
 }
 
-enum _Action { open, edit, archive, unarchive, delete }
+enum _Action { open, edit, correctBalance, archive, unarchive, delete }
 
 class _AccountsScreenState extends ConsumerState<AccountsScreen> {
   bool _showArchived = false;
@@ -109,6 +110,7 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
           RowAction(_Action.unarchive, Icons.unarchive_outlined, l.accounts_unarchive)
         else ...[
           RowAction(_Action.edit, Icons.edit_outlined, l.accounts_edit),
+          RowAction(_Action.correctBalance, Icons.balance, l.accounts_correctBalance),
           RowAction(_Action.archive, Icons.archive_outlined, l.accounts_archive),
         ],
         if (deletable)
@@ -126,6 +128,12 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
           _actionError = null;
         });
         _said(await showAccountSheet(context, defaultCurrency: baseCurrency, editing: account));
+      case _Action.correctBalance:
+        setState(() {
+          _notice = null;
+          _actionError = null;
+        });
+        _said(await showCorrectBalanceSheet(context, account));
       case _Action.archive:
         final confirmed = await confirmAction(
           context,

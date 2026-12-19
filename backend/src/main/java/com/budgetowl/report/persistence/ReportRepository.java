@@ -75,6 +75,7 @@ public interface ReportRepository extends Repository<Transaction, UUID> {
               and a.householdId = :householdId
               and (t.categoryId is null or c.householdId = :householdId)
               and t.transferGroupId is null
+              and t.balanceCorrection = false
               and t.date >= :from
               and t.date < :until
             group by extract(year from t.date), extract(month from t.date), a.currency
@@ -120,6 +121,7 @@ public interface ReportRepository extends Repository<Transaction, UUID> {
               and (t.categoryId is null or c.householdId = :householdId)
               and (c.parentId is null or p.householdId = :householdId)
               and t.transferGroupId is null
+              and t.balanceCorrection = false
               and t.date >= :scanFrom
               and t.date < :until
             group by a.currency, c.id, c.name, c.archived, c.kind, p.id, p.name, p.archived

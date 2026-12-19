@@ -5,6 +5,7 @@ import 'package:budget_owl/core/http/api_client.dart';
 import 'package:budget_owl/core/http/reachability.dart';
 import 'package:budget_owl/core/json/json.dart';
 import 'package:budget_owl/core/session/session.dart';
+import 'package:budget_owl/features/goals/domain/goal.dart' show PlanStepPage;
 import 'package:budget_owl/features/planner/domain/planner.dart';
 import 'package:budget_owl/features/planner/domain/requests.dart';
 import 'package:budget_owl/shared/year_month.dart';
@@ -210,6 +211,30 @@ final realItemReader = Provider<Future<RealItem> Function(TargetType, String?, Y
           return RealItem.fromJson(type, await api.getJson('/api/envelopes/$encoded'));
         case TargetType.debtPlan:
           return RealItem.fromPlan(await api.getJson('/api/debt-plan'));
+        case TargetType.goal:
+          // What the plan has in force the month the change starts from: the goal, and its steps
+          // (the first page, and the last when there are more: at most 240 steps exist).
+          final goal = await api.getJson('/api/goals/$encoded');
+          final first = await api.getJson(
+            '/api/goals/$encoded/contribution-plan',
+            query: const {'page': '0', 'size': '100'},
+          );
+          final steps = [for (final s in PlanStepPage.fromJson(first).content) s];
+          final pages = first.integer('totalPages');
+          if (pages > 1) {
+            final last = await api.getJson(
+              '/api/goals/$encoded/contribution-plan',
+              query: {'page': '${pages - 1}', 'size': '100'},
+            );
+            steps.addAll(PlanStepPage.fromJson(last).content);
+          }
+          return RealItem.fromGoal(
+            goal,
+            stepInForce([
+              for (final s in steps) (fromPeriod: s.fromPeriod, monthlyAmount: s.monthlyAmount),
+            ], month.wire),
+            month.wire,
+          );
       }
     } on UnexpectedJson {
       throw const AppError.unexpected();

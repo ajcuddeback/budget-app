@@ -48,6 +48,7 @@ public interface ImportLedgerRepository extends Repository<Transaction, UUID> {
             from Transaction t
             where t.householdId = :householdId
               and t.accountId = :accountId
+              and t.balanceCorrection = false
               and t.date >= :from
               and t.date <= :to
             order by t.date asc, t.createdAt asc, t.id asc
@@ -133,6 +134,7 @@ public interface ImportLedgerRepository extends Repository<Transaction, UUID> {
             where t.householdId = :householdId
               and t.accountId in :accountIds
               and t.transferGroupId is null
+              and t.balanceCorrection = false
               and ((:positive = true and t.amount > 0) or (:positive = false and t.amount < 0))
               and t.date >= :from
               and t.date <= :to

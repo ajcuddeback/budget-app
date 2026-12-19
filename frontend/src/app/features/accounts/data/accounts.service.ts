@@ -2,7 +2,14 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Page } from '../../../core/auth.models';
-import { Account, CreateAccountRequest, UpdateAccountRequest } from './account.models';
+import {
+  Account,
+  BalanceCorrectionPreview,
+  BalanceCorrectionRequest,
+  BalanceCorrectionResult,
+  CreateAccountRequest,
+  UpdateAccountRequest,
+} from './account.models';
 import { IdempotentWrites } from '../../../core/idempotent-writes';
 
 const BASE = '/api/accounts';
@@ -63,5 +70,27 @@ export class AccountsService {
   /** Only while the account is empty; with transactions the server answers `account-not-empty`. */
   remove(id: string): Observable<void> {
     return this.http.delete<void>(`${BASE}/${encodeURIComponent(id)}`);
+  }
+
+  /** Works out the figures and writes nothing. A `POST` so a balance never sits in a URL or a log. */
+  previewCorrection(
+    id: string,
+    request: BalanceCorrectionRequest,
+  ): Observable<BalanceCorrectionPreview> {
+    return this.http.post<BalanceCorrectionPreview>(
+      `${BASE}/${encodeURIComponent(id)}/balance-corrections/preview`,
+      request,
+    );
+  }
+
+  /** Records one balance correction. Idempotent: a repeated tap is answered with the first result. */
+  correctBalance(
+    id: string,
+    request: BalanceCorrectionRequest,
+  ): Observable<BalanceCorrectionResult> {
+    return this.writes.post<BalanceCorrectionResult>(
+      `${BASE}/${encodeURIComponent(id)}/balance-corrections`,
+      request,
+    );
   }
 }

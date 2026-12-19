@@ -67,6 +67,7 @@ import {
   inYourPlanFrom,
   paymentsWithLinks,
   plannedExtraView,
+  poolTargetIn,
   scheduleWithPlannedExtras,
   upcomingPlannedExtras,
 } from '../fixtures/planned-extras.js';
@@ -574,6 +575,13 @@ export type MockOptions = {
    */
   payACard?: 'demo' | 'unsupported';
   /**
+   * Correct balance (#133): the two `balance-corrections` routes. `demo` is stateful per page, so
+   * a recorded correction changes the account's balance in `GET /api/accounts` and adds a
+   * `balanceCorrection` row to `GET /api/transactions`, and a repeat answers
+   * `422 balance-already-matches`. `unsupported` answers 404, as a server a release behind does.
+   */
+  balanceCorrection?: 'demo' | 'unsupported';
+  /**
    * Adds a one-time tax refund (income) and vet visit (bill) to whichever month is listed (#104).
    * `'check-in'` also lists a genuine one-time income (`DEMO_CHECK_IN_ONE_TIME_INCOME`, a garage
    * sale) in the check-in's own month and as an income line of the check-in's first step, so the
@@ -850,6 +858,13 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
   /** The Travel Card's page, moved by Pay from, a logged charge and Add to debt plan. */
   const card = structuredClone(DEMO_CARD);
   const payACard = options.payACard ?? 'unsupported';
+  /** Correct balance: the rows recorded in this run, newest first, and each account's balance. */
+  const corrections: Record<string, unknown>[] = [];
+  const correctedBalance = new Map<string, bigint>();
+  const withCorrectedBalance = <T extends { id: string; balance: string }>(row: T): T => {
+    const set = correctedBalance.get(row.id);
+    return set === undefined ? row : { ...row, balance: fromCents(set) };
+  };
   /** Pay a card, once the Travel Card's page has been moved by a payment in this run. */
   const amexCard = structuredClone(AMEX_CARD);
   /** What this run paid into each card, so the card page's *Paid this month* follows it. */
@@ -1143,7 +1158,9 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
     if (at === 'GET /api/accounts') {
       const all = url.searchParams.get('includeArchived') === 'true';
       const listed = all ? DEMO_ACCOUNTS : DEMO_ACCOUNTS_ACTIVE;
-      const withCard = payACard === 'demo' ? [...listed, AMEX_ACCOUNT] : listed;
+      const withCard = (payACard === 'demo' ? [...listed, AMEX_ACCOUNT] : listed).map((row) =>
+        withCorrectedBalance(row),
+      );
       // `oneUsdAccount`: Everyday Checking is the household's only open dollar account (#105).
       const rows = options.oneUsdAccount
         ? withCard.filter((account) => account.currency !== 'USD' || account.id === 'acc-0001')
@@ -1170,6 +1187,76 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         version: 0,
       });
     }
+    // ---- correct balance (#133) ------------------------------------------------------------
+    const correctionRoute = /^\/api\/accounts\/([^/]+)\/balance-corrections(\/preview)?$/.exec(
+      url.pathname,
+    );
+    if (correctionRoute && method === 'POST') {
+      if (options.balanceCorrection !== 'demo') {
+        return problem(route, DEMO_PROBLEMS.notFound);
+      }
+      const target = DEMO_ACCOUNTS.find((one) => one.id === correctionRoute[1]);
+      if (!target) {
+        return problem(route, DEMO_PROBLEMS.notFound);
+      }
+      const today = '2026-08-20';
+      const asOf = String(field('asOf') ?? today);
+      const stated = cents(String(field('statedBalance') ?? '0'));
+      const current = correctedBalance.get(target.id) ?? cents(target.balance);
+      // What the server works out; the mock does it so the screen is shown real-looking figures.
+      const later = [...corrections, ...DEMO_TRANSACTIONS].filter(
+        (one) => one['accountId'] === target.id && String(one['date']) > asOf,
+      );
+      const laterSum = later.reduce((sum, one) => sum + cents(String(one['amount'])), 0n);
+      const balanceAsOf = current - laterSum;
+      const difference = stated - balanceAsOf;
+      const figures = {
+        currency: target.currency,
+        asOf,
+        balanceAsOf: `${fromCents(balanceAsOf)}00`,
+        statedBalance: `${fromCents(stated)}00`,
+        difference: `${fromCents(difference)}00`,
+        balance: `${fromCents(current + difference)}00`,
+        laterEntries: later.length > 0,
+      };
+      if (correctionRoute[2]) {
+        return json(route, 200, figures);
+      }
+      if (difference === 0n) {
+        return json(
+          route,
+          422,
+          { ...DEMO_PROBLEMS.notFound, status: 422, code: 'balance-already-matches' },
+          'application/problem+json',
+        );
+      }
+      const note = field('note');
+      const row = {
+        id: `txn-corr-${corrections.length + 1}`,
+        accountId: target.id,
+        accountName: target.name,
+        date: asOf,
+        amount: `${fromCents(difference)}00`,
+        currency: target.currency,
+        payeeId: null,
+        payeeName: null,
+        categoryId: null,
+        categoryName: null,
+        categoryParentName: null,
+        note: typeof note === 'string' && note.trim() !== '' ? note.trim() : null,
+        status: 'CLEARED',
+        transfer: false,
+        transferGroupId: null,
+        balanceCorrection: true,
+        createdAt: `${today}T12:00:00Z`,
+        updatedAt: `${today}T12:00:00Z`,
+        version: 0,
+      };
+      corrections.unshift(row);
+      correctedBalance.set(target.id, current + difference);
+      return json(route, 201, { ...figures, transaction: row });
+    }
+
     const account = /^\/api\/accounts\/([^/]+)(?:\/(archive|unarchive))?$/.exec(url.pathname);
     if (account) {
       const found = DEMO_ACCOUNTS.find((one) => one.id === account[1]) ?? DEMO_ACCOUNTS[0];
@@ -1402,7 +1489,11 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       const to = url.searchParams.get('to');
       const search = (url.searchParams.get('search') ?? '').toLowerCase();
 
-      const rows = DEMO_TRANSACTIONS.filter((one) => {
+      // A recorded correction has the fixture rows' shape; the cast keeps their field types.
+      const rows = [
+        ...(corrections as unknown as typeof DEMO_TRANSACTIONS),
+        ...DEMO_TRANSACTIONS,
+      ].filter((one) => {
         if (accountId && one.accountId !== accountId) return false;
         // Transfers have no category and never will: moving money between your own accounts is
         // neither income nor spending, so they stay out of the work queue (the server agrees).
@@ -2552,7 +2643,18 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       }
       return json(route, 200, {
         month: url.searchParams.get('month'),
-        limits: EXTRA_LIMITS.map((limit) => ({ ...limit, currency: 'USD' })),
+        limits: EXTRA_LIMITS.map((limit) => {
+          const month = url.searchParams.get('month') ?? '';
+          // Only the pool entry names where its money pays in the month asked (#134).
+          return limit.debtId === null
+            ? {
+                ...limit,
+                currency: 'USD',
+                targetDebtId: poolTargetIn(month).debtId,
+                targetName: poolTargetIn(month).name,
+              }
+            : { ...limit, currency: 'USD' };
+        }),
       });
     }
     const extrasRoute = /^\/api\/debt-plan\/planned-extras(?:\/([^/]+))?$/.exec(url.pathname);

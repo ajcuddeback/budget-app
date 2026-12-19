@@ -489,6 +489,17 @@ of them, before committing.
 - **Deleted:** its `external_id` went with it, so the next overlapping import offers it again as
   new (decision 6).
 
+### 9a. A balance correction is never a match (#133)
+
+*Correct balance* records a marked row (`transactions.balance_correction`, ADR-0065) for the gap
+between Budget Owl and the bank. The statement the person is correcting against is often the very
+file they import next, so the correction must not be mistaken for one of its lines: the
+"looks already recorded" check (`findInAccountBetween`) and the pairing candidates
+(`findUnpairedBetween`) leave it out. A statement line with the same date and amount as a correction
+is therefore offered as **new**, never as a match to adopt, and the correction is never paired into a
+transfer. It has no `external_id` and no import batch, so it is also never a tier-1 duplicate and an
+undo of a batch never removes it.
+
 ### 10. What import never does
 
 - **Never attaches a row to a bill occurrence, an envelope entry or a debt payment.** Those links

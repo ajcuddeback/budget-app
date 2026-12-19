@@ -4,7 +4,10 @@
       <div class="row-main">
         <p class="row-primary">
           <span class="row-payee">
-            @if (transaction.transfer) {
+            @if (isCorrection(transaction)) {
+              <!-- Not "No payee": a correction has none by nature. -->
+              <span class="badge">{{ 'transactions.balanceCorrection' | t }}</span>
+            } @else if (transaction.transfer) {
               <!-- Not "No payee": a transfer has none by nature, and a blank where a name goes
                    reads as data somebody forgot to enter. -->
               {{ transferDirectionKey(transaction) | t }}
@@ -34,7 +37,9 @@
           }
 
           <span class="row-sep" aria-hidden="true">·</span>
-          @if (transaction.transfer) {
+          @if (isCorrection(transaction)) {
+            <span class="row-category">{{ 'transactions.balanceCorrectionHint' | t }}</span>
+          } @else if (transaction.transfer) {
             <!-- A transfer is neither income nor spending, so no category could be right for it.
                  Saying "needs a category" here would put an unanswerable task in front of
                  somebody; the badge below says what it actually is. -->
@@ -139,7 +144,25 @@
 
       @if (canWrite()) {
         <div class="cluster row-actions">
-          @if (transaction.transfer) {
+          @if (isCorrection(transaction)) {
+            <!-- Only its note can change, and deleting it is the undo. -->
+            <button
+              type="button"
+              class="btn btn-secondary btn-small"
+              [disabled]="busyId() === transaction.id"
+              (click)="editRequested.emit(transaction)"
+            >
+              {{ 'common.edit' | t }}
+            </button>
+            <button
+              type="button"
+              class="btn btn-danger btn-small"
+              [disabled]="busyId() === transaction.id"
+              (click)="deleteRequested.emit(transaction)"
+            >
+              {{ 'common.delete' | t }}
+            </button>
+          } @else if (transaction.transfer) {
             @if (groupId(transaction); as transferGroupId) {
               <!-- Both act on the pair. A leg on its own is refused by the server. -->
               <button

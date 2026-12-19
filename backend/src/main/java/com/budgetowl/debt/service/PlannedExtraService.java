@@ -310,7 +310,11 @@ public class PlannedExtraService {
         List<PlannedExtraLimits.Limit> limits = new ArrayList<>();
         limits.add(
                 new PlannedExtraLimits.Limit(
-                        null, household.baseCurrency(), owed.baseTotal().amount()));
+                        null,
+                        household.baseCurrency(),
+                        owed.baseTotal().amount(),
+                        owed.poolTarget() == null ? null : owed.poolTarget().debtId(),
+                        owed.poolTarget() == null ? null : owed.poolTarget().name()));
         for (Map.Entry<UUID, Money> entry : owed.byDebt().entrySet()) {
             limits.add(
                     new PlannedExtraLimits.Limit(
@@ -374,7 +378,7 @@ public class PlannedExtraService {
                 book,
                 household.baseCurrency(),
                 byId,
-                plans.topRungNow(household, facts).orElse(null),
+                plans.poolTargets(household, facts, book),
                 null,
                 false);
     }

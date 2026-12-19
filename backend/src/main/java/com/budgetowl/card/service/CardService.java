@@ -535,7 +535,8 @@ public class CardService {
             if (!row.accountId().equals(card.id())) {
                 throw new NotFoundException("no such card item");
             }
-            if (row.amount().signum() >= 0
+            if (row.balanceCorrection()
+                    || row.amount().signum() >= 0
                     || row.transferGroupId() != null
                     || row.createdAt().isBefore(CardItems.since(card))) {
                 throw invalid("itemIds", "not-a-card-item", "that row is not a card item");

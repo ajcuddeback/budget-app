@@ -54,6 +54,7 @@
             [canWrite]="canWrite()"
             [busyId]="busyId()"
             (editRequested)="openEdit($event)"
+            (correctBalanceRequested)="openCorrection($event)"
             (archiveRequested)="askToArchive($event)"
             (deleteRequested)="askToDelete($event)"
           />
@@ -114,6 +115,22 @@
     (latestWanted)="useLatest()"
     (overwriteWanted)="overwrite()"
     (closed)="closeDialog()"
+  />
+}
+
+@if (correction(); as target) {
+  <app-correct-balance
+    [account]="target"
+    [today]="today"
+    [preview]="correctionPreview()"
+    [previewing]="correctionPreviewing()"
+    [previewError]="correctionPreviewError()"
+    [alreadyMatches]="correctionMatches()"
+    [busy]="correctionBusy()"
+    [error]="correctionError()"
+    (inputsChanged)="previewCorrection($event)"
+    (submitted)="submitCorrection($event)"
+    (closed)="closeCorrection()"
   />
 }
 

@@ -18,6 +18,7 @@ public class PlanLinkGate {
     /** Why not. {@code ALREADY_PLANNED} is the only one that can change by detaching. */
     public enum Refusal {
         TRANSFER,
+        BALANCE_CORRECTION,
         FOREIGN_CURRENCY,
         ALREADY_PLANNED
     }
@@ -45,11 +46,16 @@ public class PlanLinkGate {
      * The part of {@link #refusal} that does not depend on who owns the row: half of a transfer, or
      * in an account that is not in the household's currency. One answer for every route that links
      * an existing transaction to a plan item (the hand attach, the form, the paycheck {@code PUT}),
-     * so they cannot drift apart (#115). Returns {@code TRANSFER} or {@code FOREIGN_CURRENCY}.
+     * so they cannot drift apart (#115). Returns {@code TRANSFER}, {@code BALANCE_CORRECTION} or
+     * {@code FOREIGN_CURRENCY}.
      */
     public Optional<Refusal> structuralRefusal(Household household, Transaction transaction) {
         if (transaction.isTransfer()) {
             return Optional.of(Refusal.TRANSFER);
+        }
+        // Neither income nor spending, so no bill, paycheck or charge rule may claim it (#133).
+        if (transaction.isBalanceCorrection()) {
+            return Optional.of(Refusal.BALANCE_CORRECTION);
         }
         boolean inBaseCurrency =
                 accounts.findByIdAndHouseholdId(transaction.accountId(), household.id())

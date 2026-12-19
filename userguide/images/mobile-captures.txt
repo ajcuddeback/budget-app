@@ -45,3 +45,5 @@ plan-an-extra-payment phone-debt-chart debt-detail-in-your-plan The debt's page 
 mark-a-bill-paid phone-debt-box mark-paid-debt-sheet The Mark paid sheet on the phone for a bill that pays a debt, with the box Also record this against Car loan ticked.
 plan-an-extra-payment phone-limit-hint planned-extra-limit-hint The Add a planned extra screen in the app. Under Amount it says At most with the amount that clears the debt that month.
 add-a-one-time-income-or-bill phone-two-bonuses bills-income-same-name The Income list in the app with two one-time sources named Bonus, each with its date beside the name.
+correct-an-account-balance phone-sheet correct-balance-preview The Correct balance sheet on the phone, with the bank's balance, the date and a note, and the figures Budget Owl worked out.
+correct-an-account-balance phone-ledger ledger-balance-correction A Balance correction row in the phone's Transactions list.

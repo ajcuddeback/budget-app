@@ -233,6 +233,35 @@ describe('CommittedPartsComponent', () => {
     expect(rows).toHaveLength(5);
   });
 
+  it('names the rung with its month when the budget is for a later month (#134)', async () => {
+    const { root, detect } = await render(
+      {
+        ...BREAKDOWN,
+        debtPayments: {
+          ...BREAKDOWN.debtPayments,
+          plannedExtras: [
+            {
+              id: 'pe-2',
+              debtId: null,
+              debtName: null,
+              target: { debtId: 'deb-1', name: 'Erica Discover', reason: null },
+              amount: '300.0000',
+              counted: '300.0000',
+            },
+          ],
+        },
+      },
+      { period: '2099-06' },
+    );
+
+    toggle(root, 'Debt payments').click();
+    detect();
+
+    expect(root.querySelector('#committed-debtPayments')?.textContent).toContain(
+      'Let the plan decide (Erica Discover in June 2099)',
+    );
+  });
+
   it('draws no planned-extra rows from a server a release behind', async () => {
     const { root, detect } = await render();
 
@@ -279,7 +308,7 @@ describe('CommittedPartsComponent planned extra controls (#124)', () => {
 
     const [edit, remove] = buttons(root);
     expect(edit.getAttribute('aria-label')).toBe(
-      'Edit. Planned extra: let the plan decide (Car loan now)',
+      'Edit. Let the plan decide (Car loan in December 2099)',
     );
     edit.click();
     remove.click();

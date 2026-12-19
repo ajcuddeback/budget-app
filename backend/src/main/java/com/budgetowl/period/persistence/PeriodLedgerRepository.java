@@ -86,6 +86,7 @@ public interface PeriodLedgerRepository extends Repository<Transaction, UUID> {
               and a.householdId = :householdId
               and a.currency = :currency
               and t.transferGroupId is null
+              and t.balanceCorrection = false
               and t.date >= :from and t.date <= :to
               and not
             """
@@ -119,6 +120,7 @@ public interface PeriodLedgerRepository extends Repository<Transaction, UUID> {
               and (t.payeeId is null or p.householdId = :householdId)
               and a.currency = :currency
               and t.transferGroupId is null
+              and t.balanceCorrection = false
               and t.amount < 0
               and t.date >= :from and t.date <= :to
               and not
@@ -152,6 +154,7 @@ public interface PeriodLedgerRepository extends Repository<Transaction, UUID> {
               and a.householdId = :householdId
               and a.currency = :currency
               and t.transferGroupId is null
+              and t.balanceCorrection = false
               and t.id in :ids
               and not
             """

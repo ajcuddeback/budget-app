@@ -9,8 +9,12 @@ import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/bills/data/bills_repository.dart' show currentPeriod;
 import 'package:budget_owl/features/debt/data/debt_repository.dart';
 import 'package:budget_owl/features/debt/domain/debt.dart';
+import 'package:budget_owl/features/debt/domain/plan_view.dart' show Formats;
 import 'package:budget_owl/features/debt/domain/planned_extra.dart';
+import 'package:budget_owl/features/debt/domain/planned_extra_view.dart' show poolSaid;
+import 'package:budget_owl/features/debt/presentation/debt_formats.dart';
 import 'package:budget_owl/shared/figures.dart';
+import 'package:budget_owl/shared/said.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:budget_owl/shared/year_month.dart';
@@ -80,6 +84,9 @@ class _PlannedExtraSheetState extends ConsumerState<PlannedExtraSheet> {
   /// What each target can take in [_month] (#128), or null while unknown: a server a release
   /// behind, a read that failed, or one not answered yet. Then the sheet behaves as it did.
   List<PlannedExtraLimit>? _limits;
+
+  /// The month [_limits] were read for: another month's are never shown.
+  String? _limitsMonth;
   int _limitsRead = 0;
 
   /// The server refused the amount as over what is owed: its own maximum, kept until the household
@@ -101,6 +108,7 @@ class _PlannedExtraSheetState extends ConsumerState<PlannedExtraSheet> {
   /// spent). A later read wins over an earlier one still on its way.
   Future<void> _readLimits() async {
     final read = ++_limitsRead;
+    final asked = _month;
     final limits = await ref.read(plannedExtraLimitsReaderProvider)(
       _month,
       excludeId: widget.row?.id,
@@ -108,12 +116,27 @@ class _PlannedExtraSheetState extends ConsumerState<PlannedExtraSheet> {
     if (!mounted || read != _limitsRead) return;
     setState(() {
       _limits = limits;
+      _limitsMonth = asked;
       // A debt that is cleared by the new month is no longer a choice — unless it is the row's own.
       if (_debtId.isNotEmpty && _debtId != (widget.row?.debtId ?? '') && widget.pickDebt) {
         final own = _limitFor(_debtId);
         if (own != null && own.cleared) _debtId = '';
       }
     });
+  }
+
+  /// What *Let the plan decide* reads in the picker (#134): where the money goes in [_month], from
+  /// the limits' pool entry. This month says *(X now)*, a later one *(X in June 2027)*, and no rung
+  /// owing says nothing. Without limits for that month (a server a release behind, or not answered
+  /// yet) the name the page already had stands, as it did.
+  Said _poolSaid(String? planTarget, Formats f) {
+    final thisMonth = currentPeriod(ref.read(clockProvider)()).wire;
+    final pool = _limitsMonth == _month ? _limitFor('') : null;
+    if (pool == null) return poolSaid(planTarget, _month, thisMonth, f);
+    final named = poolSaid(pool.targetName, _month, thisMonth, f);
+    return named.key == 'plannedExtra.letThePlanDecide' && _month.compareTo(thisMonth) <= 0
+        ? poolSaid(planTarget, _month, thisMonth, f)
+        : named;
   }
 
   PlannedExtraLimit? _limitFor(String debtId) {
@@ -253,11 +276,7 @@ class _PlannedExtraSheetState extends ConsumerState<PlannedExtraSheet> {
             items: [
               DropdownMenuItem<String>(
                 value: '',
-                child: Text(
-                  planTarget == null
-                      ? l.plannedExtra_letThePlanDecide
-                      : l.plannedExtra_letThePlanDecideNow(planTarget),
-                ),
+                child: Text(context.said(_poolSaid(planTarget, formatsOf(context)))),
               ),
               for (final debt in debts ?? const <Debt>[])
                 // A debt the plan clears before this month takes nothing more (#128), except the

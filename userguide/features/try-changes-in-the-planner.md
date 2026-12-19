@@ -23,6 +23,7 @@ your real bills, income, envelopes or debt plan. A scenario can:
 - add, change or retire income
 - add, change or remove an envelope for a month
 - change the extra you put towards your debts each month
+- change how much you set aside each month for a goal, or pause it
 
 You can keep up to 10 scenarios, and each can hold up to 100 changes.
 
@@ -99,7 +100,7 @@ The scenario page shows one month at a time. It opens on next month.
 
 For the whole page on one screen, here is a scenario with every kind of change:
 
-![A scenario with changes: the Changes list on the left, and the comparison and lists on the right.](../images/try-changes-in-the-planner--comparison.png)
+![A scenario with changes: the Changes list on the left, and on the right the comparison and the Bills, Income, Envelopes, Goals and Debt plan lists.](../images/try-changes-in-the-planner--comparison.png)
 
 ## Add a change
 
@@ -134,6 +135,50 @@ _"Change something first."_
 To take something out of the scenario, select **Remove** beside it. It stays in the list marked
 **Removed**, so you can select **Put back**. Retiring income asks for a **Last pay date**.
 
+### See what you would have left without a debt
+
+If a bill pays a debt, such as a car payment, removing it in a scenario also takes that debt's
+monthly minimum out of the scenario. The line says _"Its debt's minimum goes too, in this scenario
+only."_ and **What's left** goes up by the payment. Use this to see what you would have left if the
+debt were gone. Your real budget is not changed.
+
+![The Bills list with Car payment marked Removed, and under it the note Its debt's minimum goes too, in this scenario only.](../images/try-changes-in-the-planner--debt-bill-removed.png)
+
+### Set aside more or less for a goal, or pause it
+
+The **Goals** list shows each goal and what it sets aside in the month you're looking at, real
+beside scenario. It says _"A plan only. No money moves into or out of a goal."_
+
+![The Goals list with Japan and Roof, each showing the real amount and the scenario's amount. Both are marked Changed, and Roof says Pauses from October 2026.](../images/try-changes-in-the-planner--goals.png)
+
+1. Select **Edit** beside a goal.
+
+   A window opens called, for example, **Change Roof's monthly amount**. It says _"Scenario: your
+   real budget won't change."_
+
+2. Choose the month the new amount starts in under **From**, and enter the **Monthly amount**.
+   Enter 0 to pause the goal from that month.
+
+   ![The change window for Roof, with November 2026 under From and 0 in Monthly amount.](../images/try-changes-in-the-planner--goal-dialog.png)
+
+3. Select **Save**.
+
+   The goal is marked **Changed**. From that month on, the goal sets aside the new amount in the
+   scenario, so **Goals** and **What's left** in the table change. A paused goal says
+   _"Paused from"_ and the month. Months before the one you chose don't change.
+
+   ![The Goals list for November 2026, where Roof shows $0.00 in the scenario and says Paused from November 2026.](../images/try-changes-in-the-planner--goal-paused.png)
+
+If you're looking at a month before the change starts, the goal shows the same amount in Real and
+Scenario, and says _"Pauses from"_ or _"Changes to"_ an amount _"from"_ the month it starts. Choose
+that month under **Month** to see the new amount.
+
+On the phone the window, the words and the steps are the same.
+
+You can't add or remove a goal here. Applying a goal change to your real budget changes your
+goal's monthly plan from that month on, the same as changing it on the **Goals** page. It doesn't
+move any money. It can't start in a month that has already passed.
+
 To drop a change you made, select **Undo** beside it, or **Undo change** in the **Changes** list.
 
 ## Apply a change to your real budget
@@ -159,6 +204,13 @@ When you decide a change is right, you can make it real. You apply one change at
 To leave without changing anything, select **Cancel**. Nothing is written until you select **Apply**.
 
 Applying a removal retires the bill or income, and keeps the months already paid.
+
+Applying the removal of a bill that pays a debt only retires the bill. Your real budget still counts
+the debt's minimum, and the window says so: _"Your real budget still counts Car loan's minimum. Pay
+it off or archive it there."_ To take the minimum out of your real budget, pay the debt off or
+archive it.
+
+![The Apply to my budget window for Car payment, saying your real budget still counts Car loan's minimum.](../images/try-changes-in-the-planner--debt-bill-apply.png)
 
 ## If you're a Viewer
 
@@ -186,6 +238,10 @@ or **Edit** to set a new value. If it says the item _"is gone from your real pla
 **Applying says "Your real budget changed. Check the new values."**
 Someone changed it while you were looking. The window shows the new real value. Check it, then
 select **Apply** again.
+
+**Applying a goal change says plans change from this month on.**
+The change starts in a month that has passed. Select **Edit**, choose this month or a later one,
+and apply again.
 
 **Applying says "This is gone from your real budget. Remove the change."**
 There's nothing left to change. Remove the change from the scenario.

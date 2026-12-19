@@ -3,7 +3,9 @@ import 'package:budget_owl/core/money/money.dart';
 import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/planner/domain/planner.dart';
+import 'package:budget_owl/features/planner/domain/requests.dart' show pausesGoal;
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
+import 'package:budget_owl/shared/year_month.dart' show monthText;
 import 'package:material_ui/material_ui.dart';
 
 /// What a person can do to one change.
@@ -55,6 +57,9 @@ class ChangeList extends StatelessWidget {
 String changeTitle(BuildContext context, ScenarioChange change) {
   final l = context.l10n;
   if (change.targetType == TargetType.debtPlan) return l.planner_kind_EDIT_DEBT_PLAN;
+  if (pausesGoal(change)) {
+    return context.message('planner.kind.PAUSE.GOAL', {'name': change.subject});
+  }
   return context.message('planner.kind.${change.kind.wire}.${change.targetType.wire}', {
     'name': change.subject,
   });
@@ -111,6 +116,16 @@ class _ChangeRow extends StatelessWidget {
             Padding(
               padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s1),
               child: AmountText(Money.fromWire(amount, currency)),
+            ),
+          if (change.targetType == TargetType.goal && change.payload.fromPeriod != null)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s1),
+              child: Text(
+                l.planner_change_fromMonth(
+                  monthText(change.payload.fromPeriod, Localizations.localeOf(context).toString()),
+                ),
+                style: muted,
+              ),
             ),
           if (status != null) ...[
             const SizedBox(height: SpaceTokens.s1),

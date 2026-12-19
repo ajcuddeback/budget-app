@@ -47,12 +47,14 @@ public interface CardItemPaymentRepository extends Repository<CardItemPayment, U
                        t.id, t.accountId, t.date, t.payeeId, t.note, t.cardCharge, t.amount,
                        t.transferGroupId, t.createdAt,
                        (select sum(a.amount) from CardItemPayment a
-                         where a.itemId = t.id and a.householdId = :householdId))
+                         where a.itemId = t.id and a.householdId = :householdId),
+                       false)
             from Transaction t
             where t.householdId = :householdId
               and t.accountId = :cardId
               and t.amount < 0
               and t.transferGroupId is null
+              and t.balanceCorrection = false
               and t.createdAt >= :since
               and -t.amount > coalesce((select sum(a.amount) from CardItemPayment a
                                          where a.itemId = t.id
@@ -73,6 +75,7 @@ public interface CardItemPaymentRepository extends Repository<CardItemPayment, U
               and t.accountId = :cardId
               and t.amount < 0
               and t.transferGroupId is null
+              and t.balanceCorrection = false
               and t.createdAt >= :since
               and -t.amount > coalesce((select sum(a.amount) from CardItemPayment a
                                          where a.itemId = t.id
@@ -91,6 +94,7 @@ public interface CardItemPaymentRepository extends Repository<CardItemPayment, U
               and t.accountId = :cardId
               and t.amount < 0
               and t.transferGroupId is null
+              and t.balanceCorrection = false
               and t.createdAt >= :since
             """)
     BigDecimal itemsTotal(
@@ -116,7 +120,8 @@ public interface CardItemPaymentRepository extends Repository<CardItemPayment, U
                        t.id, t.accountId, t.date, t.payeeId, t.note, t.cardCharge, t.amount,
                        t.transferGroupId, t.createdAt,
                        (select sum(a.amount) from CardItemPayment a
-                         where a.itemId = t.id and a.householdId = :householdId))
+                         where a.itemId = t.id and a.householdId = :householdId),
+                       t.balanceCorrection)
             from Transaction t
             where t.householdId = :householdId
               and t.id in :ids

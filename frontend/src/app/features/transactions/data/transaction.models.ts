@@ -110,6 +110,11 @@ export interface Transaction {
   version: number;
   /** The goal contribution this row is linked to. Absent from an older server. */
   goal?: GoalChip | null;
+  /**
+   * Made the balance match the bank: not income or spending, no payee or category. Only its note
+   * can change. Absent from an older server, which reads as `false`.
+   */
+  balanceCorrection?: boolean;
 }
 
 /** The goal a transaction counts toward. */

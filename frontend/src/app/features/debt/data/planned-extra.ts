@@ -121,3 +121,24 @@ export function planTopRungName(plan: Plan | null): string | null {
   const rung = group?.selected.rungs.find((one) => !one.noRollOver) ?? null;
   return rung?.name ?? null;
 }
+
+/**
+ * Where a *Let the plan decide* row pays, worded for its month (#134): *"(X now)"* in the current
+ * month and *"(X in June 2027)"* in a later one, because the rung that owes changes as they clear.
+ */
+export type PoolLabel =
+  | { readonly kind: 'now'; readonly name: string }
+  | { readonly kind: 'in'; readonly name: string; readonly month: string }
+  | { readonly kind: 'none' };
+
+/** The label for a pool row in {@code month}, given the name the server said it pays. */
+export function poolLabelFor(
+  name: string | null | undefined,
+  month: string,
+  current: string,
+): PoolLabel {
+  if (!name) {
+    return { kind: 'none' };
+  }
+  return month > current ? { kind: 'in', name, month } : { kind: 'now', name };
+}

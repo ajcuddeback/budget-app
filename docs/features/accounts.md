@@ -460,3 +460,108 @@ household, 400 on bad input, 403 for a `VIEWER` write, identical under session a
   and their next `PATCH` is refused as a conflict that never happened.
 - The listing pages **in the query**, not in memory. `PageResponse.of` materialises a list and
   slices it, which is fine for a household's members and is not fine for a financial collection.
+
+## Correct balance (#133, 0.6.9)
+
+A household that enters everything by hand drifts from the bank. *Correct balance* makes an
+account match what the bank says, in one step, and leaves a trail.
+
+**What it does.** The person types the bank's balance and the date it was true (today by
+default). The server works out the difference from its own balance at the end of that day and
+records **one balance correction**: a ledger row for the difference, dated that day. Deleting the
+row undoes it and nothing else (ADR-0045). Editing the opening balance still exists, and is for a
+mistyped starting figure; it leaves no trail and has no date.
+
+**A correction is not income or spending.** It has no payee and no category, and never needs one.
+It counts in the account's balance and in net worth history, and nowhere else: not in Insights,
+not in "Needs a category", not in the check-in, not in What's left, not as a card item, and it
+cannot be linked to a bill, paycheck, envelope, goal, debt or transfer.
+
+**Decisions (recorded on #133).**
+
+- The marker is a new column, `transactions.balance_correction boolean NOT NULL DEFAULT false`
+  (V65), with a check that such a row has no category, payee, transfer, card charge, card payment
+  group, import batch or external id. Not a new status: a status says whether a row settled, and
+  an old client may read status as a closed list.
+- The row is `CLEARED`. Its amount is the difference, in the account's currency.
+- Only its **note** can be edited. A change to its amount, date, payee, category or status is
+  `409 balance-correction-fixed`. Delete it and correct again.
+- A difference of zero writes nothing: `422 balance-already-matches`.
+- A difference too large to store is `422 balance-out-of-range`, never a `500`.
+- `asOf` may not be after tomorrow by the instance's clock (the one day of slack goals and assets
+  allow for a person east of the server). The clients offer today at the latest.
+- Rows dated after `asOf` still count. When there are any, today's balance is the stated balance
+  plus those rows, and the screen says so.
+- On a card account a negative correction is **not** a card item: it is not a purchase, and Pay a
+  card does not offer it.
+- A phone a release behind shows the row as an ordinary transaction with no payee. It can delete
+  it. Accepted for one release.
+
+**API** (only grows).
+
+| Method | Path | Does | Who |
+| ------ | ---- | ---- | --- |
+| `POST` | `/api/accounts/{id}/balance-corrections/preview` | Works out the figures. Writes nothing | any member |
+| `POST` | `/api/accounts/{id}/balance-corrections` | Records the correction. `@Idempotent` | `OWNER` or `MEMBER` |
+
+Both take `{ "statedBalance": "1234.5600", "asOf": "2026-12-18", "note": "…" }`. `statedBalance`
+is a signed decimal string (up to 15 integer digits and 4 decimals; negative and zero are valid);
+`asOf` is optional and defaults to today; `note` is optional, up to 500 characters, and ignored by
+the preview. The preview is a `POST` so a balance never sits in a URL or an access log.
+
+Both answer `{ "currency", "asOf", "balanceAsOf", "statedBalance", "difference", "balance",
+"laterEntries" }`: what Budget Owl had at the end of `asOf`, the bank's figure, the correction,
+today's balance once it is recorded, and whether rows dated after `asOf` exist. The write adds
+`"transaction"` (a `TransactionResponse`, with the new optional `balanceCorrection: true`) and
+answers `201` with `Location: /api/transactions/{id}`. The preview answers `200`, with
+`difference` of zero when the balance already matches.
+
+Errors: `400 validation-failed` naming the field; `403` for a `VIEWER` on the write; `404` for an
+account outside the household; `409 account-archived`; the two `422`s above.
+
+**Locking.** The write locks the account row (`findByIdAndHouseholdIdForUpdate`) and nothing
+else, so it sits at the top of the documented lock order. Two corrections to the same figure at
+once record one row; the second is `balance-already-matches`.
+
+A plain transaction entered on or before `asOf` between the correction's sum and its commit leaves
+the account off by that row; the person sees it in the new balance and can correct again.
+
+**Not a card item.** Pay a card refuses a correction among the ticked items (`400`
+`not-a-card-item`) and writes nothing, and the correction still deletes. Migration `V66` makes the
+`card_item_payments_enforce` trigger refuse an allocation against a correction too, so no other
+path can write one.
+
+**Where the marker matters.** Every query that means real income, spending or an unowned row
+excludes a correction: Insights (`ReportRepository`), the ledger's "Needs a category" filter, the
+duplicate warning, the check-in's categorise queue and income lines (`CheckInLedgerRepository`),
+What's left (`PeriodLedgerRepository`, all three queries), plan-link candidates and
+`PlanLinkGate`, the import's "looks already recorded" and pairing candidates
+(`ImportLedgerRepository`), and card items (`CardItemPaymentRepository`). Attaching one to an
+envelope, a transfer pair, a debt payment or a goal is refused. Balance, day totals and "has
+history" include it.
+
+**Screens (web and phone).** *Correct balance* sits beside Edit on an active account, for an
+`OWNER` or `MEMBER`. The form asks for the bank's balance, the date and an optional note, and
+shows what Budget Owl has, the correction, and (when later rows exist) what today's balance will
+be. Every figure comes from the preview; the client does no arithmetic. In the ledger the row
+reads **Balance correction** where a payee would be, with no "Needs a category", and offers only
+its note and Delete.
+
+**What is built (server).** `BalanceCorrectionService` (`transaction/service`) and
+`BalanceCorrectionController` (`transaction/web`); V65; ADR-0065. Both endpoints reject an
+`archived` account (`409 account-archived`), the preview included, so it never promises what the
+write refuses. The `asOf` year must be 1900 to 9999 like every transaction date (`400`, field
+`asOf`). `statedBalance` is validated at the edge (`^[+-]?\d{1,15}(\.\d{1,4})?$`) and again in the
+service; a JSON number is `400`. The response amounts are the usual 4-decimal strings. The
+correction does not publish `TransactionsCreated`, so no charge rule claims it. Linking one to an
+envelope is `409 balance-correction-fixed` (the shared guard in `RecordedTransactionGuard`, which
+the debt-payment, goal, bill and paycheck links also pass through); a transfer pairing is the same
+`409`; the plan-link routes answer `422 plan-link-not-applicable` with `reason`
+`BALANCE_CORRECTION`, a new value of the plan-candidates `reason` (an additive enum value a client
+should tolerate). A negative correction on a card raises what is owed without being an item, so the
+card's *owed* can exceed its *unpaid items*.
+
+**Security.** Nothing here is a new power: a member can already add a row or edit an opening
+balance. The risk is a correction used to hide a hole, and the answer is that the row is visible,
+labelled and logged (`balance correction recorded`, ids only). Amounts and notes never reach a
+log; request and response records redact `toString`.

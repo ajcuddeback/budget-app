@@ -67,7 +67,11 @@ class _ApplySheetState extends ConsumerState<ApplySheet> {
       return;
     }
     try {
-      final live = await ref.read(realItemReader)(change.targetType, change.targetId, widget.month);
+      // A goal's plan is read for the month its change starts from.
+      final readMonth = change.targetType == TargetType.goal
+          ? (YearMonth.tryParse(change.payload.fromPeriod) ?? widget.month)
+          : widget.month;
+      final live = await ref.read(realItemReader)(change.targetType, change.targetId, readMonth);
       if (!mounted) return;
       setState(() {
         _live = live;
@@ -103,7 +107,16 @@ class _ApplySheetState extends ConsumerState<ApplySheet> {
       await ref.read(plannerWriterProvider).apply(widget.scenarioId, change, _live, today);
       if (!mounted) return;
       final amount = change.payload.anyAmount;
-      final said = amount == null
+      final from = monthText(change.payload.fromPeriod, context.localeName);
+      final said = change.targetType == TargetType.goal
+          ? (pausesGoal(change)
+                ? l.planner_apply_donePause(_subject(l), from)
+                : l.planner_apply_doneGoal(
+                    _subject(l),
+                    context.money(Money.fromWire(amount ?? '0', widget.currency)),
+                    from,
+                  ))
+          : amount == null
           ? l.planner_apply_done(_subject(l))
           : l.planner_apply_doneAmount(
               _subject(l),
@@ -116,7 +129,7 @@ class _ApplySheetState extends ConsumerState<ApplySheet> {
         // The real budget moved since this was shown: show what is there now and ask again.
         setState(() => _loading = true);
         await _read(afterStale: true);
-      } else if (error.status == 422) {
+      } else if (error.status == 422 && error.code == 'scenario-change-not-applicable') {
         setState(() {
           _gone = true;
           _canConfirm = false;
@@ -150,6 +163,16 @@ class _ApplySheetState extends ConsumerState<ApplySheet> {
       (ChangeKind.edit, TargetType.income) => l.planner_apply_sum_EDIT_INCOME(name),
       (ChangeKind.edit, TargetType.envelope) => l.planner_apply_sum_EDIT_ENVELOPE(name, when),
       (ChangeKind.edit, TargetType.debtPlan) => l.planner_apply_sum_EDIT_DEBT_PLAN,
+      (ChangeKind.edit, TargetType.goal) =>
+        pausesGoal(change)
+            ? l.planner_apply_sum_PAUSE_GOAL(
+                name,
+                monthText(change.payload.fromPeriod, context.localeName),
+              )
+            : l.planner_apply_sum_EDIT_GOAL(
+                name,
+                monthText(change.payload.fromPeriod, context.localeName),
+              ),
       (ChangeKind.remove, TargetType.bill) => l.planner_apply_sum_REMOVE_BILL(name),
       (ChangeKind.remove, TargetType.income) => l.planner_apply_sum_REMOVE_INCOME(name),
       (ChangeKind.remove, TargetType.envelope) => l.planner_apply_sum_REMOVE_ENVELOPE(name, when),
@@ -181,6 +204,7 @@ class _ApplySheetState extends ConsumerState<ApplySheet> {
       PreviewField.effectiveFrom => l.planner_apply_field_effectiveFrom,
       PreviewField.endDate => l.planner_apply_field_endDate,
       PreviewField.month => l.planner_apply_field_month,
+      PreviewField.fromPeriod => l.planner_apply_field_fromPeriod,
     };
     (String?, String) values(PreviewRow r) => switch (r.field) {
       PreviewField.amount => (r.from == null ? null : _money(r.from!), _money(r.to)),
@@ -188,7 +212,7 @@ class _ApplySheetState extends ConsumerState<ApplySheet> {
         r.fromSchedule == null ? null : scheduleSaid(l, r.fromSchedule!, locale),
         r.toSchedule == null ? '' : scheduleSaid(l, r.toSchedule!, locale),
       ),
-      PreviewField.month => (null, monthText(r.to, locale)),
+      PreviewField.month || PreviewField.fromPeriod => (null, monthText(r.to, locale)),
       PreviewField.startDate ||
       PreviewField.effectiveFrom ||
       PreviewField.endDate => (r.from == null ? null : _date(r.from!), _date(r.to)),
@@ -213,6 +237,10 @@ class _ApplySheetState extends ConsumerState<ApplySheet> {
           if (_gone) ...[
             fieldGap,
             NoticeBanner(text: l.planner_apply_gone, icon: Icons.info_outline),
+          ],
+          if (widget.change.debtRemoved case final debt?) ...[
+            fieldGap,
+            NoticeBanner(text: l.planner_apply_debtStays(debt.debtName), icon: Icons.info_outline),
           ],
           fieldGap,
           for (final row in rows)

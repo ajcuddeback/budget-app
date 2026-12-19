@@ -52,6 +52,8 @@ export interface ChangeFormValue {
   startDate: string;
   /** "From when" for an income amount, and "Last pay date" for retiring one. */
   date: string;
+  /** A goal's plan changes from this month on, `YYYY-MM` (#136). */
+  month?: string;
 }
 
 /**
@@ -76,6 +78,13 @@ export function buildPayload(
 
   if (targetType === 'DEBT_PLAN') {
     return base !== null && sameAmount(base.amount, amount) ? null : { extraAmount: amount };
+  }
+  if (targetType === 'GOAL') {
+    // Both fields are always sent: a plan step is a month and an amount. An amount that is what
+    // the real plan already has in force that month changes nothing.
+    return base !== null && sameAmount(base.amount, amount) && base.period === form.month
+      ? null
+      : { fromPeriod: form.month ?? '', monthlyAmount: amount };
   }
   if (kind === 'REMOVE') {
     return targetType === 'INCOME' ? { endDate: form.date } : {};
@@ -119,7 +128,9 @@ export function buildPayload(
 
 /** The amount a payload sets, whichever field its target keeps it in. */
 export function payloadAmount(payload: ChangePayload): string | null {
-  return payload.expectedAmount ?? payload.amount ?? payload.extraAmount ?? null;
+  return (
+    payload.expectedAmount ?? payload.amount ?? payload.extraAmount ?? payload.monthlyAmount ?? null
+  );
 }
 
 /** A schedule request as the schedule the sentence builder reads. */
@@ -135,7 +146,15 @@ export function requestAsSchedule(request: ScheduleRequest): Schedule {
 
 /** One row of "this is what will be written": the real value, then the new one. */
 export interface PreviewRow {
-  field: 'name' | 'amount' | 'schedule' | 'startDate' | 'effectiveFrom' | 'endDate' | 'month';
+  field:
+    | 'name'
+    | 'amount'
+    | 'schedule'
+    | 'startDate'
+    | 'effectiveFrom'
+    | 'endDate'
+    | 'month'
+    | 'fromPeriod';
   /** `null` when there is nothing real to compare to: an add, or a field not on the item. */
   from: string | null;
   to: string;
@@ -167,6 +186,9 @@ export function previewRows(change: ScenarioChange, live: RealItem | null): Prev
   if (payload.month !== undefined) {
     rows.push({ field: 'month', from: null, to: payload.month });
   }
+  if (payload.fromPeriod !== undefined) {
+    rows.push({ field: 'fromPeriod', from: null, to: payload.fromPeriod });
+  }
   if (payload.endDate !== undefined) {
     rows.push({ field: 'endDate', from: null, to: payload.endDate });
   }
@@ -191,6 +213,7 @@ export function addBase(payload: ChangePayload): RealItem {
     schedule: payload.schedule ? requestAsSchedule(payload.schedule) : null,
     startDate: payload.startDate ?? null,
     version: 0,
+    period: payload.fromPeriod ?? null,
   };
 }
 
@@ -205,5 +228,63 @@ export function editBase(real: RealItem, payload: ChangePayload | null): RealIte
     schedule: payload.schedule ? requestAsSchedule(payload.schedule) : real.schedule,
     startDate: payload.startDate ?? real.startDate,
     version: real.version,
+    period: payload.fromPeriod ?? real.period ?? null,
   };
+}
+
+/** A goal change that sets nothing aside from its month on: the goal is paused there. */
+export function pausesGoal(change: ScenarioChange): boolean {
+  return (
+    change.targetType === 'GOAL' &&
+    change.payload.monthlyAmount !== undefined &&
+    sameAmount(change.payload.monthlyAmount, '0')
+  );
+}
+
+/**
+ * The goal changes that start after `month`, by goal id: the line shows the same real and scenario
+ * amount until then, so it says when the change starts. A pause already in force is the line's own
+ * `pausedFrom`, so it is not repeated here.
+ */
+export function goalChangesAfter(
+  changes: readonly ScenarioChange[],
+  month: string,
+): ReadonlyMap<string, { fromPeriod: string; monthlyAmount: string; pauses: boolean }> {
+  const later = new Map<string, { fromPeriod: string; monthlyAmount: string; pauses: boolean }>();
+  for (const change of changes) {
+    const { fromPeriod, monthlyAmount } = change.payload;
+    if (
+      change.targetType === 'GOAL' &&
+      change.kind === 'EDIT' &&
+      change.targetId !== null &&
+      fromPeriod !== undefined &&
+      monthlyAmount !== undefined &&
+      fromPeriod > month
+    ) {
+      later.set(change.targetId, {
+        fromPeriod,
+        monthlyAmount,
+        pauses: sameAmount(monthlyAmount, '0'),
+      });
+    }
+  }
+  return later;
+}
+
+/**
+ * The amount a goal's plan has in force in `month`: its latest step at or before it, and nothing
+ * before the first. Picks a step; it adds and subtracts no money. `steps` may be in any order.
+ */
+export function stepInForce(
+  steps: readonly { fromPeriod: string; monthlyAmount: string }[],
+  month: string,
+): string {
+  let found: { fromPeriod: string; monthlyAmount: string } | null = null;
+  for (const step of steps) {
+    // `YYYY-MM` sorts as text.
+    if (step.fromPeriod <= month && (found === null || step.fromPeriod > found.fromPeriod)) {
+      found = step;
+    }
+  }
+  return found === null ? '0' : found.monthlyAmount;
 }

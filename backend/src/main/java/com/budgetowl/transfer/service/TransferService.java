@@ -392,6 +392,11 @@ public class TransferService {
                     ErrorCode.TRANSFER_LEG_NOT_SEPARATE,
                     "one of these rows is already half of a transfer");
         }
+        if (one.isBalanceCorrection() || other.isBalanceCorrection()) {
+            throw new ConflictException(
+                    ErrorCode.BALANCE_CORRECTION_FIXED,
+                    "a balance correction is not money that moved, so it cannot be paired");
+        }
         if (one.accountId().equals(other.accountId())) {
             // Also the answer for a row paired with itself.
             throw mismatch("same-account");

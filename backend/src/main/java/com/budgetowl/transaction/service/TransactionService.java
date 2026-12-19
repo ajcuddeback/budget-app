@@ -273,6 +273,7 @@ public class TransactionService {
         // not be forced to match (ADR-0033). So this is the only place the rule can live, and it
         // is a sibling of the same guard in `delete`.
         requireNotHalfOfATransfer(transaction);
+        requireOnlyNoteChanges(transaction, changes);
         requireCurrentVersion(transaction, changes.version());
 
         // The account cannot change, so its currency is fixed for the life of the row — which is
@@ -366,6 +367,7 @@ public class TransactionService {
                         .findByIdAndHouseholdIdForUpdate(transactionId, householdId)
                         .orElseThrow(() -> new NotFoundException("no such transaction"));
         requireNotHalfOfATransfer(transaction);
+        requireNotBalanceCorrection(transaction);
         requireCurrentVersion(transaction, expectedVersion);
         Category category = requireCategory(categoryId, householdId);
         if (category.isArchived()) {
@@ -913,6 +915,42 @@ public class TransactionService {
         }
     }
 
+    /**
+     * A balance correction keeps its amount, date, payee, category and status (#133): only its note
+     * can be edited, and any other field named in the request is refused, whether or not it
+     * differs, so a client that sends one learns it at once. Clearing a payee or category it does
+     * not have is not a change.
+     */
+    private static void requireOnlyNoteChanges(
+            Transaction transaction, TransactionChanges changes) {
+        if (!transaction.isBalanceCorrection()) {
+            return;
+        }
+        boolean otherField =
+                changes.date() != null
+                        || changes.amount() != null
+                        || changes.status() != null
+                        || !(changes.payeeName() instanceof Change.Unchanged<String>
+                                || changes.payeeName() instanceof Change.Cleared<String>)
+                        || !(changes.categoryId() instanceof Change.Unchanged<UUID>
+                                || changes.categoryId() instanceof Change.Cleared<UUID>);
+        if (otherField) {
+            throw new ConflictException(
+                    ErrorCode.BALANCE_CORRECTION_FIXED,
+                    "a balance correction can only have its note changed; delete it and correct"
+                            + " again");
+        }
+    }
+
+    /** A correction is neither income nor spending, so no category is ever filed under it. */
+    private static void requireNotBalanceCorrection(Transaction transaction) {
+        if (transaction.isBalanceCorrection()) {
+            throw new ConflictException(
+                    ErrorCode.BALANCE_CORRECTION_FIXED,
+                    "a balance correction can only have its note changed");
+        }
+    }
+
     /** See {@code AccountService.requireCurrentVersion} — the clear message, not the control. */
     private static void requireCurrentVersion(Transaction transaction, long expected) {
         if (transaction.version() != expected) {
@@ -1135,7 +1173,8 @@ public class TransactionService {
                 transaction.updatedAt(),
                 transaction.version(),
                 goal,
-                income);
+                income,
+                transaction.isBalanceCorrection());
     }
 
     /**

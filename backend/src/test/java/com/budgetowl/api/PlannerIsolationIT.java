@@ -114,6 +114,18 @@ class PlannerIsolationIT extends PlannerTestBase {
                 "{\"name\":\"Holiday\",\"month\":\"%s\",\"amount\":\"250.00\"}"
                         .formatted(NOW.plusMonths(1)));
         change(owner, scenario, "EDIT", "DEBT_PLAN", null, "{\"extraAmount\":\"300.00\"}");
+        // A goal's plan from next month (#136): the live goal and its plan steps stay as they are
+        // until apply, which this test never calls.
+        UUID japan =
+                UUID.fromString(
+                        ok(owner.get("/api/goals")).get("content").get(0).get("id").asString());
+        change(
+                owner,
+                scenario,
+                "EDIT",
+                "GOAL",
+                japan,
+                "{\"fromPeriod\":\"%s\",\"monthlyAmount\":\"0\"}".formatted(NOW.plusMonths(1)));
 
         for (int ahead = 0; ahead <= 4; ahead++) {
             comparison(owner, scenario, NOW.plusMonths(ahead));
@@ -153,6 +165,12 @@ class PlannerIsolationIT extends PlannerTestBase {
             ApiResponse response = client.get(path);
             assertThat(response.status()).as(path).isEqualTo(200);
             reads.add(response.bodyWithoutCorrelationId());
+        }
+        // Each goal's plan steps: a goal change in a scenario is not a plan step until applied.
+        for (var goal : ok(client.get("/api/goals")).get("content")) {
+            reads.add(
+                    client.get("/api/goals/" + goal.get("id").asString() + "/contribution-plan")
+                            .bodyWithoutCorrelationId());
         }
         return reads;
     }

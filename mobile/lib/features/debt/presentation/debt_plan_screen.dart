@@ -878,7 +878,10 @@ class _ChartCard extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(monthText(extra.month, locale), style: text.titleSmall),
-                        Text(context.said(upcomingNameOf(extra)), style: muted),
+                        Text(
+                          context.said(upcomingNameOf(extra, thisMonth: thisMonth, f: f)),
+                          style: muted,
+                        ),
                         Text(context.said(plannedExtraProgressSaid(extra, f)), style: muted),
                         if (rollsOnOf(extra) case final said?)
                           Text(context.said(said), style: muted),

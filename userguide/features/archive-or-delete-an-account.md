@@ -134,5 +134,6 @@ Your role is **Viewer**, which can read the accounts and change nothing. See
 
 ## Related
 
+- [Correct an account balance](correct-an-account-balance.md) — an archived account cannot be corrected until it is brought back
 - [Add an account](add-an-account.md) — adding one, and correcting one
 - [See who is in your household](manage-members.md) — what Owner, Member and Viewer can do
