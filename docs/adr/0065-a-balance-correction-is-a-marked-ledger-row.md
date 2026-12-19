@@ -60,4 +60,7 @@ checks. On a card a negative correction raises what is owed without being an ite
 exceed "unpaid items" by the corrections, as it already does for spending from before card items.
 A phone a release behind shows the row as an ordinary transaction with no payee.
 
+A correction is never a card item: Pay a card refuses it (`not-a-card-item`) and the V66 trigger
+backstops that, because an allocation against it would skew the unpaid total and block its undo.
+
 **Follow-ups:** none.

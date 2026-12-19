@@ -1,6 +1,7 @@
 package com.budgetowl.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.budgetowl.checkin.persistence.CheckInLedgerRepository;
 import com.budgetowl.imports.persistence.ImportLedgerRepository;
@@ -14,6 +15,7 @@ import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.PageRequest;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -389,6 +391,95 @@ class BalanceCorrectionExcludedIT extends ApiTestBase {
         assertThat(view.get("unpaidCount").asLong()).isEqualTo(1);
         assertThat(view.get("unpaidTotal").asString()).isEqualTo("50.0000");
         assertThat(view.get("owed").asString()).isEqualTo("250.0000");
+    }
+
+    @Test
+    void it_cannot_be_ticked_as_a_card_item() {
+        Household household = seedHousehold();
+        UUID card = cardAccount(household.owner());
+        UUID payer = createAccount(household.owner(), "Current", null);
+        createTransaction(household.owner(), card, TODAY.toString(), "-50", null);
+        UUID correction = correct(household.owner(), card, "-250"); // -200 more
+        String cardBalance = balanceOf(household.owner(), card);
+        String payerBalance = balanceOf(household.owner(), payer);
+        String unpaid =
+                read(household.owner().get("/api/accounts/" + card + "/card"))
+                        .get("unpaidTotal")
+                        .asString();
+        long rows = jdbc.queryForObject("SELECT count(*) FROM transactions", Long.class);
+
+        ApiResponse paid =
+                household
+                        .owner()
+                        .post(
+                                "/api/accounts/" + card + "/card-payments",
+                                """
+                                {"fromAccountId":"%s","amount":"100.00","date":"%s","itemIds":["%s"]}
+                                """
+                                        .formatted(payer, TODAY, correction));
+
+        assertThat(paid.status()).as(paid.body()).isEqualTo(400);
+        assertThat(paid.body()).contains("not-a-card-item");
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM card_item_payments", Long.class))
+                .isZero();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM transactions", Long.class))
+                .isEqualTo(rows);
+        assertThat(balanceOf(household.owner(), card)).isEqualTo(cardBalance);
+        assertThat(balanceOf(household.owner(), payer)).isEqualTo(payerBalance);
+        assertThat(
+                        read(household.owner().get("/api/accounts/" + card + "/card"))
+                                .get("unpaidTotal")
+                                .asString())
+                .isEqualTo(unpaid);
+        assertThat(household.owner().delete("/api/transactions/" + correction).status())
+                .isEqualTo(204);
+    }
+
+    @Test
+    void the_database_refuses_an_allocation_against_it_too() {
+        Household household = seedHousehold();
+        UUID card = cardAccount(household.owner());
+        UUID payer = createAccount(household.owner(), "Current", null);
+        UUID correction = correct(household.owner(), card, "-200");
+        ApiResponse paid =
+                household
+                        .owner()
+                        .post(
+                                "/api/accounts/" + card + "/card-payments",
+                                """
+                                {"fromAccountId":"%s","amount":"100.00","date":"%s","itemIds":[]}
+                                """
+                                        .formatted(payer, TODAY));
+        assertThat(paid.status()).as(paid.body()).isEqualTo(201);
+        UUID payment =
+                jdbc.queryForObject(
+                        "SELECT id FROM transactions WHERE account_id = ? AND amount > 0",
+                        UUID.class,
+                        card);
+
+        assertThatThrownBy(
+                        () ->
+                                jdbc.update(
+                                        """
+                                        INSERT INTO card_item_payments
+                                            (id, household_id, item_id, payment_id, amount)
+                                        VALUES (gen_random_uuid(), ?, ?, ?, 10)
+                                        """,
+                                        householdId(),
+                                        correction,
+                                        payment))
+                .isInstanceOf(DataIntegrityViolationException.class);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM card_item_payments", Long.class))
+                .isZero();
+    }
+
+    private UUID cardAccount(ApiClient client) {
+        ApiResponse created =
+                client.post(
+                        "/api/accounts",
+                        "{\"name\":\"Visa\",\"type\":\"CREDIT_CARD\",\"currency\":\"GBP\","
+                                + "\"openingBalance\":\"0\"}");
+        return UUID.fromString(created.stringField("id"));
     }
 
     // --------------------------------------------------------------------------- net worth

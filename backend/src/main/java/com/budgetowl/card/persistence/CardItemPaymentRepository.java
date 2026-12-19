@@ -47,7 +47,8 @@ public interface CardItemPaymentRepository extends Repository<CardItemPayment, U
                        t.id, t.accountId, t.date, t.payeeId, t.note, t.cardCharge, t.amount,
                        t.transferGroupId, t.createdAt,
                        (select sum(a.amount) from CardItemPayment a
-                         where a.itemId = t.id and a.householdId = :householdId))
+                         where a.itemId = t.id and a.householdId = :householdId),
+                       false)
             from Transaction t
             where t.householdId = :householdId
               and t.accountId = :cardId
@@ -119,7 +120,8 @@ public interface CardItemPaymentRepository extends Repository<CardItemPayment, U
                        t.id, t.accountId, t.date, t.payeeId, t.note, t.cardCharge, t.amount,
                        t.transferGroupId, t.createdAt,
                        (select sum(a.amount) from CardItemPayment a
-                         where a.itemId = t.id and a.householdId = :householdId))
+                         where a.itemId = t.id and a.householdId = :householdId),
+                       t.balanceCorrection)
             from Transaction t
             where t.householdId = :householdId
               and t.id in :ids

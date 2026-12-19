@@ -523,6 +523,14 @@ account outside the household; `409 account-archived`; the two `422`s above.
 else, so it sits at the top of the documented lock order. Two corrections to the same figure at
 once record one row; the second is `balance-already-matches`.
 
+A plain transaction entered on or before `asOf` between the correction's sum and its commit leaves
+the account off by that row; the person sees it in the new balance and can correct again.
+
+**Not a card item.** Pay a card refuses a correction among the ticked items (`400`
+`not-a-card-item`) and writes nothing, and the correction still deletes. Migration `V66` makes the
+`card_item_payments_enforce` trigger refuse an allocation against a correction too, so no other
+path can write one.
+
 **Where the marker matters.** Every query that means real income, spending or an unowned row
 excludes a correction: Insights (`ReportRepository`), the ledger's "Needs a category" filter, the
 duplicate warning, the check-in's categorise queue and income lines (`CheckInLedgerRepository`),

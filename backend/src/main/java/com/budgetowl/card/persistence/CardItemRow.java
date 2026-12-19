@@ -11,6 +11,7 @@ import java.util.UUID;
  *
  * @param amount the transaction's own, negative
  * @param paid the sum of its allocations, or null for none
+ * @param balanceCorrection true for a balance correction, which is never a card item
  */
 public record CardItemRow(
         UUID id,
@@ -22,7 +23,8 @@ public record CardItemRow(
         BigDecimal amount,
         UUID transferGroupId,
         Instant createdAt,
-        BigDecimal paid) {
+        BigDecimal paid,
+        boolean balanceCorrection) {
 
     /** What is still owed on it: never below zero, because allocations never exceed it. */
     public BigDecimal owed() {
