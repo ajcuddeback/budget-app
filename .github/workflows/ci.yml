@@ -456,7 +456,7 @@ jobs:
       - name: Use the Maven Central mirror
         if: matrix.language == 'java-kotlin'
         run: tools/ci/use-central-mirror.sh
-      - uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           # NOT `language:` — that input does not exist, and CodeQL only emits a warning for
           # an unknown input, so the misspelling silently disabled the matrix.
