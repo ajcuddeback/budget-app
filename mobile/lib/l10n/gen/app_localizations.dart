@@ -15067,6 +15067,12 @@ abstract class AppLocalizations {
   /// **'Apply'**
   String get planner_apply_confirm;
 
+  /// Web en.json "planner.apply.debtStays".
+  ///
+  /// In en, this message translates to:
+  /// **'Your real budget still counts {debt}\'s minimum. Pay it off or archive it there.'**
+  String planner_apply_debtStays(String debt);
+
   /// Web en.json "planner.apply.done".
   ///
   /// In en, this message translates to:
@@ -15672,6 +15678,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You have {count} scenarios. Delete one to add more.'**
   String planner_limit(String count);
+
+  /// Web en.json "planner.line.debtGoesToo".
+  ///
+  /// In en, this message translates to:
+  /// **'Its debt\'s minimum goes too, in this scenario only.'**
+  String get planner_line_debtGoesToo;
 
   /// Web en.json "planner.line.editNamed".
   ///

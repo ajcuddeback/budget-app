@@ -9158,6 +9158,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planner_apply_confirm => 'Apply';
 
   @override
+  String planner_apply_debtStays(String debt) {
+    return 'Your real budget still counts $debt\'s minimum. Pay it off or archive it there.';
+  }
+
+  @override
   String planner_apply_done(String name) {
     return 'Applied. $name is updated in your budget.';
   }
@@ -9528,6 +9533,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String planner_limit(String count) {
     return 'You have $count scenarios. Delete one to add more.';
   }
+
+  @override
+  String get planner_line_debtGoesToo => 'Its debt\'s minimum goes too, in this scenario only.';
 
   @override
   String planner_line_editNamed(String name) {

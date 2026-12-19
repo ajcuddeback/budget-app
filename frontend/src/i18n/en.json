@@ -2554,6 +2554,8 @@
   "planner.mark.ADDED": "Added",
   "planner.mark.EDITED": "Changed",
   "planner.mark.REMOVED": "Removed",
+  "planner.line.debtGoesToo": "Its debt's minimum goes too, in this scenario only.",
+  "planner.apply.debtStays": "Your real budget still counts {debt}'s minimum. Pay it off or archive it there.",
   "planner.mark.STALE": "Needs a look",
   "planner.month.heading": "One month",
   "planner.month.label": "Month",

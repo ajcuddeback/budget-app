@@ -14040,6 +14040,15 @@
   "@planner_apply_confirm": {
     "description": "Web en.json \"planner.apply.confirm\"."
   },
+  "planner_apply_debtStays": "Your real budget still counts {debt}'s minimum. Pay it off or archive it there.",
+  "@planner_apply_debtStays": {
+    "description": "Web en.json \"planner.apply.debtStays\".",
+    "placeholders": {
+      "debt": {
+        "type": "String"
+      }
+    }
+  },
   "planner_apply_done": "Applied. {name} is updated in your budget.",
   "@planner_apply_done": {
     "description": "Web en.json \"planner.apply.done\".",
@@ -14625,6 +14634,10 @@
         "type": "String"
       }
     }
+  },
+  "planner_line_debtGoesToo": "Its debt's minimum goes too, in this scenario only.",
+  "@planner_line_debtGoesToo": {
+    "description": "Web en.json \"planner.line.debtGoesToo\"."
   },
   "planner_line_editNamed": "Edit {name}",
   "@planner_line_editNamed": {
