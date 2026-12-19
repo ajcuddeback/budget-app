@@ -280,6 +280,34 @@ final class FixtureServer implements HttpClientAdapter {
         },
       );
     }
+    // Home's Spending by category card (#142) reads the report for the month in progress, which
+    // only the insights and demo recordings have. Every other household lands on Home too, so for
+    // August 2026 it is answered with the body DemoFixtureIT recorded in `insights` (nothing is
+    // invented); any other month answers 404, as a server a release behind does.
+    if (match == null &&
+        options.method == 'GET' &&
+        uri.path == '/api/reports/spending-by-category') {
+      final recorded =
+          uri.queryParameters['from'] == '2026-08' && uri.queryParameters['to'] == '2026-08';
+      if (recorded) served.add('GET ${uri.path}?${uri.query}');
+      return ResponseBody.fromString(
+        recorded
+            ? jsonEncode(
+                fixtureBody(
+                  'insights',
+                  state: 'demo',
+                  path: '/api/reports/spending-by-category?from=2026-08&to=2026-08',
+                ),
+              )
+            : '{"code":"not-found"}',
+        recorded ? 200 : 404,
+        headers: {
+          Headers.contentTypeHeader: [
+            if (recorded) 'application/json' else 'application/problem+json',
+          ],
+        },
+      );
+    }
     if (match == null) {
       misses.add(described);
       return _miss();

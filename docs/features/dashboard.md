@@ -133,7 +133,7 @@ caller's membership, and are what the linked pages already call. **No server cha
   and Home's check-in card is its everyday entry; it is used weekly, while Accounts, Bills and
   Transactions are opened daily. Its route becomes `/more/check-in`; nothing outside the app links
   to it.
-- The same eight cards, one column, same order and empty states, light and dark, at text 2×, from
+- The same nine cards, one column, same order and empty states, light and dark, at text 2×, from
   the app's theme (no literal colours). Pull to refresh re-reads every card. Taps go to the tab or
   More entry each card names; a goal row to `/more/goals/:id`.
 

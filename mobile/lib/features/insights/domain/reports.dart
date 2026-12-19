@@ -232,15 +232,20 @@ final class SpendingByCategory {
     required this.comparedFrom,
     required this.complete,
     required this.currencies,
+    this.baseCurrency,
   });
 
   factory SpendingByCategory.fromJson(JsonMap json) => SpendingByCategory(
+    baseCurrency: json.stringOrNull('baseCurrency'),
     from: _periodOf(json, 'from'),
     comparedFrom: _periodOf(json, 'comparedFrom'),
     complete: json.boolean('complete'),
     currencies: [for (final c in json.objects('currencies')) CurrencySpending.fromJson(c)],
   );
 
+  /// The household's base currency, which Home's card reads first (dashboard.md). Optional on
+  /// the wire so a body without it still reads: the card then shows the first group.
+  final String? baseCurrency;
   final String from;
   final String comparedFrom;
 

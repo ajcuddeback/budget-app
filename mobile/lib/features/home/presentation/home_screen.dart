@@ -30,6 +30,8 @@ import 'package:budget_owl/features/envelopes/presentation/envelope_sheet.dart';
 import 'package:budget_owl/features/goals/data/goals_repository.dart';
 import 'package:budget_owl/features/goals/domain/goal.dart';
 import 'package:budget_owl/features/home/domain/home_cards.dart';
+import 'package:budget_owl/features/insights/data/reports_repository.dart';
+import 'package:budget_owl/features/insights/domain/reports.dart';
 import 'package:budget_owl/features/whats_new/presentation/whats_new_notice.dart';
 import 'package:budget_owl/shared/figures.dart';
 import 'package:budget_owl/shared/widgets/goal_progress.dart';
@@ -70,6 +72,7 @@ class HomeScreen extends ConsumerWidget {
     final summary = ref.watch(periodSummaryProvider(period));
     final bills = ref.watch(billsProvider(BillsQuery(period)));
     final nextBills = next == null ? null : ref.watch(billsProvider(BillsQuery(next)));
+    final spending = ref.watch(spendingByCategoryProvider(period.wire));
     final envelopes = ref.watch(envelopesProvider(period.wire));
     final accounts = ref.watch(accountsProvider);
     final goals = ref.watch(goalsProvider);
@@ -84,6 +87,7 @@ class HomeScreen extends ConsumerWidget {
       ref.read(periodSummaryProvider(period).notifier).refresh(),
       ref.read(billsProvider(BillsQuery(period)).notifier).refresh(),
       if (next != null) ref.read(billsProvider(BillsQuery(next)).notifier).refresh(),
+      ref.read(spendingByCategoryProvider(period.wire).notifier).refresh(),
       ref.read(envelopesProvider(period.wire).notifier).refresh(),
       ref.read(accountsProvider.notifier).refresh(),
       ref.read(goalsProvider.notifier).refresh(),
@@ -93,7 +97,16 @@ class HomeScreen extends ConsumerWidget {
     final locale = context.localeName;
     final numbers = intl.NumberFormat.decimalPattern(locale);
     final daysInMonth = DateTime.utc(period.year, period.month + 1, 0).day;
-    final stale = _staleOf([summary, bills, ?nextBills, envelopes, accounts, goals, debt]);
+    final stale = _staleOf([
+      summary,
+      spending,
+      bills,
+      ?nextBills,
+      envelopes,
+      accounts,
+      goals,
+      debt,
+    ]);
 
     return Screen(
       title: l.nav_home,
@@ -132,6 +145,7 @@ class HomeScreen extends ConsumerWidget {
             ),
           _CheckInCard(snapshot: checkIn, canWrite: canWrite),
           _LeftCard(snapshot: summary, period: period),
+          _SpendingCard(snapshot: spending, period: period),
           _ComingUpCard(
             snapshot: next == null || nextBills == null
                 ? _pages([bills])
@@ -365,7 +379,182 @@ class _LeftCard extends ConsumerWidget {
   }
 }
 
-/// 3. Coming up: what is overdue, then what falls due in the next two weeks.
+/// 3. Spending by category (#142): this month's top-level categories as bars, the figures those of
+/// Insights' *Where the month went*. Every amount is the endpoint's; the only arithmetic is the
+/// dimensionless ratio that sets a bar's length.
+class _SpendingCard extends ConsumerWidget {
+  const _SpendingCard({required this.snapshot, required this.period});
+
+  final Snapshot<SpendingByCategory> snapshot;
+  final YearMonth period;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final locale = context.localeName;
+    final numbers = intl.NumberFormat.decimalPattern(locale);
+    final month = period.long(locale);
+    return _HomeCard(
+      title: l.home_spending_heading,
+      onOpen: () => context.go('/more/insights'),
+      children: [
+        _Read(
+          snapshot: snapshot,
+          onRetry: () =>
+              unawaited(ref.read(spendingByCategoryProvider(period.wire).notifier).refresh()),
+          builder: (report) {
+            final group = spendingGroup(report);
+            final rows = group == null ? const <CategorySpending>[] : spendingRows(group);
+            if (group == null || (rows.isEmpty && group.uncategorisedCount == 0)) {
+              return [Sentence(l.home_spending_empty(month))];
+            }
+            final others = report.currencies.length - 1;
+            return [
+              Sentence(
+                l.home_spending_soFar(context.money(group.spending), month),
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              if (group.comparedSpending.amount.sign != 0)
+                CardNote(
+                  l.home_spending_lastMonth(
+                    period.shift(-1).long(locale),
+                    context.money(group.comparedSpending),
+                  ),
+                ),
+              if (rows.isNotEmpty) ...[
+                const SizedBox(height: SpaceTokens.s2),
+                Semantics(
+                  container: true,
+                  label: l.home_spending_list(month),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final row in rows.take(spendingLimit))
+                        _SpendingRow(row: row, fraction: spendingBarFraction(row, rows.first)),
+                    ],
+                  ),
+                ),
+              ],
+              if (rows.length > spendingLimit)
+                _CardLink(
+                  text: l.home_spending_all(numbers.format(rows.length)),
+                  onTap: () => context.go('/more/insights'),
+                ),
+              if (group.uncategorisedCount > 0)
+                _CardLink(
+                  text: l.home_spending_needsCategory(
+                    context.money(group.uncategorisedSpending),
+                    numbers.format(group.uncategorisedCount),
+                  ),
+                  onTap: () => context.go(Routes.transactions),
+                ),
+              if (others > 0)
+                CardNote(
+                  others == 1
+                      ? l.home_spending_otherCurrencyOne
+                      : l.home_spending_otherCurrencies(numbers.format(others)),
+                ),
+            ];
+          },
+        ),
+      ],
+    );
+  }
+}
+
+/// A category's name, its amount and a bar under them. The bar is drawn only from what the text
+/// already says, so it is left out of semantics; colour carries nothing on its own.
+class _SpendingRow extends StatelessWidget {
+  const _SpendingRow({required this.row, required this.fraction});
+
+  final CategorySpending row;
+  final double fraction;
+
+  /// A non-zero bar stays visible: at least this many logical pixels.
+  static const double minBar = 2;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final c = context.colors;
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(bottom: SpaceTokens.s3),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: SpaceTokens.s2,
+            runSpacing: SpaceTokens.s1,
+            children: [
+              Text(row.name, style: text.titleSmall),
+              AmountText(row.spending),
+            ],
+          ),
+          const SizedBox(height: SpaceTokens.s1),
+          ExcludeSemantics(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(RadiusTokens.sm),
+              child: SizedBox(
+                height: SpaceTokens.s2,
+                child: LayoutBuilder(
+                  builder: (context, box) {
+                    final width = fraction <= 0
+                        ? 0.0
+                        : (box.maxWidth * fraction).clamp(minBar, box.maxWidth);
+                    return Stack(
+                      children: [
+                        Positioned.fill(child: ColoredBox(color: c.goalTrack)),
+                        PositionedDirectional(
+                          start: 0,
+                          top: 0,
+                          bottom: 0,
+                          width: width,
+                          child: ColoredBox(key: const Key('spending-bar'), color: c.accent),
+                        ),
+                      ],
+                    );
+                  },
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A line inside a card that opens its own screen, at least a finger tall.
+class _CardLink extends StatelessWidget {
+  const _CardLink({required this.text, required this.onTap});
+
+  final String text;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(RadiusTokens.sm),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: kMinInteractiveDimension),
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Sentence(
+            text,
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(color: context.colors.accentText, decoration: TextDecoration.underline),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// 4. Coming up: what is overdue, then what falls due in the next two weeks.
 class _ComingUpCard extends StatelessWidget {
   const _ComingUpCard({required this.snapshot, required this.today, required this.onRetry});
 
