@@ -13,6 +13,10 @@
     }
   </div>
 
+  @if (hint()) {
+    <p class="card-note">{{ hint() }}</p>
+  }
+
   @if (rows().length === 0) {
     <p class="muted">{{ 'planner.line.none' | t }}</p>
   } @else {
@@ -45,6 +49,11 @@
             </span>
             @if (row.line.debtRemoved) {
               <span class="row-sub">{{ 'planner.line.debtGoesToo' | t }}</span>
+            }
+            @if (row.line.pausedFrom; as from) {
+              <span class="row-sub">{{
+                'planner.line.pausedFrom' | t: { month: (from | period) }
+              }}</span>
             }
           </div>
           @if (canWrite()) {

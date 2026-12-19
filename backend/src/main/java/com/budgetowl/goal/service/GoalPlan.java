@@ -48,4 +48,25 @@ public final class GoalPlan {
         }
         return new SetAside(total, counted.size(), new MonthTerm(total, items, notCounted));
     }
+
+    /** One goal's share of a month. */
+    public record Share(java.util.UUID id, String name, Money amount) {}
+
+    /**
+     * Every goal the term counts (unarchived, in the base currency), with what it contributes to
+     * the month, zero included, in the term's own order. Each is the ledger's {@code
+     * monthContribution}, the same call {@link #setAside} sums: there is no second definition.
+     */
+    public static List<Share> shares(GoalInputs inputs, YearMonth period) {
+        List<Share> shares = new ArrayList<>();
+        for (GoalRow goal : inputs.goals()) {
+            if (!goal.archived()
+                    && goal.currency().equals(inputs.base())
+                    && goal.ledger() != null) {
+                shares.add(
+                        new Share(goal.id(), goal.name(), goal.ledger().monthContribution(period)));
+            }
+        }
+        return List.copyOf(shares);
+    }
 }

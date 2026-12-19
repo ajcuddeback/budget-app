@@ -128,6 +128,7 @@ public final class PlannerResponses {
             List<LineResponse> bills,
             List<LineResponse> income,
             List<LineResponse> envelopes,
+            List<LineResponse> goals,
             PlanLineResponse debtPlanExtra,
             List<ChangeResponse> changes,
             NoteResponse note) {
@@ -142,6 +143,7 @@ public final class PlannerResponses {
                     comparison.bills().stream().map(LineResponse::of).toList(),
                     comparison.income().stream().map(LineResponse::of).toList(),
                     comparison.envelopes().stream().map(LineResponse::of).toList(),
+                    comparison.goals().stream().map(LineResponse::of).toList(),
                     PlanLineResponse.of(comparison.debtPlanExtra()),
                     comparison.changes().stream().map(ChangeResponse::of).toList(),
                     comparison.note() == null
@@ -185,6 +187,8 @@ public final class PlannerResponses {
      * @param mark {@code ADDED}, {@code EDITED}, {@code REMOVED}, {@code STALE}, or null
      * @param debtRemoved on a removed bill that pays a debt, the debt that goes with it in the
      *     scenario; absent otherwise
+     * @param pausedFrom on a goal's line the scenario pauses (a monthly amount of zero) from a
+     *     month at or before the one shown, as {@code 2027-03}; absent otherwise (#136)
      */
     public record LineResponse(
             UUID id,
@@ -192,7 +196,8 @@ public final class PlannerResponses {
             BigDecimal real,
             BigDecimal scenario,
             String mark,
-            DebtRemovedResponse debtRemoved) {
+            DebtRemovedResponse debtRemoved,
+            String pausedFrom) {
 
         static LineResponse of(Comparison.Line line) {
             return new LineResponse(
@@ -201,7 +206,8 @@ public final class PlannerResponses {
                     amount(line.real()),
                     amount(line.scenario()),
                     line.mark() == null ? null : line.mark().name(),
-                    DebtRemovedResponse.of(line.debtRemoved()));
+                    DebtRemovedResponse.of(line.debtRemoved()),
+                    line.pausedFrom() == null ? null : line.pausedFrom().toString());
         }
 
         @Override

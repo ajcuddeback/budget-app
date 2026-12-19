@@ -3,11 +3,15 @@ package com.budgetowl.planner.service;
 import com.budgetowl.bill.service.BillInputs;
 import com.budgetowl.bill.service.BillRow;
 import com.budgetowl.bill.service.BillTermRow;
+import com.budgetowl.common.InvalidRequestException;
 import com.budgetowl.common.schedule.Recurrence;
 import com.budgetowl.debt.service.DebtFacts;
 import com.budgetowl.debt.service.DebtInputs;
 import com.budgetowl.debt.service.PlanRow;
 import com.budgetowl.envelope.service.EnvelopeInputs;
+import com.budgetowl.goal.service.GoalInputs;
+import com.budgetowl.goal.service.GoalLedger;
+import com.budgetowl.goal.service.GoalService;
 import com.budgetowl.income.domain.SourceOfTruth;
 import com.budgetowl.income.service.IncomeInputs;
 import com.budgetowl.income.service.IncomeSourceRow;
@@ -98,6 +102,7 @@ final class ScenarioOverlay {
         BillState bills = new BillState(real.bills());
         IncomeState income = new IncomeState(real.income(), real.bills().today());
         EnvelopeState envelopes = new EnvelopeState(real.envelopes());
+        GoalState goals = new GoalState(real.goals());
         PlanRow plan = real.debts().plan();
         boolean planChanged = false;
         Set<UUID> goneDebts = new LinkedHashSet<>();
@@ -129,6 +134,7 @@ final class ScenarioOverlay {
                         }
                         case INCOME -> income.apply(change, payload.get(), now);
                         case ENVELOPE -> envelopes.apply(change, payload.get(), envelopeVersions);
+                        case GOAL -> goals.apply(change, payload.get());
                         case DEBT_PLAN -> {
                             long version = plan == null ? 0 : plan.version();
                             ChangeStatus status = versionStatus(change, version);
@@ -152,7 +158,7 @@ final class ScenarioOverlay {
                         income.inputs(),
                         envelopes.inputs(),
                         debts,
-                        real.goals(),
+                        goals.inputs(),
                         real.unplanned()),
                 List.copyOf(resolved));
     }
@@ -463,6 +469,62 @@ final class ScenarioOverlay {
                 }
             }
             return new Resolved(change, held, status, mark);
+        }
+    }
+
+    // ----------------------------------------------------------------------------------- goals
+
+    /**
+     * A goal's plan from a month on, applied by the goal domain's own {@link GoalLedger#stepsWith}:
+     * the one place a plan change is defined, which {@code PUT
+     * /api/goals/{id}/contribution-plan/{fromPeriod}} stores. What the goal then contributes to a
+     * month is the ledger's {@code monthContribution}, so the figure is the live one for that plan.
+     */
+    private static final class GoalState {
+
+        private final GoalInputs original;
+        private final List<GoalInputs.GoalRow> rows;
+
+        GoalState(GoalInputs original) {
+            this.original = original;
+            this.rows = new ArrayList<>(original.goals());
+        }
+
+        GoalInputs inputs() {
+            return original.with(rows);
+        }
+
+        Resolved apply(ScenarioChange change, Payload payload) {
+            Optional<Payload> held = Optional.of(payload);
+            int at = indexOf(rows, change.targetId(), GoalInputs.GoalRow::id);
+            if (at < 0) {
+                return new Resolved(change, held, ChangeStatus.TARGET_GONE, null);
+            }
+            GoalInputs.GoalRow row = rows.get(at);
+            // An archived goal is out of the plan, and one in another currency has no ledger here:
+            // neither has a set-aside to change, so the change has nothing to apply to.
+            if (row.archived() || row.ledger() == null) {
+                return new Resolved(change, held, ChangeStatus.TARGET_GONE, null);
+            }
+            ChangePayloads.GoalEdit edit = (ChangePayloads.GoalEdit) payload;
+            ChangeStatus status = versionStatus(change, row.version());
+            GoalLedger ledger = row.ledger();
+            try {
+                ledger =
+                        ledger.withSteps(
+                                ledger.stepsWith(
+                                        edit.fromPeriod(),
+                                        GoalService.planAmount(
+                                                edit.monthlyAmount(), row.currency())));
+            } catch (InvalidRequestException tooPrecise) {
+                // More decimal places than the goal's currency has: the real write would refuse it.
+                return new Resolved(change, held, ChangeStatus.UNREADABLE, null);
+            }
+            rows.set(
+                    at,
+                    new GoalInputs.GoalRow(
+                            row.id(), row.name(), row.currency(), false, row.version(), ledger));
+            return new Resolved(change, held, status, Mark.EDITED);
         }
     }
 

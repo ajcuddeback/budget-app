@@ -96,7 +96,7 @@ final class ChangePayloads {
 
     private ChangePayloads() {}
 
-    /** The seven shapes a change can carry. */
+    /** The shapes a change can carry. */
     sealed interface Payload {}
 
     /** A new bill. */
@@ -205,6 +205,22 @@ final class ChangePayloads {
         }
     }
 
+    /**
+     * A goal's monthly set-aside from a month on, the body of {@code PUT
+     * /api/goals/{id}/contribution-plan/{fromPeriod}} (#136). Zero pauses the goal from that month.
+     * Both fields are required: an edit with neither has nothing to say.
+     */
+    record GoalEdit(
+            @NotNull YearMonth fromPeriod,
+            @NotNull @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String monthlyAmount)
+            implements Payload {
+
+        @Override
+        public String toString() {
+            return "GoalEdit[redacted]";
+        }
+    }
+
     /** A removal that needs nothing said: retire a bill, delete an envelope. */
     record Nothing() implements Payload {}
 
@@ -231,6 +247,9 @@ final class ChangePayloads {
                                 case REMOVE -> Nothing.class;
                             };
                     case DEBT_PLAN -> kind == ChangeKind.EDIT ? DebtPlanEdit.class : null;
+                    // Only a goal's monthly amount from a month: adding or removing a goal is not
+                    // something a plan step can say (#136).
+                    case GOAL -> kind == ChangeKind.EDIT ? GoalEdit.class : null;
                 };
         return Optional.ofNullable(shape);
     }

@@ -64,6 +64,8 @@ export class ChangeDialogComponent {
   readonly today = input('');
   readonly busy = input(false);
   readonly error = input<ApiError | null>(null);
+  /** The months a goal's plan can change from, as the picker lists them (#136). */
+  readonly months = input<readonly { value: string; name: string }[]>([]);
   /** Set when the form sent nothing that differs from the real item. */
   readonly nothingChanged = input(false);
 
@@ -76,6 +78,7 @@ export class ChangeDialogComponent {
     schedule: buildScheduleGroup(this.fb),
     startDate: [''],
     date: [''],
+    month: [''],
   });
 
   private readonly kindNow = signal('MONTHLY');
@@ -87,6 +90,8 @@ export class ChangeDialogComponent {
   protected readonly hasName = computed(
     () => !this.isRemove() && ['BILL', 'INCOME', 'ENVELOPE'].includes(this.targetType()),
   );
+  /** A goal's plan changes from a month, which is picked (#136). */
+  protected readonly hasMonth = computed(() => this.targetType() === 'GOAL');
   protected readonly hasAmount = computed(() => !this.isRemove());
   /** A fortnightly schedule starts on its first payment, so it has no separate start. */
   protected readonly hasStart = computed(
@@ -106,6 +111,9 @@ export class ChangeDialogComponent {
     if (type === 'DEBT_PLAN') {
       return 'planner.dialog.debtPlan';
     }
+    if (type === 'GOAL') {
+      return 'planner.dialog.goal';
+    }
     const word = type === 'BILL' ? 'Bill' : type === 'INCOME' ? 'Income' : 'Envelope';
     return `planner.dialog.${this.isEdit() ? 'edit' : 'add'}${word}` as MessageKey;
   });
@@ -116,7 +124,11 @@ export class ChangeDialogComponent {
   );
 
   protected readonly amountLabelKey = computed<MessageKey>(() =>
-    this.targetType() === 'DEBT_PLAN' ? 'planner.dialog.extra' : 'planner.dialog.amount',
+    this.targetType() === 'DEBT_PLAN'
+      ? 'planner.dialog.extra'
+      : this.targetType() === 'GOAL'
+        ? 'planner.dialog.goalAmount'
+        : 'planner.dialog.amount',
   );
   protected readonly dateLabelKey = computed<MessageKey>(() =>
     this.isRemove() ? 'planner.dialog.lastPay' : 'planner.dialog.from',
@@ -142,6 +154,7 @@ export class ChangeDialogComponent {
           amount: base ? trimAmount(base.amount) : '',
           startDate: base?.startDate ?? '',
           date: this.today(),
+          month: base?.period ?? '',
         },
         { emitEvent: false },
       );
@@ -161,6 +174,7 @@ export class ChangeDialogComponent {
       );
       this.form.controls.amount.setValidators(remove ? [] : [Validators.required, positiveAmount]);
       this.form.controls.date.setValidators(this.hasDate() ? [Validators.required] : []);
+      this.form.controls.month.setValidators(this.hasMonth() ? [Validators.required] : []);
       if (this.nameLocked()) {
         this.form.controls.name.disable({ emitEvent: false });
       } else {
@@ -170,6 +184,7 @@ export class ChangeDialogComponent {
         this.form.controls.name,
         this.form.controls.amount,
         this.form.controls.date,
+        this.form.controls.month,
       ]) {
         control.updateValueAndValidity({ emitEvent: false });
       }

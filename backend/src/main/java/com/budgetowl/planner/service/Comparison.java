@@ -14,6 +14,7 @@ import java.util.UUID;
  * @param bills each bill's amount for the month, on each side
  * @param income each source's expected income for the month
  * @param envelopes each envelope that counts in the month
+ * @param goals each unarchived goal's monthly set-aside for the month, on each side (#136)
  * @param debtPlanExtra the debt plan's extra on each side
  * @param changes the scenario's changes with what each comes to
  * @param note why a figure should be read with care, or null
@@ -27,6 +28,7 @@ public record Comparison(
         List<Line> bills,
         List<Line> income,
         List<Line> envelopes,
+        List<Line> goals,
         PlanLine debtPlanExtra,
         List<ChangeView> changes,
         Note note) {
@@ -35,6 +37,7 @@ public record Comparison(
         bills = List.copyOf(bills);
         income = List.copyOf(income);
         envelopes = List.copyOf(envelopes);
+        goals = List.copyOf(goals);
         changes = List.copyOf(changes);
     }
 
@@ -87,6 +90,8 @@ public record Comparison(
      * @param name for a stale change, what it was called when the change was made
      * @param debtRemoved on a removed bill that pays a debt: that debt's minimum goes with it in
      *     the scenario (#135). Null otherwise
+     * @param pausedFrom on a goal's line whose scenario pauses it (a monthly amount of zero) from a
+     *     month at or before this one: that month. Null otherwise (#136)
      */
     public record Line(
             UUID id,
@@ -94,7 +99,18 @@ public record Comparison(
             Money real,
             Money scenario,
             Mark mark,
-            ChangeView.DebtRemoved debtRemoved) {
+            ChangeView.DebtRemoved debtRemoved,
+            YearMonth pausedFrom) {
+
+        public Line(
+                UUID id,
+                String name,
+                Money real,
+                Money scenario,
+                Mark mark,
+                ChangeView.DebtRemoved debtRemoved) {
+            this(id, name, real, scenario, mark, debtRemoved, null);
+        }
 
         @Override
         public String toString() {

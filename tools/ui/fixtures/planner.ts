@@ -12,8 +12,12 @@
 /**
  * `debt-bill` is `empty` plus one scenario that removes the Car payment, a bill that pays the Car
  * loan (#135), so a spec can see the removed line say its debt's minimum goes too.
+ *
+ * `goals` is `empty` plus two real goals (Japan at $110 a month, Roof at $75) and one scenario that
+ * lowers Japan from next month and pauses Roof two months on (#136). Only this mode has goals, so
+ * the figures every other mode's specs read stay as they were.
  */
-export type PlannerMode = 'demo' | 'empty' | 'debt-bill' | 'unsupported';
+export type PlannerMode = 'demo' | 'empty' | 'debt-bill' | 'goals' | 'unsupported';
 
 type Json = Record<string, unknown>;
 
@@ -21,7 +25,7 @@ interface MockChange {
   id: string;
   seq: number;
   kind: 'ADD' | 'EDIT' | 'REMOVE';
-  targetType: 'BILL' | 'INCOME' | 'ENVELOPE' | 'DEBT_PLAN';
+  targetType: 'BILL' | 'INCOME' | 'ENVELOPE' | 'DEBT_PLAN' | 'GOAL';
   targetId: string | null;
   targetName: string | null;
   /** Fixed at creation for the demo's stale ones; otherwise worked out when read. */
@@ -81,7 +85,7 @@ function text(value: bigint): string {
 }
 
 function amountOf(payload: Json): string | null {
-  for (const key of ['expectedAmount', 'amount', 'extraAmount']) {
+  for (const key of ['expectedAmount', 'amount', 'extraAmount', 'monthlyAmount']) {
     if (typeof payload[key] === 'string') {
       return payload[key] as string;
     }
@@ -145,6 +149,32 @@ export function createPlannerMock(
     });
     debtOfBill.set('bil-0005', { debtId: 'debt-0001', debtName: 'Car loan' });
   }
+  // The household's goals, each with its plan's steps, `YYYY-MM` from. Only in `goals` mode.
+  const goals = new Map<string, RealItem & { steps: { fromPeriod: string; monthlyAmount: string }[] }>();
+  if (mode === 'goals') {
+    goals.set('gol-0001', {
+      id: 'gol-0001',
+      name: 'Japan',
+      amount: '110.0000',
+      version: 2,
+      schedule: {},
+      steps: [{ fromPeriod: thisMonth, monthlyAmount: '110.0000' }],
+    });
+    goals.set('gol-0002', {
+      id: 'gol-0002',
+      name: 'Roof',
+      amount: '75.0000',
+      version: 0,
+      schedule: {},
+      steps: [{ fromPeriod: thisMonth, monthlyAmount: '75.0000' }],
+    });
+  }
+  /** The amount a goal's plan has in force in a month: its latest step at or before it. */
+  const inForce = (goal: { steps: { fromPeriod: string; monthlyAmount: string }[] }, month: string): string =>
+    goal.steps
+      .filter((step) => step.fromPeriod <= month)
+      .sort((a, b) => (a.fromPeriod < b.fromPeriod ? -1 : 1))
+      .at(-1)?.monthlyAmount ?? '0.0000';
   let plan = { extraAmount: debtExtra, version: 4 };
   /** Debts are paid by the plan: minimums plus its extra, a fixed shape here. */
   const MINIMUMS = '300.0000';
@@ -200,6 +230,13 @@ export function createPlannerMock(
     ]);
   }
 
+  if (mode === 'goals') {
+    seed('Save a little less', [
+      change('EDIT', 'GOAL', 'gol-0001', 'Japan', { fromPeriod: shiftMonth(thisMonth, 1), monthlyAmount: '60.0000' }, null, 2),
+      change('EDIT', 'GOAL', 'gol-0002', 'Roof', { fromPeriod: shiftMonth(thisMonth, 2), monthlyAmount: '0' }, null, 0),
+    ]);
+  }
+
   if (mode === 'debt-bill') {
     seed('Without the car loan', [change('REMOVE', 'BILL', 'bil-0005', 'Car payment', {})]);
   }
@@ -217,7 +254,9 @@ export function createPlannerMock(
         ? (income.get(id ?? '') ?? null)
         : type === 'ENVELOPE'
           ? (envelopes.get(id ?? '') ?? null)
-          : null;
+          : type === 'GOAL'
+            ? (goals.get(id ?? '') ?? null)
+            : null;
 
   const statusOf = (one: MockChange, all: MockScenario): string => {
     if (one.forcedStatus) {
@@ -268,6 +307,7 @@ export function createPlannerMock(
       scenario: string | null;
       mark: string | null;
       debtRemoved: { debtId: string; debtName: string } | null;
+      pausedFrom?: string | null;
     };
     const live = (map: Map<string, RealItem>): Line[] =>
       [...map.values()].map((item) => ({
@@ -282,6 +322,10 @@ export function createPlannerMock(
       BILL: live(bills),
       INCOME: live(income),
       ENVELOPE: live(envelopes),
+      GOAL: [...goals.values()].map((goal) => {
+        const amount = inForce(goal, month);
+        return { id: goal.id, name: goal.name, real: amount, scenario: amount, mark: null, debtRemoved: null, pausedFrom: null };
+      }),
     };
     let extraScenario = plan.extraAmount;
     let extraMark: string | null = null;
@@ -296,6 +340,19 @@ export function createPlannerMock(
       const list = lists[one_.targetType];
       if (status === 'TARGET_GONE') {
         list.push({ id: one_.targetId ?? '', name: one_.targetName ?? '', real: null, scenario: null, mark: 'STALE', debtRemoved: null });
+        continue;
+      }
+      if (one_.targetType === 'GOAL') {
+        const line = list.find((entry) => entry.id === one_.targetId);
+        const from = String(one_.payload['fromPeriod']);
+        const set = String(one_.payload['monthlyAmount']);
+        if (line) {
+          line.mark = 'EDITED';
+          if (month >= from) {
+            line.scenario = text(cents(set));
+            line.pausedFrom = cents(set) === 0n ? from : null;
+          }
+        }
         continue;
       }
       if (one_.kind === 'ADD') {
@@ -338,14 +395,15 @@ export function createPlannerMock(
       const bill = sum(lists['BILL'], side);
       const envelope = sum(lists['ENVELOPE'], side);
       const debt = cents(MINIMUMS) + extra;
-      const committed = bill + envelope + debt;
+      const goal = sum(lists['GOAL'], side);
+      const committed = bill + envelope + debt + goal;
       const earned = sum(lists['INCOME'], side);
       return {
         income: earned,
         billsExcludingDebts: bill,
         envelopesAllocated: envelope,
         debtPayments: debt,
-        goalsSetAside: 0n,
+        goalsSetAside: goal,
         committed,
         left: earned - committed,
       };
@@ -366,6 +424,7 @@ export function createPlannerMock(
       bills: lists['BILL'],
       income: lists['INCOME'],
       envelopes: lists['ENVELOPE'],
+      goals: lists['GOAL'],
       debtPlanExtra: { real: plan.extraAmount, scenario: extraScenario, mark: extraMark },
       changes: one.changes.map((c) => changeView(c, one)),
       note:
@@ -408,6 +467,25 @@ export function createPlannerMock(
             version: item.version,
           },
         };
+      }
+      const goal = /^\/api\/goals\/(gol-[^/]+)(\/contribution-plan)?$/.exec(path);
+      if (goal && method === 'GET') {
+        const found = goals.get(goal[1]);
+        if (!found) {
+          return problem(404, 'not-found');
+        }
+        return goal[2]
+          ? {
+              status: 200,
+              body: {
+                content: found.steps.map((step) => ({ ...step, currency: 'USD' })),
+                page: 0,
+                size: 100,
+                totalElements: found.steps.length,
+                totalPages: 1,
+              },
+            }
+          : { status: 200, body: { id: found.id, name: found.name, version: found.version, archived: false } };
       }
       if (method === 'GET' && path === '/api/debt-plan') {
         return { status: 200, body: { extraAmount: plan.extraAmount, version: plan.version } };
@@ -500,6 +578,9 @@ export function createPlannerMock(
           const type = field(body, 'targetType') as MockChange['targetType'];
           const targetId = (field(body, 'targetId') as string | undefined) ?? null;
           const payload = (field(body, 'payload') as Json | undefined) ?? {};
+          if (type === 'GOAL' && kind !== 'EDIT') {
+            return problem(400, 'validation-failed', { field: 'kind' });
+          }
           if (amountOf(payload) === null && kind !== 'REMOVE') {
             return problem(400, 'validation-failed', { field: 'payload' });
           }
@@ -584,6 +665,18 @@ export function createPlannerMock(
     const amount = amountOf(one.payload);
     if (one.targetType === 'DEBT_PLAN') {
       plan = { extraAmount: amount ?? plan.extraAmount, version: plan.version + 1 };
+      return;
+    }
+    if (one.targetType === 'GOAL') {
+      const goal = goals.get(one.targetId ?? '');
+      if (goal) {
+        const from = String(one.payload['fromPeriod']);
+        goal.steps = [
+          ...goal.steps.filter((step) => step.fromPeriod < from),
+          { fromPeriod: from, monthlyAmount: amount ?? '0.0000' },
+        ];
+        goal.version += 1;
+      }
       return;
     }
     const map = one.targetType === 'BILL' ? bills : one.targetType === 'INCOME' ? income : envelopes;

@@ -8,6 +8,7 @@ import com.budgetowl.common.InvalidRequestException;
 import com.budgetowl.common.Money;
 import com.budgetowl.common.MonthTerm;
 import com.budgetowl.envelope.service.EnvelopePlan;
+import com.budgetowl.goal.service.GoalPlan;
 import com.budgetowl.household.domain.HouseholdMember;
 import com.budgetowl.household.service.MembershipService;
 import com.budgetowl.income.service.IncomePlan;
@@ -114,6 +115,7 @@ public class ComparisonService {
                 billLines(real, overlaid.inputs(), resolved),
                 incomeLines(real, overlaid.inputs(), resolved),
                 envelopeLines(real, overlaid.inputs(), resolved),
+                goalLines(real, overlaid.inputs(), resolved, chosen),
                 planLine(realSummary, scenarioSummary, resolved),
                 changes,
                 note(chosen, current, realSummary, scenarioSummary));
@@ -243,6 +245,56 @@ public class ComparisonService {
         }
         lines.addAll(stale);
         return lines;
+    }
+
+    /**
+     * Each goal's set-aside for the month on each side, the goal domain's own {@code
+     * monthContribution} (so a goal that began the month reached shows zero on both). A goal whose
+     * scenario plan is zero from a month on, at or before this one, says it is paused from then.
+     */
+    private List<Line> goalLines(
+            PlanInputs real,
+            PlanInputs scenario,
+            List<ScenarioOverlay.Resolved> resolved,
+            YearMonth month) {
+        List<Line> lines = lines(TargetType.GOAL, goalItems(real), goalItems(scenario), resolved);
+        Map<UUID, YearMonth> paused = new LinkedHashMap<>();
+        for (ScenarioOverlay.Resolved each : resolved) {
+            if (each.change().targetType() == TargetType.GOAL
+                    && each.applied()
+                    && each.payload().orElse(null) instanceof ChangePayloads.GoalEdit edit
+                    && new java.math.BigDecimal(edit.monthlyAmount()).signum() == 0
+                    && !edit.fromPeriod().isAfter(month)) {
+                paused.put(each.change().targetId(), edit.fromPeriod());
+            }
+        }
+        if (paused.isEmpty()) {
+            return lines;
+        }
+        List<Line> marked = new ArrayList<>(lines.size());
+        for (Line line : lines) {
+            YearMonth from = paused.get(line.id());
+            marked.add(
+                    from == null
+                            ? line
+                            : new Line(
+                                    line.id(),
+                                    line.name(),
+                                    line.real(),
+                                    line.scenario(),
+                                    line.mark(),
+                                    line.debtRemoved(),
+                                    from));
+        }
+        return marked;
+    }
+
+    private static Map<UUID, Item> goalItems(PlanInputs inputs) {
+        Map<UUID, Item> items = new LinkedHashMap<>();
+        for (GoalPlan.Share share : GoalPlan.shares(inputs.goals(), inputs.period())) {
+            items.put(share.id(), new Item(share.name(), share.amount()));
+        }
+        return items;
     }
 
     private static PlanLine planLine(

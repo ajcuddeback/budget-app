@@ -5,7 +5,7 @@
   shipped, and what did not, is under [As built](#as-built), [As built (web,
   #54)](#as-built-web-54) and [As built (phone, #54)](#as-built-phone-54).
 - **Owner:** Repository owner
-- **Last updated:** 2026-12-04 (owner decisions applied; backend built)
+- **Last updated:** 2026-12-19 (goal changes, #136)
 - **Related:** ADR-0032 (occurrences are projected), ADR-0044 (income is effective-dated),
   ADR-0049 (What's left is income less committed), ADR-0051 (repeating envelopes), ADR-0052 (the
   plan's extra is committed), ADR-0036 / ADR-0043 / ADR-0046 / ADR-0047 (the ladder's rules),
@@ -196,6 +196,35 @@ debt itself (its minimum, APR, extra per month, a new or archived debt). They ne
 the overlay can replace (a `DebtFacts` is derived from payments and terms) and are listed under
 [Out of scope](#out-of-scope).
 
+#### Changing a goal's monthly amount (#136)
+
+A scenario `EDIT` of a `GOAL` carries `{fromPeriod: "YYYY-MM", monthlyAmount}` (the goals API's own
+month format, as `PUT /api/goals/{id}/contribution-plan/{fromPeriod}` takes it). It is the plan write
+as a change: the goal's plan in the scenario is the live plan with `GoalLedger.stepsWith(fromPeriod,
+amount)` applied, the one place a plan change is defined, so *"from that month on the plan is this
+amount, replacing later steps"* is the live rule and not a copy of it. What the goal contributes to a
+month is then the ledger's own `monthContribution` (a goal that began the month reached still counts
+zero, a recorded top-up still counts in full), so the scenario's `goalsSetAside` and `left` follow.
+
+- **Months before `fromPeriod` do not move; months from it do**, until a later real step (replaced by
+  this one). `0` is a pause: the line carries `pausedFrom` (the month) when the pause is at or before
+  the month shown, and the client says *"Paused from {month}."*
+- **Only an `EDIT`.** `ADD` and `REMOVE` of a `GOAL` are `400 validation-failed` naming `kind`, as the
+  debt plan's are. One change per goal (`409 scenario-change-exists`). `targetVersion` is the goal's
+  `version`.
+- **Validation:** `fromPeriod` and `monthlyAmount` are both required; the amount is a string with the
+  goals' own pattern (`^\d{1,15}(\.\d{1,4})?$`, not negative) and at most the goal currency's decimal
+  places (`GoalService.planAmount`, the check `setPlan` makes). A write to an **archived** goal is
+  `409 goal-archived`; one in **another currency** than the household's is `400` naming `targetId`
+  (such goals are not in the month's set-aside). A past `fromPeriod` is **not** refused when the
+  change is made (the scenario reads it as the real model reads such a step) and is
+  `422 goal-plan-period-past` on apply.
+- **Stale:** an archived, deleted or other-currency goal is `TARGET_GONE`; a goal whose `version`
+  moved (its plan or fields changed live) is `TARGET_CHANGED` and still applies.
+- **The planner moves no money** (CLAUDE.md #13): a plan figure, said on screen ("A plan only. No
+  money moves into or out of a goal."). Apply writes the plan step (`GoalService.setPlan`) and no
+  contribution, transaction or transfer.
+
 #### Removing a bill that pays a debt (#135)
 
 The planner answers *"how much would I have left if that debt were gone?"* by removing the bill that
@@ -265,7 +294,8 @@ read, each change has a `status`:
   scenario less real, computed on the server: the client never subtracts money. With no changes the
   scenario column is still computed, from inputs the overlay rebuilt, so the identity is a fact about
   the compute and not a shortcut.
-- **Lines.** The month's bills, income sources and envelopes, each with its amount on each side
+- **Lines.** The month's bills, income sources, envelopes and **goals** (#136: each unarchived goal in
+  the base currency with its set-aside for the month, zero included), each with its amount on each side
   (`real`, `scenario`; null where the item is not on that side) and a `mark`: `ADDED`, `EDITED`,
   `REMOVED`, or `STALE` (a change whose target is gone or whose payload no longer reads, shown with
   the name it had). The debt plan's extra is a line of its own (`debtPlanExtra`). A debt extra is
@@ -288,7 +318,8 @@ would be the second copy of the maths. #84 changes the real rule, and the planne
 - **One change at a time, each confirmed.** No endpoint applies more than one change, and there is
   no *apply all*.
 - **Apply-back is a call to the real write.** Each kind maps to the public service method the live
-  endpoint calls, with the caller's own identity: `BillDebts.create` / `update` (the web's own path for a bill; `update(active: false)` retires),
+  endpoint calls, with the caller's own identity: `GoalService.setPlan` (a goal change, #136; the
+  goal's own `goal-plan-period-past` / `goal-archived` refusals come back as they are), `BillDebts.create` / `update` (the web's own path for a bill; `update(active: false)` retires),
   `IncomeService.create` / `update` (terms with their `effectiveFrom`, or retire with the end
   date), `EnvelopeService.create` / `update` / `delete`, and `PayoffPlanService.update`. So authorization, validation, locks, limits and every
   `409` are the live ones. There is no new way of writing into live tables.
@@ -347,7 +378,7 @@ row changes, and nothing is backfilled.
   trimmed and 1 to 80 characters.
 - `scenario_changes`: `id uuid`, `household_id`, `scenario_id` (composite FK
   `(scenario_id, household_id)` to `scenarios`, `ON DELETE CASCADE`), `seq int`, `kind`
-  (`ADD | EDIT | REMOVE`), `target_type` (`BILL | INCOME | ENVELOPE | DEBT_PLAN`), `target_id uuid`
+  (`ADD | EDIT | REMOVE`), `target_type` (`BILL | INCOME | ENVELOPE | DEBT_PLAN`, and `GOAL` from `V67`, #136), `target_id uuid`
   (null for `DEBT_PLAN`; for `ADD`, the id given to the added item), `target_version bigint` (the
   live version when an edit or removal was made), `target_name varchar(120)` (what the item was
   called then, so a change whose target is gone can still say what it was about), `payload jsonb NOT
@@ -397,12 +428,18 @@ the caller's membership. Something that is not the household's is `404`. Collect
   | `INCOME` | `{name, amount, schedule, startDate?}` | `{name?, amount?, effectiveFrom?, schedule?}` (a date goes with an amount) | `{endDate}` (retire) |
   | `ENVELOPE` | `{name, month, amount}` | `{amount}` (that envelope's month) | `{}` (delete) |
   | `DEBT_PLAN` | not offered | `{extraAmount}` (no `targetId`) | not offered |
+  | `GOAL` (#136) | not offered | `{fromPeriod: "YYYY-MM", monthlyAmount}` (both required) | not offered |
 
 - **`debtRemoved`** (#135, optional, `{debtId, debtName}` or `null`) is on a comparison bill `Line`,
   and on a change in `GET /api/scenarios/{id}` and in the comparison's `changes`: the removal of a
   bill that pays a debt. The apply confirmation is built from the change, so there is no separate
   preview. It only adds a field; an older client ignores it and shows the new figures without the
   new wording.
+- **Goals (#136)**, all optional and additive: the comparison has `goals`, a list of lines shaped
+  as the others (`id`, `name`, `real`, `scenario`, `mark`, `debtRemoved`) plus `pausedFrom` (a month,
+  or null), and `targetType` may now be `GOAL`. An older client ignores `goals`; **an older phone
+  cannot read a scenario holding a `GOAL` change** (its parser refuses an unknown `targetType`), so
+  it shows that scenario's error. The server upgrades first, so update the phone.
 - Amounts are strings everywhere. Months are `YearMonth` strings (`"2027-03"`).
 - `today` on apply is the client's date, through `HouseholdDay`, as on every live write that dates
   something by today.
@@ -587,8 +624,9 @@ The ten endpoints above. Only `POST .../apply` writes to live tables.
 - **Writing repeating-envelope copies** for planned months (see `fill` above).
 - **A series of months, debt-free dates and interest saved** (owner's scope change, #54). One month at
   a time. Those stay on `/debt-plan`.
-- **Goal plan steps, repeating envelopes and changes to a debt itself** (its minimum, APR, extra per
-  month, a new or archived debt) in a scenario. The overlay replaces input records, and a debt's
+- **Repeating envelopes, a goal's other fields (target, account, name, adding, archiving or deleting
+  one), and changes to a debt itself** (its minimum, APR, extra per month, a new or archived debt) in a
+  scenario. A goal's monthly amount is built (#136). The overlay replaces input records, and a debt's
   figures are derived (`DebtFacts`) from payments and dated terms; replacing them is its own piece
   of work. A debt's extra is expressed through the debt plan's extra.
 - **Comparing two scenarios** (`against`) and the `/items` endpoint.
@@ -843,6 +881,22 @@ Server: `ScenarioOverlay` (`DebtRef`, `goneDebts`), `DebtInputs.goneDebts` read 
 Web: the removed line shows `planner.line.debtGoesToo`; the apply dialog shows `planner.apply.debtStays`.
 Phone: the same in `comparison_lines.dart` and `apply_sheet.dart`. Test: `ScenarioDebtBillRemovalIT`.
 The server upgrades first; a phone a release behind just shows the new figures.
+
+## Goal changes (#136)
+
+Migration `V67__scenario_goal_changes.sql` re-creates the `target_type` CHECK with `GOAL` added; every
+existing row keeps its meaning (`ScenarioGoalChangeUpgradeIT` upgrades a V66 database holding one
+change of each old kind). Server: `GoalInputs.GoalRow` now carries the goal's `version`;
+`GoalPlan.shares` (one share per counted goal, the ledger's `monthContribution`); `ScenarioOverlay.GoalState`
+(`stepsWith`); `ChangePayloads.GoalEdit`; `LiveWrites` (`GoalService.setPlan`); `Comparison.goals` /
+`Line.pausedFrom`. Web: the Goals lines, the dialog's month and amount (`planner.goals.*`,
+`planner.dialog.goal*`), the apply confirmation reading the plan step in force at `fromPeriod`
+(`RealItemsService`). Phone: the same in `comparison_lines.dart`, `change_sheet.dart`,
+`apply_sheet.dart`, `change_list.dart`; a change of a `targetType` a build does not know is left out
+of its list instead of failing the screen. Tests: `ScenarioGoalChangeIT`, `ScenarioGoalChangeUpgradeIT`,
+`PlannerIsolationIT` (a goal change and each goal's plan steps byte-equal before apply),
+`planner_goals_test.dart` and the `*-goal*` goldens. The one-month figures say a goal's line is a
+plan: **no account moves** (CLAUDE.md #13).
 
 ## One-time items (#104)
 

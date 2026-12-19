@@ -8,6 +8,8 @@ import com.budgetowl.common.InvalidRequestException;
 import com.budgetowl.common.NotFoundException;
 import com.budgetowl.debt.service.PayoffPlanService;
 import com.budgetowl.envelope.service.EnvelopeService;
+import com.budgetowl.goal.service.GoalService;
+import com.budgetowl.goal.service.GoalViews.GoalView;
 import com.budgetowl.household.domain.HouseholdMember;
 import com.budgetowl.household.service.MembershipService;
 import com.budgetowl.income.service.IncomeService;
@@ -68,6 +70,7 @@ public class PlannerService {
     private final IncomeService income;
     private final EnvelopeService envelopes;
     private final PayoffPlanService plans;
+    private final GoalService goals;
     private final Validator validator;
     private final ComparisonRateLimiter limiter;
 
@@ -80,6 +83,7 @@ public class PlannerService {
             IncomeService income,
             EnvelopeService envelopes,
             PayoffPlanService plans,
+            GoalService goals,
             Validator validator,
             ComparisonRateLimiter limiter) {
         this.memberships = memberships;
@@ -90,6 +94,7 @@ public class PlannerService {
         this.income = income;
         this.envelopes = envelopes;
         this.plans = plans;
+        this.goals = goals;
         this.validator = validator;
         this.limiter = limiter;
     }
@@ -447,7 +452,34 @@ public class PlannerService {
                             null,
                             plans.planOf(householdId).map(plan -> plan.version()).orElse(0L),
                             "");
+            case GOAL -> {
+                GoalView goal = goals.get(actorId, requested.targetId());
+                requireGoalPlanCanBeChanged(actorId, goal, (ChangePayloads.GoalEdit) payload);
+                yield new Target(goal.id(), goal.version(), goal.name());
+            }
         };
+    }
+
+    /**
+     * A goal's plan can be changed in a scenario only where it counts: not archived, and in the
+     * base currency (the term leaves other currencies out), with an amount at the goal currency's
+     * own decimal places, as the real write holds it to.
+     */
+    private void requireGoalPlanCanBeChanged(
+            UUID actorId, GoalView goal, ChangePayloads.GoalEdit edit) {
+        if (goal.archived()) {
+            throw new ConflictException(
+                    ErrorCode.GOAL_ARCHIVED, "an archived goal is not part of the plan");
+        }
+        if (!goal.currency()
+                .equals(memberships.requireMembership(actorId).household().baseCurrency())) {
+            throw refuse("targetId", "only a goal in your base currency is part of the plan");
+        }
+        try {
+            GoalService.planAmount(edit.monthlyAmount(), goal.currency());
+        } catch (InvalidRequestException tooPrecise) {
+            throw refuse("payload", "the amount has too many decimal places for this goal");
+        }
     }
 
     private static String nameIn(Payload payload) {

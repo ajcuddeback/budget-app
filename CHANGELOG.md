@@ -16,6 +16,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 ### What's new
 
 - **Correct balance.** Make an account match your bank in one step. A labelled correction is added, and deleting it undoes it. (#133)
+- **Goals in the planner.** The planner lists your goals. A scenario can change or pause one from a month, and you see what you'd have left. (#136)
 
 ### Fixed
 
@@ -26,6 +27,8 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 - One small database change adds the balance correction marker. Nothing you have changes.
 - Update the server before the phone. A phone a release behind shows a correction as a plain entry with no payee.
+- A phone a release behind can't open a planner scenario that changes a goal. Update the phone too.
+- One more small database change lets a planner scenario change a goal. Nothing you have changes.
 - The project can now make its own promo video. Nothing changes in the app.
 
 ## [0.6.8] - 2026-12-17

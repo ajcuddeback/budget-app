@@ -10,7 +10,9 @@ public enum TargetType {
     /** One envelope of one month. */
     ENVELOPE,
     /** The household's debt plan: its extra. There is one, so it has no target id. */
-    DEBT_PLAN;
+    DEBT_PLAN,
+    /** A goal's monthly set-aside, from a month on (#136). Edit only. */
+    GOAL;
 
     /** Whether the item has an id of its own. */
     public boolean hasId() {

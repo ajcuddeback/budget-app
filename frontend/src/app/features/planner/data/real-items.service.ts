@@ -1,9 +1,12 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable, map } from 'rxjs';
+import { Observable, forkJoin, map, of, switchMap } from 'rxjs';
 import { BillsService } from '../../bills/data/bills.service';
 import { IncomeService } from '../../bills/data/income.service';
 import { DebtPlanService } from '../../debt/data/debt-plan.service';
 import { EnvelopesService } from '../../envelopes/data/envelopes.service';
+import { GoalsService } from '../../goals/data/goals.service';
+import { PlanStep } from '../../goals/data/goal.models';
+import { stepInForce } from './planner-logic';
 import { RealItem, TargetType } from './planner.models';
 
 /**
@@ -19,8 +22,14 @@ export class RealItemsService {
   private readonly income = inject(IncomeService);
   private readonly envelopes = inject(EnvelopesService);
   private readonly plan = inject(DebtPlanService);
+  private readonly goals = inject(GoalsService);
 
-  /** `404` when the item is gone, which is what the apply says too. */
+  /**
+   * `404` when the item is gone, which is what the apply says too.
+   *
+   * @param month for a bill or income source, the month read; for a goal, the month its plan is
+   *   read for (the amount in force then)
+   */
   read(type: TargetType, id: string | null, month: string): Observable<RealItem> {
     switch (type) {
       case 'BILL':
@@ -53,6 +62,17 @@ export class RealItemsService {
             version: envelope.version,
           })),
         );
+      case 'GOAL':
+        return forkJoin([this.goals.get(id ?? ''), this.planSteps(id ?? '')]).pipe(
+          map(([goal, steps]) => ({
+            name: goal.name,
+            amount: stepInForce(steps, month),
+            schedule: null,
+            startDate: null,
+            version: goal.version,
+            period: month,
+          })),
+        );
       default:
         return this.plan.get().pipe(
           map((plan) => ({
@@ -64,5 +84,20 @@ export class RealItemsService {
           })),
         );
     }
+  }
+
+  /** The goal's plan steps: the first page, and the last when it has more (at most 240 steps). */
+  private planSteps(id: string): Observable<PlanStep[]> {
+    return this.goals
+      .plan(id, 0, 100)
+      .pipe(
+        switchMap((first) =>
+          first.totalPages > 1
+            ? this.goals
+                .plan(id, first.totalPages - 1, 100)
+                .pipe(map((last) => [...first.content, ...last.content]))
+            : of(first.content),
+        ),
+      );
   }
 }

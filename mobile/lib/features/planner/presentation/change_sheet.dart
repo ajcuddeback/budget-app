@@ -80,6 +80,8 @@ class _ChangeSheetState extends ConsumerState<ChangeSheet> {
   late CalendarDate? _startDate = _parse(widget.target.base?.startDate);
   // An edit made before keeps its "from when": replacing the change must not quietly drop it.
   late CalendarDate? _date = _parse(widget.target.existing?.payload.effectiveFrom);
+  // A goal's plan changes from this month on (#136): the change's own, else the month on screen.
+  late String _goalMonth = _t.base?.period ?? widget.month.wire;
   bool _nothingChanged = false;
   bool _missingDate = false;
   AppError? _error;
@@ -89,10 +91,12 @@ class _ChangeSheetState extends ConsumerState<ChangeSheet> {
 
   bool get _isRetire => _t.kind == ChangeKind.remove;
 
+  bool get _isGoal => _t.type == TargetType.goal;
+
   bool get _hasPlanFields =>
       !_isRetire && (_t.type == TargetType.bill || _t.type == TargetType.income);
 
-  bool get _hasName => !_isRetire && _t.type != TargetType.debtPlan && !_envelopeEdit;
+  bool get _hasName => !_isRetire && _t.type != TargetType.debtPlan && !_envelopeEdit && !_isGoal;
 
   bool get _envelopeEdit => _t.type == TargetType.envelope && _t.kind == ChangeKind.edit;
 
@@ -139,6 +143,7 @@ class _ChangeSheetState extends ConsumerState<ChangeSheet> {
         // A one-time item's date is its own start: no start date is sent (#104).
         startDate: _schedule.kind == ScheduleKind.oneTime ? null : _startDate,
         date: _date,
+        month: _isGoal ? _goalMonth : null,
       ),
       real: _t.real,
       month: widget.month.wire,
@@ -187,6 +192,7 @@ class _ChangeSheetState extends ConsumerState<ChangeSheet> {
             : (add ? l.planner_dialog_addIncome : l.planner_dialog_editIncome),
       TargetType.envelope => add ? l.planner_dialog_addEnvelope : l.planner_dialog_editEnvelope,
       TargetType.debtPlan => l.planner_dialog_debtPlan,
+      TargetType.goal => l.planner_dialog_goal,
     };
   }
 
@@ -231,7 +237,15 @@ class _ChangeSheetState extends ConsumerState<ChangeSheet> {
     final today = CalendarDate.of(ref.watch(clockProvider)());
     final amountLabel = _t.type == TargetType.debtPlan
         ? l.planner_dialog_extra
-        : l.planner_dialog_amount;
+        : (_isGoal ? l.planner_dialog_goalAmount : l.planner_dialog_amount);
+    // This month and the 24 after it, plus the month a change already has if it is outside them.
+    final thisMonth = YearMonth.of(today);
+    final months = [
+      for (final m in monthOptions(thisMonth)) m.wire,
+      if (YearMonth.tryParse(_goalMonth) != null &&
+          !monthOptions(thisMonth).any((m) => m.wire == _goalMonth))
+        _goalMonth,
+    ]..sort();
     return SheetFrame(
       title: _title(),
       busy: _busy,
@@ -248,6 +262,26 @@ class _ChangeSheetState extends ConsumerState<ChangeSheet> {
               style: Theme.of(context).textTheme.bodyMedium,
             ),
           ),
+        if (_isGoal) ...[
+          if (_t.existing != null || _t.real != null)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(bottom: SpaceTokens.s4),
+              child: Text(
+                _t.real?.name ?? _t.existing?.subject ?? '',
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+            ),
+          DropdownButtonFormField<String>(
+            initialValue: _goalMonth,
+            decoration: InputDecoration(labelText: l.planner_dialog_goalFrom),
+            items: [
+              for (final m in months)
+                DropdownMenuItem(value: m, child: Text(monthText(m, context.localeName))),
+            ],
+            onChanged: (value) => setState(() => _goalMonth = value ?? _goalMonth),
+          ),
+          fieldGap,
+        ],
         if (_hasName) ...[
           TextFormField(
             controller: _name,
@@ -264,7 +298,11 @@ class _ChangeSheetState extends ConsumerState<ChangeSheet> {
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             autocorrect: false,
             enableSuggestions: false,
-            decoration: InputDecoration(labelText: amountLabel),
+            decoration: InputDecoration(
+              labelText: amountLabel,
+              helperText: _isGoal ? l.planner_dialog_goalHint : null,
+              helperMaxLines: 3,
+            ),
             validator: (value) => amountProblem(context, value),
           ),
           fieldGap,

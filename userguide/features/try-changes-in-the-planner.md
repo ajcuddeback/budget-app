@@ -23,6 +23,7 @@ your real bills, income, envelopes or debt plan. A scenario can:
 - add, change or retire income
 - add, change or remove an envelope for a month
 - change the extra you put towards your debts each month
+- change how much you set aside each month for a goal, or pause it
 
 You can keep up to 10 scenarios, and each can hold up to 100 changes.
 
@@ -141,6 +142,24 @@ monthly minimum out of the scenario. The line says _"Its debt's minimum goes too
 only."_ and **What's left** goes up by the payment. Use this to see what you would have left if the
 debt were gone. Your real budget is not changed.
 
+### Set aside more or less for a goal, or pause it
+
+The **Goals** list shows each goal and what it sets aside in the month you're looking at, real
+beside scenario. It says _"A plan only. No money moves into or out of a goal."_
+
+1. Select **Edit** beside a goal.
+2. Choose the month the new amount starts in under **From**, and enter the **Monthly amount**.
+   Enter 0 to pause the goal from that month.
+3. Select **Save**.
+
+   The goal is marked **Changed**. From that month on, the goal sets aside the new amount in the
+   scenario, so **Goals** and **What's left** in the table change. A paused goal says
+   _"Paused from"_ and the month. Months before the one you chose don't change.
+
+You can't add or remove a goal here. Applying a goal change to your real budget changes your
+goal's monthly plan from that month on, the same as changing it on the **Goals** page. It doesn't
+move any money. It can't start in a month that has already passed.
+
 To drop a change you made, select **Undo** beside it, or **Undo change** in the **Changes** list.
 
 ## Apply a change to your real budget
@@ -198,6 +217,10 @@ or **Edit** to set a new value. If it says the item _"is gone from your real pla
 **Applying says "Your real budget changed. Check the new values."**
 Someone changed it while you were looking. The window shows the new real value. Check it, then
 select **Apply** again.
+
+**Applying a goal change says plans change from this month on.**
+The change starts in a month that has passed. Select **Edit**, choose this month or a later one,
+and apply again.
 
 **Applying says "This is gone from your real budget. Remove the change."**
 There's nothing left to change. Remove the change from the scenario.
