@@ -7,7 +7,8 @@
 export type PlanLinkKind = 'BILL' | 'INCOME' | 'NONE';
 
 /** Why a transaction cannot be attached: set only with `kind: 'NONE'`. */
-export type PlanLinkReason = 'TRANSFER' | 'FOREIGN_CURRENCY' | 'ALREADY_PLANNED' | 'BALANCE_CORRECTION';
+export type PlanLinkReason =
+  'TRANSFER' | 'FOREIGN_CURRENCY' | 'ALREADY_PLANNED' | 'BALANCE_CORRECTION';
 
 /** Never the amount alone: a rule for the payee, or a bill named as the payee is. */
 export type SuggestedBy = 'RULE_MATCH' | 'NAME_MATCH';
