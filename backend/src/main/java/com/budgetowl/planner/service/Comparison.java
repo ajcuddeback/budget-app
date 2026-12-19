@@ -85,8 +85,16 @@ public record Comparison(
      *
      * @param id the item's id; for a stale change the id it had
      * @param name for a stale change, what it was called when the change was made
+     * @param debtRemoved on a removed bill that pays a debt: that debt's minimum goes with it in
+     *     the scenario (#135). Null otherwise
      */
-    public record Line(UUID id, String name, Money real, Money scenario, Mark mark) {
+    public record Line(
+            UUID id,
+            String name,
+            Money real,
+            Money scenario,
+            Mark mark,
+            ChangeView.DebtRemoved debtRemoved) {
 
         @Override
         public String toString() {

@@ -20,6 +20,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 ### Fixed
 
 - Planning an extra payment for a later month now names the debt it will pay that month, not today's. (#134)
+- In the planner, removing a bill that pays a debt now takes that debt's payment out too, so you see what you would have left without it. (#135)
 
 ### Upgrading
 

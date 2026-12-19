@@ -134,6 +134,13 @@ _"Change something first."_
 To take something out of the scenario, select **Remove** beside it. It stays in the list marked
 **Removed**, so you can select **Put back**. Retiring income asks for a **Last pay date**.
 
+### See what you would have left without a debt
+
+If a bill pays a debt, such as a car payment, removing it in a scenario also takes that debt's
+monthly minimum out of the scenario. The line says _"Its debt's minimum goes too, in this scenario
+only."_ and **What's left** goes up by the payment. Use this to see what you would have left if the
+debt were gone. Your real budget is not changed.
+
 To drop a change you made, select **Undo** beside it, or **Undo change** in the **Changes** list.
 
 ## Apply a change to your real budget
@@ -159,6 +166,11 @@ When you decide a change is right, you can make it real. You apply one change at
 To leave without changing anything, select **Cancel**. Nothing is written until you select **Apply**.
 
 Applying a removal retires the bill or income, and keeps the months already paid.
+
+Applying the removal of a bill that pays a debt only retires the bill. Your real budget still counts
+the debt's minimum, and the window says so: _"Your real budget still counts Car loan's minimum. Pay
+it off or archive it there."_ To take the minimum out of your real budget, pay the debt off or
+archive it.
 
 ## If you're a Viewer
 

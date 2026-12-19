@@ -43,6 +43,9 @@
                   : (row.line.scenario | money: currency())
               }}
             </span>
+            @if (row.line.debtRemoved) {
+              <span class="row-sub">{{ 'planner.line.debtGoesToo' | t }}</span>
+            }
           </div>
           @if (canWrite()) {
             <div class="row-actions">

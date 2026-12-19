@@ -497,11 +497,12 @@ public class PlannerService {
             ScenarioOverlay.Resolved resolved = byId.get(change.id());
             // An empty scenario was not run through the overlay: every change of it is APPLIES.
             ChangeStatus status = resolved == null ? ChangeStatus.APPLIES : resolved.status();
+            ScenarioOverlay.DebtRef debt = resolved == null ? null : resolved.debtRemoved();
             if (status != ChangeStatus.APPLIES) {
                 needsLook++;
             }
             if (withChanges) {
-                views.add(changeView(change, status));
+                views.add(changeView(change, status, debt));
             }
         }
         return new ScenarioView(
@@ -517,6 +518,11 @@ public class PlannerService {
     }
 
     static ChangeView changeView(ScenarioChange change, ChangeStatus status) {
+        return changeView(change, status, null);
+    }
+
+    static ChangeView changeView(
+            ScenarioChange change, ChangeStatus status, ScenarioOverlay.DebtRef debt) {
         return new ChangeView(
                 change.id(),
                 change.seq(),
@@ -526,7 +532,8 @@ public class PlannerService {
                 change.targetName(),
                 status,
                 JSON.readTree(change.payload()),
-                change.createdAt());
+                change.createdAt(),
+                debt == null ? null : new ChangeView.DebtRemoved(debt.id(), debt.name()));
     }
 
     private static InvalidRequestException refuse(String field, String detail) {

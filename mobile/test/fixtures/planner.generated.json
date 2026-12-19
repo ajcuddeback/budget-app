@@ -1615,21 +1615,24 @@
         "name" : "Rent",
         "real" : "1450.0000",
         "scenario" : "1450.0000",
-        "mark" : null
+        "mark" : null,
+        "debtRemoved" : null
       } ],
       "income" : [ {
         "id" : "inc-salary",
         "name" : "Salary",
         "real" : "3200.0000",
         "scenario" : "3200.0000",
-        "mark" : null
+        "mark" : null,
+        "debtRemoved" : null
       } ],
       "envelopes" : [ {
         "id" : "env-2026-09-01-groceries",
         "name" : "Groceries",
         "real" : "600.0000",
         "scenario" : "600.0000",
-        "mark" : null
+        "mark" : null,
+        "debtRemoved" : null
       } ],
       "debtPlanExtra" : {
         "real" : "0.0000",
@@ -1687,21 +1690,24 @@
         "name" : "Rent",
         "real" : "1450.0000",
         "scenario" : "1450.0000",
-        "mark" : null
+        "mark" : null,
+        "debtRemoved" : null
       } ],
       "income" : [ {
         "id" : "inc-salary",
         "name" : "Salary",
         "real" : "3200.0000",
         "scenario" : "3200.0000",
-        "mark" : null
+        "mark" : null,
+        "debtRemoved" : null
       } ],
       "envelopes" : [ {
         "id" : "env-2026-09-01-groceries",
         "name" : "Groceries",
         "real" : "600.0000",
         "scenario" : "600.0000",
-        "mark" : null
+        "mark" : null,
+        "debtRemoved" : null
       } ],
       "debtPlanExtra" : {
         "real" : "0.0000",
@@ -1776,7 +1782,8 @@
         "amount" : "3600.00",
         "effectiveFrom" : "2026-10-01"
       },
-      "createdAt" : "2026-08-20T12:00:00Z"
+      "createdAt" : "2026-08-20T12:00:00Z",
+      "debtRemoved" : null
     },
     "then" : "raise-added"
   }, {
@@ -2312,7 +2319,8 @@
           "amount" : "3600.00",
           "effectiveFrom" : "2026-10-01"
         },
-        "createdAt" : "2026-08-20T12:00:00Z"
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "debtRemoved" : null
       } ]
     }
   }, {
@@ -2363,21 +2371,24 @@
         "name" : "Rent",
         "real" : "1450.0000",
         "scenario" : "1450.0000",
-        "mark" : null
+        "mark" : null,
+        "debtRemoved" : null
       } ],
       "income" : [ {
         "id" : "inc-salary",
         "name" : "Salary",
         "real" : "3200.0000",
         "scenario" : "3200.0000",
-        "mark" : "EDITED"
+        "mark" : "EDITED",
+        "debtRemoved" : null
       } ],
       "envelopes" : [ {
         "id" : "env-2026-09-01-groceries",
         "name" : "Groceries",
         "real" : "600.0000",
         "scenario" : "600.0000",
-        "mark" : null
+        "mark" : null,
+        "debtRemoved" : null
       } ],
       "debtPlanExtra" : {
         "real" : "0.0000",
@@ -2396,7 +2407,8 @@
           "amount" : "3600.00",
           "effectiveFrom" : "2026-10-01"
         },
-        "createdAt" : "2026-08-20T12:00:00Z"
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "debtRemoved" : null
       } ],
       "note" : null
     }
@@ -2448,21 +2460,24 @@
         "name" : "Rent",
         "real" : "1450.0000",
         "scenario" : "1450.0000",
-        "mark" : null
+        "mark" : null,
+        "debtRemoved" : null
       } ],
       "income" : [ {
         "id" : "inc-salary",
         "name" : "Salary",
         "real" : "3200.0000",
         "scenario" : "3200.0000",
-        "mark" : "EDITED"
+        "mark" : "EDITED",
+        "debtRemoved" : null
       } ],
       "envelopes" : [ {
         "id" : "env-2026-09-01-groceries",
         "name" : "Groceries",
         "real" : "600.0000",
         "scenario" : "600.0000",
-        "mark" : null
+        "mark" : null,
+        "debtRemoved" : null
       } ],
       "debtPlanExtra" : {
         "real" : "0.0000",
@@ -2481,7 +2496,8 @@
           "amount" : "3600.00",
           "effectiveFrom" : "2026-10-01"
         },
-        "createdAt" : "2026-08-20T12:00:00Z"
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "debtRemoved" : null
       } ],
       "note" : null
     }
@@ -3018,7 +3034,8 @@
           "amount" : "3600.00",
           "effectiveFrom" : "2026-10-01"
         },
-        "createdAt" : "2026-08-20T12:00:00Z"
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "debtRemoved" : null
       } ]
     }
   }, {
@@ -3069,21 +3086,24 @@
         "name" : "Rent",
         "real" : "1450.0000",
         "scenario" : "1450.0000",
-        "mark" : null
+        "mark" : null,
+        "debtRemoved" : null
       } ],
       "income" : [ {
         "id" : "inc-salary",
         "name" : "Salary",
         "real" : "3200.0000",
         "scenario" : "3200.0000",
-        "mark" : "EDITED"
+        "mark" : "EDITED",
+        "debtRemoved" : null
       } ],
       "envelopes" : [ {
         "id" : "env-2026-09-01-groceries",
         "name" : "Groceries",
         "real" : "600.0000",
         "scenario" : "600.0000",
-        "mark" : null
+        "mark" : null,
+        "debtRemoved" : null
       } ],
       "debtPlanExtra" : {
         "real" : "0.0000",
@@ -3102,7 +3122,8 @@
           "amount" : "3600.00",
           "effectiveFrom" : "2026-10-01"
         },
-        "createdAt" : "2026-08-20T12:00:00Z"
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "debtRemoved" : null
       } ],
       "note" : null
     }
@@ -3154,21 +3175,24 @@
         "name" : "Rent",
         "real" : "1450.0000",
         "scenario" : "1450.0000",
-        "mark" : null
+        "mark" : null,
+        "debtRemoved" : null
       } ],
       "income" : [ {
         "id" : "inc-salary",
         "name" : "Salary",
         "real" : "3200.0000",
         "scenario" : "3200.0000",
-        "mark" : "EDITED"
+        "mark" : "EDITED",
+        "debtRemoved" : null
       } ],
       "envelopes" : [ {
         "id" : "env-2026-09-01-groceries",
         "name" : "Groceries",
         "real" : "600.0000",
         "scenario" : "600.0000",
-        "mark" : null
+        "mark" : null,
+        "debtRemoved" : null
       } ],
       "debtPlanExtra" : {
         "real" : "0.0000",
@@ -3187,7 +3211,8 @@
           "amount" : "3600.00",
           "effectiveFrom" : "2026-10-01"
         },
-        "createdAt" : "2026-08-20T12:00:00Z"
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "debtRemoved" : null
       } ],
       "note" : null
     }
@@ -3239,14 +3264,16 @@
         "name" : "Rent",
         "real" : "1450.0000",
         "scenario" : "1450.0000",
-        "mark" : null
+        "mark" : null,
+        "debtRemoved" : null
       } ],
       "income" : [ {
         "id" : "inc-salary",
         "name" : "Salary",
         "real" : "3200.0000",
         "scenario" : "3600.0000",
-        "mark" : "EDITED"
+        "mark" : "EDITED",
+        "debtRemoved" : null
       } ],
       "envelopes" : [ ],
       "debtPlanExtra" : {
@@ -3266,7 +3293,8 @@
           "amount" : "3600.00",
           "effectiveFrom" : "2026-10-01"
         },
-        "createdAt" : "2026-08-20T12:00:00Z"
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "debtRemoved" : null
       } ],
       "note" : null
     }
@@ -3318,14 +3346,16 @@
         "name" : "Rent",
         "real" : "1450.0000",
         "scenario" : "1450.0000",
-        "mark" : null
+        "mark" : null,
+        "debtRemoved" : null
       } ],
       "income" : [ {
         "id" : "inc-salary",
         "name" : "Salary",
         "real" : "3200.0000",
         "scenario" : "3600.0000",
-        "mark" : "EDITED"
+        "mark" : "EDITED",
+        "debtRemoved" : null
       } ],
       "envelopes" : [ ],
       "debtPlanExtra" : {
@@ -3345,7 +3375,8 @@
           "amount" : "3600.00",
           "effectiveFrom" : "2026-10-01"
         },
-        "createdAt" : "2026-08-20T12:00:00Z"
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "debtRemoved" : null
       } ],
       "note" : null
     }
@@ -3456,7 +3487,8 @@
           "dayOfMonth" : 10
         }
       },
-      "createdAt" : "2026-08-20T12:00:00Z"
+      "createdAt" : "2026-08-20T12:00:00Z",
+      "debtRemoved" : null
     },
     "then" : "bill-and-extra-added"
   }, {
@@ -3992,7 +4024,8 @@
           "amount" : "3600.00",
           "effectiveFrom" : "2026-10-01"
         },
-        "createdAt" : "2026-08-20T12:00:00Z"
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "debtRemoved" : null
       }, {
         "id" : "chg-2-add",
         "seq" : 2,
@@ -4009,7 +4042,8 @@
           },
           "expectedAmount" : "45.00"
         },
-        "createdAt" : "2026-08-20T12:00:00Z"
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "debtRemoved" : null
       } ]
     }
   }, {
@@ -4060,27 +4094,31 @@
         "name" : "Rent",
         "real" : "1450.0000",
         "scenario" : "1450.0000",
-        "mark" : null
+        "mark" : null,
+        "debtRemoved" : null
       }, {
         "id" : "gen-0004",
         "name" : "Gym",
         "real" : null,
         "scenario" : "45.0000",
-        "mark" : "ADDED"
+        "mark" : "ADDED",
+        "debtRemoved" : null
       } ],
       "income" : [ {
         "id" : "inc-salary",
         "name" : "Salary",
         "real" : "3200.0000",
         "scenario" : "3200.0000",
-        "mark" : "EDITED"
+        "mark" : "EDITED",
+        "debtRemoved" : null
       } ],
       "envelopes" : [ {
         "id" : "env-2026-09-01-groceries",
         "name" : "Groceries",
         "real" : "600.0000",
         "scenario" : "600.0000",
-        "mark" : null
+        "mark" : null,
+        "debtRemoved" : null
       } ],
       "debtPlanExtra" : {
         "real" : "0.0000",
@@ -4099,7 +4137,8 @@
           "amount" : "3600.00",
           "effectiveFrom" : "2026-10-01"
         },
-        "createdAt" : "2026-08-20T12:00:00Z"
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "debtRemoved" : null
       }, {
         "id" : "chg-2-add",
         "seq" : 2,
@@ -4116,7 +4155,8 @@
           },
           "expectedAmount" : "45.00"
         },
-        "createdAt" : "2026-08-20T12:00:00Z"
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "debtRemoved" : null
       } ],
       "note" : null
     }
@@ -4168,27 +4208,31 @@
         "name" : "Rent",
         "real" : "1450.0000",
         "scenario" : "1450.0000",
-        "mark" : null
+        "mark" : null,
+        "debtRemoved" : null
       }, {
         "id" : "gen-0004",
         "name" : "Gym",
         "real" : null,
         "scenario" : "45.0000",
-        "mark" : "ADDED"
+        "mark" : "ADDED",
+        "debtRemoved" : null
       } ],
       "income" : [ {
         "id" : "inc-salary",
         "name" : "Salary",
         "real" : "3200.0000",
         "scenario" : "3200.0000",
-        "mark" : "EDITED"
+        "mark" : "EDITED",
+        "debtRemoved" : null
       } ],
       "envelopes" : [ {
         "id" : "env-2026-09-01-groceries",
         "name" : "Groceries",
         "real" : "600.0000",
         "scenario" : "600.0000",
-        "mark" : null
+        "mark" : null,
+        "debtRemoved" : null
       } ],
       "debtPlanExtra" : {
         "real" : "0.0000",
@@ -4207,7 +4251,8 @@
           "amount" : "3600.00",
           "effectiveFrom" : "2026-10-01"
         },
-        "createdAt" : "2026-08-20T12:00:00Z"
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "debtRemoved" : null
       }, {
         "id" : "chg-2-add",
         "seq" : 2,
@@ -4224,7 +4269,8 @@
           },
           "expectedAmount" : "45.00"
         },
-        "createdAt" : "2026-08-20T12:00:00Z"
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "debtRemoved" : null
       } ],
       "note" : null
     }
@@ -4276,20 +4322,23 @@
         "name" : "Rent",
         "real" : "1450.0000",
         "scenario" : "1450.0000",
-        "mark" : null
+        "mark" : null,
+        "debtRemoved" : null
       }, {
         "id" : "gen-0004",
         "name" : "Gym",
         "real" : null,
         "scenario" : "45.0000",
-        "mark" : "ADDED"
+        "mark" : "ADDED",
+        "debtRemoved" : null
       } ],
       "income" : [ {
         "id" : "inc-salary",
         "name" : "Salary",
         "real" : "3200.0000",
         "scenario" : "3600.0000",
-        "mark" : "EDITED"
+        "mark" : "EDITED",
+        "debtRemoved" : null
       } ],
       "envelopes" : [ ],
       "debtPlanExtra" : {
@@ -4309,7 +4358,8 @@
           "amount" : "3600.00",
           "effectiveFrom" : "2026-10-01"
         },
-        "createdAt" : "2026-08-20T12:00:00Z"
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "debtRemoved" : null
       }, {
         "id" : "chg-2-add",
         "seq" : 2,
@@ -4326,7 +4376,8 @@
           },
           "expectedAmount" : "45.00"
         },
-        "createdAt" : "2026-08-20T12:00:00Z"
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "debtRemoved" : null
       } ],
       "note" : null
     }
@@ -4544,7 +4595,8 @@
             },
             "expectedAmount" : "45.00"
           },
-          "createdAt" : "2026-08-20T12:00:00Z"
+          "createdAt" : "2026-08-20T12:00:00Z",
+          "debtRemoved" : null
         } ]
       }
     },
@@ -5086,7 +5138,8 @@
           },
           "expectedAmount" : "45.00"
         },
-        "createdAt" : "2026-08-20T12:00:00Z"
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "debtRemoved" : null
       } ]
     }
   }, {
@@ -5137,27 +5190,31 @@
         "name" : "Rent",
         "real" : "1450.0000",
         "scenario" : "1450.0000",
-        "mark" : null
+        "mark" : null,
+        "debtRemoved" : null
       }, {
         "id" : "gen-0004",
         "name" : "Gym",
         "real" : null,
         "scenario" : "45.0000",
-        "mark" : "ADDED"
+        "mark" : "ADDED",
+        "debtRemoved" : null
       } ],
       "income" : [ {
         "id" : "inc-salary",
         "name" : "Salary",
         "real" : "3200.0000",
         "scenario" : "3200.0000",
-        "mark" : null
+        "mark" : null,
+        "debtRemoved" : null
       } ],
       "envelopes" : [ {
         "id" : "env-2026-09-01-groceries",
         "name" : "Groceries",
         "real" : "600.0000",
         "scenario" : "600.0000",
-        "mark" : null
+        "mark" : null,
+        "debtRemoved" : null
       } ],
       "debtPlanExtra" : {
         "real" : "0.0000",
@@ -5180,7 +5237,8 @@
           },
           "expectedAmount" : "45.00"
         },
-        "createdAt" : "2026-08-20T12:00:00Z"
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "debtRemoved" : null
       } ],
       "note" : null
     }
@@ -5232,27 +5290,31 @@
         "name" : "Rent",
         "real" : "1450.0000",
         "scenario" : "1450.0000",
-        "mark" : null
+        "mark" : null,
+        "debtRemoved" : null
       }, {
         "id" : "gen-0004",
         "name" : "Gym",
         "real" : null,
         "scenario" : "45.0000",
-        "mark" : "ADDED"
+        "mark" : "ADDED",
+        "debtRemoved" : null
       } ],
       "income" : [ {
         "id" : "inc-salary",
         "name" : "Salary",
         "real" : "3200.0000",
         "scenario" : "3200.0000",
-        "mark" : null
+        "mark" : null,
+        "debtRemoved" : null
       } ],
       "envelopes" : [ {
         "id" : "env-2026-09-01-groceries",
         "name" : "Groceries",
         "real" : "600.0000",
         "scenario" : "600.0000",
-        "mark" : null
+        "mark" : null,
+        "debtRemoved" : null
       } ],
       "debtPlanExtra" : {
         "real" : "0.0000",
@@ -5275,7 +5337,8 @@
           },
           "expectedAmount" : "45.00"
         },
-        "createdAt" : "2026-08-20T12:00:00Z"
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "debtRemoved" : null
       } ],
       "note" : null
     }
@@ -5327,20 +5390,23 @@
         "name" : "Rent",
         "real" : "1450.0000",
         "scenario" : "1450.0000",
-        "mark" : null
+        "mark" : null,
+        "debtRemoved" : null
       }, {
         "id" : "gen-0004",
         "name" : "Gym",
         "real" : null,
         "scenario" : "45.0000",
-        "mark" : "ADDED"
+        "mark" : "ADDED",
+        "debtRemoved" : null
       } ],
       "income" : [ {
         "id" : "inc-salary",
         "name" : "Salary",
         "real" : "3600.0000",
         "scenario" : "3600.0000",
-        "mark" : null
+        "mark" : null,
+        "debtRemoved" : null
       } ],
       "envelopes" : [ ],
       "debtPlanExtra" : {
@@ -5364,7 +5430,8 @@
           },
           "expectedAmount" : "45.00"
         },
-        "createdAt" : "2026-08-20T12:00:00Z"
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "debtRemoved" : null
       } ],
       "note" : null
     }
@@ -5440,7 +5507,8 @@
           },
           "expectedAmount" : "45.00"
         },
-        "createdAt" : "2026-08-20T12:00:00Z"
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "debtRemoved" : null
       } ]
     }
   }, {
@@ -5475,7 +5543,8 @@
           "dayOfMonth" : 10
         }
       },
-      "createdAt" : "2026-08-20T12:00:00Z"
+      "createdAt" : "2026-08-20T12:00:00Z",
+      "debtRemoved" : null
     }
   }, {
     "state" : "raise-applied",

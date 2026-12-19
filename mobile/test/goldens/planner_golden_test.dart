@@ -136,6 +136,17 @@ final List<Scenario> scenarios = [
     return phone;
   }),
 
+  Scenario('scenario-month-debt-removed', bothThemes, (tester, v) async {
+    final phone = await scenarioPhone(
+      tester,
+      v,
+      month: true,
+      prepare: (s) => removeCarPayment(s, Hand()),
+    );
+    await scrollTo(tester, 'Car payment');
+    return phone;
+  }),
+
   Scenario('scenario-month-lines', bothThemes, (tester, v) async {
     final phone = await scenarioPhone(tester, v, month: true);
     await pickMonth(tester, 'October 2026');
@@ -214,6 +225,12 @@ final List<Scenario> scenarios = [
 
   Scenario('apply-confirm', bothThemes, (tester, v) async {
     final phone = await scenarioPhone(tester, v);
+    await tapVisible(tester, find.text('Apply to my budget…').first);
+    return phone;
+  }),
+
+  Scenario('apply-confirm-debt-removed', bothThemes, (tester, v) async {
+    final phone = await scenarioPhone(tester, v, prepare: (s) => removeCarPayment(s, Hand()));
     await tapVisible(tester, find.text('Apply to my budget…').first);
     return phone;
   }),

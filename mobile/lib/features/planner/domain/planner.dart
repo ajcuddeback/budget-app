@@ -136,6 +136,23 @@ final class ChangePayload {
   String? get anyAmount => expectedAmount ?? amount ?? extraAmount;
 }
 
+/// The debt a removed bill pays: its minimum goes too in the scenario, and stays in the real
+/// budget (#135). Absent from an older server's answer.
+final class DebtRemoved {
+  const DebtRemoved({required this.debtId, required this.debtName});
+
+  factory DebtRemoved.fromJson(JsonMap json) =>
+      DebtRemoved(debtId: json.string('debtId'), debtName: json.string('debtName'));
+
+  static DebtRemoved? maybe(JsonMap json) {
+    final raw = json.objectOrNull('debtRemoved');
+    return raw == null ? null : DebtRemoved.fromJson(raw);
+  }
+
+  final String debtId;
+  final String debtName;
+}
+
 final class ScenarioChange {
   const ScenarioChange({
     required this.id,
@@ -146,6 +163,7 @@ final class ScenarioChange {
     required this.payload,
     this.targetId,
     this.targetName,
+    this.debtRemoved,
   });
 
   factory ScenarioChange.fromJson(JsonMap json) => ScenarioChange(
@@ -159,6 +177,7 @@ final class ScenarioChange {
     payload: json.objectOrNull('payload') == null
         ? const ChangePayload()
         : ChangePayload.fromJson(json.object('payload')),
+    debtRemoved: DebtRemoved.maybe(json),
   );
 
   final String id;
@@ -169,6 +188,9 @@ final class ScenarioChange {
   final String? targetName;
   final ChangeStatus status;
   final ChangePayload payload;
+
+  /// On the removal of a bill that pays a debt: that debt's minimum goes too, in the scenario only.
+  final DebtRemoved? debtRemoved;
 
   /// An edit or a removal carries the real item's version; an add carries none.
   bool get needsVersion => kind != ChangeKind.add;
@@ -256,7 +278,14 @@ final class Figures {
 
 /// One bill, income source or envelope in the chosen month. Null on a side where it is not.
 final class ComparisonLine {
-  const ComparisonLine({required this.id, required this.name, this.real, this.scenario, this.mark});
+  const ComparisonLine({
+    required this.id,
+    required this.name,
+    this.real,
+    this.scenario,
+    this.mark,
+    this.debtRemoved,
+  });
 
   factory ComparisonLine.fromJson(JsonMap json) => ComparisonLine(
     id: json.string('id'),
@@ -264,6 +293,7 @@ final class ComparisonLine {
     real: json.amountOrNull('real'),
     scenario: json.amountOrNull('scenario'),
     mark: LineMark.parse(json.stringOrNull('mark')),
+    debtRemoved: DebtRemoved.maybe(json),
   );
 
   final String id;
@@ -271,6 +301,9 @@ final class ComparisonLine {
   final String? real;
   final String? scenario;
   final LineMark? mark;
+
+  /// On a removed bill that pays a debt: that debt's minimum goes too, in the scenario only.
+  final DebtRemoved? debtRemoved;
 }
 
 final class DebtPlanLine {

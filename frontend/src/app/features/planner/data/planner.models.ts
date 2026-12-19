@@ -41,6 +41,14 @@ export interface ScenarioChange {
   status: ChangeStatus;
   payload: ChangePayload;
   createdAt: string;
+  /** On the removal of a bill that pays a debt: that debt's minimum goes too, in the scenario only. */
+  debtRemoved?: DebtRemoved | null;
+}
+
+/** The debt a removed bill pays (#135). */
+export interface DebtRemoved {
+  debtId: string;
+  debtName: string;
 }
 
 export interface Scenario {
@@ -76,6 +84,8 @@ export interface ComparisonLine {
   real: string | null;
   scenario: string | null;
   mark: LineMark | null;
+  /** On a removed bill that pays a debt: that debt's minimum goes too, in the scenario only. */
+  debtRemoved?: DebtRemoved | null;
 }
 
 export interface DebtPlanLine {

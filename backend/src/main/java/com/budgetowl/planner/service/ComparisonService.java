@@ -102,7 +102,8 @@ public class ComparisonService {
         List<ScenarioOverlay.Resolved> resolved = overlaid.changes();
         List<ChangeView> changes = new ArrayList<>(resolved.size());
         for (ScenarioOverlay.Resolved each : resolved) {
-            changes.add(PlannerService.changeView(each.change(), each.status()));
+            changes.add(
+                    PlannerService.changeView(each.change(), each.status(), each.debtRemoved()));
         }
         return new Comparison(
                 chosen,
@@ -199,6 +200,7 @@ public class ComparisonService {
             Map<UUID, Item> scenario,
             List<ScenarioOverlay.Resolved> resolved) {
         Map<UUID, Mark> marks = new LinkedHashMap<>();
+        Map<UUID, ChangeView.DebtRemoved> debts = new LinkedHashMap<>();
         List<Line> stale = new ArrayList<>();
         for (ScenarioOverlay.Resolved each : resolved) {
             if (each.change().targetType() != type) {
@@ -206,6 +208,12 @@ public class ComparisonService {
             }
             if (each.applied()) {
                 marks.put(each.change().targetId(), mark(each.mark()));
+                if (each.debtRemoved() != null) {
+                    debts.put(
+                            each.change().targetId(),
+                            new ChangeView.DebtRemoved(
+                                    each.debtRemoved().id(), each.debtRemoved().name()));
+                }
             } else {
                 stale.add(
                         new Line(
@@ -213,7 +221,8 @@ public class ComparisonService {
                                 each.change().targetName(),
                                 null,
                                 null,
-                                Mark.STALE));
+                                Mark.STALE,
+                                null));
             }
         }
         Map<UUID, String> ids = new LinkedHashMap<>();
@@ -229,7 +238,8 @@ public class ComparisonService {
                             after != null ? after.name() : before.name(),
                             before == null ? null : before.amount(),
                             after == null ? null : after.amount(),
-                            marks.get(id)));
+                            marks.get(id),
+                            debts.get(id)));
         }
         lines.addAll(stale);
         return lines;

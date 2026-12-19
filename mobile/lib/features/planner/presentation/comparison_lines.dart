@@ -159,6 +159,7 @@ class _LineRow extends StatelessWidget {
               ),
             ),
           ),
+          if (line.debtRemoved != null) CardNote(l.planner_line_debtGoesToo),
           if (canWrite)
             Wrap(
               children: [

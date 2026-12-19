@@ -383,6 +383,39 @@ for (const theme of ['light', 'dark'] as const) {
       ui.noErrors();
     });
 
+    test('says a removed bill takes its debt with it, and that applying keeps the debt', async ({
+      page,
+      ui,
+    }) => {
+      const calls = await mockApi(page, { session: 'owner', planner: 'debt-bill' });
+      await open(page, '/planner/scn-0001');
+
+      // The line says so, and only that line.
+      const car = page.locator('li.line').filter({ hasText: 'Car payment' });
+      await expect(car).toContainText('Removed');
+      await expect(car).toContainText("Its debt's minimum goes too, in this scenario only.");
+      await expect(page.locator('li.line').filter({ hasText: 'Rent' })).not.toContainText(
+        'minimum goes too',
+      );
+      await ui.shot(`planner-debt-removed-line-${theme}`);
+      expect(await ui.a11y(`debt removed line, ${theme}`)).toBe(0);
+      await ui.noOverflow();
+
+      await page.getByRole('button', { name: 'Apply Car payment to my budget' }).click();
+      await expect(dialog(page)).toContainText(
+        "Your real budget still counts Car loan's minimum. Pay it off or archive it there.",
+      );
+      await ui.shot(`planner-debt-removed-apply-${theme}`);
+      expect(await ui.a11y(`debt removed apply, ${theme}`)).toBe(0);
+      await ui.noOverflow();
+      await dialog(page).getByRole('button', { name: 'Apply', exact: true }).click();
+      expect(calls.find((c) => c.method === 'POST' && c.path.endsWith('/apply'))?.body).toEqual({
+        targetVersion: 0,
+        today: '2026-08-20',
+      });
+      ui.noErrors();
+    });
+
     test('re-reads the real item when its version is stale, and asks again', async ({
       page,
       ui,

@@ -575,6 +575,12 @@ export class ScenarioPage {
     });
   });
 
+  /** Removing a bill that pays a debt only retires the bill: the real budget keeps the minimum. */
+  protected readonly applyWarning = computed<string | null>(() => {
+    const debt = this.applying()?.change.debtRemoved;
+    return debt ? this.i18n.t('planner.apply.debtStays', { debt: debt.debtName }) : null;
+  });
+
   /** Each field the apply writes, the real value now beside the new one, in words. */
   protected readonly applyRows = computed<ApplyRow[]>(() => {
     const target = this.applying();

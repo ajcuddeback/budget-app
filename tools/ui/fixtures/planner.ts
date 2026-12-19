@@ -9,7 +9,11 @@
  * `mobile/test/fixtures/planner.generated.json`.
  */
 
-export type PlannerMode = 'demo' | 'empty' | 'unsupported';
+/**
+ * `debt-bill` is `empty` plus one scenario that removes the Car payment, a bill that pays the Car
+ * loan (#135), so a spec can see the removed line say its debt's minimum goes too.
+ */
+export type PlannerMode = 'demo' | 'empty' | 'debt-bill' | 'unsupported';
 
 type Json = Record<string, unknown>;
 
@@ -129,6 +133,18 @@ export function createPlannerMock(
     ['env-groceries', { id: 'env-groceries', name: 'Groceries', amount: '600.0000', version: 0, schedule: {} }],
     ['env-eating-out', { id: 'env-eating-out', name: 'Eating out', amount: '150.0000', version: 0, schedule: {} }],
   ]);
+  /** Bills that pay a debt, by bill id (#135): removing one in a scenario drops that debt's minimum. */
+  const debtOfBill = new Map<string, { debtId: string; debtName: string }>();
+  if (mode === 'debt-bill') {
+    bills.set('bil-0005', {
+      id: 'bil-0005',
+      name: 'Car payment',
+      amount: '342.0000',
+      version: 0,
+      schedule: MONTHLY(15),
+    });
+    debtOfBill.set('bil-0005', { debtId: 'debt-0001', debtName: 'Car loan' });
+  }
   let plan = { extraAmount: debtExtra, version: 4 };
   /** Debts are paid by the plan: minimums plus its extra, a fixed shape here. */
   const MINIMUMS = '300.0000';
@@ -184,6 +200,16 @@ export function createPlannerMock(
     ]);
   }
 
+  if (mode === 'debt-bill') {
+    seed('Without the car loan', [change('REMOVE', 'BILL', 'bil-0005', 'Car payment', {})]);
+  }
+
+  /** The debt a removed bill pays, said on its change and on its line. Null for any other change. */
+  const debtRemovedBy = (one: MockChange): { debtId: string; debtName: string } | null =>
+    one.kind === 'REMOVE' && one.targetType === 'BILL'
+      ? (debtOfBill.get(one.targetId ?? '') ?? null)
+      : null;
+
   const itemOf = (type: MockChange['targetType'], id: string | null): RealItem | null =>
     type === 'BILL'
       ? (bills.get(id ?? '') ?? null)
@@ -218,6 +244,7 @@ export function createPlannerMock(
     status: statusOf(one, all),
     payload: one.payload,
     createdAt: one.createdAt,
+    debtRemoved: debtRemovedBy(one),
   });
 
   const scenarioView = (one: MockScenario, withChanges: boolean): Json => ({
@@ -234,7 +261,14 @@ export function createPlannerMock(
 
   /** One month, real beside scenario: lines first, then the figures from the lines. */
   function compare(one: MockScenario, month: string): Json {
-    type Line = { id: string; name: string; real: string | null; scenario: string | null; mark: string | null };
+    type Line = {
+      id: string;
+      name: string;
+      real: string | null;
+      scenario: string | null;
+      mark: string | null;
+      debtRemoved: { debtId: string; debtName: string } | null;
+    };
     const live = (map: Map<string, RealItem>): Line[] =>
       [...map.values()].map((item) => ({
         id: item.id,
@@ -242,6 +276,7 @@ export function createPlannerMock(
         real: item.amount,
         scenario: item.amount,
         mark: null,
+        debtRemoved: null,
       }));
     const lists: Record<string, Line[]> = {
       BILL: live(bills),
@@ -260,7 +295,7 @@ export function createPlannerMock(
       }
       const list = lists[one_.targetType];
       if (status === 'TARGET_GONE') {
-        list.push({ id: one_.targetId ?? '', name: one_.targetName ?? '', real: null, scenario: null, mark: 'STALE' });
+        list.push({ id: one_.targetId ?? '', name: one_.targetName ?? '', real: null, scenario: null, mark: 'STALE', debtRemoved: null });
         continue;
       }
       if (one_.kind === 'ADD') {
@@ -275,6 +310,7 @@ export function createPlannerMock(
           real: null,
           scenario: amountOf(one_.payload),
           mark: 'ADDED',
+          debtRemoved: null,
         });
         continue;
       }
@@ -285,6 +321,9 @@ export function createPlannerMock(
       if (one_.kind === 'REMOVE') {
         line.scenario = null;
         line.mark = 'REMOVED';
+        // The debt's minimum goes with the bill in the scenario only. This shape fixture keeps the
+        // bill's amount under Bills, so the removal moves What's left by exactly that amount.
+        line.debtRemoved = debtRemovedBy(one_);
       } else {
         line.scenario = amountOf(one_.payload) ?? line.scenario;
         line.name = typeof one_.payload['name'] === 'string' ? (one_.payload['name'] as string) : line.name;

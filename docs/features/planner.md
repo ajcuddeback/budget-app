@@ -186,7 +186,7 @@ fields and operations. That is what makes the maths the same and apply-back exac
 
 | Target | Add | Edit (any of) | Remove means |
 |---|---|---|---|
-| Bill | a name, an amount, a schedule, a start date | name, amount, schedule, start date | **retire** (`active: false`): no projected occurrences; rows already recorded still count, as live |
+| Bill | a name, an amount, a schedule, a start date | name, amount, schedule, start date | **retire** (`active: false`): no projected occurrences; rows already recorded still count, as live. If the bill pays a debt, **the debt's minimum goes too, in the scenario only** ([below](#removing-a-bill-that-pays-a-debt-135)) |
 | Income source | a name, a fixed amount, a schedule, a start date | name, schedule, amount **from a date** (ADR-0044) | **retire with a last pay date** |
 | Envelope (one month) | a name and an amount in a month | amount | delete that month's envelope |
 | Debt plan (one per household) | n/a | the extra on top of the minimums | n/a |
@@ -195,6 +195,29 @@ Built: those four. **Not built:** repeating envelopes (series), goal plan steps,
 debt itself (its minimum, APR, extra per month, a new or archived debt). They need an input record
 the overlay can replace (a `DebtFacts` is derived from payments and terms) and are listed under
 [Out of scope](#out-of-scope).
+
+#### Removing a bill that pays a debt (#135)
+
+The planner answers *"how much would I have left if that debt were gone?"* by removing the bill that
+pays it. By the live rule a retired bill moves its debt's minimum into `debtMinimumsNotInBills`, so
+`left` does not move; a scenario has no other way to say "this debt is gone", so the overlay does:
+
+- A scenario `REMOVE` of a `BILL` that is linked (`debts.bill_id`, as of the live data) to a debt still
+  in the plan also puts that debt in `DebtInputs.goneDebts`. The debt's **minimum and share** are left
+  out of the month's debt term, **in every month the planner computes**, whether or not the bill is
+  due that month. `committed` falls and `left` rises by the bill's amount for the month; `debtPayments`
+  loses the debt's line.
+- **A debt is linked to at most one bill, and a bill to at most one debt** (`ux_debts_bill_id`), so
+  there is no "paid by two bills" case: removing the bill is the only way to drop the debt.
+- **Unchanged:** the debt plan's extra (`debtPlanExtra`, and the extra the plan reads from every
+  debt), the debt's balance, and the real column. A removed bill whose debt is paid off, archived or
+  absent is an ordinary removal. Only the scenario's inputs change; no live rule or endpoint does.
+- **The planner moves no money** (CLAUDE.md #13): this is a planning figure, and the line says so.
+- **Line and change.** The removed bill's line, and the change in `changes`, carry `debtRemoved:
+  {debtId, debtName}` (null otherwise). The client shows `planner.line.debtGoesToo` on the line.
+- **Apply back is unchanged:** it retires the bill and nothing else. The real budget still counts the
+  debt's minimum, so the confirmation (built from the change's `debtRemoved`) shows
+  `planner.apply.debtStays`: pay the debt off or archive it there. A real `left` does not move.
 
 - **Recorded facts are never scenario data.** A scenario can't mark a bill paid, receive a
   paycheck, log a debt payment or contribution, or add a transaction. Those are things that
@@ -247,7 +270,8 @@ read, each change has a `status`:
   `REMOVED`, or `STALE` (a change whose target is gone or whose payload no longer reads, shown with
   the name it had). The debt plan's extra is a line of its own (`debtPlanExtra`). A debt extra is
   shown only as what it does to the month's money.
-- **Changes.** Every change with its `status` ([Stale changes](#stale-changes)).
+- **Changes.** Every change with its `status` ([Stale changes](#stale-changes)), and `debtRemoved` on
+  the removal of a bill that pays a debt (#135).
 - **Note.** For a month after this one, in a plan with a debt, `note` is `{code:
   "future-month-counts-todays-debts", message}`. The client words it (ADR-0023). Otherwise null.
 - **The planner never calls `EnvelopeService.fill`.** The live summary endpoint writes repeating
@@ -374,6 +398,11 @@ the caller's membership. Something that is not the household's is `404`. Collect
   | `ENVELOPE` | `{name, month, amount}` | `{amount}` (that envelope's month) | `{}` (delete) |
   | `DEBT_PLAN` | not offered | `{extraAmount}` (no `targetId`) | not offered |
 
+- **`debtRemoved`** (#135, optional, `{debtId, debtName}` or `null`) is on a comparison bill `Line`,
+  and on a change in `GET /api/scenarios/{id}` and in the comparison's `changes`: the removal of a
+  bill that pays a debt. The apply confirmation is built from the change, so there is no separate
+  preview. It only adds a field; an older client ignores it and shows the new figures without the
+  new wording.
 - Amounts are strings everywhere. Months are `YearMonth` strings (`"2027-03"`).
 - `today` on apply is the client's date, through `HouseholdDay`, as on every live write that dates
   something by today.
@@ -807,6 +836,13 @@ add, stale); the list, changes and month also mirrored and at text 2.0.
 
 **The server upgrades first.** A phone build that shows Planner needs `/api/scenarios`; an older server
 answers it `404`, which the screen shows as its translated error.
+
+## Removing a bill that pays a debt (#135)
+
+Server: `ScenarioOverlay` (`DebtRef`, `goneDebts`), `DebtInputs.goneDebts` read by `DebtService.figures`.
+Web: the removed line shows `planner.line.debtGoesToo`; the apply dialog shows `planner.apply.debtStays`.
+Phone: the same in `comparison_lines.dart` and `apply_sheet.dart`. Test: `ScenarioDebtBillRemovalIT`.
+The server upgrades first; a phone a release behind just shows the new figures.
 
 ## One-time items (#104)
 

@@ -214,6 +214,10 @@ class _ApplySheetState extends ConsumerState<ApplySheet> {
             fieldGap,
             NoticeBanner(text: l.planner_apply_gone, icon: Icons.info_outline),
           ],
+          if (widget.change.debtRemoved case final debt?) ...[
+            fieldGap,
+            NoticeBanner(text: l.planner_apply_debtStays(debt.debtName), icon: Icons.info_outline),
+          ],
           fieldGap,
           for (final row in rows)
             MergeSemantics(

@@ -146,6 +146,64 @@ describe('ScenarioPage', () => {
     });
   });
 
+  describe('removing a bill that pays a debt (#135)', () => {
+    const debt = { debtId: 'd1', debtName: 'Car loan' };
+    const removal = change({
+      kind: 'REMOVE',
+      targetName: 'Car payment',
+      targetId: 'b2',
+      payload: {},
+      debtRemoved: debt,
+    });
+    const compared = (): Comparison =>
+      comparison({
+        bills: [
+          {
+            id: 'b2',
+            name: 'Car payment',
+            real: '342.0000',
+            scenario: null,
+            mark: 'REMOVED',
+            debtRemoved: debt,
+          },
+          { id: 'b3', name: 'Phone', real: '30.0000', scenario: '30.0000', mark: null },
+        ],
+        changes: [removal],
+      });
+
+    it('says on the removed line that its debt goes too, and only there', async () => {
+      const fixture = await render({ compared: compared() });
+
+      const rows = Array.from(root(fixture).querySelectorAll('li.line'));
+      const car = rows.find((row) => row.textContent?.includes('Car payment'))!;
+      const phone = rows.find((row) => row.textContent?.includes('Phone'))!;
+      expect(car.textContent).toContain("Its debt's minimum goes too, in this scenario only.");
+      expect(phone.textContent).not.toContain('minimum goes too');
+    });
+
+    it('warns in the apply confirmation that the real budget keeps counting the minimum', async () => {
+      const fixture = await render({ compared: compared() });
+      service.get.mockReturnValue(of(scenario({ changes: [removal] })));
+
+      buttonNamed(root(fixture), 'Apply to my budget').click();
+      await settle(fixture);
+
+      const dialog = root(fixture).querySelector('dialog')!;
+      expect(dialog.textContent).toContain(
+        "Your real budget still counts Car loan's minimum. Pay it off or archive it there.",
+      );
+    });
+
+    it('shows no such warning for an ordinary change', async () => {
+      const fixture = await render();
+
+      buttonNamed(root(fixture), 'Apply to my budget').click();
+      await settle(fixture);
+
+      expect(root(fixture).querySelector('dialog')!.textContent).not.toContain('minimum');
+    });
+  });
+
   it('asks before applying, shows real to new, and sends the real version', async () => {
     const fixture = await render();
     service.apply.mockReturnValue(of({}));
