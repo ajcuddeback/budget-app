@@ -210,6 +210,9 @@ class ScenarioGoalChangeIT extends PlannerTestBase {
                             .formatted(NEXT),
                     "{\"fromPeriod\":\"%s-01\",\"monthlyAmount\":\"10\"}".formatted(NEXT),
                     "{\"fromPeriod\":\"soon\",\"monthlyAmount\":\"10\"}",
+                    // Parses, and no client can read it back: outside the live calendar range.
+                    "{\"fromPeriod\":\"+10000-01\",\"monthlyAmount\":\"10\"}",
+                    "{\"fromPeriod\":\"-0001-01\",\"monthlyAmount\":\"10\"}",
                     "{\"fromPeriod\":\"%s\",\"monthlyAmount\":\"10\",\"extra\":1}".formatted(NEXT)
                 }) {
             ApiResponse refused = addChange(owner, scenario, "EDIT", "GOAL", japan, payload);
@@ -236,7 +239,7 @@ class ScenarioGoalChangeIT extends PlannerTestBase {
     @Test
     void a_goal_that_is_not_the_households_is_a_404() {
         ApiClient owner = seedHousehold().owner();
-        seedPlan(owner);
+        Plan plan = seedPlan(owner);
         UUID scenario = scenario(owner, "Nobody's goal");
 
         // One household per instance (ADR-0026), so another household's goal is an id that
@@ -245,6 +248,10 @@ class ScenarioGoalChangeIT extends PlannerTestBase {
                 addChange(owner, scenario, "EDIT", "GOAL", UUID.randomUUID(), edit(NEXT, "10"));
 
         assertThat(refused.status()).isEqualTo(404);
+        // An id of another kind in this household is not a goal either.
+        ApiResponse billId =
+                addChange(owner, scenario, "EDIT", "GOAL", plan.rent(), edit(NEXT, "10"));
+        assertThat(billId.status()).isEqualTo(404);
         assertThat(ok(owner.get("/api/scenarios/" + scenario)).get("changeCount").asInt()).isZero();
     }
 

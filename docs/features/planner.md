@@ -212,7 +212,9 @@ zero, a recorded top-up still counts in full), so the scenario's `goalsSetAside`
 - **Only an `EDIT`.** `ADD` and `REMOVE` of a `GOAL` are `400 validation-failed` naming `kind`, as the
   debt plan's are. One change per goal (`409 scenario-change-exists`). `targetVersion` is the goal's
   `version`.
-- **Validation:** `fromPeriod` and `monthlyAmount` are both required; the amount is a string with the
+- **Validation:** `fromPeriod` and `monthlyAmount` are both required. Every date and month in any
+  change payload must fall in years 1900–9999 (`CalendarRange`), so `+10000-01` is a `400` at the
+  edge, not a stored change no client can read back (security review, 0.6.9). The amount is a string with the
   goals' own pattern (`^\d{1,15}(\.\d{1,4})?$`, not negative) and at most the goal currency's decimal
   places (`GoalService.planAmount`, the check `setPlan` makes). A write to an **archived** goal is
   `409 goal-archived`; one in **another currency** than the household's is `400` naming `targetId`
