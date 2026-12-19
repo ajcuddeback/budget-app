@@ -3,6 +3,7 @@ import 'package:budget_owl/features/accounts/data/accounts.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
 import 'package:budget_owl/features/envelopes/domain/envelope.dart';
 import 'package:budget_owl/features/goals/domain/goal.dart';
+import 'package:budget_owl/features/insights/domain/reports.dart';
 import 'package:budget_owl/shared/figures.dart';
 
 /// What Home's cards choose to show from each endpoint (dashboard.md, Cards). **Selection only**:
@@ -14,6 +15,7 @@ const int comingUpLimit = 5;
 const int envelopeLimit = 3;
 const int accountLimit = 6;
 const int goalLimit = 3;
+const int spendingLimit = 6;
 
 /// The last day Coming up covers.
 CalendarDate comingUpEnd(CalendarDate today) =>
@@ -88,3 +90,27 @@ bool nothingPlanned(PeriodSummary s) => [
   s.debtMinimumsNotInBills,
   s.goalsSetAside,
 ].every((wire) => signOf(wire) == 0);
+
+/// The group Spending by category shows: the base currency's, else the first. Never a sum of
+/// groups (ADR-0022).
+CurrencySpending? spendingGroup(SpendingByCategory report) {
+  final code = report.baseCurrency;
+  final base = code == null ? null : report.of(code);
+  if (base != null) return base;
+  return report.currencies.isEmpty ? null : report.currencies.first;
+}
+
+/// The top-level categories with positive spending (a non-null `share`), in the server's order
+/// (largest first). Not yet limited to [spendingLimit]: the card says how many there are.
+List<CategorySpending> spendingRows(CurrencySpending group) =>
+    group.categories.where((c) => c.share != null).toList();
+
+/// A bar's length as a fraction of the track: [row]'s spending over the [first] row's, a
+/// dimensionless ratio through [amountFraction]. Geometry only; nothing here is a figure.
+double spendingBarFraction(CategorySpending row, CategorySpending first) {
+  final ratio = amountFraction(
+    row.spending.amount.toStringAsFixed(4),
+    first.spending.amount.toStringAsFixed(4),
+  );
+  return ratio == null ? 0 : ratio.clamp(0.0, 1.0);
+}
