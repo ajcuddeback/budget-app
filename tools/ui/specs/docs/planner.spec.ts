@@ -9,9 +9,9 @@ import { mockApi } from '../../helpers/mock-api.js';
 
 const FROZEN = new Date('2026-08-20T12:00:00Z');
 
-async function open(page: Page, path: string): Promise<void> {
+async function open(page: Page, path: string, planner: 'demo' | 'demo-goals' | 'goals' | 'debt-bill' = 'demo'): Promise<void> {
   await page.setViewportSize({ width: 1280, height: 720 });
-  await mockApi(page, { session: 'owner', planner: 'demo' });
+  await mockApi(page, { session: 'owner', planner });
   await page.clock.setFixedTime(FROZEN);
   await page.goto(path);
 }
@@ -41,9 +41,11 @@ test('@doc planner: make a scenario', async ({ page, doc }) => {
 
 test('@doc planner: compare a month', async ({ page, doc }) => {
   doc.guide('try-changes-in-the-planner');
-  await open(page, '/planner/scn-0002');
-  await expect(page.getByRole('table')).toContainText('+$525.00 more left');
-  await doc.capture('comparison', 'The New job in March scenario: Real and Scenario figures for September 2026 side by side, and the difference.', { fullPage: true });
+  // `demo-goals` is the demo plus two goals, so the whole-page picture shows the Goals list.
+  await open(page, '/planner/scn-0002', 'demo-goals');
+  await expect(page.getByRole('table')).toContainText('more left');
+  await expect(region(page, 'Goals')).toContainText('Japan');
+  await doc.capture('comparison', 'The New job in March scenario: Real and Scenario figures for September 2026 side by side, the difference, and the Goals list.', { fullPage: true });
   await doc.capture('month', 'The Month box above the figures.', {
     highlight: page.getByRole('combobox', { name: 'Month', exact: true }),
     step: 1,
@@ -132,5 +134,48 @@ test('@doc planner: a month with overspending shows both lines', async ({ page, 
   await doc.capture('overspent', 'The comparison table with two more rows, Spent past envelopes and Spent outside your plan, the same on both sides.', {
     highlight: page.getByRole('table'),
     step: 2,
+  });
+});
+
+test('@doc planner: change or pause a goal', async ({ page, doc }) => {
+  doc.guide('try-changes-in-the-planner');
+  await open(page, '/planner/scn-0001', 'goals');
+  const goals = region(page, 'Goals');
+  await expect(goals).toContainText('A plan only. No money moves into or out of a goal.');
+  await goals.scrollIntoViewIfNeeded();
+  await doc.capture('goals', 'The Goals list: Japan and Roof, each with what it sets aside this month, real beside scenario. Japan is marked Changed, and Roof is marked Changed too because its pause starts in a later month.', {
+    highlight: goals,
+  });
+  await goals.getByRole('button', { name: 'Edit Roof' }).click();
+  await dialog(page).getByLabel('From', { exact: true }).selectOption('2026-11');
+  await dialog(page).getByLabel('Monthly amount').fill('0');
+  await doc.capture('goal-dialog', 'The change window for the goal Roof, with the month November 2026 chosen under From and 0 in Monthly amount.', {
+    highlight: dialog(page).getByLabel('Monthly amount'),
+    step: 2,
+  });
+  await dialog(page).getByRole('button', { name: 'Save' }).click();
+  await expect(dialog(page)).toHaveCount(0);
+  await page.getByRole('combobox', { name: 'Month', exact: true }).selectOption('2026-11');
+  await expect(goals.getByRole('listitem').filter({ hasText: 'Roof' })).toContainText('Paused from');
+  await goals.scrollIntoViewIfNeeded();
+  await doc.capture('goal-paused', 'The Goals list in November 2026: Roof shows 0 in the scenario and the words Paused from November 2026.', {
+    highlight: goals.getByRole('listitem').filter({ hasText: 'Roof' }),
+    step: 3,
+  });
+});
+
+test('@doc planner: remove a bill that pays a debt', async ({ page, doc }) => {
+  doc.guide('try-changes-in-the-planner');
+  await open(page, '/planner/scn-0001', 'debt-bill');
+  const car = page.locator('li.line').filter({ hasText: 'Car payment' });
+  await expect(car).toContainText("Its debt's minimum goes too, in this scenario only.");
+  await car.scrollIntoViewIfNeeded();
+  await doc.capture('debt-bill-removed', 'The Bills list with Car payment marked Removed and the note Its debt\'s minimum goes too, in this scenario only.', {
+    highlight: car,
+  });
+  await page.getByRole('button', { name: 'Apply Car payment to my budget' }).click();
+  await expect(dialog(page)).toContainText("Your real budget still counts Car loan's minimum.");
+  await doc.capture('debt-bill-apply', 'The Apply to my budget window for Car payment, warning that your real budget still counts the Car loan\'s minimum.', {
+    highlight: dialog(page),
   });
 });

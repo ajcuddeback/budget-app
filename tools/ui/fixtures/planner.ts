@@ -14,10 +14,13 @@
  * loan (#135), so a spec can see the removed line say its debt's minimum goes too.
  *
  * `goals` is `empty` plus two real goals (Japan at $110 a month, Roof at $75) and one scenario that
- * lowers Japan from next month and pauses Roof two months on (#136). Only this mode has goals, so
- * the figures every other mode's specs read stay as they were.
+ * lowers Japan from next month and pauses Roof two months on (#136). Only `goals` and `demo-goals`
+ * have goals, so the figures every other mode's specs read stay as they were.
+ *
+ * `demo-goals` is `demo` plus those two goals, with New job in March also lowering Japan, so the
+ * user guide's whole-page picture shows the Goals list.
  */
-export type PlannerMode = 'demo' | 'empty' | 'debt-bill' | 'goals' | 'unsupported';
+export type PlannerMode = 'demo' | 'demo-goals' | 'empty' | 'debt-bill' | 'goals' | 'unsupported';
 
 type Json = Record<string, unknown>;
 
@@ -151,7 +154,7 @@ export function createPlannerMock(
   }
   // The household's goals, each with its plan's steps, `YYYY-MM` from. Only in `goals` mode.
   const goals = new Map<string, RealItem & { steps: { fromPeriod: string; monthlyAmount: string }[] }>();
-  if (mode === 'goals') {
+  if (mode === 'goals' || mode === 'demo-goals') {
     goals.set('gol-0001', {
       id: 'gol-0001',
       name: 'Japan',
@@ -210,7 +213,7 @@ export function createPlannerMock(
     });
   };
 
-  if (mode === 'demo') {
+  if (mode === 'demo' || mode === 'demo-goals') {
     seed('Pay Tesla off early', [change('EDIT', 'DEBT_PLAN', null, null, { extraAmount: '400.0000' })]);
     seed('New job in March', [
       change('ADD', 'INCOME', 'inc-new-1', 'Consulting', {
@@ -227,6 +230,9 @@ export function createPlannerMock(
       change('REMOVE', 'BILL', 'bil-0004', 'Gym', {}, null, 1),
       change('EDIT', 'ENVELOPE', 'env-groceries', 'Groceries', { amount: '650.0000' }),
       change('REMOVE', 'BILL', 'bil-gone', 'Old streaming', {}, 'TARGET_GONE'),
+      ...(mode === 'demo-goals'
+        ? [change('EDIT', 'GOAL', 'gol-0001', 'Japan', { fromPeriod: shiftMonth(thisMonth, 1), monthlyAmount: '60.0000' }, null, 2)]
+        : []),
     ]);
   }
 

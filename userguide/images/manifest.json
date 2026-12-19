@@ -341,8 +341,8 @@
     "file": "userguide/images/add-a-one-time-income-or-bill--planner.png",
     "guide": "add-a-one-time-income-or-bill",
     "caption": "The Add an income window in a Planner scenario, named Bonus, with How often set to One time and a single Date.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-19",
+    "commit": "650dfd4e",
     "viewport": "1280x900"
   },
   {
@@ -4304,8 +4304,8 @@
     "file": "userguide/images/try-changes-in-the-planner--add-bill.png",
     "guide": "try-changes-in-the-planner",
     "caption": "The Add a bill window for a scenario, with Streaming, 15.99 and the 3rd of the month filled in.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-19",
+    "commit": "650dfd4e",
     "viewport": "1280x720"
   },
   {
@@ -4313,8 +4313,8 @@
     "file": "userguide/images/try-changes-in-the-planner--add-button.png",
     "guide": "try-changes-in-the-planner",
     "caption": "The Add a bill button in the Bills list.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-19",
+    "commit": "650dfd4e",
     "viewport": "1280x720"
   },
   {
@@ -4322,8 +4322,8 @@
     "file": "userguide/images/try-changes-in-the-planner--added.png",
     "guide": "try-changes-in-the-planner",
     "caption": "The scenario after saving: Streaming is in the Bills list marked Added, and in the Changes list.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-19",
+    "commit": "650dfd4e",
     "viewport": "1280x720"
   },
   {
@@ -4331,8 +4331,8 @@
     "file": "userguide/images/try-changes-in-the-planner--applied.png",
     "guide": "try-changes-in-the-planner",
     "caption": "The message \"Applied. Rent is now $1,500.00 in your budget.\" on the scenario page.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-19",
+    "commit": "650dfd4e",
     "viewport": "1280x720"
   },
   {
@@ -4340,8 +4340,8 @@
     "file": "userguide/images/try-changes-in-the-planner--apply-button.png",
     "guide": "try-changes-in-the-planner",
     "caption": "The Apply to my budget button beside the Rent change.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-19",
+    "commit": "650dfd4e",
     "viewport": "1280x720"
   },
   {
@@ -4349,17 +4349,35 @@
     "file": "userguide/images/try-changes-in-the-planner--apply-confirm.png",
     "guide": "try-changes-in-the-planner",
     "caption": "The Apply to my budget window showing Rent as 1,450.00 now and 1,500.00 after.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-19",
+    "commit": "650dfd4e",
     "viewport": "1280x720"
   },
   {
     "name": "try-changes-in-the-planner--comparison",
     "file": "userguide/images/try-changes-in-the-planner--comparison.png",
     "guide": "try-changes-in-the-planner",
-    "caption": "The New job in March scenario: Real and Scenario figures for September 2026 side by side, and the difference.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "caption": "The New job in March scenario: Real and Scenario figures for September 2026 side by side, the difference, and the Goals list.",
+    "capturedAt": "2026-12-19",
+    "commit": "650dfd4e",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "try-changes-in-the-planner--debt-bill-apply",
+    "file": "userguide/images/try-changes-in-the-planner--debt-bill-apply.png",
+    "guide": "try-changes-in-the-planner",
+    "caption": "The Apply to my budget window for Car payment, warning that your real budget still counts the Car loan's minimum.",
+    "capturedAt": "2026-12-19",
+    "commit": "650dfd4e",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "try-changes-in-the-planner--debt-bill-removed",
+    "file": "userguide/images/try-changes-in-the-planner--debt-bill-removed.png",
+    "guide": "try-changes-in-the-planner",
+    "caption": "The Bills list with Car payment marked Removed and the note Its debt's minimum goes too, in this scenario only.",
+    "capturedAt": "2026-12-19",
+    "commit": "650dfd4e",
     "viewport": "1280x720"
   },
   {
@@ -4367,8 +4385,35 @@
     "file": "userguide/images/try-changes-in-the-planner--figures.png",
     "guide": "try-changes-in-the-planner",
     "caption": "The table of Income, Committed and What's left, with Real, Scenario and Difference columns.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-19",
+    "commit": "650dfd4e",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "try-changes-in-the-planner--goal-dialog",
+    "file": "userguide/images/try-changes-in-the-planner--goal-dialog.png",
+    "guide": "try-changes-in-the-planner",
+    "caption": "The change window for the goal Roof, with the month November 2026 chosen under From and 0 in Monthly amount.",
+    "capturedAt": "2026-12-19",
+    "commit": "650dfd4e",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "try-changes-in-the-planner--goal-paused",
+    "file": "userguide/images/try-changes-in-the-planner--goal-paused.png",
+    "guide": "try-changes-in-the-planner",
+    "caption": "The Goals list in November 2026: Roof shows 0 in the scenario and the words Paused from November 2026.",
+    "capturedAt": "2026-12-19",
+    "commit": "650dfd4e",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "try-changes-in-the-planner--goals",
+    "file": "userguide/images/try-changes-in-the-planner--goals.png",
+    "guide": "try-changes-in-the-planner",
+    "caption": "The Goals list: Japan and Roof, each with what it sets aside this month, real beside scenario. Japan is marked Changed, and Roof is marked Changed too because its pause starts in a later month.",
+    "capturedAt": "2026-12-19",
+    "commit": "650dfd4e",
     "viewport": "1280x720"
   },
   {
@@ -4376,8 +4421,8 @@
     "file": "userguide/images/try-changes-in-the-planner--list.png",
     "guide": "try-changes-in-the-planner",
     "caption": "The Planner page: a list of two scenarios, Pay Tesla off early and New job in March, each with how many changes it has.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-19",
+    "commit": "650dfd4e",
     "viewport": "1280x720"
   },
   {
@@ -4385,8 +4430,8 @@
     "file": "userguide/images/try-changes-in-the-planner--markers.png",
     "guide": "try-changes-in-the-planner",
     "caption": "The Bills list with an Added, a Changed, a Removed and a Needs a look marker.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-19",
+    "commit": "650dfd4e",
     "viewport": "1280x720"
   },
   {
@@ -4394,8 +4439,8 @@
     "file": "userguide/images/try-changes-in-the-planner--month.png",
     "guide": "try-changes-in-the-planner",
     "caption": "The Month box above the figures.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-19",
+    "commit": "650dfd4e",
     "viewport": "1280x720"
   },
   {
@@ -4403,8 +4448,8 @@
     "file": "userguide/images/try-changes-in-the-planner--new.png",
     "guide": "try-changes-in-the-planner",
     "caption": "The New scenario window with the name Raise in October typed in.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-19",
+    "commit": "650dfd4e",
     "viewport": "1280x720"
   },
   {
@@ -4412,8 +4457,8 @@
     "file": "userguide/images/try-changes-in-the-planner--opened.png",
     "guide": "try-changes-in-the-planner",
     "caption": "The new scenario open for the first time: no changes yet, and Real and Scenario figures that are the same.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-19",
+    "commit": "650dfd4e",
     "viewport": "1280x720"
   },
   {
@@ -4421,8 +4466,8 @@
     "file": "userguide/images/try-changes-in-the-planner--overspent.png",
     "guide": "try-changes-in-the-planner",
     "caption": "The comparison table with two more rows, Spent past envelopes and Spent outside your plan, the same on both sides.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-19",
+    "commit": "650dfd4e",
     "viewport": "1280x720"
   },
   {
@@ -4430,8 +4475,8 @@
     "file": "userguide/images/try-changes-in-the-planner--viewer.png",
     "guide": "try-changes-in-the-planner",
     "caption": "A scenario opened by a Viewer: the note \"You can look, not change.\" and no buttons to change anything.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-19",
+    "commit": "650dfd4e",
     "viewport": "1280x720"
   },
   {
