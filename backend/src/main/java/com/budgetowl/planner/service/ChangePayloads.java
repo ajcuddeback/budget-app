@@ -1,5 +1,6 @@
 package com.budgetowl.planner.service;
 
+import com.budgetowl.common.CalendarRange;
 import com.budgetowl.common.ErrorCode;
 import com.budgetowl.common.InvalidRequestException;
 import com.budgetowl.common.schedule.web.ScheduleRequest;
@@ -71,7 +72,8 @@ final class ChangePayloads {
                     @Override
                     public LocalDate deserialize(
                             JsonParser parser, DeserializationContext context) {
-                        return LocalDate.parse(isoText(parser, context, LocalDate.class));
+                        LocalDate date = LocalDate.parse(isoText(parser, context, LocalDate.class));
+                        return inRange(date.getYear(), context, LocalDate.class) ? date : null;
                     }
                 });
         module.addDeserializer(
@@ -80,10 +82,23 @@ final class ChangePayloads {
                     @Override
                     public YearMonth deserialize(
                             JsonParser parser, DeserializationContext context) {
-                        return YearMonth.parse(isoText(parser, context, YearMonth.class));
+                        YearMonth month =
+                                YearMonth.parse(isoText(parser, context, YearMonth.class));
+                        return inRange(month.getYear(), context, YearMonth.class) ? month : null;
                     }
                 });
         return module;
+    }
+
+    /**
+     * The years the live writes take ({@link CalendarRange}): {@code +10000-01} parses, and the
+     * phone cannot read it back, so it is refused at the edge like any malformed date.
+     */
+    private static boolean inRange(int year, DeserializationContext context, Class<?> target) {
+        if (year < CalendarRange.EARLIEST_YEAR || year > CalendarRange.LATEST_YEAR) {
+            context.reportInputMismatch(target, "a date outside the calendar range");
+        }
+        return true;
     }
 
     private static String isoText(
