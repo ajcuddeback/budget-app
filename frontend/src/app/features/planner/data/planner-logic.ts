@@ -242,6 +242,36 @@ export function pausesGoal(change: ScenarioChange): boolean {
 }
 
 /**
+ * The goal changes that start after `month`, by goal id: the line shows the same real and scenario
+ * amount until then, so it says when the change starts. A pause already in force is the line's own
+ * `pausedFrom`, so it is not repeated here.
+ */
+export function goalChangesAfter(
+  changes: readonly ScenarioChange[],
+  month: string,
+): ReadonlyMap<string, { fromPeriod: string; monthlyAmount: string; pauses: boolean }> {
+  const later = new Map<string, { fromPeriod: string; monthlyAmount: string; pauses: boolean }>();
+  for (const change of changes) {
+    const { fromPeriod, monthlyAmount } = change.payload;
+    if (
+      change.targetType === 'GOAL' &&
+      change.kind === 'EDIT' &&
+      change.targetId !== null &&
+      fromPeriod !== undefined &&
+      monthlyAmount !== undefined &&
+      fromPeriod > month
+    ) {
+      later.set(change.targetId, {
+        fromPeriod,
+        monthlyAmount,
+        pauses: sameAmount(monthlyAmount, '0'),
+      });
+    }
+  }
+  return later;
+}
+
+/**
  * The amount a goal's plan has in force in `month`: its latest step at or before it, and nothing
  * before the first. Picks a step; it adds and subtracts no money. `steps` may be in any order.
  */

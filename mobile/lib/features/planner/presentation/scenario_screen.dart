@@ -450,7 +450,14 @@ class _ScenarioScreenState extends ConsumerState<ScenarioScreen> {
                 LinesSection(
                   title: l.planner_goals_heading,
                   hint: l.planner_goals_hint,
-                  lines: data.goals,
+                  lines: [
+                    for (final line in data.goals)
+                      line.withStartsLater(
+                        line.pausedFrom == null
+                            ? goalChangesAfter(changes, _chosen)[line.id]
+                            : null,
+                      ),
+                  ],
                   currency: data.currency,
                   canWrite: canWrite,
                   writesOn: writesOn,

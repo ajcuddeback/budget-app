@@ -433,6 +433,7 @@ for (const theme of ['light', 'dark'] as const) {
       const roof = goals.getByRole('listitem').filter({ hasText: 'Roof' });
       await expect(roof).toContainText('Scenario $75.00');
       await expect(roof).not.toContainText('Paused from');
+      await expect(roof).toContainText('Pauses from October 2026.');
       await expect(page.getByText('Change Japan\'s monthly amount')).toBeVisible();
       await expect(page.getByText('Pause goal Roof')).toBeVisible();
       await ui.shot(`planner-goal-lines-${theme}`);
@@ -442,6 +443,7 @@ for (const theme of ['light', 'dark'] as const) {
       await monthPicker(page).selectOption('2026-10');
       await expect(roof).toContainText('Scenario $0.00');
       await expect(roof).toContainText('Paused from October 2026.');
+      await expect(roof).not.toContainText('Pauses from');
       await ui.shot(`planner-goal-paused-${theme}`);
       expect(await ui.a11y(`goal paused, ${theme}`)).toBe(0);
       await ui.noOverflow();
@@ -449,6 +451,7 @@ for (const theme of ['light', 'dark'] as const) {
       // A goal has no Remove: only a month and an amount, and 0 pauses it.
       await expect(goals.getByRole('button', { name: /^Remove/ })).toHaveCount(0);
       await goals.getByRole('button', { name: 'Edit Japan' }).click();
+      await expect(dialog(page).getByRole('heading', { name: "Change Japan's monthly amount" })).toBeVisible();
       await expect(dialog(page)).toContainText("Scenario: your real budget won't change.");
       await expect(dialog(page)).toContainText('Enter 0 to pause the goal from that month.');
       await dialog(page).getByLabel('Monthly amount').fill('0');

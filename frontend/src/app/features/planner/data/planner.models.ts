@@ -92,6 +92,11 @@ export interface ComparisonLine {
   debtRemoved?: DebtRemoved | null;
   /** On a goal the scenario pauses (a monthly amount of 0): the month it is paused from, `YYYY-MM`. */
   pausedFrom?: string | null;
+  /**
+   * Worked out on the client from the scenario's changes, not sent: on a goal whose change starts
+   * after the month shown, that change's month and monthly amount (so the line can say so).
+   */
+  startsLater?: { fromPeriod: string; monthlyAmount: string; pauses: boolean } | null;
 }
 
 export interface DebtPlanLine {

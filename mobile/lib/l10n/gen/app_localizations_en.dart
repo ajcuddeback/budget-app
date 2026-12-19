@@ -9388,7 +9388,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planner_dialog_fromHint => 'Only used when the amount changes.';
 
   @override
-  String get planner_dialog_goal => 'Change a goal\'s monthly amount';
+  String planner_dialog_goal(String name) {
+    return 'Change $name\'s monthly amount';
+  }
 
   @override
   String get planner_dialog_goalAmount => 'Monthly amount';
@@ -9591,6 +9593,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String planner_line_changesFrom(String amount, String month) {
+    return 'Changes to $amount from $month.';
+  }
+
+  @override
   String get planner_line_debtGoesToo => 'Its debt\'s minimum goes too, in this scenario only.';
 
   @override
@@ -9607,6 +9614,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String planner_line_pausedFrom(String month) {
     return 'Paused from $month.';
+  }
+
+  @override
+  String planner_line_pausesFrom(String month) {
+    return 'Pauses from $month.';
   }
 
   @override

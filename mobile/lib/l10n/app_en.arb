@@ -14426,9 +14426,14 @@
   "@planner_dialog_fromHint": {
     "description": "Web en.json \"planner.dialog.fromHint\"."
   },
-  "planner_dialog_goal": "Change a goal's monthly amount",
+  "planner_dialog_goal": "Change {name}'s monthly amount",
   "@planner_dialog_goal": {
-    "description": "Web en.json \"planner.dialog.goal\"."
+    "description": "Web en.json \"planner.dialog.goal\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "planner_dialog_goalAmount": "Monthly amount",
   "@planner_dialog_goalAmount": {
@@ -14741,6 +14746,18 @@
       }
     }
   },
+  "planner_line_changesFrom": "Changes to {amount} from {month}.",
+  "@planner_line_changesFrom": {
+    "description": "Web en.json \"planner.line.changesFrom\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
   "planner_line_debtGoesToo": "Its debt's minimum goes too, in this scenario only.",
   "@planner_line_debtGoesToo": {
     "description": "Web en.json \"planner.line.debtGoesToo\"."
@@ -14765,6 +14782,15 @@
   "planner_line_pausedFrom": "Paused from {month}.",
   "@planner_line_pausedFrom": {
     "description": "Web en.json \"planner.line.pausedFrom\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_line_pausesFrom": "Pauses from {month}.",
+  "@planner_line_pausesFrom": {
+    "description": "Web en.json \"planner.line.pausesFrom\".",
     "placeholders": {
       "month": {
         "type": "String"

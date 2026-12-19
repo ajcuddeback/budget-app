@@ -24,6 +24,7 @@ import {
   editBase,
   monthOptions,
   needsVersion,
+  goalChangesAfter,
   pausesGoal,
   previewRows,
   requestAsSchedule,
@@ -129,7 +130,13 @@ export class ScenarioPage {
     () => this.comparison()?.currency ?? this.auth.membership()?.baseCurrency ?? '',
   );
   protected readonly changes = computed(() => this.comparison()?.changes ?? []);
-  protected readonly goalLines = computed(() => this.comparison()?.goals ?? []);
+  protected readonly goalLines = computed<ComparisonLine[]>(() => {
+    const later = goalChangesAfter(this.changes(), this.month());
+    return (this.comparison()?.goals ?? []).map((line) => ({
+      ...line,
+      startsLater: line.pausedFrom ? null : (later.get(line.id) ?? null),
+    }));
+  });
 
   /** The months a goal's plan can change from: the picker's, plus the one a change already has. */
   protected readonly goalMonths = computed(() => {

@@ -166,6 +166,17 @@ class _LineRow extends StatelessWidget {
             ),
           ),
           if (line.debtRemoved != null) CardNote(l.planner_line_debtGoesToo),
+          if (line.startsLater case final ahead?)
+            CardNote(
+              ahead.pauses
+                  ? l.planner_line_pausesFrom(
+                      monthText(ahead.fromPeriod, Localizations.localeOf(context).toString()),
+                    )
+                  : l.planner_line_changesFrom(
+                      amount(ahead.monthlyAmount),
+                      monthText(ahead.fromPeriod, Localizations.localeOf(context).toString()),
+                    ),
+            ),
           if (line.pausedFrom != null)
             CardNote(
               l.planner_line_pausedFrom(

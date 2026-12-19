@@ -52,11 +52,14 @@ void main() {
       await pick(tester, 'October 2026');
       await revealIn(tester, find.text('Goals'));
       expect(find.text('Paused from November 2026.'), findsNothing);
+      // The pause is a later month than the one shown, so the line says when it starts.
+      expect(find.text('Pauses from November 2026.'), findsOneWidget);
 
       await pick(tester, 'November 2026');
       await revealIn(tester, find.text('Goals'));
 
       expect(find.text('Paused from November 2026.'), findsOneWidget);
+      expect(find.text('Pauses from November 2026.'), findsNothing);
     });
 
     testWidgets('offers Edit and Undo on a goal and no Remove', (tester) async {
@@ -113,7 +116,7 @@ void main() {
       await revealIn(tester, find.text('Goals'));
 
       await tapVisible(tester, named('Edit Japan'));
-      expect(find.text("Change a goal's monthly amount"), findsOneWidget);
+      expect(find.text("Change Japan's monthly amount"), findsOneWidget);
       expect(find.text('Enter 0 to pause the goal from that month.'), findsOneWidget);
       final amount = find.widgetWithText(TextFormField, 'Monthly amount');
       await revealIn(tester, amount);

@@ -181,6 +181,8 @@ class _ChangeSheetState extends ConsumerState<ChangeSheet> {
     }
   }
 
+  String get _goalName => _t.real?.name ?? _t.existing?.subject ?? '';
+
   String _title() {
     final l = context.l10n;
     final add = _t.kind == ChangeKind.add;
@@ -192,7 +194,7 @@ class _ChangeSheetState extends ConsumerState<ChangeSheet> {
             : (add ? l.planner_dialog_addIncome : l.planner_dialog_editIncome),
       TargetType.envelope => add ? l.planner_dialog_addEnvelope : l.planner_dialog_editEnvelope,
       TargetType.debtPlan => l.planner_dialog_debtPlan,
-      TargetType.goal => l.planner_dialog_goal,
+      TargetType.goal => l.planner_dialog_goal(_goalName),
     };
   }
 
@@ -263,14 +265,6 @@ class _ChangeSheetState extends ConsumerState<ChangeSheet> {
             ),
           ),
         if (_isGoal) ...[
-          if (_t.existing != null || _t.real != null)
-            Padding(
-              padding: const EdgeInsetsDirectional.only(bottom: SpaceTokens.s4),
-              child: Text(
-                _t.real?.name ?? _t.existing?.subject ?? '',
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-            ),
           DropdownButtonFormField<String>(
             initialValue: _goalMonth,
             decoration: InputDecoration(labelText: l.planner_dialog_goalFrom),

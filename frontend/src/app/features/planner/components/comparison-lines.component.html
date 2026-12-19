@@ -50,6 +50,16 @@
             @if (row.line.debtRemoved) {
               <span class="row-sub">{{ 'planner.line.debtGoesToo' | t }}</span>
             }
+            @if (row.line.startsLater; as later) {
+              <span class="row-sub">{{
+                (later.pauses ? 'planner.line.pausesFrom' : 'planner.line.changesFrom')
+                  | t
+                    : {
+                        month: (later.fromPeriod | period),
+                        amount: (later.monthlyAmount | money: currency()),
+                      }
+              }}</span>
+            }
             @if (row.line.pausedFrom; as from) {
               <span class="row-sub">{{
                 'planner.line.pausedFrom' | t: { month: (from | period) }

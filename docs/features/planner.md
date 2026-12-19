@@ -208,7 +208,10 @@ zero, a recorded top-up still counts in full), so the scenario's `goalsSetAside`
 
 - **Months before `fromPeriod` do not move; months from it do**, until a later real step (replaced by
   this one). `0` is a pause: the line carries `pausedFrom` (the month) when the pause is at or before
-  the month shown, and the client says *"Paused from {month}."*
+  the month shown, and the client says *"Paused from {month}."* When the change starts **after** the
+  month shown, the line looks unchanged, so the client works that out from the scenario's `changes`
+  list (no new server field) and says *"Pauses from {month}."* (amount `0`) or *"Changes to {amount}
+  from {month}."*; the change dialog's title names the goal (*"Change {name}'s monthly amount"*).
 - **Only an `EDIT`.** `ADD` and `REMOVE` of a `GOAL` are `400 validation-failed` naming `kind`, as the
   debt plan's are. One change per goal (`409 scenario-change-exists`). `targetVersion` is the goal's
   `version`.

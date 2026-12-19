@@ -15436,8 +15436,8 @@ abstract class AppLocalizations {
   /// Web en.json "planner.dialog.goal".
   ///
   /// In en, this message translates to:
-  /// **'Change a goal\'s monthly amount'**
-  String get planner_dialog_goal;
+  /// **'Change {name}\'s monthly amount'**
+  String planner_dialog_goal(String name);
 
   /// Web en.json "planner.dialog.goalAmount".
   ///
@@ -15763,6 +15763,12 @@ abstract class AppLocalizations {
   /// **'You have {count} scenarios. Delete one to add more.'**
   String planner_limit(String count);
 
+  /// Web en.json "planner.line.changesFrom".
+  ///
+  /// In en, this message translates to:
+  /// **'Changes to {amount} from {month}.'**
+  String planner_line_changesFrom(String amount, String month);
+
   /// Web en.json "planner.line.debtGoesToo".
   ///
   /// In en, this message translates to:
@@ -15792,6 +15798,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Paused from {month}.'**
   String planner_line_pausedFrom(String month);
+
+  /// Web en.json "planner.line.pausesFrom".
+  ///
+  /// In en, this message translates to:
+  /// **'Pauses from {month}.'**
+  String planner_line_pausesFrom(String month);
 
   /// Web en.json "planner.line.putBack".
   ///

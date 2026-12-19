@@ -270,6 +270,26 @@ describe('ScenarioPage', () => {
       expect(text(fixture)).toContain('Pause goal Japan');
     });
 
+    it('says when a change starts later than the month shown', async () => {
+      const fixture = await render({ compared: compared(pause) });
+      expect(text(fixture)).toContain('Pauses from');
+      expect(text(fixture)).not.toContain('Paused from');
+
+      const lift = change({
+        id: 'g3',
+        targetType: 'GOAL',
+        targetId: 'goal1',
+        targetName: 'Japan',
+        payload: { fromPeriod: LATER, monthlyAmount: '200.0000' },
+      });
+      const later = await render({ compared: compared(lift) });
+      expect(text(later)).toContain('Changes to $200.00 from');
+      // A change that starts in the month shown needs no hint.
+      const now = await render({ compared: compared(raise) });
+      expect(text(now)).not.toContain('Changes to');
+      expect(text(now)).not.toContain('Pauses from');
+    });
+
     it('offers no remove for a goal, and no add', async () => {
       const fixture = await render({ compared: compared(raise) });
 

@@ -149,12 +149,12 @@ debt were gone. Your real budget is not changed.
 The **Goals** list shows each goal and what it sets aside in the month you're looking at, real
 beside scenario. It says _"A plan only. No money moves into or out of a goal."_
 
-![The Goals list with Japan and Roof, each showing the real amount and the scenario's amount. Both are marked Changed.](../images/try-changes-in-the-planner--goals.png)
+![The Goals list with Japan and Roof, each showing the real amount and the scenario's amount. Both are marked Changed, and Roof says Pauses from October 2026.](../images/try-changes-in-the-planner--goals.png)
 
 1. Select **Edit** beside a goal.
 
-   A window opens called **Change a goal's monthly amount**. It says _"Scenario: your real budget
-   won't change."_
+   A window opens called, for example, **Change Roof's monthly amount**. It says _"Scenario: your
+   real budget won't change."_
 
 2. Choose the month the new amount starts in under **From**, and enter the **Monthly amount**.
    Enter 0 to pause the goal from that month.
@@ -169,8 +169,9 @@ beside scenario. It says _"A plan only. No money moves into or out of a goal."_
 
    ![The Goals list for November 2026, where Roof shows $0.00 in the scenario and says Paused from November 2026.](../images/try-changes-in-the-planner--goal-paused.png)
 
-A goal can be marked **Changed** while it still shows the same amount, if you're looking at a month
-before the change starts. Choose a later month under **Month** to see it.
+If you're looking at a month before the change starts, the goal shows the same amount in Real and
+Scenario, and says _"Pauses from"_ or _"Changes to"_ an amount _"from"_ the month it starts. Choose
+that month under **Month** to see the new amount.
 
 On the phone the window, the words and the steps are the same.
 

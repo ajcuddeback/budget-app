@@ -1,10 +1,10 @@
 <dialog appModal class="dialog" aria-labelledby="change-title" (dismissed)="closed.emit()">
   <form [formGroup]="form" (ngSubmit)="submit()" class="stack">
-    <h2 class="card-title" id="change-title">{{ titleKey() | t }}</h2>
+    <h2 class="card-title" id="change-title">{{ titleKey() | t: { name: subject() } }}</h2>
 
     <p class="card-note" role="note">{{ 'planner.banner' | t }}</p>
 
-    @if (subject()) {
+    @if (subject() && targetType() !== 'GOAL') {
       <p class="card-note">{{ subject() }}</p>
     }
     @if (monthName() && targetType() === 'ENVELOPE') {

@@ -1,6 +1,8 @@
 import 'package:budget_owl/core/json/json.dart';
+import 'package:budget_owl/core/money/money.dart' show sameAmount;
 import 'package:budget_owl/features/bills/domain/bill.dart' show Schedule;
 import 'package:budget_owl/shared/figures.dart';
+import 'package:budget_owl/shared/year_month.dart';
 
 /// The Planner's wire shapes (planner.md, API). Every amount is the server's string, checked by the
 /// strict lexer at the boundary and never parsed to a `double` (ADR-0006). Every difference is the
@@ -314,6 +316,7 @@ final class ComparisonLine {
     this.mark,
     this.debtRemoved,
     this.pausedFrom,
+    this.startsLater,
   });
 
   factory ComparisonLine.fromJson(JsonMap json) => ComparisonLine(
@@ -337,6 +340,52 @@ final class ComparisonLine {
 
   /// On a goal the scenario pauses (a monthly amount of zero): the month it is paused from, `YYYY-MM`.
   final String? pausedFrom;
+
+  /// Worked out on the phone from the scenario's changes, never sent: on a goal whose change starts
+  /// after the month shown, that change, so the line can say when it starts.
+  final GoalChangeAhead? startsLater;
+
+  ComparisonLine withStartsLater(GoalChangeAhead? ahead) => ComparisonLine(
+    id: id,
+    name: name,
+    real: real,
+    scenario: scenario,
+    mark: mark,
+    debtRemoved: debtRemoved,
+    pausedFrom: pausedFrom,
+    startsLater: ahead,
+  );
+}
+
+/// A goal change that starts after the month shown (#136): the line shows the same real and
+/// scenario amount until then.
+final class GoalChangeAhead {
+  const GoalChangeAhead({required this.fromPeriod, required this.monthlyAmount});
+
+  final String fromPeriod;
+  final String monthlyAmount;
+
+  bool get pauses => sameAmount(monthlyAmount, '0');
+}
+
+/// The goal changes that start after [month], by goal id. A pause already in force is the line's own
+/// `pausedFrom`, so the caller leaves those lines alone.
+Map<String, GoalChangeAhead> goalChangesAfter(List<ScenarioChange> changes, YearMonth month) {
+  final later = <String, GoalChangeAhead>{};
+  for (final change in changes) {
+    final from = YearMonth.tryParse(change.payload.fromPeriod);
+    final amount = change.payload.monthlyAmount;
+    final id = change.targetId;
+    if (change.targetType == TargetType.goal &&
+        change.kind == ChangeKind.edit &&
+        id != null &&
+        amount != null &&
+        from != null &&
+        from > month) {
+      later[id] = GoalChangeAhead(fromPeriod: from.wire, monthlyAmount: amount);
+    }
+  }
+  return later;
 }
 
 final class DebtPlanLine {
