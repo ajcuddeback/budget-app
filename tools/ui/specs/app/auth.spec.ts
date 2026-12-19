@@ -39,6 +39,8 @@ test.describe('first-run setup', () => {
   });
 
   test('creates the account and lands signed in on Home', async ({ page, ui }) => {
+    // Home reads the device's month; the report fixtures are the demo's August.
+    await page.clock.setFixedTime(new Date('2026-08-20T12:00:00Z'));
     await mockApi(page, { session: 'anonymous', freshInstance: true });
     await page.goto('/setup');
 
@@ -57,6 +59,8 @@ test.describe('first-run setup', () => {
 
 test.describe('sign in', () => {
   test('signs in and lands on Home', async ({ page, ui }) => {
+    // Home reads the device's month; the report fixtures are the demo's August.
+    await page.clock.setFixedTime(new Date('2026-08-20T12:00:00Z'));
     await mockApi(page, { session: 'anonymous' });
     await page.goto('/login');
 

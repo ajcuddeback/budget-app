@@ -115,6 +115,8 @@ test.describe('assets, as an owner', () => {
   });
 
   test('Home adds a net worth card', async ({ page, ui }) => {
+    // Home reads the device's month; the report fixtures are the demo's August.
+    await page.clock.setFixedTime(new Date('2026-08-20T12:00:00Z'));
     await page.goto('/home');
 
     await expect(page.getByRole('heading', { name: 'Net worth' })).toBeVisible();
@@ -190,6 +192,8 @@ test.describe('assets, in the dark theme', () => {
   });
 
   test('the Home sparkline stays legible', async ({ page, ui }) => {
+    // Home reads the device's month; the report fixtures are the demo's August.
+    await page.clock.setFixedTime(new Date('2026-08-20T12:00:00Z'));
     await page.goto('/home');
     await expect(page.getByRole('img', { name: /^Net worth over the past year: / })).toBeVisible();
     await ui.shot('home-net-worth-dark');
@@ -200,6 +204,8 @@ test.describe('assets, in the dark theme', () => {
 
 test.describe('net worth history, other states', () => {
   test('a net worth that crosses zero draws a labelled zero line', async ({ page, ui }) => {
+    // Home reads the device's month; the report fixtures are the demo's August.
+    await page.clock.setFixedTime(new Date('2026-08-20T12:00:00Z'));
     await mockApi(page, { session: 'owner', netWorthHistory: 'below-zero' });
     await page.goto('/net-worth');
 

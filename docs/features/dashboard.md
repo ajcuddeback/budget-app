@@ -79,7 +79,9 @@ Insights' *Where {month} went* card: the same endpoint and the same figures, dra
 - **Tokens.** Bar fill `--color-accent`, track `--color-goal-track`, `--radius-sm` ends, bar height `--space-2`, row gap `--space-3`; dark mode from the
   tokens' dark block. Phone: the app theme's matching colours, no literals.
 - **Position.** Third, after What's left: "how is the month going" reads income, then where it
-  went. Desktop: top of the right column. Narrow and phone: one column, in the table's order.
+  went. Desktop: second in the left column, under What's left. Narrow and phone: one column, in
+  the table's order. The source order is the reading order at every width; no card is moved with
+  CSS `order`, so keyboard and screen-reader order match what is on screen.
 - **VIEWER** sees it unchanged; it has no control.
 - **Older server.** The endpoint exists since reporting shipped; a failed read shows the card's own
   "Couldn't load this".

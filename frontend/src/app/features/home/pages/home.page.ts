@@ -16,12 +16,14 @@ import { CheckInPromptComponent } from '../../check-in/components/check-in-promp
 import { DebtPlanService } from '../../debt/data/debt-plan.service';
 import { EnvelopesService } from '../../envelopes/data/envelopes.service';
 import { GoalsService } from '../../goals/data/goals.service';
+import { ReportsService } from '../../insights/data/reports.service';
 import { AccountsCardComponent } from '../components/accounts-card.component';
 import { COMING_UP_DAYS, ComingUpCardComponent } from '../components/coming-up-card.component';
 import { DebtCardComponent } from '../components/debt-card.component';
 import { EnvelopesCardComponent } from '../components/envelopes-card.component';
 import { GoalsCardComponent } from '../components/goals-card.component';
 import { CardState, HomeCardComponent } from '../components/home-card.component';
+import { SpendingCardComponent } from '../components/spending-card.component';
 import { NetWorthCardComponent } from '../components/net-worth-card.component';
 import { WhatsLeftCardComponent } from '../components/whats-left-card.component';
 import { WhatsNewNoticeComponent } from '../../whats-new/components/whats-new-notice.component';
@@ -46,6 +48,7 @@ import { WhatsNewNoticeComponent } from '../../whats-new/components/whats-new-no
     NetWorthCardComponent,
     NoHouseholdComponent,
     RouterLink,
+    SpendingCardComponent,
     TranslatePipe,
     WhatsLeftCardComponent,
     WhatsNewNoticeComponent,
@@ -64,6 +67,7 @@ export class HomePage {
   private readonly goalsService = inject(GoalsService);
   private readonly debtPlanService = inject(DebtPlanService);
   private readonly assetsService = inject(AssetsService);
+  private readonly reportsService = inject(ReportsService);
   private readonly historyService = inject(NetWorthHistoryService);
 
   private readonly now = new Date();
@@ -80,6 +84,9 @@ export class HomePage {
   private readonly ask = computed(() => (this.household() ? this.period : undefined));
 
   protected readonly monthName = computed(() => this.i18n.formatMonth(this.period));
+  protected readonly lastMonthName = computed(() =>
+    this.i18n.formatMonth(shiftPeriod(this.period, -1)),
+  );
   protected readonly heading = computed(() => {
     const [year, month] = this.period.split('-').map(Number);
     return this.i18n.t('home.heading', {
@@ -127,7 +134,14 @@ export class HomePage {
     stream: () => this.debtPlanService.get(),
   });
 
+  /** Where this month's spending went: Insights' own report, for this one month. */
+  protected readonly spending = rxResource({
+    params: this.ask,
+    stream: ({ params }) => this.reportsService.spendingByCategory(params, params),
+  });
+
   protected readonly summaryState = computed(() => cardState(this.summary));
+  protected readonly spendingState = computed(() => cardState(this.spending));
   protected readonly billsState = computed(() => cardState(this.bills));
   protected readonly envelopesState = computed(() => cardState(this.envelopes));
   protected readonly accountsState = computed(() => cardState(this.accounts));

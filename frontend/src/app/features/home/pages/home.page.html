@@ -33,6 +33,22 @@
         </app-home-card>
 
         <app-home-card
+          heading="home.spending.heading"
+          headingId="home-spending-heading"
+          link="/insights"
+          [state]="spendingState()"
+          (retry)="spending.reload()"
+        >
+          @if (spending.hasValue()) {
+            <app-spending-card
+              [report]="spending.value()"
+              [monthName]="monthName()"
+              [lastMonthName]="lastMonthName()"
+            />
+          }
+        </app-home-card>
+
+        <app-home-card
           heading="home.comingUp.heading"
           headingId="home-coming-up-heading"
           link="/bills"
