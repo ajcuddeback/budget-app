@@ -9158,6 +9158,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planner_apply_confirm => 'Apply';
 
   @override
+  String planner_apply_debtStays(String debt) {
+    return 'Your real budget still counts $debt\'s minimum. Pay it off or archive it there.';
+  }
+
+  @override
   String planner_apply_done(String name) {
     return 'Applied. $name is updated in your budget.';
   }
@@ -9168,6 +9173,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String planner_apply_doneGoal(String name, String amount, String month) {
+    return 'Applied. $name is now $amount a month from $month.';
+  }
+
+  @override
+  String planner_apply_donePause(String name, String month) {
+    return 'Applied. $name is paused from $month.';
+  }
+
+  @override
   String get planner_apply_field_amount => 'Amount';
 
   @override
@@ -9175,6 +9190,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planner_apply_field_endDate => 'Last pay date';
+
+  @override
+  String get planner_apply_field_fromPeriod => 'From';
 
   @override
   String get planner_apply_field_month => 'Month';
@@ -9227,8 +9245,18 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String planner_apply_sum_EDIT_GOAL(String name, String month) {
+    return 'Change $name\'s monthly amount from $month in your real budget.';
+  }
+
+  @override
   String planner_apply_sum_EDIT_INCOME(String name) {
     return 'Change $name in your real budget.';
+  }
+
+  @override
+  String planner_apply_sum_PAUSE_GOAL(String name, String month) {
+    return 'Pause $name from $month in your real budget.';
   }
 
   @override
@@ -9272,6 +9300,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String planner_change_editNamed(String name) {
     return 'Edit change to $name';
+  }
+
+  @override
+  String planner_change_fromMonth(String month) {
+    return 'From $month';
   }
 
   @override
@@ -9353,6 +9386,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planner_dialog_fromHint => 'Only used when the amount changes.';
+
+  @override
+  String get planner_dialog_goal => 'Change a goal\'s monthly amount';
+
+  @override
+  String get planner_dialog_goalAmount => 'Monthly amount';
+
+  @override
+  String get planner_dialog_goalFrom => 'From';
+
+  @override
+  String get planner_dialog_goalHint => 'Enter 0 to pause the goal from that month.';
 
   @override
   String get planner_dialog_lastPay => 'Last pay date';
@@ -9462,6 +9507,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planner_figures_scenario => 'Scenario';
 
   @override
+  String get planner_goals_heading => 'Goals';
+
+  @override
+  String get planner_goals_hint => 'A plan only. No money moves into or out of a goal.';
+
+  @override
   String get planner_heading => 'Scenarios';
 
   @override
@@ -9499,8 +9550,18 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String planner_kind_EDIT_GOAL(String name) {
+    return 'Change $name\'s monthly amount';
+  }
+
+  @override
   String planner_kind_EDIT_INCOME(String name) {
     return 'Change income $name';
+  }
+
+  @override
+  String planner_kind_PAUSE_GOAL(String name) {
+    return 'Pause goal $name';
   }
 
   @override
@@ -9530,6 +9591,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get planner_line_debtGoesToo => 'Its debt\'s minimum goes too, in this scenario only.';
+
+  @override
   String planner_line_editNamed(String name) {
     return 'Edit $name';
   }
@@ -9539,6 +9603,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planner_line_none => 'Nothing this month.';
+
+  @override
+  String planner_line_pausedFrom(String month) {
+    return 'Paused from $month.';
+  }
 
   @override
   String get planner_line_putBack => 'Put back';

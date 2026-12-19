@@ -42,6 +42,8 @@ class MobilePlannerFixtureIT extends ApiTestBase {
 
     @Autowired private DemoFixtureIT.SettableClock clock;
 
+    @Autowired private com.budgetowl.planner.service.ComparisonRateLimiter rateLimiter;
+
     @Test
     void the_committed_mobile_planner_fixtures_are_what_the_application_returns()
             throws IOException {
@@ -223,6 +225,97 @@ class MobilePlannerFixtureIT extends ApiTestBase {
                 owner, "DELETE", "/api/scenarios/" + UUID.fromString(copy.stringField("id")), null);
         record.send(owner, "DELETE", "/api/scenarios/" + scenario, null);
 
+        // Goals (#136), told last so no figure recorded above moves: two goals, a scenario that
+        // lowers Japan from October and pauses Roof from November, and one of them applied.
+        // The clock stands still on the demo day, so the 30-reads-a-minute window the story above
+        // used never closes: a new one starts here.
+        rateLimiter.clearAll();
+        UUID japan =
+                id(
+                        ok(
+                                admin.post(
+                                        "/api/goals",
+                                        "{\"name\":\"Japan\",\"targetAmount\":\"3500\","
+                                                + "\"monthlyContribution\":\"110\"}"),
+                                201));
+        UUID roof =
+                id(
+                        ok(
+                                admin.post(
+                                        "/api/goals",
+                                        "{\"name\":\"Roof\",\"targetAmount\":\"9000\","
+                                                + "\"monthlyContribution\":\"75\"}"),
+                                201));
+        name(stable);
+        ApiResponse slower =
+                record.sendThen(
+                        "goal-scenario",
+                        owner,
+                        "POST",
+                        "/api/scenarios",
+                        "{\"name\":\"Save a little less\"}");
+        name(stable);
+        UUID goalScenario = UUID.fromString(slower.stringField("id"));
+        record.send(
+                owner,
+                "POST",
+                "/api/scenarios/" + goalScenario + "/changes",
+                ("{\"kind\":\"EDIT\",\"targetType\":\"GOAL\",\"targetId\":\"%s\","
+                                + "\"payload\":{\"fromPeriod\":\"2026-10\",\"monthlyAmount\":\"60.00\"}}")
+                        .formatted(japan));
+        record.sendThen(
+                "goal-changes-added",
+                owner,
+                "POST",
+                "/api/scenarios/" + goalScenario + "/changes",
+                ("{\"kind\":\"EDIT\",\"targetType\":\"GOAL\",\"targetId\":\"%s\","
+                                + "\"payload\":{\"fromPeriod\":\"2026-11\",\"monthlyAmount\":\"0\"}}")
+                        .formatted(roof));
+        name(stable);
+        record.in("goal-changes-added");
+        readScenario(record, owner, goalScenario);
+        readScenario(record, viewer, goalScenario);
+        record.send(
+                owner, "GET", "/api/scenarios/" + goalScenario + "/comparison?month=2026-10", null);
+        record.send(
+                owner, "GET", "/api/scenarios/" + goalScenario + "/comparison?month=2026-11", null);
+        // A goal the planner cannot add or remove, and one that is not there.
+        record.send(
+                owner,
+                "POST",
+                "/api/scenarios/" + goalScenario + "/changes",
+                "{\"kind\":\"REMOVE\",\"targetType\":\"GOAL\",\"targetId\":\"%s\",\"payload\":{}}"
+                        .formatted(japan));
+        // The real goal a change is about: its plan steps are what the confirmation reads.
+        record.send(owner, "GET", "/api/goals/" + japan, null);
+        record.send(
+                owner, "GET", "/api/goals/" + japan + "/contribution-plan?page=0&size=100", null);
+        record.send(owner, "GET", "/api/goals/" + roof, null);
+        record.send(
+                owner, "GET", "/api/goals/" + roof + "/contribution-plan?page=0&size=100", null);
+        UUID lower =
+                jdbc.queryForObject(
+                        "SELECT id FROM scenario_changes WHERE scenario_id = ? ORDER BY seq LIMIT 1",
+                        UUID.class,
+                        goalScenario);
+        long goalVersion =
+                jdbc.queryForObject("SELECT version FROM goals WHERE id = ?", Long.class, japan);
+        record.send(
+                owner,
+                "POST",
+                "/api/scenarios/" + goalScenario + "/changes/" + lower + "/apply",
+                "{\"targetVersion\":%d,\"today\":\"2026-08-20\"}".formatted(goalVersion + 7));
+        record.sendThen(
+                "goal-applied",
+                owner,
+                "POST",
+                "/api/scenarios/" + goalScenario + "/changes/" + lower + "/apply",
+                "{\"targetVersion\":%d,\"today\":\"2026-08-20\"}".formatted(goalVersion));
+        record.in("goal-applied");
+        readScenario(record, owner, goalScenario);
+        record.send(
+                owner, "GET", "/api/scenarios/" + goalScenario + "/comparison?month=2026-10", null);
+
         write(record, "planner", stable);
     }
 
@@ -288,6 +381,7 @@ class MobilePlannerFixtureIT extends ApiTestBase {
                 stable,
                 used,
                 "SELECT id, 'env-' || period || '-' || name AS label FROM envelopes ORDER BY label");
+        nameAll(stable, used, "SELECT id, 'goal-' || name AS label FROM goals ORDER BY name");
         nameAll(
                 stable,
                 used,

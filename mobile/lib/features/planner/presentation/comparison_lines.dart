@@ -4,6 +4,7 @@ import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/planner/domain/planner.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
+import 'package:budget_owl/shared/year_month.dart' show monthText;
 import 'package:material_ui/material_ui.dart';
 
 /// What a person can do to one line of the month, in this scenario.
@@ -29,6 +30,7 @@ class LinesSection extends StatelessWidget {
     this.addLabel,
     this.onAdd,
     this.canRemove = true,
+    this.hint,
     super.key,
   });
 
@@ -49,8 +51,11 @@ class LinesSection extends StatelessWidget {
   final String? addLabel;
   final VoidCallback? onAdd;
 
-  /// The debt plan's extra can be changed and undone, never removed.
+  /// The debt plan's extra can be changed and undone, never removed. A goal likewise.
   final bool canRemove;
+
+  /// A line under the title, e.g. that a goal's plan moves no money.
+  final String? hint;
 
   @override
   Widget build(BuildContext context) {
@@ -61,6 +66,7 @@ class LinesSection extends StatelessWidget {
           ? TextButton(onPressed: writesOn ? onAdd : null, child: Text(addLabel!))
           : null,
       children: [
+        if (hint != null) CardNote(hint!),
         if (lines.isEmpty) CardNote(l.planner_line_none),
         for (final line in lines)
           _LineRow(
@@ -159,6 +165,13 @@ class _LineRow extends StatelessWidget {
               ),
             ),
           ),
+          if (line.debtRemoved != null) CardNote(l.planner_line_debtGoesToo),
+          if (line.pausedFrom != null)
+            CardNote(
+              l.planner_line_pausedFrom(
+                monthText(line.pausedFrom, Localizations.localeOf(context).toString()),
+              ),
+            ),
           if (canWrite)
             Wrap(
               children: [

@@ -139,3 +139,58 @@ bool isEnabled(WidgetTester tester, String label) {
   );
   return (tester.widget(button.first) as ButtonStyleButton).onPressed != null;
 }
+
+/// A server that says Raise in October's first change removes the bill *Car payment*, which pays
+/// the *Car loan* (#135): the scenario read, the comparison's changes and its Car payment line carry
+/// `debtRemoved`, as the API now sends. [hand] answers the real bill the apply confirmation reads.
+void removeCarPayment(FixtureServer server, Hand hand) {
+  const debt = {'debtId': 'debt-car', 'debtName': 'Car loan'};
+  Map<String, Object?> removal(Map<String, Object?> first) => {
+    ...first,
+    'kind': 'REMOVE',
+    'targetType': 'BILL',
+    'targetId': 'bill-car',
+    'targetName': 'Car payment',
+    'payload': <String, Object?>{},
+    'debtRemoved': debt,
+  };
+  server.transform = (path, body) {
+    if (body is! Map<String, Object?>) return null;
+    List<Map<String, Object?>> swap(Object? raw) {
+      final all = (raw! as List<Object?>).cast<Map<String, Object?>>();
+      return [removal(all.first), ...all.skip(1)];
+    }
+
+    if (path.endsWith('/comparison')) {
+      return {
+        ...body,
+        'changes': swap(body['changes']),
+        'bills': [
+          {
+            'id': 'bill-car',
+            'name': 'Car payment',
+            'real': '342.0000',
+            'scenario': null,
+            'mark': 'REMOVED',
+            'debtRemoved': debt,
+          },
+          ...(body['bills']! as List<Object?>),
+        ],
+      };
+    }
+    if (path.startsWith('/api/scenarios/') && body.containsKey('changes')) {
+      return {...body, 'changes': swap(body['changes'])};
+    }
+    return null;
+  };
+  hand
+    ..answer('GET /api/bills/bill-car', 200, {
+      'id': 'bill-car',
+      'name': 'Car payment',
+      'expectedAmount': '342.0000',
+      'schedule': {'kind': 'MONTHLY', 'dayOfMonth': 15},
+      'startDate': null,
+      'version': 3,
+    })
+    ..attach(server);
+}

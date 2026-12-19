@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import { MoneyPipe } from '../../../core/i18n/format.pipes';
+import { MoneyPipe, PeriodPipe } from '../../../core/i18n/format.pipes';
 import { MessageKey } from '../../../core/i18n/messages';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { ComparisonLine, LineMark } from '../data/planner.models';
@@ -26,7 +26,7 @@ const MARK_KEY: Readonly<Record<LineMark, MessageKey>> = {
  */
 @Component({
   selector: 'app-comparison-lines',
-  imports: [TranslatePipe, MoneyPipe],
+  imports: [TranslatePipe, MoneyPipe, PeriodPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './comparison-lines.component.html',
   styleUrl: './comparison-lines.component.css',
@@ -36,6 +36,8 @@ export class ComparisonLinesComponent {
   readonly lines = input.required<readonly ComparisonLine[]>();
   readonly currency = input.required<string>();
   readonly canWrite = input(false);
+  /** A line under the heading, e.g. that a goal's plan moves no money; none when empty. */
+  readonly hint = input('');
   /** The "Add ..." button's label; no button when empty. */
   readonly addLabel = input('');
   /** Whether the scenario is at its 100 changes. */

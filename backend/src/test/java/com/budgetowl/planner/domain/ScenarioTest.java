@@ -53,6 +53,7 @@ class ScenarioTest {
         assertThat(TargetType.BILL.hasId()).isTrue();
         assertThat(TargetType.INCOME.hasId()).isTrue();
         assertThat(TargetType.ENVELOPE.hasId()).isTrue();
+        assertThat(TargetType.GOAL.hasId()).isTrue();
         assertThat(TargetType.DEBT_PLAN.hasId()).isFalse();
     }
 

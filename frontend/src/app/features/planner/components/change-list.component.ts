@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import { MoneyPipe } from '../../../core/i18n/format.pipes';
+import { MoneyPipe, PeriodPipe } from '../../../core/i18n/format.pipes';
 import { MessageKey } from '../../../core/i18n/messages';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
-import { canApply, payloadAmount } from '../data/planner-logic';
+import { canApply, pausesGoal, payloadAmount } from '../data/planner-logic';
 import { ChangeStatus, ScenarioChange } from '../data/planner.models';
 
 export type ChangeAction = 'edit' | 'undo' | 'apply';
@@ -26,7 +26,7 @@ const STATUS_KEY: Readonly<Record<ChangeStatus, MessageKey | null>> = {
  */
 @Component({
   selector: 'app-change-list',
-  imports: [TranslatePipe, MoneyPipe],
+  imports: [TranslatePipe, MoneyPipe, PeriodPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './change-list.component.html',
 })
@@ -42,7 +42,10 @@ export class ChangeListComponent {
       change,
       name:
         change.targetType === 'DEBT_PLAN' ? null : (change.targetName ?? change.payload.name ?? ''),
-      kindKey: `planner.kind.${change.kind}.${change.targetType}` as MessageKey,
+      kindKey: (pausesGoal(change)
+        ? 'planner.kind.PAUSE.GOAL'
+        : `planner.kind.${change.kind}.${change.targetType}`) as MessageKey,
+      fromMonth: change.targetType === 'GOAL' ? (change.payload.fromPeriod ?? null) : null,
       amount: payloadAmount(change.payload),
       statusKey: STATUS_KEY[change.status],
       // Removing a bill or an envelope has nothing to edit; retiring income has a last pay date.

@@ -12,6 +12,8 @@ import com.budgetowl.debt.service.PlanChanges;
 import com.budgetowl.envelope.service.EnvelopeChanges;
 import com.budgetowl.envelope.service.EnvelopeService;
 import com.budgetowl.envelope.service.NewEnvelope;
+import com.budgetowl.goal.service.GoalService;
+import com.budgetowl.goal.service.GoalViews.GoalView;
 import com.budgetowl.income.service.IncomeChanges;
 import com.budgetowl.income.service.IncomeService;
 import com.budgetowl.income.service.IncomeView;
@@ -44,18 +46,21 @@ class LiveWrites {
     private final IncomeService income;
     private final EnvelopeService envelopes;
     private final PayoffPlanService plans;
+    private final GoalService goals;
 
     LiveWrites(
             BillService bills,
             BillDebts billDebts,
             IncomeService income,
             EnvelopeService envelopes,
-            PayoffPlanService plans) {
+            PayoffPlanService plans,
+            GoalService goals) {
         this.bills = bills;
         this.billDebts = billDebts;
         this.income = income;
         this.envelopes = envelopes;
         this.plans = plans;
+        this.goals = goals;
     }
 
     /** The real item's version now, or empty if it is gone (or not this household's). */
@@ -78,6 +83,11 @@ class LiveWrites {
                                 .map(EnvelopeService.EnvelopeTarget::version);
                 case DEBT_PLAN ->
                         Optional.of(plans.planOf(householdId).map(p -> p.version()).orElse(0L));
+                case GOAL -> {
+                    // An archived goal is out of the plan: the change has nothing left to apply to.
+                    GoalView goal = goals.get(actorId, targetId);
+                    yield goal.archived() ? Optional.empty() : Optional.of(goal.version());
+                }
             };
         } catch (NotFoundException gone) {
             return Optional.empty();
@@ -204,6 +214,12 @@ class LiveWrites {
                                             version,
                                             false))
                             .id();
+            case ChangePayloads.GoalEdit edit -> {
+                // The real contribution-plan write: its own checks, its own refusals
+                // (goal-plan-period-past among them), the goal's own version.
+                goals.setPlan(actorId, targetId, edit.fromPeriod(), edit.monthlyAmount(), version);
+                yield targetId;
+            }
             case ChangePayloads.DebtPlanEdit edit -> {
                 plans.update(
                         actorId, new PlanChanges(null, null, edit.extraAmount(), null, version));

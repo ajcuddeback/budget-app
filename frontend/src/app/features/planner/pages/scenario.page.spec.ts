@@ -146,6 +146,223 @@ describe('ScenarioPage', () => {
     });
   });
 
+  describe('removing a bill that pays a debt (#135)', () => {
+    const debt = { debtId: 'd1', debtName: 'Car loan' };
+    const removal = change({
+      kind: 'REMOVE',
+      targetName: 'Car payment',
+      targetId: 'b2',
+      payload: {},
+      debtRemoved: debt,
+    });
+    const compared = (): Comparison =>
+      comparison({
+        bills: [
+          {
+            id: 'b2',
+            name: 'Car payment',
+            real: '342.0000',
+            scenario: null,
+            mark: 'REMOVED',
+            debtRemoved: debt,
+          },
+          { id: 'b3', name: 'Phone', real: '30.0000', scenario: '30.0000', mark: null },
+        ],
+        changes: [removal],
+      });
+
+    it('says on the removed line that its debt goes too, and only there', async () => {
+      const fixture = await render({ compared: compared() });
+
+      const rows = Array.from(root(fixture).querySelectorAll('li.line'));
+      const car = rows.find((row) => row.textContent?.includes('Car payment'))!;
+      const phone = rows.find((row) => row.textContent?.includes('Phone'))!;
+      expect(car.textContent).toContain("Its debt's minimum goes too, in this scenario only.");
+      expect(phone.textContent).not.toContain('minimum goes too');
+    });
+
+    it('warns in the apply confirmation that the real budget keeps counting the minimum', async () => {
+      const fixture = await render({ compared: compared() });
+      service.get.mockReturnValue(of(scenario({ changes: [removal] })));
+
+      buttonNamed(root(fixture), 'Apply to my budget').click();
+      await settle(fixture);
+
+      const dialog = root(fixture).querySelector('dialog')!;
+      expect(dialog.textContent).toContain(
+        "Your real budget still counts Car loan's minimum. Pay it off or archive it there.",
+      );
+    });
+
+    it('shows no such warning for an ordinary change', async () => {
+      const fixture = await render();
+
+      buttonNamed(root(fixture), 'Apply to my budget').click();
+      await settle(fixture);
+
+      expect(root(fixture).querySelector('dialog')!.textContent).not.toContain('minimum');
+    });
+  });
+
+  describe('a goal change (#136)', () => {
+    const NEXT = shiftPeriod(currentPeriod(), 1);
+    const LATER = shiftPeriod(currentPeriod(), 3);
+    const JAPAN: RealItem = {
+      name: 'Japan',
+      amount: '110.0000',
+      schedule: null,
+      startDate: null,
+      version: 4,
+      period: NEXT,
+    };
+    const raise = change({
+      id: 'g1',
+      targetType: 'GOAL',
+      targetId: 'goal1',
+      targetName: 'Japan',
+      payload: { fromPeriod: NEXT, monthlyAmount: '200.0000' },
+    });
+    const pause = change({
+      id: 'g2',
+      targetType: 'GOAL',
+      targetId: 'goal1',
+      targetName: 'Japan',
+      payload: { fromPeriod: LATER, monthlyAmount: '0' },
+    });
+    const compared = (changed: ReturnType<typeof change>, pausedFrom: string | null = null) =>
+      comparison({
+        goals: [
+          {
+            id: 'goal1',
+            name: 'Japan',
+            real: '110.0000',
+            scenario: pausedFrom ? '0.0000' : '200.0000',
+            mark: 'EDITED',
+            pausedFrom,
+          },
+          { id: 'goal2', name: 'Roof', real: '75.0000', scenario: '75.0000', mark: null },
+        ],
+        changes: [changed],
+      });
+
+    it('lists every goal with its real and scenario amount, and marks only the changed one', async () => {
+      const fixture = await render({ compared: compared(raise) });
+
+      const rows = Array.from(
+        root(fixture).querySelectorAll('section[aria-label="Goals"] li.line'),
+      );
+      expect(rows).toHaveLength(2);
+      const [japan, roof] = rows.map((row) => (row.textContent ?? '').replace(/\s+/g, ' '));
+      expect(japan).toContain('Japan');
+      expect(japan).toContain('Changed');
+      expect(japan).toContain('$110.00');
+      expect(japan).toContain('$200.00');
+      expect(roof).toContain('Roof');
+      expect(roof).not.toContain('Changed');
+      // A plan figure that moves no money says so.
+      expect(text(fixture)).toContain('A plan only. No money moves into or out of a goal.');
+    });
+
+    it('says a paused goal is paused from that month', async () => {
+      const fixture = await render({ compared: compared(pause, LATER) });
+
+      expect(text(fixture)).toContain('Paused from');
+      expect(text(fixture)).toContain('Pause goal Japan');
+    });
+
+    it('offers no remove for a goal, and no add', async () => {
+      const fixture = await render({ compared: compared(raise) });
+
+      const goals = root(fixture).querySelector('section[aria-label="Goals"]')!;
+      expect(goals.querySelector('[aria-label="Remove Japan from this scenario"]')).toBeNull();
+      expect(goals.textContent).not.toContain('Add');
+    });
+
+    it('sends the month and the amount as strings, and zero to pause', async () => {
+      const fixture = await render({ compared: compared(raise) });
+      real.read.mockReturnValue(of(JAPAN));
+      service.addChange.mockReturnValue(of(raise));
+      service.replaceChange.mockReturnValue(of(raise));
+
+      root(fixture)
+        .querySelector<HTMLButtonElement>(
+          'section[aria-label="Goals"] button[aria-label="Edit Roof"]',
+        )!
+        .click();
+      await settle(fixture);
+      type(root(fixture), '#chg-amount', '0');
+      root(fixture).querySelector<HTMLButtonElement>('dialog button[type="submit"]')!.click();
+      await settle(fixture);
+
+      expect(service.addChange).toHaveBeenCalledWith('s1', {
+        kind: 'EDIT',
+        targetType: 'GOAL',
+        targetId: 'goal2',
+        payload: { fromPeriod: NEXT, monthlyAmount: '0' },
+      });
+      // The real plan is read for the month the change starts from.
+      expect(real.read).toHaveBeenCalledWith('GOAL', 'goal2', NEXT);
+    });
+
+    it('says in the confirmation what the goal becomes, and sends the goal version', async () => {
+      const fixture = await render({ compared: compared(raise) });
+      real.read.mockReturnValue(of(JAPAN));
+      service.apply.mockReturnValue(of({}));
+
+      buttonNamed(root(fixture), 'Apply to my budget').click();
+      await settle(fixture);
+
+      const dialog = root(fixture).querySelector('dialog')!;
+      expect(dialog.textContent).toContain("Change Japan's monthly amount from");
+      expect(dialog.textContent).toContain('$110.00');
+      expect(dialog.textContent).toContain('$200.00');
+      expect(real.read).toHaveBeenCalledWith('GOAL', 'goal1', NEXT);
+
+      buttonNamed(dialog, 'Apply').click();
+      await settle(fixture);
+
+      expect(service.apply).toHaveBeenCalledWith('s1', 'g1', {
+        targetVersion: 4,
+        today: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+      });
+      expect(text(fixture)).toContain('Applied. Japan is now $200.00 a month from');
+    });
+
+    it('words a pause in the confirmation and in the result', async () => {
+      const fixture = await render({ compared: compared(pause, LATER) });
+      real.read.mockReturnValue(of(JAPAN));
+      service.apply.mockReturnValue(of({}));
+
+      buttonNamed(root(fixture), 'Apply to my budget').click();
+      await settle(fixture);
+
+      const dialog = root(fixture).querySelector('dialog')!;
+      expect(dialog.textContent).toContain('Pause Japan from');
+      buttonNamed(dialog, 'Apply').click();
+      await settle(fixture);
+      expect(text(fixture)).toContain('Applied. Japan is paused from');
+    });
+
+    it('shows the past-month refusal in the confirmation and keeps the change', async () => {
+      const fixture = await render({ compared: compared(raise) });
+      real.read.mockReturnValue(of(JAPAN));
+      service.apply.mockReturnValue(throwError(() => apiError(422, 'goal-plan-period-past')));
+
+      buttonNamed(root(fixture), 'Apply to my budget').click();
+      await settle(fixture);
+      buttonNamed(root(fixture).querySelector('dialog')!, 'Apply').click();
+      await settle(fixture);
+
+      // A refusal of the real write is said in the dialog, which stays open and can be tried
+      // again once the change is fixed: it is not "gone".
+      const dialog = root(fixture).querySelector('dialog')!;
+      expect(dialog.textContent).not.toContain('This is gone from your real budget.');
+      expect(dialog.querySelector('[role="alert"]')).not.toBeNull();
+      expect(buttonNamed(dialog, 'Apply').disabled).toBe(false);
+      expect(service.apply).toHaveBeenCalledTimes(1);
+    });
+  });
+
   it('asks before applying, shows real to new, and sends the real version', async () => {
     const fixture = await render();
     service.apply.mockReturnValue(of({}));

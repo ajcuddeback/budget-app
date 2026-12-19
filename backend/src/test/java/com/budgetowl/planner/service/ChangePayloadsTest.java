@@ -9,6 +9,7 @@ import com.budgetowl.planner.domain.TargetType;
 import com.budgetowl.planner.service.ChangePayloads.BillAdd;
 import com.budgetowl.planner.service.ChangePayloads.BillEdit;
 import com.budgetowl.planner.service.ChangePayloads.DebtPlanEdit;
+import com.budgetowl.planner.service.ChangePayloads.GoalEdit;
 import com.budgetowl.planner.service.ChangePayloads.Nothing;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
@@ -97,6 +98,38 @@ class ChangePayloadsTest {
                                         "{\"schedule\":{\"kind\":\"MONTHLY\"}}",
                                         VALIDATOR))
                 .isInstanceOf(InvalidRequestException.class);
+    }
+
+    @Test
+    void a_goal_change_is_an_edit_with_a_month_and_an_amount_string_and_nothing_else() {
+        assertThat(ChangePayloads.shapeOf(TargetType.GOAL, ChangeKind.ADD)).isEmpty();
+        assertThat(ChangePayloads.shapeOf(TargetType.GOAL, ChangeKind.REMOVE)).isEmpty();
+        assertThat(
+                        ChangePayloads.parseForWrite(
+                                TargetType.GOAL,
+                                ChangeKind.EDIT,
+                                "{\"fromPeriod\":\"2027-03\",\"monthlyAmount\":\"0\"}",
+                                VALIDATOR))
+                .isEqualTo(new GoalEdit(java.time.YearMonth.of(2027, 3), "0"));
+        for (String payload :
+                new String[] {
+                    "{}",
+                    "{\"fromPeriod\":\"2027-03\"}",
+                    "{\"monthlyAmount\":\"5\"}",
+                    "{\"fromPeriod\":\"2027-03\",\"monthlyAmount\":5}",
+                    "{\"fromPeriod\":\"2027-03\",\"monthlyAmount\":\"-5\"}",
+                    "{\"fromPeriod\":\"2027-03\",\"monthlyAmount\":\"5.00001\"}",
+                    "{\"fromPeriod\":\"2027-03-01\",\"monthlyAmount\":\"5\"}",
+                    "{\"fromPeriod\":[2027,3],\"monthlyAmount\":\"5\"}",
+                    "{\"fromPeriod\":\"2027-03\",\"monthlyAmount\":\"5\",\"x\":1}"
+                }) {
+            assertThatThrownBy(
+                            () ->
+                                    ChangePayloads.parseForWrite(
+                                            TargetType.GOAL, ChangeKind.EDIT, payload, VALIDATOR))
+                    .as(payload)
+                    .isInstanceOf(InvalidRequestException.class);
+        }
     }
 
     @Test

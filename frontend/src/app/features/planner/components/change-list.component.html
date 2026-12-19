@@ -14,6 +14,11 @@
           @if (row.amount !== null) {
             <span class="row-sub">{{ row.amount | money: currency() }}</span>
           }
+          @if (row.fromMonth; as from) {
+            <span class="row-sub">{{
+              'planner.change.fromMonth' | t: { month: (from | period) }
+            }}</span>
+          }
           @if (row.statusKey; as key) {
             <span class="row-sub">{{ key | t: { name: row.name ?? '' } }}</span>
           }

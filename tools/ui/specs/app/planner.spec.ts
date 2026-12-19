@@ -383,6 +383,116 @@ for (const theme of ['light', 'dark'] as const) {
       ui.noErrors();
     });
 
+    test('says a removed bill takes its debt with it, and that applying keeps the debt', async ({
+      page,
+      ui,
+    }) => {
+      const calls = await mockApi(page, { session: 'owner', planner: 'debt-bill' });
+      await open(page, '/planner/scn-0001');
+
+      // The line says so, and only that line.
+      const car = page.locator('li.line').filter({ hasText: 'Car payment' });
+      await expect(car).toContainText('Removed');
+      await expect(car).toContainText("Its debt's minimum goes too, in this scenario only.");
+      await expect(page.locator('li.line').filter({ hasText: 'Rent' })).not.toContainText(
+        'minimum goes too',
+      );
+      await ui.shot(`planner-debt-removed-line-${theme}`);
+      expect(await ui.a11y(`debt removed line, ${theme}`)).toBe(0);
+      await ui.noOverflow();
+
+      await page.getByRole('button', { name: 'Apply Car payment to my budget' }).click();
+      await expect(dialog(page)).toContainText(
+        "Your real budget still counts Car loan's minimum. Pay it off or archive it there.",
+      );
+      await ui.shot(`planner-debt-removed-apply-${theme}`);
+      expect(await ui.a11y(`debt removed apply, ${theme}`)).toBe(0);
+      await ui.noOverflow();
+      await dialog(page).getByRole('button', { name: 'Apply', exact: true }).click();
+      expect(calls.find((c) => c.method === 'POST' && c.path.endsWith('/apply'))?.body).toEqual({
+        targetVersion: 0,
+        today: '2026-08-20',
+      });
+      ui.noErrors();
+    });
+
+    test('lists each goal with its monthly set-aside, says a pause, and sends a goal change as strings', async ({
+      page,
+      ui,
+    }) => {
+      const calls = await mockApi(page, { session: 'owner', planner: 'goals' });
+      await open(page, '/planner/scn-0001');
+
+      const goals = region(page, 'Goals');
+      await expect(goals).toContainText('A plan only. No money moves into or out of a goal.');
+      const japan = goals.getByRole('listitem').filter({ hasText: 'Japan' });
+      await expect(japan).toContainText('Changed');
+      await expect(japan).toContainText('Real $110.00');
+      await expect(japan).toContainText('Scenario $60.00');
+      // Roof is paused two months on, so next month it is not yet.
+      const roof = goals.getByRole('listitem').filter({ hasText: 'Roof' });
+      await expect(roof).toContainText('Scenario $75.00');
+      await expect(roof).not.toContainText('Paused from');
+      await expect(page.getByText('Change Japan\'s monthly amount')).toBeVisible();
+      await expect(page.getByText('Pause goal Roof')).toBeVisible();
+      await ui.shot(`planner-goal-lines-${theme}`);
+      expect(await ui.a11y(`goal lines, ${theme}`)).toBe(0);
+      await ui.noOverflow();
+
+      await monthPicker(page).selectOption('2026-10');
+      await expect(roof).toContainText('Scenario $0.00');
+      await expect(roof).toContainText('Paused from October 2026.');
+      await ui.shot(`planner-goal-paused-${theme}`);
+      expect(await ui.a11y(`goal paused, ${theme}`)).toBe(0);
+      await ui.noOverflow();
+
+      // A goal has no Remove: only a month and an amount, and 0 pauses it.
+      await expect(goals.getByRole('button', { name: /^Remove/ })).toHaveCount(0);
+      await goals.getByRole('button', { name: 'Edit Japan' }).click();
+      await expect(dialog(page)).toContainText("Scenario: your real budget won't change.");
+      await expect(dialog(page)).toContainText('Enter 0 to pause the goal from that month.');
+      await dialog(page).getByLabel('Monthly amount').fill('0');
+      await dialog(page).getByLabel('From', { exact: true }).selectOption('2026-11');
+      await ui.shot(`planner-goal-dialog-${theme}`);
+      expect(await ui.a11y(`goal dialog, ${theme}`)).toBe(0);
+      await ui.noOverflow();
+      await dialog(page).getByRole('button', { name: 'Save' }).click();
+      await expect(dialog(page)).toHaveCount(0);
+
+      const patch = calls.find((c) => c.method === 'PATCH' && c.path.includes('/changes/'))!;
+      expect(patch.body).toEqual({ payload: { fromPeriod: '2026-11', monthlyAmount: '0' } });
+      await expect(page.getByText('Pause goal Japan')).toBeVisible();
+      ui.noErrors();
+    });
+
+    test('asks before applying a goal change, and writes the plan step it showed', async ({
+      page,
+      ui,
+    }) => {
+      const calls = await mockApi(page, { session: 'owner', planner: 'goals' });
+      await open(page, '/planner/scn-0001');
+
+      await page.getByRole('button', { name: 'Apply Japan to my budget' }).click();
+      await expect(dialog(page)).toContainText("Change Japan's monthly amount from September 2026");
+      await expect(dialog(page)).toContainText('$110.00');
+      await expect(dialog(page)).toContainText('$60.00');
+      await ui.shot(`planner-goal-apply-${theme}`);
+      expect(await ui.a11y(`goal apply, ${theme}`)).toBe(0);
+      await ui.noOverflow();
+      await dialog(page).getByRole('button', { name: 'Apply', exact: true }).click();
+
+      expect(calls.find((c) => c.method === 'POST' && c.path.endsWith('/apply'))?.body).toEqual({
+        targetVersion: 2,
+        today: '2026-08-20',
+      });
+      await expect(page.getByText('Applied. Japan is now $60.00 a month from September 2026.')).toBeVisible();
+      // The real column moved to meet the scenario's.
+      await expect(region(page, 'Goals').getByRole('listitem').filter({ hasText: 'Japan' })).toContainText(
+        'Real $60.00',
+      );
+      ui.noErrors();
+    });
+
     test('re-reads the real item when its version is stale, and asks again', async ({
       page,
       ui,
@@ -484,6 +594,21 @@ for (const theme of ['light', 'dark'] as const) {
       }
       await ui.shot(`planner-viewer-list-${theme}`);
       expect(await ui.a11y(`viewer list, ${theme}`)).toBe(0);
+      ui.noErrors();
+    });
+
+    test('reads the goal lines and can change none', async ({ page, ui }) => {
+      await mockApi(page, { session: 'viewer', planner: 'goals' });
+      await open(page, '/planner/scn-0001');
+
+      await expect(region(page, 'Goals')).toContainText('Japan');
+      await expect(region(page, 'Goals')).toContainText('Scenario $60.00');
+      for (const name of [/^Add/, /^Edit/, /^Remove/, /^Undo/, /^Apply/, /^Rename/]) {
+        await expect(page.getByRole('button', { name })).toHaveCount(0);
+      }
+      await ui.shot(`planner-viewer-goals-${theme}`);
+      expect(await ui.a11y(`viewer goals, ${theme}`)).toBe(0);
+      await ui.noOverflow();
       ui.noErrors();
     });
 

@@ -85,9 +85,9 @@ class _ScenarioScreenState extends ConsumerState<ScenarioScreen> {
     return true;
   }
 
-  Future<RealItem?> _readReal(TargetType type, String? id) async {
+  Future<RealItem?> _readReal(TargetType type, String? id, {YearMonth? month}) async {
     try {
-      return await ref.read(realItemReader)(type, id, _chosen);
+      return await ref.read(realItemReader)(type, id, month ?? _chosen);
     } on AppError catch (error) {
       if (mounted) setState(() => _actionError = error);
       return null;
@@ -127,7 +127,9 @@ class _ScenarioScreenState extends ConsumerState<ScenarioScreen> {
       );
       return;
     }
-    final real = await _readReal(type, id);
+    // A goal's plan is read for the month its change starts from, so "real" is what is in force then.
+    final from = type == TargetType.goal ? YearMonth.tryParse(existing?.payload.fromPeriod) : null;
+    final real = await _readReal(type, id, month: from);
     if (real == null || !mounted) return;
     final retiring = retire || existing?.kind == ChangeKind.remove;
     await _openSheet(
@@ -444,6 +446,18 @@ class _ScenarioScreenState extends ConsumerState<ScenarioScreen> {
                   onAdd: () => _add(TargetType.envelope),
                   hasChange: (line) => _findChange(changes, TargetType.envelope, line.id) != null,
                   onAction: (line, a) => _onLine(changes, TargetType.envelope, line, a),
+                ),
+                LinesSection(
+                  title: l.planner_goals_heading,
+                  hint: l.planner_goals_hint,
+                  lines: data.goals,
+                  currency: data.currency,
+                  canWrite: canWrite,
+                  writesOn: writesOn,
+                  online: online,
+                  canRemove: false,
+                  hasChange: (line) => _findChange(changes, TargetType.goal, line.id) != null,
+                  onAction: (line, a) => _onLine(changes, TargetType.goal, line, a),
                 ),
                 LinesSection(
                   title: l.planner_debt_heading,

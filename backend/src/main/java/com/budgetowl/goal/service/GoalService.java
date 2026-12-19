@@ -225,6 +225,7 @@ public class GoalService {
                             goal.name(),
                             goal.currency(),
                             goal.isArchived(),
+                            goal.version(),
                             ledgers.get(goal.id())));
         }
         return new GoalInputs(base, List.copyOf(rows));
@@ -456,12 +457,7 @@ public class GoalService {
                             + " months ahead of the current month",
                     Map.of("field", "fromPeriod"));
         }
-        Money amount =
-                amount(
-                        monthlyAmount,
-                        goal.currency(),
-                        AmountText.Sign.NOT_NEGATIVE,
-                        "monthlyAmount");
+        Money amount = planAmount(monthlyAmount, goal.currency());
 
         GoalLedger ledger = ledgers(household.id(), List.of(goal)).get(goal.id());
         List<PlanStep> planned = ledger.stepsWith(fromPeriod, amount);
@@ -1439,6 +1435,17 @@ public class GoalService {
      * Parses an amount and refuses one more precise than the goal's currency: a scale-2 amount for
      * a yen goal is a {@code 400}, not a figure rounded behind somebody's back.
      */
+    /**
+     * A monthly plan amount as {@link #setPlan} reads it: not negative, at the currency's own
+     * decimal places. The planner checks a scenario's amount with this, so it is refused where the
+     * real write would refuse it.
+     *
+     * @throws InvalidRequestException {@code validation-failed} naming {@code monthlyAmount}
+     */
+    public static Money planAmount(String text, Currency currency) {
+        return amount(text, currency, AmountText.Sign.NOT_NEGATIVE, "monthlyAmount");
+    }
+
     private static Money amount(
             String text, Currency currency, AmountText.Sign sign, String field) {
         Money parsed = AmountText.parse(text, currency, sign, field);

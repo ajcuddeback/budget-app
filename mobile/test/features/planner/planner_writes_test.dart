@@ -384,6 +384,20 @@ void main() {
     });
   });
 
+  group('the month, with a removed bill that pays a debt', () {
+    testWidgets('says on that line, and only that line, that its debt goes too', (tester) async {
+      final hand = Hand();
+      await openScenario(tester, month: true, prepare: (s) => removeCarPayment(s, hand));
+
+      expect(find.text('Car payment'), findsOneWidget);
+      expect(
+        find.text("Its debt's minimum goes too, in this scenario only."),
+        findsOneWidget,
+        reason: 'one line says it',
+      );
+    });
+  });
+
   group('a VIEWER', () {
     testWidgets('sees every change and figure and no control that writes', (tester) async {
       final p = await openScenario(tester, state: 'raise-added', who: 'viewer');
@@ -561,6 +575,31 @@ void main() {
 
       expect(find.text('That change was already applied or removed.'), findsOneWidget);
       expect(find.text('Apply to my budget?'), findsNothing, reason: 'the sheet closed');
+    });
+
+    testWidgets('removing a bill that pays a debt warns that the real budget keeps the debt', (
+      tester,
+    ) async {
+      final hand = Hand();
+      final p = await openScenario(tester, prepare: (s) => removeCarPayment(s, hand));
+
+      await tapVisible(tester, find.text('Apply to my budget…').first);
+
+      expect(
+        find.text(
+          "Your real budget still counts Car loan's minimum. Pay it off or archive it there.",
+        ),
+        findsOneWidget,
+      );
+      expect(p.writes, isEmpty, reason: 'nothing is written until Apply');
+    });
+
+    testWidgets('an ordinary change carries no such warning', (tester) async {
+      await openScenario(tester);
+
+      await tapVisible(tester, find.text('Apply to my budget…').first);
+
+      expect(find.textContaining('minimum. Pay it off'), findsNothing);
     });
 
     testWidgets('an add carries no version and reads no real item', (tester) async {

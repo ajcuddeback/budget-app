@@ -2,7 +2,7 @@ import { Schedule, ScheduleRequest } from '../../bills/data/schedule.models';
 
 /** The planner's wire shapes (`docs/features/planner.md`, API). Amounts are strings (ADR-0006). */
 
-export const TARGET_TYPES = ['BILL', 'INCOME', 'ENVELOPE', 'DEBT_PLAN'] as const;
+export const TARGET_TYPES = ['BILL', 'INCOME', 'ENVELOPE', 'DEBT_PLAN', 'GOAL'] as const;
 export type TargetType = (typeof TARGET_TYPES)[number];
 
 export type ChangeKind = 'ADD' | 'EDIT' | 'REMOVE';
@@ -29,6 +29,10 @@ export interface ChangePayload {
   endDate?: string;
   /** An added envelope's month, `YYYY-MM`. */
   month?: string;
+  /** A goal's plan changes from this month on, `YYYY-MM` (#136). */
+  fromPeriod?: string;
+  /** A goal's monthly set-aside from `fromPeriod`; `0` pauses it. */
+  monthlyAmount?: string;
 }
 
 export interface ScenarioChange {
@@ -41,6 +45,14 @@ export interface ScenarioChange {
   status: ChangeStatus;
   payload: ChangePayload;
   createdAt: string;
+  /** On the removal of a bill that pays a debt: that debt's minimum goes too, in the scenario only. */
+  debtRemoved?: DebtRemoved | null;
+}
+
+/** The debt a removed bill pays (#135). */
+export interface DebtRemoved {
+  debtId: string;
+  debtName: string;
 }
 
 export interface Scenario {
@@ -76,6 +88,10 @@ export interface ComparisonLine {
   real: string | null;
   scenario: string | null;
   mark: LineMark | null;
+  /** On a removed bill that pays a debt: that debt's minimum goes too, in the scenario only. */
+  debtRemoved?: DebtRemoved | null;
+  /** On a goal the scenario pauses (a monthly amount of 0): the month it is paused from, `YYYY-MM`. */
+  pausedFrom?: string | null;
 }
 
 export interface DebtPlanLine {
@@ -101,6 +117,8 @@ export interface Comparison {
   bills: ComparisonLine[];
   income: ComparisonLine[];
   envelopes: ComparisonLine[];
+  /** Each unarchived goal's set-aside for the month (#136). Absent from an older server. */
+  goals?: ComparisonLine[];
   debtPlanExtra: DebtPlanLine;
   changes: ScenarioChange[];
   note: ComparisonNote | null;
@@ -151,4 +169,6 @@ export interface RealItem {
   schedule: Schedule | null;
   startDate: string | null;
   version: number;
+  /** A goal's plan: the month the amount is read for, `YYYY-MM` (#136). */
+  period?: string | null;
 }

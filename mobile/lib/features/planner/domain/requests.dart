@@ -39,6 +39,7 @@ final class ChangeForm {
     this.schedule = const ScheduleForm(),
     this.startDate,
     this.date,
+    this.month,
   });
 
   final String name;
@@ -48,6 +49,9 @@ final class ChangeForm {
 
   /// "Amount applies from" for an income amount, and "Last pay date" for retiring one.
   final CalendarDate? date;
+
+  /// A goal's plan changes from this month on, `YYYY-MM` (#136).
+  final String? month;
 }
 
 /// The payload a form makes, in the planner's shape for that kind of change.
@@ -67,6 +71,15 @@ Map<String, Object?>? buildPayload({
 
   if (type == TargetType.debtPlan) {
     return real != null && sameAmount(real.amount, amount) ? null : {'extraAmount': amount};
+  }
+  if (type == TargetType.goal) {
+    // Both fields are always sent: a plan step is a month and an amount. An amount the real plan
+    // already has in force that month changes nothing.
+    final from = form.month;
+    if (from == null) return null;
+    return real != null && sameAmount(real.amount, amount) && real.period == from
+        ? null
+        : {'fromPeriod': from, 'monthlyAmount': amount};
   }
   if (kind == ChangeKind.remove) {
     return type == TargetType.income ? {'endDate': form.date?.iso} : <String, Object?>{};
@@ -134,6 +147,7 @@ RealItem addBase(ChangePayload payload) => RealItem(
   schedule: payload.schedule,
   startDate: payload.startDate,
   version: 0,
+  period: payload.fromPeriod,
 );
 
 /// What a form for an edit starts from: the real item, with the change's own values over it.
@@ -145,10 +159,11 @@ RealItem editBase(RealItem real, ChangePayload? payload) {
     schedule: payload.schedule ?? real.schedule,
     startDate: payload.startDate ?? real.startDate,
     version: real.version,
+    period: payload.fromPeriod ?? real.period,
   );
 }
 
-enum PreviewField { name, amount, schedule, startDate, effectiveFrom, endDate, month }
+enum PreviewField { name, amount, schedule, startDate, effectiveFrom, endDate, month, fromPeriod }
 
 /// One row of "this is what will be written": the real value, then the new one.
 final class PreviewRow {
@@ -177,6 +192,26 @@ List<PreviewRow> previewRows(ScenarioChange change, RealItem? live) {
     if (p.startDate != null)
       PreviewRow(PreviewField.startDate, from: live?.startDate, to: p.startDate!),
     if (p.month != null) PreviewRow(PreviewField.month, to: p.month!),
+    if (p.fromPeriod != null) PreviewRow(PreviewField.fromPeriod, to: p.fromPeriod!),
     if (p.endDate != null) PreviewRow(PreviewField.endDate, to: p.endDate!),
   ];
+}
+
+/// A goal change that sets nothing aside from its month on: the goal is paused there.
+bool pausesGoal(ScenarioChange change) =>
+    change.targetType == TargetType.goal &&
+    change.payload.monthlyAmount != null &&
+    sameAmount(change.payload.monthlyAmount!, '0');
+
+/// The amount a goal's plan has in force in [month]: its latest step at or before it, and nothing
+/// before the first. Picks a step; it adds and subtracts no money. `YYYY-MM` sorts as text.
+String stepInForce(Iterable<({String fromPeriod, String monthlyAmount})> steps, String month) {
+  ({String fromPeriod, String monthlyAmount})? found;
+  for (final step in steps) {
+    if (step.fromPeriod.compareTo(month) <= 0 &&
+        (found == null || step.fromPeriod.compareTo(found.fromPeriod) > 0)) {
+      found = step;
+    }
+  }
+  return found?.monthlyAmount ?? '0';
 }

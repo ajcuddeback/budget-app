@@ -13,6 +13,8 @@ import tools.jackson.databind.JsonNode;
  *     null for the debt plan
  * @param targetName what the item was called when the change was made
  * @param payload what the change sets, in the planner's request shape: amounts are strings
+ * @param debtRemoved for the removal of a bill that pays a debt: the debt whose minimum goes with
+ *     it in the scenario, and stays in the real plan. Null otherwise
  */
 public record ChangeView(
         UUID id,
@@ -23,7 +25,30 @@ public record ChangeView(
         String targetName,
         ChangeStatus status,
         JsonNode payload,
-        Instant createdAt) {
+        Instant createdAt,
+        DebtRemoved debtRemoved) {
+
+    /** The debt a removed bill pays. */
+    public record DebtRemoved(UUID debtId, String debtName) {
+
+        @Override
+        public String toString() {
+            return "DebtRemoved[debtId=" + debtId + "]";
+        }
+    }
+
+    public ChangeView(
+            UUID id,
+            int seq,
+            ChangeKind kind,
+            TargetType targetType,
+            UUID targetId,
+            String targetName,
+            ChangeStatus status,
+            JsonNode payload,
+            Instant createdAt) {
+        this(id, seq, kind, targetType, targetId, targetName, status, payload, createdAt, null);
+    }
 
     /** Redacted: the name and the payload are the household's plan. */
     @Override
