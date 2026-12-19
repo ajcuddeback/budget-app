@@ -100,8 +100,15 @@ equal and opposite; across currencies each leg carries the figure that really mo
 account and the household supplies both, because no rate we could invent would match the bank's
 (ADR-0033, ADR-0022).
 
-Transactions are **append-mostly**: correcting one keeps an audit trail rather than silently
-overwriting history.
+Transactions are **edited and deleted in place**: an edit changes the row and a delete removes it
+(`updated_at` and the version counter say only that it changed, not what it was). There is no
+history table of past values, and this section used to say there was. What leaves a trail is
+**Correct balance** (#133): when an account drifts from the bank, one **balance correction** is
+recorded, a `CLEARED` row for the difference with no payee or category, marked
+`balance_correction` (ADR-0065). It counts in the balance and in net worth history and is left out
+of income, spending and every plan link. Do not confuse it with the debt plan's
+`STATEMENT_CORRECTION` below, which is a provenance on a debt payment and has nothing to do with an
+account's ledger.
 
 ### Category
 A hierarchy (parent → children, max two levels) used to classify spending. `kind` is `INCOME`
@@ -234,7 +241,8 @@ confirmed are different kinds of number and the UI says which.
 
 `DebtPayment`: `date`, `amount`, `interest`, `principal`, `balanceAfter`, and `provenance`
 (`AUTO_MATCHED` | `USER_LOGGED` | `STATEMENT_CORRECTION`). This is the audit trail the balance
-is derived from — the same append-mostly discipline as `Transaction`.
+is derived from. (`STATEMENT_CORRECTION` is a debt payment's provenance; an account's balance
+correction is a different thing, see Transaction.)
 
 Interest is `balance × APR ÷ 12` **until a statement says otherwise, and then the statement
 wins**; the difference is recorded as a `STATEMENT_CORRECTION` row rather than silently adjusting

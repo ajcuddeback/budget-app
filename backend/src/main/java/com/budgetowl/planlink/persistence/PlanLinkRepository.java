@@ -35,6 +35,7 @@ public interface PlanLinkRepository extends Repository<Transaction, UUID> {
               and a.currency = :currency
               and t.amount < 0
               and t.transferGroupId is null
+              and t.balanceCorrection = false
               and (:accountId is null or t.accountId = :accountId)
               and t.date >= :from and t.date <= :to
               and not\s

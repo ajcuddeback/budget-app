@@ -38,6 +38,9 @@ public final class TransactionResponses {
      * @param bill the bill occurrence this transaction pays, or null — the row's chip
      * @param goal the goal contribution this transaction is linked to, or null — the row's chip
      * @param income the paycheck this deposit was received as, or null — the row's chip
+     * @param balanceCorrection true for the row Correct balance recorded (#133): shown as a Balance
+     *     correction where a payee would be, never needing a category, and offering only its note
+     *     and Delete
      * @param planLink set only on the answer to a create or edit that carried {@code planLink}
      *     (#115): what the transaction was attached to in that same save. A later read says the
      *     same through {@code bill} or {@code income}
@@ -62,6 +65,7 @@ public final class TransactionResponses {
             BillChip bill,
             CardItemChip cardItem,
             CardCharge cardCharge,
+            boolean balanceCorrection,
             Instant createdAt,
             Instant updatedAt,
             long version,
@@ -103,6 +107,7 @@ public final class TransactionResponses {
                     BillChip.of(transaction.bill()),
                     CardItemChip.of(transaction.cardItem()),
                     transaction.cardCharge(),
+                    transaction.balanceCorrection(),
                     transaction.createdAt(),
                     transaction.updatedAt(),
                     transaction.version(),
@@ -133,6 +138,7 @@ public final class TransactionResponses {
                     bill,
                     cardItem,
                     cardCharge,
+                    balanceCorrection,
                     createdAt,
                     updatedAt,
                     version,

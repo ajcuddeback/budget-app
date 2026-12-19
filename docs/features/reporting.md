@@ -86,6 +86,15 @@ leg in the household** unless it filters them out explicitly. The ledger's "Need
 queue already learned this (`TransactionRepository`, `t.categoryId is null and t.transferGroupId is
 null`). The report states the predicate once, on the base query, rather than relying on a join.
 
+### A balance correction is excluded too (#133)
+
+Every report query also carries **`t.balance_correction = false`**. A correction is the difference
+between what Budget Owl held and what the bank said, recorded by *Correct balance*
+(`accounts.md`, ADR-0065). It is neither income nor spending and has no category by design, so it
+would otherwise appear as an uncategorised outflow or inflow every time someone fixed a drifted
+account. `income`, `spending`, `kept`, the uncategorised bucket and its count do not move when one is
+recorded or deleted. The account balance and net worth history do include it.
+
 ### Income, spending, uncategorised and kept
 
 For one currency and one month, over non-transfer transactions:

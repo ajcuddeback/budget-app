@@ -53,6 +53,7 @@ public interface CardItemPaymentRepository extends Repository<CardItemPayment, U
               and t.accountId = :cardId
               and t.amount < 0
               and t.transferGroupId is null
+              and t.balanceCorrection = false
               and t.createdAt >= :since
               and -t.amount > coalesce((select sum(a.amount) from CardItemPayment a
                                          where a.itemId = t.id
@@ -73,6 +74,7 @@ public interface CardItemPaymentRepository extends Repository<CardItemPayment, U
               and t.accountId = :cardId
               and t.amount < 0
               and t.transferGroupId is null
+              and t.balanceCorrection = false
               and t.createdAt >= :since
               and -t.amount > coalesce((select sum(a.amount) from CardItemPayment a
                                          where a.itemId = t.id
@@ -91,6 +93,7 @@ public interface CardItemPaymentRepository extends Repository<CardItemPayment, U
               and t.accountId = :cardId
               and t.amount < 0
               and t.transferGroupId is null
+              and t.balanceCorrection = false
               and t.createdAt >= :since
             """)
     BigDecimal itemsTotal(

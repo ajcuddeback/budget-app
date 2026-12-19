@@ -6,6 +6,7 @@ import com.budgetowl.common.ErrorCode;
 import com.budgetowl.debt.persistence.DebtPaymentRepository;
 import com.budgetowl.goal.persistence.GoalContributionRepository;
 import com.budgetowl.income.persistence.IncomeReceiptRepository;
+import com.budgetowl.transaction.persistence.TransactionRepository;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
 
@@ -27,16 +28,19 @@ public class RecordedTransactionGuard {
     private final GoalContributionRepository goalContributions;
     private final BillOccurrenceRepository billOccurrences;
     private final IncomeReceiptRepository incomeReceipts;
+    private final TransactionRepository transactions;
 
     public RecordedTransactionGuard(
             DebtPaymentRepository debtPayments,
             GoalContributionRepository goalContributions,
             BillOccurrenceRepository billOccurrences,
-            IncomeReceiptRepository incomeReceipts) {
+            IncomeReceiptRepository incomeReceipts,
+            TransactionRepository transactions) {
         this.debtPayments = debtPayments;
         this.goalContributions = goalContributions;
         this.billOccurrences = billOccurrences;
         this.incomeReceipts = incomeReceipts;
+        this.transactions = transactions;
     }
 
     /**
@@ -48,6 +52,17 @@ public class RecordedTransactionGuard {
      * @throws ConflictException {@code transaction-already-planned}
      */
     public void requireNotLinkedToBillOrPaycheck(UUID householdId, UUID transactionId) {
+        // Every route that links an existing row to a plan item passes through here, a debt
+        // payment's and a goal's included: a balance correction is neither income nor spending, so
+        // none may claim it (#133).
+        if (transactions
+                .findByIdAndHouseholdId(transactionId, householdId)
+                .filter(row -> row.isBalanceCorrection())
+                .isPresent()) {
+            throw new ConflictException(
+                    ErrorCode.BALANCE_CORRECTION_FIXED,
+                    "a balance correction cannot be linked to anything in the plan");
+        }
         if (billOccurrences.findByTransaction(householdId, transactionId).isPresent()
                 || incomeReceipts.findByTransaction(householdId, transactionId).isPresent()) {
             throw new ConflictException(

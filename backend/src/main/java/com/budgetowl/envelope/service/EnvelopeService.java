@@ -903,6 +903,15 @@ public class EnvelopeService {
                     Map.of("field", "transactionId"));
         }
 
+        // A balance correction is neither spending nor income (#133).
+        if (transaction.isBalanceCorrection()) {
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "a balance correction is not spending, so it cannot be logged against an"
+                            + " envelope",
+                    Map.of("field", "transactionId"));
+        }
+
         // Money OUT of an account is a negative transaction; an entry records how much of a
         // decided amount was used, which only goes one way. Income filed against an envelope is
         // refused rather than silently flipped: it is not spending, and counting it as such would

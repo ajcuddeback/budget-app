@@ -86,7 +86,8 @@ class SchemaMigrationIT extends PersistenceTestBase {
                         "V61__debt_payment_plan_link.sql",
                         "V62__debt_payment_plan_link_charge.sql",
                         "V63__check_in_overdue_paid_from_or_link.sql",
-                        "V64__income_name_unique_recurring_only.sql");
+                        "V64__income_name_unique_recurring_only.sql",
+                        "V65__balance_correction.sql");
 
         Integer failures =
                 jdbc.queryForObject(

@@ -24,8 +24,8 @@ public final class PlanLinkResponses {
      * What a transaction could settle.
      *
      * @param kind {@code BILL} (money out), {@code INCOME} (money in) or {@code NONE}
-     * @param reason set with {@code NONE}: {@code TRANSFER}, {@code FOREIGN_CURRENCY} or {@code
-     *     ALREADY_PLANNED}
+     * @param reason set with {@code NONE}: {@code TRANSFER}, {@code BALANCE_CORRECTION}, {@code
+     *     FOREIGN_CURRENCY} or {@code ALREADY_PLANNED}
      * @param bills unpaid occurrences, suggested one first, then nearest due date; empty unless
      *     {@code BILL}
      * @param income unreceived paychecks, in the same order; empty unless {@code INCOME}

@@ -73,6 +73,7 @@ public interface CheckInLedgerRepository extends Repository<Transaction, UUID> {
                       and a.currency = :currency
                       and t.categoryId is null
                       and t.transferGroupId is null
+                      and t.balanceCorrection = false
                       and t.date >= :from and t.date <= :to
                     order by t.date desc, t.id desc
                     """)
@@ -92,6 +93,7 @@ public interface CheckInLedgerRepository extends Repository<Transaction, UUID> {
               and a.currency = :currency
               and t.categoryId is null
               and t.transferGroupId is null
+              and t.balanceCorrection = false
               and t.date >= :from and t.date <= :to
             """)
     long countUncategorised(
@@ -109,6 +111,7 @@ public interface CheckInLedgerRepository extends Repository<Transaction, UUID> {
                     + """
                       and a.currency = :currency
                       and t.transferGroupId is null
+                      and t.balanceCorrection = false
                       and t.payeeId is not null
                       and t.amount < 0
                       and t.date >= :from and t.date <= :to
@@ -131,6 +134,7 @@ public interface CheckInLedgerRepository extends Repository<Transaction, UUID> {
                     + """
                       and a.currency = :currency
                       and t.transferGroupId is null
+                      and t.balanceCorrection = false
                       and t.amount > 0
                       and t.date >= :from and t.date <= :to
                     order by t.date asc, t.id asc
@@ -161,6 +165,7 @@ public interface CheckInLedgerRepository extends Repository<Transaction, UUID> {
               and a.householdId = :householdId
               and a.currency = :currency
               and t.transferGroupId is null
+              and t.balanceCorrection = false
               and t.amount < 0
               and t.payeeId in :payeeIds
               and t.date >= :from and t.date <= :to
@@ -183,6 +188,7 @@ public interface CheckInLedgerRepository extends Repository<Transaction, UUID> {
               and a.householdId = :householdId
               and a.currency <> :currency
               and t.transferGroupId is null
+              and t.balanceCorrection = false
               and t.date >= :from and t.date <= :to
             """)
     long countInOtherCurrencies(

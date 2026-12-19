@@ -232,6 +232,14 @@ plan item's "Paid from …", opens the ledger on that transaction's account and 
   queue and are not offered a category in the UI; the row says "Between your accounts". Found by
   the browser check, which renders a transfer from the fixtures.
 - **A page mixing currencies** carries no total, and the screen says so.
+- **A balance correction is a ledger row that is not a transaction you typed** (#133). *Correct
+  balance* (`accounts.md`) writes one: `CLEARED`, no payee, no category, `balanceCorrection: true`
+  on the response (an optional field; an older client ignores it). It shows in the ledger as
+  **Balance correction** where a payee would be and is never in "Needs a category". `PATCH` may
+  change only its `note`; any other field is `409 balance-correction-fixed`. `DELETE` works as for
+  any row and undoes the correction. It is left out of the duplicate warning, and cannot be put in an
+  envelope, paired into a transfer, or linked to a bill, paycheck, debt payment or goal. The column is
+  `transactions.balance_correction` (V65).
 - **Two members editing one transaction**: `409 stale-version`.
 
 ## Known gaps

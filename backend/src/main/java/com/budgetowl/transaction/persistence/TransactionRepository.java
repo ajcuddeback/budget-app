@@ -84,6 +84,7 @@ public interface TransactionRepository extends Repository<Transaction, UUID> {
               and t.amount = :amount
               and t.date >= :from and t.date <= :to
               and t.payeeId = :payeeId
+              and t.balanceCorrection = false
               and t.id <> :excludeId
             order by t.date desc, t.id asc
             """)
@@ -106,6 +107,7 @@ public interface TransactionRepository extends Repository<Transaction, UUID> {
               and t.amount = :amount
               and t.date >= :from and t.date <= :to
               and t.payeeId is null
+              and t.balanceCorrection = false
               and t.id <> :excludeId
             order by t.date desc, t.id asc
             """)
@@ -168,7 +170,8 @@ public interface TransactionRepository extends Repository<Transaction, UUID> {
                       and (:accountId is null or t.accountId = :accountId)
                       and (:categoryId is null or t.categoryId = :categoryId)
                       and (:uncategorisedOnly = false
-                           or (t.categoryId is null and t.transferGroupId is null))
+                           or (t.categoryId is null and t.transferGroupId is null
+                               and t.balanceCorrection = false))
                       and t.date >= :from
                       and t.date <= :to
                       and (lower(coalesce(t.note, '')) like :search escape '\\'
@@ -185,7 +188,8 @@ public interface TransactionRepository extends Repository<Transaction, UUID> {
                       and (:accountId is null or t.accountId = :accountId)
                       and (:categoryId is null or t.categoryId = :categoryId)
                       and (:uncategorisedOnly = false
-                           or (t.categoryId is null and t.transferGroupId is null))
+                           or (t.categoryId is null and t.transferGroupId is null
+                               and t.balanceCorrection = false))
                       and t.date >= :from
                       and t.date <= :to
                       and (lower(coalesce(t.note, '')) like :search escape '\\'
@@ -259,6 +263,39 @@ public interface TransactionRepository extends Repository<Transaction, UUID> {
     List<AccountTotal> totalsByAccount(
             @Param("householdId") UUID householdId,
             @Param("accountIds") Collection<UUID> accountIds);
+
+    /**
+     * What the account's rows dated on or before {@code asOf} sum to, every row counting whatever
+     * its status, exactly as {@link #totalsByAccount} does: Correct balance reconciles against the
+     * same balance the account shows (#133). A balance correction counts here, which is the point
+     * of it. Zero for an account with no such row.
+     */
+    @Query(
+            """
+            select coalesce(sum(t.amount), 0) from Transaction t
+            where t.householdId = :householdId
+              and t.accountId = :accountId
+              and t.date <= :asOf
+            """)
+    java.math.BigDecimal sumUpTo(
+            @Param("householdId") UUID householdId,
+            @Param("accountId") UUID accountId,
+            @Param("asOf") LocalDate asOf);
+
+    /**
+     * Whether the account has a row dated after {@code asOf}: it still counts in today's balance.
+     */
+    @Query(
+            """
+            select count(t) > 0 from Transaction t
+            where t.householdId = :householdId
+              and t.accountId = :accountId
+              and t.date > :asOf
+            """)
+    boolean existsAfter(
+            @Param("householdId") UUID householdId,
+            @Param("accountId") UUID accountId,
+            @Param("asOf") LocalDate asOf);
 
     /**
      * Every account's transactions summed by the day they are dated, oldest first: one query for

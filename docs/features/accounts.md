@@ -539,6 +539,20 @@ be. Every figure comes from the preview; the client does no arithmetic. In the l
 reads **Balance correction** where a payee would be, with no "Needs a category", and offers only
 its note and Delete.
 
+**What is built (server).** `BalanceCorrectionService` (`transaction/service`) and
+`BalanceCorrectionController` (`transaction/web`); V65; ADR-0065. Both endpoints reject an
+`archived` account (`409 account-archived`), the preview included, so it never promises what the
+write refuses. The `asOf` year must be 1900 to 9999 like every transaction date (`400`, field
+`asOf`). `statedBalance` is validated at the edge (`^[+-]?\d{1,15}(\.\d{1,4})?$`) and again in the
+service; a JSON number is `400`. The response amounts are the usual 4-decimal strings. The
+correction does not publish `TransactionsCreated`, so no charge rule claims it. Linking one to an
+envelope is `409 balance-correction-fixed` (the shared guard in `RecordedTransactionGuard`, which
+the debt-payment, goal, bill and paycheck links also pass through); a transfer pairing is the same
+`409`; the plan-link routes answer `422 plan-link-not-applicable` with `reason`
+`BALANCE_CORRECTION`, a new value of the plan-candidates `reason` (an additive enum value a client
+should tolerate). A negative correction on a card raises what is owed without being an item, so the
+card's *owed* can exceed its *unpaid items*.
+
 **Security.** Nothing here is a new power: a member can already add a row or edit an opening
 balance. The risk is a correction used to hide a hole, and the answer is that the row is visible,
 labelled and logged (`balance correction recorded`, ids only). Amounts and notes never reach a
