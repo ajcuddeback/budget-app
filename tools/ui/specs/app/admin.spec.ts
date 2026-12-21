@@ -277,6 +277,8 @@ for (const theme of THEMES) {
     });
 
     test('is not offered or reachable for anybody but the administrator', async ({ page, ui }) => {
+      // The guard sends them Home, which reads the device's month; the fixtures are August's.
+      await page.clock.setFixedTime(new Date('2026-08-20T12:00:00Z'));
       const calls = await mockApi(page, { session: 'member' });
       await page.goto('/transactions');
 

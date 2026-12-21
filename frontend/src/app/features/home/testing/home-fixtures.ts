@@ -5,6 +5,11 @@ import { Week } from '../../check-in/data/check-in.models';
 import { CurrencyGroup, Plan, StrategyProjection } from '../../debt/data/debt.models';
 import { Envelope, EnvelopePage } from '../../envelopes/data/envelope.models';
 import { Goal, GoalPage } from '../../goals/data/goal.models';
+import {
+  CategorySpending,
+  CurrencySpending,
+  SpendingByCategory,
+} from '../../insights/data/reports.models';
 
 /** Test data for Home's specs: one household in pounds, November 2026. */
 
@@ -280,3 +285,51 @@ export const WEEK: Week = {
   snapshot: null,
   outcome: [],
 };
+
+/** A top-level category row: `share` is set for positive spending, `null` otherwise. */
+export function categoryRow(
+  id: string,
+  name: string,
+  spending: string,
+  share: string | null = '0.1000',
+): CategorySpending {
+  return {
+    categoryId: id,
+    name,
+    archived: false,
+    spending,
+    comparedSpending: '0.0000',
+    change: null,
+    share,
+    direct: spending,
+    children: [],
+  };
+}
+
+export function spendingGroup(
+  currency: string,
+  spending: string,
+  categories: readonly CategorySpending[],
+  options: Partial<CurrencySpending> = {},
+): CurrencySpending {
+  return {
+    currency,
+    spending,
+    comparedSpending: '1000.0000',
+    categories,
+    uncategorised: { spending: '0.0000', count: 0 },
+    ...options,
+  };
+}
+
+export function spendingReport(...currencies: CurrencySpending[]): SpendingByCategory {
+  return {
+    from: '2026-11-01',
+    to: '2026-11-30',
+    comparedFrom: '2026-10-01',
+    comparedTo: '2026-10-31',
+    complete: false,
+    baseCurrency: 'GBP',
+    currencies,
+  };
+}

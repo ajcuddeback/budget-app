@@ -11,6 +11,16 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+## [0.6.10] - 2026-12-19
+
+### What's new
+
+- **Spending by category on Home.** A bar for each of your biggest spending categories this month, with last month's total beside it. (#142)
+
+### Upgrading
+
+- Nothing to do. There is no database change, and a phone a release behind keeps working.
+
 ## [0.6.9] - 2026-12-19
 
 ### What's new

@@ -3469,8 +3469,8 @@
     "file": "userguide/images/see-how-your-month-is-going--coming-up.png",
     "guide": "see-how-your-month-is-going",
     "caption": "The Coming up card: Council tax, overdue since Aug 10, 2026, then Cleaner tomorrow and in 8 days.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-19",
+    "commit": "81e8addc",
     "viewport": "1280x720"
   },
   {
@@ -3478,17 +3478,26 @@
     "file": "userguide/images/see-how-your-month-is-going--envelopes.png",
     "guide": "see-how-your-month-is-going",
     "caption": "The Envelopes card: Eating Out over by $11.20, Groceries with $116.70 left of $400.00, Fuel with $58.00 left of $120.00, and a link to all 4 envelopes.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-19",
+    "commit": "81e8addc",
     "viewport": "1280x720"
   },
   {
     "name": "see-how-your-month-is-going--page",
     "file": "userguide/images/see-how-your-month-is-going--page.png",
     "guide": "see-how-your-month-is-going",
-    "caption": "Home for August 2026: the Weekly check-in card across the top, then Add envelope to this month, then What’s left, Coming up and Envelopes on the left, and Accounts, Goals and Debt on the right.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "caption": "Home for August 2026: the Weekly check-in card across the top, then Add envelope to this month, then What’s left, Spending by category, Coming up and Envelopes on the left, and Accounts, Goals, Debt and Net worth on the right.",
+    "capturedAt": "2026-12-19",
+    "commit": "81e8addc",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "see-how-your-month-is-going--spending",
+    "file": "userguide/images/see-how-your-month-is-going--spending.png",
+    "guide": "see-how-your-month-is-going",
+    "caption": "The Spending by category card: $1,872.65 spent so far in August 2026 and $1,943.10 in all in July 2026, then bars for Bills $1,578.30, Groceries $191.15, Transport $62.00 and Eating Out $41.20, and a link saying $92.15 needs a category.",
+    "capturedAt": "2026-12-19",
+    "commit": "81e8addc",
     "viewport": "1280x720"
   },
   {
@@ -3496,8 +3505,8 @@
     "file": "userguide/images/see-how-your-month-is-going--whats-left.png",
     "guide": "see-how-your-month-is-going",
     "caption": "The What’s left card: $25.90 left to spend, and $608.00 of $2,301.10 still to pay.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-19",
+    "commit": "81e8addc",
     "viewport": "1280x720"
   },
   {
@@ -3957,8 +3966,8 @@
     "file": "userguide/images/sell-an-asset-or-part-of-a-holding--home-sell.png",
     "guide": "sell-an-asset-or-part-of-a-holding",
     "caption": "The Sell Maple Street house window: no weight to enter, What you got 430000, Into Everyday Checking.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-19",
+    "commit": "81e8addc",
     "viewport": "1280x900"
   },
   {
@@ -3966,8 +3975,8 @@
     "file": "userguide/images/sell-an-asset-or-part-of-a-holding--home-sell-button.png",
     "guide": "sell-an-asset-or-part-of-a-holding",
     "caption": "The Property tab: the Maple Street house with Value history, Sell, Edit and Delete beside it.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-19",
+    "commit": "81e8addc",
     "viewport": "1280x900"
   },
   {
@@ -3975,8 +3984,8 @@
     "file": "userguide/images/sell-an-asset-or-part-of-a-holding--home-sold.png",
     "guide": "sell-an-asset-or-part-of-a-holding",
     "caption": "The Property tab after the sale: the message Sold Maple Street house for $430,000.00 into Everyday Checking, and a Sold list with the house and the flat sold earlier, each with Undo sale.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-19",
+    "commit": "81e8addc",
     "viewport": "1280x900"
   },
   {

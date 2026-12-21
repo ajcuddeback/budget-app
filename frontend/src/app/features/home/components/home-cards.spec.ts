@@ -7,6 +7,7 @@ import {
   SUMMARY,
   account,
   bill,
+  categoryRow,
   envelope,
   envelopePage,
   goal,
@@ -15,12 +16,15 @@ import {
   occurrence,
   pageOf,
   plan,
+  spendingGroup,
+  spendingReport,
 } from '../testing/home-fixtures';
 import { AccountsCardComponent } from './accounts-card.component';
 import { ComingUpCardComponent } from './coming-up-card.component';
 import { DebtCardComponent } from './debt-card.component';
 import { EnvelopesCardComponent } from './envelopes-card.component';
 import { GoalsCardComponent } from './goals-card.component';
+import { SpendingCardComponent } from './spending-card.component';
 import { WhatsLeftCardComponent } from './whats-left-card.component';
 
 async function render<T>(
@@ -328,5 +332,156 @@ describe('DebtCardComponent', () => {
 
     expect(text(fixture)).toBe('£480.00 owed · 1 debt See the plan');
     expect(links(fixture)).toEqual(['/debt-plan']);
+  });
+});
+
+describe('SpendingCardComponent', () => {
+  const inputs = (report: ReturnType<typeof spendingReport>) => ({
+    report,
+    monthName: 'November 2026',
+    lastMonthName: 'October 2026',
+  });
+  const widths = (fixture: ComponentFixture<unknown>): string[] =>
+    Array.from((fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('.fill')).map(
+      (fill) => fill.style.width,
+    );
+
+  it('restates the endpoint’s totals and each row’s spending', async () => {
+    const fixture = await render(
+      SpendingCardComponent,
+      inputs(
+        spendingReport(
+          spendingGroup('GBP', '780.0000', [
+            categoryRow('c1', 'Groceries', '400.0000'),
+            categoryRow('c2', 'Dining', '100.0000'),
+          ]),
+        ),
+      ),
+    );
+
+    expect(text(fixture)).toContain('£780.00 spent so far in November 2026');
+    expect(text(fixture)).toContain('October 2026: £1,000.00 in all');
+    expect(rows(fixture)).toEqual(['Groceries £400.00', 'Dining £100.00']);
+  });
+
+  it('draws bars as a ratio of the first row, at least 2px, hidden from assistive tech', async () => {
+    const fixture = await render(
+      SpendingCardComponent,
+      inputs(
+        spendingReport(
+          spendingGroup('GBP', '400.0100', [
+            categoryRow('c1', 'Groceries', '400.0000'),
+            categoryRow('c2', 'Dining', '100.0000'),
+            categoryRow('c3', 'Tiny', '0.0100'),
+          ]),
+        ),
+      ),
+    );
+
+    expect(widths(fixture)).toEqual(['100%', '25%', '0.0025%']);
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('.fill')?.closest('[aria-hidden="true"]')).not.toBeNull();
+    expect(element.querySelector('.fill')?.className).toBe('fill');
+    expect(element.querySelector('ul')?.getAttribute('aria-label')).toBe(
+      'Spending by category in November 2026, largest first',
+    );
+    expect(element.querySelector('.bar-name')?.getAttribute('dir')).toBe('auto');
+  });
+
+  it('shows at most six rows and links to Insights for the rest', async () => {
+    const categories = Array.from({ length: 8 }, (_, index) =>
+      categoryRow(`c${index}`, `Category ${index}`, `${800 - index * 10}.0000`),
+    );
+    const fixture = await render(
+      SpendingCardComponent,
+      inputs(spendingReport(spendingGroup('GBP', '3000.0000', categories))),
+    );
+
+    expect(rows(fixture)).toHaveLength(6);
+    expect(text(fixture)).toContain('All categories (8)');
+    expect(links(fixture)).toEqual(['/insights']);
+  });
+
+  it('skips rows with no share and leaves out last month when it was zero', async () => {
+    const fixture = await render(
+      SpendingCardComponent,
+      inputs(
+        spendingReport(
+          spendingGroup(
+            'GBP',
+            '50.0000',
+            [
+              categoryRow('c1', 'Groceries', '50.0000'),
+              categoryRow('c2', 'Refunds', '-5.0000', null),
+            ],
+            { comparedSpending: '0.0000' },
+          ),
+        ),
+      ),
+    );
+
+    expect(rows(fixture)).toEqual(['Groceries £50.00']);
+    expect(text(fixture)).not.toContain('in all');
+    expect(text(fixture)).not.toContain('All categories');
+  });
+
+  it('uses the base currency group and names the others without adding them in', async () => {
+    const fixture = await render(
+      SpendingCardComponent,
+      inputs(
+        spendingReport(
+          spendingGroup('EUR', '900.0000', [categoryRow('e1', 'Reisen', '900.0000')]),
+          spendingGroup('GBP', '780.0000', [categoryRow('c1', 'Groceries', '780.0000')]),
+          spendingGroup('USD', '20.0000', [categoryRow('u1', 'Gifts', '20.0000')]),
+        ),
+      ),
+    );
+
+    expect(text(fixture)).toContain('£780.00 spent so far');
+    expect(text(fixture)).toContain('and spending in 2 other currencies');
+    expect(text(fixture)).not.toContain('900');
+    expect(text(fixture)).not.toContain('Reisen');
+  });
+
+  it('falls back to the first group when none is in the base currency', async () => {
+    const fixture = await render(
+      SpendingCardComponent,
+      inputs(
+        spendingReport(
+          spendingGroup('EUR', '900.0000', [categoryRow('e1', 'Reisen', '900.0000')]),
+          spendingGroup('USD', '20.0000', [categoryRow('u1', 'Gifts', '20.0000')]),
+        ),
+      ),
+    );
+
+    expect(rows(fixture)).toEqual(['Reisen €900.00']);
+    expect(text(fixture)).toContain('and spending in 1 other currency');
+  });
+
+  it('says what needs a category and links to the uncategorised filter', async () => {
+    const fixture = await render(
+      SpendingCardComponent,
+      inputs(
+        spendingReport(
+          spendingGroup('GBP', '450.0000', [categoryRow('c1', 'Groceries', '400.0000')], {
+            uncategorised: { spending: '50.0000', count: 3 },
+          }),
+        ),
+      ),
+    );
+
+    expect(text(fixture)).toContain('£50.00 needs a category (3)');
+    const link = (fixture.nativeElement as HTMLElement).querySelector('a');
+    expect(link?.getAttribute('href')).toBe('/transactions?filter=uncategorised');
+  });
+
+  it('says there is no spending yet when nothing qualifies and nothing needs a category', async () => {
+    const fixture = await render(
+      SpendingCardComponent,
+      inputs(spendingReport(spendingGroup('GBP', '0.0000', [], { comparedSpending: '0.0000' }))),
+    );
+
+    expect(text(fixture)).toBe('No spending yet in November 2026');
+    expect((fixture.nativeElement as HTMLElement).querySelector('ul')).toBeNull();
   });
 });

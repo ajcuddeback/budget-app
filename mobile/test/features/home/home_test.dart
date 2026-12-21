@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:budget_owl/core/money/money.dart';
 import 'package:budget_owl/core/routing/router.dart';
 import 'package:budget_owl/shared/widgets/months_line_chart.dart';
+import 'package:decimal/decimal.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../support/fixture_server.dart';
 import '../../support/harness.dart';
+import '../../support/home_spending.dart';
 import '../../support/net_worth_history_shape.dart';
 
 /// Home, through the widget tree, against what the real API recorded: every card's figures are the
@@ -451,11 +453,290 @@ void main() {
     });
   });
 
+  group('spending by category', () {
+    const heading = 'Spending by category';
+    const path = '/api/reports/spending-by-category?from=2026-08&to=2026-08';
+
+    Map<String, Object?> recorded() =>
+        fixtureBody('insights', state: 'demo', path: path)! as Map<String, Object?>;
+
+    Map<String, Object?> group(Map<String, Object?> report) =>
+        (report['currencies']! as List<Object?>).first! as Map<String, Object?>;
+
+    /// [count] top-level categories, largest first, each with a share: a state the demo does not
+    /// reach (it has four), so a test of Home's selection rather than of the recording.
+    Map<String, Object?> Function(Map<String, Object?>) manyCategories(
+      int count, {
+      String last = '10.0000',
+    }) => (report) {
+      final g = group(report);
+      g['categories'] = [
+        for (var i = 0; i < count; i++)
+          {
+            'categoryId': 'cat-$i',
+            'name': 'Category $i',
+            'archived': false,
+            'spending': i == count - 1 ? last : '${(count - i) * 100}.0000',
+            'comparedSpending': '0.0000',
+            'change': null,
+            'share': '0.1000',
+            'direct': '0.0000',
+            'children': <Object?>[],
+          },
+      ];
+      return report;
+    };
+
+    Future<ProviderContainer> openWith(
+      WidgetTester tester,
+      Map<String, Object?> Function(Map<String, Object?>) change, {
+      String file = 'bills',
+      String state = 'plans',
+    }) async {
+      final server = FixtureServer.load(file, state: state);
+      serveHomeSpending(server, change: change);
+      final phone = TestPhone(server: server)..signedIn('owner');
+      final container = await pumpApp(tester, phone);
+      await reveal(tester, find.text(heading));
+      return container;
+    }
+
+    List<double> barWidths(WidgetTester tester) => [
+      for (final bar in find.byKey(const Key('spending-bar')).evaluate())
+        tester.getSize(find.byWidget(bar.widget)).width,
+    ];
+
+    testWidgets("restates Insights' figures to the cent, in the endpoint's order", (tester) async {
+      await openHome(tester);
+      await reveal(tester, find.text(heading));
+      final g = group(recorded());
+
+      expect(
+        inCard(heading, find.text('${usd(g['spending']! as String)} spent so far in August 2026')),
+        findsOneWidget,
+      );
+      expect(
+        inCard(heading, find.text('July 2026: ${usd(g['comparedSpending']! as String)} in all')),
+        findsOneWidget,
+      );
+      final rows = (g['categories']! as List<Object?>).cast<Map<String, Object?>>();
+      double y(String text) => tester.getTopLeft(inCard(heading, find.text(text))).dy;
+      for (final row in rows) {
+        expect(inCard(heading, find.text(usd(row['spending']! as String))), findsOneWidget);
+        expect(inCard(heading, find.text(row['name']! as String)), findsOneWidget);
+      }
+      expect(y('Bills'), lessThan(y('Groceries')));
+      expect(y('Groceries'), lessThan(y('Transport')));
+      expect(y('Transport'), lessThan(y('Eating Out')));
+      // Children are Insights' to show.
+      expect(inCard(heading, find.text('Rent')), findsNothing);
+      expect(inCard(heading, find.textContaining('All categories')), findsNothing);
+    });
+
+    testWidgets('bar length is the row over the first, and the largest fills the track', (
+      tester,
+    ) async {
+      await openHome(tester);
+      await reveal(tester, find.text(heading));
+      final rows = (group(recorded())['categories']! as List<Object?>).cast<Map<String, Object?>>();
+      final bars = find.byKey(const Key('spending-bar'));
+      final track = tester.getSize(
+        find.ancestor(of: bars.first, matching: find.byType(SizedBox)).first,
+      );
+      final widths = barWidths(tester);
+
+      expect(widths, hasLength(4));
+      expect(widths.first, closeTo(track.width, 0.01));
+      final first = Decimal.parse(rows.first['spending']! as String);
+      for (var i = 1; i < rows.length; i++) {
+        final ratio = (Decimal.parse(rows[i]['spending']! as String) / first).toDouble();
+        expect(widths[i] / track.width, closeTo(ratio, 0.001), reason: rows[i]['name']! as String);
+      }
+    });
+
+    testWidgets('bars are out of semantics: the row text carries the name and amount', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await openHome(tester);
+      await reveal(tester, find.text(heading));
+
+      for (final bar in find.byKey(const Key('spending-bar')).evaluate()) {
+        final excluded = find.ancestor(
+          of: find.byWidget(bar.widget),
+          matching: find.byType(ExcludeSemantics),
+        );
+        expect(excluded, findsWidgets);
+      }
+      expect(
+        find.bySemanticsLabel(RegExp('Spending by category in August 2026, largest first')),
+        findsWidgets,
+      );
+      handle.dispose();
+    });
+
+    testWidgets('shows at most six rows, and All categories (n) opens Insights', (tester) async {
+      // The insights recording has every other endpoint Insights reads, for the tap at the end.
+      final container = await openWith(tester, manyCategories(8), file: 'insights', state: 'demo');
+
+      expect(inCard(heading, find.textContaining('Category ')), findsNWidgets(6));
+      expect(inCard(heading, find.text('Category 6')), findsNothing);
+      expect(barWidths(tester), hasLength(6));
+      await reveal(tester, find.text('All categories (8)'));
+      // Nothing is summed into an "Everything else" row.
+      expect(inCard(heading, find.textContaining('Everything else')), findsNothing);
+      expect(inCard(heading, find.textContaining('Other')), findsNothing);
+
+      await tester.tap(find.text('All categories (8)'));
+      await settle(tester);
+      expect(location(container), '/more/insights');
+    });
+
+    testWidgets('a small category keeps a bar of at least 2 logical pixels', (tester) async {
+      await openWith(tester, manyCategories(3, last: '0.0100'));
+      final widths = barWidths(tester);
+
+      expect(widths, hasLength(3));
+      expect(widths.last, greaterThanOrEqualTo(2));
+      expect(widths.last, lessThan(widths.first / 10));
+    });
+
+    testWidgets('a household with spending in another currency says so, and sums nothing', (
+      tester,
+    ) async {
+      await openWith(tester, (report) {
+        final g = group(report);
+        (report['currencies']! as List<Object?>).add({
+          ...g,
+          'currency': 'EUR',
+          'spending': '5.0000',
+        });
+        return report;
+      });
+
+      expect(inCard(heading, find.text('and spending in 1 other currency')), findsOneWidget);
+      // The base currency's own total, not USD plus EUR.
+      expect(
+        inCard(heading, find.text('${usd('1872.65')} spent so far in August 2026')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('with no group in the base currency it shows the first', (tester) async {
+      await openWith(tester, (report) {
+        report['baseCurrency'] = 'GBP';
+        return report;
+      });
+
+      expect(
+        inCard(heading, find.text('${usd('1872.65')} spent so far in August 2026')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('last month is left out when it was zero', (tester) async {
+      await openWith(tester, (report) {
+        group(report)['comparedSpending'] = '0.0000';
+        return report;
+      });
+
+      expect(inCard(heading, find.textContaining('in all')), findsNothing);
+      expect(inCard(heading, find.textContaining('spent so far')), findsOneWidget);
+    });
+
+    testWidgets('uncategorised spending is a line that opens Transactions', (tester) async {
+      final container = await openHome(tester);
+      await reveal(tester, find.text(heading));
+      final text = '${usd('92.15')} needs a category (1)';
+      expect(inCard(heading, find.text(text)), findsOneWidget);
+
+      await tester.tap(find.text(text));
+      await settle(tester);
+      expect(location(container), '/transactions');
+    });
+
+    testWidgets('no uncategorised line when nothing needs a category', (tester) async {
+      await openWith(tester, (report) {
+        group(report)['uncategorised'] = {'spending': '0.0000', 'count': 0};
+        return report;
+      });
+
+      expect(inCard(heading, find.textContaining('needs a category')), findsNothing);
+    });
+
+    testWidgets('a month with no spending says so', (tester) async {
+      await openWith(tester, (report) {
+        final g = group(report);
+        g['categories'] = <Object?>[];
+        g['spending'] = '0.0000';
+        g['comparedSpending'] = '0.0000';
+        g['uncategorised'] = {'spending': '0.0000', 'count': 0};
+        return report;
+      });
+
+      expect(inCard(heading, find.text('No spending yet in August 2026')), findsOneWidget);
+      expect(find.byKey(const Key('spending-bar')), findsNothing);
+    });
+
+    testWidgets('only uncategorised spending still shows the headline and the line', (
+      tester,
+    ) async {
+      await openWith(tester, (report) {
+        group(report)['categories'] = <Object?>[];
+        return report;
+      });
+
+      expect(inCard(heading, find.textContaining('spent so far')), findsOneWidget);
+      expect(inCard(heading, find.textContaining('needs a category')), findsOneWidget);
+      expect(inCard(heading, find.textContaining('No spending yet')), findsNothing);
+    });
+
+    testWidgets('the heading opens Insights; a failed read stays in this card', (tester) async {
+      final container = await openHome(
+        tester,
+        file: 'insights',
+        state: 'demo',
+        wrap: (server) => _FailingPath(server, '/api/reports/spending-by-category'),
+      );
+      await reveal(tester, find.text("Couldn't load this."));
+
+      expect(inCard(heading, find.text("Couldn't load this.")), findsOneWidget);
+      expect(find.text("Couldn't load this."), findsOneWidget);
+      expect(find.text("What's left this month"), findsOneWidget);
+
+      await tester.tap(find.text(heading));
+      await settle(tester);
+      expect(location(container), '/more/insights');
+    });
+
+    testWidgets("sits third, after What's left and before Coming up", (tester) async {
+      await openHome(tester);
+      double y(String title) => tester.getTopLeft(find.text(title)).dy;
+
+      expect(y("What's left this month"), lessThan(y(heading)));
+      await reveal(tester, find.text('Coming up'));
+      expect(find.text(heading), findsOneWidget);
+    });
+
+    testWidgets('pull to refresh reads it again', (tester) async {
+      late FixtureServer server;
+      await openHome(tester, wrap: (s) => server = s);
+      int reads() => server.served.where((l) => l.contains('spending-by-category')).length;
+      final before = reads();
+      expect(before, greaterThan(0));
+
+      await tester.fling(find.byType(Scrollable).first, const Offset(0, 400), 1000);
+      await settle(tester);
+      expect(reads(), greaterThan(before));
+    });
+  });
+
   testWidgets('a VIEWER sees every card and no write control', (tester) async {
     await openHome(tester, state: 'viewer', who: 'viewer');
 
     for (final heading in [
       "What's left this month",
+      'Spending by category',
       'Coming up',
       'Envelopes',
       'Accounts',
@@ -466,6 +747,17 @@ void main() {
     }
     expect(find.byType(FloatingActionButton), findsNothing);
     expect(find.text('Mark paid'), findsNothing);
+  });
+
+  testWidgets('a VIEWER sees the same spending figures as an owner', (tester) async {
+    await openHome(tester, state: 'viewer', who: 'viewer');
+    await reveal(tester, find.text('Spending by category'));
+
+    expect(
+      inCard('Spending by category', find.text('${usd('1872.65')} spent so far in August 2026')),
+      findsOneWidget,
+    );
+    expect(inCard('Spending by category', find.text('Groceries')), findsOneWidget);
   });
 }
 

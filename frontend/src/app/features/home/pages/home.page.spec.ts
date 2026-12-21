@@ -14,6 +14,7 @@ import { CheckInService } from '../../check-in/data/check-in.service';
 import { DebtPlanService } from '../../debt/data/debt-plan.service';
 import { EnvelopesService } from '../../envelopes/data/envelopes.service';
 import { GoalsService } from '../../goals/data/goals.service';
+import { ReportsService } from '../../insights/data/reports.service';
 import {
   SUMMARY,
   WEEK,
@@ -27,6 +28,9 @@ import {
   occurrence,
   pageOf,
   plan,
+  categoryRow,
+  spendingGroup,
+  spendingReport,
 } from '../testing/home-fixtures';
 import { ReleaseNotesService } from '../../whats-new/data/release-notes.service';
 import { HomePage } from './home.page';
@@ -38,6 +42,7 @@ describe('HomePage', () => {
   const accounts = { list: vi.fn() };
   const goals = { list: vi.fn() };
   const debtPlan = { get: vi.fn() };
+  const reports = { spendingByCategory: vi.fn() };
   const checkIns = { current: vi.fn() };
   const assets = { netWorth: vi.fn() };
   const releaseNotes = { list: vi.fn() };
@@ -91,6 +96,13 @@ describe('HomePage', () => {
     accounts.list.mockReturnValue(of(pageOf([account('Current', '57.5000')])));
     goals.list.mockReturnValue(of(goalPage([goal('Japan', '890.0000', '3500.0000')])));
     debtPlan.get.mockReturnValue(of(plan()));
+    reports.spendingByCategory.mockReturnValue(
+      of(
+        spendingReport(
+          spendingGroup('GBP', '780.0000', [categoryRow('c1', 'Groceries', '400.0000')]),
+        ),
+      ),
+    );
     checkIns.current.mockReturnValue(of(WEEK));
   });
 
@@ -113,6 +125,7 @@ describe('HomePage', () => {
         { provide: AccountsService, useValue: accounts },
         { provide: GoalsService, useValue: goals },
         { provide: DebtPlanService, useValue: debtPlan },
+        { provide: ReportsService, useValue: reports },
         { provide: CheckInService, useValue: checkIns },
         { provide: AssetsService, useValue: assets },
         { provide: NetWorthHistoryService, useValue: history },
@@ -140,6 +153,7 @@ describe('HomePage', () => {
     );
     expect(headings(fixture)).toEqual([
       "What's left",
+      'Spending by category',
       'Coming up',
       'Envelopes',
       'Accounts',
@@ -150,6 +164,10 @@ describe('HomePage', () => {
     expect(envelopes.list).toHaveBeenCalledWith('2026-11', false);
     expect(accounts.list).toHaveBeenCalledWith(false);
     expect(goals.list).toHaveBeenCalledWith(false);
+    expect(reports.spendingByCategory).toHaveBeenCalledWith('2026-11', '2026-11');
+    expect(card(fixture, 'Spending by category')?.textContent).toContain(
+      '£780.00 spent so far in November 2026',
+    );
     expect(card(fixture, "What's left")?.textContent).toContain('£837.00');
     expect(card(fixture, 'Accounts')?.textContent).toContain('£57.50');
     // The prompt says what the server counted, and opens the check-in.
@@ -190,6 +208,22 @@ describe('HomePage', () => {
     expect(card(fixture, 'Goals')?.textContent).toContain('Japan');
     expect(goals.list).toHaveBeenCalledTimes(2);
     expect(accounts.list).toHaveBeenCalledTimes(1);
+  });
+
+  it('fails the spending card alone, and Try again reads only that card', async () => {
+    reports.spendingByCategory.mockReturnValueOnce(throwError(() => apiError(500)));
+    const fixture = await render();
+
+    const failed = card(fixture, 'Spending by category');
+    expect(failed?.textContent).toContain("Couldn't load this.");
+    expect(card(fixture, 'Goals')?.textContent).toContain('Japan');
+
+    failed?.querySelector('button')?.click();
+    await settle(fixture);
+
+    expect(card(fixture, 'Spending by category')?.textContent).toContain('Groceries');
+    expect(reports.spendingByCategory).toHaveBeenCalledTimes(2);
+    expect(goals.list).toHaveBeenCalledTimes(1);
   });
 
   it('hides the debt card for a household with no debts', async () => {
@@ -258,6 +292,7 @@ describe('HomePage', () => {
 
     expect(headings(fixture)).toEqual([
       "What's left",
+      'Spending by category',
       'Coming up',
       'Envelopes',
       'Accounts',

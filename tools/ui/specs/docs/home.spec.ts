@@ -27,7 +27,7 @@ test('@doc Home, and what each card shows', async ({ page, doc }) => {
 
   await doc.capture(
     'page',
-    'Home for August 2026: the Weekly check-in card across the top, then Add envelope to this month, then What’s left, Coming up and Envelopes on the left, and Accounts, Goals and Debt on the right.',
+    'Home for August 2026: the Weekly check-in card across the top, then Add envelope to this month, then What’s left, Spending by category, Coming up and Envelopes on the left, and Accounts, Goals, Debt and Net worth on the right.',
     { fullPage: true },
   );
 
@@ -35,6 +35,12 @@ test('@doc Home, and what each card shows', async ({ page, doc }) => {
     'whats-left',
     'The What’s left card: $25.90 left to spend, and $608.00 of $2,301.10 still to pay.',
     { focus: card(page, "What's left") },
+  );
+
+  await doc.capture(
+    'spending',
+    'The Spending by category card: $1,872.65 spent so far in August 2026 and $1,943.10 in all in July 2026, then bars for Bills $1,578.30, Groceries $191.15, Transport $62.00 and Eating Out $41.20, and a link saying $92.15 needs a category.',
+    { focus: card(page, 'Spending by category') },
   );
 
   await doc.capture(
