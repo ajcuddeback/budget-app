@@ -20,6 +20,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 ### Upgrading
 
 - Update the server soon: this fixes a serious flaw in the web server inside Budget Owl. There is no database change, and the phone needs no update.
+- A security fix for the tools that build the web app. Nothing changes in how it works.
 
 ## [0.6.10] - 2026-12-19
 
