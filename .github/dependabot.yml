@@ -7,3 +7,9 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # CodeQL refuses to run when its init, autobuild and analyze steps are on different versions,
+    # so they must move together: one pull request for all three, never three that each fail CI.
+    groups:
+      codeql-action:
+        patterns:
+          - github/codeql-action*
