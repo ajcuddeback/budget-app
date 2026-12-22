@@ -13,9 +13,9 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [0.6.11] - 2026-12-22
 
-### Fixed
+### What's new
 
-- A security fix. Nothing changes in how Budget Owl works.
+- **A security update.** The web server inside Budget Owl is patched. Nothing changes in how it works.
 
 ### Upgrading
 
