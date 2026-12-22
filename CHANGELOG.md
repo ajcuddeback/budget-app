@@ -11,9 +11,15 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+## [0.6.11] - 2026-12-22
+
+### Fixed
+
+- A security fix. Nothing changes in how Budget Owl works.
+
 ### Upgrading
 
-- A security fix for the web server inside Budget Owl. Nothing changes in how it works.
+- Update the server soon: this fixes a serious flaw in the web server inside Budget Owl. There is no database change, and the phone needs no update.
 
 ## [0.6.10] - 2026-12-19
 
