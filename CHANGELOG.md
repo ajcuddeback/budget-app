@@ -11,6 +11,10 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+### Upgrading
+
+- A security fix for the web server inside Budget Owl. Nothing changes in how it works.
+
 ## [0.6.10] - 2026-12-19
 
 ### What's new
