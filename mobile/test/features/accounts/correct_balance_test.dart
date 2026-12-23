@@ -333,41 +333,41 @@ void main() {
       ]);
     });
 
-    testWidgets('a card in credit is sent as positive, chosen or typed with a minus', (
-      tester,
-    ) async {
-      await open(
-        tester,
-        answer: (path, body) => (
-          status: 200,
-          body: figures(
-            balanceAsOf: '-500.0000',
-            stated: '12.5000',
-            difference: '512.5000',
-            balance: '12.5000',
+    testWidgets(
+      'a card in credit is sent as positive; a typed minus is owed, as the app shows it',
+      (tester) async {
+        await open(
+          tester,
+          answer: (path, body) => (
+            status: 200,
+            body: figures(
+              balanceAsOf: '-500.0000',
+              stated: '12.5000',
+              difference: '512.5000',
+              balance: '12.5000',
+            ),
           ),
-        ),
-      );
-      await openCard(tester);
-      await tapVisible(tester, find.text(l.accounts_sign_inCredit));
-      await typeOwed(tester, '12.50');
+        );
+        await openCard(tester);
+        await tapVisible(tester, find.text(l.accounts_sign_inCredit));
+        await typeOwed(tester, '12.50');
 
-      expect(sent['$card/balance-corrections/preview']!.last, {
-        'statedBalance': '12.50',
-        'asOf': '2026-08-20',
-      });
-      expect(find.text(l.accounts_correctBalance_lessOwed(r'$512.50')), findsOneWidget);
+        expect(sent['$card/balance-corrections/preview']!.last, {
+          'statedBalance': '12.50',
+          'asOf': '2026-08-20',
+        });
+        expect(find.text(l.accounts_correctBalance_lessOwed(r'$512.50')), findsOneWidget);
 
-      // Back to owed, then a typed minus: owed less than nothing is in credit.
-      await tapVisible(tester, find.text(l.accounts_sign_owed));
-      await typeOwed(tester, '-12.50');
-      expect(chosen(tester), isFalse);
-      expect(find.widgetWithText(TextFormField, '12.50'), findsOneWidget);
-      expect(sent['$card/balance-corrections/preview']!.last, {
-        'statedBalance': '12.50',
-        'asOf': '2026-08-20',
-      });
-    });
+        // Still on In credit, a typed minus is the app's own sign: -400 on a card is 400 owed.
+        await typeOwed(tester, '-400');
+        expect(chosen(tester), isTrue, reason: 'Owed, said in words before saving');
+        expect(find.widgetWithText(TextFormField, '400'), findsOneWidget);
+        expect(sent['$card/balance-corrections/preview']!.last, {
+          'statedBalance': '-400',
+          'asOf': '2026-08-20',
+        });
+      },
+    );
 
     testWidgets('an overdrawn current account is sent as negative, chosen or typed', (
       tester,

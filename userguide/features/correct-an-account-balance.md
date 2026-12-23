@@ -136,6 +136,8 @@ your figure plus them. Choose today's date if you want today's balance to equal 
 
 **My phone's keyboard has no minus key.**
 You don't need one. Choose **Overdrawn**, or on a card **In credit**, beside the amount.
+If your keyboard has one and you type it, Budget Owl takes it off the amount and chooses
+**Overdrawn**, or on a card **Owed**, just as the accounts list shows money you owe.
 
 **I corrected the wrong account or the wrong amount.**
 Delete the **Balance correction** row, as above, and start again.

@@ -168,6 +168,8 @@ owe. It brings the subtotal for that currency down, which is what you owe doing 
 
 **My phone's keyboard has no minus key.**
 You don't need one. Choose **Overdrawn** or **In credit** beside the amount instead.
+If your keyboard has one and you type it, Budget Owl takes it off the amount and chooses
+**Overdrawn**, or on a card **Owed**, just as the accounts list shows money you owe.
 
 **The balance is out by the same amount on every account.**
 Check the opening balance of the account the difference came from. Select **Edit**, correct

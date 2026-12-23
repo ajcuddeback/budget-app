@@ -67,22 +67,19 @@ describe('signed balance (#147)', () => {
   });
 
   describe('readTypedSign', () => {
-    it('reads a minus on a balance as overdrawn, and takes it off the figure', () => {
-      expect(readTypedSign('-50', false)).toEqual({ figure: '50', negative: true });
+    it('reads a minus as below zero, the app’s own sign, and takes it off the figure', () => {
+      // Overdrawn on an account; owed on a card, as the app shows a card's balance (-400).
+      expect(readTypedSign('-50')).toEqual({ figure: '50', negative: true });
+      expect(readTypedSign('-400')).toEqual({ figure: '400', negative: true });
     });
 
-    it('reads a minus on what is owed as in credit', () => {
-      expect(readTypedSign('-12.50', true)).toEqual({ figure: '12.50', negative: false });
-    });
-
-    it('reads a plus as the label’s own side', () => {
-      expect(readTypedSign('+12', true)).toEqual({ figure: '12', negative: true });
-      expect(readTypedSign('+12', false)).toEqual({ figure: '12', negative: false });
+    it('reads a plus as the other side', () => {
+      expect(readTypedSign('+12')).toEqual({ figure: '12', negative: false });
     });
 
     it('leaves a figure with no sign alone', () => {
-      expect(readTypedSign('523.10', true)).toEqual({ figure: '523.10', negative: null });
-      expect(readTypedSign('5-2', false)).toEqual({ figure: '5-2', negative: null });
+      expect(readTypedSign('523.10')).toEqual({ figure: '523.10', negative: null });
+      expect(readTypedSign('5-2')).toEqual({ figure: '5-2', negative: null });
     });
   });
 

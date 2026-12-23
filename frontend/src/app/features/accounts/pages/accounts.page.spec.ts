@@ -917,15 +917,23 @@ describe('AccountsPage', () => {
         expect(shown).toContain('Today it will be £20.00 in credit.');
       });
 
-      it('moves a typed minus to the choice: owed less than nothing is in credit', async () => {
+      it('reads a typed minus as the app’s own sign: -400 on a card is 400 owed', async () => {
         const fixture = await render({ accounts: [CHASE] });
+        service.previewCorrection.mockReturnValue(of(CARD_PREVIEW));
         await open(fixture);
-        typeInto(dialog(fixture), '#correct-balance-stated', '-12.50');
+        side(fixture, 'In credit').click();
         await settle(fixture);
+        typeInto(dialog(fixture), '#correct-balance-stated', '-400');
+        typeInto(dialog(fixture), '#correct-balance-date', '2026-12-10');
+        await wait(fixture);
 
         const box = dialog(fixture).querySelector<HTMLInputElement>('#correct-balance-stated');
-        expect(box?.value).toBe('12.50');
-        expect(sideChosen(fixture)).toBe('In credit');
+        expect(box?.value).toBe('400');
+        expect(sideChosen(fixture)).toBe('Owed');
+        expect(service.previewCorrection).toHaveBeenLastCalledWith('a1', {
+          statedBalance: '-400',
+          asOf: '2026-12-10',
+        });
       });
     });
 

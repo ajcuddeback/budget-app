@@ -43,15 +43,15 @@ void main() {
   });
 
   group('readTypedSign', () {
-    test('a minus on a balance is overdrawn; on what is owed, in credit', () {
-      expect(readTypedSign('-50', card: false), (figure: '50', negative: true));
-      expect(readTypedSign('-12.50', card: true), (figure: '12.50', negative: false));
+    test("a minus is below zero, the app's own sign: overdrawn, or on a card owed", () {
+      expect(readTypedSign('-50'), (figure: '50', negative: true));
+      expect(readTypedSign('-400'), (figure: '400', negative: true));
     });
 
-    test("a plus is the label's own side, and no sign leaves the figure alone", () {
-      expect(readTypedSign('+12', card: true), (figure: '12', negative: true));
-      expect(readTypedSign('523.10', card: true), (figure: '523.10', negative: null));
-      expect(readTypedSign('5-2', card: false), (figure: '5-2', negative: null));
+    test('a plus is the other side, and no sign leaves the figure alone', () {
+      expect(readTypedSign('+12'), (figure: '12', negative: false));
+      expect(readTypedSign('523.10'), (figure: '523.10', negative: null));
+      expect(readTypedSign('5-2'), (figure: '5-2', negative: null));
     });
   });
 

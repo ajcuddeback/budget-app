@@ -69,19 +69,17 @@ export interface TypedFigure {
 /**
  * A sign typed at the front of the figure, for a keyboard that has one.
  *
- * It is read against the field's own label, which is the reading the choice beside it then shows:
- * a minus on *Balance* is overdrawn, and a minus on *Owed* is owed less than nothing, so in credit.
- * A plus is the label's own side. The sign is taken off the figure either way.
+ * It is read as the app's own signed value, whatever the label says: a minus is below zero, so
+ * **overdrawn** on an account and **owed** on a card, which is how the app shows a card's balance
+ * (`-400` is 400 owed). A plus is the other side. The choice beside the field then says which, in
+ * words, and the sign is taken off the figure either way.
  */
-export function readTypedSign(typed: string, card: boolean): TypedFigure {
+export function readTypedSign(typed: string): TypedFigure {
   const lead = /^\s*([+-]+)/.exec(typed);
   if (!lead) {
     return { figure: typed, negative: null };
   }
-  const minus = lead[1].endsWith('-');
-  const figure = typed.slice(lead[0].length);
-  // On a card the label says "owed", the ledger's negative side; a minus turns that round.
-  return { figure, negative: card ? !minus : minus };
+  return { figure: typed.slice(lead[0].length), negative: lead[1].endsWith('-') };
 }
 
 /** What a server figure says of a card: owed (or nothing owed), or in credit. */

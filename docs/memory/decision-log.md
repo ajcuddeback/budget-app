@@ -19,9 +19,11 @@ balance*). Nothing is guessed: the choice is on screen, the type only sets its d
 
 The conversion is client-side and the API is unchanged (it only grows), so an older phone, the
 bank-balance prompt (which prefills the ledger's signed figure) and scripts all keep working.
-A typed minus is read against the field's label: on *Owed* it means in credit. Rejected: reading it
-as the ledger's sign on a card (the old habit), because the field now says *Owed* and the choice
-shows the result in words before anything is saved.
+A typed minus is the app's own signed value everywhere: on a card `-400` means 400 owed, the way
+the app shows card balances and the habit the owner had when filing #147; on any other account it
+means overdrawn. The choice beside the field then says which, in words, before anything is saved.
+Rejected (the owner's call): reading the minus against the label, so that a minus on *Owed* meant
+in credit. It was consistent on paper but broke the habit the bug came from.
 
 ---
 

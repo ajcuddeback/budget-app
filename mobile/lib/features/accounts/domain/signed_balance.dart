@@ -41,12 +41,11 @@ String toLedger(String figure, {required bool negative}) {
 /// A sign typed at the front of the figure, for a keyboard that has one: the figure without it,
 /// and the side it chose (`null` when none was typed).
 ///
-/// It is read against the field's own label, which is the reading the choice beside it then shows:
-/// a minus on *Balance* is overdrawn, and a minus on *Owed* is owed less than nothing, so in credit.
-/// A plus is the label's own side.
-({String figure, bool? negative}) readTypedSign(String typed, {required bool card}) {
+/// It is read as the app's own signed value, whatever the label says: a minus is below zero, so
+/// **overdrawn** on an account and **owed** on a card, which is how the app shows a card's balance
+/// (`-400` is 400 owed). A plus is the other side. The choice beside the field then says which.
+({String figure, bool? negative}) readTypedSign(String typed) {
   final lead = _leadingSign.firstMatch(typed);
   if (lead == null) return (figure: typed, negative: null);
-  final minus = lead.group(1)!.endsWith('-');
-  return (figure: typed.substring(lead.end), negative: card ? !minus : minus);
+  return (figure: typed.substring(lead.end), negative: lead.group(1)!.endsWith('-'));
 }

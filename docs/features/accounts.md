@@ -94,8 +94,9 @@ the **figure, unsigned**, with a two-way choice beside it, on web and phone alik
   the phone). The API is unchanged: it still takes the signed string, so a phone a release behind,
   the bank-balance prompt and any script keep working.
 - A minus typed at the front, where a keyboard has one, moves to the choice and leaves the box. It
-  is read against the field's own label: on *Balance* it means overdrawn, on *Owed* it means in
-  credit. The choice then shows which, in words, before anything is saved.
+  is read as the app's own signed value, whatever the label says: it always picks the below-zero
+  side, **Overdrawn** on an account and **Owed** on a card (the app shows a card owing 400 as
+  `-400`). A plus picks the other side. The choice shows which, in words, before anything is saved.
 - Until somebody picks a side, or the form opens on a figure that has one, the side follows the
   type: typing 400 and then choosing *Credit card* records 400 owed. Zero never carries a sign.
 - Each choice is a radio group (web) or segmented button (phone) with its own accessible name

@@ -27,7 +27,8 @@ import {
  * The form control it is given holds the **ledger's signed string**, exactly as the API takes it,
  * so the form, its validators, its patch and a prefilled figure from the bank all work as before.
  * The sign is put on and taken off here (`signed-balance.ts`) and nowhere else. A minus typed at
- * the front, where a keyboard has one, moves to the choice and leaves the box.
+ * the front, where a keyboard has one, is the app's own sign (owed on a card, overdrawn on anything
+ * else): it moves to the choice and leaves the box.
  *
  * Until the person picks a side, or the form opens on a figure that has one, the side follows the
  * type: switching a new account to a card turns its figure into what is owed.
@@ -166,7 +167,7 @@ export class BalanceFieldComponent {
   }
 
   protected typed(box: HTMLInputElement): void {
-    const read = readTypedSign(box.value, this.card());
+    const read = readTypedSign(box.value);
     if (read.negative !== null) {
       // The sign leaves the box: the choice beside it now says it, in words.
       box.value = read.figure;

@@ -51,7 +51,7 @@ class BalanceController extends ChangeNotifier {
 
   /// A sign typed at the front, where a keyboard has one, moves to the choice and leaves the box.
   void takeTypedSign() {
-    final read = readTypedSign(figure.text, card: _card);
+    final read = readTypedSign(figure.text);
     final negative = read.negative;
     if (negative == null) return;
     final removed = figure.text.length - read.figure.length;
