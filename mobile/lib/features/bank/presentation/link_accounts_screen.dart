@@ -199,7 +199,7 @@ class _LinkAccountsScreenState extends ConsumerState<LinkAccountsScreen> {
         context,
         heading: l.bank_link_unlinkTitle,
         message: l.bank_link_unlinkNote,
-        action: l.bank_link_unlink,
+        action: l.bank_link_SKIP,
         destructive: true,
       );
       if (!confirmed || !mounted) return;

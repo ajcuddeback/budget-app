@@ -2837,7 +2837,7 @@ abstract class AppLocalizations {
   /// Web en.json "bank.link.openedFrom".
   ///
   /// In en, this message translates to:
-  /// **'Opened with the bank\'s balance on {date}. Earlier rows are in it.'**
+  /// **'Opened with the bank\'s balance on {date}, so earlier rows are already counted.'**
   String bank_link_openedFrom(String date);
 
   /// Web en.json "bank.link.openingHint".
@@ -2900,12 +2900,6 @@ abstract class AppLocalizations {
   /// **'Choose {date} or later, the date of the opening balance.'**
   String bank_link_tooEarly(String date);
 
-  /// Web en.json "bank.link.unlink".
-  ///
-  /// In en, this message translates to:
-  /// **'Unlink'**
-  String get bank_link_unlink;
-
   /// Web en.json "bank.link.unlinkNote".
   ///
   /// In en, this message translates to:
@@ -2915,7 +2909,7 @@ abstract class AppLocalizations {
   /// Web en.json "bank.link.unlinkTitle".
   ///
   /// In en, this message translates to:
-  /// **'Stop syncing these accounts?'**
+  /// **'Don\'t sync these accounts?'**
   String get bank_link_unlinkTitle;
 
   /// Web en.json "bank.link.vaults".

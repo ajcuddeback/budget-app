@@ -80,7 +80,7 @@ doesn't hold can only be left out, and says so.
 
 Open **More**, then **Bank connections**, then tap **Link accounts**. The choices and **Sync
 from** are the same, and **Save links** is at the bottom. If a choice stops an account syncing,
-the app asks **Stop syncing these accounts?** first. Tap **Unlink** to go ahead.
+the app asks **Don't sync these accounts?** first. Tap **Don't sync** to go ahead.
 
 ![Link accounts in the app: one account linked to Everyday Checking with a Sync from date, another set to Create a new account.](../images/link-your-bank-accounts--phone.png)
 
@@ -119,7 +119,7 @@ balance already includes everything before it. So when you link to such an accou
 - **Sync from** can't be earlier than that date
 - you can't move transactions already synced into it
 
-![Holiday Savings linked to Rainy Day Savings, with the note Opened with the bank's balance on Aug 1, 2026. Earlier rows are in it. There is no tick box for moving rows.](../images/link-your-bank-accounts--opened.png)
+![Holiday Savings linked to Rainy Day Savings, with the note Opened with the bank's balance on Aug 1, 2026, so earlier rows are already counted. There is no tick box for moving rows.](../images/link-your-bank-accounts--opened.png)
 
 ### Rows that stayed where they were
 

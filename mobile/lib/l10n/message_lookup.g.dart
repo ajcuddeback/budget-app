@@ -483,7 +483,6 @@ String? lookupMessage(
     'bank.link.syncFrom' => l.bank_link_syncFrom,
     'bank.link.syncFromHint' => l.bank_link_syncFromHint,
     'bank.link.tooEarly' => l.bank_link_tooEarly(a('date')),
-    'bank.link.unlink' => l.bank_link_unlink,
     'bank.link.unlinkNote' => l.bank_link_unlinkNote,
     'bank.link.unlinkTitle' => l.bank_link_unlinkTitle,
     'bank.link.vaults' => l.bank_link_vaults,

@@ -2397,7 +2397,7 @@
   "@bank_link_noneToLink": {
     "description": "Web en.json \"bank.link.noneToLink\"."
   },
-  "bank_link_openedFrom": "Opened with the bank's balance on {date}. Earlier rows are in it.",
+  "bank_link_openedFrom": "Opened with the bank's balance on {date}, so earlier rows are already counted.",
   "@bank_link_openedFrom": {
     "description": "Web en.json \"bank.link.openedFrom\".",
     "placeholders": {
@@ -2461,15 +2461,11 @@
       }
     }
   },
-  "bank_link_unlink": "Unlink",
-  "@bank_link_unlink": {
-    "description": "Web en.json \"bank.link.unlink\"."
-  },
   "bank_link_unlinkNote": "Synced transactions stay. Open questions are dropped.",
   "@bank_link_unlinkNote": {
     "description": "Web en.json \"bank.link.unlinkNote\"."
   },
-  "bank_link_unlinkTitle": "Stop syncing these accounts?",
+  "bank_link_unlinkTitle": "Don't sync these accounts?",
   "@bank_link_unlinkTitle": {
     "description": "Web en.json \"bank.link.unlinkTitle\"."
   },

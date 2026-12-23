@@ -94,7 +94,7 @@ void main() {
     await tapVisible(tester, inCard(checkingKey, find.text("Don't sync")));
     await tapVisible(tester, find.text('Save links'));
     expect(shape.writes, hasLength(1));
-    await tester.tap(find.widgetWithText(OutlinedButton, 'Unlink'));
+    await tester.tap(find.widgetWithText(OutlinedButton, "Don't sync"));
     await settle(tester);
     expect(sent(shape), {
       'links': [

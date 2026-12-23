@@ -12,6 +12,8 @@ Map<String, Object?> bankLink({
   String id = 'link-1',
   String accountId = 'acc-0001',
   String accountName = 'Everyday Checking',
+  String bankAccountName = 'Checking 4417',
+  String bankBalance = '3650.0000',
   String? flag,
   int unreadableRows = 0,
   int openQuestions = 0,
@@ -21,11 +23,11 @@ Map<String, Object?> bankLink({
   'accountId': accountId,
   'accountName': accountName,
   'bankName': 'SoFi',
-  'bankAccountName': 'Checking 4417',
+  'bankAccountName': bankAccountName,
   'syncFrom': '2026-08-01',
   'createdAccount': createdAccount,
   'flag': flag,
-  'bankBalance': '3650.0000',
+  'bankBalance': bankBalance,
   'currency': 'USD',
   'balanceAsOf': '2026-08-20T09:00:00Z',
   'unreadableRows': unreadableRows,
@@ -182,7 +184,8 @@ Object? withSyncedRow(String path, Object? body) {
   return {
     ...page,
     'content': [
-      {...rows.first! as JsonMap, 'synced': true},
+      // The bank sends only posted rows, so a synced one is cleared.
+      {...rows.first! as JsonMap, 'synced': true, 'status': 'CLEARED'},
       ...rows.skip(1),
     ],
   };

@@ -1623,7 +1623,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String bank_link_openedFrom(String date) {
-    return 'Opened with the bank\'s balance on $date. Earlier rows are in it.';
+    return 'Opened with the bank\'s balance on $date, so earlier rows are already counted.';
   }
 
   @override
@@ -1663,13 +1663,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get bank_link_unlink => 'Unlink';
-
-  @override
   String get bank_link_unlinkNote => 'Synced transactions stay. Open questions are dropped.';
 
   @override
-  String get bank_link_unlinkTitle => 'Stop syncing these accounts?';
+  String get bank_link_unlinkTitle => 'Don\'t sync these accounts?';
 
   @override
   String get bank_link_vaults =>

@@ -48,6 +48,8 @@ BankShape _connected() => BankShape(
           id: 'link-2',
           accountId: 'acc-0002',
           accountName: 'Emergency Fund',
+          bankAccountName: 'Savings 9021',
+          bankBalance: '6420.0000',
           flag: 'MISSING',
         ),
       ],
