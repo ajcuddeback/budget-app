@@ -24,6 +24,7 @@ import com.budgetowl.household.service.MembershipService;
 import com.budgetowl.transaction.domain.Transaction;
 import com.budgetowl.transaction.domain.TransactionStatus;
 import com.budgetowl.transaction.persistence.TransactionRepository;
+import com.budgetowl.transaction.service.SettledTransactionGuard;
 import com.budgetowl.transaction.service.TransactionService;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -39,6 +40,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.TreeSet;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -128,10 +130,28 @@ public class CardCashBackService {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
         Household household = membership.household();
         UUID householdId = household.id();
-        Account card = requireCard(cardId, householdId);
-        requireOpen(card);
         LocalDate date = requireSaneDate(requested.date());
-        Account into = destination(householdId, card, requested.depositAccountId());
+        // The card and the account it was paid into are locked in id order, as Pay a card locks
+        // its accounts, before any bank row is claimed; each is checked open under its lock.
+        UUID intoId = requested.depositAccountId() == null ? cardId : requested.depositAccountId();
+        Map<UUID, Account> locked = new HashMap<>();
+        for (UUID id : new TreeSet<>(List.of(cardId, intoId))) {
+            Optional<Account> found = accounts.findByIdAndHouseholdIdForUpdate(id, householdId);
+            if (id.equals(cardId)) {
+                found = found.filter(Account::isCard);
+            }
+            locked.put(
+                    id,
+                    found.orElseThrow(
+                            () ->
+                                    new NotFoundException(
+                                            id.equals(cardId)
+                                                    ? "no such card"
+                                                    : "no such account")));
+        }
+        Account card = locked.get(cardId);
+        requireOpen(card);
+        Account into = destination(card, locked.get(intoId));
         Money amount =
                 AmountText.parse(
                         requested.amount(), card.currency(), AmountText.Sign.POSITIVE, "amount");
@@ -173,32 +193,53 @@ public class CardCashBackService {
     }
 
     /**
-     * Undoes a cash back. A row it wrote is deleted with it (ADR-0045); a row the bank brought in,
-     * or one since matched to a statement or reconciled, is the bank's word and stays, an ordinary
-     * row again, with the Cash back category this took off it.
+     * Undoes a cash back. A row it wrote is deleted with it (ADR-0045). One since matched to a
+     * statement or reconciled carries the bank's word and is not this cash back's to delete, so the
+     * undo is refused, as a bill payment's or an envelope entry's is: the person deletes the row
+     * from the ledger, which takes the cash back with it. A row the bank brought in and this cash
+     * back used stays, an ordinary row again, with the Cash back category this put on it taken off.
+     *
+     * <p>The row is locked first and the cash back read again under the lock, so two undos of one
+     * cash back, or an undo racing a newer cash back on the same row, cannot both act: the second
+     * finds nothing and changes nothing.
      *
      * @throws com.budgetowl.common.ForbiddenException for a {@code VIEWER}
-     * @throws NotFoundException for a card or cash back that is not this household's
+     * @throws NotFoundException for a card or cash back that is not this household's, or one
+     *     already undone
+     * @throws ConflictException {@code cash-back-transaction-linked}
      */
     @Transactional
     public void remove(UUID actorId, UUID cardId, UUID cashBackId) {
         Household household = memberships.requireWriteAccess(actorId).household();
         UUID householdId = household.id();
         Account card = requireCard(cardId, householdId);
-        CardCashBack cashBack =
+        UUID rowId =
                 cashBacks
                         .findByIdAndHouseholdIdAndCardAccountId(cashBackId, householdId, card.id())
+                        .map(CardCashBack::transactionId)
                         .orElseThrow(() -> new NotFoundException("no such cash back"));
         Transaction row =
                 transactions
-                        .findByIdAndHouseholdIdForUpdate(cashBack.transactionId(), householdId)
+                        .findByIdAndHouseholdIdForUpdate(rowId, householdId)
                         .orElseThrow(() -> new NotFoundException("no such cash back"));
-        boolean settled =
-                row.externalId().isPresent() || row.status() == TransactionStatus.RECONCILED;
-        cashBacks.deleteByIdAndHouseholdId(cashBack.id(), householdId);
-        if (cashBack.recordedTransaction() && !settled) {
+        CardCashBack cashBack =
+                cashBacks
+                        .findByIdAndHouseholdIdAndCardAccountId(cashBackId, householdId, card.id())
+                        .filter(held -> held.transactionId().equals(row.id()))
+                        .orElseThrow(() -> new NotFoundException("no such cash back"));
+        boolean recorded = cashBack.recordedTransaction();
+        if (recorded && SettledTransactionGuard.isSettled(row)) {
+            throw new ConflictException(
+                    ErrorCode.CASH_BACK_TRANSACTION_LINKED,
+                    "this cash back's row is reconciled or matched to a statement; delete it from"
+                            + " the ledger yourself");
+        }
+        if (cashBacks.deleteByIdAndHouseholdId(cashBack.id(), householdId) != 1) {
+            throw new NotFoundException("no such cash back");
+        }
+        if (recorded) {
             ledger.deleteRecorded(householdId, row.id());
-        } else if (cashBack.recordedTransaction() || cashBack.filedBankRow()) {
+        } else if (cashBack.filedBankRow()) {
             UUID category = existingCashBackCategory(householdId);
             if (category != null && row.categoryId().equals(Optional.of(category))) {
                 row.fileUnder(null);
@@ -211,7 +252,7 @@ public class CardCashBackService {
                 householdId,
                 card.id(),
                 cashBackId,
-                cashBack.recordedTransaction() && !settled,
+                recorded,
                 actorId);
     }
 
@@ -383,13 +424,10 @@ public class CardCashBackService {
     }
 
     /** The card itself for a statement credit, else an open account in the card's currency. */
-    private Account destination(UUID householdId, Account card, UUID depositAccountId) {
-        if (depositAccountId == null || depositAccountId.equals(card.id())) {
+    private static Account destination(Account card, Account into) {
+        if (into.id().equals(card.id())) {
             return card;
         }
-        Account into =
-                accounts.findByIdAndHouseholdId(depositAccountId, householdId)
-                        .orElseThrow(() -> new NotFoundException("no such account"));
         requireOpen(into);
         if (!into.currency().equals(card.currency())) {
             throw new InvalidRequestException(

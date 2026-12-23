@@ -175,7 +175,17 @@ public class AccountService {
             case LastFourChange.SetTo digits -> account.identifyBy(digits.digits());
         }
         if (changes.type() != null) {
-            account.changeTypeTo(type(changes.type()));
+            AccountType newType = type(changes.type());
+            // Locked, as Record cash back locks the card: a cash back recorded meanwhile is seen.
+            accounts.findByIdAndHouseholdIdForUpdate(account.id(), householdId);
+            if (account.isCard()
+                    && newType != AccountType.CREDIT_CARD
+                    && transactions.hasCashBack(householdId, account.id())) {
+                throw new ConflictException(
+                        ErrorCode.ACCOUNT_HAS_CASH_BACK,
+                        "this card has cash back recorded; undo it before changing the type");
+            }
+            account.changeTypeTo(newType);
         }
         if (changes.currency() != null) {
             redenominate(householdId, account, currency(changes.currency()));

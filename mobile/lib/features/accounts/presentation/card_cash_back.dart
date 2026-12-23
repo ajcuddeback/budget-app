@@ -53,7 +53,8 @@ class _CardCashBackState extends ConsumerState<CardCashBack> {
     final confirmed = await confirmAction(
       context,
       heading: l.card_cashBack_undoTitle,
-      message: cashBack.recordedTransaction && !cashBack.fromBank
+      // Used the bank's row: it stays. Recorded its own: it goes, or the server says why not.
+      message: cashBack.recordedTransaction
           ? l.card_cashBack_undoBody(amount, date, cashBack.accountName)
           : l.card_cashBack_undoBodyBank(amount, date, cashBack.accountName),
       action: l.card_cashBack_undoConfirm,

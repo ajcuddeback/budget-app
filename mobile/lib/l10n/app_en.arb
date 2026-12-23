@@ -10486,6 +10486,10 @@
   "@error_account_currency_immutable": {
     "description": "Web en.json \"error.account-currency-immutable\"."
   },
+  "error_account_has_cash_back": "This card has cash back recorded, so it stays a card. Undo its cash back first.",
+  "@error_account_has_cash_back": {
+    "description": "Web en.json \"error.account-has-cash-back\"."
+  },
   "error_account_not_empty": "This account has transactions, so it can't be deleted. Archive it instead.",
   "@error_account_not_empty": {
     "description": "Web en.json \"error.account-not-empty\"."
@@ -10577,6 +10581,10 @@
   "error_card_payment_has_effects": "This card payment already updated your plan or a bill. Undo it on the card's page first.",
   "@error_card_payment_has_effects": {
     "description": "Web en.json \"error.card-payment-has-effects\"."
+  },
+  "error_cash_back_transaction_linked": "This cash back is matched to your bank, so it can't be undone here.",
+  "@error_cash_back_transaction_linked": {
+    "description": "Web en.json \"error.cash-back-transaction-linked\"."
   },
   "error_charge_rule_limit_reached": "This household has as many bill mappings as it can hold. Unmap one on Budget first.",
   "@error_charge_rule_limit_reached": {

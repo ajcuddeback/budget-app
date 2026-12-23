@@ -282,6 +282,22 @@ public enum ErrorCode {
             409,
             "This contribution's transaction is reconciled or matched to a statement"),
 
+    /**
+     * A cash back's recorded row is reconciled or matched to a statement line, so undoing the cash
+     * back would delete the bank's word (#148). Delete the row from the ledger yourself.
+     */
+    CASH_BACK_TRANSACTION_LINKED(
+            "cash-back-transaction-linked",
+            409,
+            "This cash back's transaction is reconciled or matched to a statement"),
+
+    /**
+     * A card that has cash back recorded cannot become another type of account: its cash back would
+     * belong to an account that is not a card (#148). Undo the cash back first.
+     */
+    ACCOUNT_HAS_CASH_BACK(
+            "account-has-cash-back", 409, "This card has cash back recorded, so it stays a card"),
+
     /** Two income sources with the same name, for the reason {@link #BILL_NAME_TAKEN} gives. */
     INCOME_NAME_TAKEN("income-name-taken", 409, "An income source with this name already exists"),
 

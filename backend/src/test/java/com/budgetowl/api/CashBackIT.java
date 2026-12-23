@@ -243,6 +243,101 @@ class CashBackIT extends ApiTestBase {
                 .isNull();
     }
 
+    @Test
+    void a_card_with_cash_back_stays_a_card_until_the_cash_back_is_undone() {
+        ApiClient owner = seedHousehold().owner();
+        UUID card = card(owner, "Travel Card", "0.00");
+        ApiResponse recorded = record(owner, card, "5.00", TODAY, null);
+
+        ApiResponse refused = changeType(owner, card, "CHECKING");
+
+        assertThat(refused.status()).as(refused.body()).isEqualTo(409);
+        assertThat(refused.stringField("code")).isEqualTo("account-has-cash-back");
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT type FROM accounts WHERE id = ?", String.class, card))
+                .isEqualTo("CREDIT_CARD");
+
+        undo(owner, card, recorded.stringField("id"));
+        assertThat(changeType(owner, card, "CHECKING").status()).isEqualTo(200);
+    }
+
+    @Test
+    void a_recorded_cash_back_since_matched_to_the_bank_is_not_undone_here() {
+        ApiClient owner = seedHousehold().owner();
+        UUID card = card(owner, "Travel Card", "0.00");
+        ApiResponse recorded = record(owner, card, "25.00", TODAY, null);
+        UUID row = UUID.fromString(recorded.stringField("transactionId"));
+        // "Same one?" answered: the recorded row took the bank's line.
+        jdbc.update("UPDATE transactions SET external_id = ? WHERE id = ?", "sfin1:" + row, row);
+
+        ApiResponse refused = undo(owner, card, recorded.stringField("id"));
+
+        assertThat(refused.status()).as(refused.body()).isEqualTo(409);
+        assertThat(refused.stringField("code")).isEqualTo("cash-back-transaction-linked");
+        assertThat(count("card_cash_backs")).isEqualTo(1);
+        assertThat(balance(owner, card)).isEqualTo("25.0000");
+        assertThat(categoryOf(row)).isEqualTo("Cash back");
+
+        // Deleting the row from the ledger is the way out, and takes the cash back with it.
+        assertThat(owner.delete("/api/transactions/" + row).status()).isEqualTo(204);
+        assertThat(count("card_cash_backs")).isZero();
+    }
+
+    @Test
+    void a_reconciled_recorded_cash_back_is_not_undone_here_either() {
+        ApiClient owner = seedHousehold().owner();
+        UUID card = card(owner, "Travel Card", "0.00");
+        ApiResponse recorded = record(owner, card, "25.00", TODAY, null);
+        jdbc.update(
+                "UPDATE transactions SET status = 'RECONCILED' WHERE id = ?",
+                UUID.fromString(recorded.stringField("transactionId")));
+
+        ApiResponse refused = undo(owner, card, recorded.stringField("id"));
+
+        assertThat(refused.status()).as(refused.body()).isEqualTo(409);
+        assertThat(refused.stringField("code")).isEqualTo("cash-back-transaction-linked");
+        assertThat(balance(owner, card)).isEqualTo("25.0000");
+    }
+
+    @Test
+    void a_stale_undo_finds_nothing_and_leaves_a_newer_cash_back_on_the_same_row_alone() {
+        ApiClient owner = seedHousehold().owner();
+        UUID card = card(owner, "Travel Card", "0.00");
+        UUID row = bankRow(owner, card, TODAY, "15.00");
+        ApiResponse first = recordWith(owner, card, "15.00", null, token(owner, card, "15.00"));
+        assertThat(undo(owner, card, first.stringField("id")).status()).isEqualTo(204);
+        ApiResponse second = recordWith(owner, card, "15.00", null, token(owner, card, "15.00"));
+        assertThat(second.stringField("transactionId")).isEqualTo(row.toString());
+
+        ApiResponse stale = undo(owner, card, first.stringField("id"));
+
+        assertThat(stale.status()).as(stale.body()).isEqualTo(404);
+        assertThat(count("card_cash_backs")).isEqualTo(1);
+        assertThat(categoryOf(row))
+                .as("the newer cash back keeps its category")
+                .isEqualTo("Cash back");
+        assertThat(rows()).isEqualTo(1);
+    }
+
+    @Test
+    void two_undos_of_one_cash_back_at_once_act_once() throws Exception {
+        ApiClient owner = seedHousehold().owner();
+        UUID card = card(owner, "Travel Card", "0.00");
+        String id = record(owner, card, "5.00", TODAY, null).stringField("id");
+
+        var pool = java.util.concurrent.Executors.newFixedThreadPool(2);
+        try {
+            var a = pool.submit(() -> undo(owner, card, id).status());
+            var b = pool.submit(() -> undo(owner, card, id).status());
+            assertThat(java.util.List.of(a.get(), b.get())).containsExactlyInAnyOrder(204, 404);
+        } finally {
+            pool.shutdown();
+        }
+        assertThat(rows()).isZero();
+        assertThat(balance(owner, card)).isEqualTo("0.0000");
+    }
+
     // -------------------------------------------------------------------------- validation
 
     @Test
@@ -739,6 +834,13 @@ class CashBackIT extends ApiTestBase {
                                 TODAY,
                                 into == null ? "" : ",\"depositAccountId\":\"" + into + "\"",
                                 token));
+    }
+
+    private static ApiResponse changeType(ApiClient client, UUID account, String type) {
+        long version = client.get("/api/accounts/" + account).numberField("version");
+        return client.patch(
+                "/api/accounts/" + account,
+                "{\"version\":%d,\"type\":\"%s\"}".formatted(version, type));
     }
 
     private static ApiResponse undo(ApiClient client, UUID card, String cashBack) {

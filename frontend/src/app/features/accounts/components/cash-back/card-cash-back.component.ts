@@ -191,7 +191,9 @@ export class CardCashBackComponent {
       date: this.i18n.formatDate(cashBack.date),
       account: cashBack.accountName,
     };
-    return cashBack.recordedTransaction && !cashBack.fromBank
+    // A cash back that used the bank's row lets go of it; one that recorded its row deletes it
+    // (or, once the bank has matched that row, the server refuses and says why).
+    return cashBack.recordedTransaction
       ? this.i18n.t('card.cashBack.undoBody', params)
       : this.i18n.t('card.cashBack.undoBodyBank', params);
   }

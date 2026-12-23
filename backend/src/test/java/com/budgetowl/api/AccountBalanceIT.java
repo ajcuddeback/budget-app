@@ -345,5 +345,10 @@ class AccountBalanceIT extends ApiTestBase {
             totals.put(accountId, zero);
             withHistory.add(accountId);
         }
+
+        @Override
+        public boolean hasCashBack(UUID householdId, UUID accountId) {
+            return false;
+        }
     }
 }

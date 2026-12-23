@@ -435,6 +435,20 @@ describe('AccountsPage', () => {
     );
   });
 
+  it('says plainly that a card with cash back stays a card (#148)', async () => {
+    const fixture = await render({ accounts: [CHASE] });
+    service.update.mockReturnValue(throwError(() => apiError(409, 'account-has-cash-back')));
+
+    buttonNamed(root(fixture), 'Edit').click();
+    await settle(fixture);
+    buttonNamed(dialog(fixture), 'Save account').click();
+    await settle(fixture);
+
+    expect(dialog(fixture).querySelector('[role=alert]')?.textContent).toContain(
+      'This card has cash back recorded, so it stays a card.',
+    );
+  });
+
   it('marks the field the server named when it refuses one this form allowed', async () => {
     const fixture = await render({ accounts: [CHASE] });
     service.update.mockReturnValue(

@@ -340,7 +340,7 @@ describe('CardCashBackComponent', () => {
 
   it('keeps a refused undo on the page', async () => {
     const fixture = await render();
-    service.remove.mockReturnValue(throwError(() => apiError(409, 'conflict')));
+    service.remove.mockReturnValue(throwError(() => apiError(409, 'cash-back-transaction-linked')));
 
     buttonNamed(root(fixture), 'Undo').click();
     await settle(fixture);
@@ -349,6 +349,9 @@ describe('CardCashBackComponent', () => {
 
     expect(root(fixture).querySelector('app-confirm-dialog')).toBeNull();
     expect(fixture.componentInstance.changes).toBe(0);
+    expect(root(fixture).textContent).toContain(
+      "This cash back is matched to your bank, so it can't be undone here.",
+    );
   });
 
   it('saves and removes the reward rate', async () => {

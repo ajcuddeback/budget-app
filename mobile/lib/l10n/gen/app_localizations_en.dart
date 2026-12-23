@@ -6738,6 +6738,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Currency can\'t change once an account has transactions.';
 
   @override
+  String get error_account_has_cash_back =>
+      'This card has cash back recorded, so it stays a card. Undo its cash back first.';
+
+  @override
   String get error_account_not_empty =>
       'This account has transactions, so it can\'t be deleted. Archive it instead.';
 
@@ -6821,6 +6825,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get error_card_payment_has_effects =>
       'This card payment already updated your plan or a bill. Undo it on the card\'s page first.';
+
+  @override
+  String get error_cash_back_transaction_linked =>
+      'This cash back is matched to your bank, so it can\'t be undone here.';
 
   @override
   String get error_charge_rule_limit_reached =>

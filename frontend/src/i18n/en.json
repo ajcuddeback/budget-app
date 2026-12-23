@@ -46,6 +46,8 @@
   "error.debt-payment-transaction-linked": "This payment's transaction is matched to your bank, so it can't change here.",
   "error.bill-payment-transaction-linked": "This payment is matched to your bank, so it can't be undone here.",
   "error.envelope-entry-transaction-linked": "This entry is matched to your bank, so it can't be removed here.",
+  "error.cash-back-transaction-linked": "This cash back is matched to your bank, so it can't be undone here.",
+  "error.account-has-cash-back": "This card has cash back recorded, so it stays a card. Undo its cash back first.",
   "error.one-time-already-settled": "This one-time item is already received or paid. Undo that first.",
   "error.goal-contribution-transaction-linked": "This withdrawal's transaction is matched to your bank, so it can't be removed here.",
   "error.validation-failed.needs-paid-from": "Choose the account it was paid from first.",

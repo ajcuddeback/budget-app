@@ -567,9 +567,17 @@ balance read from the card (`balance_from_account`) owes less at once.
 
 - The cash back **owns the row it recorded**. Undo deletes that row and nothing else.
 - A row it **used** from the bank is linked, not recorded: undo leaves the row, an ordinary row
-  again, and takes off the *Cash back* category only if using it put it there. A recorded row that
-  was since matched to a bank or statement line (an `external_id`, after *Same one?*) or reconciled
-  is also the bank's word, so undo leaves it in the same way rather than delete the bank's money.
+  again, and takes off the *Cash back* category only if using it put it there.
+- A row it **recorded** that was since matched to a bank or statement line (an `external_id`,
+  after *Same one?*) or reconciled carries the bank's word: undo is refused with
+  `409 cash-back-transaction-linked`, as a bill payment's (`bill-payment-transaction-linked`) and an
+  envelope entry's are. The person deletes the row from the ledger, which takes the cash back with
+  it.
+- Undo locks the row, then reads the cash back again: a second undo of the same cash back, or a
+  stale one racing a newer cash back on the same row, finds nothing (`404`) and changes nothing.
+- A card with cash back stays a card: changing its type is refused with
+  `409 account-has-cash-back` until its cash back is undone, so no cash back belongs to an account
+  that is not a card.
 - Deleting the row from the ledger deletes its cash back (`ON DELETE CASCADE`): there is no cash
   back without the money.
 - One owner per row. A cash back's row cannot be linked to a bill, paycheck, debt payment, goal or
@@ -604,8 +612,12 @@ A cash back is `{id, cardAccountId, transactionId, date, amount, currency, accou
 statementCredit, recordedTransaction, fromBank}`. Amounts are strings in the card's currency;
 `amount` is positive. A card that is not this household's, or an account that is not a card, is
 `404`; an archived card or deposit account is `409 account-archived` (reads and undo still work);
+undo of a recorded row since matched or reconciled is `409 cash-back-transaction-linked`;
 an amount not above zero, a date after tomorrow or outside 1900–9999, or a deposit account in
 another currency is `400 validation-failed` naming the field. Totals add only within a currency.
+
+**Locks.** Record locks the card and the deposit account in id order (as *Pay a card* locks its
+accounts), checks both open under the lock, and only then claims a bank row. Undo locks the row.
 
 **Use the bank's row.** As every rule-30 action: `POST /api/bank-candidates` with one leg (the card
 or the deposit account, the positive amount, the date), then `bankMatchToken`. The row keeps its own

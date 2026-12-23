@@ -37,6 +37,8 @@ public interface CardCashBackRepository extends Repository<CardCashBack, UUID> {
 
     boolean existsByHouseholdIdAndTransactionId(UUID householdId, UUID transactionId);
 
+    boolean existsByHouseholdIdAndCardAccountId(UUID householdId, UUID cardAccountId);
+
     /** A card's cash back, newest first; the caller's page bounds it. */
     @Query(
             """

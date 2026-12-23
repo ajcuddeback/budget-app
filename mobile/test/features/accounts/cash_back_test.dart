@@ -1,3 +1,6 @@
+import 'package:budget_owl/core/errors/app_error.dart';
+import 'package:budget_owl/core/errors/error_text.dart';
+import 'package:budget_owl/l10n/gen/app_localizations_en.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -136,6 +139,47 @@ void main() {
 
     expect(writes(server), [startsWith('DELETE /api/accounts/acc-travel-card/cash-back/')]);
     expect(server.state, 'cash-back-undone');
+  });
+
+  testWidgets('undo of a cash back the bank has since matched is refused, and says why', (
+    tester,
+  ) async {
+    final server = FixtureServer.load('cash-back', state: 'cash-back-rated')
+      ..intercept = (method, uri, body) => method == 'DELETE'
+          ? (status: 409, body: {'code': 'cash-back-transaction-linked', 'status': 409})
+          : null;
+    await pumpApp(tester, TestPhone(server: server)..signedIn('owner'));
+    await tapVisible(tester, find.text('Accounts').last);
+    await tapVisible(tester, find.text('Travel Card •8820').last);
+    await tapVisible(tester, find.text('Open the card').last);
+    await reveal(tester, 'Statement credit');
+
+    await tapVisible(tester, find.widgetWithText(TextButton, 'Undo').at(1));
+    await tapVisible(tester, find.widgetWithText(OutlinedButton, 'Undo cash back'));
+
+    expect(server.state, 'cash-back-rated');
+    expect(
+      find.text("This cash back is matched to your bank, so it can't be undone here."),
+      findsOneWidget,
+    );
+  });
+
+  group('the refusals are said in words', () {
+    final l = AppLocalizationsEn();
+    for (final (code, said) in [
+      (
+        'cash-back-transaction-linked',
+        "This cash back is matched to your bank, so it can't be undone here.",
+      ),
+      (
+        'account-has-cash-back',
+        'This card has cash back recorded, so it stays a card. Undo its cash back first.',
+      ),
+    ]) {
+      test(code, () {
+        expect(errorText(l, AppError.fromProblem(409, {'code': code}), 'en_US'), said);
+      });
+    }
   });
 
   testWidgets('a server a release behind leaves the section out, and the page loads', (

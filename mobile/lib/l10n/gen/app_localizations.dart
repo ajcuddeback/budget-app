@@ -11198,6 +11198,12 @@ abstract class AppLocalizations {
   /// **'Currency can\'t change once an account has transactions.'**
   String get error_account_currency_immutable;
 
+  /// Web en.json "error.account-has-cash-back".
+  ///
+  /// In en, this message translates to:
+  /// **'This card has cash back recorded, so it stays a card. Undo its cash back first.'**
+  String get error_account_has_cash_back;
+
   /// Web en.json "error.account-not-empty".
   ///
   /// In en, this message translates to:
@@ -11335,6 +11341,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This card payment already updated your plan or a bill. Undo it on the card\'s page first.'**
   String get error_card_payment_has_effects;
+
+  /// Web en.json "error.cash-back-transaction-linked".
+  ///
+  /// In en, this message translates to:
+  /// **'This cash back is matched to your bank, so it can\'t be undone here.'**
+  String get error_cash_back_transaction_linked;
 
   /// Web en.json "error.charge-rule-limit-reached".
   ///
