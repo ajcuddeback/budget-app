@@ -6,7 +6,10 @@ import com.budgetowl.common.RateLimitedException;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -58,23 +61,40 @@ public class ProviderCallBudget {
     @Transactional(propagation = Propagation.MANDATORY)
     public void take(UUID householdId, UUID connectionId, CallKind kind) {
         Instant now = clock.instant();
-        BankRecords.Usage used = records.usageSince(householdId, connectionId, now.minus(DAY));
-        if (used.total() >= CALLS_PER_DAY) {
-            throw limited(used.oldest().plus(DAY), now);
-        }
-        if (kind != CallKind.SCHEDULE && used.notScheduled() >= UNSCHEDULED_PER_DAY) {
-            throw limited(used.oldest().plus(DAY), now);
-        }
-        if (kind == CallKind.SYNC_NOW) {
-            if (used.lastSyncNow() != null && used.lastSyncNow().plus(SYNC_NOW_GAP).isAfter(now)) {
-                throw limited(used.lastSyncNow().plus(SYNC_NOW_GAP), now);
-            }
-            if (used.syncNow() >= SYNC_NOW_PER_DAY) {
-                throw limited(used.oldest().plus(DAY), now);
-            }
+        Optional<Instant> blocked = blockedUntil(householdId, connectionId, kind, now);
+        if (blocked.isPresent()) {
+            throw limited(blocked.get(), now);
         }
         records.forgetCallsBefore(householdId, now.minus(KEPT));
         records.countCall(householdId, connectionId, kind.name(), now);
+    }
+
+    /** When the quota next allows a Sync now, or empty when it does now. Takes nothing. */
+    @Transactional(readOnly = true)
+    public Optional<Instant> syncNowBlockedUntil(UUID householdId, UUID connectionId) {
+        return blockedUntil(householdId, connectionId, CallKind.SYNC_NOW, clock.instant());
+    }
+
+    /** The latest of the limits in the way, so that waiting until then is enough. */
+    private Optional<Instant> blockedUntil(
+            UUID householdId, UUID connectionId, CallKind kind, Instant now) {
+        BankRecords.Usage used = records.usageSince(householdId, connectionId, now.minus(DAY));
+        List<Instant> waits = new ArrayList<>(4);
+        if (used.total() >= CALLS_PER_DAY) {
+            waits.add(used.oldest().plus(DAY));
+        }
+        if (kind != CallKind.SCHEDULE && used.notScheduled() >= UNSCHEDULED_PER_DAY) {
+            waits.add(used.oldestNotScheduled().plus(DAY));
+        }
+        if (kind == CallKind.SYNC_NOW) {
+            if (used.lastSyncNow() != null && used.lastSyncNow().plus(SYNC_NOW_GAP).isAfter(now)) {
+                waits.add(used.lastSyncNow().plus(SYNC_NOW_GAP));
+            }
+            if (used.syncNow() >= SYNC_NOW_PER_DAY) {
+                waits.add(used.oldestSyncNow().plus(DAY));
+            }
+        }
+        return waits.stream().max(Comparator.naturalOrder());
     }
 
     private static RateLimitedException limited(Instant until, Instant now) {

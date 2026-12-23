@@ -316,7 +316,10 @@ POST /{id}/resume, /{id}/sync          (no body)      -> Connection
 DELETE /api/bank-connections/{id}                     -> 204
 
 Connection = {id, status, suspendReason: OWNER_LOST_ROLE|RESTORED|null, mine, lastSyncAt,
-              lastSuccessAt, messages: [string], openQuestions, links: [Link]}
+              lastSuccessAt, messages: [string], openQuestions, links: [Link],
+              syncNowAllowedAt, syncNowBlockedReason}
+// syncNowBlockedReason: null (allowed), rate-limited (with syncNowAllowedAt), sync-in-progress,
+// connection-suspended or connections-not-configured (these three have no time)
 Link       = {id, accountId, accountName, bankName, bankAccountName, syncFrom, createdAccount,
               flag: MISSING|CURRENCY_MISMATCH|TOO_MANY_ROWS|null, bankBalance, currency,
               balanceAsOf, unreadableRows, openQuestions}
@@ -324,7 +327,7 @@ Link       = {id, accountId, accountName, bankName, bankAccountName, syncFrom, c
 POST /{id}/provider-accounts (no body) ->
   {accounts: [{accountKey, bankName, name, lastFour, currency (null: only "Don't sync"), balance,
                balanceAsOf, linkId, linkedAccountId, syncFrom, suggestedAccountId,
-               syncedElsewhere}],
+               syncedElsewhere, createdAccount}],
    linkableAccounts: [{accountId, name, currency, defaultSyncFrom}],   // every unarchived account
    messages: [string]}
 
@@ -332,8 +335,10 @@ PUT /{id}/links
   {links: [{accountKey, action: LINK|CREATE|SKIP,
             accountId, syncFrom?,                                  // LINK
             name, type, lastFour?, openingBalance?,                // CREATE
-            moveSyncedRows?}]}
-  -> {connection: Connection, moved: n, notMoved: [transactionId]}
+            moveSyncedRows?}]}        // LINK only; with CREATE: 400 move-needs-existing-account
+  -> {connection: Connection, moved: n, notMoved: [transactionId],
+      notMovedRows: [{id, date, payee, amount, currency,
+                      reason: CURRENCY|TRANSFER|RECONCILED|ATTACHED}]}
 
 PATCH /api/bank-account-links/{id} {syncFrom} -> Connection
 DELETE /api/bank-account-links/{id}, /{id}/unreadable-rows -> 204
@@ -351,6 +356,7 @@ GET /api/admin/bank-connections/events -> page of
 AccountResponse.bank (only when linked) = {balance, asOf, asOfDate, ledgerBalance,
   difference (bank minus ours), openQuestions, lastSyncedAt}
 TransactionResponse.synced = true (the field is absent otherwise)
+Check-in step WHATS_NEW: bankQuestions = n (absent when none); counted in questions
 ```
 
 - `accountKey` is an opaque hash; SimpleFIN's own ids never leave the server.
@@ -477,7 +483,7 @@ Each fails if its control is removed.
 | C16 | Same fetch twice; delete then sync; relink to another account; duplicate id; failing link keeps its watermark while others advance; over-cap writes nothing; currency change; a malformed row is listed and the watermark still advances; relink-move moves only unattached non-transfer rows, and a re-sync writes none of them again; reconciled rows and rows a metal entry or asset sale points at are not moved, by the update itself; a currency mismatch drops the stored bank balance |
 | C17 | A synced row matching a bill and an envelope attaches to neither; no event published |
 | C18 | Per action: stale token `409`; each excluded link type not offered; opposite sign not offered; two concurrent actions claim one row once; undo keeps the row and balance; amend leaves amount and date; one-leg-matched transfer records only the other |
-| C19 | Fifth Sync now refused with the schedule's four still available; failures and list calls count; count survives restart; sixth claim in an hour refused; no account-list call while rate limited |
+| C19 | Fifth Sync now refused with the schedule's four still available; failures and list calls count; count survives restart; sixth claim in an hour refused; no account-list call while rate limited; the connection says when Sync now is next allowed |
 | C20 | Each write without a CSRF token is `403`; the same calls work with a phone bearer token |
 | C21 | Every listed action leaves an event, containing no amount or text |
 

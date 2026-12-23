@@ -53,7 +53,21 @@ public class BankFeedStore {
     }
 
     /** A synced row a relink could move, and whether it may be. */
-    public record SyncedElsewhere(UUID transactionId, boolean movable) {}
+    public record SyncedElsewhere(
+            UUID transactionId,
+            LocalDate date,
+            String payee,
+            BigDecimal amount,
+            String currency,
+            boolean transfer,
+            boolean reconciled,
+            boolean movable) {
+
+        @Override
+        public String toString() {
+            return "SyncedElsewhere[redacted]";
+        }
+    }
 
     private final JdbcTemplate jdbc;
 
@@ -265,20 +279,32 @@ public class BankFeedStore {
     public List<SyncedElsewhere> syncedElsewhere(
             UUID householdId, String accountHash, UUID targetAccountId, String targetCurrency) {
         return jdbc.query(
-                "SELECT t.id, "
+                "SELECT t.id, t.date, t.amount, t.status, t.transfer_group_id, p.name AS payee,"
+                        + " own.currency, "
                         + MOVABLE
                         + """
                          AS movable
                           FROM bank_seen_transactions seen
                           JOIN transactions t
                             ON t.id = seen.transaction_id AND t.household_id = seen.household_id
+                          JOIN accounts own
+                            ON own.id = t.account_id AND own.household_id = t.household_id
+                          LEFT JOIN payees p
+                            ON p.id = t.payee_id AND p.household_id = t.household_id
                          WHERE seen.household_id = ? AND seen.provider_account_hash = ?
                            AND seen.written AND t.account_id <> ?
-                         ORDER BY t.id
+                         ORDER BY t.date, t.id
                         """,
                 (row, index) ->
                         new SyncedElsewhere(
-                                row.getObject("id", UUID.class), row.getBoolean("movable")),
+                                row.getObject("id", UUID.class),
+                                row.getObject("date", LocalDate.class),
+                                row.getString("payee"),
+                                row.getBigDecimal("amount"),
+                                row.getString("currency"),
+                                row.getObject("transfer_group_id") != null,
+                                "RECONCILED".equals(row.getString("status")),
+                                row.getBoolean("movable")),
                 targetCurrency,
                 householdId,
                 accountHash,

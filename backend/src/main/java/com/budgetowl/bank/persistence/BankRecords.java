@@ -20,9 +20,15 @@ public class BankRecords {
     /** A connection to work on; the household comes from its row (control C2). */
     public record Target(UUID connectionId, UUID householdId) {}
 
-    /** The counted calls of one connection since some instant. */
+    /** The counted calls of one connection since some instant, and the oldest of each sort. */
     public record Usage(
-            int total, int notScheduled, int syncNow, Instant lastSyncNow, Instant oldest) {}
+            int total,
+            int notScheduled,
+            int syncNow,
+            Instant lastSyncNow,
+            Instant oldest,
+            Instant oldestNotScheduled,
+            Instant oldestSyncNow) {}
 
     /** One logged event. Counts only. */
     public record Event(
@@ -70,23 +76,28 @@ public class BankRecords {
                        count(*) FILTER (WHERE kind <> 'SCHEDULE') AS not_scheduled,
                        count(*) FILTER (WHERE kind = 'SYNC_NOW') AS sync_now,
                        max(called_at) FILTER (WHERE kind = 'SYNC_NOW') AS last_sync_now,
-                       min(called_at) AS oldest
+                       min(called_at) AS oldest,
+                       min(called_at) FILTER (WHERE kind <> 'SCHEDULE') AS oldest_not_scheduled,
+                       min(called_at) FILTER (WHERE kind = 'SYNC_NOW') AS oldest_sync_now
                   FROM bank_provider_calls
                  WHERE household_id = ? AND connection_id = ? AND called_at > ?
                 """,
-                (row, index) -> {
-                    Timestamp last = row.getTimestamp("last_sync_now");
-                    Timestamp oldest = row.getTimestamp("oldest");
-                    return new Usage(
-                            row.getInt("total"),
-                            row.getInt("not_scheduled"),
-                            row.getInt("sync_now"),
-                            last == null ? null : last.toInstant(),
-                            oldest == null ? null : oldest.toInstant());
-                },
+                (row, index) ->
+                        new Usage(
+                                row.getInt("total"),
+                                row.getInt("not_scheduled"),
+                                row.getInt("sync_now"),
+                                instant(row.getTimestamp("last_sync_now")),
+                                instant(row.getTimestamp("oldest")),
+                                instant(row.getTimestamp("oldest_not_scheduled")),
+                                instant(row.getTimestamp("oldest_sync_now"))),
                 householdId,
                 connectionId,
                 Timestamp.from(since));
+    }
+
+    private static Instant instant(Timestamp timestamp) {
+        return timestamp == null ? null : timestamp.toInstant();
     }
 
     public void countCall(UUID householdId, UUID connectionId, String kind, Instant at) {

@@ -758,6 +758,9 @@ public enum ErrorCode {
     BANK_MATCH_STALE("bank-match-stale", 409, "That question has changed; read it again"),
     ACCOUNT_ALREADY_LINKED("account-already-linked", 409, "This account is already linked"),
     CONNECTION_SUSPENDED("connection-suspended", 409, "This connection is suspended"),
+    /** Moving synced rows into a new account would count them twice. */
+    MOVE_NEEDS_EXISTING_ACCOUNT(
+            "move-needs-existing-account", 400, "Rows can only be moved to an existing account"),
     PROVIDER_LIST_STALE(
             "provider-list-stale", 409, "The list of bank accounts is out of date; load it again"),
     LINK_CURRENCY_MISMATCH(

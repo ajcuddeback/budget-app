@@ -8,6 +8,7 @@ import com.budgetowl.bank.persistence.BankFeedStore;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
+import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -15,9 +16,13 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 /** The findings of the Phase B security review, each held by a test. */
 class BankReviewIT extends BankTestBase {
+
+    private static final JsonMapper JSON = JsonMapper.builder().build();
 
     @Autowired private BankSyncJob job;
     @Autowired private BankFeedStore feed;
@@ -216,6 +221,119 @@ class BankReviewIT extends BankTestBase {
         assertThat(refused.status()).isEqualTo(429);
         assertThat(refused.header("Retry-After")).isPresent();
         assertThat(FAKE.requests).hasSize(asked);
+    }
+
+    @Test
+    void saysWhenSyncNowIsAllowedBeforeItIsRefused() {
+        Household home = seedHousehold();
+        UUID account = createAccount(home.owner(), "Checking", null);
+        bank("b1", "Everyday");
+        UUID connection = connectAndLink(home.owner(), "b1", account);
+        assertThat(connections(home))
+                .contains("\"syncNowAllowedAt\":null", "\"syncNowBlockedReason\":null");
+
+        ApiResponse synced = ok(syncNow(home.owner(), connection));
+
+        assertThat(synced.stringField("syncNowBlockedReason")).isEqualTo("rate-limited");
+        Instant allowed = Instant.parse(synced.stringField("syncNowAllowedAt"));
+        assertThat(allowed)
+                .isBetween(Instant.now().plusSeconds(840), Instant.now().plusSeconds(901));
+
+        forgetQuota();
+        accountsStatus = 429;
+        ApiResponse limited = ok(syncNow(home.owner(), connection));
+        assertThat(Instant.parse(limited.stringField("syncNowAllowedAt")))
+                .as("the provider's wait outlasts our own")
+                .isAfter(Instant.now().plusSeconds(23 * 3600));
+
+        jdbc.update("DELETE FROM instance_restore_marker");
+        assertThat(connections(home))
+                .contains("\"syncNowBlockedReason\":\"connection-suspended\"")
+                .contains("\"syncNowAllowedAt\":null");
+    }
+
+    @Test
+    void saysSyncInProgressWhileOneHoldsTheConnection() {
+        Household home = seedHousehold();
+        UUID account = createAccount(home.owner(), "Checking", null);
+        bank("b1", "Everyday");
+        connectAndLink(home.owner(), "b1", account);
+        jdbc.update(
+                "UPDATE bank_connections SET lease_token = gen_random_uuid(),"
+                        + " lease_expires_at = now() + interval '1 minute'");
+
+        assertThat(connections(home)).contains("\"syncNowBlockedReason\":\"sync-in-progress\"");
+    }
+
+    @Test
+    void saysWhetherALinkCreatedItsAccountAndWillNotMoveRowsIntoANewOne() {
+        Household home = seedHousehold();
+        UUID account = createAccount(home.owner(), "Checking", null);
+        bank("b1", "Everyday");
+        bank("b2", "Savings");
+        UUID connection = connect(home.owner());
+        listBankAccounts(home.owner(), connection);
+        String create =
+                "{\"accountKey\":\""
+                        + key("b2")
+                        + "\",\"action\":\"CREATE\",\"name\":\"Savings\","
+                        + "\"type\":\"SAVINGS\"";
+
+        ApiResponse refused =
+                save(
+                        home.owner(),
+                        connection,
+                        link("b1", account, null),
+                        create + ",\"moveSyncedRows\":true}");
+
+        assertThat(refused.status()).isEqualTo(400);
+        assertThat(refused.stringField("code")).isEqualTo("move-needs-existing-account");
+        assertThat(count("bank_account_links")).isZero();
+        assertThat(count("accounts")).isEqualTo(1);
+        ok(save(home.owner(), connection, link("b1", account, null), create + "}"));
+        assertThat(listBankAccounts(home.owner(), connection).body())
+                .containsSubsequence("Everyday", "\"createdAccount\":false")
+                .containsSubsequence("Savings", "\"createdAccount\":true");
+    }
+
+    @Test
+    void keepsStepOneForOpenBankQuestionsAndCountsThem() {
+        Household home = seedHousehold();
+        UUID account = createAccount(home.owner(), "Checking", null);
+        createTransaction(home.owner(), account, day(2), "-12.00", null);
+        assertThat(currentWeek(home)).doesNotContain("bankQuestions", "WHATS_NEW");
+        bank("b1", "Everyday").row("t1", daysAgo(1), "-12.00", "Grocer");
+
+        connectAndLink(home.owner(), "b1", account);
+
+        String week = currentWeek(home);
+        JsonNode first = JSON.readTree(week).get("steps").get(0);
+        assertThat(first.get("step").asString()).isEqualTo("WHATS_NEW");
+        assertThat(first.get("bankQuestions").asInt()).isEqualTo(1);
+        assertThat(first.get("questions").asInt()).isEqualTo(1);
+        assertThat(first.get("answeredCount").asInt()).isZero();
+        assertThat(first.get("answered").asBoolean()).isFalse();
+
+        JsonNode question =
+                JSON.readTree(ok(home.member().get("/api/bank-matches")).body())
+                        .get("content")
+                        .get(0);
+        ok(
+                home.member()
+                        .post(
+                                "/api/bank-matches/" + question.get("id").asString() + "/answer",
+                                "{\"answer\":\"SKIP\",\"matchToken\":\""
+                                        + question.get("matchToken").asString()
+                                        + "\"}"));
+        assertThat(currentWeek(home)).doesNotContain("bankQuestions", "WHATS_NEW");
+    }
+
+    private String currentWeek(Household home) {
+        return ok(home.viewer().get("/api/check-ins/current")).body();
+    }
+
+    private String connections(Household home) {
+        return ok(home.owner().get("/api/bank-connections")).body();
     }
 
     private void role(Household home, String role) {

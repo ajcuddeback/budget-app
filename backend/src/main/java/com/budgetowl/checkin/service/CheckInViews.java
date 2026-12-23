@@ -5,6 +5,7 @@ import com.budgetowl.checkin.domain.AnswerChoice;
 import com.budgetowl.checkin.domain.IsoWeek;
 import com.budgetowl.checkin.domain.ItemKind;
 import com.budgetowl.common.Money;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -95,6 +96,8 @@ public final class CheckInViews {
      * @param questions items that need an answer (a rule's pre-answer is not one)
      * @param answeredCount of those, how many have one
      * @param more uncategorised rows beyond the 200 shown (step 2)
+     * @param bankQuestions step 1 only, and only when above zero: open bank "Same one?" questions.
+     *     They are counted in {@code questions}; they are answered at {@code /api/bank-matches}
      * @param cardsDue the Bills step's <em>Did you pay Amex?</em> questions: null on every other
      *     step. Nothing is stored for them, and they are not part of the week's basis
      */
@@ -114,7 +117,8 @@ public final class CheckInViews {
             List<ChoiceView> choices,
             List<DueLine> dueNextWeek,
             StreakView streak,
-            List<CardDue> cardsDue) {
+            List<CardDue> cardsDue,
+            @JsonInclude(JsonInclude.Include.NON_NULL) Integer bankQuestions) {
 
         public StepView {
             items = items == null ? List.of() : List.copyOf(items);
@@ -124,6 +128,28 @@ public final class CheckInViews {
             choices = choices == null ? null : List.copyOf(choices);
             dueNextWeek = dueNextWeek == null ? null : List.copyOf(dueNextWeek);
             cardsDue = cardsDue == null ? null : List.copyOf(cardsDue);
+        }
+
+        /** Open bank questions count as questions of this step still to answer (rule 25). */
+        StepView withBankQuestions(int open) {
+            return new StepView(
+                    step,
+                    false,
+                    questions + open,
+                    answeredCount,
+                    items,
+                    income,
+                    more,
+                    weekSpending,
+                    bills,
+                    stillToPay,
+                    billChoices,
+                    figures,
+                    choices,
+                    dueNextWeek,
+                    streak,
+                    cardsDue,
+                    open);
         }
 
         @Override
