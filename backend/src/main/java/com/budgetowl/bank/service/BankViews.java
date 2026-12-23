@@ -84,7 +84,7 @@ public final class BankViews {
             String name,
             String currency,
             LocalDate defaultSyncFrom,
-            boolean openedFromBank) {
+            LocalDate openedFromBankOn) {
 
         @Override
         public String toString() {

@@ -279,21 +279,29 @@ public class BankLinkService {
                             link == null ? null : link.syncFrom(),
                             suggestion == null ? null : suggestion.id(),
                             elsewhere,
-                            link != null && link.cutoffAt().isPresent()));
+                            link != null && link.createdAccount()));
         }
-        Set<UUID> opened = feed.openedFromBank(householdId);
+        Map<UUID, Instant> opened = feed.openedFromBank(householdId);
         List<BankViews.LinkableAccount> linkable =
                 open.stream()
-                        .map(
-                                account ->
-                                        new BankViews.LinkableAccount(
-                                                account.id(),
-                                                account.name(),
-                                                account.currency().getCurrencyCode(),
-                                                defaultSyncFrom(householdId, account.id()),
-                                                opened.contains(account.id())))
+                        .map(account -> linkable(householdId, account, opened.get(account.id())))
                         .toList();
         return new BankViews.ProviderList(choices, linkable, messages);
+    }
+
+    /** An account opened from a bank defaults to the day of that balance, and no earlier. */
+    private BankViews.LinkableAccount linkable(UUID householdId, Account account, Instant opened) {
+        LocalDate openedOn = opened == null ? null : day(opened);
+        return new BankViews.LinkableAccount(
+                account.id(),
+                account.name(),
+                account.currency().getCurrencyCode(),
+                openedOn == null ? defaultSyncFrom(householdId, account.id()) : openedOn,
+                openedOn);
+    }
+
+    private LocalDate day(Instant instant) {
+        return LocalDate.ofInstant(instant, clock.getZone());
     }
 
     private static Money money(java.math.BigDecimal amount, String currency) {
@@ -502,7 +510,7 @@ public class BankLinkService {
 
     /** Money already in an opening balance is never moved in on top of it. */
     private void refuseMovingIntoBankOpened(UUID householdId, List<Planned> plan) {
-        Set<UUID> opened = feed.openedFromBank(householdId);
+        Set<UUID> opened = feed.openedFromBank(householdId).keySet();
         for (Planned planned : plan) {
             Choice choice = planned.choice();
             if (choice.action() == Action.LINK
@@ -568,10 +576,16 @@ public class BankLinkService {
         if (!account.currency().getCurrencyCode().equals(planned.bank().currency())) {
             throw mismatch();
         }
-        LocalDate from =
-                planned.choice().syncFrom() == null
-                        ? defaultSyncFrom(householdId, account.id())
-                        : sensible(planned.choice().syncFrom());
+        // An account opened from a bank keeps that balance's instant, whichever link is next: what
+        // was posted up to then is in its opening balance already.
+        Instant cutoff = feed.openedFromBank(householdId).get(account.id());
+        LocalDate from = planned.choice().syncFrom();
+        if (from == null) {
+            from = cutoff == null ? defaultSyncFrom(householdId, account.id()) : day(cutoff);
+        } else {
+            requireNotBeforeOpening(from, cutoff);
+            from = sensible(from);
+        }
         return BankAccountLink.of(
                 householdId,
                 connection.id(),
@@ -580,7 +594,17 @@ public class BankLinkService {
                 planned.bank().bankName(),
                 planned.bank().accountName(),
                 from,
-                null);
+                cutoff,
+                false);
+    }
+
+    private void requireNotBeforeOpening(LocalDate from, Instant cutoff) {
+        if (cutoff != null && from.isBefore(day(cutoff))) {
+            throw new InvalidRequestException(
+                    ErrorCode.SYNC_FROM_BEFORE_OPENING,
+                    "earlier than the balance the account opened with",
+                    Map.of("field", "syncFrom", "openedFromBankOn", day(cutoff).toString()));
+        }
     }
 
     /**
@@ -623,9 +647,9 @@ public class BankLinkService {
                                         null,
                                         null))
                         .id();
-        feed.rememberOpenedFromBank(householdId, accountId);
         Instant cutoff =
                 bank.balanceAt() == null ? connection.accountsListedAt() : bank.balanceAt();
+        feed.rememberOpenedFromBank(householdId, accountId, cutoff);
         return BankAccountLink.of(
                 householdId,
                 connection.id(),
@@ -633,8 +657,9 @@ public class BankLinkService {
                 bank.accountHash(),
                 bank.bankName(),
                 bank.accountName(),
-                LocalDate.ofInstant(cutoff, clock.getZone()),
-                cutoff);
+                day(cutoff),
+                cutoff,
+                true);
     }
 
     private static String accountType(String type) {
@@ -695,10 +720,11 @@ public class BankLinkService {
     }
 
     private void changeDate(BankAccountLink link, LocalDate syncFrom) {
-        if (link.cutoffAt().isPresent()) {
+        if (link.createdAccount()) {
             // Earlier would count again what its opening balance already holds.
             throw invalid("a new account starts after its opening balance", "syncFrom");
         }
+        requireNotBeforeOpening(syncFrom, link.cutoffAt().orElse(null));
         link.syncFrom(sensible(syncFrom));
     }
 
