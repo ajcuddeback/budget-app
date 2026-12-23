@@ -48,6 +48,11 @@ account to seeing your first month's budget.
 | [Pay a card](features/pay-a-card.md)                                            | Pay one card or several from Transactions, and see what it does to your debt plan, your bill and your check-in    |
 | [Move money between your own accounts](features/move-money-between-accounts.md) | Record a transfer, why it shows up as two rows, and what to do when the two accounts are in different currencies |
 | [Import a bank statement](features/import-a-bank-statement.md) | Bring in an OFX, QFX, QIF or CSV file from your bank, see what will be added first, and undo it |
+| [Connect your bank](features/connect-your-bank.md) | Bring transactions in automatically through SimpleFIN, a paid service you sign up for. Read-only |
+| [Link your bank accounts](features/link-your-bank-accounts.md) | Match each bank account to yours, or make a new one; the Sync from date; savings vaults |
+| [Sync your bank and check balances](features/sync-your-bank-and-check-balances.md) | Sync now and its limits, what comes in, and when your balance differs from the bank's |
+| [Answer "Same one?" questions from your bank](features/answer-bank-questions.md) | What to do when the bank sends something that looks like what you already entered |
+| [Pause, reconnect or disconnect your bank](features/pause-reconnect-or-disconnect-your-bank.md) | Resume after a restore, swap the setup token, remove the bank, delete a linked account |
 | [Answer the questions an import asks](features/import-card-payments.md) | Same one, New one or Skip for a line that looks like one you typed; which card a payment went to; a card's Import rules; undo |
 | [Pair two rows into a transfer](features/pair-two-rows-into-a-transfer.md) | Tell Budget Owl that money out of one account and into another was one move, and split it again |
 | [Add a debt](features/add-a-debt.md)                                            | Put a card or a loan in from your statement, and link its minimum to the bill that pays it                       |

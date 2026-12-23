@@ -22,6 +22,8 @@ export type BankOptions = {
   limited?: boolean;
   /** Saving the links leaves rows a move could not take. */
   leftBehind?: boolean;
+  /** *Link accounts* lists the checking account as already linked to Everyday Checking. */
+  linkedList?: boolean;
   /** `DELETE` of a linked account answers `409 account-bank-linked`. */
   refuseDelete?: boolean;
 };
@@ -226,7 +228,8 @@ export async function mockBank(page: Page, options: BankOptions = {}): Promise<B
     }
     if (at === 'GET /api/transactions') {
       const rows = DEMO_TRANSACTIONS.slice(0, 6).map((row, index) =>
-        index < 3 ? { ...row, synced: true } : row,
+        // The server writes a synced row already cleared.
+        index < 3 ? { ...row, synced: true, status: 'CLEARED' } : row,
       );
       return json(route, 200, paged(rows));
     }
@@ -237,7 +240,11 @@ export async function mockBank(page: Page, options: BankOptions = {}): Promise<B
     if (method === 'DELETE' && /^\/api\/accounts\/[^/]+$/.test(path) && options.refuseDelete) {
       return refusal(route, 409, 'account-bank-linked');
     }
-    if (method === 'GET' && /^\/api\/check-ins\/(current|2026-W34)$/.test(path) && questions.length) {
+    if (
+      method === 'GET' &&
+      /^\/api\/check-ins\/(current|2026-W34)$/.test(path) &&
+      questions.length
+    ) {
       const week = CHECK_IN_API['GET /api/check-ins/current'];
       return json(route, 200, {
         ...week,
@@ -275,11 +282,23 @@ export async function mockBank(page: Page, options: BankOptions = {}): Promise<B
     if (at === 'POST /api/bank-connections/bcn-1/provider-accounts') {
       return json(route, 200, {
         accounts: [
-          { ...bankAccount('a', 'Checking (4417)', '4417', '2510.1500'), suggestedAccountId: 'acc-0001' },
+          {
+            ...bankAccount('a', 'Checking (4417)', '4417', '2510.1500'),
+            suggestedAccountId: 'acc-0001',
+            ...(options.linkedList
+              ? { linkId: 'lnk-1', linkedAccountId: 'acc-0001', syncFrom: '2026-08-01' }
+              : {}),
+          },
           bankAccount('b', 'Holiday Savings', null, '800.0000'),
           { ...bankAccount('c', 'Reward Points', null, '0'), currency: null, balance: null },
         ],
-        linkableAccounts: DEMO_ACCOUNTS.filter((one) => !one.archived).map((one) => ({
+        linkableAccounts: [
+          ...DEMO_ACCOUNTS.filter((one) => !one.archived),
+          // Somewhere free to move a link to, for the relink screen.
+          ...(options.linkedList
+            ? [{ id: 'acc-0006', name: 'Joint Checking', currency: 'USD' }]
+            : []),
+        ].map((one) => ({
           accountId: one.id,
           name: one.name,
           currency: one.currency,
@@ -311,7 +330,9 @@ export async function mockBank(page: Page, options: BankOptions = {}): Promise<B
       });
     }
     if (at === 'POST /api/bank-connections/bcn-1/sync') {
-      connections = [made(LINKS, { lastSyncAt: '2026-08-20T12:00:00Z', lastSuccessAt: '2026-08-20T12:00:00Z' })];
+      connections = [
+        made(LINKS, { lastSyncAt: '2026-08-20T12:00:00Z', lastSuccessAt: '2026-08-20T12:00:00Z' }),
+      ];
       return json(route, 200, connections[0]);
     }
     if (at === 'POST /api/bank-connections/bcn-1/resume') {

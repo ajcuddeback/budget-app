@@ -1,0 +1,131 @@
+# Sync your bank and check balances
+
+Get the latest transactions from your bank, and see whether Budget Owl and your bank agree.
+
+## Before you start
+
+- At least one bank account is [linked](link-your-bank-accounts.md).
+- To press **Sync now**, you are an **Owner** or a **Member**.
+
+## How often it syncs
+
+Budget Owl syncs on its own every 6 hours, and once right after links are saved. You don't need to
+do anything.
+
+You can also sync by hand, about once every 15 minutes and 4 times in 24 hours for each
+connection. SimpleFIN limits how often it can be asked, so there's a daily ceiling on everything
+together, including failed tries.
+
+## Sync now
+
+1. Go to **Banks**.
+
+2. Select **Sync now**.
+
+   While it runs, the button reads **Syncing…**. When it finishes you see **Synced.** If something
+   went wrong, the connection shows what.
+
+   ![A connection marked Connected, showing when it last synced, two linked accounts with their bank balances, and Sync now ringed.](../images/sync-your-bank-and-check-balances--card.png)
+
+## When Sync now is greyed out
+
+The line under the button says why. For example, **Sync now can run again** with a time means
+you've reached the limit. Wait until then. The automatic syncs carry on as usual.
+
+![Sync now greyed out, with a line saying when it can run again.](../images/sync-your-bank-and-check-balances--held.png)
+
+Other reasons are a connection that is [paused](pause-reconnect-or-disconnect-your-bank.md),
+needs reconnecting, is missing its key, has no linked accounts, or is already syncing.
+
+## What comes in
+
+- Only transactions your bank has finished processing. **Pending ones aren't brought in.** They
+  arrive at a later sync, once the bank posts them.
+- Each one changes the account's balance, like an entry you typed.
+- They have no category. [Give them one](give-a-transaction-a-category.md) as usual.
+- Money moved between two linked accounts arrives as two rows.
+  [Pair them into a transfer](pair-two-rows-into-a-transfer.md).
+- A synced transaction you delete doesn't come back. If you want it again, type it in.
+
+Go to **Transactions** to see them. Each one from the bank is marked **Synced**.
+
+![The Transactions list with Synced beside the rows that came from the bank.](../images/sync-your-bank-and-check-balances--ledger.png)
+
+**Before you record a payment or paycheck yourself:** if the bank has already brought it in,
+recording it again counts the money twice. Check **Transactions** first. For a bill or paycheck,
+you can [link the row that's already there](link-a-transaction-to-a-bill-or-paycheck.md).
+
+## Compare with the bank's balance
+
+1. Go to **Accounts**.
+
+   Each linked account shows **Bank balance**, the date it was true, and when it last synced. If
+   the two figures differ, you also see **Budget Owl has** and the **Difference**.
+
+2. Select **Use the bank's balance**.
+
+   ![Accounts showing Everyday Checking with a bank balance of $2,510.15, Budget Owl's $2,480.15, a difference of $30.00, and Use the bank's balance ringed.](../images/sync-your-bank-and-check-balances--difference.png)
+
+3. Check the figures in the window that opens.
+
+   It's the [Correct balance](correct-an-account-balance.md) window, already filled in with the
+   bank's balance and date.
+
+4. Select **Correct balance**.
+
+   You see **Balance corrected.** and the difference disappears.
+
+   ![The Correct the balance window filled in with 2510.15, showing a correction of $30.00, with Correct balance ringed.](../images/sync-your-bank-and-check-balances--correct.png)
+
+Budget Owl **never** corrects a balance on its own. A difference can have a reason worth finding
+first, such as a payment recorded twice or a row you skipped.
+
+If the account has [unanswered questions](answer-bank-questions.md), you're asked to answer those
+first, because the answers can change the difference.
+
+## What the connection tells you
+
+| It says | What to do |
+|---|---|
+| **Connected** | Nothing. |
+| **Some problems** | Some accounts or rows didn't come in. The rest did. Read what it says below. |
+| **Bank service down** | SimpleFIN couldn't be reached. It tries again by itself. |
+| **Too many requests** | SimpleFIN asked for fewer requests. Syncing waits a day. |
+| **Needs reconnect** | [Reconnect](pause-reconnect-or-disconnect-your-bank.md#reconnect) with a new setup token. |
+| **Paused** | See [Pause, reconnect or disconnect](pause-reconnect-or-disconnect-your-bank.md). |
+| **Key missing** | Ask whoever looks after the server to put the old key back. Syncing then resumes. |
+
+Under **SimpleFIN says:** are messages from SimpleFIN itself. They often ask you to sign in to
+your bank again, which you do on SimpleFIN's website.
+
+![A connection marked Some problems, with a message from SimpleFIN asking to sign in again at the bank, and one bank row that couldn't be read.](../images/sync-your-bank-and-check-balances--problems.png)
+
+## If you're a Viewer
+
+You can open **Banks** and see each connection, its state, its messages and its balances. There
+are no buttons to sync or change anything.
+
+![Bank connections as a Viewer sees it: the accounts and balances, with no buttons.](../images/sync-your-bank-and-check-balances--viewer.png)
+
+## Things that can go wrong
+
+**"1 bank row couldn't be read. Type it by hand."**
+The bank sent something Budget Owl couldn't understand. Find the transaction on your bank's
+statement, [type it in](record-a-transaction.md), then select **Dismiss**.
+
+**"SimpleFIN no longer returns this account."**
+Check the account at SimpleFIN. You may have closed it or removed it there.
+
+**"The currency changed, so nothing from it was added."** or
+**"Too many rows at once, so none were added."**
+Nothing from that account was saved. Check it at SimpleFIN. If it keeps happening, add those
+transactions [from a statement](import-a-bank-statement.md) instead.
+
+**An account you archived has stopped syncing.**
+Archived accounts don't sync. Bring it back, or
+[unlink it](link-your-bank-accounts.md#change-or-remove-a-link).
+
+## Related
+
+- [Answer "Same one?" questions from your bank](answer-bank-questions.md)
+- [Correct an account balance](correct-an-account-balance.md)
