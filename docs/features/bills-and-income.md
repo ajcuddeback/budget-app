@@ -481,18 +481,10 @@ that, all linking and none writing a second transaction or moving a balance (ADR
   matched; they have owners. Income is never auto-attached.
 - **Detach.** `DELETE /api/transactions/{id}/plan-link` returns the occurrence to `DUE` (amount and
   date cleared, `statusSource MANUAL`) or the paycheck to expected, and leaves the transaction, which
-  counts as unplanned again. Unlinking undoes the debt payment that linking **this
-  charge** recorded, whichever surface linked it: an attach with `recordDebtPayment`, or the weekly
-  check-in's ATTACH answer with `recordDebtPayment`. The payment names the charge
-  (`debt_payments.plan_link_transaction_id`, V62), so detach removes exactly the row that names this
-  transaction, is linked to this occurrence and records no transaction of its own. The debt is
-  locked first and re-settled as deleting a payment does, so the balance returns and the attach can
-  be redone. Never touched (ADR-0045): a payment logged by hand, the payment a check-in's *Mark
-  paid* logged (there is no charge, so it names none), one that records a transaction, one another
-  charge's linking logged (so un-paying, then attaching a different charge, then detaching it
-  leaves the first charge's payment), and any other occurrence's. Deleting the named charge leaves
-  the payment and un-names it. Nothing before V62 recorded which charge a payment came from, so
-  nothing is backfilled: payments written before the upgrade stay when their charge is unlinked. `404` when no bill or paycheck is attached. A transaction a payment
+  counts as unplanned again. It also removes the debt payment the
+  occurrence logged (*Un-paying takes back what the occurrence logged*, below), with the debt locked
+  first. Deleting the named charge leaves the payment and un-names it
+  (`debt_payments.plan_link_transaction_id`, V62); the bill stays paid. `404` when no bill or paycheck is attached. A transaction a payment
   *recorded* ("Paid from", "Record the deposit") is that item's own, so detaching it is `409
   transaction-recorded-by-bill` / `transaction-recorded-by-income`: un-pay or undo the item instead.
 
@@ -516,12 +508,9 @@ false, everything is as before (an older phone keeps working). With `true`:
   and no transaction of its own. The account is debited once (by the spending the mark recorded); the
   debt balance and history move. A payment already answering the occurrence (a repeat, or a
   check-in's) stands and a second is not written: `200`.
-- **Undo (ADR-0045).** `DUE`, `SKIPPED` and `DELETE` of an occurrence whose transaction the mark
-  *recorded* delete the payment that names that transaction, with the debt re-settled, before the
-  transaction goes. A transaction that was only linked (an attach, a check-in) names payments those
-  paths logged, and they stay, as above. Re-stating a paid occurrence rebuilds the payment, so an
-  amount, date or account edit is followed. The origin is told apart by `plan_link_transaction_id`
-  against an owned transaction; no new column.
+- **Undo (ADR-0045, #113).** See *Un-paying takes back what the occurrence logged*, below.
+  Re-stating a paid occurrence whose transaction the mark recorded rebuilds the payment that names
+  that transaction (`plan_link_transaction_id`), so an amount, date or account edit is followed.
 - **Deleting the ledger row.** `DELETE /api/transactions/{id}` of a transaction the mark *recorded*
   (the occurrence owns it) first deletes the payment that names it, under the debt's lock (accounts,
   transaction, debt, then bill), so the debt is not left credited for money that is gone. A
@@ -540,6 +529,27 @@ false, everything is as before (an older phone keeps working). With `true`:
 - **What a client reads.** `BillResponse.debtId` and `debtName` say the bill pays a debt (show *Also
   record this against {debtName}*, ticked); the amount to show is the occurrence's `actualAmount`
   (the sheet's amount). The payment itself is in `GET /api/debts/{id}/payments`.
+
+### Un-paying takes back what the occurrence logged (#113)
+
+An occurrence that goes back to `DUE` or `SKIPPED` (the `PUT`), is deleted (`DELETE`), or is
+detached from its transaction (`DELETE /api/transactions/{id}/plan-link`) removes **every debt
+payment it logged**: the one linked to it (`debt_payments.bill_occurrence_id`) that records no
+transaction of its own, whether "Mark paid", an attach, a check-in's ATTACH answer or a check-in's
+*Mark paid* wrote it. The debt is re-settled as deleting a payment does (a paid-off debt reopens), so
+the balance returns, and the bill can be paid again. A payment a person adds on the debt's page
+answers no occurrence and is never touched; no transaction is deleted by this (only the bill's own
+recorded one is, as before). A payment sent to the API with a `billOccurrenceId` is the
+occurrence's by that statement, and goes too (no client sends it).
+
+The debt the bill pays (in any state) and the payments' debts are locked in the global order before
+the bill, so a check-in or an attach writing a payment at the same moment is seen or waits. Nothing
+needs refusing: an occurrence's payment never records money (`requireRecordable` refuses
+`billOccurrenceId` with `recordTransaction`), so there is no `409` for this.
+
+**Upgrading.** No migration, and nothing is removed at upgrade. A payment an earlier version left on
+a bill that is already due again stays until that occurrence is marked due, skipped, forgotten or
+detached again. Paying it meanwhile, by attach or check-in, keeps that payment and writes no second.
 
 ### Link at save, the form's picker, and marking paid always records or links (#115, 0.6.4)
 

@@ -617,11 +617,11 @@ public class DebtPaymentService {
 
     /**
      * Takes back the payment that linking {@code charge} logged for this occurrence (#112): the one
-     * naming that charge, linked to the occurrence, recording no transaction. A payment logged by
-     * hand, one a check-in's MARK_PAID logged, one that records a transaction, one another charge's
-     * linking logged, and any other occurrence's are never touched (ADR-0045). Each is removed as
-     * {@link #delete} removes it, under the debt's lock and with the debt re-settled, so the
-     * balance returns to what it was. Run before the bill is locked.
+     * naming that charge, linked to the occurrence, recording no transaction. For re-stating or
+     * deleting a charge a mark recorded, where the occurrence stays paid; un-paying takes every
+     * payment the occurrence logged ({@link #deleteLoggedForOccurrence}). Each is removed as {@link
+     * #delete} removes it, under the debt's lock and with the debt re-settled, so the balance
+     * returns to what it was. Run before the bill is locked.
      *
      * @return how many were removed
      */
@@ -646,6 +646,34 @@ public class DebtPaymentService {
         }
         int removed = 0;
         for (DebtPayment payment : logged) {
+            delete(actorId, payment.debtId(), payment.id());
+            removed++;
+        }
+        return removed;
+    }
+
+    /**
+     * Takes back whatever this occurrence itself logged, because the bill is no longer paid (#113):
+     * the payment that answers the occurrence and records no transaction of its own, whether a
+     * "Mark paid", an attach or a check-in wrote it. A payment a person added on the debt itself
+     * answers no occurrence and is never touched. Each is removed as {@link #delete} removes it, so
+     * the debt is re-settled and the balance returns. Run before the bill is locked.
+     *
+     * @param alsoLock a debt to lock with the payments' own, in one global order: the bill's, so
+     *     that a writer logging on it has committed, and is seen here, or waits
+     * @return how many were removed
+     */
+    @Transactional
+    public int deleteLoggedForOccurrence(
+            UUID actorId, UUID occurrenceId, Collection<UUID> alsoLock) {
+        UUID householdId = memberships.requireWriteAccess(actorId).household().id();
+        java.util.Set<UUID> toLock = new java.util.HashSet<>(alsoLock);
+        toLock.addAll(payments.findDebtIdsForOccurrence(householdId, occurrenceId));
+        if (!toLock.isEmpty()) {
+            locks.lockInOrder(householdId, toLock);
+        }
+        int removed = 0;
+        for (DebtPayment payment : payments.findLoggedForOccurrence(householdId, occurrenceId)) {
             delete(actorId, payment.debtId(), payment.id());
             removed++;
         }

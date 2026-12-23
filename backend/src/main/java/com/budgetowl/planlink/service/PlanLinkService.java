@@ -183,7 +183,9 @@ public class PlanLinkService implements OwnedChargeDeletion {
                     Map.of("field", "recordDebtPayment", "reason", "already-paid"));
         }
         boolean debtPaymentRecorded = false;
-        if (debt != null) {
+        // A payment already answering the occurrence (left behind by an un-pay before #113) stands:
+        // a second would count the loan down twice.
+        if (debt != null && !debtPayments.hasPaymentForOccurrence(actorId, occurrenceId)) {
             // The payment the check-in's prompt logs, dated the charge's own day and never later
             // than today, and marked as this attach's own so that detaching removes only it.
             LocalDate paid =
@@ -358,10 +360,10 @@ public class PlanLinkService implements OwnedChargeDeletion {
      *       of its own, so the account is debited once. The debt comes from the bill on the server,
      *       never the request. A payment already answering the occurrence (a repeat, or a
      *       check-in's) stands and no second is written.
-     *   <li><b>Un-paying or skipping</b> (and {@link #forgetOccurrence}): the payment that names
-     *       the transaction this payment recorded goes with it (ADR-0045). A transaction that was
-     *       linked rather than recorded names payments an attach or a check-in logged, and those
-     *       are never touched.
+     *   <li><b>Un-paying or skipping</b> (and {@link #forgetOccurrence} and {@link #detach}): every
+     *       payment the occurrence logged goes, whichever of a mark, an attach or a check-in wrote
+     *       it (#113, ADR-0045). A payment added on the debt itself answers no occurrence and
+     *       stays.
      *   <li><b>Re-stating a paid occurrence</b> rebuilds that payment, so a changed amount, date or
      *       account is followed rather than left stale.
      * </ul>
@@ -390,6 +392,13 @@ public class PlanLinkService implements OwnedChargeDeletion {
                         dueDate,
                         statement,
                         held -> {
+                            if (held != null && !paid) {
+                                debtPayments.deleteLoggedForOccurrence(
+                                        actorId,
+                                        held.occurrenceId(),
+                                        debts.linkedDebtIds(household.id(), billId));
+                                return;
+                            }
                             side.debt =
                                     debts.payingDebtOf(
                                                     household.id(),
@@ -459,19 +468,22 @@ public class PlanLinkService implements OwnedChargeDeletion {
     }
 
     /**
-     * {@code DELETE} of an occurrence: forgets it, and the debt payment this mark recorded with it
-     * (#127), as {@link #recordOccurrence} does for un-paying.
+     * {@code DELETE} of an occurrence: forgets it, and the debt payment it logged with it (#113),
+     * as {@link #recordOccurrence} does for un-paying.
      */
     @Transactional
     public void forgetOccurrence(UUID actorId, UUID billId, LocalDate dueDate) {
+        UUID householdId = memberships.requireWriteAccess(actorId).household().id();
         bills.forget(
                 actorId,
                 billId,
                 dueDate,
                 held -> {
-                    if (held != null && held.ownsTransaction()) {
-                        debtPayments.deleteLoggedByLinking(
-                                actorId, held.occurrenceId(), held.transactionId());
+                    if (held != null) {
+                        debtPayments.deleteLoggedForOccurrence(
+                                actorId,
+                                held.occurrenceId(),
+                                debts.linkedDebtIds(householdId, billId));
                     }
                 });
     }
@@ -547,10 +559,11 @@ public class PlanLinkService implements OwnedChargeDeletion {
                 transactions
                         .findByIdAndHouseholdIdForUpdate(transactionId, household.id())
                         .orElseThrow(() -> new NotFoundException("no such transaction"));
-        // The debt prompt's payment goes first: debts are locked before bills.
+        // The occurrence goes back to due, so what it logged goes first: debts are locked before
+        // bills. A recorded transaction is refused below, which rolls this back.
         occurrences
                 .findIdByTransaction(household.id(), transaction.id())
-                .ifPresent(id -> debtPayments.deleteLoggedByLinking(actorId, id, transaction.id()));
+                .ifPresent(id -> debtPayments.deleteLoggedForOccurrence(actorId, id, List.of()));
         if (bills.releaseTransaction(actorId, transaction.id()).isPresent()
                 || income.releaseDeposit(actorId, transaction.id()).isPresent()) {
             log.info(

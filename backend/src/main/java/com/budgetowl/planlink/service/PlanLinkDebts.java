@@ -3,6 +3,7 @@ package com.budgetowl.planlink.service;
 import com.budgetowl.debt.domain.Debt;
 import com.budgetowl.debt.persistence.DebtRepository;
 import java.util.Currency;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
@@ -25,6 +26,12 @@ class PlanLinkDebts {
     Optional<Debt> payingDebtOf(UUID householdId, UUID billId, Currency base) {
         return debts.findByHouseholdIdAndBillId(householdId, billId)
                 .filter(debt -> inPlan(debt, base));
+    }
+
+    /** The debt linked to this bill, whatever state it is in: what an un-pay locks (#113). */
+    List<UUID> linkedDebtIds(UUID householdId, UUID billId) {
+        return debts.findByHouseholdIdAndBillId(householdId, billId).map(Debt::id).stream()
+                .toList();
     }
 
     Optional<Debt> inPlan(UUID householdId, UUID debtId, Currency base) {

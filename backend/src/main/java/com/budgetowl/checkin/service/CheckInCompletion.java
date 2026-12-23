@@ -559,6 +559,11 @@ public class CheckInCompletion {
                 guarded(
                         prompt.itemKey(),
                         () -> {
+                            if (writers.debtPayments.hasPaymentForOccurrence(
+                                    actorId, prompt.occurrenceId())) {
+                                // Left behind by an un-pay before #113: it already counts.
+                                return;
+                            }
                             if (prompt.chargeId() == null) {
                                 writers.debtPayments.log(
                                         actorId,

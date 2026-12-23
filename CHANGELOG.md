@@ -11,6 +11,10 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+### Fixed
+
+- Marking a debt's bill unpaid now removes the debt payment recorded for it, so the balance is right.
+
 ## [0.6.11] - 2026-12-22
 
 ### What's new

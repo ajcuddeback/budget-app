@@ -436,14 +436,17 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
       case _Correction.forget:
         if (_offline()) return;
         final account = occurrence.paidFromAccountName;
+        final forgets = occurrence.recordedTransaction && account != null
+            ? l.bills_forgetRecordedMessage(account)
+            : l.bills_forgetMessage;
+        // So does a debt payment logged with it (#113).
+        final debt = bill.debtName;
         final confirmed = await confirmAction(
           context,
           heading: l.bills_forgetHeading,
           // Forgetting is the absence of an assertion, not an assertion that it is due. A payment
           // that recorded its transaction takes it with it, and the person is told first.
-          message: occurrence.recordedTransaction && account != null
-              ? l.bills_forgetRecordedMessage(account)
-              : l.bills_forgetMessage,
+          message: debt == null ? forgets : '$forgets ${l.bills_forgetDebtNote(debt)}',
           action: l.bills_forget,
           destructive: true,
         );

@@ -2930,6 +2930,12 @@ abstract class AppLocalizations {
   /// **'Forget'**
   String get bills_forget;
 
+  /// Web en.json "bills.forgetDebtNote".
+  ///
+  /// In en, this message translates to:
+  /// **'Any debt payment recorded with it on {debt} is removed too.'**
+  String bills_forgetDebtNote(String debt);
+
   /// Web en.json "bills.forgetHeading".
   ///
   /// In en, this message translates to:

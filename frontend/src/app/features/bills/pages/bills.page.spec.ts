@@ -1353,6 +1353,27 @@ describe('BillsPage', () => {
     expect(bills.forget).toHaveBeenCalledWith('b1', '2026-08-15');
   });
 
+  it('says the debt payment goes too, on a bill that pays a debt', async () => {
+    const fixture = await render({
+      paidOpen: true,
+      bills: [
+        {
+          ...RENT,
+          debtId: 'd1',
+          debtName: 'Car loan',
+          occurrences: [due({ status: 'PAID', recorded: true, version: 0 })],
+        },
+      ],
+    });
+
+    buttonNamed(occurrenceRows(fixture)[0], /Forget/).click();
+    await settle(fixture);
+
+    expect(root(fixture).querySelector('dialog')?.textContent).toContain(
+      'Any debt payment recorded with it on Car loan is removed too.',
+    );
+  });
+
   it('lists an irregular bill that has no occurrence, and explains why', async () => {
     const fixture = await render({ bills: [VET] });
 

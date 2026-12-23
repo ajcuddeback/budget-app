@@ -19,6 +19,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -165,31 +167,90 @@ class BillPaidDebtPaymentIT extends ImportApiTestBase {
         assertThat(debtBalance(s)).isEqualByComparingTo(debtBefore);
     }
 
-    @Test
-    void marking_it_due_does_not_take_back_a_payment_an_attach_logged() {
+    @ParameterizedTest
+    @ValueSource(strings = {"DUE", "SKIPPED", "DELETE"})
+    void un_paying_takes_back_the_payment_an_attach_logged_and_it_can_be_paid_again(String how) {
         Setup s = setup();
         UUID spent = charge(s, "-118.00");
-        ApiResponse attached =
+        BigDecimal accountBefore = accountBalance(s, s.checking);
+        BigDecimal debtBefore = debtBalance(s);
+        assertThat(attach(s, spent).status()).isEqualTo(200);
+        BigDecimal debtPaid = debtBalance(s);
+        assertThat(debtPaid).isLessThan(debtBefore);
+
+        ApiResponse undone = unpay(s.household.owner(), s, how);
+
+        assertThat(undone.status()).as(undone.body()).isIn(200, 204);
+        assertThat(count("debt_payments")).isZero();
+        assertThat(debtBalance(s)).isEqualByComparingTo(debtBefore);
+        // The attach only linked the charge: it stays, and so does the account's balance.
+        assertThat(accountBalance(s, s.checking)).isEqualByComparingTo(accountBefore);
+        if ("SKIPPED".equals(how)) {
+            assertThat(unpay(s.household.owner(), s, "DUE").status()).isEqualTo(200);
+        }
+        ApiResponse again = attach(s, spent);
+        assertThat(again.status()).as(again.body()).isEqualTo(200);
+        assertThat(count("debt_payments")).isEqualTo(1);
+        assertThat(debtBalance(s)).isEqualByComparingTo(debtPaid);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"DUE", "SKIPPED", "DELETE"})
+    void un_paying_leaves_a_payment_added_on_the_debt_itself(String how) {
+        Setup s = setup();
+        ApiResponse byHand =
                 s.household
                         .owner()
                         .post(
-                                "/api/transactions/" + spent + "/plan-link",
-                                "{\"billId\":\"%s\",\"dueDate\":\"%s\",\"recordDebtPayment\":true}"
-                                        .formatted(s.bill, DUE));
-        assertThat(attached.status()).as(attached.body()).isEqualTo(200);
-        assertThat(count("debt_payments")).isEqualTo(1);
-        BigDecimal debtWithPayment = debtBalance(s);
+                                "/api/debts/" + s.debt + "/payments",
+                                "{\"paidDate\":\"%s\",\"amount\":\"50.00\"}".formatted(TODAY));
+        assertThat(byHand.status()).as(byHand.body()).isEqualTo(201);
+        BigDecimal debtAfterHand = debtBalance(s);
+        assertThat(attach(s, charge(s, "-118.00")).status()).isEqualTo(200);
 
-        ApiResponse undone =
-                s.household
-                        .owner()
-                        .put(
-                                "/api/bills/" + s.bill + "/occurrences/" + DUE,
-                                "{\"status\":\"DUE\"}");
+        assertThat(unpay(s.household.owner(), s, how).status()).isIn(200, 204);
 
-        assertThat(undone.status()).as(undone.body()).isEqualTo(200);
         assertThat(count("debt_payments")).isEqualTo(1);
-        assertThat(debtBalance(s)).isEqualByComparingTo(debtWithPayment);
+        assertThat(debtBalance(s)).isEqualByComparingTo(debtAfterHand);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"DUE", "SKIPPED", "DELETE"})
+    void a_viewer_and_another_household_cannot_un_pay_an_attached_payment(String how) {
+        Setup s = setup();
+        assertThat(attach(s, charge(s, "-118.00")).status()).isEqualTo(200);
+        BigDecimal debtPaid = debtBalance(s);
+        Theirs theirs = theirs();
+
+        ApiResponse viewer = unpay(s.household.viewer(), s, how);
+        String path = "/api/bills/" + theirs.bill + "/occurrences/" + DUE;
+        ApiResponse elsewhere =
+                "DELETE".equals(how)
+                        ? s.household.owner().delete(path)
+                        : s.household.owner().put(path, "{\"status\":\"%s\"}".formatted(how));
+
+        assertThat(viewer.status()).isEqualTo(403);
+        assertThat(elsewhere.status()).isEqualTo(404);
+        assertThat(count("debt_payments")).isEqualTo(1);
+        assertThat(debtBalance(s)).isEqualByComparingTo(debtPaid);
+    }
+
+    @Test
+    void a_payment_left_behind_by_an_older_un_pay_counts_once_when_paid_again() {
+        Setup s = setup();
+        UUID spent = charge(s, "-118.00");
+        assertThat(attach(s, spent).status()).isEqualTo(200);
+        BigDecimal debtPaid = debtBalance(s);
+        // What an install from before #113 holds: the bill due again, the payment still there.
+        jdbc.update(
+                "UPDATE bill_occurrences SET status = 'DUE', actual_amount = NULL,"
+                        + " paid_date = NULL, transaction_id = NULL");
+
+        ApiResponse again = attach(s, spent);
+
+        assertThat(again.status()).as(again.body()).isEqualTo(200);
+        assertThat(count("debt_payments")).isEqualTo(1);
+        assertThat(debtBalance(s)).isEqualByComparingTo(debtPaid);
     }
 
     @Test
@@ -582,6 +643,23 @@ class BillPaidDebtPaymentIT extends ImportApiTestBase {
     }
 
     // ------------------------------------------------------------------------------ helpers
+
+    private ApiResponse attach(Setup s, UUID spent) {
+        return s.household
+                .owner()
+                .post(
+                        "/api/transactions/" + spent + "/plan-link",
+                        "{\"billId\":\"%s\",\"dueDate\":\"%s\",\"recordDebtPayment\":true}"
+                                .formatted(s.bill, DUE));
+    }
+
+    /** {@code DUE} or {@code SKIPPED} by the occurrence PUT, or {@code DELETE} of it. */
+    private ApiResponse unpay(ApiClient client, Setup s, String how) {
+        String path = "/api/bills/" + s.bill + "/occurrences/" + DUE;
+        return "DELETE".equals(how)
+                ? client.delete(path)
+                : client.put(path, "{\"status\":\"%s\"}".formatted(how));
+    }
 
     private record Setup(
             Household household, UUID checking, UUID bill, UUID otherBill, UUID debt) {}

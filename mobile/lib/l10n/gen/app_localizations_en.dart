@@ -1686,6 +1686,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_forget => 'Forget';
 
   @override
+  String bills_forgetDebtNote(String debt) {
+    return 'Any debt payment recorded with it on $debt is removed too.';
+  }
+
+  @override
   String get bills_forgetHeading => 'Forget what was recorded?';
 
   @override

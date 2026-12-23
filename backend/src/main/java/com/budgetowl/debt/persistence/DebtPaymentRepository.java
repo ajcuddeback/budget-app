@@ -315,6 +315,33 @@ public interface DebtPaymentRepository extends Repository<DebtPayment, UUID> {
             @Param("occurrenceId") UUID occurrenceId,
             @Param("transactionId") UUID transactionId);
 
+    /**
+     * Every payment this bill occurrence logged: it answers the occurrence and records no
+     * transaction of its own, so it is the occurrence's to take back when the bill is un-paid
+     * (#113, ADR-0045).
+     */
+    @Query(
+            """
+            select p from DebtPayment p
+            where p.householdId = :householdId
+              and p.billOccurrenceId = :occurrenceId
+              and p.recordedTransaction = false
+              and p.cardPaymentTransferGroupId is null
+            order by p.id asc
+            """)
+    List<DebtPayment> findLoggedForOccurrence(
+            @Param("householdId") UUID householdId, @Param("occurrenceId") UUID occurrenceId);
+
+    /** The debts of {@link #findLoggedForOccurrence}, bare, to lock before the rows are read. */
+    @Query(
+            """
+            select p.debtId from DebtPayment p
+            where p.householdId = :householdId
+              and p.billOccurrenceId = :occurrenceId
+            """)
+    List<UUID> findDebtIdsForOccurrence(
+            @Param("householdId") UUID householdId, @Param("occurrenceId") UUID occurrenceId);
+
     /** Whether any payment, however it was logged, answers this bill occurrence (#127). */
     @Query(
             """

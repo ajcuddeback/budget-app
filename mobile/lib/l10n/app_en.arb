@@ -2529,6 +2529,15 @@
   "@bills_forget": {
     "description": "Web en.json \"bills.forget\"."
   },
+  "bills_forgetDebtNote": "Any debt payment recorded with it on {debt} is removed too.",
+  "@bills_forgetDebtNote": {
+    "description": "Web en.json \"bills.forgetDebtNote\".",
+    "placeholders": {
+      "debt": {
+        "type": "String"
+      }
+    }
+  },
   "bills_forgetHeading": "Forget what was recorded?",
   "@bills_forgetHeading": {
     "description": "Web en.json \"bills.forgetHeading\"."

@@ -337,20 +337,24 @@ export class BillsPage {
           action: this.i18n.t('common.delete'),
           tone: 'destructive' as const,
         };
-      case 'forget':
+      case 'forget': {
+        // Forgetting is the absence of an assertion, not an assertion that it is due. A payment
+        // that recorded its transaction takes it with it, and the person is told first.
+        const forgets =
+          action.occurrence.recordedTransaction && action.occurrence.paidFromAccountName
+            ? this.i18n.t('bills.forgetRecordedMessage', {
+                account: action.occurrence.paidFromAccountName,
+              })
+            : this.i18n.t('bills.forgetMessage');
+        // So does a debt payment logged with it (#113).
+        const debt = action.bill.debtName;
         return {
           heading: this.i18n.t('bills.forgetHeading'),
-          // Forgetting is the absence of an assertion, not an assertion that it is due. A payment
-          // that recorded its transaction takes it with it, and the person is told first.
-          message:
-            action.occurrence.recordedTransaction && action.occurrence.paidFromAccountName
-              ? this.i18n.t('bills.forgetRecordedMessage', {
-                  account: action.occurrence.paidFromAccountName,
-                })
-              : this.i18n.t('bills.forgetMessage'),
+          message: debt ? `${forgets} ${this.i18n.t('bills.forgetDebtNote', { debt })}` : forgets,
           action: this.i18n.t('bills.forget'),
           tone: 'destructive' as const,
         };
+      }
       case 'removeTerms':
         return {
           heading: this.i18n.t('terms.bill.removeTitle'),
