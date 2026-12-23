@@ -359,7 +359,7 @@ class _PlannedExtraSheetState extends ConsumerState<PlannedExtraSheet> {
           key: const ValueKey('planned-extra-amount'),
           controller: _amount,
           // Room under the caret for the line that says why Save is off, above the keyboard.
-          scrollPadding: const EdgeInsets.fromLTRB(20, 20, 20, 120),
+          scrollPadding: const EdgeInsets.all(20).copyWith(bottom: 120),
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           autocorrect: false,
           enableSuggestions: false,
