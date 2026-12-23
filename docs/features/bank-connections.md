@@ -271,7 +271,7 @@ unpaid. A row is from the bank when its `external_id` starts `sfin1:`, so no new
 
 **What changes on the bank's row.** Never its date, amount, `external_id` or note. A transfer leg
 may have no payee or category, so a bank row that becomes one (used by an action, or paired by hand)
-keeps them aside (`transactions.unpaired_payee_id`, `unpaired_category_id`, `V80`) and has them back
+keeps them aside (`transactions.unpaired_payee_id`, `unpaired_category_id`, `V69`) and has them back
 when it is unpaired: a split, deleting the transfer, or removing the goal contribution that made it.
 A payee or category deleted in between is simply not restored.
 
@@ -279,9 +279,13 @@ An edit that would change a bank row's amount or date (the transfer, or a paymen
 row the bank later claimed) is `409 bank-row-fixed`.
 
 **A repeated request.** Sending a successful request again (a lost response) answers as the first
-did and writes nothing: the item already holds the token's row and the amount, account and note
-match. A card payment answers without `debtNotUpdated`, which is not stored. A pair someone made by
-hand from the same two bank rows also answers as that payment.
+did and writes nothing, only when every field that changes what it does is as before: the item holds
+the token's row, and the amount, account and note match; for a bill, `recordDebtPayment`; for a debt
+payment, the planned extra, its part and the bill occurrence; for a card, the ticked items paid as
+those ticks would pay them; every leg no token names must be one the action recorded, with the
+request's date and note, never another bank row. Anything else is `409 bank-match-stale`. A card
+payment answers without `debtNotUpdated`, which is not stored. A pair someone made by hand from the
+same two bank rows, both named, also answers as that payment.
 
 **Token.** Signed with a key held in memory, valid 30 minutes. It carries the household, the row and
 its version. Nothing is stored or configured. A restart, an expiry or any change to the row is
@@ -351,14 +355,14 @@ Links to accounts and connections are **composite foreign keys** `(household_id,
 
 A synced row is the one whose `external_id` starts `sfin1:` (written by a sync, or adopted by
 *Same one*); there is no `source` column. Rule 30 adds no "linked, not recorded" column of its own
-either: it reuses `recordedTransaction: false`. The only change to `transactions` is `V80`'s two
+either: it reuses `recordedTransaction: false`. The only change to `transactions` is `V69`'s two
 nullable columns (`unpaired_payee_id`, `unpaired_category_id`), described under *Rule 30 as built*.
 
 **Upgrading an existing install:** new empty tables and two null columns. No balance, row or screen changes until
 an owner connects; a phone a release behind sees synced rows as ordinary transactions. The upgrade
 is tested by `BankConnectionsUpgradeIT` against demo-shaped data.
 
-Migrations: `V68__bank_connections.sql` and `V80__bank_row_unpaired_payee_and_category.sql`.
+Migrations: `V68__bank_connections.sql` and `V69__bank_row_unpaired_payee_and_category.sql`.
 
 ## API
 
@@ -583,7 +587,7 @@ Each fails if its control is removed.
 | C14, C15 | `1e600000000`, 16 digits, 5 decimals, future date, `posted=0`, currency URL (no request made), bidi and control characters |
 | C16 | Same fetch twice; delete then sync; relink to another account; duplicate id; failing link keeps its watermark while others advance; over-cap writes nothing; currency change; a malformed row is listed and the watermark still advances; relink-move moves only unattached non-transfer rows, and a re-sync writes none of them again; reconciled rows and rows a metal entry or asset sale points at are not moved, by the update itself; a currency mismatch drops the stored bank balance; a row recorded after the bank's raises the question (rule 28a), and one recorded with a bank match token does not; no move into an account opened from the bank, linked or not; relinking it defaults to the opening date, refuses an earlier one and skips rows up to that instant |
 | C17 | A synced row matching a bill and an envelope attaches to neither; no event published |
-| C18 | Per action: stale token `409`; each excluded link type not offered; opposite sign not offered; two concurrent actions claim one row once; undo keeps the row and balance; amend leaves amount and date; one-leg-matched transfer records only the other |
+| C18 | Per action: stale token `409`; each excluded link type not offered; opposite sign not offered; two concurrent actions claim one row once; undo keeps the row and balance; amend leaves amount and date; one-leg-matched transfer records only the other; a repeat with any effect-changing field altered is `409`; another household's token is `404` on every action |
 | C19 | Fifth Sync now refused with the schedule's four still available; failures and list calls count; count survives restart; sixth claim in an hour refused; no account-list call while rate limited; the connection says when Sync now is next allowed |
 | C20 | Each write without a CSRF token is `403`; the same calls work with a phone bearer token |
 | C21 | Every listed action leaves an event, containing no amount or text |

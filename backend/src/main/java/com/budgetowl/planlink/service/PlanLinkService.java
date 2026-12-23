@@ -401,8 +401,12 @@ public class PlanLinkService implements OwnedChargeDeletion {
                 && occurrences
                         .findOne(household.id(), billId, dueDate)
                         .filter(held -> !held.recordedTransaction())
-                        .flatMap(held -> held.transactionId())
-                        .filter(named.id()::equals)
+                        .filter(held -> held.transactionId().filter(named.id()::equals).isPresent())
+                        // Asking for a debt payment, or not, is part of what was asked.
+                        .filter(
+                                held ->
+                                        debtPayments.answersOccurrence(household.id(), held.id())
+                                                == recordDebtPayment)
                         .isPresent()) {
             return bills.recordedOccurrence(actorId, billId, dueDate);
         }

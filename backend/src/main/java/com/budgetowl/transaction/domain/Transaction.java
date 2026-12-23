@@ -96,7 +96,7 @@ public class Transaction implements HouseholdOwned {
     @Column(name = "status", nullable = false)
     private TransactionStatus status;
 
-    /** What a bank row was filed as before it became a transfer leg (V80). */
+    /** What a bank row was filed as before it became a transfer leg (V69). */
     @Column(name = "unpaired_payee_id")
     private UUID unpairedPayeeId;
 

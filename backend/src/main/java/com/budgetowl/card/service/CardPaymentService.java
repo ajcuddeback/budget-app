@@ -162,12 +162,13 @@ public class CardPaymentService {
         }
 
         NewLumpSum.Origin origin = requested.origin();
-        if (!requested.bankMatchTokens().isEmpty()) {
+        // An import's payment names no bank row, so only a person's can be a repeat.
+        if (!requested.bankMatchTokens().isEmpty() && origin == null) {
             List<CardPaymentRepeats.Line> asked = new ArrayList<>(lines.size());
             for (int i = 0; i < lines.size(); i++) {
                 asked.add(
                         new CardPaymentRepeats.Line(
-                                lines.get(i).accountId(), amounts.get(i).amount()));
+                                lines.get(i).accountId(), amounts.get(i).amount(), List.of()));
             }
             Optional<List<CardPaymentRepeats.Made>> repeat =
                     repeats.find(

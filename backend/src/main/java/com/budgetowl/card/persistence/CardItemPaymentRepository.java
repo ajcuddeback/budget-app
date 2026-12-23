@@ -32,6 +32,15 @@ public interface CardItemPaymentRepository extends Repository<CardItemPayment, U
             @Param("householdId") UUID householdId, @Param("paymentId") UUID paymentId);
 
     /** These allocations, gone: the items they paid return to unpaid. */
+    /** The items one payment paid any of. */
+    @Query(
+            """
+            select a.itemId from CardItemPayment a
+            where a.householdId = :householdId and a.paymentId = :paymentId
+            """)
+    List<UUID> itemIdsPaidBy(
+            @Param("householdId") UUID householdId, @Param("paymentId") UUID paymentId);
+
     @org.springframework.data.jpa.repository.Modifying(flushAutomatically = true)
     @Query(
             """
