@@ -476,6 +476,7 @@ String? lookupMessage(
     'bank.link.suggestion' => l.bank_link_suggestion(a('name')),
     'bank.link.syncFrom' => l.bank_link_syncFrom,
     'bank.link.syncFromHint' => l.bank_link_syncFromHint,
+    'bank.link.tooEarly' => l.bank_link_tooEarly(a('date')),
     'bank.link.unlinkNote' => l.bank_link_unlinkNote,
     'bank.link.vaults' => l.bank_link_vaults,
     'bank.linkAccounts' => l.bank_linkAccounts,

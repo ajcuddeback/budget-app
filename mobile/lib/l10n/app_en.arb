@@ -2423,6 +2423,15 @@
   "@bank_link_syncFromHint": {
     "description": "Web en.json \"bank.link.syncFromHint\"."
   },
+  "bank_link_tooEarly": "Choose {date} or later, the date of the opening balance.",
+  "@bank_link_tooEarly": {
+    "description": "Web en.json \"bank.link.tooEarly\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "bank_link_unlinkNote": "Synced transactions stay. Open questions are dropped.",
   "@bank_link_unlinkNote": {
     "description": "Web en.json \"bank.link.unlinkNote\"."

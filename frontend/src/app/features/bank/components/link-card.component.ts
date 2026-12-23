@@ -26,6 +26,8 @@ export class BankLinkCardComponent {
   /** The chosen account id. */
   readonly chosen = input.required<string>();
   readonly chosenDate = input.required<string>();
+  /** The earliest date the server allows, after it refused the chosen one; `''` otherwise. */
+  readonly tooEarly = input('');
   /** Linked already through a different connection: nothing can be chosen here. */
   readonly elsewhereLinked = input(false);
   /** The link's account was created by it, so its date is not editable. */
@@ -60,7 +62,10 @@ export class BankLinkCardComponent {
   protected readonly movedEarlier = computed(() => {
     const option = this.option();
     const date = this.chosenDate();
-    return option !== null && date !== '' && date < option.defaultSyncFrom;
+    // An account opened with the bank's balance takes nothing older, so there is nothing to warn of.
+    return (
+      option !== null && !option.openedFromBankOn && date !== '' && date < option.defaultSyncFrom
+    );
   });
   protected readonly showDate = computed(
     () => !(this.createdLink() && this.chosen() === this.account().linkedAccountId),

@@ -2858,6 +2858,12 @@ abstract class AppLocalizations {
   /// **'Rows dated before this are ignored.'**
   String get bank_link_syncFromHint;
 
+  /// Web en.json "bank.link.tooEarly".
+  ///
+  /// In en, this message translates to:
+  /// **'Choose {date} or later, the date of the opening balance.'**
+  String bank_link_tooEarly(String date);
+
   /// Web en.json "bank.link.unlinkNote".
   ///
   /// In en, this message translates to:

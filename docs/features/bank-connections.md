@@ -497,6 +497,8 @@ Web and phone ship every screen, with existing components and tokens.
   card* act at once, as on their own pages, so they offer the bank's row too. With a linked
   account, the confirmations for deleting a transfer, undoing a card payment and removing a goal
   record say that rows from the bank stay.
+- On *Link accounts*, an account opened with the bank's balance offers no move, its date is the
+  earliest and default *Sync from*, and `sync-from-before-opening` shows under that field.
 - A server older than this feature answers `404 request-rejected`; the page says to update it, and
   accounts and the check-in show nothing.
 

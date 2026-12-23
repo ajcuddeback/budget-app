@@ -94,6 +94,9 @@ export class LinkAccountsPage {
         action: value.action,
         chosen: value.accountId,
         chosenDate: value.syncFrom,
+        /** The server's earliest date, when it refused this one. */
+        tooEarly:
+          (row.form.controls.syncFrom.errors?.['beforeOpening'] as string | undefined) ?? '',
         options: this.optionsFor(row, rows),
       };
     });
@@ -206,6 +209,24 @@ export class LinkAccountsPage {
     return options;
   }
 
+  /**
+   * `422`/`400 sync-from-before-opening` names the date, not the card: every Sync from before it on
+   * a link is marked under its field. False when none is, so the alert says it instead.
+   */
+  private markTooEarly(error: ApiError): boolean {
+    const earliest = error.params['openedFromBankOn'];
+    if (error.code !== 'sync-from-before-opening' || typeof earliest !== 'string') {
+      return false;
+    }
+    const early = this.rows().filter((row) => {
+      const value = row.form.getRawValue();
+      return value.action === 'LINK' && value.syncFrom !== '' && value.syncFrom < earliest;
+    });
+    early.forEach((row) => row.form.controls.syncFrom.setErrors({ beforeOpening: earliest }));
+    this.tick.update((n) => n + 1);
+    return early.length > 0;
+  }
+
   protected async save(): Promise<void> {
     if (this.saving()) {
       return;
@@ -228,7 +249,10 @@ export class LinkAccountsPage {
       }
       await this.router.navigate(['/bank-connections'], { queryParams: { saved: 1 } });
     } catch (thrown) {
-      this.saveError.set(asApiError(thrown));
+      const error = asApiError(thrown);
+      if (!this.markTooEarly(error)) {
+        this.saveError.set(error);
+      }
     } finally {
       this.saving.set(false);
     }

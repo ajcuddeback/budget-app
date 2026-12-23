@@ -1636,6 +1636,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bank_link_syncFromHint => 'Rows dated before this are ignored.';
 
   @override
+  String bank_link_tooEarly(String date) {
+    return 'Choose $date or later, the date of the opening balance.';
+  }
+
+  @override
   String get bank_link_unlinkNote => 'Synced transactions stay. Open questions are dropped.';
 
   @override

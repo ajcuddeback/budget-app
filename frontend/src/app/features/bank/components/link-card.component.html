@@ -81,7 +81,14 @@
               formControlName="syncFrom"
               [id]="id() + '-from'"
               [attr.min]="openedOn()"
+              [attr.aria-invalid]="tooEarly() ? 'true' : null"
+              [attr.aria-describedby]="tooEarly() ? id() + '-from-error' : null"
             />
+            @if (tooEarly(); as earliest) {
+              <p class="field-error" role="alert" [id]="id() + '-from-error'">
+                {{ 'bank.link.tooEarly' | t: { date: (earliest | dateOnly) } }}
+              </p>
+            }
             <p class="field-hint">{{ 'bank.link.syncFromHint' | t }}</p>
             @if (openedOn(); as day) {
               <p class="field-hint">{{ 'bank.link.openedFrom' | t: { date: (day | dateOnly) } }}</p>

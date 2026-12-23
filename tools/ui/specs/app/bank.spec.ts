@@ -215,6 +215,22 @@ test.describe('bank connections, other people and other servers', () => {
     await expect(card.getByLabel('Sync from')).toHaveValue('2026-08-25');
     await expect(card.getByLabel('Sync from')).toHaveAttribute('min', '2026-08-25');
     await check(ui, 'bank-opened-account');
+
+    await card.getByLabel('Sync from').fill('2026-08-01');
+    await page.route('**/api/bank-connections/bcn-1/links', (route) =>
+      route.fulfill({
+        status: 400,
+        contentType: 'application/problem+json',
+        body: JSON.stringify({
+          status: 400,
+          code: 'sync-from-before-opening',
+          params: { field: 'syncFrom', openedFromBankOn: '2026-08-25' },
+        }),
+      }),
+    );
+    await page.getByRole('button', { name: 'Save links' }).click();
+    await expect(card.getByRole('alert')).toContainText('Choose Aug 25, 2026 or later');
+    await check(ui, 'bank-sync-from-too-early');
   });
 
   test('Sync now is held, with when, before anything is refused', async ({ page, ui }) => {

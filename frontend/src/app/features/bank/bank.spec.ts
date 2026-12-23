@@ -315,6 +315,23 @@ describe('Link accounts page', () => {
     expect(navigate).not.toHaveBeenCalled();
   });
 
+  it('puts a refused Sync from under its own field, with the earliest date', async () => {
+    const { fixture, http, root } = await open();
+    await choose(fixture, root.querySelectorAll('app-bank-link-card')[0], 'LINK');
+    buttonNamed(root, 'Save links').click();
+    http.expectOne('/api/bank-connections/c1/links').flush(
+      {
+        code: 'sync-from-before-opening',
+        params: { field: 'syncFrom', openedFromBankOn: '2026-08-25' },
+      },
+      { status: 400, statusText: 'Bad Request' },
+    );
+    await settle(fixture);
+    const card = root.querySelectorAll('app-bank-link-card')[0];
+    expect(card.querySelector('[role="alert"]')?.textContent).toContain('Choose Aug 25, 2026');
+    expect(card.querySelector('input[type="date"]')?.getAttribute('aria-invalid')).toBe('true');
+  });
+
   it('asks a member’s SimpleFIN nothing', async () => {
     const { http, root } = await open('MEMBER');
     http.expectNone('/api/bank-connections/c1/provider-accounts');
