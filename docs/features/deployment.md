@@ -58,6 +58,10 @@ backups features, not afterthoughts. This is that feature.
    token row is only a hash, but restoring it would bring back a phone that was signed out (a lost
    one, say). After a restore everybody signs in again, on the web and on phones, and the guide
    says to review **Devices** afterwards.
+   `instance_restore_marker` is left out too: it is one random id, so a restored database has none,
+   the server makes a new one, and every bank connection is suspended until an owner confirms it
+   ([bank-connections.md](bank-connections.md) rule 4b). A hand-made `pg_dump` or a VM snapshot does
+   not have this exclusion.
 4. **Everything else is in it**, including what ADR-0026 accepts the operator can read: every
    transaction, the OIDC client secret in `instance_settings` (stored in plaintext), password
    hashes, invitation token hashes, account last-four digits (ADR-0028).

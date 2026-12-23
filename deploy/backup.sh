@@ -181,13 +181,16 @@ log "Backing up to $final"
 # out — a lost one, say. After a restore everybody signs in again, which is the right outcome.
 # Invitations are left out for the same reason: restoring one would bring back a link that was
 # revoked after the backup. Membership itself lives in household_members and is kept.
+# The restore marker is left out so a restored server knows it was restored: it makes a new one,
+# and every bank connection waits, suspended, until an owner confirms it (bank-connections.md 4b).
 #
 # The stream is also read by pg_restore --list as it goes past, so a dump that pg_restore cannot
 # read fails here, today, rather than on the day you need it. That check drains the rest of the
 # stream after reading the table of contents, so it never cuts the pipe short.
 db_sh 'exec pg_dump --format=custom --no-password -U "$POSTGRES_USER" -d "$POSTGRES_DB" \
          --exclude-table-data=spring_session --exclude-table-data=spring_session_attributes \
-         --exclude-table-data=auth_tokens --exclude-table-data=household_invitations' \
+         --exclude-table-data=auth_tokens --exclude-table-data=household_invitations \
+         --exclude-table-data=instance_restore_marker' \
   | tee >(db_sh 'pg_restore --list >/dev/null; s=$?; cat >/dev/null; exit $s' \
             >/dev/null 2>&1; echo $? > "$work/listed") \
   | encrypt > "$partial"
