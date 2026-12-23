@@ -131,6 +131,25 @@
             {{ (overspent(sums) ? 'bills.overspentNote' : 'bills.shortNote') | t }}
           </p>
         }
+        <!-- #30: where the shortfall came from, by account. A figure; it moves no money. -->
+        @if (advice()?.overBy; as over) {
+          <app-over-by [overBy]="over" [currency]="sums.currency" />
+        }
+      </section>
+    }
+
+    <!-- #31: rule-based tips, each with its arithmetic. Pay opens Pay a card on the card's page. -->
+    @if (tips().length > 0 && advice(); as given) {
+      <section class="card" id="tips" aria-labelledby="tips-heading">
+        <h2 class="card-title" id="tips-heading">{{ 'advice.tips.heading' | t }}</h2>
+        <app-money-tips
+          [tips]="tips()"
+          [currency]="given.currency"
+          [canWrite]="canWrite()"
+          [canDismiss]="canWrite()"
+          [busyKey]="busyId()"
+          (dismissed)="dismissTip($event)"
+        />
       </section>
     }
 

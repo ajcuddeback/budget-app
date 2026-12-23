@@ -56,6 +56,7 @@ import {
   DEMO_INSTANCE_SETTINGS,
   DEMO_REPORTS,
   DEMO_REPORT_STATES,
+  DEMO_PERIOD_SUMMARY_OVERSPENT,
 } from '../fixtures/demo-data.js';
 import { DEBT_API } from '../fixtures/debt-api.generated.js';
 import { createPlannerMock, type PlannerMode } from '../fixtures/planner.js';
@@ -84,6 +85,7 @@ import {
   travelCardBill,
 } from '../fixtures/pay-a-card.js';
 import { ASSET_API } from '../fixtures/asset-api.generated.js';
+import { type AdviceMode, demoAdvice } from '../fixtures/advice.js';
 import { demoAssetSales, demoSoldAssets } from '../fixtures/asset-sales.js';
 import { DEMO_HOME, demoAssetValues } from '../fixtures/asset-values.js';
 import { demoMetalEntries, demoMetalHistory, MetalHistoryMode } from '../fixtures/metal-history.js';
@@ -567,6 +569,13 @@ export type MockOptions = {
    */
   payACard?: 'demo' | 'unsupported';
   /**
+   * Over by and tips (#30, #31, `fixtures/advice.ts`). `unsupported` (default) answers 404 to
+   * both routes, as a server a release behind does, so the captures the user guide is made from
+   * never see them unless asked; `over` also serves the overspent month's summary, so the headline
+   * and Over by agree; `tips` serves the demo month with two tips. A dismissal is kept per page.
+   */
+  advice?: AdviceMode;
+  /**
    * Correct balance (#133): the two `balance-corrections` routes. `demo` is stateful per page, so
    * a recorded correction changes the account's balance in `GET /api/accounts` and adds a
    * `balanceCorrection` row to `GET /api/transactions`, and a repeat answers
@@ -853,6 +862,8 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
   /** Correct balance: the rows recorded in this run, newest first, and each account's balance. */
   const corrections: Record<string, unknown>[] = [];
   const correctedBalance = new Map<string, bigint>();
+  /** Over by and tips: the tips this page has dismissed. */
+  const dismissedTips = new Set<string>();
   const withCorrectedBalance = <T extends { id: string; balance: string }>(row: T): T => {
     const set = correctedBalance.get(row.id);
     return set === undefined ? row : { ...row, balance: fromCents(set) };
@@ -2242,7 +2253,32 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
     // Any month, answered with August's figures. The screen opens on the CURRENT month — right
     // for bills, which recur, unlike envelopes which have to find a month that has any — so a
     // mock keyed on one month would answer nothing on every run after August 2026.
+    // ---- over by and tips (#30, #31) -------------------------------------------------------
+    const adviceRoute = /^\/api\/periods\/([^/]+)\/advice$/.exec(url.pathname);
+    if ((adviceRoute && method === 'GET') || at === 'POST /api/tips/dismissals') {
+      const mode = options.advice ?? 'unsupported';
+      if (mode === 'unsupported') {
+        return problem(route, DEMO_PROBLEMS.notFound);
+      }
+      if (adviceRoute) {
+        return json(route, 200, demoAdvice(mode, adviceRoute[1], dismissedTips));
+      }
+      if (session === 'viewer') {
+        return problem(route, DEMO_PROBLEMS.notAMember);
+      }
+      const key = String(field('key') ?? '');
+      const offered = demoAdvice(mode, '2026-08', dismissedTips).tips.some((tip) => tip.key === key);
+      if (!offered) {
+        return problem(route, DEMO_PROBLEMS.notFound);
+      }
+      dismissedTips.add(key);
+      return route.fulfill({ status: 204 });
+    }
+
     const summaryRoute = /^\/api\/periods\/([^/]+)\/summary$/.exec(url.pathname);
+    if (summaryRoute && method === 'GET' && options.advice === 'over' && summaryRoute[1] === '2026-08') {
+      return json(route, 200, DEMO_PERIOD_SUMMARY_OVERSPENT);
+    }
     if (summaryRoute && method === 'GET') {
       // July is the month before Groceries began repeating: no envelopes, and the Envelopes part
       // says when the repeat starts. Its committed figure and what is left move by exactly that.

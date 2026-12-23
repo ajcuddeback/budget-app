@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { HouseholdRole } from '../../../core/auth.models';
@@ -25,6 +25,8 @@ import { Card } from '../data/card.models';
 import { CardsService } from '../data/cards.service';
 import { ImportCardRulesService } from '../../import/data/import-card-rules.service';
 import { CardPage } from './card.page';
+import { AdviceService } from '../../advice/data/advice.service';
+import { MoneyAdvice, Tip } from '../../advice/data/advice.models';
 
 const TRAVEL: Card = {
   accountId: 'acc-0003',
@@ -99,6 +101,34 @@ function choose(root: HTMLElement, selector: string, value: string): void {
   select.dispatchEvent(new Event('change', { bubbles: true }));
 }
 
+const NO_ADVICE: MoneyAdvice = {
+  period: '2026-08',
+  currency: 'USD',
+  today: '2026-08-15',
+  overBy: null,
+  tips: [],
+};
+
+const PAY_TIP: Tip = {
+  key: 'card-interest:acc-0003:2026-08-28',
+  kind: 'PAY_CARD_TO_AVOID_INTEREST',
+  accountId: 'acc-0003',
+  accountName: 'Travel Card',
+  fromAccountId: 'acc-0001',
+  fromAccountName: 'Everyday Checking',
+  amount: '1725.0000',
+  dueDate: '2026-08-28',
+  interest: '34.0000',
+  apr: '22.900',
+  days: 31,
+  fromBalance: '1000.0000',
+  billsBefore: '0.0000',
+  incomeBefore: '2000.0000',
+  lowestBalance: '0.0000',
+  left: null,
+  cards: [],
+};
+
 const EUROS: Account = { ...CHECKING, id: 'acc-0004', name: 'Berlin', currency: 'EUR' };
 
 describe('CardPage', () => {
@@ -107,6 +137,7 @@ describe('CardPage', () => {
   const transfers = { remove: vi.fn() };
   const bills = { list: vi.fn() };
   const rules = { list: vi.fn(), remove: vi.fn() };
+  const advice = { get: vi.fn(), dismiss: vi.fn() };
   const RULE = {
     id: 'r1',
     cardAccountId: 'acc-0003',
@@ -115,7 +146,13 @@ describe('CardPage', () => {
   };
 
   async function render(
-    options: { role?: HouseholdRole; card?: Card; bills?: BillsPage } = {},
+    options: {
+      role?: HouseholdRole;
+      card?: Card;
+      bills?: BillsPage;
+      advice?: MoneyAdvice;
+      query?: Record<string, string>;
+    } = {},
   ): Promise<ComponentFixture<CardPage>> {
     for (const fn of [
       ...Object.values(cards),
@@ -142,6 +179,9 @@ describe('CardPage', () => {
       ),
     );
     cards.get.mockReturnValue(of(options.card ?? TRAVEL));
+    advice.get.mockReset();
+    advice.dismiss.mockReset();
+    advice.get.mockReturnValue(of(options.advice ?? NO_ADVICE));
     accounts.list.mockReturnValue(
       of({ content: [CHECKING, EUROS], page: 0, size: 200, totalElements: 2, totalPages: 1 }),
     );
@@ -165,7 +205,14 @@ describe('CardPage', () => {
         { provide: ImportCardRulesService, useValue: rules },
         {
           provide: ActivatedRoute,
-          useValue: { paramMap: of(new Map([['id', 'acc-0003']])) } as unknown as ActivatedRoute,
+          useValue: {
+            paramMap: of(new Map([['id', 'acc-0003']])),
+            snapshot: { queryParamMap: convertToParamMap(options.query ?? {}) },
+          } as unknown as ActivatedRoute,
+        },
+        {
+          provide: AdviceService,
+          useValue: advice,
         },
       ],
     });
@@ -468,5 +515,86 @@ describe('CardPage', () => {
     await settle(fixture);
     expect(root(fixture).textContent).toContain('Travel Card');
     expect(root(fixture).textContent).not.toContain('Import rules');
+  });
+  describe('tips and Over by (#30, #31)', () => {
+    const WITH_TIP: MoneyAdvice = {
+      ...NO_ADVICE,
+      overBy: {
+        amount: '90.0000',
+        fromSpending: '90.0000',
+        planned: '0.0000',
+        notFromAnAccount: '0.0000',
+        accounts: [
+          {
+            accountId: 'acc-0003',
+            accountName: 'Travel Card',
+            accountType: 'CREDIT_CARD',
+            amount: '90.0000',
+            coverFrom: null,
+            dueDate: '2026-08-28',
+            owed: '1725.0000',
+            incomeCovers: false,
+          },
+        ],
+      },
+      tips: [PAY_TIP],
+    };
+
+    it("shows the card's share of Over by and its tip with the arithmetic", async () => {
+      const fixture = await render({ advice: WITH_TIP });
+      const text = root(fixture).textContent ?? '';
+
+      expect(text).toContain('$90.00 more than planned is on Travel Card');
+      expect(text).toContain('so interest may start');
+      expect(text).toContain('Pay Travel Card $1,725.00 from Everyday Checking');
+      expect(text).toContain('A tip never moves money.');
+    });
+
+    it('opens Pay from on the tip’s account with the whole balance ticked, and pays nothing itself', async () => {
+      const fixture = await render({ advice: WITH_TIP });
+      buttonNamed(root(fixture), 'Pay Travel Card').click();
+      await settle(fixture);
+      const dialog = root(fixture).querySelector('app-pay-card') as HTMLElement;
+
+      expect(dialog.querySelector<HTMLSelectElement>('#pay-card-from')?.value).toBe('acc-0001');
+      expect(dialog.querySelector<HTMLInputElement>('#pay-card-amount')?.value).toBe('1725');
+      expect(cards.pay).not.toHaveBeenCalled();
+    });
+
+    it('opens Pay from when a tip elsewhere sent the person here', async () => {
+      const fixture = await render({ query: { pay: 'acc-0001' } });
+      const dialog = root(fixture).querySelector('app-pay-card') as HTMLElement;
+
+      expect(dialog).not.toBeNull();
+      expect(dialog.querySelector<HTMLSelectElement>('#pay-card-from')?.value).toBe('acc-0001');
+    });
+
+    it('does not open Pay from for a viewer, and offers no Pay or Dismiss', async () => {
+      const fixture = await render({
+        role: 'VIEWER',
+        advice: WITH_TIP,
+        query: { pay: 'acc-0001' },
+      });
+
+      expect(root(fixture).querySelector('app-pay-card')).toBeNull();
+      expect(root(fixture).textContent).toContain('Pay Travel Card $1,725.00');
+      expect(
+        Array.from(root(fixture).querySelectorAll('button')).some((one) =>
+          /Dismiss|Pay Travel Card/.test(one.textContent ?? ''),
+        ),
+      ).toBe(false);
+    });
+
+    it('dismisses a tip and reads the tips again', async () => {
+      const fixture = await render({ advice: WITH_TIP });
+      advice.dismiss.mockReturnValue(of(undefined));
+      advice.get.mockReturnValue(of(NO_ADVICE));
+      buttonNamed(root(fixture), 'Dismiss').click();
+      await settle(fixture);
+
+      expect(advice.dismiss).toHaveBeenCalledWith(PAY_TIP.key);
+      expect(root(fixture).textContent).toContain('Tip dismissed.');
+      expect(root(fixture).textContent).not.toContain('Pay Travel Card $1,725.00');
+    });
   });
 });

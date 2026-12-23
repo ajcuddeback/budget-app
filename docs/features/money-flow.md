@@ -1,8 +1,9 @@
 # Feature: Money flow
 
-- **Status:** Agreed 2026-11-28 — steps 1 to 3 shipped on the web and the phone; the rest in the order below (#30, #31)
+- **Status:** Agreed 2026-11-28 — steps 1 to 5 shipped on the web and the phone; step 6's Over by
+  by account and tips built for 0.7.0 (#30, #31); card reminders (step 6) not yet built
 - **Owner:** Repository owner
-- **Last updated:** 2026-11-30
+- **Last updated:** 2026-12-23
 - **Related:** ADR-0045 (this rule), ADR-0033 (transfers), ADR-0035, ADR-0043, ADR-0044, `transactions.md`,
   `envelopes.md`, `bills-and-income.md`, `goals.md`, `debt-plan.md`, `file-import.md`
 
@@ -521,17 +522,139 @@ this build relies on the new fields and on `POST /api/card-payments` only once t
 - Everything else is **unplanned**, and listed so each one can be put in an envelope or left.
 - For a month, the page shows:
   - **What's left** — expected income (paychecks received + the plan's low end for the rest,
-    ADR-0044) minus bills, envelopes, goals and the debt plan's monthly amount. Unchanged rule.
-  - **Unplanned so far.**
-  - **Room for unplanned** — what's left minus unplanned so far, never below zero.
-  - **Over by** — when unplanned passes what's left, shown **where each charge actually is**, not
-    in a fixed order:
-    - paid from a bank account: *"$140 more than planned came out of SoFi Checking"*, with the
-      option to cover it from savings;
-    - left on a card: *"$90 more than planned is on the AMEX, due Dec 15"* — a valid choice, flagged
-      only when expected income before the due date won't cover it, because that is when interest
-      starts (#31).
-- Tips (#31) are worked out from these same figures and always show their arithmetic.
+    ADR-0044) minus bills, envelopes, goals and the debt plan's monthly amount, and since ADR-0064
+    minus what was spent past the plan. Built: `bills-and-income.md`, "Over plan and not in your
+    plan" (#108, #111).
+  - **Unplanned so far** — built as *Spent outside your plan* under Committed (#108).
+  - **Room for unplanned** — what's left itself, now that it already counts unplanned spending.
+  - **Over by** — when What's left is below zero, shown **where each charge actually is**, not in a
+    fixed order (below, #30, 0.7.0).
+- **Tips** (#31) are worked out from these same figures and always show their arithmetic (below,
+  0.7.0).
+
+### Over by, named by account (#30, 0.7.0)
+
+When What's left is below zero the month is **over by** `−left`. Bills & Income and Home say where
+that came from, under the headline; a card's page says its own share.
+
+```
+amount       = −left
+fromSpending = min(amount, overPlan + notInPlan)     the latest charges past the plan
+planned      = amount − fromSpending                 the plan needs more than income
+```
+
+- **Which charges.** The ones What's left already counts as past the plan: unplanned outflows (the
+  rows `notInPlan` sums, by the same query predicates) and each envelope's entries past its
+  allocation (all of an archived one's). **The latest first:** the amount is taken from the newest
+  charges back, because those are what was spent once the plan had run out. An envelope's part past
+  its allocation is its newest entries. On one day the larger charge comes first.
+- **Named by the account the charge was in**, largest share first:
+  - a bank account: *"$140.00 more than planned came out of SoFi Checking."* With *"You could cover
+    it from Ally Savings, which holds $5,000.00."* when an open savings account in the base currency
+    holds at least the share (the one holding most). A savings account's own share names none.
+  - a card: *"$90.00 more than planned is on AMEX, due Dec 15."* (the due date for the current
+    month, from its due day) — a valid choice. **Flagged** only when the pay before the due date
+    won't cover it: *"Your pay before Dec 15 won't cover the $1,240.00 it owes, so interest may
+    start."* It is flagged when no open checking account, with its balance now, the pay expected in
+    it and the bills due from it by the due date ("What counts before a due date", below), can pay
+    what the card owes **on** the due date. Without a due day there is no date and no flag.
+  - an envelope entry with no transaction: *"$80.00 was spent from envelopes without an account."*
+  - `planned`: *"$20.00 is planned spending your income doesn't cover. No money has moved for it."*
+- **A planning figure** (CLAUDE.md #13): the block ends *"Worked out from your plan and your
+  accounts. Nothing here moves money."* Covering it is a transfer or a card payment the person makes.
+- **Other months.** A past month names its accounts, without due dates or flags; a future month has
+  spent nothing, so all of it is `planned`.
+
+### Tips (#31, 0.7.0)
+
+Rule-based, from the household's own figures: no model, no outside service. A tip **never moves
+money**; the most it offers is a button that opens the existing Pay a card flow, where the person
+chooses and saves (and that flow records the transfer, above). Tips are only for the current month.
+
+1. **Pay a card to avoid interest.** *"Pay AMEX $1,240.00 from SoFi Checking before Jan 15 to avoid
+   about $34.00 of interest."* For each open card in the base currency that owes something, with an
+   APR above zero and a due day:
+   - **The amount** is the card's whole balance (paying it in full is what avoids interest).
+   - **The interest** is `balance × APR ÷ 100 × days ÷ 365`, rounded to a whole unit, where `days`
+     is the balance's average age by the due date: each unpaid card item weighted by what it still
+     owes, and any balance no item explains (from before card items were kept) counted as 30 days.
+     Under one whole unit, no tip. It is an estimate, and says "about".
+   - **Shown only when a checking account can pay it today and still meet every bill** due from it
+     by the due date: the account's balance, less the payment now, then the bills and pay in date
+     order (a bill before pay on the same day), never goes below zero. Pay that arrives later does
+     not help a payment made today. Cards are taken most interest first, and each tip's payment is
+     held against its account for the next, so two tips together are affordable. The open checking
+     accounts are tried most money first.
+   - **Its arithmetic** is shown: *"$1,240.00 × 24.99% a year ÷ 365 × 40 days carried: about $34.00."*,
+     *"SoFi Checking has $3,000.00."*, *"By Jan 15: $850.00 of bills due from it and $1,900.00 of
+     pay expected."*, *"Paid today, it still never drops below $310.00."*
+   - **Pay AMEX** opens Pay from on the card's page with that checking account chosen and the whole
+     balance ticked (from elsewhere it links to `/accounts/{id}/card?pay={account}`). Offered to an
+     `OWNER` or `MEMBER` only.
+2. **Card spending past what's left.** *"Your card spending outside your plan ($250.00) is more than
+   what's left ($50.00)."*, with each card's part, when this month's unplanned spending on cards is
+   more than a What's left that is not below zero (below zero, Over by says it). It links to *Spent
+   outside your plan*.
+
+- **Dismiss** hides a tip **for the whole household** until its occasion is new: a card tip's key
+  names the card and its due date, the card-spending tip's names the month. `OWNER` or `MEMBER`
+  only. Home shows tips and does not dismiss them (Home writes nothing, `dashboard.md`).
+- Every tip ends *"A tip never moves money. Pay opens Pay a card, where you choose."*
+
+### What counts before a due date
+
+For a checking account between today and a due date:
+
+- **A bill** counts when still due (not paid, not skipped), dated on or before the due date, and
+  paid from this account or from no account named. One overdue this month counts today. A bill
+  paid from another account or charged to a card does not, and neither does a bill that pays the
+  card in question (its debt is held at the card): paying the card in full pays it.
+- **Pay** counts when not yet received, dated today to the due date, into this account, at its plan
+  figure (the low end for hourly pay, ADR-0044). Pay with no account named counts only when the
+  household has one checking account.
+- Debt minimums without a bill, envelopes and goals are not cash leaving on a date and do not count.
+
+### API (only grows)
+
+- `GET /api/periods/{period}/advice` — any member, a `VIEWER` included. `{ period, currency, today,
+  overBy, tips }`. `overBy` is null when the month is not over: `{ amount, fromSpending, planned,
+  notFromAnAccount, accounts: [{ accountId, accountName, accountType, amount, coverFrom: { accountId,
+  accountName, balance } | null, dueDate, owed, incomeCovers }] }`. `tips` is the current month's
+  undismissed tips: `{ key, kind, accountId, accountName, fromAccountId, fromAccountName, amount,
+  dueDate, interest, apr, days, fromBalance, billsBefore, incomeBefore, lowestBalance, left, cards:
+  [{ accountId, accountName, amount }] }`, fields a kind does not use null. `kind` is
+  `PAY_CARD_TO_AVOID_INTEREST` or `CARD_SPENDING_PAST_LEFT`; a client skips a kind it does not know.
+  Amounts are strings in `currency`; nothing is formatted.
+- `POST /api/tips/dismissals` `{ key }` — `204`, also when already dismissed. `OWNER` or `MEMBER`
+  (`403` for a `VIEWER`). A key not of the server's shape is `400`; one that is not a tip the
+  household is offered now is `404`, so no key a client makes up is stored.
+- Nothing else changed; the summary and the card page are as they were.
+
+### Security and integrity
+
+- Read through the caller's verified membership, as every figure is. Every query names the household
+  on every table; the unplanned split uses `PeriodLedgerRepository`'s own predicates, so it cannot
+  disagree with the total What's left subtracts. Another household's card is never a tip and its key
+  is a `404` (`AdviceIT`).
+- Read-only apart from the dismissal row; no transaction, transfer or balance changes
+  (`AdviceIT`, `DismissedTipsUpgradeIT` assert the balances).
+- Money is `BigDecimal` throughout; the interest is rounded once, half up, to a whole unit.
+- Nothing logs a name or an amount; every view's `toString` is redacted.
+
+### Data model (`V73`, additive)
+
+`dismissed_tips (id, household_id, tip_key, dismissed_by, dismissed_at, created_at, updated_at)`,
+unique `(household_id, tip_key)`, the key's shape checked in the database. The dismissing user is
+`ON DELETE SET NULL (dismissed_by)`; the household's deletion removes its rows. Two members
+dismissing at once both succeed (`on conflict do nothing`).
+
+### Upgrade
+
+One new, empty table. No existing row is read, changed or moved. After upgrading, a household that
+is over sees Over by named by account, and every tip that applies shows until somebody dismisses it.
+Proved on demo-shaped data by `DismissedTipsUpgradeIT` (migrated to `V67`, seeded, upgraded, the tip
+offered and dismissed, the balances unchanged). A phone a release behind keeps working: it never
+asks for the new route. A new phone against an older server gets a `404` and shows neither.
 
 ## Imports and double counting
 
@@ -638,8 +761,9 @@ build with this change against a server a release behind sends exactly what it s
    **Add to debt plan**. (#23, #31 part)
 3. Goals **From** an account and transfers **Counts toward a goal**. (#24)
 4. Import matching.
-5. Unplanned spending and room/over figures. (#30)
-6. Card reminders (local notifications) and tips. (#23, #31)
+5. Unplanned spending and room/over figures. (#30) — shipped: What's left counts it (#108, #111).
+6. Card reminders (local notifications) and tips. (#23, #31) — Over by named by account and the
+   tips built for 0.7.0; card reminders not yet built.
 
 Each step ships on its own, with its own migration, tests, user-guide pages and upgrade proof.
 
@@ -664,8 +788,22 @@ Each step ships on its own, with its own migration, tests, user-guide pages and 
    refused on it, so one payment can't be counted by both the ledger and a debt payment row.
 8. **Card terms belong to a card** (agent, pending owner): refused on another type, and cleared
    when a card's type is changed away.
+9. **Over by takes the latest charges first** (agent, pending owner, #30): the owner chose "by the
+   account each charge was paid from"; which charges make up the amount when more was spent past
+   the plan than the month is over by is the newest ones, the money spent once the plan ran out,
+   rather than a share of every charge, so each line names whole recent purchases.
+10. **A card tip pays the whole balance, from money there today** (agent, pending owner, #31): the
+    amount is what the card owes (paying in full is what avoids interest; the app has no statement
+    balance), and the tip shows only when a checking account can pay it **today** and still meet
+    every bill before the due date. Pay arriving later does not count, because the button opens a
+    payment dated today: a tip saying the money is there when it is not is the harm to avoid.
+11. **Dismissing is per household and per occasion** (agent, pending owner, #31): one member's
+    dismissal hides the tip for everyone, as the issue asks, and it returns with the card's next
+    due date or the next month. Home shows tips but does not dismiss them, because Home writes
+    nothing; Bills & Income and the card's page do.
 
 ## Out of scope
 
 Bank connections (slice 16) and automatic matching without a person choosing; AI wording of tips
-(slice 17, local only).
+(slice 17, local only). A tip that pays part of a balance, or that names the statement balance
+rather than the whole balance.

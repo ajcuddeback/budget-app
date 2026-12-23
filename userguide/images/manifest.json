@@ -4747,5 +4747,61 @@
     "capturedAt": "2026-12-11",
     "commit": "dcb2564e",
     "viewport": "1280x720"
+  },
+  {
+    "name": "where-you-went-over-and-tips--card-spending",
+    "file": "userguide/images/where-you-went-over-and-tips--card-spending.png",
+    "guide": "where-you-went-over-and-tips",
+    "caption": "Two tips: pay the Travel Card, and your card spending outside your plan ($62.00) is more than what's left ($25.90).",
+    "capturedAt": "2026-12-23",
+    "commit": "bb244afe",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "where-you-went-over-and-tips--over-by",
+    "file": "userguide/images/where-you-went-over-and-tips--over-by.png",
+    "guide": "where-you-went-over-and-tips",
+    "caption": "Under What's left, where the $177.50 over came from: $120.00 out of Everyday Checking, which Emergency Fund could cover, and $57.50 on the Travel Card, due Aug 28.",
+    "capturedAt": "2026-12-23",
+    "commit": "bb244afe",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "where-you-went-over-and-tips--pay",
+    "file": "userguide/images/where-you-went-over-and-tips--pay.png",
+    "guide": "where-you-went-over-and-tips",
+    "caption": "The Pay from window on the Travel Card, opened by the tip: Everyday Checking chosen and the whole balance filled in.",
+    "capturedAt": "2026-12-23",
+    "commit": "bb244afe",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "where-you-went-over-and-tips--phone-over-by",
+    "file": "userguide/images/where-you-went-over-and-tips--phone-over-by.png",
+    "guide": "where-you-went-over-and-tips",
+    "caption": "The phone's Budget tab: Where the $250.00 over came from, naming Everyday Checking, the Travel Card with its due date and a warning, and the part the plan needs.",
+    "capturedAt": "2026-12-23",
+    "commit": "bb244afe",
+    "viewport": "390x844",
+    "source": "mobile/test/goldens/png/advice-over-by__light.png"
+  },
+  {
+    "name": "where-you-went-over-and-tips--phone-tips",
+    "file": "userguide/images/where-you-went-over-and-tips--phone-tips.png",
+    "guide": "where-you-went-over-and-tips",
+    "caption": "The phone's Tips card: pay the Travel Card from Everyday Checking with the sums under it, Pay Travel Card and Dismiss, and the card spending tip.",
+    "capturedAt": "2026-12-23",
+    "commit": "bb244afe",
+    "viewport": "390x844",
+    "source": "mobile/test/goldens/png/advice-tips__light.png"
+  },
+  {
+    "name": "where-you-went-over-and-tips--tip",
+    "file": "userguide/images/where-you-went-over-and-tips--tip.png",
+    "guide": "where-you-went-over-and-tips",
+    "caption": "A tip to pay the Travel Card $318.44 from Everyday Checking before Aug 28, with the sums under it and the Pay Travel Card and Dismiss buttons.",
+    "capturedAt": "2026-12-23",
+    "commit": "bb244afe",
+    "viewport": "1280x720"
   }
 ]

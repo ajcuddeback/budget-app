@@ -114,6 +114,17 @@
       </p>
     }
 
+    <!-- #30, #31: this card's share of Over by and its tips, in a section of their own. -->
+    <app-card-advice
+      [tips]="cardTips()"
+      [line]="overByLine()"
+      [currency]="adviceCurrency()"
+      [canWrite]="canWrite() && !one.archived"
+      [busyKey]="tipBusy()"
+      (pay)="payFromTip($event)"
+      (dismissed)="dismissTip($event)"
+    />
+
     <!-- 2. What is still to pay, oldest first. -->
     <section class="card stack" aria-labelledby="card-items-heading">
       <h2 class="card-title" id="card-items-heading">{{ 'card.itemsHeading' | t }}</h2>
@@ -256,7 +267,8 @@
   <app-pay-card
     [card]="one"
     [accounts]="sources()"
-    [defaultAccountId]="defaultSource()"
+    [defaultAccountId]="payFrom() ?? defaultSource()"
+    [startWithWholeBalance]="payFrom() !== null"
     [today]="today"
     [busy]="dialogBusy()"
     [error]="dialogError()"

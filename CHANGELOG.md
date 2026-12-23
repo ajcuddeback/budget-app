@@ -11,6 +11,15 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+### What's new
+
+- **Where you went over.** When a month goes over, Budget and Home say which account the extra came out of, and which card it sits on. (#30)
+- **Tips to avoid card interest.** Budget, Home and a card's page suggest paying a card before its due date, show the sums, and can be dismissed. (#31)
+
+### Upgrading
+
+- Update the server before the phone: the phone shows where you went over and the tips only once the server has them.
+
 ## [0.6.11] - 2026-12-22
 
 ### What's new

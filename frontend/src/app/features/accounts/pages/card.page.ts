@@ -47,6 +47,9 @@ import {
   unpaidAge,
 } from '../data/card.models';
 import { CardsService } from '../data/cards.service';
+import { AdviceService } from '../../advice/data/advice.service';
+import { MoneyAdvice, Tip, overByLineFor, tipsForCard } from '../../advice/data/advice.models';
+import { CardAdviceComponent } from '../../advice/components/card-advice.component';
 import { NoticeTools, payFromNotice } from '../data/card-payment.models';
 
 interface Said {
@@ -75,6 +78,7 @@ interface Said {
     CardChargeComponent,
     AddCardToPlanComponent,
     CardImportRulesComponent,
+    CardAdviceComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './card.page.html',
@@ -89,6 +93,9 @@ export class CardPage {
   private readonly auth = inject(AuthService);
   private readonly i18n = inject(I18nService);
   private readonly lastAccount = inject(LastAccountService);
+  private readonly adviceService = inject(AdviceService);
+  /** `?pay=<account id>`, from a tip elsewhere: open Pay from on that account, whole balance. */
+  private readonly payAsked = inject(ActivatedRoute).snapshot.queryParamMap.get('pay');
 
   private readonly id = toSignal(
     inject(ActivatedRoute).paramMap.pipe(map((params) => params.get('id') ?? '')),
@@ -119,6 +126,17 @@ export class CardPage {
   protected readonly pageError = signal<ApiError | null>(null);
 
   protected readonly today = localToday();
+
+  /** Over by and tips, or `null` when they could not be read: a convenience beside the card. */
+  private readonly advice = signal<MoneyAdvice | null>(null);
+  protected readonly adviceCurrency = computed(() => this.advice()?.currency ?? '');
+  protected readonly cardTips = computed(() => tipsForCard(this.advice()?.tips ?? [], this.id()));
+  protected readonly overByLine = computed(() =>
+    overByLineFor(this.advice()?.overBy ?? null, this.id()),
+  );
+  protected readonly tipBusy = signal<string | null>(null);
+  /** Set when Pay from was opened from a tip: its account, and the whole balance. */
+  protected readonly payFrom = signal<string | null>(null);
 
   protected readonly canWrite = computed(() => {
     const role = this.auth.membership()?.role;
@@ -194,6 +212,9 @@ export class CardPage {
     try {
       await this.read(id);
       this.noHousehold.set(false);
+      if (this.payAsked && this.canWrite() && !this.card()?.archived) {
+        this.openPayFrom(this.payAsked);
+      }
     } catch (thrown) {
       const error = asApiError(thrown);
       if (error.status === 403) {
@@ -220,6 +241,46 @@ export class CardPage {
     );
     // Not awaited: the rules are a convenience beside the card, and never hold the page up.
     void this.readRules(id);
+    void this.readAdvice();
+  }
+
+  /** Over by and tips: failing to read them never fails the page. */
+  private async readAdvice(): Promise<void> {
+    try {
+      this.advice.set(await firstValueFrom(this.adviceService.get(currentPeriod())));
+    } catch {
+      this.advice.set(null);
+    }
+  }
+
+  /**
+   * Opens Pay from as a tip suggests: from its checking account, the whole balance ticked. The
+   * person still chooses and saves; the tip itself records nothing.
+   */
+  protected payFromTip(tip: Tip): void {
+    this.openPayFrom(tip.fromAccountId);
+  }
+
+  private openPayFrom(accountId: string | null): void {
+    this.reset();
+    const source = this.sources().find((account) => account.id === accountId);
+    this.payFrom.set(source ? source.id : null);
+    this.paying.set(true);
+  }
+
+  /** Hides a tip for the household. It moves no money; the tips are read again. */
+  protected async dismissTip(key: string): Promise<void> {
+    this.tipBusy.set(key);
+    this.pageError.set(null);
+    try {
+      await firstValueFrom(this.adviceService.dismiss(key));
+      this.notice.set([this.i18n.t('advice.tips.dismissed')]);
+      await this.readAdvice();
+    } catch (thrown) {
+      this.pageError.set(asApiError(thrown));
+    } finally {
+      this.tipBusy.set(null);
+    }
   }
 
   /** A convenience beside the card: failing to read it never fails the page. */
@@ -356,6 +417,7 @@ export class CardPage {
   private reset(): void {
     this.pageError.set(null);
     this.paying.set(false);
+    this.payFrom.set(null);
     this.charging.set(null);
     this.planning.set(false);
     this.undoing.set(null);

@@ -11,6 +11,8 @@ import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/accounts/data/accounts.dart';
 import 'package:budget_owl/features/accounts/presentation/account_choice.dart';
+import 'package:budget_owl/features/advice/data/advice_repository.dart';
+import 'package:budget_owl/features/advice/presentation/advice_views.dart';
 import 'package:budget_owl/features/bills/data/bills_repository.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
 import 'package:budget_owl/features/bills/domain/requests.dart';
@@ -257,6 +259,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
     ref.read(billsProvider(_query).notifier).refresh(),
     ref.read(incomeProvider(_period).notifier).refresh(),
     ref.read(periodSummaryProvider(_period).notifier).refresh(),
+    ref.read(adviceProvider(_period).notifier).refresh(),
   ]);
 
   @override
@@ -322,6 +325,8 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
                   onEditExtra: _editPlannedExtra,
                   onDeleteExtra: _deletePlannedExtra,
                 ),
+                // #30, #31: where the shortfall came from, by account, and the tips.
+                MonthAdvice(period: _period, canWrite: canWrite, dismissible: true),
                 _IncomeCard(
                   income: data.income,
                   canWrite: canWrite,

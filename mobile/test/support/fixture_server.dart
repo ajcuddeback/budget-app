@@ -149,6 +149,12 @@ final class FixtureServer implements HttpClientAdapter {
   HistoryAnswer Function(String method, String assetId, String? entryId, Object? body)?
   metalEntries;
 
+  /// `GET /api/periods/{period}/advice` and `POST /api/tips/dismissals` (#30, #31), **written by
+  /// hand** for the same reason: the recordings predate them. Called with the method, the request's
+  /// URI and its body. Unset, each answers 404 as a release-behind server does, which is how every
+  /// other screen's test stays what it was, and is not counted as a miss.
+  HistoryAnswer Function(String method, Uri uri, Object? body)? advice;
+
   /// A test's own answer to any one request, taken before the recordings: for a body the backend's
   /// generator has never recorded (a dated change, #61), so the test can still read what was sent.
   /// Returns null to leave the request to the recordings. An answer is counted in [served] and its
@@ -408,7 +414,17 @@ final class FixtureServer implements HttpClientAdapter {
         segments[0] == 'api' &&
         segments[1] == 'assets' &&
         segments[3] == 'metal-entries';
-    if (isMetalHistory) {
+    final isAdvice =
+        (method == 'GET' &&
+            segments.length == 4 &&
+            segments[0] == 'api' &&
+            segments[1] == 'periods' &&
+            segments[3] == 'advice') ||
+        (method == 'POST' && uri.path == '/api/tips/dismissals');
+    if (isAdvice) {
+      final shape = advice;
+      serve = () => shape?.call(method, uri, body);
+    } else if (isMetalHistory) {
       final shape = metalHistory;
       final range = uri.queryParameters['range'] ?? '1m';
       serve = () {

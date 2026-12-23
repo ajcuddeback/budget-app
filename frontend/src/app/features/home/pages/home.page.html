@@ -30,7 +30,27 @@
           @if (summary.hasValue()) {
             <app-whats-left-card [summary]="summary.value()" [monthName]="monthName()" />
           }
+          @if (advice.hasValue() ? advice.value() : null; as given) {
+            @if (given.overBy; as over) {
+              <app-over-by
+                [overBy]="over"
+                [currency]="given.currency"
+                headingId="home-over-by-heading"
+              />
+            }
+          }
         </app-home-card>
+
+        @if (tips().length > 0 && advice.value(); as offered) {
+          <app-home-card
+            heading="advice.tips.heading"
+            headingId="home-tips-heading"
+            link="/bills"
+            [state]="'ready'"
+          >
+            <app-money-tips [tips]="tips()" [currency]="offered.currency" [canWrite]="canWrite()" />
+          </app-home-card>
+        }
 
         <app-home-card
           heading="home.spending.heading"

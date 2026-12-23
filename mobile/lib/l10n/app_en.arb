@@ -751,6 +751,240 @@
   "@admin_versionLabel": {
     "description": "Web en.json \"admin.versionLabel\"."
   },
+  "advice_overBy_bank": "{amount} more than planned came out of {account}.",
+  "@advice_overBy_bank": {
+    "description": "Web en.json \"advice.overBy.bank\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "advice_overBy_card": "{amount} more than planned is on {account}.",
+  "@advice_overBy_card": {
+    "description": "Web en.json \"advice.overBy.card\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "advice_overBy_cardDue": "{amount} more than planned is on {account}, due {date}.",
+  "@advice_overBy_cardDue": {
+    "description": "Web en.json \"advice.overBy.cardDue\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "advice_overBy_cardShort": "Your pay before {date} won't cover the {owed} it owes, so interest may start.",
+  "@advice_overBy_cardShort": {
+    "description": "Web en.json \"advice.overBy.cardShort\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "owed": {
+        "type": "String"
+      }
+    }
+  },
+  "advice_overBy_coverFrom": "You could cover it from {account}, which holds {balance}.",
+  "@advice_overBy_coverFrom": {
+    "description": "Web en.json \"advice.overBy.coverFrom\".",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      },
+      "balance": {
+        "type": "String"
+      }
+    }
+  },
+  "advice_overBy_heading": "Where the {amount} over came from",
+  "@advice_overBy_heading": {
+    "description": "Web en.json \"advice.overBy.heading\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "advice_overBy_help": "When What's left is below zero, this says where that came from. Spending past your plan is shown by the account it was in, starting with the most recent charges: the money spent once the plan had run out. A bank account names a savings account that could cover it. A card shows its due date, and is flagged only when your balance and the pay expected before that date, less the bills due first, won't pay what it owes. Anything left over is your plan needing more than your income. These are figures: to move money, make a transfer or pay the card.",
+  "@advice_overBy_help": {
+    "description": "Web en.json \"advice.overBy.help\"."
+  },
+  "advice_overBy_noAccount": "{amount} was spent from envelopes without an account.",
+  "@advice_overBy_noAccount": {
+    "description": "Web en.json \"advice.overBy.noAccount\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "advice_overBy_note": "Worked out from your plan and your accounts. Nothing here moves money.",
+  "@advice_overBy_note": {
+    "description": "Web en.json \"advice.overBy.note\"."
+  },
+  "advice_overBy_planned": "{amount} is planned spending your income doesn't cover. No money has moved for it.",
+  "@advice_overBy_planned": {
+    "description": "Web en.json \"advice.overBy.planned\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "advice_tips_cardSpending": "Your card spending outside your plan ({amount}) is more than what's left ({left}).",
+  "@advice_tips_cardSpending": {
+    "description": "Web en.json \"advice.tips.cardSpending\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "left": {
+        "type": "String"
+      }
+    }
+  },
+  "advice_tips_cardSpendingSee": "See what's outside your plan",
+  "@advice_tips_cardSpendingSee": {
+    "description": "Web en.json \"advice.tips.cardSpendingSee\"."
+  },
+  "advice_tips_cardSpendingShare": "{card}: {amount} this month",
+  "@advice_tips_cardSpendingShare": {
+    "description": "Web en.json \"advice.tips.cardSpendingShare\".",
+    "placeholders": {
+      "card": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "advice_tips_dismiss": "Dismiss",
+  "@advice_tips_dismiss": {
+    "description": "Web en.json \"advice.tips.dismiss\"."
+  },
+  "advice_tips_dismissLabel": "Dismiss this tip for everyone in the household",
+  "@advice_tips_dismissLabel": {
+    "description": "Web en.json \"advice.tips.dismissLabel\"."
+  },
+  "advice_tips_dismissed": "Tip dismissed.",
+  "@advice_tips_dismissed": {
+    "description": "Web en.json \"advice.tips.dismissed\"."
+  },
+  "advice_tips_heading": "Tips",
+  "@advice_tips_heading": {
+    "description": "Web en.json \"advice.tips.heading\"."
+  },
+  "advice_tips_help": "Tips are worked out from your own figures by fixed rules, never by an outside service. A card tip appears when the card has an APR and a due day, and a checking account can pay its whole balance today and still meet every bill due from it before that date. The interest is an estimate: the balance, at the card's APR, for as long as its unpaid items have been carried by the due date. A tip you dismiss stays hidden for everyone in your household until the next due date or month.",
+  "@advice_tips_help": {
+    "description": "Web en.json \"advice.tips.help\"."
+  },
+  "advice_tips_note": "A tip never moves money. Pay opens Pay a card, where you choose.",
+  "@advice_tips_note": {
+    "description": "Web en.json \"advice.tips.note\"."
+  },
+  "advice_tips_payButton": "Pay {card}",
+  "@advice_tips_payButton": {
+    "description": "Web en.json \"advice.tips.payButton\".",
+    "placeholders": {
+      "card": {
+        "type": "String"
+      }
+    }
+  },
+  "advice_tips_payCard": "Pay {card} {amount} from {account} before {date} to avoid about {interest} of interest.",
+  "@advice_tips_payCard": {
+    "description": "Web en.json \"advice.tips.payCard\".",
+    "placeholders": {
+      "card": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "interest": {
+        "type": "String"
+      }
+    }
+  },
+  "advice_tips_payCardMath": "{amount} × {apr}% a year ÷ 365 × {days} days carried: about {interest}.",
+  "@advice_tips_payCardMath": {
+    "description": "Web en.json \"advice.tips.payCardMath\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "apr": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      },
+      "interest": {
+        "type": "String"
+      }
+    }
+  },
+  "advice_tips_runwayBefore": "By {date}: {bills} of bills due from it and {income} of pay expected.",
+  "@advice_tips_runwayBefore": {
+    "description": "Web en.json \"advice.tips.runwayBefore\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "bills": {
+        "type": "String"
+      },
+      "income": {
+        "type": "String"
+      }
+    }
+  },
+  "advice_tips_runwayHas": "{account} has {balance}.",
+  "@advice_tips_runwayHas": {
+    "description": "Web en.json \"advice.tips.runwayHas\".",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      },
+      "balance": {
+        "type": "String"
+      }
+    }
+  },
+  "advice_tips_runwayLowest": "Paid today, it still never drops below {lowest}.",
+  "@advice_tips_runwayLowest": {
+    "description": "Web en.json \"advice.tips.runwayLowest\".",
+    "placeholders": {
+      "lowest": {
+        "type": "String"
+      }
+    }
+  },
   "app_name": "Budget Owl",
   "@app_name": {
     "description": "Web en.json \"app.name\"."
