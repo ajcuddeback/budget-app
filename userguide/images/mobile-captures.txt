@@ -47,3 +47,10 @@ plan-an-extra-payment phone-limit-hint planned-extra-limit-hint The Add a planne
 add-a-one-time-income-or-bill phone-two-bonuses bills-income-same-name The Income list in the app with two one-time sources named Bonus, each with its date beside the name.
 correct-an-account-balance phone-sheet correct-balance-preview The Correct balance sheet on the phone, with the bank's balance, the date and a note, and the figures Budget Owl worked out.
 correct-an-account-balance phone-ledger ledger-balance-correction A Balance correction row in the phone's Transactions list.
+connect-your-bank phone-notice bank-acknowledgement Bank connections in the app: the Before you connect notice with an I understand button.
+connect-your-bank phone-token bank-setup-token The app's Connect your bank screen, with the SimpleFIN setup token shown as dots and a Connect button.
+link-your-bank-accounts phone bank-link-choices Link accounts in the app: one account linked to Everyday Checking with a Sync from date, and another set to Create a new account.
+sync-your-bank-and-check-balances phone bank-account-difference The app's Accounts tab, with the bank balance, Budget Owl's figure, the difference and Use the bank's balance under Everyday Checking.
+answer-bank-questions phone bank-same-one A Same one? question in the app, with Same one, New one and Skip, and a line saying Same one takes the bank's date.
+use-the-banks-row phone bank-row-mark-paid Marking a bill paid in the app, with the bank's row chosen and Record a new one below it.
+use-the-banks-row phone-card bank-row-pay-a-card Pay a card in the app, offering a bank row for Everyday Checking and another for Travel Card.

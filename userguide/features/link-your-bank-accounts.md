@@ -15,7 +15,8 @@ a new one, or leave it out.
 2. Select **Link accounts**.
 
    Right after you connect, you're already there. You see one box for each account SimpleFIN
-   found, with its balance at the bank. Every box starts on **Don't sync**.
+   found, with its balance at the bank. Every box starts on **Don't sync**. A line above the boxes
+   says what to do about [savings vaults](#checking-savings-and-vaults).
 
    ![Link accounts showing a checking account with three choices: Link to an existing account, Create a new account and Don't sync, which is chosen. Underneath it says Looks like Everyday Checking.](../images/link-your-bank-accounts--list.png)
 
@@ -73,7 +74,15 @@ doesn't hold can only be left out, and says so.
 
    Budget Owl syncs for the first time, then goes back to **Bank connections** and shows **Saved.**
 
-   ![The end of Link accounts: a points account that can only be Don't sync, the note about vaults, and Save links ringed.](../images/link-your-bank-accounts--nocurrency.png)
+   ![The end of Link accounts: a points account that can only be Don't sync, and Save links ringed.](../images/link-your-bank-accounts--nocurrency.png)
+
+## On the phone
+
+Open **More**, then **Bank connections**, then tap **Link accounts**. The choices and **Sync
+from** are the same, and **Save links** is at the bottom. If a choice stops an account syncing,
+the app asks **Stop syncing these accounts?** first. Tap **Unlink** to go ahead.
+
+![Link accounts in the app: one account linked to Everyday Checking with a Sync from date, another set to Create a new account.](../images/link-your-bank-accounts--phone.png)
 
 ## Checking, savings and vaults
 
@@ -94,11 +103,23 @@ boxes you changed are affected.
   ![A linked account set to Don't sync, saying Synced transactions stay. Open questions are dropped.](../images/link-your-bank-accounts--unlink.png)
 
 - To move a link to a different account you already have, pick it in **Account**. Tick
-  **Move this link's synced rows** if you want the transactions already brought in to move too.
-  This is offered only when moving into an existing account, not a new one. Without the tick, they
-  stay where they are, and they aren't fetched again.
+  **Move rows already synced from this bank account into** (the account you picked) if you want the
+  transactions already brought in to move too. This is offered only when moving into an existing
+  account, not a new one. Without the tick, they stay where they are, and they aren't fetched
+  again.
 
-  ![The link changed to Joint Checking, with Move this link's synced rows ticked.](../images/link-your-bank-accounts--move.png)
+  ![The link changed to Joint Checking, with Move rows already synced from this bank account into Joint Checking ticked.](../images/link-your-bank-accounts--move.png)
+
+### An account that was opened from the bank
+
+An account made with **Create a new account** started from the bank's balance on one day. That
+balance already includes everything before it. So when you link to such an account:
+
+- you see **Opened with the bank's balance on** that date
+- **Sync from** can't be earlier than that date
+- you can't move transactions already synced into it
+
+![Holiday Savings linked to Rainy Day Savings, with the note Opened with the bank's balance on Aug 1, 2026. Earlier rows are in it. There is no tick box for moving rows.](../images/link-your-bank-accounts--opened.png)
 
 ### Rows that stayed where they were
 

@@ -205,6 +205,8 @@ money for several goals. Budget Owl shows both figures and doesn't try to make t
 
 ## Related
 
+- [Record a payment your bank has already brought in](use-the-banks-row.md), if your bank is
+  connected
 - [Change what you set aside each month](change-what-you-set-aside.md)
 - [See what's left this month](see-whats-left-this-month.md)
 - [Add an account](add-an-account.md)

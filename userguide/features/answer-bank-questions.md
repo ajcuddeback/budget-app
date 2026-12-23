@@ -17,7 +17,8 @@ A held transaction **changes no balance** until you answer, and it waits as long
 
    ![A connection with the line 2 bank transactions need an answer ringed.](../images/answer-bank-questions--link.png)
 
-   You see **Same one?**. Each question shows the bank's version beside the one **Already entered**.
+   You see **Same one?**. Each question shows the bank's version beside the one **Already entered**,
+   and a reminder that **Skip** keeps the bank row out for good.
 
    ![Two questions. A bakery purchase has Same one, New one and Skip. A streaming charge has only New one and Skip, with the line That entry already came from a bank or file.](../images/answer-bank-questions--list.png)
 
@@ -36,6 +37,15 @@ A held transaction **changes no balance** until you answer, and it waits as long
 
 There is no undo button here. If you chose **New one** by mistake, delete the extra row in
 **Transactions**.
+
+## On the phone
+
+The questions are on **More**, then **Bank connections**, and in step 1 of the check-in. The
+bank's version is above yours. A line may say **Same one takes the bank's date.** or **payee**.
+Tapping **Skip** asks **Skip this bank row?** first. The Home screen's check-in card counts these
+questions too.
+
+![A Same one? question in the app, with Same one, New one and Skip.](../images/answer-bank-questions--phone.png)
 
 ## During your weekly check-in
 

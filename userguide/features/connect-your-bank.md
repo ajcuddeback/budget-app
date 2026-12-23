@@ -3,7 +3,7 @@
 Connect your bank once, and your bank transactions arrive in Budget Owl without you typing them.
 Budget Owl can only read. It can't move money.
 
-These steps are for the web app. The phone app has no bank screens yet.
+The steps below are for the web app. [On the phone](#on-the-phone) says what differs.
 
 ## What SimpleFIN is
 
@@ -55,6 +55,19 @@ by another company, at [bridge.simplefin.org](https://bridge.simplefin.org).
 
    ![The SimpleFIN setup token field filled with dots, and the Connect button ringed.](../images/connect-your-bank--token.png)
 
+## On the phone
+
+Open **More**, then **Bank connections**. It works the same, with two differences: there is no
+tick box, so you read the notice and tap **I understand**; then you tap **Connect your bank** to
+reach the token field.
+
+![Bank connections in the app: the Before you connect notice with an I understand button.](../images/connect-your-bank--phone-notice.png)
+
+![The app's Connect your bank screen, with the setup token shown as dots and a Connect button.](../images/connect-your-bank--phone-token.png)
+
+If you don't see **Bank connections** under **More**, your server may need
+[upgrading](../installing.md#upgrade).
+
 ## What you'll see
 
 **Link accounts** opens, listing the accounts at your bank. Connecting on its own brings nothing
@@ -64,6 +77,13 @@ in and changes nothing. Carry on with [Link your bank accounts](link-your-bank-a
 
 If you see this, your server doesn't have the secret key it uses to lock your bank connection
 away. Only the person who looks after the server can fix it.
+
+If you're a Member or Viewer, you see **Ask whoever runs your Budget Owl server to turn on bank
+connections.**
+
+![Bank connections are off, with the line Ask whoever runs your Budget Owl server to turn on bank connections.](../images/connect-your-bank--off-member.png)
+
+Owners, and the person who runs the server, see what to do:
 
 ![A panel saying Bank connections are off, naming the setting BUDGETOWL_CONNECTIONS_KEY and the command deploy/upgrade.sh --no-pull.](../images/connect-your-bank--off.png)
 

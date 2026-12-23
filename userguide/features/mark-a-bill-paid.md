@@ -356,6 +356,8 @@ Your role is **Viewer**. You can read every figure, and an owner or member recor
 
 ## Related
 
+- [Record a payment your bank has already brought in](use-the-banks-row.md), if your bank is
+  connected
 - [Add a bill](add-a-bill.md)
 - [Pay a card](pay-a-card.md) — a card payment marks the bill that pays the card as paid
 - [See what's left this month](see-whats-left-this-month.md)

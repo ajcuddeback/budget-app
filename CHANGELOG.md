@@ -13,16 +13,12 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ### What's new
 
-- **Link your bank on the phone.** Connect it, choose which accounts to sync, and see new transactions arrive.
+- **Link your bank.** Connect it through SimpleFIN, on the web or your phone, and new transactions arrive by themselves. A payment the bank already brought in can be used instead of adding it again.
 
 ### Upgrading
 
 - A security fix for the web server inside Budget Owl. Nothing changes in how it works.
-- Groundwork for linking bank accounts. Nothing changes yet; your server gets a secret key for it. Keep a copy of your settings file.
-- More groundwork for linking bank accounts. Still nothing new on screen.
-- On the web you can now link your bank accounts through SimpleFIN and have transactions arrive by themselves.
-- When your bank already brought a payment in, marking it paid offers that row instead of adding a second one.
-- The help pages now explain how to link your bank accounts.
+- Bank linking needs a secret key on your server, which upgrading adds to your settings file. Keep a copy of that file; see the help page on installing.
 
 ## [0.6.10] - 2026-12-19
 

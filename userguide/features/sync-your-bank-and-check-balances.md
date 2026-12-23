@@ -29,10 +29,11 @@ together, including failed tries.
 
 ## When Sync now is greyed out
 
-The line under the button says why. For example, **Sync now can run again** with a time means
-you've reached the limit. Wait until then. The automatic syncs carry on as usual.
+The line under the button says why. For example, **Sync now works up to 4 times a day, 15 minutes
+apart. Next:** with a time means you've reached the limit. Wait until then. The automatic syncs
+carry on as usual.
 
-![Sync now greyed out, with a line saying when it can run again.](../images/sync-your-bank-and-check-balances--held.png)
+![Sync now greyed out, with a line giving the limit and the next time it can run.](../images/sync-your-bank-and-check-balances--held.png)
 
 Other reasons are a connection that is [paused](pause-reconnect-or-disconnect-your-bank.md),
 needs reconnecting, is missing its key, has no linked accounts, or is already syncing.
@@ -51,9 +52,9 @@ Go to **Transactions** to see them. Each one from the bank is marked **Synced**.
 
 ![The Transactions list with Synced beside the rows that came from the bank.](../images/sync-your-bank-and-check-balances--ledger.png)
 
-**Before you record a payment or paycheck yourself:** if the bank has already brought it in,
-recording it again counts the money twice. Check **Transactions** first. For a bill or paycheck,
-you can [link the row that's already there](link-a-transaction-to-a-bill-or-paycheck.md).
+**Recording a payment the bank already brought in?** Budget Owl offers the bank's transaction, so
+you don't count it twice. See
+[Record a payment your bank has already brought in](use-the-banks-row.md).
 
 ## Compare with the bank's balance
 
@@ -82,6 +83,14 @@ first, such as a payment recorded twice or a row you skipped.
 
 If the account has [unanswered questions](answer-bank-questions.md), you're asked to answer those
 first, because the answers can change the difference.
+
+### On the phone
+
+The same figures are under each linked account on **Accounts**, and on a card's page. **Use the
+bank's balance** opens **Correct balance** filled in. **Sync now** is under **More**, then **Bank
+connections**, with its limit written below the buttons.
+
+![The app's Accounts tab with the bank balance, Budget Owl's figure, the difference and Use the bank's balance under Everyday Checking.](../images/sync-your-bank-and-check-balances--phone.png)
 
 ## What the connection tells you
 

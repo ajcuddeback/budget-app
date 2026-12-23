@@ -189,6 +189,8 @@ Your role is **Viewer**. Ask an owner or a member of your household.
 
 ## Related
 
+- [Record a payment your bank has already brought in](use-the-banks-row.md), if your bank is
+  connected
 - [See what's left this month](see-whats-left-this-month.md)
 - [Add a one-time income or bill](add-a-one-time-income-or-bill.md)
 - [Add a bill](add-a-bill.md)

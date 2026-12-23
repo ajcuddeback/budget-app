@@ -122,7 +122,9 @@ a goal, you still make that payment or move that money at your bank.
    and **Done for the week** on the last one.
 
 **If your bank is connected,** step 1 may also ask **Same one?** about bank transactions. See
-[Answer "Same one?" questions from your bank](answer-bank-questions.md). This is on the web only.
+[Answer "Same one?" questions from your bank](answer-bank-questions.md). If the bank has already
+brought in a bill's payment, mark it paid on **Budget**, not here: see
+[Record a payment your bank has already brought in](use-the-banks-row.md).
 
 ## What you'll see
 

@@ -332,7 +332,10 @@ export async function mockBank(page: Page, options: BankOptions = {}): Promise<B
           ...DEMO_ACCOUNTS.filter((one) => !one.archived),
           // Somewhere free to move a link to, for the relink screen.
           ...(options.linkedList
-            ? [{ id: 'acc-0006', name: 'Joint Checking', currency: 'USD' }]
+            ? [
+                { id: 'acc-0006', name: 'Joint Checking', currency: 'USD' },
+                { id: 'acc-0007', name: 'Rainy Day Savings', currency: 'USD' },
+              ]
             : []),
         ].map((one) => ({
           accountId: one.id,
@@ -341,6 +344,9 @@ export async function mockBank(page: Page, options: BankOptions = {}): Promise<B
           defaultSyncFrom: '2026-08-21',
           ...(one.id === 'acc-0003'
             ? { openedFromBank: true, openedFromBankOn: '2026-08-25' }
+            : {}),
+          ...(one.id === 'acc-0007'
+            ? { openedFromBank: true, openedFromBankOn: '2026-08-01' }
             : {}),
         })),
         messages: [],

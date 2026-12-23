@@ -119,15 +119,25 @@ test('@doc bank relink', async ({ page, doc }) => {
   );
   await card.getByLabel('Link to an existing account').check();
   await card.getByLabel('Account', { exact: true }).selectOption({ label: 'Joint Checking' });
-  const move = card.getByLabel("Move this link's synced rows");
+  const move = card.getByLabel(/Move rows already synced/);
   await move.check();
   await doc.capture(
     'move',
-    "A link changed to another account, with Move this link's synced rows ticked.",
+    'A link changed to another account, with Move rows already synced ticked.',
     {
       focus: card,
     },
   );
+  const second = page.locator('app-bank-link-card').nth(1);
+  await second.getByLabel('Link to an existing account').check();
+  await second.getByLabel('Account', { exact: true }).selectOption({ label: 'Rainy Day Savings' });
+  await expect(second).toContainText("Opened with the bank's balance");
+  await doc.capture(
+    'opened',
+    'An account opened with the bank balance: no move tick box, and a note that earlier rows are in it.',
+    { focus: second },
+  );
+  await second.getByLabel("Don't sync").check();
   await page.getByRole('button', { name: 'Save links' }).click();
   await expect(
     page.getByRole('heading', { name: 'Some rows stayed where they were' }),
@@ -169,8 +179,8 @@ test('@doc bank limited', async ({ page, doc }) => {
   doc.guide('sync-your-bank-and-check-balances');
   await stage(page, { limited: true });
   await page.goto('/bank-connections');
-  await expect(page.getByText(/Sync now can run again /)).toBeVisible();
-  await doc.capture('held', 'Sync now greyed out, with the time it can run again.', {
+  await expect(page.getByText(/Sync now works up to 4 times a day/)).toBeVisible();
+  await doc.capture('held', 'Sync now greyed out, with the limit and the time it can run next.', {
     fullPage: true,
   });
 });
@@ -318,4 +328,105 @@ test('@doc bank viewer questions', async ({ page, doc }) => {
   await page.goto('/bank-connections/questions');
   await expect(page.getByText('An owner or member answers these.')).toBeVisible();
   await doc.capture('viewer', 'Same one? as a Viewer sees it, with no answer buttons.');
+});
+
+test('@doc bank off for a member', async ({ page, doc }) => {
+  doc.guide('connect-your-bank');
+  await stage(page, { configured: false, connection: 'none' }, 'member');
+  await page.goto('/bank-connections');
+  await expect(page.getByText('Ask whoever runs your Budget Owl server')).toBeVisible();
+  await doc.capture(
+    'off-member',
+    'Bank connections are off, telling a member to ask whoever runs the server.',
+  );
+});
+
+const dialog = (page: Page) => page.getByRole('dialog');
+const offer = (page: Page) => dialog(page).locator('app-bank-row-offer');
+
+/** The offer has arrived, its closest row is picked, and it is on screen. */
+async function offered(page: Page) {
+  await expect(offer(page).getByRole('radio').first()).toBeChecked();
+  await offer(page).locator('fieldset').last().scrollIntoViewIfNeeded();
+}
+
+test('@doc bank row mark paid', async ({ page, doc }) => {
+  doc.guide('use-the-banks-row');
+  await stage(page, {});
+  await page.goto('/bills');
+  await page
+    .getByRole('region', { name: 'Your bills' })
+    .getByRole('listitem')
+    .filter({ hasText: 'Cleaner' })
+    .first()
+    .getByRole('button', { name: /Mark paid/ })
+    .first()
+    .click();
+  await dialog(page).getByLabel('Paid from').selectOption({ label: 'Everyday Checking' });
+  await offered(page);
+  await doc.capture('bill', "Marking a bill paid, with the bank's row chosen.", {
+    highlight: offer(page).locator('fieldset'),
+  });
+});
+
+test('@doc bank row paycheck', async ({ page, doc }) => {
+  doc.guide('use-the-banks-row');
+  await stage(page, {});
+  await page.goto('/bills');
+  await page
+    .getByRole('region', { name: 'Income' })
+    .locator('.paycheck')
+    .first()
+    .getByRole('button', { name: 'Received' })
+    .click();
+  await offered(page);
+  await doc.capture(
+    'paycheck',
+    'Marking a paycheck received, with the deposit from the bank chosen.',
+  );
+});
+
+test('@doc bank row debt', async ({ page, doc }) => {
+  doc.guide('use-the-banks-row');
+  await stage(page, {});
+  await page.goto('/debt-plan/deb-0001');
+  await page.getByRole('button', { name: 'Log a payment' }).first().click();
+  await dialog(page).getByLabel('Paid from').selectOption({ label: 'Everyday Checking' });
+  await offered(page);
+  await doc.capture('debt', 'Logging a debt payment, with the bank row chosen.');
+});
+
+test('@doc bank row goal', async ({ page, doc }) => {
+  doc.guide('use-the-banks-row');
+  await stage(page, {});
+  await page.goto('/goals/gol-0002');
+  await page.getByRole('button', { name: 'Set money aside' }).click();
+  await dialog(page).getByLabel('Amount').fill('50');
+  await dialog(page).getByLabel('From').selectOption({ label: 'Everyday Checking' });
+  await expect(offer(page).locator('fieldset')).toHaveCount(2);
+  await offered(page);
+  await doc.capture('goal', 'Setting money aside, with one bank row offered for each account.');
+});
+
+test('@doc bank row card', async ({ page, doc }) => {
+  doc.guide('use-the-banks-row');
+  await stage(page, {});
+  await page.goto('/transactions');
+  await page.getByRole('button', { name: 'Pay a card' }).click();
+  await dialog(page).getByLabel('Paid from').selectOption({ label: 'Everyday Checking' });
+  await offered(page);
+  await doc.capture('card', 'Paying a card, with the bank row for the account the money left.');
+});
+
+test('@doc bank row undo', async ({ page, doc }) => {
+  doc.guide('use-the-banks-row');
+  await stage(page, {});
+  await page.goto('/transactions');
+  await page
+    .locator('.ledger')
+    .getByRole('button', { name: /^Delete/ })
+    .nth(1)
+    .click();
+  await expect(dialog(page)).toContainText('Rows that came from the bank stay');
+  await doc.capture('undo', 'Deleting a transfer: the window says rows from the bank stay.');
 });
