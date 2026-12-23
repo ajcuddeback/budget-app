@@ -54,6 +54,9 @@ public class BankAccountLink implements HouseholdOwned {
     @Column(name = "cutoff_at", updatable = false)
     private Instant cutoffAt;
 
+    @Column(name = "created_account", nullable = false, updatable = false)
+    private boolean createdAccount;
+
     @Column(name = "watermark")
     private Instant watermark;
 
@@ -81,8 +84,9 @@ public class BankAccountLink implements HouseholdOwned {
     }
 
     /**
-     * @param cutoffAt for an account this link created, the instant of the balance it opened with;
+     * @param cutoffAt for an account opened with a bank balance, the instant of that balance;
      *     otherwise null
+     * @param createdAccount true when this link is the one that created the account
      */
     public static BankAccountLink of(
             UUID householdId,
@@ -92,7 +96,8 @@ public class BankAccountLink implements HouseholdOwned {
             String bankName,
             String accountName,
             LocalDate syncFrom,
-            Instant cutoffAt) {
+            Instant cutoffAt,
+            boolean createdAccount) {
         BankAccountLink link = new BankAccountLink();
         link.householdId = Objects.requireNonNull(householdId, "householdId");
         link.connectionId = Objects.requireNonNull(connectionId, "connectionId");
@@ -102,6 +107,7 @@ public class BankAccountLink implements HouseholdOwned {
         link.accountName = accountName;
         link.syncFrom = Objects.requireNonNull(syncFrom, "syncFrom");
         link.cutoffAt = cutoffAt;
+        link.createdAccount = createdAccount;
         return link;
     }
 
@@ -179,6 +185,10 @@ public class BankAccountLink implements HouseholdOwned {
 
     public Optional<Instant> cutoffAt() {
         return Optional.ofNullable(cutoffAt);
+    }
+
+    public boolean createdAccount() {
+        return createdAccount;
     }
 
     public Optional<Instant> watermark() {

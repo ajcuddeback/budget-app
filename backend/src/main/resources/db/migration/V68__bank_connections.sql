@@ -65,8 +65,10 @@ CREATE TABLE bank_account_links (
     bank_name              text          NOT NULL,
     account_name           text          NOT NULL,
     sync_from              date          NOT NULL,
-    -- Set for a link that created its account: only rows posted after it are synced.
+    -- Set for a link to an account opened with a bank balance: only rows posted after it are synced.
     cutoff_at              timestamptz,
+    -- True when this link is the one that created its account.
+    created_account        boolean       NOT NULL DEFAULT false,
     watermark              timestamptz,
     flag                   text,
     bank_balance           numeric(19, 4),
@@ -99,6 +101,8 @@ CREATE INDEX ix_bank_account_links_connection_id ON bank_account_links (connecti
 CREATE TABLE bank_opened_accounts (
     account_id    uuid        PRIMARY KEY,
     household_id  uuid        NOT NULL,
+    -- The instant of the balance the account opened with.
+    cutoff_at     timestamptz NOT NULL,
     created_at    timestamptz NOT NULL DEFAULT now(),
 
     CONSTRAINT fk_bank_opened_accounts_household

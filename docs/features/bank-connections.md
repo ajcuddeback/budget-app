@@ -314,13 +314,13 @@ Additive only. All tables carry the household and every query filters by it.
 | Table | Holds |
 |---|---|
 | `bank_connections` | household, provider, encrypted secret, nonce, key id, status, suspend reason, confirmed restore marker, lease token and expiry, last sync at, last success at, rate-limited until, last error, provider messages, account-list time, created by, created at |
-| `bank_account_links` | connection, provider account id hash, the bank's names, Budget Owl account (unique), sync-from date, cutoff instant, watermark, flag, bank balance `NUMERIC(19,4)`, balance as-of |
+| `bank_account_links` | connection, provider account id hash, the bank's names, Budget Owl account (unique), sync-from date, cutoff instant, watermark, whether this link created the account, flag, bank balance `NUMERIC(19,4)`, balance as-of |
 | `bank_provider_accounts` | connection, the last account-list answer (rule 7a), one row per bank account |
 | `bank_provider_calls` | household, connection (null for a claim), time, kind (rules 5 and 15) |
 | `bank_sync_runs` | connection, trigger, start, end, outcome, counts (written, skipped, held, rejected) |
 | `bank_pending_matches` | link, provider transaction id hash, `external_id`, the held row (date, amount, payee, note), the recorded row it resembles |
 | `bank_seen_transactions` | household, provider account id hash, provider transaction id hash (rule 21), the ledger row it became, whether the sync wrote it |
-| `bank_opened_accounts` | accounts a link created with the bank's balance; outlives the link |
+| `bank_opened_accounts` | accounts a link created with the bank's balance, and that balance's instant; outlives the link |
 | `bank_rejected_rows` | link, provider transaction id hash, reason code, dismissed (rule 17) |
 | `bank_connection_events` | household, connection, actor (null for the schedule), event, time, counts; survives disconnect |
 | `connection_acknowledgements` | user, household, text version, time |
@@ -402,7 +402,8 @@ POST /{id}/provider-accounts (no body) ->
   {accounts: [{accountKey, bankName, name, lastFour, currency (null: only "Don't sync"), balance,
                balanceAsOf, linkId, linkedAccountId, syncFrom, suggestedAccountId,
                syncedElsewhere, createdAccount}],
-   linkableAccounts: [{accountId, name, currency, defaultSyncFrom, openedFromBank}],   // every unarchived account
+   linkableAccounts: [{accountId, name, currency, defaultSyncFrom, openedFromBank,
+                      openedFromBankOn}],   // the date picker's minimum; null otherwise   // every unarchived account
    messages: [string]}
 
 PUT /{id}/links
@@ -451,6 +452,8 @@ Check-in step WHATS_NEW: bankQuestions = n (absent when none); counted in questi
   connection that is not suspended. Answering on a suspended connection is refused.
 - `Resume` lifts only a restore suspension. An owner who lost the role is never resumed.
 - An account with a bank link cannot be deleted (`409 account-bank-linked`); unlink it first.
+- Linking an account that was opened from a bank again keeps that balance's cutoff: the sync-from
+  defaults to its date, and an earlier one is `400 sync-from-before-opening` (on save and `PATCH`).
 - Rows are never moved into an account a link opened with the bank's balance, even after it is
   unlinked: its opening balance already counts them.
 - A relink never moves a reconciled row, or one a metal entry or an asset sale records.
@@ -582,7 +585,7 @@ Each fails if its control is removed.
 | C12 | Tampered ciphertext, swapped connection, swapped household: decrypt fails |
 | C13 | Rotate twice, and interrupt half way; start with a wrong key: rows unchanged, disconnect works; restore the key: sync resumes |
 | C14, C15 | `1e600000000`, 16 digits, 5 decimals, future date, `posted=0`, currency URL (no request made), bidi and control characters |
-| C16 | Same fetch twice; delete then sync; relink to another account; duplicate id; failing link keeps its watermark while others advance; over-cap writes nothing; currency change; a malformed row is listed and the watermark still advances; relink-move moves only unattached non-transfer rows, and a re-sync writes none of them again; reconciled rows and rows a metal entry or asset sale points at are not moved, by the update itself; a currency mismatch drops the stored bank balance; no move into an account opened from the bank, linked or not |
+| C16 | Same fetch twice; delete then sync; relink to another account; duplicate id; failing link keeps its watermark while others advance; over-cap writes nothing; currency change; a malformed row is listed and the watermark still advances; relink-move moves only unattached non-transfer rows, and a re-sync writes none of them again; reconciled rows and rows a metal entry or asset sale points at are not moved, by the update itself; a currency mismatch drops the stored bank balance; no move into an account opened from the bank, linked or not; relinking it defaults to the opening date, refuses an earlier one and skips rows up to that instant |
 | C17 | A synced row matching a bill and an envelope attaches to neither; no event published |
 | C18 | Per action: stale token `409`; each excluded link type not offered; opposite sign not offered; two concurrent actions claim one row once; undo keeps the row and balance; amend leaves amount and date; one-leg-matched transfer records only the other |
 | C19 | Fifth Sync now refused with the schedule's four still available; failures and list calls count; count survives restart; sixth claim in an hour refused; no account-list call while rate limited; the connection says when Sync now is next allowed |
