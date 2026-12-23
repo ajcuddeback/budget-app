@@ -166,7 +166,10 @@ class _BankScreenState extends ConsumerState<BankScreen> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final role = ref.watch(signedInProvider)?.membership?.role;
+    final session = ref.watch(signedInProvider);
+    final role = session?.membership?.role;
+    // Who is told the command: an owner, or whoever administers the instance.
+    final runsServer = role == Role.owner || (session?.user.instanceAdmin ?? false);
     final online = canWriteNow(ref);
     final status = ref.watch(bankStatusProvider);
     final connections = ref.watch(bankConnectionsProvider);
@@ -190,7 +193,7 @@ class _BankScreenState extends ConsumerState<BankScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (stale != null) Gutter(child: stale),
-                ..._setup(context, status, role, online, connections),
+                ..._setup(context, status, role, online, connections, runsServer: runsServer),
                 const BankQuestionsSection(),
                 SnapshotView<List<BankConnection>>(
                   snapshot: connections,
@@ -214,21 +217,26 @@ class _BankScreenState extends ConsumerState<BankScreen> {
     BankStatus status,
     Role? role,
     bool online,
-    Snapshot<List<BankConnection>> connections,
-  ) {
+    Snapshot<List<BankConnection>> connections, {
+    required bool runsServer,
+  }) {
     final l = context.l10n;
     final none = connections.data?.isEmpty ?? false;
     if (!status.configured) {
       return [
         Gutter(
-          child: NoticeBanner(text: l.bank_off_body, icon: Icons.info_outline),
+          child: NoticeBanner(text: l.bank_off_heading, icon: Icons.info_outline),
         ),
-        Lede(l.bank_off_how),
-        Lede(l.bank_off_script),
-        // A command, not a sentence: the same in every language.
-        const Gutter(
-          child: SelectableText('deploy/upgrade.sh --no-pull', textDirection: TextDirection.ltr),
-        ),
+        if (runsServer) ...[
+          Lede(l.bank_off_body),
+          Lede(l.bank_off_how),
+          Lede(l.bank_off_script),
+          // A command, not a sentence: the same in every language.
+          const Gutter(
+            child: SelectableText('deploy/upgrade.sh --no-pull', textDirection: TextDirection.ltr),
+          ),
+        ] else
+          Lede(l.bank_off_ask),
       ];
     }
     if (role != Role.owner) {

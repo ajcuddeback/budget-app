@@ -482,6 +482,7 @@ Web and phone ship every screen, with existing components and tokens.
   are listed with why before the screen closes.
 - **Sync now** is held, with the reason, from `syncNowBlockedReason`.
 - Home's check-in card adds the bank's open questions to what is waiting.
+- With no key, only an owner or instance administrator is shown the upgrade command.
 - Calls that ask the bank wait 60 s, saving links 90 s, and none is retried. The setup token lives
   only in its field, which is emptied when sent.
 - Deleting a linked account that the server refuses (`409 account-bank-linked`) offers the way to

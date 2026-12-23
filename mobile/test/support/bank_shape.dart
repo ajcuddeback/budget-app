@@ -278,6 +278,7 @@ HistoryAnswer? meAs(String role, String method, Uri uri) {
     status: 200,
     body: {
       ...me,
+      'instanceAdmin': false,
       'household': {...me['household']! as JsonMap, 'role': role.toUpperCase()},
     },
   );

@@ -24,6 +24,7 @@ void main() {
     final shape = await open(tester);
     expect(find.text("Don't sync"), findsNWidgets(2));
     expect(find.text('Looks like Everyday Checking.'), findsOneWidget);
+    expect(find.textContaining('Vaults not listed?'), findsOneWidget);
     await tapVisible(tester, find.text('Save links'));
     expect(shape.writes.map((w) => w.$1), ['POST /api/bank-connections/conn-1/provider-accounts']);
   });
@@ -67,11 +68,14 @@ void main() {
 
   testWidgets('relinking offers to move the synced rows', (tester) async {
     final shape = await open(tester, BankShape()..linkedList = true);
-    expect(find.text("Move this link's synced rows"), findsNothing);
+    expect(find.textContaining('Move rows already synced'), findsNothing);
     await tapVisible(tester, inCard(checkingKey, find.text('Account')));
     await tester.tap(find.text('Emergency Fund').last);
     await settle(tester);
-    await tapVisible(tester, find.text("Move this link's synced rows"));
+    await tapVisible(
+      tester,
+      find.text('Move rows already synced from this bank account into Emergency Fund'),
+    );
     await tapVisible(tester, find.text('Save links'));
     expect(sent(shape), {
       'links': [

@@ -26,6 +26,17 @@ void main() {
     expect(find.text('Link accounts'), findsNothing);
   });
 
+  testWidgets('with no key, a member is told to ask, not the command', (tester) async {
+    await bankPhone(tester, BankShape(configured: false, connections: []), who: 'member');
+    await openBank(tester);
+    // The demo owner also administers the instance; the member here does not.
+    expect(find.textContaining('upgrade.sh'), findsNothing);
+    expect(
+      find.text('Ask whoever runs your Budget Owl server to turn on bank connections.'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('an owner acknowledges before Connect is offered', (tester) async {
     final shape = BankShape(acknowledged: false, connections: []);
     await bankPhone(tester, shape);
@@ -72,7 +83,7 @@ void main() {
     expect(find.text('Paused'), findsOneWidget);
     await revealIn(tester, find.text('Sync now is off while the connection is paused.'));
     await tapVisible(tester, find.text('Resume'));
-    expect(find.textContaining('can come back'), findsOneWidget);
+    expect(find.textContaining('removed since that backup'), findsOneWidget);
     await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Resume')));
     await settle(tester);
     expect(shape.writes.single.$1, 'POST /api/bank-connections/conn-1/resume');
@@ -118,7 +129,7 @@ void main() {
     );
     await bankPhone(tester, shape);
     await openBank(tester);
-    await revealIn(tester, find.textContaining('Sync now can run again'));
+    await revealIn(tester, find.textContaining('up to 4 times a day, 15 minutes apart. Next:'));
     final button = find.widgetWithText(FilledButton, 'Sync now');
     expect(tester.widget<FilledButton>(button).onPressed, isNull);
   });

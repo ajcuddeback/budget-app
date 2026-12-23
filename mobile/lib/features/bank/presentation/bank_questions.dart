@@ -144,6 +144,7 @@ class _BankQuestionsSectionState extends ConsumerState<BankQuestionsSection> {
                           ),
                         ],
                       ),
+                      CardNote(l.bank_question_skipHint),
                     ],
                   ],
                 ),

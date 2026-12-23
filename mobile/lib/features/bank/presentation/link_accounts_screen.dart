@@ -306,6 +306,7 @@ class _LinkAccountsScreenState extends ConsumerState<LinkAccountsScreen> {
                   ),
                 if (left == null && list != null && !_loading) ...[
                   Sentence(l.bank_link_lede),
+                  if (list.accounts.isNotEmpty) CardNote(l.bank_link_vaults),
                   for (final message in list.messages) CardNote(message),
                   fieldGap,
                   if (list.accounts.isEmpty) Sentence(l.bank_link_empty),
@@ -500,7 +501,8 @@ class _LinkAccountsScreenState extends ConsumerState<LinkAccountsScreen> {
                 controlAffinity: ListTileControlAffinity.leading,
                 value: draft.move,
                 onChanged: (v) => setState(() => draft.move = v ?? false),
-                title: Text(l.bank_link_move),
+                // Names which way the rows go.
+                title: Text(l.bank_link_move(options[draft.accountId] ?? l.bank_link_account)),
               ),
           ],
         ),
