@@ -7,7 +7,8 @@ import java.util.List;
  *
  * @param messages the provider's own error texts, capped and cleaned: shown to the household, never
  *     logged
- * @param unreadableAccounts accounts left out because they had no usable id, or repeated one
+ * @param unreadableAccounts accounts left out: no usable id, a repeated one, or rows that are not a
+ *     list
  */
 public record ProviderAccounts(
         List<String> messages, List<ProviderAccount> accounts, int unreadableAccounts) {

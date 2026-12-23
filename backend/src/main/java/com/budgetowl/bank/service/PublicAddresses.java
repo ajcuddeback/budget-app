@@ -28,6 +28,8 @@ final class PublicAddresses {
         return switch (first) {
             case 0, 10, 127 -> false;
             case 100 -> second < 64 || second > 127;
+            // Azure's platform address: public in form, but it answers from inside the host.
+            case 168 -> !(second == 63 && third == 129 && (b[3] & 0xff) == 16);
             case 169 -> second != 254;
             case 172 -> second < 16 || second > 31;
             case 192 ->

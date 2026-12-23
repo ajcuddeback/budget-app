@@ -167,6 +167,15 @@ step "A connections key is added to .env once, and never shown"
   printf 'BUDGETOWL_CONNECTIONS_KEY=\n' > "$env"; cp "$env" "$work/key.before"
   ensure_connections_key "$env" >/dev/null 2>&1
   cmp -s "$env" "$work/key.before" || exit 6
+  for line in 'BUDGETOWL_CONNECTIONS_KEY: kept' '\357\273\277BUDGETOWL_CONNECTIONS_KEY=kept' \
+              'export BUDGETOWL_CONNECTIONS_KEY=kept'; do
+    printf "$line\n" > "$env"; cp "$env" "$work/key.before"
+    ensure_connections_key "$env" >/dev/null 2>&1
+    cmp -s "$env" "$work/key.before" || exit 8
+  done
+  printf 'BUDGETOWL_CONNECTIONS_KEY_PREVIOUS=old\n' > "$env"
+  ensure_connections_key "$env" >/dev/null 2>&1
+  grep -q '^BUDGETOWL_CONNECTIONS_KEY=' "$env" || exit 9
   ensure_connections_key "$work/no-such.env" >/dev/null 2>&1
   [ ! -e "$work/no-such.env" ] || exit 7
 ) && key_ok=ok || key_ok="failed $?"

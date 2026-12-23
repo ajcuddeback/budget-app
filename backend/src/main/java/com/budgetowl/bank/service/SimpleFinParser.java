@@ -91,7 +91,11 @@ final class SimpleFinParser {
         int unreadableAccounts = 0;
         for (JsonNode node : list) {
             Optional<String> id = id(node.path("id"));
-            if (id.isEmpty() || !seen.add(id.get())) {
+            // Rows that are not a list are not "no rows": leaving the account out keeps a
+            // watermark from moving past rows nobody read.
+            JsonNode rows = node.path("transactions");
+            boolean rowsReadable = rows.isMissingNode() || rows.isNull() || rows.isArray();
+            if (id.isEmpty() || !rowsReadable || !seen.add(id.get())) {
                 unreadableAccounts++;
                 continue;
             }
@@ -150,7 +154,7 @@ final class SimpleFinParser {
         JsonNode list = node.path("transactions");
         if (list.size() > MAXIMUM_ROWS) {
             tooMany = true;
-        } else if (list.isArray()) {
+        } else {
             Set<String> seen = new HashSet<>();
             for (JsonNode row : list) {
                 read(row, currency.get(), latest, seen, rows, rejected);
@@ -181,9 +185,7 @@ final class SimpleFinParser {
         }
         // Pending rows are not synced, and are not failures either (rule 18).
         JsonNode pending = row.path("pending");
-        if (!(pending.isMissingNode()
-                || pending.isNull()
-                || pending.isBoolean() && !pending.booleanValue())) {
+        if (pending.isBoolean() && pending.booleanValue()) {
             return;
         }
         Optional<String> id = id(row.path("id"));
@@ -193,6 +195,11 @@ final class SimpleFinParser {
         }
         if (!seen.add(id.get())) {
             rejected.add(new RejectedRow(id.get(), RejectedRow.Reason.DUPLICATE_ID));
+            return;
+        }
+        // Neither yes nor no: it may or may not have posted, so it is not written or ignored.
+        if (!(pending.isMissingNode() || pending.isNull() || pending.isBoolean())) {
+            rejected.add(new RejectedRow(id.get(), RejectedRow.Reason.BAD_PENDING));
             return;
         }
         Optional<BigDecimal> amount = amount(row.path("amount"));

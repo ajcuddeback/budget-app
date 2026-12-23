@@ -388,7 +388,8 @@ ensure_connections_key() {
   local file="$1" key
   [ -f "$file" ] || return 0
   [ -z "${BUDGETOWL_CONNECTIONS_KEY+set}" ] || return 0
-  if grep -qE '^[[:space:]]*(export[[:space:]]+)?BUDGETOWL_CONNECTIONS_KEY[[:space:]]*(=|$)' "$file"; then
+  # Compose also reads "KEY: value", and a file saved on Windows may start with a byte order mark.
+  if LC_ALL=C grep -qE $'^(\xEF\xBB\xBF)?[[:space:]]*(export[[:space:]]+)?BUDGETOWL_CONNECTIONS_KEY[[:space:]]*([=:]|$)' "$file"; then
     return 0
   fi
   key=$(head -c 32 /dev/urandom | base64 | tr -d '\n')
