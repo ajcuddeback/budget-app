@@ -262,8 +262,8 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
     );
   }
 
-  /// Whether a synced row could be this payment. Not linked, or no answer (an older server), is
-  /// no.
+  /// Whether a synced row could be this payment. No bank connection, or no answer (an older
+  /// server), is no.
   Future<bool> _bankHasRow(Account account, BillOccurrence occurrence) async {
     final legs = bankLegs([
       bankLeg(
@@ -274,6 +274,14 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
       ),
     ]);
     if (legs.isEmpty) return false;
+    // The one tap waits to hear whether there is a bank at all before it records anything.
+    if (!legs.any((leg) => leg.linked)) {
+      if (ref.read(bankConnectionsProvider).data == null) {
+        await ref.read(bankConnectionsProvider.notifier).refresh();
+        if (!mounted) return false;
+      }
+      if (hasBankConnection(ref.read(bankConnectionsProvider)) != true) return false;
+    }
     try {
       final found = await ref.read(bankWriterProvider).candidates(legs);
       return found.any((rows) => rows.isNotEmpty);
@@ -305,6 +313,8 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
     // Read now, so the Mark paid sheet opens on the remembered account already loaded.
     ref
       ..watch(lastAccountProvider)
+      // Read now, so the one tap knows whether to ask the bank first (rule 30).
+      ..watch(bankConnectionsProvider)
       // Read now, so a sheet that offers One time already knows whether the server has it (#104).
       ..watch(oneTimeOfferedProvider);
     final month = combineSnapshots<_Month>([

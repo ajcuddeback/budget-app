@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:budget_owl/core/cache/cached_resource.dart';
 import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/core/money/money.dart';
@@ -17,7 +18,9 @@ import 'package:material_ui/material_ui.dart';
 const Duration bankRowSettles = Duration(milliseconds: 300);
 
 /// **Use the bank's row** (rule 30): beside an action that records money, the synced rows that
-/// could be it. Choosing one sends its token instead of recording a second transaction.
+/// could be it. Choosing one sends its token instead of recording a second transaction. Asked at
+/// once when an account in the action is linked, and else whenever the household has a bank
+/// connection: an account unlinked since still holds its rows.
 
 /// One leg of the action, or null while the form cannot say it: an account, a typed amount above
 /// zero, and which way it goes.
@@ -38,12 +41,18 @@ BankLeg? bankLeg(
   );
 }
 
-/// The legs of one action, or none while any is incomplete or no account in them is linked: then
-/// the bank can have nothing to offer, nothing is asked and saving is not held.
+/// The legs of one action, or none while any of them is incomplete.
 List<BankLeg> bankLegs(List<BankLeg?> legs) {
   final complete = legs.nonNulls.toList();
-  if (complete.length != legs.length || !complete.any((leg) => leg.linked)) return const [];
-  return complete;
+  return complete.length == legs.length ? complete : const [];
+}
+
+/// Whether the household has a bank connection: null while that is still being read, false on a
+/// server older than bank connections.
+bool? hasBankConnection(Snapshot<List<BankConnection>> connections) {
+  final data = connections.data;
+  if (data != null) return data.isNotEmpty;
+  return connections.loading ? null : false;
 }
 
 /// What one sheet knows about the bank's rows. The sheet calls [ask] with its legs as it builds;
@@ -53,15 +62,18 @@ List<BankLeg> bankLegs(List<BankLeg?> legs) {
 /// No rows, an older server (`404`) or a failed request offer nothing: the action records as it
 /// always has. Nothing here retries, and asking writes nothing.
 final class BankRows extends ChangeNotifier {
-  BankRows(this._fetch);
+  BankRows(this._fetch, this._connected);
 
-  /// Redraws [redraw] when an answer arrives. Dispose it with the sheet.
+  /// Redraws [redraw] when an answer arrives. Dispose it with the sheet, and call [ask] only
+  /// from its `build`, which is where the connections are watched.
   factory BankRows.of(WidgetRef ref, VoidCallback redraw) {
     final writer = ref.read(bankWriterProvider);
-    return BankRows(writer.candidates)..addListener(redraw);
+    return BankRows(writer.candidates, () => hasBankConnection(ref.watch(bankConnectionsProvider)))
+      ..addListener(redraw);
   }
 
   final Future<List<List<BankCandidate>>> Function(List<BankLeg>) _fetch;
+  final bool? Function() _connected;
 
   List<BankLeg> _legs = const [];
   String _wanted = '';
@@ -103,7 +115,11 @@ final class BankRows extends ChangeNotifier {
   /// Safe to call from `build`: it tells nobody anything until the answer is in. Offline there is
   /// nothing to ask (and nothing to save); it asks when the connection is back.
   void ask(List<BankLeg> action, {required bool online}) {
-    final legs = online ? action : const <BankLeg>[];
+    // A linked account says there is something to ask. Otherwise the connections are read once,
+    // without holding Save: until they say so, there is nothing to ask.
+    final asking =
+        online && action.isNotEmpty && (action.any((leg) => leg.linked) || (_connected() ?? false));
+    final legs = asking ? action : const <BankLeg>[];
     final wanted = legs.map((l) => '${l.accountId}|${l.amount}|${l.date.iso}').join(';');
     if (wanted == _wanted) return;
     _wanted = wanted;
@@ -124,10 +140,15 @@ final class BankRows extends ChangeNotifier {
 
   /// `bank-match-stale`: the rows changed, so they are asked for again.
   void again() {
+    if (_legs.isEmpty) return;
+    final ticket = ++_ticket;
     final legs = _legs;
-    _wanted = '';
+    final wanted = _wanted;
     _answered = '';
-    ask(legs, online: true);
+    _picks = const [];
+    _offers = const [];
+    _timer?.cancel();
+    _timer = Timer(Duration.zero, () => unawaited(_load(legs, ticket, wanted)));
   }
 
   Future<void> _load(List<BankLeg> legs, int ticket, String wanted) async {

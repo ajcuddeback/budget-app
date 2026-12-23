@@ -466,8 +466,9 @@ class _LinkAccountsScreenState extends ConsumerState<LinkAccountsScreen> {
                     child: InputDecorator(
                       decoration: InputDecoration(
                         labelText: l.bank_link_syncFrom,
-                        errorText: opened != null && opened == _refusedBefore
-                            ? l.bank_link_tooEarly(context.date(opened))
+                        // Every Sync from earlier than the day the server named.
+                        errorText: _refusedBefore != null && from.compareTo(_refusedBefore!) < 0
+                            ? l.bank_link_tooEarly(context.date(_refusedBefore!))
                             : null,
                         errorMaxLines: 3,
                         suffixIcon: const Icon(Icons.calendar_today_outlined),
@@ -476,7 +477,8 @@ class _LinkAccountsScreenState extends ConsumerState<LinkAccountsScreen> {
                     ),
                   ),
                 ),
-                if (defaultFrom != null && from.compareTo(defaultFrom) < 0)
+                // Nothing older can come into an account opened with the bank's balance.
+                if (opened == null && defaultFrom != null && from.compareTo(defaultFrom) < 0)
                   CardNote(l.bank_link_earlier),
                 if (opened != null) CardNote(l.bank_link_openedFrom(context.date(opened))),
               ],

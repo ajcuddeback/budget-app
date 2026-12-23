@@ -1,14 +1,22 @@
 import 'package:budget_owl/core/json/json.dart';
 
+import 'bank_shape.dart' show connection;
 import 'fixture_server.dart';
 
 /// **Use the bank's row** (rule 30), written by hand to "Rule 30 as built": every account reads as
-/// linked, and `POST /api/bank-candidates` offers one synced row for each leg asked about.
+/// linked, the household has a connection, and `POST /api/bank-candidates` offers one synced row
+/// for each leg asked about.
 final class BankRowServer {
-  BankRowServer({this.linked = true, this.status = 200, this.rows = true});
+  BankRowServer({this.connected = true, this.linked = true, this.status = 200, this.rows = true});
+
+  /// Whether the household has a bank connection.
+  final bool connected;
 
   /// Whether the accounts carry a `bank` object.
   final bool linked;
+
+  /// How often the connections were asked for.
+  int connectionReads = 0;
 
   /// `404`: a server older than rule 30.
   final int status;
@@ -32,6 +40,7 @@ final class BankRowServer {
     server
       ..intercept = (method, uri, body) {
         if (method == 'POST' && uri.path == '/api/bank-candidates') return _candidates(body);
+        if (method == 'GET' && uri.path == '/api/bank-connections') return _connections();
         final money =
             method != 'GET' &&
             RegExp(r'/(occurrences|paychecks)/|/payments$|card-payments$|/contributions$')
@@ -62,6 +71,20 @@ final class BankRowServer {
           ],
         };
       };
+  }
+
+  HistoryAnswer _connections() {
+    connectionReads++;
+    return (
+      status: 200,
+      body: {
+        'content': [if (connected) connection()],
+        'page': 0,
+        'size': 50,
+        'totalElements': connected ? 1 : 0,
+        'totalPages': 1,
+      },
+    );
   }
 
   HistoryAnswer _candidates(Object? body) {

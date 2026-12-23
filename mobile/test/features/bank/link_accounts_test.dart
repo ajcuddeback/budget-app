@@ -184,7 +184,7 @@ void main() {
       ..refusals['/links'] = problem(
         400,
         'sync-from-before-opening',
-        params: {'field': 'syncFrom', 'openedFromBankOn': '2026-08-25'},
+        params: {'field': 'syncFrom', 'openedFromBankOn': '2026-08-30'},
       );
     await open(tester, shape);
     await tapVisible(tester, inCard(checkingKey, find.text('Account')));
@@ -194,7 +194,7 @@ void main() {
     // The refusal above, and under Sync from the day to choose.
     expect(find.text("Sync from can't be before the opening balance date."), findsOneWidget);
     expect(
-      find.text('Choose Aug 25, 2026 or later, the date of the opening balance.'),
+      find.text('Choose Aug 30, 2026 or later, the date of the opening balance.'),
       findsOneWidget,
     );
   });

@@ -108,14 +108,54 @@ void main() {
     expect(sent(bank).containsKey('bankMatchToken'), isFalse);
   });
 
-  testWidgets('with no linked account nothing is asked', (tester) async {
+  testWidgets('an account no longer linked still asks, while a bank is connected', (tester) async {
     final bank = BankRowServer(linked: false);
+    await bills(tester, bank);
+    await tapVisible(tester, below(tester, find.text('Mark paid'), 'Electricity'));
+    await fromChecking(tester);
+    expect(bank.connectionReads, greaterThan(0));
+    expect(find.text("Use the bank's row"), findsOneWidget);
+  });
+
+  testWidgets('with no bank connection nothing is asked', (tester) async {
+    final bank = BankRowServer(connected: false, linked: false);
     await bills(tester, bank);
     await tapVisible(tester, below(tester, find.text('Mark paid'), 'Electricity'));
     await fromChecking(tester);
     expect(bank.asked, isEmpty);
     expect(find.text("Use the bank's row"), findsNothing);
   });
+
+  for (final linked in [true, false]) {
+    testWidgets('a one-tap Mark paid asks the bank first (account linked: $linked)', (
+      tester,
+    ) async {
+      final bank = BankRowServer(linked: linked);
+      await Plans.open(
+        tester,
+        file: 'bills',
+        prepare: (server) {
+          // A bill that names its own account: otherwise one tap would record at once.
+          server.transform = (path, body) {
+            if (!path.startsWith('/api/bills') || body is! JsonMap) return null;
+            return {
+              ...body,
+              'content': [
+                for (final bill in body['content']! as List<Object?>)
+                  {...bill! as JsonMap, 'paidFromAccountId': 'acc-0001'},
+              ],
+            };
+          };
+          bank.on(server);
+        },
+        on: (p) => p.tap('Budget'),
+      );
+      await tapVisible(tester, below(tester, find.text('Mark paid'), 'Electricity'));
+
+      expect(bank.writes, isEmpty);
+      expect(find.text('How was Electricity paid?'), findsOneWidget);
+    });
+  }
 
   testWidgets('a paycheck uses the deposit the bank brought in', (tester) async {
     final bank = BankRowServer();
@@ -215,5 +255,20 @@ void main() {
     await submit(tester, 'Record payment');
 
     expect(sent(bank)['bankMatchTokens'], ['tok-0', 'tok-1']);
+  });
+
+  testWidgets('undoing a card payment says bank rows stay', (tester) async {
+    final bank = BankRowServer();
+    final server = FixtureServer.load('cards', state: 'card-paid');
+    bank.on(server);
+    await pumpApp(tester, TestPhone(server: server)..signedIn('owner'));
+    await openTab(tester, 'Accounts');
+    await tapVisible(tester, find.textContaining('Travel Card').first);
+    await tapVisible(tester, find.text('Open the card').last);
+    await tapVisible(tester, find.text('Undo').first);
+    expect(
+      find.textContaining('Rows that came from the bank stay, as ordinary rows.'),
+      findsOneWidget,
+    );
   });
 }

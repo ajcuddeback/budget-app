@@ -487,8 +487,9 @@ Web and phone ship every screen, with existing components and tokens.
 - Home's check-in card adds the bank's open questions to what is waiting.
 - **Use the bank's row** (rule 30) is one widget, `bank_row_offer.dart`, on: Mark paid (both
   sheets), Mark received (Budget and the check-in), Log a payment and Pay extra, Set aside and Take
-  out, Pay from on a card, and Pay a card. The closest row is preselected. It asks only when an
-  account in the action is linked, and Save waits for the answer. A one-tap *Mark paid* opens the
+  out, Pay from on a card, and Pay a card. The closest row is preselected. It asks at once when
+  an account in the action is linked, and else after one read of the connections, when the
+  household has one; Save waits while it asks. A one-tap *Mark paid* opens the
   sheet instead when the bank has the row. With a linked account, the confirmations for deleting a
   transfer, undoing a card payment and removing a goal record say that bank rows stay.
 - An account opened with the bank's balance offers no move, and its Sync from starts no earlier
