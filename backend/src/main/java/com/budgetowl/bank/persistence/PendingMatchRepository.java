@@ -31,6 +31,8 @@ public interface PendingMatchRepository extends Repository<PendingMatch, UUID> {
             countQuery = "select count(m) from PendingMatch m where m.householdId = :householdId")
     Page<PendingMatch> findPage(@Param("householdId") UUID householdId, Pageable pageable);
 
+    List<PendingMatch> findAllByHouseholdId(UUID householdId);
+
     long countByHouseholdId(UUID householdId);
 
     long countByHouseholdIdAndLinkId(UUID householdId, UUID linkId);

@@ -185,6 +185,18 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
 28. **Never creates a transfer.** Money moved between two linked accounts arrives as two rows, and
     the existing pairing action joins them ([rule 12](file-import.md#12-pairing-two-rows-into-a-transfer)).
     The same applies to card payments; sync asks no card-payment question.
+28a. **The other way round.** When the bank's row arrived first and the same money is then recorded
+    by a path that offered no bank row (typed by hand, the check-in at finish, *Mark paid*, a card
+    charge, an import's card leg), the same *"Same one?"* question is raised at the end of that save,
+    about the two rows now in the ledger (same account, equal amount, within 3 days, one to one).
+    Only synced rows of a currently linked account that nothing uses and nobody has been asked about
+    qualify. **Nothing is removed or changed until it is answered, so until then both count.**
+    *Same one*: the recorded row adopts the bank's line and the synced row is removed (with any
+    category given to it). *Skip*: the synced row is removed. *New one*: both stay, and it is not
+    asked again. If either row is deleted the question goes; if either has changed so that they no
+    longer match, or the synced row is now in use, only *New one* is accepted. Not raised: rows used
+    through `bankMatchToken(s)` (nothing new is recorded), lines an import review already asked
+    about, balance corrections, or without a key.
 29. A file import after a sync sees synced rows as tier-2 matches, not tier-1 (different scheme).
 30. **Use the bank's row (the reverse order of rule 22).** When a synced row arrived first, every
     action that records money (*Mark received*, *Mark paid* with an amount, *Pay a card*, a goal
@@ -318,7 +330,7 @@ Additive only. All tables carry the household and every query filters by it.
 | `bank_provider_accounts` | connection, the last account-list answer (rule 7a), one row per bank account |
 | `bank_provider_calls` | household, connection (null for a claim), time, kind (rules 5 and 15) |
 | `bank_sync_runs` | connection, trigger, start, end, outcome, counts (written, skipped, held, rejected) |
-| `bank_pending_matches` | link, provider transaction id hash, `external_id`, the held row (date, amount, payee, note), the recorded row it resembles |
+| `bank_pending_matches` | link, provider transaction id hash, `external_id`, the held row (date, amount, payee, note), the recorded row it resembles; for rule 28a, the synced row already written |
 | `bank_seen_transactions` | household, provider account id hash, provider transaction id hash (rule 21), the ledger row it became, whether the sync wrote it |
 | `bank_opened_accounts` | accounts a link created with the bank's balance, and that balance's instant; outlives the link |
 | `bank_rejected_rows` | link, provider transaction id hash, reason code, dismissed (rule 17) |
@@ -422,7 +434,8 @@ DELETE /api/bank-account-links/{id}, /{id}/unreadable-rows -> 204
 GET /api/bank-matches -> page of
   {id, connectionId, linkId, accountId, accountName, date, amount, currency, payeeName, note,
    match: {transactionId, date, amount, payeeName, adoptsDate, adoptsPayee, sameOffered} | null,
-   matchToken, createdAt}
+   bankRowId (null: a held row; else the synced row already in the ledger, which SAME and SKIP
+   remove), matchToken, createdAt}
 POST /api/bank-matches/{id}/answer {answer: SAME|NEW|SKIP, matchToken}
   -> {answer, transactionId}                       // null for SKIP; accepts Idempotency-Key
 
@@ -560,7 +573,7 @@ Each fails if its control is removed.
 | C12 | Tampered ciphertext, swapped connection, swapped household: decrypt fails |
 | C13 | Rotate twice, and interrupt half way; start with a wrong key: rows unchanged, disconnect works; restore the key: sync resumes |
 | C14, C15 | `1e600000000`, 16 digits, 5 decimals, future date, `posted=0`, currency URL (no request made), bidi and control characters |
-| C16 | Same fetch twice; delete then sync; relink to another account; duplicate id; failing link keeps its watermark while others advance; over-cap writes nothing; currency change; a malformed row is listed and the watermark still advances; relink-move moves only unattached non-transfer rows, and a re-sync writes none of them again; reconciled rows and rows a metal entry or asset sale points at are not moved, by the update itself; a currency mismatch drops the stored bank balance; no move into an account opened from the bank, linked or not; relinking it defaults to the opening date, refuses an earlier one and skips rows up to that instant |
+| C16 | Same fetch twice; delete then sync; relink to another account; duplicate id; failing link keeps its watermark while others advance; over-cap writes nothing; currency change; a malformed row is listed and the watermark still advances; relink-move moves only unattached non-transfer rows, and a re-sync writes none of them again; reconciled rows and rows a metal entry or asset sale points at are not moved, by the update itself; a currency mismatch drops the stored bank balance; a row recorded after the bank's raises the question (rule 28a), and one recorded with a bank match token does not; no move into an account opened from the bank, linked or not; relinking it defaults to the opening date, refuses an earlier one and skips rows up to that instant |
 | C17 | A synced row matching a bill and an envelope attaches to neither; no event published |
 | C18 | Per action: stale token `409`; each excluded link type not offered; opposite sign not offered; two concurrent actions claim one row once; undo keeps the row and balance; amend leaves amount and date; one-leg-matched transfer records only the other |
 | C19 | Fifth Sync now refused with the schedule's four still available; failures and list calls count; count survives restart; sixth claim in an hour refused; no account-list call while rate limited; the connection says when Sync now is next allowed |
