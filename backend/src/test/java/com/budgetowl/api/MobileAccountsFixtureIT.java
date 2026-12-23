@@ -95,6 +95,8 @@ class MobileAccountsFixtureIT extends ApiTestBase {
 
         record.in("accounts");
         readAll(record, you);
+        // No card here has a limit: usage lists nothing, and the screen shows nothing new.
+        record.send(you, "GET", CARD_USAGE, null);
         // A code the form's shape allows and the server does not know: refused, field named.
         record.send(you, "POST", "/api/accounts", cashTin.replace("USD", "ZZZ"));
 
@@ -234,6 +236,22 @@ class MobileAccountsFixtureIT extends ApiTestBase {
         record.in("card-viewer");
         readCard(record, viewer, card);
         record.send(viewer, "POST", "/api/accounts/" + travel + "/card-payments", payment);
+        // A viewer reads the thresholds and may not move them (#31).
+        record.send(viewer, "PUT", "/api/card-usage/thresholds", STRICT_THRESHOLDS);
+
+        // Moved by the household: the same card is now past the highest of them.
+        record.in("card");
+        record.sendThen(
+                "card-thresholds", you, "PUT", "/api/card-usage/thresholds", STRICT_THRESHOLDS);
+        record.send(
+                you,
+                "PUT",
+                "/api/card-usage/thresholds",
+                """
+                {"warningsOn":true,"notePercent":50,"warningPercent":40,"highPercent":90}""");
+        record.in("card-thresholds");
+        readCard(record, you, card);
+        record.sendThen("card", you, "PUT", "/api/card-usage/thresholds", DEFAULT_THRESHOLDS);
 
         record.in("card");
         record.sendThen(
@@ -277,8 +295,20 @@ class MobileAccountsFixtureIT extends ApiTestBase {
         write(record, "cards", stable);
     }
 
+    private static final String CARD_USAGE = "/api/card-usage";
+
+    /** Low enough that the Travel Card's 6% is past every one of them. */
+    private static final String STRICT_THRESHOLDS =
+            """
+            {"warningsOn":true,"notePercent":1,"warningPercent":2,"highPercent":5}""";
+
+    private static final String DEFAULT_THRESHOLDS =
+            """
+            {"warningsOn":true,"notePercent":30,"warningPercent":50,"highPercent":90}""";
+
     private void readCard(MobileRecorder record, Caller who, String card) {
         readAll(record, who);
+        record.send(who, "GET", CARD_USAGE, null);
         record.send(who, "GET", card, null);
         record.send(who, "GET", "/api/bills?period=2026-08&includeInactive=false", null);
     }

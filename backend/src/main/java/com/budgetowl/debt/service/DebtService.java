@@ -1,6 +1,8 @@
 package com.budgetowl.debt.service;
 
 import com.budgetowl.account.domain.Account;
+import com.budgetowl.card.domain.CreditUsage;
+import com.budgetowl.card.service.CardUsageService;
 import com.budgetowl.common.AmountText;
 import com.budgetowl.common.CalendarRange;
 import com.budgetowl.common.Change;
@@ -114,6 +116,7 @@ public class DebtService {
     private final DebtLocks locks;
     private final DebtTermsHistoryService termHistory;
     private final PlannedExtraLedger plannedExtras;
+    private final CardUsageService cardUsage;
 
     public DebtService(
             MembershipService memberships,
@@ -124,7 +127,8 @@ public class DebtService {
             DebtLinks links,
             DebtLocks locks,
             DebtTermsHistoryService termHistory,
-            PlannedExtraLedger plannedExtras) {
+            PlannedExtraLedger plannedExtras,
+            CardUsageService cardUsage) {
         this.memberships = memberships;
         this.debts = debts;
         this.payments = payments;
@@ -134,6 +138,7 @@ public class DebtService {
         this.locks = locks;
         this.termHistory = termHistory;
         this.plannedExtras = plannedExtras;
+        this.cardUsage = cardUsage;
     }
 
     // ----------------------------------------------------------------------------------- debts
@@ -372,6 +377,15 @@ public class DebtService {
         if (account != null) {
             debt.heldAt(account.id());
         }
+        if (requested.creditLimit() != null) {
+            requireOwnLimitAllowed(debt, account);
+            debt.setCreditLimit(
+                    AmountText.parse(
+                            requested.creditLimit(),
+                            currency,
+                            AmountText.Sign.POSITIVE,
+                            "creditLimit"));
+        }
         if (requested.billId() != null) {
             debt.minimumPaidBy(links.requireBill(requested.billId(), household.id()));
         }
@@ -589,6 +603,22 @@ public class DebtService {
                     requireCardNotInThePlan(household.id(), account);
                 }
                 debt.heldAt(account.id());
+            }
+        }
+        switch (changes.creditLimit()) {
+            case Change.Unchanged<String> ignored -> {
+                // Not mentioned. A limit kept while the debt moved to a card is ignored, not lost.
+            }
+            case Change.Cleared<String> ignored -> debt.setCreditLimit(null);
+            case Change.SetTo<String> limit -> {
+                requireOwnLimitAllowed(
+                        debt,
+                        debt.accountId()
+                                .map(held -> links.requireAccount(held, household.id()))
+                                .orElse(null));
+                debt.setCreditLimit(
+                        AmountText.parse(
+                                limit.value(), currency, AmountText.Sign.POSITIVE, "creditLimit"));
             }
         }
         switch (changes.billId()) {
@@ -952,6 +982,52 @@ public class DebtService {
         return BalanceSeries.Series.empty();
     }
 
+    /**
+     * A debt's own limit is for a revolving debt with no card behind it (#64): a debt held at a
+     * card uses the card's, so the limit is entered once.
+     */
+    private static void requireOwnLimitAllowed(Debt debt, Account heldAt) {
+        if (debt.kind() != DebtKind.CREDIT_CARD) {
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "only a card or a line of credit has a credit limit",
+                    Map.of("field", "creditLimit", "reason", "not-revolving"));
+        }
+        if (heldAt != null && heldAt.isCard()) {
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "this debt is held at a card; set the limit on the card",
+                    Map.of("field", "creditLimit", "reason", "limit-on-card"));
+        }
+    }
+
+    /** The card a revolving debt is held at, whose limit is the debt's. */
+    private Optional<Account> heldAtCard(Debt debt) {
+        if (debt.kind() != DebtKind.CREDIT_CARD) {
+            return Optional.empty();
+        }
+        return debt.accountId()
+                .flatMap(held -> links.findAccount(held, debt.householdId()))
+                .filter(Account::isCard);
+    }
+
+    /**
+     * How much of a revolving debt's limit its balance uses: the card's limit when it is held at a
+     * card, its own otherwise; null for an installment debt or with no limit.
+     */
+    private CreditUsage creditUsage(Debt debt, Optional<Account> card, Money balance) {
+        if (debt.kind() != DebtKind.CREDIT_CARD) {
+            return null;
+        }
+        Money limit =
+                card.isPresent()
+                        ? Optional.ofNullable(card.get().cardTerms().creditLimit())
+                                .map(figure -> Money.of(figure, balance.currency()))
+                                .orElse(null)
+                        : debt.creditLimit().orElse(null);
+        return cardUsage.usage(debt.householdId(), balance, limit);
+    }
+
     private DebtView view(DebtFacts facts, PlanAllocation allocation) {
         return view(facts, allocation, terms(facts, allocation));
     }
@@ -959,6 +1035,7 @@ public class DebtService {
     private DebtView view(DebtFacts facts, PlanAllocation allocation, Terms terms) {
         Debt debt = facts.debt();
         Money paidOff = facts.paidOffSoFar().orElse(null);
+        Optional<Account> card = heldAtCard(debt);
         return new DebtView(
                 debt.id(),
                 debt.name(),
@@ -1020,6 +1097,9 @@ public class DebtService {
                 allocation == null ? null : allocation.payoffMonth(),
                 allocation == null ? null : allocation.rollOver(),
                 facts.monthly().nextChangeAfter(facts.currentMonth()).orElse(null),
+                debt.creditLimit().orElse(null),
+                card.isPresent(),
+                creditUsage(debt, card, facts.balance()),
                 debt.version());
     }
 

@@ -5790,7 +5790,10 @@
           "ownPayment" : "342.0000",
           "rolledIn" : "445.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -5851,7 +5854,10 @@
           "ownPayment" : "118.0000",
           "rolledIn" : "787.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -5905,7 +5911,10 @@
         "noRollOver" : false,
         "planPayoffMonth" : "2028-01",
         "rollOver" : null,
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       } ],
       "strategy" : "AVALANCHE",
       "currency" : "USD",
@@ -8001,7 +8010,10 @@
         "noRollOver" : false,
         "planPayoffMonth" : "2028-01",
         "rollOver" : null,
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -8943,7 +8955,10 @@
           "ownPayment" : "342.0000",
           "rolledIn" : "445.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -9652,7 +9667,10 @@
           "ownPayment" : "118.0000",
           "rolledIn" : "787.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -15894,7 +15912,10 @@
           "ownPayment" : "342.0000",
           "rolledIn" : "445.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -15955,7 +15976,10 @@
           "ownPayment" : "118.0000",
           "rolledIn" : "787.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -16009,7 +16033,10 @@
         "noRollOver" : false,
         "planPayoffMonth" : "2028-01",
         "rollOver" : null,
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       } ],
       "strategy" : "AVALANCHE",
       "currency" : "USD",
@@ -18105,7 +18132,10 @@
         "noRollOver" : false,
         "planPayoffMonth" : "2028-01",
         "rollOver" : null,
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -19047,7 +19077,10 @@
           "ownPayment" : "342.0000",
           "rolledIn" : "445.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -19756,7 +19789,10 @@
           "ownPayment" : "118.0000",
           "rolledIn" : "787.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -25762,7 +25798,10 @@
           "ownPayment" : "342.0000",
           "rolledIn" : "445.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -25823,7 +25862,10 @@
           "ownPayment" : "118.0000",
           "rolledIn" : "787.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -25877,7 +25919,10 @@
         "noRollOver" : false,
         "planPayoffMonth" : "2027-11",
         "rollOver" : null,
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       } ],
       "strategy" : "AVALANCHE",
       "currency" : "USD",
@@ -27961,7 +28006,10 @@
         "noRollOver" : false,
         "planPayoffMonth" : "2027-11",
         "rollOver" : null,
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -28841,7 +28889,10 @@
           "ownPayment" : "342.0000",
           "rolledIn" : "445.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -29544,7 +29595,10 @@
           "ownPayment" : "118.0000",
           "rolledIn" : "787.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -30465,7 +30519,10 @@
         "noRollOver" : false,
         "planPayoffMonth" : "2027-11",
         "rollOver" : null,
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -36183,7 +36240,10 @@
           "ownPayment" : "342.0000",
           "rolledIn" : "445.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -36244,7 +36304,10 @@
           "ownPayment" : "118.0000",
           "rolledIn" : "787.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -36298,7 +36361,10 @@
         "noRollOver" : false,
         "planPayoffMonth" : "2027-11",
         "rollOver" : null,
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       } ],
       "strategy" : "AVALANCHE",
       "currency" : "USD",
@@ -38382,7 +38448,10 @@
         "noRollOver" : false,
         "planPayoffMonth" : "2027-11",
         "rollOver" : null,
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -39262,7 +39331,10 @@
           "ownPayment" : "342.0000",
           "rolledIn" : "445.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -39965,7 +40037,10 @@
           "ownPayment" : "118.0000",
           "rolledIn" : "787.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -40892,7 +40967,10 @@
         "noRollOver" : false,
         "planPayoffMonth" : "2027-01",
         "rollOver" : null,
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -46582,7 +46660,10 @@
           "ownPayment" : "342.0000",
           "rolledIn" : "490.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0004",
         "name" : "Store card",
@@ -46636,7 +46717,10 @@
         "noRollOver" : false,
         "planPayoffMonth" : "2027-01",
         "rollOver" : null,
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -46697,7 +46781,10 @@
           "ownPayment" : "118.0000",
           "rolledIn" : "832.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -46758,7 +46845,10 @@
           "ownPayment" : "185.0000",
           "rolledIn" : "305.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       } ],
       "strategy" : "AVALANCHE",
       "currency" : "USD",
@@ -48892,7 +48982,10 @@
           "ownPayment" : "185.0000",
           "rolledIn" : "305.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -49880,7 +49973,10 @@
           "ownPayment" : "342.0000",
           "rolledIn" : "490.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -50589,7 +50685,10 @@
           "ownPayment" : "118.0000",
           "rolledIn" : "832.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -51514,7 +51613,10 @@
           "ownPayment" : "185.0000",
           "rolledIn" : "305.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -52502,7 +52604,10 @@
           "ownPayment" : "342.0000",
           "rolledIn" : "490.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -53211,7 +53316,10 @@
           "ownPayment" : "118.0000",
           "rolledIn" : "832.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -54129,7 +54237,10 @@
         "noRollOver" : false,
         "planPayoffMonth" : "2027-01",
         "rollOver" : null,
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -54720,7 +54831,10 @@
         "noRollOver" : false,
         "planPayoffMonth" : "2027-01",
         "rollOver" : null,
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -60401,7 +60515,10 @@
           "ownPayment" : "342.0000",
           "rolledIn" : "490.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0004",
         "name" : "Store card",
@@ -60455,7 +60572,10 @@
         "noRollOver" : false,
         "planPayoffMonth" : "2027-01",
         "rollOver" : null,
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -60516,7 +60636,10 @@
           "ownPayment" : "118.0000",
           "rolledIn" : "832.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -60577,7 +60700,10 @@
           "ownPayment" : "185.0000",
           "rolledIn" : "305.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       } ],
       "strategy" : "AVALANCHE",
       "currency" : "USD",
@@ -62711,7 +62837,10 @@
           "ownPayment" : "185.0000",
           "rolledIn" : "305.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -63699,7 +63828,10 @@
           "ownPayment" : "342.0000",
           "rolledIn" : "490.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -64408,7 +64540,10 @@
           "ownPayment" : "118.0000",
           "rolledIn" : "832.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -65326,7 +65461,10 @@
         "noRollOver" : false,
         "planPayoffMonth" : "2027-01",
         "rollOver" : null,
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -65933,7 +66071,10 @@
         "noRollOver" : false,
         "planPayoffMonth" : "2026-12",
         "rollOver" : null,
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -70224,7 +70365,10 @@
           "ownPayment" : "342.0000",
           "rolledIn" : "515.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0005",
         "name" : "Old overdraft",
@@ -70278,7 +70422,10 @@
         "noRollOver" : false,
         "planPayoffMonth" : "2026-12",
         "rollOver" : null,
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0004",
         "name" : "Store card",
@@ -70339,7 +70486,10 @@
           "ownPayment" : "45.0000",
           "rolledIn" : "285.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -70400,7 +70550,10 @@
           "ownPayment" : "118.0000",
           "rolledIn" : "857.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -70461,7 +70614,10 @@
           "ownPayment" : "185.0000",
           "rolledIn" : "330.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       } ],
       "strategy" : "AVALANCHE",
       "currency" : "USD",
@@ -72149,7 +72305,10 @@
           "ownPayment" : "185.0000",
           "rolledIn" : "330.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -73143,7 +73302,10 @@
           "ownPayment" : "342.0000",
           "rolledIn" : "515.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -73852,7 +74014,10 @@
           "ownPayment" : "118.0000",
           "rolledIn" : "857.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -74777,7 +74942,10 @@
           "ownPayment" : "45.0000",
           "rolledIn" : "285.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -75511,7 +75679,10 @@
           "ownPayment" : "185.0000",
           "rolledIn" : "330.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -76505,7 +76676,10 @@
           "ownPayment" : "342.0000",
           "rolledIn" : "515.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -77214,7 +77388,10 @@
           "ownPayment" : "118.0000",
           "rolledIn" : "857.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -78139,7 +78316,10 @@
           "ownPayment" : "45.0000",
           "rolledIn" : "285.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -78866,7 +79046,10 @@
         "noRollOver" : false,
         "planPayoffMonth" : "2026-12",
         "rollOver" : null,
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -78992,7 +79175,10 @@
         "noRollOver" : false,
         "planPayoffMonth" : "2026-12",
         "rollOver" : null,
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -83283,7 +83469,10 @@
           "ownPayment" : "342.0000",
           "rolledIn" : "515.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0005",
         "name" : "Old overdraft",
@@ -83337,7 +83526,10 @@
         "noRollOver" : false,
         "planPayoffMonth" : "2026-12",
         "rollOver" : null,
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0004",
         "name" : "Store card",
@@ -83398,7 +83590,10 @@
           "ownPayment" : "45.0000",
           "rolledIn" : "285.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -83459,7 +83654,10 @@
           "ownPayment" : "118.0000",
           "rolledIn" : "857.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -83520,7 +83718,10 @@
           "ownPayment" : "185.0000",
           "rolledIn" : "330.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       } ],
       "strategy" : "AVALANCHE",
       "currency" : "USD",
@@ -85208,7 +85409,10 @@
           "ownPayment" : "185.0000",
           "rolledIn" : "330.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -86202,7 +86406,10 @@
           "ownPayment" : "342.0000",
           "rolledIn" : "515.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -86911,7 +87118,10 @@
           "ownPayment" : "118.0000",
           "rolledIn" : "857.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -87836,7 +88046,10 @@
           "ownPayment" : "45.0000",
           "rolledIn" : "285.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -88563,7 +88776,10 @@
         "noRollOver" : false,
         "planPayoffMonth" : "2026-12",
         "rollOver" : null,
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -93966,7 +94182,10 @@
           "ownPayment" : "342.0000",
           "rolledIn" : "389.1600"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0005",
         "name" : "Old overdraft",
@@ -94020,7 +94239,10 @@
         "noRollOver" : false,
         "planPayoffMonth" : "2026-12",
         "rollOver" : null,
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0004",
         "name" : "Store card",
@@ -94081,7 +94303,10 @@
           "ownPayment" : "45.0000",
           "rolledIn" : "285.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -94142,7 +94367,10 @@
           "ownPayment" : "118.0000",
           "rolledIn" : "515.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -94203,7 +94431,10 @@
           "ownPayment" : "185.0000",
           "rolledIn" : "330.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       } ],
       "strategy" : "SNOWBALL",
       "currency" : "USD",
@@ -95909,7 +96140,10 @@
           "ownPayment" : "185.0000",
           "rolledIn" : "330.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -96903,7 +97137,10 @@
           "ownPayment" : "342.0000",
           "rolledIn" : "389.1600"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -97660,7 +97897,10 @@
           "ownPayment" : "118.0000",
           "rolledIn" : "515.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -98585,7 +98825,10 @@
           "ownPayment" : "45.0000",
           "rolledIn" : "285.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -99312,7 +99555,10 @@
         "noRollOver" : false,
         "planPayoffMonth" : "2026-12",
         "rollOver" : null,
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -104643,7 +104889,10 @@
           "ownPayment" : "342.0000",
           "rolledIn" : "515.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0005",
         "name" : "Old overdraft",
@@ -104697,7 +104946,10 @@
         "noRollOver" : false,
         "planPayoffMonth" : "2026-12",
         "rollOver" : null,
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0004",
         "name" : "Store card",
@@ -104758,7 +105010,10 @@
           "ownPayment" : "45.0000",
           "rolledIn" : "285.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -104819,7 +105074,10 @@
           "ownPayment" : "118.0000",
           "rolledIn" : "857.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -104880,7 +105138,10 @@
           "ownPayment" : "185.0000",
           "rolledIn" : "330.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       } ],
       "strategy" : "AVALANCHE",
       "currency" : "USD",
@@ -106568,7 +106829,10 @@
           "ownPayment" : "185.0000",
           "rolledIn" : "330.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -107562,7 +107826,10 @@
           "ownPayment" : "342.0000",
           "rolledIn" : "515.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -108271,7 +108538,10 @@
           "ownPayment" : "118.0000",
           "rolledIn" : "857.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -109196,7 +109466,10 @@
           "ownPayment" : "45.0000",
           "rolledIn" : "285.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -109923,7 +110196,10 @@
         "noRollOver" : false,
         "planPayoffMonth" : "2026-12",
         "rollOver" : null,
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -115255,7 +115531,10 @@
           "ownPayment" : "342.0000",
           "rolledIn" : "515.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0005",
         "name" : "Old overdraft",
@@ -115309,7 +115588,10 @@
         "noRollOver" : false,
         "planPayoffMonth" : "2026-12",
         "rollOver" : null,
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0004",
         "name" : "Store card",
@@ -115370,7 +115652,10 @@
           "ownPayment" : "45.0000",
           "rolledIn" : "285.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -115431,7 +115716,10 @@
           "ownPayment" : "118.0000",
           "rolledIn" : "857.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -115492,7 +115780,10 @@
           "ownPayment" : "185.0000",
           "rolledIn" : "330.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       } ],
       "strategy" : "CUSTOM",
       "currency" : "USD",
@@ -117180,7 +117471,10 @@
           "ownPayment" : "185.0000",
           "rolledIn" : "330.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -118174,7 +118468,10 @@
           "ownPayment" : "342.0000",
           "rolledIn" : "515.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -118883,7 +119180,10 @@
           "ownPayment" : "118.0000",
           "rolledIn" : "857.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -119808,7 +120108,10 @@
           "ownPayment" : "45.0000",
           "rolledIn" : "285.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -120535,7 +120838,10 @@
         "noRollOver" : false,
         "planPayoffMonth" : "2026-12",
         "rollOver" : null,
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -125876,7 +126182,10 @@
           "ownPayment" : "342.0000",
           "rolledIn" : "515.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0005",
         "name" : "Old overdraft",
@@ -125937,7 +126246,10 @@
           "ownPayment" : "25.0000",
           "rolledIn" : "305.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0004",
         "name" : "Store card",
@@ -125991,7 +126303,10 @@
         "noRollOver" : false,
         "planPayoffMonth" : "2027-01",
         "rollOver" : null,
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -126052,7 +126367,10 @@
           "ownPayment" : "118.0000",
           "rolledIn" : "857.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -126113,7 +126431,10 @@
           "ownPayment" : "185.0000",
           "rolledIn" : "330.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       } ],
       "strategy" : "CUSTOM",
       "currency" : "USD",
@@ -127801,7 +128122,10 @@
           "ownPayment" : "185.0000",
           "rolledIn" : "330.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -128801,7 +129125,10 @@
           "ownPayment" : "342.0000",
           "rolledIn" : "515.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -129510,7 +129837,10 @@
           "ownPayment" : "118.0000",
           "rolledIn" : "857.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -130428,7 +130758,10 @@
         "noRollOver" : false,
         "planPayoffMonth" : "2027-01",
         "rollOver" : null,
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -131033,7 +131366,10 @@
           "ownPayment" : "25.0000",
           "rolledIn" : "305.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ ],
       "atMinimum" : [ ],
@@ -135458,7 +135794,10 @@
           "ownPayment" : "342.0000",
           "rolledIn" : "1610.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0005",
         "name" : "Old overdraft",
@@ -135519,7 +135858,10 @@
           "ownPayment" : "25.0000",
           "rolledIn" : "22.2900"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0004",
         "name" : "Store card",
@@ -135573,7 +135915,10 @@
         "noRollOver" : false,
         "planPayoffMonth" : "2026-09",
         "rollOver" : null,
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -135634,7 +135979,10 @@
           "ownPayment" : "118.0000",
           "rolledIn" : "1952.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -135695,7 +136043,10 @@
           "ownPayment" : "185.0000",
           "rolledIn" : "1425.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       } ],
       "strategy" : "CUSTOM",
       "currency" : "USD",
@@ -137116,7 +137467,10 @@
           "ownPayment" : "185.0000",
           "rolledIn" : "1425.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -138032,7 +138386,10 @@
           "ownPayment" : "342.0000",
           "rolledIn" : "1610.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -138657,7 +139014,10 @@
           "ownPayment" : "118.0000",
           "rolledIn" : "1952.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -139467,7 +139827,10 @@
         "noRollOver" : false,
         "planPayoffMonth" : "2026-09",
         "rollOver" : null,
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -140036,7 +140399,10 @@
           "ownPayment" : "25.0000",
           "rolledIn" : "22.2900"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -146732,7 +147098,10 @@
         "noRollOver" : false,
         "planPayoffMonth" : "2029-06",
         "rollOver" : null,
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0005",
         "name" : "Old overdraft",
@@ -146793,7 +147162,10 @@
           "ownPayment" : "25.0000",
           "rolledIn" : "387.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0004",
         "name" : "Store card",
@@ -146847,7 +147219,10 @@
         "noRollOver" : false,
         "planPayoffMonth" : "2029-07",
         "rollOver" : null,
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -146908,7 +147283,10 @@
           "ownPayment" : "118.0000",
           "rolledIn" : "597.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -146969,7 +147347,10 @@
           "ownPayment" : "185.0000",
           "rolledIn" : "412.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       } ],
       "strategy" : "CUSTOM",
       "currency" : "USD",
@@ -148905,7 +149286,10 @@
           "ownPayment" : "185.0000",
           "rolledIn" : "412.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -150024,7 +150408,10 @@
         "noRollOver" : false,
         "planPayoffMonth" : "2029-06",
         "rollOver" : null,
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -150793,7 +151180,10 @@
           "ownPayment" : "118.0000",
           "rolledIn" : "597.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -151813,7 +152203,10 @@
         "noRollOver" : false,
         "planPayoffMonth" : "2029-07",
         "rollOver" : null,
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -152715,7 +153108,10 @@
           "ownPayment" : "25.0000",
           "rolledIn" : "387.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ ],
       "atMinimum" : [ ],
@@ -158124,7 +158520,10 @@
         "noRollOver" : false,
         "planPayoffMonth" : "2029-06",
         "rollOver" : null,
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0005",
         "name" : "Old overdraft",
@@ -158178,7 +158577,10 @@
         "noRollOver" : false,
         "planPayoffMonth" : "2028-01",
         "rollOver" : null,
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0004",
         "name" : "Store card",
@@ -158232,7 +158634,10 @@
         "noRollOver" : false,
         "planPayoffMonth" : null,
         "rollOver" : null,
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -158293,7 +158698,10 @@
           "ownPayment" : "118.0000",
           "rolledIn" : "597.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -158354,7 +158762,10 @@
           "ownPayment" : "185.0000",
           "rolledIn" : "70.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       } ],
       "strategy" : "CUSTOM",
       "currency" : "USD",
@@ -160186,7 +160597,10 @@
           "ownPayment" : "185.0000",
           "rolledIn" : "70.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -161275,7 +161689,10 @@
         "noRollOver" : false,
         "planPayoffMonth" : "2029-06",
         "rollOver" : null,
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -162044,7 +162461,10 @@
           "ownPayment" : "118.0000",
           "rolledIn" : "597.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -163034,7 +163454,10 @@
         "noRollOver" : false,
         "planPayoffMonth" : null,
         "rollOver" : null,
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ ],
       "atMinimum" : [ ],
@@ -163171,7 +163594,10 @@
         "noRollOver" : false,
         "planPayoffMonth" : "2028-01",
         "rollOver" : null,
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -168715,7 +169141,10 @@
           "ownPayment" : "342.0000",
           "rolledIn" : "355.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0005",
         "name" : "Old overdraft",
@@ -168769,7 +169198,10 @@
         "noRollOver" : false,
         "planPayoffMonth" : "2027-02",
         "rollOver" : null,
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0004",
         "name" : "Store card",
@@ -168823,7 +169255,10 @@
         "noRollOver" : false,
         "planPayoffMonth" : null,
         "rollOver" : null,
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -168884,7 +169319,10 @@
           "ownPayment" : "118.0000",
           "rolledIn" : "697.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -168945,7 +169383,10 @@
           "ownPayment" : "185.0000",
           "rolledIn" : "170.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       } ],
       "strategy" : "CUSTOM",
       "currency" : "USD",
@@ -170675,7 +171116,10 @@
           "ownPayment" : "185.0000",
           "rolledIn" : "170.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -171705,7 +172149,10 @@
           "ownPayment" : "342.0000",
           "rolledIn" : "355.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -172438,7 +172885,10 @@
           "ownPayment" : "118.0000",
           "rolledIn" : "697.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -173386,7 +173836,10 @@
         "noRollOver" : false,
         "planPayoffMonth" : null,
         "rollOver" : null,
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ ],
       "atMinimum" : [ ],
@@ -173523,7 +173976,10 @@
         "noRollOver" : false,
         "planPayoffMonth" : "2027-02",
         "rollOver" : null,
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -179994,7 +180450,10 @@
           "ownPayment" : "342.0000",
           "rolledIn" : "355.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0009",
         "name" : "Mortgage",
@@ -180075,7 +180534,10 @@
           "ownPayment" : "1346.6800",
           "rolledIn" : "815.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0005",
         "name" : "Old overdraft",
@@ -180129,7 +180591,10 @@
         "noRollOver" : false,
         "planPayoffMonth" : "2027-02",
         "rollOver" : null,
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0004",
         "name" : "Store card",
@@ -180183,7 +180648,10 @@
         "noRollOver" : false,
         "planPayoffMonth" : null,
         "rollOver" : null,
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -180244,7 +180712,10 @@
           "ownPayment" : "118.0000",
           "rolledIn" : "697.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -180305,7 +180776,10 @@
           "ownPayment" : "185.0000",
           "rolledIn" : "170.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       } ],
       "strategy" : "CUSTOM",
       "currency" : "USD",
@@ -182471,7 +182945,10 @@
           "ownPayment" : "1346.6800",
           "rolledIn" : "815.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -183576,7 +184053,10 @@
           "ownPayment" : "1500.0000",
           "rolledIn" : "815.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -189683,7 +190163,10 @@
           "ownPayment" : "342.0000",
           "rolledIn" : "355.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0009",
         "name" : "Mortgage",
@@ -189764,7 +190247,10 @@
           "ownPayment" : "1500.0000",
           "rolledIn" : "815.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0005",
         "name" : "Old overdraft",
@@ -189818,7 +190304,10 @@
         "noRollOver" : false,
         "planPayoffMonth" : "2027-02",
         "rollOver" : null,
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0004",
         "name" : "Store card",
@@ -189872,7 +190361,10 @@
         "noRollOver" : false,
         "planPayoffMonth" : null,
         "rollOver" : null,
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -189933,7 +190425,10 @@
           "ownPayment" : "118.0000",
           "rolledIn" : "697.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -189994,7 +190489,10 @@
           "ownPayment" : "185.0000",
           "rolledIn" : "170.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       } ],
       "strategy" : "CUSTOM",
       "currency" : "USD",
@@ -192100,7 +192598,10 @@
           "ownPayment" : "1500.0000",
           "rolledIn" : "815.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-09",

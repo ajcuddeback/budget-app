@@ -265,6 +265,18 @@ final class FixtureServer implements HttpClientAdapter {
         },
       );
     }
+    // Card usage (#64) is read beside the accounts list and a card's page. Only the cards and
+    // accounts recordings have it; elsewhere it answers 404 as a server a release behind does: not
+    // a miss, and the screen shows what it did before.
+    if (match == null && options.method == 'GET' && uri.path == '/api/card-usage') {
+      return ResponseBody.fromString(
+        '{"code":"not-found"}',
+        404,
+        headers: {
+          Headers.contentTypeHeader: ['application/problem+json'],
+        },
+      );
+    }
     if (match == null &&
         options.method == 'GET' &&
         (uri.path == '/api/release-notes' || checkInLists)) {

@@ -6,6 +6,7 @@ import 'package:budget_owl/core/json/json.dart';
 import 'package:budget_owl/core/money/money.dart';
 import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/features/accounts/data/accounts.dart';
+import 'package:budget_owl/features/accounts/data/credit_usage.dart';
 import 'package:budget_owl/features/accounts/domain/card_payment.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -107,6 +108,7 @@ final class CardPage {
     this.paidLastMonth,
     this.minimumPayment,
     this.nextDueDate,
+    this.usage,
   });
 
   factory CardPage.fromJson(JsonMap json) {
@@ -133,6 +135,7 @@ final class CardPage {
       paidLastMonth: _moneyOrNull(json, 'paidLastMonth', currency),
       minimumPayment: _moneyOrNull(json, 'minimumPayment', currency),
       nextDueDate: _dateOrNull(json, 'nextDueDate'),
+      usage: CreditUsage.fromJsonOrNull(json, 'usage'),
     );
   }
 
@@ -164,6 +167,10 @@ final class CardPage {
   final Money? paidLastMonth;
   final Money? minimumPayment;
   final CalendarDate? nextDueDate;
+
+  /// How much of the limit is used, with the available credit and the household's level (#64,
+  /// #31), or null without a limit — and from a server a release behind, which sends none.
+  final CreditUsage? usage;
 }
 
 Money? _moneyOrNull(JsonMap json, String key, String currency) {

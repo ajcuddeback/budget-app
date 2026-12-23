@@ -47,3 +47,4 @@ plan-an-extra-payment phone-limit-hint planned-extra-limit-hint The Add a planne
 add-a-one-time-income-or-bill phone-two-bonuses bills-income-same-name The Income list in the app with two one-time sources named Bonus, each with its date beside the name.
 correct-an-account-balance phone-sheet correct-balance-preview The Correct balance sheet on the phone, with the bank's balance, the date and a note, and the figures Budget Owl worked out.
 correct-an-account-balance phone-ledger ledger-balance-correction A Balance correction row in the phone's Transactions list.
+see-how-much-of-your-limit-you-use phone-card card-usage The Travel Card in the mobile app: 6% used, $4,681.56 available, a short bar, the notes in force and Usage notes.

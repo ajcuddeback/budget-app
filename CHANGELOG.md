@@ -11,6 +11,8 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+- **Card limits.** A card or line of credit with a limit shows how much you've used and what's left, with a short note as it fills up. (#64, #31)
+
 ## [0.6.11] - 2026-12-22
 
 ### What's new

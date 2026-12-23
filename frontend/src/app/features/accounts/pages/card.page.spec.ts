@@ -99,10 +99,34 @@ function choose(root: HTMLElement, selector: string, value: string): void {
   select.dispatchEvent(new Event('change', { bubbles: true }));
 }
 
+/** The Travel Card's usage as the server words it: 34.5% of 5,000, past the 30% note. */
+const USAGE = {
+  currency: 'USD',
+  owed: '1725.0000',
+  creditLimit: '5000.0000',
+  available: '3275.0000',
+  utilization: '0.3450',
+  level: 'NOTE',
+  levelPercent: 30,
+};
+
+const HOUSEHOLD_USAGE = {
+  thresholds: { warningsOn: true, notePercent: 30, warningPercent: 50, highPercent: 90 },
+  cards: [{ accountId: 'acc-0003', archived: false, usage: USAGE }],
+  totals: [{ usage: USAGE, cardCount: 1 }],
+};
+
 const EUROS: Account = { ...CHECKING, id: 'acc-0004', name: 'Berlin', currency: 'EUR' };
 
 describe('CardPage', () => {
-  const cards = { get: vi.fn(), pay: vi.fn(), charge: vi.fn(), addToPlan: vi.fn() };
+  const cards = {
+    get: vi.fn(),
+    pay: vi.fn(),
+    charge: vi.fn(),
+    addToPlan: vi.fn(),
+    usage: vi.fn(),
+    setThresholds: vi.fn(),
+  };
   const accounts = { list: vi.fn() };
   const transfers = { remove: vi.fn() };
   const bills = { list: vi.fn() };
@@ -115,7 +139,7 @@ describe('CardPage', () => {
   };
 
   async function render(
-    options: { role?: HouseholdRole; card?: Card; bills?: BillsPage } = {},
+    options: { role?: HouseholdRole; card?: Card; bills?: BillsPage; usageFails?: boolean } = {},
   ): Promise<ComponentFixture<CardPage>> {
     for (const fn of [
       ...Object.values(cards),
@@ -142,6 +166,9 @@ describe('CardPage', () => {
       ),
     );
     cards.get.mockReturnValue(of(options.card ?? TRAVEL));
+    cards.usage.mockReturnValue(
+      options.usageFails ? throwError(() => apiError(404, 'not-found')) : of(HOUSEHOLD_USAGE),
+    );
     accounts.list.mockReturnValue(
       of({ content: [CHECKING, EUROS], page: 0, size: 200, totalElements: 2, totalPages: 1 }),
     );
@@ -468,5 +495,79 @@ describe('CardPage', () => {
     await settle(fixture);
     expect(root(fixture).textContent).toContain('Travel Card');
     expect(root(fixture).textContent).not.toContain('Import rules');
+  });
+  it('shows the available credit, a meter and the gentle note above 30%', async () => {
+    const fixture = await render({ card: { ...TRAVEL, usage: USAGE } });
+    const page = root(fixture);
+    const meter = page.querySelector('[role="meter"]');
+
+    expect(page.textContent).toContain('$3,275.00 available');
+    expect(page.textContent).toContain('35% used');
+    expect(page.textContent).toContain(
+      'Over 30% used. Keeping it lower can help your credit score.',
+    );
+    expect(page.textContent).toContain('Notes above 30%, 50% and 90% of a limit.');
+    expect(meter?.getAttribute('aria-valuenow')).toBe('35');
+    expect(meter?.getAttribute('aria-valuetext')).toBe('35% of the limit used');
+  });
+
+  it('says when a card is over its limit, and by how much', async () => {
+    const over = {
+      ...USAGE,
+      owed: '5100.0000',
+      available: '-100.0000',
+      utilization: '1.0200',
+      level: 'HIGH',
+      levelPercent: 90,
+    };
+    const fixture = await render({ card: { ...TRAVEL, usage: over } });
+    const page = root(fixture);
+
+    expect(page.textContent).toContain('Over the limit by $100.00');
+    expect(page.textContent).toContain('Over the limit. New spending may be declined.');
+    expect(page.querySelector('[role="meter"]')?.getAttribute('aria-valuenow')).toBe('100');
+  });
+
+  it('draws no usage for a card without a limit, and does not ask for the thresholds', async () => {
+    const fixture = await render({
+      card: { ...TRAVEL, creditLimit: null, utilization: null, usage: null },
+    });
+
+    expect(root(fixture).querySelector('app-credit-usage')).toBeNull();
+    expect(cards.usage).not.toHaveBeenCalled();
+  });
+
+  it('moves the usage notes for the household, and a viewer is not offered it', async () => {
+    const fixture = await render({ card: { ...TRAVEL, usage: USAGE } });
+    cards.setThresholds.mockReturnValue(
+      of({ warningsOn: true, notePercent: 20, warningPercent: 50, highPercent: 80 }),
+    );
+    buttonNamed(root(fixture), 'Usage notes').click();
+    await settle(fixture);
+    const dialog = root(fixture).querySelector('app-usage-thresholds') as HTMLElement;
+
+    type(dialog, '#usage-notePercent', '20');
+    type(dialog, '#usage-highPercent', '80');
+    buttonNamed(dialog, 'Save').click();
+    await settle(fixture);
+
+    expect(cards.setThresholds).toHaveBeenCalledWith({
+      warningsOn: true,
+      notePercent: 20,
+      warningPercent: 50,
+      highPercent: 80,
+    });
+    expect(root(fixture).textContent).toContain('Usage notes saved.');
+
+    const viewer = await render({ role: 'VIEWER', card: { ...TRAVEL, usage: USAGE } });
+    expect(root(viewer).textContent).toContain('Notes above 30%, 50% and 90% of a limit.');
+    expect(() => buttonNamed(root(viewer), 'Usage notes')).toThrow();
+  });
+
+  it('still shows the usage when the thresholds cannot be read', async () => {
+    const fixture = await render({ card: { ...TRAVEL, usage: USAGE }, usageFails: true });
+
+    expect(root(fixture).textContent).toContain('$3,275.00 available');
+    expect(() => buttonNamed(root(fixture), 'Usage notes')).toThrow();
   });
 });

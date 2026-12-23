@@ -74,6 +74,11 @@ public class DebtLinks {
                 .orElseThrow(() -> new NotFoundException("no such account"));
     }
 
+    /** The account a debt is held at, if it is still this household's. Never throws. */
+    public Optional<Account> findAccount(UUID accountId, UUID householdId) {
+        return accounts.findByIdAndHouseholdId(accountId, householdId);
+    }
+
     /**
      * The category a debt's recorded payments are filed under (#88): the category of the bill that
      * pays the debt, when it has one. A debt has no category of its own, so a debt with no bill

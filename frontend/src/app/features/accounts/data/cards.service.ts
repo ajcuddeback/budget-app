@@ -6,6 +6,7 @@ import { Transaction } from '../../transactions/data/transaction.models';
 import { CardPaymentsRequest, CardPaymentsResponse, PaidCard } from './card-payment.models';
 import { AddCardToPlanRequest, Card, CardChargeRequest, PayCardRequest } from './card.models';
 import { IdempotentWrites } from '../../../core/idempotent-writes';
+import { HouseholdCardUsage, UsageThresholds } from '../../../shared/credit-usage';
 
 const BASE = '/api/accounts';
 
@@ -45,6 +46,19 @@ export class CardsService {
       `${BASE}/${encodeURIComponent(accountId)}/card-charges`,
       request,
     );
+  }
+
+  /**
+   * Every card with a limit, the per-currency totals and the household's thresholds (#64, #31).
+   * A server a release behind answers 404; callers treat any failure as "nothing to show".
+   */
+  usage(): Observable<HouseholdCardUsage> {
+    return this.http.get<HouseholdCardUsage>('/api/card-usage');
+  }
+
+  /** Moves the thresholds for everyone in the household. `OWNER` or `MEMBER`. */
+  setThresholds(thresholds: UsageThresholds): Observable<UsageThresholds> {
+    return this.http.put<UsageThresholds>('/api/card-usage/thresholds', thresholds);
   }
 
   /** **Add to debt plan**: answered with the debt, as creating one is. */

@@ -1,5 +1,6 @@
 package com.budgetowl.card.service;
 
+import com.budgetowl.card.domain.CreditUsage;
 import com.budgetowl.common.Money;
 import com.budgetowl.transaction.domain.CardCharge;
 import java.math.BigDecimal;
@@ -22,6 +23,8 @@ import java.util.UUID;
  * @param minimumPayment the minimum in force of the debt the card is linked to, or null
  * @param nextDueDate the next date the card's due day falls on, today included, or null with no due
  *     day
+ * @param usage how much of the limit is used, with the available credit and the household's level
+ *     for it (#64, #31), or null with no limit
  */
 public record CardView(
         UUID accountId,
@@ -43,7 +46,8 @@ public record CardView(
         Money paidThisMonth,
         Money paidLastMonth,
         Money minimumPayment,
-        LocalDate nextDueDate) {
+        LocalDate nextDueDate,
+        CreditUsage usage) {
 
     /**
      * @param amount the transaction's own, negative

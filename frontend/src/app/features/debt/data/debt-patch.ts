@@ -142,6 +142,11 @@ export interface DebtFormValue {
   originalTermMonths: string;
   noRollOver: boolean;
   /**
+   * A revolving debt's own credit limit (#64), `''` for none. Absent when the form does not offer
+   * it (an installment type, or a debt held at a card, whose limit is the card's): nothing is sent.
+   */
+  creditLimit?: string;
+  /**
    * "From which month?", `YYYY-MM`: the first month changed terms apply to (ADR-0056). Only sent
    * beside a change to a dated field, because the server refuses a month with nothing to date.
    * `''` or absent sends nothing, which the server reads as the current month.
@@ -171,6 +176,7 @@ export function newDebtForm(): DebtFormValue {
     extraPerMonth: '',
     originalTermMonths: '',
     noRollOver: false,
+    creditLimit: '',
   };
 }
 
@@ -201,6 +207,7 @@ export function debtFormFrom(debt: Debt): DebtFormValue {
         ? ''
         : String(debt.originalTermMonths),
     noRollOver: debt.noRollOver ?? false,
+    creditLimit: trimmedOrEmpty(debt.creditLimit),
   };
 }
 
@@ -272,6 +279,10 @@ export function buildDebtCreate(form: DebtFormValue): CreateDebtRequest {
   if (payUrl !== '') {
     request.payUrl = payUrl;
   }
+  const creditLimit = form.creditLimit?.trim() ?? '';
+  if (creditLimit !== '' && kindOfType(form.type) === 'CREDIT_CARD') {
+    request.creditLimit = creditLimit;
+  }
   return request;
 }
 
@@ -328,6 +339,14 @@ export function buildDebtPatch(original: Debt, form: DebtFormValue): UpdateDebtR
   const accountId = form.accountId === '' ? null : form.accountId;
   if (accountId !== (original.accountId ?? null)) {
     patch.accountId = accountId;
+  }
+
+  // Only on a revolving type: moving to an installment one, the server clears the limit itself.
+  if (form.creditLimit !== undefined && kindOfType(form.type) === 'CREDIT_CARD') {
+    const change = amountChange(form.creditLimit, original.creditLimit ?? null);
+    if (change !== undefined) {
+      patch.creditLimit = change;
+    }
   }
 
   const billId = form.billId === '' ? null : form.billId;

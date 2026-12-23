@@ -1,3 +1,4 @@
+import { CreditUsageComponent } from '../../../shared/components/credit-usage.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -183,6 +184,7 @@ interface PaymentRow {
     PayLinkComponent,
     HelpToggleComponent,
     TermsHistoryComponent,
+    CreditUsageComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './debt-detail.page.html',

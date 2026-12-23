@@ -4747,5 +4747,51 @@
     "capturedAt": "2026-12-11",
     "commit": "dcb2564e",
     "viewport": "1280x720"
+  },
+  {
+    "name": "see-how-much-of-your-limit-you-use--accounts",
+    "file": "userguide/images/see-how-much-of-your-limit-you-use--accounts.png",
+    "guide": "see-how-much-of-your-limit-you-use",
+    "caption": "Credit cards on the Accounts screen: each card’s usage under its name, and all cards with a limit together.",
+    "capturedAt": "2026-12-23",
+    "commit": "bb244afe",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "see-how-much-of-your-limit-you-use--card",
+    "file": "userguide/images/see-how-much-of-your-limit-you-use--card.png",
+    "guide": "see-how-much-of-your-limit-you-use",
+    "caption": "The Travel Card’s figures: 6% used, $4,681.56 available, a short bar, and the notes in force.",
+    "capturedAt": "2026-12-23",
+    "commit": "bb244afe",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "see-how-much-of-your-limit-you-use--high",
+    "file": "userguide/images/see-how-much-of-your-limit-you-use--high.png",
+    "guide": "see-how-much-of-your-limit-you-use",
+    "caption": "The Travel Card owing $4,718.44 of its $5,000.00 limit: 94% used, $281.56 available, and the note Over 90% used.",
+    "capturedAt": "2026-12-23",
+    "commit": "bb244afe",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "see-how-much-of-your-limit-you-use--notes",
+    "file": "userguide/images/see-how-much-of-your-limit-you-use--notes.png",
+    "guide": "see-how-much-of-your-limit-you-use",
+    "caption": "The Usage notes window: the switch, and the three levels at 30, 50 and 90.",
+    "capturedAt": "2026-12-23",
+    "commit": "bb244afe",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "see-how-much-of-your-limit-you-use--phone-card",
+    "file": "userguide/images/see-how-much-of-your-limit-you-use--phone-card.png",
+    "guide": "see-how-much-of-your-limit-you-use",
+    "caption": "The Travel Card in the mobile app: 6% used, $4,681.56 available, a short bar, the notes in force and Usage notes.",
+    "capturedAt": "2026-12-23",
+    "commit": "bb244afe",
+    "viewport": "390x844",
+    "source": "mobile/test/goldens/png/card-usage__light.png"
   }
 ]
