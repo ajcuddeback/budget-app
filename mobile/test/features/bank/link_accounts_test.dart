@@ -80,18 +80,18 @@ void main() {
     ) async {
       final shape = await creating(tester, '-523.1000', 'Credit card');
       expect(inCard(savingsKey, find.text(l.accounts_openingOwed)), findsOneWidget);
-      expect(inCard(savingsKey, find.widgetWithText(TextFormField, '523.1')), findsOneWidget);
+      expect(inCard(savingsKey, find.widgetWithText(TextFormField, '523.10')), findsOneWidget);
       expect(below(tester), isTrue, reason: 'owed');
       await tapVisible(tester, find.text('Save links'));
       expect(created(shape), containsPair('type', 'CREDIT_CARD'));
-      expect(created(shape), containsPair('openingBalance', '-523.1'));
+      expect(created(shape), containsPair('openingBalance', '-523.10'));
     });
 
     testWidgets('a card in credit is sent positive', (tester) async {
       final shape = await creating(tester, '-523.1000', 'Credit card');
       await tapVisible(tester, inCard(savingsKey, find.text(l.accounts_sign_inCredit)));
       await tapVisible(tester, find.text('Save links'));
-      expect(created(shape), containsPair('openingBalance', '523.1'));
+      expect(created(shape), containsPair('openingBalance', '523.10'));
     });
 
     testWidgets('an overdrawn checking account is sent negative, without a minus key', (

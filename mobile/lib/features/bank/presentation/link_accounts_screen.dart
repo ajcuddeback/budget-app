@@ -2,6 +2,7 @@ import 'package:budget_owl/core/config/environment.dart';
 import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
+import 'package:budget_owl/core/money/money.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/accounts/domain/requests.dart';
 import 'package:budget_owl/features/accounts/presentation/balance_field.dart';
@@ -11,12 +12,22 @@ import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:budget_owl/shared/widgets/write_failure.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 enum _Choice { link, create, skip }
 
 /// What has been chosen for one bank account. "Don't sync" is the default; a linked account starts
 /// as linked, and a suggestion is only ever preselected once "Link" is picked.
+/// The bank's balance as the field shows it: padded to the currency's decimals (`-523.1` reads
+/// `523.10`, as on the web), never rounded, so the figure sent back is the bank's own.
+String _prefill(Money? balance) {
+  if (balance == null) return '';
+  final digits = NumberFormat.simpleCurrency(name: balance.currency).decimalDigits ?? 2;
+  final amount = balance.amount;
+  return amount.round(scale: digits) == amount ? amount.toStringAsFixed(digits) : amount.toString();
+}
+
 final class _Draft {
   _Draft(BankAccountChoice bank)
     : choice = bank.linkedAccountId == null ? _Choice.skip : _Choice.link,
@@ -26,7 +37,7 @@ final class _Draft {
       ),
       lastFour = TextEditingController(text: bank.lastFour ?? ''),
       // The bank's signed balance is the app's signed value: below zero on a card is owed (#147).
-      opening = BalanceController()..fill(bank.balance?.amount.toString() ?? '');
+      opening = BalanceController()..fill(_prefill(bank.balance));
 
   _Choice choice;
   String? accountId;
