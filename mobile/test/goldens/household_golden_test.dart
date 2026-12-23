@@ -180,6 +180,33 @@ final List<Scenario> scenarios = [
   // ---- Admin
   Scenario('admin', everyWay, (tester, v) => openFromMore(tester, v, 'Admin')),
 
+  // ---- Admin → System health (ADR-0070)
+  Scenario('system-health', everyWay, (tester, v) async {
+    final phone = await openFromMore(tester, v, 'Admin');
+    await tapText(tester, 'Open System health');
+    return phone;
+  }),
+
+  Scenario('system-health-jobs', bothThemes, (tester, v) async {
+    final phone = await openFromMore(tester, v, 'Admin');
+    await tapText(tester, 'Open System health');
+    await scrollTo(tester, 'Net worth history');
+    return phone;
+  }),
+
+  Scenario('system-health-attention', everyWay, (tester, v) async {
+    final phone = await openFromMore(tester, v, 'Admin', state: 'health-attention');
+    await tapText(tester, 'Open System health');
+    return phone;
+  }),
+
+  Scenario('system-health-no-backup', bothThemes, (tester, v) async {
+    final phone = await openFromMore(tester, v, 'Admin', state: 'health-none');
+    await tapText(tester, 'Open System health');
+    await scrollTo(tester, 'No backup record');
+    return phone;
+  }),
+
   Scenario('admin-signing-in', bothThemes, (tester, v) async {
     final phone = await openFromMore(tester, v, 'Admin');
     await tapVisible(tester, find.widgetWithText(SwitchListTile, 'Let anyone create an account'));

@@ -25,6 +25,7 @@ account to seeing your first month's budget.
 | [Your display currency and language](features/your-display-settings.md)         | Choose the currency and language you see                                                                         |
 | [See who can sign in to your server](features/see-who-can-sign-in.md)           | The Admin screen: what this server is running, who looks after it, and who has an account                        |
 | [Choose how people sign in](features/choose-how-people-sign-in.md)              | Open registration, email and password sign-in, and using your own sign-in provider                               |
+| [Check your server's health](features/check-your-servers-health.md)            | For the administrator: last backup, disk space, database size and background jobs, read-only                      |
 | [Give your server an HTTPS address](give-your-server-an-https-address.md)       | For whoever runs the server: what the phone app needs before it will connect, three ways to provide it           |
 | [Use Budget Owl on your phone](features/use-budget-owl-on-your-phone.md)        | Get the app on Android or iPhone, connect to your server, use it without a signal, and sign out a lost phone     |
 | [See how your month is going](features/see-how-your-month-is-going.md)          | Home: what's left, bills coming up, envelopes running low, balances, goals and debt on one page                  |

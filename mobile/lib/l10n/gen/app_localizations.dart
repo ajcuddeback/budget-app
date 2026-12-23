@@ -710,6 +710,24 @@ abstract class AppLocalizations {
   /// **'Registration'**
   String get admin_field_registrationOpen;
 
+  /// Web en.json "admin.health.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'System health'**
+  String get admin_health_heading;
+
+  /// Web en.json "admin.health.lede".
+  ///
+  /// In en, this message translates to:
+  /// **'Storage, backups and background jobs. Read-only.'**
+  String get admin_health_lede;
+
+  /// Web en.json "admin.health.open".
+  ///
+  /// In en, this message translates to:
+  /// **'Open System health'**
+  String get admin_health_open;
+
   /// Web en.json "admin.instanceHeading".
   ///
   /// In en, this message translates to:
@@ -11684,6 +11702,516 @@ abstract class AppLocalizations {
   /// **'Not into an account'**
   String get goals_withdraw_intoNone;
 
+  /// Web en.json "health.allWell".
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing needs a look right now.'**
+  String get health_allWell;
+
+  /// Web en.json "health.back".
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Admin'**
+  String get health_back;
+
+  /// Web en.json "health.backupDisk".
+  ///
+  /// In en, this message translates to:
+  /// **'Backup folder\'s disk'**
+  String get health_backupDisk;
+
+  /// Web en.json "health.backupEncrypted".
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted'**
+  String get health_backupEncrypted;
+
+  /// Web en.json "health.backupFinished".
+  ///
+  /// In en, this message translates to:
+  /// **'Last backup'**
+  String get health_backupFinished;
+
+  /// Web en.json "health.backupHeading".
+  ///
+  /// In en, this message translates to:
+  /// **'Backups'**
+  String get health_backupHeading;
+
+  /// Web en.json "health.backupLabel".
+  ///
+  /// In en, this message translates to:
+  /// **'Label'**
+  String get health_backupLabel;
+
+  /// Web en.json "health.backupSize".
+  ///
+  /// In en, this message translates to:
+  /// **'Size'**
+  String get health_backupSize;
+
+  /// Web en.json "health.backupUnreadable".
+  ///
+  /// In en, this message translates to:
+  /// **'There is a backup record, but it could not be read.'**
+  String get health_backupUnreadable;
+
+  /// Mobile only (l10n/mobile.en.json "health.bytes").
+  ///
+  /// In en, this message translates to:
+  /// **'{count} bytes'**
+  String health_bytes(String count);
+
+  /// Web en.json "health.checkedAt".
+  ///
+  /// In en, this message translates to:
+  /// **'Checked {time}'**
+  String health_checkedAt(String time);
+
+  /// Web en.json "health.cuesTitle".
+  ///
+  /// In en, this message translates to:
+  /// **'Worth a look'**
+  String get health_cuesTitle;
+
+  /// Web en.json "health.databaseDisk".
+  ///
+  /// In en, this message translates to:
+  /// **'Database disk'**
+  String get health_databaseDisk;
+
+  /// Web en.json "health.databaseHeading".
+  ///
+  /// In en, this message translates to:
+  /// **'Database'**
+  String get health_databaseHeading;
+
+  /// Web en.json "health.databaseSize".
+  ///
+  /// In en, this message translates to:
+  /// **'Size'**
+  String get health_databaseSize;
+
+  /// Web en.json "health.diskFree".
+  ///
+  /// In en, this message translates to:
+  /// **'{free} free of {total}'**
+  String health_diskFree(String free, String total);
+
+  /// Web en.json "health.diskHeading".
+  ///
+  /// In en, this message translates to:
+  /// **'Disk space'**
+  String get health_diskHeading;
+
+  /// Web en.json "health.diskNotVisible".
+  ///
+  /// In en, this message translates to:
+  /// **'The app can\'t see the database\'s disk, so disk space shows after a backup.'**
+  String get health_diskNotVisible;
+
+  /// Web en.json "health.diskNote".
+  ///
+  /// In en, this message translates to:
+  /// **'As the last backup saw it. The app can\'t see the database\'s disk itself.'**
+  String get health_diskNote;
+
+  /// Web en.json "health.diskPercent".
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% free'**
+  String health_diskPercent(String percent);
+
+  /// Web en.json "health.diskUnknown".
+  ///
+  /// In en, this message translates to:
+  /// **'Not recorded'**
+  String get health_diskUnknown;
+
+  /// Web en.json "health.every".
+  ///
+  /// In en, this message translates to:
+  /// **'Every {span}'**
+  String health_every(String span);
+
+  /// Mobile only (l10n/mobile.en.json "health.gigabytes").
+  ///
+  /// In en, this message translates to:
+  /// **'{count} GB'**
+  String health_gigabytes(String count);
+
+  /// Web en.json "health.job.IDEMPOTENCY_PURGE".
+  ///
+  /// In en, this message translates to:
+  /// **'Retry record clean-up'**
+  String get health_job_IDEMPOTENCY_PURGE;
+
+  /// Web en.json "health.job.METAL_PRICES".
+  ///
+  /// In en, this message translates to:
+  /// **'Live metal prices'**
+  String get health_job_METAL_PRICES;
+
+  /// Web en.json "health.job.METAL_PRICE_COMPRESSION".
+  ///
+  /// In en, this message translates to:
+  /// **'Metal price tidy-up'**
+  String get health_job_METAL_PRICE_COMPRESSION;
+
+  /// Web en.json "health.job.NET_WORTH_HISTORY".
+  ///
+  /// In en, this message translates to:
+  /// **'Net worth history'**
+  String get health_job_NET_WORTH_HISTORY;
+
+  /// Web en.json "health.job.unknown".
+  ///
+  /// In en, this message translates to:
+  /// **'A background job'**
+  String get health_job_unknown;
+
+  /// Web en.json "health.jobsHeading".
+  ///
+  /// In en, this message translates to:
+  /// **'Background jobs'**
+  String get health_jobsHeading;
+
+  /// Web en.json "health.jobsNote".
+  ///
+  /// In en, this message translates to:
+  /// **'Since the server last started. A restart clears this list\'s history.'**
+  String get health_jobsNote;
+
+  /// Mobile only (l10n/mobile.en.json "health.kilobytes").
+  ///
+  /// In en, this message translates to:
+  /// **'{count} kB'**
+  String health_kilobytes(String count);
+
+  /// Web en.json "health.largestTables".
+  ///
+  /// In en, this message translates to:
+  /// **'Largest tables'**
+  String get health_largestTables;
+
+  /// Web en.json "health.lastRun".
+  ///
+  /// In en, this message translates to:
+  /// **'Last run {time}'**
+  String health_lastRun(String time);
+
+  /// Web en.json "health.lede".
+  ///
+  /// In en, this message translates to:
+  /// **'How this server is doing. Nothing on this page changes anything.'**
+  String get health_lede;
+
+  /// Mobile only (l10n/mobile.en.json "health.megabytes").
+  ///
+  /// In en, this message translates to:
+  /// **'{count} MB'**
+  String health_megabytes(String count);
+
+  /// Web en.json "health.no".
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get health_no;
+
+  /// Web en.json "health.noBackupHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Backups made with deploy/backup.sh show up here once one has run.'**
+  String get health_noBackupHint;
+
+  /// Web en.json "health.noBackupRecord".
+  ///
+  /// In en, this message translates to:
+  /// **'No backup record'**
+  String get health_noBackupRecord;
+
+  /// Web en.json "health.notRecorded".
+  ///
+  /// In en, this message translates to:
+  /// **'Not recorded'**
+  String get health_notRecorded;
+
+  /// Mobile only (l10n/mobile.en.json "health.open").
+  ///
+  /// In en, this message translates to:
+  /// **'Storage, backups and background jobs'**
+  String get health_open;
+
+  /// Web en.json "health.postgres".
+  ///
+  /// In en, this message translates to:
+  /// **'PostgreSQL'**
+  String get health_postgres;
+
+  /// Web en.json "health.refresh".
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get health_refresh;
+
+  /// Web en.json "health.refreshing".
+  ///
+  /// In en, this message translates to:
+  /// **'Refreshing…'**
+  String get health_refreshing;
+
+  /// Web en.json "health.result.FAILED".
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get health_result_FAILED;
+
+  /// Web en.json "health.result.PARTLY_FAILED".
+  ///
+  /// In en, this message translates to:
+  /// **'Partly failed'**
+  String get health_result_PARTLY_FAILED;
+
+  /// Web en.json "health.result.SKIPPED".
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get health_result_SKIPPED;
+
+  /// Web en.json "health.result.SUCCEEDED".
+  ///
+  /// In en, this message translates to:
+  /// **'Worked'**
+  String get health_result_SUCCEEDED;
+
+  /// Web en.json "health.result.notYet".
+  ///
+  /// In en, this message translates to:
+  /// **'Not run yet'**
+  String get health_result_notYet;
+
+  /// Web en.json "health.result.running".
+  ///
+  /// In en, this message translates to:
+  /// **'Running'**
+  String get health_result_running;
+
+  /// Web en.json "health.result.unknown".
+  ///
+  /// In en, this message translates to:
+  /// **'Ran'**
+  String get health_result_unknown;
+
+  /// Web en.json "health.rows.DEBT_PAYMENTS".
+  ///
+  /// In en, this message translates to:
+  /// **'Debt payments'**
+  String get health_rows_DEBT_PAYMENTS;
+
+  /// Web en.json "health.rows.METAL_PRICE_READINGS".
+  ///
+  /// In en, this message translates to:
+  /// **'Metal price readings'**
+  String get health_rows_METAL_PRICE_READINGS;
+
+  /// Web en.json "health.rows.NET_WORTH_POINTS".
+  ///
+  /// In en, this message translates to:
+  /// **'Net worth history points'**
+  String get health_rows_NET_WORTH_POINTS;
+
+  /// Web en.json "health.rows.PHONE_SIGN_INS".
+  ///
+  /// In en, this message translates to:
+  /// **'Phone sign-ins'**
+  String get health_rows_PHONE_SIGN_INS;
+
+  /// Web en.json "health.rows.TRANSACTIONS".
+  ///
+  /// In en, this message translates to:
+  /// **'Transactions'**
+  String get health_rows_TRANSACTIONS;
+
+  /// Web en.json "health.rows.WEB_SESSIONS".
+  ///
+  /// In en, this message translates to:
+  /// **'Browser sign-ins'**
+  String get health_rows_WEB_SESSIONS;
+
+  /// Web en.json "health.rows.unknown".
+  ///
+  /// In en, this message translates to:
+  /// **'Other rows'**
+  String get health_rows_unknown;
+
+  /// Web en.json "health.rowsHeading".
+  ///
+  /// In en, this message translates to:
+  /// **'Rows'**
+  String get health_rowsHeading;
+
+  /// Web en.json "health.schema".
+  ///
+  /// In en, this message translates to:
+  /// **'Database schema'**
+  String get health_schema;
+
+  /// Web en.json "health.schemaApplied".
+  ///
+  /// In en, this message translates to:
+  /// **'Applied {time}'**
+  String health_schemaApplied(String time);
+
+  /// Web en.json "health.schemaVersion".
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String health_schemaVersion(String version);
+
+  /// Web en.json "health.serverHeading".
+  ///
+  /// In en, this message translates to:
+  /// **'Server'**
+  String get health_serverHeading;
+
+  /// Web en.json "health.since".
+  ///
+  /// In en, this message translates to:
+  /// **'Since {time}'**
+  String health_since(String time);
+
+  /// Mobile only (l10n/mobile.en.json "health.spanDay").
+  ///
+  /// In en, this message translates to:
+  /// **'1 day'**
+  String get health_spanDay;
+
+  /// Mobile only (l10n/mobile.en.json "health.spanDays").
+  ///
+  /// In en, this message translates to:
+  /// **'{count} days'**
+  String health_spanDays(String count);
+
+  /// Mobile only (l10n/mobile.en.json "health.spanHour").
+  ///
+  /// In en, this message translates to:
+  /// **'1 hour'**
+  String get health_spanHour;
+
+  /// Mobile only (l10n/mobile.en.json "health.spanHours").
+  ///
+  /// In en, this message translates to:
+  /// **'{count} hours'**
+  String health_spanHours(String count);
+
+  /// Mobile only (l10n/mobile.en.json "health.spanMinute").
+  ///
+  /// In en, this message translates to:
+  /// **'1 minute'**
+  String get health_spanMinute;
+
+  /// Mobile only (l10n/mobile.en.json "health.spanMinutes").
+  ///
+  /// In en, this message translates to:
+  /// **'{count} minutes'**
+  String health_spanMinutes(String count);
+
+  /// Mobile only (l10n/mobile.en.json "health.spanSeconds").
+  ///
+  /// In en, this message translates to:
+  /// **'{count} seconds'**
+  String health_spanSeconds(String count);
+
+  /// Mobile only (l10n/mobile.en.json "health.terabytes").
+  ///
+  /// In en, this message translates to:
+  /// **'{count} TB'**
+  String health_terabytes(String count);
+
+  /// Web en.json "health.timeZone".
+  ///
+  /// In en, this message translates to:
+  /// **'Time zone'**
+  String get health_timeZone;
+
+  /// Web en.json "health.timeZoneNotChosen".
+  ///
+  /// In en, this message translates to:
+  /// **'Not chosen yet'**
+  String get health_timeZoneNotChosen;
+
+  /// Web en.json "health.title".
+  ///
+  /// In en, this message translates to:
+  /// **'System health'**
+  String get health_title;
+
+  /// Web en.json "health.upFor".
+  ///
+  /// In en, this message translates to:
+  /// **'Running for'**
+  String get health_upFor;
+
+  /// Web en.json "health.version".
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get health_version;
+
+  /// Web en.json "health.warning.BACKUP_DISK_LOW".
+  ///
+  /// In en, this message translates to:
+  /// **'The backup folder\'s disk had less than {percent}% free at the last backup.'**
+  String health_warning_BACKUP_DISK_LOW(String percent);
+
+  /// Web en.json "health.warning.BACKUP_OLD".
+  ///
+  /// In en, this message translates to:
+  /// **'The last backup is more than {age} old.'**
+  String health_warning_BACKUP_OLD(String age);
+
+  /// Web en.json "health.warning.BACKUP_UNREADABLE".
+  ///
+  /// In en, this message translates to:
+  /// **'The backup record could not be read. The next backup replaces it.'**
+  String get health_warning_BACKUP_UNREADABLE;
+
+  /// Web en.json "health.warning.DATABASE_DISK_LOW".
+  ///
+  /// In en, this message translates to:
+  /// **'The database\'s disk had less than {percent}% free at the last backup.'**
+  String health_warning_DATABASE_DISK_LOW(String percent);
+
+  /// Web en.json "health.warning.JOB_FAILED".
+  ///
+  /// In en, this message translates to:
+  /// **'{job} did not finish its last run cleanly. The server\'s log says why.'**
+  String health_warning_JOB_FAILED(String job);
+
+  /// Web en.json "health.warning.JOB_OVERDUE".
+  ///
+  /// In en, this message translates to:
+  /// **'{job} has not run when it should have. The server\'s log may say why.'**
+  String health_warning_JOB_OVERDUE(String job);
+
+  /// Web en.json "health.warning.NO_BACKUP_RECORD".
+  ///
+  /// In en, this message translates to:
+  /// **'No backup has been recorded here yet.'**
+  String get health_warning_NO_BACKUP_RECORD;
+
+  /// Web en.json "health.warning.unknown".
+  ///
+  /// In en, this message translates to:
+  /// **'Something on this server is worth a look.'**
+  String get health_warning_unknown;
+
+  /// Web en.json "health.yes".
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get health_yes;
+
   /// Web en.json "home.accounts.all".
   ///
   /// In en, this message translates to:
@@ -16770,6 +17298,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Set up'**
   String get title_setup;
+
+  /// Web en.json "title.systemHealth".
+  ///
+  /// In en, this message translates to:
+  /// **'System health'**
+  String get title_systemHealth;
 
   /// Web en.json "title.transactions".
   ///
