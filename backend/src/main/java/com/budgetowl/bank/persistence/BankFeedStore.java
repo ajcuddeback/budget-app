@@ -1,0 +1,298 @@
+package com.budgetowl.bank.persistence;
+
+import java.math.BigDecimal;
+import java.sql.Array;
+import java.sql.SQLException;
+import java.sql.Timestamp;
+import java.sql.Types;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Repository;
+
+/**
+ * What the provider said and what has been done about it: the last account list, the rows already
+ * processed, the rows that could not be read, and the ledger rows a relink may move.
+ *
+ * <p>Plain JDBC, for the conflict clauses and the batches. Every statement filters on the household
+ * and every value is bound.
+ */
+@Repository
+public class BankFeedStore {
+
+    /** One account as the provider listed it. */
+    public record ListedAccount(
+            String accountHash,
+            String bankName,
+            String accountName,
+            String lastFour,
+            String currency,
+            BigDecimal balance,
+            Instant balanceAt) {
+
+        @Override
+        public String toString() {
+            return "ListedAccount[redacted]";
+        }
+    }
+
+    /** A processed row and the ledger row it became, if one is still there. */
+    public record Seen(String transactionHash, UUID transactionId) {
+
+        @Override
+        public String toString() {
+            return "Seen[redacted]";
+        }
+    }
+
+    /** A synced row a relink could move, and whether it may be. */
+    public record SyncedElsewhere(UUID transactionId, boolean movable) {}
+
+    private final JdbcTemplate jdbc;
+
+    public BankFeedStore(JdbcTemplate jdbc) {
+        this.jdbc = jdbc;
+    }
+
+    // ------------------------------------------------------------------- the account list
+
+    public void replaceAccounts(UUID householdId, UUID connectionId, List<ListedAccount> accounts) {
+        jdbc.update(
+                "DELETE FROM bank_provider_accounts WHERE household_id = ? AND connection_id = ?",
+                householdId,
+                connectionId);
+        List<Object[]> rows = new ArrayList<>(accounts.size());
+        for (int position = 0; position < accounts.size(); position++) {
+            ListedAccount account = accounts.get(position);
+            rows.add(
+                    new Object[] {
+                        householdId,
+                        connectionId,
+                        account.accountHash(),
+                        account.bankName(),
+                        account.accountName(),
+                        account.lastFour(),
+                        account.currency(),
+                        account.balance(),
+                        timestamp(account.balanceAt()),
+                        position
+                    });
+        }
+        jdbc.batchUpdate(
+                """
+                INSERT INTO bank_provider_accounts (household_id, connection_id, account_hash,
+                    bank_name, account_name, last_four, currency, balance, balance_at, position)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                rows,
+                new int[] {
+                    Types.OTHER,
+                    Types.OTHER,
+                    Types.VARCHAR,
+                    Types.VARCHAR,
+                    Types.VARCHAR,
+                    Types.VARCHAR,
+                    Types.VARCHAR,
+                    Types.NUMERIC,
+                    Types.TIMESTAMP,
+                    Types.INTEGER
+                });
+    }
+
+    public List<ListedAccount> accounts(UUID householdId, UUID connectionId) {
+        return jdbc.query(
+                """
+                SELECT account_hash, bank_name, account_name, last_four, currency, balance,
+                       balance_at
+                  FROM bank_provider_accounts
+                 WHERE household_id = ? AND connection_id = ?
+                 ORDER BY position
+                """,
+                (row, index) ->
+                        new ListedAccount(
+                                row.getString("account_hash"),
+                                row.getString("bank_name"),
+                                row.getString("account_name"),
+                                row.getString("last_four"),
+                                row.getString("currency"),
+                                row.getBigDecimal("balance"),
+                                instant(row.getTimestamp("balance_at"))),
+                householdId,
+                connectionId);
+    }
+
+    // ------------------------------------------------------------------------- seen rows
+
+    /** Which of these provider rows were already written, adopted or answered (rule 21). */
+    public Map<String, Seen> seen(
+            UUID householdId, String accountHash, Collection<String> transactionHashes) {
+        Map<String, Seen> found = new HashMap<>();
+        jdbc.query(
+                """
+                SELECT provider_txn_hash, transaction_id
+                  FROM bank_seen_transactions
+                 WHERE household_id = ? AND provider_account_hash = ?
+                   AND provider_txn_hash = ANY (?)
+                """,
+                statement -> {
+                    statement.setObject(1, householdId);
+                    statement.setString(2, accountHash);
+                    statement.setArray(3, textArray(statement.getConnection(), transactionHashes));
+                },
+                row -> {
+                    String hash = row.getString("provider_txn_hash");
+                    found.put(hash, new Seen(hash, row.getObject("transaction_id", UUID.class)));
+                });
+        return found;
+    }
+
+    /**
+     * @param written true when the sync wrote the ledger row, so a relink may move it
+     */
+    public void remember(UUID householdId, String accountHash, List<Seen> rows, boolean written) {
+        List<Object[]> values = new ArrayList<>(rows.size());
+        for (Seen row : rows) {
+            values.add(
+                    new Object[] {
+                        householdId,
+                        accountHash,
+                        row.transactionHash(),
+                        row.transactionId(),
+                        written
+                    });
+        }
+        jdbc.batchUpdate(
+                """
+                INSERT INTO bank_seen_transactions (household_id, provider_account_hash,
+                    provider_txn_hash, transaction_id, written)
+                VALUES (?, ?, ?, ?, ?)
+                ON CONFLICT DO NOTHING
+                """,
+                values,
+                new int[] {Types.OTHER, Types.VARCHAR, Types.VARCHAR, Types.OTHER, Types.BOOLEAN});
+    }
+
+    // --------------------------------------------------------------------- rejected rows
+
+    public void reject(UUID householdId, UUID linkId, String transactionHash, String reason) {
+        jdbc.update(
+                """
+                INSERT INTO bank_rejected_rows (household_id, link_id, provider_txn_hash, reason)
+                VALUES (?, ?, ?, ?)
+                ON CONFLICT DO NOTHING
+                """,
+                householdId,
+                linkId,
+                transactionHash,
+                reason);
+    }
+
+    public Map<UUID, Integer> rejectedByLink(UUID householdId) {
+        Map<UUID, Integer> counts = new HashMap<>();
+        jdbc.query(
+                """
+                SELECT link_id, count(*) AS rows FROM bank_rejected_rows
+                 WHERE household_id = ? AND NOT dismissed
+                 GROUP BY link_id
+                """,
+                row -> {
+                    counts.put(row.getObject("link_id", UUID.class), row.getInt("rows"));
+                },
+                householdId);
+        return counts;
+    }
+
+    public void dismissRejected(UUID householdId, UUID linkId) {
+        jdbc.update(
+                "UPDATE bank_rejected_rows SET dismissed = true"
+                        + " WHERE household_id = ? AND link_id = ?",
+                householdId,
+                linkId);
+    }
+
+    // ------------------------------------------------------------------------- the ledger
+
+    /** The date of the newest transaction in the account, if it has one (rule 8). */
+    public Optional<LocalDate> newestTransactionDate(UUID householdId, UUID accountId) {
+        return Optional.ofNullable(
+                jdbc.queryForObject(
+                        "SELECT max(date) FROM transactions"
+                                + " WHERE household_id = ? AND account_id = ?",
+                        LocalDate.class,
+                        householdId,
+                        accountId));
+    }
+
+    /**
+     * Rows this bank account's sync wrote that now sit in another account than the target. Movable
+     * means not a transfer leg, linked to no plan item, and in the target's currency.
+     */
+    public List<SyncedElsewhere> syncedElsewhere(
+            UUID householdId, String accountHash, UUID targetAccountId, String targetCurrency) {
+        return jdbc.query(
+                """
+                SELECT t.id,
+                       (t.transfer_group_id IS NULL
+                        AND a.currency = ?
+                        AND NOT EXISTS (SELECT 1 FROM envelope_entries e
+                             WHERE e.household_id = t.household_id AND e.transaction_id = t.id)
+                        AND NOT EXISTS (SELECT 1 FROM bill_occurrences b
+                             WHERE b.household_id = t.household_id AND b.transaction_id = t.id)
+                        AND NOT EXISTS (SELECT 1 FROM debt_payments d
+                             WHERE d.household_id = t.household_id AND d.transaction_id = t.id)
+                        AND NOT EXISTS (SELECT 1 FROM goal_contributions g
+                             WHERE g.household_id = t.household_id AND g.transaction_id = t.id)
+                        AND NOT EXISTS (SELECT 1 FROM income_receipts r
+                             WHERE r.household_id = t.household_id AND r.transaction_id = t.id)
+                        AND NOT EXISTS (SELECT 1 FROM card_item_payments p
+                             WHERE p.household_id = t.household_id
+                               AND (p.item_id = t.id OR p.payment_id = t.id))
+                       ) AS movable
+                  FROM bank_seen_transactions s
+                  JOIN transactions t
+                    ON t.id = s.transaction_id AND t.household_id = s.household_id
+                  JOIN accounts a
+                    ON a.id = t.account_id AND a.household_id = t.household_id
+                 WHERE s.household_id = ? AND s.provider_account_hash = ? AND s.written
+                   AND t.account_id <> ?
+                 ORDER BY t.id
+                """,
+                (row, index) ->
+                        new SyncedElsewhere(
+                                row.getObject("id", UUID.class), row.getBoolean("movable")),
+                targetCurrency,
+                householdId,
+                accountHash,
+                targetAccountId);
+    }
+
+    /** Moves one synced row. Its identity stays, so nothing is fetched or written twice. */
+    public void move(UUID householdId, UUID transactionId, UUID targetAccountId) {
+        jdbc.update(
+                "UPDATE transactions SET account_id = ?, version = version + 1, updated_at = now()"
+                        + " WHERE household_id = ? AND id = ?",
+                targetAccountId,
+                householdId,
+                transactionId);
+    }
+
+    private static Array textArray(java.sql.Connection connection, Collection<String> values)
+            throws SQLException {
+        return connection.createArrayOf("text", values.toArray(String[]::new));
+    }
+
+    private static Timestamp timestamp(Instant instant) {
+        return instant == null ? null : Timestamp.from(instant);
+    }
+
+    private static Instant instant(Timestamp timestamp) {
+        return timestamp == null ? null : timestamp.toInstant();
+    }
+}

@@ -746,6 +746,22 @@ public enum ErrorCode {
     BALANCE_CORRECTION_FIXED(
             "balance-correction-fixed", 409, "A balance correction can only have its note changed"),
 
+    /** Bank connections are off: the server has no connections key, or not the one needed. */
+    CONNECTIONS_NOT_CONFIGURED(
+            "connections-not-configured", 409, "Bank connections are not set up on this server"),
+    ACKNOWLEDGEMENT_REQUIRED(
+            "acknowledgement-required", 409, "Read and accept the bank connection notice first"),
+    SYNC_IN_PROGRESS("sync-in-progress", 409, "This connection is already syncing"),
+    BANK_MATCH_STALE("bank-match-stale", 409, "That question has changed; read it again"),
+    ACCOUNT_ALREADY_LINKED("account-already-linked", 409, "This account is already linked"),
+    CONNECTION_SUSPENDED("connection-suspended", 409, "This connection is suspended"),
+    PROVIDER_LIST_STALE(
+            "provider-list-stale", 409, "The list of bank accounts is out of date; load it again"),
+    LINK_CURRENCY_MISMATCH(
+            "link-currency-mismatch", 422, "The two accounts are in different currencies"),
+    SETUP_TOKEN_REJECTED("setup-token-rejected", 422, "The setup token was not accepted"),
+    PROVIDER_UNAVAILABLE("provider-unavailable", 502, "The bank data provider is unavailable"),
+
     RATE_LIMITED("rate-limited", 429, "Too many attempts"),
     INTERNAL_ERROR("internal-error", 500, "Internal error");
 

@@ -66,11 +66,14 @@ public class AccountService {
     private final AccountRepository accounts;
     private final MembershipService memberships;
     private final AccountTransactions transactions;
+    private final AccountBankFeed bankFeed;
 
     public AccountService(
             AccountRepository accounts,
             MembershipService memberships,
-            AccountTransactions transactions) {
+            AccountTransactions transactions,
+            AccountBankFeed bankFeed) {
+        this.bankFeed = bankFeed;
         this.accounts = accounts;
         this.memberships = memberships;
         this.transactions = transactions;
@@ -355,9 +358,10 @@ public class AccountService {
         List<UUID> ids = found.stream().map(Account::id).toList();
         Map<UUID, Money> totals = transactions.totalsByAccount(householdId, ids);
         Set<UUID> withHistory = transactions.withHistory(householdId, ids);
+        Map<UUID, AccountBank> banks = bankFeed.linked(householdId, found);
         List<AccountView> views = new ArrayList<>(found.size());
         for (Account account : found) {
-            views.add(view(account, totals, withHistory));
+            views.add(view(account, totals, withHistory, banks.get(account.id())));
         }
         return views;
     }
@@ -367,7 +371,8 @@ public class AccountService {
         return view(
                 account,
                 transactions.totalsByAccount(householdId, id),
-                transactions.withHistory(householdId, id));
+                transactions.withHistory(householdId, id),
+                bankFeed.linked(householdId, List.of(account)).get(account.id()));
     }
 
     /**
@@ -382,7 +387,7 @@ public class AccountService {
      * deliberately has no such method).
      */
     private static AccountView view(
-            Account account, Map<UUID, Money> totals, Set<UUID> withHistory) {
+            Account account, Map<UUID, Money> totals, Set<UUID> withHistory, AccountBank bank) {
         Money opening = account.openingBalance();
         Money posted = totals.getOrDefault(account.id(), Money.zero(account.currency()));
         return new AccountView(
@@ -397,7 +402,8 @@ public class AccountService {
                 account.cardTerms(),
                 account.createdAt(),
                 account.updatedAt(),
-                account.version());
+                account.version(),
+                bank);
     }
 
     private static Pageable pageable(int page, int size) {

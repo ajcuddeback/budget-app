@@ -20,6 +20,7 @@ import java.util.UUID;
  *     account with +50 and -50 has history and may not be deleted. It is the client's only way to
  *     know whether Delete is offered or the currency is locked, which is why it is on the response
  *     rather than left to a 409 the user discovers by trying.
+ * @param bank null unless the account is linked to a bank account
  * @param version what the caller must send back on a {@code PATCH} to win the optimistic lock
  */
 public record AccountView(
@@ -34,7 +35,8 @@ public record AccountView(
         CardTerms cardTerms,
         Instant createdAt,
         Instant updatedAt,
-        long version) {
+        long version,
+        AccountBank bank) {
 
     /**
      * Redacted. {@code lastFour} is a partial financial identifier (ADR-0028), the name is whatever

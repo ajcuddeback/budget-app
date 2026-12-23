@@ -20,6 +20,7 @@ import java.util.Optional;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -53,11 +54,14 @@ public class HouseholdService {
     private final HouseholdMemberRepository members;
     private final MembershipService memberships;
     private final DeviceService devices;
+    private final ApplicationEventPublisher events;
 
     public HouseholdService(
             HouseholdMemberRepository members,
             MembershipService memberships,
-            DeviceService devices) {
+            DeviceService devices,
+            ApplicationEventPublisher events) {
+        this.events = events;
         this.members = members;
         this.memberships = memberships;
         this.devices = devices;
@@ -109,6 +113,7 @@ public class HouseholdService {
         // answers 409 last-owner. A guard that cannot be reached is a guard nobody can trust.
 
         target.changeRoleTo(newRole);
+        events.publishEvent(new MembershipChanged(actor.household().id(), target.user().id()));
         log.info(
                 "member role changed householdId={} memberId={} byUserId={} role={}",
                 actor.household().id(),
@@ -160,6 +165,7 @@ public class HouseholdService {
         UUID removedUserId = target.user().id();
         members.delete(target);
         devices.revokeEverythingFor(removedUserId);
+        events.publishEvent(new MembershipChanged(actor.household().id(), removedUserId));
         log.info(
                 "membership removed householdId={} memberId={} byUserId={} leaving={}",
                 actor.household().id(),

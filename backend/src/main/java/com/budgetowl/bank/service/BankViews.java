@@ -1,0 +1,139 @@
+package com.budgetowl.bank.service;
+
+import com.budgetowl.bank.domain.ConnectionStatus;
+import com.budgetowl.bank.domain.LinkFlag;
+import com.budgetowl.bank.domain.SuspendReason;
+import com.budgetowl.common.Money;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.UUID;
+
+/** What the services report. Names and amounts are redacted from every {@code toString}. */
+public final class BankViews {
+
+    private BankViews() {}
+
+    public record Status(
+            boolean configured, boolean acknowledged, int acknowledgementVersion, int needsYou) {}
+
+    public record Connection(
+            UUID id,
+            ConnectionStatus status,
+            SuspendReason suspendReason,
+            boolean mine,
+            Instant lastSyncAt,
+            Instant lastSuccessAt,
+            List<String> messages,
+            List<Link> links,
+            int openQuestions) {
+
+        @Override
+        public String toString() {
+            return "Connection[id=" + id + ", status=" + status + "]";
+        }
+    }
+
+    public record Link(
+            UUID id,
+            UUID accountId,
+            String accountName,
+            String bankName,
+            String bankAccountName,
+            LocalDate syncFrom,
+            boolean createdAccount,
+            LinkFlag flag,
+            Money bankBalance,
+            Instant balanceAsOf,
+            int unreadableRows,
+            int openQuestions) {
+
+        @Override
+        public String toString() {
+            return "Link[id=" + id + "]";
+        }
+    }
+
+    /** One account at the bank, as the Link accounts screen offers it. */
+    public record BankAccountChoice(
+            String accountKey,
+            String bankName,
+            String name,
+            String lastFour,
+            String currency,
+            Money balance,
+            Instant balanceAsOf,
+            UUID linkId,
+            UUID linkedAccountId,
+            LocalDate syncFrom,
+            UUID suggestedAccountId,
+            int syncedElsewhere) {
+
+        @Override
+        public String toString() {
+            return "BankAccountChoice[redacted]";
+        }
+    }
+
+    /** A Budget Owl account that may be linked, and the sync-from date it would get (rule 8). */
+    public record LinkableAccount(
+            UUID accountId, String name, String currency, LocalDate defaultSyncFrom) {
+
+        @Override
+        public String toString() {
+            return "LinkableAccount[accountId=" + accountId + "]";
+        }
+    }
+
+    public record ProviderList(
+            List<BankAccountChoice> accounts,
+            List<LinkableAccount> linkableAccounts,
+            List<String> messages) {
+
+        @Override
+        public String toString() {
+            return "ProviderList[accounts=" + accounts.size() + "]";
+        }
+    }
+
+    public record Saved(Connection connection, int moved, List<UUID> notMoved) {}
+
+    public record Question(
+            UUID id,
+            UUID connectionId,
+            UUID linkId,
+            UUID accountId,
+            String accountName,
+            LocalDate date,
+            Money amount,
+            String payeeName,
+            String note,
+            Candidate match,
+            String matchToken,
+            Instant createdAt) {
+
+        @Override
+        public String toString() {
+            return "Question[id=" + id + "]";
+        }
+    }
+
+    /** The recorded row a held one resembles, as it is now. */
+    public record Candidate(
+            UUID transactionId,
+            LocalDate date,
+            Money amount,
+            String payeeName,
+            boolean adoptsDate,
+            boolean adoptsPayee,
+            boolean sameOffered) {
+
+        @Override
+        public String toString() {
+            return "Candidate[transactionId=" + transactionId + "]";
+        }
+    }
+
+    public record Questions(
+            List<Question> content, int page, int size, long totalElements, int totalPages) {}
+}

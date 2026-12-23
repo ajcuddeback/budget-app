@@ -1174,7 +1174,8 @@ public class TransactionService {
                 transaction.version(),
                 goal,
                 income,
-                transaction.isBalanceCorrection());
+                transaction.isBalanceCorrection(),
+                transaction.externalId().filter(id -> id.startsWith("sfin1:")).isPresent());
     }
 
     /**

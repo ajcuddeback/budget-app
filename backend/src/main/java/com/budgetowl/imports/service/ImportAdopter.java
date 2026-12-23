@@ -8,6 +8,7 @@ import com.budgetowl.imports.service.Classified.LikelyMatch;
 import com.budgetowl.transaction.domain.Transaction;
 import com.budgetowl.transaction.domain.TransactionStatus;
 import com.budgetowl.transaction.persistence.TransactionRepository;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -78,32 +79,24 @@ public class ImportAdopter {
                         != asked.adoptable().payee()) {
             throw ImportWriter.stale();
         }
-        if (ledger.adoptExternalId(householdId, recorded.id(), line.externalId()) != 1) {
+        Previous previous =
+                take(
+                        recorded,
+                        now,
+                        line.externalId(),
+                        line.row().date(),
+                        line.row().payee() == null ? null : payeeIds.get(line.row().payee()));
+        if (previous == null) {
             throw ImportWriter.stale();
         }
-        var previousDate = recorded.date();
-        UUID previousPayee = recorded.payeeId().orElse(null);
-        TransactionStatus previousStatus = recorded.status();
-
-        if (now.dateAdoptable() && !line.row().date().equals(recorded.date())) {
-            recorded.on(line.row().date());
-        }
-        // A transfer has no payee (ck_transactions_transfer_has_no_payee), whatever the line says.
-        if (previousPayee == null && now.transferGroupId() == null && line.row().payee() != null) {
-            recorded.payTo(payeeIds.get(line.row().payee()));
-        }
-        if (recorded.status() == TransactionStatus.PENDING) {
-            recorded.markAs(TransactionStatus.CLEARED);
-        }
-        transactions.saveAndFlush(recorded);
         adoptions.save(
                 ImportAdoption.of(
                         householdId,
                         batchId,
                         recorded.id(),
-                        previousDate,
-                        previousPayee,
-                        previousStatus,
+                        previous.date(),
+                        previous.payeeId(),
+                        previous.status(),
                         recorded.date(),
                         recorded.payeeId().orElse(null),
                         recorded.status()));
@@ -112,6 +105,43 @@ public class ImportAdopter {
                 householdId,
                 batchId,
                 recorded.id());
+    }
+
+    /** What a row was before it took a bank line. */
+    public record Previous(LocalDate date, UUID payeeId, TransactionStatus status) {}
+
+    /**
+     * What "Same one" does to the recorded row, for every source of bank lines (file import and a
+     * bank sync's question). The caller holds the row's lock and has checked that the row is the
+     * one the person was shown and may be adopted.
+     *
+     * @param payeeId the bank's payee, used only when the row has none and is not a transfer leg
+     * @return what the row was, or null when it already has a bank identity and nothing changed
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Previous take(
+            Transaction recorded,
+            LedgerDetail now,
+            String externalId,
+            LocalDate bankDate,
+            UUID payeeId) {
+        if (ledger.adoptExternalId(recorded.householdId(), recorded.id(), externalId) != 1) {
+            return null;
+        }
+        Previous previous =
+                new Previous(recorded.date(), recorded.payeeId().orElse(null), recorded.status());
+        if (now.dateAdoptable() && !bankDate.equals(recorded.date())) {
+            recorded.on(bankDate);
+        }
+        // A transfer has no payee (ck_transactions_transfer_has_no_payee), whatever the line says.
+        if (previous.payeeId() == null && now.transferGroupId() == null && payeeId != null) {
+            recorded.payTo(payeeId);
+        }
+        if (recorded.status() == TransactionStatus.PENDING) {
+            recorded.markAs(TransactionStatus.CLEARED);
+        }
+        transactions.saveAndFlush(recorded);
+        return previous;
     }
 
     /**
