@@ -251,17 +251,21 @@ public final class IncomeRequests {
      *     records or links": a receipt that would end with no deposit behind it ({@code
      *     recordDeposit} neither true nor a {@code transactionId}, and none already) is {@code 422
      *     paycheck-needs-deposit}. Absent or false keeps the bare tick older clients send.
+     * @param bankMatchToken optional (rule 30): use the bank's row offered by {@code POST
+     *     /api/bank-candidates} instead of recording a deposit. Sent with {@code receivedAmount},
+     *     never with {@code transactionId} or {@code recordDeposit=true}
      */
     public record ReceivePaycheckRequest(
             @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String receivedAmount,
             UUID transactionId,
             Boolean recordDeposit,
-            Boolean requireDeposit) {
+            Boolean requireDeposit,
+            @Size(max = 200) String bankMatchToken) {
 
         /** A request from a client that predates the opt-in. */
         public ReceivePaycheckRequest(
                 String receivedAmount, UUID transactionId, Boolean recordDeposit) {
-            this(receivedAmount, transactionId, recordDeposit, null);
+            this(receivedAmount, transactionId, recordDeposit, null, null);
         }
 
         /** Redacted — see the class Javadoc. */

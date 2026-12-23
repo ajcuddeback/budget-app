@@ -1,5 +1,7 @@
 package com.budgetowl.debt.service;
 
+import com.budgetowl.account.domain.Account;
+import com.budgetowl.bankmatch.service.BankRows;
 import com.budgetowl.common.AmountText;
 import com.budgetowl.common.Change;
 import com.budgetowl.common.ConflictException;
@@ -18,6 +20,7 @@ import com.budgetowl.household.domain.Household;
 import com.budgetowl.household.domain.HouseholdMember;
 import com.budgetowl.household.service.MembershipService;
 import com.budgetowl.payee.service.PayeeService;
+import com.budgetowl.transaction.domain.Transaction;
 import com.budgetowl.transaction.service.PlannedSpending;
 import com.budgetowl.transaction.service.TransactionService;
 import java.math.BigDecimal;
@@ -28,6 +31,8 @@ import java.util.Collection;
 import java.util.Currency;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -95,6 +100,8 @@ public class DebtPaymentService {
     private final TransactionService transactions;
     private final PayeeService payees;
 
+    private final BankRows bankRows;
+
     public DebtPaymentService(
             MembershipService memberships,
             DebtRepository debts,
@@ -103,7 +110,9 @@ public class DebtPaymentService {
             DebtLinks links,
             DebtLocks locks,
             TransactionService transactions,
-            PayeeService payees) {
+            PayeeService payees,
+            BankRows bankRows) {
+        this.bankRows = bankRows;
         this.memberships = memberships;
         this.debts = debts;
         this.payments = payments;
@@ -176,6 +185,12 @@ public class DebtPaymentService {
             UUID actorId, UUID debtId, NewDebtPayment requested, Currency expected) {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
         Household household = membership.household();
+        if (requested.bankMatchToken() != null) {
+            DebtPaymentView repeat = alreadyLogged(household, debtId, requested);
+            if (repeat != null) {
+                return repeat;
+            }
+        }
         if (Boolean.TRUE.equals(requested.recordTransaction())
                 && requested.paidFromAccountId() != null) {
             // The documented order: accounts, then debts, then bills. The account is taken before
@@ -187,6 +202,8 @@ public class DebtPaymentService {
             // The transaction before the debt, as attaching and unlinking take them (lock order).
             links.lockTransaction(requested.transactionId(), household.id());
         }
+        Transaction bankRow =
+                requested.bankMatchToken() == null ? null : claimBankRow(household, requested);
         Debt debt = lock(debtId, household.id());
         if (expected != null && !expected.equals(debt.currency())) {
             throw new IllegalArgumentException("the amount is not in the debt's currency");
@@ -202,7 +219,10 @@ public class DebtPaymentService {
         Currency currency = debt.currency();
         Money amount =
                 AmountText.parse(requested.amount(), currency, AmountText.Sign.POSITIVE, "amount");
-        LocalDate paidDate = requireNotInTheFuture(requested.paidDate(), "paidDate");
+        // The bank's row says when the money moved, as a linked transaction does for a bill.
+        LocalDate paidDate =
+                requireNotInTheFuture(
+                        bankRow == null ? requested.paidDate() : bankRow.date(), "paidDate");
         if (expected != null && requested.billOccurrenceId() != null) {
             // What the bill carries is the debt's terms in the month the payment is dated in
             // (ADR-0056), and the bill's amount on the day.
@@ -223,6 +243,18 @@ public class DebtPaymentService {
         payment.annotate(requested.note());
         if (requested.transactionId() != null) {
             payment.settledBy(link(requested.transactionId(), household.id(), payment.id()));
+        }
+        if (bankRow != null) {
+            if (!links.requireAccount(bankRow.accountId(), household.id())
+                    .currency()
+                    .equals(currency)) {
+                throw new InvalidRequestException(
+                        ErrorCode.VALIDATION_FAILED,
+                        "this account is in a different currency",
+                        Map.of("field", "paidFromAccountId", "reason", "currency-mismatch"));
+            }
+            // Linked, not recorded: deleting the payment leaves the bank's row (rule 30).
+            payment.settledBy(bankRow.id());
         }
         if (requested.billOccurrenceId() != null) {
             payment.recordedFrom(
@@ -882,6 +914,74 @@ public class DebtPaymentService {
      * no category of its own). The account is re-read through the household under its row lock.
      * Links it and flags it as the payment's own.
      */
+    /**
+     * The payment already logged when this request is a repeat of one that succeeded: on this debt,
+     * holding the token's row, with the same amount, account, note and links. Null when not.
+     */
+    private DebtPaymentView alreadyLogged(
+            Household household, UUID debtId, NewDebtPayment requested) {
+        if (requested.transactionId() != null
+                || Boolean.TRUE.equals(requested.recordTransaction())
+                || requested.paidFromAccountId() == null) {
+            return null;
+        }
+        Account account = links.lockAccount(requested.paidFromAccountId(), household.id());
+        Transaction row =
+                bankRows.lockNamed(household.id(), List.of(requested.bankMatchToken())).getFirst();
+        Debt debt = debts.findByIdAndHouseholdId(debtId, household.id()).orElse(null);
+        DebtPayment payment =
+                payments.findByHouseholdIdAndDebtIdAndTransactionId(
+                                household.id(), debtId, row.id())
+                        .orElse(null);
+        if (debt == null || payment == null || payment.recordedTransaction()) {
+            return null;
+        }
+        BigDecimal amount =
+                AmountText.parse(
+                                requested.amount(),
+                                account.currency(),
+                                AmountText.Sign.POSITIVE,
+                                "amount")
+                        .amount();
+        if (payment.amount().compareTo(amount) != 0
+                || !payment.paidFromAccountId().equals(Optional.of(account.id()))
+                || !BankRows.sameNote(payment.note().orElse(null), requested.note())
+                || !Objects.equals(
+                        payment.plannedExtraId().orElse(null), requested.plannedExtraId())) {
+            return null;
+        }
+        return view(payment, debt.currency(), sourceNames(household.id(), List.of(payment)));
+    }
+
+    /**
+     * The bank row a payment uses instead of recording one (rule 30), claimed after the account
+     * lock and before the debt's.
+     */
+    private Transaction claimBankRow(Household household, NewDebtPayment requested) {
+        if (requested.transactionId() != null
+                || Boolean.TRUE.equals(requested.recordTransaction())
+                || requested.paidFromAccountId() == null) {
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "a bank row is used with the account it is in, instead of recording or linking",
+                    Map.of("field", "bankMatchToken", "reason", "one-or-the-other"));
+        }
+        Account account = links.lockAccount(requested.paidFromAccountId(), household.id());
+        BigDecimal amount =
+                AmountText.parse(
+                                requested.amount(),
+                                account.currency(),
+                                AmountText.Sign.POSITIVE,
+                                "amount")
+                        .amount();
+        return bankRows.claimOne(
+                household.id(),
+                requested.bankMatchToken(),
+                account.id(),
+                amount.negate(),
+                requested.paidDate());
+    }
+
     private void recordSpending(Household household, Debt debt, DebtPayment payment) {
         UUID transactionId =
                 transactions

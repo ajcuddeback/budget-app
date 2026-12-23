@@ -207,6 +207,79 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
     match is offered first and preselected. Pay a card, goals and debt payments gain the same
     choice.
 
+#### Rule 30 as built (server)
+
+**Offer.** `POST /api/bank-candidates` (`OWNER`, `MEMBER`; writes nothing). The client lists the
+legs of the action it is about to save, signed (negative leaves the account):
+
+```json
+{"legs": [{"accountId": "…", "amount": "-120.00", "date": "2026-11-03"}]}
+```
+
+```json
+{"legs": [{"accountId": "…", "candidates": [
+  {"token": "…", "transactionId": "…", "date": "2026-11-02", "amount": "-120.0000",
+   "currency": "USD", "payeeName": "…", "note": null}]}]}
+```
+
+1 to 10 legs, answered in order; up to 10 candidates a leg, closest date first. `transactionId` is
+only for hiding the same row in another list. It is never sent back.
+
+**Use.** The action's usual request, plus the token. The server re-derives the row from the
+request's account, amount and date.
+
+| Action | Request | New field | Sent with |
+|---|---|---|---|
+| Mark paid | `PUT /api/bills/{id}/occurrences/{dueDate}` | `bankMatchToken` | `status: PAID`, `paidFromAccountId`, `actualAmount`; `paidDate` optional (today). No `transactionId` |
+| Mark received | `PUT /api/income/{id}/paychecks/{payDate}` | `bankMatchToken` | `receivedAmount`; the account is the source's and the date `payDate`. No `transactionId`, no `recordDeposit: true` |
+| Debt payment | `POST /api/debts/{id}/payments` | `bankMatchToken` | `paidFromAccountId`, `amount`, `paidDate`. No `transactionId`, no `recordTransaction: true` |
+| Pay a card | `POST /api/accounts/{id}/card-payments` | `bankMatchTokens` (up to 2) | as before |
+| Pay cards | `POST /api/card-payments` | `bankMatchTokens` (up to 10) | as before |
+| Set aside, take out | `POST /api/goals/{id}/contributions` | `bankMatchTokens` (up to 2) | as before. No `transactionId` |
+
+For cards and goals each token fills the leg with its account and amount; the other leg is recorded.
+A token that fits no leg is `409 bank-match-stale`.
+
+**Dates.** A matched row keeps its own. The bill's paid date, the debt payment's date and the goal
+contribution's date follow it (a goal: the arriving leg for a set-aside, the leaving leg for a
+withdrawal). A paycheck stays on its `payDate`. A recorded second leg takes the request's date.
+
+**Undo.** A bill, paycheck or debt payment stores the row as linked, not recorded
+(`recordedTransaction: false`), so undo leaves it. Deleting a transfer deletes only the legs that
+did not come from the bank; a bank leg becomes an ordinary row again, and card items it had paid are
+unpaid. A row is from the bank when its `external_id` starts `sfin1:`, so no new column is needed.
+
+**What changes on the bank's row.** Never its date, amount, `external_id` or note. A transfer leg
+may have no payee or category, so a bank row that becomes one (used by an action, or paired by hand)
+keeps them aside (`transactions.unpaired_payee_id`, `unpaired_category_id`, `V80`) and has them back
+when it is unpaired: a split, deleting the transfer, or removing the goal contribution that made it.
+A payee or category deleted in between is simply not restored.
+
+An edit that would change a bank row's amount or date (the transfer, or a payment that recorded a
+row the bank later claimed) is `409 bank-row-fixed`.
+
+**A repeated request.** Sending a successful request again (a lost response) answers as the first
+did and writes nothing: the item already holds the token's row and the amount, account and note
+match. A card payment answers without `debtNotUpdated`, which is not stored. A pair someone made by
+hand from the same two bank rows also answers as that payment.
+
+**Token.** Signed with a key held in memory, valid 30 minutes. It carries the household, the row and
+its version. Nothing is stored or configured. A restart, an expiry or any change to the row is
+`409 bank-match-stale`: ask again. Another household's token is `404`.
+
+**Amend guard.** A bill payment or envelope entry that recorded a row the bank has since claimed can
+no longer change its amount or date. Editing the ledger row itself (`PATCH /api/transactions/{id}`)
+is unchanged.
+
+**Debt payment left behind.** Marking a bill due again after *Mark paid* with a bank row and
+`recordDebtPayment` detaches the row but leaves the debt payment, as for any linked transaction
+(removing the plan link does remove it). This is the existing issue #113: un-paying a debt bill
+leaves its debt payment behind.
+
+Move money and the check-in don't offer bank rows; two linked accounts' sides of a transfer arrive
+as two rows and are joined with the pairing action (rule 28). This includes *Counts toward a goal*
+on `POST /api/transfers`.
+
 ### Balances
 
 31. Each sync stores, per link, the bank's `balance` (not the available balance) and its as-of time.
@@ -295,7 +368,7 @@ Account responses gain an optional `bank` object (balance, as-of, difference, op
 A suggested link is same currency and last four or name; it is never applied without a save.
 
 Errors: `409 connections-not-configured`, `409 acknowledgement-required`, `409 sync-in-progress`,
-`409 bank-match-stale`, `409 account-already-linked`, `409 connection-suspended`,
+`409 bank-match-stale`, `409 bank-row-fixed`, `409 account-already-linked`, `409 connection-suspended`,
 `409 provider-list-stale`, `422 link-currency-mismatch`,
 `422 setup-token-rejected`, `429` (rules 14, 15), `502 provider-unavailable`. Nothing changes for
 existing endpoints except added response fields.

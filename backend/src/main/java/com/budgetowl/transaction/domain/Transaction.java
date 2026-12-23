@@ -96,6 +96,13 @@ public class Transaction implements HouseholdOwned {
     @Column(name = "status", nullable = false)
     private TransactionStatus status;
 
+    /** What a bank row was filed as before it became a transfer leg (V80). */
+    @Column(name = "unpaired_payee_id")
+    private UUID unpairedPayeeId;
+
+    @Column(name = "unpaired_category_id")
+    private UUID unpairedCategoryId;
+
     @Column(name = "external_id", updatable = false)
     private String externalId;
 
@@ -228,6 +235,17 @@ public class Transaction implements HouseholdOwned {
         return Optional.ofNullable(importBatchId);
     }
 
+    /** The {@code external_id} scheme of a row a bank connection synced (ADR-0066). */
+    public static final String BANK_ID_PREFIX = "sfin1:";
+
+    /**
+     * A row the bank sent. Its amount, date and identity are the bank's: a plan item may link to it
+     * (rule 30 of docs/features/bank-connections.md) but never deletes or rewrites it.
+     */
+    public boolean isFromBank() {
+        return externalId != null && externalId.startsWith(BANK_ID_PREFIX);
+    }
+
     /** Part of a transfer, whose other half shares its {@code transferGroupId} (slice 8). */
     public boolean isTransfer() {
         return transferGroupId != null;
@@ -339,8 +357,23 @@ public class Transaction implements HouseholdOwned {
         this.status = Objects.requireNonNull(newStatus, "status");
     }
 
-    /** Set when the two halves of a transfer are linked (slice 8). */
+    /**
+     * Set when the two halves of a transfer are linked (slice 8), and cleared when they are not.
+     *
+     * <p>A transfer leg has no payee or category, so a row the bank sent keeps what it had while it
+     * is one, and has them back when it is unpaired: undo leaves the bank's row as it was
+     * (ADR-0045). Call this before clearing them.
+     */
     public void linkToTransfer(UUID groupId) {
+        if (isFromBank() && transferGroupId == null && groupId != null) {
+            this.unpairedPayeeId = payeeId;
+            this.unpairedCategoryId = categoryId;
+        } else if (isFromBank() && transferGroupId != null && groupId == null) {
+            this.payeeId = unpairedPayeeId;
+            this.categoryId = unpairedCategoryId;
+            this.unpairedPayeeId = null;
+            this.unpairedCategoryId = null;
+        }
         this.transferGroupId = groupId;
         if (groupId == null) {
             // Only a transfer leg belongs to a lump sum

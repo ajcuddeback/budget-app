@@ -11,10 +11,22 @@ import java.util.UUID;
  *     oldest items not ticked
  */
 public record NewCardPayment(
-        UUID fromAccountId, String amount, LocalDate date, List<UUID> itemIds, String note) {
+        UUID fromAccountId,
+        String amount,
+        LocalDate date,
+        List<UUID> itemIds,
+        String note,
+        List<String> bankMatchTokens) {
 
     public NewCardPayment {
         itemIds = itemIds == null ? List.of() : List.copyOf(itemIds);
+        bankMatchTokens = bankMatchTokens == null ? List.of() : List.copyOf(bankMatchTokens);
+    }
+
+    /** A payment that uses no bank row. */
+    public NewCardPayment(
+            UUID fromAccountId, String amount, LocalDate date, List<UUID> itemIds, String note) {
+        this(fromAccountId, amount, date, itemIds, note, null);
     }
 
     /** Redacted: the amount is somebody's money and the note is whatever they typed. */

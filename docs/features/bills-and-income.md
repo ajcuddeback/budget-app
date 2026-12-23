@@ -1075,6 +1075,7 @@ settle two bills, for the reason ADR-0031 gives about envelope entries.
 | `GET`                               | `/api/transactions/{id}/plan-candidates` | The unpaid occurrences or expected paychecks it could settle, one suggested (#112) |
 | `GET`                               | `/api/bills/{id}/occurrences/{date}/transaction-candidates` | The transactions that could have paid it, within 14 days (#112) |
 | `GET`                               | `/api/plan-candidates`               | The same, for a transaction not yet saved: within 7 days of `date`, suggested by rule or name only (#115) |
+| `POST`                              | `/api/bank-candidates`               | The bank's rows Mark paid or Mark received could use; commit with `bankMatchToken` on the occurrence or paycheck `PUT` ([bank-connections](bank-connections.md), rule 30) |
 | `POST`                              | `/api/transactions/{id}/plan-link`   | Attach it to an occurrence or a paycheck; `rememberRule` writes the charge rule, `recordDebtPayment` the debt's payment (#112) |
 | `DELETE`                            | `/api/transactions/{id}/plan-link`   | Detach: back to `DUE` / expected, transaction stays (#112) |
 

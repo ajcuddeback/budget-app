@@ -274,3 +274,9 @@ split either.
   are not already legs are offered; the loss of category and payee is stated before the confirm
   button; both versions are sent; a refusal is rendered from its code and reason; split asks first
   and sends the pair's version; a `VIEWER` gets neither action.
+
+## A side that came from the bank
+
+A transfer side synced from a bank (`external_id` starting `sfin1:`) is never deleted or rewritten
+by the transfer. Deleting the transfer makes it an ordinary row again, and an edit that would change
+its amount or date is `409 bank-row-fixed` ([bank-connections](bank-connections.md), rule 30).

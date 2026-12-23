@@ -73,7 +73,19 @@ public final class GoalCommands {
             String note,
             UUID transactionId,
             UUID fromAccountId,
-            UUID intoAccountId) {
+            UUID intoAccountId,
+            java.util.List<String> bankMatchTokens) {
+
+        /** A contribution that uses no bank row. */
+        public NewContribution(
+                String amount,
+                LocalDate date,
+                String note,
+                UUID transactionId,
+                UUID fromAccountId,
+                UUID intoAccountId) {
+            this(amount, date, note, transactionId, fromAccountId, intoAccountId, null);
+        }
 
         /** A contribution that names no destination: every caller before #89. */
         public NewContribution(
