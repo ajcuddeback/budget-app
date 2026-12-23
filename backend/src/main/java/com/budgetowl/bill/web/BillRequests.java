@@ -342,7 +342,8 @@ public final class BillRequests {
             UUID transactionId,
             Boolean requireTransaction,
             Boolean recordDebtPayment,
-            @Size(max = 200) String bankMatchToken) {
+            @Size(max = 200) String bankMatchToken,
+            Boolean bankRowsDeclined) {
 
         @AssertTrue(
                 message =

@@ -6,6 +6,7 @@ import com.budgetowl.api.ApiClient;
 import com.budgetowl.api.ApiResponse;
 import java.time.LocalDate;
 import java.util.UUID;
+import java.util.function.Function;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -191,14 +192,150 @@ class BankReverseMatchIT extends BankTestBase {
         assertThat(rows(synced.account())).isEqualTo(2);
     }
 
+    /** Every request that takes the flag, sent with it and then without it. */
+    @Test
+    void asksNothingWhenTheBankRowWasDeclinedAndAsksWhenTheFlagIsAbsent() {
+        Household home = seedHousehold();
+        ApiClient owner = home.owner();
+        UUID account = createAccount(owner, "Checking", null);
+        Bank bank = bank("b1", "Everyday");
+        for (int i = 1; i <= 12; i++) {
+            bank.row("t" + i, daysAgo(1), "-" + (20 + (i + 1) / 2) + ".00", "Out " + i);
+        }
+        bank.row("in1", daysAgo(1), "900.00", "Pay").row("in2", daysAgo(1), "900.00", "Pay");
+        connectAndLink(owner, "b1", account);
+        UUID card = card(owner, "Visa");
+        UUID other = card(owner, "Amex");
+        UUID debt = createDebt(owner, "Loan", "500.00", "1.000", "10.00", null);
+        UUID goal =
+                id(
+                        owner.post(
+                                "/api/goals",
+                                "{\"name\":\"Trip\",\"targetAmount\":\"600\","
+                                        + "\"startingAmount\":\"100\",\"accountId\":\""
+                                        + createAccount(owner, "Savings", null)
+                                        + "\"}"));
+        String date = day(1);
+
+        declinedThenAbsent(
+                flag ->
+                        owner.put(
+                                "/api/bills/" + bill(home, "21.00") + "/occurrences/" + date,
+                                "{\"status\":\"PAID\",\"paidFromAccountId\":\""
+                                        + account
+                                        + "\",\"actualAmount\":\"21.00\""
+                                        + flag
+                                        + "}"));
+        declinedThenAbsent(
+                flag ->
+                        owner.post(
+                                "/api/debts/" + debt + "/payments",
+                                "{\"paidDate\":\""
+                                        + date
+                                        + "\",\"amount\":\"22.00\",\"paidFromAccountId\":\""
+                                        + account
+                                        + "\",\"recordTransaction\":true"
+                                        + flag
+                                        + "}"));
+        declinedThenAbsent(
+                flag ->
+                        owner.post(
+                                "/api/accounts/" + card + "/card-payments",
+                                "{\"fromAccountId\":\""
+                                        + account
+                                        + "\",\"amount\":\"23.00\",\"date\":\""
+                                        + date
+                                        + "\""
+                                        + flag
+                                        + "}"));
+        declinedThenAbsent(
+                flag ->
+                        owner.post(
+                                "/api/card-payments",
+                                "{\"fromAccountId\":\""
+                                        + account
+                                        + "\",\"date\":\""
+                                        + date
+                                        + "\",\"cards\":[{\"accountId\":\""
+                                        + other
+                                        + "\",\"amount\":\"24.00\"}]"
+                                        + flag
+                                        + "}"));
+        declinedThenAbsent(
+                flag ->
+                        owner.post(
+                                "/api/goals/" + goal + "/contributions",
+                                "{\"amount\":\"25.00\",\"date\":\""
+                                        + date
+                                        + "\",\"fromAccountId\":\""
+                                        + account
+                                        + "\""
+                                        + flag
+                                        + "}"));
+        int[] next = {0};
+        declinedThenAbsent(
+                flag ->
+                        owner.put(
+                                "/api/income/"
+                                        + salary(owner, account, "Salary " + next[0]++)
+                                        + "/paychecks/"
+                                        + date,
+                                "{\"receivedAmount\":\"900.00\",\"recordDeposit\":true"
+                                        + flag
+                                        + "}"));
+    }
+
+    private UUID salary(ApiClient owner, UUID account, String name) {
+        return id(
+                owner.post(
+                        "/api/income",
+                        "{\"name\":\""
+                                + name
+                                + "\",\"amount\":\"900.00\",\"accountId\":\""
+                                + account
+                                + "\",\"schedule\":{\"kind\":\"WEEKLY\",\"dayOfWeek\":\""
+                                + LocalDate.parse(day(1)).getDayOfWeek()
+                                + "\"}}"));
+    }
+
+    private void declinedThenAbsent(Function<String, ApiResponse> request) {
+        long before = count("bank_pending_matches");
+        ok(request.apply(",\"bankRowsDeclined\":true"));
+        assertThat(count("bank_pending_matches")).as("declined").isEqualTo(before);
+        ok(request.apply(""));
+        assertThat(count("bank_pending_matches")).as("absent").isEqualTo(before + 1);
+    }
+
+    private UUID card(ApiClient owner, String name) {
+        return id(
+                owner.post(
+                        "/api/accounts",
+                        "{\"name\":\""
+                                + name
+                                + "\",\"type\":\"CREDIT_CARD\",\"currency\":\"GBP\","
+                                + "\"openingBalance\":\"-100.00\"}"));
+    }
+
+    private static UUID id(ApiResponse created) {
+        return UUID.fromString(ok(created).stringField("id"));
+    }
+
     /** A monthly bill due yesterday. */
     private UUID bill(Household home) {
+        return bill(home, "12.00");
+    }
+
+    private UUID bill(Household home, String amount) {
         int dayOfMonth = LocalDate.parse(day(1)).getDayOfMonth();
         return UUID.fromString(
                 ok(home.owner()
                                 .post(
                                         "/api/bills",
-                                        "{\"name\":\"Power\",\"expectedAmount\":\"12.00\","
+                                        "{\"name\":\"Power "
+                                                + UUID.randomUUID()
+                                                + "\",\"expectedAmount\":\""
+                                                + amount
+                                                + "\","
                                                 + "\"schedule\":{\"kind\":\"MONTHLY\","
                                                 + "\"dayOfMonth\":"
                                                 + dayOfMonth

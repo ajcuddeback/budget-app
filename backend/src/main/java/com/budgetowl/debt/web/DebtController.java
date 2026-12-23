@@ -1,6 +1,7 @@
 package com.budgetowl.debt.web;
 
 import com.budgetowl.auth.service.TransportAuthentication;
+import com.budgetowl.common.DeclinedBankRows;
 import com.budgetowl.debt.service.BalanceConfirmation;
 import com.budgetowl.debt.service.DebtChanges;
 import com.budgetowl.debt.service.DebtPaymentService;
@@ -255,6 +256,7 @@ public class DebtController {
             TransportAuthentication caller,
             @PathVariable UUID id,
             @Valid @RequestBody LogPaymentRequest body) {
+        DeclinedBankRows.declare(body.bankRowsDeclined());
         PaymentResponse logged =
                 PaymentResponse.of(
                         payments.log(

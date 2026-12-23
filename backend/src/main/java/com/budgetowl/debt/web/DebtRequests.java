@@ -494,7 +494,8 @@ public final class DebtRequests {
             UUID plannedExtraId,
             @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String plannedExtraPart,
             Boolean recordTransaction,
-            @Size(max = 200) String bankMatchToken) {
+            @Size(max = 200) String bankMatchToken,
+            Boolean bankRowsDeclined) {
 
         /** Redacted — the amount is a payment somebody made. */
         @Override

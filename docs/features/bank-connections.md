@@ -197,6 +197,10 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
     longer match, or the synced row is now in use, only *New one* is accepted. Not raised: rows used
     through `bankMatchToken(s)` (nothing new is recorded), lines an import review already asked
     about, balance corrections, or without a key.
+    Nor for a request sent with `bankRowsDeclined: true`: the person was offered the bank's row and
+    chose to record a new one. It is accepted by *Mark paid*, *Mark received*, a debt payment, *Pay a
+    card* (one or several) and a goal contribution, only stops this question for the rows that
+    request writes, and changes nothing else. Absent or false is as before.
 29. A file import after a sync sees synced rows as tier-2 matches, not tier-1 (different scheme).
 30. **Use the bank's row (the reverse order of rule 22).** When a synced row arrived first, every
     action that records money (*Mark received*, *Mark paid* with an amount, *Pay a card*, a goal
@@ -248,6 +252,10 @@ request's account, amount and date.
 | Pay a card | `POST /api/accounts/{id}/card-payments` | `bankMatchTokens` (up to 2) | as before |
 | Pay cards | `POST /api/card-payments` | `bankMatchTokens` (up to 10) | as before |
 | Set aside, take out | `POST /api/goals/{id}/contributions` | `bankMatchTokens` (up to 2) | as before. No `transactionId` |
+
+**Declined.** The same six requests take an optional `bankRowsDeclined: true` when the person was
+offered a bank row and records a new one instead (rule 28a). Send it only to a server that has it:
+an older one refuses the unknown field.
 
 For cards and goals each token fills the leg with its account and amount; the other leg is recorded.
 A token that fits no leg is `409 bank-match-stale`.

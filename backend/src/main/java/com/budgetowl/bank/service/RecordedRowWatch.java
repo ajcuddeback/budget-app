@@ -1,5 +1,6 @@
 package com.budgetowl.bank.service;
 
+import com.budgetowl.common.DeclinedBankRows;
 import com.budgetowl.imports.service.ImportedAsNew;
 import com.budgetowl.transaction.domain.Transaction;
 import jakarta.persistence.EntityManager;
@@ -105,7 +106,7 @@ public class RecordedRowWatch implements SmartInitializingSingleton, PostInsertE
 
         @Override
         public void beforeCommit(boolean readOnly) {
-            if (readOnly) {
+            if (readOnly || DeclinedBankRows.declared()) {
                 return;
             }
             flushSession();
