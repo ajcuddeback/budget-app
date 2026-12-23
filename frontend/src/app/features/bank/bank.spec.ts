@@ -34,6 +34,7 @@ const STATUS: BankStatus = {
 
 const as = (role: 'OWNER' | 'MEMBER' | 'VIEWER') => ({
   ...OWNER,
+  instanceAdmin: role === 'OWNER',
   household: { ...OWNER_MEMBERSHIP, role },
 });
 
@@ -85,6 +86,12 @@ describe('Bank connections page', () => {
     expect(root.textContent).toContain('BUDGETOWL_CONNECTIONS_KEY');
     expect(names(root)).toEqual(['Disconnect']);
     expect(root.querySelector('input[type="password"]')).toBeNull();
+  });
+
+  it.each(['MEMBER', 'VIEWER'] as const)('tells a %s to ask, with no command', async (role) => {
+    const { root } = await connections(role, { configured: false }, []);
+    expect(root.textContent).toContain('Ask whoever runs your Budget Owl server');
+    expect(root.textContent).not.toContain('upgrade.sh');
   });
 
   it('asks an owner to accept the notice before the first connect', async () => {
@@ -143,7 +150,7 @@ describe('Bank connections page', () => {
       },
     ]);
     expect(buttonNamed(root, 'Sync now').disabled).toBe(true);
-    expect(root.textContent).toContain('Sync now can run again Aug');
+    expect(root.textContent).toContain('15 minutes apart. Next: Aug');
   });
 
   it('says to update a server that has no bank connections', async () => {

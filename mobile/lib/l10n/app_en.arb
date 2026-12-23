@@ -2339,9 +2339,14 @@
   "@bank_link_loading": {
     "description": "Web en.json \"bank.link.loading\"."
   },
-  "bank_link_move": "Move this link's synced rows",
+  "bank_link_move": "Move rows already synced from this bank account into {account}",
   "@bank_link_move": {
-    "description": "Web en.json \"bank.link.move\"."
+    "description": "Web en.json \"bank.link.move\".",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
   },
   "bank_link_noCurrency": "Budget Owl doesn't hold this currency.",
   "@bank_link_noCurrency": {
@@ -2556,6 +2561,10 @@
   "@bank_notice_secure": {
     "description": "Web en.json \"bank.notice.secure\"."
   },
+  "bank_off_ask": "Ask whoever runs your Budget Owl server to turn on bank connections.",
+  "@bank_off_ask": {
+    "description": "Web en.json \"bank.off.ask\"."
+  },
   "bank_off_body": "This server has no connections key yet.",
   "@bank_off_body": {
     "description": "Web en.json \"bank.off.body\"."
@@ -2606,6 +2615,10 @@
   "@bank_question_notAdoptable": {
     "description": "Web en.json \"bank.question.notAdoptable\"."
   },
+  "bank_question_skipHint": "Skip keeps the bank row out for good.",
+  "@bank_question_skipHint": {
+    "description": "Web en.json \"bank.question.skipHint\"."
+  },
   "bank_question_yours": "Already entered",
   "@bank_question_yours": {
     "description": "Web en.json \"bank.question.yours\"."
@@ -2651,7 +2664,7 @@
   "@bank_resumeHeading": {
     "description": "Web en.json \"bank.resumeHeading\"."
   },
-  "bank_resumeMessage": "Deleted or skipped rows can come back. Removed connections return too.",
+  "bank_resumeMessage": "Deleted or skipped rows, and bank connections removed since that backup, can come back.",
   "@bank_resumeMessage": {
     "description": "Web en.json \"bank.resumeMessage\"."
   },
@@ -2715,7 +2728,7 @@
   "@bank_syncBlocked_suspended": {
     "description": "Web en.json \"bank.syncBlocked.suspended\"."
   },
-  "bank_syncBlocked_until": "Sync now can run again {whenValue}.",
+  "bank_syncBlocked_until": "Sync now works up to 4 times a day, 15 minutes apart. Next: {whenValue}.",
   "@bank_syncBlocked_until": {
     "description": "Web en.json \"bank.syncBlocked.until\".",
     "placeholders": {

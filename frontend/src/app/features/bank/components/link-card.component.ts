@@ -41,6 +41,7 @@ export class BankLinkCardComponent {
   private readonly option = computed(
     () => this.options().find((one) => one.accountId === this.chosen()) ?? null,
   );
+  protected readonly chosenName = computed(() => this.option()?.name ?? '');
   /** Moving makes sense only onto another account than the one the rows are in now. */
   protected readonly canMove = computed(() => {
     const account = this.account();

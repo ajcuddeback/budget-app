@@ -1576,7 +1576,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bank_link_loading => 'Asking SimpleFIN for your accounts…';
 
   @override
-  String get bank_link_move => 'Move this link\'s synced rows';
+  String bank_link_move(String account) {
+    return 'Move rows already synced from this bank account into $account';
+  }
 
   @override
   String get bank_link_noCurrency => 'Budget Owl doesn\'t hold this currency.';
@@ -1723,6 +1725,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bank_notice_secure => 'You are responsible for keeping your Budget Owl server secure.';
 
   @override
+  String get bank_off_ask => 'Ask whoever runs your Budget Owl server to turn on bank connections.';
+
+  @override
   String get bank_off_body => 'This server has no connections key yet.';
 
   @override
@@ -1758,6 +1763,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bank_question_notAdoptable => 'That entry already came from a bank or file.';
 
   @override
+  String get bank_question_skipHint => 'Skip keeps the bank row out for good.';
+
+  @override
   String get bank_question_yours => 'Already entered';
 
   @override
@@ -1791,7 +1799,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bank_resumeMessage =>
-      'Deleted or skipped rows can come back. Removed connections return too.';
+      'Deleted or skipped rows, and bank connections removed since that backup, can come back.';
 
   @override
   String get bank_resumed => 'Resumed.';
@@ -1840,7 +1848,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String bank_syncBlocked_until(String whenValue) {
-    return 'Sync now can run again $whenValue.';
+    return 'Sync now works up to 4 times a day, 15 minutes apart. Next: $whenValue.';
   }
 
   @override

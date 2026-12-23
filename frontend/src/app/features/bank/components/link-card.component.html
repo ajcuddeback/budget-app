@@ -87,7 +87,7 @@
         @if (canMove()) {
           <label class="checkbox">
             <input type="checkbox" formControlName="move" />
-            {{ 'bank.link.move' | t }}
+            {{ 'bank.link.move' | t: { account: chosenName() } }}
           </label>
         }
       </div>

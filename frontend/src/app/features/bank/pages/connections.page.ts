@@ -76,6 +76,8 @@ export class BankConnectionsPage {
   protected readonly connections = signal<readonly BankConnection[]>([]);
 
   protected readonly isOwner = this.auth.isOwner;
+  /** Who is shown how to turn the feature on: a command is no use to anyone else. */
+  protected readonly runsServer = computed(() => this.isOwner() || this.auth.isInstanceAdmin());
   protected readonly canWrite = computed(() => {
     const role = this.auth.membership()?.role;
     return role === 'OWNER' || role === 'MEMBER';

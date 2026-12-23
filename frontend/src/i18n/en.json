@@ -2854,7 +2854,7 @@
   "bank.resume": "Resume",
   "bank.resumed": "Resumed.",
   "bank.resumeHeading": "Resume syncing?",
-  "bank.resumeMessage": "Deleted or skipped rows can come back. Removed connections return too.",
+  "bank.resumeMessage": "Deleted or skipped rows, and bank connections removed since that backup, can come back.",
   "bank.takeoverHeading": "Replace their connection?",
   "bank.takeoverMessage": "This replaces their SimpleFIN connection with yours.",
   "bank.disconnect": "Disconnect",
@@ -2886,7 +2886,7 @@
   "bank.link.syncFromHint": "Rows dated before this are ignored.",
   "bank.link.earlier": "Older rows can come in. The opening balance may need changing.",
   "bank.link.afterOpening": "Starts after the opening balance.",
-  "bank.link.move": "Move this link's synced rows",
+  "bank.link.move": "Move rows already synced from this bank account into {account}",
   "bank.link.pickType": "Choose a type",
   "bank.link.openingHint": "The bank balance as of {date}.",
   "bank.questions.title": "Same one?",
@@ -2922,7 +2922,7 @@
   "bank.error.setup-token-rejected": "That setup token was not accepted. Make a new one at SimpleFIN.",
   "bank.error.provider-unavailable": "SimpleFIN could not be reached. Try again later.",
   "bank.error.account-bank-linked": "Unlink it from the bank first, in Bank connections.",
-  "bank.syncBlocked.until": "Sync now can run again {when}.",
+  "bank.syncBlocked.until": "Sync now works up to 4 times a day, 15 minutes apart. Next: {when}.",
   "bank.syncBlocked.inProgress": "A sync is running now.",
   "bank.notMoved.heading": "Some rows stayed where they were",
   "bank.notMoved.lede": "Links saved. Fix these rows by hand.",
@@ -2931,5 +2931,7 @@
   "bank.notMoved.RECONCILED": "Already reconciled",
   "bank.notMoved.ATTACHED": "Linked to something in your plan",
   "bank.prompt.waiting": "{count} waiting on you.",
-  "bank.error.move-needs-existing-account": "Rows can only move to an account you already have."
+  "bank.error.move-needs-existing-account": "Rows can only move to an account you already have.",
+  "bank.off.ask": "Ask whoever runs your Budget Owl server to turn on bank connections.",
+  "bank.question.skipHint": "Skip keeps the bank row out for good."
 }

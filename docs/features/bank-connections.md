@@ -397,6 +397,8 @@ Web and phone ship every screen, with existing components and tokens.
 `frontend/src/app/features/bank/`. The pages are `/bank-connections` (the nav item **Banks**),
 `/bank-connections/{id}/accounts` (Link accounts) and `/bank-connections/questions`.
 
+- With no key, only an `OWNER` or the instance administrator is shown how to set one; everyone else
+  is told to ask whoever runs the server.
 - The setup token field is obscured, is cleared as it is sent, and is posted without the retry
   store that would keep its body in memory.
 - Reconnecting a connection another owner made is confirmed first: it replaces theirs.

@@ -2765,8 +2765,8 @@ abstract class AppLocalizations {
   /// Web en.json "bank.link.move".
   ///
   /// In en, this message translates to:
-  /// **'Move this link\'s synced rows'**
-  String get bank_link_move;
+  /// **'Move rows already synced from this bank account into {account}'**
+  String bank_link_move(String account);
 
   /// Web en.json "bank.link.noCurrency".
   ///
@@ -3026,6 +3026,12 @@ abstract class AppLocalizations {
   /// **'You are responsible for keeping your Budget Owl server secure.'**
   String get bank_notice_secure;
 
+  /// Web en.json "bank.off.ask".
+  ///
+  /// In en, this message translates to:
+  /// **'Ask whoever runs your Budget Owl server to turn on bank connections.'**
+  String get bank_off_ask;
+
   /// Web en.json "bank.off.body".
   ///
   /// In en, this message translates to:
@@ -3085,6 +3091,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'That entry already came from a bank or file.'**
   String get bank_question_notAdoptable;
+
+  /// Web en.json "bank.question.skipHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Skip keeps the bank row out for good.'**
+  String get bank_question_skipHint;
 
   /// Web en.json "bank.question.yours".
   ///
@@ -3149,7 +3161,7 @@ abstract class AppLocalizations {
   /// Web en.json "bank.resumeMessage".
   ///
   /// In en, this message translates to:
-  /// **'Deleted or skipped rows can come back. Removed connections return too.'**
+  /// **'Deleted or skipped rows, and bank connections removed since that backup, can come back.'**
   String get bank_resumeMessage;
 
   /// Web en.json "bank.resumed".
@@ -3245,7 +3257,7 @@ abstract class AppLocalizations {
   /// Web en.json "bank.syncBlocked.until".
   ///
   /// In en, this message translates to:
-  /// **'Sync now can run again {whenValue}.'**
+  /// **'Sync now works up to 4 times a day, 15 minutes apart. Next: {whenValue}.'**
   String bank_syncBlocked_until(String whenValue);
 
   /// Web en.json "bank.syncNow".

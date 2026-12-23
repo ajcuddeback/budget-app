@@ -3,6 +3,9 @@
   <div>
     <h1 class="page-title">{{ 'bank.linkAccounts' | t }}</h1>
     <p class="page-lede">{{ 'bank.link.lede' | t }}</p>
+    @if (views().length > 0 && notMoved().length === 0) {
+      <p class="card-note">{{ 'bank.link.vaults' | t }}</p>
+    }
   </div>
 
   @if (loading()) {
@@ -75,7 +78,6 @@
       @if (incomplete()) {
         <p class="alert" role="alert">{{ 'bank.link.incomplete' | t }}</p>
       }
-      <p class="card-note">{{ 'bank.link.vaults' | t }}</p>
       <div class="cluster">
         <button
           type="button"

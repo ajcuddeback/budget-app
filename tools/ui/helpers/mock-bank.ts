@@ -276,7 +276,7 @@ export async function mockBank(page: Page, options: BankOptions = {}): Promise<B
       return json(route, 200, {
         accounts: [
           { ...bankAccount('a', 'Checking (4417)', '4417', '2510.1500'), suggestedAccountId: 'acc-0001' },
-          bankAccount('b', 'Holiday Savings', null, '800.0000'),
+          { ...bankAccount('b', 'Holiday Savings', null, '800.0000'), syncedElsewhere: 3 },
           { ...bankAccount('c', 'Reward Points', null, '0'), currency: null, balance: null },
         ],
         linkableAccounts: DEMO_ACCOUNTS.filter((one) => !one.archived).map((one) => ({

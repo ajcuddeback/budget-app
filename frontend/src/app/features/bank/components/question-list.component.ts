@@ -8,6 +8,8 @@ export interface Answered {
   answer: BankAnswer;
 }
 
+let nextId = 0;
+
 /**
  * "Same one?": each held bank row beside the entry it resembles. Same one is offered only when the
  * server says so (rule 23). A `VIEWER` reads and answers nothing.
@@ -17,6 +19,9 @@ export interface Answered {
   imports: [TranslatePipe, MoneyPipe, DateOnlyPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
+    @if (canAnswer() && questions().length > 0) {
+      <p class="field-hint" [id]="hintId">{{ 'bank.question.skipHint' | t }}</p>
+    }
     <ul class="questions">
       @for (question of questions(); track question.id) {
         <li class="question" [attr.aria-labelledby]="'bank-question-' + question.id">
@@ -80,7 +85,7 @@ export interface Answered {
                 type="button"
                 class="btn btn-secondary btn-small"
                 [disabled]="busyId() !== null"
-                [attr.aria-describedby]="'bank-question-' + question.id"
+                [attr.aria-describedby]="'bank-question-' + question.id + ' ' + hintId"
                 (click)="answered.emit({ question, answer: 'SKIP' })"
               >
                 {{ 'bank.answer.SKIP' | t }}
@@ -141,4 +146,6 @@ export class BankQuestionListComponent {
   readonly busyId = input<string | null>(null);
 
   readonly answered = output<Answered>();
+
+  protected readonly hintId = `bank-skip-hint-${nextId++}`;
 }

@@ -27,10 +27,14 @@
     @if (!server.configured) {
       <section class="card" aria-labelledby="bank-off-heading">
         <h2 class="card-title" id="bank-off-heading">{{ 'bank.off.heading' | t }}</h2>
-        <p class="card-note">{{ 'bank.off.body' | t }}</p>
-        <p class="card-note">{{ 'bank.off.how' | t }}</p>
-        <p class="card-note">{{ 'bank.off.script' | t }}</p>
-        <p class="command"><code>deploy/upgrade.sh --no-pull</code></p>
+        @if (runsServer()) {
+          <p class="card-note">{{ 'bank.off.body' | t }}</p>
+          <p class="card-note">{{ 'bank.off.how' | t }}</p>
+          <p class="card-note">{{ 'bank.off.script' | t }}</p>
+          <p class="command"><code>deploy/upgrade.sh --no-pull</code></p>
+        } @else {
+          <p class="card-note">{{ 'bank.off.ask' | t }}</p>
+        }
       </section>
     }
 

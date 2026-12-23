@@ -44,6 +44,7 @@ async function connectLinkSync(page: Page, ui: Ui, tag: string) {
   await cards.nth(0).getByLabel('Link to an existing account').check();
   await cards.nth(1).getByLabel('Create a new account').check();
   await cards.nth(1).getByLabel('Type').selectOption('SAVINGS');
+  await expect(page.getByText('Vaults not listed?')).toBeVisible();
   await check(ui, `bank-link-accounts-${tag}`);
   await page.getByRole('button', { name: 'Save links' }).click();
 
@@ -78,6 +79,7 @@ async function answer(page: Page, ui: Ui, tag: string) {
   await page.getByRole('link', { name: '2 bank transactions need an answer' }).first().click();
   await expect(page.getByRole('heading', { name: 'Same one?', level: 1 })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Same one' })).toHaveCount(1);
+  await expect(page.getByText('Skip keeps the bank row out for good.')).toBeVisible();
   await check(ui, `bank-questions-${tag}`);
   await page.getByRole('button', { name: 'Same one' }).click();
   await expect(page.getByText('Matched to your entry.')).toBeVisible();
@@ -183,11 +185,31 @@ test.describe('bank connections, other people and other servers', () => {
     await check(ui, 'bank-disconnect-confirm');
   });
 
+  test('a member without a key is told who to ask', async ({ page, ui }) => {
+    await start(page, { configured: false }, 'member');
+    await page.goto('/bank-connections');
+    await expect(page.getByText('Ask whoever runs your Budget Owl server')).toBeVisible();
+    await expect(page.getByText('upgrade.sh')).toHaveCount(0);
+    await check(ui, 'bank-not-configured-member');
+  });
+
+  test('moving synced rows names the account they go to', async ({ page, ui }) => {
+    await start(page, {});
+    await page.goto('/bank-connections/bcn-1/accounts');
+    const card = page.locator('app-bank-link-card').nth(1);
+    await card.getByLabel('Link to an existing account').check();
+    await card.getByLabel('Account', { exact: true }).selectOption('acc-0003');
+    await expect(
+      card.getByLabel('Move rows already synced from this bank account into Travel Card'),
+    ).toBeVisible();
+    await check(ui, 'bank-move-rows');
+  });
+
   test('Sync now is held, with when, before anything is refused', async ({ page, ui }) => {
     const calls = await start(page, { limited: true });
     await page.goto('/bank-connections');
     await expect(page.getByRole('button', { name: 'Sync now' })).toBeDisabled();
-    await expect(page.getByText(/Sync now can run again /)).toBeVisible();
+    await expect(page.getByText(/4 times a day, 15 minutes apart. Next: /)).toBeVisible();
     await check(ui, 'bank-limited');
     expect(calls.filter((call) => call.path.endsWith('/sync'))).toEqual([]);
   });
