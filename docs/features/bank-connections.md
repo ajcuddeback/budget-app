@@ -1,6 +1,7 @@
 # Feature: Bank connections
 
-- **Status:** In progress. Phase A (keys, sealing, the SimpleFIN client) is built; nothing is visible yet
+- **Status:** In progress. Phases A (keys, sealing, the SimpleFIN client) and B (the engine and
+  API) are built; no screen exists yet
 - **Owner:** Repository owner
 - **Last updated:** 2026-12-23
 - **Related:** [ADR-0020](../adr/0020-bank-connections-use-user-credentials.md) (your own credentials, read-only,
@@ -233,30 +234,31 @@ Additive only. All tables carry the household and every query filters by it.
 
 | Table | Holds |
 |---|---|
-| `bank_connections` | household, provider, encrypted secret, nonce, key id, status, suspend reason, confirmed restore marker, lease token and expiry, last sync at, last success at, last error, created by, created at |
-| `bank_account_links` | connection, provider account id hash, Budget Owl account (unique), sync-from date, cutoff instant, watermark, flag, bank balance `NUMERIC(19,4)`, balance as-of |
-| `bank_provider_accounts` | connection, the last account-list answer (rule 7a) |
-| `bank_provider_calls` | connection, time, kind (budget, rule 15), and claim attempts per household |
+| `bank_connections` | household, provider, encrypted secret, nonce, key id, status, suspend reason, confirmed restore marker, lease token and expiry, last sync at, last success at, rate-limited until, last error, provider messages, account-list time, created by, created at |
+| `bank_account_links` | connection, provider account id hash, the bank's names, Budget Owl account (unique), sync-from date, cutoff instant, watermark, flag, bank balance `NUMERIC(19,4)`, balance as-of |
+| `bank_provider_accounts` | connection, the last account-list answer (rule 7a), one row per bank account |
+| `bank_provider_calls` | household, connection (null for a claim), time, kind (rules 5 and 15) |
 | `bank_sync_runs` | connection, trigger, start, end, outcome, counts (written, skipped, held, rejected) |
-| `bank_pending_matches` | link, provider transaction id hash, the held row (date, amount, payee, note) |
-| `bank_seen_transactions` | household, provider account id hash, provider transaction id hash (rule 21), unique; not tied to a connection or account |
-| `bank_connection_events` | household, actor, event, time, counts; survives disconnect |
+| `bank_pending_matches` | link, provider transaction id hash, `external_id`, the held row (date, amount, payee, note), the recorded row it resembles |
+| `bank_seen_transactions` | household, provider account id hash, provider transaction id hash (rule 21), the ledger row it became, whether the sync wrote it |
+| `bank_rejected_rows` | link, provider transaction id hash, reason code, dismissed (rule 17) |
+| `bank_connection_events` | household, connection, actor (null for the schedule), event, time, counts; survives disconnect |
 | `connection_acknowledgements` | user, household, text version, time |
 | `instance_restore_marker` | one random id; **its data is left out of backups**, so a restore loses it |
 
 Links to accounts and connections are **composite foreign keys** `(household_id, account_id)` and
 `(household_id, connection_id)`, so a row cannot point into another household.
 
-`transactions` gains a nullable `source` (`SYNC` for rows a sync wrote; null for everything
-existing) and the `sfin1` scheme. Nothing is backfilled. Phase B2 adds a "linked, not recorded"
-flag, default false, wherever a plan item holds its transaction, so existing links keep their
-meaning.
+`transactions` is **not altered**. A synced row is the one whose `external_id` starts `sfin1:`
+(written by a sync, or adopted by *Same one*). Phase B2 relies on exactly that, and adds a "linked,
+not recorded" flag, default false, wherever a plan item holds its transaction, so existing links
+keep their meaning.
 
-**Upgrading an existing install:** new empty tables and one null column. No balance, row or screen
-changes until an owner connects; a phone a release behind sees synced rows as ordinary
-transactions. The upgrade is tested against the demo fixtures.
+**Upgrading an existing install:** new empty tables only. No balance, row or screen changes until
+an owner connects; a phone a release behind sees synced rows as ordinary transactions. The upgrade
+is tested by `BankConnectionsUpgradeIT` against demo-shaped data.
 
-Migration: the next free `V<n>__bank_connections.sql`.
+Migration: `V68__bank_connections.sql`.
 
 ## API
 
@@ -277,6 +279,7 @@ household's id is `404`; a disallowed role is `403`.
 | `PATCH` | `/api/bank-account-links/{id}` | change sync-from | `OWNER` |
 | `DELETE` | `/api/bank-account-links/{id}` | unlink | `OWNER` |
 | `POST` | `/api/bank-connections/{id}/sync` | Sync now | `OWNER`, `MEMBER` |
+| `DELETE` | `/api/bank-account-links/{id}/unreadable-rows` | put away "bank rows couldn't be read" (rule 17) | `OWNER`, `MEMBER` |
 | `GET` | `/api/bank-matches` | open questions | any member |
 | `POST` | `/api/bank-matches/{id}/answer` | `SAME`, `NEW` or `SKIP`, with the match token from the list. `@Idempotent` | `OWNER`, `MEMBER` |
 | `DELETE` | `/api/bank-connections/{id}` | disconnect | `OWNER` |
@@ -290,6 +293,78 @@ Errors: `409 connections-not-configured`, `409 acknowledgement-required`, `409 s
 `409 provider-list-stale`, `422 link-currency-mismatch`,
 `422 setup-token-rejected`, `429` (rules 14, 15), `502 provider-unavailable`. Nothing changes for
 existing endpoints except added response fields.
+
+### Shapes, as built
+
+Amounts and balances are decimal strings; dates `YYYY-MM-DD`; instants ISO-8601 UTC; a field with
+no value is `null` (the account's `bank` object omits it). Unknown request fields are `400`.
+Collections are `{content, page, size, totalElements, totalPages}` with `?page=&size=`.
+
+```
+GET  /status            -> {configured, acknowledged, acknowledgementVersion, needsYou}
+POST /acknowledgement   {textVersion: 1} -> the status shape
+POST /api/bank-connections             {setupToken}   -> 201 Connection
+PUT  /api/bank-connections/{id}/credential {setupToken} -> Connection
+GET  /api/bank-connections             -> page of Connection
+POST /{id}/resume, /{id}/sync          (no body)      -> Connection
+DELETE /api/bank-connections/{id}                     -> 204
+
+Connection = {id, status, suspendReason: OWNER_LOST_ROLE|RESTORED|null, mine, lastSyncAt,
+              lastSuccessAt, messages: [string], openQuestions, links: [Link]}
+Link       = {id, accountId, accountName, bankName, bankAccountName, syncFrom, createdAccount,
+              flag: MISSING|CURRENCY_MISMATCH|TOO_MANY_ROWS|null, bankBalance, currency,
+              balanceAsOf, unreadableRows, openQuestions}
+
+POST /{id}/provider-accounts (no body) ->
+  {accounts: [{accountKey, bankName, name, lastFour, currency (null: only "Don't sync"), balance,
+               balanceAsOf, linkId, linkedAccountId, syncFrom, suggestedAccountId,
+               syncedElsewhere}],
+   linkableAccounts: [{accountId, name, currency, defaultSyncFrom}],   // every unarchived account
+   messages: [string]}
+
+PUT /{id}/links
+  {links: [{accountKey, action: LINK|CREATE|SKIP,
+            accountId, syncFrom?,                                  // LINK
+            name, type, lastFour?, openingBalance?,                // CREATE
+            moveSyncedRows?}]}
+  -> {connection: Connection, moved: n, notMoved: [transactionId]}
+
+PATCH /api/bank-account-links/{id} {syncFrom} -> Connection
+DELETE /api/bank-account-links/{id}, /{id}/unreadable-rows -> 204
+
+GET /api/bank-matches -> page of
+  {id, connectionId, linkId, accountId, accountName, date, amount, currency, payeeName, note,
+   match: {transactionId, date, amount, payeeName, adoptsDate, adoptsPayee, sameOffered} | null,
+   matchToken, createdAt}
+POST /api/bank-matches/{id}/answer {answer: SAME|NEW|SKIP, matchToken}
+  -> {answer, transactionId}                       // null for SKIP; accepts Idempotency-Key
+
+GET /api/admin/bank-connections/events -> page of
+  {id, householdId, connectionId, actorUserId, event, occurredAt, written, skipped, held, rejected}
+
+AccountResponse.bank (only when linked) = {balance, asOf, asOfDate, ledgerBalance,
+  difference (bank minus ours), openQuestions, lastSyncedAt}
+TransactionResponse.synced = true (the field is absent otherwise)
+```
+
+- `accountKey` is an opaque hash; SimpleFIN's own ids never leave the server.
+- A `PUT /links` changes only the accounts it names. `SKIP` on a linked one unlinks it. `LINK` to
+  the same account keeps the link and applies `syncFrom` if given.
+- `Sync now` answers `200` with the connection, whose `status` says what happened, except an
+  unreachable bank (`502 provider-unavailable`).
+
+### Choices made while building Phase B
+
+- The **watermark** advances to the earlier of the sync's start and the bank's balance date for
+  that account, so a bank that has gone stale does not move it past rows it has not sent yet.
+- The lease lasts 5 minutes. The first sync after a save runs inside the request.
+- The row a question is about is fixed when it is held. It is rechecked when read or answered; if
+  it no longer qualifies only New one and Skip are offered.
+- Answering and `PATCH`, unlink and dismiss need the key (rule 1) and, except unlink and dismiss, a
+  connection that is not suspended. Answering on a suspended connection is refused.
+- `Resume` lifts only a restore suspension. An owner who lost the role is never resumed.
+- A disconnect also deletes that connection's quota counts and sync runs; the claim limit and the
+  events remain.
 
 ## UI
 
@@ -352,8 +427,8 @@ position; the SimpleFIN request quota.
 |---|---|---|
 | C1 | Role before lookup: owner actions `OWNER`, sync and answers `OWNER`/`MEMBER`; events instance administrator only | service layer (`memberships.requireOwnership`); admin route security |
 | C2 | Every body id resolved within the household; provider account ids checked against the server-side fetch (7a); the scheduler takes the household from the connection row | `BankLinkService`; composite FKs in the migration |
-| C3 | Suspend on role change or removal, and recheck "creator is an active `OWNER`" at lease claim and inside the write lock (catches deactivation by any path) | `HouseholdService` hooks; `BankSyncLease` |
-| C4 | Sync only if the connection's confirmed marker equals the current `instance_restore_marker`; its data excluded from dumps | `backup.sh`; `BankSyncLease` |
+| C3 | Suspend on role change or removal, and recheck "creator is an active `OWNER`" at lease claim and inside the write lock (catches deactivation by any path) | `MembershipChanged` to `ConnectionGuard`; `BankSyncLease`, `BankSyncWriter` |
+| C4 | Sync only if the connection's confirmed marker equals the current `instance_restore_marker`; its data excluded from dumps | `backup.sh`; `ConnectionGuard` |
 | C5 | Lease with owner token; connection row `FOR UPDATE`; recheck token, account, sync-from; token-guarded status writes | `BankSyncWriter`; rule 16 |
 | C6 | URL policy: `https`, port 443, exact host match (no suffix, trailing dot or IP literal), no userinfo on the claim URL, no query or fragment. Allowlist: SimpleFIN Bridge hosts, replaced by `BUDGETOWL_SIMPLEFIN_HOSTS`. The access URL is checked before sealing **and after every decrypt** | `ProviderUrlPolicy` |
 | C7 | Every A/AAAA answer must be public, else refuse: loopback, private, link-local, ULA `fc00::/7`, IPv4-mapped, NAT64, 6to4, Teredo, CGNAT `100.64/10`, `0/8`, multicast, reserved | `ProviderDnsResolver` |
@@ -362,7 +437,7 @@ position; the SimpleFIN request quota.
 | C10 | Access URL held in a type with a redacted `toString`; userinfo split into an `Authorization` header before the HTTP client sees the URL; provider failures recorded as class and status only, with no message, cause chain or body; setup token never stored | `Secret` type; `SimpleFinHttpClient`, `HttpClientLogSilencer` (the HTTP library logs tokens and bodies at `DEBUG`, so its logging below `WARN` is dropped whatever is configured) |
 | C11 | No DTO carries token or URL; provider error text capped, never logged; phone obscures the field and never persists, queues or crash-logs it | response DTOs; `BankConnectionService`; Flutter connect screen |
 | C12 | AES-256-GCM, random nonce, AAD = purpose, version, provider, connection id and household id; key only in the environment | `SecretSealer` |
-| C13 | Key id = first 8 bytes of SHA-256 over a purpose label and the key; per-row, atomic, idempotent re-encryption (`WHERE key_id = old`); a missing key never deletes or overwrites; disconnect needs no key | `SecretSealer`, `KeyRotation` (Phase B) |
+| C13 | Key id = first 8 bytes of SHA-256 over a purpose label and the key; per-row, atomic, idempotent re-encryption (`WHERE key_id = old`); a missing key never deletes or overwrites; disconnect needs no key | `SecretSealer`, `BankKeyRotation` |
 | C14 | Text must match `^[+-]?\d{1,15}(\.\d{1,4})?$` (the typed-entry limit) **before** `new BigDecimal`, for amounts and balances; reject future dates and `posted=0`; ISO currency only, never fetched | `SimpleFinParser`; `NUMERIC(19,4)` |
 | C15 | Strip control and bidirectional/format characters; cap length | `SimpleFinParser` |
 | C16 | Seen key (21) and `sfin1` unique index; in-memory dedupe; per-link watermark advancing only on full success; cutoff instant; currency recheck | `BankSyncWriter`; unique constraints |

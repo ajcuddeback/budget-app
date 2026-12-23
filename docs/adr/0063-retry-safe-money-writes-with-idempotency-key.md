@@ -96,6 +96,7 @@ Every request that records, moves or removes money (ADR-0045 owners):
 | `POST /api/accounts/{id}/debt` | a card added to the debt plan |
 | `POST /api/debts/{id}/past-balances` | an old statement, which a repeat would add twice |
 | `POST /api/accounts/{id}/balance-corrections` | a balance correction, a ledger row (#133, ADR-0065) |
+| `POST /api/bank-matches/{id}/answer` | the answer to "Same one?", which may write a bank row (ADR-0066) |
 
 The last four record no payment, but a repeat duplicates a row a person then has to find and remove,
 and an account's opening balance is money in the ledger.
