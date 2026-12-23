@@ -126,7 +126,7 @@ test.describe('a brokerage tracked from the bank', () => {
       links: Array<Record<string, unknown>>;
     };
     expect(saved.links).toContainEqual({
-      accountKey: 'd'.repeat(64),
+      accountKey: 'e'.repeat(64),
       action: 'INVEST',
       assetId: 'ast-0010',
     });

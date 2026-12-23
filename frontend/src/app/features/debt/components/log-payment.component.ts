@@ -174,6 +174,7 @@ export class LogPaymentComponent {
   /** "Use the bank's row" (rule 30): the chosen token, and whether the bank is still asked. */
   protected readonly bankTokens = signal<readonly string[]>([]);
   protected readonly bankLooking = signal(false);
+  protected readonly bankDeclined = signal(false);
   private readonly paidFromId = signal('');
   private readonly linkedTransactionId = signal('');
 
@@ -398,6 +399,9 @@ export class LogPaymentComponent {
         ? { ...rest, recordTransaction }
         : rest;
     const offered = this.extra();
+    if (this.bankDeclined()) {
+      value.bankRowsDeclined = true;
+    }
     this.submitted.emit(
       linked && offered !== null
         ? { ...value, plannedExtraId: offered.id, plannedExtraPart: plannedExtraPart.trim() }

@@ -14,7 +14,7 @@ import {
   type,
 } from '../../testing/helpers';
 import { BankBalanceNoteComponent } from './components/balance-note.component';
-import { BankConnection, BankQuestion, BankStatus } from './data/bank.models';
+import { BankConnection, BankQuestion, BankStatus, ProviderList } from './data/bank.models';
 import { choiceFor, enableFor, linkForm, plainAmount } from './data/link-form';
 import { syncBlockedBy } from './data/bank-text';
 import { CONNECTION, LINK, PROVIDER_LIST, QUESTION, page } from './bank-testing';
@@ -220,6 +220,14 @@ describe('link choices', () => {
     });
   });
 
+  it('prefills a card the bank shows below zero as the app’s signed value, owed', () => {
+    const card = { ...account, balance: '-523.1000' };
+    const form = linkForm(card);
+    form.patchValue({ action: 'CREATE', type: 'CREDIT_CARD' });
+    enableFor(form);
+    expect(choiceFor(card, form, false)).toMatchObject({ openingBalance: '-523.10' });
+  });
+
   it('sends nothing for an unchanged link, the date when moved, and SKIP to unlink', () => {
     const form = linkForm(linked);
     enableFor(form);
@@ -246,7 +254,7 @@ describe('link choices', () => {
 });
 
 describe('Link accounts page', () => {
-  async function open(role: 'OWNER' | 'MEMBER' = 'OWNER') {
+  async function open(role: 'OWNER' | 'MEMBER' = 'OWNER', list: ProviderList = PROVIDER_LIST) {
     const made = setup(LinkAccountsPage, role, { id: 'c1' });
     await settle(made.fixture);
     if (role === 'OWNER') {
@@ -254,7 +262,7 @@ describe('Link accounts page', () => {
         .expectOne((r) => r.url === '/api/bank-connections')
         .flush(page([{ ...CONNECTION, links: [] }]));
       await settle(made.fixture);
-      made.http.expectOne('/api/bank-connections/c1/provider-accounts').flush(PROVIDER_LIST);
+      made.http.expectOne('/api/bank-connections/c1/provider-accounts').flush(list);
       await settle(made.fixture);
     }
     return made;
@@ -332,6 +340,101 @@ describe('Link accounts page', () => {
     expect(card.querySelector('input[type="date"]')?.getAttribute('aria-invalid')).toBe('true');
   });
 
+  describe('a new account’s opening balance, as a figure and a side (#147)', () => {
+    /** One bank account, with the balance the bank gives for it. */
+    const listWith = (balance: string | null): ProviderList => ({
+      ...PROVIDER_LIST,
+      accounts: [{ ...PROVIDER_LIST.accounts[1], balance }],
+    });
+
+    async function creating(balance: string | null, accountType: string) {
+      const made = await open('OWNER', listWith(balance));
+      const card = made.root.querySelector('app-bank-link-card') as HTMLElement;
+      await choose(made.fixture, card, 'CREATE');
+      const select = card.querySelector<HTMLSelectElement>('#bank-link-0-type');
+      if (!select) {
+        throw new Error('no type');
+      }
+      select.value = accountType;
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+      await settle(made.fixture);
+      return { ...made, card };
+    }
+
+    const box = (card: HTMLElement) =>
+      card.querySelector<HTMLInputElement>('#bank-link-0-opening') as HTMLInputElement;
+    const sideChosen = (card: HTMLElement) =>
+      [...card.querySelectorAll<HTMLLabelElement>('label.side')]
+        .find((label) => label.querySelector<HTMLInputElement>('input')?.checked)
+        ?.textContent?.trim();
+    const side = async (fixture: ComponentFixture<unknown>, card: HTMLElement, name: string) => {
+      const label = [...card.querySelectorAll<HTMLLabelElement>('label.side')].find(
+        (one) => one.textContent?.trim() === name,
+      );
+      label?.querySelector<HTMLInputElement>('input')?.click();
+      await settle(fixture);
+    };
+    const sent = (http: HttpTestingController) =>
+      (http.expectOne('/api/bank-connections/c1/links').request.body as { links: unknown[] })
+        .links[0];
+
+    it('reads a card the bank shows below zero as owed, and sends it negative', async () => {
+      const { fixture, http, root, card } = await creating('-523.1000', 'CREDIT_CARD');
+      expect(card.textContent).toContain('Owed when you started');
+      expect(box(card).value).toBe('523.10');
+      expect(sideChosen(card)).toBe('Owed');
+      buttonNamed(root, 'Save links').click();
+      await settle(fixture);
+      expect(sent(http)).toMatchObject({ type: 'CREDIT_CARD', openingBalance: '-523.10' });
+    });
+
+    it('sends a card in credit as positive', async () => {
+      const { fixture, http, root, card } = await creating('-523.1000', 'CREDIT_CARD');
+      await side(fixture, card, 'In credit');
+      buttonNamed(root, 'Save links').click();
+      await settle(fixture);
+      expect(sent(http)).toMatchObject({ type: 'CREDIT_CARD', openingBalance: '523.10' });
+    });
+
+    it('records an overdrawn checking account as negative, without a minus key', async () => {
+      const { fixture, http, root, card } = await creating('250.5000', 'CHECKING');
+      expect(card.textContent).toContain('Opening balance');
+      expect(sideChosen(card)).toBe('In the black');
+      await side(fixture, card, 'Overdrawn');
+      buttonNamed(root, 'Save links').click();
+      await settle(fixture);
+      expect(sent(http)).toMatchObject({ type: 'CHECKING', openingBalance: '-250.50' });
+    });
+
+    it('lets the side follow the type when the bank gave no balance', async () => {
+      const { fixture, http, root, card } = await creating(null, 'CHECKING');
+      type(card, '#bank-link-0-opening', '400');
+      await settle(fixture);
+      expect(sideChosen(card)).toBe('In the black');
+      const select = card.querySelector<HTMLSelectElement>(
+        '#bank-link-0-type',
+      ) as HTMLSelectElement;
+      select.value = 'CREDIT_CARD';
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+      await settle(fixture);
+      expect(sideChosen(card)).toBe('Owed');
+      buttonNamed(root, 'Save links').click();
+      await settle(fixture);
+      expect(sent(http)).toMatchObject({ type: 'CREDIT_CARD', openingBalance: '-400' });
+    });
+
+    it('reads a typed minus as overdrawn and takes it out of the box', async () => {
+      const { fixture, http, root, card } = await creating(null, 'CHECKING');
+      type(card, '#bank-link-0-opening', '-80');
+      await settle(fixture);
+      expect(box(card).value).toBe('80');
+      expect(sideChosen(card)).toBe('Overdrawn');
+      buttonNamed(root, 'Save links').click();
+      await settle(fixture);
+      expect(sent(http)).toMatchObject({ openingBalance: '-80' });
+    });
+  });
+
   it('asks a member’s SimpleFIN nothing', async () => {
     const { http, root } = await open('MEMBER');
     http.expectNone('/api/bank-connections/c1/provider-accounts');
@@ -361,6 +464,28 @@ describe('Same one? page', () => {
   it('offers only New and Skip when the entry cannot be adopted or is gone', async () => {
     const { root } = await open('MEMBER', [{ ...QUESTION, match: null }]);
     expect(names(root)).toEqual(['New one', 'Skip']);
+  });
+
+  it('words a row the bank already brought in by what each answer keeps (rule 28a)', async () => {
+    const { fixture, http, root } = await open('MEMBER', [{ ...QUESTION, bankRowId: 'row-1' }]);
+    expect(root.textContent).toContain('You recorded this after the bank brought it in.');
+    expect(root.textContent).not.toContain('Skip keeps the bank row out');
+    expect(names(root)).toEqual([
+      "Keep yours, with the bank's details",
+      'Keep both',
+      "Remove the bank's copy",
+    ]);
+    buttonNamed(root, 'Remove the bank').click();
+    const request = http.expectOne('/api/bank-matches/q1/answer');
+    expect(request.request.body).toEqual({ answer: 'SKIP', matchToken: 'tok' });
+    request.flush({ answer: 'SKIP', transactionId: null });
+    await settle(fixture);
+    expect(root.textContent).toContain('Removed the bank’s copy.'.replace('’', "'"));
+  });
+
+  it('can only keep both once the two no longer match', async () => {
+    const { root } = await open('MEMBER', [{ ...QUESTION, bankRowId: 'row-1', match: null }]);
+    expect(names(root)).toEqual(['Keep both']);
   });
 
   it('reads the list again when the answer is stale', async () => {

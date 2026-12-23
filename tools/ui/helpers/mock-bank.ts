@@ -20,6 +20,10 @@ export type BankOptions = {
   questions?: boolean;
   /** The links were removed: no account says `bank`, and synced rows remain to be offered. */
   unlinked?: boolean;
+  /** The questions are about rows the bank brought in first (rule 28a). */
+  afterwards?: boolean;
+  /** With `afterwards`: the second recorded row has since changed, so it no longer matches. */
+  afterwardsGone?: boolean;
   /** Sync now is at its limit until later the same day. */
   limited?: boolean;
   /** Saving the links leaves rows a move could not take. */
@@ -30,6 +34,8 @@ export type BankOptions = {
   refuseDelete?: boolean;
   /** A brokerage tracked as the Retirement brokerage investment (rule 32a), and one to track. */
   investments?: boolean;
+  /** *Link accounts* also lists a card the bank shows owing 523.10, as `-523.1000`. */
+  cardInList?: boolean;
 };
 
 export type BankCall = { method: string; path: string; body?: unknown };
@@ -159,7 +165,13 @@ export async function mockBank(page: Page, options: BankOptions = {}): Promise<B
   const configured = options.configured ?? true;
   let acknowledged = options.acknowledged ?? true;
   const kind = options.connection ?? 'linked';
-  let questions = options.questions ? [...QUESTIONS] : [];
+  let questions = options.questions
+    ? QUESTIONS.map((one, index) => ({
+        ...one,
+        bankRowId: options.afterwards ? `txn-after-${index}` : (null as string | null),
+        match: options.afterwardsGone && index === 1 ? null : one.match,
+      }))
+    : [];
   let corrected = false;
 
   const made = (links: unknown[], over: Record<string, unknown> = {}) => ({
@@ -346,8 +358,11 @@ export async function mockBank(page: Page, options: BankOptions = {}): Promise<B
           },
           { ...bankAccount('b', 'Holiday Savings', null, '800.0000'), syncedElsewhere: 3 },
           { ...bankAccount('c', 'Reward Points', null, '0'), currency: null, balance: null },
+          ...(options.cardInList
+            ? [bankAccount('d', 'Harbor Visa (8820)', '8820', '-523.1000')]
+            : []),
           ...(options.investments
-            ? [{ ...bankAccount('d', 'Brokerage (2231)', '2231', '19680.3600') }]
+            ? [{ ...bankAccount('e', 'Brokerage (2231)', '2231', '19680.3600') }]
             : []),
         ],
         ...(options.investments

@@ -315,7 +315,9 @@ public class CardService {
                             from.id(),
                             requested.date(),
                             requested.note(),
-                            List.of(new CardPaymentRepeats.Line(card.id(), amount.amount())),
+                            List.of(
+                                    new CardPaymentRepeats.Line(
+                                            card.id(), amount.amount(), requested.itemIds())),
                             bankRows.lockNamed(householdId, requested.bankMatchTokens()));
             if (repeat.isPresent()) {
                 return alreadyPaid(repeat.get().getFirst(), card, from);

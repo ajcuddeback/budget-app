@@ -218,12 +218,14 @@ public class BankRows {
     }
 
     /**
-     * Whether a leg is what a request with this date and note would have left: a bank row keeps its
-     * own, so only a recorded one is compared.
+     * Whether a leg is what a request with this date and note would have left: either a row its
+     * tokens name, which keeps its own, or one the action recorded, never another bank row.
      */
-    public static boolean writtenAs(Transaction leg, LocalDate date, String note) {
-        return leg.isFromBank()
-                || (leg.date().equals(date) && sameNote(leg.note().orElse(null), note));
+    public static boolean writtenAs(Transaction leg, Set<UUID> named, LocalDate date, String note) {
+        return named.contains(leg.id())
+                || (!leg.isFromBank()
+                        && leg.date().equals(date)
+                        && sameNote(leg.note().orElse(null), note));
     }
 
     /** Whether two notes are stored alike: trimmed, and blank as none. */

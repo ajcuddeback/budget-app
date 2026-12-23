@@ -798,6 +798,8 @@ export interface LogPaymentRequest {
   /** Both or neither, and only when the household linked the payment (ADR-0057). */
   plannedExtraId?: string;
   plannedExtraPart?: string;
+  /** Bank rows were offered and a new one is recorded instead (rule 28a). */
+  bankRowsDeclined?: boolean;
 }
 
 /** A correction to a payment. `transactionId` and `note` are three-way. */

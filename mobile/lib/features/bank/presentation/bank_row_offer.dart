@@ -92,6 +92,15 @@ final class BankRows extends ChangeNotifier {
 
   List<BankLeg> get legs => _legs;
 
+  /// The bank had a row for a leg and the person records a new one instead (rule 28a). Sent as
+  /// `bankRowsDeclined`, only then, so "Same one?" is not asked about it.
+  bool get declined {
+    for (var i = 0; i < _legs.length; i++) {
+      if (offered(i).isNotEmpty && picked(i).isEmpty) return true;
+    }
+    return false;
+  }
+
   String picked(int leg) => leg < _picks.length ? _picks[leg] : '';
 
   /// The rows offered for one leg: a row chosen for another leg is not offered twice.

@@ -78,6 +78,7 @@
       [error]="error()"
       (tokens)="bankTokens.set($event)"
       (looking)="bankLooking.set($event)"
+      (declined)="bankDeclined.set($event)"
     />
 
     @if (noWayToReceive()) {

@@ -484,6 +484,7 @@ class _PayCardSheetState extends ConsumerState<PayCardSheet> {
                 if (_ticked.contains(item.transactionId)) item.transactionId,
             ],
             bankMatchTokens: _bank.tokens,
+            bankRowsDeclined: _bank.declined,
           );
       if (mounted) {
         // The money, then what else it did: the debt plan, a bill (the same lines Pay a card says).

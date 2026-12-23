@@ -175,6 +175,7 @@ public final class BankViews {
             String payeeName,
             String note,
             Candidate match,
+            UUID bankRowId,
             String matchToken,
             Instant createdAt) {
 

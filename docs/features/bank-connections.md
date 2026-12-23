@@ -83,7 +83,11 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
    - **Link to an existing account**: same currency, not archived;
    - **Create a new account**: the user picks the type from the existing account types, because
      SimpleFIN does not reliably report one. Name, last four and opening balance are prefilled and
-     editable. The opening balance is the bank balance **as of SimpleFIN's balance date**. The link
+     editable. The opening balance is the bank balance **as of SimpleFIN's balance date**, entered
+     as a figure and a side like every balance (*Entering a balance* in `accounts.md`, #147): the
+     bank's signed figure is read as the app's own, so a card below zero opens on **Owed**, and
+     the side follows the type picked on that card until somebody chooses one. The request still
+     carries the signed string. The link
      stores that instant as its **cutoff**, taken server-side, and syncs only rows posted after it,
      so nothing is counted twice;
    - **Track as an investment** (`INVEST`, #99): for a brokerage or retirement account. It links to
@@ -189,6 +193,28 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
 28. **Never creates a transfer.** Money moved between two linked accounts arrives as two rows, and
     the existing pairing action joins them ([rule 12](file-import.md#12-pairing-two-rows-into-a-transfer)).
     The same applies to card payments; sync asks no card-payment question.
+28a. **The other way round.** When the bank's row arrived first and the same money is then recorded
+    by a path that offered no bank row (typed by hand, the check-in at finish, *Mark paid*, a card
+    charge, an import's card leg), the same *"Same one?"* question is raised at the end of that save,
+    about the two rows now in the ledger (same account, equal amount, within 3 days, one to one).
+    Only synced rows of a currently linked account that nothing uses and nobody has been asked about
+    qualify. **Nothing is removed or changed until it is answered, so until then both count.**
+    *Same one*: the recorded row adopts the bank's line and the synced row is removed (with any
+    category given to it). *Skip*: the synced row is removed. *New one*: both stay, and it is not
+    asked again. If either row is deleted the question goes. *Same one*
+    and *Skip* remove the synced row, so they are accepted only while it is still in that account
+    with the amount, date and bank identity it was asked about, nothing uses it, and the recorded
+    row still matches; otherwise only *New one* is. The removal is logged by id. Not raised: rows used
+    through `bankMatchToken(s)` (nothing new is recorded), lines an import review already asked
+    about, balance corrections, or without a key.
+    Nor for a request sent with `bankRowsDeclined: true`: the person was offered the bank's row and
+    chose to record a new one. It is accepted by *Mark paid*, *Mark received*, a debt payment, *Pay a
+    card* (one or several) and a goal contribution, only stops this question for the rows that
+    request writes, and changes nothing else. Absent or false is as before.
+28b. **The plan follows the date.** When *Same one* moves a recorded row to the bank's date (either
+    kind of question), a bill occurrence's paid date, a debt payment's date and a goal
+    contribution's date that row stands for move with it. A paycheck keeps its pay date. A row a
+    metal entry or an asset sale records keeps its own date.
 29. A file import after a sync sees synced rows as tier-2 matches, not tier-1 (different scheme).
 30. **Use the bank's row (the reverse order of rule 22).** When a synced row arrived first, every
     action that records money (*Mark received*, *Mark paid* with an amount, *Pay a card*, a goal
@@ -241,6 +267,10 @@ request's account, amount and date.
 | Pay cards | `POST /api/card-payments` | `bankMatchTokens` (up to 10) | as before |
 | Set aside, take out | `POST /api/goals/{id}/contributions` | `bankMatchTokens` (up to 2) | as before. No `transactionId` |
 
+**Declined.** The same six requests take an optional `bankRowsDeclined: true` when the person was
+offered a bank row and records a new one instead (rule 28a). Send it only to a server that has it:
+an older one refuses the unknown field.
+
 For cards and goals each token fills the leg with its account and amount; the other leg is recorded.
 A token that fits no leg is `409 bank-match-stale`.
 
@@ -255,7 +285,7 @@ unpaid. A row is from the bank when its `external_id` starts `sfin1:`, so no new
 
 **What changes on the bank's row.** Never its date, amount, `external_id` or note. A transfer leg
 may have no payee or category, so a bank row that becomes one (used by an action, or paired by hand)
-keeps them aside (`transactions.unpaired_payee_id`, `unpaired_category_id`, `V80`) and has them back
+keeps them aside (`transactions.unpaired_payee_id`, `unpaired_category_id`, `V69`) and has them back
 when it is unpaired: a split, deleting the transfer, or removing the goal contribution that made it.
 A payee or category deleted in between is simply not restored.
 
@@ -263,9 +293,13 @@ An edit that would change a bank row's amount or date (the transfer, or a paymen
 row the bank later claimed) is `409 bank-row-fixed`.
 
 **A repeated request.** Sending a successful request again (a lost response) answers as the first
-did and writes nothing: the item already holds the token's row and the amount, account and note
-match. A card payment answers without `debtNotUpdated`, which is not stored. A pair someone made by
-hand from the same two bank rows also answers as that payment.
+did and writes nothing, only when every field that changes what it does is as before: the item holds
+the token's row, and the amount, account and note match; for a bill, `recordDebtPayment`; for a debt
+payment, the planned extra, its part and the bill occurrence; for a card, the ticked items paid as
+those ticks would pay them; every leg no token names must be one the action recorded, with the
+request's date and note, never another bank row. Anything else is `409 bank-match-stale`. A card
+payment answers without `debtNotUpdated`, which is not stored. A pair someone made by hand from the
+same two bank rows, both named, also answers as that payment.
 
 **Token.** Signed with a key held in memory, valid 30 minutes. It carries the household, the row and
 its version. Nothing is stored or configured. A restart, an expiry or any change to the row is
@@ -330,7 +364,7 @@ Additive only. All tables carry the household and every query filters by it.
 | `bank_provider_accounts` | connection, the last account-list answer (rule 7a), one row per bank account |
 | `bank_provider_calls` | household, connection (null for a claim), time, kind (rules 5 and 15) |
 | `bank_sync_runs` | connection, trigger, start, end, outcome, counts (written, skipped, held, rejected) |
-| `bank_pending_matches` | link, provider transaction id hash, `external_id`, the held row (date, amount, payee, note), the recorded row it resembles |
+| `bank_pending_matches` | link, provider transaction id hash, `external_id`, the held row (date, amount, payee, note), the recorded row it resembles; for rule 28a, the synced row already written |
 | `bank_seen_transactions` | household, provider account id hash, provider transaction id hash (rule 21), the ledger row it became, whether the sync wrote it |
 | `bank_opened_accounts` | accounts a link created with the bank's balance, and that balance's instant; outlives the link |
 | `bank_rejected_rows` | link, provider transaction id hash, reason code, dismissed (rule 17) |
@@ -344,14 +378,14 @@ Links to accounts and connections are **composite foreign keys** `(household_id,
 
 A synced row is the one whose `external_id` starts `sfin1:` (written by a sync, or adopted by
 *Same one*); there is no `source` column. Rule 30 adds no "linked, not recorded" column of its own
-either: it reuses `recordedTransaction: false`. The only change to `transactions` is `V80`'s two
+either: it reuses `recordedTransaction: false`. The only change to `transactions` is `V69`'s two
 nullable columns (`unpaired_payee_id`, `unpaired_category_id`), described under *Rule 30 as built*.
 
 **Upgrading an existing install:** new empty tables and two null columns. No balance, row or screen changes until
 an owner connects; a phone a release behind sees synced rows as ordinary transactions. The upgrade
 is tested by `BankConnectionsUpgradeIT` against demo-shaped data.
 
-Migrations: `V68__bank_connections.sql` and `V80__bank_row_unpaired_payee_and_category.sql`.
+Migrations: `V68__bank_connections.sql` and `V69__bank_row_unpaired_payee_and_category.sql`.
 
 ## API
 
@@ -443,7 +477,8 @@ DELETE /api/bank-account-links/{id}, /{id}/unreadable-rows -> 204
 GET /api/bank-matches -> page of
   {id, connectionId, linkId, accountId, accountName, date, amount, currency, payeeName, note,
    match: {transactionId, date, amount, payeeName, adoptsDate, adoptsPayee, sameOffered} | null,
-   matchToken, createdAt}
+   bankRowId (null: a held row; else the synced row already in the ledger, which SAME and SKIP
+   remove), matchToken, createdAt}
 POST /api/bank-matches/{id}/answer {answer: SAME|NEW|SKIP, matchToken}
   -> {answer, transactionId}                       // null for SKIP; accepts Idempotency-Key
 
@@ -520,6 +555,10 @@ Web and phone ship every screen, with existing components and tokens.
   record say that rows from the bank stay.
 - On *Link accounts*, an account opened with the bank's balance offers no move, its date is the
   earliest and default *Sync from*, and `sync-from-before-opening` shows under that field.
+- A rule 28a question says *"You recorded this after the bank brought it in."* and its answers are
+  *Keep yours, with the bank's details*, *Keep both* and *Remove the bank's copy*. Once the two no
+  longer match, only *Keep both* is offered.
+- A sheet that showed bank rows and was told to record a new one sends `bankRowsDeclined: true`.
 - A server older than this feature answers `404 request-rejected`; the page says to update it, and
   accounts and the check-in show nothing.
 
@@ -543,6 +582,8 @@ Web and phone ship every screen, with existing components and tokens.
   household has one; Save waits while it asks. A one-tap *Mark paid* opens the
   sheet instead when the bank has the row. With a linked account, the confirmations for deleting a
   transfer, undoing a card payment and removing a goal record say that bank rows stay.
+- A question with a `bankRowId` (rule 28a) reads *You recorded this after the bank brought it in*;
+  removing the bank's copy asks first. **Record a new one** sends `bankRowsDeclined`.
 - An account opened with the bank's balance offers no move, and its Sync from starts no earlier
   than `openedFromBankOn`.
 - With no key, only an owner or instance administrator is shown the upgrade command.
@@ -654,9 +695,9 @@ Each fails if its control is removed.
 | C12 | Tampered ciphertext, swapped connection, swapped household: decrypt fails |
 | C13 | Rotate twice, and interrupt half way; start with a wrong key: rows unchanged, disconnect works; restore the key: sync resumes |
 | C14, C15 | `1e600000000`, 16 digits, 5 decimals, future date, `posted=0`, currency URL (no request made), bidi and control characters |
-| C16 | Same fetch twice; delete then sync; relink to another account; duplicate id; failing link keeps its watermark while others advance; over-cap writes nothing; currency change; a malformed row is listed and the watermark still advances; relink-move moves only unattached non-transfer rows, and a re-sync writes none of them again; reconciled rows and rows a metal entry or asset sale points at are not moved, by the update itself; a currency mismatch drops the stored bank balance; no move into an account opened from the bank, linked or not; relinking it defaults to the opening date, refuses an earlier one and skips rows up to that instant |
+| C16 | Same fetch twice; delete then sync; relink to another account; duplicate id; failing link keeps its watermark while others advance; over-cap writes nothing; currency change; a malformed row is listed and the watermark still advances; relink-move moves only unattached non-transfer rows, and a re-sync writes none of them again; reconciled rows and rows a metal entry or asset sale points at are not moved, by the update itself; a currency mismatch drops the stored bank balance; a row recorded after the bank's raises the question (rule 28a), and one recorded with a bank match token does not; no move into an account opened from the bank, linked or not; relinking it defaults to the opening date, refuses an earlier one and skips rows up to that instant |
 | C17 | A synced row matching a bill and an envelope attaches to neither; no event published |
-| C18 | Per action: stale token `409`; each excluded link type not offered; opposite sign not offered; two concurrent actions claim one row once; undo keeps the row and balance; amend leaves amount and date; one-leg-matched transfer records only the other |
+| C18 | Per action: stale token `409`; each excluded link type not offered; opposite sign not offered; two concurrent actions claim one row once; undo keeps the row and balance; amend leaves amount and date; one-leg-matched transfer records only the other; a repeat with any effect-changing field altered is `409`; another household's token is `404` on every action |
 | C19 | Fifth Sync now refused with the schedule's four still available; failures and list calls count; count survives restart; sixth claim in an hour refused; no account-list call while rate limited; the connection says when Sync now is next allowed |
 | C20 | Each write without a CSRF token is `403`; the same calls work with a phone bearer token |
 | C21 | Every listed action leaves an event, containing no amount or text |

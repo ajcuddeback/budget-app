@@ -377,8 +377,8 @@
     "file": "userguide/images/add-an-account--accounts.png",
     "guide": "add-an-account",
     "caption": "The Accounts screen: accounts grouped by currency, each group with its own subtotal and its types listed beneath.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-23",
+    "commit": "bb244afe",
     "viewport": "1280x720"
   },
   {
@@ -386,8 +386,8 @@
     "file": "userguide/images/add-an-account--add-filled.png",
     "guide": "add-an-account",
     "caption": "The Add an account window filled in for a credit card, with Save account at the bottom.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-23",
+    "commit": "bb244afe",
     "viewport": "1280x720"
   },
   {
@@ -395,8 +395,8 @@
     "file": "userguide/images/add-an-account--add-form.png",
     "guide": "add-an-account",
     "caption": "The Add an account window, before anything is filled in.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-23",
+    "commit": "bb244afe",
     "viewport": "1280x720"
   },
   {
@@ -404,8 +404,8 @@
     "file": "userguide/images/add-an-account--added.png",
     "guide": "add-an-account",
     "caption": "The Accounts screen after adding the card: \"Account added.\" and the new row in the US Dollar group.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-23",
+    "commit": "bb244afe",
     "viewport": "1280x720"
   },
   {
@@ -448,10 +448,20 @@
     "name": "add-an-account--opening-balance",
     "file": "userguide/images/add-an-account--opening-balance.png",
     "guide": "add-an-account",
-    "caption": "The Opening balance field, reached by scrolling down inside the window, with a negative amount in it.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "caption": "The Owed when you started field, reached by scrolling down inside the window, with 420.50 in it and Owed chosen beside it.",
+    "capturedAt": "2026-12-23",
+    "commit": "bb244afe",
     "viewport": "1280x720"
+  },
+  {
+    "name": "add-an-account--phone-card",
+    "file": "userguide/images/add-an-account--phone-card.png",
+    "guide": "add-an-account",
+    "caption": "The Add an account screen on the phone for a credit card: Owed when you started holds 420.50, with Owed chosen.",
+    "capturedAt": "2026-12-23",
+    "commit": "bb244afe",
+    "viewport": "390x844",
+    "source": "mobile/test/goldens/png/account-add-card__light.png"
   },
   {
     "name": "add-an-account--saved",
@@ -654,12 +664,39 @@
     "viewport": "1280x720"
   },
   {
+    "name": "answer-bank-questions--after-answered",
+    "file": "userguide/images/answer-bank-questions--after-answered.png",
+    "guide": "answer-bank-questions",
+    "caption": "Kept yours and removed the bank's copy., with one left.",
+    "capturedAt": "2026-12-23",
+    "commit": "a7041986",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "answer-bank-questions--after-gone",
+    "file": "userguide/images/answer-bank-questions--after-gone.png",
+    "guide": "answer-bank-questions",
+    "caption": "A question whose recorded row has changed, with only Keep both.",
+    "capturedAt": "2026-12-23",
+    "commit": "a7041986",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "answer-bank-questions--after-list",
+    "file": "userguide/images/answer-bank-questions--after-list.png",
+    "guide": "answer-bank-questions",
+    "caption": "Two questions about rows you recorded after the bank brought them in, with their answers.",
+    "capturedAt": "2026-12-23",
+    "commit": "a7041986",
+    "viewport": "1280x720"
+  },
+  {
     "name": "answer-bank-questions--answered",
     "file": "userguide/images/answer-bank-questions--answered.png",
     "guide": "answer-bank-questions",
     "caption": "Matched to your entry., with one question left.",
     "capturedAt": "2026-12-23",
-    "commit": "6b570828",
+    "commit": "b67a975c",
     "viewport": "1280x720"
   },
   {
@@ -668,7 +705,7 @@
     "guide": "answer-bank-questions",
     "caption": "The weekly check-in, step 1, with the bank questions under Needs you.",
     "capturedAt": "2026-12-23",
-    "commit": "6b570828",
+    "commit": "b67a975c",
     "viewport": "1280x720"
   },
   {
@@ -677,7 +714,7 @@
     "guide": "answer-bank-questions",
     "caption": "A connection saying 2 bank transactions need an answer.",
     "capturedAt": "2026-12-23",
-    "commit": "6b570828",
+    "commit": "b67a975c",
     "viewport": "1280x720"
   },
   {
@@ -686,7 +723,7 @@
     "guide": "answer-bank-questions",
     "caption": "Same one?, with each bank row beside the entry already there, and the answers.",
     "capturedAt": "2026-12-23",
-    "commit": "6b570828",
+    "commit": "b67a975c",
     "viewport": "1280x720"
   },
   {
@@ -700,12 +737,22 @@
     "source": "mobile/test/goldens/png/bank-same-one__light.png"
   },
   {
+    "name": "answer-bank-questions--phone-after",
+    "file": "userguide/images/answer-bank-questions--phone-after.png",
+    "guide": "answer-bank-questions",
+    "caption": "A question in the app saying You recorded this after the bank brought it in, with Keep yours, with the bank's details, Keep both and Remove the bank's copy.",
+    "capturedAt": "2026-12-23",
+    "commit": "b67a975c",
+    "viewport": "390x844",
+    "source": "mobile/test/goldens/png/bank-same-one-after__light.png"
+  },
+  {
     "name": "answer-bank-questions--viewer",
     "file": "userguide/images/answer-bank-questions--viewer.png",
     "guide": "answer-bank-questions",
     "caption": "Same one? as a Viewer sees it, with no answer buttons.",
     "capturedAt": "2026-12-23",
-    "commit": "6b570828",
+    "commit": "b67a975c",
     "viewport": "1280x720"
   },
   {
@@ -1400,8 +1447,17 @@
     "file": "userguide/images/correct-an-account-balance--button.png",
     "guide": "correct-an-account-balance",
     "caption": "The Accounts screen with Correct balance beside Edit on the Everyday Checking row.",
-    "capturedAt": "2026-12-19",
-    "commit": "6c0e6982",
+    "capturedAt": "2026-12-23",
+    "commit": "bb244afe",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "correct-an-account-balance--card",
+    "file": "userguide/images/correct-an-account-balance--card.png",
+    "guide": "correct-an-account-balance",
+    "caption": "The window for the Travel Card: Owed at the bank holding 350.00 with Owed chosen, and the figures read as owed.",
+    "capturedAt": "2026-12-23",
+    "commit": "bb244afe",
     "viewport": "1280x720"
   },
   {
@@ -1409,8 +1465,8 @@
     "file": "userguide/images/correct-an-account-balance--figures.png",
     "guide": "correct-an-account-balance",
     "caption": "The window filled in, with the three figures: what Budget Owl has, the correction, and what today's balance will be.",
-    "capturedAt": "2026-12-19",
-    "commit": "6c0e6982",
+    "capturedAt": "2026-12-23",
+    "commit": "bb244afe",
     "viewport": "1280x720"
   },
   {
@@ -1418,8 +1474,8 @@
     "file": "userguide/images/correct-an-account-balance--ledger.png",
     "guide": "correct-an-account-balance",
     "caption": "The Transactions list with a Balance correction row and its note.",
-    "capturedAt": "2026-12-19",
-    "commit": "6c0e6982",
+    "capturedAt": "2026-12-23",
+    "commit": "bb244afe",
     "viewport": "1280x720"
   },
   {
@@ -1427,9 +1483,28 @@
     "file": "userguide/images/correct-an-account-balance--matches.png",
     "guide": "correct-an-account-balance",
     "caption": "The window saying Already matches. Nothing to correct., with Correct balance greyed out.",
-    "capturedAt": "2026-12-19",
-    "commit": "6c0e6982",
+    "capturedAt": "2026-12-23",
+    "commit": "bb244afe",
     "viewport": "1280x720"
+  },
+  {
+    "name": "correct-an-account-balance--overdrawn",
+    "file": "userguide/images/correct-an-account-balance--overdrawn.png",
+    "guide": "correct-an-account-balance",
+    "caption": "The window for Everyday Checking with 45.10 typed and Overdrawn chosen beside it.",
+    "capturedAt": "2026-12-23",
+    "commit": "bb244afe",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "correct-an-account-balance--phone-card",
+    "file": "userguide/images/correct-an-account-balance--phone-card.png",
+    "guide": "correct-an-account-balance",
+    "caption": "The Correct balance sheet for a credit card on the phone: Owed at the bank, with Owed chosen and the figures read as owed.",
+    "capturedAt": "2026-12-23",
+    "commit": "bb244afe",
+    "viewport": "390x844",
+    "source": "mobile/test/goldens/png/correct-balance-card__light.png"
   },
   {
     "name": "correct-an-account-balance--phone-ledger",
@@ -1456,8 +1531,8 @@
     "file": "userguide/images/correct-an-account-balance--saved.png",
     "guide": "correct-an-account-balance",
     "caption": "The Accounts screen after the correction, with Everyday Checking now showing the corrected balance, and the subtotal changed to match.",
-    "capturedAt": "2026-12-19",
-    "commit": "6c0e6982",
+    "capturedAt": "2026-12-23",
+    "commit": "bb244afe",
     "viewport": "1280x720"
   },
   {
@@ -1465,8 +1540,8 @@
     "file": "userguide/images/correct-an-account-balance--sheet.png",
     "guide": "correct-an-account-balance",
     "caption": "The Correct the balance window before anything is typed.",
-    "capturedAt": "2026-12-19",
-    "commit": "6c0e6982",
+    "capturedAt": "2026-12-23",
+    "commit": "bb244afe",
     "viewport": "1280x720"
   },
   {
@@ -2272,7 +2347,7 @@
     "guide": "link-your-bank-accounts",
     "caption": "Holiday Savings set to Create a new account, with Name, Type, Last four and Opening balance.",
     "capturedAt": "2026-12-23",
-    "commit": "1ef9cbe4",
+    "commit": "2d130042",
     "viewport": "1280x720"
   },
   {
@@ -2281,7 +2356,7 @@
     "guide": "link-your-bank-accounts",
     "caption": "An earlier Sync from date, with the warning about the opening balance.",
     "capturedAt": "2026-12-23",
-    "commit": "1ef9cbe4",
+    "commit": "2d130042",
     "viewport": "1280x720"
   },
   {
@@ -2290,7 +2365,7 @@
     "guide": "link-your-bank-accounts",
     "caption": "Checking set to Link to an existing account, with Account and Sync from.",
     "capturedAt": "2026-12-23",
-    "commit": "1ef9cbe4",
+    "commit": "2d130042",
     "viewport": "1280x720"
   },
   {
@@ -2317,7 +2392,7 @@
     "guide": "link-your-bank-accounts",
     "caption": "Link accounts, listing the bank accounts with Don't sync chosen.",
     "capturedAt": "2026-12-23",
-    "commit": "1ef9cbe4",
+    "commit": "2d130042",
     "viewport": "1280x720"
   },
   {
@@ -2335,7 +2410,7 @@
     "guide": "link-your-bank-accounts",
     "caption": "A bank account in a currency Budget Owl does not hold, and Save links.",
     "capturedAt": "2026-12-23",
-    "commit": "1ef9cbe4",
+    "commit": "2d130042",
     "viewport": "1280x720"
   },
   {
@@ -3510,7 +3585,7 @@
     "guide": "plan-an-extra-payment",
     "caption": "The Add a planned extra screen in the app. Under Amount it says At most $1,500.00: that clears Visa that month, and a box below shows Visa in August 2026 before this extra, from $1,800.00 owed at the start down to $1,500.00 still owed.",
     "capturedAt": "2026-12-23",
-    "commit": "1ef9cbe4",
+    "commit": "bb244afe",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/planned-extra-limit-hint__light.png"
   },

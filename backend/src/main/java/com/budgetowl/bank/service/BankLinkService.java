@@ -43,6 +43,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.Currency;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -498,11 +499,18 @@ public class BankLinkService {
             anyLinked = true;
             if (choice.moveSyncedRows()) {
                 for (BankFeedStore.SyncedElsewhere row :
-                        feed.syncedElsewhere(
-                                householdId,
-                                planned.bank().accountHash(),
-                                link.accountId(),
-                                planned.bank().currency())) {
+                        // Moved, and so locked, in the services' id order.
+                        feed
+                                .syncedElsewhere(
+                                        householdId,
+                                        planned.bank().accountHash(),
+                                        link.accountId(),
+                                        planned.bank().currency())
+                                .stream()
+                                .sorted(
+                                        Comparator.comparing(
+                                                BankFeedStore.SyncedElsewhere::transactionId))
+                                .toList()) {
                     if (row.movable()
                             && feed.move(
                                     householdId,

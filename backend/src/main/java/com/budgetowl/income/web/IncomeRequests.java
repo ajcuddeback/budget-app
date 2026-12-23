@@ -260,12 +260,13 @@ public final class IncomeRequests {
             UUID transactionId,
             Boolean recordDeposit,
             Boolean requireDeposit,
-            @Size(max = 200) String bankMatchToken) {
+            @Size(max = 200) String bankMatchToken,
+            Boolean bankRowsDeclined) {
 
         /** A request from a client that predates the opt-in. */
         public ReceivePaycheckRequest(
                 String receivedAmount, UUID transactionId, Boolean recordDeposit) {
-            this(receivedAmount, transactionId, recordDeposit, null, null);
+            this(receivedAmount, transactionId, recordDeposit, null, null, null);
         }
 
         /** Redacted — see the class Javadoc. */

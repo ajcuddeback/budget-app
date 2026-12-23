@@ -11,6 +11,8 @@ import java.util.UUID;
  * @param fromAnImport the row was written by an import ({@code import_batch_id})
  * @param allocations card item allocations the row is in, as an item or as the payment
  * @param envelopeEntries envelope entries recorded against the row
+ * @param metalEntries metal holding entries the row is the money of
+ * @param assetSales asset sales the row is the money of
  */
 public record LedgerDetail(
         UUID transactionId,
@@ -21,7 +23,9 @@ public record LedgerDetail(
         boolean hasIdentity,
         boolean fromAnImport,
         long allocations,
-        long envelopeEntries) {
+        long envelopeEntries,
+        long metalEntries,
+        long assetSales) {
 
     /**
      * Whether the bank's date may replace this row's: not a transfer leg, not a paid or part-paid
@@ -32,6 +36,9 @@ public record LedgerDetail(
         return transferGroupId == null
                 && allocations == 0
                 && envelopeEntries == 0
+                // A holding's entry and a sale keep their own date: the row's stays beside it.
+                && metalEntries == 0
+                && assetSales == 0
                 && status != TransactionStatus.RECONCILED;
     }
 

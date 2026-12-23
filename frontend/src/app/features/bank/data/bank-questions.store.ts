@@ -58,7 +58,9 @@ export class BankQuestionsStore {
       await firstValueFrom(this.service.answer(question.id, answer, question.matchToken));
       this.questions.update((all) => all.filter((one) => one.id !== question.id));
       this.total.update((total) => Math.max(0, total - 1));
-      this.notice.set(`bank.answered.${answer}`);
+      this.notice.set(
+        question.bankRowId ? `bank.answered.after.${answer}` : `bank.answered.${answer}`,
+      );
       if (this.questions().length === 0 && this.total() > 0) {
         await this.load();
       }

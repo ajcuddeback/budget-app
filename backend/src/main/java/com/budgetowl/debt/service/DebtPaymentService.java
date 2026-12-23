@@ -6,6 +6,7 @@ import com.budgetowl.common.AmountText;
 import com.budgetowl.common.Change;
 import com.budgetowl.common.ConflictException;
 import com.budgetowl.common.ErrorCode;
+import com.budgetowl.common.HouseholdDay;
 import com.budgetowl.common.InvalidRequestException;
 import com.budgetowl.common.Money;
 import com.budgetowl.common.NotFoundException;
@@ -569,6 +570,34 @@ public class DebtPaymentService {
     }
 
     /**
+     * The payments dated by this ledger row move to the bank's date with it ("Same one",
+     * docs/features/bank-connections.md rule 28b), under the month-interest rule of {@link
+     * #correct}. A planned extra of a month left behind is let go. The row is the caller's to move.
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void followBankDate(UUID householdId, UUID transactionId, LocalDate bankDate) {
+        LocalDate today = HouseholdDay.latestToday(balances.now());
+        LocalDate moved = bankDate.isAfter(today) ? today : bankDate;
+        for (DebtPayment found : payments.findDatedBy(householdId, transactionId)) {
+            Debt debt = lock(found.debtId(), householdId);
+            YearMonth into = YearMonth.from(moved);
+            boolean leavesItsMonth = !into.equals(YearMonth.from(found.paidDate()));
+            if (leavesItsMonth) {
+                found.fulfils(null, null);
+            }
+            found.on(moved);
+            if (leavesItsMonth
+                    && found.interest().signum() != 0
+                    && MonthInterest.isBooked(
+                            debt.id(), into, rowsIn(householdId, debt.id(), into), found.id())) {
+                found.carryNoInterest(debt.currency());
+            }
+            save(found);
+            settleOrReopen(debt);
+        }
+    }
+
+    /**
      * Removes a payment.
      *
      * <p>The balance moves back, because it was derived from this row and no other. A transaction
@@ -914,6 +943,12 @@ public class DebtPaymentService {
      * no category of its own). The account is re-read through the household under its row lock.
      * Links it and flags it as the payment's own.
      */
+    /** Whether a payment answers this bill occurrence, however it was logged. */
+    @Transactional(readOnly = true)
+    public boolean answersOccurrence(UUID householdId, UUID occurrenceId) {
+        return payments.existsForOccurrence(householdId, occurrenceId);
+    }
+
     /**
      * The payment already logged when this request is a repeat of one that succeeded: on this debt,
      * holding the token's row, with the same amount, account, note and links. Null when not.
@@ -947,10 +982,37 @@ public class DebtPaymentService {
                 || !payment.paidFromAccountId().equals(Optional.of(account.id()))
                 || !BankRows.sameNote(payment.note().orElse(null), requested.note())
                 || !Objects.equals(
-                        payment.plannedExtraId().orElse(null), requested.plannedExtraId())) {
+                        payment.plannedExtraId().orElse(null), requested.plannedExtraId())
+                || !Objects.equals(
+                        payment.billOccurrenceId().orElse(null), requested.billOccurrenceId())
+                || !samePart(household, debt, payment, requested)) {
             return null;
         }
         return view(payment, debt.currency(), sourceNames(household.id(), List.of(payment)));
+    }
+
+    /** Whether the planned extra part stored is the one this request would have stored. */
+    private boolean samePart(
+            Household household, Debt debt, DebtPayment payment, NewDebtPayment requested) {
+        if (requested.plannedExtraId() == null) {
+            return requested.plannedExtraPart() == null;
+        }
+        DebtPlannedExtra extra = locks.lockPlannedExtra(requested.plannedExtraId(), household.id());
+        Currency currency = debt.currency();
+        Money wanted =
+                requireLinkable(
+                        household,
+                        debt,
+                        extra,
+                        Money.of(payment.amount(), currency),
+                        payment.paidDate(),
+                        requested.plannedExtraPart(),
+                        Money.of(
+                                othersLinkedTo(extra.id(), household.id(), payment.id()),
+                                currency));
+        return payment.plannedExtraPart()
+                .filter(part -> part.compareTo(wanted.amount()) == 0)
+                .isPresent();
     }
 
     /**

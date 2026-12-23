@@ -148,8 +148,10 @@ test.describe('accounts, as an owner', () => {
     await dialog.getByLabel('Name', { exact: true }).fill('Holiday Fund');
     await dialog.getByLabel('Last four digits').fill('0190');
     await dialog.getByLabel('Type').selectOption('SAVINGS');
-    // A credit card you owe on opens negative, and nothing warns about it.
+    // Overdrawn is a choice, so no keyboard needs a minus (#147); a typed one still works.
     await dialog.getByLabel('Opening balance').fill('-125.50');
+    await expect(dialog.getByLabel('Opening balance')).toHaveValue('125.50');
+    await expect(dialog.getByRole('radio', { name: 'Overdrawn' })).toBeChecked();
     await dialog.getByRole('button', { name: 'Save account' }).click();
 
     await expect(page.getByText('Account added.')).toBeVisible();
@@ -170,8 +172,12 @@ test.describe('accounts, as an owner', () => {
     await expect(dialog.getByLabel('Name', { exact: true })).toHaveValue('Travel Card');
     await expect(dialog.getByLabel('Last four digits')).toHaveValue('8820');
     await expect(dialog.getByLabel('Type')).toHaveValue('CREDIT_CARD');
-    // The string the server sent, unparsed — not a number that has been through a double.
-    await expect(dialog.getByLabel('Opening balance')).toHaveValue(DEMO_ACCOUNTS[2].openingBalance);
+    // The string the server sent, unparsed — not a number that has been through a double. A card
+    // is asked what it owed, so the figure shows without its sign, beside Owed (#147).
+    await expect(dialog.getByLabel('Owed when you started')).toHaveValue(
+      DEMO_ACCOUNTS[2].openingBalance.replace(/^-/, ''),
+    );
+    await expect(dialog.getByRole('radio', { name: 'Owed', exact: true })).toBeChecked();
 
     await ui.shot('accounts-edit-dialog');
     expect(await ui.a11y('accounts, edit dialog')).toBe(0);

@@ -333,8 +333,10 @@ Map<String, Object?> receiveBody(
   String receivedAmount, {
   bool recordDeposit = false,
   String? bankMatchToken,
+  bool bankRowsDeclined = false,
 }) => {
   'receivedAmount': receivedAmount.trim(),
+  if (bankRowsDeclined) 'bankRowsDeclined': true,
   // Using the bank's row records nothing, so it never goes with `recordDeposit` (rule 30).
   'bankMatchToken': ?bankMatchToken,
   if (recordDeposit && bankMatchToken == null) 'recordDeposit': true,
@@ -374,8 +376,10 @@ Map<String, Object?> markPaidBody(
   // The bank's row instead of a new one (rule 30); the server finds it by this amount.
   String? bankMatchToken,
   String? actualAmount,
+  bool bankRowsDeclined = false,
 }) => {
   'status': OccurrenceStatus.paid.wire,
+  if (bankRowsDeclined) 'bankRowsDeclined': true,
   'bankMatchToken': ?bankMatchToken,
   if (bankMatchToken != null && actualAmount != null) 'actualAmount': actualAmount,
   'today': today.iso,
@@ -402,8 +406,10 @@ Map<String, Object?> paidBody({
   String paidFromAccountId = '',
   bool recordDebtPayment = false,
   String? bankMatchToken,
+  bool bankRowsDeclined = false,
 }) => {
   'status': OccurrenceStatus.paid.wire,
+  if (bankRowsDeclined) 'bankRowsDeclined': true,
   'bankMatchToken': ?bankMatchToken,
   if (actualAmount.trim().isNotEmpty) 'actualAmount': actualAmount.trim(),
   if (paidDate != null) 'paidDate': paidDate.iso,

@@ -27,7 +27,11 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
+import java.util.stream.Stream;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -42,6 +46,8 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 public class BankMatchService {
+
+    private static final Logger log = LoggerFactory.getLogger(BankMatchService.class);
 
     public enum Answer {
         SAME,
@@ -60,6 +66,7 @@ public class BankMatchService {
     private final ImportAdopter adopter;
     private final BankRowWriter rows;
     private final BankRules rules;
+    private final BankDateFollowers followers;
 
     public BankMatchService(
             MembershipService memberships,
@@ -72,7 +79,9 @@ public class BankMatchService {
             ImportPayees payees,
             ImportAdopter adopter,
             BankRowWriter rows,
-            BankRules rules) {
+            BankRules rules,
+            BankDateFollowers followers) {
+        this.followers = followers;
         this.memberships = memberships;
         this.matches = matches;
         this.links = links;
@@ -126,18 +135,26 @@ public class BankMatchService {
         Account account =
                 accounts.findByIdAndHouseholdIdForUpdate(link.accountId(), householdId)
                         .orElseThrow(() -> new NotFoundException("no such account"));
+        UUID written = match.writtenTransactionId().orElse(null);
+        // Both rows of a reverse question, in id order, then read what is asked under the locks.
+        Stream.of(match.resemblesTransactionId(), written)
+                .filter(Objects::nonNull)
+                .sorted()
+                .forEach(id -> transactions.findByIdAndHouseholdIdForUpdate(id, householdId));
         Transaction recorded =
                 transactions
-                        .findByIdAndHouseholdIdForUpdate(
-                                match.resemblesTransactionId(), householdId)
+                        .findByIdAndHouseholdId(match.resemblesTransactionId(), householdId)
                         .orElse(null);
         BankViews.Question asked = question(match, link, account);
         if (!asked.matchToken().equals(matchToken)) {
             throw new ConflictException(
                     ErrorCode.BANK_MATCH_STALE, "the question changed since it was read");
         }
+        if (written != null) {
+            return answerAboutWritten(actorId, match, link, asked, answer, recorded, written);
+        }
         UUID row = null;
-        boolean written = false;
+        boolean wrote = false;
         switch (answer) {
             case SKIP -> {
                 // Never written, never asked again.
@@ -159,32 +176,85 @@ public class BankMatchService {
                                                         match.externalId())))
                                 .getFirst()
                                 .id();
-                written = true;
+                wrote = true;
             }
             case SAME -> row = adopt(householdId, match, asked, recorded);
         }
-        feed.remember(
-                householdId,
-                link.providerAccountHash(),
-                List.of(new BankFeedStore.Seen(match.providerTxnHash(), row)),
-                written);
+        remember(match, link, row, wrote);
         matches.delete(match);
         return row;
+    }
+
+    /**
+     * The same three answers when the bank's row is already in the ledger. Each leaves the ledger
+     * as it would be had the question been asked before the row was written: Same one leaves the
+     * recorded row, adopting the bank's line; Skip leaves it without; New one keeps both.
+     */
+    private UUID answerAboutWritten(
+            UUID actorId,
+            PendingMatch match,
+            BankAccountLink link,
+            BankViews.Question asked,
+            Answer answer,
+            Transaction recorded,
+            UUID written) {
+        UUID householdId = match.householdId();
+        if (answer == Answer.NEW) {
+            remember(match, link, written, true);
+            matches.delete(match);
+            return written;
+        }
+        // Removing the bank's row is only offered while both rows are still what was asked about.
+        if (asked.match() == null || answer == Answer.SAME && !asked.match().sameOffered()) {
+            throw notOffered();
+        }
+        Transaction bankRow =
+                transactions.findByIdAndHouseholdId(written, householdId).orElseThrow();
+        // The question first: deleting its row would otherwise cascade it away underneath us.
+        matches.delete(match);
+        transactions.delete(bankRow);
+        log.info(
+                "bank question answered householdId={} matchId={} answer={}"
+                        + " removedTransactionId={} byUserId={}",
+                householdId,
+                match.id(),
+                answer,
+                written,
+                actorId);
+        UUID row = answer == Answer.SAME ? adopt(householdId, match, asked, recorded) : null;
+        remember(match, link, row, false);
+        return row;
+    }
+
+    private void remember(PendingMatch match, BankAccountLink link, UUID row, boolean wrote) {
+        feed.answered(
+                match.householdId(),
+                link.providerAccountHash(),
+                new BankFeedStore.Seen(match.providerTxnHash(), row),
+                wrote);
+    }
+
+    private static InvalidRequestException notOffered() {
+        return new InvalidRequestException(
+                ErrorCode.VALIDATION_FAILED,
+                "that answer is not offered for this row",
+                Map.of("field", "answer"));
     }
 
     private UUID adopt(
             UUID householdId, PendingMatch match, BankViews.Question asked, Transaction recorded) {
         if (asked.match() == null || !asked.match().sameOffered() || recorded == null) {
-            throw new InvalidRequestException(
-                    ErrorCode.VALIDATION_FAILED,
-                    "Same one is not offered for this row",
-                    Map.of("field", "answer"));
+            throw notOffered();
         }
         UUID payee = null;
         if (asked.match().adoptsPayee()) {
             payee = payees.getOrCreate(householdId, List.of(match.payee())).get(match.payee());
         }
         LedgerDetail now = ledger.details(householdId, List.of(recorded.id())).getFirst();
+        if (now.dateAdoptable() && !recorded.date().equals(match.date())) {
+            // Whatever the plan says was paid by this row moves to the bank's day with it.
+            followers.follow(householdId, recorded.id(), match.date());
+        }
         if (adopter.take(recorded, now, match.externalId(), match.date(), payee) == null) {
             throw new ConflictException(
                     ErrorCode.BANK_MATCH_STALE, "that row already has a bank identity");
@@ -194,11 +264,24 @@ public class BankMatchService {
 
     private BankViews.Question question(PendingMatch match, BankAccountLink link, Account account) {
         UUID householdId = match.householdId();
-        BankViews.Candidate candidate = candidate(match, account);
+        UUID written = match.writtenTransactionId().orElse(null);
+        Transaction bankRow =
+                written == null
+                        ? null
+                        : transactions.findByIdAndHouseholdId(written, householdId).orElse(null);
+        // A reverse question offers to remove the bank's row, so it is only about the row it was
+        // raised for while that row is still what was shown and nothing uses it.
+        BankViews.Candidate candidate =
+                written == null || unchanged(match, account, bankRow)
+                        ? candidate(match, account)
+                        : null;
         String token =
                 BankKeys.sha256(
                         match.id().toString(),
                         account.id().toString(),
+                        bankRow == null
+                                ? "held"
+                                : bankRow.date() + "|" + bankRow.amount().toPlainString(),
                         candidate == null
                                 ? "none"
                                 : candidate.transactionId()
@@ -222,8 +305,19 @@ public class BankMatchService {
                 match.payee(),
                 match.note(),
                 candidate,
+                written,
                 token,
                 match.createdAt());
+    }
+
+    private boolean unchanged(PendingMatch match, Account account, Transaction bankRow) {
+        return bankRow != null
+                && bankRow.accountId().equals(account.id())
+                && bankRow.amount().compareTo(match.amount()) == 0
+                && bankRow.date().equals(match.date())
+                && bankRow.externalId().filter(match.externalId()::equals).isPresent()
+                && feed.unused(
+                        match.householdId(), bankRow.id(), account.currency().getCurrencyCode());
     }
 
     private BankViews.Candidate candidate(PendingMatch match, Account account) {

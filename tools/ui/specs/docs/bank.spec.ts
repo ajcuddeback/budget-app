@@ -252,6 +252,39 @@ test('@doc bank questions', async ({ page, doc }) => {
   await doc.capture('answered', 'Matched to your entry., with one question left.');
 });
 
+test('@doc bank questions after', async ({ page, doc }) => {
+  doc.guide('answer-bank-questions');
+  await stage(page, { questions: true, afterwards: true });
+  await page.goto('/bank-connections/questions');
+  await expect(page.getByText('You recorded this after the bank brought it in.')).toHaveCount(2);
+  const keep = page.getByRole('button', { name: "Keep yours, with the bank's details" });
+  await doc.capture(
+    'after-list',
+    'Two questions about rows you recorded after the bank brought them in, with their answers.',
+    {
+      fullPage: true,
+    },
+  );
+  await keep.click();
+  await expect(page.getByText("Kept yours and removed the bank's copy.")).toBeVisible();
+  await doc.capture('after-answered', "Kept yours and removed the bank's copy., with one left.");
+});
+
+test('@doc bank questions after gone', async ({ page, doc }) => {
+  doc.guide('answer-bank-questions');
+  await stage(page, { questions: true, afterwards: true, afterwardsGone: true });
+  await page.goto('/bank-connections/questions');
+  const keepBoth = page.getByRole('button', { name: 'Keep both' }).nth(1);
+  await expect(keepBoth).toBeVisible();
+  await doc.capture(
+    'after-gone',
+    'A question whose recorded row has changed, with only Keep both.',
+    {
+      focus: page.locator('li.question').nth(1),
+    },
+  );
+});
+
 test('@doc bank check-in', async ({ page, doc }) => {
   doc.guide('answer-bank-questions');
   await stage(page, { questions: true });

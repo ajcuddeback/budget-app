@@ -16,6 +16,11 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 - **Link your bank.** Connect it through SimpleFIN, on the web or your phone, and new transactions arrive by themselves. A payment the bank already brought in can be used instead of adding it again.
 - **Track your investments.** Add the funds and shares an investment holds and its value follows their prices, or let your linked bank keep it up to date.
 
+### Fixed
+
+- You can enter an overdrawn or in-credit balance on any keyboard, and a card asks what you owe. (#147)
+- A new account made from your bank asks for its starting balance the same way, and a card starts on what the bank says you owe.
+
 ### Upgrading
 
 - Bank linking needs a secret key on your server, which upgrading adds to your settings file. Keep a copy of that file; see the help page on installing.

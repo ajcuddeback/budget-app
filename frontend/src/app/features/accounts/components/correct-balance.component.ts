@@ -21,7 +21,10 @@ import {
   Account,
   BalanceCorrectionPreview,
   BalanceCorrectionRequest,
+  isCard,
 } from '../data/account.models';
+import { cardCorrection, cardFigure } from '../data/signed-balance';
+import { BalanceFieldComponent } from './balance-field.component';
 
 const NOTE_MAX_LENGTH = 500;
 
@@ -33,6 +36,9 @@ const NOTE_MAX_LENGTH = 500;
  * money arithmetic**: what Budget Owl has, the correction and today's balance are all the server's.
  * Save is offered only against a preview of the very values on the form, and never for a
  * correction of nothing.
+ *
+ * A card is asked what is **owed**, as the bank shows it, and its figures read as owed too (#147).
+ * The form still holds, and sends, the ledger's signed string: owing 523.10 is `-523.10`.
  */
 @Component({
   selector: 'app-correct-balance',
@@ -44,6 +50,7 @@ const NOTE_MAX_LENGTH = 500;
     ModalDirective,
     FieldErrorComponent,
     ErrorAlertComponent,
+    BalanceFieldComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './correct-balance.component.html',
@@ -70,6 +77,11 @@ export class CorrectBalanceComponent {
   readonly inputsChanged = output<BalanceCorrectionRequest | null>();
   readonly submitted = output<BalanceCorrectionRequest>();
   readonly closed = output<void>();
+
+  /** A card is asked, and told, what is owed. */
+  protected readonly card = computed(() => isCard(this.account()));
+  protected readonly cardHave = cardFigure;
+  protected readonly cardDifference = cardCorrection;
 
   readonly form = this.fb.group({
     statedBalance: ['', [Validators.required, amount]],

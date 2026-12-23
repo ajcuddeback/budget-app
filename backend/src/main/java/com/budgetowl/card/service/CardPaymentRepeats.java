@@ -1,22 +1,31 @@
 package com.budgetowl.card.service;
 
+import com.budgetowl.account.domain.Account;
+import com.budgetowl.account.persistence.AccountRepository;
 import com.budgetowl.bankmatch.service.BankRows;
 import com.budgetowl.bill.persistence.BillOccurrenceRepository;
 import com.budgetowl.bill.persistence.BillRepository;
 import com.budgetowl.bill.service.BillService;
+import com.budgetowl.card.domain.CardItems;
 import com.budgetowl.card.persistence.CardItemPaymentRepository;
+import com.budgetowl.card.persistence.CardItemRow;
 import com.budgetowl.debt.persistence.DebtPaymentRepository;
 import com.budgetowl.transaction.domain.Transaction;
 import com.budgetowl.transaction.persistence.TransactionRepository;
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Component;
 
 /**
@@ -29,7 +38,13 @@ import org.springframework.stereotype.Component;
 @Component
 class CardPaymentRepeats {
 
+    private static final Comparator<CardItemRow> OLDEST_FIRST =
+            Comparator.comparing(CardItemRow::date)
+                    .thenComparing(CardItemRow::createdAt)
+                    .thenComparing(CardItemRow::id);
+
     private final TransactionRepository transactions;
+    private final AccountRepository accounts;
     private final CardItemPaymentRepository cardItems;
     private final DebtPaymentRepository debtPayments;
     private final BillOccurrenceRepository occurrences;
@@ -40,7 +55,9 @@ class CardPaymentRepeats {
             CardItemPaymentRepository cardItems,
             DebtPaymentRepository debtPayments,
             BillOccurrenceRepository occurrences,
-            BillRepository bills) {
+            BillRepository bills,
+            AccountRepository accounts) {
+        this.accounts = accounts;
         this.transactions = transactions;
         this.cardItems = cardItems;
         this.debtPayments = debtPayments;
@@ -48,8 +65,8 @@ class CardPaymentRepeats {
         this.bills = bills;
     }
 
-    /** One card and what the request pays it. */
-    record Line(UUID cardId, BigDecimal amount) {}
+    /** One card, what the request pays it and the items it ticks. */
+    record Line(UUID cardId, BigDecimal amount, List<UUID> itemIds) {}
 
     /** What one line's earlier payment wrote and did. */
     record Made(
@@ -75,6 +92,7 @@ class CardPaymentRepeats {
         if (!rows.stream().allMatch(row -> found.contains(row.id()))) {
             return Optional.empty();
         }
+        Set<UUID> named = rows.stream().map(Transaction::id).collect(Collectors.toSet());
         List<Made> made = new ArrayList<>(lines.size());
         for (Line line : lines) {
             Transaction cardLeg = null;
@@ -84,17 +102,56 @@ class CardPaymentRepeats {
                 if (in.accountId().equals(line.cardId())
                         && in.amount().compareTo(line.amount()) == 0
                         && out.accountId().equals(fromId)
-                        && BankRows.writtenAs(out, date, note)
-                        && BankRows.writtenAs(in, date, note)) {
+                        // Only an import writes these, and it names no bank row.
+                        && out.importBatchId().isEmpty()
+                        && BankRows.writtenAs(out, named, date, note)
+                        && BankRows.writtenAs(in, named, date, note)) {
                     cardLeg = in;
                 }
             }
-            if (cardLeg == null) {
+            if (cardLeg == null || !paidAsTicked(householdId, cardLeg, line.itemIds())) {
                 return Optional.empty();
             }
             made.add(made(householdId, cardLeg));
         }
         return Optional.of(made);
+    }
+
+    /**
+     * Whether what the payment paid is what these ticks would have: every ticked item paid in full
+     * by it, and nothing else paid while an older item of that day was left owing (the rest goes to
+     * the oldest first).
+     */
+    private boolean paidAsTicked(UUID householdId, Transaction cardLeg, List<UUID> itemIds) {
+        List<UUID> allocated = cardItems.itemIdsPaidBy(householdId, cardLeg.id());
+        if (!allocated.containsAll(itemIds)) {
+            return false;
+        }
+        if (!itemIds.isEmpty()
+                && cardItems.items(householdId, itemIds).stream()
+                        .anyMatch(item -> item.owed().signum() > 0)) {
+            return false;
+        }
+        List<UUID> others = allocated.stream().filter(id -> !itemIds.contains(id)).toList();
+        if (others.isEmpty()) {
+            return true;
+        }
+        CardItemRow newest =
+                cardItems.items(householdId, others).stream().max(OLDEST_FIRST).orElseThrow();
+        Account card =
+                accounts.findByIdAndHouseholdId(cardLeg.accountId(), householdId).orElseThrow();
+        Instant paidAt = cardItems.firstPaidAt(householdId, cardLeg.id());
+        return cardItems
+                .unpaidItems(
+                        householdId,
+                        card.id(),
+                        CardItems.since(card),
+                        PageRequest.of(0, CardService.MAXIMUM_ITEMS))
+                .stream()
+                // One entered since the payment could not have been paid by it. The payment's own
+                // time: a leg that is the bank's row was created when it was synced.
+                .filter(item -> !item.createdAt().isAfter(paidAt))
+                .noneMatch(item -> OLDEST_FIRST.compare(item, newest) < 0);
     }
 
     /** The transfers of this payment: one, or every transfer of the rows' lump sum. */

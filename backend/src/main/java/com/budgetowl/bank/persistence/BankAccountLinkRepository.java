@@ -45,7 +45,6 @@ public interface BankAccountLinkRepository extends Repository<BankAccountLink, U
             select l from BankAccountLink l
             where l.householdId = :householdId
               and l.connectionId = :connectionId
-            order by l.accountId asc
             """)
     List<BankAccountLink> findAllOfConnection(
             @Param("householdId") UUID householdId, @Param("connectionId") UUID connectionId);

@@ -195,7 +195,8 @@ public final class GoalRequests {
             UUID transactionId,
             UUID fromAccountId,
             UUID intoAccountId,
-            @Size(max = 2) java.util.List<@NotBlank @Size(max = 200) String> bankMatchTokens) {
+            @Size(max = 2) java.util.List<@NotBlank @Size(max = 200) String> bankMatchTokens,
+            Boolean bankRowsDeclined) {
 
         @Override
         public String toString() {

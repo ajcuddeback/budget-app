@@ -98,6 +98,7 @@ export class LinkAccountsPage {
         action: value.action,
         chosen: value.accountId,
         chosenDate: value.syncFrom,
+        type: value.type,
         /** The server's earliest date, when it refused this one. */
         tooEarly:
           (row.form.controls.syncFrom.errors?.['beforeOpening'] as string | undefined) ?? '',

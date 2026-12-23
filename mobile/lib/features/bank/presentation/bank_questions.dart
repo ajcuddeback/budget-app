@@ -33,12 +33,12 @@ class _BankQuestionsSectionState extends ConsumerState<BankQuestionsSection> {
   Future<void> _answer(BankQuestion question, String answer) async {
     final l = context.l10n;
     if (answer == 'SKIP') {
-      // Never asked again, so asked for once more here.
+      // Never asked again, and for a row already in the ledger it is deleted: asked once more.
       final confirmed = await confirmAction(
         context,
-        heading: l.bank_match_skipTitle,
-        message: l.bank_match_skipBody,
-        action: l.bank_answer_SKIP,
+        heading: question.after ? l.bank_answer_after_SKIP : l.bank_match_skipTitle,
+        message: question.after ? l.bank_match_removeBody : l.bank_match_skipBody,
+        action: question.after ? l.bank_answer_after_SKIP : l.bank_answer_SKIP,
         destructive: true,
       );
       if (!confirmed || !mounted) return;
@@ -50,7 +50,11 @@ class _BankQuestionsSectionState extends ConsumerState<BankQuestionsSection> {
     });
     try {
       await ref.read(bankWriterProvider).answer(question, answer);
-      if (mounted) setState(() => _done = context.message('bank.answered.$answer'));
+      if (mounted) {
+        setState(
+          () => _done = context.message('bank.answered.${question.after ? 'after.' : ''}$answer'),
+        );
+      }
     } on AppError catch (error) {
       if (mounted) setState(() => _error = writeFailureText(context, ref, error));
     } finally {
@@ -87,7 +91,9 @@ class _BankQuestionsSectionState extends ConsumerState<BankQuestionsSection> {
           ),
         ),
         // Said once, and only to someone who can answer.
-        if (writer && questions.content.isNotEmpty) gutter(CardNote(l.bank_question_skipHint)),
+        // About held rows only: for a row already in the ledger, Skip removes it.
+        if (writer && questions.content.any((q) => !q.after))
+          gutter(CardNote(l.bank_question_skipHint)),
         if (_done != null) gutter(NoticeBanner(text: _done!, success: true)),
         if (_error != null) gutter(NoticeBanner(text: _error!, icon: Icons.error_outline)),
         for (final q in questions.content)
@@ -100,6 +106,10 @@ class _BankQuestionsSectionState extends ConsumerState<BankQuestionsSection> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    if (q.after) ...[
+                      Sentence(l.bank_question_afterLede),
+                      const SizedBox(height: SpaceTokens.s2),
+                    ],
                     ..._side(
                       context,
                       l.bank_question_fromBank(q.accountName),
@@ -112,7 +122,7 @@ class _BankQuestionsSectionState extends ConsumerState<BankQuestionsSection> {
                     if (q.match case final match?)
                       ..._side(
                         context,
-                        l.bank_question_yours,
+                        q.after ? l.bank_question_recorded : l.bank_question_yours,
                         match.payeeName,
                         context.date(match.date),
                         AmountText(match.amount),
@@ -120,8 +130,11 @@ class _BankQuestionsSectionState extends ConsumerState<BankQuestionsSection> {
                     else
                       Sentence(l.bank_question_gone),
                     if (q.match case final match? when !match.sameOffered)
-                      CardNote(l.bank_question_notAdoptable),
-                    if (q.match case final match? when match.sameOffered) ...[
+                      CardNote(
+                        q.after ? l.bank_question_afterFromFile : l.bank_question_notAdoptable,
+                      ),
+                    // After the fact the button itself says it keeps the bank's details.
+                    if (q.match case final match? when match.sameOffered && !q.after) ...[
                       if (match.adoptsDate) CardNote(l.bank_match_takesDate),
                       if (match.adoptsPayee) CardNote(l.bank_match_takesPayee),
                     ],
@@ -134,16 +147,19 @@ class _BankQuestionsSectionState extends ConsumerState<BankQuestionsSection> {
                           if (q.match?.sameOffered ?? false)
                             FilledButton(
                               onPressed: online && _busy == null ? () => _answer(q, 'SAME') : null,
-                              child: Text(l.bank_answer_SAME),
+                              child: Text(q.after ? l.bank_answer_after_SAME : l.bank_answer_SAME),
                             ),
                           OutlinedButton(
                             onPressed: online && _busy == null ? () => _answer(q, 'NEW') : null,
-                            child: Text(l.bank_answer_NEW),
+                            child: Text(q.after ? l.bank_answer_after_NEW : l.bank_answer_NEW),
                           ),
-                          TextButton(
-                            onPressed: online && _busy == null ? () => _answer(q, 'SKIP') : null,
-                            child: Text(l.bank_answer_SKIP),
-                          ),
+                          // A row already in the ledger can only be removed while both rows still
+                          // match; otherwise only Keep both is accepted.
+                          if (!q.after || q.match != null)
+                            TextButton(
+                              onPressed: online && _busy == null ? () => _answer(q, 'SKIP') : null,
+                              child: Text(q.after ? l.bank_answer_after_SKIP : l.bank_answer_SKIP),
+                            ),
                         ],
                       ),
                     ],

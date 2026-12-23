@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { DateOnlyPipe, MoneyPipe } from '../../../core/i18n/format.pipes';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { BankAnswer, BankQuestion } from '../data/bank.models';
@@ -12,14 +12,15 @@ let nextId = 0;
 
 /**
  * "Same one?": each held bank row beside the entry it resembles. Same one is offered only when the
- * server says so (rule 23). A `VIEWER` reads and answers nothing.
+ * server says so (rule 23). When the bank's row is already in the ledger (rule 28a) the answers
+ * say what they keep and remove. A `VIEWER` reads and answers nothing.
  */
 @Component({
   selector: 'app-bank-question-list',
   imports: [TranslatePipe, MoneyPipe, DateOnlyPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @if (canAnswer() && questions().length > 0) {
+    @if (canAnswer() && anyHeld()) {
       <p class="field-hint" [id]="hintId">{{ 'bank.question.skipHint' | t }}</p>
     }
     <ul class="questions">
@@ -29,6 +30,9 @@ let nextId = 0;
             <bdi>{{ question.payeeName || ('transactions.noPayee' | t) }}</bdi>
             · {{ question.amount | money: question.currency }} · {{ question.date | dateOnly }}
           </p>
+          @if (question.bankRowId) {
+            <p class="field-hint">{{ 'bank.question.afterLede' | t }}</p>
+          }
           <dl class="sides">
             <div class="side">
               <dt class="small muted">
@@ -44,7 +48,9 @@ let nextId = 0;
               </dd>
             </div>
             <div class="side">
-              <dt class="small muted">{{ 'bank.question.yours' | t }}</dt>
+              <dt class="small muted">
+                {{ (question.bankRowId ? 'bank.question.recorded' : 'bank.question.yours') | t }}
+              </dt>
               <dd>
                 @if (question.match; as match) {
                   <bdi>{{ match.payeeName || ('transactions.noPayee' | t) }}</bdi>
@@ -57,7 +63,12 @@ let nextId = 0;
             </div>
           </dl>
           @if (question.match && !question.match.sameOffered) {
-            <p class="field-hint">{{ 'bank.question.notAdoptable' | t }}</p>
+            <p class="field-hint">
+              {{
+                (question.bankRowId ? 'bank.question.afterFromFile' : 'bank.question.notAdoptable')
+                  | t
+              }}
+            </p>
           }
           @if (canAnswer()) {
             <div class="cluster">
@@ -69,7 +80,7 @@ let nextId = 0;
                   [attr.aria-describedby]="'bank-question-' + question.id"
                   (click)="answered.emit({ question, answer: 'SAME' })"
                 >
-                  {{ 'bank.answer.SAME' | t }}
+                  {{ (question.bankRowId ? 'bank.answer.after.SAME' : 'bank.answer.SAME') | t }}
                 </button>
               }
               <button
@@ -79,17 +90,21 @@ let nextId = 0;
                 [attr.aria-describedby]="'bank-question-' + question.id"
                 (click)="answered.emit({ question, answer: 'NEW' })"
               >
-                {{ 'bank.answer.NEW' | t }}
+                {{ (question.bankRowId ? 'bank.answer.after.NEW' : 'bank.answer.NEW') | t }}
               </button>
-              <button
-                type="button"
-                class="btn btn-secondary btn-small"
-                [disabled]="busyId() !== null"
-                [attr.aria-describedby]="'bank-question-' + question.id + ' ' + hintId"
-                (click)="answered.emit({ question, answer: 'SKIP' })"
-              >
-                {{ 'bank.answer.SKIP' | t }}
-              </button>
+              @if (!question.bankRowId || question.match) {
+                <button
+                  type="button"
+                  class="btn btn-secondary btn-small"
+                  [disabled]="busyId() !== null"
+                  [attr.aria-describedby]="
+                    'bank-question-' + question.id + (question.bankRowId ? '' : ' ' + hintId)
+                  "
+                  (click)="answered.emit({ question, answer: 'SKIP' })"
+                >
+                  {{ (question.bankRowId ? 'bank.answer.after.SKIP' : 'bank.answer.SKIP') | t }}
+                </button>
+              }
             </div>
           }
         </li>
@@ -147,5 +162,7 @@ export class BankQuestionListComponent {
 
   readonly answered = output<Answered>();
 
+  /** The Skip hint is about held rows; a row already in the ledger is removed, in its words. */
+  protected readonly anyHeld = computed(() => this.questions().some((one) => !one.bankRowId));
   protected readonly hintId = `bank-skip-hint-${nextId++}`;
 }

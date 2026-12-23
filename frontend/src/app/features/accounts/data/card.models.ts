@@ -76,6 +76,8 @@ export interface PayCardRequest {
   itemIds: string[];
   /** The bank's rows to use for legs of this payment (rule 30). */
   bankMatchTokens?: string[];
+  /** Bank rows were offered and a new one is recorded instead (rule 28a). */
+  bankRowsDeclined?: boolean;
 }
 
 export interface CardChargeRequest {

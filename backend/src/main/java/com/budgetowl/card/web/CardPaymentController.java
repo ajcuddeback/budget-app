@@ -6,6 +6,7 @@ import com.budgetowl.card.service.LumpSumView;
 import com.budgetowl.card.service.NewLumpSum;
 import com.budgetowl.card.web.CardRequests.PayCardsRequest;
 import com.budgetowl.card.web.CardResponses.LumpSumResponse;
+import com.budgetowl.common.DeclinedBankRows;
 import com.budgetowl.idempotency.web.Idempotent;
 import jakarta.validation.Valid;
 import java.net.URI;
@@ -37,6 +38,7 @@ public class CardPaymentController {
     @Idempotent
     ResponseEntity<LumpSumResponse> pay(
             TransportAuthentication caller, @Valid @RequestBody PayCardsRequest body) {
+        DeclinedBankRows.declare(body.bankRowsDeclined());
         LumpSumView paid =
                 payments.pay(
                         caller.userId(),

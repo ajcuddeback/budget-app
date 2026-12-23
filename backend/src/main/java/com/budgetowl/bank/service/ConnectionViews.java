@@ -81,7 +81,8 @@ public class ConnectionViews {
     @Transactional(propagation = Propagation.MANDATORY)
     public BankViews.Connection view(BankConnection connection, UUID actorId) {
         UUID householdId = connection.householdId();
-        List<BankAccountLink> own = links.findAllOfConnection(householdId, connection.id());
+        List<BankAccountLink> own =
+                BankSyncWriter.lockOrder(links.findAllOfConnection(householdId, connection.id()));
         Map<UUID, Account> named = new HashMap<>();
         if (!own.isEmpty()) {
             accounts.findAllByHouseholdIdAndIdIn(

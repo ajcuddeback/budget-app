@@ -1,6 +1,7 @@
 package com.budgetowl.goal.web;
 
 import com.budgetowl.auth.service.TransportAuthentication;
+import com.budgetowl.common.DeclinedBankRows;
 import com.budgetowl.common.web.PageResponse;
 import com.budgetowl.goal.service.GoalCommands.ContributionChanges;
 import com.budgetowl.goal.service.GoalCommands.DraftGoal;
@@ -228,6 +229,7 @@ public class GoalController {
             TransportAuthentication caller,
             @PathVariable UUID id,
             @Valid @RequestBody CreateContributionRequest body) {
+        DeclinedBankRows.declare(body.bankRowsDeclined());
         ContributionView created =
                 goals.contribute(
                         caller.userId(),

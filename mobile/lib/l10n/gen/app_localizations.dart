@@ -248,6 +248,18 @@ abstract class AppLocalizations {
   /// **'Budget Owl has {amount}'**
   String accounts_correctBalance_have(String amount);
 
+  /// Web en.json "accounts.correctBalance.haveInCredit".
+  ///
+  /// In en, this message translates to:
+  /// **'Budget Owl has {amount} in credit'**
+  String accounts_correctBalance_haveInCredit(String amount);
+
+  /// Web en.json "accounts.correctBalance.haveOwed".
+  ///
+  /// In en, this message translates to:
+  /// **'Budget Owl has {amount} owed'**
+  String accounts_correctBalance_haveOwed(String amount);
+
   /// Web en.json "accounts.correctBalance.heading".
   ///
   /// In en, this message translates to:
@@ -260,11 +272,29 @@ abstract class AppLocalizations {
   /// **'Entries after {date} still count. Today\'s balance will be {amount}.'**
   String accounts_correctBalance_later(String date, String amount);
 
+  /// Web en.json "accounts.correctBalance.laterInCredit".
+  ///
+  /// In en, this message translates to:
+  /// **'Entries after {date} still count. Today it will be {amount} in credit.'**
+  String accounts_correctBalance_laterInCredit(String date, String amount);
+
+  /// Web en.json "accounts.correctBalance.laterOwed".
+  ///
+  /// In en, this message translates to:
+  /// **'Entries after {date} still count. Today it will owe {amount}.'**
+  String accounts_correctBalance_laterOwed(String date, String amount);
+
   /// Web en.json "accounts.correctBalance.lede".
   ///
   /// In en, this message translates to:
   /// **'Type what your bank says. One correction is added so it matches.'**
   String get accounts_correctBalance_lede;
+
+  /// Web en.json "accounts.correctBalance.lessOwed".
+  ///
+  /// In en, this message translates to:
+  /// **'Correction: {amount} less owed'**
+  String accounts_correctBalance_lessOwed(String amount);
 
   /// Web en.json "accounts.correctBalance.matches".
   ///
@@ -272,11 +302,23 @@ abstract class AppLocalizations {
   /// **'Already matches. Nothing to correct.'**
   String get accounts_correctBalance_matches;
 
+  /// Web en.json "accounts.correctBalance.moreOwed".
+  ///
+  /// In en, this message translates to:
+  /// **'Correction: {amount} more owed'**
+  String accounts_correctBalance_moreOwed(String amount);
+
   /// Web en.json "accounts.correctBalance.note".
   ///
   /// In en, this message translates to:
   /// **'Note (optional)'**
   String get accounts_correctBalance_note;
+
+  /// Web en.json "accounts.correctBalance.owed".
+  ///
+  /// In en, this message translates to:
+  /// **'Owed at the bank'**
+  String get accounts_correctBalance_owed;
 
   /// Web en.json "accounts.correctBalance.save".
   ///
@@ -503,8 +545,20 @@ abstract class AppLocalizations {
   /// Web en.json "accounts.openingBalanceHint".
   ///
   /// In en, this message translates to:
-  /// **'What it held when you started tracking. A card you owe on starts negative, like -400.'**
+  /// **'What it held when you started tracking.'**
   String get accounts_openingBalanceHint;
+
+  /// Web en.json "accounts.openingOwed".
+  ///
+  /// In en, this message translates to:
+  /// **'Owed when you started'**
+  String get accounts_openingOwed;
+
+  /// Web en.json "accounts.openingOwedHint".
+  ///
+  /// In en, this message translates to:
+  /// **'What you owed when you started tracking, as your bank shows it.'**
+  String get accounts_openingOwedHint;
 
   /// Web en.json "accounts.save".
   ///
@@ -523,6 +577,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show {count} archived'**
   String accounts_showArchived(String count);
+
+  /// Web en.json "accounts.sign.cardLabel".
+  ///
+  /// In en, this message translates to:
+  /// **'Owed or in credit'**
+  String get accounts_sign_cardLabel;
+
+  /// Web en.json "accounts.sign.held".
+  ///
+  /// In en, this message translates to:
+  /// **'In the black'**
+  String get accounts_sign_held;
+
+  /// Web en.json "accounts.sign.inCredit".
+  ///
+  /// In en, this message translates to:
+  /// **'In credit'**
+  String get accounts_sign_inCredit;
+
+  /// Web en.json "accounts.sign.label".
+  ///
+  /// In en, this message translates to:
+  /// **'In the black or overdrawn'**
+  String get accounts_sign_label;
+
+  /// Web en.json "accounts.sign.overdrawn".
+  ///
+  /// In en, this message translates to:
+  /// **'Overdrawn'**
+  String get accounts_sign_overdrawn;
+
+  /// Web en.json "accounts.sign.owed".
+  ///
+  /// In en, this message translates to:
+  /// **'Owed'**
+  String get accounts_sign_owed;
 
   /// Web en.json "accounts.state".
   ///
@@ -3044,6 +3134,24 @@ abstract class AppLocalizations {
   /// **'Skip'**
   String get bank_answer_SKIP;
 
+  /// Web en.json "bank.answer.after.NEW".
+  ///
+  /// In en, this message translates to:
+  /// **'Keep both'**
+  String get bank_answer_after_NEW;
+
+  /// Web en.json "bank.answer.after.SAME".
+  ///
+  /// In en, this message translates to:
+  /// **'Keep yours, with the bank\'s details'**
+  String get bank_answer_after_SAME;
+
+  /// Web en.json "bank.answer.after.SKIP".
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the bank\'s copy'**
+  String get bank_answer_after_SKIP;
+
   /// Web en.json "bank.answered.NEW".
   ///
   /// In en, this message translates to:
@@ -3061,6 +3169,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Skipped. It won\'t be asked again.'**
   String get bank_answered_SKIP;
+
+  /// Web en.json "bank.answered.after.NEW".
+  ///
+  /// In en, this message translates to:
+  /// **'Kept both.'**
+  String get bank_answered_after_NEW;
+
+  /// Web en.json "bank.answered.after.SAME".
+  ///
+  /// In en, this message translates to:
+  /// **'Kept yours and removed the bank\'s copy.'**
+  String get bank_answered_after_SAME;
+
+  /// Web en.json "bank.answered.after.SKIP".
+  ///
+  /// In en, this message translates to:
+  /// **'Removed the bank\'s copy.'**
+  String get bank_answered_after_SKIP;
 
   /// Web en.json "bank.atBank".
   ///
@@ -3584,6 +3710,12 @@ abstract class AppLocalizations {
   /// **'Linked accounts'**
   String get bank_linkedAccounts;
 
+  /// Web en.json "bank.match.removeBody".
+  ///
+  /// In en, this message translates to:
+  /// **'The bank\'s row is deleted, with any category you gave it.'**
+  String get bank_match_removeBody;
+
   /// Web en.json "bank.match.skipBody".
   ///
   /// In en, this message translates to:
@@ -3824,6 +3956,18 @@ abstract class AppLocalizations {
   /// **'{count} waiting on you.'**
   String bank_prompt_waiting(String count);
 
+  /// Web en.json "bank.question.afterFromFile".
+  ///
+  /// In en, this message translates to:
+  /// **'Yours came from a bank or file, so it can\'t take these details.'**
+  String get bank_question_afterFromFile;
+
+  /// Web en.json "bank.question.afterLede".
+  ///
+  /// In en, this message translates to:
+  /// **'You recorded this after the bank brought it in.'**
+  String get bank_question_afterLede;
+
   /// Web en.json "bank.question.fromBank".
   ///
   /// In en, this message translates to:
@@ -3841,6 +3985,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'That entry already came from a bank or file.'**
   String get bank_question_notAdoptable;
+
+  /// Web en.json "bank.question.recorded".
+  ///
+  /// In en, this message translates to:
+  /// **'You recorded'**
+  String get bank_question_recorded;
 
   /// Web en.json "bank.question.skipHint".
   ///

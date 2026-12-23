@@ -89,7 +89,8 @@ class BankConnectionsUpgradeIT {
                     "bank_pending_matches",
                     "bank_seen_transactions",
                     "bank_connection_events",
-                    "connection_acknowledgements"
+                    "connection_acknowledgements",
+                    "bank_opened_accounts"
                 }) {
             assertThat(jdbc.queryForObject("SELECT count(*) FROM " + table, Long.class))
                     .as(table)
@@ -104,5 +105,30 @@ class BankConnectionsUpgradeIT {
                                 java.math.BigDecimal.class,
                                 CHECKING))
                 .isEqualByComparingTo("955.30");
+    }
+
+    @Test
+    void existing_rows_get_no_unpaired_payee_or_category_and_new_columns_default_off() {
+        JdbcTemplate jdbc = new JdbcTemplate(dataSource);
+
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT count(*) FROM transactions WHERE unpaired_payee_id IS NOT"
+                                        + " NULL OR unpaired_category_id IS NOT NULL",
+                                Long.class))
+                .isZero();
+        assertThat(columnDefault(jdbc, "bank_account_links", "created_account")).isEqualTo("false");
+        assertThat(columnDefault(jdbc, "bank_seen_transactions", "answered")).isEqualTo("false");
+        assertThat(columnDefault(jdbc, "bank_pending_matches", "written_transaction_id")).isNull();
+        assertThat(columnDefault(jdbc, "bank_pending_matches", "recorded_transaction_id")).isNull();
+    }
+
+    private static String columnDefault(JdbcTemplate jdbc, String table, String column) {
+        return jdbc.queryForObject(
+                "SELECT column_default FROM information_schema.columns"
+                        + " WHERE table_name = ? AND column_name = ?",
+                String.class,
+                table,
+                column);
     }
 }

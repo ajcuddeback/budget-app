@@ -38,6 +38,34 @@ final List<Scenario> scenarios = [
     return phone;
   }),
 
+  // #147: a card is asked what is owed, with Owed / In credit beside it, and reads as owed.
+  Scenario('correct-balance-card', everyWay, (tester, v) async {
+    final server = FixtureServer.load('accounts', state: 'accounts')
+      ..intercept = (method, uri, body) => method == 'POST' && uri.path.endsWith('/preview')
+          ? (
+              status: 200,
+              body: {
+                'currency': 'USD',
+                'asOf': '2026-08-20',
+                'balanceAsOf': '-256.4400',
+                'statedBalance': '-280.0000',
+                'difference': '-23.5600',
+                'balance': '-280.0000',
+                'laterEntries': false,
+              },
+            )
+          : null;
+    final phone = TestPhone(server: server)..signedIn('owner');
+    await pumpPhone(tester, v, phone);
+    await tapText(tester, 'Accounts');
+    await tapText(tester, 'Travel Card •8820');
+    await tapText(tester, 'Correct balance');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Owed at the bank'), '280.00');
+    await tester.pump(const Duration(seconds: 1));
+    await settle(tester);
+    return phone;
+  }),
+
   Scenario('ledger-balance-correction', bothThemes, (tester, v) async {
     final server = FixtureServer.load('demo', state: 'demo')
       ..transform = (path, body) => withCorrection(path, body, note: 'Bank statement 20 Aug');

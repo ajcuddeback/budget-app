@@ -1,3 +1,4 @@
+import 'package:budget_owl/l10n/gen/app_localizations_en.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -52,6 +53,86 @@ void main() {
           'openingBalance': '900.25',
         },
       ],
+    });
+  });
+
+  group("a new account's opening balance is a figure and a side (#147)", () {
+    final l = AppLocalizationsEn();
+
+    Future<BankShape> creating(WidgetTester tester, String? balance, String type) async {
+      final shape = BankShape(connections: [connection(links: [])])..savingsBalance = balance;
+      await open(tester, shape);
+      await tapVisible(tester, inCard(savingsKey, find.text('Create a new account')));
+      await tapVisible(tester, inCard(savingsKey, find.text('Type')));
+      await tester.tap(find.text(type).last);
+      await settle(tester);
+      return shape;
+    }
+
+    Finder segments() => inCard(savingsKey, find.byType(SegmentedButton<bool>));
+    bool below(WidgetTester tester) =>
+        tester.widget<SegmentedButton<bool>>(segments()).selected.single;
+    Map<String, Object?> created(BankShape shape) =>
+        (sent(shape)['links']! as List<Object?>).single! as Map<String, Object?>;
+
+    testWidgets("a card the bank shows below zero opens as owed, and sends the ledger's negative", (
+      tester,
+    ) async {
+      final shape = await creating(tester, '-523.1000', 'Credit card');
+      expect(inCard(savingsKey, find.text(l.accounts_openingOwed)), findsOneWidget);
+      expect(inCard(savingsKey, find.widgetWithText(TextFormField, '523.10')), findsOneWidget);
+      expect(below(tester), isTrue, reason: 'owed');
+      await tapVisible(tester, find.text('Save links'));
+      expect(created(shape), containsPair('type', 'CREDIT_CARD'));
+      expect(created(shape), containsPair('openingBalance', '-523.10'));
+    });
+
+    testWidgets('a card in credit is sent positive', (tester) async {
+      final shape = await creating(tester, '-523.1000', 'Credit card');
+      await tapVisible(tester, inCard(savingsKey, find.text(l.accounts_sign_inCredit)));
+      await tapVisible(tester, find.text('Save links'));
+      expect(created(shape), containsPair('openingBalance', '523.10'));
+    });
+
+    testWidgets('an overdrawn checking account is sent negative, without a minus key', (
+      tester,
+    ) async {
+      final shape = await creating(tester, '900.2500', 'Current account');
+      expect(inCard(savingsKey, find.text(l.accounts_openingBalance)), findsOneWidget);
+      expect(below(tester), isFalse, reason: 'in the black, as the bank says');
+      await tapVisible(tester, inCard(savingsKey, find.text(l.accounts_sign_overdrawn)));
+      await tapVisible(tester, find.text('Save links'));
+      expect(created(shape), containsPair('type', 'CHECKING'));
+      expect(created(shape), containsPair('openingBalance', '-900.25'));
+    });
+
+    testWidgets('with no bank balance the side follows the type, and a typed minus moves', (
+      tester,
+    ) async {
+      final shape = await creating(tester, null, 'Current account');
+      final box = inCard(savingsKey, find.widgetWithText(TextFormField, l.accounts_openingBalance));
+      await tester.enterText(box, '-80');
+      await settle(tester);
+      expect(inCard(savingsKey, find.widgetWithText(TextFormField, '80')), findsOneWidget);
+      expect(below(tester), isTrue, reason: 'a typed minus is overdrawn');
+      await tapVisible(tester, find.text('Save links'));
+      expect(created(shape), containsPair('openingBalance', '-80'));
+    });
+
+    testWidgets('a figure typed before choosing a card is what it owes', (tester) async {
+      final shape = BankShape(connections: [connection(links: [])])..savingsBalance = null;
+      await open(tester, shape);
+      await tapVisible(tester, inCard(savingsKey, find.text('Create a new account')));
+      await tester.enterText(
+        inCard(savingsKey, find.widgetWithText(TextFormField, l.accounts_openingBalance)),
+        '400',
+      );
+      await tapVisible(tester, inCard(savingsKey, find.text('Type')));
+      await tester.tap(find.text('Credit card').last);
+      await settle(tester);
+      expect(below(tester), isTrue, reason: 'owed');
+      await tapVisible(tester, find.text('Save links'));
+      expect(created(shape), containsPair('openingBalance', '-400'));
     });
   });
 

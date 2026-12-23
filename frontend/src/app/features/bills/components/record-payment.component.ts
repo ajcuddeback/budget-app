@@ -120,6 +120,7 @@ export class RecordPaymentComponent {
   /** "Use the bank's row" (rule 30): the chosen token, and whether the bank is still asked. */
   protected readonly bankTokens = signal<readonly string[]>([]);
   protected readonly bankLooking = signal(false);
+  protected readonly bankDeclined = signal(false);
   private readonly values = signal<Readonly<Record<string, unknown>>>({});
   /** A payment about to be recorded from an account; never an amendment of one already made. */
   protected readonly bankLegs = computed(() => {
@@ -204,6 +205,7 @@ export class RecordPaymentComponent {
     this.submitted.emit({
       ...value,
       ...(bankMatchToken ? { bankMatchToken } : {}),
+      ...(this.bankDeclined() ? { bankRowsDeclined: true } : {}),
       recordDebtPayment: this.debtName() !== null && recordDebt && value.paidFromAccountId !== '',
     });
   }

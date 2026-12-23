@@ -31,7 +31,7 @@ import org.testcontainers.containers.PostgreSQLContainer;
  * "Investments (#99)"): every asset keeps its kind, valuation, value and history, every value entry
  * reads as typed, investment prices are off, and nothing is created.
  *
- * <p>The database is migrated to {@code V68}, the last version before these, given a household
+ * <p>The database is migrated to {@code V69}, the last version before these, given a household
  * shaped like the demo one (a home with two values, a car, a typed metal holding and a live one),
  * and then upgraded by the application's own start-up.
  */
@@ -52,7 +52,7 @@ class InvestmentUpgradeIT {
 
     static {
         POSTGRES.start();
-        PayoffPlanExtraUpgradeIT.migrate(POSTGRES, "68");
+        PayoffPlanExtraUpgradeIT.migrate(POSTGRES, "69");
         try (Connection owner = PayoffPlanExtraUpgradeIT.connect(POSTGRES)) {
             owner.setAutoCommit(false);
             PayoffPlanExtraUpgradeIT.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
@@ -73,7 +73,7 @@ class InvestmentUpgradeIT {
                     "20.000000");
             owner.commit();
         } catch (SQLException e) {
-            throw new IllegalStateException("could not seed the V68 database", e);
+            throw new IllegalStateException("could not seed the V69 database", e);
         }
     }
 

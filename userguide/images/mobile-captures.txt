@@ -52,8 +52,11 @@ connect-your-bank phone-token bank-setup-token The app's Connect your bank scree
 link-your-bank-accounts phone bank-link-choices Link accounts in the app: one account linked to Everyday Checking with a Sync from date, and another set to Create a new account.
 sync-your-bank-and-check-balances phone bank-account-difference The app's Accounts tab, with the bank balance, Budget Owl's figure, the difference and Use the bank's balance under Everyday Checking.
 answer-bank-questions phone bank-same-one A Same one? question in the app, with Same one, New one and Skip, and a line saying Same one takes the bank's date.
+answer-bank-questions phone-after bank-same-one-after A question in the app saying You recorded this after the bank brought it in, with Keep yours, with the bank's details, Keep both and Remove the bank's copy.
 use-the-banks-row phone bank-row-mark-paid Marking a bill paid in the app, with the bank's row chosen and Record a new one below it.
 use-the-banks-row phone-card bank-row-pay-a-card Pay a card in the app, offering a bank row for Everyday Checking and another for Travel Card.
 track-your-investments phone investment-holdings-list What it holds in the app: AAPL, BND and VTI with their shares, price and change, then the cash line, and Add a holding.
 track-your-investments phone-holding investment-holding-sheet VTI opened in the app: Bought 2.5 and Bought 40, then Bought or Sold, a date, Shares or units and Add.
 link-your-bank-accounts phone-invest bank-link-invest A brokerage in the app set to Track as an investment, with A new investment chosen and its name.
+correct-an-account-balance phone-card correct-balance-card The Correct balance sheet for a credit card on the phone: Owed at the bank, with Owed chosen and the figures read as owed.
+add-an-account phone-card account-add-card The Add an account screen on the phone for a credit card: Owed when you started holds 420.50, with Owed chosen.

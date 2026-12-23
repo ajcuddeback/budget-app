@@ -134,6 +134,63 @@ async function checkIn(page: Page, ui: Ui, tag: string) {
   await expect(step.locator('.section-head .tag')).toContainText(`${Number(waiting) - 1}`);
 }
 
+/** Rule 28a: the bank's row is already in the balance, and the same money was then typed. */
+async function afterwards(page: Page, ui: Ui, tag: string) {
+  const calls = await start(page, { questions: true, afterwards: true });
+  await page.goto('/bank-connections/questions');
+  await expect(page.getByText('You recorded this after the bank brought it in.')).toHaveCount(2);
+  await check(ui, `bank-questions-after-${tag}`);
+  await page.getByRole('button', { name: "Keep yours, with the bank's details" }).click();
+  await expect(page.getByText("Kept yours and removed the bank's copy.")).toBeVisible();
+  await page.getByRole('button', { name: "Remove the bank's copy" }).click();
+  await expect(page.getByText('Nothing needs an answer.')).toBeVisible();
+  expect(
+    calls
+      .filter((call) => call.path.endsWith('/answer'))
+      .map((call) => (call.body as { answer: string }).answer),
+  ).toEqual(['SAME', 'SKIP']);
+}
+
+/** A new card's opening balance is what the bank shows owed, with no minus to type (#147). */
+async function newCard(page: Page, ui: Ui, tag: string) {
+  const calls = await start(page, { cardInList: true });
+  await page.goto('/bank-connections/bcn-1/accounts');
+  const cards = page.locator('app-bank-link-card');
+  await expect(cards).toHaveCount(4);
+  const card = cards.nth(3);
+  await card.getByLabel('Create a new account').check();
+  await card.getByLabel('Type').selectOption('CREDIT_CARD');
+  const figure = card.getByLabel('Owed when you started');
+  await expect(figure).toHaveValue('523.10');
+  await expect(card.getByRole('radio', { name: 'Owed', exact: true })).toBeChecked();
+  await card.scrollIntoViewIfNeeded();
+  await check(ui, `bank-link-card-${tag}`);
+
+  // Another account the bank shows in the black, marked overdrawn without a minus key.
+  const savings = cards.nth(1);
+  await savings.getByLabel('Create a new account').check();
+  await savings.getByLabel('Type').selectOption('CHECKING');
+  await expect(savings.getByRole('radio', { name: 'In the black' })).toBeChecked();
+  await savings.getByRole('radio', { name: 'Overdrawn' }).check();
+  await page.getByRole('button', { name: 'Save links' }).click();
+  await expect(page.getByText('Saved.')).toBeVisible();
+
+  const saved = calls.find((one) => one.path.endsWith('/links'))?.body as {
+    links: Array<Record<string, unknown>>;
+  };
+  expect(saved.links).toEqual([
+    expect.objectContaining({ type: 'CHECKING', openingBalance: '-800.00' }),
+    expect.objectContaining({ type: 'CREDIT_CARD', openingBalance: '-523.10' }),
+  ]);
+}
+
+async function afterwardsInCheckIn(page: Page, ui: Ui, tag: string) {
+  await start(page, { questions: true, afterwards: true });
+  await page.goto('/check-in');
+  await expect(page.getByRole('button', { name: 'Keep both' }).first()).toBeVisible();
+  await check(ui, `bank-check-in-after-${tag}`);
+}
+
 for (const theme of ['light', 'dark'] as const) {
   test.describe(`bank connections, ${theme}`, () => {
     test.beforeEach(async ({ page }) => {
@@ -142,6 +199,15 @@ for (const theme of ['light', 'dark'] as const) {
 
     test('connect, link, sync', async ({ page, ui }) => {
       await connectLinkSync(page, ui, theme);
+    });
+    test('a new card from the bank is asked what it owes', async ({ page, ui }) => {
+      await newCard(page, ui, theme);
+    });
+    test('a row the bank brought in first', async ({ page, ui }) => {
+      await afterwards(page, ui, theme);
+    });
+    test('the check-in asks about a row the bank brought in first', async ({ page, ui }) => {
+      await afterwardsInCheckIn(page, ui, theme);
     });
     test('a held question is answered', async ({ page, ui }) => {
       await answer(page, ui, theme);
@@ -245,9 +311,15 @@ test.describe('bank connections, other people and other servers', () => {
   test('rows a move left behind are listed with why', async ({ page, ui }) => {
     await start(page, { leftBehind: true });
     await page.goto('/bank-connections/bcn-1/accounts');
-    await page.locator('app-bank-link-card').nth(0).getByLabel('Link to an existing account').check();
+    await page
+      .locator('app-bank-link-card')
+      .nth(0)
+      .getByLabel('Link to an existing account')
+      .check();
     await page.getByRole('button', { name: 'Save links' }).click();
-    await expect(page.getByRole('heading', { name: 'Some rows stayed where they were' })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'Some rows stayed where they were' }),
+    ).toBeVisible();
     await expect(page.getByText('Already reconciled')).toBeVisible();
     await check(ui, 'bank-rows-not-moved');
   });

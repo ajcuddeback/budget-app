@@ -168,6 +168,94 @@ void main() {
     expect(server.served.where((line) => line.contains(household)), isEmpty);
   });
 
+  group('a balance without a minus key (#147)', () {
+    final travelCard =
+        ((fixtureBody(
+                      'accounts',
+                      state: 'accounts',
+                      path: '/api/accounts?includeArchived=true&page=0&size=200',
+                    )!
+                    as Map<String, Object?>)['content']!
+                as List<Object?>)
+            .cast<Map<String, Object?>>()
+            .firstWhere((a) => a['type'] == 'CREDIT_CARD');
+
+    Future<List<Object?>> creating(WidgetTester tester) async {
+      final (server, _) = await open(tester);
+      final bodies = <Object?>[];
+      server.intercept = (method, uri, body) {
+        if (method != 'POST' || uri.path != '/api/accounts') return null;
+        bodies.add(body);
+        return (status: 201, body: travelCard);
+      };
+      await tap(tester, 'Add an account');
+      return bodies;
+    }
+
+    bool chosen(WidgetTester tester) =>
+        tester.widget<SegmentedButton<bool>>(find.byType(SegmentedButton<bool>)).selected.single;
+
+    testWidgets("a new card is asked what it owed, and sends the ledger's negative", (
+      tester,
+    ) async {
+      final bodies = await creating(tester);
+      await tester.enterText(field('Name'), 'Travel Card');
+      // Typed before the type: the side follows the type until somebody picks one.
+      await tester.enterText(field('Opening balance'), '523.10');
+      await tap(tester, 'Current account');
+      await tap(tester, 'Credit card');
+
+      expect(field(l.accounts_openingOwed), findsOneWidget);
+      expect(find.text(l.accounts_sign_owed), findsOneWidget);
+      expect(chosen(tester), isTrue);
+      await tapVisible(tester, find.widgetWithText(FilledButton, 'Save account'));
+
+      expect(bodies, [
+        {
+          'name': 'Travel Card',
+          'type': 'CREDIT_CARD',
+          'currency': 'USD',
+          'openingBalance': '-523.10',
+        },
+      ]);
+    });
+
+    testWidgets('a card in credit, and an overdrawn account, need no minus key', (tester) async {
+      final bodies = await creating(tester);
+      await tester.enterText(field('Name'), 'Current');
+      expect(chosen(tester), isFalse, reason: 'an account starts in the black');
+      await tapVisible(tester, find.text(l.accounts_sign_overdrawn));
+      await tester.enterText(field('Opening balance'), '35.20');
+      await tapVisible(tester, find.widgetWithText(FilledButton, 'Save account'));
+
+      expect(bodies.single, containsPair('openingBalance', '-35.20'));
+    });
+
+    testWidgets('editing a card shows what it owed, and an untouched figure is not sent', (
+      tester,
+    ) async {
+      final (server, _) = await open(tester);
+      final bodies = <Object?>[];
+      server.intercept = (method, uri, body) {
+        if (method != 'PATCH' || uri.path != '/api/accounts/acc-travel-card') return null;
+        bodies.add(body);
+        return (status: 200, body: {...travelCard, 'name': 'Travel Rewards'});
+      };
+      await tap(tester, 'Travel Card •8820');
+      await tap(tester, 'Edit');
+
+      // The server's string without its sign, beside Owed.
+      expect(field(l.accounts_openingOwed), findsOneWidget);
+      expect(find.widgetWithText(TextFormField, '215.2400'), findsOneWidget);
+      expect(chosen(tester), isTrue, reason: 'the server sent -215.2400: owed');
+
+      await tester.enterText(field('Name'), 'Travel Rewards');
+      await tapVisible(tester, find.widgetWithText(FilledButton, 'Save account'));
+      expect(bodies.single, isNot(contains('openingBalance')));
+      expect(bodies.single, containsPair('name', 'Travel Rewards'));
+    });
+  });
+
   testWidgets('a field the server refused is marked until it is edited', (tester) async {
     final (server, _) = await open(tester);
 
