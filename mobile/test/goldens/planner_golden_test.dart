@@ -220,7 +220,7 @@ final List<Scenario> scenarios = [
 
   // A real bill changed from a date, and ending (#85): "Amount applies from" and "Ends on".
   Scenario('change-sheet-edit-bill-dated', bothThemes, (tester, v) async {
-    final phone = await scenarioPhone(tester, v, state: 'bill-and-extra-added', month: true);
+    final phone = await scenarioPhone(tester, v, month: true);
     await tapVisible(tester, named('Edit Rent'));
     await tester.enterText(find.widgetWithText(TextFormField, 'Amount'), '1550');
     await settle(tester);

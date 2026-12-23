@@ -246,7 +246,7 @@ void main() {
       });
       final rows = previewRows(
         change,
-        RealItem(name: 'Rent', amount: '1450', version: 3, endDate: '2027-09-30'),
+        const RealItem(name: 'Rent', amount: '1450', version: 3, endDate: '2027-09-30'),
       );
       expect(rows.single.field, PreviewField.endsOn);
       expect(rows.single.from, '2027-09-30');
