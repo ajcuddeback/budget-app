@@ -494,6 +494,7 @@ String? lookupMessage(
     'bank.link.vaults' => l.bank_link_vaults,
     'bank.linkAccounts' => l.bank_linkAccounts,
     'bank.linkedAccounts' => l.bank_linkedAccounts,
+    'bank.match.removeBody' => l.bank_match_removeBody,
     'bank.match.skipBody' => l.bank_match_skipBody,
     'bank.match.skipTitle' => l.bank_match_skipTitle,
     'bank.match.takesDate' => l.bank_match_takesDate,

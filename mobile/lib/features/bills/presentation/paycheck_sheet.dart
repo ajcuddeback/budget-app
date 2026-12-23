@@ -85,6 +85,7 @@ class _ReceivePaycheckSheetState extends ConsumerState<ReceivePaycheckSheet> {
             _amount.text,
             recordDeposit: _canRecord,
             bankMatchToken: token,
+            bankRowsDeclined: _bank.declined,
           );
       if (mounted) Navigator.of(context).pop(l.bills_income_receivedDone);
     } on AppError catch (error) {

@@ -190,6 +190,7 @@ class _PayACardSheetState extends ConsumerState<PayACardSheet> {
             date: _date,
             cards: amounts,
             bankMatchTokens: _bank.tokens,
+            bankRowsDeclined: _bank.declined,
           );
       // A preference, never worth making the toast wait for.
       unawaited(ref.read(lastAccountProvider.notifier).remember(AccountAction.cardPayment, from));

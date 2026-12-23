@@ -264,7 +264,11 @@ final class PaymentForm {
     this.plannedExtraId,
     this.plannedExtraPart = '',
     this.bankMatchToken,
+    this.bankRowsDeclined = false,
   });
+
+  /// The bank's row was offered and a new one is recorded instead (rule 28a).
+  final bool bankRowsDeclined;
 
   /// The bank's row as this payment (rule 30); then nothing is recorded in the account.
   final String? bankMatchToken;
@@ -294,6 +298,7 @@ Map<String, Object?> logPaymentBody(PaymentForm form) => {
   'amount': form.amount.trim(),
   if (form.paidFromAccountId != null) 'paidFromAccountId': form.paidFromAccountId,
   // Absent unless ticked, so an unticked box sends exactly the body an older phone sent.
+  if (form.bankRowsDeclined) 'bankRowsDeclined': true,
   if (form.bankMatchToken != null)
     'bankMatchToken': form.bankMatchToken
   else if (form.paidFromAccountId != null && form.recordTransaction)

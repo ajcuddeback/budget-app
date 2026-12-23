@@ -92,6 +92,7 @@ class _MarkPaidSheetState extends ConsumerState<MarkPaidSheet> {
             recordDebtPayment: RecordDebtTile.offeredFor(widget.bill) && _recordDebt,
             bankMatchToken: token,
             actualAmount: token == null ? null : _expected,
+            bankRowsDeclined: _bank.declined,
           );
       unawaited(
         ref.read(lastAccountProvider.notifier).remember(AccountAction.billPayment, paidFrom),

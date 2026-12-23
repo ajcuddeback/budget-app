@@ -114,7 +114,9 @@ Map<String, Object?> contributionBody({
   String intoAccountId = '',
   // The bank's rows for the legs of the movement (rule 30).
   List<String> bankMatchTokens = const [],
+  bool bankRowsDeclined = false,
 }) => {
+  if (bankRowsDeclined) 'bankRowsDeclined': true,
   if (bankMatchTokens.isNotEmpty) 'bankMatchTokens': bankMatchTokens,
   'amount': direction == ContributionDirection.out ? '-${amount.trim()}' : amount.trim(),
   'date': date.iso,

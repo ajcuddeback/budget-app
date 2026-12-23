@@ -2788,6 +2788,7 @@
   "bank.link.noAnswer": "No answer yet. Check the list before saving again.",
   "bank.link.moved": "Moved {count} synced rows.",
   "bank.link.unlinkTitle": "Don't sync these accounts?",
+  "bank.match.removeBody": "The bank's row is deleted, with any category you gave it.",
   "accounts.correctBalance": "Correct balance",
   "accounts.correctBalance.heading": "Correct the balance of {name}",
   "accounts.correctBalance.lede": "Type what your bank says. One correction is added so it matches.",

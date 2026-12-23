@@ -2966,6 +2966,12 @@ abstract class AppLocalizations {
   /// **'Linked accounts'**
   String get bank_linkedAccounts;
 
+  /// Web en.json "bank.match.removeBody".
+  ///
+  /// In en, this message translates to:
+  /// **'The bank\'s row is deleted, with any category you gave it.'**
+  String get bank_match_removeBody;
+
   /// Web en.json "bank.match.skipBody".
   ///
   /// In en, this message translates to:

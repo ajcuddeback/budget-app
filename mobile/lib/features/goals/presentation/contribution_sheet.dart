@@ -145,6 +145,7 @@ class _ContributionSheetState extends ConsumerState<ContributionSheet> {
               fromAccountId: from,
               intoAccountId: into,
               bankMatchTokens: _bank.tokens,
+              bankRowsDeclined: _bank.declined,
             ),
           );
       if (_offersFrom) {

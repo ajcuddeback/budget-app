@@ -2505,6 +2505,10 @@
   "@bank_linkedAccounts": {
     "description": "Web en.json \"bank.linkedAccounts\"."
   },
+  "bank_match_removeBody": "The bank's row is deleted, with any category you gave it.",
+  "@bank_match_removeBody": {
+    "description": "Web en.json \"bank.match.removeBody\"."
+  },
   "bank_match_skipBody": "It is never written, and never asked about again.",
   "@bank_match_skipBody": {
     "description": "Web en.json \"bank.match.skipBody\"."

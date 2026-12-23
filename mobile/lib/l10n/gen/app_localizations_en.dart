@@ -1697,6 +1697,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bank_linkedAccounts => 'Linked accounts';
 
   @override
+  String get bank_match_removeBody => 'The bank\'s row is deleted, with any category you gave it.';
+
+  @override
   String get bank_match_skipBody => 'It is never written, and never asked about again.';
 
   @override

@@ -196,6 +196,7 @@ final class BillsWriter {
     bool recordDebtPayment = false,
     String? bankMatchToken,
     String? actualAmount,
+    bool bankRowsDeclined = false,
   }) => record(
     billId,
     dueDate,
@@ -205,6 +206,7 @@ final class BillsWriter {
       recordDebtPayment: recordDebtPayment,
       bankMatchToken: bankMatchToken,
       actualAmount: actualAmount,
+      bankRowsDeclined: bankRowsDeclined,
     ),
   );
 
@@ -268,10 +270,16 @@ final class BillsWriter {
     String receivedAmount, {
     bool recordDeposit = false,
     String? bankMatchToken,
+    bool bankRowsDeclined = false,
   }) => _write(
     'PUT',
     _paycheck(sourceId, payDate),
-    receiveBody(receivedAmount, recordDeposit: recordDeposit, bankMatchToken: bankMatchToken),
+    receiveBody(
+      receivedAmount,
+      recordDeposit: recordDeposit,
+      bankMatchToken: bankMatchToken,
+      bankRowsDeclined: bankRowsDeclined,
+    ),
     true,
   );
 
