@@ -156,7 +156,9 @@ class _LinkAccountsScreenState extends ConsumerState<LinkAccountsScreen> {
           bank.accountKey,
           accountId: account,
           syncFrom: draft.syncFrom,
-          moveSyncedRows: draft.move,
+          moveSyncedRows:
+              draft.move &&
+              !_list!.linkableAccounts.any((a) => a.accountId == account && a.openedFromBank),
         );
       case _Choice.create:
         final digits = draft.lastFour.text.trim();
@@ -350,8 +352,11 @@ class _LinkAccountsScreenState extends ConsumerState<LinkAccountsScreen> {
     final unchanged = current != null && draft.accountId == current;
     final defaultFrom = unchanged ? bank.syncFrom : chosen?.defaultSyncFrom;
     final from = draft.syncFrom ?? defaultFrom;
+    final opened = chosen?.openedFromBankOn;
     final moveOffered =
         draft.choice == _Choice.link &&
+        // Its opening balance already holds those rows.
+        !(chosen?.openedFromBank ?? false) &&
         (bank.syncedElsewhere > 0 || (current != null && !unchanged));
     final suggestion = list.linkableAccounts
         .where((a) => a.accountId == bank.suggestedAccountId)
@@ -424,7 +429,8 @@ class _LinkAccountsScreenState extends ConsumerState<LinkAccountsScreen> {
                 onChanged: (value) => setState(() {
                   draft
                     ..accountId = value
-                    ..syncFrom = null;
+                    ..syncFrom = null
+                    ..move = false;
                 }),
               ),
               if (options.isEmpty) CardNote(l.bank_link_noneToLink),
@@ -433,7 +439,7 @@ class _LinkAccountsScreenState extends ConsumerState<LinkAccountsScreen> {
               else if (from != null) ...[
                 fieldGap,
                 InkWell(
-                  onTap: () => _pickDate(draft, from),
+                  onTap: () => _pickDate(draft, from, opened),
                   child: Semantics(
                     button: true,
                     label: '${l.bank_link_syncFrom}, ${context.date(from)}',
@@ -449,6 +455,7 @@ class _LinkAccountsScreenState extends ConsumerState<LinkAccountsScreen> {
                 ),
                 if (defaultFrom != null && from.compareTo(defaultFrom) < 0)
                   CardNote(l.bank_link_earlier),
+                if (opened != null) CardNote(l.bank_link_openedFrom(context.date(opened))),
               ],
             ],
             if (draft.choice == _Choice.create) ...[
@@ -510,12 +517,12 @@ class _LinkAccountsScreenState extends ConsumerState<LinkAccountsScreen> {
     );
   }
 
-  Future<void> _pickDate(_Draft draft, CalendarDate shown) async {
+  Future<void> _pickDate(_Draft draft, CalendarDate shown, CalendarDate? earliest) async {
     final today = CalendarDate.of(ref.read(clockProvider)());
     final picked = await showDatePicker(
       context: context,
-      initialDate: shown.forPicker,
-      firstDate: DateTime(1970),
+      initialDate: (earliest != null && shown.compareTo(earliest) < 0 ? earliest : shown).forPicker,
+      firstDate: earliest?.forPicker ?? DateTime(1970),
       lastDate: CalendarDate(today.year + 1, today.month, 1).forPicker,
     );
     if (picked != null && mounted) setState(() => draft.syncFrom = CalendarDate.of(picked));

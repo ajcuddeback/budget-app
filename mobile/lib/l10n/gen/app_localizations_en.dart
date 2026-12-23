@@ -1500,7 +1500,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bank_error_acknowledgement_required => 'Read and accept the notice first.';
 
   @override
-  String get bank_error_bank_match_stale => 'That question changed. Check it again.';
+  String get bank_error_bank_match_stale =>
+      'The bank rows changed. Check your choice and try again.';
+
+  @override
+  String get bank_error_bank_row_fixed =>
+      'The bank set this amount and date, so they can\'t change.';
 
   @override
   String get bank_error_connection_suspended => 'This connection is paused.';
@@ -1511,6 +1516,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bank_error_link_currency_mismatch => 'The two accounts are in different currencies.';
+
+  @override
+  String get bank_error_move_into_bank_opened_account =>
+      'Rows can\'t move into an account opened with the bank\'s balance.';
 
   @override
   String get bank_error_move_needs_existing_account =>
@@ -1525,6 +1534,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get bank_error_setup_token_rejected =>
       'That setup token was not accepted. Make a new one at SimpleFIN.';
+
+  @override
+  String get bank_error_sync_from_before_opening =>
+      'Sync from can\'t be before the opening balance date.';
 
   @override
   String get bank_error_sync_in_progress => 'This connection is already syncing.';
@@ -1607,6 +1620,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bank_link_noneToLink => 'No free account in this currency.';
+
+  @override
+  String bank_link_openedFrom(String date) {
+    return 'Opened with the bank\'s balance on $date. Earlier rows are in it.';
+  }
 
   @override
   String bank_link_openingHint(String date) {
@@ -1835,6 +1853,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bank_reconnected => 'Reconnected.';
 
   @override
+  String get bank_removeContribution =>
+      'The goal updates. Recorded rows are deleted; rows from the bank stay.';
+
+  @override
   String get bank_resume => 'Resume';
 
   @override
@@ -1846,6 +1868,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bank_resumed => 'Resumed.';
+
+  @override
+  String get bank_row_heading => 'Use the bank\'s row';
+
+  @override
+  String bank_row_headingFor(String account) {
+    return 'Use the bank\'s row: $account';
+  }
+
+  @override
+  String get bank_row_recordNew => 'Record a new one';
+
+  @override
+  String bank_row_use(String amount, String date) {
+    return '$amount from the bank on $date';
+  }
 
   @override
   String get bank_saved => 'Saved.';
@@ -1931,6 +1969,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bank_token_label => 'SimpleFIN setup token';
+
+  @override
+  String get bank_undoKeepsBankRows => 'Rows that came from the bank stay, as ordinary rows.';
 
   @override
   String get bank_unnamed => 'SimpleFIN connection';

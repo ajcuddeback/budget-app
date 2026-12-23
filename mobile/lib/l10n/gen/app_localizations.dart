@@ -2627,8 +2627,14 @@ abstract class AppLocalizations {
   /// Web en.json "bank.error.bank-match-stale".
   ///
   /// In en, this message translates to:
-  /// **'That question changed. Check it again.'**
+  /// **'The bank rows changed. Check your choice and try again.'**
   String get bank_error_bank_match_stale;
+
+  /// Web en.json "bank.error.bank-row-fixed".
+  ///
+  /// In en, this message translates to:
+  /// **'The bank set this amount and date, so they can\'t change.'**
+  String get bank_error_bank_row_fixed;
 
   /// Web en.json "bank.error.connection-suspended".
   ///
@@ -2647,6 +2653,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The two accounts are in different currencies.'**
   String get bank_error_link_currency_mismatch;
+
+  /// Web en.json "bank.error.move-into-bank-opened-account".
+  ///
+  /// In en, this message translates to:
+  /// **'Rows can\'t move into an account opened with the bank\'s balance.'**
+  String get bank_error_move_into_bank_opened_account;
 
   /// Web en.json "bank.error.move-needs-existing-account".
   ///
@@ -2671,6 +2683,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'That setup token was not accepted. Make a new one at SimpleFIN.'**
   String get bank_error_setup_token_rejected;
+
+  /// Web en.json "bank.error.sync-from-before-opening".
+  ///
+  /// In en, this message translates to:
+  /// **'Sync from can\'t be before the opening balance date.'**
+  String get bank_error_sync_from_before_opening;
 
   /// Web en.json "bank.error.sync-in-progress".
   ///
@@ -2815,6 +2833,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No free account in this currency.'**
   String get bank_link_noneToLink;
+
+  /// Web en.json "bank.link.openedFrom".
+  ///
+  /// In en, this message translates to:
+  /// **'Opened with the bank\'s balance on {date}. Earlier rows are in it.'**
+  String bank_link_openedFrom(String date);
 
   /// Web en.json "bank.link.openingHint".
   ///
@@ -3224,6 +3248,12 @@ abstract class AppLocalizations {
   /// **'Reconnected.'**
   String get bank_reconnected;
 
+  /// Web en.json "bank.removeContribution".
+  ///
+  /// In en, this message translates to:
+  /// **'The goal updates. Recorded rows are deleted; rows from the bank stay.'**
+  String get bank_removeContribution;
+
   /// Web en.json "bank.resume".
   ///
   /// In en, this message translates to:
@@ -3247,6 +3277,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Resumed.'**
   String get bank_resumed;
+
+  /// Web en.json "bank.row.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Use the bank\'s row'**
+  String get bank_row_heading;
+
+  /// Web en.json "bank.row.headingFor".
+  ///
+  /// In en, this message translates to:
+  /// **'Use the bank\'s row: {account}'**
+  String bank_row_headingFor(String account);
+
+  /// Web en.json "bank.row.recordNew".
+  ///
+  /// In en, this message translates to:
+  /// **'Record a new one'**
+  String get bank_row_recordNew;
+
+  /// Web en.json "bank.row.use".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} from the bank on {date}'**
+  String bank_row_use(String amount, String date);
 
   /// Web en.json "bank.saved".
   ///
@@ -3409,6 +3463,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'SimpleFIN setup token'**
   String get bank_token_label;
+
+  /// Web en.json "bank.undoKeepsBankRows".
+  ///
+  /// In en, this message translates to:
+  /// **'Rows that came from the bank stay, as ordinary rows.'**
+  String get bank_undoKeepsBankRows;
 
   /// Web en.json "bank.unnamed".
   ///

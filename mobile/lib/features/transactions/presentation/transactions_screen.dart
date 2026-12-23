@@ -213,7 +213,10 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
         final confirmed = await confirmAction(
           context,
           heading: l.transfers_deleteHeading,
-          message: l.transfers_deleteMessage,
+          message: [
+            l.transfers_deleteMessage,
+            if (accounts.any((a) => a.bank != null)) l.bank_undoKeepsBankRows,
+          ].join(' '),
           action: l.common_delete,
           destructive: true,
         );

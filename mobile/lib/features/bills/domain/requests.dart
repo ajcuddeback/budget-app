@@ -329,9 +329,15 @@ Map<String, Object?> retireIncomePatch(int version, CalendarDate endDate) => {
 /// left out when the source has no account to write it in (a deposit already recorded is linked
 /// instead, [linkDepositBody]). `requireDeposit` is always sent (#115): a receipt that would leave
 /// no deposit is refused (`422 paycheck-needs-deposit`) instead of ticked.
-Map<String, Object?> receiveBody(String receivedAmount, {bool recordDeposit = false}) => {
+Map<String, Object?> receiveBody(
+  String receivedAmount, {
+  bool recordDeposit = false,
+  String? bankMatchToken,
+}) => {
   'receivedAmount': receivedAmount.trim(),
-  if (recordDeposit) 'recordDeposit': true,
+  // Using the bank's row records nothing, so it never goes with `recordDeposit` (rule 30).
+  'bankMatchToken': ?bankMatchToken,
+  if (recordDeposit && bankMatchToken == null) 'recordDeposit': true,
   'requireDeposit': true,
 };
 
@@ -365,8 +371,13 @@ Map<String, Object?> markPaidBody(
   CalendarDate today, {
   required String paidFromAccountId,
   bool recordDebtPayment = false,
+  // The bank's row instead of a new one (rule 30); the server finds it by this amount.
+  String? bankMatchToken,
+  String? actualAmount,
 }) => {
   'status': OccurrenceStatus.paid.wire,
+  'bankMatchToken': ?bankMatchToken,
+  if (bankMatchToken != null && actualAmount != null) 'actualAmount': actualAmount,
   'today': today.iso,
   'paidFromAccountId': paidFromAccountId,
   'requireTransaction': true,
@@ -390,8 +401,10 @@ Map<String, Object?> paidBody({
   CalendarDate? paidDate,
   String paidFromAccountId = '',
   bool recordDebtPayment = false,
+  String? bankMatchToken,
 }) => {
   'status': OccurrenceStatus.paid.wire,
+  'bankMatchToken': ?bankMatchToken,
   if (actualAmount.trim().isNotEmpty) 'actualAmount': actualAmount.trim(),
   if (paidDate != null) 'paidDate': paidDate.iso,
   if (paidFromAccountId.isNotEmpty) 'paidFromAccountId': paidFromAccountId,

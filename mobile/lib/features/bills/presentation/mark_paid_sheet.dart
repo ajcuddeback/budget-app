@@ -1,17 +1,21 @@
 import 'dart:async';
 
 import 'package:budget_owl/core/cache/cached_resource.dart';
+import 'package:budget_owl/core/config/environment.dart';
+import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/core/session/last_account.dart';
 import 'package:budget_owl/features/accounts/data/accounts.dart';
 import 'package:budget_owl/features/accounts/presentation/account_choice.dart';
+import 'package:budget_owl/features/bank/presentation/bank_row_offer.dart';
 import 'package:budget_owl/features/bills/data/bills_repository.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
 import 'package:budget_owl/features/bills/presentation/record_debt_tile.dart';
 import 'package:budget_owl/features/bills/presentation/use_transaction_sheet.dart';
 import 'package:budget_owl/features/transactions/data/plan_link_repository.dart'
     show planLinkSupportProvider;
+import 'package:budget_owl/shared/figures.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -43,6 +47,16 @@ class _MarkPaidSheetState extends ConsumerState<MarkPaidSheet> {
   AppError? _error;
   bool _busy = false;
   bool _recordDebt = true;
+  late final BankRows _bank = BankRows.of(ref, () => mounted ? setState(() {}) : null);
+
+  /// What one tap records: the budgeted figure.
+  String get _expected => trimAmount(widget.occurrence.expectedAmount);
+
+  @override
+  void dispose() {
+    _bank.dispose();
+    super.dispose();
+  }
 
   List<Account> get _payable =>
       payableAccounts(ref.read(accountsProvider).data ?? const <Account>[], widget.bill.currency);
@@ -62,7 +76,8 @@ class _MarkPaidSheetState extends ConsumerState<MarkPaidSheet> {
     if (!(_form.currentState?.validate() ?? false)) return;
     final l = context.l10n;
     final paidFrom = _paidFromNow(_payable);
-    if (paidFrom.isEmpty) return;
+    if (paidFrom.isEmpty || _bank.looking) return;
+    final token = _bank.tokens.firstOrNull;
     setState(() {
       _busy = true;
       _error = null;
@@ -75,12 +90,15 @@ class _MarkPaidSheetState extends ConsumerState<MarkPaidSheet> {
             widget.occurrence.dueDate,
             paidFromAccountId: paidFrom,
             recordDebtPayment: RecordDebtTile.offeredFor(widget.bill) && _recordDebt,
+            bankMatchToken: token,
+            actualAmount: token == null ? null : _expected,
           );
       unawaited(
         ref.read(lastAccountProvider.notifier).remember(AccountAction.billPayment, paidFrom),
       );
       if (mounted) Navigator.of(context).pop(l.bills_markedPaid);
     } on AppError catch (error) {
+      if (error.code == 'bank-match-stale') _bank.again();
       if (error.status == 409) ref.read(dataRevisionProvider.notifier).bump();
       if (mounted) setState(() => _error = error);
     } finally {
@@ -110,6 +128,18 @@ class _MarkPaidSheetState extends ConsumerState<MarkPaidSheet> {
     final payable = payableAccounts(
       ref.watch(accountsProvider).data ?? const <Account>[],
       widget.bill.currency,
+    );
+    final from = payable.where((a) => a.id == _paidFromNow(payable)).firstOrNull;
+    _bank.ask(
+      bankLegs([
+        bankLeg(
+          from,
+          out: true,
+          amount: _expected,
+          date: CalendarDate.of(ref.watch(clockProvider)()),
+        ),
+      ]),
+      online: online,
     );
     final pickerOffered = ref.watch(planLinkSupportProvider).billPicker;
     final button = ButtonStyle(minimumSize: WidgetStateProperty.all(const Size(48, 48)));
@@ -148,8 +178,9 @@ class _MarkPaidSheetState extends ConsumerState<MarkPaidSheet> {
             onChanged: (on) => setState(() => _recordDebt = on),
           ),
           if (RecordDebtTile.offeredFor(widget.bill)) fieldGap,
+          BankRowPicker(rows: _bank, enabled: !_busy),
           FilledButton(
-            onPressed: _busy || !online ? null : _record,
+            onPressed: _busy || !online || _bank.looking ? null : _record,
             child: Text(_busy ? l.common_saving : l.bills_recordIt),
           ),
         ],

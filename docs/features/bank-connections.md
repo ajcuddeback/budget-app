@@ -482,6 +482,12 @@ Web and phone ship every screen, with existing components and tokens.
   are listed with why before the screen closes.
 - **Sync now** is held, with the reason, from `syncNowBlockedReason`.
 - Home's check-in card adds the bank's open questions to what is waiting.
+- **Use the bank's row** (rule 30) is one widget, `bank_row_offer.dart`, on: Mark paid (both
+  sheets), Mark received (Budget and the check-in), Log a payment and Pay extra, Set aside and Take
+  out, Pay from on a card, and Pay a card. The closest row is preselected. It asks only when an
+  account in the action is linked, and Save waits for the answer. A one-tap *Mark paid* opens the
+  sheet instead when the bank has the row. With a linked account, the confirmations for deleting a
+  transfer, undoing a card payment and removing a goal record say that bank rows stay.
 - With no key, only an owner or instance administrator is shown the upgrade command.
 - Calls that ask the bank wait 60 s, saving links 90 s, and none is retried. The setup token lives
   only in its field, which is emptied when sent.

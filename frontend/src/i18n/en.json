@@ -2929,7 +2929,7 @@
   "bank.error.connections-not-configured": "Bank connections are not set up on this server.",
   "bank.error.acknowledgement-required": "Read and accept the notice first.",
   "bank.error.sync-in-progress": "This connection is already syncing.",
-  "bank.error.bank-match-stale": "That question changed. Check it again.",
+  "bank.error.bank-match-stale": "The bank rows changed. Check your choice and try again.",
   "bank.error.account-already-linked": "That account is already linked.",
   "bank.error.connection-suspended": "This connection is paused.",
   "bank.error.provider-list-stale": "The list of bank accounts is out of date.",
@@ -2948,5 +2948,15 @@
   "bank.prompt.waiting": "{count} waiting on you.",
   "bank.error.move-needs-existing-account": "Rows can only move to an account you already have.",
   "bank.off.ask": "Ask whoever runs your Budget Owl server to turn on bank connections.",
-  "bank.question.skipHint": "Skip keeps the bank row out for good."
+  "bank.question.skipHint": "Skip keeps the bank row out for good.",
+  "bank.row.heading": "Use the bank's row",
+  "bank.row.headingFor": "Use the bank's row: {account}",
+  "bank.row.use": "{amount} from the bank on {date}",
+  "bank.row.recordNew": "Record a new one",
+  "bank.link.openedFrom": "Opened with the bank's balance on {date}. Earlier rows are in it.",
+  "bank.undoKeepsBankRows": "Rows that came from the bank stay, as ordinary rows.",
+  "bank.error.bank-row-fixed": "The bank set this amount and date, so they can't change.",
+  "bank.error.move-into-bank-opened-account": "Rows can't move into an account opened with the bank's balance.",
+  "bank.error.sync-from-before-opening": "Sync from can't be before the opening balance date.",
+  "bank.removeContribution": "The goal updates. Recorded rows are deleted; rows from the bank stay."
 }

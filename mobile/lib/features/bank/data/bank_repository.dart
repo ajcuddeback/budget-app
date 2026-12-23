@@ -126,6 +126,25 @@ final class BankWriter {
     }
   }
 
+  /// The synced rows that could be each leg, in the legs' order (rule 30). Writes nothing.
+  Future<List<List<BankCandidate>>> candidates(List<BankLeg> legs) async {
+    final json = await _write(
+      'POST',
+      '/api/bank-candidates',
+      body: {
+        'legs': [for (final leg in legs) leg.toJson()],
+      },
+      changes: false,
+    );
+    return _read<List<List<BankCandidate>>>(
+      json,
+      (json) => [
+        for (final leg in json.objects('legs'))
+          [for (final row in leg.objects('candidates')) BankCandidate.fromJson(row)],
+      ],
+    );
+  }
+
   Future<void> acknowledge(int textVersion) async =>
       await _write('POST', '$_root/acknowledgement', body: {'textVersion': textVersion});
 

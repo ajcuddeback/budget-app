@@ -6,6 +6,8 @@ import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/core/session/last_account.dart';
 import 'package:budget_owl/features/accounts/data/accounts.dart';
 import 'package:budget_owl/features/accounts/presentation/account_choice.dart';
+import 'package:budget_owl/features/bank/domain/bank.dart';
+import 'package:budget_owl/features/bank/presentation/bank_row_offer.dart';
 import 'package:budget_owl/features/goals/data/goals_repository.dart';
 import 'package:budget_owl/features/goals/domain/goal.dart';
 import 'package:budget_owl/features/goals/domain/requests.dart';
@@ -53,6 +55,30 @@ class _ContributionSheetState extends ConsumerState<ContributionSheet> {
 
   bool get _into => widget.direction == ContributionDirection.into;
 
+  late final BankRows _bank = BankRows.of(ref, () => mounted ? setState(() {}) : null);
+
+  /// Money that moves between two accounts: each side may already be in from the bank.
+  List<BankLeg> _legs(List<Account> accounts) {
+    final choices = _fromChoices(accounts);
+    Account? named(String id) => accounts.where((a) => a.id == id).firstOrNull;
+    final keptIn = widget.goal.accountId == null ? null : named(widget.goal.accountId!);
+    BankLeg? leg(Account? account, {required bool out}) =>
+        bankLeg(account, out: out, amount: _amount.text, date: _date);
+    if (_into) {
+      if (!_offersFrom) return const [];
+      final from = _fromNow(choices);
+      // Set aside where it already is: an earmark, and no money moves.
+      if (from == widget.goal.accountId) return const [];
+      return bankLegs([leg(named(from), out: true), leg(keptIn, out: false)]);
+    }
+    final into = _intoNow(choices);
+    if (into == widget.goal.accountId) return const [];
+    return bankLegs([
+      if (widget.goal.accountId != null) leg(keptIn, out: true),
+      leg(named(into), out: false),
+    ]);
+  }
+
   /// "Into", once chosen (`''` is none); until then the goal's own account when it has one (#89).
   String? _intoId;
 
@@ -82,6 +108,7 @@ class _ContributionSheetState extends ConsumerState<ContributionSheet> {
   void dispose() {
     _amount.dispose();
     _note.dispose();
+    _bank.dispose();
     super.dispose();
   }
 
@@ -96,7 +123,7 @@ class _ContributionSheetState extends ConsumerState<ContributionSheet> {
   }
 
   Future<void> _save() async {
-    if (_busy || !(_form.currentState?.validate() ?? false)) return;
+    if (_busy || _bank.looking || !(_form.currentState?.validate() ?? false)) return;
     final l = context.l10n;
     setState(() {
       _busy = true;
@@ -117,6 +144,7 @@ class _ContributionSheetState extends ConsumerState<ContributionSheet> {
               note: _note.text,
               fromAccountId: from,
               intoAccountId: into,
+              bankMatchTokens: _bank.tokens,
             ),
           );
       if (_offersFrom) {
@@ -127,6 +155,7 @@ class _ContributionSheetState extends ConsumerState<ContributionSheet> {
             .pop(_into ? l.goals_contribute_recordedIn : l.goals_contribute_recordedOut);
       }
     } on AppError catch (error) {
+      if (error.code == 'bank-match-stale') _bank.again();
       if (error.status == 409) ref.read(dataRevisionProvider.notifier).bump();
       if (mounted) setState(() => _error = error);
     } finally {
@@ -199,6 +228,15 @@ class _ContributionSheetState extends ConsumerState<ContributionSheet> {
     final online = canWriteNow(ref);
     final goal = widget.goal;
     final planned = _stillToCome;
+    ref.watch(lastAccountProvider);
+    _bank.ask(
+      _legs(
+        _offersFrom || _offersInto
+            ? ref.watch(accountsProvider).data ?? const <Account>[]
+            : const [],
+      ),
+      online: online,
+    );
     return SheetFrame(
       title: _into ? l.goals_contribute_inTitle(goal.name) : l.goals_contribute_outTitle(goal.name),
       busy: _busy,
@@ -221,6 +259,7 @@ class _ContributionSheetState extends ConsumerState<ContributionSheet> {
           enableSuggestions: false,
           decoration: InputDecoration(labelText: l.goals_contribute_amount),
           validator: (value) => amountProblem(context, value),
+          onChanged: (_) => setState(() {}),
         ),
         fieldGap,
         InkWell(
@@ -246,8 +285,9 @@ class _ContributionSheetState extends ConsumerState<ContributionSheet> {
             : (!_offersFrom || _fromNow(_fromChoices(_accounts())).isEmpty))
           CardNote(l.goals_contribute_noLedger),
         fieldGap,
+        BankRowPicker(rows: _bank, enabled: !_busy),
         FilledButton(
-          onPressed: _busy || !online ? null : _save,
+          onPressed: _busy || !online || _bank.looking ? null : _save,
           child: Text(
             _busy
                 ? l.common_saving

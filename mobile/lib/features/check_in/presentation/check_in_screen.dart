@@ -329,6 +329,7 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> implements CheckI
       context,
       ReceivePaycheckSheet(
         accountName: source?.accountName,
+        accountId: source?.accountId,
         name: line.name,
         currency: line.expected.currency,
         paycheck: Paycheck(

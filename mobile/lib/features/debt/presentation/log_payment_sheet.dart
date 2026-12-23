@@ -8,6 +8,7 @@ import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/core/money/money.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/accounts/data/accounts.dart';
+import 'package:budget_owl/features/bank/presentation/bank_row_offer.dart';
 import 'package:budget_owl/features/debt/data/debt_repository.dart';
 import 'package:budget_owl/features/debt/domain/debt.dart';
 import 'package:budget_owl/features/debt/domain/planned_extra.dart';
@@ -96,6 +97,7 @@ class _LogPaymentSheetState extends ConsumerState<LogPaymentSheet> {
   bool _previewUnavailable = false;
   AppError? _error;
   bool _busy = false;
+  late final BankRows _bank = BankRows.of(ref, () => mounted ? setState(() {}) : null);
 
   @override
   void initState() {
@@ -162,6 +164,7 @@ class _LogPaymentSheetState extends ConsumerState<LogPaymentSheet> {
     _amount.dispose();
     _note.dispose();
     _part.dispose();
+    _bank.dispose();
     super.dispose();
   }
 
@@ -234,7 +237,7 @@ class _LogPaymentSheetState extends ConsumerState<LogPaymentSheet> {
   }
 
   Future<void> _save() async {
-    if (_busy || !(_form.currentState?.validate() ?? false)) return;
+    if (_busy || _bank.looking || !(_form.currentState?.validate() ?? false)) return;
     final l = context.l10n;
     setState(() {
       _busy = true;
@@ -255,6 +258,7 @@ class _LogPaymentSheetState extends ConsumerState<LogPaymentSheet> {
               note: _note.text,
               plannedExtraId: link ? offered.id : null,
               plannedExtraPart: link ? _part.text : '',
+              bankMatchToken: _bank.tokens.firstOrNull,
             ),
           );
       // The split the server recorded, under the rate in force on the day — reported, not predicted.
@@ -268,6 +272,7 @@ class _LogPaymentSheetState extends ConsumerState<LogPaymentSheet> {
         );
       }
     } on AppError catch (error) {
+      if (error.code == 'bank-match-stale') _bank.again();
       if (error.status == 409) ref.read(dataRevisionProvider.notifier).bump();
       if (mounted) setState(() => _error = error);
     } finally {
@@ -285,6 +290,17 @@ class _LogPaymentSheetState extends ConsumerState<LogPaymentSheet> {
     // The rows arriving after the sheet opened, or changing under it, settle the link again.
     ref.listen(openPlannedExtrasProvider(_currentMonth()), (_, _) => _offer());
     final planned = _extra;
+    _bank.ask(
+      bankLegs([
+        bankLeg(
+          open.where((a) => a.id == _paidFrom).firstOrNull,
+          out: true,
+          amount: _amount.text,
+          date: _paidDate,
+        ),
+      ]),
+      online: online,
+    );
     return SheetFrame(
       title: widget.payExtra ? l.debt_payExtra_title(debt.name) : l.debt_payment_title(debt.name),
       busy: _busy,
@@ -423,7 +439,9 @@ class _LogPaymentSheetState extends ConsumerState<LogPaymentSheet> {
           onChanged: (id) => setState(() => _paidFrom = id),
         ),
         // Only once an account is chosen: the server refuses it without one (#88).
-        if (open.where((a) => a.id == _paidFrom).firstOrNull case final account?)
+        // The bank's row already took it out, so there is nothing to record.
+        if (open.where((a) => a.id == _paidFrom).firstOrNull case final account?
+            when _bank.tokens.isEmpty)
           CheckboxListTile(
             value: _takeOut,
             contentPadding: EdgeInsetsDirectional.zero,
@@ -438,8 +456,9 @@ class _LogPaymentSheetState extends ConsumerState<LogPaymentSheet> {
           decoration: InputDecoration(labelText: l.debt_payment_note),
         ),
         fieldGap,
+        BankRowPicker(rows: _bank, enabled: !_busy),
         FilledButton(
-          onPressed: _busy || !online ? null : _save,
+          onPressed: _busy || !online || _bank.looking ? null : _save,
           child: Text(_busy ? l.common_saving : l.debt_payment_record),
         ),
         const OfflineNote(),

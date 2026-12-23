@@ -207,6 +207,8 @@ final class LinkableAccount {
     required this.name,
     required this.currency,
     required this.defaultSyncFrom,
+    this.openedFromBank = false,
+    this.openedFromBankOn,
   });
 
   factory LinkableAccount.fromJson(JsonMap json) => LinkableAccount(
@@ -214,12 +216,20 @@ final class LinkableAccount {
     name: json.string('name'),
     currency: json.string('currency'),
     defaultSyncFrom: CalendarDate.parse(json.string('defaultSyncFrom')),
+    openedFromBank: json.booleanOr('openedFromBank', fallback: false),
+    openedFromBankOn: _date(json, 'openedFromBankOn'),
   );
 
   final String accountId;
   final String name;
   final String currency;
   final CalendarDate defaultSyncFrom;
+
+  /// Opened with the bank's balance: its earlier rows are in that balance, so nothing moves in.
+  final bool openedFromBank;
+
+  /// The day of that balance: Sync from can't be before it. Null from a server without it.
+  final CalendarDate? openedFromBankOn;
 }
 
 /// `POST /{id}/provider-accounts`.
@@ -421,4 +431,52 @@ DateTime? _instant(JsonMap json, String key) {
 CalendarDate? _date(JsonMap json, String key) {
   final value = json.stringOrNull(key);
   return value == null ? null : CalendarDate.parse(value);
+}
+
+/// One leg of an action about to be saved (rule 30). [amount] is signed: negative leaves.
+final class BankLeg {
+  const BankLeg({
+    required this.accountId,
+    required this.accountName,
+    required this.linked,
+    required this.amount,
+    required this.date,
+  });
+
+  final String accountId;
+  final String accountName;
+  final bool linked;
+  final String amount;
+  final CalendarDate date;
+
+  Map<String, Object?> toJson() => {'accountId': accountId, 'amount': amount, 'date': date.iso};
+}
+
+/// A synced row that could be a leg. Only [token] is ever sent back; [transactionId] hides the
+/// same row from another leg's list.
+final class BankCandidate {
+  const BankCandidate({
+    required this.token,
+    required this.transactionId,
+    required this.date,
+    required this.amount,
+    this.payeeName,
+    this.note,
+  });
+
+  factory BankCandidate.fromJson(JsonMap json) => BankCandidate(
+    token: json.string('token'),
+    transactionId: json.string('transactionId'),
+    date: CalendarDate.parse(json.string('date')),
+    amount: Money.fromWire(json.string('amount'), json.string('currency')),
+    payeeName: json.stringOrNull('payeeName'),
+    note: json.stringOrNull('note'),
+  );
+
+  final String token;
+  final String transactionId;
+  final CalendarDate date;
+  final Money amount;
+  final String? payeeName;
+  final String? note;
 }

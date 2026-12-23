@@ -10,6 +10,7 @@ import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/accounts/data/accounts.dart';
 import 'package:budget_owl/features/accounts/presentation/account_choice.dart';
+import 'package:budget_owl/features/bank/presentation/bank_row_offer.dart';
 import 'package:budget_owl/features/bills/data/bills_repository.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
 import 'package:budget_owl/features/bills/domain/requests.dart';
@@ -69,6 +70,8 @@ class _RecordPaymentSheetState extends ConsumerState<RecordPaymentSheet> {
   /// "Paid from", once the person has chosen; until then [_paidFromNow] decides.
   String? _paidFrom;
 
+  late final BankRows _bank = BankRows.of(ref, () => mounted ? setState(() {}) : null);
+
   bool get _choosesDate => widget.occurrence == null;
 
   /// The bill pays a debt, and this payment is one the box applies to (not one linked some other
@@ -112,6 +115,7 @@ class _RecordPaymentSheetState extends ConsumerState<RecordPaymentSheet> {
   @override
   void dispose() {
     _amount.dispose();
+    _bank.dispose();
     super.dispose();
   }
 
@@ -132,6 +136,8 @@ class _RecordPaymentSheetState extends ConsumerState<RecordPaymentSheet> {
     final offered = !_linkedElsewhere && payable.isNotEmpty;
     final paidFrom = offered ? _paidFromNow(payable) : '';
     if (_needsAccount && paidFrom.isEmpty) return;
+    if (_bank.looking) return;
+    final token = _bank.tokens.firstOrNull;
     setState(() {
       _busy = true;
       _error = null;
@@ -147,6 +153,7 @@ class _RecordPaymentSheetState extends ConsumerState<RecordPaymentSheet> {
               paidDate: _paidDate,
               paidFromAccountId: paidFrom,
               recordDebtPayment: _debtOffered && _debtEnabled(paidFrom) && _recordDebt,
+              bankMatchToken: token,
             ),
           );
       if (offered) {
@@ -156,6 +163,7 @@ class _RecordPaymentSheetState extends ConsumerState<RecordPaymentSheet> {
       }
       if (mounted) Navigator.of(context).pop(l.bills_markedPaid);
     } on AppError catch (error) {
+      if (error.code == 'bank-match-stale') _bank.again();
       if (error.status == 409) ref.read(dataRevisionProvider.notifier).bump();
       if (mounted) setState(() => _error = error);
     } finally {
@@ -194,6 +202,14 @@ class _RecordPaymentSheetState extends ConsumerState<RecordPaymentSheet> {
       widget.bill.currency,
     );
     final linkedAccount = occurrence?.paidFromAccountName;
+    // A payment about to be recorded from an account; never one that already has its row.
+    final from = payable.where((a) => a.id == _paidFromNow(payable)).firstOrNull;
+    _bank.ask(
+      _linkedElsewhere || !_needsAccount
+          ? const []
+          : bankLegs([bankLeg(from, out: true, amount: _amount.text, date: _paidDate)]),
+      online: online,
+    );
     return SheetFrame(
       title: _choosesDate
           ? l.bills_recordTitle(widget.bill.name)
@@ -231,6 +247,8 @@ class _RecordPaymentSheetState extends ConsumerState<RecordPaymentSheet> {
             helperMaxLines: 3,
           ),
           validator: (value) => amountProblem(context, value),
+          // The bank is asked about the figure as typed.
+          onChanged: (_) => setState(() {}),
         ),
         fieldGap,
         InkWell(
@@ -306,9 +324,14 @@ class _RecordPaymentSheetState extends ConsumerState<RecordPaymentSheet> {
           ),
           fieldGap,
         ],
+        BankRowPicker(rows: _bank, enabled: !_busy),
         FilledButton(
           // Nothing to record it in, and nothing recording it yet: not a bare tick.
-          onPressed: _busy || !online || (payable.isEmpty && _needsAccount && !_linkedElsewhere)
+          onPressed:
+              _busy ||
+                  !online ||
+                  _bank.looking ||
+                  (payable.isEmpty && _needsAccount && !_linkedElsewhere)
               ? null
               : _save,
           child: Text(_busy ? l.common_saving : l.bills_recordIt),
