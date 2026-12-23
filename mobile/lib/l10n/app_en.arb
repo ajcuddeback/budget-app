@@ -2107,84 +2107,50 @@
   "@assets_values_value": {
     "description": "Web en.json \"assets.values.value\"."
   },
-  "bank_account_answerFirst": "Answer the bank questions first.",
-  "@bank_account_answerFirst": {
-    "description": "Web en.json \"bank.account.answerFirst\"."
+  "bank_addConnection": "Add another connection",
+  "@bank_addConnection": {
+    "description": "Web en.json \"bank.addConnection\"."
   },
-  "bank_account_difference": "Difference: {amount}",
-  "@bank_account_difference": {
-    "description": "Web en.json \"bank.account.difference\".",
+  "bank_answer_NEW": "New one",
+  "@bank_answer_NEW": {
+    "description": "Web en.json \"bank.answer.NEW\"."
+  },
+  "bank_answer_SAME": "Same one",
+  "@bank_answer_SAME": {
+    "description": "Web en.json \"bank.answer.SAME\"."
+  },
+  "bank_answer_SKIP": "Skip",
+  "@bank_answer_SKIP": {
+    "description": "Web en.json \"bank.answer.SKIP\"."
+  },
+  "bank_answered_NEW": "Added as a new transaction.",
+  "@bank_answered_NEW": {
+    "description": "Web en.json \"bank.answered.NEW\"."
+  },
+  "bank_answered_SAME": "Matched to your entry.",
+  "@bank_answered_SAME": {
+    "description": "Web en.json \"bank.answered.SAME\"."
+  },
+  "bank_answered_SKIP": "Skipped. It won't be asked again.",
+  "@bank_answered_SKIP": {
+    "description": "Web en.json \"bank.answered.SKIP\"."
+  },
+  "bank_atBank": "at the bank, {date}",
+  "@bank_atBank": {
+    "description": "Web en.json \"bank.atBank\".",
     "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "bank_account_ours": "Budget Owl: {amount}",
-  "@bank_account_ours": {
-    "description": "Web en.json \"bank.account.ours\".",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "bank_account_synced": "Synced {ago}",
-  "@bank_account_synced": {
-    "description": "Web en.json \"bank.account.synced\".",
-    "placeholders": {
-      "ago": {
-        "type": "String"
-      }
-    }
-  },
-  "bank_ack_accept": "I understand",
-  "@bank_ack_accept": {
-    "description": "Web en.json \"bank.ack.accept\"."
-  },
-  "bank_ack_everyone": "Every household member sees everything synced.",
-  "@bank_ack_everyone": {
-    "description": "Web en.json \"bank.ack.everyone\"."
-  },
-  "bank_ack_ownAccount": "You use your own SimpleFIN account, under its terms.",
-  "@bank_ack_ownAccount": {
-    "description": "Web en.json \"bank.ack.ownAccount\"."
-  },
-  "bank_ack_private": "Budget Owl's makers never see your data.",
-  "@bank_ack_private": {
-    "description": "Web en.json \"bank.ack.private\"."
-  },
-  "bank_ack_readOnly": "Access is read-only. Nothing can move money.",
-  "@bank_ack_readOnly": {
-    "description": "Web en.json \"bank.ack.readOnly\"."
-  },
-  "bank_ack_secure": "You are responsible for securing your instance.",
-  "@bank_ack_secure": {
-    "description": "Web en.json \"bank.ack.secure\"."
-  },
-  "bank_ack_title": "Before you connect",
-  "@bank_ack_title": {
-    "description": "Web en.json \"bank.ack.title\"."
-  },
-  "bank_balanceOn": "Bank: {amount} on {date}",
-  "@bank_balanceOn": {
-    "description": "Web en.json \"bank.balanceOn\".",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
       "date": {
         "type": "String"
       }
     }
   },
-  "bank_connect": "Connect a bank",
+  "bank_back": "Back to bank connections",
+  "@bank_back": {
+    "description": "Web en.json \"bank.back\"."
+  },
+  "bank_connect": "Connect",
   "@bank_connect": {
     "description": "Web en.json \"bank.connect\"."
-  },
-  "bank_connect_lede": "Paste a setup token from your SimpleFIN account.",
-  "@bank_connect_lede": {
-    "description": "Web en.json \"bank.connect.lede\"."
   },
   "bank_connect_noAnswer": "No answer. Check the list; if it isn't there, make a new token.",
   "@bank_connect_noAnswer": {
@@ -2194,47 +2160,43 @@
   "@bank_connect_pasteAgain": {
     "description": "Web en.json \"bank.connect.pasteAgain\"."
   },
-  "bank_connect_submit": "Connect",
-  "@bank_connect_submit": {
-    "description": "Web en.json \"bank.connect.submit\"."
-  },
-  "bank_connect_submitting": "Connecting…",
-  "@bank_connect_submitting": {
-    "description": "Web en.json \"bank.connect.submitting\"."
-  },
-  "bank_connect_token": "Setup token",
-  "@bank_connect_token": {
-    "description": "Web en.json \"bank.connect.token\"."
+  "bank_connectHeading": "Connect your bank",
+  "@bank_connectHeading": {
+    "description": "Web en.json \"bank.connectHeading\"."
   },
   "bank_connected": "Connected. Choose what to link.",
   "@bank_connected": {
     "description": "Web en.json \"bank.connected\"."
   },
-  "bank_detail_KEY_UNAVAILABLE": "The server lacks the key it was saved with. Nothing is lost.",
+  "bank_connecting": "Connecting…",
+  "@bank_connecting": {
+    "description": "Web en.json \"bank.connecting\"."
+  },
+  "bank_detail_KEY_UNAVAILABLE": "The server is missing the key this was saved with. Restore that key.",
   "@bank_detail_KEY_UNAVAILABLE": {
     "description": "Web en.json \"bank.detail.KEY_UNAVAILABLE\"."
   },
-  "bank_detail_NEEDS_RECONNECT": "Access was refused. An owner pastes a new setup token.",
+  "bank_detail_NEEDS_RECONNECT": "SimpleFIN refused access. Reconnect with a new setup token.",
   "@bank_detail_NEEDS_RECONNECT": {
     "description": "Web en.json \"bank.detail.NEEDS_RECONNECT\"."
   },
-  "bank_detail_OWNER_LOST_ROLE": "Whoever connected it is no longer an owner. Reconnect or disconnect.",
+  "bank_detail_OWNER_LOST_ROLE": "Its owner is no longer an owner. Reconnect it or disconnect it.",
   "@bank_detail_OWNER_LOST_ROLE": {
     "description": "Web en.json \"bank.detail.OWNER_LOST_ROLE\"."
   },
-  "bank_detail_PARTIAL": "Some accounts or rows failed. The rest arrived.",
+  "bank_detail_PARTIAL": "Some accounts or rows could not be synced. The rest came in.",
   "@bank_detail_PARTIAL": {
     "description": "Web en.json \"bank.detail.PARTIAL\"."
   },
-  "bank_detail_PROVIDER_DOWN": "It tries again on schedule.",
+  "bank_detail_PROVIDER_DOWN": "SimpleFIN could not be reached or read. It will try again.",
   "@bank_detail_PROVIDER_DOWN": {
     "description": "Web en.json \"bank.detail.PROVIDER_DOWN\"."
   },
-  "bank_detail_RATE_LIMITED": "Too many requests. It waits 24 hours.",
+  "bank_detail_RATE_LIMITED": "SimpleFIN asked for fewer requests. Syncing waits a day.",
   "@bank_detail_RATE_LIMITED": {
     "description": "Web en.json \"bank.detail.RATE_LIMITED\"."
   },
-  "bank_detail_RESTORED": "The database was restored. Resume to sync again.",
+  "bank_detail_RESTORED": "Paused after a restore. An owner confirms it to sync again.",
   "@bank_detail_RESTORED": {
     "description": "Web en.json \"bank.detail.RESTORED\"."
   },
@@ -2242,21 +2204,17 @@
   "@bank_disconnect": {
     "description": "Web en.json \"bank.disconnect\"."
   },
-  "bank_disconnect_body": "Links and questions go; transactions stay. Disable the token at SimpleFIN too.",
-  "@bank_disconnect_body": {
-    "description": "Web en.json \"bank.disconnect.body\"."
+  "bank_disconnectHeading": "Disconnect this bank?",
+  "@bank_disconnectHeading": {
+    "description": "Web en.json \"bank.disconnectHeading\"."
   },
-  "bank_disconnect_title": "Disconnect this bank?",
-  "@bank_disconnect_title": {
-    "description": "Web en.json \"bank.disconnect.title\"."
+  "bank_disconnectMessage": "Transactions stay. Links and questions go. Also disable the token at SimpleFIN.",
+  "@bank_disconnectMessage": {
+    "description": "Web en.json \"bank.disconnectMessage\"."
   },
   "bank_disconnected": "Disconnected.",
   "@bank_disconnected": {
     "description": "Web en.json \"bank.disconnected\"."
-  },
-  "bank_dismiss": "Dismiss",
-  "@bank_dismiss": {
-    "description": "Web en.json \"bank.dismiss\"."
   },
   "bank_empty": "No bank is connected yet.",
   "@bank_empty": {
@@ -2270,7 +2228,7 @@
   "@bank_error_account_bank_linked": {
     "description": "Web en.json \"bank.error.account-bank-linked\"."
   },
-  "bank_error_acknowledgement_required": "Read and accept the bank notice first.",
+  "bank_error_acknowledgement_required": "Read and accept the notice first.",
   "@bank_error_acknowledgement_required": {
     "description": "Web en.json \"bank.error.acknowledgement-required\"."
   },
@@ -2290,77 +2248,89 @@
   "@bank_error_link_currency_mismatch": {
     "description": "Web en.json \"bank.error.link-currency-mismatch\"."
   },
-  "bank_error_provider_list_stale": "The list of bank accounts is out of date. Load it again.",
+  "bank_error_provider_list_stale": "The list of bank accounts is out of date.",
   "@bank_error_provider_list_stale": {
     "description": "Web en.json \"bank.error.provider-list-stale\"."
   },
-  "bank_error_provider_unavailable": "SimpleFIN didn't answer. Try again later.",
+  "bank_error_provider_unavailable": "SimpleFIN could not be reached. Try again later.",
   "@bank_error_provider_unavailable": {
     "description": "Web en.json \"bank.error.provider-unavailable\"."
   },
-  "bank_error_rate_limited": "Limit reached. Try again in {minutes}.",
-  "@bank_error_rate_limited": {
-    "description": "Web en.json \"bank.error.rate-limited\".",
-    "placeholders": {
-      "minutes": {
-        "type": "String"
-      }
-    }
-  },
-  "bank_error_setup_token_rejected": "Token refused. Make a new one, and disable the old one at SimpleFIN.",
+  "bank_error_setup_token_rejected": "That setup token was not accepted. Make a new one at SimpleFIN.",
   "@bank_error_setup_token_rejected": {
     "description": "Web en.json \"bank.error.setup-token-rejected\"."
   },
-  "bank_error_sync_in_progress": "It is already syncing. Try again in a few minutes.",
+  "bank_error_sync_in_progress": "This connection is already syncing.",
   "@bank_error_sync_in_progress": {
     "description": "Web en.json \"bank.error.sync-in-progress\"."
   },
-  "bank_flag_CURRENCY_MISMATCH": "The currency changed, so it isn't syncing.",
+  "bank_flag_CURRENCY_MISMATCH": "The currency changed, so nothing from it was added.",
   "@bank_flag_CURRENCY_MISMATCH": {
     "description": "Web en.json \"bank.flag.CURRENCY_MISMATCH\"."
   },
-  "bank_flag_MISSING": "The bank no longer lists this account.",
+  "bank_flag_MISSING": "SimpleFIN no longer returns this account.",
   "@bank_flag_MISSING": {
     "description": "Web en.json \"bank.flag.MISSING\"."
   },
-  "bank_flag_TOO_MANY_ROWS": "Too many rows at once, so nothing was written.",
+  "bank_flag_TOO_MANY_ROWS": "Too many rows at once, so none were added.",
   "@bank_flag_TOO_MANY_ROWS": {
     "description": "Web en.json \"bank.flag.TOO_MANY_ROWS\"."
   },
-  "bank_lastSynced": "Last synced {ago}",
+  "bank_lastSynced": "Last synced {whenValue}",
   "@bank_lastSynced": {
     "description": "Web en.json \"bank.lastSynced\".",
     "placeholders": {
-      "ago": {
+      "whenValue": {
         "type": "String"
       }
     }
   },
-  "bank_lede": "Posted transactions arrive from your bank by themselves. Read-only.",
+  "bank_lede": "Bring in bank transactions automatically. Read-only.",
   "@bank_lede": {
     "description": "Web en.json \"bank.lede\"."
+  },
+  "bank_link_CREATE": "Create a new account",
+  "@bank_link_CREATE": {
+    "description": "Web en.json \"bank.link.CREATE\"."
+  },
+  "bank_link_LINK": "Link to an existing account",
+  "@bank_link_LINK": {
+    "description": "Web en.json \"bank.link.LINK\"."
+  },
+  "bank_link_SKIP": "Don't sync",
+  "@bank_link_SKIP": {
+    "description": "Web en.json \"bank.link.SKIP\"."
   },
   "bank_link_account": "Account",
   "@bank_link_account": {
     "description": "Web en.json \"bank.link.account\"."
   },
-  "bank_link_choiceCreate": "Create a new account",
-  "@bank_link_choiceCreate": {
-    "description": "Web en.json \"bank.link.choiceCreate\"."
+  "bank_link_afterOpening": "Starts after the opening balance.",
+  "@bank_link_afterOpening": {
+    "description": "Web en.json \"bank.link.afterOpening\"."
   },
-  "bank_link_choiceLink": "Link to an existing account",
-  "@bank_link_choiceLink": {
-    "description": "Web en.json \"bank.link.choiceLink\"."
+  "bank_link_choice": "What to do with {name}",
+  "@bank_link_choice": {
+    "description": "Web en.json \"bank.link.choice\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
-  "bank_link_choiceSkip": "Don't sync",
-  "@bank_link_choiceSkip": {
-    "description": "Web en.json \"bank.link.choiceSkip\"."
-  },
-  "bank_link_earlier": "Going earlier may mean the opening balance needs changing.",
+  "bank_link_earlier": "Older rows can come in. The opening balance may need changing.",
   "@bank_link_earlier": {
     "description": "Web en.json \"bank.link.earlier\"."
   },
-  "bank_link_endsIn": "Ends in {digits}",
+  "bank_link_elsewhere": "Linked through another connection.",
+  "@bank_link_elsewhere": {
+    "description": "Web en.json \"bank.link.elsewhere\"."
+  },
+  "bank_link_empty": "SimpleFIN returned no accounts.",
+  "@bank_link_empty": {
+    "description": "Web en.json \"bank.link.empty\"."
+  },
+  "bank_link_endsIn": "ends in {digits}",
   "@bank_link_endsIn": {
     "description": "Web en.json \"bank.link.endsIn\".",
     "placeholders": {
@@ -2369,15 +2339,15 @@
       }
     }
   },
-  "bank_link_lastFour": "Last four digits",
-  "@bank_link_lastFour": {
-    "description": "Web en.json \"bank.link.lastFour\"."
+  "bank_link_incomplete": "Finish the highlighted fields.",
+  "@bank_link_incomplete": {
+    "description": "Web en.json \"bank.link.incomplete\"."
   },
-  "bank_link_lede": "Choose what each bank account does. Nothing changes until you save.",
+  "bank_link_lede": "Choose what to do with each bank account.",
   "@bank_link_lede": {
     "description": "Web en.json \"bank.link.lede\"."
   },
-  "bank_link_loading": "Asking your bank…",
+  "bank_link_loading": "Asking SimpleFIN for your accounts…",
   "@bank_link_loading": {
     "description": "Web en.json \"bank.link.loading\"."
   },
@@ -2394,47 +2364,38 @@
       }
     }
   },
-  "bank_link_name": "Account name",
-  "@bank_link_name": {
-    "description": "Web en.json \"bank.link.name\"."
-  },
-  "bank_link_noAccounts": "No free account in this currency.",
-  "@bank_link_noAccounts": {
-    "description": "Web en.json \"bank.link.noAccounts\"."
-  },
   "bank_link_noAnswer": "No answer yet. Check the list before saving again.",
   "@bank_link_noAnswer": {
     "description": "Web en.json \"bank.link.noAnswer\"."
   },
-  "bank_link_noCurrency": "This currency can't be synced.",
+  "bank_link_noCurrency": "Budget Owl doesn't hold this currency.",
   "@bank_link_noCurrency": {
     "description": "Web en.json \"bank.link.noCurrency\"."
   },
-  "bank_link_none": "The bank returned no accounts.",
-  "@bank_link_none": {
-    "description": "Web en.json \"bank.link.none\"."
+  "bank_link_noneToLink": "No free account in this currency.",
+  "@bank_link_noneToLink": {
+    "description": "Web en.json \"bank.link.noneToLink\"."
   },
-  "bank_link_notMoved": "{count} synced rows couldn't move. Fix them by hand.",
-  "@bank_link_notMoved": {
-    "description": "Web en.json \"bank.link.notMoved\".",
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "bank_link_opening": "Opening balance",
-  "@bank_link_opening": {
-    "description": "Web en.json \"bank.link.opening\"."
-  },
-  "bank_link_openingAsOf": "The bank balance on {date}",
-  "@bank_link_openingAsOf": {
-    "description": "Web en.json \"bank.link.openingAsOf\".",
+  "bank_link_openingHint": "The bank balance as of {date}.",
+  "@bank_link_openingHint": {
+    "description": "Web en.json \"bank.link.openingHint\".",
     "placeholders": {
       "date": {
         "type": "String"
       }
     }
+  },
+  "bank_link_ownerOnly": "Only an owner can link accounts.",
+  "@bank_link_ownerOnly": {
+    "description": "Web en.json \"bank.link.ownerOnly\"."
+  },
+  "bank_link_pick": "Choose an account",
+  "@bank_link_pick": {
+    "description": "Web en.json \"bank.link.pick\"."
+  },
+  "bank_link_pickType": "Choose a type",
+  "@bank_link_pickType": {
+    "description": "Web en.json \"bank.link.pickType\"."
   },
   "bank_link_reload": "Load the list again",
   "@bank_link_reload": {
@@ -2444,21 +2405,9 @@
   "@bank_link_save": {
     "description": "Web en.json \"bank.link.save\"."
   },
-  "bank_link_saved": "Links saved.",
-  "@bank_link_saved": {
-    "description": "Web en.json \"bank.link.saved\"."
-  },
-  "bank_link_saving": "Saving… the first sync can take a minute.",
-  "@bank_link_saving": {
-    "description": "Web en.json \"bank.link.saving\"."
-  },
-  "bank_link_startsAfter": "Starts after its opening balance.",
-  "@bank_link_startsAfter": {
-    "description": "Web en.json \"bank.link.startsAfter\"."
-  },
-  "bank_link_suggested": "Looks like {name}",
-  "@bank_link_suggested": {
-    "description": "Web en.json \"bank.link.suggested\".",
+  "bank_link_suggestion": "Looks like {name}.",
+  "@bank_link_suggestion": {
+    "description": "Web en.json \"bank.link.suggestion\".",
     "placeholders": {
       "name": {
         "type": "String"
@@ -2469,70 +2418,33 @@
   "@bank_link_syncFrom": {
     "description": "Web en.json \"bank.link.syncFrom\"."
   },
-  "bank_link_title": "Link accounts",
-  "@bank_link_title": {
-    "description": "Web en.json \"bank.link.title\"."
-  },
-  "bank_link_type": "Account type",
-  "@bank_link_type": {
-    "description": "Web en.json \"bank.link.type\"."
+  "bank_link_syncFromHint": "Rows dated before this are ignored.",
+  "@bank_link_syncFromHint": {
+    "description": "Web en.json \"bank.link.syncFromHint\"."
   },
   "bank_link_unlink": "Unlink",
   "@bank_link_unlink": {
     "description": "Web en.json \"bank.link.unlink\"."
   },
-  "bank_link_unlinkBody": "Synced transactions stay. Unanswered questions are dropped.",
-  "@bank_link_unlinkBody": {
-    "description": "Web en.json \"bank.link.unlinkBody\"."
+  "bank_link_unlinkNote": "Synced transactions stay. Open questions are dropped.",
+  "@bank_link_unlinkNote": {
+    "description": "Web en.json \"bank.link.unlinkNote\"."
   },
   "bank_link_unlinkTitle": "Stop syncing these accounts?",
   "@bank_link_unlinkTitle": {
     "description": "Web en.json \"bank.link.unlinkTitle\"."
   },
-  "bank_links_none": "No accounts linked yet.",
-  "@bank_links_none": {
-    "description": "Web en.json \"bank.links.none\"."
+  "bank_link_vaults": "Vaults not listed? Link savings once and use Goals for each vault.",
+  "@bank_link_vaults": {
+    "description": "Web en.json \"bank.link.vaults\"."
   },
-  "bank_match_fromBank": "From the bank",
-  "@bank_match_fromBank": {
-    "description": "Web en.json \"bank.match.fromBank\"."
+  "bank_linkAccounts": "Link accounts",
+  "@bank_linkAccounts": {
+    "description": "Web en.json \"bank.linkAccounts\"."
   },
-  "bank_match_gone": "The entry it resembled is gone or changed.",
-  "@bank_match_gone": {
-    "description": "Web en.json \"bank.match.gone\"."
-  },
-  "bank_match_heading": "Same one?",
-  "@bank_match_heading": {
-    "description": "Web en.json \"bank.match.heading\"."
-  },
-  "bank_match_lede": "Is this bank row something you already recorded?",
-  "@bank_match_lede": {
-    "description": "Web en.json \"bank.match.lede\"."
-  },
-  "bank_match_more": "{count} more after these.",
-  "@bank_match_more": {
-    "description": "Web en.json \"bank.match.more\".",
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "bank_match_new": "New one",
-  "@bank_match_new": {
-    "description": "Web en.json \"bank.match.new\"."
-  },
-  "bank_match_recorded": "Already recorded",
-  "@bank_match_recorded": {
-    "description": "Web en.json \"bank.match.recorded\"."
-  },
-  "bank_match_same": "Same one",
-  "@bank_match_same": {
-    "description": "Web en.json \"bank.match.same\"."
-  },
-  "bank_match_skip": "Skip",
-  "@bank_match_skip": {
-    "description": "Web en.json \"bank.match.skip\"."
+  "bank_linkedAccounts": "Linked accounts",
+  "@bank_linkedAccounts": {
+    "description": "Web en.json \"bank.linkedAccounts\"."
   },
   "bank_match_skipBody": "It is never written, and never asked about again.",
   "@bank_match_skipBody": {
@@ -2550,11 +2462,15 @@
   "@bank_match_takesPayee": {
     "description": "Web en.json \"bank.match.takesPayee\"."
   },
-  "bank_messages": "Messages from your bank",
+  "bank_messages": "SimpleFIN says:",
   "@bank_messages": {
     "description": "Web en.json \"bank.messages\"."
   },
-  "bank_needsYou": "{count} questions for you",
+  "bank_nav": "Banks",
+  "@bank_nav": {
+    "description": "Web en.json \"bank.nav\"."
+  },
+  "bank_needsYou": "{count} bank transactions need an answer",
   "@bank_needsYou": {
     "description": "Web en.json \"bank.needsYou\".",
     "placeholders": {
@@ -2563,25 +2479,177 @@
       }
     }
   },
-  "bank_needsYouOne": "1 question for you",
+  "bank_needsYouOne": "{count} bank transaction needs an answer",
   "@bank_needsYouOne": {
-    "description": "Web en.json \"bank.needsYouOne\"."
+    "description": "Web en.json \"bank.needsYouOne\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
   },
-  "bank_neverSynced": "Never synced",
+  "bank_neverSynced": "Not synced yet",
   "@bank_neverSynced": {
     "description": "Web en.json \"bank.neverSynced\"."
   },
-  "bank_notConfigured": "This server has no connections key, so bank connections are off.",
-  "@bank_notConfigured": {
-    "description": "Web en.json \"bank.notConfigured\"."
+  "bank_noLinks": "No accounts linked yet.",
+  "@bank_noLinks": {
+    "description": "Web en.json \"bank.noLinks\"."
   },
-  "bank_notConfigured_how": "Set BUDGETOWL_CONNECTIONS_KEY on the server, then restart it.",
-  "@bank_notConfigured_how": {
-    "description": "Web en.json \"bank.notConfigured.how\"."
+  "bank_noneForYou": "No bank is connected. An owner can connect one.",
+  "@bank_noneForYou": {
+    "description": "Web en.json \"bank.noneForYou\"."
   },
-  "bank_ownerConnects": "An owner of the household connects a bank.",
-  "@bank_ownerConnects": {
-    "description": "Web en.json \"bank.ownerConnects\"."
+  "bank_note_answerFirst": "Answer the bank questions first.",
+  "@bank_note_answerFirst": {
+    "description": "Web en.json \"bank.note.answerFirst\"."
+  },
+  "bank_note_balance": "Bank balance {amount} as of {date}",
+  "@bank_note_balance": {
+    "description": "Web en.json \"bank.note.balance\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bank_note_correct": "Use the bank's balance",
+  "@bank_note_correct": {
+    "description": "Web en.json \"bank.note.correct\"."
+  },
+  "bank_note_difference": "Budget Owl has {ours}. Difference {difference}.",
+  "@bank_note_difference": {
+    "description": "Web en.json \"bank.note.difference\".",
+    "placeholders": {
+      "ours": {
+        "type": "String"
+      },
+      "difference": {
+        "type": "String"
+      }
+    }
+  },
+  "bank_note_neverSynced": "Not synced yet",
+  "@bank_note_neverSynced": {
+    "description": "Web en.json \"bank.note.neverSynced\"."
+  },
+  "bank_note_questions": "Bank transactions need an answer",
+  "@bank_note_questions": {
+    "description": "Web en.json \"bank.note.questions\"."
+  },
+  "bank_note_synced": "Synced {whenValue}",
+  "@bank_note_synced": {
+    "description": "Web en.json \"bank.note.synced\".",
+    "placeholders": {
+      "whenValue": {
+        "type": "String"
+      }
+    }
+  },
+  "bank_notice_accept": "I understand",
+  "@bank_notice_accept": {
+    "description": "Web en.json \"bank.notice.accept\"."
+  },
+  "bank_notice_continue": "Continue",
+  "@bank_notice_continue": {
+    "description": "Web en.json \"bank.notice.continue\"."
+  },
+  "bank_notice_everyone": "Everyone in your household sees everything that is synced.",
+  "@bank_notice_everyone": {
+    "description": "Web en.json \"bank.notice.everyone\"."
+  },
+  "bank_notice_heading": "Before you connect",
+  "@bank_notice_heading": {
+    "description": "Web en.json \"bank.notice.heading\"."
+  },
+  "bank_notice_makers": "Budget Owl's makers never see your data.",
+  "@bank_notice_makers": {
+    "description": "Web en.json \"bank.notice.makers\"."
+  },
+  "bank_notice_own": "You use your own SimpleFIN account, under SimpleFIN's terms.",
+  "@bank_notice_own": {
+    "description": "Web en.json \"bank.notice.own\"."
+  },
+  "bank_notice_readOnly": "Access is read-only. Budget Owl cannot move money.",
+  "@bank_notice_readOnly": {
+    "description": "Web en.json \"bank.notice.readOnly\"."
+  },
+  "bank_notice_secure": "You are responsible for keeping your Budget Owl server secure.",
+  "@bank_notice_secure": {
+    "description": "Web en.json \"bank.notice.secure\"."
+  },
+  "bank_off_body": "This server has no connections key yet.",
+  "@bank_off_body": {
+    "description": "Web en.json \"bank.off.body\"."
+  },
+  "bank_off_heading": "Bank connections are off",
+  "@bank_off_heading": {
+    "description": "Web en.json \"bank.off.heading\"."
+  },
+  "bank_off_how": "Set BUDGETOWL_CONNECTIONS_KEY in the server's .env file, then restart.",
+  "@bank_off_how": {
+    "description": "Web en.json \"bank.off.how\"."
+  },
+  "bank_off_script": "With upgrade.sh, run deploy/upgrade.sh --no-pull to add one.",
+  "@bank_off_script": {
+    "description": "Web en.json \"bank.off.script\"."
+  },
+  "bank_oldServer": "Update your Budget Owl server to use bank connections.",
+  "@bank_oldServer": {
+    "description": "Web en.json \"bank.oldServer\"."
+  },
+  "bank_openPage": "Open Bank connections",
+  "@bank_openPage": {
+    "description": "Web en.json \"bank.openPage\"."
+  },
+  "bank_question_fromBank": "From the bank, in {account}",
+  "@bank_question_fromBank": {
+    "description": "Web en.json \"bank.question.fromBank\".",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "bank_question_gone": "The entry it looked like has changed or gone.",
+  "@bank_question_gone": {
+    "description": "Web en.json \"bank.question.gone\"."
+  },
+  "bank_question_notAdoptable": "That entry already came from a bank or file.",
+  "@bank_question_notAdoptable": {
+    "description": "Web en.json \"bank.question.notAdoptable\"."
+  },
+  "bank_question_yours": "Already entered",
+  "@bank_question_yours": {
+    "description": "Web en.json \"bank.question.yours\"."
+  },
+  "bank_questions_empty": "Nothing needs an answer.",
+  "@bank_questions_empty": {
+    "description": "Web en.json \"bank.questions.empty\"."
+  },
+  "bank_questions_lede": "These look like something you already entered.",
+  "@bank_questions_lede": {
+    "description": "Web en.json \"bank.questions.lede\"."
+  },
+  "bank_questions_more": "{count} more show after these are answered.",
+  "@bank_questions_more": {
+    "description": "Web en.json \"bank.questions.more\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "bank_questions_readOnly": "An owner or member answers these.",
+  "@bank_questions_readOnly": {
+    "description": "Web en.json \"bank.questions.readOnly\"."
+  },
+  "bank_questions_title": "Same one?",
+  "@bank_questions_title": {
+    "description": "Web en.json \"bank.questions.title\"."
   },
   "bank_reconnect": "Reconnect",
   "@bank_reconnect": {
@@ -2591,10 +2659,6 @@
   "@bank_reconnect_lede": {
     "description": "Web en.json \"bank.reconnect.lede\"."
   },
-  "bank_reconnect_replaces": "This replaces someone else's SimpleFIN connection with yours.",
-  "@bank_reconnect_replaces": {
-    "description": "Web en.json \"bank.reconnect.replaces\"."
-  },
   "bank_reconnected": "Reconnected.",
   "@bank_reconnected": {
     "description": "Web en.json \"bank.reconnected\"."
@@ -2603,57 +2667,91 @@
   "@bank_resume": {
     "description": "Web en.json \"bank.resume\"."
   },
-  "bank_resume_body": "Rows deleted or skipped after the backup can come back, as can a disconnect.",
-  "@bank_resume_body": {
-    "description": "Web en.json \"bank.resume.body\"."
+  "bank_resumeHeading": "Resume syncing?",
+  "@bank_resumeHeading": {
+    "description": "Web en.json \"bank.resumeHeading\"."
   },
-  "bank_resume_title": "Resume this connection?",
-  "@bank_resume_title": {
-    "description": "Web en.json \"bank.resume.title\"."
+  "bank_resumeMessage": "Deleted or skipped rows can come back. Removed connections return too.",
+  "@bank_resumeMessage": {
+    "description": "Web en.json \"bank.resumeMessage\"."
   },
   "bank_resumed": "Resumed.",
   "@bank_resumed": {
     "description": "Web en.json \"bank.resumed\"."
   },
-  "bank_simplefin": "SimpleFIN",
-  "@bank_simplefin": {
-    "description": "Web en.json \"bank.simplefin\"."
+  "bank_saved": "Saved.",
+  "@bank_saved": {
+    "description": "Web en.json \"bank.saved\"."
   },
-  "bank_status_KEY_UNAVAILABLE": "Waiting for its key",
-  "@bank_status_KEY_UNAVAILABLE": {
-    "description": "Web en.json \"bank.status.KEY_UNAVAILABLE\"."
+  "bank_savedNotMoved": "Saved. Rows that could not move: {count}. Fix them by hand.",
+  "@bank_savedNotMoved": {
+    "description": "Web en.json \"bank.savedNotMoved\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
   },
-  "bank_status_NEEDS_RECONNECT": "Reconnect needed",
-  "@bank_status_NEEDS_RECONNECT": {
-    "description": "Web en.json \"bank.status.NEEDS_RECONNECT\"."
+  "bank_state_KEY_UNAVAILABLE": "Key missing",
+  "@bank_state_KEY_UNAVAILABLE": {
+    "description": "Web en.json \"bank.state.KEY_UNAVAILABLE\"."
   },
-  "bank_status_OK": "Working",
-  "@bank_status_OK": {
-    "description": "Web en.json \"bank.status.OK\"."
+  "bank_state_NEEDS_RECONNECT": "Needs reconnect",
+  "@bank_state_NEEDS_RECONNECT": {
+    "description": "Web en.json \"bank.state.NEEDS_RECONNECT\"."
   },
-  "bank_status_PARTIAL": "Partly synced",
-  "@bank_status_PARTIAL": {
-    "description": "Web en.json \"bank.status.PARTIAL\"."
+  "bank_state_OK": "Connected",
+  "@bank_state_OK": {
+    "description": "Web en.json \"bank.state.OK\"."
   },
-  "bank_status_PROVIDER_DOWN": "SimpleFIN didn't answer",
-  "@bank_status_PROVIDER_DOWN": {
-    "description": "Web en.json \"bank.status.PROVIDER_DOWN\"."
+  "bank_state_PARTIAL": "Some problems",
+  "@bank_state_PARTIAL": {
+    "description": "Web en.json \"bank.state.PARTIAL\"."
   },
-  "bank_status_RATE_LIMITED": "Waiting",
-  "@bank_status_RATE_LIMITED": {
-    "description": "Web en.json \"bank.status.RATE_LIMITED\"."
+  "bank_state_PROVIDER_DOWN": "Bank service down",
+  "@bank_state_PROVIDER_DOWN": {
+    "description": "Web en.json \"bank.state.PROVIDER_DOWN\"."
   },
-  "bank_status_SUSPENDED": "Paused",
-  "@bank_status_SUSPENDED": {
-    "description": "Web en.json \"bank.status.SUSPENDED\"."
+  "bank_state_RATE_LIMITED": "Too many requests",
+  "@bank_state_RATE_LIMITED": {
+    "description": "Web en.json \"bank.state.RATE_LIMITED\"."
   },
-  "bank_status_unknown": "Unknown state",
-  "@bank_status_unknown": {
-    "description": "Web en.json \"bank.status.unknown\"."
+  "bank_state_SUSPENDED": "Paused",
+  "@bank_state_SUSPENDED": {
+    "description": "Web en.json \"bank.state.SUSPENDED\"."
   },
-  "bank_syncDone": "Sync finished.",
-  "@bank_syncDone": {
-    "description": "Web en.json \"bank.syncDone\"."
+  "bank_state_unknown": "Unknown state",
+  "@bank_state_unknown": {
+    "description": "Web en.json \"bank.state.unknown\"."
+  },
+  "bank_syncBlocked_key": "Sync now is off until the key is restored.",
+  "@bank_syncBlocked_key": {
+    "description": "Web en.json \"bank.syncBlocked.key\"."
+  },
+  "bank_syncBlocked_limited": "Sync now is off while SimpleFIN is limiting requests.",
+  "@bank_syncBlocked_limited": {
+    "description": "Web en.json \"bank.syncBlocked.limited\"."
+  },
+  "bank_syncBlocked_noLinks": "Link an account to sync.",
+  "@bank_syncBlocked_noLinks": {
+    "description": "Web en.json \"bank.syncBlocked.noLinks\"."
+  },
+  "bank_syncBlocked_reconnect": "Sync now is off until you reconnect.",
+  "@bank_syncBlocked_reconnect": {
+    "description": "Web en.json \"bank.syncBlocked.reconnect\"."
+  },
+  "bank_syncBlocked_suspended": "Sync now is off while the connection is paused.",
+  "@bank_syncBlocked_suspended": {
+    "description": "Web en.json \"bank.syncBlocked.suspended\"."
+  },
+  "bank_syncBlocked_wait": "Sync now is at its limit. Try again in {wait}.",
+  "@bank_syncBlocked_wait": {
+    "description": "Web en.json \"bank.syncBlocked.wait\".",
+    "placeholders": {
+      "wait": {
+        "type": "String"
+      }
+    }
   },
   "bank_syncNow": "Sync now",
   "@bank_syncNow": {
@@ -2663,17 +2761,50 @@
   "@bank_syncNow_limit": {
     "description": "Web en.json \"bank.syncNow.limit\"."
   },
-  "bank_synced": "From bank",
+  "bank_synced": "Synced",
   "@bank_synced": {
     "description": "Web en.json \"bank.synced\"."
+  },
+  "bank_synced_done": "Synced.",
+  "@bank_synced_done": {
+    "description": "Web en.json \"bank.synced.done\"."
   },
   "bank_syncing": "Syncing…",
   "@bank_syncing": {
     "description": "Web en.json \"bank.syncing\"."
   },
+  "bank_syncsFrom": "Syncs from {date}",
+  "@bank_syncsFrom": {
+    "description": "Web en.json \"bank.syncsFrom\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bank_takeoverHeading": "Replace their connection?",
+  "@bank_takeoverHeading": {
+    "description": "Web en.json \"bank.takeoverHeading\"."
+  },
+  "bank_takeoverMessage": "This replaces their SimpleFIN connection with yours.",
+  "@bank_takeoverMessage": {
+    "description": "Web en.json \"bank.takeoverMessage\"."
+  },
   "bank_title": "Bank connections",
   "@bank_title": {
     "description": "Web en.json \"bank.title\"."
+  },
+  "bank_token_hint": "Make one at SimpleFIN and paste it here. It works once.",
+  "@bank_token_hint": {
+    "description": "Web en.json \"bank.token.hint\"."
+  },
+  "bank_token_label": "SimpleFIN setup token",
+  "@bank_token_label": {
+    "description": "Web en.json \"bank.token.label\"."
+  },
+  "bank_unnamed": "SimpleFIN connection",
+  "@bank_unnamed": {
+    "description": "Web en.json \"bank.unnamed\"."
   },
   "bank_unreadable": "{count} bank rows couldn't be read. Type them by hand.",
   "@bank_unreadable": {
@@ -2684,9 +2815,14 @@
       }
     }
   },
-  "bank_unreadableOne": "1 bank row couldn't be read. Type it by hand.",
+  "bank_unreadableOne": "{count} bank row couldn't be read. Type it by hand.",
   "@bank_unreadableOne": {
-    "description": "Web en.json \"bank.unreadableOne\"."
+    "description": "Web en.json \"bank.unreadableOne\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
   },
   "bills_actualAmount": "Amount paid",
   "@bills_actualAmount": {

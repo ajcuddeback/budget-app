@@ -277,7 +277,6 @@ final class CreateAccount extends LinkChoice {
     required this.type,
     required this.openingBalance,
     this.lastFour,
-    this.moveSyncedRows = false,
   });
 
   final String name;
@@ -286,7 +285,6 @@ final class CreateAccount extends LinkChoice {
 
   /// The typed text, sent as it is (ADR-0006).
   final String openingBalance;
-  final bool moveSyncedRows;
 
   @override
   Map<String, Object?> toJson() => {
@@ -296,7 +294,6 @@ final class CreateAccount extends LinkChoice {
     'type': type,
     'openingBalance': openingBalance,
     if (lastFour != null) 'lastFour': lastFour,
-    if (moveSyncedRows) 'moveSyncedRows': true,
   };
 }
 

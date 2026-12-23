@@ -5,10 +5,10 @@ import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/bank/data/bank_repository.dart';
 import 'package:budget_owl/features/bank/domain/bank.dart';
-import 'package:budget_owl/features/bank/presentation/bank_text.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
+import 'package:budget_owl/shared/widgets/write_failure.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -28,6 +28,7 @@ class BankQuestionsSection extends ConsumerStatefulWidget {
 class _BankQuestionsSectionState extends ConsumerState<BankQuestionsSection> {
   String? _busy;
   String? _error;
+  String? _done;
 
   Future<void> _answer(BankQuestion question, String answer) async {
     final l = context.l10n;
@@ -37,7 +38,7 @@ class _BankQuestionsSectionState extends ConsumerState<BankQuestionsSection> {
         context,
         heading: l.bank_match_skipTitle,
         message: l.bank_match_skipBody,
-        action: l.bank_match_skip,
+        action: l.bank_answer_SKIP,
         destructive: true,
       );
       if (!confirmed || !mounted) return;
@@ -45,11 +46,13 @@ class _BankQuestionsSectionState extends ConsumerState<BankQuestionsSection> {
     setState(() {
       _busy = question.id;
       _error = null;
+      _done = null;
     });
     try {
       await ref.read(bankWriterProvider).answer(question, answer);
+      if (mounted) setState(() => _done = context.message('bank.answered.$answer'));
     } on AppError catch (error) {
-      if (mounted) setState(() => _error = bankErrorText(context, ref, error));
+      if (mounted) setState(() => _error = writeFailureText(context, ref, error));
     } finally {
       if (mounted) setState(() => _busy = null);
     }
@@ -61,7 +64,7 @@ class _BankQuestionsSectionState extends ConsumerState<BankQuestionsSection> {
     final writer = ref.watch(signedInProvider)?.membership?.role.canWrite ?? false;
     final online = canWriteNow(ref);
     final questions = ref.watch(bankQuestionsProvider).data;
-    if (questions == null || (questions.content.isEmpty && _error == null)) {
+    if (questions == null || (questions.content.isEmpty && _error == null && _done == null)) {
       return const SizedBox.shrink();
     }
     final text = Theme.of(context).textTheme;
@@ -75,14 +78,15 @@ class _BankQuestionsSectionState extends ConsumerState<BankQuestionsSection> {
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Semantics(header: true, child: Text(l.bank_match_heading, style: text.titleLarge)),
+              Semantics(header: true, child: Text(l.bank_questions_title, style: text.titleLarge)),
               Text(
-                l.bank_match_lede,
+                l.bank_questions_lede,
                 style: text.bodyMedium?.copyWith(color: context.colors.muted),
               ),
             ],
           ),
         ),
+        if (_done != null) gutter(NoticeBanner(text: _done!, success: true)),
         if (_error != null) gutter(NoticeBanner(text: _error!, icon: Icons.error_outline)),
         for (final q in questions.content)
           gutter(
@@ -96,7 +100,7 @@ class _BankQuestionsSectionState extends ConsumerState<BankQuestionsSection> {
                   children: [
                     ..._side(
                       context,
-                      '${l.bank_match_fromBank} · ${q.accountName}',
+                      l.bank_question_fromBank(q.accountName),
                       q.payeeName,
                       context.date(q.date),
                       AmountText(q.amount),
@@ -106,13 +110,15 @@ class _BankQuestionsSectionState extends ConsumerState<BankQuestionsSection> {
                     if (q.match case final match?)
                       ..._side(
                         context,
-                        l.bank_match_recorded,
+                        l.bank_question_yours,
                         match.payeeName,
                         context.date(match.date),
                         AmountText(match.amount),
                       )
                     else
-                      Sentence(l.bank_match_gone),
+                      Sentence(l.bank_question_gone),
+                    if (q.match case final match? when !match.sameOffered)
+                      CardNote(l.bank_question_notAdoptable),
                     if (q.match case final match? when match.sameOffered) ...[
                       if (match.adoptsDate) CardNote(l.bank_match_takesDate),
                       if (match.adoptsPayee) CardNote(l.bank_match_takesPayee),
@@ -126,15 +132,15 @@ class _BankQuestionsSectionState extends ConsumerState<BankQuestionsSection> {
                           if (q.match?.sameOffered ?? false)
                             FilledButton(
                               onPressed: online && _busy == null ? () => _answer(q, 'SAME') : null,
-                              child: Text(l.bank_match_same),
+                              child: Text(l.bank_answer_SAME),
                             ),
                           OutlinedButton(
                             onPressed: online && _busy == null ? () => _answer(q, 'NEW') : null,
-                            child: Text(l.bank_match_new),
+                            child: Text(l.bank_answer_NEW),
                           ),
                           TextButton(
                             onPressed: online && _busy == null ? () => _answer(q, 'SKIP') : null,
-                            child: Text(l.bank_match_skip),
+                            child: Text(l.bank_answer_SKIP),
                           ),
                         ],
                       ),
@@ -144,7 +150,7 @@ class _BankQuestionsSectionState extends ConsumerState<BankQuestionsSection> {
               ),
             ),
           ),
-        if (more > 0) gutter(Text(l.bank_match_more('$more'))),
+        if (more > 0) gutter(Text(l.bank_questions_more('$more'))),
       ],
     );
   }

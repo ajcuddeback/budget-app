@@ -27,9 +27,8 @@ void main() {
 
   testWidgets('shows the bank balance, ours and the difference', (tester) async {
     await accounts(tester);
-    await revealIn(tester, find.text(r'Difference: $46.60'));
-    expect(find.textContaining(r'Bank: $3,650.00 on'), findsOneWidget);
-    expect(find.text(r'Budget Owl: $3,603.40'), findsOneWidget);
+    await revealIn(tester, find.text(r'Budget Owl has $3,603.40. Difference $46.60.'));
+    expect(find.textContaining(r'Bank balance $3,650.00 as of'), findsOneWidget);
   });
 
   testWidgets('Correct balance opens with the bank figure and date, and writes nothing', (
@@ -55,7 +54,7 @@ void main() {
         );
       },
     );
-    await tapVisible(tester, find.widgetWithText(TextButton, 'Correct balance'));
+    await tapVisible(tester, find.widgetWithText(TextButton, "Use the bank's balance"));
     await tester.pump(const Duration(seconds: 1));
     await settle(tester);
     expect(find.text('3650.00'), findsOneWidget);
@@ -65,26 +64,26 @@ void main() {
   testWidgets('with questions open it says to answer them first', (tester) async {
     await accounts(tester, open: 2);
     await revealIn(tester, find.text('Answer the bank questions first.'));
-    expect(find.widgetWithText(TextButton, 'Correct balance'), findsNothing);
+    expect(find.widgetWithText(TextButton, "Use the bank's balance"), findsNothing);
   });
 
   testWidgets('a matching balance offers no correction', (tester) async {
     await accounts(tester, difference: '0.0000');
-    await revealIn(tester, find.textContaining(r'Bank: $3,650.00'));
+    await revealIn(tester, find.textContaining(r'Bank balance $3,650.00'));
     expect(find.textContaining('Difference'), findsNothing);
-    expect(find.widgetWithText(TextButton, 'Correct balance'), findsNothing);
+    expect(find.widgetWithText(TextButton, "Use the bank's balance"), findsNothing);
   });
 
   testWidgets('a viewer sees the figures and no control', (tester) async {
     await accounts(tester, who: 'viewer');
-    await revealIn(tester, find.text(r'Difference: $46.60'));
-    expect(find.widgetWithText(TextButton, 'Correct balance'), findsNothing);
+    await revealIn(tester, find.text(r'Budget Owl has $3,603.40. Difference $46.60.'));
+    expect(find.widgetWithText(TextButton, "Use the bank's balance"), findsNothing);
   });
 
   testWidgets('a synced row is marked in the ledger', (tester) async {
     await accounts(tester);
     await openTab(tester, 'Transactions');
-    expect(find.text('From bank'), findsOneWidget);
+    expect(find.text('Synced'), findsOneWidget);
   });
 
   testWidgets('deleting a linked account says to unlink it first, and goes there', (tester) async {

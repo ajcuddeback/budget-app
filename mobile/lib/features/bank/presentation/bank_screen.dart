@@ -10,12 +10,12 @@ import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/bank/data/bank_repository.dart';
 import 'package:budget_owl/features/bank/domain/bank.dart';
 import 'package:budget_owl/features/bank/presentation/bank_questions.dart';
-import 'package:budget_owl/features/bank/presentation/bank_text.dart';
 import 'package:budget_owl/features/bank/presentation/link_accounts_screen.dart';
 import 'package:budget_owl/features/bank/presentation/setup_token_sheet.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
+import 'package:budget_owl/shared/widgets/write_failure.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -56,7 +56,7 @@ class _BankScreenState extends ConsumerState<BankScreen> {
       await action();
       if (mounted) setState(() => _notice = done);
     } on AppError catch (error) {
-      if (mounted) setState(() => _error = bankErrorText(context, ref, error));
+      if (mounted) setState(() => _error = writeFailureText(context, ref, error));
     } finally {
       if (mounted) {
         setState(() {
@@ -88,7 +88,7 @@ class _BankScreenState extends ConsumerState<BankScreen> {
       final confirmed = await confirmAction(
         context,
         heading: l.bank_reconnect,
-        message: l.bank_reconnect_replaces,
+        message: l.bank_takeoverMessage,
         action: l.bank_reconnect,
       );
       if (!confirmed || !mounted) return;
@@ -110,8 +110,8 @@ class _BankScreenState extends ConsumerState<BankScreen> {
     final l = context.l10n;
     final confirmed = await confirmAction(
       context,
-      heading: l.bank_resume_title,
-      message: l.bank_resume_body,
+      heading: l.bank_resumeHeading,
+      message: l.bank_resumeMessage,
       action: l.bank_resume,
     );
     if (!confirmed || !mounted) return;
@@ -122,8 +122,8 @@ class _BankScreenState extends ConsumerState<BankScreen> {
     final l = context.l10n;
     final confirmed = await confirmAction(
       context,
-      heading: l.bank_disconnect_title,
-      message: l.bank_disconnect_body,
+      heading: l.bank_disconnectHeading,
+      message: l.bank_disconnectMessage,
       action: l.bank_disconnect,
       destructive: true,
     );
@@ -135,7 +135,7 @@ class _BankScreenState extends ConsumerState<BankScreen> {
   }
 
   Future<void> _sync(BankConnection connection) async {
-    final done = context.l10n.bank_syncDone;
+    final done = context.l10n.bank_synced_done;
     setState(() => _syncing = connection.id);
     await _run(() => ref.read(bankWriterProvider).sync(connection.id), done: done);
   }
@@ -197,27 +197,27 @@ class _BankScreenState extends ConsumerState<BankScreen> {
     if (!status.configured) {
       return [
         Gutter(
-          child: NoticeBanner(text: l.bank_notConfigured, icon: Icons.info_outline),
+          child: NoticeBanner(text: l.bank_off_body, icon: Icons.info_outline),
         ),
-        Lede(l.bank_notConfigured_how),
+        Lede(l.bank_off_how),
       ];
     }
     if (role != Role.owner) {
       return [
-        if (none) ...[Lede(l.bank_empty), Lede(l.bank_ownerConnects)],
+        if (none) ...[Lede(l.bank_empty), Lede(l.bank_noneForYou)],
       ];
     }
     if (!status.acknowledged) {
       return [
         PlanCard(
-          title: l.bank_ack_title,
+          title: l.bank_notice_heading,
           children: [
             for (final line in [
-              l.bank_ack_ownAccount,
-              l.bank_ack_secure,
-              l.bank_ack_readOnly,
-              l.bank_ack_private,
-              l.bank_ack_everyone,
+              l.bank_notice_own,
+              l.bank_notice_secure,
+              l.bank_notice_readOnly,
+              l.bank_notice_makers,
+              l.bank_notice_everyone,
             ])
               Padding(
                 padding: const EdgeInsetsDirectional.only(bottom: SpaceTokens.s2),
@@ -232,7 +232,7 @@ class _BankScreenState extends ConsumerState<BankScreen> {
                             ref.read(bankWriterProvider).acknowledge(status.acknowledgementVersion),
                       )
                     : null,
-                child: Text(l.bank_ack_accept),
+                child: Text(l.bank_notice_accept),
               ),
             ),
           ],
@@ -247,7 +247,7 @@ class _BankScreenState extends ConsumerState<BankScreen> {
           child: FilledButton.icon(
             onPressed: online && !_busy ? _connect : null,
             icon: const Icon(Icons.add),
-            label: Text(l.bank_connect),
+            label: Text(l.bank_connectHeading),
           ),
         ),
       ),
@@ -261,7 +261,7 @@ class _BankScreenState extends ConsumerState<BankScreen> {
     final writer = role?.canWrite ?? false;
     final enabled = online && !_busy;
     final banks = {for (final link in c.links) ?link.bankName};
-    final title = banks.isEmpty ? l.bank_simplefin : banks.join(', ');
+    final title = banks.isEmpty ? l.bank_unnamed : banks.join(', ');
     final detail = _detail(context, c);
     final syncable =
         status.configured &&
@@ -276,10 +276,7 @@ class _BankScreenState extends ConsumerState<BankScreen> {
     final lastSuccess = c.lastSuccessAt;
     return PlanCard(
       title: title,
-      action: Tag(
-        context.message('bank.status.${c.status.wire}'),
-        strong: c.status != BankState.ok,
-      ),
+      action: Tag(context.message('bank.state.${c.status.wire}'), strong: c.status != BankState.ok),
       children: [
         if (detail != null) Sentence(detail),
         CardNote(
@@ -295,14 +292,14 @@ class _BankScreenState extends ConsumerState<BankScreen> {
           // The provider's own words, as plain text.
           for (final message in c.messages) CardNote(message),
         ],
-        if (c.links.isEmpty) CardNote(l.bank_links_none),
+        if (c.links.isEmpty) CardNote(l.bank_noLinks),
         for (final link in c.links) ...[
           const Divider(height: SpaceTokens.s6),
           Text(link.accountName, style: text.titleSmall),
           CardNote([?link.bankName, link.bankAccountName].join(' · ')),
           if (link.bankBalance case final balance?)
             CardNote(
-              l.bank_balanceOn(
+              l.bank_note_balance(
                 context.money(balance),
                 context.date(CalendarDate.of((link.balanceAsOf ?? DateTime.now()).toLocal())),
               ),
@@ -318,7 +315,7 @@ class _BankScreenState extends ConsumerState<BankScreen> {
           if (link.unreadableRows > 0) ...[
             CardNote(
               link.unreadableRows == 1
-                  ? l.bank_unreadableOne
+                  ? l.bank_unreadableOne('1')
                   : l.bank_unreadable('${link.unreadableRows}'),
             ),
             if (writer)
@@ -328,7 +325,7 @@ class _BankScreenState extends ConsumerState<BankScreen> {
                   onPressed: enabled
                       ? () => _run(() => ref.read(bankWriterProvider).dismissUnreadable(link.id))
                       : null,
-                  child: Text(l.bank_dismiss),
+                  child: Text(l.common_dismiss),
                 ),
               ),
           ],
@@ -355,7 +352,7 @@ class _BankScreenState extends ConsumerState<BankScreen> {
               if (owner && linkable)
                 OutlinedButton(
                   onPressed: enabled ? () => _link(c.id) : null,
-                  child: Text(l.bank_link_title),
+                  child: Text(l.bank_linkAccounts),
                 ),
               if (owner && status.configured && status.acknowledged)
                 OutlinedButton(

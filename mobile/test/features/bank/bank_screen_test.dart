@@ -11,7 +11,7 @@ void main() {
     await openTab(tester, 'More');
     expect(find.text('Bank connections'), findsNothing);
     await openTab(tester, 'Accounts');
-    expect(find.textContaining('Bank:'), findsNothing);
+    expect(find.textContaining('Bank balance'), findsNothing);
   });
 
   testWidgets('with no key, says how to enable it and offers only Disconnect', (tester) async {
@@ -19,7 +19,7 @@ void main() {
     await openBank(tester);
     expect(find.textContaining('no connections key'), findsOneWidget);
     expect(find.textContaining('BUDGETOWL_CONNECTIONS_KEY'), findsOneWidget);
-    expect(find.text('Connect a bank'), findsNothing);
+    expect(find.text('Connect your bank'), findsNothing);
     await revealIn(tester, find.text('Disconnect'));
     expect(find.text('Sync now'), findsNothing);
     expect(find.text('Reconnect'), findsNothing);
@@ -31,11 +31,11 @@ void main() {
     await bankPhone(tester, shape);
     await openBank(tester);
     expect(find.text('Before you connect'), findsOneWidget);
-    expect(find.text('Connect a bank'), findsNothing);
+    expect(find.text('Connect your bank'), findsNothing);
     await tapVisible(tester, find.text('I understand'));
     expect(shape.writes.single.$1, 'POST /api/bank-connections/acknowledgement');
     expect(shape.writes.single.$2, {'textVersion': 1});
-    expect(find.text('Connect a bank'), findsOneWidget);
+    expect(find.text('Connect your bank'), findsOneWidget);
   });
 
   testWidgets('the list says the state, last sync and the bank messages in words', (tester) async {
@@ -52,11 +52,14 @@ void main() {
       ),
     );
     await openBank(tester);
-    expect(find.text('Partly synced'), findsOneWidget);
-    expect(find.text('Some accounts or rows failed. The rest arrived.'), findsOneWidget);
+    expect(find.text('Some problems'), findsOneWidget);
+    expect(
+      find.text('Some accounts or rows could not be synced. The rest came in.'),
+      findsOneWidget,
+    );
     expect(find.textContaining('Last synced'), findsOneWidget);
     await revealIn(tester, find.text('Sign in at SoFi again.'));
-    await revealIn(tester, find.text('The bank no longer lists this account.'));
+    await revealIn(tester, find.text('SimpleFIN no longer returns this account.'));
     await revealIn(tester, find.text("1 bank row couldn't be read. Type it by hand."));
   });
 
@@ -85,10 +88,7 @@ void main() {
     await openBank(tester);
     expect(find.text('Resume'), findsNothing);
     await tapVisible(tester, find.text('Reconnect'));
-    expect(
-      find.text("This replaces someone else's SimpleFIN connection with yours."),
-      findsOneWidget,
-    );
+    expect(find.text('This replaces their SimpleFIN connection with yours.'), findsOneWidget);
     expect(find.byType(TextField), findsNothing);
     await tester.tap(find.widgetWithText(FilledButton, 'Reconnect'));
     await settle(tester);
@@ -107,7 +107,7 @@ void main() {
     await openBank(tester);
     await revealIn(tester, find.text('At most once every 15 minutes, 4 times a day.'));
     await tapVisible(tester, find.text('Sync now'));
-    await revealIn(tester, find.text('Limit reached. Try again in 10 minutes.'));
+    await revealIn(tester, find.text('Too many attempts. Wait 10 minutes and try again.'));
   });
 
   testWidgets('Disconnect confirms, naming the token to disable', (tester) async {
@@ -115,7 +115,7 @@ void main() {
     await bankPhone(tester, shape);
     await openBank(tester);
     await tapVisible(tester, find.text('Disconnect'));
-    expect(find.textContaining('Disable the token at SimpleFIN'), findsOneWidget);
+    expect(find.textContaining('disable the token at SimpleFIN'), findsOneWidget);
     await tester.tap(
       find.descendant(of: find.byType(AlertDialog), matching: find.text('Disconnect')),
     );
@@ -136,7 +136,7 @@ void main() {
     await openBank(tester);
     await revealIn(tester, find.text('Sync now'));
     expect(find.text('Dismiss'), findsOneWidget);
-    expect(find.text('Connect a bank'), findsNothing);
+    expect(find.text('Connect your bank'), findsNothing);
     expect(find.text('Disconnect'), findsNothing);
     expect(find.text('Reconnect'), findsNothing);
     expect(find.text('Link accounts'), findsNothing);

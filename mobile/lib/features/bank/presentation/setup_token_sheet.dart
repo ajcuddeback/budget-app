@@ -1,9 +1,9 @@
 import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/features/bank/data/bank_repository.dart';
-import 'package:budget_owl/features/bank/presentation/bank_text.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
+import 'package:budget_owl/shared/widgets/write_failure.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -73,7 +73,7 @@ class _SetupTokenSheetState extends ConsumerState<SetupTokenSheet> {
     final online = canWriteNow(ref);
     final error = _error;
     return SheetFrame(
-      title: widget.reconnect == null ? l.bank_connect : l.bank_reconnect,
+      title: widget.reconnect == null ? l.bank_connectHeading : l.bank_reconnect,
       busy: _busy,
       children: [
         if (error != null) ...[
@@ -81,7 +81,7 @@ class _SetupTokenSheetState extends ConsumerState<SetupTokenSheet> {
             // A lost answer may have spent the token, which "you're offline" would not say.
             text: error.kind == AppErrorKind.noAnswer
                 ? l.bank_connect_noAnswer
-                : bankErrorText(context, ref, error),
+                : writeFailureText(context, ref, error),
             icon: Icons.error_outline,
           ),
           fieldGap,
@@ -89,10 +89,10 @@ class _SetupTokenSheetState extends ConsumerState<SetupTokenSheet> {
           fieldGap,
         ],
         if (widget.replacesOther) ...[
-          NoticeBanner(text: l.bank_reconnect_replaces, icon: Icons.info_outline),
+          NoticeBanner(text: l.bank_takeoverMessage, icon: Icons.info_outline),
           fieldGap,
         ],
-        Sentence(widget.reconnect == null ? l.bank_connect_lede : l.bank_reconnect_lede),
+        Sentence(widget.reconnect == null ? l.bank_token_hint : l.bank_reconnect_lede),
         fieldGap,
         TextField(
           key: ValueKey(_attempt),
@@ -106,14 +106,14 @@ class _SetupTokenSheetState extends ConsumerState<SetupTokenSheet> {
           smartQuotesType: SmartQuotesType.disabled,
           keyboardType: TextInputType.visiblePassword,
           inputFormatters: [LengthLimitingTextInputFormatter(4096)],
-          decoration: InputDecoration(labelText: l.bank_connect_token),
+          decoration: InputDecoration(labelText: l.bank_token_label),
           onChanged: (_) => setState(() {}),
           onSubmitted: (_) => _submit(),
         ),
         fieldGap,
         FilledButton(
           onPressed: online && !_busy && _token.text.trim().isNotEmpty ? _submit : null,
-          child: Text(_busy ? l.bank_connect_submitting : l.bank_connect_submit),
+          child: Text(_busy ? l.bank_connecting : l.bank_connect),
         ),
         const OfflineNote(),
       ],

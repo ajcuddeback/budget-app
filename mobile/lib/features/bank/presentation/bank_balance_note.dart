@@ -38,37 +38,37 @@ class BankBalanceNote extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (balance != null && bank.asOfDate != null)
-            CardNote(l.bank_balanceOn(context.money(balance), context.date(bank.asOfDate!))),
+            CardNote(l.bank_note_balance(context.money(balance), context.date(bank.asOfDate!))),
           if (synced != null)
             CardNote(
-              l.bank_account_synced(
+              l.bank_note_synced(
                 agoText(l, ref.watch(clockProvider)(), synced, context.localeName),
               ),
             ),
-          if (differs) ...[
-            if (bank.ledgerBalance case final ours?)
-              CardNote(l.bank_account_ours(context.money(ours))),
+          if (differs && bank.ledgerBalance != null)
             Padding(
               padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s1),
               child: Sentence(
-                l.bank_account_difference(context.money(difference)),
+                l.bank_note_difference(
+                  context.money(bank.ledgerBalance!),
+                  context.money(difference),
+                ),
                 style: text.titleSmall?.copyWith(color: context.colors.accentText),
               ),
             ),
-          ],
           if (bank.openQuestions > 0) ...[
-            CardNote(l.bank_account_answerFirst),
+            CardNote(l.bank_note_answerFirst),
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: TextButton(
                 onPressed: () => context.go('/more/bank'),
-                child: Text(l.bank_match_heading),
+                child: Text(l.bank_questions_title),
               ),
             ),
           ] else if (differs && onCorrect != null)
             Align(
               alignment: AlignmentDirectional.centerStart,
-              child: TextButton(onPressed: onCorrect, child: Text(l.accounts_correctBalance)),
+              child: TextButton(onPressed: onCorrect, child: Text(l.bank_note_correct)),
             ),
         ],
       ),

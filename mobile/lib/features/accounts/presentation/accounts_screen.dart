@@ -12,7 +12,6 @@ import 'package:budget_owl/features/accounts/presentation/account_sheet.dart';
 import 'package:budget_owl/features/accounts/presentation/card_screen.dart';
 import 'package:budget_owl/features/accounts/presentation/correct_balance_sheet.dart';
 import 'package:budget_owl/features/bank/presentation/bank_balance_note.dart';
-import 'package:budget_owl/features/bank/presentation/bank_text.dart';
 import 'package:budget_owl/shared/widgets/grouped_row.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
@@ -87,7 +86,7 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
       if (mounted) {
         setState(() {
           _bankLinked = error.code == 'account-bank-linked';
-          _actionError = bankErrorText(context, ref, error);
+          _actionError = writeFailureText(context, ref, error);
           _actionSubject = account.name;
         });
       }

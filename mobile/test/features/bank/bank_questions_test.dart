@@ -17,14 +17,15 @@ void main() {
     await tapVisible(tester, find.text('Same one'));
     expect(shape.writes.single.$1, 'POST /api/bank-matches/q-1/answer');
     expect(shape.writes.single.$2, {'answer': 'SAME', 'matchToken': 'token-of-q-1'});
-    expect(find.text('Same one?'), findsNothing);
+    expect(find.text('SQ *BLUE BOTTLE'), findsNothing);
+    expect(find.text('Matched to your entry.'), findsOneWidget);
   });
 
   testWidgets('a match that cannot be adopted offers only New one and Skip', (tester) async {
     await bankPhone(tester, BankShape(questions: [question(matched: false)]));
     await openBank(tester);
     expect(find.text('Same one'), findsNothing);
-    expect(find.text('The entry it resembled is gone or changed.'), findsOneWidget);
+    expect(find.text('The entry it looked like has changed or gone.'), findsOneWidget);
     expect(find.text('New one'), findsOneWidget);
   });
 

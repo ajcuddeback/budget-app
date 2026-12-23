@@ -88,7 +88,7 @@ final List<Scenario> scenarios = [
 
   Scenario('bank-setup-token', bothThemes, (tester, v) async {
     final phone = await _settings(tester, v, BankShape(connections: []));
-    await tapText(tester, 'Connect a bank');
+    await tapText(tester, 'Connect your bank');
     await tester.enterText(find.byType(TextField), 'a-setup-token-that-is-never-shown');
     await settle(tester);
     return phone;

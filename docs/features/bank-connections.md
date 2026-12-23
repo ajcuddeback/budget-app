@@ -388,10 +388,12 @@ Web and phone ship every screen, with existing components and tokens.
 
 - **More → Bank connections**, listed only when the server answers the status call, so an older
   server shows nothing new. Link accounts and the setup token open as full-screen sheets.
-- The bank balance, difference and **Correct balance** (filled with the bank's figure and date) sit
-  under the account's row in Accounts, and on a card's page. Synced ledger rows say *From bank*.
-- "Same one?" is on Bank connections and in the check-in: inside step 1, or above the steps when
-  the server sends no step 1. **Skip** asks first.
+- The bank balance, difference and **Use the bank's balance** (opens Correct balance filled with the bank's figure and date) sit
+  under the account's row in Accounts, and on a card's page. Synced ledger rows say *Synced*.
+- "Same one?" is on Bank connections and in the check-in: under *Needs you* in step 1, or its own
+  card when the server sends no step 1. **Skip** asks first.
+- The words are the web's `bank.` keys; the phone adds a few of its own.
+- **Move this link's synced rows** is offered with Link only, never with Create.
 - Calls that ask the bank wait 60 s, saving links 90 s, and none is retried. The setup token lives
   only in its field, which is emptied when sent.
 - Deleting a linked account that the server refuses (`409 account-bank-linked`) offers the way to

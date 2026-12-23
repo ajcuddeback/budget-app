@@ -48,7 +48,7 @@ void main() {
     final phone = TestPhone(server: recording)..signedIn('owner');
     await pumpApp(tester, phone);
     await openBank(tester);
-    await tapVisible(tester, find.text('Connect a bank'));
+    await tapVisible(tester, find.text('Connect your bank'));
     return (phone, recording, shape);
   }
 
@@ -110,7 +110,7 @@ void main() {
         ..refusals['/api/bank-connections'] = problem(422, 'setup-token-rejected');
       final (phone, recording, _) = await open(tester, shape);
       await send(tester);
-      expect(find.textContaining('Token refused.'), findsOneWidget);
+      expect(find.textContaining('setup token was not accepted'), findsOneWidget);
       expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, isEmpty);
       expect(recording.sent.where((r) => r == 'POST /api/bank-connections'), hasLength(1));
       await tester.pump(const Duration(minutes: 2));

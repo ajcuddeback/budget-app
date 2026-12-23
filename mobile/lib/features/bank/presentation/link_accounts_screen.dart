@@ -6,9 +6,9 @@ import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/accounts/domain/requests.dart';
 import 'package:budget_owl/features/bank/data/bank_repository.dart';
 import 'package:budget_owl/features/bank/domain/bank.dart';
-import 'package:budget_owl/features/bank/presentation/bank_text.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
+import 'package:budget_owl/shared/widgets/write_failure.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -106,7 +106,7 @@ class _LinkAccountsScreenState extends ConsumerState<LinkAccountsScreen> {
         }
       });
     } on AppError catch (error) {
-      if (mounted) setState(() => _error = bankErrorText(context, ref, error));
+      if (mounted) setState(() => _error = writeFailureText(context, ref, error));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -163,7 +163,6 @@ class _LinkAccountsScreenState extends ConsumerState<LinkAccountsScreen> {
           type: draft.type!,
           openingBalance: draft.opening.text.trim(),
           lastFour: digits.isEmpty ? null : digits,
-          moveSyncedRows: draft.move,
         );
     }
   }
@@ -180,7 +179,7 @@ class _LinkAccountsScreenState extends ConsumerState<LinkAccountsScreen> {
       final confirmed = await confirmAction(
         context,
         heading: l.bank_link_unlinkTitle,
-        message: l.bank_link_unlinkBody,
+        message: l.bank_link_unlinkNote,
         action: l.bank_link_unlink,
         destructive: true,
       );
@@ -196,9 +195,9 @@ class _LinkAccountsScreenState extends ConsumerState<LinkAccountsScreen> {
       if (!mounted) return;
       Navigator.of(context).pop(
         [
-          l.bank_link_saved,
+          l.bank_saved,
           if (saved.moved > 0) l.bank_link_moved('${saved.moved}'),
-          if (saved.notMoved > 0) l.bank_link_notMoved('${saved.notMoved}'),
+          if (saved.notMoved > 0) l.bank_savedNotMoved('${saved.notMoved}'),
         ].join(' '),
       );
     } on AppError catch (error) {
@@ -208,7 +207,7 @@ class _LinkAccountsScreenState extends ConsumerState<LinkAccountsScreen> {
         // The links may well be saved: it is the answer that did not come.
         _error = error.kind == AppErrorKind.noAnswer
             ? l.bank_link_noAnswer
-            : bankErrorText(context, ref, error);
+            : writeFailureText(context, ref, error);
       });
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -224,7 +223,7 @@ class _LinkAccountsScreenState extends ConsumerState<LinkAccountsScreen> {
     ref.watch(bankConnectionsProvider);
     return Scaffold(
       appBar: AppBar(
-        title: Text(l.bank_link_title, maxLines: 2),
+        title: Text(l.bank_linkAccounts, maxLines: 2),
         leading: IconButton(
           icon: const Icon(Icons.close),
           tooltip: l.common_cancel,
@@ -260,7 +259,7 @@ class _LinkAccountsScreenState extends ConsumerState<LinkAccountsScreen> {
                   Sentence(l.bank_link_lede),
                   for (final message in list.messages) CardNote(message),
                   fieldGap,
-                  if (list.accounts.isEmpty) Sentence(l.bank_link_none),
+                  if (list.accounts.isEmpty) Sentence(l.bank_link_empty),
                   for (final bank in list.accounts) ...[
                     _card(context, bank, _drafts[bank.accountKey]!, list),
                     const SizedBox(height: SpaceTokens.s3),
@@ -268,7 +267,7 @@ class _LinkAccountsScreenState extends ConsumerState<LinkAccountsScreen> {
                   if (list.accounts.isNotEmpty)
                     FilledButton(
                       onPressed: online && !_saving && !_stale ? _save : null,
-                      child: Text(_saving ? l.bank_link_saving : l.bank_link_save),
+                      child: Text(_saving ? l.common_saving : l.bank_link_save),
                     ),
                 ],
                 const OfflineNote(),
@@ -302,9 +301,8 @@ class _LinkAccountsScreenState extends ConsumerState<LinkAccountsScreen> {
     final defaultFrom = unchanged ? bank.syncFrom : chosen?.defaultSyncFrom;
     final from = draft.syncFrom ?? defaultFrom;
     final moveOffered =
-        draft.choice != _Choice.skip &&
-        (bank.syncedElsewhere > 0 ||
-            (current != null && (draft.choice == _Choice.create || !unchanged)));
+        draft.choice == _Choice.link &&
+        (bank.syncedElsewhere > 0 || (current != null && !unchanged));
     final suggestion = list.linkableAccounts
         .where((a) => a.accountId == bank.suggestedAccountId)
         .firstOrNull;
@@ -328,7 +326,7 @@ class _LinkAccountsScreenState extends ConsumerState<LinkAccountsScreen> {
               ].join(' · '),
             ),
             if (balance != null && asOf != null)
-              CardNote(l.bank_balanceOn(context.money(balance), asOf)),
+              CardNote(l.bank_note_balance(context.money(balance), asOf)),
             if (currency == null)
               CardNote(l.bank_link_noCurrency)
             else
@@ -347,9 +345,9 @@ class _LinkAccountsScreenState extends ConsumerState<LinkAccountsScreen> {
                 child: Column(
                   children: [
                     for (final (value, label) in [
-                      (_Choice.skip, l.bank_link_choiceSkip),
-                      (_Choice.link, l.bank_link_choiceLink),
-                      (_Choice.create, l.bank_link_choiceCreate),
+                      (_Choice.skip, l.bank_link_SKIP),
+                      (_Choice.link, l.bank_link_LINK),
+                      (_Choice.create, l.bank_link_CREATE),
                     ])
                       RadioListTile<_Choice>(
                         contentPadding: EdgeInsetsDirectional.zero,
@@ -360,7 +358,7 @@ class _LinkAccountsScreenState extends ConsumerState<LinkAccountsScreen> {
                 ),
               ),
             if (draft.choice == _Choice.skip && suggestion != null && current == null)
-              CardNote(l.bank_link_suggested(suggestion.name)),
+              CardNote(l.bank_link_suggestion(suggestion.name)),
             if (draft.choice == _Choice.link) ...[
               fieldGap,
               DropdownButtonFormField<String>(
@@ -379,9 +377,9 @@ class _LinkAccountsScreenState extends ConsumerState<LinkAccountsScreen> {
                     ..syncFrom = null;
                 }),
               ),
-              if (options.isEmpty) CardNote(l.bank_link_noAccounts),
+              if (options.isEmpty) CardNote(l.bank_link_noneToLink),
               if (unchanged && (link?.createdAccount ?? false))
-                CardNote(l.bank_link_startsAfter)
+                CardNote(l.bank_link_afterOpening)
               else if (from != null) ...[
                 fieldGap,
                 InkWell(
@@ -408,13 +406,13 @@ class _LinkAccountsScreenState extends ConsumerState<LinkAccountsScreen> {
               TextFormField(
                 controller: draft.name,
                 maxLength: 80,
-                decoration: InputDecoration(labelText: l.bank_link_name),
+                decoration: InputDecoration(labelText: l.accounts_name),
                 validator: (v) => (v ?? '').trim().isEmpty ? l.validation_required : null,
               ),
               DropdownButtonFormField<String>(
                 initialValue: draft.type,
                 isExpanded: true,
-                decoration: InputDecoration(labelText: l.bank_link_type),
+                decoration: InputDecoration(labelText: l.accounts_type),
                 items: [
                   for (final type in accountTypes)
                     DropdownMenuItem(
@@ -430,7 +428,7 @@ class _LinkAccountsScreenState extends ConsumerState<LinkAccountsScreen> {
                 controller: draft.lastFour,
                 keyboardType: TextInputType.number,
                 maxLength: 4,
-                decoration: InputDecoration(labelText: l.bank_link_lastFour),
+                decoration: InputDecoration(labelText: l.accounts_lastFour),
                 validator: (v) => isLastFour(v ?? '') ? null : l.validation_required,
               ),
               TextFormField(
@@ -438,8 +436,8 @@ class _LinkAccountsScreenState extends ConsumerState<LinkAccountsScreen> {
                 keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
                 autocorrect: false,
                 decoration: InputDecoration(
-                  labelText: l.bank_link_opening,
-                  helperText: asOf == null ? null : l.bank_link_openingAsOf(asOf),
+                  labelText: l.accounts_openingBalance,
+                  helperText: asOf == null ? null : l.bank_link_openingHint(asOf),
                   helperMaxLines: 3,
                 ),
                 validator: (v) => (v ?? '').trim().isEmpty

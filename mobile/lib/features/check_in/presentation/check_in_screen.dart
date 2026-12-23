@@ -10,6 +10,7 @@ import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/accounts/data/accounts.dart';
 import 'package:budget_owl/features/accounts/presentation/account_choice.dart';
 import 'package:budget_owl/features/accounts/presentation/pay_a_card_sheet.dart';
+import 'package:budget_owl/features/bank/data/bank_repository.dart';
 import 'package:budget_owl/features/bank/presentation/bank_questions.dart';
 import 'package:budget_owl/features/bills/data/bills_repository.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
@@ -490,6 +491,9 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> implements CheckI
       ..watch(accountsProvider)
       ..watch(goalsProvider);
     final snapshot = ref.watch(checkInProvider(_requested));
+    // Stays true once seen, so the last answer's notice is still drawn.
+    final asked = ref.watch(bankQuestionsProvider).data?.content.isNotEmpty ?? false;
+    _bankQuestions = _bankQuestions || asked;
     final week = snapshot.data;
     _oneTime = week == null ? const {} : _oneTimeIds(week);
     return Screen(
@@ -529,6 +533,7 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> implements CheckI
   }
 
   Set<String> _oneTime = const {};
+  bool _bankQuestions = false;
 
   Widget _body(BuildContext context, Week week, Widget? stale) {
     final l = context.l10n;
@@ -594,8 +599,10 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> implements CheckI
           ),
         // The server shows "What's new" only for its own questions, so with none of those the
         // bank's are asked here, on the first screen and after the week is finished.
-        if (week.stepNamed(StepName.whatsNew) == null || week.status == CheckInStatus.completed)
-          if (screen == 0 || week.status == CheckInStatus.completed) const BankQuestionsSection(),
+        if (_bankQuestions &&
+            (week.status == CheckInStatus.completed ||
+                (screen == 0 && week.stepNamed(StepName.whatsNew) == null)))
+          const BankQuestionsSection(),
         if (week.otherCurrencyRows > 0)
           Lede(l.checkIn_otherCurrencies(words.count(week.otherCurrencyRows))),
         if (week.status == CheckInStatus.completed)
@@ -617,6 +624,7 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> implements CheckI
               soFar: soFar,
               billChoices: week.stepNamed(StepName.bills)?.billChoices ?? const [],
               oneTime: _oneTime,
+              bankQuestions: _bankQuestions,
               actions: this,
             ),
             _footer(context, words, steps, screen),

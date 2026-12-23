@@ -23,7 +23,7 @@ void main() {
   testWidgets("the default is don't sync, and saving that sends nothing", (tester) async {
     final shape = await open(tester);
     expect(find.text("Don't sync"), findsNWidgets(2));
-    expect(find.text('Looks like Everyday Checking'), findsOneWidget);
+    expect(find.text('Looks like Everyday Checking.'), findsOneWidget);
     await tapVisible(tester, find.text('Save links'));
     expect(shape.writes.map((w) => w.$1), ['POST /api/bank-connections/conn-1/provider-accounts']);
   });
@@ -36,7 +36,7 @@ void main() {
     // Nothing is picked for the type: SimpleFIN does not say.
     await tapVisible(tester, find.text('Save links'));
     expect(shape.writes, hasLength(1));
-    await tapVisible(tester, inCard(savingsKey, find.text('Account type')));
+    await tapVisible(tester, inCard(savingsKey, find.text('Type')));
     await tester.tap(find.text('Savings').last);
     await settle(tester);
     await tapVisible(tester, find.text('Save links'));
