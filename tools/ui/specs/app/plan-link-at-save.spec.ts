@@ -59,7 +59,7 @@ for (const theme of ['light', 'dark'] as const) {
       await dialog.getByLabel('Remember this for Council tax').check();
       await ui.shot(`transaction-form-linked-${theme}`);
 
-      await dialog.getByRole('button', { name: 'Save' }).click();
+      await dialog.getByRole('button', { name: 'Save', exact: true }).click();
       await expect(page.getByRole('dialog')).toHaveCount(0);
       await expect(
         page.getByRole('status').filter({ hasText: 'recorded and linked' }),
@@ -103,7 +103,7 @@ for (const theme of ['light', 'dark'] as const) {
       await expect(record).not.toBeChecked();
       await record.check();
       await ui.shot(`transaction-form-debt-${theme}`);
-      await dialog.getByRole('button', { name: 'Save' }).click();
+      await dialog.getByRole('button', { name: 'Save', exact: true }).click();
 
       await expect(page.getByRole('dialog')).toHaveCount(0);
       const created = calls.find(
@@ -126,7 +126,7 @@ for (const theme of ['light', 'dark'] as const) {
       await expect(dialog.getByText(/Looks like Salary/)).toBeVisible();
       await ui.shot(`transaction-form-paycheck-${theme}`);
       await dialog.getByRole('button', { name: 'Link', exact: true }).click();
-      await dialog.getByRole('button', { name: 'Save' }).click();
+      await dialog.getByRole('button', { name: 'Save', exact: true }).click();
 
       await expect(page.getByRole('dialog')).toHaveCount(0);
       const created = calls.find(
@@ -190,7 +190,7 @@ for (const theme of ['light', 'dark'] as const) {
       await field.selectOption({ index: 2 });
       await ui.shot(`transaction-form-edit-${theme}`);
       expect(await ui.a11y(`transaction form, edit, ${theme}`)).toBe(0);
-      await dialog.getByRole('button', { name: 'Save' }).click();
+      await dialog.getByRole('button', { name: 'Save', exact: true }).click();
 
       await expect(page.getByRole('dialog')).toHaveCount(0);
       const patch = calls.find(
@@ -221,7 +221,7 @@ for (const theme of ['light', 'dark'] as const) {
       const dialog = await openForm(page);
       await fillSpend(dialog, '186.00', 'Council tax');
       await dialog.getByRole('button', { name: 'Link', exact: true }).click();
-      await dialog.getByRole('button', { name: 'Save' }).click();
+      await dialog.getByRole('button', { name: 'Save', exact: true }).click();
 
       await expect(dialog.getByRole('alert')).toContainText('already counts this transaction');
       await expect(dialog.getByLabel('Amount')).toHaveValue('186.00');
@@ -235,7 +235,7 @@ for (const theme of ['light', 'dark'] as const) {
       const calls = await mockApi(page, { session: 'owner' });
       const dialog = await openForm(page);
       await fillSpend(dialog, '92.15', 'Greenfield Market');
-      await dialog.getByRole('button', { name: 'Save' }).click();
+      await dialog.getByRole('button', { name: 'Save', exact: true }).click();
 
       const warning = page.getByRole('dialog', { name: 'Already recorded?' });
       await expect(warning).toBeVisible();
@@ -249,8 +249,11 @@ for (const theme of ['light', 'dark'] as const) {
       ).toBe(false);
 
       await warning.getByRole('button', { name: 'Cancel' }).click();
+      // The warning sits inside the form's dialog: wait for it to close before the next Save, or
+      // "Save" also matches its "Save anyway" while it is still on its way out.
+      await expect(warning).toBeHidden();
       await expect(dialog.getByLabel('Amount')).toHaveValue('92.15');
-      await dialog.getByRole('button', { name: 'Save' }).click();
+      await dialog.getByRole('button', { name: 'Save', exact: true }).click();
       await page
         .getByRole('dialog', { name: 'Already recorded?' })
         .getByRole('button', { name: 'Save anyway' })
@@ -273,7 +276,7 @@ test.describe('an older server, on the transaction form', () => {
 
     await expect(dialog.getByLabel('Pays a bill')).toHaveCount(0);
     await ui.shot('transaction-form-older-server');
-    await dialog.getByRole('button', { name: 'Save' }).click();
+    await dialog.getByRole('button', { name: 'Save', exact: true }).click();
 
     await expect(page.getByRole('dialog')).toHaveCount(0);
     expect(calls.some((call) => call.method === 'POST' && call.path === '/api/transactions')).toBe(
