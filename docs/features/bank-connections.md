@@ -1,7 +1,7 @@
 # Feature: Bank connections
 
-- **Status:** In progress. Phases A (keys, sealing, the SimpleFIN client) and B (the engine and
-  API) are built; no screen exists yet
+- **Status:** In progress. Phases A (keys, sealing, the SimpleFIN client), B (the engine and
+  API) and C (the web screens) are built
 - **Owner:** Repository owner
 - **Last updated:** 2026-12-23
 - **Related:** [ADR-0020](../adr/0020-bank-connections-use-user-credentials.md) (your own credentials, read-only,
@@ -383,6 +383,23 @@ Web and phone ship every screen, with existing components and tokens.
 - **"Same one?":** each held row beside the entry it resembles, with the answers. Also in the
   check-in.
 - **Account page:** "Synced" note with last sync time, and the balance-difference prompt (rule 32).
+
+### As built on the web
+
+`frontend/src/app/features/bank/`. The pages are `/bank-connections` (the nav item **Banks**),
+`/bank-connections/{id}/accounts` (Link accounts) and `/bank-connections/questions`.
+
+- The setup token field is obscured, is cleared as it is sent, and is posted without the retry
+  store that would keep its body in memory.
+- Reconnecting a connection another owner made is confirmed first: it replaces theirs.
+- **Sync now** is disabled, with the reason, for a suspended, key-less, reconnect-needed, rate
+  limited or unlinked connection, and after a `429` for the wait the server names. The API does
+  not say in advance when the next one is allowed.
+- *Link accounts* asks SimpleFIN once each time it is opened, and sends only the accounts whose
+  choice changed. *Move this link's synced rows* is offered with **Link** only; rows that could not
+  move are counted, not listed.
+- A server older than this feature answers `404 request-rejected`; the page says to update it, and
+  accounts and the check-in show nothing.
 
 ## Security considerations
 

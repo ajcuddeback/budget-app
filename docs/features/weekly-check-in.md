@@ -143,6 +143,15 @@ its normal size, a bill that never appeared. Writes: income confirmed. Skips if 
 (*"One thing to look at"*). Under it, **Needs you** holds the questions and **For your
 information** the paycheck lines, so a line that needs nothing is never counted as one that does.
 
+**Bank questions.** With bank connections ([bank-connections.md](bank-connections.md), rule 25),
+every unanswered "Same one?" question is listed under **Needs you** in this step, whatever its
+date, with *Same one* (only when the server offers it), *New one* and *Skip*. An answer writes at
+once, outside the draft, so it is offered before the check-in is started too; a `VIEWER` only
+reads. While any is open the step is not counted done on screen. When the week has no step 1, or
+the check-in is completed, they show in a *Needs you* card of their own. The web reads them from
+`GET /api/bank-matches`; the check-in's own API is unchanged, so its *"n of m answered"* does not
+count them.
+
 **Income (decision 7).** One line per paycheck of an active base-currency `IncomeSource` whose
 pay date falls in the window, read through `IncomeService` as Bills & Income reads it. A paycheck
 **marked received** reads *"Paycheck received · Northwind Systems · Aug 20, 2026 · $2,620.00"*,

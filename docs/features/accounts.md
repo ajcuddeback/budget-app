@@ -461,6 +461,21 @@ household, 400 on bad input, 403 for a `VIEWER` write, identical under session a
 - The listing pages **in the query**, not in memory. `PageResponse.of` materialises a list and
   slices it, which is fine for a household's members and is not fine for a financial collection.
 
+## Linked bank accounts
+
+An account linked to a bank ([bank-connections.md](bank-connections.md), rules 31 and 32) carries
+an optional `bank` object; an older server sends none and nothing shows. Under the row the web
+shows the bank's balance and its date, and when it last synced. When the bank and Budget Owl
+differ it also shows Budget Owl's figure and the difference, all from the server, and offers
+**Use the bank's balance**: the *Correct balance* sheet below, filled in with the bank's figure and
+date. While the account has unanswered "Same one?" questions it says to answer those first, and
+offers no correction. A `VIEWER` sees the figures only. Nothing is corrected on its own.
+
+A linked account cannot be deleted: the server answers `409 account-bank-linked` and the screen
+says to unlink it first, with a link to Bank connections.
+
+The phone has its own half in bank-connections.md phase D.
+
 ## Correct balance (#133, 0.6.9)
 
 A household that enters everything by hand drifts from the bank. *Correct balance* makes an
