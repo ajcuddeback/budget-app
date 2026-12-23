@@ -39,7 +39,7 @@ void main() {
     expect(shape.writes, isEmpty);
     await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Skip')));
     await settle(tester);
-    await revealIn(tester, find.text('That question changed. Check it again.'));
+    await revealIn(tester, find.text('The bank rows changed. Check your choice and try again.'));
   });
 
   testWidgets('the weekly check-in asks them in its first step', (tester) async {

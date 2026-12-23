@@ -152,6 +152,53 @@ void main() {
     expect(find.text('Sync from'), findsNothing);
   });
 
+  testWidgets('an account opened with the bank balance starts from that day, with no move', (
+    tester,
+  ) async {
+    final shape = BankShape()
+      ..linkedList = true
+      ..openedOn = '2026-08-25';
+    await open(tester, shape);
+    await tapVisible(tester, inCard(checkingKey, find.text('Account')));
+    await tester.tap(find.text('Emergency Fund').last);
+    await settle(tester);
+    expect(find.textContaining('Move rows already synced'), findsNothing);
+    expect(find.textContaining("Opened with the bank's balance on Aug 25, 2026"), findsOneWidget);
+    await tapVisible(tester, find.text('Save links'));
+    expect(sent(shape), {
+      'links': [
+        {
+          'accountKey': checkingKey,
+          'action': 'LINK',
+          'accountId': 'acc-0002',
+          'syncFrom': '2026-08-25',
+        },
+      ],
+    });
+  });
+
+  testWidgets('a date before the opening balance is refused under Sync from', (tester) async {
+    final shape = BankShape()
+      ..linkedList = true
+      ..openedOn = '2026-08-25'
+      ..refusals['/links'] = problem(
+        400,
+        'sync-from-before-opening',
+        params: {'field': 'syncFrom', 'openedFromBankOn': '2026-08-25'},
+      );
+    await open(tester, shape);
+    await tapVisible(tester, inCard(checkingKey, find.text('Account')));
+    await tester.tap(find.text('Emergency Fund').last);
+    await settle(tester);
+    await tapVisible(tester, find.text('Save links'));
+    // The refusal above, and under Sync from the day to choose.
+    expect(find.text("Sync from can't be before the opening balance date."), findsOneWidget);
+    expect(
+      find.text('Choose Aug 25, 2026 or later, the date of the opening balance.'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('a stale list asks to load it again, not by itself', (tester) async {
     final shape = BankShape(connections: [connection(links: [])])
       ..refusals['/links'] = problem(409, 'provider-list-stale');

@@ -1,10 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../support/bank_row_shape.dart';
 import '../support/bank_shape.dart';
 import '../support/fixture_server.dart';
 import '../support/harness.dart';
 import 'golden_harness.dart';
+import 'plans_golden_helpers.dart' show below, settlePreview;
 
 /// Bank connections: settings, linking, "Same one?", the account's bank figures and a synced row.
 /// The recordings are the demo's; the bank routes are written by hand (`bank_shape.dart`).
@@ -169,6 +171,55 @@ final List<Scenario> scenarios = [
     await tapText(tester, 'More');
     await tapText(tester, 'Check-in');
     await revealIn(tester, find.text('Same one'));
+    return phone;
+  }),
+
+  // **Use the bank's row** (rule 30), on the sheets that record money.
+  Scenario('bank-row-mark-paid', everyWay, (tester, v) async {
+    final server = FixtureServer.load('bills', state: 'plans');
+    BankRowServer().on(server);
+    final phone = await pumpPhone(tester, v, TestPhone(server: server)..signedIn('owner'));
+    await tapText(tester, 'Budget');
+    await tapVisible(tester, below(tester, find.text('Mark paid'), 'Electricity'));
+    await tapVisible(tester, find.byType(DropdownButtonFormField<String>).first);
+    await tester.tap(find.textContaining('Everyday Checking').last);
+    await settle(tester);
+    await revealIn(tester, find.text('Record a new one'));
+    return phone;
+  }),
+
+  Scenario('bank-row-pay-a-card', everyWay, (tester, v) async {
+    final server = FixtureServer.load('cards', state: 'card');
+    BankRowServer().on(server);
+    final phone = await pumpPhone(tester, v, TestPhone(server: server)..signedIn('owner'));
+    await tapText(tester, 'Transactions');
+    await tapText(tester, 'Pay a card');
+    await tapText(tester, 'Choose an account');
+    await tapText(tester, 'Everyday Checking •4417');
+    await tester.drag(
+      find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).last,
+      const Offset(0, -500),
+    );
+    await settle(tester);
+    return phone;
+  }),
+
+  Scenario('bank-row-debt-payment', bothThemes, (tester, v) async {
+    final server = FixtureServer.load('debt', state: 'plans');
+    BankRowServer().on(server);
+    final phone = await pumpPhone(tester, v, TestPhone(server: server)..signedIn('owner'));
+    await tapText(tester, 'More');
+    await tapText(tester, 'Debt plan');
+    await tapVisible(tester, below(tester, find.text('Open'), 'RUNG 1'));
+    await tapText(tester, 'Log a payment');
+    await settlePreview(tester);
+    await tapText(tester, 'Not tracked here');
+    await tapVisible(tester, find.textContaining('Everyday Checking').last);
+    await tester.drag(
+      find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).last,
+      const Offset(0, -350),
+    );
+    await settle(tester);
     return phone;
   }),
 

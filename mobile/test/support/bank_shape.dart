@@ -83,61 +83,64 @@ Map<String, Object?> question({String id = 'q-1', bool sameOffered = true, bool 
     };
 
 /// The bank's accounts; with [linked], the checking one is already linked to the demo's checking.
-Map<String, Object?> providerList({bool linked = false, bool created = false}) => {
-  'accounts': [
+Map<String, Object?> providerList({bool linked = false, bool created = false, String? openedOn}) =>
     {
-      'accountKey': checkingKey,
-      'bankName': 'SoFi',
-      'name': 'Checking 4417',
-      'lastFour': '4417',
-      'currency': 'USD',
-      'balance': '3650.0000',
-      'balanceAsOf': '2026-08-20T09:00:00Z',
-      'linkId': linked ? 'link-1' : null,
-      'linkedAccountId': linked ? 'acc-0001' : null,
-      'syncFrom': linked ? '2026-08-01' : null,
-      'suggestedAccountId': linked ? null : 'acc-0001',
-      'syncedElsewhere': 0,
-      'createdAccount': created,
-    },
-    {
-      'accountKey': savingsKey,
-      'bankName': 'SoFi',
-      'name': 'Vault savings',
-      'lastFour': null,
-      'currency': 'USD',
-      'balance': '900.2500',
-      'balanceAsOf': '2026-08-20T09:00:00Z',
-      'linkId': null,
-      'linkedAccountId': null,
-      'syncFrom': null,
-      'suggestedAccountId': null,
-      'syncedElsewhere': 0,
-      'createdAccount': false,
-    },
-  ],
-  'linkableAccounts': [
-    {
-      'accountId': 'acc-0001',
-      'name': 'Everyday Checking',
-      'currency': 'USD',
-      'defaultSyncFrom': '2026-08-21',
-    },
-    {
-      'accountId': 'acc-0002',
-      'name': 'Emergency Fund',
-      'currency': 'USD',
-      'defaultSyncFrom': '2026-08-20',
-    },
-    {
-      'accountId': 'acc-0004',
-      'name': 'Berlin Savings',
-      'currency': 'EUR',
-      'defaultSyncFrom': '2026-08-20',
-    },
-  ],
-  'messages': <Object?>[],
-};
+      'accounts': [
+        {
+          'accountKey': checkingKey,
+          'bankName': 'SoFi',
+          'name': 'Checking 4417',
+          'lastFour': '4417',
+          'currency': 'USD',
+          'balance': '3650.0000',
+          'balanceAsOf': '2026-08-20T09:00:00Z',
+          'linkId': linked ? 'link-1' : null,
+          'linkedAccountId': linked ? 'acc-0001' : null,
+          'syncFrom': linked ? '2026-08-01' : null,
+          'suggestedAccountId': linked ? null : 'acc-0001',
+          'syncedElsewhere': 0,
+          'createdAccount': created,
+        },
+        {
+          'accountKey': savingsKey,
+          'bankName': 'SoFi',
+          'name': 'Vault savings',
+          'lastFour': null,
+          'currency': 'USD',
+          'balance': '900.2500',
+          'balanceAsOf': '2026-08-20T09:00:00Z',
+          'linkId': null,
+          'linkedAccountId': null,
+          'syncFrom': null,
+          'suggestedAccountId': null,
+          'syncedElsewhere': 0,
+          'createdAccount': false,
+        },
+      ],
+      'linkableAccounts': [
+        {
+          'accountId': 'acc-0001',
+          'name': 'Everyday Checking',
+          'currency': 'USD',
+          'defaultSyncFrom': '2026-08-21',
+        },
+        {
+          'accountId': 'acc-0002',
+          'name': 'Emergency Fund',
+          'currency': 'USD',
+          'defaultSyncFrom': '2026-08-20',
+          if (openedOn != null) 'openedFromBank': true,
+          'openedFromBankOn': ?openedOn,
+        },
+        {
+          'accountId': 'acc-0004',
+          'name': 'Berlin Savings',
+          'currency': 'EUR',
+          'defaultSyncFrom': '2026-08-20',
+        },
+      ],
+      'messages': <Object?>[],
+    };
 
 /// `AccountResponse.bank` on the demo's checking account.
 Object? withBankOnChecking(
@@ -206,6 +209,9 @@ final class BankShape {
   bool linkedList = false;
   bool createdList = false;
 
+  /// The day Emergency Fund was opened with the bank's balance, or null.
+  String? openedOn;
+
   /// The rows a saved relink could not move.
   List<Map<String, Object?>> notMovedRows = [];
 
@@ -244,7 +250,10 @@ final class BankShape {
       return (status: 200, body: _status);
     }
     if (path.endsWith('/provider-accounts')) {
-      return (status: 200, body: providerList(linked: linkedList, created: createdList));
+      return (
+        status: 200,
+        body: providerList(linked: linkedList, created: createdList, openedOn: openedOn),
+      );
     }
     if (path.endsWith('/links')) {
       return (

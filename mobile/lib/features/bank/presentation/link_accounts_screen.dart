@@ -66,6 +66,9 @@ class _LinkAccountsScreenState extends ConsumerState<LinkAccountsScreen> {
   bool _saving = false;
   String? _error;
 
+  /// The opening date the server refused a Sync from before (`sync-from-before-opening`).
+  CalendarDate? _refusedBefore;
+
   /// The save worked but left rows behind: they are listed before the screen closes.
   SavedLinks? _left;
 
@@ -152,10 +155,13 @@ class _LinkAccountsScreenState extends ConsumerState<LinkAccountsScreen> {
               ? null
               : LinkExisting(bank.accountKey, accountId: account, syncFrom: from);
         }
+        final opened = _list!.linkableAccounts.where((a) => a.accountId == account).firstOrNull;
         return LinkExisting(
           bank.accountKey,
           accountId: account,
-          syncFrom: draft.syncFrom,
+          // Sent when the opening balance sets it, so what was shown is what is saved.
+          syncFrom:
+              draft.syncFrom ?? (opened?.openedFromBankOn == null ? null : _defaultFrom(opened!)),
           moveSyncedRows:
               draft.move &&
               !_list!.linkableAccounts.any((a) => a.accountId == account && a.openedFromBank),
@@ -170,6 +176,14 @@ class _LinkAccountsScreenState extends ConsumerState<LinkAccountsScreen> {
           lastFour: digits.isEmpty ? null : digits,
         );
     }
+  }
+
+  /// An account opened with the bank's balance starts no earlier than that day.
+  CalendarDate _defaultFrom(LinkableAccount account) {
+    final opened = account.openedFromBankOn;
+    return opened != null && account.defaultSyncFrom.compareTo(opened) < 0
+        ? opened
+        : account.defaultSyncFrom;
   }
 
   Future<void> _save() async {
@@ -194,6 +208,7 @@ class _LinkAccountsScreenState extends ConsumerState<LinkAccountsScreen> {
       _saving = true;
       _error = null;
       _stale = false;
+      _refusedBefore = null;
     });
     try {
       final saved = await ref.read(bankWriterProvider).saveLinks(widget.connectionId, choices);
@@ -207,6 +222,10 @@ class _LinkAccountsScreenState extends ConsumerState<LinkAccountsScreen> {
       if (!mounted) return;
       setState(() {
         _stale = error.code == 'provider-list-stale';
+        if (error.code == 'sync-from-before-opening') {
+          final day = error.params['openedFromBankOn'];
+          if (day is String) _refusedBefore = CalendarDate.parse(day);
+        }
         // The links may well be saved: it is the answer that did not come.
         _error = error.kind == AppErrorKind.noAnswer
             ? l.bank_link_noAnswer
@@ -350,7 +369,7 @@ class _LinkAccountsScreenState extends ConsumerState<LinkAccountsScreen> {
     };
     final chosen = list.linkableAccounts.where((a) => a.accountId == draft.accountId).firstOrNull;
     final unchanged = current != null && draft.accountId == current;
-    final defaultFrom = unchanged ? bank.syncFrom : chosen?.defaultSyncFrom;
+    final defaultFrom = unchanged ? bank.syncFrom : (chosen == null ? null : _defaultFrom(chosen));
     final from = draft.syncFrom ?? defaultFrom;
     final opened = chosen?.openedFromBankOn;
     final moveOffered =
@@ -447,6 +466,10 @@ class _LinkAccountsScreenState extends ConsumerState<LinkAccountsScreen> {
                     child: InputDecorator(
                       decoration: InputDecoration(
                         labelText: l.bank_link_syncFrom,
+                        errorText: opened != null && opened == _refusedBefore
+                            ? l.bank_link_tooEarly(context.date(opened))
+                            : null,
+                        errorMaxLines: 3,
                         suffixIcon: const Icon(Icons.calendar_today_outlined),
                       ),
                       child: Text(context.date(from)),

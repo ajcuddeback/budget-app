@@ -2452,6 +2452,15 @@
   "@bank_link_syncFromHint": {
     "description": "Web en.json \"bank.link.syncFromHint\"."
   },
+  "bank_link_tooEarly": "Choose {date} or later, the date of the opening balance.",
+  "@bank_link_tooEarly": {
+    "description": "Web en.json \"bank.link.tooEarly\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "bank_link_unlink": "Unlink",
   "@bank_link_unlink": {
     "description": "Web en.json \"bank.link.unlink\"."

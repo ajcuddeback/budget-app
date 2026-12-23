@@ -2958,5 +2958,6 @@
   "bank.error.bank-row-fixed": "The bank set this amount and date, so they can't change.",
   "bank.error.move-into-bank-opened-account": "Rows can't move into an account opened with the bank's balance.",
   "bank.error.sync-from-before-opening": "Sync from can't be before the opening balance date.",
-  "bank.removeContribution": "The goal updates. Recorded rows are deleted; rows from the bank stay."
+  "bank.removeContribution": "The goal updates. Recorded rows are deleted; rows from the bank stay.",
+  "bank.link.tooEarly": "Choose {date} or later, the date of the opening balance."
 }
