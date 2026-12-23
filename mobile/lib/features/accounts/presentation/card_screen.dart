@@ -11,6 +11,7 @@ import 'package:budget_owl/features/accounts/data/accounts.dart';
 import 'package:budget_owl/features/accounts/data/cards.dart';
 import 'package:budget_owl/features/accounts/domain/card_payment.dart';
 import 'package:budget_owl/features/accounts/presentation/card_import_rules.dart';
+import 'package:budget_owl/features/bank/presentation/bank_balance_note.dart';
 import 'package:budget_owl/features/bills/data/bills_repository.dart';
 import 'package:budget_owl/features/bills/presentation/schedule_fields.dart';
 import 'package:budget_owl/features/import/data/imports_repository.dart';
@@ -75,6 +76,11 @@ class _CardScreenState extends ConsumerState<CardScreen> {
     }
   }
 
+  Future<void> _correct(Account account) async {
+    final said = await correctToBank(context, account);
+    if (said != null && mounted) setState(() => _notice = said);
+  }
+
   /// Removes one import rule (#65). The server decides who may; a `VIEWER` is never offered it.
   Future<void> _removeRule(ImportCardRule rule) async {
     final l = context.l10n;
@@ -98,6 +104,13 @@ class _CardScreenState extends ConsumerState<CardScreen> {
     final l = context.l10n;
     final canWrite = ref.watch(signedInProvider)?.membership?.role.canWrite ?? false;
     final snapshot = ref.watch(cardProvider(widget.accountId));
+    // For what a linked card's bank says (rule 32); the accounts list carries it.
+    final account = ref
+        .watch(accountsProvider)
+        .data
+        ?.where((a) => a.id == widget.accountId)
+        .firstOrNull;
+    final online = canWriteNow(ref);
     final error = _error;
     return Scaffold(
       appBar: AppBar(title: Text(snapshot.data == null ? l.title_card : _title(snapshot.data!))),
@@ -109,6 +122,15 @@ class _CardScreenState extends ConsumerState<CardScreen> {
               Lede(l.card_lede),
               if (_notice != null) Gutter(child: NoticeBanner(text: _notice!, success: true)),
               if (error != null) Gutter(child: NoticeBanner(text: context.errorMessage(error))),
+              if (account != null && account.bank != null)
+                Gutter(
+                  child: BankBalanceNote(
+                    account: account,
+                    onCorrect: canWrite && online && !account.archived
+                        ? () => _correct(account)
+                        : null,
+                  ),
+                ),
               SnapshotView<CardPage>(
                 snapshot: snapshot,
                 onRetry: () => ref.read(cardProvider(widget.accountId).notifier).refresh(),

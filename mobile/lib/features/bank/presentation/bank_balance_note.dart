@@ -1,8 +1,10 @@
 import 'package:budget_owl/core/config/environment.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
+import 'package:budget_owl/core/money/money.dart';
 import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/accounts/data/accounts.dart';
+import 'package:budget_owl/features/accounts/presentation/correct_balance_sheet.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -72,4 +74,19 @@ class BankBalanceNote extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Correct balance with the bank's figure and day filled in (rule 32). Returns the notice to show,
+/// or null when nothing was recorded. The person checks and saves; nothing is written here.
+Future<String?> correctToBank(BuildContext context, Account account) async {
+  final bank = account.bank;
+  final balance = bank?.balance;
+  if (bank == null || balance == null) return null;
+  final sign = balance.isNegative ? '-' : '';
+  return await showCorrectBalanceSheet(
+    context,
+    account,
+    statedBalance: '$sign${magnitudeOf(balance.amount.toString())}',
+    asOf: bank.asOfDate,
+  );
 }

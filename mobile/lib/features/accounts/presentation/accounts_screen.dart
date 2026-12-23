@@ -94,23 +94,12 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
     }
   }
 
-  /// Correct balance with the bank's figure and day filled in (rule 32).
   Future<void> _correctToBank(Account account) async {
-    final bank = account.bank;
-    final balance = bank?.balance;
-    if (bank == null || balance == null) return;
     setState(() {
       _notice = null;
       _actionError = null;
     });
-    _said(
-      await showCorrectBalanceSheet(
-        context,
-        account,
-        statedBalance: '${balance.isNegative ? '-' : ''}${magnitudeOf(balance.amount.toString())}',
-        asOf: bank.asOfDate,
-      ),
-    );
+    _said(await correctToBank(context, account));
   }
 
   Future<void> _add(String baseCurrency) async {

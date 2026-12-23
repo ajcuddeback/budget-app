@@ -1,0 +1,162 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../support/bank_shape.dart';
+import '../../support/harness.dart';
+import 'bank_test_support.dart';
+
+void main() {
+  testWidgets('a server older than bank connections shows nothing new', (tester) async {
+    await bankPhone(tester, null);
+    await openTab(tester, 'More');
+    expect(find.text('Bank connections'), findsNothing);
+    await openTab(tester, 'Accounts');
+    expect(find.textContaining('Bank:'), findsNothing);
+  });
+
+  testWidgets('with no key, says how to enable it and offers only Disconnect', (tester) async {
+    await bankPhone(tester, BankShape(configured: false));
+    await openBank(tester);
+    expect(find.textContaining('no connections key'), findsOneWidget);
+    expect(find.textContaining('BUDGETOWL_CONNECTIONS_KEY'), findsOneWidget);
+    expect(find.text('Connect a bank'), findsNothing);
+    await revealIn(tester, find.text('Disconnect'));
+    expect(find.text('Sync now'), findsNothing);
+    expect(find.text('Reconnect'), findsNothing);
+    expect(find.text('Link accounts'), findsNothing);
+  });
+
+  testWidgets('an owner acknowledges before Connect is offered', (tester) async {
+    final shape = BankShape(acknowledged: false, connections: []);
+    await bankPhone(tester, shape);
+    await openBank(tester);
+    expect(find.text('Before you connect'), findsOneWidget);
+    expect(find.text('Connect a bank'), findsNothing);
+    await tapVisible(tester, find.text('I understand'));
+    expect(shape.writes.single.$1, 'POST /api/bank-connections/acknowledgement');
+    expect(shape.writes.single.$2, {'textVersion': 1});
+    expect(find.text('Connect a bank'), findsOneWidget);
+  });
+
+  testWidgets('the list says the state, last sync and the bank messages in words', (tester) async {
+    await bankPhone(
+      tester,
+      BankShape(
+        connections: [
+          connection(
+            status: 'PARTIAL',
+            messages: ['Sign in at SoFi again.'],
+            links: [bankLink(flag: 'MISSING', unreadableRows: 1)],
+          ),
+        ],
+      ),
+    );
+    await openBank(tester);
+    expect(find.text('Partly synced'), findsOneWidget);
+    expect(find.text('Some accounts or rows failed. The rest arrived.'), findsOneWidget);
+    expect(find.textContaining('Last synced'), findsOneWidget);
+    await revealIn(tester, find.text('Sign in at SoFi again.'));
+    await revealIn(tester, find.text('The bank no longer lists this account.'));
+    await revealIn(tester, find.text("1 bank row couldn't be read. Type it by hand."));
+  });
+
+  testWidgets('a restored connection says so and Resume asks first', (tester) async {
+    final shape = BankShape(
+      connections: [connection(status: 'SUSPENDED', suspendReason: 'RESTORED')],
+    );
+    await bankPhone(tester, shape);
+    await openBank(tester);
+    expect(find.text('Paused'), findsOneWidget);
+    expect(find.text('Sync now'), findsNothing);
+    await tapVisible(tester, find.text('Resume'));
+    expect(find.textContaining('can come back'), findsOneWidget);
+    await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Resume')));
+    await settle(tester);
+    expect(shape.writes.single.$1, 'POST /api/bank-connections/conn-1/resume');
+  });
+
+  testWidgets('a lost owner is never resumed, and reconnecting says whose it replaces', (
+    tester,
+  ) async {
+    final shape = BankShape(
+      connections: [connection(status: 'SUSPENDED', suspendReason: 'OWNER_LOST_ROLE', mine: false)],
+    );
+    await bankPhone(tester, shape);
+    await openBank(tester);
+    expect(find.text('Resume'), findsNothing);
+    await tapVisible(tester, find.text('Reconnect'));
+    expect(
+      find.text("This replaces someone else's SimpleFIN connection with yours."),
+      findsOneWidget,
+    );
+    expect(find.byType(TextField), findsNothing);
+    await tester.tap(find.widgetWithText(FilledButton, 'Reconnect'));
+    await settle(tester);
+    await tester.enterText(find.byType(TextField), 'new-token');
+    await tester.pump();
+    await tester.tap(find.widgetWithText(FilledButton, 'Connect'));
+    await settle(tester);
+    expect(shape.writes.single.$1, 'PUT /api/bank-connections/conn-1/credential');
+    expect(shape.writes.single.$2, {'setupToken': 'new-token'});
+  });
+
+  testWidgets('Sync now says its limits, and a refusal says how long to wait', (tester) async {
+    final shape = BankShape()
+      ..refusals['/sync'] = problem(429, 'rate-limited', params: {'retryAfterSeconds': 600});
+    await bankPhone(tester, shape);
+    await openBank(tester);
+    await revealIn(tester, find.text('At most once every 15 minutes, 4 times a day.'));
+    await tapVisible(tester, find.text('Sync now'));
+    await revealIn(tester, find.text('Limit reached. Try again in 10 minutes.'));
+  });
+
+  testWidgets('Disconnect confirms, naming the token to disable', (tester) async {
+    final shape = BankShape();
+    await bankPhone(tester, shape);
+    await openBank(tester);
+    await tapVisible(tester, find.text('Disconnect'));
+    expect(find.textContaining('Disable the token at SimpleFIN'), findsOneWidget);
+    await tester.tap(
+      find.descendant(of: find.byType(AlertDialog), matching: find.text('Disconnect')),
+    );
+    await settle(tester);
+    expect(shape.writes.single.$1, 'DELETE /api/bank-connections/conn-1');
+  });
+
+  testWidgets('a member syncs and dismisses, and cannot connect or unlink', (tester) async {
+    await bankPhone(
+      tester,
+      BankShape(
+        connections: [
+          connection(links: [bankLink(unreadableRows: 2)]),
+        ],
+      ),
+      who: 'member',
+    );
+    await openBank(tester);
+    await revealIn(tester, find.text('Sync now'));
+    expect(find.text('Dismiss'), findsOneWidget);
+    expect(find.text('Connect a bank'), findsNothing);
+    expect(find.text('Disconnect'), findsNothing);
+    expect(find.text('Reconnect'), findsNothing);
+    expect(find.text('Link accounts'), findsNothing);
+  });
+
+  testWidgets('a viewer reads everything and has no control', (tester) async {
+    await bankPhone(
+      tester,
+      BankShape(
+        connections: [
+          connection(links: [bankLink(unreadableRows: 2)]),
+        ],
+        questions: [question()],
+      ),
+      who: 'viewer',
+    );
+    await openBank(tester);
+    await revealIn(tester, find.text("2 bank rows couldn't be read. Type them by hand."));
+    for (final control in ['Sync now', 'Dismiss', 'Disconnect', 'Same one', 'New one', 'Skip']) {
+      expect(find.text(control), findsNothing);
+    }
+  });
+}

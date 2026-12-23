@@ -164,7 +164,7 @@ final class FixtureServer implements HttpClientAdapter {
   /// hand** (`bank_shape.dart`): the recordings predate them. Unset, each answers 404 as a server
   /// older than bank connections does, which is how every other test stays what it was, and is not
   /// counted as a miss.
-  HistoryAnswer Function(String method, Uri uri, Object? body)? bank;
+  HistoryAnswer? Function(String method, Uri uri, Object? body)? bank;
 
   /// The JSON body of every hand-written write answered, in order.
   final List<Object?> handBodies = [];

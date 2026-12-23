@@ -1,0 +1,270 @@
+import 'package:budget_owl/core/json/json.dart';
+
+import 'fixture_server.dart';
+
+/// Bank connections, **written by hand** to bank-connections.md's "Shapes, as built": the backend's
+/// fixture generator has not been taught them. Account ids are the demo's.
+const String connectionId = 'conn-1';
+const String checkingKey = 'key-checking';
+const String savingsKey = 'key-savings';
+
+Map<String, Object?> bankLink({
+  String id = 'link-1',
+  String accountId = 'acc-0001',
+  String accountName = 'Everyday Checking',
+  String? flag,
+  int unreadableRows = 0,
+  int openQuestions = 0,
+  bool createdAccount = false,
+}) => {
+  'id': id,
+  'accountId': accountId,
+  'accountName': accountName,
+  'bankName': 'SoFi',
+  'bankAccountName': 'Checking 4417',
+  'syncFrom': '2026-08-01',
+  'createdAccount': createdAccount,
+  'flag': flag,
+  'bankBalance': '3650.0000',
+  'currency': 'USD',
+  'balanceAsOf': '2026-08-20T09:00:00Z',
+  'unreadableRows': unreadableRows,
+  'openQuestions': openQuestions,
+};
+
+Map<String, Object?> connection({
+  String status = 'OK',
+  String? suspendReason,
+  bool mine = true,
+  List<Map<String, Object?>>? links,
+  List<String> messages = const [],
+  String? lastSuccessAt = '2026-08-20T10:00:00Z',
+}) => {
+  'id': connectionId,
+  'status': status,
+  'suspendReason': suspendReason,
+  'mine': mine,
+  'lastSyncAt': lastSuccessAt,
+  'lastSuccessAt': lastSuccessAt,
+  'messages': messages,
+  'links': links ?? [bankLink()],
+  'openQuestions': 0,
+};
+
+Map<String, Object?> question({String id = 'q-1', bool sameOffered = true, bool matched = true}) =>
+    {
+      'id': id,
+      'connectionId': connectionId,
+      'linkId': 'link-1',
+      'accountId': 'acc-0001',
+      'accountName': 'Everyday Checking',
+      'date': '2026-08-19',
+      'amount': '-42.5000',
+      'currency': 'USD',
+      'payeeName': 'SQ *BLUE BOTTLE',
+      'note': null,
+      'match': matched
+          ? {
+              'transactionId': 'tx-typed',
+              'date': '2026-08-18',
+              'amount': '-42.5000',
+              'payeeName': 'Blue Bottle',
+              'adoptsDate': true,
+              'adoptsPayee': false,
+              'sameOffered': sameOffered,
+            }
+          : null,
+      'matchToken': 'token-of-$id',
+      'createdAt': '2026-08-20T10:00:00Z',
+    };
+
+/// The bank's accounts; with [linked], the checking one is already linked to the demo's checking.
+Map<String, Object?> providerList({bool linked = false}) => {
+  'accounts': [
+    {
+      'accountKey': checkingKey,
+      'bankName': 'SoFi',
+      'name': 'Checking 4417',
+      'lastFour': '4417',
+      'currency': 'USD',
+      'balance': '3650.0000',
+      'balanceAsOf': '2026-08-20T09:00:00Z',
+      'linkId': linked ? 'link-1' : null,
+      'linkedAccountId': linked ? 'acc-0001' : null,
+      'syncFrom': linked ? '2026-08-01' : null,
+      'suggestedAccountId': linked ? null : 'acc-0001',
+      'syncedElsewhere': 0,
+    },
+    {
+      'accountKey': savingsKey,
+      'bankName': 'SoFi',
+      'name': 'Vault savings',
+      'lastFour': null,
+      'currency': 'USD',
+      'balance': '900.2500',
+      'balanceAsOf': '2026-08-20T09:00:00Z',
+      'linkId': null,
+      'linkedAccountId': null,
+      'syncFrom': null,
+      'suggestedAccountId': null,
+      'syncedElsewhere': 0,
+    },
+  ],
+  'linkableAccounts': [
+    {
+      'accountId': 'acc-0001',
+      'name': 'Everyday Checking',
+      'currency': 'USD',
+      'defaultSyncFrom': '2026-08-21',
+    },
+    {
+      'accountId': 'acc-0002',
+      'name': 'Emergency Fund',
+      'currency': 'USD',
+      'defaultSyncFrom': '2026-08-20',
+    },
+    {
+      'accountId': 'acc-0004',
+      'name': 'Berlin Savings',
+      'currency': 'EUR',
+      'defaultSyncFrom': '2026-08-20',
+    },
+  ],
+  'messages': <Object?>[],
+};
+
+/// `AccountResponse.bank` on the demo's checking account.
+Object? withBankOnChecking(
+  String path,
+  Object? body, {
+  String difference = '46.6000',
+  int open = 0,
+}) {
+  if (path != '/api/accounts' || body is! Map) return null;
+  final page = body as JsonMap;
+  return {
+    ...page,
+    'content': [
+      for (final account in page['content']! as List<Object?>)
+        if ((account! as Map)['id'] == 'acc-0001')
+          {
+            ...account as JsonMap,
+            'bank': {
+              'balance': '3650.0000',
+              'asOf': '2026-08-20T09:00:00Z',
+              'asOfDate': '2026-08-20',
+              'ledgerBalance': '3603.4000',
+              'difference': difference,
+              'openQuestions': open,
+              'lastSyncedAt': '2026-08-20T10:00:00Z',
+            },
+          }
+        else
+          account,
+    ],
+  };
+}
+
+/// A ledger page whose first row carries `synced: true`.
+Object? withSyncedRow(String path, Object? body) {
+  if (path != '/api/transactions' || body is! Map) return null;
+  final page = body as JsonMap;
+  final rows = page['content']! as List<Object?>;
+  return {
+    ...page,
+    'content': [
+      {...rows.first! as JsonMap, 'synced': true},
+      ...rows.skip(1),
+    ],
+  };
+}
+
+/// The server's bank routes, with what they answer set by a test.
+final class BankShape {
+  BankShape({
+    this.configured = true,
+    this.acknowledged = true,
+    List<Map<String, Object?>>? connections,
+    this.questions = const [],
+  }) : connections = connections ?? [connection()];
+
+  bool configured;
+  bool acknowledged;
+  List<Map<String, Object?>> connections;
+  List<Map<String, Object?>> questions;
+
+  /// A write whose path contains a key answers this instead.
+  final Map<String, HistoryAnswer> refusals = {};
+
+  /// The provider list shows the checking account already linked.
+  bool linkedList = false;
+
+  /// Every write, `METHOD /path` with its body.
+  final List<(String, Object?)> writes = [];
+
+  Map<String, Object?> get _status => {
+    'configured': configured,
+    'acknowledged': acknowledged,
+    'acknowledgementVersion': 1,
+    'needsYou': questions.length,
+  };
+
+  Map<String, Object?> _page(List<Map<String, Object?>> content) => {
+    'content': content,
+    'page': 0,
+    'size': 50,
+    'totalElements': content.length,
+    'totalPages': 1,
+  };
+
+  HistoryAnswer? call(String method, Uri uri, Object? body) {
+    final path = uri.path;
+    if (method == 'GET') {
+      if (path == '/api/bank-connections/status') return (status: 200, body: _status);
+      if (path == '/api/bank-connections') return (status: 200, body: _page(connections));
+      if (path == '/api/bank-matches') return (status: 200, body: _page(questions));
+      return null;
+    }
+    writes.add(('$method $path', body));
+    for (final refusal in refusals.entries) {
+      if (path.contains(refusal.key)) return refusal.value;
+    }
+    if (path.endsWith('/acknowledgement')) {
+      acknowledged = true;
+      return (status: 200, body: _status);
+    }
+    if (path.endsWith('/provider-accounts')) {
+      return (status: 200, body: providerList(linked: linkedList));
+    }
+    if (path.endsWith('/links')) {
+      return (status: 200, body: {'connection': connection(), 'moved': 0, 'notMoved': <Object?>[]});
+    }
+    if (path.endsWith('/answer')) {
+      questions = [];
+      return (status: 200, body: {'answer': (body! as Map)['answer'], 'transactionId': null});
+    }
+    if (method == 'DELETE') {
+      if (path == '/api/bank-connections/$connectionId') connections = [];
+      return (status: 204, body: null);
+    }
+    return (status: path == '/api/bank-connections' ? 201 : 200, body: connection());
+  }
+}
+
+/// The demo owner's `GET /api/auth/me` with the role changed: the demo records no member, and only
+/// what the role decides differs.
+HistoryAnswer? meAs(String role, String method, Uri uri) {
+  if (role == 'owner' || method != 'GET' || uri.path != '/api/auth/me') return null;
+  final me = fixtureBody('demo', state: 'demo', path: '/api/auth/me')! as JsonMap;
+  return (
+    status: 200,
+    body: {
+      ...me,
+      'household': {...me['household']! as JsonMap, 'role': role.toUpperCase()},
+    },
+  );
+}
+
+/// A problem response as the server writes one.
+HistoryAnswer problem(int status, String code, {Map<String, Object?> params = const {}}) =>
+    (status: status, body: {'status': status, 'code': code, 'params': params});
