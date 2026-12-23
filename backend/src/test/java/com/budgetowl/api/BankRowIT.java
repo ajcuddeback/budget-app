@@ -266,6 +266,26 @@ class BankRowIT extends ApiTestBase {
     }
 
     @Test
+    void a_card_repeat_judges_older_items_from_the_payments_own_time() {
+        ApiClient owner = seedHousehold().owner();
+        UUID checking = account(owner, "Checking", "CHECKING");
+        UUID card = account(owner, "Card", "CREDIT_CARD");
+        // The card's side of the payment was synced before either purchase was entered.
+        bankRow(owner, card, TODAY, "150.00");
+        createTransaction(owner, card, TODAY.minusDays(9).toString(), "-150.00", null);
+        UUID newer = createTransaction(owner, card, TODAY.minusDays(8).toString(), "-150.00", null);
+        String token = token(owner, card, "150.00");
+        String body =
+                "{\"fromAccountId\":\"%s\",\"amount\":\"150.00\",\"date\":\"%s\",\"bankMatchTokens\":[\"%s\"],\"itemIds\":[%s]}";
+        String path = "/api/accounts/" + card + "/card-payments";
+        String ticked = body.formatted(checking, TODAY, token, "\"" + newer + "\"");
+        assertThat(owner.post(path, ticked).status()).isEqualTo(201);
+
+        assertThat(owner.post(path, ticked).status()).isEqualTo(201);
+        assertStale(owner.post(path, body.formatted(checking, TODAY, token, "")));
+    }
+
+    @Test
     void a_changed_lump_sum_or_set_aside_repeat_is_stale() {
         ApiClient owner = seedHousehold().owner();
         UUID checking = account(owner, "Checking", "CHECKING");

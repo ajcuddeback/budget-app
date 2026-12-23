@@ -13,6 +13,7 @@ import com.budgetowl.debt.persistence.DebtPaymentRepository;
 import com.budgetowl.transaction.domain.Transaction;
 import com.budgetowl.transaction.persistence.TransactionRepository;
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -139,6 +140,7 @@ class CardPaymentRepeats {
                 cardItems.items(householdId, others).stream().max(OLDEST_FIRST).orElseThrow();
         Account card =
                 accounts.findByIdAndHouseholdId(cardLeg.accountId(), householdId).orElseThrow();
+        Instant paidAt = cardItems.firstPaidAt(householdId, cardLeg.id());
         return cardItems
                 .unpaidItems(
                         householdId,
@@ -146,8 +148,9 @@ class CardPaymentRepeats {
                         CardItems.since(card),
                         PageRequest.of(0, CardService.MAXIMUM_ITEMS))
                 .stream()
-                // One entered since the payment could not have been paid by it.
-                .filter(item -> !item.createdAt().isAfter(cardLeg.createdAt()))
+                // One entered since the payment could not have been paid by it. The payment's own
+                // time: a leg that is the bank's row was created when it was synced.
+                .filter(item -> !item.createdAt().isAfter(paidAt))
                 .noneMatch(item -> OLDEST_FIRST.compare(item, newest) < 0);
     }
 

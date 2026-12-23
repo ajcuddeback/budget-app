@@ -13,6 +13,7 @@ import jakarta.persistence.Table;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.Currency;
 import java.util.Objects;
 import java.util.Optional;
@@ -24,6 +25,13 @@ import org.hibernate.annotations.UpdateTimestamp;
 @Entity
 @Table(name = "bank_account_links")
 public class BankAccountLink implements HouseholdOwned {
+
+    /**
+     * The order accounts are locked in everywhere: {@link UUID}'s own, which the services sort by.
+     * The database orders uuids as unsigned bytes, which differs, so it is never asked to.
+     */
+    public static final Comparator<BankAccountLink> LOCK_ORDER =
+            Comparator.comparing(BankAccountLink::accountId);
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

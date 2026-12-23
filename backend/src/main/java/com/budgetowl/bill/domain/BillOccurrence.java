@@ -295,6 +295,13 @@ public class BillOccurrence implements HouseholdOwned {
      * unlinked); what a charge rule inferred does not, so an {@code AUTO_MATCHED} payment returns
      * to unpaid with it (#112).
      */
+    /** A paid occurrence follows the row that paid it to the bank's date. */
+    public void paidOnBankDate(LocalDate date) {
+        if (paidDate != null) {
+            this.paidDate = Objects.requireNonNull(date, "date");
+        }
+    }
+
     public void transactionRemoved() {
         if (statusSource == StatusSource.AUTO_MATCHED && status == OccurrenceStatus.PAID) {
             markDue();

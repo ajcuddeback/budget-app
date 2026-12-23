@@ -198,7 +198,7 @@ class ImportRedactionTest {
                         List.of()));
         assertRedacted(
                 new com.budgetowl.imports.persistence.LedgerDetail(
-                        UUID.randomUUID(), null, PAYEE, null, null, false, false, 0, 0));
+                        UUID.randomUUID(), null, PAYEE, null, null, false, false, 0, 0, 0, 0));
         assertRedacted(
                 new com.budgetowl.imports.persistence.PairCandidate(
                         UUID.randomUUID(), UUID.randomUUID(), day, amount));

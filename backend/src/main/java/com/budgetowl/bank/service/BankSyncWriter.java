@@ -117,7 +117,8 @@ public class BankSyncWriter {
         SyncCounts total = SyncCounts.NONE;
         boolean partial = !answer.messages().isEmpty() || answer.unreadableAccounts() > 0;
         boolean changed = false;
-        for (BankAccountLink link : links.findAllOfConnection(householdId, plan.connectionId())) {
+        for (BankAccountLink link :
+                lockOrder(links.findAllOfConnection(householdId, plan.connectionId()))) {
             BankSyncPlan.PlannedLink wanted = planned.get(link.id());
             if (wanted == null
                     || !wanted.accountId().equals(link.accountId())
@@ -171,6 +172,11 @@ public class BankSyncWriter {
                 total.skipped(),
                 total.held(),
                 total.rejected());
+    }
+
+    /** Accounts are locked one by one as the links are walked, so their order matters. */
+    static List<BankAccountLink> lockOrder(List<BankAccountLink> links) {
+        return links.stream().sorted(BankAccountLink.LOCK_ORDER).toList();
     }
 
     private Outcome link(
