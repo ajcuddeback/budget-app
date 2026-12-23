@@ -3078,19 +3078,19 @@
     "name": "plan-an-extra-payment--add-on-debt",
     "file": "userguide/images/plan-an-extra-payment--add-on-debt.png",
     "guide": "plan-an-extra-payment",
-    "caption": "The Add a planned extra payment window for the Visa, with the month January 2027, an amount of 1000.00 and the note Bonus.",
-    "capturedAt": "2026-12-15",
-    "commit": "a8c074ad",
-    "viewport": "1280x720"
+    "caption": "The Add a planned extra payment window for the Visa, with the month October 2026, what the Visa owes then ($5,058.05 before this extra), an amount of 1000.00 and the note Bonus.",
+    "capturedAt": "2026-12-23",
+    "commit": "89b5c8a2",
+    "viewport": "1280x960"
   },
   {
     "name": "plan-an-extra-payment--budget-add",
     "file": "userguide/images/plan-an-extra-payment--budget-add.png",
     "guide": "plan-an-extra-payment",
-    "caption": "The Add a planned extra payment window opened from the Budget page: Which debt is set to Let the plan decide (Visa now), with an amount of 250.",
-    "capturedAt": "2026-12-15",
-    "commit": "a8c074ad",
-    "viewport": "1280x720"
+    "caption": "The Add a planned extra payment window opened from the Budget page: Which debt is set to Let the plan decide (Visa now), a box shows the Visa still owes $5,552.94 before this extra, and the amount is 250.",
+    "capturedAt": "2026-12-23",
+    "commit": "89b5c8a2",
+    "viewport": "1280x960"
   },
   {
     "name": "plan-an-extra-payment--budget-list",
@@ -3132,10 +3132,10 @@
     "name": "plan-an-extra-payment--limit-hint",
     "file": "userguide/images/plan-an-extra-payment--limit-hint.png",
     "guide": "plan-an-extra-payment",
-    "caption": "The Add a planned extra payment window with Let the plan decide chosen. Under Amount it says At most $2,000.00: that clears every debt in the plan that month.",
-    "capturedAt": "2026-12-17",
-    "commit": "5f7c995d",
-    "viewport": "1280x720"
+    "caption": "The Add a planned extra payment window with Let the plan decide chosen. Under Amount it says At most $5,552.94: that clears Visa that month. Below, a box shows Visa in August 2026 before this extra: owed at the start $6,180.00, interest $117.94, the plan pays $445.00, other planned extras $300.00, still owed $5,552.94.",
+    "capturedAt": "2026-12-23",
+    "commit": "89b5c8a2",
+    "viewport": "1280x960"
   },
   {
     "name": "plan-an-extra-payment--log-payment",
@@ -3150,10 +3150,10 @@
     "name": "plan-an-extra-payment--over-balance",
     "file": "userguide/images/plan-an-extra-payment--over-balance.png",
     "guide": "plan-an-extra-payment",
-    "caption": "The same window for the Visa with an amount of 1500. A message says it is more than is owed in August 2026 and to plan at most $1,200.00, and Save is greyed out.",
-    "capturedAt": "2026-12-17",
-    "commit": "5f7c995d",
-    "viewport": "1280x720"
+    "caption": "The same window for the Visa with an amount of 6000. A message says it is more than is owed in August 2026 and to plan at most $5,552.94, and Save is greyed out.",
+    "capturedAt": "2026-12-23",
+    "commit": "89b5c8a2",
+    "viewport": "1280x960"
   },
   {
     "name": "plan-an-extra-payment--pay-extra",
@@ -3215,9 +3215,9 @@
     "name": "plan-an-extra-payment--phone-limit-hint",
     "file": "userguide/images/plan-an-extra-payment--phone-limit-hint.png",
     "guide": "plan-an-extra-payment",
-    "caption": "The Add a planned extra screen in the app. Under Amount it says At most with the amount that clears the debt that month.",
-    "capturedAt": "2026-12-19",
-    "commit": "6c0e6982",
+    "caption": "The Add a planned extra screen in the app. Under Amount it says At most $1,500.00: that clears Visa that month, and a box below shows Visa in August 2026 before this extra, from $1,800.00 owed at the start down to $1,500.00 still owed.",
+    "capturedAt": "2026-12-23",
+    "commit": "89b5c8a2",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/planned-extra-limit-hint__light.png"
   },
@@ -3226,9 +3226,9 @@
     "file": "userguide/images/plan-an-extra-payment--pinned-edit.png",
     "guide": "plan-an-extra-payment",
     "caption": "The Change a planned extra payment window for August 2026: the month is fixed, a note says $200.00 is already paid, and a message says the amount can not be less than what is paid.",
-    "capturedAt": "2026-12-15",
-    "commit": "a8c074ad",
-    "viewport": "1280x720"
+    "capturedAt": "2026-12-23",
+    "commit": "89b5c8a2",
+    "viewport": "1280x960"
   },
   {
     "name": "plan-an-extra-payment--plan-pay-extra",

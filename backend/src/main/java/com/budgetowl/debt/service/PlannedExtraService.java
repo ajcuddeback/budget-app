@@ -16,6 +16,7 @@ import com.budgetowl.debt.persistence.DebtPlannedExtraRepository;
 import com.budgetowl.debt.persistence.DebtRepository;
 import com.budgetowl.household.domain.Household;
 import com.budgetowl.household.service.MembershipService;
+import java.math.BigDecimal;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Currency;
@@ -312,15 +313,19 @@ public class PlannedExtraService {
                 new PlannedExtraLimits.Limit(
                         null,
                         household.baseCurrency(),
-                        owed.baseTotal().amount(),
+                        poolMaximum(owed).amount(),
                         owed.poolTarget() == null ? null : owed.poolTarget().debtId(),
-                        owed.poolTarget() == null ? null : owed.poolTarget().name()));
+                        owed.poolTarget() == null ? null : owed.poolTarget().name(),
+                        owed.poolTarget() == null
+                                ? null
+                                : owed.figures().get(owed.poolTarget().debtId())));
         for (Map.Entry<UUID, Money> entry : owed.byDebt().entrySet()) {
             limits.add(
                     new PlannedExtraLimits.Limit(
                             entry.getKey(),
                             entry.getValue().currency(),
-                            entry.getValue().amount()));
+                            entry.getValue().amount(),
+                            owed.figures().get(entry.getKey())));
         }
         return new PlannedExtraLimits(month, limits);
     }
@@ -338,7 +343,7 @@ public class PlannedExtraService {
         PayoffPlanService.OwedAtStart owed =
                 plans.owedAtStart(
                         household, balances.factsFor(household.id(), false), month, excludedId);
-        Money maximum = debtId == null ? owed.baseTotal() : owed.byDebt().get(debtId);
+        Money maximum = debtId == null ? poolMaximum(owed) : owed.byDebt().get(debtId);
         if (maximum == null || amount.amount().compareTo(maximum.amount()) <= 0) {
             return;
         }
@@ -352,6 +357,23 @@ public class PlannedExtraService {
                         maximum.amount().toPlainString(),
                         "month",
                         month.toString()));
+    }
+
+    /**
+     * The most Let the plan decide can be in a month: what the rung the plan pays that month (the
+     * debt the picker names) still owes, never the whole ladder. Money past that rung would be an
+     * extra for a debt nobody chose; the person adds a second extra for it. With no rung owing,
+     * nothing can be planned.
+     */
+    private static Money poolMaximum(PayoffPlanService.OwedAtStart owed) {
+        Currency base = owed.baseTotal().currency();
+        if (owed.poolTarget() == null) {
+            return Money.of(BigDecimal.ZERO, base);
+        }
+        Money rung = owed.byDebt().get(owed.poolTarget().debtId());
+        return rung == null || !rung.currency().equals(base)
+                ? Money.of(BigDecimal.ZERO, base)
+                : rung;
     }
 
     private PlannedExtraView one(Household household, UUID id) {
@@ -383,10 +405,9 @@ public class PlannedExtraService {
                 false);
     }
 
-    private java.math.BigDecimal paidAgainst(UUID householdId, UUID id) {
-        java.math.BigDecimal paid =
-                payments.plannedExtraPaidExcept(householdId, id, new UUID(0L, 0L));
-        return paid == null ? java.math.BigDecimal.ZERO : paid;
+    private BigDecimal paidAgainst(UUID householdId, UUID id) {
+        BigDecimal paid = payments.plannedExtraPaidExcept(householdId, id, new UUID(0L, 0L));
+        return paid == null ? BigDecimal.ZERO : paid;
     }
 
     private YearMonth currentMonth() {

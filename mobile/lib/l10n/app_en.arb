@@ -13915,6 +13915,38 @@
   "@plannedExtra_dialog_editTitle": {
     "description": "Web en.json \"plannedExtra.dialog.editTitle\"."
   },
+  "plannedExtra_dialog_figures": "{name} in {month}, before this extra",
+  "@plannedExtra_dialog_figures": {
+    "description": "Web en.json \"plannedExtra.dialog.figures\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "plannedExtra_dialog_figuresInterest": "Interest that month",
+  "@plannedExtra_dialog_figuresInterest": {
+    "description": "Web en.json \"plannedExtra.dialog.figuresInterest\"."
+  },
+  "plannedExtra_dialog_figuresLeft": "Still owed",
+  "@plannedExtra_dialog_figuresLeft": {
+    "description": "Web en.json \"plannedExtra.dialog.figuresLeft\"."
+  },
+  "plannedExtra_dialog_figuresOpening": "Owed at the start of the month",
+  "@plannedExtra_dialog_figuresOpening": {
+    "description": "Web en.json \"plannedExtra.dialog.figuresOpening\"."
+  },
+  "plannedExtra_dialog_figuresOtherExtras": "Your other planned extras",
+  "@plannedExtra_dialog_figuresOtherExtras": {
+    "description": "Web en.json \"plannedExtra.dialog.figuresOtherExtras\"."
+  },
+  "plannedExtra_dialog_figuresPlan": "The plan pays (minimum and plan extra)",
+  "@plannedExtra_dialog_figuresPlan": {
+    "description": "Web en.json \"plannedExtra.dialog.figuresPlan\"."
+  },
   "plannedExtra_dialog_forMonth": "For {month}.",
   "@plannedExtra_dialog_forMonth": {
     "description": "Web en.json \"plannedExtra.dialog.forMonth\".",

@@ -588,30 +588,72 @@ test.describe('planned extras, in the dark theme', () => {
   });
 });
 
+const figures = (page: Page) => dialog(page).locator('.figures');
+/** The refusal is in the viewport, and not under the dialog's sticky buttons. */
+async function expectRefusalSeen(page: Page): Promise<void> {
+  const refusal = dialog(page).locator('.field-error');
+  await expect(refusal).toBeInViewport({ ratio: 1 });
+  await expect
+    .poll(async () => {
+      const said = await refusal.boundingBox();
+      const buttons = await dialog(page).locator('.dialog-actions').boundingBox();
+      return said !== null && buttons !== null && said.y + said.height <= buttons.y;
+    })
+    .toBe(true);
+}
+const addSheet = (page: Page) =>
+  page.getByRole('button', { name: 'Add a planned extra debt payment' }).click();
+
 test.describe('the ceiling on a planned extra (#128)', () => {
   test('hides a cleared debt, says the most, and refuses more', async ({ page, ui }) => {
     await mockApi(page, { session: 'owner', plannedExtras: 'demo', plannedExtraLimits: true });
+    // The plan has cleared the Visa by January 2027, so it is not offered.
+    await open(page, '/bills?period=2027-01');
+
+    await addSheet(page);
+    const debt = dialog(page).getByLabel('Which debt');
+    await expect(debt.locator('option')).toHaveCount(3);
+    await expect(debt.locator('option', { hasText: 'Visa' })).toHaveCount(0);
+
+    await debt.selectOption('deb-0003');
+    await expect(dialog(page)).toContainText(
+      'At most $9,216.88: that clears Student loan that month.',
+    );
+    ui.noErrors();
+  });
+
+  test('left to the plan, is held to what the debt it pays owes and shows why', async ({
+    page,
+    ui,
+  }) => {
+    await mockApi(page, { session: 'owner', plannedExtras: 'demo', plannedExtraLimits: true });
     await open(page, '/bills');
 
-    await page.getByRole('button', { name: 'Add a planned extra debt payment' }).click();
-    const debt = dialog(page).getByLabel('Which debt');
-    // The second debt is cleared by then, so it is not offered.
-    await expect(debt.locator('option')).toHaveCount(3);
-    await expect(debt.locator('option', { hasText: 'Let the plan decide' })).toHaveCount(1);
-    await expect(dialog(page)).toContainText('At most $2,000.00: that clears every debt');
+    await addSheet(page);
+    await expect(dialog(page)).toContainText('At most $5,552.94: that clears Visa that month.');
+    await expect(figures(page)).toContainText('Visa in August 2026, before this extra');
+    await expect(figures(page).locator('dl > div')).toHaveText([
+      /Owed at the start of the month\s*\$6,180\.00/,
+      /Interest that month\s*\+ \$117\.94/,
+      /The plan pays \(minimum and plan extra\)\s*− \$445\.00/,
+      /Your other planned extras\s*− \$300\.00/,
+      /Still owed\s*\$5,552\.94/,
+    ]);
+    await ui.shot('planned-extras-figures');
+    expect(await ui.a11y('the add sheet, with what is owed')).toBe(0);
+    await ui.noOverflow();
 
-    await debt.selectOption('deb-0001');
-    await expect(dialog(page)).toContainText('At most $1,200.00: that clears Visa that month.');
-    await dialog(page).getByLabel('Amount').fill('1500');
+    await dialog(page).getByLabel('Amount').fill('6000');
     await expect(dialog(page)).toContainText(
-      "That's more than is owed in August 2026. Plan at most $1,200.00.",
+      "That's more than is owed in August 2026. Plan at most $5,552.94.",
     );
+    await expectRefusalSeen(page);
     await expect(dialog(page).getByRole('button', { name: 'Save' })).toBeDisabled();
     await ui.shot('planned-extras-over-balance');
     expect(await ui.a11y('the add sheet, over the ceiling')).toBe(0);
     await ui.noOverflow();
 
-    await dialog(page).getByLabel('Amount').fill('1200');
+    await dialog(page).getByLabel('Amount').fill('5552.94');
     await expect(dialog(page).getByRole('button', { name: 'Save' })).toBeEnabled();
     ui.noErrors();
   });
@@ -621,13 +663,31 @@ test.describe('the ceiling on a planned extra (#128)', () => {
     await mockApi(page, { session: 'owner', plannedExtras: 'demo', plannedExtraLimits: true });
     await open(page, '/bills');
 
-    await page.getByRole('button', { name: 'Add a planned extra debt payment' }).click();
+    await addSheet(page);
     await dialog(page).getByLabel('Which debt').selectOption('deb-0003');
-    await dialog(page).getByLabel('Amount').fill('900');
-    await expect(dialog(page)).toContainText('Plan at most $800.00.');
+    await expect(figures(page)).toContainText('Student loan in August 2026, before this extra');
+    // No other planned extras for it, so that row is not there.
+    await expect(figures(page)).not.toContainText('Your other planned extras');
+    await dialog(page).getByLabel('Amount').fill('9600');
+    await expect(dialog(page)).toContainText('Plan at most $9,568.19.');
+    await expectRefusalSeen(page);
     await ui.shot('planned-extras-over-balance-dark');
     expect(await ui.a11y('the add sheet, over the ceiling, dark')).toBe(0);
     await ui.noOverflow();
+    ui.noErrors();
+  });
+
+  test('shows no breakdown from a server that sends no figures', async ({ page, ui }) => {
+    await mockApi(page, {
+      session: 'owner',
+      plannedExtras: 'demo',
+      plannedExtraLimits: 'no-figures',
+    });
+    await open(page, '/bills');
+
+    await addSheet(page);
+    await expect(dialog(page)).toContainText('At most $5,552.94');
+    await expect(figures(page)).toHaveCount(0);
     ui.noErrors();
   });
 

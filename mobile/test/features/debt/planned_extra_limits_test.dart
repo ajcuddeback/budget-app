@@ -92,13 +92,14 @@ void main() {
       WidgetTester tester, {
       bool withLimits = true,
       List<Map<String, Object?>>? rows,
+      List<Map<String, Object?>> Function(String month, String? exclude)? limits,
     }) async {
       final p = await Plans.open(
         tester,
         file: 'bills',
         prepare: (s) {
           shape = PlannedExtrasShape(rows ?? demoPlannedExtras());
-          if (withLimits) shape.limits = limitsFor;
+          if (withLimits) shape.limits = limits ?? limitsFor;
           s
             ..plannedExtras = shape.answer
             ..intercept = (method, uri, body) =>
@@ -240,6 +241,63 @@ void main() {
         find.text(r'At most $1,500.00: that clears every debt in the plan that month.'),
         findsOneWidget,
       );
+    });
+
+    testWidgets('names the debt the plan pays when Let the plan decide is capped', (tester) async {
+      await open(
+        tester,
+        limits: (month, exclude) => [
+          limitJson(null, '900.0000', targetDebtId: 'deb-0001', targetName: 'Visa'),
+        ],
+      );
+
+      expect(find.text(r'At most $900.00: that clears Visa that month.'), findsOneWidget);
+    });
+
+    testWidgets("shows the server's figures for the debt chosen, and the pool target's", (
+      tester,
+    ) async {
+      await open(
+        tester,
+        limits: (month, exclude) => [
+          limitJson(
+            null,
+            '1200.0000',
+            targetDebtId: 'deb-0001',
+            targetName: 'Visa',
+            figures: figuresJson('1500.0000', '25.5000', '300.0000', '25.5000'),
+          ),
+          limitJson('deb-0002', '700.0000', figures: figuresJson('800.0000', '0.0000', '100.0000')),
+        ],
+      );
+
+      expect(find.text('Visa in August 2026, before this extra'), findsOneWidget);
+      for (final said in [
+        'Owed at the start of the month',
+        r'$1,500.00',
+        r'+ $25.50',
+        r'− $300.00',
+        'Your other planned extras',
+        r'− $25.50',
+        'Still owed',
+        r'$1,200.00',
+      ]) {
+        expect(find.text(said), findsOneWidget, reason: said);
+      }
+
+      await tapVisible(tester, find.textContaining('Let the plan decide ('));
+      await tapVisible(tester, find.text('Car loan').last);
+
+      expect(find.text('Car loan in August 2026, before this extra'), findsOneWidget);
+      expect(find.text(r'$700.00'), findsOneWidget);
+      // No other planned extras: that line is left out.
+      expect(find.text('Your other planned extras'), findsNothing);
+    });
+
+    testWidgets('shows no breakdown from a server that sends no figures', (tester) async {
+      await open(tester);
+
+      expect(find.byKey(const ValueKey('planned-extra-figures')), findsNothing);
     });
 
     testWidgets('names the debt chosen, with what clears it', (tester) async {

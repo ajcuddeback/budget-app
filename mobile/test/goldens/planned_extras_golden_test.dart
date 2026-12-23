@@ -81,8 +81,14 @@ Future<TestPhone> limitsPhone(WidgetTester tester, Variant v, {String? amount}) 
   final debts = Recorded('debt').answer('plans', '/api/debts?includeArchived=false');
   final shape = PlannedExtrasShape(demoPlannedExtras())
     ..limits = (month, exclude) => [
-      limitJson(null, '1500.0000'),
-      limitJson('deb-0001', '1200.0000'),
+      limitJson(
+        null,
+        '1500.0000',
+        targetDebtId: 'deb-0001',
+        targetName: 'Visa',
+        figures: figuresJson('1800.0000', '20.0000', '320.0000'),
+      ),
+      limitJson('deb-0001', '1500.0000', figures: figuresJson('1800.0000', '20.0000', '320.0000')),
       limitJson('deb-0002', '800.0000'),
       limitJson('deb-0003', '300.0000'),
     ];

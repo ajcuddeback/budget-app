@@ -13,7 +13,7 @@ const FROZEN = new Date('2026-08-20T12:00:00Z');
 /** Called inside each test, after `doc` is requested, so the default mock does not override it. */
 async function open(page: Page, path: string): Promise<void> {
   await page.setViewportSize({ width: 1280, height: 720 });
-  await mockApi(page, { session: 'owner', plannedExtras: 'demo' });
+  await mockApi(page, { session: 'owner', plannedExtras: 'demo', plannedExtraLimits: true });
   await page.clock.setFixedTime(FROZEN);
   await page.goto(path);
 }
@@ -31,13 +31,14 @@ test('@doc planned extras on a debt', async ({ page, doc }) => {
     { highlight: card(page), step: 1 },
   );
 
+  await page.setViewportSize({ width: 1280, height: 960 });
   await card(page).getByRole('button', { name: 'Add a planned extra' }).click();
-  await dialog(page).getByLabel('Which month').fill('2027-01');
+  await dialog(page).getByLabel('Which month').fill('2026-10');
   await dialog(page).getByLabel('Amount').fill('1000.00');
   await dialog(page).getByLabel('Note').fill('Bonus');
   await doc.capture(
     'add-on-debt',
-    'The Add a planned extra payment window for the Visa, with the month January 2027, an amount of 1000.00 and the note Bonus.',
+    'The Add a planned extra payment window for the Visa, with the month October 2026, what the Visa owes then ($5,058.05 before this extra), an amount of 1000.00 and the note Bonus.',
     { highlight: dialog(page).getByLabel('Amount'), step: 2 },
   );
 });
@@ -45,6 +46,7 @@ test('@doc planned extras on a debt', async ({ page, doc }) => {
 test('@doc a planned extra with a payment, and what it cannot do', async ({ page, doc }) => {
   doc.guide('plan-an-extra-payment');
   await open(page, '/debt-plan/deb-0001?tab=payments');
+  await page.setViewportSize({ width: 1280, height: 960 });
   await card(page).getByRole('button', { name: 'Edit the planned extra for August 2026' }).click();
   await dialog(page).getByLabel('Amount').fill('100');
   await dialog(page).getByRole('button', { name: 'Save' }).click();
@@ -85,12 +87,13 @@ test('@doc planned extras on the Budget page', async ({ page, doc }) => {
     { highlight: left.getByRole('button', { name: /^Edit\. Planned extra: Visa/ }), step: 1 },
   );
 
+  await page.setViewportSize({ width: 1280, height: 960 });
   await page.getByRole('button', { name: 'Add a planned extra debt payment' }).click();
   await expect(dialog(page)).toContainText('For August 2026.');
   await dialog(page).getByLabel('Amount').fill('250');
   await doc.capture(
     'budget-add',
-    'The Add a planned extra payment window opened from the Budget page: Which debt is set to Let the plan decide (Visa now), with an amount of 250.',
+    'The Add a planned extra payment window opened from the Budget page: Which debt is set to Let the plan decide (Visa now), a box shows the Visa still owes $5,552.94 before this extra, and the amount is 250.',
     { highlight: dialog(page).getByLabel('Which debt'), step: 1 },
   );
 });
@@ -185,23 +188,24 @@ test('@doc the debt chart with planned extras', async ({ page, doc }) => {
 
 test('@doc the most a planned extra can be', async ({ page, doc }) => {
   doc.guide('plan-an-extra-payment');
-  await page.setViewportSize({ width: 1280, height: 720 });
+  // Tall enough that the figures, the amount and what is said under it are all in one picture.
+  await page.setViewportSize({ width: 1280, height: 960 });
   await mockApi(page, { session: 'owner', plannedExtras: 'demo', plannedExtraLimits: true });
   await page.clock.setFixedTime(FROZEN);
   await page.goto('/bills');
   await page.getByRole('button', { name: 'Add a planned extra debt payment' }).click();
-  await expect(dialog(page)).toContainText('At most $2,000.00: that clears every debt');
+  await expect(dialog(page)).toContainText('At most $5,552.94: that clears Visa that month.');
   await doc.capture(
     'limit-hint',
-    'The Add a planned extra payment window with Let the plan decide chosen. Under Amount it says At most $2,000.00: that clears every debt in the plan that month.',
+    'The Add a planned extra payment window with Let the plan decide chosen. Under Amount it says At most $5,552.94: that clears Visa that month. Below, a box shows Visa in August 2026 before this extra: owed at the start $6,180.00, interest $117.94, the plan pays $445.00, other planned extras $300.00, still owed $5,552.94.',
     { focus: dialog(page) },
   );
   await dialog(page).getByLabel('Which debt').selectOption('deb-0001');
-  await dialog(page).getByLabel('Amount').fill('1500');
+  await dialog(page).getByLabel('Amount').fill('6000');
   await expect(dialog(page)).toContainText("That's more than is owed in August 2026.");
   await doc.capture(
     'over-balance',
-    'The same window for the Visa with an amount of 1500. A message says it is more than is owed in August 2026 and to plan at most $1,200.00, and Save is greyed out.',
+    'The same window for the Visa with an amount of 6000. A message says it is more than is owed in August 2026 and to plan at most $5,552.94, and Save is greyed out.',
     { focus: dialog(page) },
   );
 });

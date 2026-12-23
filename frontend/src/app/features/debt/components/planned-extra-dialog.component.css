@@ -1,0 +1,53 @@
+/* What the extra would pay down, as the server worked it out (debt-plan.md). */
+.figures {
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3);
+}
+
+.figures-title {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.figures dl {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.figures dl > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.figures dt {
+  color: var(--color-muted);
+}
+
+.figures dd {
+  margin: 0;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.figures .figures-left {
+  border-block-start: 1px solid var(--color-divider);
+  padding-block-start: var(--space-1);
+  font-weight: 700;
+}
+
+.figures .figures-left dt {
+  color: var(--color-text);
+}
+
+/* Room for the sticky buttons, stacked on a phone, when the refusal is scrolled into view. */
+.over-box {
+  scroll-margin-block-end: 10rem;
+}
