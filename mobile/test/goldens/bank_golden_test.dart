@@ -113,6 +113,20 @@ final List<Scenario> scenarios = [
     return phone;
   }),
 
+  // A new card from the bank: its opening balance is what it owes, with Owed chosen (#147).
+  Scenario('bank-link-new-card', bothThemes, (tester, v) async {
+    final shape = BankShape(connections: [connection(links: [])])..savingsBalance = '-523.1000';
+    final phone = await _settings(tester, v, shape);
+    await tapText(tester, 'Link accounts');
+    await tapVisible(tester, find.text('Create a new account').last);
+    await tapVisible(tester, find.text('Type').last);
+    await tester.tap(find.text('Credit card').last);
+    await settle(tester);
+    await tester.ensureVisible(find.text('Owed').last);
+    await settle(tester);
+    return phone;
+  }),
+
   Scenario('bank-same-one', everyWay, (tester, v) async {
     final phone = await _settings(tester, v, BankShape(questions: [question()]));
     return phone;

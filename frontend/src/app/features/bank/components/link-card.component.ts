@@ -3,6 +3,7 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { DateOnlyPipe, MoneyPipe } from '../../../core/i18n/format.pipes';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { FieldErrorComponent } from '../../../shared/components/field-error.component';
+import { BalanceFieldComponent } from '../../accounts/components/balance-field.component';
 import { ACCOUNT_TYPES, accountTypeKey } from '../../accounts/data/account.models';
 import { LinkableAccount, ProviderAccount } from '../data/bank.models';
 import { LinkForm } from '../data/link-form';
@@ -10,7 +11,14 @@ import { LinkForm } from '../data/link-form';
 /** One bank account and what to do with it (rules 6 to 8). The form is the page's. */
 @Component({
   selector: 'app-bank-link-card',
-  imports: [ReactiveFormsModule, TranslatePipe, MoneyPipe, DateOnlyPipe, FieldErrorComponent],
+  imports: [
+    ReactiveFormsModule,
+    TranslatePipe,
+    MoneyPipe,
+    DateOnlyPipe,
+    FieldErrorComponent,
+    BalanceFieldComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './link-card.component.html',
   styleUrl: './link-card.component.css',
@@ -26,6 +34,8 @@ export class BankLinkCardComponent {
   /** The chosen account id. */
   readonly chosen = input.required<string>();
   readonly chosenDate = input.required<string>();
+  /** The account type chosen for a new account, `''` until one is. */
+  readonly accountType = input('');
   /** The earliest date the server allows, after it refused the chosen one; `''` otherwise. */
   readonly tooEarly = input('');
   /** Linked already through a different connection: nothing can be chosen here. */
@@ -36,6 +46,8 @@ export class BankLinkCardComponent {
   protected readonly types = ACCOUNT_TYPES;
   protected readonly typeKey = accountTypeKey;
   protected readonly id = computed(() => `bank-link-${this.index()}`);
+  /** A new card is asked what it owes, as the bank shows it (#147). */
+  protected readonly card = computed(() => this.accountType() === 'CREDIT_CARD');
   protected readonly suggested = computed(() => {
     const id = this.account().suggestedAccountId;
     return this.options().find((one) => one.accountId === id) ?? null;

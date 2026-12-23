@@ -144,27 +144,20 @@
           />
           <app-field-error [control]="form().controls.lastFour" [errorId]="id() + '-last-err'" />
         </div>
-        <div class="field">
-          <label [for]="id() + '-opening'">{{ 'accounts.openingBalance' | t }}</label>
-          <input
-            class="input"
-            type="text"
-            inputmode="decimal"
-            autocomplete="off"
-            dir="ltr"
-            formControlName="openingBalance"
-            [id]="id() + '-opening'"
-          />
-          @if (account().balanceAsOf) {
-            <p class="field-hint">
-              {{ 'bank.link.openingHint' | t: { date: (account().balanceAsOf | dateOnly) } }}
-            </p>
-          }
-          <app-field-error
-            [control]="form().controls.openingBalance"
-            [errorId]="id() + '-opening-err'"
-          />
-        </div>
+        <!-- The figure and which side of zero it is on, so no keyboard needs a minus (#147). The
+             side follows the type chosen above; the bank's signed figure, when there is one, has
+             already chosen it. The control still holds the signed string the API takes. -->
+        <app-balance-field
+          [fieldId]="id() + '-opening'"
+          [control]="form().controls.openingBalance"
+          [card]="card()"
+          [label]="(card() ? 'accounts.openingOwed' : 'accounts.openingBalance') | t"
+          [hint]="
+            account().balanceAsOf
+              ? ('bank.link.openingHint' | t: { date: (account().balanceAsOf | dateOnly) })
+              : ''
+          "
+        />
       </div>
     }
   }

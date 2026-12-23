@@ -83,7 +83,11 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
    - **Link to an existing account**: same currency, not archived;
    - **Create a new account**: the user picks the type from the existing account types, because
      SimpleFIN does not reliably report one. Name, last four and opening balance are prefilled and
-     editable. The opening balance is the bank balance **as of SimpleFIN's balance date**. The link
+     editable. The opening balance is the bank balance **as of SimpleFIN's balance date**, entered
+     as a figure and a side like every balance (*Entering a balance* in `accounts.md`, #147): the
+     bank's signed figure is read as the app's own, so a card below zero opens on **Owed**, and
+     the side follows the type picked on that card until somebody chooses one. The request still
+     carries the signed string. The link
      stores that instant as its **cutoff**, taken server-side, and syncs only rows posted after it,
      so nothing is counted twice;
    - **Don't sync** (the default).

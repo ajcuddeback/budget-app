@@ -18,6 +18,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 ### Fixed
 
 - You can enter an overdrawn or in-credit balance on any keyboard, and a card asks what you owe. (#147)
+- A new account made from your bank asks for its starting balance the same way, and a card starts on what the bank says you owe.
 
 ### Upgrading
 

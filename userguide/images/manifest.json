@@ -2347,7 +2347,7 @@
     "guide": "link-your-bank-accounts",
     "caption": "Holiday Savings set to Create a new account, with Name, Type, Last four and Opening balance.",
     "capturedAt": "2026-12-23",
-    "commit": "6b570828",
+    "commit": "2d130042",
     "viewport": "1280x720"
   },
   {
@@ -2356,7 +2356,7 @@
     "guide": "link-your-bank-accounts",
     "caption": "An earlier Sync from date, with the warning about the opening balance.",
     "capturedAt": "2026-12-23",
-    "commit": "6b570828",
+    "commit": "2d130042",
     "viewport": "1280x720"
   },
   {
@@ -2365,7 +2365,7 @@
     "guide": "link-your-bank-accounts",
     "caption": "Checking set to Link to an existing account, with Account and Sync from.",
     "capturedAt": "2026-12-23",
-    "commit": "6b570828",
+    "commit": "2d130042",
     "viewport": "1280x720"
   },
   {
@@ -2374,7 +2374,7 @@
     "guide": "link-your-bank-accounts",
     "caption": "Link accounts, listing the bank accounts with Don't sync chosen.",
     "capturedAt": "2026-12-23",
-    "commit": "6b570828",
+    "commit": "2d130042",
     "viewport": "1280x720"
   },
   {
@@ -2392,7 +2392,7 @@
     "guide": "link-your-bank-accounts",
     "caption": "A bank account in a currency Budget Owl does not hold, and Save links.",
     "capturedAt": "2026-12-23",
-    "commit": "6b570828",
+    "commit": "2d130042",
     "viewport": "1280x720"
   },
   {

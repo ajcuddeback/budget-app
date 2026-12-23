@@ -4,6 +4,7 @@ import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/accounts/domain/requests.dart';
+import 'package:budget_owl/features/accounts/presentation/balance_field.dart';
 import 'package:budget_owl/features/bank/data/bank_repository.dart';
 import 'package:budget_owl/features/bank/domain/bank.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
@@ -24,9 +25,8 @@ final class _Draft {
         text: bank.name.length > 80 ? bank.name.substring(0, 80) : bank.name,
       ),
       lastFour = TextEditingController(text: bank.lastFour ?? ''),
-      opening = TextEditingController(
-        text: bank.balance == null ? '' : bank.balance!.amount.toString(),
-      );
+      // The bank's signed balance is the app's signed value: below zero on a card is owed (#147).
+      opening = BalanceController()..fill(bank.balance?.amount.toString() ?? '');
 
   _Choice choice;
   String? accountId;
@@ -37,7 +37,9 @@ final class _Draft {
   bool move = false;
   final TextEditingController name;
   final TextEditingController lastFour;
-  final TextEditingController opening;
+
+  /// The figure and its side; the side follows [type] until somebody picks one.
+  final BalanceController opening;
 
   void dispose() {
     name.dispose();
@@ -172,7 +174,7 @@ class _LinkAccountsScreenState extends ConsumerState<LinkAccountsScreen> {
           bank.accountKey,
           name: draft.name.text.trim(),
           type: draft.type!,
-          openingBalance: draft.opening.text.trim(),
+          openingBalance: draft.opening.ledger,
           lastFour: digits.isEmpty ? null : digits,
         );
     }
@@ -503,7 +505,10 @@ class _LinkAccountsScreenState extends ConsumerState<LinkAccountsScreen> {
                     ),
                 ],
                 validator: (value) => value == null ? l.validation_required : null,
-                onChanged: (value) => draft.type = value,
+                onChanged: (value) => setState(() {
+                  draft.type = value;
+                  draft.opening.card = value == 'CREDIT_CARD';
+                }),
               ),
               fieldGap,
               TextFormField(
@@ -513,18 +518,16 @@ class _LinkAccountsScreenState extends ConsumerState<LinkAccountsScreen> {
                 decoration: InputDecoration(labelText: l.accounts_lastFour),
                 validator: (v) => isLastFour(v ?? '') ? null : l.validation_required,
               ),
-              TextFormField(
+              // The figure and which side of zero it is on, so no keyboard needs a minus (#147).
+              BalanceField(
                 controller: draft.opening,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
-                autocorrect: false,
-                decoration: InputDecoration(
-                  labelText: l.accounts_openingBalance,
-                  helperText: asOf == null ? null : l.bank_link_openingHint(asOf),
-                  helperMaxLines: 3,
-                ),
-                validator: (v) => (v ?? '').trim().isEmpty
+                label: draft.type == 'CREDIT_CARD'
+                    ? l.accounts_openingOwed
+                    : l.accounts_openingBalance,
+                helper: asOf == null ? null : l.bank_link_openingHint(asOf),
+                validator: (ledger) => draft.opening.figure.text.trim().isEmpty
                     ? l.validation_required
-                    : (isOpeningBalance(v!) ? null : l.validation_amount),
+                    : (isOpeningBalance(ledger) ? null : l.validation_amount),
               ),
             ],
             if (moveOffered)

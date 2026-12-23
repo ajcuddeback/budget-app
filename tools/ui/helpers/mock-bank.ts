@@ -32,6 +32,8 @@ export type BankOptions = {
   linkedList?: boolean;
   /** `DELETE` of a linked account answers `409 account-bank-linked`. */
   refuseDelete?: boolean;
+  /** *Link accounts* also lists a card the bank shows owing 523.10, as `-523.1000`. */
+  cardInList?: boolean;
 };
 
 export type BankCall = { method: string; path: string; body?: unknown };
@@ -337,6 +339,9 @@ export async function mockBank(page: Page, options: BankOptions = {}): Promise<B
           },
           { ...bankAccount('b', 'Holiday Savings', null, '800.0000'), syncedElsewhere: 3 },
           { ...bankAccount('c', 'Reward Points', null, '0'), currency: null, balance: null },
+          ...(options.cardInList
+            ? [bankAccount('d', 'Harbor Visa (8820)', '8820', '-523.1000')]
+            : []),
         ],
         linkableAccounts: [
           ...DEMO_ACCOUNTS.filter((one) => !one.archived),

@@ -80,8 +80,9 @@ instance (ADR-0026), and the member's role decides whether they may write.
 
 Keyboards do not reliably offer a minus: the iPhone number pad has none, Samsung's hides it in a
 combined `.-` key, and a phone browser's `inputmode="decimal"` is the same. So every field that
-takes a signed balance (the opening balance, and *Correct balance*'s figure from the bank) asks for
-the **figure, unsigned**, with a two-way choice beside it, on web and phone alike:
+takes a signed balance (the opening balance, *Correct balance*'s figure from the bank, and a new
+account's opening balance on the bank's *Link accounts*) asks for the **figure, unsigned**, with a
+two-way choice beside it, on web and phone alike:
 
 | Account type | Field label | Choice | Stored |
 | --- | --- | --- | --- |

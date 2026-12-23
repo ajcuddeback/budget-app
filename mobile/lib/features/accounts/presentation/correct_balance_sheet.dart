@@ -77,7 +77,7 @@ class _CorrectBalanceSheetState extends ConsumerState<CorrectBalanceSheet> {
     _date = from == null || from.compareTo(today) > 0 ? today : from;
     final stated = widget.statedBalance;
     if (stated != null) {
-      _stated.text = stated;
+      _stated.fill(stated);
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _changed();
       });
