@@ -55,6 +55,8 @@ export class CorrectBalanceComponent {
   readonly account = input.required<Account>();
   /** Today as `YYYY-MM-DD`: the latest date offered, and the default. */
   readonly today = input.required<string>();
+  /** The bank's figure and day, when the correction starts from a linked account's balance. */
+  readonly prefill = input<BalanceCorrectionRequest | null>(null);
   /** The server's figures for what is on the form, or `null` while there are none yet. */
   readonly preview = input<BalanceCorrectionPreview | null>(null);
   readonly previewing = input(false);
@@ -123,7 +125,13 @@ export class CorrectBalanceComponent {
 
   constructor() {
     effect(() => {
-      this.form.reset({ statedBalance: '', asOf: this.today(), note: '' });
+      const bank = this.prefill();
+      const asOf = bank?.asOf;
+      this.form.reset({
+        statedBalance: bank?.statedBalance ?? '',
+        asOf: asOf && asOf <= this.today() ? asOf : this.today(),
+        note: '',
+      });
     });
     effect(() => {
       this.inputsChanged.emit(this.request());

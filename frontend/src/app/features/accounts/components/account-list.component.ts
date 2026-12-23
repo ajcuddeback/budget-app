@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 import { RouterLink } from '@angular/router';
 import { CurrencyNamePipe, MoneyPipe } from '../../../core/i18n/format.pipes';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
+import { BankBalanceNoteComponent } from '../../bank/components/balance-note.component';
 import { CurrencyGroup } from '../data/account-grouping';
 import {
   Account,
@@ -32,7 +33,7 @@ interface Section {
  */
 @Component({
   selector: 'app-account-list',
-  imports: [RouterLink, TranslatePipe, MoneyPipe, CurrencyNamePipe],
+  imports: [RouterLink, TranslatePipe, MoneyPipe, CurrencyNamePipe, BankBalanceNoteComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './account-list.component.html',
   styleUrl: './account-list.component.css',
@@ -50,6 +51,7 @@ export class AccountListComponent {
 
   readonly editRequested = output<Account>();
   readonly correctBalanceRequested = output<Account>();
+  readonly bankCorrectionRequested = output<Account>();
   readonly archiveRequested = output<Account>();
   readonly unarchiveRequested = output<Account>();
   readonly deleteRequested = output<Account>();

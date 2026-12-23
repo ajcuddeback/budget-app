@@ -28,6 +28,11 @@
 
       <div class="stack">
         <app-error-alert [error]="actionError()" [subject]="actionErrorAccount()" />
+        @if (bankLinked()) {
+          <p>
+            <a class="link" routerLink="/bank-connections">{{ 'bank.openPage' | t }}</a>
+          </p>
+        }
         @if (notice(); as said) {
           <div class="alert alert-success" role="status">
             <p>{{ said | t }}</p>
@@ -55,6 +60,7 @@
             [busyId]="busyId()"
             (editRequested)="openEdit($event)"
             (correctBalanceRequested)="openCorrection($event)"
+            (bankCorrectionRequested)="openBankCorrection($event)"
             (archiveRequested)="askToArchive($event)"
             (deleteRequested)="askToDelete($event)"
           />
@@ -122,6 +128,7 @@
   <app-correct-balance
     [account]="target"
     [today]="today"
+    [prefill]="correctionPrefill()"
     [preview]="correctionPreview()"
     [previewing]="correctionPreviewing()"
     [previewError]="correctionPreviewError()"

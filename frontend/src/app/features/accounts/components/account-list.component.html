@@ -64,6 +64,18 @@
               <span class="amount">{{ account.balance | money: account.currency }}</span>
             </p>
 
+            @if (account.bank; as bank) {
+              <app-bank-balance-note
+                class="row-bank"
+                [bank]="bank"
+                [currency]="account.currency"
+                [name]="account.name"
+                [canWrite]="canWrite() && !archived()"
+                [busy]="busyId() === account.id"
+                (correctRequested)="bankCorrectionRequested.emit(account)"
+              />
+            }
+
             @if (canWrite()) {
               <div class="row-actions">
                 @if (archived()) {

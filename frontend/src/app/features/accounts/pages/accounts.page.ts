@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { ApiError, asApiError } from '../../../core/api-error';
 import { AuthService } from '../../../core/auth.service';
@@ -26,6 +27,7 @@ import {
   isKnownToHaveHistory,
 } from '../data/account.models';
 import { localToday } from '../data/card.models';
+import { plainAmount } from '../../bank/data/link-form';
 import { CorrectBalanceComponent } from '../components/correct-balance.component';
 import { AccountsService } from '../data/accounts.service';
 
@@ -70,6 +72,7 @@ const FIELD_LABEL_KEY: Readonly<Record<AccountField, MessageKey>> = {
 @Component({
   selector: 'app-accounts-page',
   imports: [
+    RouterLink,
     TranslatePipe,
     ErrorAlertComponent,
     NoHouseholdComponent,
@@ -140,6 +143,7 @@ export class AccountsPage {
   /** Correct balance (#133). The preview is the server's; nothing here works out a figure. */
   protected readonly today = localToday();
   protected readonly correction = signal<Account | null>(null);
+  protected readonly correctionPrefill = signal<BalanceCorrectionRequest | null>(null);
   protected readonly correctionPreview = signal<BalanceCorrectionPreview | null>(null);
   protected readonly correctionPreviewing = signal(false);
   protected readonly correctionPreviewError = signal<ApiError | null>(null);
@@ -232,7 +236,21 @@ export class AccountsPage {
     this.actionErrorAccount.set(null);
     this.resetCorrectionFigures();
     this.correctionError.set(null);
+    this.correctionPrefill.set(null);
     this.correction.set(account);
+  }
+
+  /** The same action, starting from what the bank said and the day it said it (rule 32). */
+  protected openBankCorrection(account: Account): void {
+    const bank = account.bank;
+    if (!bank?.balance) {
+      return;
+    }
+    this.openCorrection(account);
+    this.correctionPrefill.set({
+      statedBalance: plainAmount(bank.balance),
+      asOf: bank.asOfDate,
+    });
   }
 
   protected closeCorrection(): void {
@@ -321,6 +339,11 @@ export class AccountsPage {
       // The patched balance stays; the next visit reads the list again.
     }
   }
+
+  /** A linked account is unlinked first (bank-connections.md); the alert links there. */
+  protected readonly bankLinked = computed(
+    () => this.actionError()?.code === 'account-bank-linked',
+  );
 
   /** A notice is about the last thing that happened, and that moment has passed. */
   private forgetNotice(): void {
