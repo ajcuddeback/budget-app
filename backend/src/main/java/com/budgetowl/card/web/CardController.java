@@ -8,6 +8,7 @@ import com.budgetowl.card.web.CardRequests.CardChargeRequest;
 import com.budgetowl.card.web.CardRequests.PayCardRequest;
 import com.budgetowl.card.web.CardResponses.CardResponse;
 import com.budgetowl.card.web.CardResponses.PaidCardResponse;
+import com.budgetowl.common.DeclinedBankRows;
 import com.budgetowl.idempotency.web.Idempotent;
 import com.budgetowl.transaction.service.TransactionView;
 import com.budgetowl.transaction.web.TransactionResponses.TransactionResponse;
@@ -51,6 +52,7 @@ public class CardController {
             TransportAuthentication caller,
             @PathVariable UUID id,
             @Valid @RequestBody PayCardRequest body) {
+        DeclinedBankRows.declare(body.bankRowsDeclined());
         CardPaymentResult payment =
                 cards.pay(
                         caller.userId(),

@@ -190,12 +190,25 @@ CREATE TABLE bank_pending_matches (
     note                     text,
     -- The recorded row it looked like. No foreign key: a deleted one leaves New and Skip.
     resembles_transaction_id uuid           NOT NULL,
+    -- Set only for a question raised the other way round: the bank row is already in the ledger
+    -- (written_transaction_id) and somebody then recorded one like it (recorded_transaction_id,
+    -- the same row as resembles_transaction_id). Either one going takes the question with it.
+    written_transaction_id   uuid,
+    recorded_transaction_id  uuid,
     created_at               timestamptz    NOT NULL DEFAULT now(),
 
     CONSTRAINT fk_bank_pending_matches_link
         FOREIGN KEY (link_id, household_id) REFERENCES bank_account_links (id, household_id)
         ON DELETE CASCADE,
     CONSTRAINT uq_bank_pending_matches_row UNIQUE (link_id, provider_txn_hash),
+    CONSTRAINT fk_bank_pending_matches_written
+        FOREIGN KEY (written_transaction_id, household_id)
+        REFERENCES transactions (id, household_id) ON DELETE CASCADE,
+    CONSTRAINT fk_bank_pending_matches_recorded
+        FOREIGN KEY (recorded_transaction_id, household_id)
+        REFERENCES transactions (id, household_id) ON DELETE CASCADE,
+    CONSTRAINT ck_bank_pending_matches_reverse CHECK (
+        (written_transaction_id IS NULL) = (recorded_transaction_id IS NULL)),
     CONSTRAINT ck_bank_pending_matches_amount CHECK (amount <> 0),
     CONSTRAINT ck_bank_pending_matches_external_id CHECK (external_id ~ '^sfin1:[0-9a-f]{64}$'),
     CONSTRAINT ck_bank_pending_matches_payee CHECK (payee IS NULL OR length(payee) BETWEEN 1 AND 80),
@@ -203,6 +216,8 @@ CREATE TABLE bank_pending_matches (
 );
 
 CREATE INDEX ix_bank_pending_matches_household ON bank_pending_matches (household_id, date);
+CREATE INDEX ix_bank_pending_matches_written ON bank_pending_matches (written_transaction_id);
+CREATE INDEX ix_bank_pending_matches_recorded ON bank_pending_matches (recorded_transaction_id);
 
 -- Every provider row already written, adopted or answered (rule 21). Not tied to a connection or
 -- an account: it survives unlink and disconnect.
@@ -214,6 +229,8 @@ CREATE TABLE bank_seen_transactions (
     transaction_id         uuid,
     -- True when the sync wrote that row, which is what "move this link's synced rows" may move.
     written                boolean     NOT NULL DEFAULT false,
+    -- True once somebody answered "Same one?" about it: it is never asked about again.
+    answered               boolean     NOT NULL DEFAULT false,
     created_at             timestamptz NOT NULL DEFAULT now(),
 
     PRIMARY KEY (household_id, provider_account_hash, provider_txn_hash),

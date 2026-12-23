@@ -262,6 +262,13 @@ public class ImportWriter {
                 case ZERO -> zero++;
             }
         }
+        Set<String> saidNew = new HashSet<>();
+        for (Classified row : classification.rows()) {
+            if (row.classification() == Classification.SUSPECTED && row.externalId() != null) {
+                saidNew.add(row.externalId());
+            }
+        }
+        events.publishEvent(new ImportedAsNew(householdId, saidNew));
         for (Pay pay : pays) {
             if (pay.rememberedCard() != null) {
                 remembered.put(pay.line().row().record(), pay.rememberedCard());

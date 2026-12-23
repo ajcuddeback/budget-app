@@ -10,6 +10,7 @@ import jakarta.persistence.Table;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.Optional;
 import java.util.UUID;
 import org.hibernate.annotations.CreationTimestamp;
 
@@ -50,6 +51,12 @@ public class PendingMatch implements HouseholdOwned {
     @Column(name = "resembles_transaction_id", nullable = false, updatable = false)
     private UUID resemblesTransactionId;
 
+    @Column(name = "written_transaction_id", updatable = false)
+    private UUID writtenTransactionId;
+
+    @Column(name = "recorded_transaction_id", updatable = false)
+    private UUID recordedTransactionId;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -79,6 +86,21 @@ public class PendingMatch implements HouseholdOwned {
         match.note = note;
         match.resemblesTransactionId = resemblesTransactionId;
         return match;
+    }
+
+    /**
+     * The reverse question: {@code writtenRow} is the bank's row, already in the ledger, and {@code
+     * resemblesTransactionId} one recorded after it.
+     */
+    public PendingMatch aboutWrittenRow(UUID writtenRow) {
+        this.writtenTransactionId = writtenRow;
+        this.recordedTransactionId = resemblesTransactionId;
+        return this;
+    }
+
+    /** The bank row already in the ledger, for a reverse question. */
+    public Optional<UUID> writtenTransactionId() {
+        return Optional.ofNullable(writtenTransactionId);
     }
 
     public UUID id() {

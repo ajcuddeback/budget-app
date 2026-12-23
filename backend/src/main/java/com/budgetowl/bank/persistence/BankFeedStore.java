@@ -193,6 +193,106 @@ public class BankFeedStore {
                 new int[] {Types.OTHER, Types.VARCHAR, Types.VARCHAR, Types.OTHER, Types.BOOLEAN});
     }
 
+    /** Somebody answered about this row: what it became, and never ask again. */
+    public void answered(UUID householdId, String accountHash, Seen row, boolean written) {
+        jdbc.update(
+                "INSERT INTO bank_seen_transactions (household_id, provider_account_hash,"
+                        + " provider_txn_hash, transaction_id, written, answered)"
+                        + " VALUES (?, ?, ?, ?, ?, true)"
+                        + " ON CONFLICT (household_id, provider_account_hash, provider_txn_hash)"
+                        + " DO UPDATE SET transaction_id = EXCLUDED.transaction_id,"
+                        + " written = EXCLUDED.written, answered = true",
+                householdId,
+                accountHash,
+                row.transactionHash(),
+                row.transactionId(),
+                written);
+    }
+
+    /** A synced row a newly recorded one may turn out to be. */
+    public record Unasked(
+            String transactionHash,
+            UUID transactionId,
+            String externalId,
+            LocalDate date,
+            BigDecimal amount,
+            String payee,
+            String note) {
+
+        @Override
+        public String toString() {
+            return "Unasked[redacted]";
+        }
+    }
+
+    /**
+     * The rows this bank account's sync wrote into an account that nothing uses, nobody has been
+     * asked about and no open question names.
+     */
+    public List<Unasked> unaskedRows(
+            UUID householdId,
+            String accountHash,
+            UUID accountId,
+            String currency,
+            LocalDate from,
+            LocalDate to) {
+        return jdbc.query(
+                "SELECT seen.provider_txn_hash, t.id, t.external_id, t.date, t.amount, t.note,"
+                        + " p.name AS payee"
+                        + " FROM bank_seen_transactions seen"
+                        + " JOIN transactions t ON t.id = seen.transaction_id"
+                        + " AND t.household_id = seen.household_id"
+                        + " LEFT JOIN payees p ON p.id = t.payee_id"
+                        + " AND p.household_id = t.household_id"
+                        + " WHERE seen.household_id = ? AND seen.provider_account_hash = ?"
+                        + " AND seen.written AND NOT seen.answered AND t.account_id = ?"
+                        + " AND t.external_id LIKE 'sfin1:%' AND t.date >= ? AND t.date <= ?"
+                        + " AND NOT EXISTS (SELECT 1 FROM bank_pending_matches q"
+                        + " WHERE q.household_id = t.household_id"
+                        + " AND q.written_transaction_id = t.id) AND "
+                        + MOVABLE
+                        + " ORDER BY t.date, t.id",
+                (row, index) ->
+                        new Unasked(
+                                row.getString("provider_txn_hash"),
+                                row.getObject("id", UUID.class),
+                                row.getString("external_id"),
+                                row.getObject("date", LocalDate.class),
+                                row.getBigDecimal("amount"),
+                                row.getString("payee"),
+                                row.getString("note")),
+                householdId,
+                accountHash,
+                accountId,
+                from,
+                to,
+                currency);
+    }
+
+    /** Whether nothing uses a synced row, so that an answer may still remove it. */
+    public boolean unused(UUID householdId, UUID transactionId, String currency) {
+        return !jdbc.queryForList(
+                        "SELECT t.id FROM transactions t WHERE t.household_id = ? AND t.id = ? AND "
+                                + MOVABLE,
+                        UUID.class,
+                        householdId,
+                        transactionId,
+                        currency)
+                .isEmpty();
+    }
+
+    /**
+     * The lock a sync's write holds on the account (the strength Hibernate takes), so a row
+     * recorded while a sync is writing waits and then sees what it wrote.
+     */
+    public void lockAccount(UUID householdId, UUID accountId) {
+        jdbc.query(
+                "SELECT id FROM accounts WHERE household_id = ? AND id = ? FOR NO KEY UPDATE",
+                row -> {},
+                householdId,
+                accountId);
+    }
+
     // --------------------------------------------------------------------- rejected rows
 
     public void reject(UUID householdId, UUID linkId, String transactionHash, String reason) {

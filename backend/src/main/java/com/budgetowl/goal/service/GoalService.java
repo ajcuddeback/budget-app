@@ -57,7 +57,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -603,6 +605,7 @@ public class GoalService {
         if (requested.bankMatchTokens() == null
                 || requested.bankMatchTokens().isEmpty()
                 || requested.transactionId() != null
+                || requested.fromAccountId() != null && requested.intoAccountId() != null
                 || named == null) {
             return null;
         }
@@ -610,6 +613,7 @@ public class GoalService {
         // Accounts before rows, as recording takes them.
         lockedPair(householdId, named, keptIn);
         List<Transaction> rows = bankRows.lockNamed(householdId, requested.bankMatchTokens());
+        Set<UUID> offered = rows.stream().map(Transaction::id).collect(Collectors.toSet());
         List<UUID> ids = new ArrayList<>();
         for (Transaction row : rows) {
             ids.add(row.id());
@@ -653,11 +657,12 @@ public class GoalService {
                                                     (leg.accountId().equals(named)
                                                                     || leg.accountId()
                                                                             .equals(keptIn))
-                                                            && (leg.isFromBank()
-                                                                    || leg.date()
-                                                                            .equals(
-                                                                                    requested
-                                                                                            .date())));
+                                                            && (offered.contains(leg.id())
+                                                                    || !leg.isFromBank()
+                                                                            && leg.date()
+                                                                                    .equals(
+                                                                                            requested
+                                                                                                    .date())));
             if (same) {
                 return contributionViews(goal, List.of(existing)).getFirst();
             }
@@ -1312,7 +1317,7 @@ public class GoalService {
                         ? Map.of()
                         : transactions.accountsOf(goal.householdId(), deposits).stream()
                                 .collect(
-                                        java.util.stream.Collectors.toMap(
+                                        Collectors.toMap(
                                                 TransactionAccount::transactionId, row -> row));
         List<ContributionView> views = new ArrayList<>(found.size());
         for (GoalContribution contribution : found) {

@@ -262,6 +262,7 @@ public final class BankResponses {
             String payeeName,
             String note,
             CandidateResponse match,
+            UUID bankRowId,
             String matchToken,
             Instant createdAt) {
 
@@ -278,6 +279,7 @@ public final class BankResponses {
                     question.payeeName(),
                     question.note(),
                     CandidateResponse.of(question.match()),
+                    question.bankRowId(),
                     question.matchToken(),
                     question.createdAt());
         }
