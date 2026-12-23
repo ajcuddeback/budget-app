@@ -225,6 +225,13 @@ final List<Scenario> scenarios = [
     return phone;
   }),
 
+  // Recorded after the bank brought it in (rule 28a).
+  Scenario(
+    'bank-same-one-after',
+    everyWay,
+    (tester, v) => _settings(tester, v, BankShape(questions: [question(bankRowId: 'row-bank')])),
+  ),
+
   Scenario('bank-account-difference', everyWay, (tester, v) async {
     final phone = await _phone(tester, v, BankShape(), transform: withBankOnChecking);
     await tapText(tester, 'Accounts');

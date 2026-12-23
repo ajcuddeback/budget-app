@@ -154,6 +154,7 @@ class _RecordPaymentSheetState extends ConsumerState<RecordPaymentSheet> {
               paidFromAccountId: paidFrom,
               recordDebtPayment: _debtOffered && _debtEnabled(paidFrom) && _recordDebt,
               bankMatchToken: token,
+              bankRowsDeclined: _bank.declined,
             ),
           );
       if (offered) {

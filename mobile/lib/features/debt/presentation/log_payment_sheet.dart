@@ -259,6 +259,7 @@ class _LogPaymentSheetState extends ConsumerState<LogPaymentSheet> {
               plannedExtraId: link ? offered.id : null,
               plannedExtraPart: link ? _part.text : '',
               bankMatchToken: _bank.tokens.firstOrNull,
+              bankRowsDeclined: _bank.declined,
             ),
           );
       // The split the server recorded, under the rate in force on the day — reported, not predicted.

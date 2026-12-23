@@ -63,7 +63,9 @@ Map<String, Object?> cardPaymentsBody({
   required List<CardAmount> cards,
   // The bank's rows for any of the legs (rule 30).
   List<String> bankMatchTokens = const [],
+  bool bankRowsDeclined = false,
 }) => {
+  if (bankRowsDeclined) 'bankRowsDeclined': true,
   if (bankMatchTokens.isNotEmpty) 'bankMatchTokens': bankMatchTokens,
   'fromAccountId': fromAccountId,
   'date': date,

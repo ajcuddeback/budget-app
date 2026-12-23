@@ -1412,6 +1412,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bank_answer_SKIP => 'Skip';
 
   @override
+  String get bank_answer_after_NEW => 'Keep both';
+
+  @override
+  String get bank_answer_after_SAME => 'Keep yours, with the bank\'s details';
+
+  @override
+  String get bank_answer_after_SKIP => 'Remove the bank\'s copy';
+
+  @override
   String get bank_answered_NEW => 'Added as a new transaction.';
 
   @override
@@ -1419,6 +1428,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bank_answered_SKIP => 'Skipped. It won\'t be asked again.';
+
+  @override
+  String get bank_answered_after_NEW => 'Kept both.';
+
+  @override
+  String get bank_answered_after_SAME => 'Kept yours and removed the bank\'s copy.';
+
+  @override
+  String get bank_answered_after_SKIP => 'Removed the bank\'s copy.';
 
   @override
   String bank_atBank(String date) {
@@ -1679,6 +1697,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bank_linkedAccounts => 'Linked accounts';
 
   @override
+  String get bank_match_removeBody => 'The bank\'s row is deleted, with any category you gave it.';
+
+  @override
   String get bank_match_skipBody => 'It is never written, and never asked about again.';
 
   @override
@@ -1812,6 +1833,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get bank_question_afterLede => 'You recorded this after the bank brought it in.';
+
+  @override
   String bank_question_fromBank(String account) {
     return 'From the bank, in $account';
   }
@@ -1821,6 +1845,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bank_question_notAdoptable => 'That entry already came from a bank or file.';
+
+  @override
+  String get bank_question_recorded => 'You recorded';
 
   @override
   String get bank_question_skipHint => 'Skip keeps the bank row out for good.';

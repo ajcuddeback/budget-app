@@ -2123,6 +2123,18 @@
   "@bank_answer_SKIP": {
     "description": "Web en.json \"bank.answer.SKIP\"."
   },
+  "bank_answer_after_NEW": "Keep both",
+  "@bank_answer_after_NEW": {
+    "description": "Web en.json \"bank.answer.after.NEW\"."
+  },
+  "bank_answer_after_SAME": "Keep yours, with the bank's details",
+  "@bank_answer_after_SAME": {
+    "description": "Web en.json \"bank.answer.after.SAME\"."
+  },
+  "bank_answer_after_SKIP": "Remove the bank's copy",
+  "@bank_answer_after_SKIP": {
+    "description": "Web en.json \"bank.answer.after.SKIP\"."
+  },
   "bank_answered_NEW": "Added as a new transaction.",
   "@bank_answered_NEW": {
     "description": "Web en.json \"bank.answered.NEW\"."
@@ -2134,6 +2146,18 @@
   "bank_answered_SKIP": "Skipped. It won't be asked again.",
   "@bank_answered_SKIP": {
     "description": "Web en.json \"bank.answered.SKIP\"."
+  },
+  "bank_answered_after_NEW": "Kept both.",
+  "@bank_answered_after_NEW": {
+    "description": "Web en.json \"bank.answered.after.NEW\"."
+  },
+  "bank_answered_after_SAME": "Kept yours and removed the bank's copy.",
+  "@bank_answered_after_SAME": {
+    "description": "Web en.json \"bank.answered.after.SAME\"."
+  },
+  "bank_answered_after_SKIP": "Removed the bank's copy.",
+  "@bank_answered_after_SKIP": {
+    "description": "Web en.json \"bank.answered.after.SKIP\"."
   },
   "bank_atBank": "at the bank, {date}",
   "@bank_atBank": {
@@ -2481,6 +2505,10 @@
   "@bank_linkedAccounts": {
     "description": "Web en.json \"bank.linkedAccounts\"."
   },
+  "bank_match_removeBody": "The bank's row is deleted, with any category you gave it.",
+  "@bank_match_removeBody": {
+    "description": "Web en.json \"bank.match.removeBody\"."
+  },
   "bank_match_skipBody": "It is never written, and never asked about again.",
   "@bank_match_skipBody": {
     "description": "Web en.json \"bank.match.skipBody\"."
@@ -2677,6 +2705,10 @@
       }
     }
   },
+  "bank_question_afterLede": "You recorded this after the bank brought it in.",
+  "@bank_question_afterLede": {
+    "description": "Web en.json \"bank.question.afterLede\"."
+  },
   "bank_question_fromBank": "From the bank, in {account}",
   "@bank_question_fromBank": {
     "description": "Web en.json \"bank.question.fromBank\".",
@@ -2693,6 +2725,10 @@
   "bank_question_notAdoptable": "That entry already came from a bank or file.",
   "@bank_question_notAdoptable": {
     "description": "Web en.json \"bank.question.notAdoptable\"."
+  },
+  "bank_question_recorded": "You recorded",
+  "@bank_question_recorded": {
+    "description": "Web en.json \"bank.question.recorded\"."
   },
   "bank_question_skipHint": "Skip keeps the bank row out for good.",
   "@bank_question_skipHint": {

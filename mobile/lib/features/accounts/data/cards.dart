@@ -263,6 +263,7 @@ final class CardsWriter {
     required CalendarDate date,
     required List<String> itemIds,
     List<String> bankMatchTokens = const [],
+    bool bankRowsDeclined = false,
   }) async {
     final answer = await _send('POST', '${_card(cardId)}/card-payments', {
       'fromAccountId': fromAccountId,
@@ -270,6 +271,7 @@ final class CardsWriter {
       'date': date.iso,
       'itemIds': itemIds,
       if (bankMatchTokens.isNotEmpty) 'bankMatchTokens': bankMatchTokens,
+      if (bankRowsDeclined) 'bankRowsDeclined': true,
     }, idempotent: true);
     return answer == null ? const CardPaymentEffects() : CardPaymentEffects.fromJson(answer);
   }
@@ -281,6 +283,7 @@ final class CardsWriter {
     required CalendarDate date,
     required List<CardAmount> cards,
     List<String> bankMatchTokens = const [],
+    bool bankRowsDeclined = false,
   }) async {
     final answer = await _send(
       'POST',
@@ -290,6 +293,7 @@ final class CardsWriter {
         date: date.iso,
         cards: cards,
         bankMatchTokens: bankMatchTokens,
+        bankRowsDeclined: bankRowsDeclined,
       ),
       idempotent: true,
     );

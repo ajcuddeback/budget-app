@@ -57,32 +57,37 @@ Map<String, Object?> connection({
   'syncNowBlockedReason': syncNowBlockedReason,
 };
 
-Map<String, Object?> question({String id = 'q-1', bool sameOffered = true, bool matched = true}) =>
-    {
-      'id': id,
-      'connectionId': connectionId,
-      'linkId': 'link-1',
-      'accountId': 'acc-0001',
-      'accountName': 'Everyday Checking',
-      'date': '2026-08-19',
-      'amount': '-42.5000',
-      'currency': 'USD',
-      'payeeName': 'SQ *BLUE BOTTLE',
-      'note': null,
-      'match': matched
-          ? {
-              'transactionId': 'tx-typed',
-              'date': '2026-08-18',
-              'amount': '-42.5000',
-              'payeeName': 'Blue Bottle',
-              'adoptsDate': true,
-              'adoptsPayee': false,
-              'sameOffered': sameOffered,
-            }
-          : null,
-      'matchToken': 'token-of-$id',
-      'createdAt': '2026-08-20T10:00:00Z',
-    };
+Map<String, Object?> question({
+  String id = 'q-1',
+  bool sameOffered = true,
+  bool matched = true,
+  String? bankRowId,
+}) => {
+  'id': id,
+  'connectionId': connectionId,
+  'linkId': 'link-1',
+  'accountId': 'acc-0001',
+  'accountName': 'Everyday Checking',
+  'date': '2026-08-19',
+  'amount': '-42.5000',
+  'currency': 'USD',
+  'payeeName': 'SQ *BLUE BOTTLE',
+  'note': null,
+  'match': matched
+      ? {
+          'transactionId': 'tx-typed',
+          'date': '2026-08-18',
+          'amount': '-42.5000',
+          'payeeName': 'Blue Bottle',
+          'adoptsDate': true,
+          'adoptsPayee': false,
+          'sameOffered': sameOffered,
+        }
+      : null,
+  'matchToken': 'token-of-$id',
+  'bankRowId': bankRowId,
+  'createdAt': '2026-08-20T10:00:00Z',
+};
 
 /// The bank's accounts; with [linked], the checking one is already linked to the demo's checking.
 Map<String, Object?> providerList({bool linked = false, bool created = false, String? openedOn}) =>

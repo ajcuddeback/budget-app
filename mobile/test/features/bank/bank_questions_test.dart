@@ -42,6 +42,45 @@ void main() {
     await revealIn(tester, find.text('The bank rows changed. Check your choice and try again.'));
   });
 
+  testWidgets('a row recorded after the bank brought it in says so, and keeping yours', (
+    tester,
+  ) async {
+    final shape = BankShape(questions: [question(bankRowId: 'row-bank')]);
+    await bankPhone(tester, shape);
+    await openBank(tester);
+    expect(find.text('You recorded this after the bank brought it in.'), findsOneWidget);
+    expect(find.text('Keep both'), findsOneWidget);
+    expect(find.text("Remove the bank's copy"), findsOneWidget);
+    // The hint is about held rows, and there are none.
+    expect(find.text('Skip keeps the bank row out for good.'), findsNothing);
+    await tapVisible(tester, find.text("Keep yours, with the bank's details"));
+    expect(shape.writes.single.$2, {'answer': 'SAME', 'matchToken': 'token-of-q-1'});
+    expect(find.text("Kept yours and removed the bank's copy."), findsOneWidget);
+  });
+
+  testWidgets("removing the bank's copy asks first", (tester) async {
+    final shape = BankShape(questions: [question(bankRowId: 'row-bank')]);
+    await bankPhone(tester, shape);
+    await openBank(tester);
+    await tapVisible(tester, find.text("Remove the bank's copy"));
+    expect(find.textContaining('with any category you gave it'), findsOneWidget);
+    expect(shape.writes, isEmpty);
+    await tester.tap(find.widgetWithText(OutlinedButton, "Remove the bank's copy"));
+    await settle(tester);
+    expect(shape.writes.single.$2, {'answer': 'SKIP', 'matchToken': 'token-of-q-1'});
+  });
+
+  testWidgets('rows that no longer match can only both be kept', (tester) async {
+    await bankPhone(
+      tester,
+      BankShape(questions: [question(bankRowId: 'row-bank', matched: false)]),
+    );
+    await openBank(tester);
+    expect(find.text('Keep both'), findsOneWidget);
+    expect(find.text("Remove the bank's copy"), findsNothing);
+    expect(find.text("Keep yours, with the bank's details"), findsNothing);
+  });
+
   testWidgets('the weekly check-in asks them in its first step', (tester) async {
     final shape = BankShape(questions: [question()]);
     final server = FixtureServer.load('check-in', state: 'prepaid')..bank = shape.call;

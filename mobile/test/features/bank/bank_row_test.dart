@@ -81,6 +81,8 @@ void main() {
 
     expect(sent(bank).containsKey('bankMatchToken'), isFalse);
     expect(sent(bank).containsKey('actualAmount'), isFalse);
+    // The bank had it and the person said no: "Same one?" is not asked (rule 28a).
+    expect(sent(bank)['bankRowsDeclined'], isTrue);
   });
 
   testWidgets('a stale row is asked for again and said, and nothing is retried', (tester) async {
@@ -106,6 +108,7 @@ void main() {
     expect(find.text("Use the bank's row"), findsNothing);
     await tapVisible(tester, find.widgetWithText(FilledButton, 'Record it'));
     expect(sent(bank).containsKey('bankMatchToken'), isFalse);
+    expect(sent(bank).containsKey('bankRowsDeclined'), isFalse);
   });
 
   testWidgets('an account no longer linked still asks, while a bank is connected', (tester) async {
@@ -156,6 +159,62 @@ void main() {
       expect(find.text('How was Electricity paid?'), findsOneWidget);
     });
   }
+
+  // Record a new one on each money sheet says the bank's rows were declined.
+  testWidgets('a paycheck recorded anew says the bank row was declined', (tester) async {
+    final bank = BankRowServer();
+    await bills(tester, bank, state: 'unmapped');
+    await tapVisible(
+      tester,
+      below(tester, find.widgetWithText(FilledButton, 'Received'), 'Salary'),
+    );
+    await tapVisible(tester, find.text('Record a new one'));
+    await tapVisible(tester, find.widgetWithText(FilledButton, 'Received').last);
+
+    expect(sent(bank)['bankRowsDeclined'], isTrue);
+    expect(sent(bank)['recordDeposit'], isTrue);
+  });
+
+  testWidgets('a debt payment recorded anew says so too', (tester) async {
+    final bank = BankRowServer();
+    final p = await open(
+      tester,
+      bank,
+      file: 'debt',
+      state: 'plans',
+      on: (p) async {
+        await p.tap('More');
+        await p.tap('Debt plan');
+      },
+    );
+    await tapVisible(tester, below(tester, find.text('Open'), 'RUNG 1'));
+    await p.tap('Log a payment');
+    await settlePreview(tester);
+    await tapVisible(tester, find.text('Not tracked here'));
+    await tapVisible(tester, find.textContaining('Everyday Checking').last);
+    await tapVisible(tester, find.text('Record a new one'));
+    await p.tap('Record it');
+
+    expect(sent(bank)['bankRowsDeclined'], isTrue);
+    expect(sent(bank)['recordTransaction'], isTrue);
+  });
+
+  testWidgets('one leg declined out of a card payment is declined', (tester) async {
+    final bank = BankRowServer();
+    final server = FixtureServer.load('cards', state: 'card');
+    bank.on(server);
+    await pumpApp(tester, TestPhone(server: server)..signedIn('owner'));
+    await openTab(tester, 'Transactions');
+    await tapVisible(tester, find.text('Pay a card'));
+    await tapVisible(tester, find.text('Choose an account'));
+    await tapVisible(tester, find.text('Everyday Checking •4417').last);
+    await revealIn(tester, find.text('Record a new one').first);
+    await tapVisible(tester, find.text('Record a new one').first);
+    await submit(tester, 'Record payment');
+
+    expect(sent(bank)['bankRowsDeclined'], isTrue);
+    expect(sent(bank)['bankMatchTokens'], ['tok-1']);
+  });
 
   testWidgets('a paycheck uses the deposit the bank brought in', (tester) async {
     final bank = BankRowServer();

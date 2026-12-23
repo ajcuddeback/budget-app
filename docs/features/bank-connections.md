@@ -547,6 +547,8 @@ Web and phone ship every screen, with existing components and tokens.
   household has one; Save waits while it asks. A one-tap *Mark paid* opens the
   sheet instead when the bank has the row. With a linked account, the confirmations for deleting a
   transfer, undoing a card payment and removing a goal record say that bank rows stay.
+- A question with a `bankRowId` (rule 28a) reads *You recorded this after the bank brought it in*;
+  removing the bank's copy asks first. **Record a new one** sends `bankRowsDeclined`.
 - An account opened with the bank's balance offers no move, and its Sync from starts no earlier
   than `openedFromBankOn`.
 - With no key, only an owner or instance administrator is shown the upgrade command.

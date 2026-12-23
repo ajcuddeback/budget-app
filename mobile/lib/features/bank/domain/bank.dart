@@ -381,6 +381,7 @@ final class BankQuestion {
     this.payeeName,
     this.note,
     this.match,
+    this.bankRowId,
   });
 
   factory BankQuestion.fromJson(JsonMap json) {
@@ -394,6 +395,7 @@ final class BankQuestion {
       payeeName: json.stringOrNull('payeeName'),
       note: json.stringOrNull('note'),
       matchToken: json.string('matchToken'),
+      bankRowId: json.stringOrNull('bankRowId'),
       match: match == null
           ? null
           : MatchCandidate(
@@ -415,6 +417,13 @@ final class BankQuestion {
   final String? note;
   final MatchCandidate? match;
   final String matchToken;
+
+  /// The bank's row already in the ledger (rule 28a): the same money was recorded after the bank
+  /// brought it in. Null is a held row, not yet written.
+  final String? bankRowId;
+
+  /// Recorded after the bank's row: Same one and Skip both remove that row.
+  bool get after => bankRowId != null;
 }
 
 Money? moneyOrNull(JsonMap json, String amountKey, String currencyKey) {
