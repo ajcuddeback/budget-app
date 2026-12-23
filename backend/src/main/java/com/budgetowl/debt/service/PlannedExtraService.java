@@ -405,10 +405,9 @@ public class PlannedExtraService {
                 false);
     }
 
-    private java.math.BigDecimal paidAgainst(UUID householdId, UUID id) {
-        java.math.BigDecimal paid =
-                payments.plannedExtraPaidExcept(householdId, id, new UUID(0L, 0L));
-        return paid == null ? java.math.BigDecimal.ZERO : paid;
+    private BigDecimal paidAgainst(UUID householdId, UUID id) {
+        BigDecimal paid = payments.plannedExtraPaidExcept(householdId, id, new UUID(0L, 0L));
+        return paid == null ? BigDecimal.ZERO : paid;
     }
 
     private YearMonth currentMonth() {
