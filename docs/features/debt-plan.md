@@ -1276,6 +1276,11 @@ and the anchor moves. History is never silently adjusted to agree with the prese
 the screen says the debt is overpaid by that amount. Clamping would hide a real error in somebody's
 favour, and bills already set the precedent that a figure is rendered negative when it is negative.
 
+**Using the bank's row.** `POST /api/debts/{id}/payments` takes an optional `bankMatchToken`
+instead of `recordTransaction` or `transactionId`: the payment links the synced row, takes its date,
+records nothing, and deleting the payment keeps the row ([bank-connections](bank-connections.md),
+rule 30).
+
 ### Balance sources
 
 `CONFIRMED` · `ESTIMATED` · `LINKED_STATEMENT`, and **the UI never renders two of them

@@ -200,6 +200,59 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
     match is offered first and preselected. Pay a card, goals and debt payments gain the same
     choice.
 
+#### Rule 30 as built (server)
+
+**Offer.** `POST /api/bank-candidates` (`OWNER`, `MEMBER`; writes nothing). The client lists the
+legs of the action it is about to save, signed (negative leaves the account):
+
+```json
+{"legs": [{"accountId": "…", "amount": "-120.00", "date": "2026-11-03"}]}
+```
+
+```json
+{"legs": [{"accountId": "…", "candidates": [
+  {"token": "…", "transactionId": "…", "date": "2026-11-02", "amount": "-120.0000",
+   "currency": "USD", "payeeName": "…", "note": null}]}]}
+```
+
+1 to 10 legs, answered in order; up to 10 candidates a leg, closest date first. `transactionId` is
+only for hiding the same row in another list. It is never sent back.
+
+**Use.** The action's usual request, plus the token. The server re-derives the row from the
+request's account, amount and date.
+
+| Action | Request | New field | Sent with |
+|---|---|---|---|
+| Mark paid | `PUT /api/bills/{id}/occurrences/{dueDate}` | `bankMatchToken` | `status: PAID`, `paidFromAccountId`, `actualAmount`; `paidDate` optional (today). No `transactionId` |
+| Mark received | `PUT /api/income/{id}/paychecks/{payDate}` | `bankMatchToken` | `receivedAmount`; the account is the source's and the date `payDate`. No `transactionId`, no `recordDeposit: true` |
+| Debt payment | `POST /api/debts/{id}/payments` | `bankMatchToken` | `paidFromAccountId`, `amount`, `paidDate`. No `transactionId`, no `recordTransaction: true` |
+| Pay a card | `POST /api/accounts/{id}/card-payments` | `bankMatchTokens` (up to 2) | as before |
+| Pay cards | `POST /api/card-payments` | `bankMatchTokens` (up to 10) | as before |
+| Set aside, take out | `POST /api/goals/{id}/contributions` | `bankMatchTokens` (up to 2) | as before. No `transactionId` |
+
+For cards and goals each token fills the leg with its account and amount; the other leg is recorded.
+A token that fits no leg is `409 bank-match-stale`.
+
+**Dates.** A matched row keeps its own. The bill's paid date, the debt payment's date and the goal
+contribution's date follow it (a goal: the arriving leg for a set-aside, the leaving leg for a
+withdrawal). A recorded second leg takes the request's date.
+
+**Undo.** A bill, paycheck or debt payment stores the row as linked, not recorded
+(`recordedTransaction: false`), so undo leaves it. Deleting a transfer deletes only the legs that
+did not come from the bank; a bank leg becomes an ordinary row again, and card items it had paid are
+unpaid. A row is from the bank when its `external_id` starts `sfin1:`, so no new column is needed.
+
+**What changes on the bank's row.** Never its date, amount or `external_id`. A row used as a
+transfer leg loses its payee and category (a transfer has neither), and they do not return.
+An edit that would change a bank row's amount or date (the transfer, or a payment that recorded a
+row the bank later claimed) is `409 bank-row-fixed`.
+
+**Token.** Signed with a key held in memory, valid 30 minutes. It carries the household, the row and
+its version. A restart, an expiry or any change to the row is `409 bank-match-stale`: ask again.
+Another household's token is `404`.
+
+The weekly check-in does not offer bank rows.
+
 ### Balances
 
 31. Each sync stores, per link, the bank's `balance` (not the available balance) and its as-of time.
@@ -286,7 +339,7 @@ Account responses gain an optional `bank` object (balance, as-of, difference, op
 A suggested link is same currency and last four or name; it is never applied without a save.
 
 Errors: `409 connections-not-configured`, `409 acknowledgement-required`, `409 sync-in-progress`,
-`409 bank-match-stale`, `409 account-already-linked`, `409 connection-suspended`,
+`409 bank-match-stale`, `409 bank-row-fixed`, `409 account-already-linked`, `409 connection-suspended`,
 `409 provider-list-stale`, `422 link-currency-mismatch`,
 `422 setup-token-rejected`, `429` (rules 14, 15), `502 provider-unavailable`. Nothing changes for
 existing endpoints except added response fields.
