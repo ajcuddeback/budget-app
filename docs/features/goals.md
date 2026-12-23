@@ -425,6 +425,10 @@ page envelope from `../guides/api-style.md`.
 | `POST` | `/api/goals/{id}/projection-preview` | `{"monthlyAmount": "165.00"}`. What the projection and required-monthly **would** be with that plan from the current period, computed from this goal's stored figures. Writes nothing | `OWNER` / `MEMBER` |
 | `POST` | `/api/goals/projection-preview` | Pure arithmetic over `{currency, targetAmount, startingAmount?, targetMonth?, monthlyAmount?}`, for the add form, before a goal exists. Reads no household data and writes nothing | `OWNER` / `MEMBER` |
 
+The contribution `POST` also takes an optional `bankMatchTokens` (up to 2): a leg with a synced bank
+row uses it instead of recording one, and removing the contribution keeps the row
+([bank-connections](bank-connections.md), rule 30).
+
 **Why the previews are `POST`s.** Both carry an amount, and a URL is the one part of a request every
 layer logs. A reverse proxy's access log does by default, and so does Spring's `DispatcherServlet`
 line at `DEBUG`. `debt-plan.md` moved its payment preview from `GET ?amount=` to a body after review

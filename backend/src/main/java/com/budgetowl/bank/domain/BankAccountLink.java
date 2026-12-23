@@ -123,6 +123,12 @@ public class BankAccountLink implements HouseholdOwned {
         this.balanceAt = asOf;
     }
 
+    /** A figure in one currency must never be shown under another. */
+    public void forgetBankBalance() {
+        this.bankBalance = null;
+        this.balanceAt = null;
+    }
+
     public void fullySynced(Instant through) {
         if (watermark == null || through.isAfter(watermark)) {
             this.watermark = through;

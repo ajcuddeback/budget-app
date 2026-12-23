@@ -30,6 +30,15 @@ public interface BankConnectionRepository extends Repository<BankConnection, UUI
 
     @Query(
             """
+            select c.id from BankConnection c
+            where c.householdId = :householdId and c.createdBy = :createdBy
+            order by c.id asc
+            """)
+    List<UUID> findIdsCreatedBy(
+            @Param("householdId") UUID householdId, @Param("createdBy") UUID createdBy);
+
+    @Query(
+            """
             select c from BankConnection c
             where c.householdId = :householdId
             order by c.createdAt asc, c.id asc

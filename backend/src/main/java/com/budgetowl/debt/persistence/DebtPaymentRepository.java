@@ -78,6 +78,10 @@ public interface DebtPaymentRepository extends Repository<DebtPayment, UUID> {
 
     long countByHouseholdIdAndDebtId(UUID householdId, UUID debtId);
 
+    /** The payment on this debt that names this transaction, if one does. */
+    Optional<DebtPayment> findByHouseholdIdAndDebtIdAndTransactionId(
+            UUID householdId, UUID debtId, UUID transactionId);
+
     /** The debt a card payment logged a payment for, if it did: the key for its undo. */
     @Query(
             """

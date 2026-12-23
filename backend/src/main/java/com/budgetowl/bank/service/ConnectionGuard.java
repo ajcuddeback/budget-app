@@ -64,7 +64,10 @@ public class ConnectionGuard {
      */
     @Transactional(propagation = Propagation.MANDATORY)
     public boolean enforce(BankConnection connection) {
-        if (connection.isSuspended()) {
+        if (connection.isSuspended()
+                && !(connection.suspendReason().orElse(null) == SuspendReason.RESTORED
+                        && !ownerStillStands(connection))) {
+            // A restore suspension must not hide that its owner has since lost the role.
             return false;
         }
         Optional<SuspendReason> reason = reasonToSuspend(connection);
@@ -97,12 +100,11 @@ public class ConnectionGuard {
     @EventListener
     @Transactional(propagation = Propagation.MANDATORY)
     public void on(MembershipChanged change) {
-        for (BankConnection found : connections.findAllByHouseholdId(change.householdId())) {
-            if (found.createdBy().equals(change.userId())) {
-                connections
-                        .findByIdAndHouseholdIdForUpdate(found.id(), change.householdId())
-                        .ifPresent(this::enforce);
-            }
+        // Ids only: an entity loaded before the lock would be written back stale.
+        for (UUID id : connections.findIdsCreatedBy(change.householdId(), change.userId())) {
+            connections
+                    .findByIdAndHouseholdIdForUpdate(id, change.householdId())
+                    .ifPresent(this::enforce);
         }
     }
 

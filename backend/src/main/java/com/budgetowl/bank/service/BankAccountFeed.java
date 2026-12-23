@@ -44,6 +44,12 @@ public class BankAccountFeed implements AccountBankFeed {
 
     @Override
     @Transactional(readOnly = true)
+    public boolean isLinked(UUID householdId, UUID accountId) {
+        return !links.findAllByHouseholdIdAndAccountIdIn(householdId, List.of(accountId)).isEmpty();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public Map<UUID, AccountBank> linked(UUID householdId, List<Account> accounts) {
         if (accounts.isEmpty()) {
             return Map.of();

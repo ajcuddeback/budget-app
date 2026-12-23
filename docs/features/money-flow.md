@@ -309,6 +309,9 @@ spending, never categorised, and no new kind of money movement (ADR-0058).
 | ------ | ---- | - |
 | `POST` | `/api/card-payments` | `{fromAccountId, date, note?, cards: [{accountId, amount}] (1–5, distinct)}` → `201 {groupId \| null, total, payments: [{accountId, transferGroupId, amount, debtPaymentId \| null, debtNotUpdated: reason \| null, billPaid: {billId, name} \| null}]}`. All or nothing in one database transaction |
 | `POST` | `/api/accounts/{id}/card-payments` | unchanged request; the response adds `debtPaymentId`, `debtNotUpdated`, `billPaid`. It runs the same side effects |
+
+Both take an optional `bankMatchTokens`: a leg with a synced bank row uses it instead of recording
+one, and undo keeps the row ([bank-connections](bank-connections.md), rule 30).
 | `GET` | `/api/accounts/{id}/card` | adds `paidThisMonth`, `paidLastMonth`, `minimumPayment` (or null), `nextDueDate` (or null), and on each payment `groupId` |
 | `GET` | check-in | the Bills step adds `cardsDue: [{accountId, name, dueDate, owed, minimumPayment, currency}]` |
 | `DELETE` | `/api/transfers/{id}` | unchanged; on a card payment it also undoes the linked debt payment and auto-matched bill |

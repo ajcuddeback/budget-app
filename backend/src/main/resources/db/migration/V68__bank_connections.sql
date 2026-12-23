@@ -80,8 +80,8 @@ CREATE TABLE bank_account_links (
         FOREIGN KEY (connection_id, household_id) REFERENCES bank_connections (id, household_id)
         ON DELETE CASCADE,
     CONSTRAINT fk_bank_account_links_account
-        FOREIGN KEY (account_id, household_id) REFERENCES accounts (id, household_id)
-        ON DELETE CASCADE,
+        -- No cascade: deleting a linked account must not remove an owner's link.
+        FOREIGN KEY (account_id, household_id) REFERENCES accounts (id, household_id),
     CONSTRAINT uq_bank_account_links_id_household UNIQUE (id, household_id),
     -- One to one (rule 7), in both directions.
     CONSTRAINT uq_bank_account_links_account UNIQUE (account_id),
@@ -93,6 +93,22 @@ CREATE TABLE bank_account_links (
 );
 
 CREATE INDEX ix_bank_account_links_connection_id ON bank_account_links (connection_id);
+
+-- Accounts a link created with the bank's balance as their opening balance. Kept after the link is
+-- gone: rows from before that balance are already in it, so none may ever be moved in (rule 6).
+CREATE TABLE bank_opened_accounts (
+    account_id    uuid        PRIMARY KEY,
+    household_id  uuid        NOT NULL,
+    created_at    timestamptz NOT NULL DEFAULT now(),
+
+    CONSTRAINT fk_bank_opened_accounts_household
+        FOREIGN KEY (household_id) REFERENCES households (id) ON DELETE CASCADE,
+    CONSTRAINT fk_bank_opened_accounts_account
+        FOREIGN KEY (account_id, household_id) REFERENCES accounts (id, household_id)
+        ON DELETE CASCADE
+);
+
+CREATE INDEX ix_bank_opened_accounts_household_id ON bank_opened_accounts (household_id);
 
 -- The last account-list answer of a connection (rule 7a): a save is checked against it.
 CREATE TABLE bank_provider_accounts (

@@ -207,6 +207,79 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
     match is offered first and preselected. Pay a card, goals and debt payments gain the same
     choice.
 
+#### Rule 30 as built (server)
+
+**Offer.** `POST /api/bank-candidates` (`OWNER`, `MEMBER`; writes nothing). The client lists the
+legs of the action it is about to save, signed (negative leaves the account):
+
+```json
+{"legs": [{"accountId": "…", "amount": "-120.00", "date": "2026-11-03"}]}
+```
+
+```json
+{"legs": [{"accountId": "…", "candidates": [
+  {"token": "…", "transactionId": "…", "date": "2026-11-02", "amount": "-120.0000",
+   "currency": "USD", "payeeName": "…", "note": null}]}]}
+```
+
+1 to 10 legs, answered in order; up to 10 candidates a leg, closest date first. `transactionId` is
+only for hiding the same row in another list. It is never sent back.
+
+**Use.** The action's usual request, plus the token. The server re-derives the row from the
+request's account, amount and date.
+
+| Action | Request | New field | Sent with |
+|---|---|---|---|
+| Mark paid | `PUT /api/bills/{id}/occurrences/{dueDate}` | `bankMatchToken` | `status: PAID`, `paidFromAccountId`, `actualAmount`; `paidDate` optional (today). No `transactionId` |
+| Mark received | `PUT /api/income/{id}/paychecks/{payDate}` | `bankMatchToken` | `receivedAmount`; the account is the source's and the date `payDate`. No `transactionId`, no `recordDeposit: true` |
+| Debt payment | `POST /api/debts/{id}/payments` | `bankMatchToken` | `paidFromAccountId`, `amount`, `paidDate`. No `transactionId`, no `recordTransaction: true` |
+| Pay a card | `POST /api/accounts/{id}/card-payments` | `bankMatchTokens` (up to 2) | as before |
+| Pay cards | `POST /api/card-payments` | `bankMatchTokens` (up to 10) | as before |
+| Set aside, take out | `POST /api/goals/{id}/contributions` | `bankMatchTokens` (up to 2) | as before. No `transactionId` |
+
+For cards and goals each token fills the leg with its account and amount; the other leg is recorded.
+A token that fits no leg is `409 bank-match-stale`.
+
+**Dates.** A matched row keeps its own. The bill's paid date, the debt payment's date and the goal
+contribution's date follow it (a goal: the arriving leg for a set-aside, the leaving leg for a
+withdrawal). A paycheck stays on its `payDate`. A recorded second leg takes the request's date.
+
+**Undo.** A bill, paycheck or debt payment stores the row as linked, not recorded
+(`recordedTransaction: false`), so undo leaves it. Deleting a transfer deletes only the legs that
+did not come from the bank; a bank leg becomes an ordinary row again, and card items it had paid are
+unpaid. A row is from the bank when its `external_id` starts `sfin1:`, so no new column is needed.
+
+**What changes on the bank's row.** Never its date, amount, `external_id` or note. A transfer leg
+may have no payee or category, so a bank row that becomes one (used by an action, or paired by hand)
+keeps them aside (`transactions.unpaired_payee_id`, `unpaired_category_id`, `V80`) and has them back
+when it is unpaired: a split, deleting the transfer, or removing the goal contribution that made it.
+A payee or category deleted in between is simply not restored.
+
+An edit that would change a bank row's amount or date (the transfer, or a payment that recorded a
+row the bank later claimed) is `409 bank-row-fixed`.
+
+**A repeated request.** Sending a successful request again (a lost response) answers as the first
+did and writes nothing: the item already holds the token's row and the amount, account and note
+match. A card payment answers without `debtNotUpdated`, which is not stored. A pair someone made by
+hand from the same two bank rows also answers as that payment.
+
+**Token.** Signed with a key held in memory, valid 30 minutes. It carries the household, the row and
+its version. Nothing is stored or configured. A restart, an expiry or any change to the row is
+`409 bank-match-stale`: ask again. Another household's token is `404`.
+
+**Amend guard.** A bill payment or envelope entry that recorded a row the bank has since claimed can
+no longer change its amount or date. Editing the ledger row itself (`PATCH /api/transactions/{id}`)
+is unchanged.
+
+**Debt payment left behind.** Marking a bill due again after *Mark paid* with a bank row and
+`recordDebtPayment` detaches the row but leaves the debt payment, as for any linked transaction
+(removing the plan link does remove it). This is the existing issue #113: un-paying a debt bill
+leaves its debt payment behind.
+
+Move money and the check-in don't offer bank rows; two linked accounts' sides of a transfer arrive
+as two rows and are joined with the pairing action (rule 28). This includes *Counts toward a goal*
+on `POST /api/transfers`.
+
 ### Balances
 
 31. Each sync stores, per link, the bank's `balance` (not the available balance) and its as-of time.
@@ -247,6 +320,7 @@ Additive only. All tables carry the household and every query filters by it.
 | `bank_sync_runs` | connection, trigger, start, end, outcome, counts (written, skipped, held, rejected) |
 | `bank_pending_matches` | link, provider transaction id hash, `external_id`, the held row (date, amount, payee, note), the recorded row it resembles |
 | `bank_seen_transactions` | household, provider account id hash, provider transaction id hash (rule 21), the ledger row it became, whether the sync wrote it |
+| `bank_opened_accounts` | accounts a link created with the bank's balance; outlives the link |
 | `bank_rejected_rows` | link, provider transaction id hash, reason code, dismissed (rule 17) |
 | `bank_connection_events` | household, connection, actor (null for the schedule), event, time, counts; survives disconnect |
 | `connection_acknowledgements` | user, household, text version, time |
@@ -255,16 +329,16 @@ Additive only. All tables carry the household and every query filters by it.
 Links to accounts and connections are **composite foreign keys** `(household_id, account_id)` and
 `(household_id, connection_id)`, so a row cannot point into another household.
 
-`transactions` is **not altered**. A synced row is the one whose `external_id` starts `sfin1:`
-(written by a sync, or adopted by *Same one*). Phase B2 relies on exactly that, and adds a "linked,
-not recorded" flag, default false, wherever a plan item holds its transaction, so existing links
-keep their meaning.
+A synced row is the one whose `external_id` starts `sfin1:` (written by a sync, or adopted by
+*Same one*); there is no `source` column. Rule 30 adds no "linked, not recorded" column of its own
+either: it reuses `recordedTransaction: false`. The only change to `transactions` is `V80`'s two
+nullable columns (`unpaired_payee_id`, `unpaired_category_id`), described under *Rule 30 as built*.
 
-**Upgrading an existing install:** new empty tables only. No balance, row or screen changes until
+**Upgrading an existing install:** new empty tables and two null columns. No balance, row or screen changes until
 an owner connects; a phone a release behind sees synced rows as ordinary transactions. The upgrade
 is tested by `BankConnectionsUpgradeIT` against demo-shaped data.
 
-Migration: `V68__bank_connections.sql`.
+Migrations: `V68__bank_connections.sql` and `V80__bank_row_unpaired_payee_and_category.sql`.
 
 ## API
 
@@ -295,7 +369,7 @@ Account responses gain an optional `bank` object (balance, as-of, difference, op
 A suggested link is same currency and last four or name; it is never applied without a save.
 
 Errors: `409 connections-not-configured`, `409 acknowledgement-required`, `409 sync-in-progress`,
-`409 bank-match-stale`, `409 account-already-linked`, `409 connection-suspended`,
+`409 bank-match-stale`, `409 bank-row-fixed`, `409 account-already-linked`, `409 connection-suspended`,
 `409 provider-list-stale`, `422 link-currency-mismatch`,
 `422 setup-token-rejected`, `429` (rules 14, 15), `502 provider-unavailable`. Nothing changes for
 existing endpoints except added response fields.
@@ -316,7 +390,10 @@ POST /{id}/resume, /{id}/sync          (no body)      -> Connection
 DELETE /api/bank-connections/{id}                     -> 204
 
 Connection = {id, status, suspendReason: OWNER_LOST_ROLE|RESTORED|null, mine, lastSyncAt,
-              lastSuccessAt, messages: [string], openQuestions, links: [Link]}
+              lastSuccessAt, messages: [string], openQuestions, links: [Link],
+              syncNowAllowedAt, syncNowBlockedReason}
+// syncNowBlockedReason: null (allowed), rate-limited (with syncNowAllowedAt), sync-in-progress,
+// connection-suspended or connections-not-configured (these three have no time)
 Link       = {id, accountId, accountName, bankName, bankAccountName, syncFrom, createdAccount,
               flag: MISSING|CURRENCY_MISMATCH|TOO_MANY_ROWS|null, bankBalance, currency,
               balanceAsOf, unreadableRows, openQuestions}
@@ -324,16 +401,19 @@ Link       = {id, accountId, accountName, bankName, bankAccountName, syncFrom, c
 POST /{id}/provider-accounts (no body) ->
   {accounts: [{accountKey, bankName, name, lastFour, currency (null: only "Don't sync"), balance,
                balanceAsOf, linkId, linkedAccountId, syncFrom, suggestedAccountId,
-               syncedElsewhere}],
-   linkableAccounts: [{accountId, name, currency, defaultSyncFrom}],   // every unarchived account
+               syncedElsewhere, createdAccount}],
+   linkableAccounts: [{accountId, name, currency, defaultSyncFrom, openedFromBank}],   // every unarchived account
    messages: [string]}
 
 PUT /{id}/links
   {links: [{accountKey, action: LINK|CREATE|SKIP,
             accountId, syncFrom?,                                  // LINK
             name, type, lastFour?, openingBalance?,                // CREATE
-            moveSyncedRows?}]}
-  -> {connection: Connection, moved: n, notMoved: [transactionId]}
+            moveSyncedRows?}]}        // LINK only; with CREATE: 400 move-needs-existing-account; into an
+                                         // openedFromBank account: 400 move-into-bank-opened-account
+  -> {connection: Connection, moved: n, notMoved: [transactionId],
+      notMovedRows: [{id, date, payee, amount, currency,
+                      reason: CURRENCY|TRANSFER|RECONCILED|ATTACHED}]}
 
 PATCH /api/bank-account-links/{id} {syncFrom} -> Connection
 DELETE /api/bank-account-links/{id}, /{id}/unreadable-rows -> 204
@@ -351,6 +431,7 @@ GET /api/admin/bank-connections/events -> page of
 AccountResponse.bank (only when linked) = {balance, asOf, asOfDate, ledgerBalance,
   difference (bank minus ours), openQuestions, lastSyncedAt}
 TransactionResponse.synced = true (the field is absent otherwise)
+Check-in step WHATS_NEW: bankQuestions = n (absent when none); counted in questions
 ```
 
 - `accountKey` is an opaque hash; SimpleFIN's own ids never leave the server.
@@ -369,6 +450,10 @@ TransactionResponse.synced = true (the field is absent otherwise)
 - Answering and `PATCH`, unlink and dismiss need the key (rule 1) and, except unlink and dismiss, a
   connection that is not suspended. Answering on a suspended connection is refused.
 - `Resume` lifts only a restore suspension. An owner who lost the role is never resumed.
+- An account with a bank link cannot be deleted (`409 account-bank-linked`); unlink it first.
+- Rows are never moved into an account a link opened with the bank's balance, even after it is
+  unlinked: its opening balance already counts them.
+- A relink never moves a reconciled row, or one a metal entry or an asset sale records.
 - A disconnect also deletes that connection's quota counts and sync runs; the claim limit and the
   events remain.
 
@@ -474,11 +559,11 @@ Each fails if its control is removed.
 
 | Control | Test |
 |---|---|
-| C1 | `MEMBER` and `VIEWER` get `403` on every `OWNER` endpoint; `VIEWER` on sync and answer; a household `OWNER` who is not the instance administrator gets `403` on events |
+| C1 | `MEMBER` and `VIEWER` get `403` on every `OWNER` endpoint; `VIEWER` on sync and answer; a household `OWNER` who is not the instance administrator gets `403` on events; a `MEMBER` or `OWNER` deleting a linked account gets `409 account-bank-linked` and the link stays |
 | C2 | A foreign account, connection, link or question id is `404`; an account id absent from the fetch is refused; a direct cross-household insert violates the FK |
-| C3 | Remove, demote and (by database) disable the creator: no provider call, `SUSPENDED`; another owner can delete or reconnect |
+| C3 | Remove, demote and (by database) disable the creator: no provider call, `SUSPENDED`; another owner can delete or reconnect; a demotion after a restore suspension becomes `OWNER_LOST_ROLE` and cannot be resumed |
 | C4 | Back up, restore: no provider call until resume; the script check asserts the exclusion |
-| C5 | Latch a sync mid-fetch, then disconnect, unlink, relink, reconnect and move sync-from: nothing wrong is written; a stale failure leaves the new status |
+| C5 | Latch a sync mid-fetch, then disconnect, unlink, relink, reconnect and move sync-from: nothing wrong is written; a stale failure leaves the new status; a removal or sync-from change that waited on the row lock writes back nothing stale |
 | C6 | Table of bad URLs (`http`, port, suffix host, trailing dot, IP literal, userinfo, query, fragment); a claim returning an off-list URL is not sealed; narrowing the allowlist stops a stored one |
 | C7 | One case per refused range, and a mixed public and private answer |
 | C8 | Rebinding resolver; wrong-certificate server fails; redirect not followed; proxy system properties and environment ignored |
@@ -487,10 +572,10 @@ Each fails if its control is removed.
 | C12 | Tampered ciphertext, swapped connection, swapped household: decrypt fails |
 | C13 | Rotate twice, and interrupt half way; start with a wrong key: rows unchanged, disconnect works; restore the key: sync resumes |
 | C14, C15 | `1e600000000`, 16 digits, 5 decimals, future date, `posted=0`, currency URL (no request made), bidi and control characters |
-| C16 | Same fetch twice; delete then sync; relink to another account; duplicate id; failing link keeps its watermark while others advance; over-cap writes nothing; currency change; a malformed row is listed and the watermark still advances; relink-move moves only unattached non-transfer rows, and a re-sync writes none of them again |
+| C16 | Same fetch twice; delete then sync; relink to another account; duplicate id; failing link keeps its watermark while others advance; over-cap writes nothing; currency change; a malformed row is listed and the watermark still advances; relink-move moves only unattached non-transfer rows, and a re-sync writes none of them again; reconciled rows and rows a metal entry or asset sale points at are not moved, by the update itself; a currency mismatch drops the stored bank balance; no move into an account opened from the bank, linked or not |
 | C17 | A synced row matching a bill and an envelope attaches to neither; no event published |
 | C18 | Per action: stale token `409`; each excluded link type not offered; opposite sign not offered; two concurrent actions claim one row once; undo keeps the row and balance; amend leaves amount and date; one-leg-matched transfer records only the other |
-| C19 | Fifth Sync now refused with the schedule's four still available; failures and list calls count; count survives restart; sixth claim in an hour refused |
+| C19 | Fifth Sync now refused with the schedule's four still available; failures and list calls count; count survives restart; sixth claim in an hour refused; no account-list call while rate limited; the connection says when Sync now is next allowed |
 | C20 | Each write without a CSRF token is `403`; the same calls work with a phone bearer token |
 | C21 | Every listed action leaves an event, containing no amount or text |
 

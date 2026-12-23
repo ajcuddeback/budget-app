@@ -5,11 +5,13 @@ import com.budgetowl.bank.domain.Secret;
 import com.budgetowl.bank.service.BankConnectionService;
 import com.budgetowl.bank.service.BankLinkService;
 import com.budgetowl.bank.service.BankSyncService;
+import com.budgetowl.bank.service.BankViews;
 import com.budgetowl.bank.web.BankRequests.AcknowledgeRequest;
 import com.budgetowl.bank.web.BankRequests.ConnectRequest;
 import com.budgetowl.bank.web.BankRequests.LinkChoice;
 import com.budgetowl.bank.web.BankRequests.SaveLinksRequest;
 import com.budgetowl.bank.web.BankResponses.ConnectionResponse;
+import com.budgetowl.bank.web.BankResponses.NotMovedResponse;
 import com.budgetowl.bank.web.BankResponses.ProviderListResponse;
 import com.budgetowl.bank.web.BankResponses.SavedResponse;
 import com.budgetowl.bank.web.BankResponses.StatusResponse;
@@ -107,7 +109,10 @@ public class BankConnectionController {
                         id,
                         body.links().stream().map(BankConnectionController::choice).toList());
         return new SavedResponse(
-                ConnectionResponse.of(saved.connection()), saved.moved(), saved.notMoved());
+                ConnectionResponse.of(saved.connection()),
+                saved.moved(),
+                saved.notMoved().stream().map(BankViews.NotMoved::id).toList(),
+                saved.notMoved().stream().map(NotMovedResponse::of).toList());
     }
 
     @PostMapping("/{id}/sync")

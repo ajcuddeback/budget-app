@@ -68,7 +68,9 @@ public final class BankResponses {
             Instant lastSuccessAt,
             List<String> messages,
             List<LinkResponse> links,
-            int openQuestions) {
+            int openQuestions,
+            Instant syncNowAllowedAt,
+            String syncNowBlockedReason) {
 
         static ConnectionResponse of(BankViews.Connection view) {
             return new ConnectionResponse(
@@ -80,7 +82,9 @@ public final class BankResponses {
                     view.lastSuccessAt(),
                     view.messages(),
                     view.links().stream().map(LinkResponse::of).toList(),
-                    view.openQuestions());
+                    view.openQuestions(),
+                    view.syncNowAllowedAt(),
+                    view.syncNowBlockedReason());
         }
 
         @Override
@@ -113,7 +117,8 @@ public final class BankResponses {
             UUID linkedAccountId,
             LocalDate syncFrom,
             UUID suggestedAccountId,
-            int syncedElsewhere) {
+            int syncedElsewhere,
+            boolean createdAccount) {
 
         static BankAccountResponse of(BankViews.BankAccountChoice account) {
             return new BankAccountResponse(
@@ -128,7 +133,8 @@ public final class BankResponses {
                     account.linkedAccountId(),
                     account.syncFrom(),
                     account.suggestedAccountId(),
-                    account.syncedElsewhere());
+                    account.syncedElsewhere(),
+                    account.createdAccount());
         }
 
         @Override
@@ -138,14 +144,19 @@ public final class BankResponses {
     }
 
     public record LinkableAccountResponse(
-            UUID accountId, String name, String currency, LocalDate defaultSyncFrom) {
+            UUID accountId,
+            String name,
+            String currency,
+            LocalDate defaultSyncFrom,
+            boolean openedFromBank) {
 
         static LinkableAccountResponse of(BankViews.LinkableAccount account) {
             return new LinkableAccountResponse(
                     account.accountId(),
                     account.name(),
                     account.currency(),
-                    account.defaultSyncFrom());
+                    account.defaultSyncFrom(),
+                    account.openedFromBank());
         }
 
         @Override
@@ -172,7 +183,42 @@ public final class BankResponses {
         }
     }
 
-    public record SavedResponse(ConnectionResponse connection, int moved, List<UUID> notMoved) {}
+    /** {@code notMoved} is the ids of {@code notMovedRows}, kept for clients that read only it. */
+    public record SavedResponse(
+            ConnectionResponse connection,
+            int moved,
+            List<UUID> notMoved,
+            List<NotMovedResponse> notMovedRows) {
+
+        @Override
+        public String toString() {
+            return "SavedResponse[moved=" + moved + "]";
+        }
+    }
+
+    public record NotMovedResponse(
+            UUID id,
+            LocalDate date,
+            String payee,
+            BigDecimal amount,
+            String currency,
+            BankViews.Held reason) {
+
+        static NotMovedResponse of(BankViews.NotMoved row) {
+            return new NotMovedResponse(
+                    row.id(),
+                    row.date(),
+                    row.payee(),
+                    row.amount().amount(),
+                    row.amount().currency().getCurrencyCode(),
+                    row.reason());
+        }
+
+        @Override
+        public String toString() {
+            return "NotMovedResponse[id=" + id + ", reason=" + reason + "]";
+        }
+    }
 
     public record CandidateResponse(
             UUID transactionId,

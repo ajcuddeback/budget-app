@@ -181,6 +181,7 @@ public class BankSyncWriter {
         }
         if (bank.currency().filter(account.currency()::equals).isEmpty()) {
             link.flagged(LinkFlag.CURRENCY_MISMATCH);
+            link.forgetBankBalance();
             int refused = bank.transactions().size() + bank.rejected().size();
             return new Outcome(new SyncCounts(0, 0, 0, refused), true);
         }

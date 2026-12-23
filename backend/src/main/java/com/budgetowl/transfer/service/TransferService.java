@@ -2,8 +2,10 @@ package com.budgetowl.transfer.service;
 
 import com.budgetowl.account.domain.Account;
 import com.budgetowl.account.persistence.AccountRepository;
+import com.budgetowl.bankmatch.service.ClaimedRows;
 import com.budgetowl.bill.persistence.BillOccurrenceRepository;
 import com.budgetowl.bill.service.BillService;
+import com.budgetowl.card.persistence.CardItemPaymentRepository;
 import com.budgetowl.card.service.CardPaymentEffects;
 import com.budgetowl.common.AmountText;
 import com.budgetowl.common.Change;
@@ -92,6 +94,7 @@ public class TransferService {
     private final BillOccurrenceRepository billOccurrences;
     private final GoalContributionRepository goalContributions;
     private final CardPaymentEffects cardPayments;
+    private final CardItemPaymentRepository cardItems;
 
     public TransferService(
             TransactionRepository transactions,
@@ -101,7 +104,8 @@ public class TransferService {
             EnvelopeEntryRepository envelopeEntries,
             BillOccurrenceRepository billOccurrences,
             GoalContributionRepository goalContributions,
-            CardPaymentEffects cardPayments) {
+            CardPaymentEffects cardPayments,
+            CardItemPaymentRepository cardItems) {
         this.transactions = transactions;
         this.accounts = accounts;
         this.memberships = memberships;
@@ -110,6 +114,7 @@ public class TransferService {
         this.billOccurrences = billOccurrences;
         this.goalContributions = goalContributions;
         this.cardPayments = cardPayments;
+        this.cardItems = cardItems;
     }
 
     /**
@@ -145,6 +150,16 @@ public class TransferService {
      */
     @Transactional
     public TransferView create(UUID actorId, NewTransfer requested) {
+        return create(actorId, requested, ClaimedRows.none());
+    }
+
+    /**
+     * {@link #create(UUID, NewTransfer)} using the bank's rows (rule 30): a leg whose account and
+     * amount match a claimed row takes that row instead of writing one. Such a leg keeps the bank's
+     * date, amount, identity and note; the pair takes its category and payee, as pairing does.
+     */
+    @Transactional
+    public TransferView create(UUID actorId, NewTransfer requested, ClaimedRows bankRows) {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
         Household household = membership.household();
 
@@ -158,8 +173,28 @@ public class TransferService {
         Money received = received(requested.amountReceived(), sent, from, to);
 
         UUID groupId = UUID.randomUUID();
-        Transaction out = leg(from, requested.date(), sent.negated(), groupId, requested.note());
-        Transaction in = leg(to, requested.date(), received, groupId, requested.note());
+        Transaction out =
+                bankRows.take(from.id(), sent.negated().amount())
+                        .map(row -> asLeg(row, groupId))
+                        .orElseGet(
+                                () ->
+                                        leg(
+                                                from,
+                                                requested.date(),
+                                                sent.negated(),
+                                                groupId,
+                                                requested.note()));
+        Transaction in =
+                bankRows.take(to.id(), received.amount())
+                        .map(row -> asLeg(row, groupId))
+                        .orElseGet(
+                                () ->
+                                        leg(
+                                                to,
+                                                requested.date(),
+                                                received,
+                                                groupId,
+                                                requested.note()));
         if (requested.importBatchId() != null) {
             // Written by an import (rule 13): both legs say so, the leaving one also says which
             // bank line it is.
@@ -217,6 +252,8 @@ public class TransferService {
 
         Account from = account(out.accountId(), household.id());
         Account to = account(in.accountId(), household.id());
+        List<BankFigures> bankRows =
+                legs.stream().filter(Transaction::isFromBank).map(BankFigures::of).toList();
         // An account archived AFTER the transfer happened does not invalidate it: the money
         // already moved. Only a new transfer through an archived account is refused.
 
@@ -250,6 +287,13 @@ public class TransferService {
                 out.annotate(written.value());
                 in.annotate(written.value());
             }
+        }
+
+        if (bankRows.stream().anyMatch(BankFigures::rewritten)) {
+            // Rolls the whole edit back.
+            throw new ConflictException(
+                    ErrorCode.BANK_ROW_FIXED,
+                    "one side of this transfer came from the bank; its amount and date are fixed");
         }
 
         // A goal contribution recorded with this transfer counts what arrived, when it arrived.
@@ -316,7 +360,11 @@ public class TransferService {
             }
         }
         for (Transaction leg : legs) {
-            transactions.delete(leg);
+            if (leg.isFromBank()) {
+                detach(householdId, leg);
+            } else {
+                transactions.delete(leg);
+            }
         }
         cardPayments.settleGroup(householdId, cardPaymentGroupId);
         if (reverted.isPresent()) {
@@ -327,6 +375,38 @@ public class TransferService {
                 householdId,
                 transferGroupId,
                 actorId);
+    }
+
+    /**
+     * A bank row is never deleted by undoing what used it (ADR-0045, rule 30): it becomes an
+     * ordinary row again, with the card items this payment had paid unpaid.
+     */
+    private void detach(UUID householdId, Transaction leg) {
+        List<UUID> allocations = cardItems.allocationIdsOf(householdId, leg.id());
+        if (!allocations.isEmpty()) {
+            cardItems.deleteByIds(householdId, allocations);
+        }
+        leg.linkToTransfer(null);
+        transactions.saveAndFlush(leg);
+    }
+
+    /** A bank leg's figures as they stood, to see that an edit left them alone. */
+    private record BankFigures(Transaction row, LocalDate date, BigDecimal amount) {
+
+        static BankFigures of(Transaction row) {
+            return new BankFigures(row, row.date(), row.amount());
+        }
+
+        boolean rewritten() {
+            return !row.date().equals(date) || row.amount().compareTo(amount) != 0;
+        }
+    }
+
+    private static Transaction asLeg(Transaction row, UUID groupId) {
+        row.linkToTransfer(groupId);
+        row.fileUnder(null);
+        row.payTo(null);
+        return row;
     }
 
     /** The accounts of these legs that are cards. */

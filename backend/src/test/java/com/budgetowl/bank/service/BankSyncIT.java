@@ -521,6 +521,27 @@ class BankSyncIT extends BankTestBase {
     }
 
     @Test
+    void dropsTheBankBalanceWhenTheCurrencyNoLongerMatches() {
+        Household home = seedHousehold();
+        UUID account = createAccount(home.owner(), "Checking", null);
+        bank("b1", "Everyday").balance = "90.00";
+        UUID connection = connectAndLink(home.owner(), "b1", account);
+        assertThat(ok(home.owner().get("/api/accounts/" + account)).body())
+                .contains("\"difference\":\"-10.0000\"");
+        // Nothing is recorded in it, so it may still be re-denominated.
+        ok(home.owner().patch("/api/accounts/" + account, "{\"currency\":\"EUR\",\"version\":0}"));
+        forgetQuota();
+
+        ApiResponse synced = ok(syncNow(home.owner(), connection));
+
+        assertThat(synced.body())
+                .contains("\"flag\":\"CURRENCY_MISMATCH\"")
+                .contains("\"bankBalance\":null", "\"balanceAsOf\":null");
+        assertThat(ok(home.owner().get("/api/accounts/" + account)).body())
+                .doesNotContain("\"ledgerBalance\"", "\"difference\"", "90.0000");
+    }
+
+    @Test
     void writesNothingOfALinkOverTheRowCap() {
         Household home = seedHousehold();
         UUID account = createAccount(home.owner(), "Checking", null);

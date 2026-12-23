@@ -26,7 +26,9 @@ public final class BankViews {
             Instant lastSuccessAt,
             List<String> messages,
             List<Link> links,
-            int openQuestions) {
+            int openQuestions,
+            Instant syncNowAllowedAt,
+            String syncNowBlockedReason) {
 
         @Override
         public String toString() {
@@ -67,7 +69,8 @@ public final class BankViews {
             UUID linkedAccountId,
             LocalDate syncFrom,
             UUID suggestedAccountId,
-            int syncedElsewhere) {
+            int syncedElsewhere,
+            boolean createdAccount) {
 
         @Override
         public String toString() {
@@ -77,7 +80,11 @@ public final class BankViews {
 
     /** A Budget Owl account that may be linked, and the sync-from date it would get (rule 8). */
     public record LinkableAccount(
-            UUID accountId, String name, String currency, LocalDate defaultSyncFrom) {
+            UUID accountId,
+            String name,
+            String currency,
+            LocalDate defaultSyncFrom,
+            boolean openedFromBank) {
 
         @Override
         public String toString() {
@@ -96,7 +103,25 @@ public final class BankViews {
         }
     }
 
-    public record Saved(Connection connection, int moved, List<UUID> notMoved) {}
+    public record Saved(Connection connection, int moved, List<NotMoved> notMoved) {}
+
+    /** Why a synced row stayed where it was. */
+    public enum Held {
+        CURRENCY,
+        TRANSFER,
+        RECONCILED,
+        /** A bill, debt, goal, envelope, income, card payment or holding records it. */
+        ATTACHED
+    }
+
+    /** A synced row a relink left in its account, to fix by hand. */
+    public record NotMoved(UUID id, LocalDate date, String payee, Money amount, Held reason) {
+
+        @Override
+        public String toString() {
+            return "NotMoved[id=" + id + ", reason=" + reason + "]";
+        }
+    }
 
     public record Question(
             UUID id,

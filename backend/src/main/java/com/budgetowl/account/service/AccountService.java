@@ -232,18 +232,27 @@ public class AccountService {
      * not one anybody keeps using. Empty, there is nothing to preserve and a graveyard of
      * tombstoned empties is worse than the row being gone.
      *
-     * @throws ConflictException {@code account-not-empty}
+     * @throws ConflictException {@code account-not-empty}, or {@code account-bank-linked}: a link
+     *     is the owner's to remove, so deleting the account never takes it away
      */
     @Transactional
     public void delete(UUID actorId, UUID accountId) {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
         UUID householdId = membership.household().id();
-        Account account = require(accountId, householdId);
+        // Locked, as saving links locks it, so a link made at the same moment is seen.
+        Account account =
+                accounts.findByIdAndHouseholdIdForUpdate(accountId, householdId)
+                        .orElseThrow(() -> new NotFoundException("no such account"));
 
         if (transactions.existForAccount(householdId, accountId)) {
             throw new ConflictException(
                     ErrorCode.ACCOUNT_NOT_EMPTY,
                     "the account has transactions; archive it instead");
+        }
+
+        if (bankFeed.isLinked(householdId, accountId)) {
+            throw new ConflictException(
+                    ErrorCode.ACCOUNT_BANK_LINKED, "the account is linked to a bank account");
         }
 
         accounts.delete(account);
