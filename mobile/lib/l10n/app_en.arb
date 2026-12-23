@@ -2705,6 +2705,10 @@
       }
     }
   },
+  "bank_question_afterFromFile": "Yours came from a bank or file, so it can't take these details.",
+  "@bank_question_afterFromFile": {
+    "description": "Web en.json \"bank.question.afterFromFile\"."
+  },
   "bank_question_afterLede": "You recorded this after the bank brought it in.",
   "@bank_question_afterLede": {
     "description": "Web en.json \"bank.question.afterLede\"."

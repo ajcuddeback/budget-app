@@ -535,6 +535,7 @@ String? lookupMessage(
     'bank.oldServer' => l.bank_oldServer,
     'bank.openPage' => l.bank_openPage,
     'bank.prompt.waiting' => l.bank_prompt_waiting(a('count')),
+    'bank.question.afterFromFile' => l.bank_question_afterFromFile,
     'bank.question.afterLede' => l.bank_question_afterLede,
     'bank.question.fromBank' => l.bank_question_fromBank(a('account')),
     'bank.question.gone' => l.bank_question_gone,

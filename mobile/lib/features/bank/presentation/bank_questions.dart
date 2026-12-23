@@ -130,7 +130,9 @@ class _BankQuestionsSectionState extends ConsumerState<BankQuestionsSection> {
                     else
                       Sentence(l.bank_question_gone),
                     if (q.match case final match? when !match.sameOffered)
-                      CardNote(l.bank_question_notAdoptable),
+                      CardNote(
+                        q.after ? l.bank_question_afterFromFile : l.bank_question_notAdoptable,
+                      ),
                     // After the fact the button itself says it keeps the bank's details.
                     if (q.match case final match? when match.sameOffered && !q.after) ...[
                       if (match.adoptsDate) CardNote(l.bank_match_takesDate),

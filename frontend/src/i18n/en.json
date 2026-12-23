@@ -2919,6 +2919,7 @@
   "bank.question.yours": "Already entered",
   "bank.question.gone": "The entry it looked like has changed or gone.",
   "bank.question.notAdoptable": "That entry already came from a bank or file.",
+  "bank.question.afterFromFile": "Yours came from a bank or file, so it can't take these details.",
   "bank.answer.SAME": "Same one",
   "bank.answer.NEW": "New one",
   "bank.answer.SKIP": "Skip",

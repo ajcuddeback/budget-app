@@ -1833,6 +1833,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get bank_question_afterFromFile =>
+      'Yours came from a bank or file, so it can\'t take these details.';
+
+  @override
   String get bank_question_afterLede => 'You recorded this after the bank brought it in.';
 
   @override

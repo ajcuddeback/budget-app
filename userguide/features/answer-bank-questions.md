@@ -59,7 +59,7 @@ afterwards.
    The question says **You recorded this after the bank brought it in.** It shows the bank's
    version beside the one **You recorded**.
 
-   ![Two questions, each saying You recorded this after the bank brought it in. Corner Bakery has Keep yours, with the bank's details, Keep both and Remove the bank's copy. Streambox has the line That entry already came from a bank or file, with Keep both and Remove the bank's copy.](../images/answer-bank-questions--after-list.png)
+   ![Two questions, each saying You recorded this after the bank brought it in. Corner Bakery has Keep yours, with the bank's details, Keep both and Remove the bank's copy. Streambox has the line Yours came from a bank or file, so it can't take these details, with Keep both and Remove the bank's copy.](../images/answer-bank-questions--after-list.png)
 
 3. Choose one answer.
 
@@ -136,7 +136,7 @@ The entry it looks like already came from a bank or a file, so it can't be match
 **New one** if it's a second purchase, or **Skip** if it's the same one.
 
 **There is no Keep yours, with the bank's details button.**
-You see **That entry already came from a bank or file.** Choose **Keep both** if they're two
+You see **Yours came from a bank or file, so it can't take these details.** Choose **Keep both** if they're two
 purchases, or **Remove the bank's copy** if it's the same one.
 
 **You chose Keep both by mistake.**

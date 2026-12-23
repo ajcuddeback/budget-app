@@ -3212,6 +3212,12 @@ abstract class AppLocalizations {
   /// **'{count} waiting on you.'**
   String bank_prompt_waiting(String count);
 
+  /// Web en.json "bank.question.afterFromFile".
+  ///
+  /// In en, this message translates to:
+  /// **'Yours came from a bank or file, so it can\'t take these details.'**
+  String get bank_question_afterFromFile;
+
   /// Web en.json "bank.question.afterLede".
   ///
   /// In en, this message translates to:

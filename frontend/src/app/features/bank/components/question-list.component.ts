@@ -63,7 +63,12 @@ let nextId = 0;
             </div>
           </dl>
           @if (question.match && !question.match.sameOffered) {
-            <p class="field-hint">{{ 'bank.question.notAdoptable' | t }}</p>
+            <p class="field-hint">
+              {{
+                (question.bankRowId ? 'bank.question.afterFromFile' : 'bank.question.notAdoptable')
+                  | t
+              }}
+            </p>
           }
           @if (canAnswer()) {
             <div class="cluster">
