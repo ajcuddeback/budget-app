@@ -22,6 +22,8 @@ import java.util.UUID;
  *     un-paying deletes it
  * @param beforeStart a recorded occurrence dated before the bill's start date: kept and counted,
  *     because a start date never removes what somebody recorded
+ * @param afterEnd a recorded occurrence dated after the bill's end date (#85): kept and counted for
+ *     the same reason
  * @param version null for a projected occurrence, which has no row to be stale against
  * @param paidByCardPayment set while a card payment's auto match is what marks it paid (ADR-0058);
  *     undoing that payment returns it to unpaid. Null for everything else, and once anyone has set
@@ -43,6 +45,7 @@ public record OccurrenceView(
         boolean overdue,
         boolean surprising,
         boolean beforeStart,
+        boolean afterEnd,
         Long version,
         PaidByCardPayment paidByCardPayment) {
 

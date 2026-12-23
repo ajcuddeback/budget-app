@@ -11,6 +11,7 @@ import java.util.UUID;
  * @param tolerance required when {@code amountVaries}, refused otherwise
  * @param startDate the first day an occurrence can fall on, or null
  * @param paidFromAccountId the account Mark paid preselects, or null
+ * @param endDate the last day an occurrence can fall on, or null (#85)
  */
 public record NewBill(
         String name,
@@ -21,4 +22,30 @@ public record NewBill(
         String tolerance,
         LocalDate startDate,
         UUID paidFromAccountId,
-        String payUrl) {}
+        String payUrl,
+        LocalDate endDate) {
+
+    /** A bill that goes on: every caller from before end dates existed. */
+    public NewBill(
+            String name,
+            String expectedAmount,
+            Recurrence recurrence,
+            UUID categoryId,
+            boolean amountVaries,
+            String tolerance,
+            LocalDate startDate,
+            UUID paidFromAccountId,
+            String payUrl) {
+        this(
+                name,
+                expectedAmount,
+                recurrence,
+                categoryId,
+                amountVaries,
+                tolerance,
+                startDate,
+                paidFromAccountId,
+                payUrl,
+                null);
+    }
+}

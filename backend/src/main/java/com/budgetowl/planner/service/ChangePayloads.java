@@ -114,12 +114,13 @@ final class ChangePayloads {
     /** The shapes a change can carry. */
     sealed interface Payload {}
 
-    /** A new bill. */
+    /** A new bill, with the last day it falls due if it stops (#85). */
     record BillAdd(
             @NotBlank @Size(max = NAME_MAX) String name,
             @NotNull @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String expectedAmount,
             @NotNull @Valid ScheduleRequest schedule,
-            LocalDate startDate)
+            LocalDate startDate,
+            LocalDate endDate)
             implements Payload {
 
         @Override
@@ -128,17 +129,28 @@ final class ChangePayloads {
         }
     }
 
-    /** Fields of a real bill; what is absent follows the real bill. */
+    /**
+     * Fields of a real bill; what is absent follows the real bill. A new amount applies from {@code
+     * effectiveFrom} by the real bill's own rule (ADR-0056), or, without one, replaces its dated
+     * history as one figure, which is what every payload stored by 0.6 means. {@code endDate} ends
+     * the bill on that day (#85).
+     */
     record BillEdit(
             @Size(max = NAME_MAX) @Pattern(regexp = ".*\\S.*", message = "must not be blank")
                     String name,
             @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String expectedAmount,
             @Valid ScheduleRequest schedule,
-            LocalDate startDate)
+            LocalDate startDate,
+            LocalDate effectiveFrom,
+            LocalDate endDate)
             implements Payload {
 
         boolean isEmpty() {
-            return name == null && expectedAmount == null && schedule == null && startDate == null;
+            return name == null
+                    && expectedAmount == null
+                    && schedule == null
+                    && startDate == null
+                    && endDate == null;
         }
 
         @Override
@@ -297,6 +309,14 @@ final class ChangePayloads {
                 && edit.amount() == null) {
             throw refuse("payload", "a date the pay takes effect goes with the new amount");
         }
+        if (payload instanceof BillEdit edit
+                && edit.effectiveFrom() != null
+                && edit.expectedAmount() == null) {
+            throw refuse("payload", "a date the amount takes effect goes with the new amount");
+        }
+        if (endsBeforeItStarts(payload)) {
+            throw refuse("payload", "a bill cannot end before it starts");
+        }
         // The live rule for a schedule's coherence (a monthly one names a day, a weekly one a
         // weekday), so a schedule the real write would refuse is refused here.
         scheduleOf(payload).ifPresent(ScheduleRequest::toRecurrence);
@@ -323,6 +343,21 @@ final class ChangePayloads {
             case IncomeAdd add -> Optional.of(add.schedule());
             case IncomeEdit edit -> Optional.ofNullable(edit.schedule());
             default -> Optional.empty();
+        };
+    }
+
+    /** The live rule (a bill ends on or after its start), where the payload carries both dates. */
+    private static boolean endsBeforeItStarts(Payload payload) {
+        return switch (payload) {
+            case BillAdd add ->
+                    add.endDate() != null
+                            && add.startDate() != null
+                            && add.endDate().isBefore(add.startDate());
+            case BillEdit edit ->
+                    edit.endDate() != null
+                            && edit.startDate() != null
+                            && edit.endDate().isBefore(edit.startDate());
+            default -> false;
         };
     }
 

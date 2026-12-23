@@ -218,6 +218,7 @@ final class ScenarioOverlay {
                                 add.schedule().toRecurrence(),
                                 true,
                                 add.startDate(),
+                                add.endDate(),
                                 null,
                                 null,
                                 now,
@@ -251,14 +252,32 @@ final class ScenarioOverlay {
                             schedule,
                             row.active(),
                             edit.startDate() == null ? row.startDate() : edit.startDate(),
+                            // An end date in the scenario (#85): no occurrence after it, by the
+                            // real bill's own projection.
+                            edit.endDate() == null ? row.endDate() : edit.endDate(),
                             row.paidFromAccountId(),
                             row.payUrl(),
                             row.createdAt(),
                             row.updatedAt(),
                             row.version()));
-            if (edit.expectedAmount() != null) {
-                // A scenario amount replaces the bill's dated history: the owner's decision keeps
-                // dated bill changes out of the planner (#85), so there is one figure.
+            if (edit.expectedAmount() != null && edit.effectiveFrom() != null) {
+                // From a date, by the real rule (ADR-0056, #85): the rows from that date on are
+                // replaced and the months before it keep what they had.
+                List<BillTermRow> own =
+                        terms.stream().filter(t -> t.billId().equals(row.id())).toList();
+                List<BillTermRow> changed =
+                        BillTermRow.changedFrom(
+                                own,
+                                edit.effectiveFrom(),
+                                new BigDecimal(edit.expectedAmount()),
+                                null,
+                                null);
+                terms.removeIf(t -> t.billId().equals(row.id()));
+                terms.addAll(changed);
+            } else if (edit.expectedAmount() != null) {
+                // With no date, a scenario amount replaces the bill's dated history with one
+                // figure: what every change made before dated changes existed means, kept so a
+                // saved scenario reads as it did.
                 BillTermRow inForce =
                         BillTermRow.inEffectOn(
                                 terms.stream().filter(t -> t.billId().equals(row.id())).toList(),
@@ -283,6 +302,7 @@ final class ScenarioOverlay {
                     row.recurrence(),
                     active,
                     row.startDate(),
+                    row.endDate(),
                     row.paidFromAccountId(),
                     row.payUrl(),
                     row.createdAt(),

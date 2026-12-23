@@ -205,6 +205,7 @@ public class BillService {
                 requested.amountVaries(),
                 tolerance(requested.amountVaries(), requested.tolerance(), currency));
         bill.startOn(startDate(requested.startDate()));
+        endOn(bill, requested.endDate(), "endDate");
         if (requested.paidFromAccountId() != null) {
             bill.paidFrom(requirePayingAccount(requested.paidFromAccountId(), household));
         }
@@ -260,6 +261,14 @@ public class BillService {
             }
             case Change.Cleared<LocalDate> ignored -> bill.startOn(null);
             case Change.SetTo<LocalDate> start -> bill.startOn(startDate(start.value()));
+        }
+        switch (changes.endDate()) {
+            // Absent leaves it: an older phone's edit never drops an end date (#85). It is still
+            // checked against a start date or schedule that moved, and a one-time bill has none.
+            case Change.Unchanged<LocalDate> ignored ->
+                    endOn(bill, bill.endDate().orElse(null), "startDate");
+            case Change.Cleared<LocalDate> ignored -> endOn(bill, null, "endDate");
+            case Change.SetTo<LocalDate> end -> endOn(bill, end.value(), "endDate");
         }
         switch (changes.paidFromAccountId()) {
             case Change.Unchanged<UUID> ignored -> {
@@ -1173,15 +1182,20 @@ public class BillService {
     private static boolean projects(Bill bill, LocalDate dueDate) {
         // IRREGULAR projects nothing by definition, and ADR-0032 is explicit that recording
         // against a period is what creates its occurrence. Anything else would make the schedule
-        // unusable rather than merely unpredictable. Not before its start date, though.
+        // unusable rather than merely unpredictable. Not before its start date or after its end
+        // date, though.
         if (bill.recurrence().kind() == ScheduleKind.IRREGULAR) {
-            return !beforeStart(bill, dueDate);
+            return !beforeStart(bill, dueDate) && !afterEnd(bill, dueDate);
         }
         return bill.datesIn(YearMonth.from(dueDate)).contains(dueDate);
     }
 
     private static boolean beforeStart(Bill bill, LocalDate date) {
         return bill.startDate().map(date::isBefore).orElse(false);
+    }
+
+    private static boolean afterEnd(Bill bill, LocalDate date) {
+        return bill.endDate().map(date::isAfter).orElse(false);
     }
 
     /**
@@ -1409,6 +1423,25 @@ public class BillService {
 
     private static LocalDate startDate(LocalDate date) {
         return date == null ? null : CalendarRange.within(date, "startDate");
+    }
+
+    /**
+     * Ends the bill on {@code date} (#85), after its start date has been set: an end before the
+     * start is a {@code 400} naming {@code endDate}, never the database's {@code CHECK}.
+     *
+     * @param date null for none
+     * @param field what the refusal names: the end date, or the start date that moved past it
+     */
+    private static void endOn(Bill bill, LocalDate date, String field) {
+        LocalDate end = date == null ? null : CalendarRange.within(date, "endDate");
+        LocalDate start = bill.startDate().orElse(null);
+        if (end != null && start != null && end.isBefore(start)) {
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "a bill cannot end before it starts",
+                    Map.of("field", field));
+        }
+        bill.endOn(end);
     }
 
     private static Money amount(String text, Currency currency) {
