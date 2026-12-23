@@ -101,6 +101,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String accounts_correctBalance_haveInCredit(String amount) {
+    return 'Budget Owl has $amount in credit';
+  }
+
+  @override
+  String accounts_correctBalance_haveOwed(String amount) {
+    return 'Budget Owl has $amount owed';
+  }
+
+  @override
   String accounts_correctBalance_heading(String name) {
     return 'Correct the balance of $name';
   }
@@ -111,14 +121,37 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String accounts_correctBalance_laterInCredit(String date, String amount) {
+    return 'Entries after $date still count. Today it will be $amount in credit.';
+  }
+
+  @override
+  String accounts_correctBalance_laterOwed(String date, String amount) {
+    return 'Entries after $date still count. Today it will owe $amount.';
+  }
+
+  @override
   String get accounts_correctBalance_lede =>
       'Type what your bank says. One correction is added so it matches.';
+
+  @override
+  String accounts_correctBalance_lessOwed(String amount) {
+    return 'Correction: $amount less owed';
+  }
 
   @override
   String get accounts_correctBalance_matches => 'Already matches. Nothing to correct.';
 
   @override
+  String accounts_correctBalance_moreOwed(String amount) {
+    return 'Correction: $amount more owed';
+  }
+
+  @override
   String get accounts_correctBalance_note => 'Note (optional)';
+
+  @override
+  String get accounts_correctBalance_owed => 'Owed at the bank';
 
   @override
   String get accounts_correctBalance_save => 'Correct balance';
@@ -247,8 +280,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accounts_openingBalance => 'Opening balance';
 
   @override
-  String get accounts_openingBalanceHint =>
-      'What it held when you started tracking. A card you owe on starts negative, like -400.';
+  String get accounts_openingBalanceHint => 'What it held when you started tracking.';
+
+  @override
+  String get accounts_openingOwed => 'Owed when you started';
+
+  @override
+  String get accounts_openingOwedHint =>
+      'What you owed when you started tracking, as your bank shows it.';
 
   @override
   String get accounts_save => 'Save account';
@@ -260,6 +299,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String accounts_showArchived(String count) {
     return 'Show $count archived';
   }
+
+  @override
+  String get accounts_sign_cardLabel => 'Owed or in credit';
+
+  @override
+  String get accounts_sign_held => 'In the black';
+
+  @override
+  String get accounts_sign_inCredit => 'In credit';
+
+  @override
+  String get accounts_sign_label => 'In the black or overdrawn';
+
+  @override
+  String get accounts_sign_overdrawn => 'Overdrawn';
+
+  @override
+  String get accounts_sign_owed => 'Owed';
 
   @override
   String get accounts_state => 'Status';

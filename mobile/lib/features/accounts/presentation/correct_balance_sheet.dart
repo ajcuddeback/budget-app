@@ -4,10 +4,12 @@ import 'package:budget_owl/core/config/environment.dart';
 import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
+import 'package:budget_owl/core/money/money.dart';
 import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/features/accounts/data/accounts.dart';
 import 'package:budget_owl/features/accounts/domain/balance_correction.dart';
 import 'package:budget_owl/features/accounts/domain/requests.dart';
+import 'package:budget_owl/features/accounts/presentation/balance_field.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:budget_owl/shared/widgets/write_failure.dart';
@@ -28,7 +30,9 @@ Future<String?> showCorrectBalanceSheet(BuildContext context, Account account) =
 ///   asked for (after a pause in typing) and its figures are shown as sent.
 /// - **Save needs a preview that shows a difference.** A zero difference says it already matches
 ///   and the button stays off; a `422 balance-already-matches` on save lands in the same state.
-/// - The amount is text, signed, sent as typed (ADR-0006). The date is never after today.
+/// - The amount is text, sent as typed (ADR-0006), with the sign the choice beside it gives
+///   ([BalanceField], #147). A card is asked what is **owed**, as the bank shows it, and its
+///   figures read as owed too: owing 523.10 is sent as `-523.10`. The date is never after today.
 class CorrectBalanceSheet extends ConsumerStatefulWidget {
   const CorrectBalanceSheet({required this.account, super.key});
 
@@ -40,7 +44,7 @@ class CorrectBalanceSheet extends ConsumerStatefulWidget {
 
 class _CorrectBalanceSheetState extends ConsumerState<CorrectBalanceSheet> {
   final _form = GlobalKey<FormState>();
-  final _stated = TextEditingController();
+  late final BalanceController _stated = BalanceController(card: _card);
   final _note = TextEditingController();
   late CalendarDate _date;
   Timer? _debounce;
@@ -68,7 +72,9 @@ class _CorrectBalanceSheetState extends ConsumerState<CorrectBalanceSheet> {
     super.dispose();
   }
 
-  bool get _valid => isOpeningBalance(_stated.text);
+  bool get _card => widget.account.type == 'CREDIT_CARD';
+
+  bool get _valid => _stated.figure.text.trim().isNotEmpty && isOpeningBalance(_stated.ledger);
 
   /// Anything typed makes the last preview stale: drop it and ask again after a pause.
   void _changed() {
@@ -85,7 +91,7 @@ class _CorrectBalanceSheetState extends ConsumerState<CorrectBalanceSheet> {
 
   Future<void> _preview() async {
     final mine = ++_asked;
-    final stated = _stated.text.trim();
+    final stated = _stated.ledger;
     final asOf = _date;
     try {
       final figures = await ref
@@ -137,7 +143,7 @@ class _CorrectBalanceSheetState extends ConsumerState<CorrectBalanceSheet> {
           .read(accountsWriterProvider)
           .correctBalance(
             widget.account,
-            statedBalance: _stated.text,
+            statedBalance: _stated.ledger,
             asOf: _date,
             note: _note.text,
           );
@@ -156,6 +162,39 @@ class _CorrectBalanceSheetState extends ConsumerState<CorrectBalanceSheet> {
     }
   }
 
+  /// The server's figure without its sign, for a card's "owed" wording. Formatting, not arithmetic.
+  static Money _unsigned(Money money) => Money(money.amount.abs(), money.currency);
+
+  /// A card reads as owed, the way the field asked for it; zero is nothing owed, never in credit.
+  String _have(BuildContext context, Money balance) {
+    final l = context.l10n;
+    if (!_card) return l.accounts_correctBalance_have(context.money(balance));
+    final figure = context.money(_unsigned(balance));
+    return balance.amount.sign > 0
+        ? l.accounts_correctBalance_haveInCredit(figure)
+        : l.accounts_correctBalance_haveOwed(figure);
+  }
+
+  /// On a card a negative correction adds to what is owed.
+  String _difference(BuildContext context, Money difference) {
+    final l = context.l10n;
+    if (!_card) return l.accounts_correctBalance_difference(context.money(difference));
+    final figure = context.money(_unsigned(difference));
+    return difference.isNegative
+        ? l.accounts_correctBalance_moreOwed(figure)
+        : l.accounts_correctBalance_lessOwed(figure);
+  }
+
+  String _later(BuildContext context, CalendarDate asOf, Money balance) {
+    final l = context.l10n;
+    final date = context.date(asOf);
+    if (!_card) return l.accounts_correctBalance_later(date, context.money(balance));
+    final figure = context.money(_unsigned(balance));
+    return balance.amount.sign > 0
+        ? l.accounts_correctBalance_laterInCredit(date, figure)
+        : l.accounts_correctBalance_laterOwed(date, figure);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -172,15 +211,13 @@ class _CorrectBalanceSheetState extends ConsumerState<CorrectBalanceSheet> {
       children: [
         Sentence(l.accounts_correctBalance_lede),
         fieldGap,
-        TextFormField(
+        BalanceField(
           controller: _stated,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
-          autocorrect: false,
-          decoration: InputDecoration(labelText: l.accounts_correctBalance_stated),
-          onChanged: (_) => _changed(),
-          validator: (typed) => (typed ?? '').trim().isEmpty
+          label: _card ? l.accounts_correctBalance_owed : l.accounts_correctBalance_stated,
+          onChanged: _changed,
+          validator: (ledger) => _stated.figure.text.trim().isEmpty
               ? l.validation_required
-              : (isOpeningBalance(typed!) ? null : l.validation_amount),
+              : (isOpeningBalance(ledger) ? null : l.validation_amount),
         ),
         fieldGap,
         InkWell(
@@ -221,22 +258,13 @@ class _CorrectBalanceSheetState extends ConsumerState<CorrectBalanceSheet> {
               if (_matchesNow)
                 Text(l.accounts_correctBalance_matches, style: text.titleMedium)
               else if (figures != null) ...[
-                Text(
-                  l.accounts_correctBalance_have(context.money(figures.balanceAsOf)),
-                  style: text.bodyLarge,
-                ),
+                Text(_have(context, figures.balanceAsOf), style: text.bodyLarge),
                 const SizedBox(height: 4),
-                Text(
-                  l.accounts_correctBalance_difference(context.money(figures.difference)),
-                  style: text.titleMedium,
-                ),
+                Text(_difference(context, figures.difference), style: text.titleMedium),
                 if (figures.laterEntries) ...[
                   const SizedBox(height: 4),
                   Text(
-                    l.accounts_correctBalance_later(
-                      context.date(figures.asOf),
-                      context.money(figures.balance),
-                    ),
+                    _later(context, figures.asOf, figures.balance),
                     style: text.bodySmall?.copyWith(color: c.muted),
                   ),
                 ],

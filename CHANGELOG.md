@@ -11,6 +11,10 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+### Fixed
+
+- You can enter an overdrawn or in-credit balance on any keyboard, and a card asks what you owe. (#147)
+
 ## [0.6.11] - 2026-12-22
 
 ### What's new

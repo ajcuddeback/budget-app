@@ -71,10 +71,37 @@ instance (ADR-0026), and the member's role decides whether they may write.
 - **`openingBalance`** is what the account held at the moment the household started tracking it.
   Required, `NUMERIC(19,4)`, **signed**, and in the account's own currency.
 - Negative is normal and must not be warned about: a credit card you owe £400 on opens at
-  `-400.00`. The UI says "what it held when you started" rather than asking for a positive
-  number and guessing a sign from the type.
+  `-400.00`. The API takes and sends the signed figure; nothing guesses a sign from the type.
+- **The screens never need a minus key (#147, 0.7.0).** See *Entering a balance* below.
 - It is mutable. Correcting a mistyped opening balance is routine bookkeeping, not a rewrite of
   history: it changes the derived balance and nothing else.
+
+### Entering a balance (#147, 0.7.0)
+
+Keyboards do not reliably offer a minus: the iPhone number pad has none, Samsung's hides it in a
+combined `.-` key, and a phone browser's `inputmode="decimal"` is the same. So every field that
+takes a signed balance (the opening balance, and *Correct balance*'s figure from the bank) asks for
+the **figure, unsigned**, with a two-way choice beside it, on web and phone alike:
+
+| Account type | Field label | Choice | Stored |
+| --- | --- | --- | --- |
+| `CREDIT_CARD` | *Owed when you started* / *Owed at the bank* | **Owed** (default) / In credit | owed 523.10 → `-523.10`; in credit 12.50 → `12.50` |
+| anything else | *Opening balance* / *Balance at the bank* | **In the black** (default) / Overdrawn | overdrawn 80 → `-80` |
+
+- A card is asked what is **owed, as the bank shows it**, because that is the figure on the
+  statement and in the bank's app. *In credit* is for the rare overpaid card.
+- The conversion is the client's alone (`signed-balance.ts` on the web, `signed_balance.dart` on
+  the phone). The API is unchanged: it still takes the signed string, so a phone a release behind,
+  the bank-balance prompt and any script keep working.
+- A minus typed at the front, where a keyboard has one, moves to the choice and leaves the box. It
+  is read against the field's own label: on *Balance* it means overdrawn, on *Owed* it means in
+  credit. The choice then shows which, in words, before anything is saved.
+- Until somebody picks a side, or the form opens on a figure that has one, the side follows the
+  type: typing 400 and then choosing *Credit card* records 400 owed. Zero never carries a sign.
+- Each choice is a radio group (web) or segmented button (phone) with its own accessible name
+  (*In the black or overdrawn*, *Owed or in credit*), so it is not read as the amount's label.
+- In *Correct balance* on a card, the preview reads as owed too: *Budget Owl has £500.00 owed*,
+  *Correction: £23.10 more owed*. The figures are still the server's; only the sign is put in words.
 
 ### Balance
 
@@ -467,7 +494,8 @@ A household that enters everything by hand drifts from the bank. *Correct balanc
 account match what the bank says, in one step, and leaves a trail.
 
 **What it does.** The person types the bank's balance and the date it was true (today by
-default). The server works out the difference from its own balance at the end of that day and
+default). On a card they type what the bank says is **owed** (see *Entering a balance*). The
+server works out the difference from its own balance at the end of that day and
 records **one balance correction**: a ledger row for the difference, dated that day. Deleting the
 row undoes it and nothing else (ADR-0045). Editing the opening balance still exists, and is for a
 mistyped starting figure; it leaves no trail and has no date.

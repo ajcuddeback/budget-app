@@ -47,3 +47,5 @@ plan-an-extra-payment phone-limit-hint planned-extra-limit-hint The Add a planne
 add-a-one-time-income-or-bill phone-two-bonuses bills-income-same-name The Income list in the app with two one-time sources named Bonus, each with its date beside the name.
 correct-an-account-balance phone-sheet correct-balance-preview The Correct balance sheet on the phone, with the bank's balance, the date and a note, and the figures Budget Owl worked out.
 correct-an-account-balance phone-ledger ledger-balance-correction A Balance correction row in the phone's Transactions list.
+correct-an-account-balance phone-card correct-balance-card The Correct balance sheet for a credit card on the phone: Owed at the bank, with Owed chosen and the figures read as owed.
+add-an-account phone-card account-add-card The Add an account screen on the phone for a credit card: Owed when you started holds 420.50, with Owed chosen.
