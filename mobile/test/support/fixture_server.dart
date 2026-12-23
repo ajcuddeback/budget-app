@@ -255,7 +255,13 @@ final class FixtureServer implements HttpClientAdapter {
         RegExp(
           r'^/api/(transactions/[^/]+/plan-candidates|plan-candidates|transactions/duplicates|bills/[^/]+/occurrences/[^/]+/transaction-candidates)$',
         ).hasMatch(uri.path);
-    if (match == null && planLinkRead) {
+    // Cash back (#148) is recorded only in `cash-back`. Every other recording predates it, so there
+    // its reads answer 404 as a server a release behind does: not a miss, and the section is left
+    // out of the card page and Insights.
+    final cashBackRead =
+        options.method == 'GET' &&
+        RegExp(r'^/api/(accounts/[^/]+/cash-back|reports/cash-back)$').hasMatch(uri.path);
+    if (match == null && (planLinkRead || cashBackRead)) {
       // The shape ApiExceptionHandler gives a route that does not exist (NoResourceFoundException):
       // code request-rejected. A missing resource is code not-found, which is a different answer.
       return ResponseBody.fromString(

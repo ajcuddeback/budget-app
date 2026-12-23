@@ -29,6 +29,7 @@ import { currentPeriod } from '../../../core/period';
 import { ImportCardRule } from '../../import/data/import.models';
 import { ImportCardRulesService } from '../../import/data/import-card-rules.service';
 import { CardImportRulesComponent } from '../components/card-import-rules.component';
+import { CardCashBackComponent } from '../components/cash-back/card-cash-back.component';
 import { AddCardToPlanComponent } from '../components/add-card-to-plan.component';
 import { CardChargeComponent } from '../components/card-charge.component';
 import { CardPaymentNoticeComponent } from '../components/card-payment-notice.component';
@@ -75,6 +76,7 @@ interface Said {
     CardChargeComponent,
     AddCardToPlanComponent,
     CardImportRulesComponent,
+    CardCashBackComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './card.page.html',
@@ -220,6 +222,11 @@ export class CardPage {
     );
     // Not awaited: the rules are a convenience beside the card, and never hold the page up.
     void this.readRules(id);
+  }
+
+  /** Cash back moved money (#148): what the card owes is read again, quietly. */
+  protected refresh(): void {
+    void this.read(this.id()).catch(() => undefined);
   }
 
   /** A convenience beside the card: failing to read it never fails the page. */

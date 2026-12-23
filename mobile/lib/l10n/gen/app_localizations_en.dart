@@ -3061,6 +3061,152 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get card_cashBack_amount => 'Amount';
+
+  @override
+  String get card_cashBack_changeRate => 'Change reward rate';
+
+  @override
+  String get card_cashBack_chooseAccount => 'Choose an account';
+
+  @override
+  String get card_cashBack_creditLine => 'Statement credit';
+
+  @override
+  String get card_cashBack_date => 'Date it arrived';
+
+  @override
+  String get card_cashBack_deposit => 'Deposit into an account';
+
+  @override
+  String get card_cashBack_depositAccount => 'Paid into';
+
+  @override
+  String card_cashBack_depositLine(String account) {
+    return 'Deposit into $account';
+  }
+
+  @override
+  String card_cashBack_earnedIn(String year) {
+    return 'Earned in $year';
+  }
+
+  @override
+  String card_cashBack_estimate(String amount) {
+    return 'About $amount this month';
+  }
+
+  @override
+  String card_cashBack_estimateFrom(String purchases) {
+    return 'An estimate from $purchases of purchases this month. It moves no money.';
+  }
+
+  @override
+  String get card_cashBack_fromBank => 'From the bank';
+
+  @override
+  String get card_cashBack_heading => 'Cash back';
+
+  @override
+  String get card_cashBack_lede =>
+      'Cash back is money in: a credit on this card, or a deposit into an account.';
+
+  @override
+  String get card_cashBack_noRate => 'None set';
+
+  @override
+  String get card_cashBack_none => 'No cash back recorded yet.';
+
+  @override
+  String get card_cashBack_rate => 'Reward rate';
+
+  @override
+  String get card_cashBack_rateHint => 'For example 1.5. Used only for an estimate.';
+
+  @override
+  String get card_cashBack_rateInvalid => 'Enter a rate above 0 and up to 100, like 1.5.';
+
+  @override
+  String get card_cashBack_rateLabel => 'Cash back rate (%)';
+
+  @override
+  String get card_cashBack_rateRemove => 'Remove rate';
+
+  @override
+  String get card_cashBack_rateRemoved => 'Reward rate removed.';
+
+  @override
+  String get card_cashBack_rateSave => 'Save rate';
+
+  @override
+  String get card_cashBack_rateSaved => 'Reward rate saved.';
+
+  @override
+  String card_cashBack_rateTitle(String name) {
+    return 'Reward rate for $name';
+  }
+
+  @override
+  String card_cashBack_rateValue(String rate) {
+    return '$rate%';
+  }
+
+  @override
+  String get card_cashBack_recent => 'Recent cash back';
+
+  @override
+  String get card_cashBack_record => 'Record cash back';
+
+  @override
+  String card_cashBack_recordTitle(String name) {
+    return 'Record cash back on $name';
+  }
+
+  @override
+  String card_cashBack_recorded(String amount) {
+    return 'Cash back of $amount recorded.';
+  }
+
+  @override
+  String get card_cashBack_save => 'Record cash back';
+
+  @override
+  String get card_cashBack_setRate => 'Set reward rate';
+
+  @override
+  String get card_cashBack_statementCredit => 'Statement credit on this card';
+
+  @override
+  String get card_cashBack_statementCreditHint => 'Lowers what the card owes.';
+
+  @override
+  String get card_cashBack_undo => 'Undo';
+
+  @override
+  String card_cashBack_undoBody(String amount, String date, String account) {
+    return 'The $amount of cash back on $date is removed from $account.';
+  }
+
+  @override
+  String card_cashBack_undoBodyBank(String amount, String date, String account) {
+    return 'The $amount on $date is no longer cash back. The row in $account stays.';
+  }
+
+  @override
+  String get card_cashBack_undoConfirm => 'Undo cash back';
+
+  @override
+  String get card_cashBack_undoTitle => 'Undo this cash back?';
+
+  @override
+  String card_cashBack_undone(String amount) {
+    return 'Cash back of $amount undone.';
+  }
+
+  @override
+  String get card_cashBack_where => 'Where it went';
+
+  @override
   String get card_chargeAmount => 'Amount';
 
   @override
@@ -8613,6 +8759,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get import_working => 'Reading the file…';
+
+  @override
+  String get insights_cashBack_cards => 'Cash back by card';
+
+  @override
+  String insights_cashBack_earnedIn(String year) {
+    return 'Earned in $year';
+  }
+
+  @override
+  String get insights_cashBack_heading => 'Cash back';
+
+  @override
+  String insights_cashBack_lastYearOf(String amount, String year) {
+    return '$amount in $year';
+  }
+
+  @override
+  String get insights_cashBack_lede =>
+      'Cash back recorded on your cards. It counts as money in, not as less spending.';
 
   @override
   String insights_change_down(String percent) {

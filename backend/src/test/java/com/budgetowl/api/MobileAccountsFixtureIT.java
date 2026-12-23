@@ -298,6 +298,113 @@ class MobileAccountsFixtureIT extends ApiTestBase {
         nameAll(stable, used, "SELECT id, 'bill-' || name AS label FROM bills ORDER BY name");
     }
 
+    // ================================================================================ cash back
+
+    /**
+     * The Travel Card's cash back and its writes, in order (#148, money-flow.md "Cash back"): a
+     * viewer refused, a statement credit, a deposit into checking, the reward rate changed, and the
+     * statement credit undone; and Insights' cash back report. Written to its own file, so the
+     * cards story stays as it was.
+     */
+    @Test
+    void the_committed_mobile_cash_back_fixtures_are_what_the_application_returns()
+            throws IOException {
+        clock.followRealTime();
+        Phones phones = seedPhones();
+        clock.moveTo(DemoFixtureIT.DEMO_TODAY);
+        ApiClient owner = phones.household().owner();
+        Map<UUID, String> stable = new LinkedHashMap<>();
+
+        UUID everyday = account(owner, "Everyday Checking", "4417", "CHECKING", "USD", "1641.75");
+        UUID travel =
+                id(
+                        ok(
+                                owner.post(
+                                        "/api/accounts",
+                                        """
+                                        {"name":"Travel Card","lastFour":"8820",
+                                         "type":"CREDIT_CARD","currency":"USD",
+                                         "openingBalance":"-215.24","creditLimit":"5000.00",
+                                         "statementDay":3,"dueDay":28,"apr":"22.900"}
+                                        """),
+                                201));
+        spend(owner, travel, "2026-08-05", "-62.00", "City Transit", "Transport");
+        spend(owner, travel, "2026-08-09", "-41.20", "Corner Kitchen", "Eating Out");
+        String cashBack = "/api/accounts/" + travel + "/cash-back";
+        String rate = "/api/accounts/" + travel + "/cash-back-rate";
+        // What the card earned before the story: last December's and this month's.
+        ok(owner.post(cashBack, "{\"amount\":\"131.20\",\"date\":\"2025-12-03\"}"), 201);
+        ok(owner.post(cashBack, "{\"amount\":\"24.68\",\"date\":\"2026-08-03\"}"), 201);
+        ok(owner.put(rate, "{\"rate\":\"1.5\"}"), 200);
+        nameCashBacks(stable);
+
+        MobileRecorder record = phones.record();
+        Caller you = phones.owner();
+        Caller viewer = phones.viewer();
+        String credit = "{\"amount\":\"12.40\",\"date\":\"2026-08-20\"}";
+
+        record.in("cash-back");
+        readCashBackCard(record, you, travel);
+        record.send(you, "GET", "/api/reports/cash-back", null);
+
+        record.in("cash-back-viewer");
+        readCashBackCard(record, viewer, travel);
+        record.send(viewer, "POST", cashBack, credit);
+
+        record.in("cash-back");
+        record.sendThen("cash-back-credited", you, "POST", cashBack, credit);
+        nameCashBacks(stable);
+        record.in("cash-back-credited");
+        readCashBackCard(record, you, travel);
+
+        record.sendThen(
+                "cash-back-deposited",
+                you,
+                "POST",
+                cashBack,
+                "{\"amount\":\"50.00\",\"date\":\"2026-08-20\",\"depositAccountId\":\"%s\"}"
+                        .formatted(everyday));
+        nameCashBacks(stable);
+        record.in("cash-back-deposited");
+        readCashBackCard(record, you, travel);
+
+        record.sendThen("cash-back-rated", you, "PUT", rate, "{\"rate\":\"2\"}");
+        record.in("cash-back-rated");
+        readCashBackCard(record, you, travel);
+
+        UUID credited =
+                jdbc.queryForObject(
+                        "SELECT c.id FROM card_cash_backs c JOIN transactions t"
+                                + " ON t.id = c.transaction_id WHERE t.amount = 12.40",
+                        UUID.class);
+        record.sendThen("cash-back-undone", you, "DELETE", cashBack + "/" + credited, null);
+        record.in("cash-back-undone");
+        readCashBackCard(record, you, travel);
+
+        write(record, "cash-back", stable);
+    }
+
+    private void readCashBackCard(MobileRecorder record, Caller who, UUID card) {
+        readAll(record, who);
+        record.send(who, "GET", "/api/accounts/" + card + "/card", null);
+        record.send(who, "GET", "/api/accounts/" + card + "/cash-back", null);
+        record.send(who, "GET", "/api/bills?period=2026-08&includeInactive=false", null);
+    }
+
+    /** As {@link #name}, and the cash back itself, by its date and amount. */
+    private void nameCashBacks(Map<UUID, String> stable) {
+        name(stable);
+        Set<String> used = new HashSet<>(stable.values());
+        nameAll(
+                stable,
+                used,
+                """
+                SELECT c.id, 'cb-' || t.date || '-' || t.amount AS label
+                  FROM card_cash_backs c JOIN transactions t ON t.id = c.transaction_id
+                 ORDER BY label
+                """);
+    }
+
     // =============================================================================== categories
 
     /**

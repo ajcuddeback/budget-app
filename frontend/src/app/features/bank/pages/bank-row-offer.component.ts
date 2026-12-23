@@ -130,6 +130,11 @@ export class BankRowOfferComponent {
   /** The chosen rows' tokens; empty records new rows. */
   readonly tokens = output<readonly string[]>();
   readonly looking = output<boolean>();
+  /**
+   * Whether any bank row is on screen. With no token chosen it means the person was shown the
+   * bank's row and is recording a new one: the sheet then sends `bankRowsDeclined` (rule 28a).
+   */
+  readonly offered = output<boolean>();
 
   protected readonly name = `bank-row-${nextId++}-`;
   private readonly offers = signal<readonly Offer[]>([]);
@@ -185,6 +190,7 @@ export class BankRowOfferComponent {
     this.offers.set([]);
     this.picks.set([]);
     this.tokens.emit([]);
+    this.offered.emit(false);
     if (legs.length === 0) {
       this.looking.emit(false);
       return;
@@ -236,6 +242,7 @@ export class BankRowOfferComponent {
     this.offers.set(offers);
     this.picks.set(picks);
     this.emit();
+    this.offered.emit(offers.some((offer) => offer.candidates.length > 0));
     this.looking.emit(false);
   }
 

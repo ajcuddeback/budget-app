@@ -204,10 +204,12 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
 29. A file import after a sync sees synced rows as tier-2 matches, not tier-1 (different scheme).
 30. **Use the bank's row (the reverse order of rule 22).** When a synced row arrived first, every
     action that records money (*Mark received*, *Mark paid* with an amount, *Pay a card*, a goal
-    set-aside or withdrawal, a debt payment) first looks for a **synced, unattached** row in the
+    set-aside or withdrawal, a debt payment, *Record cash back*) first looks for a **synced,
+    unattached** row in the
     same account with the **same signed amount** and a date within 3 days (closest first, balance
     corrections excluded). *Unattached* means not a transfer leg and not linked to any plan item
-    (bill, debt, goal, envelope, income, card payment group). If one exists it is offered and
+    (bill, debt, goal, envelope, income, card payment group, a card's cash back). If one exists it
+    is offered and
     preselected: *"Use the $120.00 from the bank on Nov 3"* or *Record a new one*.
     - The server sends a **match token** with the offer; the client sends back its choice and the
       token. The server re-derives the candidate and locks it `FOR UPDATE`; a changed one is
@@ -252,8 +254,9 @@ request's account, amount and date.
 | Pay a card | `POST /api/accounts/{id}/card-payments` | `bankMatchTokens` (up to 2) | as before |
 | Pay cards | `POST /api/card-payments` | `bankMatchTokens` (up to 10) | as before |
 | Set aside, take out | `POST /api/goals/{id}/contributions` | `bankMatchTokens` (up to 2) | as before. No `transactionId` |
+| Record cash back | `POST /api/accounts/{id}/cash-back` | `bankMatchToken` | `amount`, `date`, `depositAccountId` (none: the card). The leg is that account, money in (money-flow.md, "Cash back", #148) |
 
-**Declined.** The same six requests take an optional `bankRowsDeclined: true` when the person was
+**Declined.** The same six requests, and *Record cash back*, take an optional `bankRowsDeclined: true` when the person was
 offered a bank row and records a new one instead (rule 28a). Send it only to a server that has it:
 an older one refuses the unknown field.
 

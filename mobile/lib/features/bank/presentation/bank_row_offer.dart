@@ -92,6 +92,10 @@ final class BankRows extends ChangeNotifier {
 
   List<BankLeg> get legs => _legs;
 
+  /// Whether a bank row was on screen and none is chosen: the person is recording a new one, which
+  /// the sheet says with `bankRowsDeclined` (rule 28a).
+  bool get declined => !looking && tokens.isEmpty && _offers.any((rows) => rows.isNotEmpty);
+
   String picked(int leg) => leg < _picks.length ? _picks[leg] : '';
 
   /// The rows offered for one leg: a row chosen for another leg is not offered twice.

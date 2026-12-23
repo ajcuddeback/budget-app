@@ -1,6 +1,7 @@
 package com.budgetowl.transaction.service;
 
 import com.budgetowl.bill.persistence.BillOccurrenceRepository;
+import com.budgetowl.card.persistence.CardCashBackRepository;
 import com.budgetowl.common.ConflictException;
 import com.budgetowl.common.ErrorCode;
 import com.budgetowl.debt.persistence.DebtPaymentRepository;
@@ -29,18 +30,21 @@ public class RecordedTransactionGuard {
     private final BillOccurrenceRepository billOccurrences;
     private final IncomeReceiptRepository incomeReceipts;
     private final TransactionRepository transactions;
+    private final CardCashBackRepository cashBacks;
 
     public RecordedTransactionGuard(
             DebtPaymentRepository debtPayments,
             GoalContributionRepository goalContributions,
             BillOccurrenceRepository billOccurrences,
             IncomeReceiptRepository incomeReceipts,
-            TransactionRepository transactions) {
+            TransactionRepository transactions,
+            CardCashBackRepository cashBacks) {
         this.debtPayments = debtPayments;
         this.goalContributions = goalContributions;
         this.billOccurrences = billOccurrences;
         this.incomeReceipts = incomeReceipts;
         this.transactions = transactions;
+        this.cashBacks = cashBacks;
     }
 
     /**
@@ -63,6 +67,7 @@ public class RecordedTransactionGuard {
                     ErrorCode.BALANCE_CORRECTION_FIXED,
                     "a balance correction cannot be linked to anything in the plan");
         }
+        requireNotCashBack(householdId, transactionId);
         if (billOccurrences.findByTransaction(householdId, transactionId).isPresent()
                 || incomeReceipts.findByTransaction(householdId, transactionId).isPresent()) {
             throw new ConflictException(
@@ -93,9 +98,25 @@ public class RecordedTransactionGuard {
         }
     }
 
-    /** Both, for a plan item that is neither. */
+    /** Both, for a plan item that is neither; and never a card's cash back. */
     public void requireNotRecordedByDebtPaymentOrGoal(UUID householdId, UUID transactionId) {
+        requireNotCashBack(householdId, transactionId);
         requireNotRecordedByDebtPayment(householdId, transactionId);
         requireNotRecordedByGoal(householdId, transactionId);
+    }
+
+    /**
+     * Cash back a card earned (#148) is money in that its record owns, recorded or used from the
+     * bank: linking it to a bill, a paycheck, a debt payment, a goal or an envelope would count the
+     * same money twice.
+     *
+     * @throws ConflictException {@code transaction-already-planned}
+     */
+    public void requireNotCashBack(UUID householdId, UUID transactionId) {
+        if (cashBacks.existsByHouseholdIdAndTransactionId(householdId, transactionId)) {
+            throw new ConflictException(
+                    ErrorCode.TRANSACTION_ALREADY_PLANNED,
+                    "this transaction is a card's cash back");
+        }
     }
 }

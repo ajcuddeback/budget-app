@@ -43,7 +43,9 @@ public interface CheckInLedgerRepository extends Repository<Transaction, UUID> {
              or exists (select 1 from GoalContribution g
                         where g.householdId = :householdId and g.transactionId = t.id)
              or exists (select 1 from EnvelopeEntry e
-                        where e.householdId = :householdId and e.transactionId = t.id))
+                        where e.householdId = :householdId and e.transactionId = t.id)
+             or exists (select 1 from CardCashBack k
+                        where k.householdId = :householdId and k.transactionId = t.id))
             """;
 
     String ROW =

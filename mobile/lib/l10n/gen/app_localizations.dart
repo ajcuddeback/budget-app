@@ -5306,6 +5306,252 @@ abstract class AppLocalizations {
   /// **'{amount} this month. Each one becomes an unpaid purchase here when you mark it paid.'**
   String card_billsTotal(String amount);
 
+  /// Web en.json "card.cashBack.amount".
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get card_cashBack_amount;
+
+  /// Web en.json "card.cashBack.changeRate".
+  ///
+  /// In en, this message translates to:
+  /// **'Change reward rate'**
+  String get card_cashBack_changeRate;
+
+  /// Web en.json "card.cashBack.chooseAccount".
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an account'**
+  String get card_cashBack_chooseAccount;
+
+  /// Web en.json "card.cashBack.creditLine".
+  ///
+  /// In en, this message translates to:
+  /// **'Statement credit'**
+  String get card_cashBack_creditLine;
+
+  /// Web en.json "card.cashBack.date".
+  ///
+  /// In en, this message translates to:
+  /// **'Date it arrived'**
+  String get card_cashBack_date;
+
+  /// Web en.json "card.cashBack.deposit".
+  ///
+  /// In en, this message translates to:
+  /// **'Deposit into an account'**
+  String get card_cashBack_deposit;
+
+  /// Web en.json "card.cashBack.depositAccount".
+  ///
+  /// In en, this message translates to:
+  /// **'Paid into'**
+  String get card_cashBack_depositAccount;
+
+  /// Web en.json "card.cashBack.depositLine".
+  ///
+  /// In en, this message translates to:
+  /// **'Deposit into {account}'**
+  String card_cashBack_depositLine(String account);
+
+  /// Web en.json "card.cashBack.earnedIn".
+  ///
+  /// In en, this message translates to:
+  /// **'Earned in {year}'**
+  String card_cashBack_earnedIn(String year);
+
+  /// Web en.json "card.cashBack.estimate".
+  ///
+  /// In en, this message translates to:
+  /// **'About {amount} this month'**
+  String card_cashBack_estimate(String amount);
+
+  /// Web en.json "card.cashBack.estimateFrom".
+  ///
+  /// In en, this message translates to:
+  /// **'An estimate from {purchases} of purchases this month. It moves no money.'**
+  String card_cashBack_estimateFrom(String purchases);
+
+  /// Web en.json "card.cashBack.fromBank".
+  ///
+  /// In en, this message translates to:
+  /// **'From the bank'**
+  String get card_cashBack_fromBank;
+
+  /// Web en.json "card.cashBack.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Cash back'**
+  String get card_cashBack_heading;
+
+  /// Web en.json "card.cashBack.lede".
+  ///
+  /// In en, this message translates to:
+  /// **'Cash back is money in: a credit on this card, or a deposit into an account.'**
+  String get card_cashBack_lede;
+
+  /// Web en.json "card.cashBack.noRate".
+  ///
+  /// In en, this message translates to:
+  /// **'None set'**
+  String get card_cashBack_noRate;
+
+  /// Web en.json "card.cashBack.none".
+  ///
+  /// In en, this message translates to:
+  /// **'No cash back recorded yet.'**
+  String get card_cashBack_none;
+
+  /// Web en.json "card.cashBack.rate".
+  ///
+  /// In en, this message translates to:
+  /// **'Reward rate'**
+  String get card_cashBack_rate;
+
+  /// Web en.json "card.cashBack.rateHint".
+  ///
+  /// In en, this message translates to:
+  /// **'For example 1.5. Used only for an estimate.'**
+  String get card_cashBack_rateHint;
+
+  /// Web en.json "card.cashBack.rateInvalid".
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a rate above 0 and up to 100, like 1.5.'**
+  String get card_cashBack_rateInvalid;
+
+  /// Web en.json "card.cashBack.rateLabel".
+  ///
+  /// In en, this message translates to:
+  /// **'Cash back rate (%)'**
+  String get card_cashBack_rateLabel;
+
+  /// Web en.json "card.cashBack.rateRemove".
+  ///
+  /// In en, this message translates to:
+  /// **'Remove rate'**
+  String get card_cashBack_rateRemove;
+
+  /// Web en.json "card.cashBack.rateRemoved".
+  ///
+  /// In en, this message translates to:
+  /// **'Reward rate removed.'**
+  String get card_cashBack_rateRemoved;
+
+  /// Web en.json "card.cashBack.rateSave".
+  ///
+  /// In en, this message translates to:
+  /// **'Save rate'**
+  String get card_cashBack_rateSave;
+
+  /// Web en.json "card.cashBack.rateSaved".
+  ///
+  /// In en, this message translates to:
+  /// **'Reward rate saved.'**
+  String get card_cashBack_rateSaved;
+
+  /// Web en.json "card.cashBack.rateTitle".
+  ///
+  /// In en, this message translates to:
+  /// **'Reward rate for {name}'**
+  String card_cashBack_rateTitle(String name);
+
+  /// Web en.json "card.cashBack.rateValue".
+  ///
+  /// In en, this message translates to:
+  /// **'{rate}%'**
+  String card_cashBack_rateValue(String rate);
+
+  /// Web en.json "card.cashBack.recent".
+  ///
+  /// In en, this message translates to:
+  /// **'Recent cash back'**
+  String get card_cashBack_recent;
+
+  /// Web en.json "card.cashBack.record".
+  ///
+  /// In en, this message translates to:
+  /// **'Record cash back'**
+  String get card_cashBack_record;
+
+  /// Web en.json "card.cashBack.recordTitle".
+  ///
+  /// In en, this message translates to:
+  /// **'Record cash back on {name}'**
+  String card_cashBack_recordTitle(String name);
+
+  /// Web en.json "card.cashBack.recorded".
+  ///
+  /// In en, this message translates to:
+  /// **'Cash back of {amount} recorded.'**
+  String card_cashBack_recorded(String amount);
+
+  /// Web en.json "card.cashBack.save".
+  ///
+  /// In en, this message translates to:
+  /// **'Record cash back'**
+  String get card_cashBack_save;
+
+  /// Web en.json "card.cashBack.setRate".
+  ///
+  /// In en, this message translates to:
+  /// **'Set reward rate'**
+  String get card_cashBack_setRate;
+
+  /// Web en.json "card.cashBack.statementCredit".
+  ///
+  /// In en, this message translates to:
+  /// **'Statement credit on this card'**
+  String get card_cashBack_statementCredit;
+
+  /// Web en.json "card.cashBack.statementCreditHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Lowers what the card owes.'**
+  String get card_cashBack_statementCreditHint;
+
+  /// Web en.json "card.cashBack.undo".
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get card_cashBack_undo;
+
+  /// Web en.json "card.cashBack.undoBody".
+  ///
+  /// In en, this message translates to:
+  /// **'The {amount} of cash back on {date} is removed from {account}.'**
+  String card_cashBack_undoBody(String amount, String date, String account);
+
+  /// Web en.json "card.cashBack.undoBodyBank".
+  ///
+  /// In en, this message translates to:
+  /// **'The {amount} on {date} is no longer cash back. The row in {account} stays.'**
+  String card_cashBack_undoBodyBank(String amount, String date, String account);
+
+  /// Web en.json "card.cashBack.undoConfirm".
+  ///
+  /// In en, this message translates to:
+  /// **'Undo cash back'**
+  String get card_cashBack_undoConfirm;
+
+  /// Web en.json "card.cashBack.undoTitle".
+  ///
+  /// In en, this message translates to:
+  /// **'Undo this cash back?'**
+  String get card_cashBack_undoTitle;
+
+  /// Web en.json "card.cashBack.undone".
+  ///
+  /// In en, this message translates to:
+  /// **'Cash back of {amount} undone.'**
+  String card_cashBack_undone(String amount);
+
+  /// Web en.json "card.cashBack.where".
+  ///
+  /// In en, this message translates to:
+  /// **'Where it went'**
+  String get card_cashBack_where;
+
   /// Web en.json "card.chargeAmount".
   ///
   /// In en, this message translates to:
@@ -14226,6 +14472,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reading the file…'**
   String get import_working;
+
+  /// Web en.json "insights.cashBack.cards".
+  ///
+  /// In en, this message translates to:
+  /// **'Cash back by card'**
+  String get insights_cashBack_cards;
+
+  /// Web en.json "insights.cashBack.earnedIn".
+  ///
+  /// In en, this message translates to:
+  /// **'Earned in {year}'**
+  String insights_cashBack_earnedIn(String year);
+
+  /// Web en.json "insights.cashBack.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Cash back'**
+  String get insights_cashBack_heading;
+
+  /// Web en.json "insights.cashBack.lastYearOf".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} in {year}'**
+  String insights_cashBack_lastYearOf(String amount, String year);
+
+  /// Web en.json "insights.cashBack.lede".
+  ///
+  /// In en, this message translates to:
+  /// **'Cash back recorded on your cards. It counts as money in, not as less spending.'**
+  String get insights_cashBack_lede;
 
   /// Web en.json "insights.change.down".
   ///

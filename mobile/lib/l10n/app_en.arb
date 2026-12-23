@@ -4528,6 +4528,237 @@
       }
     }
   },
+  "card_cashBack_amount": "Amount",
+  "@card_cashBack_amount": {
+    "description": "Web en.json \"card.cashBack.amount\"."
+  },
+  "card_cashBack_changeRate": "Change reward rate",
+  "@card_cashBack_changeRate": {
+    "description": "Web en.json \"card.cashBack.changeRate\"."
+  },
+  "card_cashBack_chooseAccount": "Choose an account",
+  "@card_cashBack_chooseAccount": {
+    "description": "Web en.json \"card.cashBack.chooseAccount\"."
+  },
+  "card_cashBack_creditLine": "Statement credit",
+  "@card_cashBack_creditLine": {
+    "description": "Web en.json \"card.cashBack.creditLine\"."
+  },
+  "card_cashBack_date": "Date it arrived",
+  "@card_cashBack_date": {
+    "description": "Web en.json \"card.cashBack.date\"."
+  },
+  "card_cashBack_deposit": "Deposit into an account",
+  "@card_cashBack_deposit": {
+    "description": "Web en.json \"card.cashBack.deposit\"."
+  },
+  "card_cashBack_depositAccount": "Paid into",
+  "@card_cashBack_depositAccount": {
+    "description": "Web en.json \"card.cashBack.depositAccount\"."
+  },
+  "card_cashBack_depositLine": "Deposit into {account}",
+  "@card_cashBack_depositLine": {
+    "description": "Web en.json \"card.cashBack.depositLine\".",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "card_cashBack_earnedIn": "Earned in {year}",
+  "@card_cashBack_earnedIn": {
+    "description": "Web en.json \"card.cashBack.earnedIn\".",
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "card_cashBack_estimate": "About {amount} this month",
+  "@card_cashBack_estimate": {
+    "description": "Web en.json \"card.cashBack.estimate\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "card_cashBack_estimateFrom": "An estimate from {purchases} of purchases this month. It moves no money.",
+  "@card_cashBack_estimateFrom": {
+    "description": "Web en.json \"card.cashBack.estimateFrom\".",
+    "placeholders": {
+      "purchases": {
+        "type": "String"
+      }
+    }
+  },
+  "card_cashBack_fromBank": "From the bank",
+  "@card_cashBack_fromBank": {
+    "description": "Web en.json \"card.cashBack.fromBank\"."
+  },
+  "card_cashBack_heading": "Cash back",
+  "@card_cashBack_heading": {
+    "description": "Web en.json \"card.cashBack.heading\"."
+  },
+  "card_cashBack_lede": "Cash back is money in: a credit on this card, or a deposit into an account.",
+  "@card_cashBack_lede": {
+    "description": "Web en.json \"card.cashBack.lede\"."
+  },
+  "card_cashBack_noRate": "None set",
+  "@card_cashBack_noRate": {
+    "description": "Web en.json \"card.cashBack.noRate\"."
+  },
+  "card_cashBack_none": "No cash back recorded yet.",
+  "@card_cashBack_none": {
+    "description": "Web en.json \"card.cashBack.none\"."
+  },
+  "card_cashBack_rate": "Reward rate",
+  "@card_cashBack_rate": {
+    "description": "Web en.json \"card.cashBack.rate\"."
+  },
+  "card_cashBack_rateHint": "For example 1.5. Used only for an estimate.",
+  "@card_cashBack_rateHint": {
+    "description": "Web en.json \"card.cashBack.rateHint\"."
+  },
+  "card_cashBack_rateInvalid": "Enter a rate above 0 and up to 100, like 1.5.",
+  "@card_cashBack_rateInvalid": {
+    "description": "Web en.json \"card.cashBack.rateInvalid\"."
+  },
+  "card_cashBack_rateLabel": "Cash back rate (%)",
+  "@card_cashBack_rateLabel": {
+    "description": "Web en.json \"card.cashBack.rateLabel\"."
+  },
+  "card_cashBack_rateRemove": "Remove rate",
+  "@card_cashBack_rateRemove": {
+    "description": "Web en.json \"card.cashBack.rateRemove\"."
+  },
+  "card_cashBack_rateRemoved": "Reward rate removed.",
+  "@card_cashBack_rateRemoved": {
+    "description": "Web en.json \"card.cashBack.rateRemoved\"."
+  },
+  "card_cashBack_rateSave": "Save rate",
+  "@card_cashBack_rateSave": {
+    "description": "Web en.json \"card.cashBack.rateSave\"."
+  },
+  "card_cashBack_rateSaved": "Reward rate saved.",
+  "@card_cashBack_rateSaved": {
+    "description": "Web en.json \"card.cashBack.rateSaved\"."
+  },
+  "card_cashBack_rateTitle": "Reward rate for {name}",
+  "@card_cashBack_rateTitle": {
+    "description": "Web en.json \"card.cashBack.rateTitle\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "card_cashBack_rateValue": "{rate}%",
+  "@card_cashBack_rateValue": {
+    "description": "Web en.json \"card.cashBack.rateValue\".",
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "card_cashBack_recent": "Recent cash back",
+  "@card_cashBack_recent": {
+    "description": "Web en.json \"card.cashBack.recent\"."
+  },
+  "card_cashBack_record": "Record cash back",
+  "@card_cashBack_record": {
+    "description": "Web en.json \"card.cashBack.record\"."
+  },
+  "card_cashBack_recordTitle": "Record cash back on {name}",
+  "@card_cashBack_recordTitle": {
+    "description": "Web en.json \"card.cashBack.recordTitle\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "card_cashBack_recorded": "Cash back of {amount} recorded.",
+  "@card_cashBack_recorded": {
+    "description": "Web en.json \"card.cashBack.recorded\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "card_cashBack_save": "Record cash back",
+  "@card_cashBack_save": {
+    "description": "Web en.json \"card.cashBack.save\"."
+  },
+  "card_cashBack_setRate": "Set reward rate",
+  "@card_cashBack_setRate": {
+    "description": "Web en.json \"card.cashBack.setRate\"."
+  },
+  "card_cashBack_statementCredit": "Statement credit on this card",
+  "@card_cashBack_statementCredit": {
+    "description": "Web en.json \"card.cashBack.statementCredit\"."
+  },
+  "card_cashBack_statementCreditHint": "Lowers what the card owes.",
+  "@card_cashBack_statementCreditHint": {
+    "description": "Web en.json \"card.cashBack.statementCreditHint\"."
+  },
+  "card_cashBack_undo": "Undo",
+  "@card_cashBack_undo": {
+    "description": "Web en.json \"card.cashBack.undo\"."
+  },
+  "card_cashBack_undoBody": "The {amount} of cash back on {date} is removed from {account}.",
+  "@card_cashBack_undoBody": {
+    "description": "Web en.json \"card.cashBack.undoBody\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "card_cashBack_undoBodyBank": "The {amount} on {date} is no longer cash back. The row in {account} stays.",
+  "@card_cashBack_undoBodyBank": {
+    "description": "Web en.json \"card.cashBack.undoBodyBank\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "card_cashBack_undoConfirm": "Undo cash back",
+  "@card_cashBack_undoConfirm": {
+    "description": "Web en.json \"card.cashBack.undoConfirm\"."
+  },
+  "card_cashBack_undoTitle": "Undo this cash back?",
+  "@card_cashBack_undoTitle": {
+    "description": "Web en.json \"card.cashBack.undoTitle\"."
+  },
+  "card_cashBack_undone": "Cash back of {amount} undone.",
+  "@card_cashBack_undone": {
+    "description": "Web en.json \"card.cashBack.undone\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "card_cashBack_where": "Where it went",
+  "@card_cashBack_where": {
+    "description": "Web en.json \"card.cashBack.where\"."
+  },
   "card_chargeAmount": "Amount",
   "@card_chargeAmount": {
     "description": "Web en.json \"card.chargeAmount\"."
@@ -13100,6 +13331,39 @@
   "import_working": "Reading the file…",
   "@import_working": {
     "description": "Web en.json \"import.working\"."
+  },
+  "insights_cashBack_cards": "Cash back by card",
+  "@insights_cashBack_cards": {
+    "description": "Web en.json \"insights.cashBack.cards\"."
+  },
+  "insights_cashBack_earnedIn": "Earned in {year}",
+  "@insights_cashBack_earnedIn": {
+    "description": "Web en.json \"insights.cashBack.earnedIn\".",
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "insights_cashBack_heading": "Cash back",
+  "@insights_cashBack_heading": {
+    "description": "Web en.json \"insights.cashBack.heading\"."
+  },
+  "insights_cashBack_lastYearOf": "{amount} in {year}",
+  "@insights_cashBack_lastYearOf": {
+    "description": "Web en.json \"insights.cashBack.lastYearOf\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "insights_cashBack_lede": "Cash back recorded on your cards. It counts as money in, not as less spending.",
+  "@insights_cashBack_lede": {
+    "description": "Web en.json \"insights.cashBack.lede\"."
   },
   "insights_change_down": "down {percent}",
   "@insights_change_down": {

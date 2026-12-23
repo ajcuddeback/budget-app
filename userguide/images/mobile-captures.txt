@@ -54,3 +54,5 @@ sync-your-bank-and-check-balances phone bank-account-difference The app's Accoun
 answer-bank-questions phone bank-same-one A Same one? question in the app, with Same one, New one and Skip, and a line saying Same one takes the bank's date.
 use-the-banks-row phone bank-row-mark-paid Marking a bill paid in the app, with the bank's row chosen and Record a new one below it.
 use-the-banks-row phone-card bank-row-pay-a-card Pay a card in the app, offering a bank row for Everyday Checking and another for Travel Card.
+record-cash-back phone card-cash-back The Cash back section in the mobile app: $87.08 earned in 2026, $131.20 in 2025, a 1.5% reward rate, about $1.55 this month, and four cash backs with Undo.
+record-cash-back phone-record card-cash-back-record Record cash back on Travel Card in the mobile app, with $50.00, Deposit into an account and Everyday Checking •4417 chosen.

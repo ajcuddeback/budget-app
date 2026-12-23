@@ -87,6 +87,7 @@ Every request that records, moves or removes money (ADR-0045 owners):
 | `POST /api/accounts/{id}/card-payments` | one card payment, a transfer (#66) |
 | `POST /api/card-payments` | a lump sum over several cards |
 | `POST /api/accounts/{id}/card-charges` | interest or a fee on a card |
+| `POST /api/accounts/{id}/cash-back` | cash back on a card: a statement credit or a deposit (#148) |
 | `POST /api/assets` | a holding created with what was paid (#103) |
 | `POST /api/assets/{id}/metal-entries` | Add more, a purchase (#103) |
 | `POST /api/assets/{id}/sale` | a sale into an account (#103) |

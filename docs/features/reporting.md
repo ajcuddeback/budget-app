@@ -244,6 +244,12 @@ arithmetic:
 - The envelope log's *"Biggest entry"*, *"Most frequent"* and *"Where it went by payee, top 5"*.
   These are envelope-log features and belong to `envelopes.md`, not here.
 
+**Cash back (#148).** Insights also shows what the household's cards earned in cash back this
+calendar year and last, in total per currency and per card (`GET /api/reports/cash-back`,
+money-flow.md "Cash back"). It is a separate read, not a third report: cash back is already in
+report 1's `income` (it is filed under the income category *Cash back*) and never in report 2's
+spending.
+
 ### Computed on request, not cached
 
 **Every figure is computed from the ledger on each request. Nothing is stored or cached.** The

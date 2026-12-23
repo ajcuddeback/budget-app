@@ -84,6 +84,7 @@ import {
   travelCardBill,
 } from '../fixtures/pay-a-card.js';
 import { ASSET_API } from '../fixtures/asset-api.generated.js';
+import { DEMO_CASH_BACK, DEMO_CASH_BACK_REPORT } from '../fixtures/cash-back.js';
 import { demoAssetSales, demoSoldAssets } from '../fixtures/asset-sales.js';
 import { DEMO_HOME, demoAssetValues } from '../fixtures/asset-values.js';
 import { demoMetalEntries, demoMetalHistory, MetalHistoryMode } from '../fixtures/metal-history.js';
@@ -567,6 +568,13 @@ export type MockOptions = {
    */
   payACard?: 'demo' | 'unsupported';
   /**
+   * Cash back (#148). `unsupported` (default) answers every cash back route with 404, as a server
+   * a release behind does, so the card page and Insights draw no section and no other capture
+   * moves; `demo` has the Travel Card's cash back (`fixtures/cash-back.ts`), stateful per page:
+   * recording, undoing and setting the rate move the figures.
+   */
+  cashBack?: 'demo' | 'unsupported';
+  /**
    * Correct balance (#133): the two `balance-corrections` routes. `demo` is stateful per page, so
    * a recorded correction changes the account's balance in `GET /api/accounts` and adds a
    * `balanceCorrection` row to `GET /api/transactions`, and a repeat answers
@@ -849,6 +857,16 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
 
   /** The Travel Card's page, moved by Pay from, a logged charge and Add to debt plan. */
   const card = structuredClone(DEMO_CARD);
+  /** The Travel Card's cash back, moved by Record cash back, Undo and the rate. */
+  const cashBackMode = options.cashBack ?? 'unsupported';
+  const cashBack = structuredClone(DEMO_CASH_BACK) as {
+    thisYear: string;
+    rate: string | null;
+    estimateThisMonth: string | null;
+    purchasesThisMonth: string;
+    recent: Record<string, unknown>[];
+  };
+  const cashBackReport = structuredClone(DEMO_CASH_BACK_REPORT);
   const payACard = options.payACard ?? 'unsupported';
   /** Correct balance: the rows recorded in this run, newest first, and each account's balance. */
   const corrections: Record<string, unknown>[] = [];
@@ -1273,6 +1291,72 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         return json(route, 200, { ...patched, balance: rebalanced(found, patched.openingBalance) });
       }
       return json(route, 200, found);
+    }
+
+    // ---- cash back (#148) --------------------------------------------------------------
+    const cashBackPath =
+      /^\/api\/accounts\/([^/]+)\/(cash-back|cash-back-rate)(?:\/([^/]+))?$/.exec(url.pathname);
+    if (cashBackPath || at === 'GET /api/reports/cash-back') {
+      if (cashBackMode === 'unsupported' || (cashBackPath && cashBackPath[1] !== card.accountId)) {
+        return problem(route, DEMO_PROBLEMS.notFound);
+      }
+      if (!cashBackPath) {
+        return json(route, 200, {
+          ...cashBackReport,
+          cards: cashBackReport.cards.map((one) => ({ ...one, thisYear: cashBack.thisYear })),
+          totals: cashBackReport.totals.map((one) => ({ ...one, thisYear: cashBack.thisYear })),
+        });
+      }
+      if (method === 'GET' && cashBackPath[2] === 'cash-back' && !cashBackPath[3]) {
+        return json(route, 200, cashBack);
+      }
+      if (method === 'POST' && cashBackPath[2] === 'cash-back') {
+        const amount = String(field('amount') ?? '0');
+        const into = DEMO_ACCOUNTS.find((one) => one.id === field('depositAccountId'));
+        const recorded = {
+          id: `cb-new-${cashBack.recent.length + 1}`,
+          cardAccountId: card.accountId,
+          transactionId: 'txn-cb-new',
+          date: String(field('date') ?? '2026-08-20'),
+          amount: `${fromCents(cents(amount))}00`,
+          currency: 'USD',
+          accountId: into?.id ?? card.accountId,
+          accountName: into?.name ?? card.name,
+          statementCredit: into === undefined,
+          recordedTransaction: field('bankMatchToken') === undefined,
+          fromBank: field('bankMatchToken') !== undefined,
+        };
+        cashBack.recent = [recorded, ...cashBack.recent];
+        cashBack.thisYear = `${fromCents(cents(cashBack.thisYear) + cents(amount))}00`;
+        if (into === undefined) {
+          card.owed = fromCents(cents(card.owed) - cents(amount));
+        }
+        return json(route, 201, recorded);
+      }
+      if (method === 'DELETE' && cashBackPath[3]) {
+        const gone = cashBack.recent.find((one) => one['id'] === cashBackPath[3]);
+        if (!gone) {
+          return problem(route, DEMO_PROBLEMS.notFound);
+        }
+        cashBack.recent = cashBack.recent.filter((one) => one !== gone);
+        cashBack.thisYear = `${fromCents(cents(cashBack.thisYear) - cents(String(gone['amount'])))}00`;
+        return route.fulfill({ status: 204 });
+      }
+      if (method === 'PUT' && cashBackPath[2] === 'cash-back-rate') {
+        const rate = field('rate') as string | null | undefined;
+        if (!rate) {
+          cashBack.rate = null;
+          cashBack.estimateThisMonth = null;
+        } else {
+          // In thousandths of a percent and whole cents: no rate or amount goes through a double.
+          const [whole, fraction = ''] = rate.split('.');
+          const thousandths = BigInt(whole || '0') * 1000n + BigInt(`${fraction}000`.slice(0, 3));
+          const estimate = (cents(cashBack.purchasesThisMonth) * thousandths + 50000n) / 100000n;
+          cashBack.rate = `${whole}.${`${fraction}000`.slice(0, 3)}`;
+          cashBack.estimateThisMonth = `${fromCents(estimate)}00`;
+        }
+        return json(route, 200, cashBack);
+      }
     }
 
     // ---- a card's page -------------------------------------------------------------------

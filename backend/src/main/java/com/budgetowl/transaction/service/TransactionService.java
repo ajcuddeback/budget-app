@@ -7,6 +7,7 @@ import com.budgetowl.bill.persistence.BillOccurrenceRepository;
 import com.budgetowl.bill.persistence.BillRepository;
 import com.budgetowl.bill.persistence.PayingOccurrence;
 import com.budgetowl.card.domain.CardItems;
+import com.budgetowl.card.persistence.CardCashBackRepository;
 import com.budgetowl.card.persistence.CardItemPaymentRepository;
 import com.budgetowl.card.persistence.ItemPayment;
 import com.budgetowl.category.domain.Category;
@@ -122,6 +123,7 @@ public class TransactionService {
     private final IncomeReceiptRepository incomeReceipts;
     private final org.springframework.beans.factory.ObjectProvider<OwnedChargeDeletion>
             ownedChargeDeletion;
+    private final CardCashBackRepository cashBacks;
 
     public TransactionService(
             TransactionRepository transactions,
@@ -140,7 +142,9 @@ public class TransactionService {
             ApplicationEventPublisher events,
             IncomeReceiptRepository incomeReceipts,
             org.springframework.beans.factory.ObjectProvider<OwnedChargeDeletion>
-                    ownedChargeDeletion) {
+                    ownedChargeDeletion,
+            CardCashBackRepository cashBacks) {
+        this.cashBacks = cashBacks;
         this.transactions = transactions;
         this.accounts = accounts;
         this.categories = categories;
@@ -292,6 +296,16 @@ public class TransactionService {
             Money amount = money(changes.amount(), account.currency());
             if (amount.amount().compareTo(transaction.amount()) != 0) {
                 requireNotPaidCardItem(householdId, transaction);
+            }
+            // Cash back is money arriving (#148): a cash back's row stays above zero, or it
+            // would be earned spending. V76's trigger is the backstop.
+            if (amount.amount().signum() <= 0
+                    && cashBacks.existsByHouseholdIdAndTransactionId(
+                            householdId, transaction.id())) {
+                throw new InvalidRequestException(
+                        ErrorCode.VALIDATION_FAILED,
+                        "cash back is money arriving; undo the cash back to record spending",
+                        Map.of("field", "amount", "reason", "cash-back-money-in"));
             }
             transaction.correctAmount(amount, account.currency());
         }

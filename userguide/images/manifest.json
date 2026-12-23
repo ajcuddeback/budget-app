@@ -3604,6 +3604,89 @@
     "viewport": "1280x720"
   },
   {
+    "name": "record-cash-back--bank-row",
+    "file": "userguide/images/record-cash-back--bank-row.png",
+    "guide": "record-cash-back",
+    "caption": "The window offering Use the bank's row: $50.00 from the bank on Aug 19, 2026, chosen, or Record a new one.",
+    "capturedAt": "2026-12-23",
+    "commit": "b862c652",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "record-cash-back--deposit",
+    "file": "userguide/images/record-cash-back--deposit.png",
+    "guide": "record-cash-back",
+    "caption": "The same window with Deposit into an account chosen and Everyday Checking picked under Paid into.",
+    "capturedAt": "2026-12-23",
+    "commit": "b862c652",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "record-cash-back--insights",
+    "file": "userguide/images/record-cash-back--insights.png",
+    "guide": "record-cash-back",
+    "caption": "The Cash back card on Insights: $74.68 earned in 2026, $131.20 in 2025, and the Travel Card listed.",
+    "capturedAt": "2026-12-23",
+    "commit": "b862c652",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "record-cash-back--phone",
+    "file": "userguide/images/record-cash-back--phone.png",
+    "guide": "record-cash-back",
+    "caption": "The Cash back section in the mobile app: $87.08 earned in 2026, $131.20 in 2025, a 1.5% reward rate, about $1.55 this month, and four cash backs with Undo.",
+    "capturedAt": "2026-12-23",
+    "commit": "b862c652",
+    "viewport": "390x844",
+    "source": "mobile/test/goldens/png/card-cash-back__light.png"
+  },
+  {
+    "name": "record-cash-back--phone-record",
+    "file": "userguide/images/record-cash-back--phone-record.png",
+    "guide": "record-cash-back",
+    "caption": "Record cash back on Travel Card in the mobile app, with $50.00, Deposit into an account and Everyday Checking •4417 chosen.",
+    "capturedAt": "2026-12-23",
+    "commit": "b862c652",
+    "viewport": "390x844",
+    "source": "mobile/test/goldens/png/card-cash-back-record__light.png"
+  },
+  {
+    "name": "record-cash-back--rate",
+    "file": "userguide/images/record-cash-back--rate.png",
+    "guide": "record-cash-back",
+    "caption": "The Reward rate for Travel Card window, with 1.5 in Cash back rate (%).",
+    "capturedAt": "2026-12-23",
+    "commit": "b862c652",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "record-cash-back--recorded",
+    "file": "userguide/images/record-cash-back--recorded.png",
+    "guide": "record-cash-back",
+    "caption": "The Cash back section after recording: Cash back of $12.40 recorded, $87.08 earned in 2026, and the new statement credit at the top of the list.",
+    "capturedAt": "2026-12-23",
+    "commit": "b862c652",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "record-cash-back--section",
+    "file": "userguide/images/record-cash-back--section.png",
+    "guide": "record-cash-back",
+    "caption": "The Travel Card's Cash back section: $74.68 earned in 2026, $131.20 in 2025, a 1.5% reward rate, about $1.55 estimated this month, and two cash backs with Undo.",
+    "capturedAt": "2026-12-23",
+    "commit": "b862c652",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "record-cash-back--statement-credit",
+    "file": "userguide/images/record-cash-back--statement-credit.png",
+    "guide": "record-cash-back",
+    "caption": "The Record cash back on Travel Card window with 12.40 typed and Statement credit on this card chosen.",
+    "capturedAt": "2026-12-23",
+    "commit": "b862c652",
+    "viewport": "1280x720"
+  },
+  {
     "name": "save-towards-a-goal--add-button",
     "file": "userguide/images/save-towards-a-goal--add-button.png",
     "guide": "save-towards-a-goal",
