@@ -30,7 +30,7 @@ const AMOUNT = /^\d{1,15}(\.\d{1,4})?$/;
 /** How the paycheck's money is accounted for. Receiving never leaves it as a bare tick (#115). */
 export type DepositChoice =
   /** Record the deposit in the source's account. */
-  | { kind: 'record' }
+  | { kind: 'record'; bankRowsDeclined?: boolean }
   /** Use a deposit already recorded; its own amount is the paycheck's. */
   | { kind: 'link'; transactionId: string }
   /** Use the row the bank already brought in (rule 30). */
@@ -52,6 +52,7 @@ export function receiveRequest(submission: PaycheckSubmission): ReceivePaycheckR
         receivedAmount: submission.receivedAmount,
         recordDeposit: true,
         requireDeposit: true,
+        ...(submission.deposit.bankRowsDeclined ? { bankRowsDeclined: true } : {}),
       };
     case 'link':
       // The deposit's own amount is the paycheck's, so none is sent beside it.
@@ -131,6 +132,7 @@ export class PaycheckDialogComponent {
   /** "Use the bank's row" (rule 30): the chosen token, and whether the bank is still asked. */
   protected readonly bankTokens = signal<readonly string[]>([]);
   protected readonly bankLooking = signal(false);
+  protected readonly bankDeclined = signal(false);
   private readonly typed = signal('');
   protected readonly bankLegs = computed(() => {
     const id = this.accountId();
@@ -238,7 +240,7 @@ export class PaycheckDialogComponent {
         ? { kind: 'keep' }
         : token
           ? { kind: 'bank', token }
-          : { kind: 'record' },
+          : { kind: 'record', ...(this.bankDeclined() ? { bankRowsDeclined: true } : {}) },
     });
   }
 }

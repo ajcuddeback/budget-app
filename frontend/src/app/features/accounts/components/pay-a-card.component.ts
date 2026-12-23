@@ -132,6 +132,7 @@ export class PayACardComponent {
   /** "Use the bank's row" (rule 30): the chosen token, and whether the bank is still asked. */
   protected readonly bankTokens = signal<readonly string[]>([]);
   protected readonly bankLooking = signal(false);
+  protected readonly bankDeclined = signal(false);
 
   /** Each card's payment is two legs: out of the source, into the card. */
   protected readonly bankLegs = computed(() => {
@@ -344,6 +345,7 @@ export class PayACardComponent {
     const bankMatchTokens = this.bankTokens();
     this.submitted.emit({
       ...(bankMatchTokens.length > 0 ? { bankMatchTokens: [...bankMatchTokens] } : {}),
+      ...(this.bankDeclined() ? { bankRowsDeclined: true } : {}),
       fromAccountId: value.fromAccountId,
       date: value.date,
       cards: value.rows.map((row) => ({ accountId: row.accountId, amount: row.amount.trim() })),

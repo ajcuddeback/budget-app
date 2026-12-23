@@ -291,6 +291,8 @@ export interface RecordStatusRequest {
   recordDebtPayment?: boolean;
   /** The offered bank row to use instead of recording one (rule 30). */
   bankMatchToken?: string;
+  /** Bank rows were offered and a new one is recorded instead (rule 28a). */
+  bankRowsDeclined?: boolean;
 }
 
 /** Where an income figure came from. Only `MANUAL_ESTIMATE` is written until slice 13. */
@@ -418,6 +420,8 @@ export interface ReceivePaycheckRequest {
   bankMatchToken?: string;
   /** This client's opt-in (#115): a receipt with no deposit behind it is refused. Always sent. */
   requireDeposit?: boolean;
+  /** Bank rows were offered and a new one is recorded instead (rule 28a). */
+  bankRowsDeclined?: boolean;
 }
 
 /**

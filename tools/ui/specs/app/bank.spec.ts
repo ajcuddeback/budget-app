@@ -134,6 +134,30 @@ async function checkIn(page: Page, ui: Ui, tag: string) {
   await expect(step.locator('.section-head .tag')).toContainText(`${Number(waiting) - 1}`);
 }
 
+/** Rule 28a: the bank's row is already in the balance, and the same money was then typed. */
+async function afterwards(page: Page, ui: Ui, tag: string) {
+  const calls = await start(page, { questions: true, afterwards: true });
+  await page.goto('/bank-connections/questions');
+  await expect(page.getByText('You recorded this after the bank brought it in.')).toHaveCount(2);
+  await check(ui, `bank-questions-after-${tag}`);
+  await page.getByRole('button', { name: "Keep yours, with the bank's details" }).click();
+  await expect(page.getByText("Kept yours and removed the bank's copy.")).toBeVisible();
+  await page.getByRole('button', { name: "Remove the bank's copy" }).click();
+  await expect(page.getByText('Nothing needs an answer.')).toBeVisible();
+  expect(
+    calls
+      .filter((call) => call.path.endsWith('/answer'))
+      .map((call) => (call.body as { answer: string }).answer),
+  ).toEqual(['SAME', 'SKIP']);
+}
+
+async function afterwardsInCheckIn(page: Page, ui: Ui, tag: string) {
+  await start(page, { questions: true, afterwards: true });
+  await page.goto('/check-in');
+  await expect(page.getByRole('button', { name: 'Keep both' }).first()).toBeVisible();
+  await check(ui, `bank-check-in-after-${tag}`);
+}
+
 for (const theme of ['light', 'dark'] as const) {
   test.describe(`bank connections, ${theme}`, () => {
     test.beforeEach(async ({ page }) => {
@@ -142,6 +166,12 @@ for (const theme of ['light', 'dark'] as const) {
 
     test('connect, link, sync', async ({ page, ui }) => {
       await connectLinkSync(page, ui, theme);
+    });
+    test('a row the bank brought in first', async ({ page, ui }) => {
+      await afterwards(page, ui, theme);
+    });
+    test('the check-in asks about a row the bank brought in first', async ({ page, ui }) => {
+      await afterwardsInCheckIn(page, ui, theme);
     });
     test('a held question is answered', async ({ page, ui }) => {
       await answer(page, ui, theme);

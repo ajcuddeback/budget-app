@@ -68,6 +68,7 @@ export class MarkPaidDialogComponent {
     accountId: string;
     recordDebtPayment: boolean;
     bankMatchToken?: string;
+    bankRowsDeclined?: boolean;
   }>();
   readonly useTransactionRequested = output<void>();
   readonly closed = output<void>();
@@ -79,6 +80,7 @@ export class MarkPaidDialogComponent {
   /** "Use the bank's row" (rule 30): the chosen token, and whether the bank is still asked. */
   protected readonly bankTokens = signal<readonly string[]>([]);
   protected readonly bankLooking = signal(false);
+  protected readonly bankDeclined = signal(false);
   private readonly chosen = signal('');
   protected readonly bankLegs = computed(() => {
     const account = this.accounts().find((one) => one.id === this.chosen());
@@ -126,6 +128,7 @@ export class MarkPaidDialogComponent {
     const [bankMatchToken] = this.bankTokens();
     this.paidFrom.emit({
       ...(bankMatchToken ? { bankMatchToken } : {}),
+      ...(this.bankDeclined() ? { bankRowsDeclined: true } : {}),
       accountId: this.form.controls.accountId.value,
       recordDebtPayment: this.debtName() !== null && this.form.controls.recordDebt.value,
     });

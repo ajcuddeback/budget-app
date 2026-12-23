@@ -148,6 +148,11 @@ export interface BankQuestion {
   payeeName: string | null;
   note: string | null;
   match: BankMatchCandidate | null;
+  /**
+   * Set when the bank's row came in first and is already in the balance, and the same money was
+   * then recorded (rule 28a): Same one and Skip remove it, New one keeps both.
+   */
+  bankRowId?: string | null;
   matchToken: string;
   createdAt: string;
 }

@@ -2468,6 +2468,24 @@ abstract class AppLocalizations {
   /// **'Skip'**
   String get bank_answer_SKIP;
 
+  /// Web en.json "bank.answer.after.NEW".
+  ///
+  /// In en, this message translates to:
+  /// **'Keep both'**
+  String get bank_answer_after_NEW;
+
+  /// Web en.json "bank.answer.after.SAME".
+  ///
+  /// In en, this message translates to:
+  /// **'Keep yours, with the bank\'s details'**
+  String get bank_answer_after_SAME;
+
+  /// Web en.json "bank.answer.after.SKIP".
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the bank\'s copy'**
+  String get bank_answer_after_SKIP;
+
   /// Web en.json "bank.answered.NEW".
   ///
   /// In en, this message translates to:
@@ -2485,6 +2503,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Skipped. It won\'t be asked again.'**
   String get bank_answered_SKIP;
+
+  /// Web en.json "bank.answered.after.NEW".
+  ///
+  /// In en, this message translates to:
+  /// **'Kept both.'**
+  String get bank_answered_after_NEW;
+
+  /// Web en.json "bank.answered.after.SAME".
+  ///
+  /// In en, this message translates to:
+  /// **'Kept yours and removed the bank\'s copy.'**
+  String get bank_answered_after_SAME;
+
+  /// Web en.json "bank.answered.after.SKIP".
+  ///
+  /// In en, this message translates to:
+  /// **'Removed the bank\'s copy.'**
+  String get bank_answered_after_SKIP;
 
   /// Web en.json "bank.atBank".
   ///
@@ -3170,6 +3206,12 @@ abstract class AppLocalizations {
   /// **'{count} waiting on you.'**
   String bank_prompt_waiting(String count);
 
+  /// Web en.json "bank.question.afterLede".
+  ///
+  /// In en, this message translates to:
+  /// **'You recorded this after the bank brought it in.'**
+  String get bank_question_afterLede;
+
   /// Web en.json "bank.question.fromBank".
   ///
   /// In en, this message translates to:
@@ -3187,6 +3229,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'That entry already came from a bank or file.'**
   String get bank_question_notAdoptable;
+
+  /// Web en.json "bank.question.recorded".
+  ///
+  /// In en, this message translates to:
+  /// **'You recorded'**
+  String get bank_question_recorded;
 
   /// Web en.json "bank.question.skipHint".
   ///

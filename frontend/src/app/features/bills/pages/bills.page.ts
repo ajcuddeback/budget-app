@@ -735,8 +735,9 @@ export class BillsPage {
     accountId: string;
     recordDebtPayment: boolean;
     bankMatchToken?: string;
+    bankRowsDeclined?: boolean;
   }): Promise<void> {
-    const { accountId, recordDebtPayment, bankMatchToken } = pick;
+    const { accountId, recordDebtPayment, bankMatchToken, bankRowsDeclined } = pick;
     const target = this.markPaidDialog();
     if (!target) {
       return;
@@ -751,6 +752,7 @@ export class BillsPage {
           ...(bankMatchToken
             ? { bankMatchToken, actualAmount: target.occurrence.expectedAmount }
             : {}),
+          ...(bankRowsDeclined ? { bankRowsDeclined } : {}),
         }),
       );
       this.lastAccount.remember('bill-payment', accountId);

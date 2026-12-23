@@ -130,6 +130,8 @@ export class BankRowOfferComponent {
   /** The chosen rows' tokens; empty records new rows. */
   readonly tokens = output<readonly string[]>();
   readonly looking = output<boolean>();
+  /** Rows were shown and "Record a new one" chosen for one of them (rule 28a). */
+  readonly declined = output<boolean>();
 
   protected readonly name = `bank-row-${nextId++}-`;
   private readonly offers = signal<readonly Offer[]>([]);
@@ -185,6 +187,7 @@ export class BankRowOfferComponent {
     this.offers.set([]);
     this.picks.set([]);
     this.tokens.emit([]);
+    this.declined.emit(false);
     if (legs.length === 0) {
       this.looking.emit(false);
       return;
@@ -251,5 +254,8 @@ export class BankRowOfferComponent {
 
   private emit(): void {
     this.tokens.emit(this.picks().filter((token) => token !== ''));
+    this.declined.emit(
+      this.views().some((view) => view.candidates.length > 0 && view.picked === ''),
+    );
   }
 }

@@ -421,6 +421,9 @@ export function buildLogPayment(form: PaymentFormValue): LogPaymentRequest {
   if (form.bankMatchToken) {
     request.bankMatchToken = form.bankMatchToken;
   }
+  if (form.bankRowsDeclined) {
+    request.bankRowsDeclined = true;
+  }
   // Only with a paid-from account and without a linked transaction: the server refuses the other
   // combinations, and a body without it is exactly what an older client sent.
   if (
@@ -482,6 +485,8 @@ export interface PaymentFormValue {
   plannedExtraId?: string;
   /** How much of the payment counts toward it, as typed. Sent only with `plannedExtraId`. */
   plannedExtraPart?: string;
+  /** Bank rows were offered and a new one is recorded instead (rule 28a). */
+  bankRowsDeclined?: boolean;
 }
 
 /** What the confirm-or-correct sheet holds. */

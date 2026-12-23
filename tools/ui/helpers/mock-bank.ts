@@ -20,6 +20,8 @@ export type BankOptions = {
   questions?: boolean;
   /** The links were removed: no account says `bank`, and synced rows remain to be offered. */
   unlinked?: boolean;
+  /** The questions are about rows the bank brought in first (rule 28a). */
+  afterwards?: boolean;
   /** Sync now is at its limit until later the same day. */
   limited?: boolean;
   /** Saving the links leaves rows a move could not take. */
@@ -141,7 +143,12 @@ export async function mockBank(page: Page, options: BankOptions = {}): Promise<B
   const configured = options.configured ?? true;
   let acknowledged = options.acknowledged ?? true;
   const kind = options.connection ?? 'linked';
-  let questions = options.questions ? [...QUESTIONS] : [];
+  let questions = options.questions
+    ? QUESTIONS.map((one, index) => ({
+        ...one,
+        bankRowId: options.afterwards ? `txn-after-${index}` : (null as string | null),
+      }))
+    : [];
   let corrected = false;
 
   const made = (links: unknown[], over: Record<string, unknown> = {}) => ({

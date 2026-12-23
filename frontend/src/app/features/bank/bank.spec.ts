@@ -363,6 +363,28 @@ describe('Same one? page', () => {
     expect(names(root)).toEqual(['New one', 'Skip']);
   });
 
+  it('words a row the bank already brought in by what each answer keeps (rule 28a)', async () => {
+    const { fixture, http, root } = await open('MEMBER', [{ ...QUESTION, bankRowId: 'row-1' }]);
+    expect(root.textContent).toContain('You recorded this after the bank brought it in.');
+    expect(root.textContent).not.toContain('Skip keeps the bank row out');
+    expect(names(root)).toEqual([
+      "Keep yours, with the bank's details",
+      'Keep both',
+      "Remove the bank's copy",
+    ]);
+    buttonNamed(root, 'Remove the bank').click();
+    const request = http.expectOne('/api/bank-matches/q1/answer');
+    expect(request.request.body).toEqual({ answer: 'SKIP', matchToken: 'tok' });
+    request.flush({ answer: 'SKIP', transactionId: null });
+    await settle(fixture);
+    expect(root.textContent).toContain('Removed the bank’s copy.'.replace('’', "'"));
+  });
+
+  it('can only keep both once the two no longer match', async () => {
+    const { root } = await open('MEMBER', [{ ...QUESTION, bankRowId: 'row-1', match: null }]);
+    expect(names(root)).toEqual(['Keep both']);
+  });
+
   it('reads the list again when the answer is stale', async () => {
     const { fixture, http, root } = await open('MEMBER');
     buttonNamed(root, 'New one').click();

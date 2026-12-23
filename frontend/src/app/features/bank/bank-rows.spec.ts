@@ -77,6 +77,34 @@ describe('requests that use the bank’s row', () => {
   });
 });
 
+describe('a declined bank row', () => {
+  it('is said on each request, and only then', () => {
+    const paid = {
+      dueDate: '2026-08-20',
+      actualAmount: '120',
+      paidDate: '2026-08-20',
+      paidFromAccountId: 'a1',
+    };
+    expect(buildPaidRecord({ ...paid, bankRowsDeclined: true }).bankRowsDeclined).toBe(true);
+    expect('bankRowsDeclined' in buildPaidRecord(paid)).toBe(false);
+    expect(
+      receiveRequest({ receivedAmount: '1', deposit: { kind: 'record', bankRowsDeclined: true } }),
+    ).toMatchObject({ recordDeposit: true, bankRowsDeclined: true });
+    const payment = {
+      paidDate: '2026-08-20',
+      amount: '45',
+      paidFromAccountId: 'a1',
+      transactionId: '',
+      note: '',
+    };
+    expect(buildLogPayment({ ...payment, bankRowsDeclined: true }).bankRowsDeclined).toBe(true);
+    const goal = { amount: '5', date: '2026-08-20', note: '', fromAccountId: 'a1' };
+    expect(buildContribution({ ...goal, bankRowsDeclined: true }, 'in').bankRowsDeclined).toBe(
+      true,
+    );
+  });
+});
+
 describe('Use the bank’s row', () => {
   function render(legs: BankLeg[]) {
     TestBed.configureTestingModule({
@@ -88,6 +116,8 @@ describe('Use the bank’s row', () => {
     const fixture = TestBed.createComponent(BankRowOfferComponent);
     let tokens: readonly string[] = [];
     let looking = false;
+    let declined = false;
+    fixture.componentInstance.declined.subscribe((value) => (declined = value));
     fixture.componentInstance.tokens.subscribe((value) => (tokens = value));
     fixture.componentInstance.looking.subscribe((value) => (looking = value));
     fixture.componentRef.setInput('legs', legs);
@@ -97,6 +127,7 @@ describe('Use the bank’s row', () => {
       root: fixture.nativeElement as HTMLElement,
       tokens: () => tokens,
       looking: () => looking,
+      declined: () => declined,
     };
   }
   const two = legsOf(
@@ -127,10 +158,12 @@ describe('Use the bank’s row', () => {
     expect(made.tokens()).toEqual(['token-t1']);
     expect(made.root.textContent).toContain('Record a new one');
 
+    expect(made.declined()).toBe(false);
     const radios = made.root.querySelectorAll<HTMLInputElement>('input[type="radio"]');
     radios[radios.length - 1].click();
     await settle(made.fixture);
     expect(made.tokens()).toEqual([]);
+    expect(made.declined()).toBe(true);
   });
 
   const unlinked = legsOf(leg(PLAIN, 'out', '120', '2026-08-20'));
@@ -183,6 +216,8 @@ describe('Use the bank’s row', () => {
     await settle(made.fixture);
     expect(made.root.querySelector('fieldset')).toBeNull();
     expect(made.looking()).toBe(false);
+    // Nothing was shown, so nothing was declined.
+    expect(made.declined()).toBe(false);
 
     made.fixture.componentRef.setInput('error', apiError(409, 'bank-match-stale'));
     made.fixture.detectChanges();

@@ -524,6 +524,10 @@ Web and phone ship every screen, with existing components and tokens.
   record say that rows from the bank stay.
 - On *Link accounts*, an account opened with the bank's balance offers no move, its date is the
   earliest and default *Sync from*, and `sync-from-before-opening` shows under that field.
+- A rule 28a question says *"You recorded this after the bank brought it in."* and its answers are
+  *Keep yours, with the bank's details*, *Keep both* and *Remove the bank's copy*. Once the two no
+  longer match, only *Keep both* is offered.
+- A sheet that showed bank rows and was told to record a new one sends `bankRowsDeclined: true`.
 - A server older than this feature answers `404 request-rejected`; the page says to update it, and
   accounts and the check-in show nothing.
 

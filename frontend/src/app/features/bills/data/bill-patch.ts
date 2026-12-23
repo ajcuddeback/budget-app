@@ -152,6 +152,8 @@ export interface OccurrenceFormValue {
   recordDebtPayment?: boolean;
   /** Use the bank's row as this payment (rule 30). */
   bankMatchToken?: string;
+  /** Bank rows were offered and a new one is recorded instead (rule 28a). */
+  bankRowsDeclined?: boolean;
 }
 
 const BLANK_SCHEDULE: Omit<ScheduleFormValue, 'kind'> = {
@@ -461,6 +463,9 @@ export function buildPaidRecord(form: OccurrenceFormValue): RecordStatusRequest 
     request.paidFromAccountId = form.paidFromAccountId;
     if (form.bankMatchToken) {
       request.bankMatchToken = form.bankMatchToken;
+    }
+    if (form.bankRowsDeclined) {
+      request.bankRowsDeclined = true;
     }
     if (form.recordDebtPayment) {
       request.recordDebtPayment = true;
