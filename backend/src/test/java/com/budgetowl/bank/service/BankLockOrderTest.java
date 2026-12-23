@@ -1,13 +1,18 @@
 package com.budgetowl.bank.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.inOrder;
+import static org.mockito.Mockito.mock;
 
 import com.budgetowl.bank.domain.BankAccountLink;
+import com.budgetowl.checkin.persistence.CheckInLedgerRepository;
+import com.budgetowl.checkin.service.CheckInCompletion;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.TreeSet;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.mockito.InOrder;
 
 /** A sync locks accounts in the order every other money action does, or two can deadlock. */
 class BankLockOrderTest {
@@ -39,5 +44,18 @@ class BankLockOrderTest {
         // unsigned bytes, would put it last.
         assertThat(sync).containsExactly(HIGH_BYTE, LOW_BYTE);
         assertThat(sync).containsExactlyElementsOf(new TreeSet<>(List.of(LOW_BYTE, HIGH_BYTE)));
+    }
+
+    @Test
+    void aCheckInLocksItsRowsInThatOrderToo() {
+        CheckInLedgerRepository ledger = mock(CheckInLedgerRepository.class);
+        UUID household = UUID.randomUUID();
+
+        CheckInCompletion.lockRows(ledger, household, List.of(LOW_BYTE, HIGH_BYTE, LOW_BYTE));
+
+        InOrder order = inOrder(ledger);
+        order.verify(ledger).lock(household, HIGH_BYTE);
+        order.verify(ledger).lock(household, LOW_BYTE);
+        order.verifyNoMoreInteractions();
     }
 }

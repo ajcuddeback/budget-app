@@ -206,7 +206,8 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
 28b. **The plan follows the date.** When *Same one* moves a recorded row to the bank's date (either
     kind of question), a bill occurrence's paid date, a debt payment's date and a goal
     contribution's date that row stands for move with it. A paycheck keeps its pay date. A row a
-    metal entry or an asset sale records keeps its own date.
+    metal entry or an asset sale records keeps its own date. A bank date that has not come yet is
+    adopted by neither: the row and what it paid keep their dates.
 29. A file import after a sync sees synced rows as tier-2 matches, not tier-1 (different scheme).
 30. **Use the bank's row (the reverse order of rule 22).** When a synced row arrived first, every
     action that records money (*Mark received*, *Mark paid* with an amount, *Pay a card*, a goal

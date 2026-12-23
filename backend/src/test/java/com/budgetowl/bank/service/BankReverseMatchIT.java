@@ -6,10 +6,13 @@ import com.budgetowl.api.ApiClient;
 import com.budgetowl.api.ApiResponse;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Function;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -409,6 +412,256 @@ class BankReverseMatchIT extends BankTestBase {
                                 String.class,
                                 typed))
                 .isEqualTo(day(2));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"bill", "debt", "moved"})
+    void removesNoBankRowThatHasSinceBeenAttachedToABillOrADebtOrMoved(String drift) {
+        Synced synced = synced();
+        createTransaction(synced.home().owner(), synced.account(), day(2), "-12.00", null);
+        JsonNode shown = onlyQuestion(synced.home().owner());
+
+        if (drift.equals("moved")) {
+            UUID other = createAccount(synced.home().owner(), "Cash", null);
+            // No edit moves a row between accounts, so the move is made directly.
+            jdbc.update(
+                    "UPDATE transactions SET account_id = ? WHERE id = ?", other, synced.bankRow());
+        } else {
+            UUID bill = bill(synced.home());
+            if (drift.equals("debt")) {
+                createDebt(synced.home().owner(), "Loan", "500.00", "1.000", "12.00", bill);
+            }
+            ok(
+                    synced.home()
+                            .owner()
+                            .post(
+                                    "/api/transactions/" + synced.bankRow() + "/plan-link",
+                                    "{\"billId\":\""
+                                            + bill
+                                            + "\",\"dueDate\":\""
+                                            + day(1)
+                                            + "\",\"recordDebtPayment\":"
+                                            + drift.equals("debt")
+                                            + "}"));
+        }
+
+        long before = count("transactions");
+        JsonNode now = onlyQuestion(synced.home().owner());
+        assertThat(now.get("match").isNull()).as(drift).isTrue();
+        for (String answer : List.of("SKIP", "SAME")) {
+            assertThat(post(synced.home().owner(), shown, answer).status()).isEqualTo(409);
+            assertThat(post(synced.home().owner(), now, answer).status()).isEqualTo(400);
+        }
+        assertThat(count("transactions")).isEqualTo(before);
+        answer(synced.home().owner(), now, "NEW");
+    }
+
+    @Test
+    void sameOneMovesAGoalContributionsDateWithTheRow() {
+        Household home = seedHousehold();
+        ApiClient owner = home.owner();
+        UUID account = createAccount(owner, "Savings", null);
+        bank("b1", "Everyday").row("t1", daysAgo(3), "12.00", "Set aside");
+        connectAndLink(owner, "b1", account);
+        UUID typed = createTransaction(owner, account, day(1), "12.00", null);
+        UUID goal =
+                id(
+                        owner.post(
+                                "/api/goals",
+                                "{\"name\":\"Trip\",\"targetAmount\":\"600\",\"accountId\":\""
+                                        + account
+                                        + "\"}"));
+        ok(
+                owner.post(
+                        "/api/goals/" + goal + "/contributions",
+                        "{\"amount\":\"12.00\",\"date\":\""
+                                + day(1)
+                                + "\",\"transactionId\":\""
+                                + typed
+                                + "\"}"));
+
+        answer(owner, onlyQuestion(owner), "SAME");
+
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT contributed_on::text FROM goal_contributions",
+                                String.class))
+                .isEqualTo(day(3));
+        assertThat(balance(owner, account)).isEqualByComparingTo("112.00");
+    }
+
+    @Test
+    void sameOneKeepsTheDateOfARowAMetalEntryRecords() {
+        Household home = seedHousehold();
+        ApiClient owner = home.owner();
+        UUID account = createAccount(owner, "Checking", null);
+        bank("b1", "Everyday").row("t1", daysAgo(3), "-12.00", "Dealer");
+        connectAndLink(owner, "b1", account);
+        UUID coins =
+                id(
+                        owner.post(
+                                "/api/assets",
+                                "{\"name\":\"Coins\",\"kind\":\"PRECIOUS_METAL\","
+                                        + "\"valuation\":\"MANUAL\",\"metal\":\"GOLD\","
+                                        + "\"quantity\":\"10\",\"unit\":\"TROY_OUNCE\","
+                                        + "\"purity\":\"0.9999\",\"value\":\"1000\","
+                                        + "\"valueAsOf\":\""
+                                        + day(1)
+                                        + "\",\"currency\":\"GBP\"}"));
+        ok(
+                owner.post(
+                        "/api/assets/" + coins + "/metal-entries",
+                        "{\"kind\":\"BOUGHT\",\"date\":\""
+                                + day(1)
+                                + "\",\"quantity\":\"1\",\"amount\":\"12.00\","
+                                + "\"fromAccountId\":\""
+                                + account
+                                + "\"}"));
+
+        JsonNode question = onlyQuestion(owner);
+        assertThat(question.get("match").get("adoptsDate").asBoolean()).isFalse();
+        answer(owner, question, "SAME");
+
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT date::text || ' ' ||"
+                                        + " (SELECT entry_date::text FROM metal_entries WHERE transaction_id IS NOT NULL)"
+                                        + " FROM transactions",
+                                String.class))
+                .isEqualTo(day(1) + " " + day(1));
+        assertThat(balance(owner, account)).isEqualByComparingTo("88.00");
+    }
+
+    @Test
+    void sameOneTakesNoDateThatHasNotComeYetForTheRowOrWhatItPaid() {
+        Household home = seedHousehold();
+        ApiClient owner = home.owner();
+        UUID account = createAccount(owner, "Checking", null);
+        bank("b1", "Everyday").row("t1", daysAgo(0), "-12.00", "Power");
+        connectAndLink(owner, "b1", account);
+        UUID bill = bill(home);
+        createDebt(owner, "Loan", "500.00", "1.000", "12.00", bill);
+        markPaid(owner, bill, account, day(0), true);
+        // A sync refuses a date far ahead and lets one a few hours ahead through; set here, so the
+        // test does not depend on the hour it runs at.
+        jdbc.update("UPDATE bank_pending_matches SET date = date + 3");
+        jdbc.update("UPDATE transactions SET date = date + 3 WHERE external_id LIKE 'sfin1:%'");
+
+        JsonNode question = onlyQuestion(owner);
+        assertThat(question.get("match").get("adoptsDate").asBoolean()).isFalse();
+        answer(owner, question, "SAME");
+
+        assertThat(dates()).isEqualTo(day(0) + " " + day(0) + " " + day(0));
+        assertThat(count("transactions")).isEqualTo(1);
+    }
+
+    @Test
+    void sameOneRebooksTheInterestWhenADebtPaymentChangesMonth() {
+        Household home = seedHousehold();
+        ApiClient owner = home.owner();
+        UUID account = createAccount(owner, "Checking", null);
+        LocalDate first = LocalDate.parse(day(0)).withDayOfMonth(1);
+        LocalDate before = first.minusDays(1);
+        bank("b1", "Everyday")
+                .row("t1", before.atTime(12, 0).toInstant(ZoneOffset.UTC), "-12.00", "Loan co");
+        UUID connection = connect(owner);
+        listBankAccounts(owner, connection);
+        ok(save(owner, connection, link("b1", account, day(45))));
+        UUID debt = createDebt(owner, "Loan", "500.00", "12.000", "12.00", null);
+        jdbc.update("UPDATE debts SET anchor_date = ?", before.minusDays(10));
+        pay(owner, debt, before, "50.00", "");
+        pay(
+                owner,
+                debt,
+                first,
+                "12.00",
+                ",\"recordTransaction\":true,\"paidFromAccountId\":\"" + account + "\"");
+        String interest = "SELECT interest FROM debt_payments WHERE amount = 12";
+        assertThat(jdbc.queryForObject(interest, BigDecimal.class)).isPositive();
+        BigDecimal owed = owed(owner, debt);
+        BigDecimal held = balance(owner, account);
+
+        answer(owner, onlyQuestion(owner), "SAME");
+
+        assertThat(jdbc.queryForObject(interest, BigDecimal.class)).isZero();
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT paid_date::text FROM debt_payments WHERE amount = 12",
+                                String.class))
+                .isEqualTo(before.toString());
+        BigDecimal principal =
+                jdbc.queryForObject("SELECT sum(principal) FROM debt_payments", BigDecimal.class);
+        assertThat(owed(owner, debt))
+                .isEqualByComparingTo(new BigDecimal("500.00").subtract(principal))
+                .isLessThan(owed);
+        // The bank's row went and the recorded one stayed: the money left once.
+        assertThat(balance(owner, account)).isEqualByComparingTo(held.add(new BigDecimal("12.00")));
+    }
+
+    /** The other writer is played by a trigger that lets no update of the occurrence land. */
+    @Test
+    void answersAConflictWhenTheBillsOccurrenceChangedUnderTheAnswer() {
+        Household home = seedHousehold();
+        ApiClient owner = home.owner();
+        UUID account = createAccount(owner, "Checking", null);
+        bank("b1", "Everyday").row("t1", daysAgo(3), "-12.00", "Power");
+        connectAndLink(owner, "b1", account);
+        markPaid(owner, bill(home), account, day(1), false);
+        JsonNode question = onlyQuestion(owner);
+        jdbc.execute(
+                "CREATE FUNCTION lose_race() RETURNS trigger LANGUAGE plpgsql AS"
+                        + " 'BEGIN RETURN NULL; END'");
+        try {
+            jdbc.execute(
+                    "CREATE TRIGGER lose_race BEFORE UPDATE ON bill_occurrences"
+                            + " FOR EACH ROW EXECUTE FUNCTION lose_race()");
+            ApiResponse answered = post(owner, question, "SAME");
+            assertThat(answered.status()).as(answered.body()).isEqualTo(409);
+        } finally {
+            jdbc.execute("DROP TRIGGER IF EXISTS lose_race ON bill_occurrences");
+            jdbc.execute("DROP FUNCTION lose_race()");
+        }
+        assertThat(count("transactions")).isEqualTo(2);
+        assertThat(count("bank_pending_matches")).isEqualTo(1);
+    }
+
+    private void markPaid(ApiClient owner, UUID bill, UUID account, String paidOn, boolean toDebt) {
+        ok(
+                owner.put(
+                        "/api/bills/" + bill + "/occurrences/" + day(1),
+                        "{\"status\":\"PAID\",\"paidFromAccountId\":\""
+                                + account
+                                + "\",\"actualAmount\":\"12.00\",\"paidDate\":\""
+                                + paidOn
+                                + "\",\"recordDebtPayment\":"
+                                + toDebt
+                                + "}"));
+    }
+
+    private String dates() {
+        return jdbc.queryForObject(
+                "SELECT (SELECT paid_date::text FROM bill_occurrences) || ' ' ||"
+                        + " (SELECT paid_date::text FROM debt_payments) || ' ' ||"
+                        + " (SELECT date::text FROM transactions)",
+                String.class);
+    }
+
+    private static void pay(
+            ApiClient owner, UUID debt, LocalDate date, String amount, String more) {
+        ok(
+                owner.post(
+                        "/api/debts/" + debt + "/payments",
+                        "{\"paidDate\":\""
+                                + date
+                                + "\",\"amount\":\""
+                                + amount
+                                + "\""
+                                + more
+                                + "}"));
+    }
+
+    private static BigDecimal owed(ApiClient owner, UUID debt) {
+        return new BigDecimal(ok(owner.get("/api/debts/" + debt)).stringField("balance"));
     }
 
     /** A monthly bill due yesterday. */

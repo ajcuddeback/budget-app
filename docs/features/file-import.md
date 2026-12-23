@@ -646,6 +646,9 @@ tier-2 checkbox (rule 9) and lift rule 10's "never creates a transfer" for card 
     text**. Its category, note, envelope, bill, debt-payment, goal and card links all stay. The date
     is **kept** when the row is a transfer leg, a paid or part-paid card item, or a card payment
     allocated to items (moving it would break what those rules protect); the response says so.
+    It is also kept when a metal entry or an asset sale records the row; undo still returns a date an
+    earlier import moved. File import's *Same one* moves only the row's date, while a bank question
+    ([bank-connections.md](bank-connections.md) rule 28b) also moves the plan item's date.
   - **New one**: imported as a new row, as an included tier-2 row is today.
   - **Skip**: not imported (today's default).
 - An unanswered likely match is **skipped**, exactly as today, so an older client that knows only

@@ -157,4 +157,15 @@ public interface GoalContributionRepository extends Repository<GoalContribution,
     List<FundingContribution> findFunding(
             @Param("householdId") UUID householdId,
             @Param("transactionIds") Collection<UUID> transactionIds);
+
+    /** The contribution one row stands for, locked as its own writers lock it. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query(
+            """
+            select c from GoalContribution c
+            where c.householdId = :householdId
+              and c.transactionId = :transactionId
+            """)
+    Optional<GoalContribution> lockByTransaction(
+            @Param("householdId") UUID householdId, @Param("transactionId") UUID transactionId);
 }
