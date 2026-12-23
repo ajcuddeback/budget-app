@@ -230,6 +230,8 @@
             <budgetowl.metal-prices.base-url>https://metal-prices.invalid</budgetowl.metal-prices.base-url>
             <budgetowl.net-worth-history.scheduler-enabled>false</budgetowl.net-worth-history.scheduler-enabled>
             <budgetowl.idempotency.scheduler-enabled>false</budgetowl.idempotency.scheduler-enabled>
+            <!-- System health's backup record: a file the tests write and remove themselves. -->
+            <budgetowl.health.backup-status-file>${project.build.directory}/health-status/last-backup</budgetowl.health.backup-status-file>
           </systemPropertyVariables>
         </configuration>
       </plugin>
@@ -245,6 +247,8 @@
             <budgetowl.metal-prices.base-url>https://metal-prices.invalid</budgetowl.metal-prices.base-url>
             <budgetowl.net-worth-history.scheduler-enabled>false</budgetowl.net-worth-history.scheduler-enabled>
             <budgetowl.idempotency.scheduler-enabled>false</budgetowl.idempotency.scheduler-enabled>
+            <!-- System health's backup record: a file the tests write and remove themselves. -->
+            <budgetowl.health.backup-status-file>${project.build.directory}/health-status/last-backup</budgetowl.health.backup-status-file>
           </systemPropertyVariables>
         </configuration>
         <executions>

@@ -85,10 +85,21 @@ cleanup() {
     docker rmi "ghcr.io/ajcuddeback/budget-owl-api:$version" \
                "ghcr.io/ajcuddeback/budget-owl-web:$version" >/dev/null 2>&1 || true
   fi
+  # This checkout's own System health record goes back as it was: the check's backups wrote it.
+  if [ -n "${status_kept:-}" ] && [ -f "$status_kept" ]; then
+    cp -p -- "$status_kept" deploy/status/last-backup 2>/dev/null || true
+  elif [ -n "${status_kept+set}" ]; then
+    rm -f -- deploy/status/last-backup
+  fi
   chmod -R u+w "$work" 2>/dev/null || true
   rm -rf -- "$work"
 }
 trap cleanup EXIT
+status_kept=""
+if [ -f deploy/status/last-backup ]; then
+  status_kept="$work/last-backup.kept"
+  cp -p -- deploy/status/last-backup "$status_kept"
+fi
 
 failed=0
 ok()   { printf '  ok   %s\n' "$1"; }
@@ -227,6 +238,26 @@ check "the .meta is signed in its own namespace, names its backup and carries it
   && grep -qx "sha256=$(sha256sum < "$plain" | awk '{print $1}')" "$plain.meta" && echo ok)"
 check "  ... but does hold the accounts" "$(in_toc "$plain" accounts && echo ok)"
 
+# System health's record (docs/features/system-health.md): written beside the checkout, read by
+# the api through a read-only mount, and holding nothing that names a path, a host or a key.
+status_file=deploy/status/last-backup
+check "backup.sh left a record for System health, mode 0644" \
+  "$([ -f "$status_file" ] && [ "$(stat -c %a "$status_file")" = 644 ] && echo ok)"
+check "  ... with this backup's size, not encrypted, and both disks" \
+  "$(grep -qx 'format=1' "$status_file" && grep -qx "size_bytes=$(stat -c %s "$plain")" "$status_file" \
+  && grep -qx 'encrypted=no' "$status_file" && grep -qx 'label=' "$status_file" \
+  && grep -qE '^finished_at=[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$' "$status_file" \
+  && grep -qE '^database_disk_total_bytes=[1-9][0-9]*$' "$status_file" \
+  && grep -qE '^backup_disk_free_bytes=[0-9]+$' "$status_file" && echo ok)"
+check "  ... and no path, host name or key in it" \
+  "$(grep -v '^#' "$status_file" | grep -qiE '/|host|key|password' && echo no || echo ok)"
+health=$(curl -fsS -H "Authorization: Bearer $tok" "$base/api/admin/health" 2>/dev/null || true)
+check "  ... which the api reads through its mount (Admin, System health)" \
+  "$(printf '%s' "$health" | json 'd["backup"]["state"] + " " + str(d["backup"]["sizeBytes"])' 2>/dev/null \
+  | grep -qx "RECORDED $(stat -c %s "$plain")" && echo ok)"
+check "  ... and cannot write" \
+  "$(docker compose exec -T api sh -c 'touch /var/lib/budgetowl/status/probe 2>/dev/null && echo no || echo ok')"
+
 mkdir -m 700 "$work/keys"
 age-keygen -o "$work/keys/identity.txt" 2>/dev/null
 recipient=$(age-keygen -y "$work/keys/identity.txt")
@@ -235,6 +266,8 @@ encrypted=$(deploy/backup.sh --out "$work/backups" --age-recipient "$recipient" 
 check "age backup written and signed ($(basename "$encrypted"))" "$([ -s "$encrypted" ] && [ -s "$encrypted.sig" ] && echo ok)"
 check "  ... and it is not a readable dump without the key" \
   "$(head -c 5 "$encrypted" | grep -q PGDMP && echo no || echo ok)"
+check "  ... and System health's record says it is encrypted" \
+  "$(grep -qx 'encrypted=yes' deploy/status/last-backup && echo ok)"
 
 if expect 1 "$work/b1.log" deploy/backup.sh --out "$work/backups"; then
   check "a plaintext backup into a folder of encrypted ones is refused" \

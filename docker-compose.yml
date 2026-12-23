@@ -83,6 +83,13 @@ services:
       # Where live metal prices come from, when an administrator turns them on (ADR-0050). Unset,
       # it is https://api.gold-api.com; the app refuses anything but an https:// address.
       BUDGETOWL_METAL_PRICES_BASE_URL:
+    volumes:
+      # Admin -> System health reads the last backup's record from here: when it finished, its
+      # size, and how full the disks were (docs/features/system-health.md). deploy/backup.sh
+      # writes it on the host; the api only reads it, hence :ro. The folder is tracked in git, so
+      # a checkout always has it; an install that has never backed up just shows "No backup
+      # record". The folder, not the file, so the script's write-then-rename reaches the api.
+      - ./deploy/status:/var/lib/budgetowl/status:ro
     expose:
       - "8080"
     healthcheck:

@@ -224,6 +224,40 @@ if [ "$encrypted" -eq 0 ]; then
   log "Not encrypted. Anyone who can read this file can read every transaction in it."
 fi
 
+# ------------------------------------------------------------------------- status record
+# A few lines for Admin -> System health (docs/features/system-health.md): when this backup
+# finished, how big it is, whether it is encrypted, and how full the database's disk and this
+# folder's disk are. docker-compose.yml mounts deploy/status/ into the api READ-ONLY; the api
+# never writes it. No path, no host name, no key: nothing in it is worth keeping secret, and
+# nothing in it says where the backups are. Best effort: a backup that worked is not undone
+# because the note about it could not be written.
+# df_bytes <df -Pk output> — "free total" in bytes, from POSIX df's 1024-byte blocks.
+df_bytes() { awk 'NR == 2 && $2 ~ /^[0-9]+$/ && $4 ~ /^[0-9]+$/ { printf "%d %d\n", $4 * 1024, $2 * 1024 }'; }
+write_status() {
+  local dir="$HERE/status" bytes db_disk backup_disk db_free="" db_total="" bk_free="" bk_total=""
+  bytes=$(stat -c %s -- "$final") && [ -n "$bytes" ] || return 1
+  # Inside the database container, so it is the volume the data is on, whatever the host calls it.
+  db_disk=$(db_sh 'df -Pk "${PGDATA:-/var/lib/postgresql/data}"' 2>/dev/null | df_bytes) || db_disk=""
+  backup_disk=$(df -Pk -- "$out" 2>/dev/null | df_bytes) || backup_disk=""
+  [ -z "$db_disk" ] || read -r db_free db_total <<<"$db_disk"
+  [ -z "$backup_disk" ] || read -r bk_free bk_total <<<"$backup_disk"
+  mkdir -p -- "$dir" && chmod 755 -- "$dir" || return 1
+  {
+    printf '# Written by deploy/backup.sh after each good backup. Read by Admin -> System health.\n'
+    printf 'format=1\n'
+    printf 'finished_at=%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    printf 'size_bytes=%s\n' "$bytes"
+    printf 'encrypted=%s\n' "$([ "$encrypted" -eq 1 ] && echo yes || echo no)"
+    printf 'label=%s\n' "$label"
+    printf 'database_disk_free_bytes=%s\ndatabase_disk_total_bytes=%s\n' "$db_free" "$db_total"
+    printf 'backup_disk_free_bytes=%s\nbackup_disk_total_bytes=%s\n' "$bk_free" "$bk_total"
+  } > "$dir/.last-backup.partial" || return 1
+  # Readable by the api's own user in its container; written whole, then swapped in, so the api
+  # never reads half a record. The folder is mounted, not the file, so the rename reaches it.
+  chmod 644 -- "$dir/.last-backup.partial" && mv -f -- "$dir/.last-backup.partial" "$dir/last-backup"
+}
+write_status || log "warning: could not write deploy/status/last-backup; System health will not show this backup."
+
 # ------------------------------------------------------------------------------ rotation
 meta_get() { sed -n "s/^$2=//p" "$1" 2>/dev/null | tail -1; }
 

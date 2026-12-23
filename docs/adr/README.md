@@ -89,3 +89,4 @@ in `memory/gotchas.md`. Reach for an ADR when the _reasoning_ is what needs pres
 | [0063](0063-retry-safe-money-writes-with-idempotency-key.md) | Retry-safe money writes with Idempotency-Key | Accepted      | 2026-12-05 |
 | [0064](0064-whats-left-counts-what-was-spent-past-the-plan.md) | What's left counts what was spent past the plan | Accepted      | 2026-12-07 |
 | [0065](0065-a-balance-correction-is-a-marked-ledger-row.md) | A balance correction is a marked ledger row | Accepted      | 2026-12-18 |
+| [0070](0070-system-health-is-a-read-only-admin-page-fed-by-fixed-queries-and-a-host-written-record.md) | System health is a read-only admin page, fed by fixed queries and a host-written record | Accepted      | 2026-12-23 |

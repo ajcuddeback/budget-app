@@ -38,6 +38,7 @@ A feature doc is the answer to "what is this supposed to do, and what did we alr
 | File import (CSV/OFX/QIF) | Shipped — API, web UI and user guide (slice 12) | [file-import.md](file-import.md) |
 | Bank connections | Planned | _not written_ |
 | Admin console (instance operation) | In progress — slice 9 | [admin-console.md](admin-console.md) |
+| System health: storage, backups and background jobs, read-only (Admin) | Shipped — API, web, phone, deploy script and user guide (#70, 0.7.0) | [system-health.md](system-health.md) |
 | Debt plan & debt detail | Done — slice 10 | [debt-plan.md](debt-plan.md) |
 | Goals | Done — slice 11 | [goals.md](goals.md) |
 | Reporting & insights | Done — slice 13 | [reporting.md](reporting.md) |

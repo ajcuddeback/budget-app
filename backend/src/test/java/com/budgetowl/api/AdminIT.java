@@ -497,7 +497,8 @@ class AdminIT extends ApiTestBase {
                         "PATCH",
                         "/api/admin/settings",
                         "{\"registrationOpen\":true,\"version\":0}"),
-                new Endpoint("GET", "/api/admin/users", null));
+                new Endpoint("GET", "/api/admin/users", null),
+                new Endpoint("GET", "/api/admin/health", null));
     }
 
     record Endpoint(String method, String path, String body) {
