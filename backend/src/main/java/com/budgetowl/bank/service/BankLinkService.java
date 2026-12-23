@@ -174,6 +174,11 @@ public class BankLinkService {
         BankConnection connection = rules.lock(connectionId, householdId);
         rules.requireConfigured();
         rules.requireStanding(connection);
+        Instant now = clock.instant();
+        Instant waiting = connection.rateLimitedUntil();
+        if (waiting != null && waiting.isAfter(now)) {
+            throw new RateLimitedException(Duration.between(now, waiting));
+        }
         SealedSecret sealed = connection.sealed();
         Secret credential;
         try {
@@ -273,7 +278,8 @@ public class BankLinkService {
                             target,
                             link == null ? null : link.syncFrom(),
                             suggestion == null ? null : suggestion.id(),
-                            elsewhere));
+                            elsewhere,
+                            link != null && link.cutoffAt().isPresent()));
         }
         List<BankViews.LinkableAccount> linkable =
                 open.stream()
@@ -347,7 +353,8 @@ public class BankLinkService {
                                         applied.notMoved())));
     }
 
-    private record Applied(UUID householdId, boolean anyLinked, int moved, List<UUID> notMoved) {}
+    private record Applied(
+            UUID householdId, boolean anyLinked, int moved, List<BankViews.NotMoved> notMoved) {}
 
     private record Planned(
             Choice choice, BankFeedStore.ListedAccount bank, BankAccountLink current) {}
@@ -370,7 +377,7 @@ public class BankLinkService {
         }
         boolean anyLinked = false;
         int moved = 0;
-        List<UUID> notMoved = new ArrayList<>();
+        List<BankViews.NotMoved> notMoved = new ArrayList<>();
         for (Planned planned : plan) {
             Choice choice = planned.choice();
             if (choice.action() == Action.SKIP) {
@@ -399,11 +406,15 @@ public class BankLinkService {
                                 planned.bank().accountHash(),
                                 link.accountId(),
                                 planned.bank().currency())) {
-                    if (row.movable()) {
-                        feed.move(householdId, row.transactionId(), link.accountId());
+                    if (row.movable()
+                            && feed.move(
+                                    householdId,
+                                    row.transactionId(),
+                                    link.accountId(),
+                                    planned.bank().currency())) {
                         moved++;
                     } else {
-                        notMoved.add(row.transactionId());
+                        notMoved.add(stayed(row, planned.bank().currency()));
                     }
                 }
             }
@@ -416,6 +427,24 @@ public class BankLinkService {
             connection.due();
         }
         return new Applied(householdId, anyLinked, moved, List.copyOf(notMoved));
+    }
+
+    private static BankViews.NotMoved stayed(
+            BankFeedStore.SyncedElsewhere row, String targetCurrency) {
+        BankViews.Held reason = BankViews.Held.ATTACHED;
+        if (!row.currency().equals(targetCurrency)) {
+            reason = BankViews.Held.CURRENCY;
+        } else if (row.transfer()) {
+            reason = BankViews.Held.TRANSFER;
+        } else if (row.reconciled()) {
+            reason = BankViews.Held.RECONCILED;
+        }
+        return new BankViews.NotMoved(
+                row.transactionId(),
+                row.date(),
+                row.payee(),
+                money(row.amount(), row.currency()),
+                reason);
     }
 
     /** Whether the current link goes: unlinked, pointed elsewhere, or replaced by a new account. */
@@ -452,6 +481,13 @@ public class BankLinkService {
                     continue;
                 }
                 throw alreadyLinked();
+            }
+            if (choice.action() == Action.CREATE && choice.moveSyncedRows()) {
+                // Its opening balance already holds them: moving would count the money twice.
+                throw new InvalidRequestException(
+                        ErrorCode.MOVE_NEEDS_EXISTING_ACCOUNT,
+                        "rows can only be moved to an existing account",
+                        Map.of("field", "moveSyncedRows"));
             }
             if (choice.action() != Action.SKIP && bank.currency() == null) {
                 throw mismatch();
@@ -627,7 +663,10 @@ public class BankLinkService {
     }
 
     private BankConnection lockByLink(UUID householdId, UUID linkId) {
-        return rules.lock(requireLink(householdId, linkId).connectionId(), householdId);
+        UUID connectionId =
+                links.findConnectionId(householdId, linkId)
+                        .orElseThrow(() -> new NotFoundException("no such link"));
+        return rules.lock(connectionId, householdId);
     }
 
     private BankAccountLink requireLink(UUID householdId, UUID linkId) {

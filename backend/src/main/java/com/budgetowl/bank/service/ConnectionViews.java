@@ -10,12 +10,18 @@ import com.budgetowl.bank.persistence.BankAccountLinkRepository;
 import com.budgetowl.bank.persistence.BankConnectionRepository;
 import com.budgetowl.bank.persistence.BankFeedStore;
 import com.budgetowl.bank.persistence.PendingMatchRepository;
+import com.budgetowl.common.ErrorCode;
+import java.time.Clock;
+import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Stream;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,6 +37,8 @@ public class ConnectionViews {
     private final AccountRepository accounts;
     private final ConnectionGuard guard;
     private final SecretSealer sealer;
+    private final ProviderCallBudget budget;
+    private final Clock clock;
 
     public ConnectionViews(
             BankConnectionRepository connections,
@@ -39,7 +47,11 @@ public class ConnectionViews {
             BankFeedStore feed,
             AccountRepository accounts,
             ConnectionGuard guard,
-            SecretSealer sealer) {
+            SecretSealer sealer,
+            ProviderCallBudget budget,
+            Clock clock) {
+        this.budget = budget;
+        this.clock = clock;
         this.connections = connections;
         this.links = links;
         this.matches = matches;
@@ -89,16 +101,53 @@ public class ConnectionViews {
                             questions));
         }
         Optional<SuspendReason> suspended = guard.reasonToSuspend(connection);
+        ConnectionStatus status =
+                suspended.isPresent() ? ConnectionStatus.SUSPENDED : readable(connection);
+        SyncNow syncNow = syncNow(connection, status);
         return new BankViews.Connection(
                 connection.id(),
-                suspended.isPresent() ? ConnectionStatus.SUSPENDED : readable(connection),
+                status,
                 suspended.orElse(null),
                 connection.createdBy().equals(actorId),
                 connection.lastSyncAt(),
                 connection.lastSuccessAt(),
                 connection.providerMessages(),
                 views,
-                open);
+                open,
+                syncNow.allowedAt(),
+                syncNow.blockedReason());
+    }
+
+    private record SyncNow(Instant allowedAt, ErrorCode reason) {
+
+        String blockedReason() {
+            return reason == null ? null : reason.code();
+        }
+    }
+
+    /** What Sync now would be refused with, so a client can hold the button before it is. */
+    private SyncNow syncNow(BankConnection connection, ConnectionStatus status) {
+        Instant now = clock.instant();
+        if (!sealer.isConfigured() || status == ConnectionStatus.KEY_UNAVAILABLE) {
+            return new SyncNow(null, ErrorCode.CONNECTIONS_NOT_CONFIGURED);
+        }
+        if (status == ConnectionStatus.SUSPENDED) {
+            return new SyncNow(null, ErrorCode.CONNECTION_SUSPENDED);
+        }
+        if (connection.leaseHeld(now)) {
+            return new SyncNow(null, ErrorCode.SYNC_IN_PROGRESS);
+        }
+        Instant provider = connection.rateLimitedUntil();
+        Instant until =
+                Stream.of(
+                                provider != null && provider.isAfter(now) ? provider : null,
+                                budget.syncNowBlockedUntil(
+                                                connection.householdId(), connection.id())
+                                        .orElse(null))
+                        .filter(Objects::nonNull)
+                        .max(Comparator.naturalOrder())
+                        .orElse(null);
+        return new SyncNow(until, until == null ? null : ErrorCode.RATE_LIMITED);
     }
 
     private ConnectionStatus readable(BankConnection connection) {

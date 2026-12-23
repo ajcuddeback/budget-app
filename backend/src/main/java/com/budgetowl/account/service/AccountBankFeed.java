@@ -10,4 +10,6 @@ public interface AccountBankFeed {
 
     /** Only linked accounts appear. */
     Map<UUID, AccountBank> linked(UUID householdId, List<Account> accounts);
+
+    boolean isLinked(UUID householdId, UUID accountId);
 }

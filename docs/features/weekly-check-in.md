@@ -139,6 +139,10 @@ counts as **answered** when every question in it has an answer, and *"Leave it"*
 From the step map: *"Confirms your paycheck landed and surfaces anything unusual — a charge twice
 its normal size, a bill that never appeared. Writes: income confirmed. Skips if nothing odd."*
 
+**Bank questions** (bank-connections.md rule 25). Unanswered "Same one?" questions, whatever their
+date, keep step 1 shown and count in its questions; the step carries `bankQuestions`. They are
+answered at once, outside the draft, and do not block finishing.
+
 **Questions and information are apart.** The step's heading counts only its questions
 (*"One thing to look at"*). Under it, **Needs you** holds the questions and **For your
 information** the paycheck lines, so a line that needs nothing is never counted as one that does.
