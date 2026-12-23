@@ -617,6 +617,7 @@ final class CheckInStep {
     this.choices,
     this.dueNextWeek,
     this.streak,
+    this.bankQuestions = 0,
   });
 
   factory CheckInStep.fromJson(JsonMap json) => CheckInStep(
@@ -636,6 +637,8 @@ final class CheckInStep {
     choices: _objectsOrNull(json, 'choices')?.map(Choice.fromJson).toList(),
     dueNextWeek: _objectsOrNull(json, 'dueNextWeek')?.map(DueLine.fromJson).toList(),
     streak: json.objectOrNull('streak') == null ? null : Streak.fromJson(json.object('streak')),
+    // Absent when none, and from a server older than bank connections.
+    bankQuestions: json.integerOr('bankQuestions', fallback: 0),
   );
 
   final StepName step;
@@ -658,6 +661,9 @@ final class CheckInStep {
   final List<Choice>? choices;
   final List<DueLine>? dueNextWeek;
   final Streak? streak;
+
+  /// Step 1's open bank "Same one?" questions, already counted in [questions].
+  final int bankQuestions;
 
   Item? get allocation {
     for (final item in items) {

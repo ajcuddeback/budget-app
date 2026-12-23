@@ -2648,6 +2648,12 @@ abstract class AppLocalizations {
   /// **'The two accounts are in different currencies.'**
   String get bank_error_link_currency_mismatch;
 
+  /// Web en.json "bank.error.move-needs-existing-account".
+  ///
+  /// In en, this message translates to:
+  /// **'Rows can only move to an account you already have.'**
+  String get bank_error_move_needs_existing_account;
+
   /// Web en.json "bank.error.provider-list-stale".
   ///
   /// In en, this message translates to:
@@ -2966,6 +2972,42 @@ abstract class AppLocalizations {
   /// **'No bank is connected. An owner can connect one.'**
   String get bank_noneForYou;
 
+  /// Web en.json "bank.notMoved.ATTACHED".
+  ///
+  /// In en, this message translates to:
+  /// **'Linked to something in your plan'**
+  String get bank_notMoved_ATTACHED;
+
+  /// Web en.json "bank.notMoved.CURRENCY".
+  ///
+  /// In en, this message translates to:
+  /// **'In a different currency'**
+  String get bank_notMoved_CURRENCY;
+
+  /// Web en.json "bank.notMoved.RECONCILED".
+  ///
+  /// In en, this message translates to:
+  /// **'Already reconciled'**
+  String get bank_notMoved_RECONCILED;
+
+  /// Web en.json "bank.notMoved.TRANSFER".
+  ///
+  /// In en, this message translates to:
+  /// **'Part of a transfer'**
+  String get bank_notMoved_TRANSFER;
+
+  /// Web en.json "bank.notMoved.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Some rows stayed where they were'**
+  String get bank_notMoved_heading;
+
+  /// Web en.json "bank.notMoved.lede".
+  ///
+  /// In en, this message translates to:
+  /// **'Links saved. Fix these rows by hand.'**
+  String get bank_notMoved_lede;
+
   /// Web en.json "bank.note.answerFirst".
   ///
   /// In en, this message translates to:
@@ -3077,7 +3119,7 @@ abstract class AppLocalizations {
   /// Web en.json "bank.off.script".
   ///
   /// In en, this message translates to:
-  /// **'With upgrade.sh, run deploy/upgrade.sh --no-pull to add one.'**
+  /// **'With upgrade.sh, add a key by running:'**
   String get bank_off_script;
 
   /// Web en.json "bank.oldServer".
@@ -3091,6 +3133,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open Bank connections'**
   String get bank_openPage;
+
+  /// Web en.json "bank.prompt.waiting".
+  ///
+  /// In en, this message translates to:
+  /// **'{count} waiting on you.'**
+  String bank_prompt_waiting(String count);
 
   /// Web en.json "bank.question.fromBank".
   ///
@@ -3194,12 +3242,6 @@ abstract class AppLocalizations {
   /// **'Saved.'**
   String get bank_saved;
 
-  /// Web en.json "bank.savedNotMoved".
-  ///
-  /// In en, this message translates to:
-  /// **'Saved. Rows that could not move: {count}. Fix them by hand.'**
-  String bank_savedNotMoved(String count);
-
   /// Web en.json "bank.state.KEY_UNAVAILABLE".
   ///
   /// In en, this message translates to:
@@ -3248,6 +3290,12 @@ abstract class AppLocalizations {
   /// **'Unknown state'**
   String get bank_state_unknown;
 
+  /// Web en.json "bank.syncBlocked.inProgress".
+  ///
+  /// In en, this message translates to:
+  /// **'A sync is running now.'**
+  String get bank_syncBlocked_inProgress;
+
   /// Web en.json "bank.syncBlocked.key".
   ///
   /// In en, this message translates to:
@@ -3278,11 +3326,11 @@ abstract class AppLocalizations {
   /// **'Sync now is off while the connection is paused.'**
   String get bank_syncBlocked_suspended;
 
-  /// Web en.json "bank.syncBlocked.wait".
+  /// Web en.json "bank.syncBlocked.until".
   ///
   /// In en, this message translates to:
-  /// **'Sync now is at its limit. Try again in {wait}.'**
-  String bank_syncBlocked_wait(String wait);
+  /// **'Sync now can run again {whenValue}.'**
+  String bank_syncBlocked_until(String whenValue);
 
   /// Web en.json "bank.syncNow".
   ///

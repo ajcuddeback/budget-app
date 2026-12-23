@@ -52,4 +52,18 @@ void main() {
     await tapVisible(tester, find.text('New one'));
     expect(shape.writes.single.$1, 'POST /api/bank-matches/q-1/answer');
   });
+
+  testWidgets("the step heading and Home's card count the bank's questions", (tester) async {
+    final shape = BankShape(questions: [question()]);
+    final server = FixtureServer.load('check-in', state: 'not-started')
+      ..bank = shape.call
+      ..transform = (path, body) =>
+          path == '/api/check-ins/current' ? withBankQuestions(body, 1) : null;
+    final phone = TestPhone(server: server)..signedIn('owner');
+    await pumpApp(tester, phone);
+    await revealIn(tester, find.textContaining('4 waiting on you.'));
+    await openTab(tester, 'More');
+    await tapVisible(tester, find.text('Check-in'));
+    await revealIn(tester, find.text('2 things to look at'));
+  });
 }

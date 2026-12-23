@@ -57,6 +57,8 @@ final class BankConnection {
     this.suspendReason,
     this.lastSyncAt,
     this.lastSuccessAt,
+    this.syncNowAllowedAt,
+    this.syncNowBlockedReason,
   });
 
   factory BankConnection.fromJson(JsonMap json) => BankConnection(
@@ -69,6 +71,8 @@ final class BankConnection {
     messages: json.strings('messages'),
     links: [for (final link in json.objects('links')) BankLink.fromJson(link)],
     openQuestions: json.integer('openQuestions'),
+    syncNowAllowedAt: _instant(json, 'syncNowAllowedAt'),
+    syncNowBlockedReason: json.stringOrNull('syncNowBlockedReason'),
   );
 
   final String id;
@@ -86,6 +90,12 @@ final class BankConnection {
   final List<String> messages;
   final List<BankLink> links;
   final int openQuestions;
+
+  /// What Sync now would be refused with, so the button is held first: `rate-limited` (with
+  /// [syncNowAllowedAt]), `sync-in-progress`, `connection-suspended`,
+  /// `connections-not-configured`, or null.
+  final String? syncNowBlockedReason;
+  final DateTime? syncNowAllowedAt;
 }
 
 /// `bank_account_links`, as the list shows one.
@@ -143,6 +153,7 @@ final class BankAccountChoice {
     required this.accountKey,
     required this.name,
     required this.syncedElsewhere,
+    this.createdAccount = false,
     this.bankName,
     this.lastFour,
     this.currency,
@@ -167,6 +178,7 @@ final class BankAccountChoice {
     syncFrom: _date(json, 'syncFrom'),
     suggestedAccountId: json.stringOrNull('suggestedAccountId'),
     syncedElsewhere: json.integer('syncedElsewhere'),
+    createdAccount: json.booleanOr('createdAccount', fallback: false),
   );
 
   final String accountKey;
@@ -183,6 +195,9 @@ final class BankAccountChoice {
   final CalendarDate? syncFrom;
   final String? suggestedAccountId;
   final int syncedElsewhere;
+
+  /// The linked account was made by linking: its sync-from date cannot move.
+  final bool createdAccount;
 }
 
 /// A Budget Owl account that may be linked.
@@ -232,11 +247,33 @@ final class ProviderList {
 final class SavedLinks {
   const SavedLinks({required this.moved, required this.notMoved});
 
-  factory SavedLinks.fromJson(JsonMap json) =>
-      SavedLinks(moved: json.integer('moved'), notMoved: json.strings('notMoved').length);
+  factory SavedLinks.fromJson(JsonMap json) => SavedLinks(
+    moved: json.integer('moved'),
+    notMoved: [for (final row in json.objects('notMovedRows')) NotMovedRow.fromJson(row)],
+  );
 
   final int moved;
-  final int notMoved;
+
+  /// Synced rows a relink left where they were, to fix by hand.
+  final List<NotMovedRow> notMoved;
+}
+
+final class NotMovedRow {
+  const NotMovedRow({required this.date, required this.amount, required this.reason, this.payee});
+
+  factory NotMovedRow.fromJson(JsonMap json) => NotMovedRow(
+    date: CalendarDate.parse(json.string('date')),
+    payee: json.stringOrNull('payee'),
+    amount: Money.fromWire(json.string('amount'), json.string('currency')),
+    reason: json.string('reason'),
+  );
+
+  final CalendarDate date;
+  final String? payee;
+  final Money amount;
+
+  /// `CURRENCY`, `TRANSFER`, `RECONCILED` or `ATTACHED`.
+  final String reason;
 }
 
 /// What to do with one bank account: one entry of `PUT /links`.

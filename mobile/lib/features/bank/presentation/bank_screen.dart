@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:budget_owl/core/cache/cached_resource.dart';
 import 'package:budget_owl/core/config/environment.dart';
 import 'package:budget_owl/core/dates/calendar_date.dart';
@@ -17,6 +19,7 @@ import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:budget_owl/shared/widgets/write_failure.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 /// Settings → Bank connections (bank-connections.md, UI).
@@ -38,6 +41,26 @@ class _BankScreenState extends ConsumerState<BankScreen> {
   /// The connection a sync is running on.
   String? _syncing;
   bool _busy = false;
+
+  /// Redraws when the next connection's Sync now becomes allowed again.
+  Timer? _allowed;
+
+  @override
+  void dispose() {
+    _allowed?.cancel();
+    super.dispose();
+  }
+
+  void _wakeAt(List<BankConnection> list) {
+    _allowed?.cancel();
+    final now = ref.read(clockProvider)();
+    Duration? next;
+    for (final c in list) {
+      final wait = c.syncNowAllowedAt?.difference(now);
+      if (wait != null && wait > Duration.zero && (next == null || wait < next)) next = wait;
+    }
+    if (next != null) _allowed = Timer(next, () => mounted ? setState(() {}) : null);
+  }
 
   Future<void> _refresh() => Future.wait([
     ref.read(bankStatusProvider.notifier).refresh(),
@@ -147,6 +170,7 @@ class _BankScreenState extends ConsumerState<BankScreen> {
     final online = canWriteNow(ref);
     final status = ref.watch(bankStatusProvider);
     final connections = ref.watch(bankConnectionsProvider);
+    _wakeAt(connections.data ?? const []);
     return Screen(
       title: l.bank_title,
       onRefresh: _refresh,
@@ -200,6 +224,11 @@ class _BankScreenState extends ConsumerState<BankScreen> {
           child: NoticeBanner(text: l.bank_off_body, icon: Icons.info_outline),
         ),
         Lede(l.bank_off_how),
+        Lede(l.bank_off_script),
+        // A command, not a sentence: the same in every language.
+        const Gutter(
+          child: SelectableText('deploy/upgrade.sh --no-pull', textDirection: TextDirection.ltr),
+        ),
       ];
     }
     if (role != Role.owner) {
@@ -263,12 +292,7 @@ class _BankScreenState extends ConsumerState<BankScreen> {
     final banks = {for (final link in c.links) ?link.bankName};
     final title = banks.isEmpty ? l.bank_unnamed : banks.join(', ');
     final detail = _detail(context, c);
-    final syncable =
-        status.configured &&
-        c.links.isNotEmpty &&
-        c.status != BankState.suspended &&
-        c.status != BankState.keyUnavailable &&
-        c.status != BankState.needsReconnect;
+    final blocked = _syncBlocked(context, c);
     final linkable =
         status.configured &&
         c.status != BankState.suspended &&
@@ -336,9 +360,9 @@ class _BankScreenState extends ConsumerState<BankScreen> {
             spacing: SpaceTokens.s2,
             runSpacing: SpaceTokens.s2,
             children: [
-              if (syncable)
+              if (status.configured)
                 FilledButton(
-                  onPressed: enabled ? () => _sync(c) : null,
+                  onPressed: enabled && blocked == null ? () => _sync(c) : null,
                   child: Text(_syncing == c.id ? l.bank_syncing : l.bank_syncNow),
                 ),
               if (owner &&
@@ -367,10 +391,39 @@ class _BankScreenState extends ConsumerState<BankScreen> {
                 ),
             ],
           ),
-          if (syncable) CardNote(l.bank_syncNow_limit),
+          if (status.configured) CardNote(blocked ?? l.bank_syncNow_limit),
         ],
       ],
     );
+  }
+
+  /// Why Sync now is held, or null. The server's own answer comes first, so nothing is sent to be
+  /// refused; then the connection's state, as the web's.
+  String? _syncBlocked(BuildContext context, BankConnection c) {
+    final l = context.l10n;
+    final until = c.syncNowAllowedAt;
+    switch (c.syncNowBlockedReason) {
+      case 'connections-not-configured':
+        return l.bank_syncBlocked_key;
+      case 'connection-suspended':
+        return l.bank_syncBlocked_suspended;
+      case 'sync-in-progress':
+        return l.bank_syncBlocked_inProgress;
+      case 'rate-limited':
+        if (until == null) return l.bank_syncBlocked_limited;
+        // A cached copy whose time has passed holds nothing.
+        if (until.isAfter(ref.watch(clockProvider)())) {
+          final local = until.toLocal();
+          final when = DateFormat.MMMd(context.localeName).add_jm().format(local);
+          return l.bank_syncBlocked_until(when);
+        }
+    }
+    return switch (c.status) {
+      BankState.suspended => l.bank_syncBlocked_suspended,
+      BankState.keyUnavailable => l.bank_syncBlocked_key,
+      BankState.needsReconnect => l.bank_syncBlocked_reconnect,
+      _ => c.links.isEmpty ? l.bank_syncBlocked_noLinks : null,
+    };
   }
 
   String? _detail(BuildContext context, BankConnection c) => switch (c.status) {

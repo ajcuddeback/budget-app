@@ -1513,6 +1513,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bank_error_link_currency_mismatch => 'The two accounts are in different currencies.';
 
   @override
+  String get bank_error_move_needs_existing_account =>
+      'Rows can only move to an account you already have.';
+
+  @override
   String get bank_error_provider_list_stale => 'The list of bank accounts is out of date.';
 
   @override
@@ -1690,6 +1694,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bank_noneForYou => 'No bank is connected. An owner can connect one.';
 
   @override
+  String get bank_notMoved_ATTACHED => 'Linked to something in your plan';
+
+  @override
+  String get bank_notMoved_CURRENCY => 'In a different currency';
+
+  @override
+  String get bank_notMoved_RECONCILED => 'Already reconciled';
+
+  @override
+  String get bank_notMoved_TRANSFER => 'Part of a transfer';
+
+  @override
+  String get bank_notMoved_heading => 'Some rows stayed where they were';
+
+  @override
+  String get bank_notMoved_lede => 'Links saved. Fix these rows by hand.';
+
+  @override
   String get bank_note_answerFirst => 'Answer the bank questions first.';
 
   @override
@@ -1751,13 +1773,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'Set BUDGETOWL_CONNECTIONS_KEY in the server\'s .env file, then restart.';
 
   @override
-  String get bank_off_script => 'With upgrade.sh, run deploy/upgrade.sh --no-pull to add one.';
+  String get bank_off_script => 'With upgrade.sh, add a key by running:';
 
   @override
   String get bank_oldServer => 'Update your Budget Owl server to use bank connections.';
 
   @override
   String get bank_openPage => 'Open Bank connections';
+
+  @override
+  String bank_prompt_waiting(String count) {
+    return '$count waiting on you.';
+  }
 
   @override
   String bank_question_fromBank(String account) {
@@ -1816,11 +1843,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bank_saved => 'Saved.';
 
   @override
-  String bank_savedNotMoved(String count) {
-    return 'Saved. Rows that could not move: $count. Fix them by hand.';
-  }
-
-  @override
   String get bank_state_KEY_UNAVAILABLE => 'Key missing';
 
   @override
@@ -1845,6 +1867,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bank_state_unknown => 'Unknown state';
 
   @override
+  String get bank_syncBlocked_inProgress => 'A sync is running now.';
+
+  @override
   String get bank_syncBlocked_key => 'Sync now is off until the key is restored.';
 
   @override
@@ -1860,8 +1885,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bank_syncBlocked_suspended => 'Sync now is off while the connection is paused.';
 
   @override
-  String bank_syncBlocked_wait(String wait) {
-    return 'Sync now is at its limit. Try again in $wait.';
+  String bank_syncBlocked_until(String whenValue) {
+    return 'Sync now can run again $whenValue.';
   }
 
   @override

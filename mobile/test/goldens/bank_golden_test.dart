@@ -114,6 +114,64 @@ final List<Scenario> scenarios = [
     return phone;
   }),
 
+  Scenario(
+    'bank-sync-held',
+    bothThemes,
+    (tester, v) => _settings(
+      tester,
+      v,
+      BankShape(
+        connections: [
+          connection(
+            syncNowBlockedReason: 'rate-limited',
+            syncNowAllowedAt: '2026-08-20T12:10:00Z',
+          ),
+        ],
+      ),
+    ),
+  ),
+
+  Scenario('bank-not-moved', bothThemes, (tester, v) async {
+    final shape = BankShape()
+      ..linkedList = true
+      ..notMovedRows = [
+        {
+          'id': 'tx-1',
+          'date': '2026-08-10',
+          'payee': 'Rent Co',
+          'amount': '-900.0000',
+          'currency': 'USD',
+          'reason': 'ATTACHED',
+        },
+        {
+          'id': 'tx-2',
+          'date': '2026-08-09',
+          'payee': null,
+          'amount': '-20.0000',
+          'currency': 'USD',
+          'reason': 'TRANSFER',
+        },
+      ];
+    final phone = await _settings(tester, v, shape);
+    await tapText(tester, 'Link accounts');
+    await tapVisible(tester, find.text('Account').first);
+    await tester.tap(find.text('Emergency Fund').last);
+    await settle(tester);
+    await tapText(tester, 'Save links');
+    return phone;
+  }),
+
+  // With no step 1 of its own the check-in asks above its steps; here step 1 exists.
+  Scenario('bank-check-in', bothThemes, (tester, v) async {
+    final server = FixtureServer.load('check-in', state: 'prepaid')
+      ..bank = BankShape(questions: [question()]).call;
+    final phone = await pumpPhone(tester, v, TestPhone(server: server)..signedIn('owner'));
+    await tapText(tester, 'More');
+    await tapText(tester, 'Check-in');
+    await revealIn(tester, find.text('Same one'));
+    return phone;
+  }),
+
   Scenario('bank-account-difference', everyWay, (tester, v) async {
     final phone = await _phone(tester, v, BankShape(), transform: withBankOnChecking);
     await tapText(tester, 'Accounts');

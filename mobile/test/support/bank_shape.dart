@@ -39,6 +39,8 @@ Map<String, Object?> connection({
   List<Map<String, Object?>>? links,
   List<String> messages = const [],
   String? lastSuccessAt = '2026-08-20T10:00:00Z',
+  String? syncNowBlockedReason,
+  String? syncNowAllowedAt,
 }) => {
   'id': connectionId,
   'status': status,
@@ -49,6 +51,8 @@ Map<String, Object?> connection({
   'messages': messages,
   'links': links ?? [bankLink()],
   'openQuestions': 0,
+  'syncNowAllowedAt': syncNowAllowedAt,
+  'syncNowBlockedReason': syncNowBlockedReason,
 };
 
 Map<String, Object?> question({String id = 'q-1', bool sameOffered = true, bool matched = true}) =>
@@ -79,7 +83,7 @@ Map<String, Object?> question({String id = 'q-1', bool sameOffered = true, bool 
     };
 
 /// The bank's accounts; with [linked], the checking one is already linked to the demo's checking.
-Map<String, Object?> providerList({bool linked = false}) => {
+Map<String, Object?> providerList({bool linked = false, bool created = false}) => {
   'accounts': [
     {
       'accountKey': checkingKey,
@@ -94,6 +98,7 @@ Map<String, Object?> providerList({bool linked = false}) => {
       'syncFrom': linked ? '2026-08-01' : null,
       'suggestedAccountId': linked ? null : 'acc-0001',
       'syncedElsewhere': 0,
+      'createdAccount': created,
     },
     {
       'accountKey': savingsKey,
@@ -108,6 +113,7 @@ Map<String, Object?> providerList({bool linked = false}) => {
       'syncFrom': null,
       'suggestedAccountId': null,
       'syncedElsewhere': 0,
+      'createdAccount': false,
     },
   ],
   'linkableAccounts': [
@@ -198,6 +204,10 @@ final class BankShape {
 
   /// The provider list shows the checking account already linked.
   bool linkedList = false;
+  bool createdList = false;
+
+  /// The rows a saved relink could not move.
+  List<Map<String, Object?>> notMovedRows = [];
 
   /// Every write, `METHOD /path` with its body.
   final List<(String, Object?)> writes = [];
@@ -234,10 +244,18 @@ final class BankShape {
       return (status: 200, body: _status);
     }
     if (path.endsWith('/provider-accounts')) {
-      return (status: 200, body: providerList(linked: linkedList));
+      return (status: 200, body: providerList(linked: linkedList, created: createdList));
     }
     if (path.endsWith('/links')) {
-      return (status: 200, body: {'connection': connection(), 'moved': 0, 'notMoved': <Object?>[]});
+      return (
+        status: 200,
+        body: {
+          'connection': connection(),
+          'moved': 0,
+          'notMoved': [for (final row in notMovedRows) row['id']],
+          'notMovedRows': notMovedRows,
+        },
+      );
     }
     if (path.endsWith('/answer')) {
       questions = [];
@@ -268,3 +286,22 @@ HistoryAnswer? meAs(String role, String method, Uri uri) {
 /// A problem response as the server writes one.
 HistoryAnswer problem(int status, String code, {Map<String, Object?> params = const {}}) =>
     (status: status, body: {'status': status, 'code': code, 'params': params});
+
+/// The check-in's step 1 as a server with [count] open bank questions sends it.
+Object? withBankQuestions(Object? body, int count) {
+  final week = body! as JsonMap;
+  return {
+    ...week,
+    'steps': [
+      for (final step in week['steps']! as List<Object?>)
+        if ((step! as Map)['step'] == 'WHATS_NEW')
+          {
+            ...step as JsonMap,
+            'questions': (step['questions']! as int) + count,
+            'bankQuestions': count,
+          }
+        else
+          step,
+    ],
+  };
+}

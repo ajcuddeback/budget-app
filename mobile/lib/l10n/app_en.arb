@@ -2248,6 +2248,10 @@
   "@bank_error_link_currency_mismatch": {
     "description": "Web en.json \"bank.error.link-currency-mismatch\"."
   },
+  "bank_error_move_needs_existing_account": "Rows can only move to an account you already have.",
+  "@bank_error_move_needs_existing_account": {
+    "description": "Web en.json \"bank.error.move-needs-existing-account\"."
+  },
   "bank_error_provider_list_stale": "The list of bank accounts is out of date.",
   "@bank_error_provider_list_stale": {
     "description": "Web en.json \"bank.error.provider-list-stale\"."
@@ -2500,6 +2504,30 @@
   "@bank_noneForYou": {
     "description": "Web en.json \"bank.noneForYou\"."
   },
+  "bank_notMoved_ATTACHED": "Linked to something in your plan",
+  "@bank_notMoved_ATTACHED": {
+    "description": "Web en.json \"bank.notMoved.ATTACHED\"."
+  },
+  "bank_notMoved_CURRENCY": "In a different currency",
+  "@bank_notMoved_CURRENCY": {
+    "description": "Web en.json \"bank.notMoved.CURRENCY\"."
+  },
+  "bank_notMoved_RECONCILED": "Already reconciled",
+  "@bank_notMoved_RECONCILED": {
+    "description": "Web en.json \"bank.notMoved.RECONCILED\"."
+  },
+  "bank_notMoved_TRANSFER": "Part of a transfer",
+  "@bank_notMoved_TRANSFER": {
+    "description": "Web en.json \"bank.notMoved.TRANSFER\"."
+  },
+  "bank_notMoved_heading": "Some rows stayed where they were",
+  "@bank_notMoved_heading": {
+    "description": "Web en.json \"bank.notMoved.heading\"."
+  },
+  "bank_notMoved_lede": "Links saved. Fix these rows by hand.",
+  "@bank_notMoved_lede": {
+    "description": "Web en.json \"bank.notMoved.lede\"."
+  },
   "bank_note_answerFirst": "Answer the bank questions first.",
   "@bank_note_answerFirst": {
     "description": "Web en.json \"bank.note.answerFirst\"."
@@ -2593,7 +2621,7 @@
   "@bank_off_how": {
     "description": "Web en.json \"bank.off.how\"."
   },
-  "bank_off_script": "With upgrade.sh, run deploy/upgrade.sh --no-pull to add one.",
+  "bank_off_script": "With upgrade.sh, add a key by running:",
   "@bank_off_script": {
     "description": "Web en.json \"bank.off.script\"."
   },
@@ -2604,6 +2632,15 @@
   "bank_openPage": "Open Bank connections",
   "@bank_openPage": {
     "description": "Web en.json \"bank.openPage\"."
+  },
+  "bank_prompt_waiting": "{count} waiting on you.",
+  "@bank_prompt_waiting": {
+    "description": "Web en.json \"bank.prompt.waiting\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
   },
   "bank_question_fromBank": "From the bank, in {account}",
   "@bank_question_fromBank": {
@@ -2683,15 +2720,6 @@
   "@bank_saved": {
     "description": "Web en.json \"bank.saved\"."
   },
-  "bank_savedNotMoved": "Saved. Rows that could not move: {count}. Fix them by hand.",
-  "@bank_savedNotMoved": {
-    "description": "Web en.json \"bank.savedNotMoved\".",
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
   "bank_state_KEY_UNAVAILABLE": "Key missing",
   "@bank_state_KEY_UNAVAILABLE": {
     "description": "Web en.json \"bank.state.KEY_UNAVAILABLE\"."
@@ -2724,6 +2752,10 @@
   "@bank_state_unknown": {
     "description": "Web en.json \"bank.state.unknown\"."
   },
+  "bank_syncBlocked_inProgress": "A sync is running now.",
+  "@bank_syncBlocked_inProgress": {
+    "description": "Web en.json \"bank.syncBlocked.inProgress\"."
+  },
   "bank_syncBlocked_key": "Sync now is off until the key is restored.",
   "@bank_syncBlocked_key": {
     "description": "Web en.json \"bank.syncBlocked.key\"."
@@ -2744,11 +2776,11 @@
   "@bank_syncBlocked_suspended": {
     "description": "Web en.json \"bank.syncBlocked.suspended\"."
   },
-  "bank_syncBlocked_wait": "Sync now is at its limit. Try again in {wait}.",
-  "@bank_syncBlocked_wait": {
-    "description": "Web en.json \"bank.syncBlocked.wait\".",
+  "bank_syncBlocked_until": "Sync now can run again {whenValue}.",
+  "@bank_syncBlocked_until": {
+    "description": "Web en.json \"bank.syncBlocked.until\".",
     "placeholders": {
-      "wait": {
+      "whenValue": {
         "type": "String"
       }
     }

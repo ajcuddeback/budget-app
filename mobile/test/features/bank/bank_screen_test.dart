@@ -70,7 +70,7 @@ void main() {
     await bankPhone(tester, shape);
     await openBank(tester);
     expect(find.text('Paused'), findsOneWidget);
-    expect(find.text('Sync now'), findsNothing);
+    await revealIn(tester, find.text('Sync now is off while the connection is paused.'));
     await tapVisible(tester, find.text('Resume'));
     expect(find.textContaining('can come back'), findsOneWidget);
     await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Resume')));
@@ -108,6 +108,30 @@ void main() {
     await revealIn(tester, find.text('At most once every 15 minutes, 4 times a day.'));
     await tapVisible(tester, find.text('Sync now'));
     await revealIn(tester, find.text('Too many attempts. Wait 10 minutes and try again.'));
+  });
+
+  testWidgets('Sync now is held, with the reason, until the server would take it', (tester) async {
+    final shape = BankShape(
+      connections: [
+        connection(syncNowBlockedReason: 'rate-limited', syncNowAllowedAt: '2026-08-20T12:10:00Z'),
+      ],
+    );
+    await bankPhone(tester, shape);
+    await openBank(tester);
+    await revealIn(tester, find.textContaining('Sync now can run again'));
+    final button = find.widgetWithText(FilledButton, 'Sync now');
+    expect(tester.widget<FilledButton>(button).onPressed, isNull);
+  });
+
+  testWidgets('a sync running elsewhere holds the button too', (tester) async {
+    await bankPhone(
+      tester,
+      BankShape(connections: [connection(syncNowBlockedReason: 'sync-in-progress')]),
+    );
+    await openBank(tester);
+    await revealIn(tester, find.text('A sync is running now.'));
+    final button = find.widgetWithText(FilledButton, 'Sync now');
+    expect(tester.widget<FilledButton>(button).onPressed, isNull);
   });
 
   testWidgets('Disconnect confirms, naming the token to disable', (tester) async {

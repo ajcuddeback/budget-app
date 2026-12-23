@@ -478,7 +478,10 @@ Web and phone ship every screen, with existing components and tokens.
 - "Same one?" is on Bank connections and in the check-in: under *Needs you* in step 1, or its own
   card when the server sends no step 1. **Skip** asks first.
 - The words are the web's `bank.` keys; the phone adds a few of its own.
-- **Move this link's synced rows** is offered with Link only, never with Create.
+- **Move this link's synced rows** is offered with Link only, never with Create. Rows left behind
+  are listed with why before the screen closes.
+- **Sync now** is held, with the reason, from `syncNowBlockedReason`.
+- Home's check-in card adds the bank's open questions to what is waiting.
 - Calls that ask the bank wait 60 s, saving links 90 s, and none is retried. The setup token lives
   only in its field, which is emptied when sent.
 - Deleting a linked account that the server refuses (`409 account-bank-linked`) offers the way to

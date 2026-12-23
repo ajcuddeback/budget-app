@@ -114,6 +114,40 @@ void main() {
     expect(shape.writes.where((w) => w.$1.endsWith('/links')), isEmpty);
   });
 
+  testWidgets('rows a relink could not move are listed with why', (tester) async {
+    final shape = BankShape()
+      ..linkedList = true
+      ..notMovedRows = [
+        {
+          'id': 'tx-1',
+          'date': '2026-08-10',
+          'payee': 'Rent Co',
+          'amount': '-900.0000',
+          'currency': 'USD',
+          'reason': 'ATTACHED',
+        },
+      ];
+    await open(tester, shape);
+    await tapVisible(tester, inCard(checkingKey, find.text('Account')));
+    await tester.tap(find.text('Emergency Fund').last);
+    await settle(tester);
+    await tapVisible(tester, find.text('Save links'));
+    expect(find.text('Some rows stayed where they were'), findsOneWidget);
+    expect(find.text('Rent Co'), findsOneWidget);
+    expect(find.text('Linked to something in your plan'), findsOneWidget);
+    await tapVisible(tester, find.text('Done'));
+    expect(find.text('Saved.'), findsOneWidget);
+  });
+
+  testWidgets('an account made by linking shows no sync-from date', (tester) async {
+    final shape = BankShape()
+      ..linkedList = true
+      ..createdList = true;
+    await open(tester, shape);
+    expect(find.text('Starts after the opening balance.'), findsOneWidget);
+    expect(find.text('Sync from'), findsNothing);
+  });
+
   testWidgets('a stale list asks to load it again, not by itself', (tester) async {
     final shape = BankShape(connections: [connection(links: [])])
       ..refusals['/links'] = problem(409, 'provider-list-stale');

@@ -66,6 +66,9 @@ class _LinkAccountsScreenState extends ConsumerState<LinkAccountsScreen> {
   bool _saving = false;
   String? _error;
 
+  /// The save worked but left rows behind: they are listed before the screen closes.
+  SavedLinks? _left;
+
   /// The list the save was checked against is gone: only a new one will do.
   bool _stale = false;
 
@@ -193,13 +196,11 @@ class _LinkAccountsScreenState extends ConsumerState<LinkAccountsScreen> {
     try {
       final saved = await ref.read(bankWriterProvider).saveLinks(widget.connectionId, choices);
       if (!mounted) return;
-      Navigator.of(context).pop(
-        [
-          l.bank_saved,
-          if (saved.moved > 0) l.bank_link_moved('${saved.moved}'),
-          if (saved.notMoved > 0) l.bank_savedNotMoved('${saved.notMoved}'),
-        ].join(' '),
-      );
+      if (saved.notMoved.isNotEmpty) {
+        setState(() => _left = saved);
+        return;
+      }
+      Navigator.of(context).pop(_savedText(saved));
     } on AppError catch (error) {
       if (!mounted) return;
       setState(() {
@@ -214,11 +215,55 @@ class _LinkAccountsScreenState extends ConsumerState<LinkAccountsScreen> {
     }
   }
 
+  String _savedText(SavedLinks saved) => [
+    context.l10n.bank_saved,
+    if (saved.moved > 0) context.l10n.bank_link_moved('${saved.moved}'),
+  ].join(' ');
+
+  List<Widget> _leftRows(BuildContext context, SavedLinks saved) {
+    final l = context.l10n;
+    final text = Theme.of(context).textTheme;
+    return [
+      Semantics(header: true, child: Text(l.bank_notMoved_heading, style: text.titleLarge)),
+      CardNote(l.bank_notMoved_lede),
+      fieldGap,
+      for (final row in saved.notMoved) ...[
+        Card(
+          margin: EdgeInsetsDirectional.zero,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.all(SpaceTokens.s4),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  spacing: SpaceTokens.s2,
+                  children: [
+                    Text(row.payee ?? l.transactions_noPayee, style: text.titleMedium),
+                    AmountText(row.amount),
+                  ],
+                ),
+                CardNote(context.date(row.date)),
+                CardNote(context.message('bank.notMoved.${row.reason}')),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: SpaceTokens.s2),
+      ],
+      FilledButton(
+        onPressed: () => Navigator.of(context).pop(_savedText(saved)),
+        child: Text(l.common_done),
+      ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final online = canWriteNow(ref);
     final list = _list;
+    final left = _left;
     // Kept alive for the links' details, and read by the choices.
     ref.watch(bankConnectionsProvider);
     return Scaffold(
@@ -227,7 +272,10 @@ class _LinkAccountsScreenState extends ConsumerState<LinkAccountsScreen> {
         leading: IconButton(
           icon: const Icon(Icons.close),
           tooltip: l.common_cancel,
-          onPressed: _saving ? null : () => Navigator.of(context).pop(),
+          // Saved already: closing still says so.
+          onPressed: _saving
+              ? null
+              : () => Navigator.of(context).pop(left == null ? null : _savedText(left)),
         ),
       ),
       body: SafeArea(
@@ -239,15 +287,16 @@ class _LinkAccountsScreenState extends ConsumerState<LinkAccountsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (_error != null) ...[
+                if (left != null) ..._leftRows(context, left),
+                if (left == null && _error != null) ...[
                   NoticeBanner(text: _error!, icon: Icons.error_outline),
                   const SizedBox(height: SpaceTokens.s3),
                 ],
-                if (_loading) ...[
+                if (left == null && _loading) ...[
                   Semantics(liveRegion: true, child: Text(l.bank_link_loading)),
                   const SizedBox(height: SpaceTokens.s3),
                   const LinearProgressIndicator(),
-                ] else if (list == null || _stale)
+                ] else if (left == null && (list == null || _stale))
                   Align(
                     alignment: AlignmentDirectional.centerStart,
                     child: OutlinedButton(
@@ -255,7 +304,7 @@ class _LinkAccountsScreenState extends ConsumerState<LinkAccountsScreen> {
                       child: Text(list == null ? l.common_retry : l.bank_link_reload),
                     ),
                   ),
-                if (list != null && !_loading) ...[
+                if (left == null && list != null && !_loading) ...[
                   Sentence(l.bank_link_lede),
                   for (final message in list.messages) CardNote(message),
                   fieldGap,
@@ -378,7 +427,7 @@ class _LinkAccountsScreenState extends ConsumerState<LinkAccountsScreen> {
                 }),
               ),
               if (options.isEmpty) CardNote(l.bank_link_noneToLink),
-              if (unchanged && (link?.createdAccount ?? false))
+              if (unchanged && bank.createdAccount)
                 CardNote(l.bank_link_afterOpening)
               else if (from != null) ...[
                 fieldGap,
