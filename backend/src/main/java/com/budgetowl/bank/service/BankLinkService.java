@@ -372,7 +372,7 @@ public class BankLinkService {
     private static Money money(java.math.BigDecimal amount, String currency) {
         return amount == null || currency == null
                 ? null
-                : Money.of(amount, java.util.Currency.getInstance(currency));
+                : Money.of(amount, Currency.getInstance(currency));
     }
 
     /** Same currency, and the last four or else the name. Never applied without a save. */
@@ -820,7 +820,7 @@ public class BankLinkService {
         }
         AmountText.parse(
                 opening,
-                java.util.Currency.getInstance(bank.currency()),
+                Currency.getInstance(bank.currency()),
                 AmountText.Sign.SIGNED,
                 "openingBalance");
         UUID accountId =

@@ -202,7 +202,7 @@ public class InvestmentPosition implements HouseholdOwned {
      */
     public void retype(SecurityType newType) {
         Objects.requireNonNull(newType, "type");
-        if ((newType == SecurityType.CASH) != isCash()) {
+        if (newType == SecurityType.CASH != isCash()) {
             throw new IllegalArgumentException("the cash line is its own position");
         }
         this.type = newType;
