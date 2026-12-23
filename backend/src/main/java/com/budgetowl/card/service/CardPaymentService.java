@@ -2,6 +2,8 @@ package com.budgetowl.card.service;
 
 import com.budgetowl.account.domain.Account;
 import com.budgetowl.account.persistence.AccountRepository;
+import com.budgetowl.bankmatch.service.BankRows;
+import com.budgetowl.bankmatch.service.ClaimedRows;
 import com.budgetowl.card.domain.CardPaymentGroup;
 import com.budgetowl.card.persistence.CardPaymentGroupRepository;
 import com.budgetowl.common.AmountText;
@@ -60,13 +62,17 @@ public class CardPaymentService {
     private final CardPaymentGroupRepository groups;
     private final TransactionRepository transactions;
 
+    private final BankRows bankRows;
+
     public CardPaymentService(
             MembershipService memberships,
             AccountRepository accounts,
             CardService cards,
             CardPaymentEffects effects,
             CardPaymentGroupRepository groups,
-            TransactionRepository transactions) {
+            TransactionRepository transactions,
+            BankRows bankRows) {
+        this.bankRows = bankRows;
         this.memberships = memberships;
         this.accounts = accounts;
         this.cards = cards;
@@ -151,6 +157,8 @@ public class CardPaymentService {
         }
 
         NewLumpSum.Origin origin = requested.origin();
+        ClaimedRows rows =
+                bankRows.claim(householdId, requested.bankMatchTokens(), requested.date());
         UUID groupId = null;
         if (lines.size() >= 2) {
             CardPaymentGroup group =
@@ -178,7 +186,8 @@ public class CardPaymentService {
                             List.of(),
                             requested.note(),
                             origin == null ? null : origin.batchId(),
-                            origin != null && i == 0 ? origin.externalId() : null);
+                            origin != null && i == 0 ? origin.externalId() : null,
+                            rows);
             if (groupId != null) {
                 for (Transaction leg :
                         transactions.findTransferLegs(householdId, payment.transferGroupId())) {
@@ -195,6 +204,7 @@ public class CardPaymentService {
                             from.id()));
         }
 
+        rows.requireAllUsed();
         List<CardPaymentEffects.Effects> done = effects.apply(actorId, householdId, paid);
         List<LumpSumView.Paid> views = new ArrayList<>(lines.size());
         for (int i = 0; i < lines.size(); i++) {

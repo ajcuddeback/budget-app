@@ -220,6 +220,19 @@ public class BillController {
             @PathVariable UUID id,
             @PathVariable LocalDate dueDate,
             @Valid @RequestBody RecordStatusRequest body) {
+        if (body.bankMatchToken() != null) {
+            return OccurrenceResponse.of(
+                    planLinks.markBillPaidFromBankRow(
+                            caller.userId(),
+                            id,
+                            dueDate,
+                            body.bankMatchToken(),
+                            body.paidFromAccountId(),
+                            body.actualAmount(),
+                            body.paidDate(),
+                            body.today(),
+                            body.recordsDebtPayment()));
+        }
         if (body.transactionId() != null) {
             // Linking an existing transaction is the plan-link attach, rule for rule.
             return OccurrenceResponse.of(

@@ -194,7 +194,8 @@ public final class GoalRequests {
             @Size(max = GoalContribution.NOTE_MAX_LENGTH) String note,
             UUID transactionId,
             UUID fromAccountId,
-            UUID intoAccountId) {
+            UUID intoAccountId,
+            @Size(max = 2) java.util.List<@NotBlank @Size(max = 200) String> bankMatchTokens) {
 
         @Override
         public String toString() {

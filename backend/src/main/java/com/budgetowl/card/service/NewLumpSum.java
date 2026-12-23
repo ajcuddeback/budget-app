@@ -12,15 +12,27 @@ import java.util.UUID;
  *     file-import.md rule 13)
  */
 public record NewLumpSum(
-        UUID fromAccountId, LocalDate date, String note, List<Line> cards, Origin origin) {
+        UUID fromAccountId,
+        LocalDate date,
+        String note,
+        List<Line> cards,
+        Origin origin,
+        List<String> bankMatchTokens) {
 
     public NewLumpSum {
         cards = cards == null ? List.of() : List.copyOf(cards);
+        bankMatchTokens = bankMatchTokens == null ? List.of() : List.copyOf(bankMatchTokens);
+    }
+
+    /** A payment an import writes, which uses no bank row. */
+    public NewLumpSum(
+            UUID fromAccountId, LocalDate date, String note, List<Line> cards, Origin origin) {
+        this(fromAccountId, date, note, cards, origin, null);
     }
 
     /** A payment somebody made. */
     public NewLumpSum(UUID fromAccountId, LocalDate date, String note, List<Line> cards) {
-        this(fromAccountId, date, note, cards, null);
+        this(fromAccountId, date, note, cards, null, null);
     }
 
     /**

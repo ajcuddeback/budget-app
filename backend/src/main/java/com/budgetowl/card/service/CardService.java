@@ -4,6 +4,8 @@ import com.budgetowl.account.domain.Account;
 import com.budgetowl.account.persistence.AccountRepository;
 import com.budgetowl.account.service.AccountService;
 import com.budgetowl.account.service.AccountView;
+import com.budgetowl.bankmatch.service.BankRows;
+import com.budgetowl.bankmatch.service.ClaimedRows;
 import com.budgetowl.card.domain.CardItemPayment;
 import com.budgetowl.card.domain.CardItems;
 import com.budgetowl.card.domain.CardsDue;
@@ -97,6 +99,8 @@ public class CardService {
     private final CardDebtLinks debtLinks;
     private final Clock clock;
 
+    private final BankRows bankRows;
+
     public CardService(
             MembershipService memberships,
             AccountService accountService,
@@ -110,7 +114,9 @@ public class CardService {
             DebtRepository debts,
             CardPaymentEffects effects,
             CardDebtLinks debtLinks,
-            Clock clock) {
+            Clock clock,
+            BankRows bankRows) {
+        this.bankRows = bankRows;
         this.memberships = memberships;
         this.accountService = accountService;
         this.accounts = accounts;
@@ -297,6 +303,8 @@ public class CardService {
                 AmountText.parse(
                         requested.amount(), card.currency(), AmountText.Sign.POSITIVE, "amount");
 
+        ClaimedRows rows =
+                bankRows.claim(householdId, requested.bankMatchTokens(), requested.date());
         CardPaymentView payment =
                 recordPayment(
                         actorId,
@@ -306,7 +314,11 @@ public class CardService {
                         amount,
                         requested.date(),
                         requested.itemIds(),
-                        requested.note());
+                        requested.note(),
+                        null,
+                        null,
+                        rows);
+        rows.requireAllUsed();
         CardPaymentEffects.Effects done =
                 effects.apply(
                                 actorId,
@@ -346,7 +358,17 @@ public class CardService {
             List<UUID> itemIds,
             String note) {
         return recordPayment(
-                actorId, householdId, card, from, amount, date, itemIds, note, null, null);
+                actorId,
+                householdId,
+                card,
+                from,
+                amount,
+                date,
+                itemIds,
+                note,
+                null,
+                null,
+                ClaimedRows.none());
     }
 
     /**
@@ -364,7 +386,8 @@ public class CardService {
             List<UUID> itemIds,
             String note,
             UUID importBatchId,
-            String externalId) {
+            String externalId,
+            ClaimedRows rows) {
         List<CardItemRow> ticked = ticked(householdId, card, itemIds);
         BigDecimal tickedOwed = BigDecimal.ZERO;
         for (CardItemRow row : ticked) {
@@ -385,7 +408,8 @@ public class CardService {
                                 null,
                                 note,
                                 importBatchId,
-                                externalId));
+                                externalId),
+                        rows);
         Transaction leg = cardLeg(householdId, transfer.id(), card.id());
 
         long itemsPaid = 0;

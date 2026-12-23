@@ -493,7 +493,8 @@ public final class DebtRequests {
             @Size(max = DebtPayment.NOTE_MAX_LENGTH) String note,
             UUID plannedExtraId,
             @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String plannedExtraPart,
-            Boolean recordTransaction) {
+            Boolean recordTransaction,
+            @Size(max = 200) String bankMatchToken) {
 
         /** Redacted — the amount is a payment somebody made. */
         @Override

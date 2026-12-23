@@ -269,7 +269,8 @@ public class DebtController {
                                         body.note(),
                                         body.plannedExtraId(),
                                         body.plannedExtraPart(),
-                                        body.recordTransaction())));
+                                        body.recordTransaction(),
+                                        body.bankMatchToken())));
         return ResponseEntity.created(URI.create("/api/debts/" + id + "/payments/" + logged.id()))
                 .body(logged);
     }

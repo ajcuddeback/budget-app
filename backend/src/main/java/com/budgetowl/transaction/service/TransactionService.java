@@ -726,9 +726,16 @@ public class TransactionService {
         Transaction transaction = require(transactionId, householdId);
         requireNotHalfOfATransfer(transaction);
         Account account = requireAccount(transaction.accountId(), householdId);
+        Money corrected = Money.of(spent.amount().negate(), account.currency());
+        if (transaction.isFromBank()
+                && (!transaction.date().equals(date)
+                        || transaction.amount().compareTo(corrected.amount()) != 0)) {
+            throw new ConflictException(
+                    ErrorCode.BANK_ROW_FIXED,
+                    "this transaction came from the bank; its amount and date are fixed");
+        }
         transaction.on(date);
-        transaction.correctAmount(
-                Money.of(spent.amount().negate(), account.currency()), account.currency());
+        transaction.correctAmount(corrected, account.currency());
         transaction.payTo(payeeId);
         transactions.saveAndFlush(transaction);
     }

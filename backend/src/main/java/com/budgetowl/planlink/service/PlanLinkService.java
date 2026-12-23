@@ -1,5 +1,8 @@
 package com.budgetowl.planlink.service;
 
+import com.budgetowl.account.domain.Account;
+import com.budgetowl.account.persistence.AccountRepository;
+import com.budgetowl.bankmatch.service.BankRows;
 import com.budgetowl.bill.domain.Bill;
 import com.budgetowl.bill.domain.BillOccurrence;
 import com.budgetowl.bill.domain.OccurrenceStatus;
@@ -11,6 +14,7 @@ import com.budgetowl.bill.service.BillService;
 import com.budgetowl.bill.service.OccurrenceView;
 import com.budgetowl.bill.service.StatusRecord;
 import com.budgetowl.checkin.service.ChargeRuleService;
+import com.budgetowl.common.AmountText;
 import com.budgetowl.common.CalendarRange;
 import com.budgetowl.common.ConflictException;
 import com.budgetowl.common.ErrorCode;
@@ -80,7 +84,11 @@ public class PlanLinkService implements OwnedChargeDeletion {
     private final PlanLinkDebts debts;
     private final Clock clock;
 
-    /** Twelve collaborators: a bill, a paycheck and a charge rule, each with its own look-ups. */
+    /** Many collaborators: a bill, a paycheck and a charge rule, each with its own look-ups. */
+    private final AccountRepository accounts;
+
+    private final BankRows bankRows;
+
     public PlanLinkService(
             MembershipService memberships,
             TransactionRepository transactions,
@@ -93,7 +101,11 @@ public class PlanLinkService implements OwnedChargeDeletion {
             ChargeRuleService chargeRules,
             DebtPaymentService debtPayments,
             PlanLinkDebts debts,
-            Clock clock) {
+            Clock clock,
+            AccountRepository accounts,
+            BankRows bankRows) {
+        this.accounts = accounts;
+        this.bankRows = bankRows;
         this.memberships = memberships;
         this.transactions = transactions;
         this.gate = gate;
@@ -344,6 +356,48 @@ public class PlanLinkService implements OwnedChargeDeletion {
         }
         // Idempotent, as the PUT is: the occurrence already holds exactly this transaction.
         return bills.recordedOccurrence(actorId, billId, dueDate);
+    }
+
+    /**
+     * The occurrence {@code PUT} using the bank's row (rule 30): claims the row the token names in
+     * the account and for the amount the person is paying, then links it exactly as "Use a
+     * transaction already recorded" does, so the occurrence takes its date and amount, records
+     * nothing, and un-paying only detaches.
+     *
+     * @param paidDate the date the person is paying on, or null for today
+     * @throws ConflictException {@code bank-match-stale}
+     */
+    @Transactional
+    public OccurrenceView markBillPaidFromBankRow(
+            UUID actorId,
+            UUID billId,
+            LocalDate dueDate,
+            String bankMatchToken,
+            UUID accountId,
+            String actualAmount,
+            LocalDate paidDate,
+            LocalDate today,
+            boolean recordDebtPayment) {
+        Household household = memberships.requireWriteAccess(actorId).household();
+        // Another household's bill is a 404 before anything is claimed.
+        billRows.findByIdAndHouseholdId(billId, household.id())
+                .orElseThrow(() -> new NotFoundException("no such bill"));
+        // Accounts, then transactions (the lock order in bills-and-income.md).
+        Account account =
+                accounts.findByIdAndHouseholdIdForUpdate(accountId, household.id())
+                        .orElseThrow(() -> new NotFoundException("no such account"));
+        Money paid =
+                AmountText.parse(
+                        actualAmount, account.currency(), AmountText.Sign.POSITIVE, "actualAmount");
+        LocalDate date =
+                paidDate != null
+                        ? paidDate
+                        : HouseholdDay.of(today, clock.instant(), LocalDate.now(clock))
+                                .markedPaidOn();
+        Transaction row =
+                bankRows.claimOne(
+                        household.id(), bankMatchToken, account.id(), paid.amount().negate(), date);
+        return markBillPaidWithTransaction(actorId, billId, dueDate, row.id(), recordDebtPayment);
     }
 
     /**

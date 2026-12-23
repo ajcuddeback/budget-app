@@ -49,7 +49,9 @@ public class CardPaymentController {
                                                 card ->
                                                         new NewLumpSum.Line(
                                                                 card.accountId(), card.amount()))
-                                        .toList()));
+                                        .toList(),
+                                null,
+                                body.bankMatchTokens()));
         // A lump sum has no address of its own; each card's payment is a transfer.
         URI location = URI.create("/api/transfers/" + paid.payments().getFirst().transferGroupId());
         return ResponseEntity.created(location).body(LumpSumResponse.of(paid));

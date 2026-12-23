@@ -238,7 +238,8 @@ public class GoalController {
                                 body.note(),
                                 body.transactionId(),
                                 body.fromAccountId(),
-                                body.intoAccountId()));
+                                body.intoAccountId(),
+                                body.bankMatchTokens()));
         return ResponseEntity.created(
                         URI.create("/api/goals/" + id + "/contributions/" + created.id()))
                 .body(ContributionResponse.of(created));
