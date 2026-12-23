@@ -62,6 +62,9 @@ public enum ErrorCode {
     /** Deleting an account with transactions would destroy financial history. Archive instead. */
     ACCOUNT_NOT_EMPTY("account-not-empty", 409, "This account still has transactions"),
 
+    /** A linked account is the owner's to unlink before anybody deletes it (bank connections). */
+    ACCOUNT_BANK_LINKED("account-bank-linked", 409, "Unlink this account from the bank first"),
+
     /**
      * An account that has been retired takes no new transactions. Un-archive it to record against
      * it again — which is a deliberate act, rather than an archived account quietly accepting money

@@ -231,39 +231,51 @@ public class BankFeedStore {
     }
 
     /**
-     * Rows this bank account's sync wrote that now sit in another account than the target. Movable
-     * means not a transfer leg, linked to no plan item, and in the target's currency.
+     * Whether a ledger row {@code t} may be moved: not a transfer leg, not reconciled, linked to no
+     * plan item or holding, and in the currency of the account it would go to. Used both to report
+     * and inside the update itself.
      */
+    private static final String MOVABLE =
+            """
+            (t.transfer_group_id IS NULL
+             AND t.status <> 'RECONCILED'
+             AND EXISTS (SELECT 1 FROM accounts a
+                  WHERE a.household_id = t.household_id AND a.id = t.account_id
+                    AND a.currency = ?)
+             AND NOT EXISTS (SELECT 1 FROM envelope_entries e
+                  WHERE e.household_id = t.household_id AND e.transaction_id = t.id)
+             AND NOT EXISTS (SELECT 1 FROM bill_occurrences b
+                  WHERE b.household_id = t.household_id AND b.transaction_id = t.id)
+             AND NOT EXISTS (SELECT 1 FROM debt_payments d
+                  WHERE d.household_id = t.household_id AND d.transaction_id = t.id)
+             AND NOT EXISTS (SELECT 1 FROM goal_contributions g
+                  WHERE g.household_id = t.household_id AND g.transaction_id = t.id)
+             AND NOT EXISTS (SELECT 1 FROM income_receipts r
+                  WHERE r.household_id = t.household_id AND r.transaction_id = t.id)
+             AND NOT EXISTS (SELECT 1 FROM metal_entries m
+                  WHERE m.household_id = t.household_id AND m.transaction_id = t.id)
+             AND NOT EXISTS (SELECT 1 FROM assets s
+                  WHERE s.household_id = t.household_id AND s.sold_transaction_id = t.id)
+             AND NOT EXISTS (SELECT 1 FROM card_item_payments p
+                  WHERE p.household_id = t.household_id
+                    AND (p.item_id = t.id OR p.payment_id = t.id)))
+            """;
+
+    /** Rows this bank account's sync wrote that now sit in another account than the target. */
     public List<SyncedElsewhere> syncedElsewhere(
             UUID householdId, String accountHash, UUID targetAccountId, String targetCurrency) {
         return jdbc.query(
-                """
-                SELECT t.id,
-                       (t.transfer_group_id IS NULL
-                        AND a.currency = ?
-                        AND NOT EXISTS (SELECT 1 FROM envelope_entries e
-                             WHERE e.household_id = t.household_id AND e.transaction_id = t.id)
-                        AND NOT EXISTS (SELECT 1 FROM bill_occurrences b
-                             WHERE b.household_id = t.household_id AND b.transaction_id = t.id)
-                        AND NOT EXISTS (SELECT 1 FROM debt_payments d
-                             WHERE d.household_id = t.household_id AND d.transaction_id = t.id)
-                        AND NOT EXISTS (SELECT 1 FROM goal_contributions g
-                             WHERE g.household_id = t.household_id AND g.transaction_id = t.id)
-                        AND NOT EXISTS (SELECT 1 FROM income_receipts r
-                             WHERE r.household_id = t.household_id AND r.transaction_id = t.id)
-                        AND NOT EXISTS (SELECT 1 FROM card_item_payments p
-                             WHERE p.household_id = t.household_id
-                               AND (p.item_id = t.id OR p.payment_id = t.id))
-                       ) AS movable
-                  FROM bank_seen_transactions s
-                  JOIN transactions t
-                    ON t.id = s.transaction_id AND t.household_id = s.household_id
-                  JOIN accounts a
-                    ON a.id = t.account_id AND a.household_id = t.household_id
-                 WHERE s.household_id = ? AND s.provider_account_hash = ? AND s.written
-                   AND t.account_id <> ?
-                 ORDER BY t.id
-                """,
+                "SELECT t.id, "
+                        + MOVABLE
+                        + """
+                         AS movable
+                          FROM bank_seen_transactions seen
+                          JOIN transactions t
+                            ON t.id = seen.transaction_id AND t.household_id = seen.household_id
+                         WHERE seen.household_id = ? AND seen.provider_account_hash = ?
+                           AND seen.written AND t.account_id <> ?
+                         ORDER BY t.id
+                        """,
                 (row, index) ->
                         new SyncedElsewhere(
                                 row.getObject("id", UUID.class), row.getBoolean("movable")),
@@ -273,14 +285,29 @@ public class BankFeedStore {
                 targetAccountId);
     }
 
-    /** Moves one synced row. Its identity stays, so nothing is fetched or written twice. */
-    public void move(UUID householdId, UUID transactionId, UUID targetAccountId) {
-        jdbc.update(
-                "UPDATE transactions SET account_id = ?, version = version + 1, updated_at = now()"
-                        + " WHERE household_id = ? AND id = ?",
-                targetAccountId,
+    /**
+     * Moves one synced row, if it is still movable. Its identity stays, so nothing is fetched or
+     * written twice. Runs in the caller's transaction: the row is locked first, which waits for
+     * anything attaching to it, and the update then checks again.
+     *
+     * @return false when something holds the row now
+     */
+    public boolean move(
+            UUID householdId, UUID transactionId, UUID targetAccountId, String targetCurrency) {
+        jdbc.query(
+                "SELECT id FROM transactions WHERE household_id = ? AND id = ? FOR UPDATE",
+                row -> {},
                 householdId,
                 transactionId);
+        return jdbc.update(
+                        "UPDATE transactions t SET account_id = ?, version = t.version + 1,"
+                                + " updated_at = now() WHERE t.household_id = ? AND t.id = ? AND "
+                                + MOVABLE,
+                        targetAccountId,
+                        householdId,
+                        transactionId,
+                        targetCurrency)
+                == 1;
     }
 
     private static Array textArray(java.sql.Connection connection, Collection<String> values)

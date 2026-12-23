@@ -174,6 +174,11 @@ public class BankLinkService {
         BankConnection connection = rules.lock(connectionId, householdId);
         rules.requireConfigured();
         rules.requireStanding(connection);
+        Instant now = clock.instant();
+        Instant waiting = connection.rateLimitedUntil();
+        if (waiting != null && waiting.isAfter(now)) {
+            throw new RateLimitedException(Duration.between(now, waiting));
+        }
         SealedSecret sealed = connection.sealed();
         Secret credential;
         try {
@@ -399,8 +404,12 @@ public class BankLinkService {
                                 planned.bank().accountHash(),
                                 link.accountId(),
                                 planned.bank().currency())) {
-                    if (row.movable()) {
-                        feed.move(householdId, row.transactionId(), link.accountId());
+                    if (row.movable()
+                            && feed.move(
+                                    householdId,
+                                    row.transactionId(),
+                                    link.accountId(),
+                                    planned.bank().currency())) {
                         moved++;
                     } else {
                         notMoved.add(row.transactionId());
@@ -627,7 +636,10 @@ public class BankLinkService {
     }
 
     private BankConnection lockByLink(UUID householdId, UUID linkId) {
-        return rules.lock(requireLink(householdId, linkId).connectionId(), householdId);
+        UUID connectionId =
+                links.findConnectionId(householdId, linkId)
+                        .orElseThrow(() -> new NotFoundException("no such link"));
+        return rules.lock(connectionId, householdId);
     }
 
     private BankAccountLink requireLink(UUID householdId, UUID linkId) {

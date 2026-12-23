@@ -80,8 +80,8 @@ CREATE TABLE bank_account_links (
         FOREIGN KEY (connection_id, household_id) REFERENCES bank_connections (id, household_id)
         ON DELETE CASCADE,
     CONSTRAINT fk_bank_account_links_account
-        FOREIGN KEY (account_id, household_id) REFERENCES accounts (id, household_id)
-        ON DELETE CASCADE,
+        -- No cascade: deleting a linked account must not remove an owner's link.
+        FOREIGN KEY (account_id, household_id) REFERENCES accounts (id, household_id),
     CONSTRAINT uq_bank_account_links_id_household UNIQUE (id, household_id),
     -- One to one (rule 7), in both directions.
     CONSTRAINT uq_bank_account_links_account UNIQUE (account_id),

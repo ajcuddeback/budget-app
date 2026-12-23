@@ -24,6 +24,14 @@ public interface BankAccountLinkRepository extends Repository<BankAccountLink, U
 
     Optional<BankAccountLink> findByIdAndHouseholdId(UUID id, UUID householdId);
 
+    /** The id alone, so the link is first read after its connection is locked. */
+    @Query(
+            """
+            select l.connectionId from BankAccountLink l
+            where l.id = :id and l.householdId = :householdId
+            """)
+    Optional<UUID> findConnectionId(@Param("householdId") UUID householdId, @Param("id") UUID id);
+
     @Query(
             """
             select l from BankAccountLink l

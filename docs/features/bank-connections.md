@@ -369,6 +369,8 @@ TransactionResponse.synced = true (the field is absent otherwise)
 - Answering and `PATCH`, unlink and dismiss need the key (rule 1) and, except unlink and dismiss, a
   connection that is not suspended. Answering on a suspended connection is refused.
 - `Resume` lifts only a restore suspension. An owner who lost the role is never resumed.
+- An account with a bank link cannot be deleted (`409 account-bank-linked`); unlink it first.
+- A relink never moves a reconciled row, or one a metal entry or an asset sale records.
 - A disconnect also deletes that connection's quota counts and sync runs; the claim limit and the
   events remain.
 
@@ -459,11 +461,11 @@ Each fails if its control is removed.
 
 | Control | Test |
 |---|---|
-| C1 | `MEMBER` and `VIEWER` get `403` on every `OWNER` endpoint; `VIEWER` on sync and answer; a household `OWNER` who is not the instance administrator gets `403` on events |
+| C1 | `MEMBER` and `VIEWER` get `403` on every `OWNER` endpoint; `VIEWER` on sync and answer; a household `OWNER` who is not the instance administrator gets `403` on events; a `MEMBER` or `OWNER` deleting a linked account gets `409 account-bank-linked` and the link stays |
 | C2 | A foreign account, connection, link or question id is `404`; an account id absent from the fetch is refused; a direct cross-household insert violates the FK |
-| C3 | Remove, demote and (by database) disable the creator: no provider call, `SUSPENDED`; another owner can delete or reconnect |
+| C3 | Remove, demote and (by database) disable the creator: no provider call, `SUSPENDED`; another owner can delete or reconnect; a demotion after a restore suspension becomes `OWNER_LOST_ROLE` and cannot be resumed |
 | C4 | Back up, restore: no provider call until resume; the script check asserts the exclusion |
-| C5 | Latch a sync mid-fetch, then disconnect, unlink, relink, reconnect and move sync-from: nothing wrong is written; a stale failure leaves the new status |
+| C5 | Latch a sync mid-fetch, then disconnect, unlink, relink, reconnect and move sync-from: nothing wrong is written; a stale failure leaves the new status; a removal or sync-from change that waited on the row lock writes back nothing stale |
 | C6 | Table of bad URLs (`http`, port, suffix host, trailing dot, IP literal, userinfo, query, fragment); a claim returning an off-list URL is not sealed; narrowing the allowlist stops a stored one |
 | C7 | One case per refused range, and a mixed public and private answer |
 | C8 | Rebinding resolver; wrong-certificate server fails; redirect not followed; proxy system properties and environment ignored |
@@ -472,10 +474,10 @@ Each fails if its control is removed.
 | C12 | Tampered ciphertext, swapped connection, swapped household: decrypt fails |
 | C13 | Rotate twice, and interrupt half way; start with a wrong key: rows unchanged, disconnect works; restore the key: sync resumes |
 | C14, C15 | `1e600000000`, 16 digits, 5 decimals, future date, `posted=0`, currency URL (no request made), bidi and control characters |
-| C16 | Same fetch twice; delete then sync; relink to another account; duplicate id; failing link keeps its watermark while others advance; over-cap writes nothing; currency change; a malformed row is listed and the watermark still advances; relink-move moves only unattached non-transfer rows, and a re-sync writes none of them again |
+| C16 | Same fetch twice; delete then sync; relink to another account; duplicate id; failing link keeps its watermark while others advance; over-cap writes nothing; currency change; a malformed row is listed and the watermark still advances; relink-move moves only unattached non-transfer rows, and a re-sync writes none of them again; reconciled rows and rows a metal entry or asset sale points at are not moved, by the update itself; a currency mismatch drops the stored bank balance |
 | C17 | A synced row matching a bill and an envelope attaches to neither; no event published |
 | C18 | Per action: stale token `409`; each excluded link type not offered; opposite sign not offered; two concurrent actions claim one row once; undo keeps the row and balance; amend leaves amount and date; one-leg-matched transfer records only the other |
-| C19 | Fifth Sync now refused with the schedule's four still available; failures and list calls count; count survives restart; sixth claim in an hour refused |
+| C19 | Fifth Sync now refused with the schedule's four still available; failures and list calls count; count survives restart; sixth claim in an hour refused; no account-list call while rate limited |
 | C20 | Each write without a CSRF token is `403`; the same calls work with a phone bearer token |
 | C21 | Every listed action leaves an event, containing no amount or text |
 
