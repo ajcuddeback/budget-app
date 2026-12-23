@@ -93,7 +93,7 @@ public class ConnectionViews {
                             link.bankName(),
                             link.accountName(),
                             link.syncFrom(),
-                            link.cutoffAt().isPresent(),
+                            link.createdAccount(),
                             link.flag().orElse(null),
                             link.bankBalance(account.currency()).orElse(null),
                             link.balanceAt(),

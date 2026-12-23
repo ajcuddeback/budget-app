@@ -13,7 +13,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -234,20 +233,27 @@ public class BankFeedStore {
 
     // ------------------------------------------------------------- accounts opened from a bank
 
-    public void rememberOpenedFromBank(UUID householdId, UUID accountId) {
+    public void rememberOpenedFromBank(UUID householdId, UUID accountId, Instant cutoff) {
         jdbc.update(
-                "INSERT INTO bank_opened_accounts (household_id, account_id) VALUES (?, ?)",
+                "INSERT INTO bank_opened_accounts (household_id, account_id, cutoff_at)"
+                        + " VALUES (?, ?, ?)",
                 householdId,
-                accountId);
+                accountId,
+                timestamp(cutoff));
     }
 
-    /** The accounts whose opening balance came from a bank. */
-    public Set<UUID> openedFromBank(UUID householdId) {
-        return Set.copyOf(
-                jdbc.queryForList(
-                        "SELECT account_id FROM bank_opened_accounts WHERE household_id = ?",
-                        UUID.class,
-                        householdId));
+    /** The accounts opened with a bank balance, and the instant of that balance. */
+    public Map<UUID, Instant> openedFromBank(UUID householdId) {
+        Map<UUID, Instant> opened = new HashMap<>();
+        jdbc.query(
+                "SELECT account_id, cutoff_at FROM bank_opened_accounts WHERE household_id = ?",
+                row -> {
+                    opened.put(
+                            row.getObject("account_id", UUID.class),
+                            instant(row.getTimestamp("cutoff_at")));
+                },
+                householdId);
+        return opened;
     }
 
     // ------------------------------------------------------------------------- the ledger

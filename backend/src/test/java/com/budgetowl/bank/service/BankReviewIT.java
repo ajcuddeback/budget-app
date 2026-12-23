@@ -369,6 +369,78 @@ class BankReviewIT extends BankTestBase {
         assertThat(balance(home.owner(), wrong)).isEqualByComparingTo("99.00");
     }
 
+    @Test
+    void relinkingABankOpenedAccountStartsNoEarlierThanItsOpeningBalance() {
+        Household home = seedHousehold();
+        Bank bank = bank("b1", "Savings");
+        bank.balance = "250.00";
+        bank.balanceAt = daysAgo(3);
+        UUID connection = connect(home.owner());
+        listBankAccounts(home.owner(), connection);
+        ok(
+                save(
+                        home.owner(),
+                        connection,
+                        "{\"accountKey\":\""
+                                + key("b1")
+                                + "\",\"action\":\"CREATE\",\"name\":\"Savings\","
+                                + "\"type\":\"SAVINGS\"}"));
+        UUID account = jdbc.queryForObject("SELECT id FROM accounts", UUID.class);
+        ok(home.owner().delete("/api/bank-account-links/" + linkOf(account)));
+        // Posted on the opening day before the balance was taken: it is in the balance already.
+        bank.row("counted", daysAgo(3).minusSeconds(3600), "-5.00", "Counted")
+                .row("after", daysAgo(1), "-20.00", "After");
+        forgetQuota();
+        assertThat(listBankAccounts(home.owner(), connection).body())
+                .contains("\"openedFromBankOn\":\"" + day(3) + "\"")
+                .contains("\"defaultSyncFrom\":\"" + day(3) + "\"");
+
+        ApiResponse earlier = save(home.owner(), connection, link("b1", account, day(4)));
+
+        assertThat(earlier.status()).isEqualTo(400);
+        assertThat(earlier.stringField("code")).isEqualTo("sync-from-before-opening");
+        assertThat(count("bank_account_links")).isZero();
+
+        ok(save(home.owner(), connection, link("b1", account, null)));
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT sync_from::text FROM bank_account_links", String.class))
+                .isEqualTo(day(3));
+        assertThat(connections(home)).contains("\"createdAccount\":false");
+        assertThat(rows(account)).isEqualTo(1);
+        assertThat(balance(home.owner(), account)).isEqualByComparingTo("230.00");
+
+        String path = "/api/bank-account-links/" + linkOf(account);
+        ApiResponse patched = home.owner().patch(path, "{\"syncFrom\":\"" + day(4) + "\"}");
+        assertThat(patched.stringField("code")).isEqualTo("sync-from-before-opening");
+        ok(home.owner().patch(path, "{\"syncFrom\":\"" + day(2) + "\"}"));
+        ok(home.owner().patch(path, "{\"syncFrom\":\"" + day(3) + "\"}"));
+        assertThat(balance(home.owner(), account)).isEqualByComparingTo("230.00");
+    }
+
+    @Test
+    void acceptsTheOpeningDateItselfWhenRelinking() {
+        Household home = seedHousehold();
+        Bank bank = bank("b1", "Savings");
+        bank.balanceAt = daysAgo(3);
+        UUID connection = connect(home.owner());
+        listBankAccounts(home.owner(), connection);
+        ok(
+                save(
+                        home.owner(),
+                        connection,
+                        "{\"accountKey\":\""
+                                + key("b1")
+                                + "\",\"action\":\"CREATE\",\"name\":\"Savings\","
+                                + "\"type\":\"SAVINGS\"}"));
+        UUID account = jdbc.queryForObject("SELECT id FROM accounts", UUID.class);
+        ok(home.owner().delete("/api/bank-account-links/" + linkOf(account)));
+
+        ok(save(home.owner(), connection, link("b1", account, day(3))));
+
+        assertThat(count("bank_account_links")).isEqualTo(1);
+    }
+
     private String currentWeek(Household home) {
         return ok(home.viewer().get("/api/check-ins/current")).body();
     }

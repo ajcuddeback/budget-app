@@ -148,7 +148,8 @@ public final class BankResponses {
             String name,
             String currency,
             LocalDate defaultSyncFrom,
-            boolean openedFromBank) {
+            boolean openedFromBank,
+            LocalDate openedFromBankOn) {
 
         static LinkableAccountResponse of(BankViews.LinkableAccount account) {
             return new LinkableAccountResponse(
@@ -156,7 +157,8 @@ public final class BankResponses {
                     account.name(),
                     account.currency(),
                     account.defaultSyncFrom(),
-                    account.openedFromBank());
+                    account.openedFromBankOn() != null,
+                    account.openedFromBankOn());
         }
 
         @Override

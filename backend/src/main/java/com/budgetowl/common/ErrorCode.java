@@ -765,6 +765,11 @@ public enum ErrorCode {
             "move-into-bank-opened-account",
             400,
             "Rows can't be moved into an account opened with the bank's balance"),
+    /** Earlier rows are already in the opening balance the bank gave the account. */
+    SYNC_FROM_BEFORE_OPENING(
+            "sync-from-before-opening",
+            400,
+            "Sync can't start before the balance this account opened with"),
     PROVIDER_LIST_STALE(
             "provider-list-stale", 409, "The list of bank accounts is out of date; load it again"),
     LINK_CURRENCY_MISMATCH(
