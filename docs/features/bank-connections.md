@@ -27,25 +27,49 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
 ### Turning it on
 
 1. **Off unless the instance has a connections key** (`BUDGETOWL_CONNECTIONS_KEY`). Without one,
-   the Bank connections screen says how to enable it and offers nothing else. A key that is set but
-   not 32 bytes of base64 stops the server at startup; it is never treated as "off".
+   the Bank connections screen says how to enable it and offers nothing else, except listing and
+   **Disconnect** for connections that already exist. A key that is set but not 32 bytes of base64
+   stops the server at startup; it is never treated as "off".
 2. **No outbound call, ever, until an owner connects.** With a key and no connection, nothing is
-   scheduled. The status endpoint never calls out.
-3. **Acknowledgement first.** Each household `OWNER`, once, before their first connect: you use
-   your own SimpleFIN account under its terms; you are responsible for securing your instance;
-   access is read-only; Budget Owl's makers never see your data. Who, when and which text version
-   are recorded.
+   scheduled. The status endpoint never calls out. Provider calls go **directly** from the server:
+   no HTTP proxy is used, so the server needs direct egress to the bridge on port 443.
+3. **Acknowledgement first.** Each household `OWNER`, once, before their first connect or
+   reconnect: you use your own SimpleFIN account under its terms; you are responsible for securing
+   your instance; access is read-only; Budget Owl's makers never see your data; **every household
+   member sees everything synced**. Who, when and which text version are recorded.
+3a. **The key lives in `.env`.** The Proxmox bootstrap generates it for a new install.
+   `deploy/upgrade.sh` appends one if missing: it never prints it, never changes an existing value,
+   keeps the file's mode and copes with a missing trailing newline. A hand install follows
+   `.env.example`. **`backup.sh` archives do not contain it** (deployment rule 2): keep it with the
+   copy of `.env` in a password manager. A whole-VM backup (vzdump) does contain it, beside the
+   database.
+3b. **A wrong or missing key destroys nothing.** A connection sealed under a key the server does not
+   have shows `KEY_UNAVAILABLE` and is not synced. Its ciphertext is never deleted or overwritten
+   for that reason, Disconnect still works, and when the right key returns, syncing resumes without
+   reconnecting.
+3c. **Rotating:** set the new key, and the old one as `BUDGETOWL_CONNECTIONS_KEY_PREVIOUS`. Rows are
+   re-encrypted at startup, one at a time, each atomically; running it twice changes nothing.
+3d. **If the key or the access URL may be exposed:** disable the token at SimpleFIN, reconnect with
+   a new one, then rotate the key. Rotation does nothing for backups already taken.
 
 ### Roles
 
 4. Only an `OWNER` connects, reconnects, links, changes a link, unlinks or disconnects. `OWNER` and
    `MEMBER` press **Sync now** and answer "Same one?". A `VIEWER` sees status and questions,
    read-only. Everything is household-scoped (ADR-0008, ADR-0017).
+4a. **A connection belongs to the owner who connected it.** When that person is removed from the
+   household, is no longer an `OWNER`, or is deactivated, it is **`SUSPENDED`**: no sync, no
+   outbound call. Any remaining `OWNER` can delete it, or reconnect it with their own token, which
+   makes it theirs. Restoring the old owner's role does not lift it.
+4b. **After a restore every connection is `SUSPENDED`** until an `OWNER` confirms it (*Resume*). The
+   confirmation says that rows deleted or skipped after the backup was taken **can come back**, and
+   that a connection disconnected since then is back.
 
 ### Connecting and linking
 
 5. The owner pastes a **SimpleFIN setup token**. The server claims it once and keeps only the
-   sealed access URL. A token already claimed is refused with advice to make a new one (and to
+   sealed access URL. Claim attempts are limited to 5 an hour per household. The phone obscures the
+   field and never queues, stores, retries offline or crash-logs the token. A token already claimed is refused with advice to make a new one (and to
    disable the old one at SimpleFIN if the owner did not claim it).
 6. **Connecting creates and changes nothing.** It leads to **Link accounts**, which lists every
    account SimpleFIN returns: bank name, account name, last four (only if the name ends in them),
@@ -53,11 +77,16 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
    - **Link to an existing account**: same currency, not archived;
    - **Create a new account**: the user picks the type from the existing account types, because
      SimpleFIN does not reliably report one. Name, last four and opening balance are prefilled and
-     editable. The opening balance is the bank balance **as of SimpleFIN's balance date**, and the
-     link syncs only rows posted **after** that moment, so nothing is counted twice;
+     editable. The opening balance is the bank balance **as of SimpleFIN's balance date**. The link
+     stores that instant as its **cutoff**, taken server-side, and syncs only rows posted after it,
+     so nothing is counted twice;
    - **Don't sync** (the default).
 7. **One to one.** A bank account has at most one link, and a Budget Owl account at most one.
-   An account in a currency Budget Owl does not hold can only be "Don't sync".
+   An account whose currency is not an ISO 4217 code Budget Owl holds can only be "Don't sync";
+   SimpleFIN's custom currencies are URLs, and are never fetched.
+7a. **Saving uses the server's own list.** *Link accounts* asks SimpleFIN for the accounts and the
+   server keeps that answer. A save is checked against it: an account id that is not in it, or a
+   list older than 30 minutes, is refused.
 8. **Sync-from date**, per link. Rows dated before it are ignored. Default: the day after the
    newest transaction in that account; for an existing empty account, today ("today" per
    ADR-0053). A **new** account has no sync-from date to choose: it starts after the bank
@@ -68,7 +97,7 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
    all unanswered questions, and keeps every transaction. The confirmation says so, and says to
    disable the token at SimpleFIN too.
 10. **Reconnect** replaces the credential with a new setup token and keeps the links that still
-    match an account.
+    match an account. A link whose account the new token does not return is flagged, not moved.
 11. **Checking and savings** are separate SimpleFIN accounts, so each links on its own.
 12. **Vaults and buckets** (for example SoFi Vaults), to be confirmed against real data at the
     first connection: if the bank feeds them as separate accounts, link them like any account. If
@@ -78,32 +107,51 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
 ### Syncing
 
 13. **Schedule:** each connection with at least one link syncs every 6 hours (4 a day), and once
-    right after links are saved.
-14. **Sync now** on web and phone: at most once per 15 minutes per connection.
-15. **Request budget:** at most 12 requests per connection in any 24 hours, counting scheduled,
-    manual and account-list calls. This assumes SimpleFIN allows about 24 a day per access token.
-    One sync is one request, covering all accounts.
-16. **One sync per connection at a time**, enforced in the database: a lease with an expiry longer
-    than the timeouts, claimed atomically. A second attempt answers `409 sync-in-progress`. The
-    writing transaction re-checks the lease and that the link still exists, so a sync cannot write
-    after a disconnect or unlink. It also takes the account lock a file import takes.
-17. **Fetch window:** from 14 days before the last successful sync, never before the sync-from
-    date. A new link, or a sync-from moved earlier, fetches from the sync-from date.
+    right after links are saved. A `SUSPENDED` or `KEY_UNAVAILABLE` connection does not.
+14. **Sync now** on web and phone: at most once per 15 minutes and 4 times in any 24 hours per
+    connection.
+15. **Request budget:** at most 12 requests per connection in any 24 hours, failures and
+    account-list calls included. 4 are reserved for the schedule, so everything else together gets
+    at most 8. The count is stored in the database and taken atomically before the call. This
+    assumes SimpleFIN allows about 24 a day per access token. One sync is one request.
+16. **One sync per connection at a time.** A sync claims a lease (owner token and expiry, longer
+    than the total request deadline) atomically; a second attempt answers `409 sync-in-progress`.
+    The write then locks the connection row (`SELECT ... FOR UPDATE`), the same lock disconnect,
+    unlink, relink, reconnect, sync-from change and question answers take, and inside it rechecks
+    the lease token, the connection's state, and each link's target account and sync-from. Then it
+    takes the account lock a file import takes. A status is written only by the holder of the
+    current token, so a stale failure cannot mark a reconnected connection.
+17. **Watermark per link.** A link fetches from 14 days before its watermark, never before its
+    sync-from date or cutoff; with no watermark (new link, or sync-from moved earlier), from there.
+    The request starts at the earliest of its links. A watermark advances only when that link
+    **fully succeeds**: returned without error, currency matching, under the row cap. A row
+    rejected for bad data does **not** hold it (a row the bank always sends malformed would
+    otherwise freeze the link): the rejection is kept as the transaction id hash and a reason code
+    only, no amount or text, and the link says *"1 bank row couldn't be read. Type it by hand"*
+    until dismissed.
 18. **Posted only** (`pending=0`; anything still marked pending is dropped).
+18a. **Provider rows are checked before use** (controls below). A bad row is rejected and counted,
+    never repaired. A row dated before the sync-from is ignored. The same transaction id twice in
+    one answer is written once; the repeat counts as rejected but does not hold the watermark.
+18b. **Currency is rechecked every sync.** A mismatch rejects that link's rows and flags the link.
+18c. **More than 10,000 rows for one link** fails that link's run: nothing of it is written.
 
 ### What a synced row does
 
 19. **It goes straight in**, like a typed entry: it moves the account balance, has no category,
     and is marked as synced. The date is the posted date in the instance's time zone; payee and
-    note are filled and normalised as in file import rule 8.
+    note are filled and normalised as in file import rule 8. A sync **never publishes
+    `TransactionsCreated`**, so no plan link attaches itself.
 20. **Exact duplicate (tier 1): skipped silently.** A new `external_id` scheme,
     `sfin1:<64 hex>`: SHA-256 over the length-prefixed tuple (Budget Owl account id, SimpleFIN
     account id, SimpleFIN transaction id). Form and index as in
     [file-import.md rule 9](file-import.md#9-duplicate-detection).
-21. **A processed row is never written twice.** Every `sfin1` id that was written, adopted or
-    answered is remembered for the household, and survives unlink and disconnect. So a synced row
-    someone deleted **does not come back** (file import offers a deleted row again; a sync has no
-    preview in which to refuse it). To get it back, type it.
+21. **A processed row is never written twice.** Every provider transaction that was written,
+    adopted or answered is remembered as (household, provider account id hash, provider transaction
+    id), **independent of the Budget Owl account**, and survives unlink and disconnect. So relinking
+    never rewrites history, and a synced row someone deleted **does not come back** (file import
+    offers a deleted row again; a sync has no preview in which to refuse it). To get it back, type
+    it.
 22. **Likely match (tier 2): held, not written.** Matching is file import's tier 2 (same account,
     equal amount, date within 3 days, one to one, closest first; balance corrections excluded,
     rule 9a). A recorded row already claimed by tier 1 in the same fetch is not a candidate, so two
@@ -131,18 +179,25 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
 30. **Use the bank's row (the reverse order of rule 22).** When a synced row arrived first, every
     action that records money (*Mark received*, *Mark paid* with an amount, *Pay a card*, a goal
     set-aside or withdrawal, a debt payment) first looks for a **synced, unattached** row in the
-    same account with an equal amount and a date within 3 days (closest first, balance corrections
-    excluded). If one exists it is offered and preselected: *"Use the $120.00 from the bank on
-    Nov 3"* or *Record a new one*. Using it **attaches** that row to the item instead of recording
-    one: the row keeps its bank identity and the item links to it. Undo of the item **detaches**
-    and never deletes, because the item did not record it (ADR-0045: the item owns only what it
-    recorded). The server re-derives the candidate on commit; the client sends only its choice.
+    same account with the **same signed amount** and a date within 3 days (closest first, balance
+    corrections excluded). *Unattached* means not a transfer leg and not linked to any plan item
+    (bill, debt, goal, envelope, income, card payment group). If one exists it is offered and
+    preselected: *"Use the $120.00 from the bank on Nov 3"* or *Record a new one*.
+    - The server sends a **match token** with the offer; the client sends back its choice and the
+      token. The server re-derives the candidate and locks it `FOR UPDATE`; a changed one is
+      `409 bank-match-stale`. A client that sends nothing records a new row, as today.
+    - Using it **attaches** the row instead of recording one. The attachment is stored as **linked,
+      not recorded**: undo of the item **detaches** and never deletes (ADR-0045), and no amend path
+      rewrites the bank row's amount or date.
+    - **Two-leg actions** (Pay a card, goal transfer): each leg in a linked account is offered its
+      own bank row. Matched legs attach, only unmatched legs are recorded, and a leg is never both.
+
     Built as Phase B2, one feature at a time.
 
 ### Balances
 
-30. Each sync stores, per link, the bank's `balance` (not the available balance) and its as-of time.
-31. The account page compares it with Budget Owl's balance at the end of the as-of day, the figure
+31. Each sync stores, per link, the bank's `balance` (not the available balance) and its as-of time.
+32. The account page compares it with Budget Owl's balance at the end of the as-of day, the figure
     [Correct balance](accounts.md#correct-balance-133-069) itself uses. When they differ, it shows
     both, the difference and the as-of time, and offers **Correct balance** prefilled with the
     bank's figure and date. **Nothing is ever corrected automatically.** While the account has
@@ -150,18 +205,21 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
 
 ### When it fails
 
-32. A connection shows one state and its last successful sync:
+33. A connection shows one state and its last successful sync:
 
 | State | Means | Scheduled sync |
 |---|---|---|
 | `OK` | last sync succeeded | runs |
 | `PARTIAL` | some accounts or rows failed; the rest were written | runs |
-| `NEEDS_RECONNECT` | access refused, subscription lapsed, or the credential cannot be decrypted | stops |
+| `SUSPENDED` | its owner lost the role (4a), or the database was restored (4b) | stops |
+| `KEY_UNAVAILABLE` | the server lacks the key it was sealed with (3b) | waits for the key |
+| `NEEDS_RECONNECT` | access refused, subscription lapsed, the stored URL no longer passes the allowlist, or the secret fails authentication under the right key | stops |
 | `PROVIDER_DOWN` | unreachable, timed out, or an unreadable answer | runs |
 | `RATE_LIMITED` | SimpleFIN refused for volume | waits 24 hours |
 
-SimpleFIN's `errors` messages are shown as plain text (they often say to sign in again at the
-bank). A linked account missing from the answer makes the state `PARTIAL`.
+SimpleFIN's `errors` messages (at most 10, 300 characters each) are shown as plain text to every
+member, `VIEWER` included; they often say to sign in again at the bank. They are never logged or
+audited. A linked account missing from the answer makes the state `PARTIAL`.
 
 ## Data model
 
@@ -169,16 +227,24 @@ Additive only. All tables carry the household and every query filters by it.
 
 | Table | Holds |
 |---|---|
-| `bank_connections` | household, provider, encrypted secret, nonce, key id, status, last sync at, last success at, last error, sync lease, created by, created at |
-| `bank_account_links` | connection, SimpleFIN account id (hashed), Budget Owl account (unique), sync-from date, bank balance `NUMERIC(19,4)`, balance as-of, last synced at |
+| `bank_connections` | household, provider, encrypted secret, nonce, key id, status, suspend reason, confirmed restore marker, lease token and expiry, last sync at, last success at, last error, created by, created at |
+| `bank_account_links` | connection, provider account id hash, Budget Owl account (unique), sync-from date, cutoff instant, watermark, flag, bank balance `NUMERIC(19,4)`, balance as-of |
+| `bank_provider_accounts` | connection, the last account-list answer (rule 7a) |
+| `bank_provider_calls` | connection, time, kind (budget, rule 15), and claim attempts per household |
 | `bank_sync_runs` | connection, trigger, start, end, outcome, counts (written, skipped, held, rejected) |
-| `bank_pending_matches` | link, `sfin1` id (unique per household), the held row (date, amount, payee, note) |
-| `bank_seen_transactions` | household, `sfin1` id (rule 21); not tied to a connection |
+| `bank_pending_matches` | link, provider transaction id hash, the held row (date, amount, payee, note) |
+| `bank_seen_transactions` | household, provider account id hash, provider transaction id hash (rule 21), unique; not tied to a connection or account |
 | `bank_connection_events` | household, actor, event, time, counts; survives disconnect |
 | `connection_acknowledgements` | user, household, text version, time |
+| `instance_restore_marker` | one random id; **its data is left out of backups**, so a restore loses it |
+
+Links to accounts and connections are **composite foreign keys** `(household_id, account_id)` and
+`(household_id, connection_id)`, so a row cannot point into another household.
 
 `transactions` gains a nullable `source` (`SYNC` for rows a sync wrote; null for everything
-existing) and the `sfin1` scheme. Nothing is backfilled.
+existing) and the `sfin1` scheme. Nothing is backfilled. Phase B2 adds a "linked, not recorded"
+flag, default false, wherever a plan item holds its transaction, so existing links keep their
+meaning.
 
 **Upgrading an existing install:** new empty tables and one null column. No balance, row or screen
 changes until an owner connects; a phone a release behind sees synced rows as ordinary
@@ -198,7 +264,9 @@ household's id is `404`; a disallowed role is `403`.
 | `POST` | `/api/bank-connections` | `{ "setupToken" }`; claim and seal. `201` | `OWNER` |
 | `PUT` | `/api/bank-connections/{id}/credential` | reconnect with a new setup token | `OWNER` |
 | `GET` | `/api/bank-connections` | state, last success, messages, links with balances | any member |
-| `GET` | `/api/bank-connections/{id}/provider-accounts` | accounts at SimpleFIN, current links, suggested link and sync-from. Calls out | `OWNER` |
+| `POST` | `/api/bank-connections/{id}/provider-accounts` | accounts at SimpleFIN, current links, suggested link and sync-from. Calls out | `OWNER` |
+| `POST` | `/api/bank-connections/{id}/resume` | confirm after a restore (4b) | `OWNER` |
+| `POST` | `/api/bank-candidates` | the bank row to offer for an action, with its match token (rule 30, B2). Writes nothing; `POST` so no amount sits in a URL | `OWNER`, `MEMBER` |
 | `PUT` | `/api/bank-connections/{id}/links` | save the Link accounts choices; all or nothing | `OWNER` |
 | `PATCH` | `/api/bank-account-links/{id}` | change sync-from | `OWNER` |
 | `DELETE` | `/api/bank-account-links/{id}` | unlink | `OWNER` |
@@ -212,7 +280,8 @@ Account responses gain an optional `bank` object (balance, as-of, difference, op
 A suggested link is same currency and last four or name; it is never applied without a save.
 
 Errors: `409 connections-not-configured`, `409 acknowledgement-required`, `409 sync-in-progress`,
-`409 bank-match-stale`, `409 account-already-linked`, `422 link-currency-mismatch`,
+`409 bank-match-stale`, `409 account-already-linked`, `409 connection-suspended`,
+`409 provider-list-stale`, `422 link-currency-mismatch`,
 `422 setup-token-rejected`, `429` (rules 14, 15), `502 provider-unavailable`. Nothing changes for
 existing endpoints except added response fields.
 
@@ -222,49 +291,117 @@ Web and phone ship every screen, with existing components and tokens.
 
 - **Settings → Bank connections:** how to enable it (no key), or the acknowledgement, the setup
   token field, and each connection with state, last success, needs-you count, **Sync now**,
-  Reconnect, Link accounts, Disconnect.
+  Resume (after a restore), Reconnect, Link accounts, Disconnect.
 - **Link accounts:** one card per bank account with the three choices and the sync-from date.
 - **"Same one?":** each held row beside the entry it resembles, with the answers. Also in the
   check-in.
-- **Account page:** "Synced" note with last sync time, and the balance-difference prompt (rule 31).
+- **Account page:** "Synced" note with last sync time, and the balance-difference prompt (rule 32).
 
 ## Security considerations
 
-To be threat-modelled (`/threat-model`) before Phase A.
+Threat model of this spec, 2026-12-23. Class names are the planned ones; a build that moves a
+control updates this table.
 
-- **Authorization:** rule 4, checked in the service before any lookup. The scheduler acts per
-  connection and takes the household from the connection row only.
-- **The credential.** The setup token is a base64 claim URL; one `POST` to it returns an access URL
-  with Basic-auth credentials, the long-lived secret.
-  - The setup token is never stored or logged.
-  - The access URL is sealed with AES-256-GCM: random 96-bit nonce per encryption, AAD binding
-    connection id and household id, key id stored beside it.
-  - Rotation: set the new key, and the old one as `BUDGETOWL_CONNECTIONS_KEY_PREVIOUS`; rows are
-    decrypted with it and re-encrypted at startup.
-  - Never returned by an API, logged, or put in an exception or error body. A test captures logs
-    at `DEBUG`, including validation failures and HTTP client loggers.
-  - A lost or wrong key means reconnecting. No financial data is lost.
-- **Where the key lives:** `.env`. The Proxmox bootstrap generates it for a new install and
-  `deploy/upgrade.sh` appends one if missing, never changing an existing value. A hand install
-  follows `.env.example`. **`backup.sh` archives do not contain it** (deployment rule 2): keep it
-  with the copy of `.env` in a password manager. A whole-VM backup (vzdump) does contain it,
-  beside the database. A restore with the same `.env` keeps the connections; with a new key they
-  show `NEEDS_RECONNECT`.
-- **SSRF.** The claim URL and access URL are untrusted:
-  - `https` only; host on an allowlist, by default the SimpleFIN Bridge hosts, replaced by
-    `BUDGETOWL_SIMPLEFIN_HOSTS` for another bridge;
-  - no redirects;
-  - private, loopback and link-local addresses refused after DNS resolution, and the connection is
-    made to the address that was checked;
-  - credentials sent as a header, not left in the URL handed to the client;
-  - connect timeout 10 s, read timeout 60 s, response cap 10 MB.
-- **Provider data is untrusted:** amounts parsed from strings to `BigDecimal`, scale at most 4,
-  within `NUMERIC(19,4)`; dates and currency validated; strings length-capped and stripped of
-  control characters; descriptions and error messages rendered as text, never markup. A bad row is
-  rejected and counted, not repaired. At most 10,000 rows a sync.
-- **Audit:** connect, reconnect, link, unlink, disconnect and every sync outcome are recorded with
-  actor (or "schedule") and counts. Never amounts, payees, account names or numbers.
-- Held rows are financial data: household-scoped like transactions.
+### Assets
+
+The access URL (standing read access to the bank accounts); the setup token; the connections key;
+balances, payees and history, including held rows; the ledger's correctness; the server's network
+position; the SimpleFIN request quota.
+
+### Attacks considered
+
+| # | Attack | Controls |
+|---|---|---|
+| A1 | A `MEMBER`, `VIEWER` or another household calls an owner endpoint, or puts a foreign id in a body | C1, C2 |
+| A2 | A removed or demoted owner's token keeps feeding their bank into the household, or keeps being used | C3 |
+| A3 | A restored database silently resumes an old or disconnected credential | C4 |
+| A4 | A sync races disconnect, unlink or reconnect and writes into the wrong account, or a stale failure marks the new credential broken | C5 |
+| A5 | A crafted setup token or access URL points the server at internal services, directly, by redirect, DNS rebinding or an odd address form | C6, C7, C8 |
+| A6 | A hostile or broken answer exhausts memory or threads | C9 |
+| A7 | The access URL or token reaches a log, error body, API response or crash report | C10, C11 |
+| A8 | A database dump or edited row yields the credential, or one connection's ciphertext is moved to another | C12 |
+| A9 | A key change or mistake destroys credentials | C13 |
+| A10 | Provider numbers or text corrupt the ledger, cost unbounded CPU, or spoof what is on screen | C14, C15 |
+| A11 | Replayed, repeated or relinked data doubles money, or a failed run skips rows for good | C16 |
+| A12 | Sync or "use the bank's row" attaches, moves or deletes a row it does not own | C17, C18 |
+| A13 | Button mashing, scripts or restarts exhaust the quota and get the token blocked | C19 |
+| A14 | A hostile page in a signed-in browser triggers connect, resume or disconnect | C20 |
+| A15 | An owner denies having connected or disconnected | C21 |
+
+**Ruled out:**
+
+| Attack | Why not |
+|---|---|
+| Moving money at the bank | SimpleFIN is read-only; there is no write call (ADR-0020) |
+| Inbound webhook forgery | No inbound endpoint for the provider; the server only pulls |
+| SQL injection through payees | Parameterised JPA queries only |
+| Script injection through payees or errors | Angular interpolation and Flutter `Text` do not render markup; bidi spoofing is C15 |
+| XML attacks | The provider speaks JSON |
+| Nonce reuse under one key | Random 96-bit nonce; a household seals a handful of secrets, far below the birthday bound |
+| Replaying a claimed setup token | Single use at SimpleFIN; a refused claim tells the owner to disable it |
+
+### Controls
+
+| # | Control | Enforced where |
+|---|---|---|
+| C1 | Role before lookup: owner actions `OWNER`, sync and answers `OWNER`/`MEMBER`; events instance administrator only | service layer (`memberships.requireOwnership`); admin route security |
+| C2 | Every body id resolved within the household; provider account ids checked against the server-side fetch (7a); the scheduler takes the household from the connection row | `BankLinkService`; composite FKs in the migration |
+| C3 | Suspend on role change or removal, and recheck "creator is an active `OWNER`" at lease claim and inside the write lock (catches deactivation by any path) | `HouseholdService` hooks; `BankSyncLease` |
+| C4 | Sync only if the connection's confirmed marker equals the current `instance_restore_marker`; its data excluded from dumps | `backup.sh`; `BankSyncLease` |
+| C5 | Lease with owner token; connection row `FOR UPDATE`; recheck token, account, sync-from; token-guarded status writes | `BankSyncWriter`; rule 16 |
+| C6 | URL policy: `https`, port 443, exact host match (no suffix, trailing dot or IP literal), no userinfo on the claim URL, no query or fragment. Allowlist: SimpleFIN Bridge hosts, replaced by `BUDGETOWL_SIMPLEFIN_HOSTS`. The access URL is checked before sealing **and after every decrypt** | `ProviderUrlPolicy` |
+| C7 | Every A/AAAA answer must be public, else refuse: loopback, private, link-local, ULA `fc00::/7`, IPv4-mapped, NAT64, 6to4, Teredo, CGNAT `100.64/10`, `0/8`, multicast, reserved | `ProviderDnsResolver` |
+| C8 | The connection goes to the checked address through a pluggable resolver that keeps SNI and hostname verification (e.g. Apache HttpClient 5 `DnsResolver`; Phase A picks). TLS verification is never disabled. No redirects, no proxy (including system properties) | `SimpleFinHttpClient` |
+| C9 | A total deadline for the whole exchange (not per read, as ADR-0050); no `Accept-Encoding`, or a cap on decompressed bytes; 10 MB answers, a few KB for the claim; JSON depth, string and number limits; at most 100 accounts, capped names and ids, 10,000 rows per link | `SimpleFinHttpClient`, `SimpleFinParser` |
+| C10 | Access URL held in a type with a redacted `toString`; userinfo split into an `Authorization` header before the HTTP client sees the URL; provider failures recorded as class and status only, with no message, cause chain or body; setup token never stored | `SealedSecret`/`AccessUrl` types; `SimpleFinHttpClient` |
+| C11 | No DTO carries token or URL; provider error text capped, never logged; phone obscures the field and never persists, queues or crash-logs it | response DTOs; `BankConnectionService`; Flutter connect screen |
+| C12 | AES-256-GCM, random nonce, AAD = connection id and household id; key only in the environment | `ConnectionSecretCipher` |
+| C13 | Key id = first 8 bytes of SHA-256 over a purpose label and the key; per-row, atomic, idempotent re-encryption (`WHERE key_id = old`); a missing key never deletes or overwrites; disconnect needs no key | `ConnectionSecretCipher`, `KeyRotation` |
+| C14 | Text must match `^[+-]?\d{1,15}(\.\d{1,4})?$` (the typed-entry limit) **before** `new BigDecimal`, for amounts and balances; reject future dates and `posted=0`; ISO currency only, never fetched | `SimpleFinParser`; `NUMERIC(19,4)` |
+| C15 | Strip control and bidirectional/format characters; cap length | `SimpleFinParser` |
+| C16 | Seen key (21) and `sfin1` unique index; in-memory dedupe; per-link watermark advancing only on full success; cutoff instant; currency recheck | `BankSyncWriter`; unique constraints |
+| C17 | No `TransactionsCreated` from sync; no transfer or plan link written | `BankSyncWriter` |
+| C18 | Rule 30: match token, `FOR UPDATE`, signed amount, unattached definition, persisted "linked, not recorded" | each money action's service |
+| C19 | Persistent atomic budget, reserved schedule calls, Sync now caps, claim limit per household | `ProviderCallBudget` |
+| C20 | CSRF on every cookie-transport write, including provider-accounts (`POST`); bearer identical otherwise (ADR-0018) | security filter chain |
+| C21 | Connect, reconnect, resume, suspend, link, unlink, disconnect and each sync outcome recorded with actor (or "schedule") and counts, never amounts, payees, names or numbers | `bank_connection_events` |
+
+### Tests
+
+Each fails if its control is removed.
+
+| Control | Test |
+|---|---|
+| C1 | `MEMBER` and `VIEWER` get `403` on every `OWNER` endpoint; `VIEWER` on sync and answer; a household `OWNER` who is not the instance administrator gets `403` on events |
+| C2 | A foreign account, connection, link or question id is `404`; an account id absent from the fetch is refused; a direct cross-household insert violates the FK |
+| C3 | Remove, demote and (by database) disable the creator: no provider call, `SUSPENDED`; another owner can delete or reconnect |
+| C4 | Back up, restore: no provider call until resume; the script check asserts the exclusion |
+| C5 | Latch a sync mid-fetch, then disconnect, unlink, relink, reconnect and move sync-from: nothing wrong is written; a stale failure leaves the new status |
+| C6 | Table of bad URLs (`http`, port, suffix host, trailing dot, IP literal, userinfo, query, fragment); a claim returning an off-list URL is not sealed; narrowing the allowlist stops a stored one |
+| C7 | One case per refused range, and a mixed public and private answer |
+| C8 | Rebinding resolver; wrong-certificate server fails; redirect not followed; proxy system properties and environment ignored |
+| C9 | Trickled body, compressed bomb, oversized answer and claim, deep JSON, too many accounts |
+| C10, C11 | At root `DEBUG`, drive claim failure, sync failure, validation failure and rotation: no token, URL, password or provider text in logs, responses, events or `last error`. Phone test: nothing stored after a failed connect |
+| C12 | Tampered ciphertext, swapped connection, swapped household: decrypt fails |
+| C13 | Rotate twice, and interrupt half way; start with a wrong key: rows unchanged, disconnect works; restore the key: sync resumes |
+| C14, C15 | `1e600000000`, 16 digits, 5 decimals, future date, `posted=0`, currency URL (no request made), bidi and control characters |
+| C16 | Same fetch twice; delete then sync; relink to another account; duplicate id; failing link keeps its watermark while others advance; over-cap writes nothing; currency change; a malformed row is listed and the watermark still advances; relink-move moves only unattached non-transfer rows, and a re-sync writes none of them again |
+| C17 | A synced row matching a bill and an envelope attaches to neither; no event published |
+| C18 | Per action: stale token `409`; each excluded link type not offered; opposite sign not offered; two concurrent actions claim one row once; undo keeps the row and balance; amend leaves amount and date; one-leg-matched transfer records only the other |
+| C19 | Fifth Sync now refused with the schedule's four still available; failures and list calls count; count survives restart; sixth claim in an hour refused |
+| C20 | Each write without a CSRF token is `403`; the same calls work with a phone bearer token |
+| C21 | Every listed action leaves an event, containing no amount or text |
+
+### Accepted risks
+
+| Risk | Why accepted |
+|---|---|
+| Whoever holds the host or a vzdump has the key beside the database | The server must decrypt unattended; the operator already reads everything (ADR-0026) |
+| A heap dump holds the key and, during a call, the access URL | Same trust level as the host |
+| A stolen `OWNER` session can connect an attacker's token and inject rows | Low: audited and visible in admin events. No password re-entry for now |
+| A SimpleFIN bridge on a LAN or private address is not supported | C7 wins over convenience |
+| A VM snapshot rollback or hand-made `pg_dump` restore is not detected by C4 | Only `backup.sh` archives carry the exclusion; disabling the token at SimpleFIN is the sure stop |
+| SimpleFIN, or whoever runs an allowlisted bridge, sees the data and can send false rows | It is the chosen data source (ADR-0020) |
 
 ## Edge cases
 
@@ -278,8 +415,17 @@ To be threat-modelled (`/threat-model`) before Phase A.
   held as questions (New one or Skip), not doubled.
 - **A linked account is archived:** its link stops syncing until unarchived or unlinked.
 - **Claim succeeds but the response is lost:** the token is spent; make a new one.
-- **Restoring an old backup** can bring back a since-disconnected connection. Disabling the token
-  at SimpleFIN is what ends access.
+- **Restoring an old backup** can bring back a since-disconnected connection (suspended, rule 4b)
+  and rows deleted since the backup. Disabling the token at SimpleFIN is what ends access.
+- **Linked to the wrong account:** relinking does not fetch those rows again (rule 21), so the
+  relink offers **Move this link's synced rows** to the new account. It moves only rows the link
+  wrote that are not transfer legs and have no plan link (rule 30's "unattached"), in the same
+  currency, under the connection lock; their bank identity and seen keys stay, so nothing is
+  fetched or written twice. Rows it cannot move are listed to fix by hand.
+- **The bank's two legs already paired** by hand are transfer legs, so rule 30 does not offer them;
+  recording the same payment again would double it.
+- **A row that stays unreadable** is rejected and listed on the link (rule 17); the watermark moves
+  on and the person types it by hand.
 
 ## Out of scope
 
@@ -296,7 +442,8 @@ One PR each. No CI test touches the network.
 
 - **A. Secrets and client:** key config, Compose and deploy scripts, sealing and rotation, `BankDataProvider`, the
   SimpleFIN client with SSRF controls, a fake provider with WireMock-style fixtures.
-- **B. Engine:** migration, acknowledgement, connect, link, sync, scheduler, questions, API.
+- **B. Engine:** migration, acknowledgement, connect, link, sync, scheduler, suspension, the restore
+  marker (with the `backup.sh` exclusion, and deployment.md updated), questions, API.
 - **B2. Use the bank's row (rule 30):** server and both clients for Mark received, Mark paid, Pay
   a card, goals and debt payments. Ships with or right after C and D, so a synced household
   never meets the double-recording trap.
@@ -317,16 +464,15 @@ Each is answered by the owner's first real connection or SimpleFIN's current doc
 - SimpleFIN's history window (assumed about 90 days, possibly less per bank).
 - Does `posted` carry a usable time of day, or a UTC date that the instance time zone would shift
   by one (rule 19)?
-- Do card balances arrive negative when owed, as Budget Owl stores them (rule 31)?
+- Do card balances arrive negative when owed, as Budget Owl stores them (rule 32)?
 
 ## Testing notes
 
+The security tests are in the table under *Security considerations*. Also:
+
 - Every write test asserts the **account balance**, not only rows.
-- Same fetch twice writes nothing; a deleted synced row stays deleted; identical purchases on
-  consecutive days both arrive.
+- Identical purchases on consecutive days both arrive.
 - A held row changes no balance until answered; each answer's balance effect.
-- Scheduled and manual sync racing; disconnect during a sync.
-- Role and cross-household tests for every endpoint.
-- SSRF: redirect, private address, DNS rebinding, off-list host, oversized body, slow body.
-- Sealing: tampered ciphertext and swapped connection or household fail; rotation; missing key.
 - No key, or no connection: no outbound call.
+- Migrations are tested on the demo fixtures; `upgrade.sh` on an `.env` with no trailing newline,
+  keeping its mode and printing no key.
