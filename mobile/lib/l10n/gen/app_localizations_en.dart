@@ -1425,6 +1425,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_addTitle => 'Add a bill';
 
   @override
+  String bills_afterEnd(String date) {
+    return 'Recorded after it ends on $date · kept';
+  }
+
+  @override
   String get bills_amountVaries => 'The amount varies';
 
   @override
@@ -1651,6 +1656,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bills_emptyReadOnly => 'Ask an owner or member of your household to set some up.';
+
+  @override
+  String get bills_endBeforeStart => 'A bill can\'t end before it starts.';
+
+  @override
+  String get bills_endedHeading => 'Ended bills';
+
+  @override
+  String bills_endedLine(String date) {
+    return 'Ended $date';
+  }
+
+  @override
+  String get bills_endedNote => 'Nothing is due after the end date; everything recorded is kept.';
+
+  @override
+  String get bills_endsOn => 'Ends on (optional)';
+
+  @override
+  String get bills_endsOnHint =>
+      'Nothing is due after this date. Leave it empty if the bill goes on.';
+
+  @override
+  String bills_endsOnLine(String date) {
+    return 'Ends $date';
+  }
 
   @override
   String get bills_envelopes_allocated => 'Set aside this month';
@@ -9253,6 +9284,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planner_apply_field_endDate => 'Last pay date';
 
   @override
+  String get planner_apply_field_endsOn => 'Ends on';
+
+  @override
   String get planner_apply_field_fromPeriod => 'From';
 
   @override
@@ -9361,6 +9395,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String planner_change_editNamed(String name) {
     return 'Edit change to $name';
+  }
+
+  @override
+  String planner_change_fromDate(String date) {
+    return 'From $date';
   }
 
   @override

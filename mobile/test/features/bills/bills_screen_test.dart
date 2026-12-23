@@ -648,4 +648,51 @@ void main() {
       expect(p.server.served.length, before);
     });
   });
+
+  group('an end date (#85)', () {
+    /// Gym ends next summer; Electricity ended before August, with nothing in the month.
+    void ends(FixtureServer server) => server.transform = (path, body) {
+      if (path == '/api/bills' && body is Map<String, Object?>) {
+        final bills = body['content'];
+        if (bills is List<Object?>) {
+          for (final bill in bills.cast<Map<String, Object?>>()) {
+            if (bill['name'] == 'Gym') {
+              bill['endDate'] = '2027-06-30';
+              bill['ended'] = false;
+            }
+            if (bill['name'] == 'Electricity') {
+              bill['endDate'] = '2026-07-31';
+              bill['ended'] = true;
+              bill['occurrences'] = <Object?>[];
+            }
+          }
+        }
+      }
+      return body;
+    };
+
+    testWidgets('a bill that ends says so; an ended one is listed apart, with Edit', (
+      tester,
+    ) async {
+      await bills(tester, prepare: ends);
+
+      expect(find.text('Ends Jun 30, 2027', skipOffstage: false), findsOneWidget);
+      await revealIn(tester, find.text('Ended bills'));
+      expect(find.text('Ended bills'), findsOneWidget);
+      expect(find.text('Ended Jul 31, 2026', skipOffstage: false), findsOneWidget);
+      // Not retired: nothing offers to restore it, and Edit opens its sheet with the end in it.
+      final edit = below(tester, find.text('Edit'), 'Ended Jul 31, 2026');
+      await tapVisible(tester, edit);
+      expect(find.text('Ends on (optional)'), findsOneWidget);
+      expect(find.text('Jul 31, 2026'), findsOneWidget);
+    });
+
+    testWidgets('a VIEWER sees the end and no Edit', (tester) async {
+      await bills(tester, state: 'viewer', who: 'viewer', prepare: ends);
+
+      await revealIn(tester, find.text('Ended bills'));
+      expect(find.text('Ended Jul 31, 2026', skipOffstage: false), findsOneWidget);
+      expect(find.widgetWithText(OutlinedButton, 'Edit'), findsNothing);
+    });
+  });
 }

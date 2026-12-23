@@ -203,6 +203,7 @@ class _ApplySheetState extends ConsumerState<ApplySheet> {
       PreviewField.startDate => l.planner_apply_field_startDate,
       PreviewField.effectiveFrom => l.planner_apply_field_effectiveFrom,
       PreviewField.endDate => l.planner_apply_field_endDate,
+      PreviewField.endsOn => l.planner_apply_field_endsOn,
       PreviewField.month => l.planner_apply_field_month,
       PreviewField.fromPeriod => l.planner_apply_field_fromPeriod,
     };
@@ -215,7 +216,8 @@ class _ApplySheetState extends ConsumerState<ApplySheet> {
       PreviewField.month || PreviewField.fromPeriod => (null, monthText(r.to, locale)),
       PreviewField.startDate ||
       PreviewField.effectiveFrom ||
-      PreviewField.endDate => (r.from == null ? null : _date(r.from!), _date(r.to)),
+      PreviewField.endDate ||
+      PreviewField.endsOn => (r.from == null ? null : _date(r.from!), _date(r.to)),
       PreviewField.name => (r.from, r.to),
     };
     final text = Theme.of(context).textTheme;

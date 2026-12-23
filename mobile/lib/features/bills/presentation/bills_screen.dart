@@ -362,6 +362,14 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
                     ),
                   ),
                   onBillActions: (bill) => _billActions(bill, categories, accounts),
+                  onEdit: (bill) => _openSheet(
+                    BillSheet(
+                      bill: bill,
+                      categories: categories,
+                      accounts: accounts,
+                      currency: bill.currency,
+                    ),
+                  ),
                   onHistory: _openHistory,
                   onMarkPaid: _markPaid,
                   onCorrect: _correct,
@@ -940,6 +948,7 @@ class _BillsCard extends StatelessWidget {
     required this.busy,
     required this.onAdd,
     required this.onBillActions,
+    required this.onEdit,
     required this.onHistory,
     required this.onMarkPaid,
     required this.onCorrect,
@@ -956,6 +965,9 @@ class _BillsCard extends StatelessWidget {
   final String? busy;
   final VoidCallback onAdd;
   final void Function(Bill bill) onBillActions;
+
+  /// Opens the bill sheet straight away: an ended bill's one action is moving its end (#85).
+  final void Function(Bill bill) onEdit;
   final void Function(Bill bill) onHistory;
   final void Function(Bill bill, BillOccurrence occurrence) onMarkPaid;
   final void Function(Bill bill, BillOccurrence occurrence) onCorrect;
@@ -974,9 +986,10 @@ class _BillsCard extends StatelessWidget {
     final locale = context.localeName;
     final group = page.byAccount.where((g) => g.accountId == accountFilter).firstOrNull;
     final active = group == null
-        ? page.active
-        : page.active.where((b) => b.paidFromAccountId == group.accountId).toList();
+        ? page.listed
+        : page.listed.where((b) => b.paidFromAccountId == group.accountId).toList();
     final retired = page.retired;
+    final ended = page.ended;
     Money money(String wire) => Money.fromWire(wire, page.currency);
     // Bills with something to do, then those with nothing due; the settled ones fold into one line.
     final settled = active.where(_isSettled).toList();
@@ -1064,6 +1077,35 @@ class _BillsCard extends StatelessWidget {
                 context.money(Money(_paidActuals(settled), page.currency)),
               ),
               children: [for (final bill in settled) block(bill)],
+            ),
+        ],
+        if (ended.isNotEmpty) ...[
+          _Subheading(l.bills_endedHeading),
+          CardNote(l.bills_endedNote),
+          for (final bill in ended)
+            _Row(
+              title: bill.name,
+              muted: true,
+              busy: busy == bill.id,
+              lines: [
+                scheduleSaid(l, bill.schedule, locale),
+                if (bill.endDate != null) l.bills_endedLine(context.date(bill.endDate!)),
+              ],
+              figure: AmountText(bill.money(bill.expectedAmount)),
+              // Edit moves or removes the end date; nothing restores it, it was never retired.
+              trailing: canWrite
+                  ? [
+                      OutlinedButton(
+                        onPressed: busy == bill.id ? null : () => onEdit(bill),
+                        child: Text(l.common_edit),
+                      ),
+                      OutlinedButton(
+                        style: OutlinedButton.styleFrom(foregroundColor: context.colors.accentText),
+                        onPressed: busy == bill.id ? null : () => onDelete(bill),
+                        child: Text(l.common_delete),
+                      ),
+                    ]
+                  : const [],
             ),
         ],
         if (retired.isNotEmpty) ...[
@@ -1210,6 +1252,11 @@ class _BillBlock extends StatelessWidget {
             lines: [
               scheduleSaid(l, bill.schedule, locale),
               if (bill.startDate != null) l.bills_startsOnLine(context.date(bill.startDate!)),
+              // Ending is not retiring: the bill stays listed while it still falls due (#85).
+              if (bill.endDate != null && bill.ended)
+                l.bills_endedLine(context.date(bill.endDate!))
+              else if (bill.endDate != null)
+                l.bills_endsOnLine(context.date(bill.endDate!)),
               if (bill.paidFromAccountName != null && bill.paidFromAccountArchived)
                 l.bills_paidFromArchivedLine(bill.paidFromAccountName!)
               else if (bill.paidFromAccountName != null)
@@ -1407,6 +1454,9 @@ class _OccurrenceRow extends StatelessWidget {
               // A start date never removes a record; it says so instead.
               if (o.beforeStart && bill.startDate != null)
                 Tag(l.bills_beforeStart(context.date(bill.startDate!))),
+              // An end date never removes a record either (#85).
+              if (o.afterEnd && bill.endDate != null)
+                Tag(l.bills_afterEnd(context.date(bill.endDate!))),
               // A figure somebody asserted is never shown as one the app inferred.
               if (o.recorded) Tag(context.message(o.sourceKey)),
               // Paid and nothing records it (#115): said plainly, with a way to link one.

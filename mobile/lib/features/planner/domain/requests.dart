@@ -1,6 +1,6 @@
 import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/money/money.dart' show sameAmount;
-import 'package:budget_owl/features/bills/domain/bill.dart' show Schedule;
+import 'package:budget_owl/features/bills/domain/bill.dart' show Schedule, ScheduleKind;
 import 'package:budget_owl/features/bills/domain/requests.dart'
     show ScheduleForm, sameSchedule, scheduleBody;
 import 'package:budget_owl/features/planner/domain/planner.dart';
@@ -39,15 +39,20 @@ final class ChangeForm {
     this.schedule = const ScheduleForm(),
     this.startDate,
     this.date,
+    this.endDate,
     this.month,
   });
+
+  /// A bill's "Ends on" (#85). Null for none.
+  final CalendarDate? endDate;
 
   final String name;
   final String amount;
   final ScheduleForm schedule;
   final CalendarDate? startDate;
 
-  /// "Amount applies from" for an income amount, and "Last pay date" for retiring one.
+  /// "Amount applies from" for an income or bill amount (a bill's by the real bill's rule, #85),
+  /// and "Last pay date" for retiring income.
   final CalendarDate? date;
 
   /// A goal's plan changes from this month on, `YYYY-MM` (#136).
@@ -91,12 +96,17 @@ Map<String, Object?>? buildPayload({
 
   final amountField = type == TargetType.bill ? 'expectedAmount' : 'amount';
   final schedule = scheduleBody(form.schedule);
+  // Only a repeating bill stops on a date (#85); a one-time item's date is its own end.
+  final endDate = type == TargetType.bill && form.schedule.kind != ScheduleKind.oneTime
+      ? form.endDate
+      : null;
   if (kind == ChangeKind.add) {
     return {
       'name': name,
       amountField: amount,
       'schedule': schedule,
       if (form.startDate != null) 'startDate': form.startDate!.iso,
+      if (endDate != null) 'endDate': endDate.iso,
     };
   }
 
@@ -104,7 +114,8 @@ Map<String, Object?>? buildPayload({
   if (real == null || name != real.name) payload['name'] = name;
   if (real == null || !sameAmount(real.amount, amount)) {
     payload[amountField] = amount;
-    if (type == TargetType.income && form.date != null) payload['effectiveFrom'] = form.date!.iso;
+    // From a date, by the real rule (ADR-0044, ADR-0056): the months before it keep theirs.
+    if (form.date != null) payload['effectiveFrom'] = form.date!.iso;
   }
   final realSchedule = real?.schedule;
   if (realSchedule == null || !sameSchedule(realSchedule, schedule)) {
@@ -113,6 +124,7 @@ Map<String, Object?>? buildPayload({
   if (form.startDate != null && form.startDate!.iso != (real?.startDate ?? '')) {
     payload['startDate'] = form.startDate!.iso;
   }
+  if (endDate != null && endDate.iso != (real?.endDate ?? '')) payload['endDate'] = endDate.iso;
   return payload.isEmpty ? null : payload;
 }
 
@@ -146,6 +158,7 @@ RealItem addBase(ChangePayload payload) => RealItem(
   amount: payload.anyAmount ?? '',
   schedule: payload.schedule,
   startDate: payload.startDate,
+  endDate: payload.endDate,
   version: 0,
   period: payload.fromPeriod,
 );
@@ -158,12 +171,25 @@ RealItem editBase(RealItem real, ChangePayload? payload) {
     amount: payload.anyAmount ?? real.amount,
     schedule: payload.schedule ?? real.schedule,
     startDate: payload.startDate ?? real.startDate,
+    endDate: payload.endDate ?? real.endDate,
     version: real.version,
     period: payload.fromPeriod ?? real.period,
   );
 }
 
-enum PreviewField { name, amount, schedule, startDate, effectiveFrom, endDate, month, fromPeriod }
+enum PreviewField {
+  name,
+  amount,
+  schedule,
+  startDate,
+  effectiveFrom,
+  endDate,
+
+  /// A bill's end date (#85), worded as its own field: income's is a last pay date.
+  endsOn,
+  month,
+  fromPeriod,
+}
 
 /// One row of "this is what will be written": the real value, then the new one.
 final class PreviewRow {
@@ -193,7 +219,10 @@ List<PreviewRow> previewRows(ScenarioChange change, RealItem? live) {
       PreviewRow(PreviewField.startDate, from: live?.startDate, to: p.startDate!),
     if (p.month != null) PreviewRow(PreviewField.month, to: p.month!),
     if (p.fromPeriod != null) PreviewRow(PreviewField.fromPeriod, to: p.fromPeriod!),
-    if (p.endDate != null) PreviewRow(PreviewField.endDate, to: p.endDate!),
+    if (p.endDate != null && change.targetType == TargetType.bill)
+      PreviewRow(PreviewField.endsOn, from: live?.endDate, to: p.endDate!)
+    else if (p.endDate != null)
+      PreviewRow(PreviewField.endDate, to: p.endDate!),
   ];
 }
 
