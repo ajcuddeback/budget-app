@@ -27,8 +27,6 @@ export class BankConnectionCardComponent {
   readonly acknowledged = input(true);
   readonly busy = input(false);
   readonly syncing = input(false);
-  /** Set after the server refused Sync now for the limit (rule 14): the wait, in words. */
-  readonly retryIn = input<string | null>(null);
   readonly error = input<ApiError | null>(null);
   readonly reconnecting = input(false);
 

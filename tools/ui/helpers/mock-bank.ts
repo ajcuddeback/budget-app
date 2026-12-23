@@ -1,4 +1,5 @@
 import type { Page, Route } from '@playwright/test';
+import { CHECK_IN_API } from '../fixtures/check-in-api.generated.js';
 import { DEMO_ACCOUNTS, DEMO_TRANSACTIONS } from '../fixtures/demo-data.js';
 
 /**
@@ -17,6 +18,10 @@ export type BankOptions = {
   connection?: 'none' | 'linked' | 'restored' | 'ownerGone' | 'someoneElses';
   /** Unanswered "Same one?" rows. */
   questions?: boolean;
+  /** Sync now is at its limit until later the same day. */
+  limited?: boolean;
+  /** Saving the links leaves rows a move could not take. */
+  leftBehind?: boolean;
   /** `DELETE` of a linked account answers `409 account-bank-linked`. */
   refuseDelete?: boolean;
 };
@@ -108,6 +113,7 @@ const bankAccount = (key: string, name: string, lastFour: string | null, balance
   syncFrom: null,
   suggestedAccountId: null as string | null,
   syncedElsewhere: 0,
+  createdAccount: false,
 });
 
 function json(route: Route, status: number, body: unknown): Promise<void> {
@@ -144,6 +150,12 @@ export async function mockBank(page: Page, options: BankOptions = {}): Promise<B
     messages: [] as string[],
     openQuestions: questions.length,
     links,
+    syncNowAllowedAt: (options.limited ? '2026-08-20T15:30:00Z' : null) as string | null,
+    syncNowBlockedReason: (over['status'] === 'SUSPENDED'
+      ? 'connection-suspended'
+      : options.limited
+        ? 'rate-limited'
+        : null) as string | null,
     ...over,
   });
 
@@ -225,6 +237,22 @@ export async function mockBank(page: Page, options: BankOptions = {}): Promise<B
     if (method === 'DELETE' && /^\/api\/accounts\/[^/]+$/.test(path) && options.refuseDelete) {
       return refusal(route, 409, 'account-bank-linked');
     }
+    if (method === 'GET' && /^\/api\/check-ins\/(current|2026-W34)$/.test(path) && questions.length) {
+      const week = CHECK_IN_API['GET /api/check-ins/current'];
+      return json(route, 200, {
+        ...week,
+        steps: week.steps.map((step) =>
+          step.step === 'WHATS_NEW'
+            ? {
+                ...step,
+                answered: false,
+                questions: step.questions + questions.length,
+                bankQuestions: questions.length,
+              }
+            : step,
+        ),
+      });
+    }
     if (!path.startsWith('/api/bank-')) {
       return route.fallback();
     }
@@ -262,7 +290,25 @@ export async function mockBank(page: Page, options: BankOptions = {}): Promise<B
     }
     if (at === 'PUT /api/bank-connections/bcn-1/links') {
       connections = [made(LINKS)];
-      return json(route, 200, { connection: connections[0], moved: 0, notMoved: [] });
+      const notMovedRows = options.leftBehind
+        ? [
+            ['txn-9201', 'Hardware Store', '-64.2000', 'RECONCILED'],
+            ['txn-9202', 'Transfer to savings', '-200.0000', 'TRANSFER'],
+          ].map(([id, payee, amount, reason]) => ({
+            id,
+            date: '2026-08-04',
+            payee,
+            amount,
+            currency: 'USD',
+            reason,
+          }))
+        : [];
+      return json(route, 200, {
+        connection: connections[0],
+        moved: notMovedRows.length,
+        notMoved: notMovedRows.map((row) => row.id),
+        notMovedRows,
+      });
     }
     if (at === 'POST /api/bank-connections/bcn-1/sync') {
       connections = [made(LINKS, { lastSyncAt: '2026-08-20T12:00:00Z', lastSuccessAt: '2026-08-20T12:00:00Z' })];

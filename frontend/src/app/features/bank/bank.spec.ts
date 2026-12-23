@@ -134,21 +134,16 @@ describe('Bank connections page', () => {
     expect(names(viewer.root)).toEqual([]);
   });
 
-  it('holds Sync now after the limit, and says how long', async () => {
-    const { fixture, http, root } = await connections();
-    buttonNamed(root, 'Sync now').click();
-    http
-      .expectOne('/api/bank-connections/c1/sync')
-      .flush(
-        { code: 'rate-limited', params: { retryAfterSeconds: 600 } },
-        { status: 429, statusText: 'Too Many Requests' },
-      );
-    await settle(fixture);
-    http.expectOne('/api/bank-connections/status').flush(STATUS);
-    http.expectOne((r) => r.url === '/api/bank-connections').flush(page([CONNECTION]));
-    await settle(fixture);
+  it('holds Sync now before any refusal, with the server’s reason and time', async () => {
+    const { root } = await connections('OWNER', {}, [
+      {
+        ...CONNECTION,
+        syncNowBlockedReason: 'rate-limited',
+        syncNowAllowedAt: '2099-08-20T12:00:00Z',
+      },
+    ]);
     expect(buttonNamed(root, 'Sync now').disabled).toBe(true);
-    expect(root.textContent).toContain('Try again in 10 minutes');
+    expect(root.textContent).toContain('Sync now can run again Aug');
   });
 
   it('says to update a server that has no bank connections', async () => {
@@ -173,6 +168,15 @@ describe('sync blocked', () => {
     ['PROVIDER_DOWN', null],
   ] as const)('%s', (status, reason) => {
     expect(syncBlockedBy({ ...CONNECTION, status })).toBe(reason);
+  });
+
+  it.each([
+    ['sync-in-progress', 'bank.syncBlocked.inProgress'],
+    ['connection-suspended', 'bank.syncBlocked.suspended'],
+    ['connections-not-configured', 'bank.syncBlocked.key'],
+    ['rate-limited', 'bank.syncBlocked.limited'],
+  ] as const)('takes the server’s %s', (syncNowBlockedReason, reason) => {
+    expect(syncBlockedBy({ ...CONNECTION, syncNowBlockedReason })).toBe(reason);
   });
 
   it('needs a link', () => {
@@ -277,11 +281,31 @@ describe('Link accounts page', () => {
       links: [{ accountKey: 'k1', action: 'LINK', accountId: 'a1', syncFrom: '2026-08-11' }],
     });
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
-    request.flush({ connection: CONNECTION, moved: 0, notMoved: [] });
+    request.flush({ connection: CONNECTION, moved: 0, notMoved: [], notMovedRows: [] });
     await settle(fixture);
-    expect(navigate).toHaveBeenCalledWith(['/bank-connections'], {
-      queryParams: { saved: 1, notMoved: null },
-    });
+    expect(navigate).toHaveBeenCalledWith(['/bank-connections'], { queryParams: { saved: 1 } });
+  });
+
+  it('stays and lists the rows a move left behind, with why', async () => {
+    const { fixture, http, root } = await open();
+    await choose(fixture, root.querySelectorAll('app-bank-link-card')[0], 'LINK');
+    buttonNamed(root, 'Save links').click();
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const row = {
+      id: 't1',
+      date: '2026-08-02',
+      payee: 'Hardware Store',
+      amount: '-9.5000',
+      currency: 'USD',
+      reason: 'RECONCILED',
+    };
+    http
+      .expectOne('/api/bank-connections/c1/links')
+      .flush({ connection: CONNECTION, moved: 1, notMoved: ['t1'], notMovedRows: [row] });
+    await settle(fixture);
+    expect(root.textContent).toContain('Hardware Store');
+    expect(root.textContent).toContain('Already reconciled');
+    expect(navigate).not.toHaveBeenCalled();
   });
 
   it('asks a member’s SimpleFIN nothing', async () => {

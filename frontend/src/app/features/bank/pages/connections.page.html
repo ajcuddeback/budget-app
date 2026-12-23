@@ -30,6 +30,7 @@
         <p class="card-note">{{ 'bank.off.body' | t }}</p>
         <p class="card-note">{{ 'bank.off.how' | t }}</p>
         <p class="card-note">{{ 'bank.off.script' | t }}</p>
+        <p class="command"><code>deploy/upgrade.sh --no-pull</code></p>
       </section>
     }
 
@@ -81,7 +82,6 @@
         [acknowledged]="server.acknowledged"
         [busy]="busyId() === connection.id"
         [syncing]="syncingId() === connection.id"
-        [retryIn]="retryIn(connection.id)"
         [error]="errorFor(connection.id)"
         [reconnecting]="reconnectingId() === connection.id"
         (syncRequested)="sync(connection)"

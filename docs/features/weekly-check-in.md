@@ -141,20 +141,15 @@ its normal size, a bill that never appeared. Writes: income confirmed. Skips if 
 
 **Bank questions** (bank-connections.md rule 25). Unanswered "Same one?" questions, whatever their
 date, keep step 1 shown and count in its questions; the step carries `bankQuestions`. They are
-answered at once, outside the draft, and do not block finishing.
+answered at once, outside the draft, and do not block finishing. Each is listed under **Needs you**
+with *Same one* (only when the server offers it), *New one* and *Skip*, before the check-in is
+started too; a `VIEWER` only reads. The web reads them from `GET /api/bank-matches` and re-reads the
+week after an answer. In a completed check-in they show in a *Needs you* card of their own. Home's
+check-in card adds them to its count and then says *"n waiting on you."*
 
 **Questions and information are apart.** The step's heading counts only its questions
 (*"One thing to look at"*). Under it, **Needs you** holds the questions and **For your
 information** the paycheck lines, so a line that needs nothing is never counted as one that does.
-
-**Bank questions.** With bank connections ([bank-connections.md](bank-connections.md), rule 25),
-every unanswered "Same one?" question is listed under **Needs you** in this step, whatever its
-date, with *Same one* (only when the server offers it), *New one* and *Skip*. An answer writes at
-once, outside the draft, so it is offered before the check-in is started too; a `VIEWER` only
-reads. While any is open the step is not counted done on screen. When the week has no step 1, or
-the check-in is completed, they show in a *Needs you* card of their own. The web reads them from
-`GET /api/bank-matches`; the check-in's own API is unchanged, so its *"n of m answered"* does not
-count them.
 
 **Income (decision 7).** One line per paycheck of an active base-currency `IncomeSource` whose
 pay date falls in the window, read through `IncomeService` as Bills & Income reads it. A paycheck

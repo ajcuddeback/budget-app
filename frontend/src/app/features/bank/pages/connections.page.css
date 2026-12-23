@@ -7,3 +7,10 @@
 .notice li + li {
   margin-block-start: var(--space-1);
 }
+
+/* A command is copied whole, so it scrolls rather than breaking. */
+.command {
+  margin: 0;
+  overflow-x: auto;
+  white-space: nowrap;
+}

@@ -70,15 +70,23 @@ export class CheckInPromptComponent {
     return week && week.status !== 'COMPLETED' ? week : null;
   });
 
-  /** How many rows still want a category: the server's counts, never re-derived here. */
+  /** Rows still wanting a category and open bank questions: the server's counts. */
   protected readonly waiting = computed<Said>(() => {
-    const step = this.week()?.steps.find((candidate) => candidate.step === 'CATEGORIZE');
-    const count = step ? Math.max(0, step.questions - step.answeredCount) : 0;
-    return count === 0
-      ? { key: 'checkIn.prompt.quiet' }
-      : count === 1
-        ? { key: 'checkIn.prompt.waitingOne' }
-        : { key: 'checkIn.prompt.waiting', params: { count } };
+    const steps = this.week()?.steps ?? [];
+    const step = steps.find((candidate) => candidate.step === 'CATEGORIZE');
+    const uncategorised = step ? Math.max(0, step.questions - step.answeredCount) : 0;
+    const fromBank = steps.find((candidate) => candidate.step === 'WHATS_NEW')?.bankQuestions ?? 0;
+    const count = uncategorised + fromBank;
+    if (count === 0) {
+      return { key: 'checkIn.prompt.quiet' };
+    }
+    // With a bank question among them they are not all waiting on a category.
+    if (fromBank > 0) {
+      return { key: 'bank.prompt.waiting', params: { count } };
+    }
+    return count === 1
+      ? { key: 'checkIn.prompt.waitingOne' }
+      : { key: 'checkIn.prompt.waiting', params: { count } };
   });
 
   constructor() {

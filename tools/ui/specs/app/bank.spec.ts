@@ -122,9 +122,14 @@ async function checkIn(page: Page, ui: Ui, tag: string) {
   await page.goto('/check-in');
   await expect(page.getByRole('heading', { name: 'Needs you' }).first()).toBeVisible();
   await expect(page.getByRole('button', { name: 'Same one' })).toBeVisible();
+  // The server counts the bank's questions in the step, so the tag and the heading agree.
+  const step = page.locator('#step-whats-new');
+  const waiting = (await step.locator('.section-head .tag').innerText()).match(/\d+/)?.[0];
+  await expect(step.locator('.step-heading')).toContainText(waiting ?? 'no count');
   await check(ui, `bank-check-in-${tag}`);
   await page.getByRole('button', { name: 'Same one' }).click();
   await expect(page.getByText('Matched to your entry.')).toBeVisible();
+  await expect(step.locator('.section-head .tag')).toContainText(`${Number(waiting) - 1}`);
 }
 
 for (const theme of ['light', 'dark'] as const) {
@@ -176,6 +181,32 @@ test.describe('bank connections, other people and other servers', () => {
     await page.getByRole('button', { name: 'Disconnect' }).click();
     await expect(page.getByRole('dialog')).toContainText('disable the token at SimpleFIN');
     await check(ui, 'bank-disconnect-confirm');
+  });
+
+  test('Sync now is held, with when, before anything is refused', async ({ page, ui }) => {
+    const calls = await start(page, { limited: true });
+    await page.goto('/bank-connections');
+    await expect(page.getByRole('button', { name: 'Sync now' })).toBeDisabled();
+    await expect(page.getByText(/Sync now can run again /)).toBeVisible();
+    await check(ui, 'bank-limited');
+    expect(calls.filter((call) => call.path.endsWith('/sync'))).toEqual([]);
+  });
+
+  test('rows a move left behind are listed with why', async ({ page, ui }) => {
+    await start(page, { leftBehind: true });
+    await page.goto('/bank-connections/bcn-1/accounts');
+    await page.locator('app-bank-link-card').nth(0).getByLabel('Link to an existing account').check();
+    await page.getByRole('button', { name: 'Save links' }).click();
+    await expect(page.getByRole('heading', { name: 'Some rows stayed where they were' })).toBeVisible();
+    await expect(page.getByText('Already reconciled')).toBeVisible();
+    await check(ui, 'bank-rows-not-moved');
+  });
+
+  test('Home counts the bank questions on its check-in card', async ({ page, ui }) => {
+    await start(page, { questions: true });
+    await page.goto('/home');
+    await expect(page.locator('app-check-in-prompt')).toContainText('waiting on you.');
+    await check(ui, 'bank-home-check-in');
   });
 
   test('replacing somebody else’s connection is confirmed first', async ({ page, ui }) => {

@@ -49,6 +49,10 @@ export interface BankConnection {
   messages: readonly string[];
   openQuestions: number;
   links: readonly BankLink[];
+  /** When Sync now is next allowed; only with `rate-limited`. */
+  syncNowAllowedAt?: string | null;
+  /** Why the server would refuse Sync now, as an error code; `null` when it would not. */
+  syncNowBlockedReason?: string | null;
 }
 
 export interface ProviderAccount {
@@ -66,6 +70,8 @@ export interface ProviderAccount {
   suggestedAccountId: string | null;
   /** Rows synced from this bank account that sit in another account. */
   syncedElsewhere: number;
+  /** The linked account was created by this link, so it has no sync-from date to move. */
+  createdAccount: boolean;
 }
 
 export interface LinkableAccount {
@@ -103,6 +109,17 @@ export interface SavedLinks {
   connection: BankConnection;
   moved: number;
   notMoved: readonly string[];
+  notMovedRows: readonly NotMovedRow[];
+}
+
+/** A synced row a relink could not move, to fix by hand. */
+export interface NotMovedRow {
+  id: string;
+  date: string;
+  payee: string | null;
+  amount: string;
+  currency: string;
+  reason: 'CURRENCY' | 'TRANSFER' | 'RECONCILED' | 'ATTACHED';
 }
 
 export interface BankMatchCandidate {

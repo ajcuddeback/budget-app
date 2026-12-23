@@ -11,12 +11,27 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom, merge } from 'rxjs';
 import { ApiError, asApiError } from '../../../core/api-error';
 import { AuthService } from '../../../core/auth.service';
+import { DateOnlyPipe, MoneyPipe } from '../../../core/i18n/format.pipes';
+import { MessageKey } from '../../../core/i18n/messages';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
 import { BankLinkCardComponent } from '../components/link-card.component';
-import { BankLink, LinkChoice, LinkableAccount, ProviderAccount } from '../data/bank.models';
+import {
+  BankLink,
+  LinkChoice,
+  LinkableAccount,
+  NotMovedRow,
+  ProviderAccount,
+} from '../data/bank.models';
 import { BankService } from '../data/bank.service';
 import { LinkForm, choiceFor, enableFor, linkForm } from '../data/link-form';
+
+const NOT_MOVED_KEY: Readonly<Record<NotMovedRow['reason'], MessageKey>> = {
+  CURRENCY: 'bank.notMoved.CURRENCY',
+  TRANSFER: 'bank.notMoved.TRANSFER',
+  RECONCILED: 'bank.notMoved.RECONCILED',
+  ATTACHED: 'bank.notMoved.ATTACHED',
+};
 
 interface Row {
   account: ProviderAccount;
@@ -32,7 +47,14 @@ interface Row {
  */
 @Component({
   selector: 'app-link-accounts-page',
-  imports: [RouterLink, TranslatePipe, ErrorAlertComponent, BankLinkCardComponent],
+  imports: [
+    RouterLink,
+    TranslatePipe,
+    MoneyPipe,
+    DateOnlyPipe,
+    ErrorAlertComponent,
+    BankLinkCardComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './link-accounts.page.html',
 })
@@ -56,6 +78,9 @@ export class LinkAccountsPage {
   protected readonly saving = signal(false);
   protected readonly saveError = signal<ApiError | null>(null);
   protected readonly incomplete = signal(false);
+  /** Set once a save left rows behind; the page then shows them instead of the choices. */
+  protected readonly notMoved = signal<readonly NotMovedRow[]>([]);
+  protected readonly reasonKey = NOT_MOVED_KEY;
   /** Bumped on every form change, so the computed views below are read again. */
   private readonly tick = signal(0);
 
@@ -142,7 +167,7 @@ export class LinkAccountsPage {
     return {
       account,
       form,
-      createdLink: link?.createdAccount ?? false,
+      createdLink: account.createdAccount,
       elsewhereLinked: account.linkId !== null && link === undefined,
     };
   }
@@ -188,9 +213,12 @@ export class LinkAccountsPage {
     this.saveError.set(null);
     try {
       const saved = await firstValueFrom(this.service.saveLinks(this.connectionId, choices));
-      await this.router.navigate(['/bank-connections'], {
-        queryParams: { saved: 1, notMoved: saved.notMoved.length || null },
-      });
+      if (saved.notMovedRows.length > 0) {
+        // Stay, and list them: they are fixed by hand. Nothing about them is kept elsewhere.
+        this.notMoved.set(saved.notMovedRows);
+        return;
+      }
+      await this.router.navigate(['/bank-connections'], { queryParams: { saved: 1 } });
     } catch (thrown) {
       this.saveError.set(asApiError(thrown));
     } finally {

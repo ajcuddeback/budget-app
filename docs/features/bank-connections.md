@@ -400,12 +400,12 @@ Web and phone ship every screen, with existing components and tokens.
 - The setup token field is obscured, is cleared as it is sent, and is posted without the retry
   store that would keep its body in memory.
 - Reconnecting a connection another owner made is confirmed first: it replaces theirs.
-- **Sync now** is disabled, with the reason, for a suspended, key-less, reconnect-needed, rate
-  limited or unlinked connection, and after a `429` for the wait the server names. The API does
-  not say in advance when the next one is allowed.
+- **Sync now** is disabled, with the reason, from the connection's `syncNowBlockedReason` (with
+  the time when rate limited), and for a reconnect-needed or unlinked connection. The list is read
+  again when that time comes.
 - *Link accounts* asks SimpleFIN once each time it is opened, and sends only the accounts whose
   choice changed. *Move this link's synced rows* is offered with **Link** only; rows that could not
-  move are counted, not listed.
+  move are listed on the same screen, each with why.
 - A server older than this feature answers `404 request-rejected`; the page says to update it, and
   accounts and the check-in show nothing.
 

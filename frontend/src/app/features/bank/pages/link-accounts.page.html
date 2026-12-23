@@ -16,6 +16,27 @@
         {{ 'common.retry' | t }}
       </button>
     </div>
+  } @else if (notMoved().length > 0) {
+    <section class="card" aria-labelledby="bank-not-moved">
+      <h2 class="card-title" id="bank-not-moved">{{ 'bank.notMoved.heading' | t }}</h2>
+      <p class="card-note" role="status">{{ 'bank.notMoved.lede' | t }}</p>
+      <ul class="rows">
+        @for (row of notMoved(); track row.id) {
+          <li class="row">
+            <div class="row-main">
+              <bdi class="row-title">{{ row.payee || ('transactions.noPayee' | t) }}</bdi>
+              <span class="row-sub">{{ row.date | dateOnly }}</span>
+              <span class="row-sub">{{ reasonKey[row.reason] | t }}</span>
+            </div>
+            <span>{{ row.amount | money: row.currency }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+    <div class="cluster">
+      <a class="btn btn-primary" routerLink="/bank-connections">{{ 'bank.back' | t }}</a>
+      <a class="btn btn-secondary" routerLink="/transactions">{{ 'nav.transactions' | t }}</a>
+    </div>
   } @else {
     @if (messages().length > 0) {
       <div class="alert">

@@ -20,7 +20,7 @@ import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialo
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
 import { NoHouseholdComponent } from '../../../shared/components/no-household.component';
 import { PayLinkComponent } from '../../../shared/components/pay-link.component';
-import { BankQuestionListComponent } from '../../bank/components/question-list.component';
+import { Answered, BankQuestionListComponent } from '../../bank/components/question-list.component';
 import { BankQuestionsStore } from '../../bank/data/bank-questions.store';
 import { CardPaymentNoticeComponent } from '../../accounts/components/card-payment-notice.component';
 import { PayACardSheetComponent } from '../../accounts/pages/pay-a-card-sheet.component';
@@ -257,11 +257,6 @@ export class CheckInPage {
       this.bank.loadError() !== null,
   );
 
-  /** A step with an open bank question is not done, whatever the draft says. */
-  protected isDone(step: Step): boolean {
-    return step.answered && !(step.step === 'WHATS_NEW' && this.bank.total() > 0);
-  }
-
   protected readonly status = computed(() => this.week()?.status ?? 'NOT_STARTED');
   protected readonly statusChipKey = computed<MessageKey>(() => STATUS_CHIP[this.status()]);
   protected readonly editable = computed(() => this.canWrite() && this.status() === 'DRAFT');
@@ -432,6 +427,12 @@ export class CheckInPage {
     return firstValueFrom(
       this.requested === null ? this.service.current() : this.service.get(this.requested),
     );
+  }
+
+  /** An answer writes at once, so the server's counts are read again after it. */
+  protected async answerBank(answered: Answered): Promise<void> {
+    await this.bank.answer(answered.question, answered.answer);
+    await this.reread();
   }
 
   protected dismissCard(due: CardDue): void {
@@ -1109,13 +1110,6 @@ export class CheckInPage {
   }
 
   protected statusOf(step: Step): Said {
-    const open = step.step === 'WHATS_NEW' ? this.bank.total() : 0;
-    if (open > 0) {
-      const waiting = Math.max(0, step.questions - step.answeredCount) + open;
-      return waiting === 1
-        ? { key: 'checkIn.status.waitingOne' }
-        : { key: 'checkIn.status.waiting', params: { count: waiting } };
-    }
     return stepStatus(step);
   }
 

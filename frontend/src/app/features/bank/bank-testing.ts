@@ -63,6 +63,7 @@ const account = {
   syncFrom: null,
   suggestedAccountId: null,
   syncedElsewhere: 0,
+  createdAccount: false,
 };
 
 export const PROVIDER_LIST: ProviderList = {

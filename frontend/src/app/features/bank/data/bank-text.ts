@@ -31,8 +31,21 @@ export function statusDetail(connection: BankConnection): MessageKey | null {
   }
 }
 
-/** Why Sync now cannot run, or `null` when it can. */
+/**
+ * Why Sync now cannot run, or `null` when it can. The server's own answer comes first, so the
+ * button is held before anything is refused; `when` is the time to name in a `rate-limited` one.
+ */
 export function syncBlockedBy(connection: BankConnection): MessageKey | null {
+  switch (connection.syncNowBlockedReason) {
+    case 'connections-not-configured':
+      return 'bank.syncBlocked.key';
+    case 'connection-suspended':
+      return 'bank.syncBlocked.suspended';
+    case 'sync-in-progress':
+      return 'bank.syncBlocked.inProgress';
+    case 'rate-limited':
+      return connection.syncNowAllowedAt ? 'bank.syncBlocked.until' : 'bank.syncBlocked.limited';
+  }
   switch (connection.status) {
     case 'SUSPENDED':
       return 'bank.syncBlocked.suspended';

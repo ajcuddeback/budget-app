@@ -32,6 +32,9 @@ interface Said {
   params?: MessageParams;
 }
 
+/** The soonest the list is read again on its own. */
+const SOON_MS = 30_000;
+
 const NOTICE_LINES: readonly MessageKey[] = [
   'bank.notice.own',
   'bank.notice.secure',
@@ -95,10 +98,11 @@ export class BankConnectionsPage {
   protected readonly busyId = signal<string | null>(null);
   protected readonly syncingId = signal<string | null>(null);
   protected readonly actionError = signal<{ id: string; error: ApiError } | null>(null);
-  private readonly waits = signal<Readonly<Record<string, number>>>({});
   protected readonly pending = signal<Pending | null>(null);
   protected readonly notice = signal<Said | null>(null);
-  private readonly timers = new Set<ReturnType<typeof setTimeout>>();
+  /** One pending re-read, for the moment a held Sync now can run again. */
+  private timer: ReturnType<typeof setTimeout> | undefined;
+  private destroyed = false;
 
   protected readonly confirmText = computed(() => {
     const asked = this.pending();
@@ -134,12 +138,12 @@ export class BankConnectionsPage {
   constructor() {
     const params = inject(ActivatedRoute).snapshot.queryParamMap;
     if (params.get('saved') === '1') {
-      const left = Number(params.get('notMoved') ?? '0');
-      this.notice.set(
-        left > 0 ? { key: 'bank.savedNotMoved', params: { count: left } } : { key: 'bank.saved' },
-      );
+      this.notice.set({ key: 'bank.saved' });
     }
-    inject(DestroyRef).onDestroy(() => this.timers.forEach(clearTimeout));
+    inject(DestroyRef).onDestroy(() => {
+      this.destroyed = true;
+      clearTimeout(this.timer);
+    });
     void this.load();
   }
 
@@ -175,6 +179,25 @@ export class BankConnectionsPage {
     ]);
     this.status.set(status);
     this.connections.set(page.content);
+    this.readAgainWhenAllowed(page.content);
+  }
+
+  /**
+   * Reads the list again when a held Sync now should be free: at the time the server named, or
+   * shortly for a sync in progress. Never sooner than half a minute, so a device clock that runs
+   * ahead cannot make it spin.
+   */
+  private readAgainWhenAllowed(connections: readonly BankConnection[]): void {
+    clearTimeout(this.timer);
+    const waits = connections.flatMap((one) => {
+      if (one.syncNowBlockedReason === 'sync-in-progress') {
+        return [SOON_MS];
+      }
+      return one.syncNowAllowedAt ? [Date.parse(one.syncNowAllowedAt) - Date.now()] : [];
+    });
+    if (waits.length > 0 && !this.destroyed) {
+      this.timer = setTimeout(() => void this.reread(), Math.max(SOON_MS, Math.min(...waits)));
+    }
   }
 
   /** After a write: what the server now says. A failed re-read leaves the screen as it was. */
@@ -265,28 +288,11 @@ export class BankConnectionsPage {
     } catch (thrown) {
       const error = asApiError(thrown);
       this.actionError.set({ id: connection.id, error });
-      if (error.status === 429 && error.retryAfterSeconds !== null) {
-        this.holdSync(connection.id, error.retryAfterSeconds);
-      }
       await this.reread();
     } finally {
       this.busyId.set(null);
       this.syncingId.set(null);
     }
-  }
-
-  private holdSync(id: string, seconds: number): void {
-    this.waits.update((all) => ({ ...all, [id]: seconds }));
-    const timer = setTimeout(() => {
-      this.timers.delete(timer);
-      this.waits.update((all) => Object.fromEntries(Object.entries(all).filter(([k]) => k !== id)));
-    }, seconds * 1000);
-    this.timers.add(timer);
-  }
-
-  protected retryIn(id: string): string | null {
-    const seconds = this.waits()[id];
-    return seconds === undefined ? null : this.i18n.duration(seconds);
   }
 
   protected errorFor(id: string): ApiError | null {

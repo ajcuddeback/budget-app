@@ -104,10 +104,8 @@
         <button
           type="button"
           class="btn btn-primary"
-          [disabled]="busy() || blocked() !== null || retryIn() !== null"
-          [attr.aria-describedby]="
-            blocked() || retryIn() ? 'bank-blocked-' + connection().id : null
-          "
+          [disabled]="busy() || blocked() !== null"
+          [attr.aria-describedby]="blocked() ? 'bank-blocked-' + connection().id : null"
           (click)="syncRequested.emit()"
         >
           {{ (syncing() ? 'bank.syncing' : 'bank.syncNow') | t }}
@@ -153,13 +151,9 @@
         </button>
       }
     </div>
-    @if (configured() && canWrite() && (blocked() || retryIn())) {
+    @if (configured() && canWrite() && blocked(); as reason) {
       <p class="field-hint" [id]="'bank-blocked-' + connection().id">
-        @if (blocked(); as reason) {
-          {{ reason | t }}
-        } @else {
-          {{ 'bank.syncBlocked.wait' | t: { wait: retryIn() ?? '' } }}
-        }
+        {{ reason | t: { when: (connection().syncNowAllowedAt | dateTime) } }}
       </p>
     }
 

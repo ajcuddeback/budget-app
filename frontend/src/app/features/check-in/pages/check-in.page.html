@@ -133,8 +133,8 @@
       <!-- Desktop: a chip per shown step, each linking to its section. -->
       <nav class="step-chips wide-only" [attr.aria-label]="'checkIn.stepsLabel' | t">
         @for (step of steps(); track step.step; let i = $index) {
-          <a class="step-chip" [class.is-done]="isDone(step)" [href]="'#' + stepId(step)">
-            @if (isDone(step)) {
+          <a class="step-chip" [class.is-done]="step.answered" [href]="'#' + stepId(step)">
+            @if (step.answered) {
               {{ 'checkIn.chipDone' | t: { number: i + 1 } }}
             } @else {
               {{ 'checkIn.chipName' | t: { number: i + 1, name: (stepName(step) | t) } }}
@@ -1030,7 +1030,7 @@
       [questions]="bank.questions()"
       [canAnswer]="canWrite()"
       [busyId]="bank.busyId()"
-      (answered)="bank.answer($event.question, $event.answer)"
+      (answered)="answerBank($event)"
     />
   </div>
 </ng-template>

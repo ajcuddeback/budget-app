@@ -229,6 +229,8 @@ export interface Step {
   answered: boolean;
   questions: number;
   answeredCount: number;
+  /** Step 1: open bank "Same one?" questions, already counted in `questions`. */
+  bankQuestions?: number;
   items: Item[];
   income: IncomeLine[] | null;
   /** Uncategorised rows beyond the 200 shown (step 2). */
