@@ -3570,6 +3570,21 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         ? json(route, 404, DEMO_PROBLEMS.notFound, 'application/problem+json')
         : json(route, 200, found);
     }
+    // Bank connections are answered by `mock-bank.ts`, registered after this one. Without it the
+    // server is one that predates them, which is what hides the bank parts of every screen.
+    if (/^\/api\/bank-/.test(url.pathname)) {
+      return json(
+        route,
+        404,
+        {
+          type: 'https://budgetowl.app/errors/request-rejected',
+          title: 'Request rejected',
+          status: 404,
+          code: 'request-rejected',
+        },
+        'application/problem+json',
+      );
+    }
     // ---- everything else ------------------------------------------------------------------
     // Writes succeed without persisting: a guide screenshot shows the confirmation, and the
     // next navigation re-reads the unchanged fixtures. Deterministic by construction.

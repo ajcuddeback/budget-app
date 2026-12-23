@@ -1,0 +1,220 @@
+import type { Page } from '@playwright/test';
+import { mockApi, type MockSession } from '../../helpers/mock-api.js';
+import { mockBank, type BankOptions } from '../../helpers/mock-bank.js';
+import { expect, test } from '../../helpers/ui-test.js';
+
+/**
+ * Bank connections on the web: `docs/features/bank-connections.md`.
+ *
+ * Runs on the frozen demo day, 20 August 2026, at both viewports.
+ */
+
+async function start(page: Page, bank: BankOptions, session: MockSession = 'owner') {
+  await page.clock.setFixedTime(new Date('2026-08-20T12:00:00Z'));
+  await mockApi(page, { session, balanceCorrection: 'demo' });
+  return mockBank(page, bank);
+}
+
+type Ui = Parameters<Parameters<typeof test>[2]>[0]['ui'];
+
+async function check(ui: Ui, label: string) {
+  await ui.shot(label);
+  expect(await ui.a11y(label)).toBe(0);
+  await ui.noOverflow();
+  ui.noErrors();
+}
+
+async function connectLinkSync(page: Page, ui: Ui, tag: string) {
+  const calls = await start(page, { connection: 'none', acknowledged: false });
+  await page.goto('/bank-connections');
+  await expect(page.getByRole('heading', { name: 'Before you connect' })).toBeVisible();
+  await check(ui, `bank-notice-${tag}`);
+  await page.getByLabel('I understand').check();
+  await page.getByRole('button', { name: 'Continue' }).click();
+
+  const field = page.getByLabel('SimpleFIN setup token');
+  await expect(field).toHaveAttribute('type', 'password');
+  await field.fill('aW52ZW50ZWQ=');
+  await check(ui, `bank-connect-${tag}`);
+  await page.getByRole('button', { name: 'Connect', exact: true }).click();
+
+  await expect(page.getByRole('heading', { name: 'Link accounts' })).toBeVisible();
+  const cards = page.locator('app-bank-link-card');
+  await expect(cards).toHaveCount(3);
+  await cards.nth(0).getByLabel('Link to an existing account').check();
+  await cards.nth(1).getByLabel('Create a new account').check();
+  await cards.nth(1).getByLabel('Type').selectOption('SAVINGS');
+  await check(ui, `bank-link-accounts-${tag}`);
+  await page.getByRole('button', { name: 'Save links' }).click();
+
+  await expect(page.getByText('Saved.')).toBeVisible();
+  await page.getByRole('button', { name: 'Sync now' }).click();
+  await expect(page.getByText('Synced.')).toBeVisible();
+  await check(ui, `bank-connections-synced-${tag}`);
+
+  const saved = calls.find((one) => one.path.endsWith('/links'))?.body as {
+    links: Array<Record<string, unknown>>;
+  };
+  expect(saved.links).toEqual([
+    {
+      accountKey: 'a'.repeat(64),
+      action: 'LINK',
+      accountId: 'acc-0001',
+      syncFrom: '2026-08-21',
+    },
+    {
+      accountKey: 'b'.repeat(64),
+      action: 'CREATE',
+      name: 'Holiday Savings',
+      type: 'SAVINGS',
+      openingBalance: '800.00',
+    },
+  ]);
+}
+
+async function answer(page: Page, ui: Ui, tag: string) {
+  await start(page, { questions: true });
+  await page.goto('/bank-connections');
+  await page.getByRole('link', { name: '2 bank transactions need an answer' }).first().click();
+  await expect(page.getByRole('heading', { name: 'Same one?', level: 1 })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Same one' })).toHaveCount(1);
+  await check(ui, `bank-questions-${tag}`);
+  await page.getByRole('button', { name: 'Same one' }).click();
+  await expect(page.getByText('Matched to your entry.')).toBeVisible();
+  await page.getByRole('button', { name: 'Skip' }).click();
+  await expect(page.getByText('Nothing needs an answer.')).toBeVisible();
+}
+
+async function difference(page: Page, ui: Ui, tag: string) {
+  await start(page, {});
+  await page.goto('/accounts');
+  await expect(page.getByText('Difference $30.00')).toBeVisible();
+  await check(ui, `bank-accounts-difference-${tag}`);
+  await page.getByRole('button', { name: /^Use the bank's balance/ }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByLabel('Balance at the bank')).toHaveValue('2510.15');
+  await expect(dialog).toContainText('Budget Owl has');
+  await check(ui, `bank-correct-balance-${tag}`);
+  await dialog.getByRole('button', { name: 'Correct balance', exact: true }).click();
+  await expect(page.getByText('Balance corrected.')).toBeVisible();
+  await expect(page.getByText('Difference $30.00')).toHaveCount(0);
+
+  await page.goto('/transactions');
+  await expect(page.locator('.ledger').getByText('Synced').first()).toBeVisible();
+  await check(ui, `bank-ledger-${tag}`);
+}
+
+async function suspended(page: Page, ui: Ui, tag: string) {
+  await start(page, { connection: 'restored' });
+  await page.goto('/bank-connections');
+  await expect(page.getByRole('button', { name: 'Sync now' })).toBeDisabled();
+  await expect(page.getByText('Sync now is off while the connection is paused.')).toBeVisible();
+  await check(ui, `bank-suspended-${tag}`);
+  await page.getByRole('button', { name: 'Resume' }).click();
+  await expect(page.getByRole('dialog')).toContainText('can come back');
+  await check(ui, `bank-resume-confirm-${tag}`);
+  await page.getByRole('dialog').getByRole('button', { name: 'Resume' }).click();
+  await expect(page.getByRole('button', { name: 'Sync now' })).toBeEnabled();
+}
+
+async function checkIn(page: Page, ui: Ui, tag: string) {
+  await start(page, { questions: true });
+  await page.goto('/check-in');
+  await expect(page.getByRole('heading', { name: 'Needs you' }).first()).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Same one' })).toBeVisible();
+  await check(ui, `bank-check-in-${tag}`);
+  await page.getByRole('button', { name: 'Same one' }).click();
+  await expect(page.getByText('Matched to your entry.')).toBeVisible();
+}
+
+for (const theme of ['light', 'dark'] as const) {
+  test.describe(`bank connections, ${theme}`, () => {
+    test.beforeEach(async ({ page }) => {
+      await page.addInitScript((mode) => localStorage.setItem('budget-owl.theme', mode), theme);
+    });
+
+    test('connect, link, sync', async ({ page, ui }) => {
+      await connectLinkSync(page, ui, theme);
+    });
+    test('a held question is answered', async ({ page, ui }) => {
+      await answer(page, ui, theme);
+    });
+    test('a balance difference is corrected', async ({ page, ui }) => {
+      await difference(page, ui, theme);
+    });
+    test('a restored connection is resumed', async ({ page, ui }) => {
+      await suspended(page, ui, theme);
+    });
+    test('the check-in lists the questions', async ({ page, ui }) => {
+      await checkIn(page, ui, theme);
+    });
+  });
+}
+
+test.describe('bank connections, other people and other servers', () => {
+  test('a viewer reads and presses nothing', async ({ page, ui }) => {
+    await start(page, { questions: true }, 'viewer');
+    await page.goto('/bank-connections');
+    await expect(page.getByText('Harbor Credit Union').first()).toBeVisible();
+    for (const name of ['Sync now', 'Disconnect', 'Reconnect', 'Dismiss', 'Connect']) {
+      await expect(page.getByRole('button', { name })).toHaveCount(0);
+    }
+    await check(ui, 'bank-viewer');
+    await page.goto('/bank-connections/questions');
+    await expect(page.getByText('An owner or member answers these.')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Skip' })).toHaveCount(0);
+    await check(ui, 'bank-viewer-questions');
+  });
+
+  test('without a key it says how to turn it on', async ({ page, ui }) => {
+    await start(page, { configured: false });
+    await page.goto('/bank-connections');
+    await expect(page.getByRole('heading', { name: 'Bank connections are off' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Disconnect' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Sync now' })).toHaveCount(0);
+    await check(ui, 'bank-not-configured');
+    await page.getByRole('button', { name: 'Disconnect' }).click();
+    await expect(page.getByRole('dialog')).toContainText('disable the token at SimpleFIN');
+    await check(ui, 'bank-disconnect-confirm');
+  });
+
+  test('replacing somebody else’s connection is confirmed first', async ({ page, ui }) => {
+    await start(page, { connection: 'someoneElses' });
+    await page.goto('/bank-connections');
+    await page.getByRole('button', { name: 'Reconnect' }).click();
+    await expect(page.getByRole('dialog')).toContainText(
+      'This replaces their SimpleFIN connection with yours.',
+    );
+    await check(ui, 'bank-takeover-confirm');
+    await page.getByRole('dialog').getByRole('button', { name: 'Reconnect' }).click();
+    await expect(page.getByLabel('SimpleFIN setup token')).toBeVisible();
+  });
+
+  test('a linked account cannot be deleted until unlinked', async ({ page, ui }) => {
+    await start(page, { refuseDelete: true });
+    await page.goto('/accounts');
+    // Berlin Savings is empty, so Delete is offered; the server still refuses a linked account.
+    await page.getByRole('button', { name: /^Delete Berlin Savings/ }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
+    await expect(
+      page.getByText('Unlink it from the bank first, in Bank connections.'),
+    ).toBeVisible();
+    await check(ui, 'bank-delete-refused');
+    await page.getByRole('link', { name: 'Open Bank connections' }).click();
+    await expect(page).toHaveURL(/\/bank-connections$/);
+  });
+
+  test('an older server shows nothing of the bank', async ({ page, ui }) => {
+    await page.clock.setFixedTime(new Date('2026-08-20T12:00:00Z'));
+    await mockApi(page, { session: 'owner' });
+    await page.goto('/accounts');
+    await expect(page.getByText('Everyday Checking').first()).toBeVisible();
+    await expect(page.locator('app-bank-balance-note')).toHaveCount(0);
+    await page.goto('/check-in');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.getByText('Same one')).toHaveCount(0);
+    await page.goto('/bank-connections');
+    await expect(page.getByText('Update your Budget Owl server')).toBeVisible();
+    await check(ui, 'bank-older-server');
+  });
+});
