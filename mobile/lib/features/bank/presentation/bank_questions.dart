@@ -86,6 +86,8 @@ class _BankQuestionsSectionState extends ConsumerState<BankQuestionsSection> {
             ],
           ),
         ),
+        // Said once, and only to someone who can answer.
+        if (writer && questions.content.isNotEmpty) gutter(CardNote(l.bank_question_skipHint)),
         if (_done != null) gutter(NoticeBanner(text: _done!, success: true)),
         if (_error != null) gutter(NoticeBanner(text: _error!, icon: Icons.error_outline)),
         for (final q in questions.content)
@@ -144,7 +146,6 @@ class _BankQuestionsSectionState extends ConsumerState<BankQuestionsSection> {
                           ),
                         ],
                       ),
-                      CardNote(l.bank_question_skipHint),
                     ],
                   ],
                 ),

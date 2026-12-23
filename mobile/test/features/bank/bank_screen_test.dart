@@ -193,5 +193,6 @@ void main() {
     for (final control in ['Sync now', 'Dismiss', 'Disconnect', 'Same one', 'New one', 'Skip']) {
       expect(find.text(control), findsNothing);
     }
+    expect(find.text('Skip keeps the bank row out for good.'), findsNothing);
   });
 }
