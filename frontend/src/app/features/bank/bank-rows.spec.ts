@@ -25,11 +25,11 @@ const row = (id: string, amount = '-120.0000'): BankRowCandidate => ({
 });
 
 describe('bank legs', () => {
-  it('signs by direction, and asks nothing unless a linked account is involved', () => {
+  it('signs by direction, and notes which account is linked', () => {
     const out = leg(LINKED, 'out', '120', '2026-08-20');
-    expect(out?.amount).toBe('-120');
+    expect(out).toMatchObject({ amount: '-120', linked: true });
     expect(legsOf(out, leg(PLAIN, 'in', '120', '2026-08-20'))).toHaveLength(2);
-    expect(legsOf(leg(PLAIN, 'out', '120', '2026-08-20'))).toEqual([]);
+    expect(legsOf(leg(PLAIN, 'out', '120', '2026-08-20'))).toMatchObject([{ linked: false }]);
   });
 
   it.each(['', '0', '-5', 'ten'])('has no leg for the amount %j', (amount) => {
@@ -131,6 +131,38 @@ describe('Use the bank’s row', () => {
     radios[radios.length - 1].click();
     await settle(made.fixture);
     expect(made.tokens()).toEqual([]);
+  });
+
+  const unlinked = legsOf(leg(PLAIN, 'out', '120', '2026-08-20'));
+  const connections = (total: number) => ({ content: [], totalElements: total });
+
+  it('asks for an unlinked account too while the household has a connection', async () => {
+    const made = render(unlinked);
+    await settle(made.fixture);
+    // Nothing is held until there is known to be something to ask.
+    expect(made.looking()).toBe(false);
+    made.http.expectOne((r) => r.url === '/api/bank-connections').flush(connections(1));
+    await settle(made.fixture);
+    made.http.expectOne('/api/bank-candidates').flush({
+      legs: [{ accountId: 'a2', candidates: [row('t9')] }],
+    });
+    await settle(made.fixture);
+    expect(made.tokens()).toEqual(['token-t9']);
+  });
+
+  it.each([
+    ['no connection', 200],
+    ['an older server', 404],
+  ])('asks for no rows with %s', async (_, status) => {
+    const made = render(unlinked);
+    await settle(made.fixture);
+    made.http
+      .expectOne((r) => r.url === '/api/bank-connections')
+      .flush(connections(0), { status, statusText: 'x' });
+    await settle(made.fixture);
+    made.http.expectNone('/api/bank-candidates');
+    expect(made.looking()).toBe(false);
+    expect(made.root.querySelector('fieldset')).toBeNull();
   });
 
   it('never offers one row to two legs', async () => {

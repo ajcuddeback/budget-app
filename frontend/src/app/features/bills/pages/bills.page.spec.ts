@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { BankService } from '../../bank/data/bank.service';
 import { LastAccountService } from '../../../core/last-account.service';
 import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
@@ -346,6 +347,8 @@ describe('BillsPage', () => {
         { provide: DebtsService, useValue: debtsService },
         { provide: DebtPlanService, useValue: debtPlan },
         { provide: PlannedExtrasService, useValue: plannedExtras },
+        // No bank connection: Mark paid is one tap, and no sheet looks for the bank's row.
+        { provide: BankService, useValue: { hasConnection: () => Promise.resolve(false) } },
       ],
     });
     await TestBed.inject(I18nService).use('en-GB');

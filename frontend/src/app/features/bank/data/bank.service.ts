@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, firstValueFrom } from 'rxjs';
 import { Page } from '../../../core/auth.models';
 import { IdempotentWrites } from '../../../core/idempotent-writes';
 import {
@@ -66,6 +66,18 @@ export class BankService {
 
   disconnect(id: string): Observable<void> {
     return this.http.delete<void>(`${BASE}/${encodeURIComponent(id)}`);
+  }
+
+  /**
+   * Whether the household has any bank connection. Rows synced before an unlink are still in the
+   * ledger, so a linked account is not what decides. No answer (an older server) is no.
+   */
+  async hasConnection(): Promise<boolean> {
+    try {
+      return (await firstValueFrom(this.connections())).totalElements > 0;
+    } catch {
+      return false;
+    }
   }
 
   /** The synced rows an action could use instead of recording one (rule 30). Writes nothing. */

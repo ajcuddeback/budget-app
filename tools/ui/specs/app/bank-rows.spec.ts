@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { mockApi, type MockOptions } from '../../helpers/mock-api.js';
-import { mockBank } from '../../helpers/mock-bank.js';
+import { mockBank, type BankOptions } from '../../helpers/mock-bank.js';
 import { expect, test } from '../../helpers/ui-test.js';
 
 /**
@@ -10,10 +10,10 @@ import { expect, test } from '../../helpers/ui-test.js';
  * Runs on the frozen demo day, 20 August 2026, at both viewports, light and dark.
  */
 
-async function start(page: Page, options: MockOptions = {}) {
+async function start(page: Page, options: MockOptions = {}, bankOptions: BankOptions = {}) {
   await page.clock.setFixedTime(new Date('2026-08-20T12:00:00Z'));
   const calls = await mockApi(page, { session: 'owner', ...options });
-  const bank = await mockBank(page);
+  const bank = await mockBank(page, bankOptions);
   return { calls, bank };
 }
 
@@ -171,32 +171,64 @@ for (const theme of ['light', 'dark'] as const) {
 }
 
 test.describe('bank rows, the other ways', () => {
-  test('one tap asks first when the bank has the payment', async ({ page, ui }) => {
-    const { calls } = await start(page, {
-      adjustBills: (bills) => {
-        for (const bill of bills) {
-          if (bill['name'] === 'Cleaner') {
-            bill['paidFromAccountId'] = 'acc-0001';
-            bill['paidFromAccountName'] = 'Everyday Checking';
-          }
-        }
-      },
-    });
-    await page.goto('/bills');
-    await billNamed(page, 'Cleaner')
-      .getByRole('button', { name: /Mark paid/ })
-      .first()
-      .click();
-    await expect(sheet(page)).toContainText('Mark Cleaner paid');
+  test('rows synced before an unlink are still offered', async ({ page, ui }) => {
+    await start(page, {}, { unlinked: true });
+    await page.goto('/debt-plan/deb-0001');
+    await page.getByRole('button', { name: 'Log a payment' }).first().click();
+    await sheet(page).getByLabel('Paid from').selectOption({ label: 'Everyday Checking' });
     await expect(offer(page)).toContainText('from the bank on');
-    expect(calls.filter((call) => call.method === 'PUT')).toEqual([]);
-    // Recording a new one is still a choice.
-    await sheet(page).getByLabel('Record a new one').check();
-    await sheet(page).getByRole('button', { name: 'Record it' }).click();
-    const body = await written(calls, /\/occurrences\//);
-    expect(body['bankMatchToken']).toBeUndefined();
+    await check(page, ui, 'bank-row-after-unlink');
     ui.noErrors();
   });
+
+  test('a household with no connection is offered nothing and held for nothing', async ({
+    page,
+    ui,
+  }) => {
+    const { bank } = await start(page, {}, { connection: 'none' });
+    await page.goto('/debt-plan/deb-0001');
+    await page.getByRole('button', { name: 'Log a payment' }).first().click();
+    await sheet(page).getByLabel('Paid from').selectOption({ label: 'Everyday Checking' });
+    await expect(sheet(page).getByRole('button', { name: 'Record it' })).toBeEnabled();
+    await expect.poll(() => bank.some((call) => call.path === '/api/bank-connections')).toBe(true);
+    await expect(offer(page).getByRole('radio')).toHaveCount(0);
+    expect(bank.filter((call) => call.path === '/api/bank-candidates')).toEqual([]);
+    ui.noErrors();
+  });
+
+  for (const unlinked of [false, true]) {
+    const which = unlinked ? 'after an unlink' : 'on a linked account';
+    test(`one tap asks first when the bank has the payment, ${which}`, async ({ page, ui }) => {
+      const { calls } = await start(
+        page,
+        {
+          adjustBills: (bills) => {
+            for (const bill of bills) {
+              if (bill['name'] === 'Cleaner') {
+                bill['paidFromAccountId'] = 'acc-0001';
+                bill['paidFromAccountName'] = 'Everyday Checking';
+              }
+            }
+          },
+        },
+        { unlinked },
+      );
+      await page.goto('/bills');
+      await billNamed(page, 'Cleaner')
+        .getByRole('button', { name: /Mark paid/ })
+        .first()
+        .click();
+      await expect(sheet(page)).toContainText('Mark Cleaner paid');
+      await expect(offer(page)).toContainText('from the bank on');
+      expect(calls.filter((call) => call.method === 'PUT')).toEqual([]);
+      // Recording a new one is still a choice.
+      await sheet(page).getByLabel('Record a new one').check();
+      await sheet(page).getByRole('button', { name: 'Record it' }).click();
+      const body = await written(calls, /\/occurrences\//);
+      expect(body['bankMatchToken']).toBeUndefined();
+      ui.noErrors();
+    });
+  }
 
   test('a stale offer is said in words and asked again', async ({ page, ui }) => {
     const { bank } = await start(page);

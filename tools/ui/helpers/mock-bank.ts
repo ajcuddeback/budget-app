@@ -18,6 +18,8 @@ export type BankOptions = {
   connection?: 'none' | 'linked' | 'restored' | 'ownerGone' | 'someoneElses';
   /** Unanswered "Same one?" rows. */
   questions?: boolean;
+  /** The links were removed: no account says `bank`, and synced rows remain to be offered. */
+  unlinked?: boolean;
   /** Sync now is at its limit until later the same day. */
   limited?: boolean;
   /** Saving the links leaves rows a move could not take. */
@@ -188,7 +190,9 @@ export async function mockBank(page: Page, options: BankOptions = {}): Promise<B
   const accounts = () =>
     DEMO_ACCOUNTS.map((account) => {
       const linked =
-        connections.length > 0 && (account.id === 'acc-0001' || account.id === 'acc-0002');
+        !options.unlinked &&
+        connections.length > 0 &&
+        (account.id === 'acc-0001' || account.id === 'acc-0002');
       if (!linked) return account;
       const checking = account.id === 'acc-0001';
       const differs = checking && !corrected;

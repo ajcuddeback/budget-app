@@ -491,8 +491,8 @@ Web and phone ship every screen, with existing components and tokens.
 - **Use the bank's row** (rule 30) is one component, `pages/bank-row-offer.component.ts`, on:
   Mark paid (both sheets), Mark received (Bills and the check-in), Log a payment and Pay extra,
   Set aside and Take out, Pay from on a card, and Pay a card. The closest row is preselected and
-  shown unsigned. It asks only when an account in the action is linked, and Save waits for the
-  answer. A one-tap *Mark paid* asks first and opens the sheet when the bank has the row. The
+  shown unsigned. It asks whenever the household has a bank connection, linked account or not (rows
+  synced before an unlink stay eligible; the server decides), and Save waits while rows are asked for. A one-tap *Mark paid* asks first and opens the sheet when the bank has the row. The
   check-in's *Mark paid* is part of the draft and offers nothing; its *Mark received* and *Pay a
   card* act at once, as on their own pages, so they offer the bank's row too. With a linked
   account, the confirmations for deleting a transfer, undoing a card payment and removing a goal

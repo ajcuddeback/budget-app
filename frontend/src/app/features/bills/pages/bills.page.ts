@@ -684,7 +684,8 @@ export class BillsPage {
     // A row the bank already brought in is offered before a second one is recorded (rule 30).
     this.busyId.set(occurrenceId(occurrence));
     const inFromBank =
-      this.isLinked(account) && (await this.bankHasRow(account, occurrence.expectedAmount));
+      (this.isLinked(account) || (await this.bankService.hasConnection())) &&
+      (await this.bankHasRow(account, occurrence.expectedAmount));
     this.busyId.set(null);
     if (inFromBank) {
       this.openMarkPaid(bill, occurrence);

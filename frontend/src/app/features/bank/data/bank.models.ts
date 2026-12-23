@@ -166,7 +166,7 @@ export interface BankLeg {
   date: string;
   /** The account's name, to tell two legs apart on screen. Never sent. */
   accountName?: string;
-  /** Whether the account is linked to the bank. Never sent. */
+  /** Whether the account is linked now: then there is a connection without asking. Never sent. */
   linked?: boolean;
 }
 

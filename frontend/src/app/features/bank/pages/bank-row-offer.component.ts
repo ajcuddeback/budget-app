@@ -29,11 +29,13 @@ let nextId = 0;
 /**
  * **Use the bank's row** (rule 30): beside an action that records money, the synced rows that
  * could be it, the closest one preselected. It fetches for itself, so every money sheet offers it
- * the same way. No candidates, an older server or a failed request show nothing, and the action
- * records a row as it always has.
+ * the same way. It asks whenever the household has a bank connection, linked account or not, and
+ * the server decides which rows are eligible. No candidates, an older server or a failed request
+ * show nothing, and the action records a row as it always has.
  *
- * `looking` is true while the answer is unknown: the sheet holds Save until then, or a quick tap
- * would record a second copy of a row the bank already brought in.
+ * `looking` is true while rows are being asked for: the sheet holds Save until then, or a quick
+ * tap would record a second copy of a row the bank already brought in. A household without a
+ * connection is never held.
  */
 @Component({
   selector: 'app-bank-row-offer',
@@ -134,6 +136,9 @@ export class BankRowOfferComponent {
   private readonly picks = signal<readonly string[]>([]);
   private ticket = 0;
   private asked = false;
+  /** Whether there is a connection, once known; asked once a sheet. */
+  private connected: boolean | undefined;
+  private connection: Promise<boolean> | undefined;
   private timer: ReturnType<typeof setTimeout> | undefined;
 
   /** What is asked, so an unchanged form asks nothing twice. */
@@ -184,6 +189,26 @@ export class BankRowOfferComponent {
       this.looking.emit(false);
       return;
     }
+    if (legs.some((one) => one.linked) || this.connected) {
+      this.schedule(legs, ticket);
+      return;
+    }
+    this.looking.emit(false);
+    if (this.connected === undefined) {
+      void this.askIfConnected(legs, ticket);
+    }
+  }
+
+  /** With no linked account in the action, only the connections say whether to ask. */
+  private async askIfConnected(legs: readonly BankLeg[], ticket: number): Promise<void> {
+    this.connection ??= this.service.hasConnection();
+    this.connected = await this.connection;
+    if (this.connected && ticket === this.ticket) {
+      this.schedule(legs, ticket);
+    }
+  }
+
+  private schedule(legs: readonly BankLeg[], ticket: number): void {
     this.looking.emit(true);
     // The first answer is wanted at once: the sheet opens with its figures filled in.
     const wait = this.asked ? SETTLES_AFTER_MS : 0;

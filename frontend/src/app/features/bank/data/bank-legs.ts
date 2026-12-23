@@ -26,11 +26,7 @@ export function leg(
   };
 }
 
-/**
- * The legs of one action, or none while any of them is not yet complete, or when no account in
- * them is linked: then the bank can have nothing to offer, nothing is asked and Save is not held.
- */
+/** The legs of one action, or none while any of them is not yet complete. */
 export function legsOf(...legs: readonly (BankLeg | null)[]): BankLeg[] {
-  const complete = legs.every((one) => one !== null) ? (legs as BankLeg[]) : [];
-  return complete.some((one) => one.linked) ? complete : [];
+  return legs.every((one) => one !== null) ? (legs as BankLeg[]) : [];
 }
