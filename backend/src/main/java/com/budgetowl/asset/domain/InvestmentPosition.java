@@ -183,6 +183,22 @@ public class InvestmentPosition implements HouseholdOwned {
         return version;
     }
 
+    /**
+     * A name cut to fit: stripped, at most {@link #NAME_MAX_LENGTH} code points, never splitting
+     * one. {@code null} or blank gives {@code null}. For names from outside, such as a bank's.
+     */
+    public static String fittedName(String name) {
+        if (name == null || name.isBlank()) {
+            return null;
+        }
+        String trimmed = name.strip();
+        if (trimmed.codePointCount(0, trimmed.length()) <= NAME_MAX_LENGTH) {
+            return trimmed;
+        }
+        String cut = trimmed.substring(0, trimmed.offsetByCodePoints(0, NAME_MAX_LENGTH)).strip();
+        return cut.isEmpty() ? null : cut;
+    }
+
     /** {@code null} or blank removes the name. */
     public void rename(String newName) {
         if (newName == null || newName.isBlank()) {
@@ -190,7 +206,8 @@ public class InvestmentPosition implements HouseholdOwned {
             return;
         }
         String trimmed = newName.strip();
-        if (trimmed.length() > NAME_MAX_LENGTH) {
+        // Characters as the database counts them (code points), not UTF-16 units: an emoji is one.
+        if (trimmed.codePointCount(0, trimmed.length()) > NAME_MAX_LENGTH) {
             throw new IllegalArgumentException(
                     "a name is at most " + NAME_MAX_LENGTH + " characters");
         }

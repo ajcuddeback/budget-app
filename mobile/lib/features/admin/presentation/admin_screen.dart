@@ -464,7 +464,16 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
       children: [
         CardNote(on ? l.admin_securityPrices_on : l.admin_securityPrices_off),
         const SizedBox(height: SpaceTokens.s2),
-        Sentence(l.admin_securityPrices_whatIsSent(host)),
+        // What is sent, to whom, and what that tells them: one plain sentence each.
+        for (final sentence in [
+          l.admin_securityPrices_sent_asks(host),
+          l.admin_securityPrices_sent_which,
+          l.admin_securityPrices_sent_carries,
+          l.admin_securityPrices_sent_learns(host),
+          l.admin_securityPrices_sent_timing(host),
+          l.admin_securityPrices_sent_ip(host),
+        ])
+          Sentence(sentence),
         CardNote(l.admin_securityPrices_whenOff),
         if (error != null)
           Padding(

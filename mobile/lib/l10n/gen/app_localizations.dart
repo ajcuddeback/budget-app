@@ -1118,6 +1118,42 @@ abstract class AppLocalizations {
   /// **'Investment prices are on. The first prices arrive within the hour.'**
   String get admin_securityPrices_savedOn;
 
+  /// Web en.json "admin.securityPrices.sent.asks".
+  ///
+  /// In en, this message translates to:
+  /// **'When on, your server asks {host} for each held ticker’s latest closing price.'**
+  String admin_securityPrices_sent_asks(String host);
+
+  /// Web en.json "admin.securityPrices.sent.carries".
+  ///
+  /// In en, this message translates to:
+  /// **'At most every 12 hours a ticker. Each request carries the ticker and your API key.'**
+  String get admin_securityPrices_sent_carries;
+
+  /// Web en.json "admin.securityPrices.sent.ip".
+  ///
+  /// In en, this message translates to:
+  /// **'{host} sees your server’s IP address. Shares, values and names are never sent.'**
+  String admin_securityPrices_sent_ip(String host);
+
+  /// Web en.json "admin.securityPrices.sent.learns".
+  ///
+  /// In en, this message translates to:
+  /// **'Your key ties every ticker to this server, so {host} learns which ones it holds.'**
+  String admin_securityPrices_sent_learns(String host);
+
+  /// Web en.json "admin.securityPrices.sent.timing".
+  ///
+  /// In en, this message translates to:
+  /// **'{host} can also see roughly when a ticker starts and stops being held.'**
+  String admin_securityPrices_sent_timing(String host);
+
+  /// Web en.json "admin.securityPrices.sent.which".
+  ///
+  /// In en, this message translates to:
+  /// **'Only tickers in US dollar investments valued from their holdings, one request each.'**
+  String get admin_securityPrices_sent_which;
+
   /// Web en.json "admin.securityPrices.turnOff".
   ///
   /// In en, this message translates to:
@@ -1129,12 +1165,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Turn on investment prices'**
   String get admin_securityPrices_turnOn;
-
-  /// Web en.json "admin.securityPrices.whatIsSent".
-  ///
-  /// In en, this message translates to:
-  /// **'When on, your server asks {host} for the latest closing price of each ticker held in a US dollar investment valued from its holdings: one request per ticker, carrying only the ticker, at most every 12 hours. This tells {host} which tickers are held on this server, but not how many or by whom. Your API key identifies your account there, and {host} sees your server’s IP address.'**
-  String admin_securityPrices_whatIsSent(String host);
 
   /// Web en.json "admin.securityPrices.whenOff".
   ///
@@ -12253,6 +12283,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You’d hold less than zero on {date}. Check the dates and amounts.'**
   String error_investment_quantity_negative(String date);
+
+  /// Web en.json "error.investment-value-too-large".
+  ///
+  /// In en, this message translates to:
+  /// **'That would make this investment worth more than a trillion.'**
+  String get error_investment_value_too_large;
 
   /// Web en.json "error.invitation-refused".
   ///

@@ -568,6 +568,13 @@ public enum ErrorCode {
     INVESTMENT_BANK_VALUED("investment-bank-valued", 409, "This investment is valued by its bank"),
 
     /**
+     * A write would make one investment worth more than {@code InvestmentBook.MAXIMUM_VALUE} on
+     * some day (#99): refused so net worth cannot overflow its column.
+     */
+    INVESTMENT_VALUE_TOO_LARGE(
+            "investment-value-too-large", 400, "An investment is worth at most a trillion"),
+
+    /**
      * Investment prices cannot be switched on without the self-hoster's own key in {@code
      * BUDGETOWL_SECURITY_PRICES_API_KEY} (ADR-0071).
      */

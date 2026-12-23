@@ -113,8 +113,35 @@ public final class InvestmentBook {
         return firstEntry != null && !firstEntry.isAfter(day);
     }
 
-    /** The investment's value on {@code day}. */
+    /**
+     * The most one investment may be worth: a trillion in its currency. Writes that would pass it
+     * are refused, and a value past it is held to it, so no sum of a household's assets can
+     * overflow {@code NUMERIC(19,4)} in net worth or its history (#99, L3).
+     */
+    public static final BigDecimal MAXIMUM_VALUE = new BigDecimal("1000000000000");
+
+    /** The highest value on any day the value changes, unheld to {@link #MAXIMUM_VALUE}. */
+    public BigDecimal highestValue() {
+        BigDecimal highest = BigDecimal.ZERO;
+        for (LocalDate day : changeDays()) {
+            Money sum = sumOn(day).value();
+            if (sum != null && sum.amount().compareTo(highest) > 0) {
+                highest = sum.amount();
+            }
+        }
+        return highest;
+    }
+
+    /** The investment's value on {@code day}, held to {@link #MAXIMUM_VALUE}. */
     public Valuation valueOn(LocalDate day) {
+        Valuation raw = sumOn(day);
+        if (raw.value() != null && raw.value().amount().compareTo(MAXIMUM_VALUE) > 0) {
+            return new Valuation(Money.of(MAXIMUM_VALUE, currency), raw.unpriced());
+        }
+        return raw;
+    }
+
+    private Valuation sumOn(LocalDate day) {
         Money sum = Money.zero(currency);
         int unpriced = 0;
         boolean anyPriced = false;

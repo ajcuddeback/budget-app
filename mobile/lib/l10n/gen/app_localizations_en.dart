@@ -598,15 +598,38 @@ class AppLocalizationsEn extends AppLocalizations {
       'Investment prices are on. The first prices arrive within the hour.';
 
   @override
+  String admin_securityPrices_sent_asks(String host) {
+    return 'When on, your server asks $host for each held ticker’s latest closing price.';
+  }
+
+  @override
+  String get admin_securityPrices_sent_carries =>
+      'At most every 12 hours a ticker. Each request carries the ticker and your API key.';
+
+  @override
+  String admin_securityPrices_sent_ip(String host) {
+    return '$host sees your server’s IP address. Shares, values and names are never sent.';
+  }
+
+  @override
+  String admin_securityPrices_sent_learns(String host) {
+    return 'Your key ties every ticker to this server, so $host learns which ones it holds.';
+  }
+
+  @override
+  String admin_securityPrices_sent_timing(String host) {
+    return '$host can also see roughly when a ticker starts and stops being held.';
+  }
+
+  @override
+  String get admin_securityPrices_sent_which =>
+      'Only tickers in US dollar investments valued from their holdings, one request each.';
+
+  @override
   String get admin_securityPrices_turnOff => 'Turn off investment prices';
 
   @override
   String get admin_securityPrices_turnOn => 'Turn on investment prices';
-
-  @override
-  String admin_securityPrices_whatIsSent(String host) {
-    return 'When on, your server asks $host for the latest closing price of each ticker held in a US dollar investment valued from its holdings: one request per ticker, carrying only the ticker, at most every 12 hours. This tells $host which tickers are held on this server, but not how many or by whom. Your API key identifies your account there, and $host sees your server’s IP address.';
-  }
 
   @override
   String get admin_securityPrices_whenOff =>
@@ -7389,6 +7412,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String error_investment_quantity_negative(String date) {
     return 'You’d hold less than zero on $date. Check the dates and amounts.';
   }
+
+  @override
+  String get error_investment_value_too_large =>
+      'That would make this investment worth more than a trillion.';
 
   @override
   String get error_invitation_refused =>

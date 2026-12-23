@@ -235,15 +235,29 @@ public class BankSyncWriter {
                                                                         held.shares(),
                                                                         held.marketValue()))
                                                 .toList());
-        int applied =
-                investments.record(
-                        link.householdId(),
-                        asset.id(),
-                        new InvestmentBankService.BankReport(
-                                negative ? null : balance,
-                                day,
-                                holdings,
-                                bank.holdingsSkipped() == 0));
+        int applied;
+        try {
+            applied =
+                    investments.recordFromSync(
+                            link.householdId(),
+                            asset.id(),
+                            new InvestmentBankService.BankReport(
+                                    negative ? null : balance,
+                                    day,
+                                    holdings,
+                                    bank.holdingsSkipped() == 0));
+        } catch (RuntimeException failed) {
+            // Its own transaction rolled back, and only that: every other account still syncs.
+            // Ids only; the exception's text could carry what the bank sent.
+            log.warn(
+                    "bank investment not recorded householdId={} linkId={} reason={}",
+                    link.householdId(),
+                    link.id(),
+                    failed.getClass().getSimpleName());
+            int sent = holdings.map(List::size).orElse(0);
+            link.holdingsSeen(0, bank.holdingsSkipped() + sent);
+            return true;
+        }
         int read = Math.max(applied, 0);
         if (balance != null && !negative) {
             link.bankSays(balance, at, read, bank.holdingsSkipped());

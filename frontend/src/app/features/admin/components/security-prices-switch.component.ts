@@ -17,7 +17,11 @@ import { ErrorAlertComponent } from '../../../shared/components/error-alert.comp
       <p class="card-note" data-testid="security-prices-state">
         {{ (enabled() ? 'admin.securityPrices.on' : 'admin.securityPrices.off') | t }}
       </p>
-      <p>{{ 'admin.securityPrices.whatIsSent' | t: { host: source() } }}</p>
+      <ul class="sent" data-testid="security-prices-sent">
+        @for (key of sentKeys; track key) {
+          <li>{{ key | t: { host: source() } }}</li>
+        }
+      </ul>
       <p class="card-note">{{ 'admin.securityPrices.whenOff' | t }}</p>
       <app-error-alert [error]="error()" />
       @if (savedOn() !== null) {
@@ -49,9 +53,23 @@ import { ErrorAlertComponent } from '../../../shared/components/error-alert.comp
     p {
       margin: 0;
     }
+    .sent {
+      margin: 0;
+      padding-inline-start: var(--space-4);
+    }
   `,
 })
 export class SecurityPricesSwitchComponent {
+  /** What is sent, to whom, and what that tells them: one plain sentence each. */
+  protected readonly sentKeys = [
+    'admin.securityPrices.sent.asks',
+    'admin.securityPrices.sent.which',
+    'admin.securityPrices.sent.carries',
+    'admin.securityPrices.sent.learns',
+    'admin.securityPrices.sent.timing',
+    'admin.securityPrices.sent.ip',
+  ] as const;
+
   readonly enabled = input.required<boolean>();
   /** Whether a key is set on the server; without one, there is nothing to turn on. */
   readonly configured = input.required<boolean>();

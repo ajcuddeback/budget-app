@@ -794,6 +794,50 @@
   "@admin_securityPrices_savedOn": {
     "description": "Web en.json \"admin.securityPrices.savedOn\"."
   },
+  "admin_securityPrices_sent_asks": "When on, your server asks {host} for each held ticker’s latest closing price.",
+  "@admin_securityPrices_sent_asks": {
+    "description": "Web en.json \"admin.securityPrices.sent.asks\".",
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "admin_securityPrices_sent_carries": "At most every 12 hours a ticker. Each request carries the ticker and your API key.",
+  "@admin_securityPrices_sent_carries": {
+    "description": "Web en.json \"admin.securityPrices.sent.carries\"."
+  },
+  "admin_securityPrices_sent_ip": "{host} sees your server’s IP address. Shares, values and names are never sent.",
+  "@admin_securityPrices_sent_ip": {
+    "description": "Web en.json \"admin.securityPrices.sent.ip\".",
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "admin_securityPrices_sent_learns": "Your key ties every ticker to this server, so {host} learns which ones it holds.",
+  "@admin_securityPrices_sent_learns": {
+    "description": "Web en.json \"admin.securityPrices.sent.learns\".",
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "admin_securityPrices_sent_timing": "{host} can also see roughly when a ticker starts and stops being held.",
+  "@admin_securityPrices_sent_timing": {
+    "description": "Web en.json \"admin.securityPrices.sent.timing\".",
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "admin_securityPrices_sent_which": "Only tickers in US dollar investments valued from their holdings, one request each.",
+  "@admin_securityPrices_sent_which": {
+    "description": "Web en.json \"admin.securityPrices.sent.which\"."
+  },
   "admin_securityPrices_turnOff": "Turn off investment prices",
   "@admin_securityPrices_turnOff": {
     "description": "Web en.json \"admin.securityPrices.turnOff\"."
@@ -801,15 +845,6 @@
   "admin_securityPrices_turnOn": "Turn on investment prices",
   "@admin_securityPrices_turnOn": {
     "description": "Web en.json \"admin.securityPrices.turnOn\"."
-  },
-  "admin_securityPrices_whatIsSent": "When on, your server asks {host} for the latest closing price of each ticker held in a US dollar investment valued from its holdings: one request per ticker, carrying only the ticker, at most every 12 hours. This tells {host} which tickers are held on this server, but not how many or by whom. Your API key identifies your account there, and {host} sees your server’s IP address.",
-  "@admin_securityPrices_whatIsSent": {
-    "description": "Web en.json \"admin.securityPrices.whatIsSent\".",
-    "placeholders": {
-      "host": {
-        "type": "String"
-      }
-    }
   },
   "admin_securityPrices_whenOff": "Off, nothing is sent. Prices already stored stay, with their dates.",
   "@admin_securityPrices_whenOff": {
@@ -11302,6 +11337,10 @@
         "type": "String"
       }
     }
+  },
+  "error_investment_value_too_large": "That would make this investment worth more than a trillion.",
+  "@error_investment_value_too_large": {
+    "description": "Web en.json \"error.investment-value-too-large\"."
   },
   "error_invitation_refused": "An invitation could not be created for that email address.",
   "@error_invitation_refused": {

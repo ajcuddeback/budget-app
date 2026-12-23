@@ -66,9 +66,16 @@ checked at start-up; no redirects; one deadline; a body cap; streaming JSON; the
 text, plain decimal only; plausibility checks; the last good price kept; a background job that calls
 nothing while the switch is off. **Only tickers are sent**: one `GET` per ticker, carrying the
 ticker in the path and nothing else, for tickers held in a USD investment valued from its holdings,
-at most every 12 hours each. The switch says, before it is turned on, that this tells the provider
-which tickers are held on this server (not how many, and not by whom), that the key identifies the
-self-hoster's Tiingo account, and that the provider sees the server's IP address.
+at most every 12 hours each. The switch says, before it is turned on, that each request carries the
+key as well as the ticker, so **the key ties every ticker to this instance** and the provider learns
+which tickers are held on it; that it can see **roughly when a ticker starts and stops being held**
+(when requests for it begin and end); and that it sees the server's IP address. Quantities, values
+and names are never sent.
+
+**Plausibility.** A closing price must lie within ×10 of the lowest and of the highest stored for
+that ticker with a day in the past 7 days, so steps each under ×10 cannot walk past ×10 within a
+week. A ticker's first closing price, with none stored, is judged against the latest typed or bank
+price for it (USD, dated in the past 30 days) when there is one.
 
 Without a feed and without a bank, a member types a price for a position, or keeps the manual value.
 
@@ -96,8 +103,8 @@ link behaves exactly as before, and existing assets and accounts are unchanged.
 **Bad / costs:** a second outbound path, and the first one that discloses something about holdings
 (the tickers). It is opt-in, stated at the switch, and needs the self-hoster's own key. Stock splits
 and other corporate actions are not modelled: after a split the household records the new shares,
-and a price that moves more than ten times in a week is refused as implausible until the week has
-passed. Feed prices are USD only, so they apply to USD investments only (ADR-0022). The SimpleFIN
+and a price outside ×10 of the week's lowest or highest is refused as implausible until the week
+has passed, or a member types the new price. Feed prices are USD only, so they apply to USD investments only (ADR-0022). The SimpleFIN
 `holdings` shape is not verified against real data (the documentation host could not be reached), so
 it is parsed defensively and anything unexpected is ignored.
 

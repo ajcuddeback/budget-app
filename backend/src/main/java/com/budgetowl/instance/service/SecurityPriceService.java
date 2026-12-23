@@ -16,6 +16,7 @@ import java.time.ZoneOffset;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.List;
@@ -54,6 +55,9 @@ public class SecurityPriceService {
     static final BigDecimal MAXIMUM_RATIO = BigDecimal.TEN;
 
     static final Duration RATIO_WINDOW = Duration.ofDays(7);
+
+    /** How recent a typed or bank price must be to judge a ticker's first closing price. */
+    static final Duration ANCHOR_WINDOW = Duration.ofDays(30);
 
     private static final Duration DAY = Duration.ofHours(24);
 
@@ -225,9 +229,8 @@ public class SecurityPriceService {
             log.warn("investment price refused reason=wrong-symbol");
             return false;
         }
-        Optional<SecurityPrice> last = prices.findFirstByKeySymbolOrderByKeyDayDesc(ticker);
         Instant now = clock.instant();
-        Optional<String> refusal = judge(quote.price(), last, now);
+        Optional<String> refusal = judge(quote.price(), band(ticker, now));
         if (refusal.isPresent()) {
             log.warn("investment price refused reason={}", refusal.get());
             return false;
@@ -246,12 +249,34 @@ public class SecurityPriceService {
     }
 
     /**
+     * The prices a new one for this ticker is judged against: every stored closing price dated in
+     * the past {@link #RATIO_WINDOW} (by its day, not when it arrived), so that a run of steps each
+     * under ×10 cannot walk past ×10 within the window. With no closing price ever stored, the
+     * latest typed or bank price dated within {@link #ANCHOR_WINDOW} stands in, so a first fetch
+     * cannot set an arbitrary price either. Older than that, a typed price could refuse a real one
+     * for ever, and none is used.
+     */
+    private List<BigDecimal> band(String ticker, Instant now) {
+        LocalDate today = LocalDate.ofInstant(now, ZoneOffset.UTC);
+        List<BigDecimal> recent = new ArrayList<>();
+        for (SecurityPrice price :
+                prices.findSince(ticker, today.minusDays(RATIO_WINDOW.toDays()))) {
+            recent.add(price.price());
+        }
+        if (recent.isEmpty() && prices.findFirstByKeySymbolOrderByKeyDayDesc(ticker).isEmpty()) {
+            held.latestTypedOrBankPrice(ticker, today.minusDays(ANCHOR_WINDOW.toDays()))
+                    .ifPresent(recent::add);
+        }
+        return recent;
+    }
+
+    /**
      * Why this price is not believable, or empty when it is.
      *
-     * @param last the most recent stored price, the reference for the ratio check while it is
-     *     recent enough to be one
+     * @param band the prices it is judged against: it must lie within ×10 of the lowest and of the
+     *     highest of them; empty judges the price alone
      */
-    static Optional<String> judge(BigDecimal price, Optional<SecurityPrice> last, Instant now) {
+    static Optional<String> judge(BigDecimal price, Collection<BigDecimal> band) {
         if (price.signum() <= 0) {
             return Optional.of("not-positive");
         }
@@ -269,10 +294,11 @@ public class SecurityPriceService {
         if (stored.compareTo(MAXIMUM_PRICE) >= 0) {
             return Optional.of("too-large");
         }
-        if (last.isPresent() && last.get().fetchedAt().plus(RATIO_WINDOW).isAfter(now)) {
-            BigDecimal previous = last.get().price();
-            if (price.compareTo(previous.multiply(MAXIMUM_RATIO)) > 0
-                    || price.multiply(MAXIMUM_RATIO).compareTo(previous) < 0) {
+        if (!band.isEmpty()) {
+            BigDecimal lowest = Collections.min(band);
+            BigDecimal highest = Collections.max(band);
+            if (price.compareTo(lowest.multiply(MAXIMUM_RATIO)) > 0
+                    || price.multiply(MAXIMUM_RATIO).compareTo(highest) < 0) {
                 return Optional.of("implausible-move");
             }
         }

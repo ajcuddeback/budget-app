@@ -304,6 +304,7 @@ public class InvestmentService {
                     InvestmentPrice.of(saved, priceDate, price, InvestmentSource.MANUAL));
         }
         followHoldingsIfTyped(investment);
+        requireWithinMaximum(investment);
         touch(investment);
         log.info(
                 "investment position added householdId={} assetId={} positionId={} byUserId={}",
@@ -413,6 +414,7 @@ public class InvestmentService {
         if (given == MetalEntryKind.BOUGHT) {
             followHoldingsIfTyped(investment);
         }
+        requireWithinMaximum(investment);
         touch(investment);
         log.info(
                 "investment entry added householdId={} assetId={} entryId={} byUserId={}",
@@ -444,6 +446,7 @@ public class InvestmentService {
         requireNeverNegative(remaining);
         entries.delete(entry);
         follow(position);
+        requireWithinMaximum(investment);
         touch(investment);
         log.info(
                 "investment entry deleted householdId={} assetId={} entryId={} byUserId={}",
@@ -481,6 +484,7 @@ public class InvestmentService {
             }
             prices.saveAndFlush(InvestmentPrice.of(position, day, price, InvestmentSource.MANUAL));
         }
+        requireWithinMaximum(investment);
         touch(investment);
         log.info(
                 "investment price typed householdId={} assetId={} positionId={} byUserId={}",
@@ -614,6 +618,22 @@ public class InvestmentService {
                                     "the position would be below zero on a date",
                                     Map.of("field", "quantity", "date", date.toString()));
                         });
+    }
+
+    /**
+     * Refuses a write that would make the investment worth more than {@link
+     * InvestmentBook#MAXIMUM_VALUE} on any day: the whole write rolls back.
+     */
+    private void requireWithinMaximum(Asset investment) {
+        InvestmentBook book =
+                books.load(investment.householdId(), List.of(investment)).book(investment.id());
+        if (book.highestValue().compareTo(InvestmentBook.MAXIMUM_VALUE) > 0) {
+            throw new InvalidRequestException(
+                    ErrorCode.INVESTMENT_VALUE_TOO_LARGE,
+                    "an investment is worth at most "
+                            + InvestmentBook.MAXIMUM_VALUE.toPlainString(),
+                    Map.of("field", "quantity"));
+        }
     }
 
     /** Keeps the position's quantity the sum of its entries. */

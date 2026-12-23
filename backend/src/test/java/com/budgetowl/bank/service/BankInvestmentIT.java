@@ -7,8 +7,13 @@ import com.budgetowl.api.ApiResponse;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.UUID;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -22,6 +27,73 @@ class BankInvestmentIT extends BankTestBase {
     private static final JsonMapper JSON = JsonMapper.builder().build();
 
     private static final String TODAY = LocalDate.now(ZoneOffset.UTC).toString();
+
+    private static final String THEIR_HOUSEHOLD = "Hopper";
+
+    @Autowired private PlatformTransactionManager transactionManager;
+
+    @AfterEach
+    void restoreTheSingletonIndex() {
+        jdbc.update("DELETE FROM households WHERE name = ?", THEIR_HOUSEHOLD);
+        jdbc.execute("DROP INDEX IF EXISTS uq_households_singleton");
+        jdbc.execute("CREATE UNIQUE INDEX uq_households_singleton ON households ((true))");
+    }
+
+    /** Their investment and their real link to it, on a copy of this household's connection. */
+    private record Theirs(UUID asset, UUID link) {}
+
+    private Theirs seedTheirTrackedInvestment() {
+        jdbc.execute("DROP INDEX IF EXISTS uq_households_singleton");
+        UUID household = UUID.randomUUID();
+        UUID owner = UUID.randomUUID();
+        UUID asset = UUID.randomUUID();
+        UUID connection = UUID.randomUUID();
+        UUID link = UUID.randomUUID();
+        new TransactionTemplate(transactionManager)
+                .executeWithoutResult(
+                        status -> {
+                            jdbc.update(
+                                    "INSERT INTO users (id, email, display_name)"
+                                            + " VALUES (?, 'grace-elsewhere@example.com', 'Grace')",
+                                    owner);
+                            jdbc.update(
+                                    "INSERT INTO households (id, name, base_currency)"
+                                            + " VALUES (?, ?, 'USD')",
+                                    household,
+                                    THEIR_HOUSEHOLD);
+                            jdbc.update(
+                                    "INSERT INTO household_members (id, household_id, user_id,"
+                                            + " role) VALUES (?, ?, ?, 'OWNER')",
+                                    UUID.randomUUID(),
+                                    household,
+                                    owner);
+                            jdbc.update(
+                                    "INSERT INTO assets (id, household_id, name, kind, currency,"
+                                            + " valuation) VALUES (?, ?, 'Her ISA', 'INVESTMENT',"
+                                            + " 'USD', 'MANUAL')",
+                                    asset,
+                                    household);
+                            jdbc.update(
+                                    "INSERT INTO bank_connections (id, household_id, provider,"
+                                            + " secret, nonce, key_id, status, confirmed_marker,"
+                                            + " created_by) SELECT ?, ?, provider, secret, nonce,"
+                                            + " key_id, 'OK', gen_random_uuid(), ?"
+                                            + " FROM bank_connections LIMIT 1",
+                                    connection,
+                                    household,
+                                    owner);
+                            jdbc.update(
+                                    "INSERT INTO bank_investment_links (id, household_id,"
+                                            + " connection_id, asset_id, provider_account_hash,"
+                                            + " bank_name, account_name)"
+                                            + " VALUES (?, ?, ?, ?, repeat('c', 64), 'Bank', 'Her ISA')",
+                                    link,
+                                    household,
+                                    connection,
+                                    asset);
+                        });
+        return new Theirs(asset, link);
+    }
 
     private static String invest(String bankAccountId, String name) {
         return """
@@ -162,6 +234,136 @@ class BankInvestmentIT extends BankTestBase {
         forgetQuota();
         ApiResponse synced = ok(syncNow(household.owner(), connection));
         assertThat(synced.stringField("status")).isEqualTo("OK");
+    }
+
+    @Test
+    void names_in_emoji_and_other_astral_characters_fit_by_character_and_fail_nothing() {
+        Household household = seedHousehold();
+        Bank bank = brokerage();
+        // 80 emoji: 80 characters to the database, 160 UTF-16 units to String.length().
+        String smiles = "\uD83D\uDE00".repeat(80);
+        // 150 mathematical letters from the astral plane: cut to 100, never splitting one.
+        String letters = "\uD835\uDD18".repeat(150);
+        bank.holdings =
+                "[{\"symbol\":\"VTI\",\"description\":\"%s\",\"shares\":\"1\",\"market_value\":\"100\"},"
+                                .formatted(smiles)
+                        + "{\"symbol\":\"BND\",\"description\":\"%s\",\"shares\":\"2\",\"market_value\":\"150\"}]"
+                                .formatted(letters);
+        UUID connection = connect(household.owner());
+        listBankAccounts(household.owner(), connection);
+
+        ok(save(household.owner(), connection, invest("b1", "Brokerage")));
+
+        UUID asset = investmentOf("b1");
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT name FROM investment_positions WHERE symbol = 'VTI'",
+                                String.class))
+                .isEqualTo(smiles);
+        String cut =
+                jdbc.queryForObject(
+                        "SELECT name FROM investment_positions WHERE symbol = 'BND'", String.class);
+        assertThat(cut.codePointCount(0, cut.length())).isEqualTo(100);
+        assertThat(cut).isEqualTo("\uD835\uDD18".repeat(100));
+        assertThat(
+                        connection(household.owner())
+                                .path("investments")
+                                .get(0)
+                                .path("holdingsRead")
+                                .asInt())
+                .isEqualTo(2);
+        assertThat(ok(household.owner().get("/api/assets/" + asset)).stringField("value"))
+                .isEqualTo("12000.5000");
+    }
+
+    @Test
+    void an_investment_that_fails_to_write_is_skipped_and_every_other_account_still_syncs() {
+        Household household = seedHousehold();
+        UUID checking = createAccount(household.owner(), "Checking", null);
+        bank("b2", "Everyday")
+                .row("t1", daysAgo(2), "-10.00", "Shop")
+                .row("t2", daysAgo(1), "25.50", "Refund");
+        Bank bank = brokerage();
+        bank.holdings = "[" + holding("BOOM", "1", "100") + "]";
+        // Stands in for any failure nobody foresaw: the database refuses this one position.
+        jdbc.execute(
+                """
+                CREATE FUNCTION test_refuse_boom() RETURNS trigger LANGUAGE plpgsql AS $$
+                BEGIN
+                  IF NEW.symbol = 'BOOM' THEN RAISE EXCEPTION 'refused for the test'; END IF;
+                  RETURN NEW;
+                END $$""");
+        jdbc.execute(
+                "CREATE TRIGGER test_refuse_boom BEFORE INSERT ON investment_positions"
+                        + " FOR EACH ROW EXECUTE FUNCTION test_refuse_boom()");
+        try {
+            UUID connection = connect(household.owner());
+            listBankAccounts(household.owner(), connection);
+
+            ApiResponse saved =
+                    ok(
+                            save(
+                                    household.owner(),
+                                    connection,
+                                    link("b2", checking, day(30)),
+                                    invest("b1", "Brokerage")));
+
+            assertThat(saved.status()).isEqualTo(200);
+            // The checking account's rows came in.
+            assertThat(
+                            jdbc.queryForObject(
+                                    "SELECT count(*) FROM transactions WHERE account_id = ?",
+                                    Long.class,
+                                    checking))
+                    .isEqualTo(2);
+            // The investment's write rolled back on its own: no value, no position, and the
+            // holding is counted as skipped.
+            UUID asset = investmentOf("b1");
+            assertThat(count("investment_positions")).isZero();
+            JsonNode link = connection(household.owner()).path("investments").get(0);
+            assertThat(link.path("holdingsRead").asInt()).isZero();
+            assertThat(link.path("holdingsSkipped").asInt()).isEqualTo(1);
+            assertThat(connection(household.owner()).path("status").asString())
+                    .isEqualTo("PARTIAL");
+            assertThat(asset).isNotNull();
+        } finally {
+            jdbc.execute("DROP TRIGGER test_refuse_boom ON investment_positions");
+            jdbc.execute("DROP FUNCTION test_refuse_boom()");
+        }
+    }
+
+    @Test
+    void another_households_investment_and_link_are_not_found_by_cookie_or_phone_token() {
+        Household household = seedHousehold();
+        brokerage();
+        UUID connection = connect(household.owner());
+        listBankAccounts(household.owner(), connection);
+        Theirs theirs = seedTheirTrackedInvestment();
+        ApiClient phone = mobile(OWNER_EMAIL, OWNER_SECRET, "Ada's phone");
+
+        for (ApiClient caller : List.of(household.owner(), phone)) {
+            ApiResponse tracked = save(caller, connection, investInto("b1", theirs.asset()));
+            assertThat(tracked.status()).isEqualTo(404);
+            ApiResponse untracked = caller.delete("/api/bank-investment-links/" + theirs.link());
+            assertThat(untracked.status()).isEqualTo(404);
+        }
+
+        // Nothing of theirs moved, and nothing of ours was made from it.
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT count(*) FROM bank_investment_links WHERE id = ?",
+                                Long.class,
+                                theirs.link()))
+                .isEqualTo(1);
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT count(*) FROM bank_investment_links"
+                                        + " WHERE asset_id = ? AND connection_id = ?",
+                                Long.class,
+                                theirs.asset(),
+                                connection))
+                .isZero();
+        assertThat(count("asset_values")).isZero();
     }
 
     @Test

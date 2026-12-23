@@ -26,11 +26,13 @@ Read this before you turn it on. The **Investment prices** section in **Admin** 
 
 - Your server asks **api.tiingo.com** for the latest closing price of each ticker held in a US
   dollar investment valued from what it holds.
-- It makes one request per ticker, and the request carries only the ticker, like **VTI**.
+- It makes one request per ticker, carrying the ticker, like **VTI**, and your API key.
 - It asks for each ticker at most every 12 hours.
-- That tells Tiingo which tickers are held on your server, but not how many shares, by whom, or
-  anything else about your household. Your API key tells Tiingo it's your account asking, and
-  Tiingo sees your server's internet address, as any website you visit sees yours.
+- Your API key is sent with every request, so Tiingo can tie every ticker to your server and
+  learn which ones are held on it. Over time it can also see roughly when a ticker starts and stops
+  being held.
+- Tiingo sees your server's internet address, as any website you visit sees yours. How many
+  shares, what they're worth and whose they are are never sent.
 
 Investments your bank values, or that you type the value of, are never asked about.
 
@@ -71,8 +73,10 @@ Your server couldn't reach Tiingo, the key is wrong, or Tiingo doesn't know that
 ticker is the one your broker shows. You can type a price in the meantime.
 
 **A price hasn't changed after a split.**
-If a closing price is more than ten times higher or lower than the last one within a week, your
-server keeps the last good price rather than show a wrong one. Type the new price, or update the
+If a closing price is more than ten times higher than the lowest, or ten times lower than the
+highest, of the past week's prices, your server keeps the last good price rather than show a wrong
+one. A ticker's very first closing price is checked the same way against a price someone typed
+or your bank sent in the past month. Type the new price, or update the
 shares, and it takes the closing prices again after a week.
 
 **Prices only arrive for US dollar investments.**

@@ -1,6 +1,7 @@
 package com.budgetowl.instance.persistence;
 
 import com.budgetowl.instance.domain.SecurityPrice;
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -28,4 +29,12 @@ public interface SecurityPriceRepository extends Repository<SecurityPrice, Secur
             order by p.key.symbol asc, p.key.day asc
             """)
     List<SecurityPrice> findAllForSymbols(@Param("symbols") Collection<String> symbols);
+
+    /** One ticker's stored prices dated {@code since} or later: the band a new one is judged by. */
+    @Query(
+            """
+            select p from SecurityPrice p
+            where p.key.symbol = :symbol and p.key.day >= :since
+            """)
+    List<SecurityPrice> findSince(@Param("symbol") String symbol, @Param("since") LocalDate since);
 }

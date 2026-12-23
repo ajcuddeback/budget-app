@@ -163,6 +163,72 @@ class SecurityPriceRefreshIT extends ApiTestBase {
                 .satisfies(price -> assertThat(price).isEqualByComparingTo("100"));
     }
 
+    @Test
+    void steps_each_under_ten_times_cannot_walk_past_ten_times_within_a_week() {
+        Household household = seedHousehold();
+        String climbing = uniqueTicker("STEP");
+        String steady = uniqueTicker("STEADY");
+        holding(household, climbing, "USD", "HOLDINGS");
+        holding(household, steady, "USD", "HOLDINGS");
+        // Two steps of ×9.9, each believable against the one before it.
+        stored(climbing, 2, "100");
+        stored(climbing, 1, "990");
+        stored(steady, 2, "100");
+        stored(steady, 1, "990");
+        switchOn();
+        // A third ×9.9 is 98 times the week's lowest: refused.
+        source.answers.put(climbing, "9801");
+        // Within ×10 of both the lowest (100) and the highest (990): kept.
+        source.answers.put(steady, "999");
+
+        assertThat(feed.refreshIfDue()).isEqualTo(1);
+
+        assertThat(source.asked).containsExactlyInAnyOrder(climbing, steady);
+        assertThat(priceToday(climbing)).isEmpty();
+        assertThat(priceToday(steady))
+                .singleElement()
+                .satisfies(price -> assertThat(price).isEqualByComparingTo("999"));
+    }
+
+    @Test
+    void a_tickers_first_closing_price_is_judged_against_the_latest_typed_one() {
+        Household household = seedHousehold();
+        String wild = uniqueTicker("WILD");
+        String near = uniqueTicker("NEAR");
+        holding(household, wild, "USD", "HOLDINGS", "50");
+        holding(household, near, "USD", "HOLDINGS", "50");
+        switchOn();
+        source.answers.put(wild, "900");
+        source.answers.put(near, "60");
+
+        assertThat(feed.refreshIfDue()).isEqualTo(1);
+
+        assertThat(priceToday(wild)).isEmpty();
+        assertThat(priceToday(near))
+                .singleElement()
+                .satisfies(price -> assertThat(price).isEqualByComparingTo("60"));
+    }
+
+    private void stored(String ticker, int daysAgo, String price) {
+        jdbc.update(
+                "INSERT INTO security_prices (symbol, price_day, price, currency, taken_at,"
+                        + " fetched_at) VALUES (?, ?, ?::numeric, 'USD', now() - make_interval(days => ?),"
+                        + " now() - make_interval(days => ?))",
+                ticker,
+                TODAY.minusDays(daysAgo),
+                price,
+                daysAgo,
+                daysAgo);
+    }
+
+    private List<BigDecimal> priceToday(String ticker) {
+        return jdbc.queryForList(
+                "SELECT price FROM security_prices WHERE symbol = ? AND price_day = ?",
+                BigDecimal.class,
+                ticker,
+                LocalDate.now(ZoneOffset.UTC));
+    }
+
     /** A ticker no other test holds: the service's memory of what it asked outlives a test. */
     private static String uniqueTicker(String stem) {
         return (stem + UUID.randomUUID().toString().replace("-", ""))
@@ -171,6 +237,11 @@ class SecurityPriceRefreshIT extends ApiTestBase {
     }
 
     private void holding(Household household, String ticker, String currency, String valuation) {
+        holding(household, ticker, currency, valuation, null);
+    }
+
+    private void holding(
+            Household household, String ticker, String currency, String valuation, String price) {
         ApiResponse created =
                 household
                         .owner()
@@ -187,8 +258,12 @@ class SecurityPriceRefreshIT extends ApiTestBase {
                         .owner()
                         .post(
                                 "/api/assets/" + created.stringField("id") + "/positions",
-                                "{\"symbol\":\"%s\",\"type\":\"FUND\",\"quantity\":\"10\",\"date\":\"%s\"}"
-                                        .formatted(ticker, TODAY.minusDays(30)));
+                                ("{\"symbol\":\"%s\",\"type\":\"FUND\",\"quantity\":\"10\",\"date\":\"%s\""
+                                                + (price == null
+                                                        ? ""
+                                                        : ",\"price\":\"" + price + "\"")
+                                                + "}")
+                                        .formatted(ticker, TODAY.minusDays(3)));
         assertThat(position.status()).as(position.body()).isEqualTo(201);
     }
 }

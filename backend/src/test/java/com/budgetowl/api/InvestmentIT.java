@@ -376,6 +376,42 @@ class InvestmentIT extends ApiTestBase {
     }
 
     @Test
+    void a_write_that_would_make_an_investment_worth_more_than_a_trillion_is_refused() {
+        Household household = seedHousehold();
+        UUID brokerage = create(household.owner(), BROKERAGE);
+
+        ApiResponse huge =
+                household
+                        .owner()
+                        .post(
+                                "/api/assets/" + brokerage + "/positions",
+                                position("VTI", "999999999", "999999"));
+
+        assertRefused(huge, 400, "investment-value-too-large");
+        assertThat(count("investment_positions")).isZero();
+        assertThat(count("investment_entries")).isZero();
+
+        // 900 billion is allowed; a price that takes it past a trillion is not, and is not kept.
+        UUID vti = addPosition(household.owner(), brokerage, position("VTI", "900000000", "1000"));
+        assertRefused(
+                price(household.owner(), brokerage, vti, "1200"),
+                400,
+                "investment-value-too-large");
+        assertThat(household.owner().get("/api/assets/" + brokerage).stringField("value"))
+                .isEqualTo("900000000000.0000");
+        // So is a purchase that would.
+        assertRefused(
+                household
+                        .owner()
+                        .post(
+                                "/api/assets/" + brokerage + "/positions/" + vti + "/entries",
+                                bought("200000000", TODAY)),
+                400,
+                "investment-value-too-large");
+        assertThat(count("investment_entries")).isEqualTo(1);
+    }
+
+    @Test
     void a_phone_a_release_behind_renames_a_holdings_investment_without_switching_it() {
         Household household = seedHousehold();
         UUID brokerage = create(household.owner(), BROKERAGE);

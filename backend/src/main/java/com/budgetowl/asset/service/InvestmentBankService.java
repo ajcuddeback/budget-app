@@ -165,12 +165,34 @@ public class InvestmentBankService {
     }
 
     /**
+     * {@link #record} for a sync, in a transaction of its own (#99, M1).
+     *
+     * <p>Whatever one investment's figures do, they must not fail the sync of every other account
+     * on the connection. A failure here rolls back only this investment's value and holdings; the
+     * caller counts them as skipped. A savepoint in the sync's own transaction would not do: the
+     * persistence context would keep the rolled-back positions and flush them at commit. The sync
+     * holds no lock on anything written here (it reads the asset without one, and net worth marks
+     * are written at commit), so this cannot wait on its caller. It takes a second connection for
+     * its short life; syncs run one at a time on the schedule, plus a rate-limited Sync now.
+     *
+     * @return as {@link #record}
+     */
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public int recordFromSync(UUID householdId, UUID assetId, BankReport report) {
+        return apply(householdId, assetId, report);
+    }
+
+    /**
      * Records one sync's figures for an investment it values.
      *
      * @return how many holdings were applied; -1 when the investment is gone or sold
      */
     @Transactional(propagation = Propagation.MANDATORY)
     public int record(UUID householdId, UUID assetId, BankReport report) {
+        return apply(householdId, assetId, report);
+    }
+
+    private int apply(UUID householdId, UUID assetId, BankReport report) {
         Asset investment =
                 assets.findByIdAndHouseholdIdForUpdate(assetId, householdId)
                         .filter(asset -> asset.kind() == AssetKind.INVESTMENT)
@@ -214,7 +236,21 @@ public class InvestmentBankService {
         LocalDate day = report.day();
         // The same ticker twice (lots, or two lines of one fund) is one position.
         Map<String, BankHolding> merged = new LinkedHashMap<>();
-        for (BankHolding holding : report.holdings().orElseThrow()) {
+        for (BankHolding stated : report.holdings().orElseThrow()) {
+            // Checked here as well as by the parser: nothing a bank sends may fail a write.
+            if (InvestmentPosition.normalise(stated.symbol())
+                            .filter(stated.symbol()::equals)
+                            .isEmpty()
+                    || stated.shares().signum() < 0
+                    || stated.marketValue().signum() < 0) {
+                continue;
+            }
+            BankHolding holding =
+                    new BankHolding(
+                            stated.symbol(),
+                            InvestmentPosition.fittedName(stated.name()),
+                            stated.shares(),
+                            stated.marketValue());
             merged.merge(
                     holding.symbol(),
                     holding,

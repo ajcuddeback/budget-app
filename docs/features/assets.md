@@ -1236,11 +1236,12 @@ both would count the brokerage twice).
 - **Off by default.** The administrator turns on **Investment prices** in Admin → This instance, which is
   possible only when the server has a key (`BUDGETOWL_SECURITY_PRICES_API_KEY`, the self-hoster's own
   Tiingo key; `422 security-prices-no-key` otherwise, and the switch says how to add one). The switch
-  says, with the configured host: *"Your server will ask api.tiingo.com for the latest closing price of
-  each ticker held in a US dollar investment valued from its holdings: one request per ticker, carrying
-  only the ticker, at most every 12 hours. This tells Tiingo which tickers are held on this server, but
-  not how many or by whom. Your API key identifies your Tiingo account, and Tiingo sees your server's IP
-  address."*
+  says, with the configured host, one short sentence each (`admin.securityPrices.sent.*`): the server
+  asks the host for each held ticker's latest closing price; only tickers in USD investments valued from
+  their holdings, one request each; at most every 12 hours a ticker, carrying the ticker and the API key;
+  **the key ties every ticker to this instance**, so the provider learns which tickers it holds; it can
+  also see **roughly when a ticker starts and stops being held**; it sees the server's IP address, and
+  shares, values and names are never sent.
 - **The server calls, never the browser or the phone.** `GET {base}/tiingo/daily/{ticker}/prices`, the
   ticker lower-cased with `.` as `-` (Tiingo's form for a share class), header `Authorization: Token
   {key}`, `Accept: application/json`, `User-Agent: Budget-Owl`. No query, no cookie, no body.
@@ -1254,9 +1255,13 @@ both would count the brokerage twice).
 - **An answer is refused** unless it arrives whole within 10 s (cancelled on expiry), is `200`, at most
   64 KB, a JSON array whose last object has `close` as a number written as plain decimal text
   (`^\d{1,7}(\.\d{1,8})?$`, checked before any arithmetic), above zero and below 1,000,000, and a `date`
-  that parses and lies within [received − 10 days, received + 1 day]; any other is refused. A price more than ten times or less
-  than a tenth of the last stored one from the past 7 days is refused as implausible (a split larger
-  than that waits a week). A refused or failed fetch keeps the last good price. Nothing logs a price.
+  that parses and lies within [received − 10 days, received + 1 day]; any other is refused. **A price must lie within ×10 of the lowest
+  and of the highest closing price stored for that ticker with a day in the past 7 days** (by
+  `price_day`, not arrival), so a run of steps each under ×10 cannot walk past ×10 within the week. A
+  ticker with no closing price ever stored is judged instead against the latest typed or bank price for
+  it in a USD investment dated in the past 30 days, if there is one (older, it could refuse a real price
+  for ever). A split larger than ×10 waits a week, or a typed price. Tested by `SecurityPriceRefreshIT`
+  (stepwise ×9.9, the anchor). A refused or failed fetch keeps the last good price. Nothing logs a price.
 - Prices are stored one row per ticker per day (`security_prices`, rounded half-even to 4 decimals),
   instance data with no household; the day's latest replaces an earlier one. A stored price is used
   whether or not the switch is still on.
@@ -1366,6 +1371,18 @@ when they switch.
 - **The bank's holdings** are untrusted input under the same rules as every bank row: bounded counts and
   lengths, ids and tickers used as they are or not at all, text cleaned, amounts read from their text.
 - **Nothing here logs a ticker, a quantity, a price or a value.** Audit lines carry ids.
+- **One investment cannot fail a sync.** A sync records each tracked investment in a transaction of its
+  own (`InvestmentBankService.recordFromSync`, `REQUIRES_NEW`): a failure rolls back that investment's
+  value and holdings only, counts its holdings as skipped and marks the run partial, and every other
+  account's rows still commit. A savepoint was not used: the persistence context would keep the
+  rolled-back rows and flush them at commit. The bank's holdings are also fitted before any write (a
+  name cut to 100 characters counted as the database counts them, by code point, so 51–100 emoji are
+  not refused as over 100 UTF-16 units).
+- **No overflow.** One investment is worth at most a trillion in its currency
+  (`InvestmentBook.MAXIMUM_VALUE`). A position, entry, deleted entry or price that would pass it on any
+  day is refused `400 investment-value-too-large` and the whole write rolls back; a value past it (from
+  the bank, say) is held to it when valued. With at most 100 assets a household, no net worth or history
+  figure can pass `NUMERIC(19,4)`.
 
 ### Testing notes
 

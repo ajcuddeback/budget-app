@@ -43,6 +43,28 @@ class InvestmentBookTest {
     }
 
     @Test
+    void a_value_past_a_trillion_is_held_to_it_and_the_unheld_highest_is_known() {
+        InvestmentBook book =
+                new InvestmentBook(
+                        USD,
+                        List.of(
+                                new Holding(
+                                        VTI,
+                                        SecurityType.FUND,
+                                        List.of(bought(JAN, "999999999")),
+                                        List.of(price(JAN, "999999", PriceSource.MANUAL))),
+                                new Holding(
+                                        BND,
+                                        SecurityType.BOND,
+                                        List.of(bought(JAN, "999999999")),
+                                        List.of(price(JAN, "999999", PriceSource.MANUAL)))));
+
+        assertThat(book.valueOn(JAN).value().amount())
+                .isEqualByComparingTo(InvestmentBook.MAXIMUM_VALUE);
+        assertThat(book.highestValue()).isEqualByComparingTo("1999997998000002");
+    }
+
+    @Test
     void the_value_is_the_quantity_of_the_day_times_the_price_of_the_day() {
         InvestmentBook book =
                 new InvestmentBook(
