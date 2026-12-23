@@ -228,6 +228,17 @@ public class Transaction implements HouseholdOwned {
         return Optional.ofNullable(importBatchId);
     }
 
+    /** The {@code external_id} scheme of a row a bank connection synced (ADR-0066). */
+    public static final String BANK_ID_PREFIX = "sfin1:";
+
+    /**
+     * A row the bank sent. Its amount, date and identity are the bank's: a plan item may link to it
+     * (rule 30 of docs/features/bank-connections.md) but never deletes or rewrites it.
+     */
+    public boolean isFromBank() {
+        return externalId != null && externalId.startsWith(BANK_ID_PREFIX);
+    }
+
     /** Part of a transfer, whose other half shares its {@code transferGroupId} (slice 8). */
     public boolean isTransfer() {
         return transferGroupId != null;

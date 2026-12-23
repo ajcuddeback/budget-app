@@ -746,6 +746,15 @@ public enum ErrorCode {
     BALANCE_CORRECTION_FIXED(
             "balance-correction-fixed", 409, "A balance correction can only have its note changed"),
 
+    /**
+     * The bank row an action chose is no longer what was offered: it changed, something else took
+     * it, the offer expired, or the action no longer matches it. Ask for candidates again.
+     */
+    BANK_MATCH_STALE("bank-match-stale", 409, "That bank transaction is no longer available"),
+
+    /** An edit would rewrite the amount or date of a row the bank sent. */
+    BANK_ROW_FIXED("bank-row-fixed", 409, "The bank's amount and date cannot be changed"),
+
     RATE_LIMITED("rate-limited", 429, "Too many attempts"),
     INTERNAL_ERROR("internal-error", 500, "Internal error");
 
