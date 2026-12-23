@@ -263,7 +263,11 @@ final class PaymentForm {
     this.note = '',
     this.plannedExtraId,
     this.plannedExtraPart = '',
+    this.bankMatchToken,
   });
+
+  /// The bank's row as this payment (rule 30); then nothing is recorded in the account.
+  final String? bankMatchToken;
 
   final CalendarDate paidDate;
   final String amount;
@@ -290,7 +294,10 @@ Map<String, Object?> logPaymentBody(PaymentForm form) => {
   'amount': form.amount.trim(),
   if (form.paidFromAccountId != null) 'paidFromAccountId': form.paidFromAccountId,
   // Absent unless ticked, so an unticked box sends exactly the body an older phone sent.
-  if (form.paidFromAccountId != null && form.recordTransaction) 'recordTransaction': true,
+  if (form.bankMatchToken != null)
+    'bankMatchToken': form.bankMatchToken
+  else if (form.paidFromAccountId != null && form.recordTransaction)
+    'recordTransaction': true,
   if (form.note.trim().isNotEmpty) 'note': form.note.trim(),
   // Only when the household linked it, and a part never without its id (that is a 400).
   if (form.plannedExtraId != null && form.plannedExtraId!.isNotEmpty) ...{

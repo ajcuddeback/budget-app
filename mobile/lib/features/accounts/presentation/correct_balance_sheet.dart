@@ -18,8 +18,15 @@ import 'package:material_ui/material_ui.dart';
 const Duration correctBalanceDebounce = Duration(milliseconds: 400);
 
 /// Opens **Correct balance**. Pops with the notice to show, or null when nothing was recorded.
-Future<String?> showCorrectBalanceSheet(BuildContext context, Account account) =>
-    openSheet(context, CorrectBalanceSheet(account: account));
+Future<String?> showCorrectBalanceSheet(
+  BuildContext context,
+  Account account, {
+  String? statedBalance,
+  CalendarDate? asOf,
+}) => openSheet(
+  context,
+  CorrectBalanceSheet(account: account, statedBalance: statedBalance, asOf: asOf),
+);
 
 /// **Correct balance** (accounts.md, Correct balance, #133): the bank's figure and the day it was
 /// true, and the server records one correction row for the difference.
@@ -30,9 +37,13 @@ Future<String?> showCorrectBalanceSheet(BuildContext context, Account account) =
 ///   and the button stays off; a `422 balance-already-matches` on save lands in the same state.
 /// - The amount is text, signed, sent as typed (ADR-0006). The date is never after today.
 class CorrectBalanceSheet extends ConsumerStatefulWidget {
-  const CorrectBalanceSheet({required this.account, super.key});
+  const CorrectBalanceSheet({required this.account, this.statedBalance, this.asOf, super.key});
 
   final Account account;
+
+  /// Filled in from the bank's figure and day, for the person to check before saving.
+  final String? statedBalance;
+  final CalendarDate? asOf;
 
   @override
   ConsumerState<CorrectBalanceSheet> createState() => _CorrectBalanceSheetState();
@@ -57,7 +68,16 @@ class _CorrectBalanceSheetState extends ConsumerState<CorrectBalanceSheet> {
   @override
   void initState() {
     super.initState();
-    _date = CalendarDate.of(ref.read(clockProvider)());
+    final today = CalendarDate.of(ref.read(clockProvider)());
+    final from = widget.asOf;
+    _date = from == null || from.compareTo(today) > 0 ? today : from;
+    final stated = widget.statedBalance;
+    if (stated != null) {
+      _stated.text = stated;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _changed();
+      });
+    }
   }
 
   @override

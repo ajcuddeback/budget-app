@@ -3,6 +3,7 @@ import 'package:budget_owl/core/money/money.dart';
 import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/accounts/data/accounts.dart';
+import 'package:budget_owl/features/bank/presentation/bank_questions.dart';
 import 'package:budget_owl/features/check_in/domain/check_in.dart';
 import 'package:budget_owl/features/check_in/domain/requests.dart';
 import 'package:budget_owl/features/check_in/presentation/check_in_text.dart';
@@ -80,8 +81,12 @@ class StepSection extends StatelessWidget {
     required this.billChoices,
     required this.actions,
     this.oneTime = const {},
+    this.bankQuestions = false,
     super.key,
   });
+
+  /// The bank has asked "Same one?" since this screen opened.
+  final bool bankQuestions;
 
   /// Ids of the one-time bills and income sources, tagged *One time* (#104). Empty when not known.
   final Set<String> oneTime;
@@ -143,7 +148,7 @@ class StepSection extends StatelessWidget {
     final l = context.l10n;
     final income = step.income ?? const <IncomeLine>[];
     return [
-      if (step.items.isNotEmpty) GroupTitle(l.checkIn_whatsNew_needsYou),
+      if (step.items.isNotEmpty || bankQuestions) GroupTitle(l.checkIn_whatsNew_needsYou),
       for (final item in step.items)
         ItemCard(
           item: item,
@@ -187,6 +192,8 @@ class StepSection extends StatelessWidget {
               Muted(l.checkIn_chosen(words.choiceName(item.answer!.choice))),
           ],
         ),
+      // The bank's "Same one?" questions, answered at once, outside the draft (rule 25).
+      if (bankQuestions) const BankQuestionsSection(gutter: false),
       if (step.items.isNotEmpty) Muted(l.checkIn_whatsNew_quiet),
       if (income.isNotEmpty) GroupTitle(l.checkIn_whatsNew_forYourInfo),
       for (final line in income)

@@ -26,6 +26,7 @@ final class Account {
     this.lastFour,
     this.openingBalanceWire = '0',
     this.knownToHaveHistory = false,
+    this.bank,
   });
 
   factory Account.fromJson(JsonMap json) {
@@ -46,6 +47,11 @@ final class Account {
       // Only the server's own `false` is history. Absent is "not known" (an older server), which
       // offers Delete and leaves the refusal to the server (accounts.md, What was built, 1).
       knownToHaveHistory: !json.booleanOr('empty', fallback: true),
+      // Absent from an unlinked account, and from a server older than bank connections.
+      bank: switch (json.objectOrNull('bank')) {
+        final JsonMap bank => AccountBank.fromJson(bank, currency),
+        null => null,
+      },
     );
   }
 
@@ -67,10 +73,52 @@ final class Account {
   /// still has history, and deleting it would destroy records.
   final bool knownToHaveHistory;
 
+  /// What the linked bank account says, or null.
+  final AccountBank? bank;
+
   Money get openingBalance => Money.fromWire(openingBalanceWire, currency);
 
   /// "Travel Card •8820", as the artboards name a card — display sugar, never an identifier.
   String get label => lastFour == null ? name : '$name •$lastFour';
+}
+
+/// `AccountResponse.bank` (bank-connections.md rule 32). The balance figures are absent until the
+/// bank has sent a balance; every one is the server's.
+final class AccountBank {
+  const AccountBank({
+    required this.openQuestions,
+    this.balance,
+    this.asOfDate,
+    this.ledgerBalance,
+    this.difference,
+    this.lastSyncedAt,
+  });
+
+  factory AccountBank.fromJson(JsonMap json, String currency) {
+    Money? money(String key) => switch (json.stringOrNull(key)) {
+      final String wire => wireMoney(wire, currency, key),
+      null => null,
+    };
+    final date = json.stringOrNull('asOfDate');
+    final synced = json.stringOrNull('lastSyncedAt');
+    return AccountBank(
+      balance: money('balance'),
+      ledgerBalance: money('ledgerBalance'),
+      difference: money('difference'),
+      asOfDate: date == null ? null : CalendarDate.parse(date),
+      lastSyncedAt: synced == null ? null : DateTime.parse(synced),
+      openQuestions: json.integer('openQuestions'),
+    );
+  }
+
+  final Money? balance;
+  final CalendarDate? asOfDate;
+  final Money? ledgerBalance;
+
+  /// The bank's balance minus ours.
+  final Money? difference;
+  final DateTime? lastSyncedAt;
+  final int openQuestions;
 }
 
 /// An amount the server sent, or [UnexpectedJson] naming the field when it is not one — so the

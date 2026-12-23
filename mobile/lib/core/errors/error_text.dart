@@ -41,6 +41,8 @@ String errorText(AppLocalizations l, AppError error, String locale) {
   final reason = error.reason;
   return (reason == null ? null : lookupMessage(l, 'error.$code.$reason', args)) ??
       lookupMessage(l, 'error.$code', args) ??
+      // Bank connections keep their codes' words under `bank.error.`, on both clients.
+      lookupMessage(l, 'bank.error.$code', args) ??
       l.error_generic;
 }
 

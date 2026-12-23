@@ -194,6 +194,8 @@ final class BillsWriter {
     CalendarDate dueDate, {
     required String paidFromAccountId,
     bool recordDebtPayment = false,
+    String? bankMatchToken,
+    String? actualAmount,
   }) => record(
     billId,
     dueDate,
@@ -201,6 +203,8 @@ final class BillsWriter {
       CalendarDate.of(_ref.read(clockProvider)()),
       paidFromAccountId: paidFromAccountId,
       recordDebtPayment: recordDebtPayment,
+      bankMatchToken: bankMatchToken,
+      actualAmount: actualAmount,
     ),
   );
 
@@ -263,10 +267,11 @@ final class BillsWriter {
     CalendarDate payDate,
     String receivedAmount, {
     bool recordDeposit = false,
+    String? bankMatchToken,
   }) => _write(
     'PUT',
     _paycheck(sourceId, payDate),
-    receiveBody(receivedAmount, recordDeposit: recordDeposit),
+    receiveBody(receivedAmount, recordDeposit: recordDeposit, bankMatchToken: bankMatchToken),
     true,
   );
 

@@ -1,0 +1,482 @@
+import 'package:budget_owl/core/dates/calendar_date.dart';
+import 'package:budget_owl/core/json/json.dart';
+import 'package:budget_owl/core/money/money.dart';
+
+/// Bank connections as the server sends them (bank-connections.md, Shapes, as built). Amounts are
+/// wire strings read into [Money]; nothing here is ever a `double`, and nothing holds a token.
+
+/// `GET /api/bank-connections/status`.
+final class BankStatus {
+  const BankStatus({
+    required this.configured,
+    required this.acknowledged,
+    required this.acknowledgementVersion,
+    required this.needsYou,
+  });
+
+  factory BankStatus.fromJson(JsonMap json) => BankStatus(
+    configured: json.boolean('configured'),
+    acknowledged: json.boolean('acknowledged'),
+    acknowledgementVersion: json.integer('acknowledgementVersion'),
+    needsYou: json.integer('needsYou'),
+  );
+
+  final bool configured;
+  final bool acknowledged;
+  final int acknowledgementVersion;
+  final int needsYou;
+}
+
+/// A connection's one state. A value this app does not know (a newer server) is [unknown].
+enum BankState {
+  ok('OK'),
+  partial('PARTIAL'),
+  suspended('SUSPENDED'),
+  keyUnavailable('KEY_UNAVAILABLE'),
+  needsReconnect('NEEDS_RECONNECT'),
+  providerDown('PROVIDER_DOWN'),
+  rateLimited('RATE_LIMITED'),
+  unknown('unknown');
+
+  BankState(this.wire);
+
+  final String wire;
+
+  static BankState parse(String wire) =>
+      values.firstWhere((s) => s.wire == wire, orElse: () => unknown);
+}
+
+final class BankConnection {
+  const BankConnection({
+    required this.id,
+    required this.status,
+    required this.mine,
+    required this.messages,
+    required this.links,
+    required this.openQuestions,
+    this.suspendReason,
+    this.lastSyncAt,
+    this.lastSuccessAt,
+    this.syncNowAllowedAt,
+    this.syncNowBlockedReason,
+  });
+
+  factory BankConnection.fromJson(JsonMap json) => BankConnection(
+    id: json.string('id'),
+    status: BankState.parse(json.string('status')),
+    suspendReason: json.stringOrNull('suspendReason'),
+    mine: json.boolean('mine'),
+    lastSyncAt: _instant(json, 'lastSyncAt'),
+    lastSuccessAt: _instant(json, 'lastSuccessAt'),
+    messages: json.strings('messages'),
+    links: [for (final link in json.objects('links')) BankLink.fromJson(link)],
+    openQuestions: json.integer('openQuestions'),
+    syncNowAllowedAt: _instant(json, 'syncNowAllowedAt'),
+    syncNowBlockedReason: json.stringOrNull('syncNowBlockedReason'),
+  );
+
+  final String id;
+  final BankState status;
+
+  /// `OWNER_LOST_ROLE` or `RESTORED`, when suspended.
+  final String? suspendReason;
+
+  /// Whether the person reading connected it. Someone else's is replaced on reconnect.
+  final bool mine;
+  final DateTime? lastSyncAt;
+  final DateTime? lastSuccessAt;
+
+  /// The provider's own words, shown as plain text.
+  final List<String> messages;
+  final List<BankLink> links;
+  final int openQuestions;
+
+  /// What Sync now would be refused with, so the button is held first: `rate-limited` (with
+  /// [syncNowAllowedAt]), `sync-in-progress`, `connection-suspended`,
+  /// `connections-not-configured`, or null.
+  final String? syncNowBlockedReason;
+  final DateTime? syncNowAllowedAt;
+}
+
+/// `bank_account_links`, as the list shows one.
+final class BankLink {
+  const BankLink({
+    required this.id,
+    required this.accountId,
+    required this.accountName,
+    required this.bankAccountName,
+    required this.createdAccount,
+    required this.unreadableRows,
+    required this.openQuestions,
+    required this.syncFrom,
+    this.bankName,
+    this.flag,
+    this.bankBalance,
+    this.balanceAsOf,
+  });
+
+  factory BankLink.fromJson(JsonMap json) => BankLink(
+    id: json.string('id'),
+    accountId: json.string('accountId'),
+    accountName: json.string('accountName'),
+    bankName: json.stringOrNull('bankName'),
+    bankAccountName: json.string('bankAccountName'),
+    syncFrom: CalendarDate.parse(json.string('syncFrom')),
+    createdAccount: json.boolean('createdAccount'),
+    flag: json.stringOrNull('flag'),
+    bankBalance: moneyOrNull(json, 'bankBalance', 'currency'),
+    balanceAsOf: _instant(json, 'balanceAsOf'),
+    unreadableRows: json.integer('unreadableRows'),
+    openQuestions: json.integer('openQuestions'),
+  );
+
+  final String id;
+  final String accountId;
+  final String accountName;
+  final String? bankName;
+  final String bankAccountName;
+  final CalendarDate syncFrom;
+
+  /// The account was made by linking: its history starts after the opening balance, so its
+  /// sync-from date cannot move.
+  final bool createdAccount;
+  final String? flag;
+  final Money? bankBalance;
+  final DateTime? balanceAsOf;
+  final int unreadableRows;
+  final int openQuestions;
+}
+
+/// One account at the bank, as Link accounts offers it.
+final class BankAccountChoice {
+  const BankAccountChoice({
+    required this.accountKey,
+    required this.name,
+    required this.syncedElsewhere,
+    this.createdAccount = false,
+    this.bankName,
+    this.lastFour,
+    this.currency,
+    this.balance,
+    this.balanceAsOf,
+    this.linkId,
+    this.linkedAccountId,
+    this.syncFrom,
+    this.suggestedAccountId,
+  });
+
+  factory BankAccountChoice.fromJson(JsonMap json) => BankAccountChoice(
+    accountKey: json.string('accountKey'),
+    bankName: json.stringOrNull('bankName'),
+    name: json.string('name'),
+    lastFour: json.stringOrNull('lastFour'),
+    currency: json.stringOrNull('currency'),
+    balance: moneyOrNull(json, 'balance', 'currency'),
+    balanceAsOf: _instant(json, 'balanceAsOf'),
+    linkId: json.stringOrNull('linkId'),
+    linkedAccountId: json.stringOrNull('linkedAccountId'),
+    syncFrom: _date(json, 'syncFrom'),
+    suggestedAccountId: json.stringOrNull('suggestedAccountId'),
+    syncedElsewhere: json.integer('syncedElsewhere'),
+    createdAccount: json.booleanOr('createdAccount', fallback: false),
+  );
+
+  final String accountKey;
+  final String? bankName;
+  final String name;
+  final String? lastFour;
+
+  /// Null: only "Don't sync".
+  final String? currency;
+  final Money? balance;
+  final DateTime? balanceAsOf;
+  final String? linkId;
+  final String? linkedAccountId;
+  final CalendarDate? syncFrom;
+  final String? suggestedAccountId;
+  final int syncedElsewhere;
+
+  /// The linked account was made by linking: its sync-from date cannot move.
+  final bool createdAccount;
+}
+
+/// A Budget Owl account that may be linked.
+final class LinkableAccount {
+  const LinkableAccount({
+    required this.accountId,
+    required this.name,
+    required this.currency,
+    required this.defaultSyncFrom,
+    this.openedFromBank = false,
+    this.openedFromBankOn,
+  });
+
+  factory LinkableAccount.fromJson(JsonMap json) => LinkableAccount(
+    accountId: json.string('accountId'),
+    name: json.string('name'),
+    currency: json.string('currency'),
+    defaultSyncFrom: CalendarDate.parse(json.string('defaultSyncFrom')),
+    openedFromBank: json.booleanOr('openedFromBank', fallback: false),
+    openedFromBankOn: _date(json, 'openedFromBankOn'),
+  );
+
+  final String accountId;
+  final String name;
+  final String currency;
+  final CalendarDate defaultSyncFrom;
+
+  /// Opened with the bank's balance: its earlier rows are in that balance, so nothing moves in.
+  final bool openedFromBank;
+
+  /// The day of that balance: Sync from can't be before it. Null from a server without it.
+  final CalendarDate? openedFromBankOn;
+}
+
+/// `POST /{id}/provider-accounts`.
+final class ProviderList {
+  const ProviderList({
+    required this.accounts,
+    required this.linkableAccounts,
+    required this.messages,
+  });
+
+  factory ProviderList.fromJson(JsonMap json) => ProviderList(
+    accounts: [for (final a in json.objects('accounts')) BankAccountChoice.fromJson(a)],
+    linkableAccounts: [
+      for (final a in json.objects('linkableAccounts')) LinkableAccount.fromJson(a),
+    ],
+    messages: json.strings('messages'),
+  );
+
+  final List<BankAccountChoice> accounts;
+  final List<LinkableAccount> linkableAccounts;
+  final List<String> messages;
+}
+
+/// The answer to `PUT /{id}/links`.
+final class SavedLinks {
+  const SavedLinks({required this.moved, required this.notMoved});
+
+  factory SavedLinks.fromJson(JsonMap json) => SavedLinks(
+    moved: json.integer('moved'),
+    notMoved: [for (final row in json.objects('notMovedRows')) NotMovedRow.fromJson(row)],
+  );
+
+  final int moved;
+
+  /// Synced rows a relink left where they were, to fix by hand.
+  final List<NotMovedRow> notMoved;
+}
+
+final class NotMovedRow {
+  const NotMovedRow({required this.date, required this.amount, required this.reason, this.payee});
+
+  factory NotMovedRow.fromJson(JsonMap json) => NotMovedRow(
+    date: CalendarDate.parse(json.string('date')),
+    payee: json.stringOrNull('payee'),
+    amount: Money.fromWire(json.string('amount'), json.string('currency')),
+    reason: json.string('reason'),
+  );
+
+  final CalendarDate date;
+  final String? payee;
+  final Money amount;
+
+  /// `CURRENCY`, `TRANSFER`, `RECONCILED` or `ATTACHED`.
+  final String reason;
+}
+
+/// What to do with one bank account: one entry of `PUT /links`.
+sealed class LinkChoice {
+  const LinkChoice(this.accountKey);
+
+  final String accountKey;
+
+  Map<String, Object?> toJson();
+}
+
+final class LinkExisting extends LinkChoice {
+  const LinkExisting(
+    super.accountKey, {
+    required this.accountId,
+    this.syncFrom,
+    this.moveSyncedRows = false,
+  });
+
+  final String accountId;
+  final CalendarDate? syncFrom;
+  final bool moveSyncedRows;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'accountKey': accountKey,
+    'action': 'LINK',
+    'accountId': accountId,
+    if (syncFrom != null) 'syncFrom': syncFrom!.iso,
+    if (moveSyncedRows) 'moveSyncedRows': true,
+  };
+}
+
+final class CreateAccount extends LinkChoice {
+  const CreateAccount(
+    super.accountKey, {
+    required this.name,
+    required this.type,
+    required this.openingBalance,
+    this.lastFour,
+  });
+
+  final String name;
+  final String type;
+  final String? lastFour;
+
+  /// The typed text, sent as it is (ADR-0006).
+  final String openingBalance;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'accountKey': accountKey,
+    'action': 'CREATE',
+    'name': name,
+    'type': type,
+    'openingBalance': openingBalance,
+    if (lastFour != null) 'lastFour': lastFour,
+  };
+}
+
+final class DontSync extends LinkChoice {
+  const DontSync(super.accountKey);
+
+  @override
+  Map<String, Object?> toJson() => {'accountKey': accountKey, 'action': 'SKIP'};
+}
+
+/// The recorded row a held one resembles.
+final class MatchCandidate {
+  const MatchCandidate({
+    required this.date,
+    required this.amount,
+    required this.adoptsDate,
+    required this.adoptsPayee,
+    required this.sameOffered,
+    this.payeeName,
+  });
+
+  final CalendarDate date;
+  final Money amount;
+  final String? payeeName;
+  final bool adoptsDate;
+  final bool adoptsPayee;
+  final bool sameOffered;
+}
+
+/// One "Same one?" question.
+final class BankQuestion {
+  const BankQuestion({
+    required this.id,
+    required this.accountName,
+    required this.date,
+    required this.amount,
+    required this.matchToken,
+    this.payeeName,
+    this.note,
+    this.match,
+  });
+
+  factory BankQuestion.fromJson(JsonMap json) {
+    final currency = json.string('currency');
+    final match = json.objectOrNull('match');
+    return BankQuestion(
+      id: json.string('id'),
+      accountName: json.string('accountName'),
+      date: CalendarDate.parse(json.string('date')),
+      amount: Money.fromWire(json.string('amount'), currency),
+      payeeName: json.stringOrNull('payeeName'),
+      note: json.stringOrNull('note'),
+      matchToken: json.string('matchToken'),
+      match: match == null
+          ? null
+          : MatchCandidate(
+              date: CalendarDate.parse(match.string('date')),
+              amount: Money.fromWire(match.string('amount'), currency),
+              payeeName: match.stringOrNull('payeeName'),
+              adoptsDate: match.boolean('adoptsDate'),
+              adoptsPayee: match.boolean('adoptsPayee'),
+              sameOffered: match.boolean('sameOffered'),
+            ),
+    );
+  }
+
+  final String id;
+  final String accountName;
+  final CalendarDate date;
+  final Money amount;
+  final String? payeeName;
+  final String? note;
+  final MatchCandidate? match;
+  final String matchToken;
+}
+
+Money? moneyOrNull(JsonMap json, String amountKey, String currencyKey) {
+  final amount = json.stringOrNull(amountKey);
+  final currency = json.stringOrNull(currencyKey);
+  return amount == null || currency == null ? null : Money.fromWire(amount, currency);
+}
+
+DateTime? _instant(JsonMap json, String key) {
+  final value = json.stringOrNull(key);
+  return value == null ? null : DateTime.parse(value);
+}
+
+CalendarDate? _date(JsonMap json, String key) {
+  final value = json.stringOrNull(key);
+  return value == null ? null : CalendarDate.parse(value);
+}
+
+/// One leg of an action about to be saved (rule 30). [amount] is signed: negative leaves.
+final class BankLeg {
+  const BankLeg({
+    required this.accountId,
+    required this.accountName,
+    required this.linked,
+    required this.amount,
+    required this.date,
+  });
+
+  final String accountId;
+  final String accountName;
+  final bool linked;
+  final String amount;
+  final CalendarDate date;
+
+  Map<String, Object?> toJson() => {'accountId': accountId, 'amount': amount, 'date': date.iso};
+}
+
+/// A synced row that could be a leg. Only [token] is ever sent back; [transactionId] hides the
+/// same row from another leg's list.
+final class BankCandidate {
+  const BankCandidate({
+    required this.token,
+    required this.transactionId,
+    required this.date,
+    required this.amount,
+    this.payeeName,
+    this.note,
+  });
+
+  factory BankCandidate.fromJson(JsonMap json) => BankCandidate(
+    token: json.string('token'),
+    transactionId: json.string('transactionId'),
+    date: CalendarDate.parse(json.string('date')),
+    amount: Money.fromWire(json.string('amount'), json.string('currency')),
+    payeeName: json.stringOrNull('payeeName'),
+    note: json.stringOrNull('note'),
+  );
+
+  final String token;
+  final String transactionId;
+  final CalendarDate date;
+  final Money amount;
+  final String? payeeName;
+  final String? note;
+}

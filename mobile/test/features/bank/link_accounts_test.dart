@@ -1,0 +1,211 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../support/bank_shape.dart';
+import '../../support/harness.dart';
+import 'bank_test_support.dart';
+
+void main() {
+  Future<BankShape> open(WidgetTester tester, [BankShape? given]) async {
+    final shape = given ?? BankShape(connections: [connection(links: [])]);
+    await bankPhone(tester, shape);
+    await openBank(tester);
+    await tapVisible(tester, find.text('Link accounts'));
+    return shape;
+  }
+
+  Finder inCard(String key, Finder what) =>
+      find.descendant(of: find.byKey(ValueKey(key)), matching: what);
+
+  Map<String, Object?> sent(BankShape shape) =>
+      shape.writes.lastWhere((w) => w.$1.endsWith('/links')).$2! as Map<String, Object?>;
+
+  testWidgets("the default is don't sync, and saving that sends nothing", (tester) async {
+    final shape = await open(tester);
+    expect(find.text("Don't sync"), findsNWidgets(2));
+    expect(find.text('Looks like Everyday Checking.'), findsOneWidget);
+    expect(find.textContaining('Vaults not listed?'), findsOneWidget);
+    await tapVisible(tester, find.text('Save links'));
+    expect(shape.writes.map((w) => w.$1), ['POST /api/bank-connections/conn-1/provider-accounts']);
+  });
+
+  testWidgets('links the suggestion from today, and creates with the bank balance', (tester) async {
+    final shape = await open(tester);
+    await tapVisible(tester, inCard(checkingKey, find.text('Link to an existing account')));
+    expect(inCard(checkingKey, find.text('Everyday Checking')), findsOneWidget);
+    await tapVisible(tester, inCard(savingsKey, find.text('Create a new account')));
+    // Nothing is picked for the type: SimpleFIN does not say.
+    await tapVisible(tester, find.text('Save links'));
+    expect(shape.writes, hasLength(1));
+    await tapVisible(tester, inCard(savingsKey, find.text('Type')));
+    await tester.tap(find.text('Savings').last);
+    await settle(tester);
+    await tapVisible(tester, find.text('Save links'));
+    expect(sent(shape), {
+      'links': [
+        {'accountKey': checkingKey, 'action': 'LINK', 'accountId': 'acc-0001'},
+        {
+          'accountKey': savingsKey,
+          'action': 'CREATE',
+          'name': 'Vault savings',
+          'type': 'SAVINGS',
+          'openingBalance': '900.25',
+        },
+      ],
+    });
+  });
+
+  testWidgets('only same-currency, free accounts are offered, one to one', (tester) async {
+    await open(tester);
+    await tapVisible(tester, inCard(checkingKey, find.text('Link to an existing account')));
+    await tapVisible(tester, inCard(savingsKey, find.text('Link to an existing account')));
+    await tapVisible(tester, inCard(savingsKey, find.text('Account')));
+    expect(find.text('Berlin Savings'), findsNothing);
+    // Held by the other card.
+    expect(find.text('Everyday Checking'), findsOneWidget);
+    expect(find.text('Emergency Fund'), findsWidgets);
+  });
+
+  testWidgets('relinking offers to move the synced rows', (tester) async {
+    final shape = await open(tester, BankShape()..linkedList = true);
+    expect(find.textContaining('Move rows already synced'), findsNothing);
+    await tapVisible(tester, inCard(checkingKey, find.text('Account')));
+    await tester.tap(find.text('Emergency Fund').last);
+    await settle(tester);
+    await tapVisible(
+      tester,
+      find.text('Move rows already synced from this bank account into Emergency Fund'),
+    );
+    await tapVisible(tester, find.text('Save links'));
+    expect(sent(shape), {
+      'links': [
+        {
+          'accountKey': checkingKey,
+          'action': 'LINK',
+          'accountId': 'acc-0002',
+          'moveSyncedRows': true,
+        },
+      ],
+    });
+  });
+
+  testWidgets("choosing don't sync on a linked account asks before unlinking", (tester) async {
+    final shape = await open(tester, BankShape()..linkedList = true);
+    await tapVisible(tester, inCard(checkingKey, find.text("Don't sync")));
+    await tapVisible(tester, find.text('Save links'));
+    expect(shape.writes, hasLength(1));
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Unlink'));
+    await settle(tester);
+    expect(sent(shape), {
+      'links': [
+        {'accountKey': checkingKey, 'action': 'SKIP'},
+      ],
+    });
+  });
+
+  testWidgets('saving is not retried when no answer comes', (tester) async {
+    final shape = BankShape(connections: [connection(links: [])]);
+    final (_, server) = await bankPhone(tester, shape);
+    await openBank(tester);
+    await tapVisible(tester, find.text('Link accounts'));
+    await tapVisible(tester, inCard(checkingKey, find.text('Link to an existing account')));
+    server.noAnswer = true;
+    await tapVisible(tester, find.text('Save links'));
+    await revealIn(tester, find.text('No answer yet. Check the list before saving again.'));
+    server.noAnswer = false;
+    await tester.pump(const Duration(minutes: 3));
+    await settle(tester);
+    expect(shape.writes.where((w) => w.$1.endsWith('/links')), isEmpty);
+  });
+
+  testWidgets('rows a relink could not move are listed with why', (tester) async {
+    final shape = BankShape()
+      ..linkedList = true
+      ..notMovedRows = [
+        {
+          'id': 'tx-1',
+          'date': '2026-08-10',
+          'payee': 'Rent Co',
+          'amount': '-900.0000',
+          'currency': 'USD',
+          'reason': 'ATTACHED',
+        },
+      ];
+    await open(tester, shape);
+    await tapVisible(tester, inCard(checkingKey, find.text('Account')));
+    await tester.tap(find.text('Emergency Fund').last);
+    await settle(tester);
+    await tapVisible(tester, find.text('Save links'));
+    expect(find.text('Some rows stayed where they were'), findsOneWidget);
+    expect(find.text('Rent Co'), findsOneWidget);
+    expect(find.text('Linked to something in your plan'), findsOneWidget);
+    await tapVisible(tester, find.text('Done'));
+    expect(find.text('Saved.'), findsOneWidget);
+  });
+
+  testWidgets('an account made by linking shows no sync-from date', (tester) async {
+    final shape = BankShape()
+      ..linkedList = true
+      ..createdList = true;
+    await open(tester, shape);
+    expect(find.text('Starts after the opening balance.'), findsOneWidget);
+    expect(find.text('Sync from'), findsNothing);
+  });
+
+  testWidgets('an account opened with the bank balance starts from that day, with no move', (
+    tester,
+  ) async {
+    final shape = BankShape()
+      ..linkedList = true
+      ..openedOn = '2026-08-25';
+    await open(tester, shape);
+    await tapVisible(tester, inCard(checkingKey, find.text('Account')));
+    await tester.tap(find.text('Emergency Fund').last);
+    await settle(tester);
+    expect(find.textContaining('Move rows already synced'), findsNothing);
+    expect(find.textContaining("Opened with the bank's balance on Aug 25, 2026"), findsOneWidget);
+    await tapVisible(tester, find.text('Save links'));
+    expect(sent(shape), {
+      'links': [
+        {
+          'accountKey': checkingKey,
+          'action': 'LINK',
+          'accountId': 'acc-0002',
+          'syncFrom': '2026-08-25',
+        },
+      ],
+    });
+  });
+
+  testWidgets('a date before the opening balance is refused under Sync from', (tester) async {
+    final shape = BankShape()
+      ..linkedList = true
+      ..openedOn = '2026-08-25'
+      ..refusals['/links'] = problem(
+        400,
+        'sync-from-before-opening',
+        params: {'field': 'syncFrom', 'openedFromBankOn': '2026-08-30'},
+      );
+    await open(tester, shape);
+    await tapVisible(tester, inCard(checkingKey, find.text('Account')));
+    await tester.tap(find.text('Emergency Fund').last);
+    await settle(tester);
+    await tapVisible(tester, find.text('Save links'));
+    // The refusal above, and under Sync from the day to choose.
+    expect(find.text("Sync from can't be before the opening balance date."), findsOneWidget);
+    expect(
+      find.text('Choose Aug 30, 2026 or later, the date of the opening balance.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a stale list asks to load it again, not by itself', (tester) async {
+    final shape = BankShape(connections: [connection(links: [])])
+      ..refusals['/links'] = problem(409, 'provider-list-stale');
+    await open(tester, shape);
+    await tapVisible(tester, inCard(checkingKey, find.text('Link to an existing account')));
+    await tapVisible(tester, find.text('Save links'));
+    await revealIn(tester, find.text('Load the list again'));
+    expect(shape.writes.where((w) => w.$1.endsWith('/provider-accounts')), hasLength(1));
+  });
+}

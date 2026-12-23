@@ -1,0 +1,555 @@
+import 'package:budget_owl/core/config/environment.dart';
+import 'package:budget_owl/core/dates/calendar_date.dart';
+import 'package:budget_owl/core/errors/app_error.dart';
+import 'package:budget_owl/core/l10n/l10n.dart';
+import 'package:budget_owl/core/theme/tokens.dart';
+import 'package:budget_owl/features/accounts/domain/requests.dart';
+import 'package:budget_owl/features/bank/data/bank_repository.dart';
+import 'package:budget_owl/features/bank/domain/bank.dart';
+import 'package:budget_owl/shared/widgets/plan_widgets.dart';
+import 'package:budget_owl/shared/widgets/status.dart';
+import 'package:budget_owl/shared/widgets/write_failure.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+enum _Choice { link, create, skip }
+
+/// What has been chosen for one bank account. "Don't sync" is the default; a linked account starts
+/// as linked, and a suggestion is only ever preselected once "Link" is picked.
+final class _Draft {
+  _Draft(BankAccountChoice bank)
+    : choice = bank.linkedAccountId == null ? _Choice.skip : _Choice.link,
+      accountId = bank.linkedAccountId,
+      name = TextEditingController(
+        text: bank.name.length > 80 ? bank.name.substring(0, 80) : bank.name,
+      ),
+      lastFour = TextEditingController(text: bank.lastFour ?? ''),
+      opening = TextEditingController(
+        text: bank.balance == null ? '' : bank.balance!.amount.toString(),
+      );
+
+  _Choice choice;
+  String? accountId;
+
+  /// Picked by the person; null shows, and leaves to the server, the default.
+  CalendarDate? syncFrom;
+  String? type;
+  bool move = false;
+  final TextEditingController name;
+  final TextEditingController lastFour;
+  final TextEditingController opening;
+
+  void dispose() {
+    name.dispose();
+    lastFour.dispose();
+    opening.dispose();
+  }
+}
+
+/// **Link accounts** (rules 6 to 9). The list is asked from the bank when the screen opens, and
+/// again only when the person asks: each ask spends one of the day's requests. Saving sends only
+/// what changed; the first sync runs inside that request and is never retried by itself.
+class LinkAccountsScreen extends ConsumerStatefulWidget {
+  const LinkAccountsScreen({required this.connectionId, super.key});
+
+  final String connectionId;
+
+  @override
+  ConsumerState<LinkAccountsScreen> createState() => _LinkAccountsScreenState();
+}
+
+class _LinkAccountsScreenState extends ConsumerState<LinkAccountsScreen> {
+  final _form = GlobalKey<FormState>();
+  ProviderList? _list;
+  final Map<String, _Draft> _drafts = {};
+  bool _loading = true;
+  bool _saving = false;
+  String? _error;
+
+  /// The opening date the server refused a Sync from before (`sync-from-before-opening`).
+  CalendarDate? _refusedBefore;
+
+  /// The save worked but left rows behind: they are listed before the screen closes.
+  SavedLinks? _left;
+
+  /// The list the save was checked against is gone: only a new one will do.
+  bool _stale = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+  }
+
+  @override
+  void dispose() {
+    for (final draft in _drafts.values) {
+      draft.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    if (!mounted) return;
+    setState(() {
+      _loading = true;
+      _error = null;
+      _stale = false;
+    });
+    try {
+      final list = await ref.read(bankWriterProvider).providerAccounts(widget.connectionId);
+      if (!mounted) return;
+      final old = _drafts.values.toList();
+      setState(() {
+        _list = list;
+        _drafts
+          ..clear()
+          ..addAll({for (final a in list.accounts) a.accountKey: _Draft(a)});
+      });
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        for (final draft in old) {
+          draft.dispose();
+        }
+      });
+    } on AppError catch (error) {
+      if (mounted) setState(() => _error = writeFailureText(context, ref, error));
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  List<BankConnection> get _connections =>
+      ref.read(bankConnectionsProvider).data ?? const <BankConnection>[];
+
+  BankLink? _linkOf(BankAccountChoice bank) =>
+      [for (final c in _connections) ...c.links].where((l) => l.id == bank.linkId).firstOrNull;
+
+  /// Accounts that another bank account holds: by a link this list does not show, or by the
+  /// choice made on another card here.
+  Set<String> _taken(BankAccountChoice mine) {
+    final shown = {for (final a in _list!.accounts) a.linkId};
+    return {
+      for (final c in _connections)
+        for (final link in c.links)
+          if (!shown.contains(link.id)) link.accountId,
+      for (final a in _list!.accounts)
+        if (a.accountKey != mine.accountKey && _drafts[a.accountKey]!.choice == _Choice.link)
+          ?_drafts[a.accountKey]!.accountId,
+    };
+  }
+
+  List<LinkChoice> _choices() => [
+    for (final bank in _list!.accounts) ?_choiceFor(bank, _drafts[bank.accountKey]!),
+  ];
+
+  LinkChoice? _choiceFor(BankAccountChoice bank, _Draft draft) {
+    final current = bank.linkedAccountId;
+    switch (draft.choice) {
+      case _Choice.skip:
+        return current == null ? null : DontSync(bank.accountKey);
+      case _Choice.link:
+        final account = draft.accountId!;
+        if (account == current) {
+          final from = draft.syncFrom;
+          return from == null || from == bank.syncFrom
+              ? null
+              : LinkExisting(bank.accountKey, accountId: account, syncFrom: from);
+        }
+        final opened = _list!.linkableAccounts.where((a) => a.accountId == account).firstOrNull;
+        return LinkExisting(
+          bank.accountKey,
+          accountId: account,
+          // Sent when the opening balance sets it, so what was shown is what is saved.
+          syncFrom:
+              draft.syncFrom ?? (opened?.openedFromBankOn == null ? null : _defaultFrom(opened!)),
+          moveSyncedRows:
+              draft.move &&
+              !_list!.linkableAccounts.any((a) => a.accountId == account && a.openedFromBank),
+        );
+      case _Choice.create:
+        final digits = draft.lastFour.text.trim();
+        return CreateAccount(
+          bank.accountKey,
+          name: draft.name.text.trim(),
+          type: draft.type!,
+          openingBalance: draft.opening.text.trim(),
+          lastFour: digits.isEmpty ? null : digits,
+        );
+    }
+  }
+
+  /// An account opened with the bank's balance starts no earlier than that day.
+  CalendarDate _defaultFrom(LinkableAccount account) {
+    final opened = account.openedFromBankOn;
+    return opened != null && account.defaultSyncFrom.compareTo(opened) < 0
+        ? opened
+        : account.defaultSyncFrom;
+  }
+
+  Future<void> _save() async {
+    if (!(_form.currentState?.validate() ?? false)) return;
+    final l = context.l10n;
+    final choices = _choices();
+    if (choices.isEmpty) {
+      Navigator.of(context).pop();
+      return;
+    }
+    if (choices.any((c) => c is DontSync)) {
+      final confirmed = await confirmAction(
+        context,
+        heading: l.bank_link_unlinkTitle,
+        message: l.bank_link_unlinkNote,
+        action: l.bank_link_unlink,
+        destructive: true,
+      );
+      if (!confirmed || !mounted) return;
+    }
+    setState(() {
+      _saving = true;
+      _error = null;
+      _stale = false;
+      _refusedBefore = null;
+    });
+    try {
+      final saved = await ref.read(bankWriterProvider).saveLinks(widget.connectionId, choices);
+      if (!mounted) return;
+      if (saved.notMoved.isNotEmpty) {
+        setState(() => _left = saved);
+        return;
+      }
+      Navigator.of(context).pop(_savedText(saved));
+    } on AppError catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _stale = error.code == 'provider-list-stale';
+        if (error.code == 'sync-from-before-opening') {
+          final day = error.params['openedFromBankOn'];
+          if (day is String) _refusedBefore = CalendarDate.parse(day);
+        }
+        // The links may well be saved: it is the answer that did not come.
+        _error = error.kind == AppErrorKind.noAnswer
+            ? l.bank_link_noAnswer
+            : writeFailureText(context, ref, error);
+      });
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  String _savedText(SavedLinks saved) => [
+    context.l10n.bank_saved,
+    if (saved.moved > 0) context.l10n.bank_link_moved('${saved.moved}'),
+  ].join(' ');
+
+  List<Widget> _leftRows(BuildContext context, SavedLinks saved) {
+    final l = context.l10n;
+    final text = Theme.of(context).textTheme;
+    return [
+      Semantics(header: true, child: Text(l.bank_notMoved_heading, style: text.titleLarge)),
+      CardNote(l.bank_notMoved_lede),
+      fieldGap,
+      for (final row in saved.notMoved) ...[
+        Card(
+          margin: EdgeInsetsDirectional.zero,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.all(SpaceTokens.s4),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  spacing: SpaceTokens.s2,
+                  children: [
+                    Text(row.payee ?? l.transactions_noPayee, style: text.titleMedium),
+                    AmountText(row.amount),
+                  ],
+                ),
+                CardNote(context.date(row.date)),
+                CardNote(context.message('bank.notMoved.${row.reason}')),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: SpaceTokens.s2),
+      ],
+      FilledButton(
+        onPressed: () => Navigator.of(context).pop(_savedText(saved)),
+        child: Text(l.common_done),
+      ),
+    ];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final online = canWriteNow(ref);
+    final list = _list;
+    final left = _left;
+    // Kept alive for the links' details, and read by the choices.
+    ref.watch(bankConnectionsProvider);
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l.bank_linkAccounts, maxLines: 2),
+        leading: IconButton(
+          icon: const Icon(Icons.close),
+          tooltip: l.common_cancel,
+          // Saved already: closing still says so.
+          onPressed: _saving
+              ? null
+              : () => Navigator.of(context).pop(left == null ? null : _savedText(left)),
+        ),
+      ),
+      body: SafeArea(
+        child: Form(
+          key: _form,
+          // Every card is built, so every field is validated, however far down.
+          child: SingleChildScrollView(
+            padding: const EdgeInsetsDirectional.all(SpaceTokens.s4),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (left != null) ..._leftRows(context, left),
+                if (left == null && _error != null) ...[
+                  NoticeBanner(text: _error!, icon: Icons.error_outline),
+                  const SizedBox(height: SpaceTokens.s3),
+                ],
+                if (left == null && _loading) ...[
+                  Semantics(liveRegion: true, child: Text(l.bank_link_loading)),
+                  const SizedBox(height: SpaceTokens.s3),
+                  const LinearProgressIndicator(),
+                ] else if (left == null && (list == null || _stale))
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: OutlinedButton(
+                      onPressed: online ? _load : null,
+                      child: Text(list == null ? l.common_retry : l.bank_link_reload),
+                    ),
+                  ),
+                if (left == null && list != null && !_loading) ...[
+                  Sentence(l.bank_link_lede),
+                  if (list.accounts.isNotEmpty) CardNote(l.bank_link_vaults),
+                  for (final message in list.messages) CardNote(message),
+                  fieldGap,
+                  if (list.accounts.isEmpty) Sentence(l.bank_link_empty),
+                  for (final bank in list.accounts) ...[
+                    _card(context, bank, _drafts[bank.accountKey]!, list),
+                    const SizedBox(height: SpaceTokens.s3),
+                  ],
+                  if (list.accounts.isNotEmpty)
+                    FilledButton(
+                      onPressed: online && !_saving && !_stale ? _save : null,
+                      child: Text(_saving ? l.common_saving : l.bank_link_save),
+                    ),
+                ],
+                const OfflineNote(),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _card(BuildContext context, BankAccountChoice bank, _Draft draft, ProviderList list) {
+    final l = context.l10n;
+    final text = Theme.of(context).textTheme;
+    final current = bank.linkedAccountId;
+    final currency = bank.currency;
+    final link = _linkOf(bank);
+    final taken = _taken(bank);
+    final accounts = [
+      for (final a in list.linkableAccounts)
+        if (a.currency == currency && !taken.contains(a.accountId)) a,
+    ];
+    final options = {
+      for (final a in accounts) a.accountId: a.name,
+      // An archived account keeps its link and is not offered anew.
+      if (current != null && !accounts.any((a) => a.accountId == current))
+        current: link?.accountName ?? '—',
+    };
+    final chosen = list.linkableAccounts.where((a) => a.accountId == draft.accountId).firstOrNull;
+    final unchanged = current != null && draft.accountId == current;
+    final defaultFrom = unchanged ? bank.syncFrom : (chosen == null ? null : _defaultFrom(chosen));
+    final from = draft.syncFrom ?? defaultFrom;
+    final opened = chosen?.openedFromBankOn;
+    final moveOffered =
+        draft.choice == _Choice.link &&
+        // Its opening balance already holds those rows.
+        !(chosen?.openedFromBank ?? false) &&
+        (bank.syncedElsewhere > 0 || (current != null && !unchanged));
+    final suggestion = list.linkableAccounts
+        .where((a) => a.accountId == bank.suggestedAccountId)
+        .firstOrNull;
+    final balance = bank.balance;
+    final asOf = bank.balanceAsOf == null
+        ? null
+        : context.date(CalendarDate.of(bank.balanceAsOf!.toLocal()));
+    return Card(
+      key: ValueKey(bank.accountKey),
+      margin: EdgeInsetsDirectional.zero,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.all(SpaceTokens.s4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Semantics(header: true, child: Text(bank.name, style: text.titleMedium)),
+            CardNote(
+              [
+                ?bank.bankName,
+                if (bank.lastFour != null) l.bank_link_endsIn(bank.lastFour!),
+              ].join(' · '),
+            ),
+            if (balance != null && asOf != null)
+              CardNote(l.bank_note_balance(context.money(balance), asOf)),
+            if (currency == null)
+              CardNote(l.bank_link_noCurrency)
+            else
+              RadioGroup<_Choice>(
+                groupValue: draft.choice,
+                onChanged: (value) {
+                  if (value == null || _saving) return;
+                  setState(() {
+                    draft.choice = value;
+                    if (value == _Choice.link && draft.accountId == null) {
+                      final s = bank.suggestedAccountId;
+                      if (options.containsKey(s)) draft.accountId = s;
+                    }
+                  });
+                },
+                child: Column(
+                  children: [
+                    for (final (value, label) in [
+                      (_Choice.skip, l.bank_link_SKIP),
+                      (_Choice.link, l.bank_link_LINK),
+                      (_Choice.create, l.bank_link_CREATE),
+                    ])
+                      RadioListTile<_Choice>(
+                        contentPadding: EdgeInsetsDirectional.zero,
+                        value: value,
+                        title: Text(label),
+                      ),
+                  ],
+                ),
+              ),
+            if (draft.choice == _Choice.skip && suggestion != null && current == null)
+              CardNote(l.bank_link_suggestion(suggestion.name)),
+            if (draft.choice == _Choice.link) ...[
+              fieldGap,
+              DropdownButtonFormField<String>(
+                key: ValueKey('${bank.accountKey}-${draft.accountId}'),
+                initialValue: options.containsKey(draft.accountId) ? draft.accountId : null,
+                isExpanded: true,
+                decoration: InputDecoration(labelText: l.bank_link_account),
+                items: [
+                  for (final option in options.entries)
+                    DropdownMenuItem(value: option.key, child: Text(option.value)),
+                ],
+                validator: (value) => value == null ? l.validation_required : null,
+                onChanged: (value) => setState(() {
+                  draft
+                    ..accountId = value
+                    ..syncFrom = null
+                    ..move = false;
+                }),
+              ),
+              if (options.isEmpty) CardNote(l.bank_link_noneToLink),
+              if (unchanged && bank.createdAccount)
+                CardNote(l.bank_link_afterOpening)
+              else if (from != null) ...[
+                fieldGap,
+                InkWell(
+                  onTap: () => _pickDate(draft, from, opened),
+                  child: Semantics(
+                    button: true,
+                    label: '${l.bank_link_syncFrom}, ${context.date(from)}',
+                    excludeSemantics: true,
+                    child: InputDecorator(
+                      decoration: InputDecoration(
+                        labelText: l.bank_link_syncFrom,
+                        // Every Sync from earlier than the day the server named.
+                        errorText: _refusedBefore != null && from.compareTo(_refusedBefore!) < 0
+                            ? l.bank_link_tooEarly(context.date(_refusedBefore!))
+                            : null,
+                        errorMaxLines: 3,
+                        suffixIcon: const Icon(Icons.calendar_today_outlined),
+                      ),
+                      child: Text(context.date(from)),
+                    ),
+                  ),
+                ),
+                // Nothing older can come into an account opened with the bank's balance.
+                if (opened == null && defaultFrom != null && from.compareTo(defaultFrom) < 0)
+                  CardNote(l.bank_link_earlier),
+                if (opened != null) CardNote(l.bank_link_openedFrom(context.date(opened))),
+              ],
+            ],
+            if (draft.choice == _Choice.create) ...[
+              fieldGap,
+              TextFormField(
+                controller: draft.name,
+                maxLength: 80,
+                decoration: InputDecoration(labelText: l.accounts_name),
+                validator: (v) => (v ?? '').trim().isEmpty ? l.validation_required : null,
+              ),
+              DropdownButtonFormField<String>(
+                initialValue: draft.type,
+                isExpanded: true,
+                decoration: InputDecoration(labelText: l.accounts_type),
+                items: [
+                  for (final type in accountTypes)
+                    DropdownMenuItem(
+                      value: type,
+                      child: Text(context.message(accountTypeKey(type))),
+                    ),
+                ],
+                validator: (value) => value == null ? l.validation_required : null,
+                onChanged: (value) => draft.type = value,
+              ),
+              fieldGap,
+              TextFormField(
+                controller: draft.lastFour,
+                keyboardType: TextInputType.number,
+                maxLength: 4,
+                decoration: InputDecoration(labelText: l.accounts_lastFour),
+                validator: (v) => isLastFour(v ?? '') ? null : l.validation_required,
+              ),
+              TextFormField(
+                controller: draft.opening,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
+                autocorrect: false,
+                decoration: InputDecoration(
+                  labelText: l.accounts_openingBalance,
+                  helperText: asOf == null ? null : l.bank_link_openingHint(asOf),
+                  helperMaxLines: 3,
+                ),
+                validator: (v) => (v ?? '').trim().isEmpty
+                    ? l.validation_required
+                    : (isOpeningBalance(v!) ? null : l.validation_amount),
+              ),
+            ],
+            if (moveOffered)
+              CheckboxListTile(
+                contentPadding: EdgeInsetsDirectional.zero,
+                controlAffinity: ListTileControlAffinity.leading,
+                value: draft.move,
+                onChanged: (v) => setState(() => draft.move = v ?? false),
+                // Names which way the rows go.
+                title: Text(l.bank_link_move(options[draft.accountId] ?? l.bank_link_account)),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _pickDate(_Draft draft, CalendarDate shown, CalendarDate? earliest) async {
+    final today = CalendarDate.of(ref.read(clockProvider)());
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: (earliest != null && shown.compareTo(earliest) < 0 ? earliest : shown).forPicker,
+      firstDate: earliest?.forPicker ?? DateTime(1970),
+      lastDate: CalendarDate(today.year + 1, today.month, 1).forPicker,
+    );
+    if (picked != null && mounted) setState(() => draft.syncFrom = CalendarDate.of(picked));
+  }
+}

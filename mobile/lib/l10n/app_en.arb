@@ -2152,9 +2152,21 @@
   "@bank_connect": {
     "description": "Web en.json \"bank.connect\"."
   },
+  "bank_connect_noAnswer": "No answer. Check the list; if it isn't there, make a new token.",
+  "@bank_connect_noAnswer": {
+    "description": "Web en.json \"bank.connect.noAnswer\"."
+  },
+  "bank_connect_pasteAgain": "Paste the token again to retry. It is never kept on this phone.",
+  "@bank_connect_pasteAgain": {
+    "description": "Web en.json \"bank.connect.pasteAgain\"."
+  },
   "bank_connectHeading": "Connect your bank",
   "@bank_connectHeading": {
     "description": "Web en.json \"bank.connectHeading\"."
+  },
+  "bank_connected": "Connected. Choose what to link.",
+  "@bank_connected": {
+    "description": "Web en.json \"bank.connected\"."
   },
   "bank_connecting": "Connecting…",
   "@bank_connecting": {
@@ -2203,6 +2215,10 @@
   "bank_disconnected": "Disconnected.",
   "@bank_disconnected": {
     "description": "Web en.json \"bank.disconnected\"."
+  },
+  "bank_empty": "No bank is connected yet.",
+  "@bank_empty": {
+    "description": "Web en.json \"bank.empty\"."
   },
   "bank_error_account_already_linked": "That account is already linked.",
   "@bank_error_account_already_linked": {
@@ -2360,6 +2376,19 @@
       }
     }
   },
+  "bank_link_moved": "Moved {count} synced rows.",
+  "@bank_link_moved": {
+    "description": "Web en.json \"bank.link.moved\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "bank_link_noAnswer": "No answer yet. Check the list before saving again.",
+  "@bank_link_noAnswer": {
+    "description": "Web en.json \"bank.link.noAnswer\"."
+  },
   "bank_link_noCurrency": "Budget Owl doesn't hold this currency.",
   "@bank_link_noCurrency": {
     "description": "Web en.json \"bank.link.noCurrency\"."
@@ -2432,9 +2461,17 @@
       }
     }
   },
+  "bank_link_unlink": "Unlink",
+  "@bank_link_unlink": {
+    "description": "Web en.json \"bank.link.unlink\"."
+  },
   "bank_link_unlinkNote": "Synced transactions stay. Open questions are dropped.",
   "@bank_link_unlinkNote": {
     "description": "Web en.json \"bank.link.unlinkNote\"."
+  },
+  "bank_link_unlinkTitle": "Stop syncing these accounts?",
+  "@bank_link_unlinkTitle": {
+    "description": "Web en.json \"bank.link.unlinkTitle\"."
   },
   "bank_link_vaults": "Vaults not listed? Link savings once and use Goals for each vault.",
   "@bank_link_vaults": {
@@ -2447,6 +2484,22 @@
   "bank_linkedAccounts": "Linked accounts",
   "@bank_linkedAccounts": {
     "description": "Web en.json \"bank.linkedAccounts\"."
+  },
+  "bank_match_skipBody": "It is never written, and never asked about again.",
+  "@bank_match_skipBody": {
+    "description": "Web en.json \"bank.match.skipBody\"."
+  },
+  "bank_match_skipTitle": "Skip this bank row?",
+  "@bank_match_skipTitle": {
+    "description": "Web en.json \"bank.match.skipTitle\"."
+  },
+  "bank_match_takesDate": "Same one takes the bank's date.",
+  "@bank_match_takesDate": {
+    "description": "Web en.json \"bank.match.takesDate\"."
+  },
+  "bank_match_takesPayee": "Same one takes the bank's payee.",
+  "@bank_match_takesPayee": {
+    "description": "Web en.json \"bank.match.takesPayee\"."
   },
   "bank_messages": "SimpleFIN says:",
   "@bank_messages": {
@@ -2682,6 +2735,10 @@
   "@bank_reconnect": {
     "description": "Web en.json \"bank.reconnect\"."
   },
+  "bank_reconnect_lede": "Paste a new setup token. Links that still match are kept.",
+  "@bank_reconnect_lede": {
+    "description": "Web en.json \"bank.reconnect.lede\"."
+  },
   "bank_reconnected": "Reconnected.",
   "@bank_reconnected": {
     "description": "Web en.json \"bank.reconnected\"."
@@ -2767,6 +2824,10 @@
   "@bank_state_SUSPENDED": {
     "description": "Web en.json \"bank.state.SUSPENDED\"."
   },
+  "bank_state_unknown": "Unknown state",
+  "@bank_state_unknown": {
+    "description": "Web en.json \"bank.state.unknown\"."
+  },
   "bank_syncBlocked_inProgress": "A sync is running now.",
   "@bank_syncBlocked_inProgress": {
     "description": "Web en.json \"bank.syncBlocked.inProgress\"."
@@ -2803,6 +2864,10 @@
   "bank_syncNow": "Sync now",
   "@bank_syncNow": {
     "description": "Web en.json \"bank.syncNow\"."
+  },
+  "bank_syncNow_limit": "At most once every 15 minutes, 4 times a day.",
+  "@bank_syncNow_limit": {
+    "description": "Web en.json \"bank.syncNow.limit\"."
   },
   "bank_synced": "Synced",
   "@bank_synced": {

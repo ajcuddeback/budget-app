@@ -2504,11 +2504,29 @@ abstract class AppLocalizations {
   /// **'Connect'**
   String get bank_connect;
 
+  /// Web en.json "bank.connect.noAnswer".
+  ///
+  /// In en, this message translates to:
+  /// **'No answer. Check the list; if it isn\'t there, make a new token.'**
+  String get bank_connect_noAnswer;
+
+  /// Web en.json "bank.connect.pasteAgain".
+  ///
+  /// In en, this message translates to:
+  /// **'Paste the token again to retry. It is never kept on this phone.'**
+  String get bank_connect_pasteAgain;
+
   /// Web en.json "bank.connectHeading".
   ///
   /// In en, this message translates to:
   /// **'Connect your bank'**
   String get bank_connectHeading;
+
+  /// Web en.json "bank.connected".
+  ///
+  /// In en, this message translates to:
+  /// **'Connected. Choose what to link.'**
+  String get bank_connected;
 
   /// Web en.json "bank.connecting".
   ///
@@ -2581,6 +2599,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Disconnected.'**
   String get bank_disconnected;
+
+  /// Web en.json "bank.empty".
+  ///
+  /// In en, this message translates to:
+  /// **'No bank is connected yet.'**
+  String get bank_empty;
 
   /// Web en.json "bank.error.account-already-linked".
   ///
@@ -2786,6 +2810,18 @@ abstract class AppLocalizations {
   /// **'Move rows already synced from this bank account into {account}'**
   String bank_link_move(String account);
 
+  /// Web en.json "bank.link.moved".
+  ///
+  /// In en, this message translates to:
+  /// **'Moved {count} synced rows.'**
+  String bank_link_moved(String count);
+
+  /// Web en.json "bank.link.noAnswer".
+  ///
+  /// In en, this message translates to:
+  /// **'No answer yet. Check the list before saving again.'**
+  String get bank_link_noAnswer;
+
   /// Web en.json "bank.link.noCurrency".
   ///
   /// In en, this message translates to:
@@ -2864,11 +2900,23 @@ abstract class AppLocalizations {
   /// **'Choose {date} or later, the date of the opening balance.'**
   String bank_link_tooEarly(String date);
 
+  /// Web en.json "bank.link.unlink".
+  ///
+  /// In en, this message translates to:
+  /// **'Unlink'**
+  String get bank_link_unlink;
+
   /// Web en.json "bank.link.unlinkNote".
   ///
   /// In en, this message translates to:
   /// **'Synced transactions stay. Open questions are dropped.'**
   String get bank_link_unlinkNote;
+
+  /// Web en.json "bank.link.unlinkTitle".
+  ///
+  /// In en, this message translates to:
+  /// **'Stop syncing these accounts?'**
+  String get bank_link_unlinkTitle;
 
   /// Web en.json "bank.link.vaults".
   ///
@@ -2887,6 +2935,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Linked accounts'**
   String get bank_linkedAccounts;
+
+  /// Web en.json "bank.match.skipBody".
+  ///
+  /// In en, this message translates to:
+  /// **'It is never written, and never asked about again.'**
+  String get bank_match_skipBody;
+
+  /// Web en.json "bank.match.skipTitle".
+  ///
+  /// In en, this message translates to:
+  /// **'Skip this bank row?'**
+  String get bank_match_skipTitle;
+
+  /// Web en.json "bank.match.takesDate".
+  ///
+  /// In en, this message translates to:
+  /// **'Same one takes the bank\'s date.'**
+  String get bank_match_takesDate;
+
+  /// Web en.json "bank.match.takesPayee".
+  ///
+  /// In en, this message translates to:
+  /// **'Same one takes the bank\'s payee.'**
+  String get bank_match_takesPayee;
 
   /// Web en.json "bank.messages".
   ///
@@ -3170,6 +3242,12 @@ abstract class AppLocalizations {
   /// **'Reconnect'**
   String get bank_reconnect;
 
+  /// Web en.json "bank.reconnect.lede".
+  ///
+  /// In en, this message translates to:
+  /// **'Paste a new setup token. Links that still match are kept.'**
+  String get bank_reconnect_lede;
+
   /// Web en.json "bank.reconnected".
   ///
   /// In en, this message translates to:
@@ -3278,6 +3356,12 @@ abstract class AppLocalizations {
   /// **'Paused'**
   String get bank_state_SUSPENDED;
 
+  /// Web en.json "bank.state.unknown".
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown state'**
+  String get bank_state_unknown;
+
   /// Web en.json "bank.syncBlocked.inProgress".
   ///
   /// In en, this message translates to:
@@ -3325,6 +3409,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sync now'**
   String get bank_syncNow;
+
+  /// Web en.json "bank.syncNow.limit".
+  ///
+  /// In en, this message translates to:
+  /// **'At most once every 15 minutes, 4 times a day.'**
+  String get bank_syncNow_limit;
 
   /// Web en.json "bank.synced".
   ///

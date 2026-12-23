@@ -11,12 +11,14 @@ import 'package:budget_owl/features/accounts/domain/requests.dart';
 import 'package:budget_owl/features/accounts/presentation/account_sheet.dart';
 import 'package:budget_owl/features/accounts/presentation/card_screen.dart';
 import 'package:budget_owl/features/accounts/presentation/correct_balance_sheet.dart';
+import 'package:budget_owl/features/bank/presentation/bank_balance_note.dart';
 import 'package:budget_owl/shared/widgets/grouped_row.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:budget_owl/shared/widgets/write_failure.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Where the household's money lives (accounts.md, UI), built on the Transactions pattern: a
@@ -46,6 +48,9 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
   String? _notice;
   String? _actionError;
 
+  /// A delete refused because the account is linked to a bank: the way to unlink it is offered.
+  bool _bankLinked = false;
+
   /// Which account [_actionError] is about: the banner sits above the list, so it names it.
   String? _actionSubject;
 
@@ -70,6 +75,7 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
       _actionError = null;
       _actionSubject = null;
       _notice = null;
+      _bankLinked = false;
     });
     try {
       await action();
@@ -79,11 +85,20 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
       if (error.status == 409) ref.read(dataRevisionProvider.notifier).bump();
       if (mounted) {
         setState(() {
+          _bankLinked = error.code == 'account-bank-linked';
           _actionError = writeFailureText(context, ref, error);
           _actionSubject = account.name;
         });
       }
     }
+  }
+
+  Future<void> _correctToBank(Account account) async {
+    setState(() {
+      _notice = null;
+      _actionError = null;
+    });
+    _said(await correctToBank(context, account));
   }
 
   Future<void> _add(String baseCurrency) async {
@@ -193,6 +208,16 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
           if (_notice != null) Gutter(child: NoticeBanner(text: _notice!, success: true)),
           if (error != null)
             Gutter(child: NoticeBanner(text: subjectAndMessage(_actionSubject, error))),
+          if (error != null && _bankLinked)
+            Gutter(
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: OutlinedButton(
+                  onPressed: () => context.go('/more/bank'),
+                  child: Text(l.bank_title),
+                ),
+              ),
+            ),
           SnapshotView<AccountList>(
             snapshot: snapshot,
             onRetry: () => ref.read(accountsProvider.notifier).refresh(),
@@ -203,6 +228,7 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
               showArchived: _showArchived,
               onToggleArchived: () => setState(() => _showArchived = !_showArchived),
               onAddFirst: online ? () => _add(baseCurrency) : _offline,
+              onCorrect: canWrite && online ? _correctToBank : null,
               // A viewer may open a card's page, and do nothing else from a row.
               onRow: canWrite
                   ? (account) => _rowActions(account, baseCurrency)
@@ -235,6 +261,7 @@ class _AccountsBody extends StatelessWidget {
     required this.onToggleArchived,
     required this.onAddFirst,
     required this.onRow,
+    required this.onCorrect,
   });
 
   final AccountList accounts;
@@ -244,6 +271,7 @@ class _AccountsBody extends StatelessWidget {
   final VoidCallback onToggleArchived;
   final VoidCallback onAddFirst;
   final void Function(Account account)? onRow;
+  final void Function(Account account)? onCorrect;
 
   @override
   Widget build(BuildContext context) {
@@ -282,7 +310,7 @@ class _AccountsBody extends StatelessWidget {
             if (groups.length > 1) _CurrencyHeading(group.key),
             for (final type in groupByType(group.value)) ...[
               _TypeHeading(type.type, total: type.total),
-              for (var i = 0; i < type.accounts.length; i++)
+              for (var i = 0; i < type.accounts.length; i++) ...[
                 _AccountRow(
                   account: type.accounts[i],
                   first: i == 0,
@@ -290,6 +318,15 @@ class _AccountsBody extends StatelessWidget {
                   onTap: onRow,
                   canWrite: canWrite,
                 ),
+                if (type.accounts[i].bank != null)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.symmetric(horizontal: SpaceTokens.s6),
+                    child: BankBalanceNote(
+                      account: type.accounts[i],
+                      onCorrect: onCorrect == null ? null : () => onCorrect!(type.accounts[i]),
+                    ),
+                  ),
+              ],
             ],
           ],
         if (notShown > 0)

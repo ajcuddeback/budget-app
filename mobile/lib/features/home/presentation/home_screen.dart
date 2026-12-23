@@ -302,10 +302,15 @@ class _CheckInCard extends StatelessWidget {
     }
     final l = context.l10n;
     final step = week.stepNamed(StepName.categorize);
-    final waiting = step == null ? 0 : step.questions - step.answeredCount;
+    final uncategorised = step == null ? 0 : step.questions - step.answeredCount;
+    final fromBank = week.stepNamed(StepName.whatsNew)?.bankQuestions ?? 0;
+    final waiting = (uncategorised < 0 ? 0 : uncategorised) + fromBank;
     final count = intl.NumberFormat.decimalPattern(context.localeName).format(waiting);
     final line = waiting <= 0
         ? l.checkIn_prompt_quiet
+        // With a bank question among them they are not all waiting on a category.
+        : fromBank > 0
+        ? l.bank_prompt_waiting(count)
         : waiting == 1
         ? l.checkIn_prompt_waitingOne
         : l.checkIn_prompt_waiting(count);

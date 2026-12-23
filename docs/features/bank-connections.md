@@ -502,6 +502,34 @@ Web and phone ship every screen, with existing components and tokens.
 - A server older than this feature answers `404 request-rejected`; the page says to update it, and
   accounts and the check-in show nothing.
 
+### On the phone, as built
+
+- **More → Bank connections**, listed only when the server answers the status call, so an older
+  server shows nothing new. Link accounts and the setup token open as full-screen sheets.
+- The bank balance, difference and **Use the bank's balance** (opens Correct balance filled with the bank's figure and date) sit
+  under the account's row in Accounts, and on a card's page. Synced ledger rows say *Synced*.
+- "Same one?" is on Bank connections and in the check-in: under *Needs you* in step 1, or its own
+  card when the server sends no step 1. **Skip** asks first.
+- The words are the web's `bank.` keys; the phone adds a few of its own.
+- **Move this link's synced rows** is offered with Link only, never with Create. Rows left behind
+  are listed with why before the screen closes.
+- **Sync now** is held, with the reason, from `syncNowBlockedReason`.
+- Home's check-in card adds the bank's open questions to what is waiting.
+- **Use the bank's row** (rule 30) is one widget, `bank_row_offer.dart`, on: Mark paid (both
+  sheets), Mark received (Budget and the check-in), Log a payment and Pay extra, Set aside and Take
+  out, Pay from on a card, and Pay a card. The closest row is preselected. It asks at once when
+  an account in the action is linked, and else after one read of the connections, when the
+  household has one; Save waits while it asks. A one-tap *Mark paid* opens the
+  sheet instead when the bank has the row. With a linked account, the confirmations for deleting a
+  transfer, undoing a card payment and removing a goal record say that bank rows stay.
+- An account opened with the bank's balance offers no move, and its Sync from starts no earlier
+  than `openedFromBankOn`.
+- With no key, only an owner or instance administrator is shown the upgrade command.
+- Calls that ask the bank wait 60 s, saving links 90 s, and none is retried. The setup token lives
+  only in its field, which is emptied when sent.
+- Deleting a linked account that the server refuses (`409 account-bank-linked`) offers the way to
+  Bank connections.
+
 ## Security considerations
 
 Threat model of this spec, 2026-12-23. Class names are the planned ones; a build that moves a

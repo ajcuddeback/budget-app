@@ -1432,7 +1432,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bank_connect => 'Connect';
 
   @override
+  String get bank_connect_noAnswer =>
+      'No answer. Check the list; if it isn\'t there, make a new token.';
+
+  @override
+  String get bank_connect_pasteAgain =>
+      'Paste the token again to retry. It is never kept on this phone.';
+
+  @override
   String get bank_connectHeading => 'Connect your bank';
+
+  @override
+  String get bank_connected => 'Connected. Choose what to link.';
 
   @override
   String get bank_connecting => 'Connecting…';
@@ -1474,6 +1485,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bank_disconnected => 'Disconnected.';
+
+  @override
+  String get bank_empty => 'No bank is connected yet.';
 
   @override
   String get bank_error_account_already_linked => 'That account is already linked.';
@@ -1594,6 +1608,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String bank_link_moved(String count) {
+    return 'Moved $count synced rows.';
+  }
+
+  @override
+  String get bank_link_noAnswer => 'No answer yet. Check the list before saving again.';
+
+  @override
   String get bank_link_noCurrency => 'Budget Owl doesn\'t hold this currency.';
 
   @override
@@ -1641,7 +1663,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get bank_link_unlink => 'Unlink';
+
+  @override
   String get bank_link_unlinkNote => 'Synced transactions stay. Open questions are dropped.';
+
+  @override
+  String get bank_link_unlinkTitle => 'Stop syncing these accounts?';
 
   @override
   String get bank_link_vaults =>
@@ -1652,6 +1680,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bank_linkedAccounts => 'Linked accounts';
+
+  @override
+  String get bank_match_skipBody => 'It is never written, and never asked about again.';
+
+  @override
+  String get bank_match_skipTitle => 'Skip this bank row?';
+
+  @override
+  String get bank_match_takesDate => 'Same one takes the bank\'s date.';
+
+  @override
+  String get bank_match_takesPayee => 'Same one takes the bank\'s payee.';
 
   @override
   String get bank_messages => 'SimpleFIN says:';
@@ -1812,6 +1852,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bank_reconnect => 'Reconnect';
 
   @override
+  String get bank_reconnect_lede => 'Paste a new setup token. Links that still match are kept.';
+
+  @override
   String get bank_reconnected => 'Reconnected.';
 
   @override
@@ -1872,6 +1915,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bank_state_SUSPENDED => 'Paused';
 
   @override
+  String get bank_state_unknown => 'Unknown state';
+
+  @override
   String get bank_syncBlocked_inProgress => 'A sync is running now.';
 
   @override
@@ -1896,6 +1942,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bank_syncNow => 'Sync now';
+
+  @override
+  String get bank_syncNow_limit => 'At most once every 15 minutes, 4 times a day.';
 
   @override
   String get bank_synced => 'Synced';

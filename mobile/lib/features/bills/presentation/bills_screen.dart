@@ -1,5 +1,6 @@
 import 'package:budget_owl/core/cache/cached_resource.dart';
 import 'package:budget_owl/core/config/environment.dart';
+import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/help_toggle.dart';
 import 'package:budget_owl/core/http/reachability.dart';
@@ -11,6 +12,8 @@ import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/accounts/data/accounts.dart';
 import 'package:budget_owl/features/accounts/presentation/account_choice.dart';
+import 'package:budget_owl/features/bank/data/bank_repository.dart';
+import 'package:budget_owl/features/bank/presentation/bank_row_offer.dart';
 import 'package:budget_owl/features/bills/data/bills_repository.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
 import 'package:budget_owl/features/bills/domain/requests.dart';
@@ -238,6 +241,17 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
       await _openSheet(MarkPaidSheet(bill: bill, occurrence: occurrence));
       return;
     }
+    // A row the bank already brought in is offered before a second one is recorded (rule 30).
+    // The row is busy while the bank's rows are asked for, so a second tap does nothing.
+    if (_busy != null) return;
+    setState(() => _busy = _rowId(occurrence));
+    final inFromBank = await _bankHasRow(payable.firstWhere((a) => a.id == own), occurrence);
+    if (!mounted) return;
+    setState(() => _busy = null);
+    if (inFromBank) {
+      await _openSheet(MarkPaidSheet(bill: bill, occurrence: occurrence));
+      return;
+    }
     await _run(
       _rowId(occurrence),
       bill.name,
@@ -246,6 +260,34 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
           .markPaid(bill.id, occurrence.dueDate, paidFromAccountId: own),
       context.l10n.bills_markedPaid,
     );
+  }
+
+  /// Whether a synced row could be this payment. No bank connection, or no answer (an older
+  /// server), is no.
+  Future<bool> _bankHasRow(Account account, BillOccurrence occurrence) async {
+    final legs = bankLegs([
+      bankLeg(
+        account,
+        out: true,
+        amount: trimAmount(occurrence.expectedAmount),
+        date: CalendarDate.of(ref.read(clockProvider)()),
+      ),
+    ]);
+    if (legs.isEmpty) return false;
+    // The one tap waits to hear whether there is a bank at all before it records anything.
+    if (!legs.any((leg) => leg.linked)) {
+      if (ref.read(bankConnectionsProvider).data == null) {
+        await ref.read(bankConnectionsProvider.notifier).refresh();
+        if (!mounted) return false;
+      }
+      if (hasBankConnection(ref.read(bankConnectionsProvider)) != true) return false;
+    }
+    try {
+      final found = await ref.read(bankWriterProvider).candidates(legs);
+      return found.any((rows) => rows.isNotEmpty);
+    } on AppError {
+      return false;
+    }
   }
 
   /// "Paid, no transaction" → *Link a transaction*: the same picker, through the hand attach, which
@@ -271,6 +313,8 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
     // Read now, so the Mark paid sheet opens on the remembered account already loaded.
     ref
       ..watch(lastAccountProvider)
+      // Read now, so the one tap knows whether to ask the bank first (rule 30).
+      ..watch(bankConnectionsProvider)
       // Read now, so a sheet that offers One time already knows whether the server has it (#104).
       ..watch(oneTimeOfferedProvider);
     final month = combineSnapshots<_Month>([
@@ -331,6 +375,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
                   onActions: (source) => _incomeActions(source, accounts, data.summary.currency),
                   onReceive: (source, paycheck) => _openSheet(
                     ReceivePaycheckSheet(
+                      accountId: source.accountId,
                       name: incomeLabel(context, source),
                       currency: source.currency,
                       paycheck: paycheck,

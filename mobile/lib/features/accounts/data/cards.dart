@@ -262,12 +262,14 @@ final class CardsWriter {
     required String amount,
     required CalendarDate date,
     required List<String> itemIds,
+    List<String> bankMatchTokens = const [],
   }) async {
     final answer = await _send('POST', '${_card(cardId)}/card-payments', {
       'fromAccountId': fromAccountId,
       'amount': amount,
       'date': date.iso,
       'itemIds': itemIds,
+      if (bankMatchTokens.isNotEmpty) 'bankMatchTokens': bankMatchTokens,
     }, idempotent: true);
     return answer == null ? const CardPaymentEffects() : CardPaymentEffects.fromJson(answer);
   }
@@ -278,11 +280,17 @@ final class CardsWriter {
     required String fromAccountId,
     required CalendarDate date,
     required List<CardAmount> cards,
+    List<String> bankMatchTokens = const [],
   }) async {
     final answer = await _send(
       'POST',
       '/api/card-payments',
-      cardPaymentsBody(fromAccountId: fromAccountId, date: date.iso, cards: cards),
+      cardPaymentsBody(
+        fromAccountId: fromAccountId,
+        date: date.iso,
+        cards: cards,
+        bankMatchTokens: bankMatchTokens,
+      ),
       idempotent: true,
     );
     if (answer == null) throw const AppError.unexpected();

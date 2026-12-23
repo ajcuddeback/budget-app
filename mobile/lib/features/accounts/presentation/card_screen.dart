@@ -11,6 +11,8 @@ import 'package:budget_owl/features/accounts/data/accounts.dart';
 import 'package:budget_owl/features/accounts/data/cards.dart';
 import 'package:budget_owl/features/accounts/domain/card_payment.dart';
 import 'package:budget_owl/features/accounts/presentation/card_import_rules.dart';
+import 'package:budget_owl/features/bank/presentation/bank_balance_note.dart';
+import 'package:budget_owl/features/bank/presentation/bank_row_offer.dart';
 import 'package:budget_owl/features/bills/data/bills_repository.dart';
 import 'package:budget_owl/features/bills/presentation/schedule_fields.dart';
 import 'package:budget_owl/features/import/data/imports_repository.dart';
@@ -62,7 +64,12 @@ class _CardScreenState extends ConsumerState<CardScreen> {
     final confirmed = await confirmAction(
       context,
       heading: l.card_undoTitle,
-      message: l.card_undoBody(context.money(payment.amount), context.date(payment.date)),
+      message: [
+        l.card_undoBody(context.money(payment.amount), context.date(payment.date)),
+        // With a linked bank account, a half the bank brought in is kept (rule 30).
+        if (ref.read(accountsProvider).data?.any((a) => a.bank != null) ?? false)
+          l.bank_undoKeepsBankRows,
+      ].join(' '),
       action: l.card_undoConfirm,
       destructive: true,
     );
@@ -73,6 +80,11 @@ class _CardScreenState extends ConsumerState<CardScreen> {
     } on AppError catch (error) {
       if (mounted) setState(() => _error = error);
     }
+  }
+
+  Future<void> _correct(Account account) async {
+    final said = await correctToBank(context, account);
+    if (said != null && mounted) setState(() => _notice = said);
   }
 
   /// Removes one import rule (#65). The server decides who may; a `VIEWER` is never offered it.
@@ -98,6 +110,13 @@ class _CardScreenState extends ConsumerState<CardScreen> {
     final l = context.l10n;
     final canWrite = ref.watch(signedInProvider)?.membership?.role.canWrite ?? false;
     final snapshot = ref.watch(cardProvider(widget.accountId));
+    // For what a linked card's bank says (rule 32); the accounts list carries it.
+    final account = ref
+        .watch(accountsProvider)
+        .data
+        ?.where((a) => a.id == widget.accountId)
+        .firstOrNull;
+    final online = canWriteNow(ref);
     final error = _error;
     return Scaffold(
       appBar: AppBar(title: Text(snapshot.data == null ? l.title_card : _title(snapshot.data!))),
@@ -109,6 +128,15 @@ class _CardScreenState extends ConsumerState<CardScreen> {
               Lede(l.card_lede),
               if (_notice != null) Gutter(child: NoticeBanner(text: _notice!, success: true)),
               if (error != null) Gutter(child: NoticeBanner(text: context.errorMessage(error))),
+              if (account != null && account.bank != null)
+                Gutter(
+                  child: BankBalanceNote(
+                    account: account,
+                    onCorrect: canWrite && online && !account.archived
+                        ? () => _correct(account)
+                        : null,
+                  ),
+                ),
               SnapshotView<CardPage>(
                 snapshot: snapshot,
                 onRetry: () => ref.read(cardProvider(widget.accountId).notifier).refresh(),
@@ -401,6 +429,7 @@ class _PayCardSheetState extends ConsumerState<PayCardSheet> {
   late CalendarDate _date;
   AppError? _error;
   bool _busy = false;
+  late final BankRows _bank = BankRows.of(ref, () => mounted ? setState(() {}) : null);
 
   @override
   void initState() {
@@ -411,6 +440,7 @@ class _PayCardSheetState extends ConsumerState<PayCardSheet> {
   @override
   void dispose() {
     _amount.dispose();
+    _bank.dispose();
     super.dispose();
   }
 
@@ -434,7 +464,7 @@ class _PayCardSheetState extends ConsumerState<PayCardSheet> {
     if (!(_form.currentState?.validate() ?? false)) return;
     final amount = parseAmountInput(_amount.text);
     final from = _from;
-    if (amount is! ValidAmount || from == null) return;
+    if (amount is! ValidAmount || from == null || _bank.looking) return;
     final l = context.l10n;
     final paid = Money(Decimal.parse(amount.text), widget.card.currency);
     setState(() {
@@ -453,6 +483,7 @@ class _PayCardSheetState extends ConsumerState<PayCardSheet> {
               for (final item in widget.card.items)
                 if (_ticked.contains(item.transactionId)) item.transactionId,
             ],
+            bankMatchTokens: _bank.tokens,
           );
       if (mounted) {
         // The money, then what else it did: the debt plan, a bill (the same lines Pay a card says).
@@ -460,6 +491,7 @@ class _PayCardSheetState extends ConsumerState<PayCardSheet> {
         Navigator.of(context).pop(lines.join('\n'));
       }
     } on AppError catch (error) {
+      if (error.code == 'bank-match-stale') _bank.again();
       if (error.status == 409) ref.read(dataRevisionProvider.notifier).bump();
       if (mounted) setState(() => _error = error);
     } finally {
@@ -478,6 +510,23 @@ class _PayCardSheetState extends ConsumerState<PayCardSheet> {
       for (final a in accounts)
         if (!a.archived && a.currency == card.currency && a.id != card.accountId) a,
     ];
+    _bank.ask(
+      bankLegs([
+        bankLeg(
+          sources.where((a) => a.id == _from).firstOrNull,
+          out: true,
+          amount: _amount.text,
+          date: _date,
+        ),
+        bankLeg(
+          accounts.where((a) => a.id == card.accountId).firstOrNull,
+          out: false,
+          amount: _amount.text,
+          date: _date,
+        ),
+      ]),
+      online: online,
+    );
     return SheetFrame(
       title: l.card_payTitle(card.name),
       busy: _busy,
@@ -532,8 +581,9 @@ class _PayCardSheetState extends ConsumerState<PayCardSheet> {
             }),
           ),
         fieldGap,
+        BankRowPicker(rows: _bank, enabled: !_busy),
         FilledButton(
-          onPressed: _busy || !online ? null : _save,
+          onPressed: _busy || !online || _bank.looking ? null : _save,
           child: Text(_busy ? l.common_saving : l.card_paySave),
         ),
         const OfflineNote(),

@@ -11,6 +11,10 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+### What's new
+
+- **Link your bank on the phone.** Connect it, choose which accounts to sync, and see new transactions arrive.
+
 ### Upgrading
 
 - A security fix for the web server inside Budget Owl. Nothing changes in how it works.
