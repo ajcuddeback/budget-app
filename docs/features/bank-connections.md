@@ -192,7 +192,10 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
     - **Two-leg actions** (Pay a card, goal transfer): each leg in a linked account is offered its
       own bank row. Matched legs attach, only unmatched legs are recorded, and a leg is never both.
 
-    Built as Phase B2, one feature at a time.
+    Built as Phase B2, one feature at a time. For bills and paychecks it builds on #115's existing
+    *Use a transaction already recorded* / *Use a deposit already recorded* pickers: the synced
+    match is offered first and preselected. Pay a card, goals and debt payments gain the same
+    choice.
 
 ### Balances
 
