@@ -36,7 +36,8 @@ The box called **Use the bank's row** appears when you:
 4. Keep the bank's row chosen if it is this payment. Choose **Record a new one** if it is a
    different one.
 
-   **Record a new one** adds a second transaction and changes the balance again.
+   **Record a new one** adds a second transaction and changes the balance again. Because you've
+   said they're different, Budget Owl doesn't ask you about that bank row afterwards.
 
 5. Save with the usual button, such as **Record it**, **Received**, **Set aside** or
    **Record payment**.
@@ -105,10 +106,14 @@ Check **Transactions** for it before you record a new one.
 mark the bill paid on **Budget** instead. **Mark received** and **Pay a card** in the check-in do
 offer it.
 
+If you mark it paid in the check-in anyway, Budget Owl asks afterwards whether the two are the
+same. See [When you recorded it after the bank](answer-bank-questions.md#when-you-recorded-it-after-the-bank).
+
 **"The bank rows changed. Check your choice and try again."**
 Something changed while the window was open. Look at the choices again, then save.
 
 ## Related
 
 - [Sync your bank and check balances](sync-your-bank-and-check-balances.md)
+- [Answer "Same one?" questions from your bank](answer-bank-questions.md)
 - [Link a transaction to a bill or paycheck](link-a-transaction-to-a-bill-or-paycheck.md)

@@ -52,5 +52,6 @@ connect-your-bank phone-token bank-setup-token The app's Connect your bank scree
 link-your-bank-accounts phone bank-link-choices Link accounts in the app: one account linked to Everyday Checking with a Sync from date, and another set to Create a new account.
 sync-your-bank-and-check-balances phone bank-account-difference The app's Accounts tab, with the bank balance, Budget Owl's figure, the difference and Use the bank's balance under Everyday Checking.
 answer-bank-questions phone bank-same-one A Same one? question in the app, with Same one, New one and Skip, and a line saying Same one takes the bank's date.
+answer-bank-questions phone-after bank-same-one-after A question in the app saying You recorded this after the bank brought it in, with Keep yours, with the bank's details, Keep both and Remove the bank's copy.
 use-the-banks-row phone bank-row-mark-paid Marking a bill paid in the app, with the bank's row chosen and Record a new one below it.
 use-the-banks-row phone-card bank-row-pay-a-card Pay a card in the app, offering a bank row for Everyday Checking and another for Travel Card.

@@ -654,12 +654,39 @@
     "viewport": "1280x720"
   },
   {
+    "name": "answer-bank-questions--after-answered",
+    "file": "userguide/images/answer-bank-questions--after-answered.png",
+    "guide": "answer-bank-questions",
+    "caption": "Kept yours and removed the bank's copy., with one left.",
+    "capturedAt": "2026-12-23",
+    "commit": "b67a975c",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "answer-bank-questions--after-gone",
+    "file": "userguide/images/answer-bank-questions--after-gone.png",
+    "guide": "answer-bank-questions",
+    "caption": "A question whose recorded row has changed, with only Keep both.",
+    "capturedAt": "2026-12-23",
+    "commit": "b67a975c",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "answer-bank-questions--after-list",
+    "file": "userguide/images/answer-bank-questions--after-list.png",
+    "guide": "answer-bank-questions",
+    "caption": "Two questions about rows you recorded after the bank brought them in, with their answers.",
+    "capturedAt": "2026-12-23",
+    "commit": "b67a975c",
+    "viewport": "1280x720"
+  },
+  {
     "name": "answer-bank-questions--answered",
     "file": "userguide/images/answer-bank-questions--answered.png",
     "guide": "answer-bank-questions",
     "caption": "Matched to your entry., with one question left.",
     "capturedAt": "2026-12-23",
-    "commit": "6b570828",
+    "commit": "b67a975c",
     "viewport": "1280x720"
   },
   {
@@ -668,7 +695,7 @@
     "guide": "answer-bank-questions",
     "caption": "The weekly check-in, step 1, with the bank questions under Needs you.",
     "capturedAt": "2026-12-23",
-    "commit": "6b570828",
+    "commit": "b67a975c",
     "viewport": "1280x720"
   },
   {
@@ -677,7 +704,7 @@
     "guide": "answer-bank-questions",
     "caption": "A connection saying 2 bank transactions need an answer.",
     "capturedAt": "2026-12-23",
-    "commit": "6b570828",
+    "commit": "b67a975c",
     "viewport": "1280x720"
   },
   {
@@ -686,7 +713,7 @@
     "guide": "answer-bank-questions",
     "caption": "Same one?, with each bank row beside the entry already there, and the answers.",
     "capturedAt": "2026-12-23",
-    "commit": "6b570828",
+    "commit": "b67a975c",
     "viewport": "1280x720"
   },
   {
@@ -700,12 +727,22 @@
     "source": "mobile/test/goldens/png/bank-same-one__light.png"
   },
   {
+    "name": "answer-bank-questions--phone-after",
+    "file": "userguide/images/answer-bank-questions--phone-after.png",
+    "guide": "answer-bank-questions",
+    "caption": "A question in the app saying You recorded this after the bank brought it in, with Keep yours, with the bank's details, Keep both and Remove the bank's copy.",
+    "capturedAt": "2026-12-23",
+    "commit": "b67a975c",
+    "viewport": "390x844",
+    "source": "mobile/test/goldens/png/bank-same-one-after__light.png"
+  },
+  {
     "name": "answer-bank-questions--viewer",
     "file": "userguide/images/answer-bank-questions--viewer.png",
     "guide": "answer-bank-questions",
     "caption": "Same one? as a Viewer sees it, with no answer buttons.",
     "capturedAt": "2026-12-23",
-    "commit": "6b570828",
+    "commit": "b67a975c",
     "viewport": "1280x720"
   },
   {

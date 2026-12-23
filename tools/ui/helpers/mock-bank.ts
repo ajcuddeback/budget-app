@@ -22,6 +22,8 @@ export type BankOptions = {
   unlinked?: boolean;
   /** The questions are about rows the bank brought in first (rule 28a). */
   afterwards?: boolean;
+  /** With `afterwards`: the second recorded row has since changed, so it no longer matches. */
+  afterwardsGone?: boolean;
   /** Sync now is at its limit until later the same day. */
   limited?: boolean;
   /** Saving the links leaves rows a move could not take. */
@@ -147,6 +149,7 @@ export async function mockBank(page: Page, options: BankOptions = {}): Promise<B
     ? QUESTIONS.map((one, index) => ({
         ...one,
         bankRowId: options.afterwards ? `txn-after-${index}` : (null as string | null),
+        match: options.afterwardsGone && index === 1 ? null : one.match,
       }))
     : [];
   let corrected = false;
