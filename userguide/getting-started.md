@@ -112,6 +112,10 @@ dollars to euros needs a rate and a date, and the answer would be a guess printe
 Full steps: [Add an account](features/add-an-account.md). Closing an account later:
 [Archive or delete an account](features/archive-or-delete-an-account.md).
 
+**If you'd like your bank to send transactions by itself,** an owner can
+[connect your bank](features/connect-your-bank.md). It needs a paid SimpleFIN account, and you can
+do it at any time.
+
 ## 3. Make the categories yours
 
 A category is how you say what money was **for**. You already have about twenty of them — you

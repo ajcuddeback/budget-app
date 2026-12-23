@@ -121,6 +121,9 @@ a goal, you still make that payment or move that money at your bank.
    On a phone, the check-in shows one step at a time. Select **Next** at the foot of each step,
    and **Done for the week** on the last one.
 
+**If your bank is connected,** step 1 may also ask **Same one?** about bank transactions. See
+[Answer "Same one?" questions from your bank](answer-bank-questions.md). This is on the web only.
+
 ## What you'll see
 
 ![Check-in done: filed 3 charges, remembered 1 payee, marked Gym prepaid, marked Internet paid and remembered the mapping, recorded $63.00 to Emergency fund, and next week $480.00.](../images/do-your-weekly-check-in--done.png)

@@ -98,6 +98,10 @@ instead.
 
    ![The Accounts screen with the message "That account has been deleted." and the Travel Card row gone.](../images/archive-or-delete-an-account--deleted.png)
 
+**An account linked to your bank** can't be deleted until you
+[unlink it](pause-reconnect-or-disconnect-your-bank.md#deleting-a-linked-account). Archiving it
+stops it syncing.
+
 ## When there is no Delete button
 
 An account that has transactions recorded against it shows only **Edit** and **Archive**. The

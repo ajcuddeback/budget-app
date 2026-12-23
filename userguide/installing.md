@@ -121,6 +121,37 @@ sections 1 and 2 for you. Come back here for section 3 onwards.
 
    You see **Set up Budget Owl**. Continue with section 3.
 
+### Turn on bank connections
+
+[Bank connections](features/connect-your-bank.md) are off until your server has a secret key. It
+locks your bank connection away in the database.
+
+- **An install made with the Proxmox script** already has one.
+- **Upgrading with `deploy/upgrade.sh`** adds one to `.env` if it isn't there. The upgrade that
+  first brings bank connections may not add it, so run this once afterwards:
+
+  ```bash
+  deploy/upgrade.sh --no-pull
+  ```
+
+  It takes its usual backup first, so give it the same options as your normal upgrade.
+
+- **To add it by hand**, make a key:
+
+  ```bash
+  openssl rand -base64 32
+  ```
+
+  Put it in `.env` as `BUDGETOWL_CONNECTIONS_KEY=<the key>`, then run `docker compose up -d`.
+
+**Keep a copy of the key with your copy of `.env`.** Backups don't include it. If it is lost, the
+connection can't be used until you [reconnect](features/pause-reconnect-or-disconnect-your-bank.md#reconnect).
+
+**To change the key**, put the new one in `BUDGETOWL_CONNECTIONS_KEY` and the old one in
+`BUDGETOWL_CONNECTIONS_KEY_PREVIOUS`, then run `docker compose up -d`.
+
+Your server must be able to reach SimpleFIN itself, on port 443, without a proxy.
+
 ### The settings in `.env`
 
 You only need the three lines in step 4. Everything else has a default that is right for most

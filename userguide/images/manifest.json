@@ -654,6 +654,51 @@
     "viewport": "1280x720"
   },
   {
+    "name": "answer-bank-questions--answered",
+    "file": "userguide/images/answer-bank-questions--answered.png",
+    "guide": "answer-bank-questions",
+    "caption": "Matched to your entry., with one question left.",
+    "capturedAt": "2026-12-23",
+    "commit": "8273f49d",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "answer-bank-questions--checkin",
+    "file": "userguide/images/answer-bank-questions--checkin.png",
+    "guide": "answer-bank-questions",
+    "caption": "The weekly check-in, step 1, with the bank questions under Needs you.",
+    "capturedAt": "2026-12-23",
+    "commit": "8273f49d",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "answer-bank-questions--link",
+    "file": "userguide/images/answer-bank-questions--link.png",
+    "guide": "answer-bank-questions",
+    "caption": "A connection saying 2 bank transactions need an answer.",
+    "capturedAt": "2026-12-23",
+    "commit": "8273f49d",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "answer-bank-questions--list",
+    "file": "userguide/images/answer-bank-questions--list.png",
+    "guide": "answer-bank-questions",
+    "caption": "Same one?, with each bank row beside the entry already there, and the answers.",
+    "capturedAt": "2026-12-23",
+    "commit": "8273f49d",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "answer-bank-questions--viewer",
+    "file": "userguide/images/answer-bank-questions--viewer.png",
+    "guide": "answer-bank-questions",
+    "caption": "Same one? as a Viewer sees it, with no answer buttons.",
+    "capturedAt": "2026-12-23",
+    "commit": "8273f49d",
+    "viewport": "1280x720"
+  },
+  {
     "name": "archive-or-delete-an-account--archive-button",
     "file": "userguide/images/archive-or-delete-an-account--archive-button.png",
     "guide": "archive-or-delete-an-account",
@@ -1273,6 +1318,42 @@
     "caption": "The Time for a statement window: the last figure confirmed, how many months it has been, and the buttons underneath.",
     "capturedAt": "2026-12-11",
     "commit": "dcb2564e",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "connect-your-bank--continue",
+    "file": "userguide/images/connect-your-bank--continue.png",
+    "guide": "connect-your-bank",
+    "caption": "I understand ticked, ready for Continue.",
+    "capturedAt": "2026-12-23",
+    "commit": "8273f49d",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "connect-your-bank--notice",
+    "file": "userguide/images/connect-your-bank--notice.png",
+    "guide": "connect-your-bank",
+    "caption": "Bank connections with the Before you connect notice and Banks in the menu.",
+    "capturedAt": "2026-12-23",
+    "commit": "8273f49d",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "connect-your-bank--off",
+    "file": "userguide/images/connect-your-bank--off.png",
+    "guide": "connect-your-bank",
+    "caption": "Bank connections are off, with what the person who runs the server does.",
+    "capturedAt": "2026-12-23",
+    "commit": "8273f49d",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "connect-your-bank--token",
+    "file": "userguide/images/connect-your-bank--token.png",
+    "guide": "connect-your-bank",
+    "caption": "The SimpleFIN setup token field, showing dots, and Connect.",
+    "capturedAt": "2026-12-23",
+    "commit": "8273f49d",
     "viewport": "1280x720"
   },
   {
@@ -2147,6 +2228,78 @@
     "viewport": "1280x720"
   },
   {
+    "name": "link-your-bank-accounts--create",
+    "file": "userguide/images/link-your-bank-accounts--create.png",
+    "guide": "link-your-bank-accounts",
+    "caption": "Holiday Savings set to Create a new account, with Name, Type, Last four and Opening balance.",
+    "capturedAt": "2026-12-23",
+    "commit": "8273f49d",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "link-your-bank-accounts--earlier",
+    "file": "userguide/images/link-your-bank-accounts--earlier.png",
+    "guide": "link-your-bank-accounts",
+    "caption": "An earlier Sync from date, with the warning about the opening balance.",
+    "capturedAt": "2026-12-23",
+    "commit": "8273f49d",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "link-your-bank-accounts--existing",
+    "file": "userguide/images/link-your-bank-accounts--existing.png",
+    "guide": "link-your-bank-accounts",
+    "caption": "Checking set to Link to an existing account, with Account and Sync from.",
+    "capturedAt": "2026-12-23",
+    "commit": "8273f49d",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "link-your-bank-accounts--list",
+    "file": "userguide/images/link-your-bank-accounts--list.png",
+    "guide": "link-your-bank-accounts",
+    "caption": "Link accounts, listing the bank accounts with Don't sync chosen.",
+    "capturedAt": "2026-12-23",
+    "commit": "8273f49d",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "link-your-bank-accounts--move",
+    "file": "userguide/images/link-your-bank-accounts--move.png",
+    "guide": "link-your-bank-accounts",
+    "caption": "A link changed to another account, with Move this link's synced rows ticked.",
+    "capturedAt": "2026-12-23",
+    "commit": "8273f49d",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "link-your-bank-accounts--nocurrency",
+    "file": "userguide/images/link-your-bank-accounts--nocurrency.png",
+    "guide": "link-your-bank-accounts",
+    "caption": "A bank account in a currency Budget Owl does not hold, and Save links.",
+    "capturedAt": "2026-12-23",
+    "commit": "8273f49d",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "link-your-bank-accounts--notmoved",
+    "file": "userguide/images/link-your-bank-accounts--notmoved.png",
+    "guide": "link-your-bank-accounts",
+    "caption": "Some rows stayed where they were, each with why.",
+    "capturedAt": "2026-12-23",
+    "commit": "8273f49d",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "link-your-bank-accounts--unlink",
+    "file": "userguide/images/link-your-bank-accounts--unlink.png",
+    "guide": "link-your-bank-accounts",
+    "caption": "A linked account set to Don't sync, saying synced transactions stay.",
+    "capturedAt": "2026-12-23",
+    "commit": "8273f49d",
+    "viewport": "1280x720"
+  },
+  {
     "name": "log-a-debt-payment--balance",
     "file": "userguide/images/log-a-debt-payment--balance.png",
     "guide": "log-a-debt-payment",
@@ -2919,6 +3072,60 @@
     "caption": "The Split this transfer into two rows? window: both rows stay with their amounts and dates but come back with no category and no payee, and count as income and spending again. Cancel and Split buttons.",
     "capturedAt": "2026-12-11",
     "commit": "dcb2564e",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "pause-reconnect-or-disconnect-your-bank--disconnect",
+    "file": "userguide/images/pause-reconnect-or-disconnect-your-bank--disconnect.png",
+    "guide": "pause-reconnect-or-disconnect-your-bank",
+    "caption": "The Disconnect this bank? window.",
+    "capturedAt": "2026-12-23",
+    "commit": "8273f49d",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "pause-reconnect-or-disconnect-your-bank--owner-gone",
+    "file": "userguide/images/pause-reconnect-or-disconnect-your-bank--owner-gone.png",
+    "guide": "pause-reconnect-or-disconnect-your-bank",
+    "caption": "A connection Paused because its owner is no longer an owner.",
+    "capturedAt": "2026-12-23",
+    "commit": "8273f49d",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "pause-reconnect-or-disconnect-your-bank--reconnect",
+    "file": "userguide/images/pause-reconnect-or-disconnect-your-bank--reconnect.png",
+    "guide": "pause-reconnect-or-disconnect-your-bank",
+    "caption": "The setup token field open under the connection, with Reconnect and Cancel.",
+    "capturedAt": "2026-12-23",
+    "commit": "8273f49d",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "pause-reconnect-or-disconnect-your-bank--restored",
+    "file": "userguide/images/pause-reconnect-or-disconnect-your-bank--restored.png",
+    "guide": "pause-reconnect-or-disconnect-your-bank",
+    "caption": "A connection Paused after a restore, with Resume.",
+    "capturedAt": "2026-12-23",
+    "commit": "8273f49d",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "pause-reconnect-or-disconnect-your-bank--resume",
+    "file": "userguide/images/pause-reconnect-or-disconnect-your-bank--resume.png",
+    "guide": "pause-reconnect-or-disconnect-your-bank",
+    "caption": "The Resume syncing? window.",
+    "capturedAt": "2026-12-23",
+    "commit": "8273f49d",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "pause-reconnect-or-disconnect-your-bank--takeover",
+    "file": "userguide/images/pause-reconnect-or-disconnect-your-bank--takeover.png",
+    "guide": "pause-reconnect-or-disconnect-your-bank",
+    "caption": "The Replace their connection? window.",
+    "capturedAt": "2026-12-23",
+    "commit": "8273f49d",
     "viewport": "1280x720"
   },
   {
@@ -4233,6 +4440,69 @@
     "caption": "The message shown when the email address or password is wrong.",
     "capturedAt": "2026-12-11",
     "commit": "dcb2564e",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "sync-your-bank-and-check-balances--card",
+    "file": "userguide/images/sync-your-bank-and-check-balances--card.png",
+    "guide": "sync-your-bank-and-check-balances",
+    "caption": "A connection showing Connected, when it last synced, the linked accounts and Sync now.",
+    "capturedAt": "2026-12-23",
+    "commit": "8273f49d",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "sync-your-bank-and-check-balances--correct",
+    "file": "userguide/images/sync-your-bank-and-check-balances--correct.png",
+    "guide": "sync-your-bank-and-check-balances",
+    "caption": "The Correct the balance window, filled in with the bank's balance and date.",
+    "capturedAt": "2026-12-23",
+    "commit": "8273f49d",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "sync-your-bank-and-check-balances--difference",
+    "file": "userguide/images/sync-your-bank-and-check-balances--difference.png",
+    "guide": "sync-your-bank-and-check-balances",
+    "caption": "Accounts, showing the bank balance, the Budget Owl balance and the difference.",
+    "capturedAt": "2026-12-23",
+    "commit": "8273f49d",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "sync-your-bank-and-check-balances--held",
+    "file": "userguide/images/sync-your-bank-and-check-balances--held.png",
+    "guide": "sync-your-bank-and-check-balances",
+    "caption": "Sync now greyed out, with the time it can run again.",
+    "capturedAt": "2026-12-23",
+    "commit": "8273f49d",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "sync-your-bank-and-check-balances--ledger",
+    "file": "userguide/images/sync-your-bank-and-check-balances--ledger.png",
+    "guide": "sync-your-bank-and-check-balances",
+    "caption": "Transactions, with Synced beside the rows that came from the bank.",
+    "capturedAt": "2026-12-23",
+    "commit": "8273f49d",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "sync-your-bank-and-check-balances--problems",
+    "file": "userguide/images/sync-your-bank-and-check-balances--problems.png",
+    "guide": "sync-your-bank-and-check-balances",
+    "caption": "A connection showing Some problems, a message from SimpleFIN and a row that could not be read.",
+    "capturedAt": "2026-12-23",
+    "commit": "8273f49d",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "sync-your-bank-and-check-balances--viewer",
+    "file": "userguide/images/sync-your-bank-and-check-balances--viewer.png",
+    "guide": "sync-your-bank-and-check-balances",
+    "caption": "Bank connections as a Viewer sees it, with no buttons.",
+    "capturedAt": "2026-12-23",
+    "commit": "8273f49d",
     "viewport": "1280x720"
   },
   {

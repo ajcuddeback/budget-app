@@ -1,0 +1,137 @@
+# Link your bank accounts
+
+Choose what happens to each account at your bank: bring it into an account you already have, make
+a new one, or leave it out.
+
+## Before you start
+
+- You are an **Owner**.
+- You have [connected your bank](connect-your-bank.md).
+
+## Steps
+
+1. Go to **Banks**.
+
+2. Select **Link accounts**.
+
+   Right after you connect, you're already there. You see one box for each account SimpleFIN
+   found, with its balance at the bank. Every box starts on **Don't sync**.
+
+   ![Link accounts showing a checking account with three choices: Link to an existing account, Create a new account and Don't sync, which is chosen. Underneath it says Looks like Everyday Checking.](../images/link-your-bank-accounts--list.png)
+
+3. For each account, pick one of the three choices below.
+
+### Link to an existing account
+
+Use this for an account you already keep in Budget Owl. It stops you ending up with two copies.
+
+4. Choose **Link to an existing account**.
+
+5. Pick yours in **Account**.
+
+   Only accounts in the same currency are offered. An account can be linked to one bank account
+   only, and archived accounts aren't offered.
+
+6. Check the **Sync from** date.
+
+   Anything dated before it is ignored. It starts at the day after your newest entry in that
+   account, so what you typed isn't brought in a second time. For an empty account, it starts
+   today.
+
+   ![The checking account linked to Everyday Checking, with Sync from set to the day after the newest entry.](../images/link-your-bank-accounts--existing.png)
+
+   You can move the date earlier. Older transactions can then come in, and you're warned that
+   **the opening balance may need changing**, because your opening balance may already include
+   them. Ones that look like something you typed are [asked about](answer-bank-questions.md)
+   first. SimpleFIN only keeps a limited stretch of history, so a very old date may bring in
+   nothing more.
+
+   ![Sync from moved to July 1, with the line Older rows can come in. The opening balance may need changing.](../images/link-your-bank-accounts--earlier.png)
+
+### Create a new account
+
+Use this for a bank account that isn't in Budget Owl yet.
+
+7. Choose **Create a new account**.
+
+   **Name** and **Opening balance** are filled in from the bank. Pick a **Type** yourself, for
+   example Savings. Budget Owl doesn't guess whether it is checking or savings.
+
+   The **Opening balance** is the bank's balance on the date shown under it. Only transactions
+   after that are brought in, so nothing is counted twice.
+
+   ![A new account form for Holiday Savings with Name, Type set to Savings, Last four digits and Opening balance.](../images/link-your-bank-accounts--create.png)
+
+### Don't sync
+
+Leave **Don't sync** chosen for anything you don't want here. An account in a currency Budget Owl
+doesn't hold can only be left out, and says so.
+
+## Save
+
+8. Select **Save links**.
+
+   Budget Owl syncs for the first time, then goes back to **Bank connections** and shows **Saved.**
+
+   ![The end of Link accounts: a points account that can only be Don't sync, the note about vaults, and Save links ringed.](../images/link-your-bank-accounts--nocurrency.png)
+
+## Checking, savings and vaults
+
+Checking and savings are separate accounts at SimpleFIN, so you link each one on its own.
+
+Some banks let you split savings into "vaults" or "buckets", as SoFi does. Your bank may report
+only one savings account. If the vaults aren't listed, link the savings account **once**, and make
+a [goal](save-towards-a-goal.md) for each vault. The goals keep track of what each pot is for.
+
+## Change or remove a link
+
+Go back to **Banks**, then **Link accounts**. Change the choice and select **Save links**. Only the
+boxes you changed are affected.
+
+- To stop syncing an account, choose **Don't sync**. The transactions already brought in stay.
+  Unanswered questions for that account are dropped.
+
+  ![A linked account set to Don't sync, saying Synced transactions stay. Open questions are dropped.](../images/link-your-bank-accounts--unlink.png)
+
+- To move a link to a different account you already have, pick it in **Account**. Tick
+  **Move this link's synced rows** if you want the transactions already brought in to move too.
+  This is offered only when moving into an existing account, not a new one. Without the tick, they
+  stay where they are, and they aren't fetched again.
+
+  ![The link changed to Joint Checking, with Move this link's synced rows ticked.](../images/link-your-bank-accounts--move.png)
+
+### Rows that stayed where they were
+
+Some transactions can't be moved. After saving, you see them listed, each with the reason:
+
+- **Already reconciled**
+- **Part of a transfer**
+- **Linked to something in your plan**, such as a bill or a goal
+- **In a different currency**
+
+The new link is saved. Fix these rows by hand in [Transactions](record-a-transaction.md). Make a
+note of them before you leave the screen.
+
+![A list titled Some rows stayed where they were, with a hardware store row marked Already reconciled and a transfer row marked Part of a transfer.](../images/link-your-bank-accounts--notmoved.png)
+
+## Things that can go wrong
+
+**"Finish the highlighted fields."**
+A box is missing something, usually **Account** or **Type**.
+
+**"The list of bank accounts is out of date."**
+You left the screen open for more than half an hour. Select **Load the list again** and make your
+choices again.
+
+**"No free account in this currency."**
+Every matching account is already linked or chosen. Use **Create a new account**.
+
+**An account you expected isn't listed.**
+Check that it is added to your SimpleFIN account. Opening **Link accounts** asks SimpleFIN
+each time, and these requests [have a daily limit](sync-your-bank-and-check-balances.md#how-often-it-syncs),
+so avoid opening it over and over.
+
+## Related
+
+- [Sync your bank and check balances](sync-your-bank-and-check-balances.md)
+- [Answer "Same one?" questions from your bank](answer-bank-questions.md)

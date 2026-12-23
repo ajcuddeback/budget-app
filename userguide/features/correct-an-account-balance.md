@@ -121,6 +121,8 @@ Delete the **Balance correction** row, as above, and start again.
 
 ## Related
 
+- [Sync your bank and check balances](sync-your-bank-and-check-balances.md) — start from the
+  bank's own figure
 - [Add an account](add-an-account.md) — the opening balance
 - [Archive or delete an account](archive-or-delete-an-account.md) — bringing an archived account back
 - [Record a transaction](record-a-transaction.md) — adding the entry you missed instead
