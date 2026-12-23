@@ -4,7 +4,6 @@ import 'package:budget_owl/features/admin/domain/system_health.dart';
 import 'package:budget_owl/features/admin/presentation/system_health_screen.dart';
 import 'package:budget_owl/l10n/gen/app_localizations_en.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 
 import '../../support/fixture_server.dart';
 import '../../support/harness.dart';
