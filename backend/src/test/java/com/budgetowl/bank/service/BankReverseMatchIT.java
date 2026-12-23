@@ -4,7 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.budgetowl.api.ApiClient;
 import com.budgetowl.api.ApiResponse;
+import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 import java.util.function.Function;
 import org.junit.jupiter.api.Test;
@@ -318,6 +320,95 @@ class BankReverseMatchIT extends BankTestBase {
 
     private static UUID id(ApiResponse created) {
         return UUID.fromString(ok(created).stringField("id"));
+    }
+
+    @Test
+    void removesNoBankRowThatHasChangedSinceTheQuestionWasRaised() {
+        Synced synced = synced();
+        createTransaction(synced.home().owner(), synced.account(), day(2), "-12.00", null);
+        JsonNode shown = onlyQuestion(synced.home().owner());
+
+        for (String change : List.of("\"amount\":\"-120.00\"", "\"date\":\"" + day(9) + "\"")) {
+            edit(synced, "\"amount\":\"-12.00\",\"date\":\"" + day(1) + "\"");
+            edit(synced, change);
+            BigDecimal before = balance(synced.home().owner(), synced.account());
+            JsonNode now = onlyQuestion(synced.home().owner());
+            assertThat(now.get("match").isNull()).as(change).isTrue();
+            assertThat(now.get("matchToken").asString())
+                    .isNotEqualTo(shown.get("matchToken").asString());
+            for (String answer : List.of("SKIP", "SAME")) {
+                assertThat(post(synced.home().owner(), shown, answer).status()).isEqualTo(409);
+                assertThat(post(synced.home().owner(), now, answer).status()).isEqualTo(400);
+            }
+            assertThat(rows(synced.account())).isEqualTo(2);
+            assertThat(balance(synced.home().owner(), synced.account()))
+                    .isEqualByComparingTo(before);
+        }
+
+        BigDecimal before = balance(synced.home().owner(), synced.account());
+        answer(synced.home().owner(), onlyQuestion(synced.home().owner()), "NEW");
+        assertThat(balance(synced.home().owner(), synced.account())).isEqualByComparingTo(before);
+        assertThat(count("bank_pending_matches")).isZero();
+    }
+
+    private void edit(Synced synced, String fields) {
+        String path = "/api/transactions/" + synced.bankRow();
+        long version =
+                JSON.readTree(ok(synced.home().owner().get(path)).body()).get("version").asLong();
+        ok(synced.home().owner().patch(path, "{" + fields + ",\"version\":" + version + "}"));
+    }
+
+    @Test
+    void sameOneMovesTheBillsAndTheDebtPaymentsDateWithTheRow() {
+        Household home = seedHousehold();
+        ApiClient owner = home.owner();
+        UUID account = createAccount(owner, "Checking", null);
+        bank("b1", "Everyday").row("t1", daysAgo(3), "-12.00", "Power");
+        connectAndLink(owner, "b1", account);
+        UUID bill = bill(home);
+        createDebt(owner, "Loan", "500.00", "1.000", "12.00", bill);
+        ok(
+                owner.put(
+                        "/api/bills/" + bill + "/occurrences/" + day(1),
+                        "{\"status\":\"PAID\",\"paidFromAccountId\":\""
+                                + account
+                                + "\",\"actualAmount\":\"12.00\",\"paidDate\":\""
+                                + day(1)
+                                + "\",\"recordDebtPayment\":true}"));
+
+        answer(owner, onlyQuestion(owner), "SAME");
+
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT (SELECT paid_date::text FROM bill_occurrences) || ' ' ||"
+                                        + " (SELECT paid_date::text FROM debt_payments) || ' ' ||"
+                                        + " (SELECT date::text FROM transactions)",
+                                String.class))
+                .isEqualTo(day(3) + " " + day(3) + " " + day(3));
+        assertThat(balance(owner, account)).isEqualByComparingTo("88.00");
+    }
+
+    @Test
+    void sameOneKeepsTheDateOfARowAnAssetSaleRecords() {
+        Synced synced = synced();
+        UUID typed =
+                createTransaction(synced.home().owner(), synced.account(), day(2), "-12.00", null);
+        jdbc.update(
+                "INSERT INTO assets (id, household_id, name, kind, currency, valuation, sold_on,"
+                        + " sold_amount, sold_transaction_id) SELECT gen_random_uuid(), id, 'Bike',"
+                        + " 'OTHER', 'GBP', 'MANUAL', CURRENT_DATE, 12, ? FROM households",
+                typed);
+
+        JsonNode question = onlyQuestion(synced.home().owner());
+        assertThat(question.get("match").get("adoptsDate").asBoolean()).isFalse();
+        answer(synced.home().owner(), question, "SAME");
+
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT date::text FROM transactions WHERE id = ?",
+                                String.class,
+                                typed))
+                .isEqualTo(day(2));
     }
 
     /** A monthly bill due yesterday. */

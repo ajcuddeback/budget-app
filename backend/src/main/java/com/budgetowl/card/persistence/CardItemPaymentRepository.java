@@ -41,6 +41,14 @@ public interface CardItemPaymentRepository extends Repository<CardItemPayment, U
     List<UUID> itemIdsPaidBy(
             @Param("householdId") UUID householdId, @Param("paymentId") UUID paymentId);
 
+    /** When one payment first paid anything: its own time, whatever its legs' is. */
+    @Query(
+            """
+            select min(a.createdAt) from CardItemPayment a
+            where a.householdId = :householdId and a.paymentId = :paymentId
+            """)
+    Instant firstPaidAt(@Param("householdId") UUID householdId, @Param("paymentId") UUID paymentId);
+
     @org.springframework.data.jpa.repository.Modifying(flushAutomatically = true)
     @Query(
             """

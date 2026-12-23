@@ -6,6 +6,7 @@ import com.budgetowl.common.AmountText;
 import com.budgetowl.common.Change;
 import com.budgetowl.common.ConflictException;
 import com.budgetowl.common.ErrorCode;
+import com.budgetowl.common.HouseholdDay;
 import com.budgetowl.common.InvalidRequestException;
 import com.budgetowl.common.Money;
 import com.budgetowl.common.NotFoundException;
@@ -566,6 +567,34 @@ public class DebtPaymentService {
                 paymentId,
                 actorId);
         return view(saved, currency);
+    }
+
+    /**
+     * The payments dated by this ledger row move to the bank's date with it ("Same one",
+     * docs/features/bank-connections.md rule 28b), under the month-interest rule of {@link
+     * #correct}. A planned extra of a month left behind is let go. The row is the caller's to move.
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void followBankDate(UUID householdId, UUID transactionId, LocalDate bankDate) {
+        LocalDate today = HouseholdDay.latestToday(balances.now());
+        LocalDate moved = bankDate.isAfter(today) ? today : bankDate;
+        for (DebtPayment found : payments.findDatedBy(householdId, transactionId)) {
+            Debt debt = lock(found.debtId(), householdId);
+            YearMonth into = YearMonth.from(moved);
+            boolean leavesItsMonth = !into.equals(YearMonth.from(found.paidDate()));
+            if (leavesItsMonth) {
+                found.fulfils(null, null);
+            }
+            found.on(moved);
+            if (leavesItsMonth
+                    && found.interest().signum() != 0
+                    && MonthInterest.isBooked(
+                            debt.id(), into, rowsIn(householdId, debt.id(), into), found.id())) {
+                found.carryNoInterest(debt.currency());
+            }
+            save(found);
+            settleOrReopen(debt);
+        }
     }
 
     /**

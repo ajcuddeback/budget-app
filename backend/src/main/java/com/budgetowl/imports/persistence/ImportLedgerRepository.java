@@ -110,7 +110,11 @@ public interface ImportLedgerRepository extends Repository<Transaction, UUID> {
                          where a.householdId = :householdId
                            and (a.itemId = t.id or a.paymentId = t.id)),
                        (select count(n) from EnvelopeEntry n
-                         where n.householdId = :householdId and n.transactionId = t.id))
+                         where n.householdId = :householdId and n.transactionId = t.id),
+                       (select count(m) from MetalEntry m
+                         where m.householdId = :householdId and m.transactionId = t.id),
+                       (select count(s) from Asset s
+                         where s.householdId = :householdId and s.soldTransactionId = t.id))
             from Transaction t
             left join Payee p on p.id = t.payeeId and p.householdId = :householdId
             where t.householdId = :householdId

@@ -300,6 +300,18 @@ public interface DebtPaymentRepository extends Repository<DebtPayment, UUID> {
     boolean existsRecordedBy(
             @Param("householdId") UUID householdId, @Param("transactionId") UUID transactionId);
 
+    /** The payments this row is the money of: recorded, linked, or logged by linking it. */
+    @Query(
+            """
+            select p from DebtPayment p
+            where p.householdId = :householdId
+              and (p.transactionId = :transactionId
+                   or p.planLinkTransactionId = :transactionId)
+            order by p.debtId asc, p.id asc
+            """)
+    List<DebtPayment> findDatedBy(
+            @Param("householdId") UUID householdId, @Param("transactionId") UUID transactionId);
+
     /**
      * The payment that linking one exact charge logged for one bill occurrence (an attach with
      * {@code recordDebtPayment}, or a check-in's ATTACH answer with one): it names the charge, is
