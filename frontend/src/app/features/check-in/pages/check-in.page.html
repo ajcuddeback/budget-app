@@ -74,6 +74,9 @@
     }
 
     @if (status() === 'COMPLETED') {
+      @if (bankShown()) {
+        <ng-container [ngTemplateOutlet]="bankCard" />
+      }
       <!-- What it wrote, each line linking to where that record lives and is corrected. -->
       <section class="card" aria-labelledby="completed-heading">
         <h2 class="card-title" id="completed-heading">{{ 'checkIn.completed' | t }}</h2>
@@ -123,11 +126,15 @@
         <p class="card-note">{{ 'checkIn.readOnly' | t }}</p>
       }
 
+      @if (!bankInStep() && bankShown()) {
+        <ng-container [ngTemplateOutlet]="bankCard" />
+      }
+
       <!-- Desktop: a chip per shown step, each linking to its section. -->
       <nav class="step-chips wide-only" [attr.aria-label]="'checkIn.stepsLabel' | t">
         @for (step of steps(); track step.step; let i = $index) {
-          <a class="step-chip" [class.is-done]="step.answered" [href]="'#' + stepId(step)">
-            @if (step.answered) {
+          <a class="step-chip" [class.is-done]="isDone(step)" [href]="'#' + stepId(step)">
+            @if (isDone(step)) {
               {{ 'checkIn.chipDone' | t: { number: i + 1 } }}
             } @else {
               {{ 'checkIn.chipName' | t: { number: i + 1, name: (stepName(step) | t) } }}
@@ -174,8 +181,11 @@
 
           @switch (step.step) {
             @case ('WHATS_NEW') {
-              @if (step.items.length > 0) {
+              @if (step.items.length > 0 || bank.total() > 0) {
                 <h3 class="group-title">{{ 'checkIn.whatsNew.needsYou' | t }}</h3>
+              }
+              @if (bankShown()) {
+                <ng-container [ngTemplateOutlet]="bankQuestions" />
               }
               <ul class="rows items">
                 @for (item of step.items; track item.itemKey) {
@@ -994,3 +1004,33 @@
     (closed)="closeReceive()"
   />
 }
+
+<ng-template #bankCard>
+  <section class="card" aria-labelledby="check-in-bank-heading">
+    <h2 class="card-title" id="check-in-bank-heading">{{ 'checkIn.whatsNew.needsYou' | t }}</h2>
+    <ng-container [ngTemplateOutlet]="bankQuestions" />
+  </section>
+</ng-template>
+
+<ng-template #bankQuestions>
+  <div class="stack">
+    <app-error-alert [error]="bank.answerError()" />
+    @if (bank.loadError(); as failure) {
+      <app-error-alert [error]="failure" />
+      <div>
+        <button type="button" class="btn btn-secondary btn-small" (click)="bank.load()">
+          {{ 'common.retry' | t }}
+        </button>
+      </div>
+    }
+    @if (bank.notice(); as said) {
+      <p class="alert alert-success" role="status">{{ said | t }}</p>
+    }
+    <app-bank-question-list
+      [questions]="bank.questions()"
+      [canAnswer]="canWrite()"
+      [busyId]="bank.busyId()"
+      (answered)="bank.answer($event.question, $event.answer)"
+    />
+  </div>
+</ng-template>
