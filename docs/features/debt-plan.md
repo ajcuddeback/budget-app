@@ -881,7 +881,12 @@ the server upgrades first.
   the plan's own projection without this row (an update leaves out the row being edited), so
   exactly the maximum clears the debt in that month with nothing overpaid and one cent more is
   refused. A debt the plan clears that month or earlier even without the row has a maximum of `0`.
-  A *Let the plan decide* row is capped at the sum of that figure across the base-currency ladder.
+  A *Let the plan decide* row is capped at that figure for **the rung it pays that month** (the
+  debt its picker names, `targetDebtId` below), never the sum across the ladder (owner, 0.6.11):
+  the picker promises one debt, so money past it would be an extra nobody chose; a second extra
+  covers the next debt. With no rung owing that month the cap is `0`. The sheet says *"At most $X:
+  that clears {rung} that month."*; an older server without `targetName` keeps the whole-plan
+  sentence, which is true of its whole-ladder cap.
   `params`: `field` (`amount`), `maximum` (a plain money string, in the row's currency) and `month`
   (`2026-12`). Only writes are checked: rows already over the cap stay listed and counted as
   before, and an edit that leaves amount, month and debt alone (a note) is not refused. A debt that
@@ -898,6 +903,15 @@ the server upgrades first.
   are absent when no rung still owes then. The sheet words its first option from them: *"(X now)"*
   for the current month, *"(X in June 2027)"* for a later one, plain when absent. A server without
   them leaves the label as it was (today's rung, named *now*).
+  Each limit also carries an optional `figures` object (owner, 0.6.11): `{ opening, interest,
+  planPayment, otherExtras }`, plain money strings for the month asked: what the debt owes at the
+  start, that month's interest, what the plan pays it (minimum or regular payment, its share of
+  the regular extra and rolled-over money) and the other planned extras (the row being edited left
+  out). `opening + interest - planPayment - otherExtras`, floored at `0`, is `maximum`. On *Let the
+  plan decide* it is the target rung's. Absent when the plan has no row for the debt that month
+  (cleared before it, or past the plan's end). The sheet shows it as a short breakdown above the
+  amount, so the person sees the balance the extra would pay down; a server without it shows only
+  *"at most"*.
   `GET /api/debt-plan` needs no change: its rungs already carry `payoffMonth`.
 - **Payments.** `plannedExtraId` and `plannedExtraPart` are optional on the log and on the edit
   request, and on the response. With an id and no part the part is what is left of the row, capped

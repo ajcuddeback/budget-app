@@ -107,7 +107,8 @@ public final class PlannedExtraResponses {
                                                     limit.currency().getCurrencyCode(),
                                                     limit.maximum(),
                                                     limit.targetDebtId(),
-                                                    limit.targetName()))
+                                                    limit.targetName(),
+                                                    FiguresResponse.of(limit.figures())))
                             .toList());
         }
     }
@@ -128,12 +129,44 @@ public final class PlannedExtraResponses {
                     UUID targetDebtId,
             @com.fasterxml.jackson.annotation.JsonInclude(
                             com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
-                    String targetName) {
+                    String targetName,
+            @com.fasterxml.jackson.annotation.JsonInclude(
+                            com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+                    FiguresResponse figures) {
 
         /** Redacted: no amounts in logs. */
         @Override
         public String toString() {
             return "LimitResponse[debtId=" + debtId + "]";
+        }
+    }
+
+    /**
+     * How a limit's {@code maximum} is reached that month (owner, 0.6.11): owed at the start, plus
+     * interest, less the plan's payment (minimum or regular payment, share of the regular extra,
+     * rolled-over money) and the other planned extras. Absent when the plan has no row that month.
+     */
+    public record FiguresResponse(
+            BigDecimal opening,
+            BigDecimal interest,
+            BigDecimal planPayment,
+            BigDecimal otherExtras) {
+
+        static FiguresResponse of(
+                com.budgetowl.debt.service.PayoffPlanService.MonthFigures figures) {
+            return figures == null
+                    ? null
+                    : new FiguresResponse(
+                            figures.opening().amount(),
+                            figures.interest().amount(),
+                            figures.planPayment().amount(),
+                            figures.otherExtras().amount());
+        }
+
+        /** Redacted: no amounts in logs. */
+        @Override
+        public String toString() {
+            return "FiguresResponse[]";
         }
     }
 

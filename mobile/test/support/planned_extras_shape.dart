@@ -142,12 +142,26 @@ List<Map<String, Object?>> demoPlannedExtras() => [
 ];
 
 /// One entry of the limits answer.
+/// How a limit's maximum is reached, as the server says it.
+Map<String, Object?> figuresJson(
+  String opening,
+  String interest,
+  String planPayment, [
+  String otherExtras = '0.0000',
+]) => {
+  'opening': opening,
+  'interest': interest,
+  'planPayment': planPayment,
+  'otherExtras': otherExtras,
+};
+
 Map<String, Object?> limitJson(
   String? debtId,
   String maximum, {
   String currency = 'USD',
   String? targetDebtId,
   String? targetName,
+  Map<String, Object?>? figures,
 }) => {
   'debtId': debtId,
   'currency': currency,
@@ -155,4 +169,5 @@ Map<String, Object?> limitJson(
   // Absent, as the server sends them, when no rung owes (#134).
   'targetDebtId': ?targetDebtId,
   'targetName': ?targetName,
+  'figures': ?figures,
 };

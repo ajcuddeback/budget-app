@@ -61,6 +61,25 @@ final class PoolTargets {
     }
 
     /**
+     * Where a NEW Let-the-plan-decide extra in a month would go: the first rung, in the ladder's
+     * order, that takes roll-over and still owes after the plan's own payments that month (owner,
+     * 0.6.11). Pool money cascades down the ladder, so in the month a rung clears on the plan's
+     * payments alone, the extra goes to the next one, and the limit must name and cap that one.
+     *
+     * @param owedAfterPlan what each debt still owes in the month after the plan's payments
+     * @return the target, or null when no rung that takes roll-over still owes then
+     */
+    PlannedExtraView.Target firstStillOwing(Map<UUID, Money> owedAfterPlan) {
+        for (Rung rung : rungs) {
+            Money owed = owedAfterPlan.get(rung.id());
+            if (rung.takesRollOver() && owed != null && owed.isPositive()) {
+                return new PlannedExtraView.Target(rung.id(), rung.name(), null);
+            }
+        }
+        return null;
+    }
+
+    /**
      * Whether the rung's opening balance in {@code month} is above zero. A month with no row is one
      * the rung has cleared before; past its last row it still owes only when the plan stopped at
      * its cap with a balance left.

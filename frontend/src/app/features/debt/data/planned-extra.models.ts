@@ -77,6 +77,18 @@ export interface PlannedExtraLink {
   plannedExtraPart: string;
 }
 
+/**
+ * How a limit's `maximum` is reached that month, as the server worked it out: plain money strings in
+ * the limit's currency. `opening + interest - planPayment - otherExtras`, floored at `0`, is the
+ * maximum. Never recomputed here.
+ */
+export interface PlannedExtraFigures {
+  opening: string;
+  interest: string;
+  planPayment: string;
+  otherExtras: string;
+}
+
 /** One debt's ceiling for a month. `debtId` of `null` is *Let the plan decide*, the whole pool. */
 export interface PlannedExtraLimit {
   debtId: string | null;
@@ -90,6 +102,11 @@ export interface PlannedExtraLimit {
    */
   targetDebtId?: string;
   targetName?: string;
+  /**
+   * The debt's figures that month (the target's, on *Let the plan decide*). Absent when the plan has
+   * no row for it then, and from an older server.
+   */
+  figures?: PlannedExtraFigures;
 }
 
 /** `GET /api/debt-plan/planned-extras/limits`: the plan-decides entry first (#128). */

@@ -9071,6 +9071,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get plannedExtra_dialog_editTitle => 'Change a planned extra payment';
 
   @override
+  String plannedExtra_dialog_figures(String name, String month) {
+    return '$name in $month, before this extra';
+  }
+
+  @override
+  String get plannedExtra_dialog_figuresInterest => 'Interest that month';
+
+  @override
+  String get plannedExtra_dialog_figuresLeft => 'Still owed';
+
+  @override
+  String get plannedExtra_dialog_figuresOpening => 'Owed at the start of the month';
+
+  @override
+  String get plannedExtra_dialog_figuresOtherExtras => 'Your other planned extras';
+
+  @override
+  String get plannedExtra_dialog_figuresPlan => 'The plan pays (minimum and plan extra)';
+
+  @override
   String plannedExtra_dialog_forMonth(String month) {
     return 'For $month.';
   }

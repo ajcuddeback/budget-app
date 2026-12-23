@@ -269,6 +269,7 @@ public class PayoffPlanService {
         Map<UUID, PlanAllocation> allocations = projected.allocations();
         Currency base = household.baseCurrency();
         Map<UUID, Money> byDebt = new LinkedHashMap<>();
+        Map<UUID, MonthFigures> figures = new LinkedHashMap<>();
         Money baseTotal = Money.zero(base);
         for (DebtFacts debt : facts) {
             if (debt.debt().isArchived()) {
@@ -279,6 +280,10 @@ public class PayoffPlanService {
             PlanAllocation allocation = allocations.get(debt.id());
             if (allocation != null) {
                 owed = owedAt(allocation.months(), month, currency);
+                MonthFigures row = figuresAt(allocation.months(), month);
+                if (row != null) {
+                    figures.put(debt.id(), row);
+                }
             } else if (debt.isInThePlan()) {
                 // Ranked but not projected: nothing says it clears, so it still owes today's.
                 owed = debt.balance();
@@ -288,18 +293,57 @@ public class PayoffPlanService {
                 baseTotal = baseTotal.plus(owed);
             }
         }
-        return new OwedAtStart(Map.copyOf(byDebt), baseTotal, projected.pool().at(month));
+        // The target a new extra would pay: the first rung still owing after the plan's payments,
+        // not the first owing at the start, which in its payoff month would cap the extra at 0.
+        return new OwedAtStart(
+                Map.copyOf(byDebt),
+                baseTotal,
+                projected.pool().firstStillOwing(byDebt),
+                Map.copyOf(figures));
     }
 
     /** What the plan can still pay the debts in a month before overpaying them. */
     public record OwedAtStart(
-            Map<UUID, Money> byDebt, Money baseTotal, PlannedExtraView.Target poolTarget) {
+            Map<UUID, Money> byDebt,
+            Money baseTotal,
+            PlannedExtraView.Target poolTarget,
+            Map<UUID, MonthFigures> figures) {
 
         /** Redacted: no amounts in logs. */
         @Override
         public String toString() {
             return "OwedAtStart[debts=" + byDebt.size() + "]";
         }
+    }
+
+    /**
+     * How the plan reaches a debt's figure in a month (owner, 0.6.11): what it owes at the start,
+     * that month's interest, what the plan pays it (minimum or regular payment, its share of the
+     * regular extra and rolled-over money) and the other planned extras. Owed at the start plus
+     * interest, less both payments, is what is still owed: the most an extra can be.
+     */
+    public record MonthFigures(
+            Money opening, Money interest, Money planPayment, Money otherExtras) {
+
+        /** Redacted: no amounts in logs. */
+        @Override
+        public String toString() {
+            return "MonthFigures[]";
+        }
+    }
+
+    /** The month's row as {@link MonthFigures}, or null when the plan has no row that month. */
+    private static MonthFigures figuresAt(List<ProjectionMonth> rows, YearMonth month) {
+        for (ProjectionMonth row : rows) {
+            if (row.month().equals(month)) {
+                return new MonthFigures(
+                        row.balance(),
+                        row.interest(),
+                        row.amount().minus(row.plannedExtra()),
+                        row.plannedExtra());
+            }
+        }
+        return null;
     }
 
     /**

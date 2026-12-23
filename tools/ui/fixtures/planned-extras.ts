@@ -33,6 +33,76 @@ export function poolTargetIn(month: string): { debtId: string; name: string } {
   return month >= '2027-01' ? { debtId: 'deb-0002', name: 'Car loan' } : PLAN_TARGET;
 }
 
+interface LimitFigures {
+  opening: string;
+  interest: string;
+  planPayment: string;
+  otherExtras: string;
+}
+
+interface DebtLimit {
+  debtId: string;
+  maximum: string;
+  figures?: LimitFigures;
+}
+
+const limit = (
+  debtId: string,
+  maximum: string,
+  opening: string,
+  interest: string,
+  planPayment: string,
+  otherExtras = '0.0000',
+): DebtLimit => ({
+  debtId,
+  maximum,
+  figures: { opening, interest, planPayment, otherExtras },
+});
+
+/** The Visa by month: August carries what is left of its planned extra, unless that row is edited. */
+function visaLimit(month: string, excludeId: string | null): DebtLimit {
+  if (month >= '2027-01') {
+    return { debtId: 'deb-0001', maximum: '0.0000' };
+  }
+  if (month > '2026-08') {
+    return limit('deb-0001', '5058.0500', '5400.0000', '103.0500', '445.0000');
+  }
+  return excludeId === 'pe-0001'
+    ? limit('deb-0001', '5852.9400', '6180.0000', '117.9400', '445.0000')
+    : limit('deb-0001', '5552.9400', '6180.0000', '117.9400', '445.0000', '300.0000');
+}
+
+/**
+ * What a month can take without overpaying (#128), the plan-decides entry first. It is capped at
+ * what the rung it pays that month owes, and every `maximum` is its own figures added up
+ * (opening + interest - plan payment - other extras). Balances start from the demo debts; like
+ * {@link poolTargetIn} the Visa is cleared from January 2027, so it takes nothing then.
+ */
+export function extraLimitsFor(month: string, excludeId: string | null = null) {
+  const later = month >= '2027-01';
+  const debts: DebtLimit[] = [
+    visaLimit(month, excludeId),
+    later
+      ? limit('deb-0002', '7959.4000', '8700.0000', '46.4000', '787.0000')
+      : limit('deb-0002', '10364.8000', '10650.0000', '56.8000', '342.0000'),
+    later
+      ? limit('deb-0003', '9216.8800', '9300.0000', '34.8800', '118.0000')
+      : limit('deb-0003', '9568.1900', '9650.0000', '36.1900', '118.0000'),
+  ];
+  const target = poolTargetIn(month);
+  const rung = debts.find((one) => one.debtId === target.debtId);
+  return [
+    {
+      debtId: null,
+      maximum: rung?.maximum ?? '0.0000',
+      targetDebtId: target.debtId,
+      targetName: target.name,
+      ...(rung?.figures ? { figures: rung.figures } : {}),
+    },
+    ...debts,
+  ];
+}
+
 export interface PlannedExtraRow {
   id: string;
   debtId: string | null;
@@ -55,7 +125,14 @@ export const PAYMENT_LINKS: Record<string, { plannedExtraId: string; plannedExtr
 export function demoPlannedExtras(): PlannedExtraRow[] {
   const visa = { debtId: 'deb-0001', debtName: 'Visa', currency: 'USD', version: 0 };
   return [
-    { ...visa, id: 'pe-0003', month: '2026-06', amount: '150.0000', note: 'Tax refund', paid: '150.0000' },
+    {
+      ...visa,
+      id: 'pe-0003',
+      month: '2026-06',
+      amount: '150.0000',
+      note: 'Tax refund',
+      paid: '150.0000',
+    },
     { ...visa, id: 'pe-0001', month: '2026-08', amount: '500.0000', note: null, paid: '200.0000' },
     {
       id: 'pe-0004',
@@ -68,7 +145,14 @@ export function demoPlannedExtras(): PlannedExtraRow[] {
       paid: '0.0000',
       version: 0,
     },
-    { ...visa, id: 'pe-0002', month: '2026-12', amount: '2000.0000', note: 'Third paycheck', paid: '0.0000' },
+    {
+      ...visa,
+      id: 'pe-0002',
+      month: '2026-12',
+      amount: '2000.0000',
+      note: 'Third paycheck',
+      paid: '0.0000',
+    },
   ];
 }
 
@@ -95,7 +179,11 @@ export function plannedExtraView(row: PlannedExtraRow) {
     counted: past ? '0.0000' : row.month === THIS_MONTH ? remaining : row.amount,
     target:
       row.debtId === null
-        ? { debtId: poolTargetIn(row.month).debtId, name: poolTargetIn(row.month).name, reason: null }
+        ? {
+            debtId: poolTargetIn(row.month).debtId,
+            name: poolTargetIn(row.month).name,
+            reason: null,
+          }
         : { debtId: row.debtId, name: row.debtName, reason: null },
   };
 }
