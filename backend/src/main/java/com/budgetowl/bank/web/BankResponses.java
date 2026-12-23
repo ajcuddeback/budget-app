@@ -144,14 +144,19 @@ public final class BankResponses {
     }
 
     public record LinkableAccountResponse(
-            UUID accountId, String name, String currency, LocalDate defaultSyncFrom) {
+            UUID accountId,
+            String name,
+            String currency,
+            LocalDate defaultSyncFrom,
+            boolean openedFromBank) {
 
         static LinkableAccountResponse of(BankViews.LinkableAccount account) {
             return new LinkableAccountResponse(
                     account.accountId(),
                     account.name(),
                     account.currency(),
-                    account.defaultSyncFrom());
+                    account.defaultSyncFrom(),
+                    account.openedFromBank());
         }
 
         @Override

@@ -328,6 +328,47 @@ class BankReviewIT extends BankTestBase {
         assertThat(currentWeek(home)).doesNotContain("bankQuestions", "WHATS_NEW");
     }
 
+    @Test
+    void neverMovesRowsIntoAnAccountOpenedWithTheBankBalanceEvenAfterUnlinking() {
+        Household home = seedHousehold();
+        UUID wrong = createAccount(home.owner(), "Wrong", null);
+        bank("b1", "Everyday").row("t1", daysAgo(1), "-1.00", "Shop");
+        bank("b2", "Savings");
+        UUID connection = connectAndLink(home.owner(), "b1", wrong);
+        listBankAccounts(home.owner(), connection);
+        ok(
+                save(
+                        home.owner(),
+                        connection,
+                        "{\"accountKey\":\""
+                                + key("b2")
+                                + "\",\"action\":\"CREATE\",\"name\":\"Savings\","
+                                + "\"type\":\"SAVINGS\"}"));
+        UUID opened =
+                jdbc.queryForObject("SELECT id FROM accounts WHERE name = 'Savings'", UUID.class);
+        ok(home.owner().delete("/api/bank-account-links/" + linkOf(opened)));
+        forgetQuota();
+        assertThat(listBankAccounts(home.owner(), connection).body())
+                .containsSubsequence("\"name\":\"Savings\"", "\"openedFromBank\":true")
+                .containsSubsequence("\"name\":\"Wrong\"", "\"openedFromBank\":false");
+
+        ApiResponse refused =
+                save(
+                        home.owner(),
+                        connection,
+                        "{\"accountKey\":\""
+                                + key("b1")
+                                + "\",\"action\":\"LINK\",\"accountId\":\""
+                                + opened
+                                + "\",\"moveSyncedRows\":true}");
+
+        assertThat(refused.status()).isEqualTo(400);
+        assertThat(refused.stringField("code")).isEqualTo("move-into-bank-opened-account");
+        assertThat(rows(opened)).isZero();
+        assertThat(balance(home.owner(), opened)).isEqualByComparingTo("100.00");
+        assertThat(balance(home.owner(), wrong)).isEqualByComparingTo("99.00");
+    }
+
     private String currentWeek(Household home) {
         return ok(home.viewer().get("/api/check-ins/current")).body();
     }

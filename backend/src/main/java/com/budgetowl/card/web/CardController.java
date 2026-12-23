@@ -60,7 +60,8 @@ public class CardController {
                                 body.amount(),
                                 body.date(),
                                 body.itemIds(),
-                                body.note()));
+                                body.note(),
+                                body.bankMatchTokens()));
         return ResponseEntity.created(
                         URI.create("/api/transfers/" + payment.payment().transferGroupId()))
                 .body(PaidCardResponse.of(payment));

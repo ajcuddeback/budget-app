@@ -281,6 +281,7 @@ public class BankLinkService {
                             elsewhere,
                             link != null && link.cutoffAt().isPresent()));
         }
+        Set<UUID> opened = feed.openedFromBank(householdId);
         List<BankViews.LinkableAccount> linkable =
                 open.stream()
                         .map(
@@ -289,7 +290,8 @@ public class BankLinkService {
                                                 account.id(),
                                                 account.name(),
                                                 account.currency().getCurrencyCode(),
-                                                defaultSyncFrom(householdId, account.id())))
+                                                defaultSyncFrom(householdId, account.id()),
+                                                opened.contains(account.id())))
                         .toList();
         return new BankViews.ProviderList(choices, linkable, messages);
     }
@@ -366,6 +368,7 @@ public class BankLinkService {
         rules.requireStanding(connection);
         List<Planned> plan = plan(householdId, connection, choices);
         Map<UUID, Account> targets = lockTargets(householdId, plan);
+        refuseMovingIntoBankOpened(householdId, plan);
         requireOneToOne(householdId, plan);
 
         // Removals first, so an account or a bank account freed here can be taken again below.
@@ -497,6 +500,22 @@ public class BankLinkService {
         return plan;
     }
 
+    /** Money already in an opening balance is never moved in on top of it. */
+    private void refuseMovingIntoBankOpened(UUID householdId, List<Planned> plan) {
+        Set<UUID> opened = feed.openedFromBank(householdId);
+        for (Planned planned : plan) {
+            Choice choice = planned.choice();
+            if (choice.action() == Action.LINK
+                    && choice.moveSyncedRows()
+                    && opened.contains(choice.accountId())) {
+                throw new InvalidRequestException(
+                        ErrorCode.MOVE_INTO_BANK_OPENED_ACCOUNT,
+                        "the account opened with a bank balance",
+                        Map.of("field", "moveSyncedRows"));
+            }
+        }
+    }
+
     /** Locked in id order, each resolved through the household: a foreign id is a 404. */
     private Map<UUID, Account> lockTargets(UUID householdId, List<Planned> plan) {
         Map<UUID, Account> locked = new HashMap<>();
@@ -604,6 +623,7 @@ public class BankLinkService {
                                         null,
                                         null))
                         .id();
+        feed.rememberOpenedFromBank(householdId, accountId);
         Instant cutoff =
                 bank.balanceAt() == null ? connection.accountsListedAt() : bank.balanceAt();
         return BankAccountLink.of(

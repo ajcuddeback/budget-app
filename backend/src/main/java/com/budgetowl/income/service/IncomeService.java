@@ -2,6 +2,7 @@ package com.budgetowl.income.service;
 
 import com.budgetowl.account.domain.Account;
 import com.budgetowl.account.persistence.AccountRepository;
+import com.budgetowl.bankmatch.service.BankRows;
 import com.budgetowl.common.AmountText;
 import com.budgetowl.common.CalendarRange;
 import com.budgetowl.common.Change;
@@ -103,6 +104,8 @@ public class IncomeService {
     private final PlanLinkGate gate;
     private final Clock clock;
 
+    private final BankRows bankRows;
+
     public IncomeService(
             IncomeSourceRepository sources,
             IncomeTermsRepository terms,
@@ -115,7 +118,9 @@ public class IncomeService {
             MembershipService memberships,
             PlanLinkRepository links,
             PlanLinkGate gate,
-            Clock clock) {
+            Clock clock,
+            BankRows bankRows) {
+        this.bankRows = bankRows;
         this.sources = sources;
         this.terms = terms;
         this.receipts = receipts;
@@ -399,9 +404,57 @@ public class IncomeService {
             UUID transactionId,
             Boolean recordDeposit,
             boolean requireDeposit) {
+        return receive(
+                actorId,
+                sourceId,
+                payDate,
+                receivedAmount,
+                transactionId,
+                recordDeposit,
+                requireDeposit,
+                null);
+    }
+
+    /**
+     * {@link #receive(UUID, UUID, LocalDate, String, UUID, Boolean, boolean)}, using the bank's row
+     * the token names as the deposit (rule 30): linked, not recorded, so undo leaves it.
+     *
+     * @throws ConflictException {@code bank-match-stale}
+     */
+    @Transactional
+    public PaycheckView receive(
+            UUID actorId,
+            UUID sourceId,
+            LocalDate payDate,
+            String receivedAmount,
+            UUID requestedTransactionId,
+            Boolean recordDeposit,
+            boolean requireDeposit,
+            String bankMatchToken) {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
         CalendarRange.within(payDate, "payDate");
         Household household = membership.household();
+        if (bankMatchToken != null
+                && requestedTransactionId == null
+                && !Boolean.TRUE.equals(recordDeposit)
+                && receivedAmount != null) {
+            PaycheckView repeat =
+                    alreadyReceived(household, sourceId, payDate, receivedAmount, bankMatchToken);
+            if (repeat != null) {
+                return repeat;
+            }
+        }
+        UUID transactionId =
+                bankMatchToken == null
+                        ? requestedTransactionId
+                        : claimDeposit(
+                                household,
+                                sourceId,
+                                payDate,
+                                receivedAmount,
+                                requestedTransactionId,
+                                recordDeposit,
+                                bankMatchToken);
         // The deposit it is given and the one it already has (re-stating may amend, move or remove
         // it), in id order, and both before the source, as attaching a deposit takes it. An absent
         // one is answered below.
@@ -476,6 +529,79 @@ public class IncomeService {
                 saved.recordedTransaction(),
                 actorId);
         return IncomePlan.paycheck(IncomeSourceRow.of(source), payDate, planned, saved, currency);
+    }
+
+    /**
+     * The paycheck as it stands when this request already succeeded: it holds the token's row, for
+     * the amount sent, in the source's account. Null when it does not.
+     */
+    private PaycheckView alreadyReceived(
+            Household household,
+            UUID sourceId,
+            LocalDate payDate,
+            String receivedAmount,
+            String bankMatchToken) {
+        Transaction named = bankRows.lockNamed(household.id(), List.of(bankMatchToken)).getFirst();
+        IncomeSource source = sources.findByIdAndHouseholdId(sourceId, household.id()).orElse(null);
+        IncomeReceipt receipt = receipts.findOne(household.id(), sourceId, payDate).orElse(null);
+        Currency currency = household.baseCurrency();
+        Money amount =
+                AmountText.parse(
+                        receivedAmount, currency, AmountText.Sign.POSITIVE, "receivedAmount");
+        if (source == null
+                || receipt == null
+                || receipt.recordedTransaction()
+                || !receipt.transactionId().equals(Optional.of(named.id()))
+                || !source.accountId().equals(Optional.of(named.accountId()))
+                || receipt.receivedAmount().compareTo(amount.amount()) != 0) {
+            return null;
+        }
+        return IncomePlan.paycheck(
+                IncomeSourceRow.of(source),
+                payDate,
+                planned(source, payDate, currency),
+                receipt,
+                currency);
+    }
+
+    private UUID claimDeposit(
+            Household household,
+            UUID sourceId,
+            LocalDate payDate,
+            String receivedAmount,
+            UUID transactionId,
+            Boolean recordDeposit,
+            String bankMatchToken) {
+        if (transactionId != null || Boolean.TRUE.equals(recordDeposit) || receivedAmount == null) {
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "a bank row is used with its amount, instead of recording or linking",
+                    Map.of("field", "bankMatchToken", "reason", "one-or-the-other"));
+        }
+        IncomeSource source =
+                sources.findByIdAndHouseholdId(sourceId, household.id())
+                        .orElseThrow(() -> new NotFoundException("no such income source"));
+        UUID accountId =
+                source.accountId()
+                        .orElseThrow(
+                                () ->
+                                        new InvalidRequestException(
+                                                ErrorCode.VALIDATION_FAILED,
+                                                "this income source has no account",
+                                                Map.of(
+                                                        "field",
+                                                        "bankMatchToken",
+                                                        "reason",
+                                                        "no-account")));
+        Money amount =
+                AmountText.parse(
+                        receivedAmount,
+                        household.baseCurrency(),
+                        AmountText.Sign.POSITIVE,
+                        "receivedAmount");
+        return bankRows.claimOne(
+                        household.id(), bankMatchToken, accountId, amount.amount(), payDate)
+                .id();
     }
 
     /**

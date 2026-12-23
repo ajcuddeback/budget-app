@@ -13,6 +13,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -231,6 +232,24 @@ public class BankFeedStore {
                 linkId);
     }
 
+    // ------------------------------------------------------------- accounts opened from a bank
+
+    public void rememberOpenedFromBank(UUID householdId, UUID accountId) {
+        jdbc.update(
+                "INSERT INTO bank_opened_accounts (household_id, account_id) VALUES (?, ?)",
+                householdId,
+                accountId);
+    }
+
+    /** The accounts whose opening balance came from a bank. */
+    public Set<UUID> openedFromBank(UUID householdId) {
+        return Set.copyOf(
+                jdbc.queryForList(
+                        "SELECT account_id FROM bank_opened_accounts WHERE household_id = ?",
+                        UUID.class,
+                        householdId));
+    }
+
     // ------------------------------------------------------------------------- the ledger
 
     /** The date of the newest transaction in the account, if it has one (rule 8). */
@@ -261,7 +280,8 @@ public class BankFeedStore {
              AND NOT EXISTS (SELECT 1 FROM bill_occurrences b
                   WHERE b.household_id = t.household_id AND b.transaction_id = t.id)
              AND NOT EXISTS (SELECT 1 FROM debt_payments d
-                  WHERE d.household_id = t.household_id AND d.transaction_id = t.id)
+                  WHERE d.household_id = t.household_id
+                    AND (d.transaction_id = t.id OR d.plan_link_transaction_id = t.id))
              AND NOT EXISTS (SELECT 1 FROM goal_contributions g
                   WHERE g.household_id = t.household_id AND g.transaction_id = t.id)
              AND NOT EXISTS (SELECT 1 FROM income_receipts r

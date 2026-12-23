@@ -321,6 +321,11 @@ public final class BillRequests {
      * bill-paid-needs-transaction}. Absent or false, the server behaves as it always did and takes
      * the bare tick, so a phone a release behind keeps working.
      *
+     * <p>{@code bankMatchToken} (rule 30) uses the bank's row offered by {@code POST
+     * /api/bank-candidates} instead of recording one. It is sent with {@code paidFromAccountId} and
+     * {@code actualAmount}, which the server checks the row against; the occurrence then takes the
+     * row's own date.
+     *
      * <p>{@code recordDebtPayment} (#127) also records a payment on the debt this bill pays off,
      * for {@code PAID} on a bill whose debt is in the plan, as the plan-link attach's field of the
      * same name does. The debt is the bill's, never named here. It needs {@code paidFromAccountId}
@@ -336,7 +341,20 @@ public final class BillRequests {
             UUID paidFromAccountId,
             UUID transactionId,
             Boolean requireTransaction,
-            Boolean recordDebtPayment) {
+            Boolean recordDebtPayment,
+            @Size(max = 200) String bankMatchToken) {
+
+        @AssertTrue(
+                message =
+                        "bankMatchToken is for a payment, with paidFromAccountId and actualAmount,"
+                                + " and without transactionId")
+        boolean isBankMatchComplete() {
+            return bankMatchToken == null
+                    || (status == OccurrenceStatus.PAID
+                            && transactionId == null
+                            && paidFromAccountId != null
+                            && actualAmount != null);
+        }
 
         boolean recordsDebtPayment() {
             return Boolean.TRUE.equals(recordDebtPayment);
