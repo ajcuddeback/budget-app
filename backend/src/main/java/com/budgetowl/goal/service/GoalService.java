@@ -1317,7 +1317,7 @@ public class GoalService {
                         ? Map.of()
                         : transactions.accountsOf(goal.householdId(), deposits).stream()
                                 .collect(
-                                        java.util.stream.Collectors.toMap(
+                                        Collectors.toMap(
                                                 TransactionAccount::transactionId, row -> row));
         List<ContributionView> views = new ArrayList<>(found.size());
         for (GoalContribution contribution : found) {
