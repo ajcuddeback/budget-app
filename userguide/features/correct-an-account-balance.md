@@ -35,8 +35,14 @@ leaves a visible entry, which is usually what you want when the account has been
 
 3. Type the balance your bank shows in **Balance at the bank**.
 
-   The box is in the account's own currency. A card you owe money on is a minus, such as
-   **-420.50**.
+   The box is in the account's own currency. Type the amount with no minus sign. If the account
+   is overdrawn, choose **Overdrawn** beside it.
+
+   ![The window for Everyday Checking with 45.10 in Balance at the bank and Overdrawn chosen beside it.](../images/correct-an-account-balance--overdrawn.png)
+
+   On a **credit card** the box is called **Owed at the bank**. Type what your bank says you owe,
+   such as **350.00**, with **Owed** chosen. Choose **In credit** only if you have paid more than
+   you owed.
 
 4. Check **On this date**.
 
@@ -66,12 +72,24 @@ leaves a visible entry, which is usually what you want when the account has been
 In the example, the bank said 2,500.00 on August 10. Budget Owl had 3,305.35 for that day, so the
 correction is -805.35. Entries after August 10 still count, so today's balance is 1,674.80.
 
+### On a credit card
+
+The figures read the way your bank puts it. In the example the bank says 350.00 is owed on the
+Travel Card: **Budget Owl has $318.44 owed**, and the correction is **$31.56 more owed**. A
+correction that brings what you owe down says **less owed**.
+
+![The window for the Travel Card with 350.00 in Owed at the bank and Owed chosen. Budget Owl has $318.44 owed, Correction $31.56 more owed.](../images/correct-an-account-balance--card.png)
+
 ### On the phone
 
 Open **Accounts**, open the menu on the account's row, and choose **Correct balance**. The same
-three boxes and the same figures appear, and you select **Correct balance** to record it.
+three boxes and the same figures appear, and you select **Correct balance** to record it. The
+choice beside the amount is a pair of buttons: **In the black** and **Overdrawn**, or on a card
+**Owed** and **In credit**. You never need the keyboard's minus key.
 
-![The phone's Correct the balance of Everyday Checking sheet with 1250.50 typed in, Budget Owl has $1,200.00, Correction $50.50, and a Correct balance button.](../images/correct-an-account-balance--phone-sheet.png)
+![The phone's Correct the balance of Everyday Checking sheet with 1250.50 typed in, In the black chosen, Budget Owl has $1,200.00, Correction $50.50, and a Correct balance button.](../images/correct-an-account-balance--phone-sheet.png)
+
+![The phone's Correct the balance of Travel Card sheet with 280.00 in Owed at the bank, Owed chosen, Budget Owl has $256.44 owed and Correction $23.56 more owed.](../images/correct-an-account-balance--phone-card.png)
 
 ## What a correction is
 
@@ -115,6 +133,11 @@ whoever looks after it to upgrade.
 **Today's balance is not the figure I typed.**
 You chose an earlier date, and you have entries after it. Those still count, so today's balance is
 your figure plus them. Choose today's date if you want today's balance to equal the bank's.
+
+**My phone's keyboard has no minus key.**
+You don't need one. Choose **Overdrawn**, or on a card **In credit**, beside the amount.
+If your keyboard has one and you type it, Budget Owl takes it off the amount and chooses
+**Overdrawn**, or on a card **Owed**, just as the accounts list shows money you owe.
 
 **I corrected the wrong account or the wrong amount.**
 Delete the **Balance correction** row, as above, and start again.

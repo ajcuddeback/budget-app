@@ -67,6 +67,18 @@ final List<Scenario> scenarios = [
     return phone;
   }),
 
+  // #147: a new card is asked what it owed, with Owed chosen; no minus key needed.
+  Scenario('account-add-card', everyWay, (tester, v) async {
+    final phone = await _accounts(tester, v);
+    await tapText(tester, 'Add an account');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Name'), 'Metro Credit Card');
+    await _chooseType(tester, 'Credit card');
+    await revealIn(tester, find.widgetWithText(TextFormField, 'Owed when you started'));
+    await tester.enterText(find.widgetWithText(TextFormField, 'Owed when you started'), '420.50');
+    await settle(tester);
+    return phone;
+  }),
+
   Scenario('account-add-refused', bothThemes, (tester, v) async {
     final phone = await _accounts(tester, v);
     await tapText(tester, 'Add an account');

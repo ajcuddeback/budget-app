@@ -128,6 +128,24 @@ describe('AccountsPage', () => {
   const rows = (fixture: ComponentFixture<AccountsPage>): HTMLElement[] =>
     Array.from(root(fixture).querySelectorAll('.row'));
 
+  /** The side choice in the open dialog whose label reads [name]. */
+  function side(fixture: ComponentFixture<AccountsPage>, name: string): HTMLInputElement {
+    const found = [...dialog(fixture).querySelectorAll<HTMLLabelElement>('label.side')].find(
+      (label) => label.textContent?.trim() === name,
+    );
+    const radio = found?.querySelector<HTMLInputElement>('input[type=radio]');
+    if (!radio) {
+      throw new Error(`no side named ${name}`);
+    }
+    return radio;
+  }
+
+  function sideChosen(fixture: ComponentFixture<AccountsPage>): string | undefined {
+    return [...dialog(fixture).querySelectorAll<HTMLLabelElement>('label.side')]
+      .find((label) => label.querySelector<HTMLInputElement>('input')?.checked)
+      ?.textContent?.trim();
+  }
+
   function select(host: HTMLElement, selector: string, value: string): void {
     const element = host.querySelector<HTMLSelectElement>(selector);
     if (!element) {
@@ -316,6 +334,65 @@ describe('AccountsPage', () => {
     expect(request).not.toHaveProperty('lastFour');
     expect(text(fixture)).toContain('Account added.');
     expect(root(fixture).querySelector('dialog')).toBeNull();
+  });
+
+  it('asks a new card what it owed, and sends it as the ledger’s negative (#147)', async () => {
+    const fixture = await render({ accounts: [] });
+    service.create.mockReturnValue(of(CHASE));
+
+    buttonNamed(root(fixture), 'Add your first account').click();
+    await settle(fixture);
+    typeInto(dialog(fixture), '#account-name', 'Chase');
+    // Typed before the type is chosen: the side follows the type until somebody picks one.
+    typeInto(dialog(fixture), '#account-opening-balance', '400');
+    select(dialog(fixture), '#account-type', 'CREDIT_CARD');
+    await settle(fixture);
+
+    expect(dialog(fixture).textContent).toContain('Owed when you started');
+    expect(sideChosen(fixture)).toBe('Owed');
+    buttonNamed(dialog(fixture), 'Save account').click();
+    await settle(fixture);
+
+    expect(service.create).toHaveBeenCalledWith(
+      expect.objectContaining({ type: 'CREDIT_CARD', openingBalance: '-400' }),
+    );
+  });
+
+  it('opens a card on what it owed, and leaves it unsent when untouched', async () => {
+    const fixture = await render({ accounts: [CHASE] });
+    service.update.mockReturnValue(of({ ...CHASE, name: 'Chase Visa', version: 4 }));
+
+    buttonNamed(root(fixture), 'Edit').click();
+    await settle(fixture);
+    const box = dialog(fixture).querySelector<HTMLInputElement>('#account-opening-balance');
+    expect(box?.value).toBe('400');
+    expect(sideChosen(fixture)).toBe('Owed');
+
+    typeInto(dialog(fixture), '#account-name', 'Chase Visa');
+    buttonNamed(dialog(fixture), 'Save account').click();
+    await settle(fixture);
+    const [[, request]] = service.update.mock.calls;
+    expect(request).not.toHaveProperty('openingBalance');
+  });
+
+  it('records an overdrawn opening balance without a minus key', async () => {
+    const fixture = await render({ accounts: [] });
+    service.create.mockReturnValue(of(SAVINGS));
+
+    buttonNamed(root(fixture), 'Add your first account').click();
+    await settle(fixture);
+    typeInto(dialog(fixture), '#account-name', 'Current');
+    expect(sideChosen(fixture)).toBe('In the black');
+    side(fixture, 'Overdrawn').click();
+    await settle(fixture);
+    typeInto(dialog(fixture), '#account-opening-balance', '35.20');
+    await settle(fixture);
+    buttonNamed(dialog(fixture), 'Save account').click();
+    await settle(fixture);
+
+    expect(service.create).toHaveBeenCalledWith(
+      expect.objectContaining({ type: 'CHECKING', openingBalance: '-35.20' }),
+    );
   });
 
   it('keeps the digits when only the name is corrected', async () => {
@@ -774,6 +851,119 @@ describe('AccountsPage', () => {
 
       expect(dialog(fixture).querySelector('[role=alert]')).not.toBeNull();
       expect(buttonNamed(dialog(fixture), 'Correct balance').disabled).toBe(true);
+    });
+
+    describe('a card is asked what is owed (#147)', () => {
+      const CARD_PREVIEW = {
+        ...PREVIEW,
+        balanceAsOf: '-500.0000',
+        statedBalance: '-523.1000',
+        difference: '-23.1000',
+        balance: '-523.1000',
+      };
+
+      it('sends owing 523.10 as the ledger’s -523.10, and reads the figures as owed', async () => {
+        const fixture = await render({ accounts: [CHASE] });
+        service.previewCorrection.mockReturnValue(of(CARD_PREVIEW));
+        service.correctBalance.mockReturnValue(of({ ...CARD_PREVIEW, transaction: {} }));
+        await open(fixture);
+
+        expect(dialog(fixture).textContent).toContain('Owed at the bank');
+        expect(sideChosen(fixture)).toBe('Owed');
+        typeInto(dialog(fixture), '#correct-balance-stated', '523.10');
+        typeInto(dialog(fixture), '#correct-balance-date', '2026-12-10');
+        await wait(fixture);
+
+        expect(service.previewCorrection).toHaveBeenCalledWith('a1', {
+          statedBalance: '-523.10',
+          asOf: '2026-12-10',
+        });
+        const shown = dialog(fixture).textContent ?? '';
+        expect(shown).toContain('Budget Owl has £500.00 owed');
+        expect(shown).toContain('Correction: £23.10 more owed');
+
+        dialog(fixture).querySelector('form')?.dispatchEvent(new Event('submit'));
+        await settle(fixture);
+        expect(service.correctBalance).toHaveBeenCalledWith('a1', {
+          statedBalance: '-523.10',
+          asOf: '2026-12-10',
+        });
+      });
+
+      it('sends a card in credit as positive', async () => {
+        const fixture = await render({ accounts: [CHASE] });
+        service.previewCorrection.mockReturnValue(
+          of({
+            ...CARD_PREVIEW,
+            statedBalance: '12.5000',
+            difference: '512.5000',
+            balance: '20.0000',
+            laterEntries: true,
+          }),
+        );
+        await open(fixture);
+        side(fixture, 'In credit').click();
+        await settle(fixture);
+        typeInto(dialog(fixture), '#correct-balance-stated', '12.50');
+        typeInto(dialog(fixture), '#correct-balance-date', '2026-12-10');
+        await wait(fixture);
+
+        expect(service.previewCorrection).toHaveBeenLastCalledWith('a1', {
+          statedBalance: '12.50',
+          asOf: '2026-12-10',
+        });
+        const shown = dialog(fixture).textContent ?? '';
+        expect(shown).toContain('Correction: £512.50 less owed');
+        expect(shown).toContain('Today it will be £20.00 in credit.');
+      });
+
+      it('reads a typed minus as the app’s own sign: -400 on a card is 400 owed', async () => {
+        const fixture = await render({ accounts: [CHASE] });
+        service.previewCorrection.mockReturnValue(of(CARD_PREVIEW));
+        await open(fixture);
+        side(fixture, 'In credit').click();
+        await settle(fixture);
+        typeInto(dialog(fixture), '#correct-balance-stated', '-400');
+        typeInto(dialog(fixture), '#correct-balance-date', '2026-12-10');
+        await wait(fixture);
+
+        const box = dialog(fixture).querySelector<HTMLInputElement>('#correct-balance-stated');
+        expect(box?.value).toBe('400');
+        expect(sideChosen(fixture)).toBe('Owed');
+        expect(service.previewCorrection).toHaveBeenLastCalledWith('a1', {
+          statedBalance: '-400',
+          asOf: '2026-12-10',
+        });
+      });
+    });
+
+    it('records an overdrawn account as negative, chosen or typed', async () => {
+      const fixture = await render({ accounts: [SAVINGS] });
+      service.previewCorrection.mockReturnValue(of(PREVIEW));
+      await open(fixture);
+
+      expect(dialog(fixture).textContent).toContain('Balance at the bank');
+      expect(sideChosen(fixture)).toBe('In the black');
+      side(fixture, 'Overdrawn').click();
+      await settle(fixture);
+      typeInto(dialog(fixture), '#correct-balance-stated', '80');
+      typeInto(dialog(fixture), '#correct-balance-date', '2026-12-10');
+      await wait(fixture);
+      expect(service.previewCorrection).toHaveBeenLastCalledWith('a2', {
+        statedBalance: '-80',
+        asOf: '2026-12-10',
+      });
+
+      side(fixture, 'In the black').click();
+
+      await settle(fixture);
+      typeInto(dialog(fixture), '#correct-balance-stated', '-75');
+      await wait(fixture);
+      expect(sideChosen(fixture)).toBe('Overdrawn');
+      expect(service.previewCorrection).toHaveBeenLastCalledWith('a2', {
+        statedBalance: '-75',
+        asOf: '2026-12-10',
+      });
     });
 
     it('does not ask the server about a date after today', async () => {

@@ -127,6 +127,24 @@
       }
     }
   },
+  "accounts_correctBalance_haveInCredit": "Budget Owl has {amount} in credit",
+  "@accounts_correctBalance_haveInCredit": {
+    "description": "Web en.json \"accounts.correctBalance.haveInCredit\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "accounts_correctBalance_haveOwed": "Budget Owl has {amount} owed",
+  "@accounts_correctBalance_haveOwed": {
+    "description": "Web en.json \"accounts.correctBalance.haveOwed\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "accounts_correctBalance_heading": "Correct the balance of {name}",
   "@accounts_correctBalance_heading": {
     "description": "Web en.json \"accounts.correctBalance.heading\".",
@@ -148,17 +166,63 @@
       }
     }
   },
+  "accounts_correctBalance_laterInCredit": "Entries after {date} still count. Today it will be {amount} in credit.",
+  "@accounts_correctBalance_laterInCredit": {
+    "description": "Web en.json \"accounts.correctBalance.laterInCredit\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "accounts_correctBalance_laterOwed": "Entries after {date} still count. Today it will owe {amount}.",
+  "@accounts_correctBalance_laterOwed": {
+    "description": "Web en.json \"accounts.correctBalance.laterOwed\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "accounts_correctBalance_lede": "Type what your bank says. One correction is added so it matches.",
   "@accounts_correctBalance_lede": {
     "description": "Web en.json \"accounts.correctBalance.lede\"."
+  },
+  "accounts_correctBalance_lessOwed": "Correction: {amount} less owed",
+  "@accounts_correctBalance_lessOwed": {
+    "description": "Web en.json \"accounts.correctBalance.lessOwed\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
   },
   "accounts_correctBalance_matches": "Already matches. Nothing to correct.",
   "@accounts_correctBalance_matches": {
     "description": "Web en.json \"accounts.correctBalance.matches\"."
   },
+  "accounts_correctBalance_moreOwed": "Correction: {amount} more owed",
+  "@accounts_correctBalance_moreOwed": {
+    "description": "Web en.json \"accounts.correctBalance.moreOwed\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "accounts_correctBalance_note": "Note (optional)",
   "@accounts_correctBalance_note": {
     "description": "Web en.json \"accounts.correctBalance.note\"."
+  },
+  "accounts_correctBalance_owed": "Owed at the bank",
+  "@accounts_correctBalance_owed": {
+    "description": "Web en.json \"accounts.correctBalance.owed\"."
   },
   "accounts_correctBalance_save": "Correct balance",
   "@accounts_correctBalance_save": {
@@ -326,9 +390,17 @@
   "@accounts_openingBalance": {
     "description": "Web en.json \"accounts.openingBalance\"."
   },
-  "accounts_openingBalanceHint": "What it held when you started tracking. A card you owe on starts negative, like -400.",
+  "accounts_openingBalanceHint": "What it held when you started tracking.",
   "@accounts_openingBalanceHint": {
     "description": "Web en.json \"accounts.openingBalanceHint\"."
+  },
+  "accounts_openingOwed": "Owed when you started",
+  "@accounts_openingOwed": {
+    "description": "Web en.json \"accounts.openingOwed\"."
+  },
+  "accounts_openingOwedHint": "What you owed when you started tracking, as your bank shows it.",
+  "@accounts_openingOwedHint": {
+    "description": "Web en.json \"accounts.openingOwedHint\"."
   },
   "accounts_save": "Save account",
   "@accounts_save": {
@@ -346,6 +418,30 @@
         "type": "String"
       }
     }
+  },
+  "accounts_sign_cardLabel": "Owed or in credit",
+  "@accounts_sign_cardLabel": {
+    "description": "Web en.json \"accounts.sign.cardLabel\"."
+  },
+  "accounts_sign_held": "In the black",
+  "@accounts_sign_held": {
+    "description": "Web en.json \"accounts.sign.held\"."
+  },
+  "accounts_sign_inCredit": "In credit",
+  "@accounts_sign_inCredit": {
+    "description": "Web en.json \"accounts.sign.inCredit\"."
+  },
+  "accounts_sign_label": "In the black or overdrawn",
+  "@accounts_sign_label": {
+    "description": "Web en.json \"accounts.sign.label\"."
+  },
+  "accounts_sign_overdrawn": "Overdrawn",
+  "@accounts_sign_overdrawn": {
+    "description": "Web en.json \"accounts.sign.overdrawn\"."
+  },
+  "accounts_sign_owed": "Owed",
+  "@accounts_sign_owed": {
+    "description": "Web en.json \"accounts.sign.owed\"."
   },
   "accounts_state": "Status",
   "@accounts_state": {

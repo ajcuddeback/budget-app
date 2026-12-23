@@ -11,6 +11,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+<<<<<<< HEAD
 ### What's new
 
 - **Link your bank.** Connect it through SimpleFIN, on the web or your phone, and new transactions arrive by themselves. A payment the bank already brought in can be used instead of adding it again.
@@ -18,6 +19,11 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 ### Upgrading
 
 - Bank linking needs a secret key on your server, which upgrading adds to your settings file. Keep a copy of that file; see the help page on installing.
+=======
+### Fixed
+
+- You can enter an overdrawn or in-credit balance on any keyboard, and a card asks what you owe. (#147)
+>>>>>>> signfix
 
 ## [0.6.11] - 2026-12-22
 

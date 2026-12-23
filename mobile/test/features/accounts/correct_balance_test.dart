@@ -55,7 +55,7 @@ void main() {
     sent.clear();
     final server = FixtureServer.load('accounts', state: state)
       ..intercept = (method, uri, body) {
-        if (method != 'POST' || !uri.path.startsWith('$checking/balance-corrections')) return null;
+        if (method != 'POST' || !uri.path.contains('/balance-corrections')) return null;
         sent.putIfAbsent(uri.path, () => []).add(body);
         return answer?.call(uri.path, body) ??
             (
@@ -272,6 +272,125 @@ void main() {
 
       expect(find.text(l.error_not_found), findsOneWidget);
       expect(tester.widget<FilledButton>(save()).onPressed, isNull);
+    });
+  });
+
+  group('a sign without a minus key (#147)', () {
+    const card = '/api/accounts/acc-travel-card';
+
+    Future<void> openCard(WidgetTester tester) async {
+      await tap(tester, 'Travel Card •8820');
+      await tap(tester, l.accounts_correctBalance);
+    }
+
+    Future<void> typeOwed(WidgetTester tester, String amount) async {
+      await tester.enterText(
+        find.widgetWithText(TextFormField, l.accounts_correctBalance_owed),
+        amount,
+      );
+      await tester.pump(const Duration(seconds: 1));
+      await settle(tester);
+    }
+
+    bool chosen(WidgetTester tester) =>
+        tester.widget<SegmentedButton<bool>>(find.byType(SegmentedButton<bool>)).selected.single;
+
+    testWidgets("a card owing 523.10 is sent as the ledger's -523.10, and reads as owed", (
+      tester,
+    ) async {
+      await open(
+        tester,
+        answer: (path, body) => (
+          status: path.endsWith('/preview') ? 200 : 201,
+          body: figures(
+            balanceAsOf: '-500.0000',
+            stated: '-523.1000',
+            difference: '-23.1000',
+            balance: '-530.0000',
+            later: true,
+          ),
+        ),
+      );
+      await openCard(tester);
+      expect(find.text(l.accounts_sign_owed), findsOneWidget);
+      expect(chosen(tester), isTrue, reason: 'a card starts on owed');
+
+      await typeOwed(tester, '523.10');
+
+      expect(sent['$card/balance-corrections/preview'], [
+        {'statedBalance': '-523.10', 'asOf': '2026-08-20'},
+      ]);
+      expect(find.text(l.accounts_correctBalance_haveOwed(r'$500.00')), findsOneWidget);
+      expect(find.text(l.accounts_correctBalance_moreOwed(r'$23.10')), findsOneWidget);
+      expect(
+        find.text(l.accounts_correctBalance_laterOwed('Aug 20, 2026', r'$530.00')),
+        findsOneWidget,
+      );
+
+      await tapVisible(tester, find.widgetWithText(FilledButton, l.accounts_correctBalance_save));
+      expect(sent['$card/balance-corrections'], [
+        {'statedBalance': '-523.10', 'asOf': '2026-08-20'},
+      ]);
+    });
+
+    testWidgets(
+      'a card in credit is sent as positive; a typed minus is owed, as the app shows it',
+      (tester) async {
+        await open(
+          tester,
+          answer: (path, body) => (
+            status: 200,
+            body: figures(
+              balanceAsOf: '-500.0000',
+              stated: '12.5000',
+              difference: '512.5000',
+              balance: '12.5000',
+            ),
+          ),
+        );
+        await openCard(tester);
+        await tapVisible(tester, find.text(l.accounts_sign_inCredit));
+        await typeOwed(tester, '12.50');
+
+        expect(sent['$card/balance-corrections/preview']!.last, {
+          'statedBalance': '12.50',
+          'asOf': '2026-08-20',
+        });
+        expect(find.text(l.accounts_correctBalance_lessOwed(r'$512.50')), findsOneWidget);
+
+        // Still on In credit, a typed minus is the app's own sign: -400 on a card is 400 owed.
+        await typeOwed(tester, '-400');
+        expect(chosen(tester), isTrue, reason: 'Owed, said in words before saving');
+        expect(find.widgetWithText(TextFormField, '400'), findsOneWidget);
+        expect(sent['$card/balance-corrections/preview']!.last, {
+          'statedBalance': '-400',
+          'asOf': '2026-08-20',
+        });
+      },
+    );
+
+    testWidgets('an overdrawn current account is sent as negative, chosen or typed', (
+      tester,
+    ) async {
+      await open(tester);
+      await openSheet(tester);
+      expect(find.text(l.accounts_sign_held), findsOneWidget);
+      expect(chosen(tester), isFalse, reason: 'an account starts in the black');
+
+      await tapVisible(tester, find.text(l.accounts_sign_overdrawn));
+      await type(tester, '80');
+      expect(sent['$checking/balance-corrections/preview']!.last, {
+        'statedBalance': '-80',
+        'asOf': '2026-08-20',
+      });
+
+      await tapVisible(tester, find.text(l.accounts_sign_held));
+      await type(tester, '-75');
+      expect(chosen(tester), isTrue);
+      expect(sent['$checking/balance-corrections/preview']!.last, {
+        'statedBalance': '-75',
+        'asOf': '2026-08-20',
+      });
     });
   });
 

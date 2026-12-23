@@ -55,3 +55,5 @@ answer-bank-questions phone bank-same-one A Same one? question in the app, with 
 answer-bank-questions phone-after bank-same-one-after A question in the app saying You recorded this after the bank brought it in, with Keep yours, with the bank's details, Keep both and Remove the bank's copy.
 use-the-banks-row phone bank-row-mark-paid Marking a bill paid in the app, with the bank's row chosen and Record a new one below it.
 use-the-banks-row phone-card bank-row-pay-a-card Pay a card in the app, offering a bank row for Everyday Checking and another for Travel Card.
+correct-an-account-balance phone-card correct-balance-card The Correct balance sheet for a credit card on the phone: Owed at the bank, with Owed chosen and the figures read as owed.
+add-an-account phone-card account-add-card The Add an account screen on the phone for a credit card: Owed when you started holds 420.50, with Owed chosen.

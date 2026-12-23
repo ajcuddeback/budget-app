@@ -7,31 +7,15 @@
 
     <app-error-alert [error]="error()" />
 
-    <div class="field">
-      <label for="correct-balance-stated">{{ 'accounts.correctBalance.stated' | t }}</label>
-      <!-- Deliberately type="text": a number input hands back a double (ADR-0006). -->
-      <input
-        id="correct-balance-stated"
-        class="input"
-        type="text"
-        inputmode="decimal"
-        autocomplete="off"
-        spellcheck="false"
-        dir="ltr"
-        formControlName="statedBalance"
-        aria-describedby="correct-balance-stated-hint correct-balance-stated-error"
-        [attr.aria-invalid]="
-          form.controls.statedBalance.invalid && form.controls.statedBalance.touched ? 'true' : null
-        "
-      />
-      <p class="field-hint" id="correct-balance-stated-hint">
-        {{ 'transactions.amountHint' | t: { currency: account().currency } }}
-      </p>
-      <app-field-error
-        [control]="form.controls.statedBalance"
-        errorId="correct-balance-stated-error"
-      />
-    </div>
+    <!-- The figure and which side of zero it is on, so no keyboard needs a minus (#147). A card
+         is asked what is owed, as the bank shows it. -->
+    <app-balance-field
+      fieldId="correct-balance-stated"
+      [control]="form.controls.statedBalance"
+      [card]="card()"
+      [label]="(card() ? 'accounts.correctBalance.owed' : 'accounts.correctBalance.stated') | t"
+      [hint]="'transactions.amountHint' | t: { currency: account().currency }"
+    />
 
     <div class="field">
       <label for="correct-balance-date">{{ 'accounts.correctBalance.asOf' | t }}</label>
@@ -69,29 +53,67 @@
         </p>
       } @else if (shown(); as figures) {
         <div class="figures">
-          <p>
-            {{
-              'accounts.correctBalance.have'
-                | t: { amount: (figures.balanceAsOf | money: figures.currency) }
-            }}
-          </p>
-          <p class="difference">
-            {{
-              'accounts.correctBalance.difference'
-                | t: { amount: (figures.difference | money: figures.currency) }
-            }}
-          </p>
-          @if (figures.laterEntries) {
-            <p class="small muted">
+          @if (card()) {
+            <!-- A card reads as owed, the way the field above asked for it. -->
+            @let have = cardHave(figures.balanceAsOf);
+            <p>
               {{
-                'accounts.correctBalance.later'
-                  | t
-                    : {
-                        date: (figures.asOf | dateOnly),
-                        amount: (figures.balance | money: figures.currency),
-                      }
+                (have.owed
+                  ? 'accounts.correctBalance.haveOwed'
+                  : 'accounts.correctBalance.haveInCredit'
+                ) | t: { amount: (have.figure | money: figures.currency) }
               }}
             </p>
+            @let correction = cardDifference(figures.difference);
+            <p class="difference">
+              {{
+                (correction.moreOwed
+                  ? 'accounts.correctBalance.moreOwed'
+                  : 'accounts.correctBalance.lessOwed'
+                ) | t: { amount: (correction.figure | money: figures.currency) }
+              }}
+            </p>
+            @if (figures.laterEntries) {
+              @let today = cardHave(figures.balance);
+              <p class="small muted">
+                {{
+                  (today.owed
+                    ? 'accounts.correctBalance.laterOwed'
+                    : 'accounts.correctBalance.laterInCredit'
+                  )
+                    | t
+                      : {
+                          date: (figures.asOf | dateOnly),
+                          amount: (today.figure | money: figures.currency),
+                        }
+                }}
+              </p>
+            }
+          } @else {
+            <p>
+              {{
+                'accounts.correctBalance.have'
+                  | t: { amount: (figures.balanceAsOf | money: figures.currency) }
+              }}
+            </p>
+            <p class="difference">
+              {{
+                'accounts.correctBalance.difference'
+                  | t: { amount: (figures.difference | money: figures.currency) }
+              }}
+            </p>
+            @if (figures.laterEntries) {
+              <p class="small muted">
+                {{
+                  'accounts.correctBalance.later'
+                    | t
+                      : {
+                          date: (figures.asOf | dateOnly),
+                          amount: (figures.balance | money: figures.currency),
+                        }
+                }}
+              </p>
+            }
           }
         </div>
       } @else if (previewing()) {

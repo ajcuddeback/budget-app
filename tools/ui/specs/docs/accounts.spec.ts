@@ -52,13 +52,17 @@ test('@doc the accounts screen, and adding one', async ({ page, doc }) => {
     await dialog.getByLabel('Name', { exact: true }).fill('Metro Credit Card');
     await dialog.getByLabel('Last four digits').fill('3317');
     await dialog.getByLabel('Type').selectOption('CREDIT_CARD');
-    await dialog.getByLabel('Opening balance').fill('-420.50');
+    // A card is asked what it owed, as the bank shows it; Owed is already chosen (#147).
+    await dialog.getByLabel('Owed when you started').fill('420.50');
     // The window scrolls its own content: at this height the last field sits below the fold, and
     // `fill` does not move it, because Playwright counts an element the sticky footer covers as
     // already in view. Scroll it ourselves, which is what a reader has to do.
-    await dialog.evaluate((element: HTMLElement) => element.scrollTo(0, element.scrollHeight));
-    await doc.capture('opening-balance', 'The Opening balance field, reached by scrolling down inside the window, with a negative amount in it.', {
-        highlight: dialog.getByLabel('Opening balance'),
+    // The card terms now sit below it, so bring the field itself to the middle (#147).
+    await dialog
+        .locator('app-balance-field')
+        .evaluate((element: HTMLElement) => element.scrollIntoView({ block: 'center' }));
+    await doc.capture('opening-balance', 'The Owed when you started field, reached by scrolling down inside the window, with 420.50 in it and Owed chosen beside it.', {
+        highlight: dialog.locator('app-balance-field .field'),
         step: 7,
     });
     await doc.capture('add-filled', 'The Add an account window filled in for a credit card, with Save account at the bottom.', {

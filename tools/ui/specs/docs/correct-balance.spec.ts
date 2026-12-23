@@ -62,3 +62,30 @@ test('@doc a balance that already matches', async ({ page, doc }) => {
     await expect(dialog).toContainText('Already matches. Nothing to correct.');
     await doc.capture('matches', 'The window saying Already matches. Nothing to correct., with Correct balance greyed out.');
 });
+
+test('@doc a credit card is asked what is owed', async ({ page, doc }) => {
+    doc.guide('correct-an-account-balance');
+    await stage(page);
+    await page.goto('/accounts');
+    await page.getByRole('button', { name: /^Correct balance Travel Card/ }).click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByLabel('Owed at the bank').fill('350.00');
+    await expect(dialog).toContainText('more owed');
+    await doc.capture('card', 'The window for the Travel Card: Owed at the bank holding 350.00 with Owed chosen, and the figures read as owed.', {
+        highlight: dialog.locator('app-balance-field .field'),
+    });
+});
+
+test('@doc an overdrawn account', async ({ page, doc }) => {
+    doc.guide('correct-an-account-balance');
+    await stage(page);
+    await page.goto('/accounts');
+    await page.getByRole('button', { name: /^Correct balance Everyday Checking/ }).click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByRole('radio', { name: 'Overdrawn' }).check();
+    await dialog.getByLabel('Balance at the bank').fill('45.10');
+    await expect(dialog).toContainText('Correction:');
+    await doc.capture('overdrawn', 'The window for Everyday Checking with 45.10 typed and Overdrawn chosen beside it.', {
+        highlight: dialog.locator('app-balance-field .field'),
+    });
+});
