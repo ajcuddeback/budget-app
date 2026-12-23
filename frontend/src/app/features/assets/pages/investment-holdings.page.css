@@ -1,0 +1,53 @@
+/* Every value here is a design token (design/README.md). */
+
+.holding {
+  margin: 0;
+}
+
+.holding-amount {
+  font-size: 2rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.holding-label {
+  display: block;
+  color: var(--color-muted);
+}
+
+.ranges {
+  gap: var(--space-2);
+}
+
+.holding-row {
+  flex-wrap: wrap;
+}
+
+.row-figures {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: end;
+}
+
+.detail {
+  flex-basis: 100%;
+  border-block-start: 1px solid var(--color-divider);
+  padding-block-start: var(--space-3);
+  margin-block-start: var(--space-2);
+}
+
+.detail-heading {
+  font-size: 1rem;
+  margin: 0;
+}
+
+.detail-form {
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.muted {
+  color: var(--color-muted);
+}

@@ -69,6 +69,16 @@ public class AssetValue implements HouseholdOwned {
         return row;
     }
 
+    /**
+     * An investment's market value as a bank sync reported it (#99): a valuation, never a ledger
+     * row. One per asset per day; a later sync that day revalues it.
+     */
+    public static AssetValue fromBank(Asset asset, Money value, LocalDate asOf) {
+        AssetValue row = of(asset, value, asOf);
+        row.source = AssetValueSource.BANK;
+        return row;
+    }
+
     /** A second value for the same day replaces the first. */
     public void revalue(Asset asset, Money newValue) {
         Objects.requireNonNull(newValue, "value");

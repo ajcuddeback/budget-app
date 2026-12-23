@@ -2,10 +2,15 @@ package com.budgetowl.bank.service;
 
 import com.budgetowl.account.domain.Account;
 import com.budgetowl.account.persistence.AccountRepository;
+import com.budgetowl.asset.domain.Asset;
+import com.budgetowl.asset.persistence.AssetRepository;
+import com.budgetowl.asset.service.InvestmentBankService;
 import com.budgetowl.bank.domain.BankAccountLink;
 import com.budgetowl.bank.domain.BankConnection;
+import com.budgetowl.bank.domain.BankInvestmentLink;
 import com.budgetowl.bank.domain.BankKeys;
 import com.budgetowl.bank.domain.ConnectionEvent;
+import com.budgetowl.bank.domain.InvestmentLinkFlag;
 import com.budgetowl.bank.domain.LinkFlag;
 import com.budgetowl.bank.domain.PendingMatch;
 import com.budgetowl.bank.domain.ProviderAccount;
@@ -16,8 +21,10 @@ import com.budgetowl.bank.domain.SyncCounts;
 import com.budgetowl.bank.persistence.BankAccountLinkRepository;
 import com.budgetowl.bank.persistence.BankConnectionRepository;
 import com.budgetowl.bank.persistence.BankFeedStore;
+import com.budgetowl.bank.persistence.BankInvestmentLinkRepository;
 import com.budgetowl.bank.persistence.BankRecords;
 import com.budgetowl.bank.persistence.PendingMatchRepository;
+import com.budgetowl.common.Money;
 import com.budgetowl.imports.domain.ImportText;
 import com.budgetowl.imports.persistence.ImportLedgerRepository;
 import com.budgetowl.imports.persistence.ImportedRow;
@@ -35,6 +42,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import org.slf4j.Logger;
@@ -66,6 +74,9 @@ public class BankSyncWriter {
     private final ImportLedgerRepository ledger;
     private final ConnectionGuard guard;
     private final BankRowWriter rows;
+    private final BankInvestmentLinkRepository investmentLinks;
+    private final AssetRepository assets;
+    private final InvestmentBankService investments;
     private final Clock clock;
 
     public BankSyncWriter(
@@ -78,6 +89,9 @@ public class BankSyncWriter {
             ImportLedgerRepository ledger,
             ConnectionGuard guard,
             BankRowWriter rows,
+            BankInvestmentLinkRepository investmentLinks,
+            AssetRepository assets,
+            InvestmentBankService investments,
             Clock clock) {
         this.connections = connections;
         this.links = links;
@@ -88,6 +102,9 @@ public class BankSyncWriter {
         this.ledger = ledger;
         this.guard = guard;
         this.rows = rows;
+        this.investmentLinks = investmentLinks;
+        this.assets = assets;
+        this.investments = investments;
         this.clock = clock;
     }
 
@@ -137,6 +154,12 @@ public class BankSyncWriter {
             partial |= outcome.partial();
         }
 
+        // A brokerage tracked as an investment: its value and holdings, never a row (rule 32a).
+        for (BankInvestmentLink link :
+                investmentLinks.findAllOfConnection(householdId, plan.connectionId())) {
+            partial |= investment(link, byHash.get(link.providerAccountHash()));
+        }
+
         Instant now = clock.instant();
         connection.succeeded(now, partial, answer.messages());
         if (changed) {
@@ -171,6 +194,66 @@ public class BankSyncWriter {
                 total.skipped(),
                 total.held(),
                 total.rejected());
+    }
+
+    /**
+     * Records the bank's balance as the investment's value for its day, and its holdings, if any.
+     * Nothing the bank sends here can fail the sync: what cannot be applied is left out.
+     *
+     * @return whether the link fell short (missing, another currency, a balance below zero)
+     */
+    private boolean investment(BankInvestmentLink link, ProviderAccount bank) {
+        Asset asset =
+                assets.findByIdAndHouseholdId(link.assetId(), link.householdId()).orElse(null);
+        if (asset == null) {
+            return false;
+        }
+        if (bank == null) {
+            link.flagged(InvestmentLinkFlag.MISSING);
+            return true;
+        }
+        if (bank.currency().filter(asset.currency()::equals).isEmpty()) {
+            link.flagged(InvestmentLinkFlag.CURRENCY_MISMATCH);
+            return true;
+        }
+        Money balance = bank.balance().orElse(null);
+        Instant at = bank.balanceAt().orElse(clock.instant());
+        LocalDate day = LocalDate.ofInstant(at, clock.getZone());
+        boolean negative = balance != null && balance.isNegative();
+        Optional<List<InvestmentBankService.BankHolding>> holdings =
+                bank.holdings()
+                        .map(
+                                list ->
+                                        list.stream()
+                                                .map(
+                                                        held ->
+                                                                new InvestmentBankService
+                                                                        .BankHolding(
+                                                                        held.symbol(),
+                                                                        held.name(),
+                                                                        held.shares(),
+                                                                        held.marketValue()))
+                                                .toList());
+        int applied =
+                investments.record(
+                        link.householdId(),
+                        asset.id(),
+                        new InvestmentBankService.BankReport(
+                                negative ? null : balance,
+                                day,
+                                holdings,
+                                bank.holdingsSkipped() == 0));
+        int read = Math.max(applied, 0);
+        if (balance != null && !negative) {
+            link.bankSays(balance, at, read, bank.holdingsSkipped());
+        } else {
+            link.holdingsSeen(read, bank.holdingsSkipped());
+        }
+        if (negative) {
+            link.flagged(InvestmentLinkFlag.NEGATIVE_BALANCE);
+            return true;
+        }
+        return false;
     }
 
     private Outcome link(

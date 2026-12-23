@@ -18,8 +18,10 @@ import { ErrorAlertComponent } from '../../../shared/components/error-alert.comp
 import { BankLinkCardComponent } from '../components/link-card.component';
 import {
   BankLink,
+  InvestmentLink,
   LinkChoice,
   LinkableAccount,
+  LinkableInvestment,
   NotMovedRow,
   ProviderAccount,
 } from '../data/bank.models';
@@ -72,6 +74,8 @@ export class LinkAccountsPage {
   protected readonly messages = signal<readonly string[]>([]);
   private readonly linkable = signal<readonly LinkableAccount[]>([]);
   private readonly links = signal<readonly BankLink[]>([]);
+  private readonly investable = signal<readonly LinkableInvestment[]>([]);
+  private readonly tracked = signal<readonly InvestmentLink[]>([]);
   /** Accounts linked by something this screen does not list: another connection, a lost account. */
   private readonly taken = signal<ReadonlySet<string>>(new Set());
 
@@ -98,6 +102,7 @@ export class LinkAccountsPage {
         tooEarly:
           (row.form.controls.syncFrom.errors?.['beforeOpening'] as string | undefined) ?? '',
         options: this.optionsFor(row, rows),
+        investments: this.investmentsFor(row, rows),
       };
     });
   });
@@ -127,7 +132,10 @@ export class LinkAccountsPage {
     try {
       const page = await firstValueFrom(this.service.connections());
       const list = await firstValueFrom(this.service.providerAccounts(this.connectionId));
-      const own = page.content.find((one) => one.id === this.connectionId)?.links ?? [];
+      const mine = page.content.find((one) => one.id === this.connectionId);
+      const own = mine?.links ?? [];
+      this.tracked.set(mine?.investments ?? []);
+      this.investable.set(list.linkableInvestments ?? []);
       const listed = new Set(list.accounts.map((account) => account.linkId));
       this.links.set(own);
       this.linkable.set(list.linkableAccounts);
@@ -169,7 +177,7 @@ export class LinkAccountsPage {
       // A choice to move rows was about the account chosen before.
       controls.move.setValue(false);
     });
-    controls.action.valueChanges
+    merge(controls.action.valueChanges, controls.assetId.valueChanges)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => enableFor(form));
     merge(form.valueChanges, controls.action.valueChanges)
@@ -179,8 +187,30 @@ export class LinkAccountsPage {
       account,
       form,
       createdLink: account.createdAccount,
-      elsewhereLinked: account.linkId !== null && link === undefined,
+      elsewhereLinked:
+        (account.linkId !== null && link === undefined) ||
+        (account.investmentLinkId != null &&
+          !this.tracked().some((one) => one.id === account.investmentLinkId)),
     };
+  }
+
+  /** Investments in the bank account's currency, not chosen on another card (#99). */
+  private investmentsFor(row: Row, rows: readonly Row[]): readonly LinkableInvestment[] {
+    const chosen = new Set(
+      rows
+        .filter((other) => other !== row && other.form.controls.action.value === 'INVEST')
+        .map((other) => other.form.controls.assetId.value)
+        .filter((id) => id !== ''),
+    );
+    const options = this.investable().filter(
+      (one) => one.currency === row.account.currency && !chosen.has(one.assetId),
+    );
+    // The investment this bank account already tracks is not "linkable", but is its choice.
+    const own = this.tracked().find((one) => one.id === row.account.investmentLinkId);
+    if (own && !options.some((one) => one.assetId === own.assetId)) {
+      options.push({ assetId: own.assetId, name: own.assetName, currency: own.currency });
+    }
+    return options;
   }
 
   /** Same currency, and not chosen on another card or linked somewhere this screen does not show. */

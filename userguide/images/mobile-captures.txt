@@ -54,3 +54,6 @@ sync-your-bank-and-check-balances phone bank-account-difference The app's Accoun
 answer-bank-questions phone bank-same-one A Same one? question in the app, with Same one, New one and Skip, and a line saying Same one takes the bank's date.
 use-the-banks-row phone bank-row-mark-paid Marking a bill paid in the app, with the bank's row chosen and Record a new one below it.
 use-the-banks-row phone-card bank-row-pay-a-card Pay a card in the app, offering a bank row for Everyday Checking and another for Travel Card.
+track-your-investments phone investment-holdings-list What it holds in the app: AAPL, BND and VTI with their shares, price and change, then the cash line, and Add a holding.
+track-your-investments phone-holding investment-holding-sheet VTI opened in the app: Bought 2.5 and Bought 40, then Bought or Sold, a date, Shares or units and Add.
+link-your-bank-accounts phone-invest bank-link-invest A brokerage in the app set to Track as an investment, with A new investment chosen and its name.

@@ -143,6 +143,37 @@
       </fieldset>
     }
 
+    @if (isInvestment()) {
+      <fieldset class="field">
+        <legend class="field-label">{{ 'assets.field.valuation' | t }}</legend>
+        <label class="checkbox">
+          <input
+            type="radio"
+            formControlName="valuation"
+            value="HOLDINGS"
+            [attr.disabled]="bankValued() ? true : null"
+          />
+          {{ 'assets.valuation.HOLDINGS' | t }}
+        </label>
+        <label class="checkbox">
+          <input type="radio" formControlName="valuation" value="MANUAL" />
+          {{ 'assets.valuation.MANUAL' | t }}
+        </label>
+        <p class="field-hint">
+          {{ (bankValued() ? 'assets.invest.bankValuedHint' : 'assets.invest.valuationHint') | t }}
+        </p>
+      </fieldset>
+      @if (adding() && !isManual()) {
+        <app-currency-field
+          [control]="form.controls.currency"
+          fieldId="asset-currency"
+          [label]="'assets.field.currency' | t"
+          [hint]="'assets.invest.currencyHint' | t"
+          [emptyLabel]="'assets.field.currencyDefault' | t: { currency: baseCurrency() }"
+        />
+      }
+    }
+
     @if (isManual()) {
       <div class="cluster metal-weight">
         <div class="field">

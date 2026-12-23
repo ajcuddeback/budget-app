@@ -4,7 +4,7 @@ import { DateOnlyPipe, MoneyPipe } from '../../../core/i18n/format.pipes';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { FieldErrorComponent } from '../../../shared/components/field-error.component';
 import { ACCOUNT_TYPES, accountTypeKey } from '../../accounts/data/account.models';
-import { LinkableAccount, ProviderAccount } from '../data/bank.models';
+import { LinkableAccount, LinkableInvestment, ProviderAccount } from '../data/bank.models';
 import { LinkForm } from '../data/link-form';
 
 /** One bank account and what to do with it (rules 6 to 8). The form is the page's. */
@@ -21,6 +21,10 @@ export class BankLinkCardComponent {
   readonly index = input.required<number>();
   /** Accounts this card may link: same currency and not taken by another (rule 7). */
   readonly options = input.required<readonly LinkableAccount[]>();
+  /** Investments this card may be tracked as: same currency, not chosen elsewhere (#99). */
+  readonly investments = input<readonly LinkableInvestment[]>([]);
+  /** The chosen investment, `''` for a new one. */
+  readonly chosenAsset = input('');
   /** The selected action, as a signal the page keeps current. */
   readonly action = input.required<string>();
   /** The chosen account id. */

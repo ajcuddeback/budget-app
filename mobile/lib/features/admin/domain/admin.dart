@@ -53,6 +53,9 @@ final class InstanceSettings {
     this.oidcOwnerLoginAt,
     this.metalPricesEnabled,
     this.metalPricesSource,
+    this.securityPricesEnabled,
+    this.securityPricesConfigured = false,
+    this.securityPricesSource,
     this.hasTimeZone = false,
     this.timeZone,
   });
@@ -64,6 +67,11 @@ final class InstanceSettings {
         ? null
         : json.boolean('metalPricesEnabled'),
     metalPricesSource: json.stringOrNull('metalPricesSource'),
+    securityPricesEnabled: json['securityPricesEnabled'] == null
+        ? null
+        : json.boolean('securityPricesEnabled'),
+    securityPricesConfigured: json.booleanOr('securityPricesConfigured', fallback: false),
+    securityPricesSource: json.stringOrNull('securityPricesSource'),
     registrationOpen: json.boolean('registrationOpen'),
     passwordLoginEnabled: json.boolean('passwordLoginEnabled'),
     passwordLoginLocked: json.boolean('passwordLoginLocked'),
@@ -98,6 +106,15 @@ final class InstanceSettings {
 
   /// The host the server would ask, from its environment.
   final String? metalPricesSource;
+
+  /// Investment prices (ADR-0071). Null from a server a release behind, which gets no switch.
+  final bool? securityPricesEnabled;
+
+  /// Whether the self-hoster has set a key. Never the key.
+  final bool securityPricesConfigured;
+
+  /// The host the server would ask for closing prices.
+  final String? securityPricesSource;
 
   /// Whether the server sends a time zone at all. A server a release behind does not, and gets no
   /// row; a server that does and has none chosen sends `null`, which reads as UTC.

@@ -351,6 +351,23 @@ public class Asset implements HouseholdOwned {
     }
 
     /**
+     * Valued from its positions (#99). Before its first entry it is still worth its value entry in
+     * effect then.
+     *
+     * @throws IllegalStateException for anything that is not an investment
+     */
+    public void valueFromHoldings() {
+        if (kind != AssetKind.INVESTMENT) {
+            throw new IllegalStateException("only an investment is valued from its holdings");
+        }
+        this.valuation = AssetValuation.HOLDINGS;
+    }
+
+    public boolean isValuedFromHoldings() {
+        return valuation == AssetValuation.HOLDINGS;
+    }
+
+    /**
      * Valued at the spot price, in the provider's currency. Whether live prices are switched on is
      * the service's question; whether this asset can follow one is this class's.
      *

@@ -2,13 +2,17 @@ package com.budgetowl.bank.service;
 
 import com.budgetowl.account.domain.Account;
 import com.budgetowl.account.persistence.AccountRepository;
+import com.budgetowl.asset.domain.Asset;
+import com.budgetowl.asset.persistence.AssetRepository;
 import com.budgetowl.bank.domain.BankAccountLink;
 import com.budgetowl.bank.domain.BankConnection;
+import com.budgetowl.bank.domain.BankInvestmentLink;
 import com.budgetowl.bank.domain.ConnectionStatus;
 import com.budgetowl.bank.domain.SuspendReason;
 import com.budgetowl.bank.persistence.BankAccountLinkRepository;
 import com.budgetowl.bank.persistence.BankConnectionRepository;
 import com.budgetowl.bank.persistence.BankFeedStore;
+import com.budgetowl.bank.persistence.BankInvestmentLinkRepository;
 import com.budgetowl.bank.persistence.PendingMatchRepository;
 import com.budgetowl.common.ErrorCode;
 import java.time.Clock;
@@ -38,6 +42,8 @@ public class ConnectionViews {
     private final ConnectionGuard guard;
     private final SecretSealer sealer;
     private final ProviderCallBudget budget;
+    private final BankInvestmentLinkRepository investmentLinks;
+    private final AssetRepository assets;
     private final Clock clock;
 
     public ConnectionViews(
@@ -49,8 +55,12 @@ public class ConnectionViews {
             ConnectionGuard guard,
             SecretSealer sealer,
             ProviderCallBudget budget,
+            BankInvestmentLinkRepository investmentLinks,
+            AssetRepository assets,
             Clock clock) {
         this.budget = budget;
+        this.investmentLinks = investmentLinks;
+        this.assets = assets;
         this.clock = clock;
         this.connections = connections;
         this.links = links;
@@ -100,6 +110,28 @@ public class ConnectionViews {
                             unreadable.getOrDefault(link.id(), 0),
                             questions));
         }
+        List<BankViews.InvestmentLink> investments = new ArrayList<>();
+        for (BankInvestmentLink link :
+                investmentLinks.findAllOfConnection(householdId, connection.id())) {
+            Asset asset = assets.findByIdAndHouseholdId(link.assetId(), householdId).orElse(null);
+            if (asset == null) {
+                continue;
+            }
+            investments.add(
+                    new BankViews.InvestmentLink(
+                            link.id(),
+                            asset.id(),
+                            asset.name(),
+                            link.bankName(),
+                            link.accountName(),
+                            link.createdAsset(),
+                            link.flag().orElse(null),
+                            link.bankValue(asset.currency()).orElse(null),
+                            asset.currency().getCurrencyCode(),
+                            link.valueAt(),
+                            link.holdingsRead(),
+                            link.holdingsSkipped()));
+        }
         Optional<SuspendReason> suspended = guard.reasonToSuspend(connection);
         ConnectionStatus status =
                 suspended.isPresent() ? ConnectionStatus.SUSPENDED : readable(connection);
@@ -115,7 +147,8 @@ public class ConnectionViews {
                 views,
                 open,
                 syncNow.allowedAt(),
-                syncNow.blockedReason());
+                syncNow.blockedReason(),
+                investments);
     }
 
     private record SyncNow(Instant allowedAt, ErrorCode reason) {

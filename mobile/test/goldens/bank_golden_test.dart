@@ -113,6 +113,34 @@ final List<Scenario> scenarios = [
     return phone;
   }),
 
+  // A brokerage tracked as an investment (#99): the choice, its hint and the investment picker.
+  Scenario('bank-link-invest', bothThemes, (tester, v) async {
+    final phone = await _settings(
+      tester,
+      v,
+      BankShape(connections: [connection(links: [])])..brokerage = true,
+    );
+    await tapText(tester, 'Link accounts');
+    await tapVisible(tester, find.text('Track as an investment').last);
+    await revealIn(tester, find.text('Investment name'));
+    return phone;
+  }),
+
+  // A tracked brokerage on its connection: valued, no rows, a holding the bank sent unread.
+  Scenario('bank-settings-investment', everyWay, (tester, v) async {
+    final phone = await _settings(
+      tester,
+      v,
+      BankShape(
+        connections: [
+          connection(investments: [investmentLink(holdingsSkipped: 1)]),
+        ],
+      ),
+    );
+    await revealIn(tester, find.text('Stop tracking'));
+    return phone;
+  }),
+
   Scenario('bank-same-one', everyWay, (tester, v) async {
     final phone = await _settings(tester, v, BankShape(questions: [question()]));
     return phone;

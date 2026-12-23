@@ -482,10 +482,21 @@ class _AssetRow extends StatelessWidget {
               child: Sentence(equity),
             ),
           if (otherCurrency) CardNote(l.assets_notInTotal(asset.currency)),
-          if (canWrite || asset.metal != null || hasValues)
+          if (canWrite || asset.metal != null || hasValues || asset.isInvestment)
             Wrap(
               spacing: SpaceTokens.s2,
               children: [
+                // An investment's holdings (#99), readable by a VIEWER too.
+                if (asset.isInvestment)
+                  TextButton(
+                    onPressed: () =>
+                        context.go('/more/assets/${Uri.encodeComponent(asset.id)}/holdings'),
+                    child: Semantics(
+                      label: l.assets_phone_holdingsFor(asset.name),
+                      excludeSemantics: true,
+                      child: Text(l.assets_invest_link),
+                    ),
+                  ),
                 // A metal's holding: Sell, Add more and History (Bought and sold on an older server),
                 // readable by a VIEWER too.
                 if (asset.metal != null)

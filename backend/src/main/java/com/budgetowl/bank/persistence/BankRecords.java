@@ -260,8 +260,10 @@ public class BankRecords {
                                     'RATE_LIMITED')
                    AND (c.last_sync_at IS NULL OR c.last_sync_at <= ?)
                    AND (c.rate_limited_until IS NULL OR c.rate_limited_until <= ?)
-                   AND EXISTS (SELECT 1 FROM bank_account_links l
-                                WHERE l.connection_id = c.id AND l.household_id = c.household_id)
+                   AND (EXISTS (SELECT 1 FROM bank_account_links l
+                                 WHERE l.connection_id = c.id AND l.household_id = c.household_id)
+                        OR EXISTS (SELECT 1 FROM bank_investment_links i
+                                 WHERE i.connection_id = c.id AND i.household_id = c.household_id))
                  ORDER BY c.last_sync_at NULLS FIRST, c.id
                 """,
                 (row, index) ->

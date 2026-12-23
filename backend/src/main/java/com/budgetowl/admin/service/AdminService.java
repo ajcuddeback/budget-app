@@ -12,6 +12,7 @@ import com.budgetowl.instance.domain.InstanceSettings;
 import com.budgetowl.instance.persistence.InstanceSettingsRepository;
 import com.budgetowl.instance.service.InstanceTimeZone;
 import com.budgetowl.instance.service.MetalPriceSource;
+import com.budgetowl.instance.service.SecurityPriceSource;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -54,6 +55,7 @@ public class AdminService {
     private final InstanceSettingsRepository settings;
     private final UserAccountRepository users;
     private final MetalPriceSource metalPrices;
+    private final SecurityPriceSource securityPrices;
     private final InstanceTimeZone timeZone;
     private final String version;
 
@@ -62,12 +64,14 @@ public class AdminService {
             InstanceSettingsRepository settings,
             UserAccountRepository users,
             MetalPriceSource metalPrices,
+            SecurityPriceSource securityPrices,
             InstanceTimeZone timeZone,
             @Value("${budgetowl.version}") String version) {
         this.administrators = administrators;
         this.settings = settings;
         this.users = users;
         this.metalPrices = metalPrices;
+        this.securityPrices = securityPrices;
         this.timeZone = timeZone;
         this.version = version;
     }
@@ -133,6 +137,18 @@ public class AdminService {
 
         if (changes.metalPricesEnabled() != null) {
             current.allowMetalPrices(changes.metalPricesEnabled());
+        }
+
+        if (changes.securityPricesEnabled() != null) {
+            // On needs the self-hoster's key: a switch that could be on with nothing to send would
+            // say prices follow when they never will. Off is always allowed.
+            if (changes.securityPricesEnabled() && !securityPrices.configured()) {
+                throw new InvalidRequestException(
+                        ErrorCode.SECURITY_PRICES_NO_KEY,
+                        "investment prices need BUDGETOWL_SECURITY_PRICES_API_KEY",
+                        Map.of("field", "securityPricesEnabled"));
+            }
+            current.allowSecurityPrices(changes.securityPricesEnabled());
         }
 
         if (changes.timeZone() != null) {
@@ -341,6 +357,9 @@ public class AdminService {
         if (changes.metalPricesEnabled() != null) {
             named.add("metalPricesEnabled");
         }
+        if (changes.securityPricesEnabled() != null) {
+            named.add("securityPricesEnabled");
+        }
         if (changes.timeZone() != null) {
             named.add("timeZone");
         }
@@ -363,7 +382,10 @@ public class AdminService {
                 metalPrices.host(),
                 current.timeZone(),
                 current.updatedAt(),
-                current.version());
+                current.version(),
+                current.isSecurityPricesEnabled(),
+                securityPrices.configured(),
+                securityPrices.host());
     }
 
     private InstanceSettings require() {

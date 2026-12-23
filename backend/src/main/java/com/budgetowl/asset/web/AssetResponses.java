@@ -2,6 +2,7 @@ package com.budgetowl.asset.web;
 
 import com.budgetowl.asset.domain.AssetKind;
 import com.budgetowl.asset.domain.AssetValuation;
+import com.budgetowl.asset.domain.AssetValueSource;
 import com.budgetowl.asset.domain.MassUnit;
 import com.budgetowl.asset.service.AssetSaleService.SaleView;
 import com.budgetowl.asset.service.AssetViews.AssetView;
@@ -73,7 +74,11 @@ public final class AssetResponses {
             LocalDate soldOn,
             BigDecimal soldAmount,
             UUID soldTransactionId,
-            UUID soldAccountId) {
+            UUID soldAccountId,
+            AssetValueSource valueSource,
+            Integer positionCount,
+            Integer unpricedPositions,
+            Boolean bankLinked) {
 
         static AssetResponse of(AssetView view) {
             return new AssetResponse(
@@ -105,7 +110,11 @@ public final class AssetResponses {
                     view.soldOn(),
                     amount(view.soldAmount()),
                     view.soldTransactionId(),
-                    view.soldAccountId());
+                    view.soldAccountId(),
+                    view.valueSource(),
+                    view.positionCount(),
+                    view.unpricedPositions(),
+                    view.kind() == AssetKind.INVESTMENT ? view.bankLinked() : null);
         }
 
         @Override

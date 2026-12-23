@@ -1,0 +1,427 @@
+<div class="stack">
+  <div class="cluster section-head">
+    <div>
+      <h1 class="page-title">{{ 'assets.invest.title' | t }}</h1>
+      @if (asset(); as held) {
+        <p class="page-lede" dir="auto">{{ held.name }}</p>
+      }
+    </div>
+    <a class="btn btn-secondary" routerLink="/assets" [queryParams]="{ tab: 'investments' }">
+      {{ 'assets.entries.back' | t }}
+    </a>
+  </div>
+
+  @if (loading()) {
+    <p role="status">{{ 'common.loading' | t }}</p>
+  } @else if (noHousehold()) {
+    <app-no-household />
+  } @else if (notFound()) {
+    <section class="card">
+      <p>{{ 'assets.invest.notFound' | t }}</p>
+    </section>
+  } @else if (loadError(); as problem) {
+    <app-error-alert [error]="problem" />
+    <div>
+      <button type="button" class="btn btn-secondary" (click)="load()">
+        {{ 'common.retry' | t }}
+      </button>
+    </div>
+  } @else {
+    @let held = asset()!;
+    <section class="card" aria-labelledby="invest-value-heading">
+      <h2 class="visually-hidden" id="invest-value-heading">
+        {{ 'assets.invest.valueHeading' | t }}
+      </h2>
+      <p class="holding">
+        <span class="holding-amount" data-testid="invest-value">
+          {{ valueText() ?? ('assets.noValueShort' | t) }}
+        </span>
+        <span class="holding-label" data-testid="invest-source">{{ sourceText() }}</span>
+      </p>
+      @if (holdings()?.bankLinked) {
+        <p class="card-note" data-testid="bank-note">{{ 'assets.invest.bankNote' | t }}</p>
+      } @else if (held.valuation === 'MANUAL') {
+        <p class="card-note">{{ 'assets.invest.manualNote' | t }}</p>
+      }
+      @if (feed(); as prices) {
+        <p class="card-note" data-testid="feed-note">
+          @if (prices.enabled && held.currency === 'USD' && held.valuation === 'HOLDINGS') {
+            {{ 'assets.invest.feedOn' | t: { host: prices.source } }}
+          } @else if (held.valuation === 'HOLDINGS') {
+            {{ 'assets.invest.feedOff' | t }}
+          }
+        </p>
+      }
+    </section>
+
+    @if (notice(); as said) {
+      <div class="alert alert-success" role="status">
+        <p>{{ said }}</p>
+      </div>
+    }
+    <app-error-alert [error]="failure()" />
+
+    @if (allocation().length > 0) {
+      <section class="card" aria-labelledby="invest-allocation-heading">
+        <h2 class="card-title" id="invest-allocation-heading">
+          {{ 'assets.invest.allocation' | t }}
+        </h2>
+        <ul class="rows">
+          @for (part of allocation(); track part.type) {
+            <li class="row">
+              <span class="row-title">{{ part.label }}</span>
+              <span class="row-actions">
+                <span class="muted">{{ part.share }}</span>
+                <span class="amount">{{ part.value }}</span>
+              </span>
+            </li>
+          }
+        </ul>
+        @if ((holdings()?.unpriced ?? 0) > 0) {
+          <p class="card-note">
+            {{ 'assets.invest.allocationUnpriced' | t: { count: holdings()!.unpriced } }}
+          </p>
+        }
+      </section>
+    }
+
+    <section class="card" aria-labelledby="invest-holdings-heading">
+      <div class="cluster section-head">
+        <h2 class="card-title" id="invest-holdings-heading">{{ 'assets.invest.holdings' | t }}</h2>
+        <div class="cluster ranges" role="group" [attr.aria-label]="'assets.invest.changeOver' | t">
+          @for (option of ranges; track option) {
+            <button
+              type="button"
+              class="btn btn-small"
+              [class.btn-primary]="option === range()"
+              [class.btn-secondary]="option !== range()"
+              [attr.aria-pressed]="option === range()"
+              (click)="chooseRange(option)"
+            >
+              {{ rangeKey[option] | t }}
+            </button>
+          }
+        </div>
+      </div>
+      @if (rows().length === 0) {
+        <p class="card-note" data-testid="no-holdings">{{ 'assets.invest.none' | t }}</p>
+      } @else {
+        <ul class="rows">
+          @for (row of rows(); track row.position.id) {
+            <li class="row holding-row">
+              <div class="row-main">
+                <span class="row-title" dir="auto">{{ row.title }}</span>
+                @if (row.sub) {
+                  <span class="row-sub" dir="auto">{{ row.sub }}</span>
+                }
+                @if (row.quantity) {
+                  <span class="row-sub">{{ row.quantity }}</span>
+                }
+                @if (row.price) {
+                  <span class="row-sub">{{ row.price }}</span>
+                }
+              </div>
+              <div class="row-actions">
+                <span class="row-figures">
+                  <span class="amount">{{ row.value }}</span>
+                  @if (row.change; as change) {
+                    <span class="row-sub">{{ change }}</span>
+                  }
+                </span>
+                <button
+                  type="button"
+                  class="btn btn-secondary btn-small"
+                  [attr.aria-expanded]="openId() === row.position.id"
+                  [attr.aria-controls]="'holding-detail-' + row.position.id"
+                  (click)="toggle(row.position)"
+                >
+                  {{ 'assets.invest.details' | t }}
+                  <span class="visually-hidden">{{ row.title }}</span>
+                </button>
+              </div>
+              @if (openId() === row.position.id) {
+                @let position = row.position;
+                <div class="stack detail" [id]="'holding-detail-' + position.id">
+                  <h3 class="detail-heading">{{ 'assets.invest.entries' | t }}</h3>
+                  @if (entries().length === 0) {
+                    <p class="card-note">{{ 'common.loading' | t }}</p>
+                  } @else {
+                    <ul class="rows">
+                      @for (entry of entries(); track entry.id) {
+                        <li class="row">
+                          <div class="row-main">
+                            <span class="row-title">{{ entryTitle(position, entry) }}</span>
+                            <span class="row-sub">{{ entrySub(entry) }}</span>
+                          </div>
+                          @if (canWrite()) {
+                            <button
+                              type="button"
+                              class="btn btn-secondary btn-small"
+                              [disabled]="busy()"
+                              (click)="deleteEntry(position, entry)"
+                            >
+                              {{ 'common.delete' | t }}
+                              <span class="visually-hidden">{{ entryName(position, entry) }}</span>
+                            </button>
+                          }
+                        </li>
+                      }
+                    </ul>
+                  }
+
+                  @if (canWrite()) {
+                    @if (detailProblem(); as problem) {
+                      <p class="field-error" role="alert">{{ problem | t }}</p>
+                    }
+                    <form
+                      class="cluster detail-form"
+                      [formGroup]="entryForm"
+                      (ngSubmit)="addEntry(position)"
+                      novalidate
+                    >
+                      <div class="field">
+                        <label [for]="'entry-kind-' + position.id">{{
+                          'assets.invest.entryKind' | t
+                        }}</label>
+                        <select
+                          class="input"
+                          [id]="'entry-kind-' + position.id"
+                          formControlName="kind"
+                        >
+                          <option value="BOUGHT">
+                            {{
+                              (position.type === 'CASH'
+                                ? 'assets.invest.kind.added'
+                                : 'assets.invest.kind.bought'
+                              ) | t
+                            }}
+                          </option>
+                          <option value="SOLD">
+                            {{
+                              (position.type === 'CASH'
+                                ? 'assets.invest.kind.takenOut'
+                                : 'assets.invest.kind.sold'
+                              ) | t
+                            }}
+                          </option>
+                        </select>
+                      </div>
+                      <div class="field">
+                        <label [for]="'entry-date-' + position.id">{{
+                          'assets.invest.date' | t
+                        }}</label>
+                        <input
+                          class="input"
+                          type="date"
+                          [id]="'entry-date-' + position.id"
+                          formControlName="date"
+                        />
+                      </div>
+                      <div class="field">
+                        <label [for]="'entry-quantity-' + position.id">
+                          {{
+                            (position.type === 'CASH'
+                              ? 'assets.invest.amount'
+                              : 'assets.invest.quantity'
+                            ) | t
+                          }}
+                        </label>
+                        <input
+                          class="input"
+                          type="text"
+                          inputmode="decimal"
+                          autocomplete="off"
+                          [id]="'entry-quantity-' + position.id"
+                          formControlName="quantity"
+                        />
+                      </div>
+                      <button type="submit" class="btn btn-primary" [disabled]="busy()">
+                        {{ 'assets.invest.addEntry' | t }}
+                      </button>
+                    </form>
+                    <p class="field-hint">{{ 'assets.invest.noMoney' | t }}</p>
+
+                    @if (position.type !== 'CASH') {
+                      <form
+                        class="cluster detail-form"
+                        [formGroup]="priceForm"
+                        (ngSubmit)="setPrice(position)"
+                        novalidate
+                      >
+                        <div class="field">
+                          <label [for]="'price-date-' + position.id">{{
+                            'assets.invest.date' | t
+                          }}</label>
+                          <input
+                            class="input"
+                            type="date"
+                            [id]="'price-date-' + position.id"
+                            formControlName="date"
+                          />
+                        </div>
+                        <div class="field">
+                          <label [for]="'price-' + position.id">
+                            {{ 'assets.invest.pricePer' | t: { currency: currency() } }}
+                          </label>
+                          <input
+                            class="input"
+                            type="text"
+                            inputmode="decimal"
+                            autocomplete="off"
+                            [id]="'price-' + position.id"
+                            formControlName="price"
+                          />
+                        </div>
+                        <button type="submit" class="btn btn-secondary" [disabled]="busy()">
+                          {{ 'assets.invest.setPrice' | t }}
+                        </button>
+                      </form>
+                      <div class="cluster detail-form">
+                        <div class="field">
+                          <label [for]="'type-' + position.id">{{
+                            'assets.invest.typeLabel' | t
+                          }}</label>
+                          <select
+                            class="input"
+                            [id]="'type-' + position.id"
+                            [formControl]="typeControl"
+                          >
+                            @for (type of tickerTypes; track type) {
+                              <option [value]="type">{{ typeKey[type] | t }}</option>
+                            }
+                          </select>
+                        </div>
+                        <button
+                          type="button"
+                          class="btn btn-secondary"
+                          [disabled]="busy()"
+                          (click)="saveType(position)"
+                        >
+                          {{ 'assets.invest.saveType' | t }}
+                        </button>
+                      </div>
+                    }
+                    <div>
+                      <button
+                        type="button"
+                        class="btn btn-danger btn-small"
+                        [disabled]="busy()"
+                        (click)="askDelete(position)"
+                      >
+                        {{ 'assets.invest.delete' | t }}
+                        <span class="visually-hidden">{{ row.title }}</span>
+                      </button>
+                    </div>
+                  }
+                </div>
+              }
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
+    @if (canWrite()) {
+      <section class="card" aria-labelledby="invest-add-heading">
+        <h2 class="card-title" id="invest-add-heading">{{ 'assets.invest.addHeading' | t }}</h2>
+        <form class="stack" [formGroup]="addForm" (ngSubmit)="addHolding()" novalidate>
+          <div class="cluster detail-form">
+            <div class="field">
+              <label for="add-type">{{ 'assets.invest.typeLabel' | t }}</label>
+              <select id="add-type" class="input" formControlName="type">
+                @for (type of tickerTypes; track type) {
+                  <option [value]="type">{{ typeKey[type] | t }}</option>
+                }
+                @if (!hasCash()) {
+                  <option value="CASH">{{ typeKey.CASH | t }}</option>
+                }
+              </select>
+            </div>
+            @if (!addingCash()) {
+              <div class="field">
+                <label for="add-symbol">{{ 'assets.invest.ticker' | t }}</label>
+                <input
+                  id="add-symbol"
+                  class="input"
+                  type="text"
+                  autocomplete="off"
+                  autocapitalize="characters"
+                  formControlName="symbol"
+                  aria-describedby="add-symbol-hint"
+                />
+                <p class="field-hint" id="add-symbol-hint">{{ 'assets.invest.tickerHint' | t }}</p>
+              </div>
+              <div class="field">
+                <label for="add-name">{{ 'assets.invest.name' | t }}</label>
+                <input
+                  id="add-name"
+                  class="input"
+                  type="text"
+                  autocomplete="off"
+                  formControlName="name"
+                />
+              </div>
+            }
+          </div>
+          <div class="cluster detail-form">
+            <div class="field">
+              <label for="add-quantity">
+                {{ (addingCash() ? 'assets.invest.amount' : 'assets.invest.quantity') | t }}
+              </label>
+              <input
+                id="add-quantity"
+                class="input"
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
+                formControlName="quantity"
+              />
+            </div>
+            <div class="field">
+              <label for="add-date">{{ 'assets.invest.heldSince' | t }}</label>
+              <input id="add-date" class="input" type="date" formControlName="date" [max]="today" />
+            </div>
+            @if (!addingCash()) {
+              <div class="field">
+                <label for="add-price">{{
+                  'assets.invest.priceOptional' | t: { currency: currency() }
+                }}</label>
+                <input
+                  id="add-price"
+                  class="input"
+                  type="text"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  formControlName="price"
+                  aria-describedby="add-price-hint"
+                />
+                <p class="field-hint" id="add-price-hint">{{ 'assets.invest.priceHint' | t }}</p>
+              </div>
+            }
+          </div>
+          @if (addProblem(); as problem) {
+            <p class="field-error" role="alert">{{ problem | t }}</p>
+          }
+          <p class="field-hint">{{ 'assets.invest.noMoney' | t }}</p>
+          <div>
+            <button type="submit" class="btn btn-primary" [disabled]="busy()">
+              {{ 'assets.invest.add' | t }}
+            </button>
+          </div>
+        </form>
+      </section>
+    }
+  }
+</div>
+
+@if (deleting(); as position) {
+  <app-confirm-dialog
+    [heading]="deleteText().heading"
+    [message]="deleteText().message"
+    [confirmLabel]="'common.delete' | t"
+    [busy]="busy()"
+    tone="destructive"
+    (confirmed)="confirmDelete()"
+    (cancelled)="deleting.set(null)"
+  />
+}

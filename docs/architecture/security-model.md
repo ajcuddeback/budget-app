@@ -248,6 +248,22 @@ to which host before the switch is used:
   offline instance works exactly as before. Every try, failed or not, waits the full refresh
   interval, and an unforeseen error is caught and counted as a try.
 
+**Investment prices** (ADR-0071) are the second built-in outbound call, built the same way and off
+the same way, with three differences:
+
+- **It carries a ticker, and a key.** One `GET {base}/tiingo/daily/{ticker}/prices` per ticker held
+  in a USD investment valued from its holdings, at most every 12 hours per ticker, under a per-run
+  and per-day cap. The provider learns which tickers this server holds, never how many, by whom, or
+  anything else. The administrator's own API key, `BUDGETOWL_SECURITY_PRICES_API_KEY`, goes in the
+  `Authorization` header, never the URL, is checked against a narrow pattern at startup, and is
+  never logged, returned by the API or shown on screen: the API says only whether one is set.
+- **No key, no switch.** Turning prices on without a key is refused (`422 security-prices-no-key`),
+  and with the switch off no request is made at all.
+- **The same untrusted-response rules**, with a 64 KB body cap, a plain-decimal check before any
+  `BigDecimal`, a price no older than ten days and no later than tomorrow, and a move of more than
+  ×10 within a week refused (so a split waits a week or a typed price).
+
+
 ## Database privileges (ADR-0030)
 
 **The application does not connect as the role that owns the schema.** Two roles: the owner runs

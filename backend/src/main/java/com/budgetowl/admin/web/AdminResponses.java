@@ -48,6 +48,7 @@ public final class AdminResponses {
      * @param passwordLoginLocked whether the switch cannot be used yet, so the console can state
      *     the rule beside it instead of offering a control that fails
      * @param metalPricesSource the host the server asks for spot prices while they are on
+     * @param securityPricesConfigured a key for investment prices is set (never the key itself)
      */
     public record SettingsResponse(
             boolean registrationOpen,
@@ -63,7 +64,10 @@ public final class AdminResponses {
             String metalPricesSource,
             String timeZone,
             Instant updatedAt,
-            long version) {
+            long version,
+            boolean securityPricesEnabled,
+            boolean securityPricesConfigured,
+            String securityPricesSource) {
 
         static SettingsResponse of(SettingsView view) {
             return new SettingsResponse(
@@ -80,7 +84,10 @@ public final class AdminResponses {
                     view.metalPricesSource(),
                     view.timeZone(),
                     view.updatedAt(),
-                    view.version());
+                    view.version(),
+                    view.securityPricesEnabled(),
+                    view.securityPricesConfigured(),
+                    view.securityPricesSource());
         }
     }
 

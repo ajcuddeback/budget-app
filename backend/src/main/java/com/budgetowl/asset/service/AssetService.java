@@ -8,6 +8,8 @@ import com.budgetowl.asset.domain.AssetValue;
 import com.budgetowl.asset.domain.MassUnit;
 import com.budgetowl.asset.persistence.AssetRepository;
 import com.budgetowl.asset.persistence.AssetValueRepository;
+import com.budgetowl.asset.persistence.InvestmentLinkLookup;
+import com.budgetowl.asset.persistence.InvestmentPositionRepository;
 import com.budgetowl.asset.service.AssetCommands.AssetChanges;
 import com.budgetowl.asset.service.AssetCommands.NewAsset;
 import com.budgetowl.asset.service.AssetValuer.Valued;
@@ -43,6 +45,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -84,6 +87,8 @@ public class AssetService {
     private final MetalPriceService metalPrices;
     private final MetalEntryService metalEntries;
     private final TransactionService ledger;
+    private final InvestmentPositionRepository investmentPositions;
+    private final InvestmentLinkLookup investmentLinks;
     private final Clock clock;
 
     public AssetService(
@@ -96,6 +101,8 @@ public class AssetService {
             MetalPriceService metalPrices,
             MetalEntryService metalEntries,
             TransactionService ledger,
+            InvestmentPositionRepository investmentPositions,
+            InvestmentLinkLookup investmentLinks,
             Clock clock) {
         this.memberships = memberships;
         this.assets = assets;
@@ -106,6 +113,8 @@ public class AssetService {
         this.metalPrices = metalPrices;
         this.metalEntries = metalEntries;
         this.ledger = ledger;
+        this.investmentPositions = investmentPositions;
+        this.investmentLinks = investmentLinks;
         this.clock = clock;
     }
 
@@ -235,6 +244,13 @@ public class AssetService {
         if (valuation == AssetValuation.MANUAL) {
             value = amount(required(requested.value(), "value"), asset.currency(), "value");
             asOf = requireDate(requested.valueAsOf());
+        } else if (valuation == AssetValuation.HOLDINGS) {
+            // A new investment valued from its holdings is worth nothing known until one is
+            // added; a value typed with it is the value it had before them (#99).
+            if (requested.value() != null || requested.valueAsOf() != null) {
+                value = amount(required(requested.value(), "value"), asset.currency(), "value");
+                asOf = requireDate(requested.valueAsOf());
+            }
         } else if (requested.value() != null || requested.valueAsOf() != null) {
             throw invalid("a live-priced holding takes its value from the spot price", "value");
         }
@@ -331,7 +347,22 @@ public class AssetService {
                 metalEntries.recordDifference(asset);
             }
         }
-        if (changes.valuation() != null && changes.valuation() != asset.valuation()) {
+        // A phone a release behind knows no HOLDINGS and sends MANUAL with a rename, without a
+        // value
+        // (#99). Leaving holdings for a typed value takes that value in the same request, so such
+        // an edit renames and keeps the investment valued from what it holds.
+        boolean leavesHoldingsUnvalued =
+                asset.isValuedFromHoldings()
+                        && changes.valuation() == AssetValuation.MANUAL
+                        && changes.value() == null;
+        if (changes.valuation() != null
+                && changes.valuation() != asset.valuation()
+                && !leavesHoldingsUnvalued) {
+            if (changes.valuation() == AssetValuation.HOLDINGS
+                    && investmentLinks.isLinked(household.id(), asset.id())) {
+                throw new ConflictException(
+                        ErrorCode.INVESTMENT_BANK_VALUED, "a bank values this investment");
+            }
             applyValuation(asset, changes.valuation());
         }
         switch (changes.debtId()) {
@@ -351,7 +382,7 @@ public class AssetService {
                     asset,
                     amount(required(changes.value(), "value"), asset.currency(), "value"),
                     requireDate(changes.valueAsOf()));
-        } else if (!asset.isLivePriced()
+        } else if (asset.valuation() == AssetValuation.MANUAL
                 && values.countByHouseholdIdAndAssetId(household.id(), asset.id()) == 0) {
             throw invalid("a manual asset needs a value", "value");
         }
@@ -403,6 +434,13 @@ public class AssetService {
     private void applyValuation(Asset asset, AssetValuation valuation) {
         if (valuation == AssetValuation.MANUAL) {
             asset.valueManually();
+            return;
+        }
+        if (valuation == AssetValuation.HOLDINGS) {
+            if (asset.kind() != AssetKind.INVESTMENT) {
+                throw invalid("only an investment is valued from its holdings", "valuation");
+            }
+            asset.valueFromHoldings();
             return;
         }
         if (asset.kind() != AssetKind.PRECIOUS_METAL) {
@@ -508,9 +546,29 @@ public class AssetService {
             }
         }
         Map<UUID, UUID> soldAccounts = soldAccounts(householdId, found);
+        Map<UUID, Integer> positionCounts = new HashMap<>();
+        Set<UUID> bankLinked = Set.of();
+        List<UUID> investments =
+                found.stream()
+                        .filter(asset -> asset.kind() == AssetKind.INVESTMENT)
+                        .map(Asset::id)
+                        .toList();
+        if (!investments.isEmpty()) {
+            investmentPositions
+                    .findAllForAssets(householdId, investments)
+                    .forEach(position -> positionCounts.merge(position.assetId(), 1, Integer::sum));
+            bankLinked = investmentLinks.linked(householdId);
+        }
         List<AssetView> views = new ArrayList<>(found.size());
         for (Asset asset : found) {
-            views.add(view(asset, valued.get(asset.id()), secured, soldAccounts));
+            views.add(
+                    view(
+                            asset,
+                            valued.get(asset.id()),
+                            secured,
+                            soldAccounts,
+                            positionCounts,
+                            bankLinked.contains(asset.id())));
         }
         return List.copyOf(views);
     }
@@ -529,7 +587,10 @@ public class AssetService {
             Asset asset,
             Valued valued,
             Map<UUID, DebtFacts> secured,
-            Map<UUID, UUID> soldAccounts) {
+            Map<UUID, UUID> soldAccounts,
+            Map<UUID, Integer> positionCounts,
+            boolean bankLinked) {
+        boolean investment = asset.kind() == AssetKind.INVESTMENT;
         DebtFacts debt = asset.debtId().map(secured::get).orElse(null);
         Money equity = null;
         EquityReason reason = null;
@@ -568,7 +629,11 @@ public class AssetService {
                 asset.soldOn().orElse(null),
                 asset.soldAmount().map(sold -> Money.of(sold, asset.currency())).orElse(null),
                 asset.soldTransactionId().orElse(null),
-                asset.soldTransactionId().map(soldAccounts::get).orElse(null));
+                asset.soldTransactionId().map(soldAccounts::get).orElse(null),
+                valued.valueSource(),
+                investment ? positionCounts.getOrDefault(asset.id(), 0) : null,
+                investment && asset.isValuedFromHoldings() ? valued.unpriced() : null,
+                bankLinked);
     }
 
     private Asset require(UUID assetId, UUID householdId) {

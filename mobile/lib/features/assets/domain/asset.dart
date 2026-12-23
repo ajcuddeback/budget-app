@@ -5,7 +5,7 @@ import 'package:budget_owl/shared/figures.dart';
 /// The shapes `AssetController` sends (assets.md, API). **Every amount is a string** beside its
 /// currency, checked at the boundary; quantities and purities are strings too, never a `double`.
 
-const List<String> assetKinds = ['PROPERTY', 'VEHICLE', 'PRECIOUS_METAL', 'OTHER'];
+const List<String> assetKinds = ['PROPERTY', 'VEHICLE', 'PRECIOUS_METAL', 'INVESTMENT', 'OTHER'];
 const List<String> metals = ['GOLD', 'SILVER', 'PLATINUM', 'PALLADIUM'];
 const List<String> massUnits = ['TROY_OUNCE', 'GRAM'];
 
@@ -84,6 +84,10 @@ final class Asset {
     this.soldAmount,
     this.soldTransactionId,
     this.soldAccountId,
+    this.valueSource,
+    this.positionCount,
+    this.unpricedPositions,
+    this.bankLinked = false,
   });
 
   factory Asset.fromJson(JsonMap json) {
@@ -116,6 +120,13 @@ final class Asset {
       soldAmount: json.amountOrNull('soldAmount'),
       soldTransactionId: json.stringOrNull('soldTransactionId'),
       soldAccountId: json.stringOrNull('soldAccountId'),
+      // A server a release behind sends none of these (#99).
+      valueSource: _oneOfOrNull(json, 'valueSource', const ['MANUAL', 'BANK']),
+      positionCount: json['positionCount'] == null ? null : json.integer('positionCount'),
+      unpricedPositions: json['unpricedPositions'] == null
+          ? null
+          : json.integer('unpricedPositions'),
+      bankLinked: json.booleanOr('bankLinked', fallback: false),
     );
   }
 
@@ -156,7 +167,22 @@ final class Asset {
   final String? soldTransactionId;
   final String? soldAccountId;
 
+  /// Where the value entry it is worth came from: `BANK` for an investment a bank connection values
+  /// (#99, rule 32a). Null from a server a release behind, or for a value that is not an entry.
+  final String? valueSource;
+
+  /// An investment's positions, cash included; null for anything else.
+  final int? positionCount;
+
+  /// An investment valued from its holdings: positions held with no price, which add nothing.
+  final int? unpricedPositions;
+
+  /// An investment a bank connection values.
+  final bool bankLinked;
+
   bool get isLive => valuation == 'LIVE_PRICE';
+  bool get isInvestment => kind == 'INVESTMENT';
+  bool get fromHoldings => valuation == 'HOLDINGS';
 }
 
 final class AssetPage {
@@ -286,7 +312,8 @@ final class AssetForm {
   final String? paidFromAccountId;
 
   bool get isMetal => kind == 'PRECIOUS_METAL';
-  bool get isManual => !isMetal || valuation == 'MANUAL';
+  bool get isInvestment => kind == 'INVESTMENT';
+  bool get isManual => (!isMetal && !isInvestment) || valuation == 'MANUAL';
 }
 
 String? _trimmed(String text) => text.trim().isEmpty ? null : text.trim();
@@ -296,7 +323,10 @@ String? _trimmed(String text) => text.trim().isEmpty ? null : text.trim();
 Map<String, Object?> createAssetBody(AssetForm form) => {
   'name': form.name.trim(),
   'kind': form.kind,
-  'valuation': form.isMetal ? form.valuation : 'MANUAL',
+  'valuation': form.isMetal || form.isInvestment ? form.valuation : 'MANUAL',
+  // An investment valued from its holdings has no value to type; its currency is still chosen.
+  if (form.isInvestment && !form.isManual && _trimmed(form.currency) != null)
+    'currency': _trimmed(form.currency),
   if (form.isManual) 'value': form.value.trim(),
   if (form.isManual) 'valueAsOf': form.valueAsOf,
   if (form.isManual && _trimmed(form.currency) != null) 'currency': _trimmed(form.currency),
@@ -318,12 +348,15 @@ Map<String, Object?> createAssetBody(AssetForm form) => {
 Map<String, Object?> assetPatch(Asset asset, AssetForm form) {
   final patch = <String, Object?>{};
   if (form.name.trim() != asset.name) patch['name'] = form.name.trim();
-  final valuation = asset.kind == 'PRECIOUS_METAL' ? form.valuation : 'MANUAL';
+  final valuation = asset.kind == 'PRECIOUS_METAL' || asset.kind == 'INVESTMENT'
+      ? form.valuation
+      : 'MANUAL';
   if (valuation != asset.valuation) patch['valuation'] = valuation;
   if (valuation == 'MANUAL') {
     final value = form.value.trim();
     final changed = asset.value == null || trimAmount(asset.value!) != trimAmount(value);
-    if (changed || form.valueAsOf != (asset.valueAsOf ?? '')) {
+    // Leaving another valuation for a typed value always carries the value (#99).
+    if (changed || valuation != asset.valuation || form.valueAsOf != (asset.valueAsOf ?? '')) {
       patch['value'] = value;
       patch['valueAsOf'] = form.valueAsOf;
     }

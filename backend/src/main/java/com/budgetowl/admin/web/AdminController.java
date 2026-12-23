@@ -65,7 +65,8 @@ public class AdminController {
                                 body.oidcProvisioningEnabled(),
                                 body.metalPricesEnabled(),
                                 body.timeZone(),
-                                body.version())));
+                                body.version(),
+                                body.securityPricesEnabled())));
     }
 
     @GetMapping("/time-zones")

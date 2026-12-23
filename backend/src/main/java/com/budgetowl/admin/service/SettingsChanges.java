@@ -19,4 +19,32 @@ public record SettingsChanges(
         Boolean oidcProvisioningEnabled,
         Boolean metalPricesEnabled,
         String timeZone,
-        long version) {}
+        long version,
+        Boolean securityPricesEnabled) {
+
+    /** Without investment prices: what every caller from before #99 builds. */
+    public SettingsChanges(
+            Boolean registrationOpen,
+            Boolean passwordLoginEnabled,
+            Boolean oidcEnabled,
+            String oidcIssuerUri,
+            String oidcClientId,
+            Change<String> oidcClientSecret,
+            Boolean oidcProvisioningEnabled,
+            Boolean metalPricesEnabled,
+            String timeZone,
+            long version) {
+        this(
+                registrationOpen,
+                passwordLoginEnabled,
+                oidcEnabled,
+                oidcIssuerUri,
+                oidcClientId,
+                oidcClientSecret,
+                oidcProvisioningEnabled,
+                metalPricesEnabled,
+                timeZone,
+                version,
+                null);
+    }
+}

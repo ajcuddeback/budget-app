@@ -1,6 +1,7 @@
 package com.budgetowl.bank.web;
 
 import com.budgetowl.bank.domain.ConnectionStatus;
+import com.budgetowl.bank.domain.InvestmentLinkFlag;
 import com.budgetowl.bank.domain.LinkFlag;
 import com.budgetowl.bank.domain.SuspendReason;
 import com.budgetowl.bank.service.BankEventService;
@@ -70,7 +71,8 @@ public final class BankResponses {
             List<LinkResponse> links,
             int openQuestions,
             Instant syncNowAllowedAt,
-            String syncNowBlockedReason) {
+            String syncNowBlockedReason,
+            List<InvestmentLinkResponse> investments) {
 
         static ConnectionResponse of(BankViews.Connection view) {
             return new ConnectionResponse(
@@ -84,12 +86,50 @@ public final class BankResponses {
                     view.links().stream().map(LinkResponse::of).toList(),
                     view.openQuestions(),
                     view.syncNowAllowedAt(),
-                    view.syncNowBlockedReason());
+                    view.syncNowBlockedReason(),
+                    view.investments().stream().map(InvestmentLinkResponse::of).toList());
         }
 
         @Override
         public String toString() {
             return "ConnectionResponse[id=" + id + ", status=" + status + "]";
+        }
+    }
+
+    /** A bank account tracked as an investment (#99, rule 32a). */
+    public record InvestmentLinkResponse(
+            UUID id,
+            UUID assetId,
+            String assetName,
+            String bankName,
+            String bankAccountName,
+            boolean createdAsset,
+            InvestmentLinkFlag flag,
+            BigDecimal bankValue,
+            String currency,
+            Instant valueAsOf,
+            int holdingsRead,
+            int holdingsSkipped) {
+
+        static InvestmentLinkResponse of(BankViews.InvestmentLink link) {
+            return new InvestmentLinkResponse(
+                    link.id(),
+                    link.assetId(),
+                    link.assetName(),
+                    link.bankName(),
+                    link.bankAccountName(),
+                    link.createdAsset(),
+                    link.flag(),
+                    link.bankValue() == null ? null : link.bankValue().amount(),
+                    link.currency(),
+                    link.valueAsOf(),
+                    link.holdingsRead(),
+                    link.holdingsSkipped());
+        }
+
+        @Override
+        public String toString() {
+            return "InvestmentLinkResponse[id=" + id + "]";
         }
     }
 
@@ -118,7 +158,9 @@ public final class BankResponses {
             LocalDate syncFrom,
             UUID suggestedAccountId,
             int syncedElsewhere,
-            boolean createdAccount) {
+            boolean createdAccount,
+            UUID investmentLinkId,
+            UUID linkedAssetId) {
 
         static BankAccountResponse of(BankViews.BankAccountChoice account) {
             return new BankAccountResponse(
@@ -134,7 +176,9 @@ public final class BankResponses {
                     account.syncFrom(),
                     account.suggestedAccountId(),
                     account.syncedElsewhere(),
-                    account.createdAccount());
+                    account.createdAccount(),
+                    account.investmentLinkId(),
+                    account.linkedAssetId());
         }
 
         @Override
@@ -167,16 +211,34 @@ public final class BankResponses {
         }
     }
 
+    /** An investment a bank account may be tracked as (#99). */
+    public record LinkableInvestmentResponse(UUID assetId, String name, String currency) {
+
+        static LinkableInvestmentResponse of(BankViews.LinkableInvestment investment) {
+            return new LinkableInvestmentResponse(
+                    investment.assetId(), investment.name(), investment.currency());
+        }
+
+        @Override
+        public String toString() {
+            return "LinkableInvestmentResponse[assetId=" + assetId + "]";
+        }
+    }
+
     public record ProviderListResponse(
             List<BankAccountResponse> accounts,
             List<LinkableAccountResponse> linkableAccounts,
-            List<String> messages) {
+            List<String> messages,
+            List<LinkableInvestmentResponse> linkableInvestments) {
 
         static ProviderListResponse of(BankViews.ProviderList list) {
             return new ProviderListResponse(
                     list.accounts().stream().map(BankAccountResponse::of).toList(),
                     list.linkableAccounts().stream().map(LinkableAccountResponse::of).toList(),
-                    list.messages());
+                    list.messages(),
+                    list.linkableInvestments().stream()
+                            .map(LinkableInvestmentResponse::of)
+                            .toList());
         }
 
         @Override

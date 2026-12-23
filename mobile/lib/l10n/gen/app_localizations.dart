@@ -992,6 +992,66 @@ abstract class AppLocalizations {
   /// **'A secret is set.'**
   String get admin_secretSet;
 
+  /// Web en.json "admin.securityPrices.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Investment prices'**
+  String get admin_securityPrices_heading;
+
+  /// Web en.json "admin.securityPrices.noKey".
+  ///
+  /// In en, this message translates to:
+  /// **'Needs your own free Tiingo API key in BUDGETOWL_SECURITY_PRICES_API_KEY.'**
+  String get admin_securityPrices_noKey;
+
+  /// Web en.json "admin.securityPrices.off".
+  ///
+  /// In en, this message translates to:
+  /// **'Off. This server looks nothing up.'**
+  String get admin_securityPrices_off;
+
+  /// Web en.json "admin.securityPrices.on".
+  ///
+  /// In en, this message translates to:
+  /// **'On. This server looks up closing prices.'**
+  String get admin_securityPrices_on;
+
+  /// Web en.json "admin.securityPrices.savedOff".
+  ///
+  /// In en, this message translates to:
+  /// **'Investment prices are off. Nothing more is sent.'**
+  String get admin_securityPrices_savedOff;
+
+  /// Web en.json "admin.securityPrices.savedOn".
+  ///
+  /// In en, this message translates to:
+  /// **'Investment prices are on. The first prices arrive within the hour.'**
+  String get admin_securityPrices_savedOn;
+
+  /// Web en.json "admin.securityPrices.turnOff".
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off investment prices'**
+  String get admin_securityPrices_turnOff;
+
+  /// Web en.json "admin.securityPrices.turnOn".
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on investment prices'**
+  String get admin_securityPrices_turnOn;
+
+  /// Web en.json "admin.securityPrices.whatIsSent".
+  ///
+  /// In en, this message translates to:
+  /// **'When on, your server asks {host} for the latest closing price of each ticker held in a US dollar investment valued from its holdings: one request per ticker, carrying only the ticker, at most every 12 hours. This tells {host} which tickers are held on this server, but not how many or by whom. Your API key identifies your account there, and {host} sees your server’s IP address.'**
+  String admin_securityPrices_whatIsSent(String host);
+
+  /// Web en.json "admin.securityPrices.whenOff".
+  ///
+  /// In en, this message translates to:
+  /// **'Off, nothing is sent. Prices already stored stay, with their dates.'**
+  String get admin_securityPrices_whenOff;
+
   /// Web en.json "admin.setupLabel".
   ///
   /// In en, this message translates to:
@@ -1850,6 +1910,504 @@ abstract class AppLocalizations {
   /// **'{quantity} troy oz, purity {purity}'**
   String assets_holdingOunces(String quantity, String purity);
 
+  /// Web en.json "assets.invest.add".
+  ///
+  /// In en, this message translates to:
+  /// **'Add holding'**
+  String get assets_invest_add;
+
+  /// Web en.json "assets.invest.addEntry".
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get assets_invest_addEntry;
+
+  /// Web en.json "assets.invest.addHeading".
+  ///
+  /// In en, this message translates to:
+  /// **'Add a holding'**
+  String get assets_invest_addHeading;
+
+  /// Web en.json "assets.invest.added".
+  ///
+  /// In en, this message translates to:
+  /// **'{name} added.'**
+  String assets_invest_added(String name);
+
+  /// Web en.json "assets.invest.allocation".
+  ///
+  /// In en, this message translates to:
+  /// **'By type'**
+  String get assets_invest_allocation;
+
+  /// Web en.json "assets.invest.allocationUnpriced".
+  ///
+  /// In en, this message translates to:
+  /// **'{count} without a price aren’t in this.'**
+  String assets_invest_allocationUnpriced(String count);
+
+  /// Web en.json "assets.invest.amount".
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get assets_invest_amount;
+
+  /// Web en.json "assets.invest.amountProblem".
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount above zero.'**
+  String get assets_invest_amountProblem;
+
+  /// Web en.json "assets.invest.bankNote".
+  ///
+  /// In en, this message translates to:
+  /// **'Your bank sets this value on every sync. The holdings show what it’s made of.'**
+  String get assets_invest_bankNote;
+
+  /// Web en.json "assets.invest.bankValuedHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Your bank sets this value, so it can’t be worked out from what it holds.'**
+  String get assets_invest_bankValuedHint;
+
+  /// Web en.json "assets.invest.cash".
+  ///
+  /// In en, this message translates to:
+  /// **'Cash'**
+  String get assets_invest_cash;
+
+  /// Web en.json "assets.invest.changeDown".
+  ///
+  /// In en, this message translates to:
+  /// **'Down {amount}'**
+  String assets_invest_changeDown(String amount);
+
+  /// Web en.json "assets.invest.changeNone".
+  ///
+  /// In en, this message translates to:
+  /// **'No change'**
+  String get assets_invest_changeNone;
+
+  /// Web en.json "assets.invest.changeOver".
+  ///
+  /// In en, this message translates to:
+  /// **'Change over'**
+  String get assets_invest_changeOver;
+
+  /// Web en.json "assets.invest.changeUp".
+  ///
+  /// In en, this message translates to:
+  /// **'Up {amount}'**
+  String assets_invest_changeUp(String amount);
+
+  /// Web en.json "assets.invest.currencyHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Prices looked up online are in US dollars, so they only apply in USD.'**
+  String get assets_invest_currencyHint;
+
+  /// Web en.json "assets.invest.date".
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get assets_invest_date;
+
+  /// Web en.json "assets.invest.delete".
+  ///
+  /// In en, this message translates to:
+  /// **'Delete holding'**
+  String get assets_invest_delete;
+
+  /// Web en.json "assets.invest.deleteBody".
+  ///
+  /// In en, this message translates to:
+  /// **'{name} and everything recorded for it will be deleted. No money moves.'**
+  String assets_invest_deleteBody(String name);
+
+  /// Mobile only (l10n/mobile.en.json "assets.invest.deleteEntryFor").
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {entry}'**
+  String assets_invest_deleteEntryFor(String entry);
+
+  /// Web en.json "assets.invest.deleteHeading".
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this holding?'**
+  String get assets_invest_deleteHeading;
+
+  /// Web en.json "assets.invest.deleted".
+  ///
+  /// In en, this message translates to:
+  /// **'{name} deleted.'**
+  String assets_invest_deleted(String name);
+
+  /// Web en.json "assets.invest.details".
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get assets_invest_details;
+
+  /// Mobile only (l10n/mobile.en.json "assets.invest.detailsFor").
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, details'**
+  String assets_invest_detailsFor(String name);
+
+  /// Web en.json "assets.invest.entries".
+  ///
+  /// In en, this message translates to:
+  /// **'Bought and sold'**
+  String get assets_invest_entries;
+
+  /// Web en.json "assets.invest.entry.added".
+  ///
+  /// In en, this message translates to:
+  /// **'Added {quantity}'**
+  String assets_invest_entry_added(String quantity);
+
+  /// Web en.json "assets.invest.entry.bought".
+  ///
+  /// In en, this message translates to:
+  /// **'Bought {quantity}'**
+  String assets_invest_entry_bought(String quantity);
+
+  /// Web en.json "assets.invest.entry.fromBank".
+  ///
+  /// In en, this message translates to:
+  /// **'{date} · from your bank'**
+  String assets_invest_entry_fromBank(String date);
+
+  /// Web en.json "assets.invest.entry.sold".
+  ///
+  /// In en, this message translates to:
+  /// **'Sold {quantity}'**
+  String assets_invest_entry_sold(String quantity);
+
+  /// Web en.json "assets.invest.entry.takenOut".
+  ///
+  /// In en, this message translates to:
+  /// **'Took out {quantity}'**
+  String assets_invest_entry_takenOut(String quantity);
+
+  /// Web en.json "assets.invest.entryAdded".
+  ///
+  /// In en, this message translates to:
+  /// **'Entry added.'**
+  String get assets_invest_entryAdded;
+
+  /// Web en.json "assets.invest.entryDeleted".
+  ///
+  /// In en, this message translates to:
+  /// **'Entry deleted.'**
+  String get assets_invest_entryDeleted;
+
+  /// Web en.json "assets.invest.entryKind".
+  ///
+  /// In en, this message translates to:
+  /// **'What happened'**
+  String get assets_invest_entryKind;
+
+  /// Web en.json "assets.invest.feedOff".
+  ///
+  /// In en, this message translates to:
+  /// **'Type a price for each holding, or ask your administrator about prices.'**
+  String get assets_invest_feedOff;
+
+  /// Web en.json "assets.invest.feedOn".
+  ///
+  /// In en, this message translates to:
+  /// **'Closing prices come from {host}, as your administrator allowed.'**
+  String assets_invest_feedOn(String host);
+
+  /// Web en.json "assets.invest.fromBank".
+  ///
+  /// In en, this message translates to:
+  /// **'From your bank on {date}. This is what it’s worth; no money moved.'**
+  String assets_invest_fromBank(String date);
+
+  /// Web en.json "assets.invest.fromHoldings".
+  ///
+  /// In en, this message translates to:
+  /// **'From what it holds'**
+  String get assets_invest_fromHoldings;
+
+  /// Web en.json "assets.invest.fromYourBank".
+  ///
+  /// In en, this message translates to:
+  /// **'From your bank'**
+  String get assets_invest_fromYourBank;
+
+  /// Web en.json "assets.invest.heldSince".
+  ///
+  /// In en, this message translates to:
+  /// **'Held since'**
+  String get assets_invest_heldSince;
+
+  /// Web en.json "assets.invest.holdings".
+  ///
+  /// In en, this message translates to:
+  /// **'What it holds'**
+  String get assets_invest_holdings;
+
+  /// Web en.json "assets.invest.kind.added".
+  ///
+  /// In en, this message translates to:
+  /// **'Added'**
+  String get assets_invest_kind_added;
+
+  /// Web en.json "assets.invest.kind.bought".
+  ///
+  /// In en, this message translates to:
+  /// **'Bought'**
+  String get assets_invest_kind_bought;
+
+  /// Web en.json "assets.invest.kind.sold".
+  ///
+  /// In en, this message translates to:
+  /// **'Sold'**
+  String get assets_invest_kind_sold;
+
+  /// Web en.json "assets.invest.kind.takenOut".
+  ///
+  /// In en, this message translates to:
+  /// **'Taken out'**
+  String get assets_invest_kind_takenOut;
+
+  /// Web en.json "assets.invest.link".
+  ///
+  /// In en, this message translates to:
+  /// **'Holdings'**
+  String get assets_invest_link;
+
+  /// Web en.json "assets.invest.manualNote".
+  ///
+  /// In en, this message translates to:
+  /// **'You type this value. Add a holding to work it out from what it holds.'**
+  String get assets_invest_manualNote;
+
+  /// Web en.json "assets.invest.name".
+  ///
+  /// In en, this message translates to:
+  /// **'Name, optional'**
+  String get assets_invest_name;
+
+  /// Web en.json "assets.invest.noMoney".
+  ///
+  /// In en, this message translates to:
+  /// **'This records what it holds. No money moves, so no account changes.'**
+  String get assets_invest_noMoney;
+
+  /// Web en.json "assets.invest.noPrice".
+  ///
+  /// In en, this message translates to:
+  /// **'No price yet'**
+  String get assets_invest_noPrice;
+
+  /// Web en.json "assets.invest.noValue".
+  ///
+  /// In en, this message translates to:
+  /// **'No price'**
+  String get assets_invest_noValue;
+
+  /// Web en.json "assets.invest.none".
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing yet. Add the funds, shares and cash it holds below.'**
+  String get assets_invest_none;
+
+  /// Web en.json "assets.invest.noneYet".
+  ///
+  /// In en, this message translates to:
+  /// **'No holdings yet'**
+  String get assets_invest_noneYet;
+
+  /// Web en.json "assets.invest.notFound".
+  ///
+  /// In en, this message translates to:
+  /// **'That investment isn’t here.'**
+  String get assets_invest_notFound;
+
+  /// Web en.json "assets.invest.price.BANK".
+  ///
+  /// In en, this message translates to:
+  /// **'from your bank'**
+  String get assets_invest_price_BANK;
+
+  /// Web en.json "assets.invest.price.FEED".
+  ///
+  /// In en, this message translates to:
+  /// **'closing price'**
+  String get assets_invest_price_FEED;
+
+  /// Web en.json "assets.invest.price.MANUAL".
+  ///
+  /// In en, this message translates to:
+  /// **'typed'**
+  String get assets_invest_price_MANUAL;
+
+  /// Web en.json "assets.invest.priceHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Leave it blank if prices arrive by themselves.'**
+  String get assets_invest_priceHint;
+
+  /// Web en.json "assets.invest.priceLine".
+  ///
+  /// In en, this message translates to:
+  /// **'{price} a share · {source} · {date}'**
+  String assets_invest_priceLine(String price, String source, String date);
+
+  /// Web en.json "assets.invest.priceOptional".
+  ///
+  /// In en, this message translates to:
+  /// **'Price per share, optional ({currency})'**
+  String assets_invest_priceOptional(String currency);
+
+  /// Web en.json "assets.invest.pricePer".
+  ///
+  /// In en, this message translates to:
+  /// **'Price per share ({currency})'**
+  String assets_invest_pricePer(String currency);
+
+  /// Web en.json "assets.invest.priceProblem".
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a price above zero, with up to 4 decimal places.'**
+  String get assets_invest_priceProblem;
+
+  /// Web en.json "assets.invest.priceSet".
+  ///
+  /// In en, this message translates to:
+  /// **'Price set for {name}.'**
+  String assets_invest_priceSet(String name);
+
+  /// Web en.json "assets.invest.quantity".
+  ///
+  /// In en, this message translates to:
+  /// **'Shares or units'**
+  String get assets_invest_quantity;
+
+  /// Web en.json "assets.invest.quantityProblem".
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number above zero, with up to 8 decimal places.'**
+  String get assets_invest_quantityProblem;
+
+  /// Web en.json "assets.invest.saveType".
+  ///
+  /// In en, this message translates to:
+  /// **'Save type'**
+  String get assets_invest_saveType;
+
+  /// Web en.json "assets.invest.setPrice".
+  ///
+  /// In en, this message translates to:
+  /// **'Set price'**
+  String get assets_invest_setPrice;
+
+  /// Web en.json "assets.invest.shares".
+  ///
+  /// In en, this message translates to:
+  /// **'{quantity} shares'**
+  String assets_invest_shares(String quantity);
+
+  /// Web en.json "assets.invest.ticker".
+  ///
+  /// In en, this message translates to:
+  /// **'Ticker or fund code'**
+  String get assets_invest_ticker;
+
+  /// Web en.json "assets.invest.tickerHint".
+  ///
+  /// In en, this message translates to:
+  /// **'As your broker shows it: VTI, BRK.B, VFIAX'**
+  String get assets_invest_tickerHint;
+
+  /// Web en.json "assets.invest.tickerProblem".
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a ticker of up to 15 letters, numbers, dots or dashes.'**
+  String get assets_invest_tickerProblem;
+
+  /// Web en.json "assets.invest.title".
+  ///
+  /// In en, this message translates to:
+  /// **'Holdings'**
+  String get assets_invest_title;
+
+  /// Web en.json "assets.invest.type.BOND".
+  ///
+  /// In en, this message translates to:
+  /// **'Bond'**
+  String get assets_invest_type_BOND;
+
+  /// Web en.json "assets.invest.type.CASH".
+  ///
+  /// In en, this message translates to:
+  /// **'Cash'**
+  String get assets_invest_type_CASH;
+
+  /// Web en.json "assets.invest.type.FUND".
+  ///
+  /// In en, this message translates to:
+  /// **'Fund'**
+  String get assets_invest_type_FUND;
+
+  /// Web en.json "assets.invest.type.OTHER".
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get assets_invest_type_OTHER;
+
+  /// Web en.json "assets.invest.type.STOCK".
+  ///
+  /// In en, this message translates to:
+  /// **'Stock'**
+  String get assets_invest_type_STOCK;
+
+  /// Web en.json "assets.invest.typeLabel".
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get assets_invest_typeLabel;
+
+  /// Web en.json "assets.invest.typeSaved".
+  ///
+  /// In en, this message translates to:
+  /// **'Type saved for {name}.'**
+  String assets_invest_typeSaved(String name);
+
+  /// Web en.json "assets.invest.unpriced".
+  ///
+  /// In en, this message translates to:
+  /// **'{count} holdings have no price, so they aren’t counted'**
+  String assets_invest_unpriced(String count);
+
+  /// Web en.json "assets.invest.unpricedOne".
+  ///
+  /// In en, this message translates to:
+  /// **'1 holding has no price, so it isn’t counted'**
+  String get assets_invest_unpricedOne;
+
+  /// Web en.json "assets.invest.valuationHint".
+  ///
+  /// In en, this message translates to:
+  /// **'From what it holds: add each fund or share, and its value follows the prices.'**
+  String get assets_invest_valuationHint;
+
+  /// Web en.json "assets.invest.valueHeading".
+  ///
+  /// In en, this message translates to:
+  /// **'Value'**
+  String get assets_invest_valueHeading;
+
+  /// Web en.json "assets.kind.INVESTMENT".
+  ///
+  /// In en, this message translates to:
+  /// **'Investments'**
+  String get assets_kind_INVESTMENT;
+
   /// Web en.json "assets.kind.OTHER".
   ///
   /// In en, this message translates to:
@@ -1963,6 +2521,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Buy and sell, {name}'**
   String assets_phone_holdingFor(String name);
+
+  /// Mobile only (l10n/mobile.en.json "assets.phone.holdingsFor").
+  ///
+  /// In en, this message translates to:
+  /// **'Holdings, {name}'**
+  String assets_phone_holdingsFor(String name);
 
   /// Mobile only (l10n/mobile.en.json "assets.phone.needsAmount").
   ///
@@ -2186,6 +2750,12 @@ abstract class AppLocalizations {
   /// **'Spot {price}/oz on {date}'**
   String assets_spotOn(String price, String date);
 
+  /// Web en.json "assets.tabs.investments".
+  ///
+  /// In en, this message translates to:
+  /// **'Investments'**
+  String get assets_tabs_investments;
+
   /// Web en.json "assets.tabs.label".
   ///
   /// In en, this message translates to:
@@ -2251,6 +2821,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Updated {month}'**
   String assets_updated(String month);
+
+  /// Web en.json "assets.valuation.HOLDINGS".
+  ///
+  /// In en, this message translates to:
+  /// **'From what it holds'**
+  String get assets_valuation_HOLDINGS;
 
   /// Web en.json "assets.valuation.LIVE_PRICE".
   ///
@@ -2714,6 +3290,54 @@ abstract class AppLocalizations {
   /// **'Too many rows at once, so none were added.'**
   String get bank_flag_TOO_MANY_ROWS;
 
+  /// Web en.json "bank.investment.flag.CURRENCY_MISMATCH".
+  ///
+  /// In en, this message translates to:
+  /// **'The bank now reports this account in another currency.'**
+  String get bank_investment_flag_CURRENCY_MISMATCH;
+
+  /// Web en.json "bank.investment.flag.MISSING".
+  ///
+  /// In en, this message translates to:
+  /// **'The bank didn’t send this account last time.'**
+  String get bank_investment_flag_MISSING;
+
+  /// Web en.json "bank.investment.flag.NEGATIVE_BALANCE".
+  ///
+  /// In en, this message translates to:
+  /// **'The bank reported a balance below zero, so it wasn’t recorded.'**
+  String get bank_investment_flag_NEGATIVE_BALANCE;
+
+  /// Web en.json "bank.investment.note".
+  ///
+  /// In en, this message translates to:
+  /// **'A brokerage’s balance is what it’s worth. Recording it moves no money.'**
+  String get bank_investment_note;
+
+  /// Web en.json "bank.investment.skipped".
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of the bank’s holdings couldn’t be read.'**
+  String bank_investment_skipped(String count);
+
+  /// Web en.json "bank.investment.untrack".
+  ///
+  /// In en, this message translates to:
+  /// **'Stop tracking'**
+  String get bank_investment_untrack;
+
+  /// Web en.json "bank.investment.valued".
+  ///
+  /// In en, this message translates to:
+  /// **'Value from the bank. No transactions sync.'**
+  String get bank_investment_valued;
+
+  /// Web en.json "bank.investments".
+  ///
+  /// In en, this message translates to:
+  /// **'Tracked as investments'**
+  String get bank_investments;
+
   /// Web en.json "bank.lastSynced".
   ///
   /// In en, this message translates to:
@@ -2731,6 +3355,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Create a new account'**
   String get bank_link_CREATE;
+
+  /// Web en.json "bank.link.INVEST".
+  ///
+  /// In en, this message translates to:
+  /// **'Track as an investment'**
+  String get bank_link_INVEST;
 
   /// Web en.json "bank.link.LINK".
   ///
@@ -2792,6 +3422,24 @@ abstract class AppLocalizations {
   /// **'Finish the highlighted fields.'**
   String get bank_link_incomplete;
 
+  /// Web en.json "bank.link.investHint".
+  ///
+  /// In en, this message translates to:
+  /// **'No transactions sync. Each sync records the bank’s balance as its value.'**
+  String get bank_link_investHint;
+
+  /// Web en.json "bank.link.investment".
+  ///
+  /// In en, this message translates to:
+  /// **'Investment'**
+  String get bank_link_investment;
+
+  /// Web en.json "bank.link.investmentName".
+  ///
+  /// In en, this message translates to:
+  /// **'Investment name'**
+  String get bank_link_investmentName;
+
   /// Web en.json "bank.link.lede".
   ///
   /// In en, this message translates to:
@@ -2815,6 +3463,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Moved {count} synced rows.'**
   String bank_link_moved(String count);
+
+  /// Web en.json "bank.link.newInvestment".
+  ///
+  /// In en, this message translates to:
+  /// **'A new investment'**
+  String get bank_link_newInvestment;
 
   /// Web en.json "bank.link.noAnswer".
   ///
@@ -11432,6 +12086,24 @@ abstract class AppLocalizations {
   /// **'Something went wrong on our side. Try again in a moment.'**
   String get error_internal_error;
 
+  /// Web en.json "error.investment-bank-valued".
+  ///
+  /// In en, this message translates to:
+  /// **'Your bank sets this investment’s value while it’s linked.'**
+  String get error_investment_bank_valued;
+
+  /// Web en.json "error.investment-position-exists".
+  ///
+  /// In en, this message translates to:
+  /// **'This investment already holds that.'**
+  String get error_investment_position_exists;
+
+  /// Web en.json "error.investment-quantity-negative".
+  ///
+  /// In en, this message translates to:
+  /// **'You’d hold less than zero on {date}. Check the dates and amounts.'**
+  String error_investment_quantity_negative(String date);
+
   /// Web en.json "error.invitation-refused".
   ///
   /// In en, this message translates to:
@@ -11731,6 +12403,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You already have a scenario with that name.'**
   String get error_scenario_name_taken;
+
+  /// Web en.json "error.security-prices-no-key".
+  ///
+  /// In en, this message translates to:
+  /// **'Investment prices need an API key on the server first.'**
+  String get error_security_prices_no_key;
 
   /// Web en.json "error.setup-already-complete".
   ///

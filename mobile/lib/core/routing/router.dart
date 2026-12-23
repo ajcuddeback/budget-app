@@ -2,6 +2,7 @@ import 'package:budget_owl/core/routing/destinations.dart';
 import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/features/assets/presentation/asset_values_screen.dart';
 import 'package:budget_owl/features/assets/presentation/holding_route.dart';
+import 'package:budget_owl/features/assets/presentation/investment_holdings_screen.dart';
 import 'package:budget_owl/features/auth/presentation/no_household_screen.dart';
 import 'package:budget_owl/features/auth/presentation/sign_in_screen.dart';
 import 'package:budget_owl/features/connect/presentation/connect_screen.dart';
@@ -91,6 +92,13 @@ final Map<String, List<RouteBase>> _detailRoutes = {
       builder: (_, state) {
         final id = state.pathParameters['id']!;
         return AssetValuesScreen(key: ValueKey(id), id: id);
+      },
+    ),
+    GoRoute(
+      path: ':id/holdings',
+      builder: (_, state) {
+        final id = state.pathParameters['id']!;
+        return InvestmentHoldingsScreen(key: ValueKey(id), id: id);
       },
     ),
   ],

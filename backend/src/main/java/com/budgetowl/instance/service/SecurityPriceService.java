@@ -1,0 +1,281 @@
+package com.budgetowl.instance.service;
+
+import com.budgetowl.config.SecurityPriceProperties;
+import com.budgetowl.household.service.MembershipService;
+import com.budgetowl.instance.domain.SecurityPrice;
+import com.budgetowl.instance.persistence.HeldTickers;
+import com.budgetowl.instance.persistence.InstanceSettingsRepository;
+import com.budgetowl.instance.persistence.SecurityPriceRepository;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
+
+/**
+ * Closing prices for investment tickers: the stored ones, and the background refresh that adds to
+ * them (ADR-0071).
+ *
+ * <p><b>Nothing here makes a request unless the administrator's switch is on AND the self-hoster
+ * has set a key.</b> {@link #refreshIfDue} checks both first and returns. With both, it asks for
+ * each ticker held today in a USD investment valued from its holdings, when it has not been asked
+ * for in {@code refreshAfter}, successfully or not, one at a time, outside any transaction, at most
+ * {@code perRun} a wake and {@code perDay} in any 24 hours.
+ *
+ * <p><b>A price is judged before it is kept</b> ({@link #judge}). A refusal keeps the last good
+ * price. Nothing here logs a ticker or a price: a ticker says what a household holds.
+ */
+@Service
+public class SecurityPriceService {
+
+    static final BigDecimal MAXIMUM_PRICE = new BigDecimal("1000000");
+
+    static final int MAXIMUM_SCALE = 8;
+
+    /** A move past ten times, either way, within a week is refused as implausible. */
+    static final BigDecimal MAXIMUM_RATIO = BigDecimal.TEN;
+
+    static final Duration RATIO_WINDOW = Duration.ofDays(7);
+
+    private static final Duration DAY = Duration.ofHours(24);
+
+    private static final Logger log = LoggerFactory.getLogger(SecurityPriceService.class);
+
+    private final SecurityPriceRepository prices;
+    private final InstanceSettingsRepository settings;
+    private final MembershipService memberships;
+    private final SecurityPriceSource source;
+    private final SecurityPriceProperties properties;
+    private final HeldTickers held;
+    private final TransactionTemplate transactions;
+    private final Clock clock;
+
+    /** When each ticker was last asked for, whatever the answer. */
+    private final Map<String, Instant> triedAt = new ConcurrentHashMap<>();
+
+    /** Every request of the past 24 hours, for {@code perDay}. */
+    private final Deque<Instant> recent = new ArrayDeque<>();
+
+    public SecurityPriceService(
+            SecurityPriceRepository prices,
+            InstanceSettingsRepository settings,
+            MembershipService memberships,
+            SecurityPriceSource source,
+            SecurityPriceProperties properties,
+            HeldTickers held,
+            PlatformTransactionManager transactionManager,
+            Clock clock) {
+        this.prices = prices;
+        this.settings = settings;
+        this.memberships = memberships;
+        this.source = source;
+        this.properties = properties;
+        this.held = held;
+        this.transactions = new TransactionTemplate(transactionManager);
+        this.clock = clock;
+    }
+
+    /**
+     * What any member may know: whether the feed is on, whether a key is set, and the host.
+     *
+     * @param enabled the switch is on and there is a key: holdings will follow the feed
+     */
+    public record FeedView(boolean enabled, boolean configured, String source) {}
+
+    @Transactional(readOnly = true)
+    public FeedView view(UUID actorId) {
+        memberships.requireMembership(actorId);
+        return new FeedView(isEnabled(), source.configured(), source.host());
+    }
+
+    /** The administrator's switch, whatever the key. */
+    @Transactional(readOnly = true)
+    public boolean isSwitchedOn() {
+        return settings.findSecurityPricesEnabled().orElse(false);
+    }
+
+    /** The switch is on and there is a key: the only state in which anything is asked. */
+    @Transactional(readOnly = true)
+    public boolean isEnabled() {
+        return source.configured() && isSwitchedOn();
+    }
+
+    /** Whether the self-hoster has set a key. */
+    public boolean isConfigured() {
+        return source.configured();
+    }
+
+    /** The host requests go to, for the admin console. */
+    public String sourceHost() {
+        return source.host();
+    }
+
+    /** Every stored price of these tickers, oldest first, by ticker. */
+    @Transactional(readOnly = true)
+    public Map<String, List<SecurityPrice>> pricesFor(Collection<String> symbols) {
+        Map<String, List<SecurityPrice>> found = new HashMap<>();
+        if (symbols.isEmpty()) {
+            return found;
+        }
+        for (SecurityPrice price : prices.findAllForSymbols(symbols)) {
+            found.computeIfAbsent(price.symbol(), symbol -> new ArrayList<>()).add(price);
+        }
+        return found;
+    }
+
+    /**
+     * The background check's whole job. Not transactional: the outbound calls happen between short
+     * transactions, never inside one.
+     *
+     * @return how many prices were stored
+     */
+    public int refreshIfDue() {
+        if (!isEnabled()) {
+            return 0;
+        }
+        List<String> tickers = transactions.execute(status -> held.forFeed(properties.perDay()));
+        if (tickers == null) {
+            return 0;
+        }
+        int stored = 0;
+        int asked = 0;
+        for (String ticker : tickers) {
+            if (asked >= properties.perRun() || !underDailyLimit()) {
+                break;
+            }
+            if (isDue(ticker)) {
+                asked++;
+                if (fetchAndStore(ticker)) {
+                    stored++;
+                }
+            }
+        }
+        return stored;
+    }
+
+    private synchronized boolean underDailyLimit() {
+        Instant since = clock.instant().minus(DAY);
+        while (!recent.isEmpty() && recent.peekFirst().isBefore(since)) {
+            recent.removeFirst();
+        }
+        return recent.size() < properties.perDay();
+    }
+
+    private synchronized void counted(Instant at) {
+        recent.addLast(at);
+    }
+
+    /**
+     * Asked at most once per {@code refreshAfter}, whatever came of the last try. After a restart
+     * the stored price's fetch time stands in for the try.
+     */
+    private boolean isDue(String ticker) {
+        Instant now = clock.instant();
+        Instant tried = triedAt.get(ticker);
+        if (tried != null && tried.plus(properties.refreshAfter()).isAfter(now)) {
+            return false;
+        }
+        Optional<SecurityPrice> last =
+                transactions.execute(
+                        status -> prices.findFirstByKeySymbolOrderByKeyDayDesc(ticker));
+        return last == null
+                || last.isEmpty()
+                || !last.get().fetchedAt().plus(properties.refreshAfter()).isAfter(now);
+    }
+
+    /** One try. Any failure is logged by a fixed reason only, and counts as the try. */
+    private boolean fetchAndStore(String ticker) {
+        Instant now = clock.instant();
+        triedAt.put(ticker, now);
+        counted(now);
+        try {
+            SecurityPriceSource.Quote quote = source.fetch(ticker);
+            return Boolean.TRUE.equals(transactions.execute(status -> keep(ticker, quote)));
+        } catch (SecurityPriceSource.Unavailable unavailable) {
+            log.warn("investment price not fetched reason={}", unavailable.getMessage());
+            return false;
+        } catch (RuntimeException unexpected) {
+            log.warn(
+                    "investment price not fetched reason=unexpected type={}",
+                    unexpected.getClass().getSimpleName());
+            return false;
+        }
+    }
+
+    private boolean keep(String ticker, SecurityPriceSource.Quote quote) {
+        if (!ticker.equals(quote.symbol())) {
+            log.warn("investment price refused reason=wrong-symbol");
+            return false;
+        }
+        Optional<SecurityPrice> last = prices.findFirstByKeySymbolOrderByKeyDayDesc(ticker);
+        Instant now = clock.instant();
+        Optional<String> refusal = judge(quote.price(), last, now);
+        if (refusal.isPresent()) {
+            log.warn("investment price refused reason={}", refusal.get());
+            return false;
+        }
+        // The provider dates a close at midnight UTC; that date is the trading day, whatever the
+        // instance's zone, so it is read in UTC rather than shifted a day west.
+        LocalDate day = LocalDate.ofInstant(quote.takenAt(), ZoneOffset.UTC);
+        SecurityPrice.Key key = new SecurityPrice.Key(ticker, day);
+        Optional<SecurityPrice> sameDay = prices.findByKey(key);
+        if (sameDay.isPresent()) {
+            sameDay.get().replaceWith(quote.price(), quote.takenAt(), now);
+        } else {
+            prices.save(SecurityPrice.of(ticker, day, quote.price(), quote.takenAt(), now));
+        }
+        return true;
+    }
+
+    /**
+     * Why this price is not believable, or empty when it is.
+     *
+     * @param last the most recent stored price, the reference for the ratio check while it is
+     *     recent enough to be one
+     */
+    static Optional<String> judge(BigDecimal price, Optional<SecurityPrice> last, Instant now) {
+        if (price.signum() <= 0) {
+            return Optional.of("not-positive");
+        }
+        if (price.compareTo(MAXIMUM_PRICE) >= 0) {
+            return Optional.of("too-large");
+        }
+        if (price.scale() > MAXIMUM_SCALE && price.stripTrailingZeros().scale() > MAXIMUM_SCALE) {
+            return Optional.of("too-precise");
+        }
+        // Judged as it will be stored, at four places, so the CHECK can never be the one to refuse.
+        BigDecimal stored = price.setScale(4, RoundingMode.HALF_EVEN);
+        if (stored.signum() <= 0) {
+            return Optional.of("not-positive");
+        }
+        if (stored.compareTo(MAXIMUM_PRICE) >= 0) {
+            return Optional.of("too-large");
+        }
+        if (last.isPresent() && last.get().fetchedAt().plus(RATIO_WINDOW).isAfter(now)) {
+            BigDecimal previous = last.get().price();
+            if (price.compareTo(previous.multiply(MAXIMUM_RATIO)) > 0
+                    || price.multiply(MAXIMUM_RATIO).compareTo(previous) < 0) {
+                return Optional.of("implausible-move");
+            }
+        }
+        return Optional.empty();
+    }
+}

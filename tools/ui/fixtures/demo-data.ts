@@ -401,6 +401,10 @@ export const DEMO_INSTANCE_SETTINGS = {
   // Live metal prices (ADR-0050): off by default, and the host is the shipped default.
   metalPricesEnabled: false as boolean,
   metalPricesSource: 'api.gold-api.com',
+  // Investment prices (ADR-0071): off by default; a key is configured so the switch can be shown.
+  securityPricesEnabled: false as boolean,
+  securityPricesConfigured: true as boolean,
+  securityPricesSource: 'api.tiingo.com',
   // Chosen, so a capture never moves the zone by itself: the console sets an unchosen one from
   // the device it is opened on.
   timeZone: 'America/New_York' as string | null,

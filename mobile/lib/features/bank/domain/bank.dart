@@ -59,6 +59,7 @@ final class BankConnection {
     this.lastSuccessAt,
     this.syncNowAllowedAt,
     this.syncNowBlockedReason,
+    this.investments = const [],
   });
 
   factory BankConnection.fromJson(JsonMap json) => BankConnection(
@@ -73,10 +74,17 @@ final class BankConnection {
     openQuestions: json.integer('openQuestions'),
     syncNowAllowedAt: _instant(json, 'syncNowAllowedAt'),
     syncNowBlockedReason: json.stringOrNull('syncNowBlockedReason'),
+    // A server a release behind sends none (#99).
+    investments: json['investments'] == null
+        ? const []
+        : [for (final link in json.objects('investments')) InvestmentLink.fromJson(link)],
   );
 
   final String id;
   final BankState status;
+
+  /// Bank accounts tracked as investments: no rows synced, a value each sync (rule 32a).
+  final List<InvestmentLink> investments;
 
   /// `OWNER_LOST_ROLE` or `RESTORED`, when suspended.
   final String? suspendReason;
@@ -96,6 +104,49 @@ final class BankConnection {
   /// `connections-not-configured`, or null.
   final String? syncNowBlockedReason;
   final DateTime? syncNowAllowedAt;
+}
+
+/// `bank_investment_links` (#99): a brokerage tracked as an investment. Its value is the bank's
+/// balance, recorded each sync as a valuation; no money moves.
+final class InvestmentLink {
+  const InvestmentLink({
+    required this.id,
+    required this.assetId,
+    required this.assetName,
+    required this.bankAccountName,
+    required this.currency,
+    required this.holdingsSkipped,
+    this.bankName,
+    this.flag,
+    this.bankValue,
+    this.valueAsOf,
+  });
+
+  factory InvestmentLink.fromJson(JsonMap json) => InvestmentLink(
+    id: json.string('id'),
+    assetId: json.string('assetId'),
+    assetName: json.string('assetName'),
+    bankName: json.stringOrNull('bankName'),
+    bankAccountName: json.string('bankAccountName'),
+    currency: json.string('currency'),
+    flag: json.stringOrNull('flag'),
+    bankValue: moneyOrNull(json, 'bankValue', 'currency'),
+    valueAsOf: _instant(json, 'valueAsOf'),
+    holdingsSkipped: json.integer('holdingsSkipped'),
+  );
+
+  final String id;
+  final String assetId;
+  final String assetName;
+  final String? bankName;
+  final String bankAccountName;
+  final String currency;
+
+  /// `MISSING`, `CURRENCY_MISMATCH` or `NEGATIVE_BALANCE`.
+  final String? flag;
+  final Money? bankValue;
+  final DateTime? valueAsOf;
+  final int holdingsSkipped;
 }
 
 /// `bank_account_links`, as the list shows one.
@@ -163,6 +214,8 @@ final class BankAccountChoice {
     this.linkedAccountId,
     this.syncFrom,
     this.suggestedAccountId,
+    this.investmentLinkId,
+    this.linkedAssetId,
   });
 
   factory BankAccountChoice.fromJson(JsonMap json) => BankAccountChoice(
@@ -179,7 +232,13 @@ final class BankAccountChoice {
     suggestedAccountId: json.stringOrNull('suggestedAccountId'),
     syncedElsewhere: json.integer('syncedElsewhere'),
     createdAccount: json.booleanOr('createdAccount', fallback: false),
+    investmentLinkId: json.stringOrNull('investmentLinkId'),
+    linkedAssetId: json.stringOrNull('linkedAssetId'),
   );
+
+  /// Tracked as an investment (#99); null from a server a release behind.
+  final String? investmentLinkId;
+  final String? linkedAssetId;
 
   final String accountKey;
   final String? bankName;
@@ -238,6 +297,7 @@ final class ProviderList {
     required this.accounts,
     required this.linkableAccounts,
     required this.messages,
+    this.linkableInvestments = const [],
   });
 
   factory ProviderList.fromJson(JsonMap json) => ProviderList(
@@ -246,7 +306,20 @@ final class ProviderList {
       for (final a in json.objects('linkableAccounts')) LinkableAccount.fromJson(a),
     ],
     messages: json.strings('messages'),
+    linkableInvestments: json['linkableInvestments'] == null
+        ? const []
+        : [
+            for (final a in json.objects('linkableInvestments'))
+              (
+                assetId: a.string('assetId'),
+                name: a.string('name'),
+                currency: a.string('currency'),
+              ),
+          ],
   );
+
+  /// Investments a bank account may be tracked as (#99): not sold, not tracked by another.
+  final List<({String assetId, String name, String currency})> linkableInvestments;
 
   final List<BankAccountChoice> accounts;
   final List<LinkableAccount> linkableAccounts;
@@ -341,6 +414,21 @@ final class CreateAccount extends LinkChoice {
     'type': type,
     'openingBalance': openingBalance,
     if (lastFour != null) 'lastFour': lastFour,
+  };
+}
+
+/// Track a brokerage as an investment (#99, rule 32a): an existing one, or a new one named.
+final class TrackInvestment extends LinkChoice {
+  const TrackInvestment(super.accountKey, {this.assetId, this.name});
+
+  final String? assetId;
+  final String? name;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'accountKey': accountKey,
+    'action': 'INVEST',
+    if (assetId != null) 'assetId': assetId else 'name': name,
   };
 }
 

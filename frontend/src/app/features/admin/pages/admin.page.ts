@@ -10,6 +10,7 @@ import { ErrorAlertComponent } from '../../../shared/components/error-alert.comp
 import { AdminAccountListComponent } from '../components/account-list.component';
 import { InstanceFactsComponent } from '../components/instance-facts.component';
 import { MetalPricesSwitchComponent } from '../components/metal-prices-switch.component';
+import { SecurityPricesSwitchComponent } from '../components/security-prices-switch.component';
 import { TimeZonePickerComponent } from '../components/time-zone-picker.component';
 import { SigningInFormComponent } from '../components/signing-in-form.component';
 import { AdminAccount, InstanceInfo, InstanceSettings } from '../data/admin.models';
@@ -58,6 +59,7 @@ const FIELD_LABEL_KEY: Readonly<Record<SettingsField, MessageKey>> = {
     ConfirmDialogComponent,
     InstanceFactsComponent,
     MetalPricesSwitchComponent,
+    SecurityPricesSwitchComponent,
     TimeZonePickerComponent,
     SigningInFormComponent,
     AdminAccountListComponent,
@@ -110,6 +112,9 @@ export class AdminPage {
   protected readonly metalSaving = signal(false);
   protected readonly metalError = signal<ApiError | null>(null);
   protected readonly metalSavedOn = signal<boolean | null>(null);
+  protected readonly securitySaving = signal(false);
+  protected readonly securityError = signal<ApiError | null>(null);
+  protected readonly securitySavedOn = signal<boolean | null>(null);
 
   protected readonly zoneNames = signal<readonly string[]>([]);
   protected readonly zoneSaving = signal(false);
@@ -320,6 +325,33 @@ export class AdminPage {
       }
     } finally {
       this.metalSaving.set(false);
+    }
+  }
+
+  /** Investment prices on or off (ADR-0071): its own save, as the metal prices switch. */
+  protected async setSecurityPrices(on: boolean): Promise<void> {
+    const current = this.settings();
+    if (!current || this.securitySaving()) {
+      return;
+    }
+    this.securitySaving.set(true);
+    this.securityError.set(null);
+    this.securitySavedOn.set(null);
+    try {
+      const saved = await firstValueFrom(
+        this.service.updateSettings({ securityPricesEnabled: on, version: current.version }),
+      );
+      this.settings.set(saved);
+      this.securitySavedOn.set(saved.securityPricesEnabled === true);
+    } catch (thrown) {
+      this.securityError.set(asApiError(thrown));
+      try {
+        this.settings.set(await firstValueFrom(this.service.settings()));
+      } catch {
+        // The alert already says the save failed; a second one adds nothing to act on.
+      }
+    } finally {
+      this.securitySaving.set(false);
     }
   }
 

@@ -2,6 +2,7 @@ package com.budgetowl.asset.service;
 
 import com.budgetowl.asset.domain.AssetKind;
 import com.budgetowl.asset.domain.AssetValuation;
+import com.budgetowl.asset.domain.AssetValueSource;
 import com.budgetowl.asset.domain.MassUnit;
 import com.budgetowl.common.Money;
 import com.budgetowl.instance.domain.Metal;
@@ -41,6 +42,12 @@ public final class AssetViews {
      * @param soldAccountId the account that transaction is in
      * @param debtBalance the secured debt's current balance, as its own page shows it
      * @param equity {@code value − debtBalance}; null with {@code equityReason} otherwise
+     * @param valueSource where the value entry it is worth came from ({@code MANUAL} or {@code
+     *     BANK}); null for a value that is not an entry
+     * @param positionCount an investment's positions, cash included (#99); null for anything else
+     * @param unpricedPositions an investment valued from its holdings: positions held with no
+     *     price, which add nothing; null for anything else
+     * @param bankLinked an investment a bank connection values (rule 32a)
      */
     public record AssetView(
             UUID id,
@@ -68,7 +75,11 @@ public final class AssetViews {
             LocalDate soldOn,
             Money soldAmount,
             UUID soldTransactionId,
-            UUID soldAccountId) {
+            UUID soldAccountId,
+            AssetValueSource valueSource,
+            Integer positionCount,
+            Integer unpricedPositions,
+            boolean bankLinked) {
 
         @Override
         public String toString() {

@@ -8,7 +8,7 @@ import {
   output,
   untracked,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { map } from 'rxjs';
 import { ApiError } from '../../../core/api-error';
@@ -141,8 +141,11 @@ export class AssetDialogComponent {
 
   protected readonly adding = computed(() => this.asset() === null);
   protected readonly isMetal = computed(() => this.formValue().kind === 'PRECIOUS_METAL');
+  protected readonly isInvestment = computed(() => this.formValue().kind === 'INVESTMENT');
+  /** A bank values a linked investment: it cannot follow its holdings (rule 32a). */
+  protected readonly bankValued = computed(() => this.asset()?.bankLinked === true);
   protected readonly isManual = computed(
-    () => !this.isMetal() || this.formValue().valuation === 'MANUAL',
+    () => (!this.isMetal() && !this.isInvestment()) || this.formValue().valuation === 'MANUAL',
   );
   /** A holding already live keeps the choice even when prices are switched off since. */
   protected readonly liveOffered = computed(
@@ -175,6 +178,18 @@ export class AssetDialogComponent {
     effect(() => {
       const asset = this.asset();
       untracked(() => this.fill(asset));
+    });
+    // A new investment starts valued from its holdings; any other kind never is.
+    this.form.controls.kind.valueChanges.pipe(takeUntilDestroyed()).subscribe((kind) => {
+      if (!this.adding()) {
+        return;
+      }
+      const valuation = this.form.controls.valuation;
+      if (kind === 'INVESTMENT' && valuation.value !== 'HOLDINGS') {
+        valuation.setValue('HOLDINGS');
+      } else if (kind !== 'INVESTMENT' && valuation.value === 'HOLDINGS') {
+        valuation.setValue('MANUAL');
+      }
     });
     effect(() => {
       const failure = this.error();

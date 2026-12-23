@@ -84,6 +84,7 @@ import {
   travelCardBill,
 } from '../fixtures/pay-a-card.js';
 import { ASSET_API } from '../fixtures/asset-api.generated.js';
+import { INVESTMENT_API } from '../fixtures/investment-api.generated.js';
 import { demoAssetSales, demoSoldAssets } from '../fixtures/asset-sales.js';
 import { DEMO_HOME, demoAssetValues } from '../fixtures/asset-values.js';
 import { demoMetalEntries, demoMetalHistory, MetalHistoryMode } from '../fixtures/metal-history.js';
@@ -455,6 +456,10 @@ export type AdminSettingsState = {
   metalPricesEnabled: boolean;
   /** The host the server would ask; from its environment, never settable. */
   metalPricesSource: string;
+  securityPricesEnabled: boolean;
+  /** Whether the server has a key. Never the key: there is no field for it anywhere. */
+  securityPricesConfigured: boolean;
+  securityPricesSource: string;
   /** The zone "today" is read in; null until the administrator's browser or they choose one. */
   timeZone: string | null;
   updatedAt: string;
@@ -489,6 +494,13 @@ export type MockOptions = {
    * the generated list has none, and the lists the user guide is captured from say what they did.
    */
   withHome?: boolean;
+  /**
+   * Adds the generated investment (`ast-0010`, #99) to `GET /api/assets` and serves its holdings,
+   * its entries, its kind's chart and the feed's state, all from investment-api.generated.ts. Off
+   * by default, as `withHome`: the demo household's own figures stay what they were. `bank` serves
+   * it as a brokerage a bank connection values.
+   */
+  investments?: boolean | 'bank';
   /**
    * Adds two sold assets (#103): a flat sold into Emergency Fund, and platinum sold out, so each
    * tab that holds one has a **Sold** list. Off by default, as `withHome`.
@@ -722,7 +734,8 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       ? DEMO_DEBT_SPLIT_ANSWERED
       : (DEMO_DEBT_DETAIL[id as keyof typeof DEMO_DEBT_DETAIL] ??
         DEMO_DEBT_STATE_DETAIL[id as keyof typeof DEMO_DEBT_STATE_DETAIL])) as
-      { debt: Record<string, unknown> } | undefined;
+      | { debt: Record<string, unknown> }
+      | undefined;
   /** A bill as the list reads it: today's row in force, and the next change already scheduled. */
   const billAsOfToday = <T extends { id: string }>(bill: T): T => {
     const rows = billTerms.get(bill.id);
@@ -945,6 +958,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       'oidcEnabled',
       'oidcProvisioningEnabled',
       'metalPricesEnabled',
+      'securityPricesEnabled',
     ] as const) {
       if (typeof sent[flag] === 'boolean') adminSettings[flag] = sent[flag];
     }
@@ -2979,6 +2993,30 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         return route.fulfill({ status: 204 });
       }
     }
+    // ---- an investment's holdings (#99) -------------------------------------------------------
+    // Served from investment-api.generated.ts, which `DemoFixtureIT` GENERATES from the real
+    // application; nothing here computes a value, a change or a share.
+    if (options.investments) {
+      const answer = (INVESTMENT_API as Record<string, unknown>)[
+        `${method} ${url.pathname}${url.search}`
+      ];
+      if (url.pathname.startsWith('/api/assets/ast-0010/') && answer !== undefined) {
+        return json(route, 200, investmentAnswer(answer, options.investments === 'bank'));
+      }
+      if (at === 'GET /api/security-prices') {
+        return json(route, 200, INVESTMENT_API['GET /api/security-prices']);
+      }
+      if (
+        at === 'GET /api/assets/values/history' &&
+        url.searchParams.get('kind') === 'INVESTMENT'
+      ) {
+        const key = `GET /api/assets/values/history?kind=INVESTMENT&range=${url.searchParams.get('range')}`;
+        const kind = (INVESTMENT_API as Record<string, unknown>)[key];
+        if (kind !== undefined) {
+          return json(route, 200, kind);
+        }
+      }
+    }
     // ---- a non-metal asset's dated values and their history (#102) ---------------------------
     const valueRoute =
       /^\/api\/assets\/(values\/history|[^/]+\/value-history|[^/]+\/value-entries(?:\/[^/]+)?)$/.exec(
@@ -3419,45 +3457,56 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       if (debtId === null) {
         const list = ASSET_API['GET /api/assets'];
         const seeded = options.withSold ? demoSoldAssets() : [];
-        const base = [...list.content, ...(options.withHome ? [DEMO_HOME] : []), ...seeded].map(
-          (asset) => {
-            const latest = assetValues.latest(asset.id);
-            if (metalEntries.has(asset.id)) {
-              // A holding sold down to nothing is sold from the day of the last sale (#103).
-              const soldOn = metalEntries.soldOutOn(asset.id);
-              const held = { ...asset, quantity: metalEntries.quantityOf(asset.id) };
-              return soldOn === null
-                ? { ...held, sold: false, soldOn: null }
-                : { ...held, value: '0.0000', sold: true, soldOn };
-            }
-            const whole = assetSales.get(asset.id);
-            if (whole) {
-              return {
-                ...asset,
-                value: '0.0000',
-                sold: true,
-                soldOn: whole.soldOn,
-                soldAmount: whole.soldAmount,
-                soldTransactionId: whole.transactionId,
-                soldAccountId: whole.accountId,
-              };
-            }
-            if ('sold' in asset && asset.sold === true) {
-              // The seeded sold flat, its sale undone: back in the assets at what it was worth.
-              return {
-                ...asset,
-                value: '265000.0000',
-                sold: false,
-                soldOn: null,
-                soldAmount: null,
-                soldTransactionId: null,
-                soldAccountId: null,
-              };
-            }
-            // A value added or deleted on the Value history page is the asset's value now.
-            return latest ? { ...asset, value: latest.value, valueAsOf: latest.date } : asset;
-          },
-        );
+        const invested = options.investments
+          ? [
+              investmentAnswer(
+                INVESTMENT_API['GET /api/assets/ast-0010'],
+                options.investments === 'bank',
+              ),
+            ]
+          : [];
+        const base = [
+          ...list.content,
+          ...(options.withHome ? [DEMO_HOME] : []),
+          ...invested,
+          ...seeded,
+        ].map((asset) => {
+          const latest = assetValues.latest(asset.id);
+          if (metalEntries.has(asset.id)) {
+            // A holding sold down to nothing is sold from the day of the last sale (#103).
+            const soldOn = metalEntries.soldOutOn(asset.id);
+            const held = { ...asset, quantity: metalEntries.quantityOf(asset.id) };
+            return soldOn === null
+              ? { ...held, sold: false, soldOn: null }
+              : { ...held, value: '0.0000', sold: true, soldOn };
+          }
+          const whole = assetSales.get(asset.id);
+          if (whole) {
+            return {
+              ...asset,
+              value: '0.0000',
+              sold: true,
+              soldOn: whole.soldOn,
+              soldAmount: whole.soldAmount,
+              soldTransactionId: whole.transactionId,
+              soldAccountId: whole.accountId,
+            };
+          }
+          if ('sold' in asset && asset.sold === true) {
+            // The seeded sold flat, its sale undone: back in the assets at what it was worth.
+            return {
+              ...asset,
+              value: '265000.0000',
+              sold: false,
+              soldOn: null,
+              soldAmount: null,
+              soldTransactionId: null,
+              soldAccountId: null,
+            };
+          }
+          // A value added or deleted on the Value history page is the asset's value now.
+          return latest ? { ...asset, value: latest.value, valueAsOf: latest.date } : asset;
+        });
         const gold = list.content.find((asset) => asset.id === 'ast-0002')!;
         const silver = list.content.find((asset) => asset.id === 'ast-0003')!;
         const more = (metal: 'GOLD' | 'SILVER' | 'PLATINUM' | 'PALLADIUM', n: number) => {
@@ -3633,4 +3682,33 @@ export async function openAllMetals(page: Page): Promise<void> {
       localStorage.setItem(`budget-owl.assets.metal-open.${metal}`, '1');
     }
   });
+}
+
+/**
+ * The generated investment as a brokerage a bank connection values (rule 32a): the same holdings,
+ * marked as the bank's, and the asset worth the bank's balance. Only the labels move; every figure
+ * is the generated one.
+ */
+function investmentAnswer(answer: unknown, bank: boolean): any {
+  if (!bank || answer === null || typeof answer !== 'object') {
+    return answer;
+  }
+  const copy = JSON.parse(JSON.stringify(answer)) as Record<string, any>;
+  if (copy['kind'] === 'INVESTMENT') {
+    return {
+      ...copy,
+      valuation: 'MANUAL',
+      valueSource: 'BANK',
+      valueAsOf: '2026-08-19',
+      unpricedPositions: null,
+      bankLinked: true,
+    };
+  }
+  if (Array.isArray(copy['positions'])) {
+    copy['bankLinked'] = true;
+    for (const position of [...copy['positions'], copy['cash']].filter(Boolean)) {
+      position.source = 'BANK';
+    }
+  }
+  return copy;
 }

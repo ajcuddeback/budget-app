@@ -14,6 +14,7 @@ String kindLabel(AppLocalizations l, String kind) => switch (kind) {
   'PROPERTY' => l.assets_kind_PROPERTY,
   'VEHICLE' => l.assets_kind_VEHICLE,
   'PRECIOUS_METAL' => l.assets_kind_PRECIOUS_METAL,
+  'INVESTMENT' => l.assets_kind_INVESTMENT,
   _ => l.assets_kind_OTHER,
 };
 
@@ -22,6 +23,7 @@ String tabLabel(AppLocalizations l, String kind) => switch (kind) {
   'PRECIOUS_METAL' => l.assets_tabs_metals,
   'PROPERTY' => l.assets_tabs_property,
   'VEHICLE' => l.assets_tabs_vehicles,
+  'INVESTMENT' => l.assets_tabs_investments,
   _ => l.assets_tabs_other,
 };
 
@@ -57,8 +59,21 @@ String valueSource(BuildContext context, Asset asset, DateTime now) {
     if (seconds < 24 * 3600) return l.assets_spotAgo(amount, _age(l, seconds < 60 ? 60 : seconds));
     return l.assets_spotOn(amount, context.date(CalendarDate.of(price.takenAt.toLocal())));
   }
+  if (asset.fromHoldings) {
+    // Valued from what it holds (#99): whether every holding has a price, or none yet.
+    final unpriced = asset.unpricedPositions ?? 0;
+    if (unpriced == 1) return l.assets_invest_unpricedOne;
+    if (unpriced > 1) return l.assets_invest_unpriced('$unpriced');
+    if (asset.valueAsOf == null) {
+      return asset.value == null ? l.assets_invest_noneYet : l.assets_invest_fromHoldings;
+    }
+  }
   final asOf = asset.valueAsOf;
   if (asOf == null) return l.assets_noValue;
+  if (asset.valueSource == 'BANK') {
+    // A market value the bank reported: a valuation, never money moving (rule 32a).
+    return l.assets_invest_fromBank(context.date(CalendarDate.parse(asOf)));
+  }
   return l.assets_updated(monthText(asOf.substring(0, 7), context.localeName));
 }
 

@@ -14,6 +14,9 @@ import java.util.Optional;
  *     synced, and carries no balance and no rows (rule 7)
  * @param balance empty when the provider's figure or its date could not be read
  * @param tooManyRows the answer held more rows than one link may bring, so none are kept (18c)
+ * @param holdings a brokerage's holdings (#99, rule 32a): empty when the account carried no {@code
+ *     holdings} list at all, which is not the same as an empty list
+ * @param holdingsSkipped holdings in the list that could not be read, and were left out
  */
 public record ProviderAccount(
         String id,
@@ -24,7 +27,9 @@ public record ProviderAccount(
         Optional<Instant> balanceAt,
         List<ProviderTransaction> transactions,
         List<RejectedRow> rejected,
-        boolean tooManyRows) {
+        boolean tooManyRows,
+        Optional<List<ProviderHolding>> holdings,
+        int holdingsSkipped) {
 
     public ProviderAccount {
         Objects.requireNonNull(id, "id");
@@ -35,6 +40,32 @@ public record ProviderAccount(
         Objects.requireNonNull(balanceAt, "balanceAt");
         transactions = List.copyOf(transactions);
         rejected = List.copyOf(rejected);
+        holdings = Objects.requireNonNull(holdings, "holdings").map(List::copyOf);
+    }
+
+    /** An account with no holdings list: what every bank account is. */
+    public ProviderAccount(
+            String id,
+            String bankName,
+            String name,
+            Optional<Currency> currency,
+            Optional<Money> balance,
+            Optional<Instant> balanceAt,
+            List<ProviderTransaction> transactions,
+            List<RejectedRow> rejected,
+            boolean tooManyRows) {
+        this(
+                id,
+                bankName,
+                name,
+                currency,
+                balance,
+                balanceAt,
+                transactions,
+                rejected,
+                tooManyRows,
+                Optional.empty(),
+                0);
     }
 
     public boolean isSyncable() {

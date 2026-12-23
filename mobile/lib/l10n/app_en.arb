@@ -674,6 +674,51 @@
   "@admin_secretSet": {
     "description": "Web en.json \"admin.secretSet\"."
   },
+  "admin_securityPrices_heading": "Investment prices",
+  "@admin_securityPrices_heading": {
+    "description": "Web en.json \"admin.securityPrices.heading\"."
+  },
+  "admin_securityPrices_noKey": "Needs your own free Tiingo API key in BUDGETOWL_SECURITY_PRICES_API_KEY.",
+  "@admin_securityPrices_noKey": {
+    "description": "Web en.json \"admin.securityPrices.noKey\"."
+  },
+  "admin_securityPrices_off": "Off. This server looks nothing up.",
+  "@admin_securityPrices_off": {
+    "description": "Web en.json \"admin.securityPrices.off\"."
+  },
+  "admin_securityPrices_on": "On. This server looks up closing prices.",
+  "@admin_securityPrices_on": {
+    "description": "Web en.json \"admin.securityPrices.on\"."
+  },
+  "admin_securityPrices_savedOff": "Investment prices are off. Nothing more is sent.",
+  "@admin_securityPrices_savedOff": {
+    "description": "Web en.json \"admin.securityPrices.savedOff\"."
+  },
+  "admin_securityPrices_savedOn": "Investment prices are on. The first prices arrive within the hour.",
+  "@admin_securityPrices_savedOn": {
+    "description": "Web en.json \"admin.securityPrices.savedOn\"."
+  },
+  "admin_securityPrices_turnOff": "Turn off investment prices",
+  "@admin_securityPrices_turnOff": {
+    "description": "Web en.json \"admin.securityPrices.turnOff\"."
+  },
+  "admin_securityPrices_turnOn": "Turn on investment prices",
+  "@admin_securityPrices_turnOn": {
+    "description": "Web en.json \"admin.securityPrices.turnOn\"."
+  },
+  "admin_securityPrices_whatIsSent": "When on, your server asks {host} for the latest closing price of each ticker held in a US dollar investment valued from its holdings: one request per ticker, carrying only the ticker, at most every 12 hours. This tells {host} which tickers are held on this server, but not how many or by whom. Your API key identifies your account there, and {host} sees your server’s IP address.",
+  "@admin_securityPrices_whatIsSent": {
+    "description": "Web en.json \"admin.securityPrices.whatIsSent\".",
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "admin_securityPrices_whenOff": "Off, nothing is sent. Prices already stored stay, with their dates.",
+  "@admin_securityPrices_whenOff": {
+    "description": "Web en.json \"admin.securityPrices.whenOff\"."
+  },
   "admin_setupLabel": "Set up",
   "@admin_setupLabel": {
     "description": "Web en.json \"admin.setupLabel\"."
@@ -1494,6 +1539,454 @@
       }
     }
   },
+  "assets_invest_add": "Add holding",
+  "@assets_invest_add": {
+    "description": "Web en.json \"assets.invest.add\"."
+  },
+  "assets_invest_addEntry": "Add",
+  "@assets_invest_addEntry": {
+    "description": "Web en.json \"assets.invest.addEntry\"."
+  },
+  "assets_invest_addHeading": "Add a holding",
+  "@assets_invest_addHeading": {
+    "description": "Web en.json \"assets.invest.addHeading\"."
+  },
+  "assets_invest_added": "{name} added.",
+  "@assets_invest_added": {
+    "description": "Web en.json \"assets.invest.added\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_invest_allocation": "By type",
+  "@assets_invest_allocation": {
+    "description": "Web en.json \"assets.invest.allocation\"."
+  },
+  "assets_invest_allocationUnpriced": "{count} without a price aren’t in this.",
+  "@assets_invest_allocationUnpriced": {
+    "description": "Web en.json \"assets.invest.allocationUnpriced\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_invest_amount": "Amount",
+  "@assets_invest_amount": {
+    "description": "Web en.json \"assets.invest.amount\"."
+  },
+  "assets_invest_amountProblem": "Enter an amount above zero.",
+  "@assets_invest_amountProblem": {
+    "description": "Web en.json \"assets.invest.amountProblem\"."
+  },
+  "assets_invest_bankNote": "Your bank sets this value on every sync. The holdings show what it’s made of.",
+  "@assets_invest_bankNote": {
+    "description": "Web en.json \"assets.invest.bankNote\"."
+  },
+  "assets_invest_bankValuedHint": "Your bank sets this value, so it can’t be worked out from what it holds.",
+  "@assets_invest_bankValuedHint": {
+    "description": "Web en.json \"assets.invest.bankValuedHint\"."
+  },
+  "assets_invest_cash": "Cash",
+  "@assets_invest_cash": {
+    "description": "Web en.json \"assets.invest.cash\"."
+  },
+  "assets_invest_changeDown": "Down {amount}",
+  "@assets_invest_changeDown": {
+    "description": "Web en.json \"assets.invest.changeDown\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_invest_changeNone": "No change",
+  "@assets_invest_changeNone": {
+    "description": "Web en.json \"assets.invest.changeNone\"."
+  },
+  "assets_invest_changeOver": "Change over",
+  "@assets_invest_changeOver": {
+    "description": "Web en.json \"assets.invest.changeOver\"."
+  },
+  "assets_invest_changeUp": "Up {amount}",
+  "@assets_invest_changeUp": {
+    "description": "Web en.json \"assets.invest.changeUp\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_invest_currencyHint": "Prices looked up online are in US dollars, so they only apply in USD.",
+  "@assets_invest_currencyHint": {
+    "description": "Web en.json \"assets.invest.currencyHint\"."
+  },
+  "assets_invest_date": "Date",
+  "@assets_invest_date": {
+    "description": "Web en.json \"assets.invest.date\"."
+  },
+  "assets_invest_delete": "Delete holding",
+  "@assets_invest_delete": {
+    "description": "Web en.json \"assets.invest.delete\"."
+  },
+  "assets_invest_deleteBody": "{name} and everything recorded for it will be deleted. No money moves.",
+  "@assets_invest_deleteBody": {
+    "description": "Web en.json \"assets.invest.deleteBody\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_invest_deleteEntryFor": "Delete {entry}",
+  "@assets_invest_deleteEntryFor": {
+    "description": "Mobile only (l10n/mobile.en.json \"assets.invest.deleteEntryFor\").",
+    "placeholders": {
+      "entry": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_invest_deleteHeading": "Delete this holding?",
+  "@assets_invest_deleteHeading": {
+    "description": "Web en.json \"assets.invest.deleteHeading\"."
+  },
+  "assets_invest_deleted": "{name} deleted.",
+  "@assets_invest_deleted": {
+    "description": "Web en.json \"assets.invest.deleted\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_invest_details": "Details",
+  "@assets_invest_details": {
+    "description": "Web en.json \"assets.invest.details\"."
+  },
+  "assets_invest_detailsFor": "{name}, details",
+  "@assets_invest_detailsFor": {
+    "description": "Mobile only (l10n/mobile.en.json \"assets.invest.detailsFor\").",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_invest_entries": "Bought and sold",
+  "@assets_invest_entries": {
+    "description": "Web en.json \"assets.invest.entries\"."
+  },
+  "assets_invest_entry_added": "Added {quantity}",
+  "@assets_invest_entry_added": {
+    "description": "Web en.json \"assets.invest.entry.added\".",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_invest_entry_bought": "Bought {quantity}",
+  "@assets_invest_entry_bought": {
+    "description": "Web en.json \"assets.invest.entry.bought\".",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_invest_entry_fromBank": "{date} · from your bank",
+  "@assets_invest_entry_fromBank": {
+    "description": "Web en.json \"assets.invest.entry.fromBank\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_invest_entry_sold": "Sold {quantity}",
+  "@assets_invest_entry_sold": {
+    "description": "Web en.json \"assets.invest.entry.sold\".",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_invest_entry_takenOut": "Took out {quantity}",
+  "@assets_invest_entry_takenOut": {
+    "description": "Web en.json \"assets.invest.entry.takenOut\".",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_invest_entryAdded": "Entry added.",
+  "@assets_invest_entryAdded": {
+    "description": "Web en.json \"assets.invest.entryAdded\"."
+  },
+  "assets_invest_entryDeleted": "Entry deleted.",
+  "@assets_invest_entryDeleted": {
+    "description": "Web en.json \"assets.invest.entryDeleted\"."
+  },
+  "assets_invest_entryKind": "What happened",
+  "@assets_invest_entryKind": {
+    "description": "Web en.json \"assets.invest.entryKind\"."
+  },
+  "assets_invest_feedOff": "Type a price for each holding, or ask your administrator about prices.",
+  "@assets_invest_feedOff": {
+    "description": "Web en.json \"assets.invest.feedOff\"."
+  },
+  "assets_invest_feedOn": "Closing prices come from {host}, as your administrator allowed.",
+  "@assets_invest_feedOn": {
+    "description": "Web en.json \"assets.invest.feedOn\".",
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_invest_fromBank": "From your bank on {date}. This is what it’s worth; no money moved.",
+  "@assets_invest_fromBank": {
+    "description": "Web en.json \"assets.invest.fromBank\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_invest_fromHoldings": "From what it holds",
+  "@assets_invest_fromHoldings": {
+    "description": "Web en.json \"assets.invest.fromHoldings\"."
+  },
+  "assets_invest_fromYourBank": "From your bank",
+  "@assets_invest_fromYourBank": {
+    "description": "Web en.json \"assets.invest.fromYourBank\"."
+  },
+  "assets_invest_heldSince": "Held since",
+  "@assets_invest_heldSince": {
+    "description": "Web en.json \"assets.invest.heldSince\"."
+  },
+  "assets_invest_holdings": "What it holds",
+  "@assets_invest_holdings": {
+    "description": "Web en.json \"assets.invest.holdings\"."
+  },
+  "assets_invest_kind_added": "Added",
+  "@assets_invest_kind_added": {
+    "description": "Web en.json \"assets.invest.kind.added\"."
+  },
+  "assets_invest_kind_bought": "Bought",
+  "@assets_invest_kind_bought": {
+    "description": "Web en.json \"assets.invest.kind.bought\"."
+  },
+  "assets_invest_kind_sold": "Sold",
+  "@assets_invest_kind_sold": {
+    "description": "Web en.json \"assets.invest.kind.sold\"."
+  },
+  "assets_invest_kind_takenOut": "Taken out",
+  "@assets_invest_kind_takenOut": {
+    "description": "Web en.json \"assets.invest.kind.takenOut\"."
+  },
+  "assets_invest_link": "Holdings",
+  "@assets_invest_link": {
+    "description": "Web en.json \"assets.invest.link\"."
+  },
+  "assets_invest_manualNote": "You type this value. Add a holding to work it out from what it holds.",
+  "@assets_invest_manualNote": {
+    "description": "Web en.json \"assets.invest.manualNote\"."
+  },
+  "assets_invest_name": "Name, optional",
+  "@assets_invest_name": {
+    "description": "Web en.json \"assets.invest.name\"."
+  },
+  "assets_invest_noMoney": "This records what it holds. No money moves, so no account changes.",
+  "@assets_invest_noMoney": {
+    "description": "Web en.json \"assets.invest.noMoney\"."
+  },
+  "assets_invest_noPrice": "No price yet",
+  "@assets_invest_noPrice": {
+    "description": "Web en.json \"assets.invest.noPrice\"."
+  },
+  "assets_invest_noValue": "No price",
+  "@assets_invest_noValue": {
+    "description": "Web en.json \"assets.invest.noValue\"."
+  },
+  "assets_invest_none": "Nothing yet. Add the funds, shares and cash it holds below.",
+  "@assets_invest_none": {
+    "description": "Web en.json \"assets.invest.none\"."
+  },
+  "assets_invest_noneYet": "No holdings yet",
+  "@assets_invest_noneYet": {
+    "description": "Web en.json \"assets.invest.noneYet\"."
+  },
+  "assets_invest_notFound": "That investment isn’t here.",
+  "@assets_invest_notFound": {
+    "description": "Web en.json \"assets.invest.notFound\"."
+  },
+  "assets_invest_price_BANK": "from your bank",
+  "@assets_invest_price_BANK": {
+    "description": "Web en.json \"assets.invest.price.BANK\"."
+  },
+  "assets_invest_price_FEED": "closing price",
+  "@assets_invest_price_FEED": {
+    "description": "Web en.json \"assets.invest.price.FEED\"."
+  },
+  "assets_invest_price_MANUAL": "typed",
+  "@assets_invest_price_MANUAL": {
+    "description": "Web en.json \"assets.invest.price.MANUAL\"."
+  },
+  "assets_invest_priceHint": "Leave it blank if prices arrive by themselves.",
+  "@assets_invest_priceHint": {
+    "description": "Web en.json \"assets.invest.priceHint\"."
+  },
+  "assets_invest_priceLine": "{price} a share · {source} · {date}",
+  "@assets_invest_priceLine": {
+    "description": "Web en.json \"assets.invest.priceLine\".",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "source": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_invest_priceOptional": "Price per share, optional ({currency})",
+  "@assets_invest_priceOptional": {
+    "description": "Web en.json \"assets.invest.priceOptional\".",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_invest_pricePer": "Price per share ({currency})",
+  "@assets_invest_pricePer": {
+    "description": "Web en.json \"assets.invest.pricePer\".",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_invest_priceProblem": "Enter a price above zero, with up to 4 decimal places.",
+  "@assets_invest_priceProblem": {
+    "description": "Web en.json \"assets.invest.priceProblem\"."
+  },
+  "assets_invest_priceSet": "Price set for {name}.",
+  "@assets_invest_priceSet": {
+    "description": "Web en.json \"assets.invest.priceSet\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_invest_quantity": "Shares or units",
+  "@assets_invest_quantity": {
+    "description": "Web en.json \"assets.invest.quantity\"."
+  },
+  "assets_invest_quantityProblem": "Enter a number above zero, with up to 8 decimal places.",
+  "@assets_invest_quantityProblem": {
+    "description": "Web en.json \"assets.invest.quantityProblem\"."
+  },
+  "assets_invest_saveType": "Save type",
+  "@assets_invest_saveType": {
+    "description": "Web en.json \"assets.invest.saveType\"."
+  },
+  "assets_invest_setPrice": "Set price",
+  "@assets_invest_setPrice": {
+    "description": "Web en.json \"assets.invest.setPrice\"."
+  },
+  "assets_invest_shares": "{quantity} shares",
+  "@assets_invest_shares": {
+    "description": "Web en.json \"assets.invest.shares\".",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_invest_ticker": "Ticker or fund code",
+  "@assets_invest_ticker": {
+    "description": "Web en.json \"assets.invest.ticker\"."
+  },
+  "assets_invest_tickerHint": "As your broker shows it: VTI, BRK.B, VFIAX",
+  "@assets_invest_tickerHint": {
+    "description": "Web en.json \"assets.invest.tickerHint\"."
+  },
+  "assets_invest_tickerProblem": "Enter a ticker of up to 15 letters, numbers, dots or dashes.",
+  "@assets_invest_tickerProblem": {
+    "description": "Web en.json \"assets.invest.tickerProblem\"."
+  },
+  "assets_invest_title": "Holdings",
+  "@assets_invest_title": {
+    "description": "Web en.json \"assets.invest.title\"."
+  },
+  "assets_invest_type_BOND": "Bond",
+  "@assets_invest_type_BOND": {
+    "description": "Web en.json \"assets.invest.type.BOND\"."
+  },
+  "assets_invest_type_CASH": "Cash",
+  "@assets_invest_type_CASH": {
+    "description": "Web en.json \"assets.invest.type.CASH\"."
+  },
+  "assets_invest_type_FUND": "Fund",
+  "@assets_invest_type_FUND": {
+    "description": "Web en.json \"assets.invest.type.FUND\"."
+  },
+  "assets_invest_type_OTHER": "Other",
+  "@assets_invest_type_OTHER": {
+    "description": "Web en.json \"assets.invest.type.OTHER\"."
+  },
+  "assets_invest_type_STOCK": "Stock",
+  "@assets_invest_type_STOCK": {
+    "description": "Web en.json \"assets.invest.type.STOCK\"."
+  },
+  "assets_invest_typeLabel": "Type",
+  "@assets_invest_typeLabel": {
+    "description": "Web en.json \"assets.invest.typeLabel\"."
+  },
+  "assets_invest_typeSaved": "Type saved for {name}.",
+  "@assets_invest_typeSaved": {
+    "description": "Web en.json \"assets.invest.typeSaved\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_invest_unpriced": "{count} holdings have no price, so they aren’t counted",
+  "@assets_invest_unpriced": {
+    "description": "Web en.json \"assets.invest.unpriced\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_invest_unpricedOne": "1 holding has no price, so it isn’t counted",
+  "@assets_invest_unpricedOne": {
+    "description": "Web en.json \"assets.invest.unpricedOne\"."
+  },
+  "assets_invest_valuationHint": "From what it holds: add each fund or share, and its value follows the prices.",
+  "@assets_invest_valuationHint": {
+    "description": "Web en.json \"assets.invest.valuationHint\"."
+  },
+  "assets_invest_valueHeading": "Value",
+  "@assets_invest_valueHeading": {
+    "description": "Web en.json \"assets.invest.valueHeading\"."
+  },
+  "assets_kind_INVESTMENT": "Investments",
+  "@assets_kind_INVESTMENT": {
+    "description": "Web en.json \"assets.kind.INVESTMENT\"."
+  },
   "assets_kind_OTHER": "Other assets",
   "@assets_kind_OTHER": {
     "description": "Web en.json \"assets.kind.OTHER\"."
@@ -1589,6 +2082,15 @@
   "assets_phone_holdingFor": "Buy and sell, {name}",
   "@assets_phone_holdingFor": {
     "description": "Mobile only (l10n/mobile.en.json \"assets.phone.holdingFor\").",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_phone_holdingsFor": "Holdings, {name}",
+  "@assets_phone_holdingsFor": {
+    "description": "Mobile only (l10n/mobile.en.json \"assets.phone.holdingsFor\").",
     "placeholders": {
       "name": {
         "type": "String"
@@ -1871,6 +2373,10 @@
       }
     }
   },
+  "assets_tabs_investments": "Investments",
+  "@assets_tabs_investments": {
+    "description": "Web en.json \"assets.tabs.investments\"."
+  },
   "assets_tabs_label": "Kinds of asset",
   "@assets_tabs_label": {
     "description": "Web en.json \"assets.tabs.label\"."
@@ -1927,6 +2433,10 @@
         "type": "String"
       }
     }
+  },
+  "assets_valuation_HOLDINGS": "From what it holds",
+  "@assets_valuation_HOLDINGS": {
+    "description": "Web en.json \"assets.valuation.HOLDINGS\"."
   },
   "assets_valuation_LIVE_PRICE": "The live spot price",
   "@assets_valuation_LIVE_PRICE": {
@@ -2292,6 +2802,43 @@
   "@bank_flag_TOO_MANY_ROWS": {
     "description": "Web en.json \"bank.flag.TOO_MANY_ROWS\"."
   },
+  "bank_investment_flag_CURRENCY_MISMATCH": "The bank now reports this account in another currency.",
+  "@bank_investment_flag_CURRENCY_MISMATCH": {
+    "description": "Web en.json \"bank.investment.flag.CURRENCY_MISMATCH\"."
+  },
+  "bank_investment_flag_MISSING": "The bank didn’t send this account last time.",
+  "@bank_investment_flag_MISSING": {
+    "description": "Web en.json \"bank.investment.flag.MISSING\"."
+  },
+  "bank_investment_flag_NEGATIVE_BALANCE": "The bank reported a balance below zero, so it wasn’t recorded.",
+  "@bank_investment_flag_NEGATIVE_BALANCE": {
+    "description": "Web en.json \"bank.investment.flag.NEGATIVE_BALANCE\"."
+  },
+  "bank_investment_note": "A brokerage’s balance is what it’s worth. Recording it moves no money.",
+  "@bank_investment_note": {
+    "description": "Web en.json \"bank.investment.note\"."
+  },
+  "bank_investment_skipped": "{count} of the bank’s holdings couldn’t be read.",
+  "@bank_investment_skipped": {
+    "description": "Web en.json \"bank.investment.skipped\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "bank_investment_untrack": "Stop tracking",
+  "@bank_investment_untrack": {
+    "description": "Web en.json \"bank.investment.untrack\"."
+  },
+  "bank_investment_valued": "Value from the bank. No transactions sync.",
+  "@bank_investment_valued": {
+    "description": "Web en.json \"bank.investment.valued\"."
+  },
+  "bank_investments": "Tracked as investments",
+  "@bank_investments": {
+    "description": "Web en.json \"bank.investments\"."
+  },
   "bank_lastSynced": "Last synced {whenValue}",
   "@bank_lastSynced": {
     "description": "Web en.json \"bank.lastSynced\".",
@@ -2308,6 +2855,10 @@
   "bank_link_CREATE": "Create a new account",
   "@bank_link_CREATE": {
     "description": "Web en.json \"bank.link.CREATE\"."
+  },
+  "bank_link_INVEST": "Track as an investment",
+  "@bank_link_INVEST": {
+    "description": "Web en.json \"bank.link.INVEST\"."
   },
   "bank_link_LINK": "Link to an existing account",
   "@bank_link_LINK": {
@@ -2359,6 +2910,18 @@
   "@bank_link_incomplete": {
     "description": "Web en.json \"bank.link.incomplete\"."
   },
+  "bank_link_investHint": "No transactions sync. Each sync records the bank’s balance as its value.",
+  "@bank_link_investHint": {
+    "description": "Web en.json \"bank.link.investHint\"."
+  },
+  "bank_link_investment": "Investment",
+  "@bank_link_investment": {
+    "description": "Web en.json \"bank.link.investment\"."
+  },
+  "bank_link_investmentName": "Investment name",
+  "@bank_link_investmentName": {
+    "description": "Web en.json \"bank.link.investmentName\"."
+  },
   "bank_link_lede": "Choose what to do with each bank account.",
   "@bank_link_lede": {
     "description": "Web en.json \"bank.link.lede\"."
@@ -2384,6 +2947,10 @@
         "type": "String"
       }
     }
+  },
+  "bank_link_newInvestment": "A new investment",
+  "@bank_link_newInvestment": {
+    "description": "Web en.json \"bank.link.newInvestment\"."
   },
   "bank_link_noAnswer": "No answer yet. Check the list before saving again.",
   "@bank_link_noAnswer": {
@@ -10583,6 +11150,23 @@
   "@error_internal_error": {
     "description": "Web en.json \"error.internal-error\"."
   },
+  "error_investment_bank_valued": "Your bank sets this investment’s value while it’s linked.",
+  "@error_investment_bank_valued": {
+    "description": "Web en.json \"error.investment-bank-valued\"."
+  },
+  "error_investment_position_exists": "This investment already holds that.",
+  "@error_investment_position_exists": {
+    "description": "Web en.json \"error.investment-position-exists\"."
+  },
+  "error_investment_quantity_negative": "You’d hold less than zero on {date}. Check the dates and amounts.",
+  "@error_investment_quantity_negative": {
+    "description": "Web en.json \"error.investment-quantity-negative\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "error_invitation_refused": "An invitation could not be created for that email address.",
   "@error_invitation_refused": {
     "description": "Web en.json \"error.invitation-refused\"."
@@ -10812,6 +11396,10 @@
   "error_scenario_name_taken": "You already have a scenario with that name.",
   "@error_scenario_name_taken": {
     "description": "Web en.json \"error.scenario-name-taken\"."
+  },
+  "error_security_prices_no_key": "Investment prices need an API key on the server first.",
+  "@error_security_prices_no_key": {
+    "description": "Web en.json \"error.security-prices-no-key\"."
   },
   "error_setup_already_complete": "This instance has already been set up. Sign in instead.",
   "@error_setup_already_complete": {

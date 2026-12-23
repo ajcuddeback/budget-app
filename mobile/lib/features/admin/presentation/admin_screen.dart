@@ -64,6 +64,9 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
   bool _metalSaving = false;
   AppError? _metalError;
   bool? _metalSavedOn;
+  bool _securitySaving = false;
+  AppError? _securityError;
+  bool? _securitySavedOn;
   bool _zoneSaving = false;
   AppError? _zoneError;
   String? _zoneSaved;
@@ -294,6 +297,7 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
                 children: [
                   if (stale != null && !instance.isStale) Gutter(child: stale),
                   if (_opened?.metalPricesSource != null) _metalPrices(context, _opened!),
+                  if (_opened?.securityPricesSource != null) _securityPrices(context, _opened!),
                   if (_opened != null) _signingIn(context, _opened!),
                 ],
               ),
@@ -444,6 +448,87 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
       if (mounted && latest != null) setState(() => _opened = latest);
     } finally {
       if (mounted) setState(() => _metalSaving = false);
+    }
+  }
+
+  /// Investment prices (ADR-0071): what is sent, to whom and what that tells them, said whether the
+  /// switch is on or off; without the self-hoster's key, how to add one and no switch.
+  Widget _securityPrices(BuildContext context, InstanceSettings opened) {
+    final l = context.l10n;
+    final on = opened.securityPricesEnabled ?? false;
+    final host = opened.securityPricesSource ?? '';
+    final online = canWriteNow(ref);
+    final error = _securityError;
+    return PlanCard(
+      title: l.admin_securityPrices_heading,
+      children: [
+        CardNote(on ? l.admin_securityPrices_on : l.admin_securityPrices_off),
+        const SizedBox(height: SpaceTokens.s2),
+        Sentence(l.admin_securityPrices_whatIsSent(host)),
+        CardNote(l.admin_securityPrices_whenOff),
+        if (error != null)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),
+            child: NoticeBanner(icon: Icons.error_outline, text: context.errorMessage(error)),
+          ),
+        if (_securitySavedOn != null)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),
+            child: NoticeBanner(
+              success: true,
+              text: _securitySavedOn!
+                  ? l.admin_securityPrices_savedOn
+                  : l.admin_securityPrices_savedOff,
+            ),
+          ),
+        const SizedBox(height: SpaceTokens.s3),
+        if (!opened.securityPricesConfigured && !on)
+          CardNote(l.admin_securityPrices_noKey)
+        else
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: on
+                ? OutlinedButton(
+                    onPressed: _securitySaving || !online
+                        ? null
+                        : () => _setSecurityPrices(opened, false),
+                    child: Text(l.admin_securityPrices_turnOff),
+                  )
+                : FilledButton(
+                    onPressed: _securitySaving || !online
+                        ? null
+                        : () => _setSecurityPrices(opened, true),
+                    child: Text(l.admin_securityPrices_turnOn),
+                  ),
+          ),
+      ],
+    );
+  }
+
+  Future<void> _setSecurityPrices(InstanceSettings opened, bool on) async {
+    setState(() {
+      _securitySaving = true;
+      _securityError = null;
+      _securitySavedOn = null;
+    });
+    try {
+      final saved = await ref.read(adminWriterProvider).saveSettings({
+        'securityPricesEnabled': on,
+        'version': opened.version,
+      });
+      if (!mounted) return;
+      setState(() {
+        _opened = saved;
+        _securitySavedOn = saved.securityPricesEnabled ?? false;
+      });
+    } on AppError catch (error) {
+      if (!mounted) return;
+      setState(() => _securityError = error);
+      await ref.read(settingsProvider.notifier).refresh();
+      final latest = ref.read(settingsProvider).data;
+      if (mounted && latest != null) setState(() => _opened = latest);
+    } finally {
+      if (mounted) setState(() => _securitySaving = false);
     }
   }
 

@@ -102,6 +102,26 @@ public class NetWorthDirtyRepository {
     }
 
     /**
+     * Every household holding {@code symbol} in a USD investment valued from its holdings, from the
+     * price's day (#99, ADR-0071): the feed's prices are read for those alone.
+     */
+    public int markHoldersOfSymbol(String symbol, LocalDate fromDay) {
+        return jdbc.update(
+                "INSERT INTO net_worth_dirty (household_id, from_day, marked_at)"
+                        + " SELECT holder.household_id, ?, clock_timestamp()"
+                        + "   FROM (SELECT DISTINCT p.household_id FROM investment_positions p"
+                        + "           JOIN assets a ON a.id = p.asset_id"
+                        + "                        AND a.household_id = p.household_id"
+                        + "          WHERE p.symbol = ? AND a.valuation = 'HOLDINGS'"
+                        + "            AND a.currency = 'USD') holder "
+                        + ON_CONFLICT,
+                statement -> {
+                    statement.setObject(1, fromDay, Types.DATE);
+                    statement.setString(2, symbol);
+                });
+    }
+
+    /**
      * Clears the mark <b>only if it has not moved</b> since the job read it: a change that arrived
      * while the household was being rebuilt keeps its row, and is rebuilt next time.
      *

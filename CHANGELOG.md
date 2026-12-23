@@ -14,6 +14,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 ### What's new
 
 - **Link your bank.** Connect it through SimpleFIN, on the web or your phone, and new transactions arrive by themselves. A payment the bank already brought in can be used instead of adding it again.
+- **Track your investments.** Add the funds and shares an investment holds and its value follows their prices, or let your linked bank keep it up to date.
 
 ### Upgrading
 

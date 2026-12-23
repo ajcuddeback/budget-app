@@ -1870,7 +1870,10 @@
       "metalPricesSource" : "api.gold-api.com",
       "timeZone" : null,
       "updatedAt" : "2026-08-20T12:00:00Z",
-      "version" : 0
+      "version" : 0,
+      "securityPricesEnabled" : false,
+      "securityPricesConfigured" : false,
+      "securityPricesSource" : "security-prices.invalid"
     }
   }, {
     "state" : "household",
@@ -1938,7 +1941,10 @@
       "metalPricesSource" : "api.gold-api.com",
       "timeZone" : "America/New_York",
       "updatedAt" : "2026-08-20T12:00:00Z",
-      "version" : 1
+      "version" : 1,
+      "securityPricesEnabled" : false,
+      "securityPricesConfigured" : false,
+      "securityPricesSource" : "security-prices.invalid"
     },
     "then" : "zone-from-device"
   }, {
@@ -1962,7 +1968,10 @@
       "metalPricesSource" : "api.gold-api.com",
       "timeZone" : "America/New_York",
       "updatedAt" : "2026-08-20T12:00:00Z",
-      "version" : 1
+      "version" : 1,
+      "securityPricesEnabled" : false,
+      "securityPricesConfigured" : false,
+      "securityPricesSource" : "security-prices.invalid"
     }
   }, {
     "state" : "zone-from-device",
@@ -2543,7 +2552,10 @@
       "metalPricesSource" : "api.gold-api.com",
       "timeZone" : "America/New_York",
       "updatedAt" : "2026-08-20T12:00:00Z",
-      "version" : 1
+      "version" : 1,
+      "securityPricesEnabled" : false,
+      "securityPricesConfigured" : false,
+      "securityPricesSource" : "security-prices.invalid"
     }
   }, {
     "state" : "zone-from-device",
@@ -2601,7 +2613,10 @@
       "metalPricesSource" : "api.gold-api.com",
       "timeZone" : "Asia/Tokyo",
       "updatedAt" : "2026-08-20T12:00:00Z",
-      "version" : 1
+      "version" : 1,
+      "securityPricesEnabled" : false,
+      "securityPricesConfigured" : false,
+      "securityPricesSource" : "security-prices.invalid"
     },
     "then" : "zone-picked"
   }, {
@@ -2625,7 +2640,10 @@
       "metalPricesSource" : "api.gold-api.com",
       "timeZone" : "Asia/Tokyo",
       "updatedAt" : "2026-08-20T12:00:00Z",
-      "version" : 1
+      "version" : 1,
+      "securityPricesEnabled" : false,
+      "securityPricesConfigured" : false,
+      "securityPricesSource" : "security-prices.invalid"
     }
   }, {
     "state" : "zone-picked",
@@ -3206,7 +3224,10 @@
       "metalPricesSource" : "api.gold-api.com",
       "timeZone" : "Asia/Tokyo",
       "updatedAt" : "2026-08-20T12:00:00Z",
-      "version" : 1
+      "version" : 1,
+      "securityPricesEnabled" : false,
+      "securityPricesConfigured" : false,
+      "securityPricesSource" : "security-prices.invalid"
     }
   }, {
     "state" : "zone-picked",
@@ -6067,7 +6088,10 @@
       "metalPricesSource" : "api.gold-api.com",
       "timeZone" : null,
       "updatedAt" : "2026-08-20T12:00:00Z",
-      "version" : 1
+      "version" : 1,
+      "securityPricesEnabled" : false,
+      "securityPricesConfigured" : false,
+      "securityPricesSource" : "security-prices.invalid"
     },
     "then" : "registration-open"
   }, {
@@ -6091,7 +6115,10 @@
       "metalPricesSource" : "api.gold-api.com",
       "timeZone" : null,
       "updatedAt" : "2026-08-20T12:00:00Z",
-      "version" : 1
+      "version" : 1,
+      "securityPricesEnabled" : false,
+      "securityPricesConfigured" : false,
+      "securityPricesSource" : "security-prices.invalid"
     }
   }, {
     "state" : "registration-open",
@@ -6135,7 +6162,10 @@
       "metalPricesSource" : "api.gold-api.com",
       "timeZone" : null,
       "updatedAt" : "2026-08-20T12:00:00Z",
-      "version" : 2
+      "version" : 2,
+      "securityPricesEnabled" : false,
+      "securityPricesConfigured" : false,
+      "securityPricesSource" : "security-prices.invalid"
     },
     "then" : "oidc-on"
   }, {
@@ -6702,7 +6732,10 @@
       "metalPricesSource" : "api.gold-api.com",
       "timeZone" : null,
       "updatedAt" : "2026-08-20T12:00:00Z",
-      "version" : 2
+      "version" : 2,
+      "securityPricesEnabled" : false,
+      "securityPricesConfigured" : false,
+      "securityPricesSource" : "security-prices.invalid"
     }
   }, {
     "state" : "oidc-on",
@@ -6760,7 +6793,10 @@
       "metalPricesSource" : "api.gold-api.com",
       "timeZone" : null,
       "updatedAt" : "2026-08-20T12:00:00Z",
-      "version" : 3
+      "version" : 3,
+      "securityPricesEnabled" : false,
+      "securityPricesConfigured" : false,
+      "securityPricesSource" : "security-prices.invalid"
     },
     "then" : "oidc-off"
   }, {
@@ -6784,7 +6820,10 @@
       "metalPricesSource" : "api.gold-api.com",
       "timeZone" : null,
       "updatedAt" : "2026-08-20T12:00:00Z",
-      "version" : 3
+      "version" : 3,
+      "securityPricesEnabled" : false,
+      "securityPricesConfigured" : false,
+      "securityPricesSource" : "security-prices.invalid"
     }
   }, {
     "state" : "oidc-off",
@@ -7365,7 +7404,10 @@
       "metalPricesSource" : "api.gold-api.com",
       "timeZone" : null,
       "updatedAt" : "2026-08-20T12:00:00Z",
-      "version" : 3
+      "version" : 3,
+      "securityPricesEnabled" : false,
+      "securityPricesConfigured" : false,
+      "securityPricesSource" : "security-prices.invalid"
     }
   }, {
     "state" : "admin-stale",
@@ -7441,7 +7483,10 @@
       "metalPricesSource" : "api.gold-api.com",
       "timeZone" : null,
       "updatedAt" : "2026-08-20T12:00:00Z",
-      "version" : 4
+      "version" : 4,
+      "securityPricesEnabled" : false,
+      "securityPricesConfigured" : false,
+      "securityPricesSource" : "security-prices.invalid"
     }
   }, {
     "state" : "admin-conflict",
@@ -7469,7 +7514,10 @@
       "metalPricesSource" : "api.gold-api.com",
       "timeZone" : null,
       "updatedAt" : "2026-08-20T12:00:00Z",
-      "version" : 5
+      "version" : 5,
+      "securityPricesEnabled" : false,
+      "securityPricesConfigured" : false,
+      "securityPricesSource" : "security-prices.invalid"
     },
     "then" : "conflict-saved"
   }, {
@@ -7493,7 +7541,10 @@
       "metalPricesSource" : "api.gold-api.com",
       "timeZone" : null,
       "updatedAt" : "2026-08-20T12:00:00Z",
-      "version" : 5
+      "version" : 5,
+      "securityPricesEnabled" : false,
+      "securityPricesConfigured" : false,
+      "securityPricesSource" : "security-prices.invalid"
     }
   }, {
     "state" : "conflict-saved",
@@ -8074,7 +8125,10 @@
       "metalPricesSource" : "api.gold-api.com",
       "timeZone" : null,
       "updatedAt" : "2026-08-20T12:00:00Z",
-      "version" : 5
+      "version" : 5,
+      "securityPricesEnabled" : false,
+      "securityPricesConfigured" : false,
+      "securityPricesSource" : "security-prices.invalid"
     }
   }, {
     "state" : "oidc-proven",
@@ -8672,7 +8726,10 @@
       "metalPricesSource" : "api.gold-api.com",
       "timeZone" : null,
       "updatedAt" : "2026-08-20T12:00:00Z",
-      "version" : 5
+      "version" : 5,
+      "securityPricesEnabled" : false,
+      "securityPricesConfigured" : false,
+      "securityPricesSource" : "security-prices.invalid"
     }
   }, {
     "state" : "proof-withdrawn",
@@ -8747,7 +8804,10 @@
       "metalPricesSource" : "api.gold-api.com",
       "timeZone" : null,
       "updatedAt" : "2026-08-20T12:00:00Z",
-      "version" : 5
+      "version" : 5,
+      "securityPricesEnabled" : false,
+      "securityPricesConfigured" : false,
+      "securityPricesSource" : "security-prices.invalid"
     }
   }, {
     "state" : "oidc-proven",
@@ -8773,7 +8833,10 @@
       "metalPricesSource" : "api.gold-api.com",
       "timeZone" : null,
       "updatedAt" : "2026-08-20T12:00:00Z",
-      "version" : 6
+      "version" : 6,
+      "securityPricesEnabled" : false,
+      "securityPricesConfigured" : false,
+      "securityPricesSource" : "security-prices.invalid"
     },
     "then" : "password-off"
   }, {
@@ -8797,7 +8860,10 @@
       "metalPricesSource" : "api.gold-api.com",
       "timeZone" : null,
       "updatedAt" : "2026-08-20T12:00:00Z",
-      "version" : 6
+      "version" : 6,
+      "securityPricesEnabled" : false,
+      "securityPricesConfigured" : false,
+      "securityPricesSource" : "security-prices.invalid"
     }
   }, {
     "state" : "password-off",

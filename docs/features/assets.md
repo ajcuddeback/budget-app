@@ -1,10 +1,12 @@
 # Feature: Assets and net worth
 
 - **Status:** Shipped — API, web, phone and user guide (#36). Value history (#80, 0.6.0): the
-  server is specified and built below; the web and the phone are built too
+  server is specified and built below; the web and the phone are built too. Investments (#99, 0.7.0):
+  built below
 - **Owner:** Repository owner
-- **Last updated:** 2026-12-06
-- **Related:** ADR-0050 (live metal prices, the core's first outbound call), ADR-0016 (nothing in
+- **Last updated:** 2026-12-23
+- **Related:** ADR-0071 (investments, the bank's valuation, the price feed), ADR-0050 (live metal
+  prices, the core's first outbound call), `bank-connections.md` (rule 32a), ADR-0016 (nothing in
   the core needs a service we operate), ADR-0006 (money), ADR-0017 (households), ADR-0022 (no
   cross-currency sums), ADR-0053 (today is read in the instance's time zone), `debt-plan.md` (debt
   types), `accounts.md`, `money-flow.md` (cards in the debt plan), `admin-console.md`,
@@ -16,7 +18,8 @@ A household owns things that are not cash: a home, a car, gold and silver. This 
 them, see what each is worth, see the **equity** in a home or car against the loan that secures
 it, and see **net worth**: what it owns minus what it owes, with each thing counted once. Metal
 holdings can follow the spot price, if the instance's administrator turns live prices on; nothing
-else in the app depends on that.
+else in the app depends on that. An investment holds positions by ticker and quantity, and is valued
+from them, from the bank, or by hand (#99).
 
 ## User stories
 
@@ -27,13 +30,18 @@ else in the app depends on that.
   worth at today's spot price without typing one.
 - As the administrator, I want live prices off until I choose, and to be told exactly what my
   server would send, and to whom, before I turn them on.
+- As a member, I want to record what my brokerage holds, by ticker and quantity, so its value follows
+  the prices and my net worth history shows what I held each day.
+- As an owner, I want a brokerage I linked through SimpleFIN to update its own value on every sync,
+  without the ledger saying money moved.
 - As a `VIEWER`, I want to see every asset, the equity and net worth, and change nothing.
 
 ## Rules and behavior
 
 ### An asset
 
-- **Kind:** `PROPERTY` (home or property), `VEHICLE`, `PRECIOUS_METAL`, `OTHER`. Fixed at creation.
+- **Kind:** `PROPERTY` (home or property), `VEHICLE`, `PRECIOUS_METAL`, `INVESTMENT` (#99, below),
+  `OTHER`. Fixed at creation.
 - **Name** 1–60 characters, an optional **note** up to 500.
 - **Currency:** a manual asset's own, defaulting to the household's base currency. A live-priced
   holding is in **USD**, the provider's currency, and that is not settable. Like the kind, the
@@ -1095,6 +1103,314 @@ changed (the one server check, below, found nothing to fix).
   link); phone `sale_test.dart` (the preselect group, the name link, one refusal) with
   `SaleFake(oneUsdAccount:, valueRoutes:)`; the UI harness `assets-sell.spec.ts`; the server's
   `AssetSaleValueHistoryIT`.
+
+## Investments (#99, 0.7.0)
+
+**Status:** the server, the web, the phone and the user guide are built in one change. The owner's
+decision is on issue #99 (*SimpleFIN plus price feed*); the reasoning is ADR-0071.
+
+### What it is
+
+A brokerage or retirement account kept as an asset of the new kind **`INVESTMENT`**. It holds
+**positions**: a ticker (or fund code) and a quantity, with dated **Bought** and **Sold** entries
+as metals have, plus one **cash** line. Its value is quantity × price. Prices come from a price the
+member types, from the bank (SimpleFIN), or from an opt-in price feed. The investment shows each
+holding's value and change over the range, and an **allocation by type** (stock, bond, fund, cash,
+other). Net worth and its history read what was held each day.
+
+An `INVESTMENT` **account** is untouched: it stays a ledger account. A household that tracked a
+brokerage that way can keep doing so, or add an investment asset and archive the account (counting
+both would count the brokerage twice).
+
+### Valuation
+
+- An investment is valued `MANUAL` or `HOLDINGS` (`valuation`). `LIVE_PRICE` stays metal-only.
+- **`MANUAL`**: its latest value entry, as a home is (#102). An entry is typed (`source` `MANUAL`) or
+  recorded by a bank sync (`source` `BANK`, new). This is how a bank-linked investment is valued.
+- **`HOLDINGS`**: on a day *D*, if it has any Bought or Sold entry dated on or before *D*, it is worth
+  Σ over its positions of `quantity(D) × price(D)`, each **rounded half-even to the currency's minor
+  unit once, per position**, then added; cash counts at a price of 1. A position held on *D* with no
+  price on or before *D* is **unpriced**: it adds nothing and the investment says how many are
+  unpriced. If nothing held on *D* has a price, the investment has **no value** that day (not zero).
+  On a day before its first entry it is worth its value entry in effect then, if any: **it keeps its
+  manual value until positions are added.**
+- **Adding the first Bought entry** to a `MANUAL` investment that is not linked to a bank switches it to
+  `HOLDINGS`, in the same transaction. A member may switch back and forth with `PATCH valuation`; to
+  `HOLDINGS` while it is bank-linked is `409 investment-bank-valued`. Switching relabels the whole
+  history, as a metal's valuation does.
+- **A new investment** is created `MANUAL` with a value and its date (as any asset), or `HOLDINGS`
+  with neither (it has no value until something is added). Currency: any the server knows, default
+  the household's base currency, fixed at creation.
+- **The price of a position on *D*** is the latest-dated price on or before *D* among its own typed
+  prices, its bank prices and, for an investment in **USD** only, the feed's prices for its ticker
+  (ADR-0022: the feed is in USD and is never converted). On one date a typed price wins over the
+  bank's, and the bank's over the feed's.
+
+### Positions
+
+- A position has a **ticker** (`symbol`), an optional **name** (up to 100 characters), a **type**
+  (`STOCK`, `BOND`, `FUND`, `CASH`, `OTHER`), a **source** (`MANUAL`, or `BANK` once a bank sync has set
+  its quantity), and a **quantity**, the current total of its entries, kept in step as
+  `assets.quantity` is for a metal.
+- **Ticker:** stripped and upper-cased, then `^[A-Z0-9][A-Z0-9.\-]{0,14}$` (1–15 characters: letters,
+  digits, `.` and `-`), so `VTI`, `BRK.B`, `VFIAX`, `0P0000XYZ1` fit and nothing that could change a
+  URL does. **One position per ticker per investment** (`409 investment-position-exists`).
+- **Cash** is the position of type `CASH`, at most one per investment, with no ticker. Its quantity is
+  an amount in the investment's currency (no finer than its minor unit), its price is always 1, and its
+  entries read *Added* (Bought) and *Taken out* (Sold) on screen.
+- **Quantity:** above zero when typed, at most **8 decimals** (fractional shares), below 1,000,000,000.
+  `NUMERIC(19,8)`.
+- **Entries** are metals' rules, unchanged: Bought adds, Sold subtracts, entries on one date are taken
+  together, the quantity **never goes below zero on any date** (`400 investment-quantity-negative`,
+  params `field` `quantity` and `date`), the same check refuses deleting a Bought that a later Sold
+  relies on, selling everything is allowed (the position stays at zero), dates from 1900 to tomorrow,
+  an entry is never edited (delete and enter again). **No price and no money**: an entry records
+  shares, not a purchase; moving money into or out of the brokerage is a transfer the household
+  records as it always has (CLAUDE.md #13 applies to money, and an entry moves none, which the form says).
+- **A new position** is created with its first Bought entry (quantity and date, default today) and,
+  optionally, a typed price.
+- **Typed prices:** a date (1900 to tomorrow) and a price above zero, below 1,000,000, at most 4
+  decimals (`NUMERIC(19,4)`). A second typed price for the same day replaces the first. Not for cash.
+- A position's name and type may be changed (`PATCH`); its ticker may not (delete and add it again).
+  Deleting a position deletes its entries and prices.
+- **Limits:** at most **200 positions** per investment, **1,000 entries** and **1,000 typed prices** per
+  position (`409 asset-limit-reached`). A bank sync adds at most one entry and one price per position
+  per day and is not counted against these, so a link never stops updating.
+
+### What a household sees for each holding
+
+- **Value now**, its price (with where it came from and its date: *typed*, *from your bank*, *feed*),
+  its quantity, its type, and its **change over the range**: value now less its value at the range's
+  start (`1w`, `1m` default, `3m`, `1y`, `all`), null when it had no value then.
+- **Allocation by type**: the priced value now of each type, its share of the priced total (a string
+  with 4 decimals, `0.6234`), types with nothing omitted. Unpriced positions are not in it, and the
+  count of them is.
+
+### The bank (SimpleFIN)
+
+- **Link accounts gains a fourth choice, *Track as an investment*** (`INVEST`), for a bank account in a
+  currency Budget Owl holds: link it to an investment asset of that currency that is not sold and not
+  linked, or create one (named, prefilled with the bank's account name). Owner only, under the
+  connection lock, all or nothing with the other choices, as every link (bank-connections.md rules
+  6 to 9). A bank account is linked once, to an account **or** to an investment: choosing one removes
+  the other.
+- **Each sync records the bank's balance as the investment's value** for the balance's day (instance
+  zone): a `BANK` value entry, one per day (a later sync that day replaces it), never a transaction.
+  A balance below zero is not recorded (`ck_asset_values_value`), and the link says so. The first value
+  is recorded at once from the list the owner just saw, so a new investment shows its value
+  immediately.
+- **This is a valuation, not a correction.** Rule 32 (*nothing is ever corrected automatically*) is about
+  the ledger, and is unchanged: an investment link writes no ledger row at all, and the bank's balance
+  for a brokerage is its market value. It is shown as *From your bank on {date}. This is what it's
+  worth; no money moved.* (bank-connections.md rule 32a.)
+- **Linking an investment valued from its holdings** switches it to `MANUAL`: its value comes from the
+  bank from then on. Positions already there stay and say what it holds. Unlinking keeps every value
+  and position; the investment stays `MANUAL`, worth the bank's last value until someone types another.
+- **Holdings from the bank (unverified).** SimpleFIN Bridge is reported to add a `holdings` list to an
+  account (`symbol`, `shares`, `market_value`, `description`, `currency`, and cost basis fields this
+  ignores). It is read defensively and **never fails a sync**:
+  - at most 200 holdings an account are read; an account whose `holdings` is not a list is treated as
+    having none;
+  - a holding is used only with a ticker that passes the rule above, `shares` and `market_value` as
+    plain decimal text (or a JSON number written plainly) of at most 15 whole digits and 8 decimals,
+    not negative, and a `currency`, if present, equal to the account's; anything else is skipped and
+    counted (`holdingsSkipped`, shown as *2 holdings from your bank couldn't be read*);
+  - the same ticker twice is added together;
+  - text is cleaned and cut as every bank text (100 characters for a name).
+- For each readable holding: the position with that ticker is found or created (type `OTHER` until a
+  member sets it; a name from `description` if it has none), marked `BANK`, and given **a Bought or Sold
+  entry of the difference** dated the balance's day so its quantity that day is the bank's (none if it
+  already is), and **a bank price**, `market_value ÷ shares` rounded half-even to 4 decimals, for that
+  day. A position the bank set before and no longer lists, in a list read whole, is Sold to zero on
+  that day. A difference the never-below-zero rule refuses (a typed entry dated after it) is skipped
+  for that position. When every holding was read, **cash** is set to the balance less their market
+  values, if that is not negative.
+- No `holdings` key: positions are left as they are. Hand-entered positions work on a linked investment
+  as on any other.
+- The investment link is in the connection's view (`investments`), with the bank's value, its date, how
+  many holdings came and how many were skipped. Disconnecting deletes it; deleting the investment
+  deletes its link.
+
+### Price feed (opt-in, ADR-0071)
+
+- **Off by default.** The administrator turns on **Investment prices** in Admin → This instance, which is
+  possible only when the server has a key (`BUDGETOWL_SECURITY_PRICES_API_KEY`, the self-hoster's own
+  Tiingo key; `422 security-prices-no-key` otherwise, and the switch says how to add one). The switch
+  says, with the configured host: *"Your server will ask api.tiingo.com for the latest closing price of
+  each ticker held in a US dollar investment valued from its holdings: one request per ticker, carrying
+  only the ticker, at most every 12 hours. This tells Tiingo which tickers are held on this server, but
+  not how many or by whom. Your API key identifies your Tiingo account, and Tiingo sees your server's IP
+  address."*
+- **The server calls, never the browser or the phone.** `GET {base}/tiingo/daily/{ticker}/prices`, the
+  ticker lower-cased with `.` as `-` (Tiingo's form for a share class), header `Authorization: Token
+  {key}`, `Accept: application/json`, `User-Agent: Budget-Owl`. No query, no cookie, no body.
+- **A background check every 15 minutes** calls nothing while the switch is off or there is no key.
+  Otherwise it asks for each ticker held (quantity above zero today, any household) in a `USD`
+  investment valued `HOLDINGS`, not tried in the past 12 hours, **at most 100 tickers a run and 500 a
+  day**. Every try counts, success or not.
+- **The base URL is an environment variable only** (`BUDGETOWL_SECURITY_PRICES_BASE_URL`, default
+  `https://api.tiingo.com`), checked at start-up as the metal one is: `https`, a host, no user info,
+  query or fragment. No redirects are followed.
+- **An answer is refused** unless it arrives whole within 10 s (cancelled on expiry), is `200`, at most
+  64 KB, a JSON array whose last object has `close` as a number written as plain decimal text
+  (`^\d{1,7}(\.\d{1,8})?$`, checked before any arithmetic), above zero and below 1,000,000, and a `date`
+  that parses and lies within [received − 10 days, received + 1 day]; any other is refused. A price more than ten times or less
+  than a tenth of the last stored one from the past 7 days is refused as implausible (a split larger
+  than that waits a week). A refused or failed fetch keeps the last good price. Nothing logs a price.
+- Prices are stored one row per ticker per day (`security_prices`, rounded half-even to 4 decimals),
+  instance data with no household; the day's latest replaces an earlier one. A stored price is used
+  whether or not the switch is still on.
+- `GET /api/security-prices` tells any member whether the feed is on and its host, so the add form can
+  say a price will follow.
+
+### API
+
+| Method | Path | Notes | Who |
+|---|---|---|---|
+| `GET` | `/api/assets/{id}/positions?range=` | The investment's holdings: each position (`id`, `symbol`, `name`, `type`, `source`, `quantity`, `price` `{price, currency, date, source}` or null, `value`, `change`, `priced`), `cash` (the same shape, or null), `allocation` `[{type, value, share}]`, `total`, `unpriced`, `currency`, `range`. `404` unless this household's investment | any member |
+| `POST` | `/api/assets/{id}/positions` | `201`. `symbol` (not for cash), `name?`, `type`, `quantity` (string), `date?` (today), `price?` (string, not for cash). Returns the position | `OWNER`/`MEMBER` |
+| `PATCH` | `/api/assets/{id}/positions/{positionId}` | `name` (three-way) and `type`; not `CASH` either way | `OWNER`/`MEMBER` |
+| `DELETE` | `/api/assets/{id}/positions/{positionId}` | `204`, with its entries and prices | `OWNER`/`MEMBER` |
+| `GET` | `/api/assets/{id}/positions/{positionId}/entries?page=&size=` | Newest first: `id`, `kind`, `date`, `quantity`, `source`, `createdAt` | any member |
+| `POST` | `/api/assets/{id}/positions/{positionId}/entries` | `201`. `kind`, `date`, `quantity`. Returns the entry and `positionQuantity` | `OWNER`/`MEMBER` |
+| `DELETE` | `/api/assets/{id}/positions/{positionId}/entries/{entryId}` | `204`; `400 investment-quantity-negative` | `OWNER`/`MEMBER` |
+| `POST` | `/api/assets/{id}/positions/{positionId}/prices` | `201`. `date`, `price`. Replaces that day's typed price | `OWNER`/`MEMBER` |
+| `GET` | `/api/security-prices` | `enabled`, `configured` (a key is set), `source` (host) | any member |
+| `GET`/`PATCH` | `/api/admin/settings` | Gain `securityPricesEnabled` (optional on `PATCH`), `securityPricesConfigured`, `securityPricesSource` | administrator |
+
+The asset response gains, all optional (the API only grows): `positionCount` and `unpricedPositions`
+(investments only), and `valueSource` (`MANUAL` or `BANK`, the source of the value entry a `MANUAL`
+asset is worth now). `kind` gains `INVESTMENT` and `valuation` gains `HOLDINGS`; `POST`/`PATCH
+/api/assets` accept them. A `PATCH` with a `value` on a `HOLDINGS` investment records a value entry, which
+counts only for days before its positions (an older client's edit is not refused).
+`GET /api/assets/values/history?kind=INVESTMENT` and `/api/assets/{id}/value-history` work for
+investments: a `HOLDINGS` investment's line has a point on each day its value changed (an entry or a
+price), from the day its entries start, after its value entries before that. Value entries
+(`/value-entries`) work for investments as for any non-metal asset, and list the bank's with `source`
+`BANK`; a bank entry can be deleted like any (the next sync records the day again).
+
+Error codes: `investment-quantity-negative` (400), `investment-position-exists` (409),
+`investment-bank-valued` (409), `security-prices-no-key` (422), `asset-limit-reached` (409),
+`validation-failed` (400), `read-only-role` (403), `not-found` (404).
+
+### Net worth, its trend and its history
+
+`AssetValuer` (today's value, the assets trend) and the net worth history (`NetWorthHistoryEngine`) value a
+`HOLDINGS` investment by the rule above, from its entries and prices loaded once per household; a
+`MANUAL` one from its value entries as before. An investment counts in net worth when it has a value in the
+base currency, as every asset. Every add or delete of an entry or typed price, a bank sync's entries,
+prices and values, and a valuation switch marks the household's history from the day it touches
+(`NetWorthHistoryWatch`); a stored feed price marks every household holding that ticker in a `USD`
+`HOLDINGS` investment from its day.
+
+### Data model (V74, V75)
+
+All additive.
+
+- **V74** `assets`: `ck_assets_kind` gains `INVESTMENT`; `ck_assets_valuation` gains `HOLDINGS`; a new
+  check keeps `HOLDINGS` to investments. `ck_asset_values_source` gains `BANK`, with
+  `ux_asset_values_bank_day` (one bank entry per asset per day). `instance_settings` gains
+  `security_prices_enabled boolean NOT NULL DEFAULT false`. New tables:
+  - `investment_positions`: `id`, `household_id`, `asset_id`, `symbol` (null only for cash), `name`,
+    `security_type`, `source`, `quantity` `NUMERIC(19,8)` ≥ 0, `created_at`, `updated_at`, `version`;
+    composite foreign key to `assets` `ON DELETE CASCADE`; unique `(asset_id, symbol)` and one `CASH` per
+    asset; checks on every field.
+  - `investment_entries`: `id`, `household_id`, `asset_id`, `position_id`, `kind`, `entry_date`,
+    `quantity` `NUMERIC(19,8)` > 0, `source`, `created_at`; composite foreign key to the position
+    `ON DELETE CASCADE`; index `(household_id, asset_id, entry_date)`.
+  - `investment_prices`: `id`, `household_id`, `asset_id`, `position_id`, `price_date`, `price`
+    `NUMERIC(19,4)` > 0, `source`, `created_at`; unique `(position_id, price_date, source)`.
+  - `security_prices`: `symbol`, `price_day`, `price` `NUMERIC(19,4)`, `currency` (`USD`), `taken_at`,
+    `fetched_at`; primary key `(symbol, price_day)`. Instance data: no `household_id`.
+- **V75** `bank_investment_links`: `id`, `household_id`, `connection_id`, `asset_id` (unique),
+  `provider_account_hash`, `bank_name`, `account_name`, `bank_value` `NUMERIC(19,4)`, `value_at`,
+  `holdings_read`, `holdings_skipped`, `flag`, `created_asset`, `created_at`, `updated_at`; composite foreign
+  keys to `bank_connections` and `assets`, both `ON DELETE CASCADE`; unique `(household_id,
+  provider_account_hash)`. A bank account linked here is not also in `bank_account_links`; the link
+  service checks both under the connection lock.
+
+### Upgrade
+
+Nothing is backfilled and nothing an existing row means changes: every existing asset keeps its kind,
+valuation, value and history; every `INVESTMENT` account stays a ledger account; every existing value entry
+is `MANUAL`; investment prices are off. After upgrading, with nothing to do, an existing install sees the
+same Assets, Net worth and net worth history, an **Investments** choice in Add an asset, and in Admin →
+This instance an **Investment prices** switch that is off (and, without a key, says how to add one). A
+phone a release behind shows an investment as *Other* with its value, and can edit its name, note and (for
+a `MANUAL` one) value; it never sees positions. The server upgrades first; a new phone build relies on the
+position routes only once the server has them, and hides them on a `404`. Tested by
+`InvestmentUpgradeIT` against demo-shaped data.
+
+A phone a release behind knows no `HOLDINGS`: its edit of an investment sends `valuation: MANUAL` with
+the rename and no value. **Leaving `HOLDINGS` for a typed value takes that value in the same request**;
+without one the valuation is left as it is and the rest of the edit applies, so renaming on an older
+phone never silently stops an investment following its holdings. Both new clients always send the value
+when they switch.
+
+### Security considerations
+
+- **Household data.** What a household holds, how much and when, is as disclosing as metals. Positions,
+  entries and prices carry `household_id` with composite foreign keys; every repository method takes the
+  household from the caller's verified membership; a position is found by `(id, householdId, assetId)`,
+  an entry by `(id, householdId, positionId)`, so another household's id under one's own asset is `404`.
+- **Roles.** Any member reads; `OWNER` and `MEMBER` write; a `VIEWER` gets `403 read-only-role` before
+  anything is looked up. Linking a bank account as an investment is `OWNER` only, as every link.
+- **Input.** Unknown body fields are refused; tickers, quantities, prices and dates are checked at the edge
+  and by `CHECK`s. Quantities and prices are strings on the wire and `BigDecimal` throughout.
+- **Races.** The investment's asset row is locked (`SELECT … FOR UPDATE`) while the never-below-zero rule
+  is checked and a quantity is kept in step, by members and by a sync alike.
+- **The feed** sends only a ticker and the self-hoster's key, to one configured host, never on a request
+  thread, never inside a transaction. The key is read from the environment, held in memory, sent only as a
+  header, and appears in no response, log, error or `toString`. A hostile answer is bounded (size, time,
+  JSON limits, plain decimal text) and judged before it is kept.
+- **The bank's holdings** are untrusted input under the same rules as every bank row: bounded counts and
+  lengths, ids and tickers used as they are or not at all, text cleaned, amounts read from their text.
+- **Nothing here logs a ticker, a quantity, a price or a value.** Audit lines carry ids.
+
+### Testing notes
+
+- `InvestmentBookTest`: valuation by the day (quantity of the day, per-position rounding, cash, unpriced,
+  the manual value before the first entry, price precedence typed > bank > feed and by date, feed only in
+  USD), the never-below-zero rule.
+- `InvestmentIT`: create both valuations, positions, entries, prices, the switch to `HOLDINGS`, limits,
+  every refusal, `401`, `403` for a `VIEWER` on every write with real and unknown ids, CSRF, `404` across
+  households for asset, position and entry, bearer and cookie alike; net worth and its history.
+- `SimpleFinHoldingsTest`: the parser's holdings: missing, not a list, bad tickers, bad numbers, other
+  currency, duplicates, too many; none of them fail the account.
+- `BankInvestmentIT`: link (new and existing), a sync records a `BANK` value and fills positions, a second
+  sync the same day changes nothing, a dropped holding is sold, a bad list fails nothing, unlink keeps
+  values, no ledger row is ever written, account links still behave.
+- `SecurityPriceRefreshIT` with a recording provider: off or no key means no request; only tickers held in
+  a USD investment valued from its holdings are asked, once per interval; a ×10 move is refused and the last
+  good price stays. `TiingoPriceSourceTest` against a stub server: the request carries only the ticker and
+  the key header; every refusal; redirects not followed. `SecurityPricePropertiesTest`: the URL and key
+  rules.
+- `InvestmentUpgradeIT`: migrates a demo-shaped database to V75 and checks nothing changed.
+
+### As built (web and phone)
+
+- **Web.** Assets gains an **Investments** tab; each investment row has **Holdings**
+  (`/assets/:id/holdings`, `investment-holdings.page.ts`): the value and where it came from, the
+  bank and feed notes, **By type**, **What it holds** with a range switch (1 week … All) and a
+  **Details** disclosure per holding (its Bought and Sold, an entry form, Set price, Save type, Delete
+  holding), and **Add a holding** (type, ticker, optional name, shares, held since, optional price).
+  Typed reactive forms; every figure is the server's. Add an asset offers **Investments** with **From
+  what it holds** / **A value I type** and a currency; Admin → This instance gains **Investment prices**
+  (`security-prices-switch.component.ts`); Link accounts gains **Track as an investment** with an
+  investment picker or a new name; the connection card lists **Tracked as investments** with **Stop
+  tracking**. UI specs: `tools/ui/specs/app/investments.spec.ts` (both viewports, dark theme, viewer).
+- **Phone.** The same, as `InvestmentHoldingsScreen` (`/more/assets/:id/holdings`) with a sheet per
+  holding and an Add a holding sheet; the asset sheet, admin card, Link accounts and bank card carry the
+  same choices. An unknown security type from a newer server reads as Other. Widget tests:
+  `investment_holdings_test.dart`, `link_accounts_test.dart`, `bank_screen_test.dart`, `admin_test.dart`;
+  goldens `investments_golden_test.dart` and `bank-link-invest`, `bank-settings-investment`.
+
+### Out of scope
+
+Cost basis, tax lots, gain and loss, dividends as income, performance after fees, corporate actions
+(splits, mergers), prices in other currencies, a brokerage CSV import (the issue's open question; positions
+are typed or come from the bank), and turning an existing `OTHER` asset or `INVESTMENT` account into an
+investment.
 
 ## Data model
 

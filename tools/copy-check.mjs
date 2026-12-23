@@ -22,6 +22,9 @@ export const ALLOWLIST = new Set([
   // Safety disclosure: exactly what an optional integration sends, and to whom. Shortening it
   // would drop a fact the user is deciding on. Belongs to the assets/metals screen.
   'admin.metalPrices.whatIsSent',
+  // The same disclosure for investment prices (ADR-0071): what is sent, to whom, and what that
+  // tells the provider. Belongs to the admin console.
+  'admin.securityPrices.whatIsSent',
 
   // The rest are on screens another change is rewriting at the same time as #60 (import, the
   // card account page, assets/metals). They were left alone on purpose to avoid editing the same

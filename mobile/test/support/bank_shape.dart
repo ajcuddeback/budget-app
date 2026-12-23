@@ -43,6 +43,7 @@ Map<String, Object?> connection({
   String? lastSuccessAt = '2026-08-20T10:00:00Z',
   String? syncNowBlockedReason,
   String? syncNowAllowedAt,
+  List<Map<String, Object?>>? investments,
 }) => {
   'id': connectionId,
   'status': status,
@@ -55,6 +56,25 @@ Map<String, Object?> connection({
   'openQuestions': 0,
   'syncNowAllowedAt': syncNowAllowedAt,
   'syncNowBlockedReason': syncNowBlockedReason,
+  'investments': ?investments,
+};
+
+const brokerageKey = 'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc';
+
+/// A brokerage tracked as an investment (rule 32a): valued from the bank's balance, no rows.
+Map<String, Object?> investmentLink({int holdingsSkipped = 0, String? flag}) => {
+  'id': 'inv-link-1',
+  'assetId': 'ast-0201',
+  'assetName': 'Retirement brokerage',
+  'bankName': 'SoFi',
+  'bankAccountName': 'Brokerage 2231',
+  'createdAsset': false,
+  'flag': flag,
+  'bankValue': '19680.3600',
+  'currency': 'USD',
+  'valueAsOf': '2026-08-20T09:00:00Z',
+  'holdingsRead': 4,
+  'holdingsSkipped': holdingsSkipped,
 };
 
 Map<String, Object?> question({String id = 'q-1', bool sameOffered = true, bool matched = true}) =>
@@ -85,64 +105,88 @@ Map<String, Object?> question({String id = 'q-1', bool sameOffered = true, bool 
     };
 
 /// The bank's accounts; with [linked], the checking one is already linked to the demo's checking.
-Map<String, Object?> providerList({bool linked = false, bool created = false, String? openedOn}) =>
+Map<String, Object?> providerList({
+  bool linked = false,
+  bool created = false,
+  String? openedOn,
+  bool brokerage = false,
+}) => {
+  'accounts': [
     {
-      'accounts': [
-        {
-          'accountKey': checkingKey,
-          'bankName': 'SoFi',
-          'name': 'Checking 4417',
-          'lastFour': '4417',
-          'currency': 'USD',
-          'balance': '3650.0000',
-          'balanceAsOf': '2026-08-20T09:00:00Z',
-          'linkId': linked ? 'link-1' : null,
-          'linkedAccountId': linked ? 'acc-0001' : null,
-          'syncFrom': linked ? '2026-08-01' : null,
-          'suggestedAccountId': linked ? null : 'acc-0001',
-          'syncedElsewhere': 0,
-          'createdAccount': created,
-        },
-        {
-          'accountKey': savingsKey,
-          'bankName': 'SoFi',
-          'name': 'Vault savings',
-          'lastFour': null,
-          'currency': 'USD',
-          'balance': '900.2500',
-          'balanceAsOf': '2026-08-20T09:00:00Z',
-          'linkId': null,
-          'linkedAccountId': null,
-          'syncFrom': null,
-          'suggestedAccountId': null,
-          'syncedElsewhere': 0,
-          'createdAccount': false,
-        },
-      ],
-      'linkableAccounts': [
-        {
-          'accountId': 'acc-0001',
-          'name': 'Everyday Checking',
-          'currency': 'USD',
-          'defaultSyncFrom': '2026-08-21',
-        },
-        {
-          'accountId': 'acc-0002',
-          'name': 'Emergency Fund',
-          'currency': 'USD',
-          'defaultSyncFrom': '2026-08-20',
-          if (openedOn != null) 'openedFromBank': true,
-          'openedFromBankOn': ?openedOn,
-        },
-        {
-          'accountId': 'acc-0004',
-          'name': 'Berlin Savings',
-          'currency': 'EUR',
-          'defaultSyncFrom': '2026-08-20',
-        },
-      ],
-      'messages': <Object?>[],
-    };
+      'accountKey': checkingKey,
+      'bankName': 'SoFi',
+      'name': 'Checking 4417',
+      'lastFour': '4417',
+      'currency': 'USD',
+      'balance': '3650.0000',
+      'balanceAsOf': '2026-08-20T09:00:00Z',
+      'linkId': linked ? 'link-1' : null,
+      'linkedAccountId': linked ? 'acc-0001' : null,
+      'syncFrom': linked ? '2026-08-01' : null,
+      'suggestedAccountId': linked ? null : 'acc-0001',
+      'syncedElsewhere': 0,
+      'createdAccount': created,
+    },
+    {
+      'accountKey': savingsKey,
+      'bankName': 'SoFi',
+      'name': 'Vault savings',
+      'lastFour': null,
+      'currency': 'USD',
+      'balance': '900.2500',
+      'balanceAsOf': '2026-08-20T09:00:00Z',
+      'linkId': null,
+      'linkedAccountId': null,
+      'syncFrom': null,
+      'suggestedAccountId': null,
+      'syncedElsewhere': 0,
+      'createdAccount': false,
+    },
+    if (brokerage)
+      {
+        'accountKey': brokerageKey,
+        'bankName': 'SoFi',
+        'name': 'Brokerage 2231',
+        'lastFour': '2231',
+        'currency': 'USD',
+        'balance': '19680.3600',
+        'balanceAsOf': '2026-08-20T09:00:00Z',
+        'linkId': null,
+        'linkedAccountId': null,
+        'syncFrom': null,
+        'suggestedAccountId': null,
+        'syncedElsewhere': 0,
+        'createdAccount': false,
+      },
+  ],
+  if (brokerage)
+    'linkableInvestments': [
+      {'assetId': 'ast-0201', 'name': 'Retirement brokerage', 'currency': 'USD'},
+    ],
+  'linkableAccounts': [
+    {
+      'accountId': 'acc-0001',
+      'name': 'Everyday Checking',
+      'currency': 'USD',
+      'defaultSyncFrom': '2026-08-21',
+    },
+    {
+      'accountId': 'acc-0002',
+      'name': 'Emergency Fund',
+      'currency': 'USD',
+      'defaultSyncFrom': '2026-08-20',
+      if (openedOn != null) 'openedFromBank': true,
+      'openedFromBankOn': ?openedOn,
+    },
+    {
+      'accountId': 'acc-0004',
+      'name': 'Berlin Savings',
+      'currency': 'EUR',
+      'defaultSyncFrom': '2026-08-20',
+    },
+  ],
+  'messages': <Object?>[],
+};
 
 /// `AccountResponse.bank` on the demo's checking account.
 Object? withBankOnChecking(
@@ -212,6 +256,9 @@ final class BankShape {
   bool linkedList = false;
   bool createdList = false;
 
+  /// The provider list has a brokerage, and an investment it could be tracked as.
+  bool brokerage = false;
+
   /// The day Emergency Fund was opened with the bank's balance, or null.
   String? openedOn;
 
@@ -255,7 +302,12 @@ final class BankShape {
     if (path.endsWith('/provider-accounts')) {
       return (
         status: 200,
-        body: providerList(linked: linkedList, created: createdList, openedOn: openedOn),
+        body: providerList(
+          linked: linkedList,
+          created: createdList,
+          openedOn: openedOn,
+          brokerage: brokerage,
+        ),
       );
     }
     if (path.endsWith('/links')) {

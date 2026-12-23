@@ -1,7 +1,9 @@
 package com.budgetowl.bank.service;
 
+import com.budgetowl.asset.domain.InvestmentPosition;
 import com.budgetowl.bank.domain.ProviderAccount;
 import com.budgetowl.bank.domain.ProviderAccounts;
+import com.budgetowl.bank.domain.ProviderHolding;
 import com.budgetowl.bank.domain.ProviderTransaction;
 import com.budgetowl.bank.domain.RejectedRow;
 import com.budgetowl.common.Money;
@@ -40,6 +42,18 @@ final class SimpleFinParser {
     static final int MAXIMUM_NAME_LENGTH = 100;
     static final int MAXIMUM_TEXT_LENGTH = 500;
 
+    /** A brokerage's holdings read per account (#99); the rest are counted as skipped. */
+    static final int MAXIMUM_HOLDINGS = 200;
+
+    /** A holding's name, as a position's. */
+    static final int MAXIMUM_HOLDING_NAME_LENGTH = 100;
+
+    /**
+     * Shares and market value: plain decimal text (or a JSON number written plainly), not negative,
+     * at most 15 whole digits and 8 decimals. Checked before any BigDecimal exists.
+     */
+    private static final Pattern PLAIN_QUANTITY = Pattern.compile("^\\d{1,15}(\\.\\d{1,8})?$");
+
     /** A bank may stamp today's rows with a time later than now; more than this is the future. */
     static final Duration FUTURE_TOLERANCE = Duration.ofDays(1);
 
@@ -62,6 +76,9 @@ final class SimpleFinParser {
                                     .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
                                     .build())
                     .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
+                    // A JSON number is kept as its decimal text, never a double: only a holding's
+                    // shares and value read numbers, and they must be exact (ADR-0006).
+                    .enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS)
                     .build();
 
     private final Clock clock;
@@ -143,6 +160,7 @@ final class SimpleFinParser {
                     List.of(),
                     false);
         }
+        Holdings holdings = holdings(node.path("holdings"), currency.get());
         Optional<Instant> balanceAt = instant(node.path("balance-date"), latest);
         Optional<Money> balance =
                 amount(node.path("balance"))
@@ -169,7 +187,88 @@ final class SimpleFinParser {
                 balance.isPresent() ? balanceAt : Optional.empty(),
                 rows,
                 rejected,
-                tooMany);
+                tooMany,
+                holdings.read(),
+                holdings.skipped());
+    }
+
+    private record Holdings(Optional<List<ProviderHolding>> read, int skipped) {}
+
+    /**
+     * A brokerage's holdings (#99, rule 32a). SimpleFIN Bridge is reported to send them as {@code
+     * holdings: [{id, symbol, description, shares, market_value, currency, cost_basis, ...}]}; this
+     * is unverified, so it is read defensively and <b>nothing here can fail the account</b>. No
+     * {@code holdings} key, or one that is not a list, is no list. Within a list, a holding is used
+     * only with a ticker that passes the position rule, shares and a market value written plainly
+     * and not negative, and a currency, if it says one, equal to the account's. Anything else is
+     * skipped and counted. Cost basis and purchase price are ignored.
+     */
+    private static Holdings holdings(JsonNode node, Currency currency) {
+        if (!node.isArray()) {
+            return new Holdings(Optional.empty(), 0);
+        }
+        List<ProviderHolding> read = new ArrayList<>();
+        int skipped = 0;
+        for (JsonNode holding : node) {
+            if (read.size() == MAXIMUM_HOLDINGS) {
+                skipped++;
+                continue;
+            }
+            Optional<ProviderHolding> one = holding(holding, currency);
+            if (one.isPresent()) {
+                read.add(one.get());
+            } else {
+                skipped++;
+            }
+        }
+        return new Holdings(Optional.of(read), skipped);
+    }
+
+    private static Optional<ProviderHolding> holding(JsonNode node, Currency currency) {
+        if (!node.isObject()) {
+            return Optional.empty();
+        }
+        JsonNode symbol = node.path("symbol");
+        if (!symbol.isString()) {
+            return Optional.empty();
+        }
+        Optional<String> ticker = InvestmentPosition.normalise(symbol.stringValue());
+        if (ticker.isEmpty()) {
+            return Optional.empty();
+        }
+        JsonNode stated = node.path("currency");
+        if (!(stated.isMissingNode() || stated.isNull())
+                && !(stated.isString()
+                        && currency.getCurrencyCode().equals(stated.stringValue()))) {
+            return Optional.empty();
+        }
+        Optional<BigDecimal> shares = plainQuantity(node.path("shares"));
+        Optional<BigDecimal> value = plainQuantity(node.path("market_value"));
+        if (shares.isEmpty() || value.isEmpty()) {
+            return Optional.empty();
+        }
+        String description = text(node.path("description"), MAXIMUM_HOLDING_NAME_LENGTH);
+        return Optional.of(
+                new ProviderHolding(
+                        ticker.get(),
+                        description.isEmpty() ? null : description,
+                        shares.get(),
+                        value.get()));
+    }
+
+    /** A string, or a JSON number whose own text is plain: the same rule either way. */
+    private static Optional<BigDecimal> plainQuantity(JsonNode node) {
+        String text;
+        if (node.isString()) {
+            text = node.stringValue().strip();
+        } else if (node.isNumber()) {
+            text = node.asString();
+        } else {
+            return Optional.empty();
+        }
+        return PLAIN_QUANTITY.matcher(text).matches()
+                ? Optional.of(new BigDecimal(text))
+                : Optional.empty();
     }
 
     private static void read(

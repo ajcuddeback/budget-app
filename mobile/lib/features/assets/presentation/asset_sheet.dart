@@ -72,7 +72,8 @@ class _AssetSheetState extends ConsumerState<AssetSheet> {
 
   bool get _adding => widget.asset == null;
   bool get _metalKind => _kind == 'PRECIOUS_METAL';
-  bool get _manual => !_metalKind || _valuation == 'MANUAL';
+  bool get _investmentKind => _kind == 'INVESTMENT';
+  bool get _manual => (!_metalKind && !_investmentKind) || _valuation == 'MANUAL';
   bool get _liveOffered => widget.livePrices || (widget.asset?.isLive ?? false);
 
   @override
@@ -94,14 +95,14 @@ class _AssetSheetState extends ConsumerState<AssetSheet> {
   bool get _paidOffered => widget.paidFields && _adding && _metalKind;
 
   /// The currency a new holding is in: USD when live-priced, else the one typed, else the household's.
-  String get _holdingCurrency => !_manual
+  String get _holdingCurrency => !_manual && _metalKind
       ? 'USD'
       : (_currency.text.trim().isEmpty ? widget.baseCurrency : _currency.text.trim().toUpperCase());
 
   AssetForm get _formValue => AssetForm(
     name: _name.text,
     kind: _kind,
-    valuation: _metalKind ? _valuation : 'MANUAL',
+    valuation: _metalKind || _investmentKind ? _valuation : 'MANUAL',
     value: _value.text,
     valueAsOf: _asOf,
     currency: _adding ? _currency.text : '',
@@ -191,7 +192,17 @@ class _AssetSheetState extends ConsumerState<AssetSheet> {
             for (final kind in assetKinds)
               DropdownMenuItem(value: kind, child: Text(kindLabel(l, kind))),
           ],
-          onChanged: _adding ? (kind) => setState(() => _kind = kind ?? _kind) : null,
+          onChanged: _adding
+              ? (kind) => setState(() {
+                  _kind = kind ?? _kind;
+                  // A new investment starts valued from what it holds; nothing else ever is.
+                  if (_kind == 'INVESTMENT') {
+                    _valuation = 'HOLDINGS';
+                  } else if (_valuation == 'HOLDINGS') {
+                    _valuation = 'MANUAL';
+                  }
+                })
+              : null,
         ),
         fieldGap,
         TextFormField(
@@ -298,6 +309,49 @@ class _AssetSheetState extends ConsumerState<AssetSheet> {
               onChanged: (id) => setState(() => _paidFrom = id),
             ),
             CardNote(from == null ? l.assets_buy_noMoney : l.assets_buy_willTake),
+          ],
+        ],
+        if (_investmentKind) ...[
+          fieldGap,
+          Text(l.assets_field_valuation, style: Theme.of(context).textTheme.titleSmall),
+          RadioGroup<String>(
+            groupValue: _valuation,
+            onChanged: (v) => setState(() => _valuation = v ?? _valuation),
+            child: Column(
+              children: [
+                RadioListTile<String>(
+                  value: 'HOLDINGS',
+                  enabled: widget.asset?.bankLinked != true,
+                  title: Text(l.assets_valuation_HOLDINGS),
+                  contentPadding: EdgeInsetsDirectional.zero,
+                ),
+                RadioListTile<String>(
+                  value: 'MANUAL',
+                  title: Text(l.assets_valuation_MANUAL),
+                  contentPadding: EdgeInsetsDirectional.zero,
+                ),
+              ],
+            ),
+          ),
+          CardNote(
+            widget.asset?.bankLinked == true
+                ? l.assets_invest_bankValuedHint
+                : l.assets_invest_valuationHint,
+          ),
+          if (_adding && !_manual) ...[
+            fieldGap,
+            TextFormField(
+              controller: _currency,
+              maxLength: 3,
+              textCapitalization: TextCapitalization.characters,
+              autocorrect: false,
+              enableSuggestions: false,
+              decoration: InputDecoration(
+                labelText: l.assets_field_currency,
+                helperText: l.assets_invest_currencyHint,
+                helperMaxLines: 3,
+              ),
+            ),
           ],
         ],
         if (_manual) ...[

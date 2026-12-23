@@ -178,6 +178,15 @@
                               <span class="visually-hidden">{{ row.asset.name }}</span>
                             </a>
                           }
+                          @if (row.asset.kind === 'INVESTMENT') {
+                            <a
+                              class="btn btn-secondary btn-small"
+                              [routerLink]="['/assets', row.asset.id, 'holdings']"
+                            >
+                              {{ 'assets.invest.link' | t }}
+                              <span class="visually-hidden">{{ row.asset.name }}</span>
+                            </a>
+                          }
                           @if (!row.metal) {
                             <a
                               class="btn btn-secondary btn-small"

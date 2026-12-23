@@ -69,10 +69,10 @@ void main() {
     });
 
     test('put the tabs in order and name them for the address', () {
-      expect(assetTabKinds, ['PRECIOUS_METAL', 'PROPERTY', 'VEHICLE', 'OTHER']);
+      expect(assetTabKinds, ['PRECIOUS_METAL', 'PROPERTY', 'VEHICLE', 'INVESTMENT', 'OTHER']);
       expect(
         [for (final k in assetTabKinds) assetTabName(k)],
-        ['metals', 'property', 'vehicles', 'other'],
+        ['metals', 'property', 'vehicles', 'investments', 'other'],
       );
       expect(assetTabKindNamed('vehicles'), 'VEHICLE');
       expect(assetTabKindNamed('nonsense'), isNull);

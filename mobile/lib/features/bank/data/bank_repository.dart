@@ -203,6 +203,10 @@ final class BankWriter {
   Future<void> dismissUnreadable(String linkId) async =>
       await _write('DELETE', '${_link(linkId)}/unreadable-rows');
 
+  /// Stop tracking a brokerage as an investment (#99); its values and holdings stay.
+  Future<void> untrackInvestment(String linkId) async =>
+      await _write('DELETE', '/api/bank-investment-links/${Uri.encodeComponent(linkId)}');
+
   /// Records money for `SAME` and `NEW`, so it carries an `Idempotency-Key` (ADR-0063).
   Future<void> answer(BankQuestion question, String answer) async => await _write(
     'POST',

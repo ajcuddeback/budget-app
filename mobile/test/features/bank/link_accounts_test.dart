@@ -208,4 +208,49 @@ void main() {
     await revealIn(tester, find.text('Load the list again'));
     expect(shape.writes.where((w) => w.$1.endsWith('/provider-accounts')), hasLength(1));
   });
+
+  testWidgets('a brokerage is tracked as the investment chosen', (tester) async {
+    final shape = await open(
+      tester,
+      BankShape(connections: [connection(links: [])])..brokerage = true,
+    );
+    await tapVisible(tester, inCard(brokerageKey, find.text('Track as an investment')));
+    expect(
+      inCard(
+        brokerageKey,
+        find.text('No transactions sync. Each sync records the bank’s balance as its value.'),
+      ),
+      findsOneWidget,
+    );
+    await tapVisible(tester, inCard(brokerageKey, find.text('Investment')));
+    await tester.tap(find.text('Retirement brokerage').last);
+    await settle(tester);
+    await tapVisible(tester, find.text('Save links'));
+    expect(sent(shape), {
+      'links': [
+        {'accountKey': brokerageKey, 'action': 'INVEST', 'assetId': 'ast-0201'},
+      ],
+    });
+  });
+
+  testWidgets('a brokerage can be tracked as a new investment, named here', (tester) async {
+    final shape = await open(
+      tester,
+      BankShape(connections: [connection(links: [])])..brokerage = true,
+    );
+    await tapVisible(tester, inCard(brokerageKey, find.text('Track as an investment')));
+    await tapVisible(tester, inCard(brokerageKey, find.text('Investment')));
+    await tester.tap(find.text('A new investment').last);
+    await settle(tester);
+    await tester.enterText(
+      inCard(brokerageKey, find.widgetWithText(TextFormField, 'Investment name')),
+      'Kids college fund',
+    );
+    await tapVisible(tester, find.text('Save links'));
+    expect(sent(shape), {
+      'links': [
+        {'accountKey': brokerageKey, 'action': 'INVEST', 'name': 'Kids college fund'},
+      ],
+    });
+  });
 }

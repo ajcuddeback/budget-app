@@ -52,6 +52,22 @@
               />
             </section>
           }
+          @if (current.securityPricesSource !== undefined) {
+            <section class="subsection" aria-labelledby="admin-security-prices-heading">
+              <h3 class="subsection-title" id="admin-security-prices-heading">
+                {{ 'admin.securityPrices.heading' | t }}
+              </h3>
+              <app-security-prices-switch
+                [enabled]="current.securityPricesEnabled === true"
+                [configured]="current.securityPricesConfigured === true"
+                [source]="current.securityPricesSource"
+                [busy]="securitySaving()"
+                [error]="securityError()"
+                [savedOn]="securitySavedOn()"
+                (toggled)="setSecurityPrices($event)"
+              />
+            </section>
+          }
         }
       </section>
     }
