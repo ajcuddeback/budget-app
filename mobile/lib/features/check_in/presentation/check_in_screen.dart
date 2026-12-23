@@ -10,6 +10,7 @@ import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/accounts/data/accounts.dart';
 import 'package:budget_owl/features/accounts/presentation/account_choice.dart';
 import 'package:budget_owl/features/accounts/presentation/pay_a_card_sheet.dart';
+import 'package:budget_owl/features/bank/presentation/bank_questions.dart';
 import 'package:budget_owl/features/bills/data/bills_repository.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
 import 'package:budget_owl/features/bills/presentation/paycheck_sheet.dart';
@@ -591,6 +592,10 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> implements CheckI
               text: [l.checkIn_staleIntro, for (final r in general) words.stale(r)].join('\n'),
             ),
           ),
+        // The server shows "What's new" only for its own questions, so with none of those the
+        // bank's are asked here, on the first screen and after the week is finished.
+        if (week.stepNamed(StepName.whatsNew) == null || week.status == CheckInStatus.completed)
+          if (screen == 0 || week.status == CheckInStatus.completed) const BankQuestionsSection(),
         if (week.otherCurrencyRows > 0)
           Lede(l.checkIn_otherCurrencies(words.count(week.otherCurrencyRows))),
         if (week.status == CheckInStatus.completed)

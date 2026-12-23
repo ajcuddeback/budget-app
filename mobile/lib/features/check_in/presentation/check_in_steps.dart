@@ -3,6 +3,7 @@ import 'package:budget_owl/core/money/money.dart';
 import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/accounts/data/accounts.dart';
+import 'package:budget_owl/features/bank/presentation/bank_questions.dart';
 import 'package:budget_owl/features/check_in/domain/check_in.dart';
 import 'package:budget_owl/features/check_in/domain/requests.dart';
 import 'package:budget_owl/features/check_in/presentation/check_in_text.dart';
@@ -143,6 +144,8 @@ class StepSection extends StatelessWidget {
     final l = context.l10n;
     final income = step.income ?? const <IncomeLine>[];
     return [
+      // The bank's "Same one?" questions, answered at once, outside the draft (rule 25).
+      const BankQuestionsSection(gutter: false),
       if (step.items.isNotEmpty) GroupTitle(l.checkIn_whatsNew_needsYou),
       for (final item in step.items)
         ItemCard(

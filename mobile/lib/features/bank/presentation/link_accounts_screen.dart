@@ -1,0 +1,474 @@
+import 'package:budget_owl/core/config/environment.dart';
+import 'package:budget_owl/core/dates/calendar_date.dart';
+import 'package:budget_owl/core/errors/app_error.dart';
+import 'package:budget_owl/core/l10n/l10n.dart';
+import 'package:budget_owl/core/theme/tokens.dart';
+import 'package:budget_owl/features/accounts/domain/requests.dart';
+import 'package:budget_owl/features/bank/data/bank_repository.dart';
+import 'package:budget_owl/features/bank/domain/bank.dart';
+import 'package:budget_owl/features/bank/presentation/bank_text.dart';
+import 'package:budget_owl/shared/widgets/plan_widgets.dart';
+import 'package:budget_owl/shared/widgets/status.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+enum _Choice { link, create, skip }
+
+/// What has been chosen for one bank account. "Don't sync" is the default; a linked account starts
+/// as linked, and a suggestion is only ever preselected once "Link" is picked.
+final class _Draft {
+  _Draft(BankAccountChoice bank)
+    : choice = bank.linkedAccountId == null ? _Choice.skip : _Choice.link,
+      accountId = bank.linkedAccountId,
+      name = TextEditingController(
+        text: bank.name.length > 80 ? bank.name.substring(0, 80) : bank.name,
+      ),
+      lastFour = TextEditingController(text: bank.lastFour ?? ''),
+      opening = TextEditingController(
+        text: bank.balance == null ? '' : bank.balance!.amount.toString(),
+      );
+
+  _Choice choice;
+  String? accountId;
+
+  /// Picked by the person; null shows, and leaves to the server, the default.
+  CalendarDate? syncFrom;
+  String? type;
+  bool move = false;
+  final TextEditingController name;
+  final TextEditingController lastFour;
+  final TextEditingController opening;
+
+  void dispose() {
+    name.dispose();
+    lastFour.dispose();
+    opening.dispose();
+  }
+}
+
+/// **Link accounts** (rules 6 to 9). The list is asked from the bank when the screen opens, and
+/// again only when the person asks: each ask spends one of the day's requests. Saving sends only
+/// what changed; the first sync runs inside that request and is never retried by itself.
+class LinkAccountsScreen extends ConsumerStatefulWidget {
+  const LinkAccountsScreen({required this.connectionId, super.key});
+
+  final String connectionId;
+
+  @override
+  ConsumerState<LinkAccountsScreen> createState() => _LinkAccountsScreenState();
+}
+
+class _LinkAccountsScreenState extends ConsumerState<LinkAccountsScreen> {
+  final _form = GlobalKey<FormState>();
+  ProviderList? _list;
+  final Map<String, _Draft> _drafts = {};
+  bool _loading = true;
+  bool _saving = false;
+  String? _error;
+
+  /// The list the save was checked against is gone: only a new one will do.
+  bool _stale = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+  }
+
+  @override
+  void dispose() {
+    for (final draft in _drafts.values) {
+      draft.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    if (!mounted) return;
+    setState(() {
+      _loading = true;
+      _error = null;
+      _stale = false;
+    });
+    try {
+      final list = await ref.read(bankWriterProvider).providerAccounts(widget.connectionId);
+      if (!mounted) return;
+      final old = _drafts.values.toList();
+      setState(() {
+        _list = list;
+        _drafts
+          ..clear()
+          ..addAll({for (final a in list.accounts) a.accountKey: _Draft(a)});
+      });
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        for (final draft in old) {
+          draft.dispose();
+        }
+      });
+    } on AppError catch (error) {
+      if (mounted) setState(() => _error = bankErrorText(context, ref, error));
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  List<BankConnection> get _connections =>
+      ref.read(bankConnectionsProvider).data ?? const <BankConnection>[];
+
+  BankLink? _linkOf(BankAccountChoice bank) =>
+      [for (final c in _connections) ...c.links].where((l) => l.id == bank.linkId).firstOrNull;
+
+  /// Accounts that another bank account holds: by a link this list does not show, or by the
+  /// choice made on another card here.
+  Set<String> _taken(BankAccountChoice mine) {
+    final shown = {for (final a in _list!.accounts) a.linkId};
+    return {
+      for (final c in _connections)
+        for (final link in c.links)
+          if (!shown.contains(link.id)) link.accountId,
+      for (final a in _list!.accounts)
+        if (a.accountKey != mine.accountKey && _drafts[a.accountKey]!.choice == _Choice.link)
+          ?_drafts[a.accountKey]!.accountId,
+    };
+  }
+
+  List<LinkChoice> _choices() => [
+    for (final bank in _list!.accounts) ?_choiceFor(bank, _drafts[bank.accountKey]!),
+  ];
+
+  LinkChoice? _choiceFor(BankAccountChoice bank, _Draft draft) {
+    final current = bank.linkedAccountId;
+    switch (draft.choice) {
+      case _Choice.skip:
+        return current == null ? null : DontSync(bank.accountKey);
+      case _Choice.link:
+        final account = draft.accountId!;
+        if (account == current) {
+          final from = draft.syncFrom;
+          return from == null || from == bank.syncFrom
+              ? null
+              : LinkExisting(bank.accountKey, accountId: account, syncFrom: from);
+        }
+        return LinkExisting(
+          bank.accountKey,
+          accountId: account,
+          syncFrom: draft.syncFrom,
+          moveSyncedRows: draft.move,
+        );
+      case _Choice.create:
+        final digits = draft.lastFour.text.trim();
+        return CreateAccount(
+          bank.accountKey,
+          name: draft.name.text.trim(),
+          type: draft.type!,
+          openingBalance: draft.opening.text.trim(),
+          lastFour: digits.isEmpty ? null : digits,
+          moveSyncedRows: draft.move,
+        );
+    }
+  }
+
+  Future<void> _save() async {
+    if (!(_form.currentState?.validate() ?? false)) return;
+    final l = context.l10n;
+    final choices = _choices();
+    if (choices.isEmpty) {
+      Navigator.of(context).pop();
+      return;
+    }
+    if (choices.any((c) => c is DontSync)) {
+      final confirmed = await confirmAction(
+        context,
+        heading: l.bank_link_unlinkTitle,
+        message: l.bank_link_unlinkBody,
+        action: l.bank_link_unlink,
+        destructive: true,
+      );
+      if (!confirmed || !mounted) return;
+    }
+    setState(() {
+      _saving = true;
+      _error = null;
+      _stale = false;
+    });
+    try {
+      final saved = await ref.read(bankWriterProvider).saveLinks(widget.connectionId, choices);
+      if (!mounted) return;
+      Navigator.of(context).pop(
+        [
+          l.bank_link_saved,
+          if (saved.moved > 0) l.bank_link_moved('${saved.moved}'),
+          if (saved.notMoved > 0) l.bank_link_notMoved('${saved.notMoved}'),
+        ].join(' '),
+      );
+    } on AppError catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _stale = error.code == 'provider-list-stale';
+        // The links may well be saved: it is the answer that did not come.
+        _error = error.kind == AppErrorKind.noAnswer
+            ? l.bank_link_noAnswer
+            : bankErrorText(context, ref, error);
+      });
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final online = canWriteNow(ref);
+    final list = _list;
+    // Kept alive for the links' details, and read by the choices.
+    ref.watch(bankConnectionsProvider);
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l.bank_link_title, maxLines: 2),
+        leading: IconButton(
+          icon: const Icon(Icons.close),
+          tooltip: l.common_cancel,
+          onPressed: _saving ? null : () => Navigator.of(context).pop(),
+        ),
+      ),
+      body: SafeArea(
+        child: Form(
+          key: _form,
+          // Every card is built, so every field is validated, however far down.
+          child: SingleChildScrollView(
+            padding: const EdgeInsetsDirectional.all(SpaceTokens.s4),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (_error != null) ...[
+                  NoticeBanner(text: _error!, icon: Icons.error_outline),
+                  const SizedBox(height: SpaceTokens.s3),
+                ],
+                if (_loading) ...[
+                  Semantics(liveRegion: true, child: Text(l.bank_link_loading)),
+                  const SizedBox(height: SpaceTokens.s3),
+                  const LinearProgressIndicator(),
+                ] else if (list == null || _stale)
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: OutlinedButton(
+                      onPressed: online ? _load : null,
+                      child: Text(list == null ? l.common_retry : l.bank_link_reload),
+                    ),
+                  ),
+                if (list != null && !_loading) ...[
+                  Sentence(l.bank_link_lede),
+                  for (final message in list.messages) CardNote(message),
+                  fieldGap,
+                  if (list.accounts.isEmpty) Sentence(l.bank_link_none),
+                  for (final bank in list.accounts) ...[
+                    _card(context, bank, _drafts[bank.accountKey]!, list),
+                    const SizedBox(height: SpaceTokens.s3),
+                  ],
+                  if (list.accounts.isNotEmpty)
+                    FilledButton(
+                      onPressed: online && !_saving && !_stale ? _save : null,
+                      child: Text(_saving ? l.bank_link_saving : l.bank_link_save),
+                    ),
+                ],
+                const OfflineNote(),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _card(BuildContext context, BankAccountChoice bank, _Draft draft, ProviderList list) {
+    final l = context.l10n;
+    final text = Theme.of(context).textTheme;
+    final current = bank.linkedAccountId;
+    final currency = bank.currency;
+    final link = _linkOf(bank);
+    final taken = _taken(bank);
+    final accounts = [
+      for (final a in list.linkableAccounts)
+        if (a.currency == currency && !taken.contains(a.accountId)) a,
+    ];
+    final options = {
+      for (final a in accounts) a.accountId: a.name,
+      // An archived account keeps its link and is not offered anew.
+      if (current != null && !accounts.any((a) => a.accountId == current))
+        current: link?.accountName ?? '—',
+    };
+    final chosen = list.linkableAccounts.where((a) => a.accountId == draft.accountId).firstOrNull;
+    final unchanged = current != null && draft.accountId == current;
+    final defaultFrom = unchanged ? bank.syncFrom : chosen?.defaultSyncFrom;
+    final from = draft.syncFrom ?? defaultFrom;
+    final moveOffered =
+        draft.choice != _Choice.skip &&
+        (bank.syncedElsewhere > 0 ||
+            (current != null && (draft.choice == _Choice.create || !unchanged)));
+    final suggestion = list.linkableAccounts
+        .where((a) => a.accountId == bank.suggestedAccountId)
+        .firstOrNull;
+    final balance = bank.balance;
+    final asOf = bank.balanceAsOf == null
+        ? null
+        : context.date(CalendarDate.of(bank.balanceAsOf!.toLocal()));
+    return Card(
+      key: ValueKey(bank.accountKey),
+      margin: EdgeInsetsDirectional.zero,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.all(SpaceTokens.s4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Semantics(header: true, child: Text(bank.name, style: text.titleMedium)),
+            CardNote(
+              [
+                ?bank.bankName,
+                if (bank.lastFour != null) l.bank_link_endsIn(bank.lastFour!),
+              ].join(' · '),
+            ),
+            if (balance != null && asOf != null)
+              CardNote(l.bank_balanceOn(context.money(balance), asOf)),
+            if (currency == null)
+              CardNote(l.bank_link_noCurrency)
+            else
+              RadioGroup<_Choice>(
+                groupValue: draft.choice,
+                onChanged: (value) {
+                  if (value == null || _saving) return;
+                  setState(() {
+                    draft.choice = value;
+                    if (value == _Choice.link && draft.accountId == null) {
+                      final s = bank.suggestedAccountId;
+                      if (options.containsKey(s)) draft.accountId = s;
+                    }
+                  });
+                },
+                child: Column(
+                  children: [
+                    for (final (value, label) in [
+                      (_Choice.skip, l.bank_link_choiceSkip),
+                      (_Choice.link, l.bank_link_choiceLink),
+                      (_Choice.create, l.bank_link_choiceCreate),
+                    ])
+                      RadioListTile<_Choice>(
+                        contentPadding: EdgeInsetsDirectional.zero,
+                        value: value,
+                        title: Text(label),
+                      ),
+                  ],
+                ),
+              ),
+            if (draft.choice == _Choice.skip && suggestion != null && current == null)
+              CardNote(l.bank_link_suggested(suggestion.name)),
+            if (draft.choice == _Choice.link) ...[
+              fieldGap,
+              DropdownButtonFormField<String>(
+                key: ValueKey('${bank.accountKey}-${draft.accountId}'),
+                initialValue: options.containsKey(draft.accountId) ? draft.accountId : null,
+                isExpanded: true,
+                decoration: InputDecoration(labelText: l.bank_link_account),
+                items: [
+                  for (final option in options.entries)
+                    DropdownMenuItem(value: option.key, child: Text(option.value)),
+                ],
+                validator: (value) => value == null ? l.validation_required : null,
+                onChanged: (value) => setState(() {
+                  draft
+                    ..accountId = value
+                    ..syncFrom = null;
+                }),
+              ),
+              if (options.isEmpty) CardNote(l.bank_link_noAccounts),
+              if (unchanged && (link?.createdAccount ?? false))
+                CardNote(l.bank_link_startsAfter)
+              else if (from != null) ...[
+                fieldGap,
+                InkWell(
+                  onTap: () => _pickDate(draft, from),
+                  child: Semantics(
+                    button: true,
+                    label: '${l.bank_link_syncFrom}, ${context.date(from)}',
+                    excludeSemantics: true,
+                    child: InputDecorator(
+                      decoration: InputDecoration(
+                        labelText: l.bank_link_syncFrom,
+                        suffixIcon: const Icon(Icons.calendar_today_outlined),
+                      ),
+                      child: Text(context.date(from)),
+                    ),
+                  ),
+                ),
+                if (defaultFrom != null && from.compareTo(defaultFrom) < 0)
+                  CardNote(l.bank_link_earlier),
+              ],
+            ],
+            if (draft.choice == _Choice.create) ...[
+              fieldGap,
+              TextFormField(
+                controller: draft.name,
+                maxLength: 80,
+                decoration: InputDecoration(labelText: l.bank_link_name),
+                validator: (v) => (v ?? '').trim().isEmpty ? l.validation_required : null,
+              ),
+              DropdownButtonFormField<String>(
+                initialValue: draft.type,
+                isExpanded: true,
+                decoration: InputDecoration(labelText: l.bank_link_type),
+                items: [
+                  for (final type in accountTypes)
+                    DropdownMenuItem(
+                      value: type,
+                      child: Text(context.message(accountTypeKey(type))),
+                    ),
+                ],
+                validator: (value) => value == null ? l.validation_required : null,
+                onChanged: (value) => draft.type = value,
+              ),
+              fieldGap,
+              TextFormField(
+                controller: draft.lastFour,
+                keyboardType: TextInputType.number,
+                maxLength: 4,
+                decoration: InputDecoration(labelText: l.bank_link_lastFour),
+                validator: (v) => isLastFour(v ?? '') ? null : l.validation_required,
+              ),
+              TextFormField(
+                controller: draft.opening,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
+                autocorrect: false,
+                decoration: InputDecoration(
+                  labelText: l.bank_link_opening,
+                  helperText: asOf == null ? null : l.bank_link_openingAsOf(asOf),
+                  helperMaxLines: 3,
+                ),
+                validator: (v) => (v ?? '').trim().isEmpty
+                    ? l.validation_required
+                    : (isOpeningBalance(v!) ? null : l.validation_amount),
+              ),
+            ],
+            if (moveOffered)
+              CheckboxListTile(
+                contentPadding: EdgeInsetsDirectional.zero,
+                controlAffinity: ListTileControlAffinity.leading,
+                value: draft.move,
+                onChanged: (v) => setState(() => draft.move = v ?? false),
+                title: Text(l.bank_link_move),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _pickDate(_Draft draft, CalendarDate shown) async {
+    final today = CalendarDate.of(ref.read(clockProvider)());
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: shown.forPicker,
+      firstDate: DateTime(1970),
+      lastDate: CalendarDate(today.year + 1, today.month, 1).forPicker,
+    );
+    if (picked != null && mounted) setState(() => draft.syncFrom = CalendarDate.of(picked));
+  }
+}

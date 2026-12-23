@@ -1,0 +1,386 @@
+import 'package:budget_owl/core/cache/cached_resource.dart';
+import 'package:budget_owl/core/config/environment.dart';
+import 'package:budget_owl/core/dates/calendar_date.dart';
+import 'package:budget_owl/core/errors/app_error.dart';
+import 'package:budget_owl/core/l10n/l10n.dart';
+import 'package:budget_owl/core/session/current_user.dart';
+import 'package:budget_owl/core/session/session.dart';
+import 'package:budget_owl/core/theme/app_theme.dart';
+import 'package:budget_owl/core/theme/tokens.dart';
+import 'package:budget_owl/features/bank/data/bank_repository.dart';
+import 'package:budget_owl/features/bank/domain/bank.dart';
+import 'package:budget_owl/features/bank/presentation/bank_questions.dart';
+import 'package:budget_owl/features/bank/presentation/bank_text.dart';
+import 'package:budget_owl/features/bank/presentation/link_accounts_screen.dart';
+import 'package:budget_owl/features/bank/presentation/setup_token_sheet.dart';
+import 'package:budget_owl/shared/widgets/plan_widgets.dart';
+import 'package:budget_owl/shared/widgets/screen.dart';
+import 'package:budget_owl/shared/widgets/status.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Settings → Bank connections (bank-connections.md, UI).
+///
+/// The role decides what is offered, never what is allowed (ADR-0017): an owner connects, links,
+/// reconnects, resumes and disconnects; an owner or member syncs and answers; a viewer reads.
+/// Offline, every control is off and nothing is queued.
+class BankScreen extends ConsumerStatefulWidget {
+  const BankScreen({super.key});
+
+  @override
+  ConsumerState<BankScreen> createState() => _BankScreenState();
+}
+
+class _BankScreenState extends ConsumerState<BankScreen> {
+  String? _notice;
+  String? _error;
+
+  /// The connection a sync is running on.
+  String? _syncing;
+  bool _busy = false;
+
+  Future<void> _refresh() => Future.wait([
+    ref.read(bankStatusProvider.notifier).refresh(),
+    ref.read(bankConnectionsProvider.notifier).refresh(),
+    ref.read(bankQuestionsProvider.notifier).refresh(),
+  ]);
+
+  Future<void> _run(Future<void> Function() action, {String? done}) async {
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _notice = null;
+      _error = null;
+    });
+    try {
+      await action();
+      if (mounted) setState(() => _notice = done);
+    } on AppError catch (error) {
+      if (mounted) setState(() => _error = bankErrorText(context, ref, error));
+    } finally {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _syncing = null;
+        });
+      }
+    }
+  }
+
+  void _clear() => setState(() {
+    _notice = null;
+    _error = null;
+  });
+
+  Future<void> _connect() async {
+    _clear();
+    final id = await openSheet(context, const SetupTokenSheet());
+    if (id == null || !mounted) return;
+    setState(() => _notice = context.l10n.bank_connected);
+    await _link(id, keepNotice: true);
+  }
+
+  Future<void> _reconnect(BankConnection connection) async {
+    final l = context.l10n;
+    _clear();
+    // Somebody else's connection becomes this owner's: said before a token is asked for.
+    if (!connection.mine) {
+      final confirmed = await confirmAction(
+        context,
+        heading: l.bank_reconnect,
+        message: l.bank_reconnect_replaces,
+        action: l.bank_reconnect,
+      );
+      if (!confirmed || !mounted) return;
+    }
+    final id = await openSheet(
+      context,
+      SetupTokenSheet(reconnect: connection.id, replacesOther: !connection.mine),
+    );
+    if (id != null && mounted) setState(() => _notice = context.l10n.bank_reconnected);
+  }
+
+  Future<void> _link(String connectionId, {bool keepNotice = false}) async {
+    if (!keepNotice) _clear();
+    final said = await openSheet(context, LinkAccountsScreen(connectionId: connectionId));
+    if (said != null && mounted) setState(() => _notice = said);
+  }
+
+  Future<void> _resume(BankConnection connection) async {
+    final l = context.l10n;
+    final confirmed = await confirmAction(
+      context,
+      heading: l.bank_resume_title,
+      message: l.bank_resume_body,
+      action: l.bank_resume,
+    );
+    if (!confirmed || !mounted) return;
+    await _run(() => ref.read(bankWriterProvider).resume(connection.id), done: l.bank_resumed);
+  }
+
+  Future<void> _disconnect(BankConnection connection) async {
+    final l = context.l10n;
+    final confirmed = await confirmAction(
+      context,
+      heading: l.bank_disconnect_title,
+      message: l.bank_disconnect_body,
+      action: l.bank_disconnect,
+      destructive: true,
+    );
+    if (!confirmed || !mounted) return;
+    await _run(
+      () => ref.read(bankWriterProvider).disconnect(connection.id),
+      done: l.bank_disconnected,
+    );
+  }
+
+  Future<void> _sync(BankConnection connection) async {
+    final done = context.l10n.bank_syncDone;
+    setState(() => _syncing = connection.id);
+    await _run(() => ref.read(bankWriterProvider).sync(connection.id), done: done);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final role = ref.watch(signedInProvider)?.membership?.role;
+    final online = canWriteNow(ref);
+    final status = ref.watch(bankStatusProvider);
+    final connections = ref.watch(bankConnectionsProvider);
+    return Screen(
+      title: l.bank_title,
+      onRefresh: _refresh,
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Lede(l.bank_lede),
+          if (_notice != null) Gutter(child: NoticeBanner(text: _notice!, success: true)),
+          if (_error != null)
+            Gutter(
+              child: NoticeBanner(text: _error!, icon: Icons.error_outline),
+            ),
+          SnapshotView<BankStatus>(
+            snapshot: status,
+            onRetry: _refresh,
+            builder: (context, status, stale) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (stale != null) Gutter(child: stale),
+                ..._setup(context, status, role, online, connections),
+                const BankQuestionsSection(),
+                SnapshotView<List<BankConnection>>(
+                  snapshot: connections,
+                  onRetry: _refresh,
+                  builder: (context, list, stale) => Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [for (final c in list) _card(context, c, status, role, online)],
+                  ),
+                ),
+                if (role != Role.viewer) const Gutter(child: OfflineNote()),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  List<Widget> _setup(
+    BuildContext context,
+    BankStatus status,
+    Role? role,
+    bool online,
+    Snapshot<List<BankConnection>> connections,
+  ) {
+    final l = context.l10n;
+    final none = connections.data?.isEmpty ?? false;
+    if (!status.configured) {
+      return [
+        Gutter(
+          child: NoticeBanner(text: l.bank_notConfigured, icon: Icons.info_outline),
+        ),
+        Lede(l.bank_notConfigured_how),
+      ];
+    }
+    if (role != Role.owner) {
+      return [
+        if (none) ...[Lede(l.bank_empty), Lede(l.bank_ownerConnects)],
+      ];
+    }
+    if (!status.acknowledged) {
+      return [
+        PlanCard(
+          title: l.bank_ack_title,
+          children: [
+            for (final line in [
+              l.bank_ack_ownAccount,
+              l.bank_ack_secure,
+              l.bank_ack_readOnly,
+              l.bank_ack_private,
+              l.bank_ack_everyone,
+            ])
+              Padding(
+                padding: const EdgeInsetsDirectional.only(bottom: SpaceTokens.s2),
+                child: Sentence(line),
+              ),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: FilledButton(
+                onPressed: online && !_busy
+                    ? () => _run(
+                        () =>
+                            ref.read(bankWriterProvider).acknowledge(status.acknowledgementVersion),
+                      )
+                    : null,
+                child: Text(l.bank_ack_accept),
+              ),
+            ),
+          ],
+        ),
+      ];
+    }
+    return [
+      if (none) Lede(l.bank_empty),
+      Gutter(
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: FilledButton.icon(
+            onPressed: online && !_busy ? _connect : null,
+            icon: const Icon(Icons.add),
+            label: Text(l.bank_connect),
+          ),
+        ),
+      ),
+    ];
+  }
+
+  Widget _card(BuildContext context, BankConnection c, BankStatus status, Role? role, bool online) {
+    final l = context.l10n;
+    final text = Theme.of(context).textTheme;
+    final owner = role == Role.owner;
+    final writer = role?.canWrite ?? false;
+    final enabled = online && !_busy;
+    final banks = {for (final link in c.links) ?link.bankName};
+    final title = banks.isEmpty ? l.bank_simplefin : banks.join(', ');
+    final detail = _detail(context, c);
+    final syncable =
+        status.configured &&
+        c.links.isNotEmpty &&
+        c.status != BankState.suspended &&
+        c.status != BankState.keyUnavailable &&
+        c.status != BankState.needsReconnect;
+    final linkable =
+        status.configured &&
+        c.status != BankState.suspended &&
+        c.status != BankState.keyUnavailable;
+    final lastSuccess = c.lastSuccessAt;
+    return PlanCard(
+      title: title,
+      action: Tag(
+        context.message('bank.status.${c.status.wire}'),
+        strong: c.status != BankState.ok,
+      ),
+      children: [
+        if (detail != null) Sentence(detail),
+        CardNote(
+          lastSuccess == null
+              ? l.bank_neverSynced
+              : l.bank_lastSynced(
+                  agoText(l, ref.watch(clockProvider)(), lastSuccess, context.localeName),
+                ),
+        ),
+        if (c.messages.isNotEmpty) ...[
+          const SizedBox(height: SpaceTokens.s3),
+          Text(l.bank_messages, style: text.titleSmall),
+          // The provider's own words, as plain text.
+          for (final message in c.messages) CardNote(message),
+        ],
+        if (c.links.isEmpty) CardNote(l.bank_links_none),
+        for (final link in c.links) ...[
+          const Divider(height: SpaceTokens.s6),
+          Text(link.accountName, style: text.titleSmall),
+          CardNote([?link.bankName, link.bankAccountName].join(' · ')),
+          if (link.bankBalance case final balance?)
+            CardNote(
+              l.bank_balanceOn(
+                context.money(balance),
+                context.date(CalendarDate.of((link.balanceAsOf ?? DateTime.now()).toLocal())),
+              ),
+            ),
+          if (link.flag case final flag?)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),
+              child: Sentence(
+                context.message('bank.flag.$flag'),
+                style: text.bodySmall?.copyWith(color: context.colors.accentText),
+              ),
+            ),
+          if (link.unreadableRows > 0) ...[
+            CardNote(
+              link.unreadableRows == 1
+                  ? l.bank_unreadableOne
+                  : l.bank_unreadable('${link.unreadableRows}'),
+            ),
+            if (writer)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton(
+                  onPressed: enabled
+                      ? () => _run(() => ref.read(bankWriterProvider).dismissUnreadable(link.id))
+                      : null,
+                  child: Text(l.bank_dismiss),
+                ),
+              ),
+          ],
+        ],
+        if (writer) ...[
+          const SizedBox(height: SpaceTokens.s3),
+          Wrap(
+            spacing: SpaceTokens.s2,
+            runSpacing: SpaceTokens.s2,
+            children: [
+              if (syncable)
+                FilledButton(
+                  onPressed: enabled ? () => _sync(c) : null,
+                  child: Text(_syncing == c.id ? l.bank_syncing : l.bank_syncNow),
+                ),
+              if (owner &&
+                  status.configured &&
+                  c.status == BankState.suspended &&
+                  c.suspendReason == 'RESTORED')
+                FilledButton(
+                  onPressed: enabled ? () => _resume(c) : null,
+                  child: Text(l.bank_resume),
+                ),
+              if (owner && linkable)
+                OutlinedButton(
+                  onPressed: enabled ? () => _link(c.id) : null,
+                  child: Text(l.bank_link_title),
+                ),
+              if (owner && status.configured && status.acknowledged)
+                OutlinedButton(
+                  onPressed: enabled ? () => _reconnect(c) : null,
+                  child: Text(l.bank_reconnect),
+                ),
+              if (owner)
+                OutlinedButton(
+                  style: OutlinedButton.styleFrom(foregroundColor: context.colors.accentText),
+                  onPressed: enabled ? () => _disconnect(c) : null,
+                  child: Text(l.bank_disconnect),
+                ),
+            ],
+          ),
+          if (syncable) CardNote(l.bank_syncNow_limit),
+        ],
+      ],
+    );
+  }
+
+  String? _detail(BuildContext context, BankConnection c) => switch (c.status) {
+    BankState.ok || BankState.unknown => null,
+    BankState.suspended => context.message(
+      'bank.detail.${c.suspendReason == 'RESTORED' ? 'RESTORED' : 'OWNER_LOST_ROLE'}',
+    ),
+    _ => context.message('bank.detail.${c.status.wire}'),
+  };
+}

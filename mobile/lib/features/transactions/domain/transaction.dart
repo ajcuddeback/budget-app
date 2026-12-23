@@ -59,6 +59,7 @@ final class Transaction {
     this.income,
     this.goalName,
     this.balanceCorrection = false,
+    this.synced = false,
   });
 
   factory Transaction.fromJson(JsonMap json) {
@@ -97,6 +98,8 @@ final class Transaction {
       version: json.integer('version'),
       // Absent from a server older than #133: an ordinary row.
       balanceCorrection: json.booleanOr('balanceCorrection', fallback: false),
+      // Sent only when true: a row the bank sync wrote, or one "Same one" adopted.
+      synced: json.booleanOr('synced', fallback: false),
     );
   }
 
@@ -136,6 +139,9 @@ final class Transaction {
   /// and no category, and never "Needs a category". Only its note can change, and it can be
   /// deleted; the server refuses the rest (`409 balance-correction-fixed`).
   final bool balanceCorrection;
+
+  /// The row carries the bank's identity (bank-connections.md rule 19).
+  final bool synced;
 
   bool get outgoing => amount.isNegative;
 

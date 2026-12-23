@@ -2,6 +2,7 @@ import 'package:budget_owl/features/accounts/presentation/accounts_screen.dart';
 import 'package:budget_owl/features/admin/presentation/admin_screen.dart';
 import 'package:budget_owl/features/assets/presentation/assets_screen.dart';
 import 'package:budget_owl/features/assets/presentation/net_worth_screen.dart';
+import 'package:budget_owl/features/bank/presentation/bank_screen.dart';
 import 'package:budget_owl/features/bills/presentation/bills_screen.dart';
 import 'package:budget_owl/features/categories/presentation/categories_screen.dart';
 import 'package:budget_owl/features/check_in/presentation/check_in_screen.dart';
@@ -34,6 +35,7 @@ final class Destination {
     required this.icon,
     required this.screen,
     this.adminOnly = false,
+    this.needsBank = false,
   });
 
   final String path;
@@ -43,6 +45,9 @@ final class Destination {
 
   /// Shown only to an instance administrator. The admin API refuses anyone else regardless.
   final bool adminOnly;
+
+  /// Listed only when the server says it has bank connections: an older one shows nothing new.
+  final bool needsBank;
 }
 
 /// The bottom navigation: the five most-used destinations (mobile-app.md, Screens).
@@ -165,6 +170,14 @@ final List<Destination> moreEntries = [
     label: (l) => l.nav_devices,
     icon: Icons.devices_outlined,
     screen: (_) => const DevicesScreen(),
+  ),
+
+  Destination(
+    path: '/more/bank',
+    label: (l) => l.bank_title,
+    icon: Icons.sync_alt_outlined,
+    screen: (_) => const BankScreen(),
+    needsBank: true,
   ),
 
   Destination(
