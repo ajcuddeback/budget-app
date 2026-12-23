@@ -662,6 +662,7 @@ export class ScenarioPage {
         case 'startDate':
         case 'effectiveFrom':
         case 'endDate':
+        case 'endsOn':
           return {
             label,
             from: row.from === null ? null : this.i18n.formatDate(row.from),

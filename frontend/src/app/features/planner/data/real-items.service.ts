@@ -39,6 +39,7 @@ export class RealItemsService {
             amount: bill.expectedAmount,
             schedule: bill.schedule,
             startDate: bill.startDate ?? null,
+            endDate: bill.endDate ?? null,
             version: bill.version,
           })),
         );

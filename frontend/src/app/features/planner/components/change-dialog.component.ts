@@ -78,6 +78,8 @@ export class ChangeDialogComponent {
     schedule: buildScheduleGroup(this.fb),
     startDate: [''],
     date: [''],
+    // A bill's "Ends on" (#85): empty, it goes on as the real bill does.
+    endDate: [''],
     month: [''],
   });
 
@@ -97,9 +99,18 @@ export class ChangeDialogComponent {
   protected readonly hasStart = computed(
     () => this.hasSchedule() && this.kindNow() !== 'FORTNIGHTLY' && this.kindNow() !== 'ONE_TIME',
   );
-  /** An income amount takes effect from a date; retiring an income source needs its last day. */
+  /**
+   * An income or bill amount takes effect from a date (ADR-0044, ADR-0056); retiring an income
+   * source needs its last day. Retiring a bill needs nothing.
+   */
   protected readonly hasDate = computed(
-    () => this.targetType() === 'INCOME' && (this.isRemove() || this.isEdit()),
+    () =>
+      (this.targetType() === 'INCOME' && (this.isRemove() || this.isEdit())) ||
+      (this.targetType() === 'BILL' && this.isEdit()),
+  );
+  /** A repeating bill can stop on a date in a scenario, as in the real plan (#85). */
+  protected readonly hasEnd = computed(
+    () => this.targetType() === 'BILL' && !this.isRemove() && this.kindNow() !== 'ONE_TIME',
   );
   protected readonly nameLocked = computed(() => this.targetType() === 'ENVELOPE' && this.isEdit());
 
@@ -154,6 +165,7 @@ export class ChangeDialogComponent {
           amount: base ? trimAmount(base.amount) : '',
           startDate: base?.startDate ?? '',
           date: this.today(),
+          endDate: base?.endDate ?? '',
           month: base?.period ?? '',
         },
         { emitEvent: false },

@@ -365,6 +365,33 @@
         "income" : null,
         "planLink" : null
       }, {
+        "id" : "row-2026-08-20-chase-in-2620",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "2620.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
+      }, {
         "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -403,33 +430,6 @@
         "categoryId" : "cat-fuel",
         "categoryName" : "Fuel",
         "categoryParentName" : "Transport",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null
-      }, {
-        "id" : "row-2026-08-20-chase-in-2620",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "2620.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -500,16 +500,16 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-18-chase-out-156.7",
+        "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-156.7000",
+        "amount" : "-126.0000",
         "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
+        "payeeId" : "payee-mountain-strength-co",
+        "payeeName" : "Mountain Strength Co",
+        "categoryId" : "cat-health",
+        "categoryName" : "Health",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -527,16 +527,16 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-18-chase-out-126",
+        "id" : "row-2026-08-18-chase-out-156.7",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-126.0000",
+        "amount" : "-156.7000",
         "currency" : "USD",
-        "payeeId" : "payee-mountain-strength-co",
-        "payeeName" : "Mountain Strength Co",
-        "categoryId" : "cat-health",
-        "categoryName" : "Health",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -1500,13 +1500,16 @@
           "beforeStart" : false,
           "version" : 0,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -1553,7 +1556,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -1565,7 +1569,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -1612,13 +1618,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -1665,13 +1674,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -1718,13 +1730,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       } ],
       "total" : "2290.9900",
       "outstanding" : "640.9900",
@@ -1786,13 +1801,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -1839,7 +1857,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -1851,7 +1870,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -1898,13 +1919,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -1951,13 +1975,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -2004,13 +2031,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       } ],
       "total" : "2290.9900",
       "outstanding" : "2290.9900",
@@ -4315,6 +4345,33 @@
         "income" : null,
         "planLink" : null
       }, {
+        "id" : "row-2026-08-20-chase-in-2620",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "2620.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
+      }, {
         "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -4353,33 +4410,6 @@
         "categoryId" : "cat-fuel",
         "categoryName" : "Fuel",
         "categoryParentName" : "Transport",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null
-      }, {
-        "id" : "row-2026-08-20-chase-in-2620",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "2620.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -4450,16 +4480,16 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-18-chase-out-156.7",
+        "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-156.7000",
+        "amount" : "-126.0000",
         "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
+        "payeeId" : "payee-mountain-strength-co",
+        "payeeName" : "Mountain Strength Co",
+        "categoryId" : "cat-health",
+        "categoryName" : "Health",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -4477,16 +4507,16 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-18-chase-out-126",
+        "id" : "row-2026-08-18-chase-out-156.7",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-126.0000",
+        "amount" : "-156.7000",
         "currency" : "USD",
-        "payeeId" : "payee-mountain-strength-co",
-        "payeeName" : "Mountain Strength Co",
-        "categoryId" : "cat-health",
-        "categoryName" : "Health",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -5450,13 +5480,16 @@
           "beforeStart" : false,
           "version" : 0,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -5503,7 +5536,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -5515,7 +5549,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -5562,13 +5598,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -5615,13 +5654,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -5668,13 +5710,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       } ],
       "total" : "2290.9900",
       "outstanding" : "640.9900",
@@ -5736,13 +5781,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -5789,7 +5837,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -5801,7 +5850,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -5848,13 +5899,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -5901,13 +5955,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -5954,13 +6011,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       } ],
       "total" : "2290.9900",
       "outstanding" : "2290.9900",
@@ -8720,6 +8780,33 @@
         "income" : null,
         "planLink" : null
       }, {
+        "id" : "row-2026-08-20-chase-in-2620",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "2620.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
+      }, {
         "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -8758,33 +8845,6 @@
         "categoryId" : "cat-fuel",
         "categoryName" : "Fuel",
         "categoryParentName" : "Transport",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null
-      }, {
-        "id" : "row-2026-08-20-chase-in-2620",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "2620.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -8855,16 +8915,16 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-18-chase-out-156.7",
+        "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-156.7000",
+        "amount" : "-126.0000",
         "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
+        "payeeId" : "payee-mountain-strength-co",
+        "payeeName" : "Mountain Strength Co",
+        "categoryId" : "cat-health",
+        "categoryName" : "Health",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -8882,16 +8942,16 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-18-chase-out-126",
+        "id" : "row-2026-08-18-chase-out-156.7",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-126.0000",
+        "amount" : "-156.7000",
         "currency" : "USD",
-        "payeeId" : "payee-mountain-strength-co",
-        "payeeName" : "Mountain Strength Co",
-        "categoryId" : "cat-health",
-        "categoryName" : "Health",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -9858,13 +9918,16 @@
           "beforeStart" : false,
           "version" : 0,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -9911,7 +9974,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -9923,7 +9987,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -9970,13 +10036,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -10023,13 +10092,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -10076,13 +10148,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       } ],
       "total" : "2290.9900",
       "outstanding" : "640.9900",
@@ -10144,13 +10219,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -10197,7 +10275,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -10209,7 +10288,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -10256,13 +10337,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -10309,13 +10393,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -10362,13 +10449,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       } ],
       "total" : "2290.9900",
       "outstanding" : "2290.9900",
@@ -12685,6 +12775,33 @@
         "income" : null,
         "planLink" : null
       }, {
+        "id" : "row-2026-08-20-chase-in-2620",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "2620.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
+      }, {
         "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -12723,33 +12840,6 @@
         "categoryId" : "cat-fuel",
         "categoryName" : "Fuel",
         "categoryParentName" : "Transport",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null
-      }, {
-        "id" : "row-2026-08-20-chase-in-2620",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "2620.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -12820,16 +12910,16 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-18-chase-out-156.7",
+        "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-156.7000",
+        "amount" : "-126.0000",
         "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
+        "payeeId" : "payee-mountain-strength-co",
+        "payeeName" : "Mountain Strength Co",
+        "categoryId" : "cat-health",
+        "categoryName" : "Health",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -12847,16 +12937,16 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-18-chase-out-126",
+        "id" : "row-2026-08-18-chase-out-156.7",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-126.0000",
+        "amount" : "-156.7000",
         "currency" : "USD",
-        "payeeId" : "payee-mountain-strength-co",
-        "payeeName" : "Mountain Strength Co",
-        "categoryId" : "cat-health",
-        "categoryName" : "Health",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -13820,13 +13910,16 @@
           "beforeStart" : false,
           "version" : 0,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -13873,7 +13966,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -13885,7 +13979,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -13932,13 +14028,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -13985,13 +14084,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -14038,13 +14140,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       } ],
       "total" : "2290.9900",
       "outstanding" : "640.9900",
@@ -14106,13 +14211,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -14159,7 +14267,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -14171,7 +14280,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -14218,13 +14329,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -14271,13 +14385,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -14324,13 +14441,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       } ],
       "total" : "2290.9900",
       "outstanding" : "2290.9900",
@@ -17074,6 +17194,33 @@
         "income" : null,
         "planLink" : null
       }, {
+        "id" : "row-2026-08-20-chase-in-2620",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "2620.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
+      }, {
         "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -17112,33 +17259,6 @@
         "categoryId" : "cat-fuel",
         "categoryName" : "Fuel",
         "categoryParentName" : "Transport",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null
-      }, {
-        "id" : "row-2026-08-20-chase-in-2620",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "2620.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -17209,16 +17329,16 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-18-chase-out-156.7",
+        "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-156.7000",
+        "amount" : "-126.0000",
         "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
+        "payeeId" : "payee-mountain-strength-co",
+        "payeeName" : "Mountain Strength Co",
+        "categoryId" : "cat-health",
+        "categoryName" : "Health",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -17236,16 +17356,16 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-18-chase-out-126",
+        "id" : "row-2026-08-18-chase-out-156.7",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-126.0000",
+        "amount" : "-156.7000",
         "currency" : "USD",
-        "payeeId" : "payee-mountain-strength-co",
-        "payeeName" : "Mountain Strength Co",
-        "categoryId" : "cat-health",
-        "categoryName" : "Health",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -18212,13 +18332,16 @@
           "beforeStart" : false,
           "version" : 0,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -18265,7 +18388,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -18277,7 +18401,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -18324,13 +18450,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -18377,13 +18506,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -18430,13 +18562,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       } ],
       "total" : "2290.9900",
       "outstanding" : "640.9900",
@@ -18498,13 +18633,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -18551,7 +18689,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -18563,7 +18702,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -18610,13 +18751,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -18663,13 +18807,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -18716,13 +18863,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       } ],
       "total" : "2290.9900",
       "outstanding" : "2290.9900",
@@ -21492,6 +21642,33 @@
         "income" : null,
         "planLink" : null
       }, {
+        "id" : "row-2026-08-20-chase-in-2620",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "2620.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
+      }, {
         "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -21530,33 +21707,6 @@
         "categoryId" : "cat-fuel",
         "categoryName" : "Fuel",
         "categoryParentName" : "Transport",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null
-      }, {
-        "id" : "row-2026-08-20-chase-in-2620",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "2620.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -21627,16 +21777,16 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-18-chase-out-156.7",
+        "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-156.7000",
+        "amount" : "-126.0000",
         "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
+        "payeeId" : "payee-mountain-strength-co",
+        "payeeName" : "Mountain Strength Co",
+        "categoryId" : "cat-health",
+        "categoryName" : "Health",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -21654,16 +21804,16 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-18-chase-out-126",
+        "id" : "row-2026-08-18-chase-out-156.7",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-126.0000",
+        "amount" : "-156.7000",
         "currency" : "USD",
-        "payeeId" : "payee-mountain-strength-co",
-        "payeeName" : "Mountain Strength Co",
-        "categoryId" : "cat-health",
-        "categoryName" : "Health",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -22651,13 +22801,16 @@
           "beforeStart" : false,
           "version" : 0,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -22704,7 +22857,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -22716,7 +22870,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -22763,13 +22919,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -22816,13 +22975,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -22869,13 +23031,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       } ],
       "total" : "2290.9900",
       "outstanding" : "640.9900",
@@ -22937,13 +23102,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -22990,7 +23158,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -23002,7 +23171,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -23049,13 +23220,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -23102,13 +23276,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -23155,13 +23332,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       } ],
       "total" : "2290.9900",
       "outstanding" : "2290.9900",
@@ -25510,6 +25690,33 @@
         "income" : null,
         "planLink" : null
       }, {
+        "id" : "row-2026-08-20-chase-in-2620",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "2620.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
+      }, {
         "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -25548,33 +25755,6 @@
         "categoryId" : "cat-fuel",
         "categoryName" : "Fuel",
         "categoryParentName" : "Transport",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null
-      }, {
-        "id" : "row-2026-08-20-chase-in-2620",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "2620.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -25645,16 +25825,16 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-18-chase-out-156.7",
+        "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-156.7000",
+        "amount" : "-126.0000",
         "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
+        "payeeId" : "payee-mountain-strength-co",
+        "payeeName" : "Mountain Strength Co",
+        "categoryId" : "cat-health",
+        "categoryName" : "Health",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -25672,16 +25852,16 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-18-chase-out-126",
+        "id" : "row-2026-08-18-chase-out-156.7",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-126.0000",
+        "amount" : "-156.7000",
         "currency" : "USD",
-        "payeeId" : "payee-mountain-strength-co",
-        "payeeName" : "Mountain Strength Co",
-        "categoryId" : "cat-health",
-        "categoryName" : "Health",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -26672,13 +26852,16 @@
           "beforeStart" : false,
           "version" : 0,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -26725,7 +26908,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -26737,7 +26921,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -26784,13 +26970,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -26837,13 +27026,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -26890,13 +27082,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       } ],
       "total" : "2290.9900",
       "outstanding" : "640.9900",
@@ -26958,13 +27153,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -27011,7 +27209,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -27023,7 +27222,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -27070,13 +27271,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -27123,13 +27327,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -27176,13 +27383,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       } ],
       "total" : "2290.9900",
       "outstanding" : "2290.9900",
@@ -29999,6 +30209,33 @@
         "income" : null,
         "planLink" : null
       }, {
+        "id" : "row-2026-08-20-chase-in-2620",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "2620.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
+      }, {
         "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -30037,33 +30274,6 @@
         "categoryId" : "cat-fuel",
         "categoryName" : "Fuel",
         "categoryParentName" : "Transport",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null
-      }, {
-        "id" : "row-2026-08-20-chase-in-2620",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "2620.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -30134,16 +30344,16 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-18-chase-out-156.7",
+        "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-156.7000",
+        "amount" : "-126.0000",
         "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
+        "payeeId" : "payee-mountain-strength-co",
+        "payeeName" : "Mountain Strength Co",
+        "categoryId" : "cat-health",
+        "categoryName" : "Health",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -30161,16 +30371,16 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-18-chase-out-126",
+        "id" : "row-2026-08-18-chase-out-156.7",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-126.0000",
+        "amount" : "-156.7000",
         "currency" : "USD",
-        "payeeId" : "payee-mountain-strength-co",
-        "payeeName" : "Mountain Strength Co",
-        "categoryId" : "cat-health",
-        "categoryName" : "Health",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -31179,13 +31389,16 @@
           "beforeStart" : false,
           "version" : 0,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -31232,7 +31445,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -31244,7 +31458,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -31291,13 +31507,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -31344,13 +31563,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -31397,13 +31619,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       } ],
       "total" : "2290.9900",
       "outstanding" : "640.9900",
@@ -31465,13 +31690,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -31518,7 +31746,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -31530,7 +31759,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -31577,13 +31808,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -31630,13 +31864,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -31683,13 +31920,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       } ],
       "total" : "2290.9900",
       "outstanding" : "2290.9900",
@@ -34525,6 +34765,33 @@
         "income" : null,
         "planLink" : null
       }, {
+        "id" : "row-2026-08-20-chase-in-2620",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "2620.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
+      }, {
         "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -34563,33 +34830,6 @@
         "categoryId" : "cat-fuel",
         "categoryName" : "Fuel",
         "categoryParentName" : "Transport",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null
-      }, {
-        "id" : "row-2026-08-20-chase-in-2620",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "2620.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -34660,16 +34900,16 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-18-chase-out-156.7",
+        "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-156.7000",
+        "amount" : "-126.0000",
         "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
+        "payeeId" : "payee-mountain-strength-co",
+        "payeeName" : "Mountain Strength Co",
+        "categoryId" : "cat-health",
+        "categoryName" : "Health",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -34687,16 +34927,16 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-18-chase-out-126",
+        "id" : "row-2026-08-18-chase-out-156.7",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-126.0000",
+        "amount" : "-156.7000",
         "currency" : "USD",
-        "payeeId" : "payee-mountain-strength-co",
-        "payeeName" : "Mountain Strength Co",
-        "categoryId" : "cat-health",
-        "categoryName" : "Health",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -35705,13 +35945,16 @@
           "beforeStart" : false,
           "version" : 0,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -35758,7 +36001,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -35770,7 +36014,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -35817,13 +36063,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -35870,13 +36119,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -35923,13 +36175,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       } ],
       "total" : "2290.9900",
       "outstanding" : "640.9900",
@@ -35991,13 +36246,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -36044,7 +36302,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -36056,7 +36315,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -36103,13 +36364,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -36156,13 +36420,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -36209,13 +36476,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       } ],
       "total" : "2290.9900",
       "outstanding" : "2290.9900",
@@ -39071,6 +39341,33 @@
         "income" : null,
         "planLink" : null
       }, {
+        "id" : "row-2026-08-20-chase-in-2620",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "2620.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
+      }, {
         "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -39109,33 +39406,6 @@
         "categoryId" : "cat-fuel",
         "categoryName" : "Fuel",
         "categoryParentName" : "Transport",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null
-      }, {
-        "id" : "row-2026-08-20-chase-in-2620",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "2620.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -39206,16 +39476,16 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-18-chase-out-156.7",
+        "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-156.7000",
+        "amount" : "-126.0000",
         "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
+        "payeeId" : "payee-mountain-strength-co",
+        "payeeName" : "Mountain Strength Co",
+        "categoryId" : "cat-health",
+        "categoryName" : "Health",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -39233,16 +39503,16 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-18-chase-out-126",
+        "id" : "row-2026-08-18-chase-out-156.7",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-126.0000",
+        "amount" : "-156.7000",
         "currency" : "USD",
-        "payeeId" : "payee-mountain-strength-co",
-        "payeeName" : "Mountain Strength Co",
-        "categoryId" : "cat-health",
-        "categoryName" : "Health",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -40272,13 +40542,16 @@
           "beforeStart" : false,
           "version" : 0,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -40325,7 +40598,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -40337,7 +40611,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -40384,13 +40660,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -40437,13 +40716,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -40490,13 +40772,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       } ],
       "total" : "2290.9900",
       "outstanding" : "640.9900",
@@ -40558,13 +40843,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -40611,7 +40899,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -40623,7 +40912,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -40670,13 +40961,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -40723,13 +41017,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -40776,13 +41073,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       } ],
       "total" : "2290.9900",
       "outstanding" : "2290.9900",
@@ -43680,6 +43980,33 @@
         "income" : null,
         "planLink" : null
       }, {
+        "id" : "row-2026-08-20-chase-in-2620",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "2620.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
+      }, {
         "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -43718,33 +44045,6 @@
         "categoryId" : "cat-fuel",
         "categoryName" : "Fuel",
         "categoryParentName" : "Transport",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null
-      }, {
-        "id" : "row-2026-08-20-chase-in-2620",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "2620.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -43815,16 +44115,16 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-18-chase-out-156.7",
+        "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-156.7000",
+        "amount" : "-126.0000",
         "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
+        "payeeId" : "payee-mountain-strength-co",
+        "payeeName" : "Mountain Strength Co",
+        "categoryId" : "cat-health",
+        "categoryName" : "Health",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -43842,16 +44142,16 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-18-chase-out-126",
+        "id" : "row-2026-08-18-chase-out-156.7",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-126.0000",
+        "amount" : "-156.7000",
         "currency" : "USD",
-        "payeeId" : "payee-mountain-strength-co",
-        "payeeName" : "Mountain Strength Co",
-        "categoryId" : "cat-health",
-        "categoryName" : "Health",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -44902,13 +45202,16 @@
           "beforeStart" : false,
           "version" : 0,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -44955,7 +45258,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -44967,7 +45271,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -45014,13 +45320,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -45067,13 +45376,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -45120,13 +45432,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       } ],
       "total" : "2290.9900",
       "outstanding" : "640.9900",
@@ -45188,13 +45503,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -45241,7 +45559,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -45253,7 +45572,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -45300,13 +45621,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -45353,13 +45677,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -45406,13 +45733,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       } ],
       "total" : "2290.9900",
       "outstanding" : "2290.9900",
@@ -48438,6 +48768,33 @@
         "income" : null,
         "planLink" : null
       }, {
+        "id" : "row-2026-08-20-chase-in-2620",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "2620.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
+      }, {
         "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -48476,33 +48833,6 @@
         "categoryId" : "cat-fuel",
         "categoryName" : "Fuel",
         "categoryParentName" : "Transport",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null
-      }, {
-        "id" : "row-2026-08-20-chase-in-2620",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "2620.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -48573,16 +48903,16 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-18-chase-out-156.7",
+        "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-156.7000",
+        "amount" : "-126.0000",
         "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
+        "payeeId" : "payee-mountain-strength-co",
+        "payeeName" : "Mountain Strength Co",
+        "categoryId" : "cat-health",
+        "categoryName" : "Health",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -48600,16 +48930,16 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-18-chase-out-126",
+        "id" : "row-2026-08-18-chase-out-156.7",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-126.0000",
+        "amount" : "-156.7000",
         "currency" : "USD",
-        "payeeId" : "payee-mountain-strength-co",
-        "payeeName" : "Mountain Strength Co",
-        "categoryId" : "cat-health",
-        "categoryName" : "Health",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -49765,13 +50095,16 @@
           "beforeStart" : false,
           "version" : 0,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -49818,7 +50151,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -49830,7 +50164,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -49877,13 +50213,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -49930,13 +50269,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -49983,13 +50325,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       } ],
       "total" : "2290.9900",
       "outstanding" : "640.9900",
@@ -50051,13 +50396,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -50104,7 +50452,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -50116,7 +50465,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -50163,13 +50514,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -50216,13 +50570,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -50269,13 +50626,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       } ],
       "total" : "2290.9900",
       "outstanding" : "2290.9900",
@@ -52792,6 +53152,33 @@
         "income" : null,
         "planLink" : null
       }, {
+        "id" : "row-2026-08-20-chase-in-2620",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "2620.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
+      }, {
         "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -52830,33 +53217,6 @@
         "categoryId" : "cat-fuel",
         "categoryName" : "Fuel",
         "categoryParentName" : "Transport",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null
-      }, {
-        "id" : "row-2026-08-20-chase-in-2620",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "2620.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -52927,16 +53287,16 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-18-chase-out-156.7",
+        "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-156.7000",
+        "amount" : "-126.0000",
         "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
+        "payeeId" : "payee-mountain-strength-co",
+        "payeeName" : "Mountain Strength Co",
+        "categoryId" : "cat-health",
+        "categoryName" : "Health",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -52954,16 +53314,16 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-18-chase-out-126",
+        "id" : "row-2026-08-18-chase-out-156.7",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-126.0000",
+        "amount" : "-156.7000",
         "currency" : "USD",
-        "payeeId" : "payee-mountain-strength-co",
-        "payeeName" : "Mountain Strength Co",
-        "categoryId" : "cat-health",
-        "categoryName" : "Health",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -54143,13 +54503,16 @@
           "beforeStart" : false,
           "version" : 0,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -54196,7 +54559,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -54208,7 +54572,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -54255,13 +54621,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -54308,13 +54677,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -54361,13 +54733,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       } ],
       "total" : "2290.9900",
       "outstanding" : "640.9900",
@@ -54429,13 +54804,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -54482,7 +54860,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -54494,7 +54873,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -54541,13 +54922,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -54594,13 +54978,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -54647,13 +55034,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       } ],
       "total" : "2290.9900",
       "outstanding" : "2290.9900",
@@ -57831,6 +58221,33 @@
         "income" : null,
         "planLink" : null
       }, {
+        "id" : "row-2026-08-20-chase-in-2620",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "2620.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
+      }, {
         "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -57869,33 +58286,6 @@
         "categoryId" : "cat-fuel",
         "categoryName" : "Fuel",
         "categoryParentName" : "Transport",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null
-      }, {
-        "id" : "row-2026-08-20-chase-in-2620",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "2620.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -57966,16 +58356,16 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-18-chase-out-156.7",
+        "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-156.7000",
+        "amount" : "-126.0000",
         "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
+        "payeeId" : "payee-mountain-strength-co",
+        "payeeName" : "Mountain Strength Co",
+        "categoryId" : "cat-health",
+        "categoryName" : "Health",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -57993,16 +58383,16 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-18-chase-out-126",
+        "id" : "row-2026-08-18-chase-out-156.7",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-126.0000",
+        "amount" : "-156.7000",
         "currency" : "USD",
-        "payeeId" : "payee-mountain-strength-co",
-        "payeeName" : "Mountain Strength Co",
-        "categoryId" : "cat-health",
-        "categoryName" : "Health",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -59182,13 +59572,16 @@
           "beforeStart" : false,
           "version" : 0,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -59235,7 +59628,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -59247,7 +59641,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -59294,13 +59690,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -59347,13 +59746,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -59400,13 +59802,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       } ],
       "total" : "2290.9900",
       "outstanding" : "640.9900",
@@ -59468,13 +59873,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -59521,7 +59929,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -59533,7 +59942,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -59580,13 +59991,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -59633,13 +60047,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -59686,13 +60103,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       } ],
       "total" : "2290.9900",
       "outstanding" : "2290.9900",
@@ -62213,6 +62633,33 @@
         "income" : null,
         "planLink" : null
       }, {
+        "id" : "row-2026-08-20-chase-in-2620",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "2620.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
+      }, {
         "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -62251,33 +62698,6 @@
         "categoryId" : "cat-fuel",
         "categoryName" : "Fuel",
         "categoryParentName" : "Transport",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null
-      }, {
-        "id" : "row-2026-08-20-chase-in-2620",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "2620.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -62348,16 +62768,16 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-18-chase-out-156.7",
+        "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-156.7000",
+        "amount" : "-126.0000",
         "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
+        "payeeId" : "payee-mountain-strength-co",
+        "payeeName" : "Mountain Strength Co",
+        "categoryId" : "cat-health",
+        "categoryName" : "Health",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -62375,16 +62795,16 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-18-chase-out-126",
+        "id" : "row-2026-08-18-chase-out-156.7",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-126.0000",
+        "amount" : "-156.7000",
         "currency" : "USD",
-        "payeeId" : "payee-mountain-strength-co",
-        "payeeName" : "Mountain Strength Co",
-        "categoryId" : "cat-health",
-        "categoryName" : "Health",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -63564,13 +63984,16 @@
           "beforeStart" : false,
           "version" : 0,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -63617,7 +64040,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -63629,7 +64053,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -63676,13 +64102,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -63729,13 +64158,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -63782,13 +64214,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       } ],
       "total" : "2290.9900",
       "outstanding" : "640.9900",
@@ -63850,13 +64285,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -63903,7 +64341,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -63915,7 +64354,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -63962,13 +64403,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -64015,13 +64459,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -64068,13 +64515,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       } ],
       "total" : "2290.9900",
       "outstanding" : "2290.9900",
@@ -66614,6 +67064,33 @@
         "income" : null,
         "planLink" : null
       }, {
+        "id" : "row-2026-08-20-chase-in-2620",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "2620.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
+      }, {
         "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -66652,33 +67129,6 @@
         "categoryId" : "cat-fuel",
         "categoryName" : "Fuel",
         "categoryParentName" : "Transport",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null
-      }, {
-        "id" : "row-2026-08-20-chase-in-2620",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "2620.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -66749,16 +67199,16 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-18-chase-out-156.7",
+        "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-156.7000",
+        "amount" : "-126.0000",
         "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
+        "payeeId" : "payee-mountain-strength-co",
+        "payeeName" : "Mountain Strength Co",
+        "categoryId" : "cat-health",
+        "categoryName" : "Health",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -66776,16 +67226,16 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-18-chase-out-126",
+        "id" : "row-2026-08-18-chase-out-156.7",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-126.0000",
+        "amount" : "-156.7000",
         "currency" : "USD",
-        "payeeId" : "payee-mountain-strength-co",
-        "payeeName" : "Mountain Strength Co",
-        "categoryId" : "cat-health",
-        "categoryName" : "Health",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -67735,13 +68185,16 @@
           "beforeStart" : false,
           "version" : 0,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -67788,7 +68241,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -67800,7 +68254,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -67847,13 +68303,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -67900,13 +68359,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -67953,13 +68415,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       } ],
       "total" : "2290.9900",
       "outstanding" : "640.9900",
@@ -68021,13 +68486,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -68074,7 +68542,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -68086,7 +68555,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -68133,13 +68604,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -68186,13 +68660,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -68239,13 +68716,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       } ],
       "total" : "2290.9900",
       "outstanding" : "2290.9900",
@@ -70877,8 +71357,8 @@
       "correlationId" : "fixture-correlation",
       "params" : {
         "items" : [ {
-          "itemKey" : "cat.row-2026-08-20-chase-out-94.1",
-          "reason" : "subject-changed"
+          "reason" : "subject-changed",
+          "itemKey" : "cat.row-2026-08-20-chase-out-94.1"
         }, {
           "reason" : "basis-changed"
         } ]
@@ -71235,6 +71715,33 @@
         "income" : null,
         "planLink" : null
       }, {
+        "id" : "row-2026-08-20-chase-in-2620",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "2620.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
+      }, {
         "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -71273,33 +71780,6 @@
         "categoryId" : "cat-fuel",
         "categoryName" : "Fuel",
         "categoryParentName" : "Transport",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null
-      }, {
-        "id" : "row-2026-08-20-chase-in-2620",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "2620.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -71370,16 +71850,16 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-18-chase-out-156.7",
+        "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-156.7000",
+        "amount" : "-126.0000",
         "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
+        "payeeId" : "payee-mountain-strength-co",
+        "payeeName" : "Mountain Strength Co",
+        "categoryId" : "cat-health",
+        "categoryName" : "Health",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -71397,16 +71877,16 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-18-chase-out-126",
+        "id" : "row-2026-08-18-chase-out-156.7",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-126.0000",
+        "amount" : "-156.7000",
         "currency" : "USD",
-        "payeeId" : "payee-mountain-strength-co",
-        "payeeName" : "Mountain Strength Co",
-        "categoryId" : "cat-health",
-        "categoryName" : "Health",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -72586,13 +73066,16 @@
           "beforeStart" : false,
           "version" : 0,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -72639,7 +73122,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -72651,7 +73135,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -72698,13 +73184,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -72751,13 +73240,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -72804,13 +73296,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       } ],
       "total" : "2290.9900",
       "outstanding" : "640.9900",
@@ -72872,13 +73367,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -72925,7 +73423,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -72937,7 +73436,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -72984,13 +73485,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -73037,13 +73541,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -73090,13 +73597,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       } ],
       "total" : "2290.9900",
       "outstanding" : "2290.9900",
@@ -76274,6 +76784,33 @@
         "income" : null,
         "planLink" : null
       }, {
+        "id" : "row-2026-08-20-chase-in-2620",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "2620.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
+      }, {
         "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -76312,33 +76849,6 @@
         "categoryId" : "cat-fuel",
         "categoryName" : "Fuel",
         "categoryParentName" : "Transport",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null
-      }, {
-        "id" : "row-2026-08-20-chase-in-2620",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "2620.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -76409,16 +76919,16 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-18-chase-out-156.7",
+        "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-156.7000",
+        "amount" : "-126.0000",
         "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
+        "payeeId" : "payee-mountain-strength-co",
+        "payeeName" : "Mountain Strength Co",
+        "categoryId" : "cat-health",
+        "categoryName" : "Health",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -76436,16 +76946,16 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-18-chase-out-126",
+        "id" : "row-2026-08-18-chase-out-156.7",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-126.0000",
+        "amount" : "-156.7000",
         "currency" : "USD",
-        "payeeId" : "payee-mountain-strength-co",
-        "payeeName" : "Mountain Strength Co",
-        "categoryId" : "cat-health",
-        "categoryName" : "Health",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -77625,13 +78135,16 @@
           "beforeStart" : false,
           "version" : 0,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -77678,7 +78191,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -77690,7 +78204,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -77737,13 +78253,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -77790,13 +78309,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -77843,13 +78365,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       } ],
       "total" : "2290.9900",
       "outstanding" : "640.9900",
@@ -77911,13 +78436,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -77964,7 +78492,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -77976,7 +78505,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -78023,13 +78554,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -78076,13 +78610,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -78129,13 +78666,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       } ],
       "total" : "2290.9900",
       "outstanding" : "2290.9900",
@@ -80821,6 +81361,33 @@
         "income" : null,
         "planLink" : null
       }, {
+        "id" : "row-2026-08-20-chase-in-2620",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "2620.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
+      }, {
         "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -80859,33 +81426,6 @@
         "categoryId" : "cat-fuel",
         "categoryName" : "Fuel",
         "categoryParentName" : "Transport",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null
-      }, {
-        "id" : "row-2026-08-20-chase-in-2620",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "2620.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -80960,33 +81500,6 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-18-chase-out-156.7",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-18",
-        "amount" : "-156.7000",
-        "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null
-      }, {
         "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -81008,6 +81521,33 @@
           "name" : "Gym",
           "dueDate" : "2026-08-18"
         },
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
+      }, {
+        "id" : "row-2026-08-18-chase-out-156.7",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-18",
+        "amount" : "-156.7000",
+        "currency" : "USD",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "cardItem" : null,
         "cardCharge" : null,
         "balanceCorrection" : false,
@@ -81677,13 +82217,16 @@
           "beforeStart" : false,
           "version" : 0,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -81730,7 +82273,8 @@
           "beforeStart" : false,
           "version" : 0,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -81742,7 +82286,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -81789,13 +82335,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -81842,7 +82391,8 @@
           "beforeStart" : false,
           "version" : 0,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0006",
@@ -81854,7 +82404,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -81901,13 +82453,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       } ],
       "total" : "2374.9900",
       "outstanding" : "527.0000",
@@ -81969,13 +82524,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -82022,7 +82580,8 @@
           "beforeStart" : false,
           "version" : 0,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -82034,7 +82593,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -82081,13 +82642,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -82134,7 +82698,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0006",
@@ -82146,7 +82711,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -82193,13 +82760,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       } ],
       "total" : "2248.9900",
       "outstanding" : "2248.9900",
@@ -84229,6 +84799,33 @@
         "income" : null,
         "planLink" : null
       }, {
+        "id" : "row-2026-08-20-chase-in-2620",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "2620.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
+      }, {
         "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -84267,33 +84864,6 @@
         "categoryId" : "cat-fuel",
         "categoryName" : "Fuel",
         "categoryParentName" : "Transport",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null
-      }, {
-        "id" : "row-2026-08-20-chase-in-2620",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "2620.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -84368,33 +84938,6 @@
         "income" : null,
         "planLink" : null
       }, {
-        "id" : "row-2026-08-18-chase-out-156.7",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-18",
-        "amount" : "-156.7000",
-        "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null
-      }, {
         "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -84416,6 +84959,33 @@
           "name" : "Gym",
           "dueDate" : "2026-08-18"
         },
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null
+      }, {
+        "id" : "row-2026-08-18-chase-out-156.7",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-18",
+        "amount" : "-156.7000",
+        "currency" : "USD",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "cardItem" : null,
         "cardCharge" : null,
         "balanceCorrection" : false,
@@ -85085,13 +85655,16 @@
           "beforeStart" : false,
           "version" : 0,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -85138,7 +85711,8 @@
           "beforeStart" : false,
           "version" : 0,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -85150,7 +85724,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -85197,13 +85773,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -85250,7 +85829,8 @@
           "beforeStart" : false,
           "version" : 0,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0006",
@@ -85262,7 +85842,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -85309,13 +85891,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       } ],
       "total" : "2374.9900",
       "outstanding" : "527.0000",
@@ -85377,13 +85962,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -85430,7 +86018,8 @@
           "beforeStart" : false,
           "version" : 0,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -85442,7 +86031,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -85489,13 +86080,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -85542,7 +86136,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0006",
@@ -85554,7 +86149,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -85601,13 +86198,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       } ],
       "total" : "2248.9900",
       "outstanding" : "2248.9900",

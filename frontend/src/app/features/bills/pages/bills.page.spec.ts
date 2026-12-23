@@ -802,6 +802,50 @@ describe('BillsPage', () => {
 
   // ----------------------------------------------------------------------------- 3. bills
 
+  describe('a bill end date (#85)', () => {
+    it('says when a bill ends, and keeps it listed while it still falls due', async () => {
+      const fixture = await render({ bills: [{ ...RENT, endDate: '2027-06-30', ended: false }] });
+      const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+
+      expect(text).toContain('Ends ');
+      expect(text).not.toContain('Ended bills');
+      expect(occurrenceRows(fixture)).toHaveLength(1);
+    });
+
+    it('lists an ended bill with nothing this month under Ended bills, with Edit', async () => {
+      const fixture = await render({
+        bills: [RENT, { ...CLEANER, endDate: '2026-07-31', ended: true, occurrences: [] }],
+      });
+      const page = fixture.nativeElement as HTMLElement;
+
+      expect(page.textContent).toContain('Ended bills');
+      const ended = page.querySelector('#bill-b2') as HTMLElement;
+      expect(ended.textContent).toContain('Ended ');
+      expect(buttonNamedOrNull(ended, /Edit/)).not.toBeNull();
+      // Not retiring: nothing offers to restore it.
+      expect(buttonNamedOrNull(ended, /Restore/)).toBeNull();
+      // Rent is still the one bill with something this month.
+      expect(occurrenceRows(fixture)).toHaveLength(1);
+    });
+
+    it('keeps an ended bill in the list for a month it still fell due in, marked', async () => {
+      const fixture = await render({
+        bills: [
+          {
+            ...RENT,
+            endDate: '2026-08-10',
+            ended: true,
+            occurrences: [due({ dueDate: '2026-08-15', recorded: true, afterEnd: true })],
+          },
+        ],
+      });
+      const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+
+      expect(text).not.toContain('Ended bills');
+      expect(text).toContain('Recorded after it ends on');
+    });
+  });
+
   it('gives a weekly bill one row per date, each markable on its own', async () => {
     const fixture = await render({
       bills: [{ ...CLEANER, ...REMEMBERED }],

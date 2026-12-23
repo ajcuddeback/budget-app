@@ -173,6 +173,8 @@ export interface RealItem {
   amount: string;
   schedule: Schedule | null;
   startDate: string | null;
+  /** A bill's last day, `YYYY-MM-DD`, or none (#85). Absent for anything else. */
+  endDate?: string | null;
   version: number;
   /** A goal's plan: the month the amount is read for, `YYYY-MM` (#136). */
   period?: string | null;

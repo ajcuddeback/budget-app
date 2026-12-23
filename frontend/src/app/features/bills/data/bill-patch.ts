@@ -51,6 +51,11 @@ export interface BillFormValue {
    * payment is its start.
    */
   startDate: string;
+  /**
+   * "Last payment", `YYYY-MM-DD` or `''` for none (#85): nothing falls due after it. Optional so a
+   * caller without the field leaves it alone. Not sent for a one-time item, whose date is its end.
+   */
+  endDate?: string;
   /** "Paid from", or `''` for none. */
   paidFromAccountId: string;
   /** "Where to pay", or `''` for none. Optional so a caller without the field leaves it alone. */
@@ -250,6 +255,9 @@ export function buildBillCreate(form: BillFormValue): CreateBillRequest {
   if (startsOnItsOwn(form) && form.startDate !== '') {
     request.startDate = form.startDate;
   }
+  if (endsOnItsOwn(form) && (form.endDate ?? '') !== '') {
+    request.endDate = form.endDate;
+  }
   if (form.paidFromAccountId !== '') {
     request.paidFromAccountId = form.paidFromAccountId;
   }
@@ -281,6 +289,11 @@ export function markPaidAccount(bill: Bill, lastUsed: string): string | null {
  */
 function startsOnItsOwn(form: BillFormValue): boolean {
   return form.schedule.kind !== 'FORTNIGHTLY' && form.schedule.kind !== 'ONE_TIME';
+}
+
+/** Whether "Last payment" is the form's to send: a one-time item's own date is its end. */
+function endsOnItsOwn(form: BillFormValue): boolean {
+  return form.schedule.kind !== 'ONE_TIME';
 }
 
 /**
@@ -326,6 +339,14 @@ export function buildBillPatch(original: Bill, form: BillFormValue): UpdateBillR
   const start = form.startDate === '' ? null : form.startDate;
   if (startsOnItsOwn(form) && start !== (original.startDate ?? null)) {
     patch.startDate = start;
+  }
+
+  // Only when it changed: an edit that leaves it says nothing, so it is never dropped (#85).
+  if (form.endDate !== undefined && endsOnItsOwn(form)) {
+    const end = form.endDate === '' ? null : form.endDate;
+    if (end !== (original.endDate ?? null)) {
+      patch.endDate = end;
+    }
   }
 
   const paidFrom = form.paidFromAccountId === '' ? null : form.paidFromAccountId;

@@ -534,6 +534,15 @@
                     {{ 'bills.startsOnLine' | t: { date: (bill.startDate | dateOnly) } }}
                   </p>
                 }
+                @if (bill.endDate) {
+                  <!-- Ending is not retiring: the bill stays listed while it still falls due. -->
+                  <p class="row-sub">
+                    {{
+                      (bill.ended ? 'bills.endedLine' : 'bills.endsOnLine')
+                        | t: { date: (bill.endDate | dateOnly) }
+                    }}
+                  </p>
+                }
                 @if (bill.payAtUrl) {
                   <p class="row-sub">
                     <app-pay-link [url]="bill.payAtUrl" [host]="bill.payAtHost" />
@@ -699,6 +708,12 @@
                         <!-- A start date never removes a record; it says so instead. -->
                         <span class="tag tag-neutral">{{
                           'bills.beforeStart' | t: { date: (bill.startDate | dateOnly) }
+                        }}</span>
+                      }
+                      @if (occurrence.afterEnd && bill.endDate) {
+                        <!-- An end date never removes a record either (#85). -->
+                        <span class="tag tag-neutral">{{
+                          'bills.afterEnd' | t: { date: (bill.endDate | dateOnly) }
                         }}</span>
                       }
                       @if (occurrence.recorded) {
@@ -913,6 +928,51 @@
             </ul>
           }
         }
+      }
+
+      @if (endedBills().length > 0) {
+        <h3 class="subheading">{{ 'bills.endedHeading' | t }}</h3>
+        <p class="card-note">{{ 'bills.endedNote' | t }}</p>
+        <ul class="rows">
+          @for (bill of endedBills(); track bill.id) {
+            <li class="row retired" [id]="'bill-' + bill.id" [class.is-busy]="busyId() === bill.id">
+              <span class="row-main">
+                <span class="row-title">{{ bill.name }}</span>
+                <span class="row-sub">{{ said(bill.schedule) }}</span>
+                @if (bill.endDate) {
+                  <span class="row-sub">{{
+                    'bills.endedLine' | t: { date: (bill.endDate | dateOnly) }
+                  }}</span>
+                }
+              </span>
+              <span class="figures">
+                <span class="figure-main">{{ bill.expectedAmount | money: bill.currency }}</span>
+              </span>
+              @if (canWrite()) {
+                <span class="row-actions">
+                  <!-- Edit moves or removes the end date: the bill comes back from the day after. -->
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-small"
+                    [disabled]="busyId() === bill.id"
+                    (click)="openEditBill(bill)"
+                  >
+                    {{ 'common.edit' | t }}
+                    <span class="visually-hidden" dir="auto">{{ bill.name }}</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-danger btn-small"
+                    [disabled]="busyId() === bill.id"
+                    (click)="askToDeleteBill(bill)"
+                  >
+                    {{ 'common.delete' | t }}
+                  </button>
+                </span>
+              }
+            </li>
+          }
+        </ul>
       }
 
       @if (retiredBills().length > 0) {

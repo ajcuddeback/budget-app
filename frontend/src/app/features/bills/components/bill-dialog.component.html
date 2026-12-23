@@ -69,6 +69,24 @@
       </div>
     }
 
+    @if (showsEndDate()) {
+      <div class="field">
+        <label for="bill-end">{{ 'bills.endsOn' | t }}</label>
+        <input
+          id="bill-end"
+          class="input"
+          type="date"
+          min="1900-01-01"
+          max="9999-12-31"
+          formControlName="endDate"
+          aria-describedby="bill-end-hint bill-end-error"
+          [attr.aria-invalid]="form.controls.endDate.invalid ? 'true' : null"
+        />
+        <p class="field-hint" id="bill-end-hint">{{ 'bills.endsOnHint' | t }}</p>
+        <app-field-error [control]="form.controls.endDate" errorId="bill-end-error" />
+      </div>
+    }
+
     <div class="field">
       <label for="bill-paid-from">{{ 'bills.paidFrom' | t }}</label>
       <select

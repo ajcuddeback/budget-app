@@ -1601,13 +1601,16 @@
           "beforeStart" : false,
           "version" : 0,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : true
+          "paidWithoutTransaction" : true,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -1654,7 +1657,8 @@
           "beforeStart" : false,
           "version" : 0,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : true
+          "paidWithoutTransaction" : true,
+          "afterEnd" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-10",
@@ -1673,7 +1677,8 @@
           "beforeStart" : false,
           "version" : 0,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-17",
@@ -1692,7 +1697,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-24",
@@ -1711,7 +1717,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-31",
@@ -1730,13 +1737,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -1783,13 +1793,16 @@
           "beforeStart" : false,
           "version" : 0,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : true
+          "paidWithoutTransaction" : true,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -1836,13 +1849,16 @@
           "beforeStart" : false,
           "version" : 0,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : true
+          "paidWithoutTransaction" : true,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -1889,13 +1905,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -1942,7 +1961,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "rul-0001",
@@ -1954,7 +1974,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -1988,7 +2010,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0009",
         "name" : "Streaming",
@@ -2022,7 +2046,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 1
+        "version" : 1,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -2056,7 +2082,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       } ],
       "total" : "2072.3000",
       "outstanding" : "216.0000",
@@ -2118,13 +2146,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -2171,13 +2202,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -2224,7 +2258,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-14",
@@ -2243,7 +2278,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-21",
@@ -2262,7 +2298,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-28",
@@ -2281,13 +2318,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -2334,13 +2374,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -2387,13 +2430,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -2440,7 +2486,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "rul-0001",
@@ -2452,7 +2499,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -2486,7 +2535,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0009",
         "name" : "Streaming",
@@ -2520,7 +2571,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 1
+        "version" : 1,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -2554,7 +2607,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       } ],
       "total" : "2065.0000",
       "outstanding" : "2065.0000",
@@ -6291,13 +6346,16 @@
           "beforeStart" : false,
           "version" : 0,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : true
+          "paidWithoutTransaction" : true,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -6344,7 +6402,8 @@
           "beforeStart" : false,
           "version" : 0,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : true
+          "paidWithoutTransaction" : true,
+          "afterEnd" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-10",
@@ -6363,7 +6422,8 @@
           "beforeStart" : false,
           "version" : 0,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-17",
@@ -6382,7 +6442,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-24",
@@ -6401,7 +6462,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-31",
@@ -6420,13 +6482,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -6473,13 +6538,16 @@
           "beforeStart" : false,
           "version" : 0,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : true
+          "paidWithoutTransaction" : true,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -6526,13 +6594,16 @@
           "beforeStart" : false,
           "version" : 0,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : true
+          "paidWithoutTransaction" : true,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -6579,13 +6650,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -6632,7 +6706,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "rul-0001",
@@ -6644,7 +6719,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -6678,7 +6755,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -6712,7 +6791,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       } ],
       "total" : "2072.3000",
       "outstanding" : "216.0000",
@@ -10031,13 +10112,16 @@
           "beforeStart" : false,
           "version" : 0,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : true
+          "paidWithoutTransaction" : true,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -10084,7 +10168,8 @@
           "beforeStart" : false,
           "version" : 0,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : true
+          "paidWithoutTransaction" : true,
+          "afterEnd" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-10",
@@ -10103,7 +10188,8 @@
           "beforeStart" : false,
           "version" : 0,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-17",
@@ -10122,7 +10208,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-24",
@@ -10141,7 +10228,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-31",
@@ -10160,13 +10248,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -10213,13 +10304,16 @@
           "beforeStart" : false,
           "version" : 0,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : true
+          "paidWithoutTransaction" : true,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -10266,13 +10360,16 @@
           "beforeStart" : false,
           "version" : 0,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : true
+          "paidWithoutTransaction" : true,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -10319,13 +10416,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -10372,7 +10472,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "rul-0001",
@@ -10384,7 +10485,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -10418,7 +10521,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0009",
         "name" : "Streaming",
@@ -10452,7 +10557,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 1
+        "version" : 1,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -10486,7 +10593,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       } ],
       "total" : "2072.3000",
       "outstanding" : "216.0000",
@@ -10548,13 +10657,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -10601,13 +10713,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -10654,7 +10769,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-14",
@@ -10673,7 +10789,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-21",
@@ -10692,7 +10809,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-28",
@@ -10711,13 +10829,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -10764,13 +10885,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -10817,13 +10941,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -10870,7 +10997,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "rul-0001",
@@ -10882,7 +11010,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -10916,7 +11046,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0009",
         "name" : "Streaming",
@@ -10950,7 +11082,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 1
+        "version" : 1,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -10984,7 +11118,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       } ],
       "total" : "2065.0000",
       "outstanding" : "2065.0000",
@@ -14094,13 +14230,16 @@
           "beforeStart" : false,
           "version" : 0,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : true
+          "paidWithoutTransaction" : true,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -14147,7 +14286,8 @@
           "beforeStart" : false,
           "version" : 0,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : true
+          "paidWithoutTransaction" : true,
+          "afterEnd" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-10",
@@ -14166,7 +14306,8 @@
           "beforeStart" : false,
           "version" : 0,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-17",
@@ -14185,7 +14326,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-24",
@@ -14204,7 +14346,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-31",
@@ -14223,13 +14366,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -14276,13 +14422,16 @@
           "beforeStart" : false,
           "version" : 0,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : true
+          "paidWithoutTransaction" : true,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -14329,13 +14478,16 @@
           "beforeStart" : false,
           "version" : 0,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : true
+          "paidWithoutTransaction" : true,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -14382,13 +14534,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -14435,7 +14590,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "rul-0001",
@@ -14447,7 +14603,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -14481,7 +14639,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0009",
         "name" : "Streaming",
@@ -14515,7 +14675,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 1
+        "version" : 1,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -14549,7 +14711,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       } ],
       "total" : "2072.3000",
       "outstanding" : "216.0000",
@@ -14611,13 +14775,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -14664,13 +14831,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -14717,7 +14887,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-14",
@@ -14736,7 +14907,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-21",
@@ -14755,7 +14927,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-28",
@@ -14774,13 +14947,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -14827,13 +15003,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -14880,13 +15059,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -14933,7 +15115,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "rul-0001",
@@ -14945,7 +15128,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -14979,7 +15164,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0009",
         "name" : "Streaming",
@@ -15013,7 +15200,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 1
+        "version" : 1,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -15047,7 +15236,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       } ],
       "total" : "2065.0000",
       "outstanding" : "2065.0000",
@@ -18120,13 +18311,16 @@
           "beforeStart" : false,
           "version" : 0,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : true
+          "paidWithoutTransaction" : true,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -18173,7 +18367,8 @@
           "beforeStart" : false,
           "version" : 0,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : true
+          "paidWithoutTransaction" : true,
+          "afterEnd" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-10",
@@ -18192,7 +18387,8 @@
           "beforeStart" : false,
           "version" : 0,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-17",
@@ -18211,7 +18407,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-24",
@@ -18230,7 +18427,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-31",
@@ -18249,13 +18447,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -18302,13 +18503,16 @@
           "beforeStart" : false,
           "version" : 0,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : true
+          "paidWithoutTransaction" : true,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -18355,13 +18559,16 @@
           "beforeStart" : false,
           "version" : 0,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : true
+          "paidWithoutTransaction" : true,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -18408,13 +18615,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -18461,7 +18671,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "rul-0001",
@@ -18473,7 +18684,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -18507,7 +18720,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0009",
         "name" : "Streaming",
@@ -18541,7 +18756,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 1
+        "version" : 1,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -18575,7 +18792,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       } ],
       "total" : "2072.3000",
       "outstanding" : "216.0000",
@@ -18637,13 +18856,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -18690,13 +18912,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -18743,7 +18968,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-14",
@@ -18762,7 +18988,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-21",
@@ -18781,7 +19008,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-28",
@@ -18800,13 +19028,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -18853,13 +19084,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -18906,13 +19140,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -18959,7 +19196,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "rul-0001",
@@ -18971,7 +19209,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -19005,7 +19245,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0009",
         "name" : "Streaming",
@@ -19039,7 +19281,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 1
+        "version" : 1,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -19073,7 +19317,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       } ],
       "total" : "2065.0000",
       "outstanding" : "2065.0000",
@@ -22205,13 +22451,16 @@
           "beforeStart" : false,
           "version" : 0,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : true
+          "paidWithoutTransaction" : true,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -22258,7 +22507,8 @@
           "beforeStart" : false,
           "version" : 0,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : true
+          "paidWithoutTransaction" : true,
+          "afterEnd" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-10",
@@ -22277,7 +22527,8 @@
           "beforeStart" : false,
           "version" : 0,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-17",
@@ -22296,7 +22547,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-24",
@@ -22315,7 +22567,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-31",
@@ -22334,13 +22587,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -22387,13 +22643,16 @@
           "beforeStart" : false,
           "version" : 0,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : true
+          "paidWithoutTransaction" : true,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -22440,13 +22699,16 @@
           "beforeStart" : false,
           "version" : 0,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : true
+          "paidWithoutTransaction" : true,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -22493,13 +22755,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -22546,7 +22811,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "rul-0001",
@@ -22558,7 +22824,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -22592,7 +22860,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0009",
         "name" : "Streaming",
@@ -22626,7 +22896,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 1
+        "version" : 1,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -22660,7 +22932,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       } ],
       "total" : "2072.3000",
       "outstanding" : "216.0000",
@@ -22722,13 +22996,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -22775,13 +23052,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -22828,7 +23108,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-14",
@@ -22847,7 +23128,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-21",
@@ -22866,7 +23148,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-28",
@@ -22885,13 +23168,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -22938,13 +23224,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -22991,13 +23280,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -23044,7 +23336,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "rul-0001",
@@ -23056,7 +23349,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -23090,7 +23385,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0009",
         "name" : "Streaming",
@@ -23124,7 +23421,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 1
+        "version" : 1,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -23158,7 +23457,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       } ],
       "total" : "2065.0000",
       "outstanding" : "2065.0000",
@@ -26262,13 +26563,16 @@
           "beforeStart" : false,
           "version" : 0,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : true
+          "paidWithoutTransaction" : true,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -26315,7 +26619,8 @@
           "beforeStart" : false,
           "version" : 0,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : true
+          "paidWithoutTransaction" : true,
+          "afterEnd" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-10",
@@ -26334,7 +26639,8 @@
           "beforeStart" : false,
           "version" : 0,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-17",
@@ -26353,7 +26659,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-24",
@@ -26372,7 +26679,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-31",
@@ -26391,13 +26699,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -26444,13 +26755,16 @@
           "beforeStart" : false,
           "version" : 0,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : true
+          "paidWithoutTransaction" : true,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -26497,13 +26811,16 @@
           "beforeStart" : false,
           "version" : 0,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : true
+          "paidWithoutTransaction" : true,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -26550,13 +26867,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -26603,7 +26923,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "rul-0001",
@@ -26615,7 +26936,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -26649,7 +26972,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0009",
         "name" : "Streaming",
@@ -26683,7 +27008,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 1
+        "version" : 1,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -26717,7 +27044,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       } ],
       "total" : "2072.3000",
       "outstanding" : "216.0000",
@@ -26779,13 +27108,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -26832,13 +27164,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -26885,7 +27220,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-14",
@@ -26904,7 +27240,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-21",
@@ -26923,7 +27260,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         }, {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-28",
@@ -26942,13 +27280,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -26995,13 +27336,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -27048,13 +27392,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -27101,7 +27448,8 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "rul-0001",
@@ -27113,7 +27461,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -27147,7 +27497,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0009",
         "name" : "Streaming",
@@ -27181,7 +27533,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 1
+        "version" : 1,
+        "endDate" : null,
+        "ended" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -27215,7 +27569,9 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       } ],
       "total" : "2065.0000",
       "outstanding" : "2065.0000",
