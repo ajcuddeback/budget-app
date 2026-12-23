@@ -170,7 +170,7 @@ public class ImportAdopter {
             boolean dateFree =
                     ledger.details(householdId, List.of(row.id())).stream()
                             .findFirst()
-                            .map(LedgerDetail::dateAdoptable)
+                            .map(LedgerDetail::dateRestorable)
                             .orElse(false);
             if (dateFree && row.date().equals(adoption.adoptedDate())) {
                 row.on(adoption.previousDate());

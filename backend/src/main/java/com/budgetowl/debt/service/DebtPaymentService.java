@@ -6,7 +6,6 @@ import com.budgetowl.common.AmountText;
 import com.budgetowl.common.Change;
 import com.budgetowl.common.ConflictException;
 import com.budgetowl.common.ErrorCode;
-import com.budgetowl.common.HouseholdDay;
 import com.budgetowl.common.InvalidRequestException;
 import com.budgetowl.common.Money;
 import com.budgetowl.common.NotFoundException;
@@ -576,16 +575,17 @@ public class DebtPaymentService {
      */
     @Transactional(propagation = Propagation.MANDATORY)
     public void followBankDate(UUID householdId, UUID transactionId, LocalDate bankDate) {
-        LocalDate today = HouseholdDay.latestToday(balances.now());
-        LocalDate moved = bankDate.isAfter(today) ? today : bankDate;
-        for (DebtPayment found : payments.findDatedBy(householdId, transactionId)) {
+        List<DebtPayment> dated = payments.findDatedBy(householdId, transactionId);
+        // Every debt first, in the one order debts are locked in.
+        locks.lockInOrder(householdId, dated.stream().map(DebtPayment::debtId).toList());
+        for (DebtPayment found : dated) {
             Debt debt = lock(found.debtId(), householdId);
-            YearMonth into = YearMonth.from(moved);
+            YearMonth into = YearMonth.from(bankDate);
             boolean leavesItsMonth = !into.equals(YearMonth.from(found.paidDate()));
             if (leavesItsMonth) {
                 found.fulfils(null, null);
             }
-            found.on(moved);
+            found.on(bankDate);
             if (leavesItsMonth
                     && found.interest().signum() != 0
                     && MonthInterest.isBooked(

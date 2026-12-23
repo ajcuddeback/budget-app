@@ -32,6 +32,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -151,9 +152,7 @@ public class CheckInCompletion {
                 toLock.add(item.row().id());
             }
         }
-        if (!toLock.isEmpty()) {
-            ledger.lock(householdId, toLock);
-        }
+        lockRows(ledger, householdId, toLock);
         Picture picture =
                 pictures.derive(
                         actorId,
@@ -847,5 +846,11 @@ public class CheckInCompletion {
         public String toString() {
             return "DebtPrompt[itemKey=" + itemKey + "]";
         }
+    }
+
+    /** The rows, one at a time in {@link UUID}'s own order, which every other writer locks in. */
+    public static void lockRows(
+            CheckInLedgerRepository ledger, UUID householdId, Collection<UUID> ids) {
+        ids.stream().distinct().sorted().forEach(id -> ledger.lock(householdId, id));
     }
 }
