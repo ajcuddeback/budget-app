@@ -94,6 +94,22 @@ CREATE TABLE bank_account_links (
 
 CREATE INDEX ix_bank_account_links_connection_id ON bank_account_links (connection_id);
 
+-- Accounts a link created with the bank's balance as their opening balance. Kept after the link is
+-- gone: rows from before that balance are already in it, so none may ever be moved in (rule 6).
+CREATE TABLE bank_opened_accounts (
+    account_id    uuid        PRIMARY KEY,
+    household_id  uuid        NOT NULL,
+    created_at    timestamptz NOT NULL DEFAULT now(),
+
+    CONSTRAINT fk_bank_opened_accounts_household
+        FOREIGN KEY (household_id) REFERENCES households (id) ON DELETE CASCADE,
+    CONSTRAINT fk_bank_opened_accounts_account
+        FOREIGN KEY (account_id, household_id) REFERENCES accounts (id, household_id)
+        ON DELETE CASCADE
+);
+
+CREATE INDEX ix_bank_opened_accounts_household_id ON bank_opened_accounts (household_id);
+
 -- The last account-list answer of a connection (rule 7a): a save is checked against it.
 CREATE TABLE bank_provider_accounts (
     household_id    uuid           NOT NULL,

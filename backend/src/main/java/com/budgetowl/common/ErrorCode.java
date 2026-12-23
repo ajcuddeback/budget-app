@@ -760,6 +760,11 @@ public enum ErrorCode {
     /** Moving synced rows into a new account would count them twice. */
     MOVE_NEEDS_EXISTING_ACCOUNT(
             "move-needs-existing-account", 400, "Rows can only be moved to an existing account"),
+    /** An account opened with the bank's balance already holds its earlier rows. */
+    MOVE_INTO_BANK_OPENED_ACCOUNT(
+            "move-into-bank-opened-account",
+            400,
+            "Rows can't be moved into an account opened with the bank's balance"),
     PROVIDER_LIST_STALE(
             "provider-list-stale", 409, "The list of bank accounts is out of date; load it again"),
     LINK_CURRENCY_MISMATCH(

@@ -80,7 +80,11 @@ public final class BankViews {
 
     /** A Budget Owl account that may be linked, and the sync-from date it would get (rule 8). */
     public record LinkableAccount(
-            UUID accountId, String name, String currency, LocalDate defaultSyncFrom) {
+            UUID accountId,
+            String name,
+            String currency,
+            LocalDate defaultSyncFrom,
+            boolean openedFromBank) {
 
         @Override
         public String toString() {
