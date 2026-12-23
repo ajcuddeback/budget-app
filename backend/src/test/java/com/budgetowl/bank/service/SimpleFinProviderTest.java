@@ -222,6 +222,11 @@ class SimpleFinProviderTest {
         assertThat(fake.requests).isEmpty();
     }
 
+    /**
+     * Through the production wiring, with only the lookup replaced. No public address appears, so
+     * nothing leaves the machine's own networks even if the check were gone; and "refused at
+     * resolution" is what tells the check from a connection that merely failed.
+     */
     @ParameterizedTest
     @ValueSource(
             strings = {
@@ -235,17 +240,15 @@ class SimpleFinProviderTest {
                 "::ffff:10.0.0.1"
             })
     void refusesAPrivateAnswerBeforeConnecting(String address) throws Exception {
-        InetAddress[] answer = {
-            InetAddress.getByName("93.184.215.14"), InetAddress.getByName(address)
-        };
+        InetAddress[] answer = {InetAddress.getByName(address)};
         SimpleFinProvider provider =
                 fake.provider(
-                        fake.client(
-                                new ProviderDnsResolver(host -> answer, PublicAddresses::isPublic),
-                                DEADLINE),
-                        CLOCK);
+                        SimpleFinHttpClient.direct(host -> answer, Duration.ofSeconds(2)), CLOCK);
 
-        assertThat(fetchFailure(provider).kind()).isEqualTo(ProviderException.Kind.PROVIDER_DOWN);
+        ProviderException failure = fetchFailure(provider);
+
+        assertThat(failure.kind()).isEqualTo(ProviderException.Kind.PROVIDER_DOWN);
+        assertThat(failure.failure()).isEqualTo("UnknownHostException");
         assertThat(fake.requests).isEmpty();
     }
 
@@ -319,6 +322,7 @@ class SimpleFinProviderTest {
                                         Secret.of("https://u:p@localhost/simplefin"), WINDOW));
 
         assertThat(failure.kind()).isEqualTo(ProviderException.Kind.PROVIDER_DOWN);
+        assertThat(failure.failure()).isEqualTo("UnknownHostException");
     }
 
     @Test
@@ -337,10 +341,14 @@ class SimpleFinProviderTest {
         assertThat(fake.requests).hasSize(1);
     }
 
+    /**
+     * HTTP proxies only. The JDK reads {@code socksProxyHost} too early for a test in a shared JVM
+     * to set it, so the plain socket's refusal of SOCKS has no test here.
+     */
     @Test
-    void ignoresProxySystemProperties() throws Exception {
-        String[] names = {"https.proxyHost", "https.proxyPort", "socksProxyHost", "socksProxyPort"};
-        String[] values = {"192.0.2.1", "9", "192.0.2.1", "9"};
+    void ignoresHttpProxySystemProperties() throws Exception {
+        String[] names = {"https.proxyHost", "https.proxyPort"};
+        String[] values = {"127.0.0.1", "1"};
         String[] before = new String[names.length];
         for (int i = 0; i < names.length; i++) {
             before[i] = System.getProperty(names[i]);

@@ -30,7 +30,9 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
 1. **Off unless the instance has a connections key** (`BUDGETOWL_CONNECTIONS_KEY`). Without one,
    the Bank connections screen says how to enable it and offers nothing else, except listing and
    **Disconnect** for connections that already exist. A key that is set but not 32 bytes of base64
-   stops the server at startup; it is never treated as "off".
+   stops the server at startup; it is never treated as "off". An empty value means no key; a value
+   of only spaces is malformed; spaces around a key are ignored. A previous key with no current key
+   leaves the feature off.
 2. **No outbound call, ever, until an owner connects.** With a key and no connection, nothing is
    scheduled. The status endpoint never calls out. Provider calls go **directly** from the server:
    no HTTP proxy is used, so the server needs direct egress to the bridge on port 443.
@@ -41,7 +43,8 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
 3a. **The key lives in `.env`.** The Proxmox bootstrap generates it for a new install.
    `deploy/upgrade.sh` appends one if missing: it never prints it, never changes an existing value,
    keeps the file's mode and copes with a missing trailing newline. A hand install follows
-   `.env.example`. An existing line is left alone even when empty. An upgrade runs the script that was
+   `.env.example`. An existing line is left alone even when empty (`KEY=`, `KEY: value` and a leading byte order
+    mark all count), and nothing is added when the variable is set in the shell. An upgrade runs the script that was
     there before it, so the key is added by the first upgrade *after* the one that brings this
     feature (or by running `upgrade.sh --no-pull` again). **`backup.sh` archives do not contain it** (deployment rule 2): keep it with the
    copy of `.env` in a password manager. A whole-VM backup (vzdump) does contain it, beside the
@@ -132,9 +135,12 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
     otherwise freeze the link): the rejection is kept as the transaction id hash and a reason code
     only, no amount or text, and the link says *"1 bank row couldn't be read. Type it by hand"*
     until dismissed.
-18. **Posted only** (`pending=0`; anything still marked pending is dropped).
+18. **Posted only** (`pending=0`; anything still marked pending is dropped). A `pending` value that
+    is not true or false rejects the row.
 18a. **Provider rows are checked before use** (controls below). A bad row is rejected and counted,
-    never repaired. A zero amount is rejected. A date more than 24 hours ahead counts as future.
+    never repaired. A zero amount is rejected
+    and listed like any unreadable row (rule 17). An account whose transactions are not a list is
+    unreadable as a whole, so no watermark moves past it. A date more than 24 hours ahead counts as future.
     Display text is the exception: it is cleaned and cut to length. A row dated before the sync-from is ignored. The same transaction id twice in
     one answer is written once; the repeat counts as rejected but does not hold the watermark.
 18b. **Currency is rechecked every sync.** A mismatch rejects that link's rows and flags the link.
@@ -431,9 +437,9 @@ position; the SimpleFIN request quota.
 | C4 | Sync only if the connection's confirmed marker equals the current `instance_restore_marker`; its data excluded from dumps | `backup.sh`; `ConnectionGuard` |
 | C5 | Lease with owner token; connection row `FOR UPDATE`; recheck token, account, sync-from; token-guarded status writes | `BankSyncWriter`; rule 16 |
 | C6 | URL policy: `https`, port 443, exact host match (no suffix, trailing dot or IP literal), no userinfo on the claim URL, no query or fragment. Allowlist: SimpleFIN Bridge hosts, replaced by `BUDGETOWL_SIMPLEFIN_HOSTS`. The access URL is checked before sealing **and after every decrypt** | `ProviderUrlPolicy` |
-| C7 | Every A/AAAA answer must be public, else refuse: loopback, private, link-local, ULA `fc00::/7`, IPv4-mapped, NAT64, 6to4, Teredo, CGNAT `100.64/10`, `0/8`, multicast, reserved | `ProviderDnsResolver` |
+| C7 | Every A/AAAA answer must be public, else refuse: loopback, private, link-local, ULA `fc00::/7`, NAT64, 6to4, Teredo, CGNAT `100.64/10`, `0/8`, multicast, reserved, and Azure's platform address `168.63.129.16`. IPv4-mapped answers are judged as the IPv4 address they carry (Java converts them), so a mapped private address is refused. | `ProviderDnsResolver` |
 | C8 | The connection goes to the checked address through a pluggable resolver that keeps SNI and hostname verification (e.g. Apache HttpClient 5 `DnsResolver`; Phase A picks). TLS verification is never disabled. No redirects, no proxy (including system properties) | `SimpleFinHttpClient` |
-| C9 | A total deadline (30 s) for the whole exchange, name lookup included (not per read, as ADR-0050); no `Accept-Encoding`, or a cap on decompressed bytes; 10 MB answers, a few KB for the claim; JSON depth, string and number limits; at most 100 accounts, capped names and ids, 10,000 rows per link | `SimpleFinHttpClient`, `SimpleFinParser` |
+| C9 | A total deadline (30 s) for the whole exchange, name lookup included (not per read, as ADR-0050); no `Accept-Encoding`, or a cap on decompressed bytes; 10 MB answers, 4 KB for the claim; JSON depth, string and number limits; at most 100 accounts, ids of at most 255 characters, names cut to 100 and row text to 500, 10,000 rows per link | `SimpleFinHttpClient`, `SimpleFinParser` |
 | C10 | Access URL held in a type with a redacted `toString`; userinfo split into an `Authorization` header before the HTTP client sees the URL; provider failures recorded as class and status only, with no message, cause chain or body; setup token never stored | `Secret` type; `SimpleFinHttpClient`, `HttpClientLogSilencer` (the HTTP library logs tokens and bodies at `DEBUG`, so its logging below `WARN` is dropped whatever is configured) |
 | C11 | No DTO carries token or URL; provider error text capped, never logged; phone obscures the field and never persists, queues or crash-logs it | response DTOs; `BankConnectionService`; Flutter connect screen |
 | C12 | AES-256-GCM, random nonce, AAD = purpose, version, provider, connection id and household id; key only in the environment | `SecretSealer` |

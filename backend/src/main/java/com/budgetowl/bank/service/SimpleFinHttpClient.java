@@ -74,9 +74,14 @@ final class SimpleFinHttpClient {
 
     /** Public addresses only, port 443, the JVM's trusted certificates. */
     static SimpleFinHttpClient direct(Duration deadline) {
+        return direct(InetAddress::getAllByName, deadline);
+    }
+
+    /** The production wiring with only the name lookup replaceable, so a test can prove it. */
+    static SimpleFinHttpClient direct(ProviderDnsResolver.Lookup lookup, Duration deadline) {
         try {
             return new SimpleFinHttpClient(
-                    new ProviderDnsResolver(InetAddress::getAllByName, PublicAddresses::isPublic),
+                    new ProviderDnsResolver(lookup, PublicAddresses::isPublic),
                     SSLContext.getDefault(),
                     443,
                     deadline);

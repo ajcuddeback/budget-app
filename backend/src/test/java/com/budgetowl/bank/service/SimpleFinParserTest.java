@@ -147,13 +147,46 @@ class SimpleFinParserTest {
         ProviderAccount account =
                 only(
                         "{\"id\":\"p\",\"amount\":\"1\",\"posted\":0,\"pending\":true}",
-                        "{\"id\":\"q\",\"amount\":\"1\",\"posted\":1,\"pending\":\"yes\"}",
                         "{\"id\":\"n\",\"amount\":\"1\",\"posted\":"
                                 + POSTED
                                 + ",\"pending\":false}");
 
         assertThat(account.transactions()).extracting(ProviderTransaction::id).containsExactly("n");
         assertThat(account.rejected()).isEmpty();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"0", "1", "\"false\"", "\"yes\"", "{}", "[]"})
+    void rejectsAPendingValueThatIsNotABoolean(String pending) throws Exception {
+        ProviderAccount account =
+                only(
+                        "{\"id\":\"t1\",\"amount\":\"1\",\"posted\":"
+                                + POSTED
+                                + ",\"pending\":"
+                                + pending
+                                + "}");
+
+        assertThat(account.transactions()).isEmpty();
+        assertThat(account.rejected())
+                .containsExactly(new RejectedRow("t1", RejectedRow.Reason.BAD_PENDING));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"{}", "\"none\"", "0", "false"})
+    void leavesOutAnAccountWhoseRowsAreNotAList(String rows) throws Exception {
+        ProviderAccounts answer =
+                parse(
+                        accounts(
+                                "{\"id\":\"bad\",\"currency\":\"USD\",\"transactions\":"
+                                        + rows
+                                        + "}",
+                                "{\"id\":\"none\",\"currency\":\"USD\",\"transactions\":null}",
+                                "{\"id\":\"absent\",\"currency\":\"USD\"}"));
+
+        assertThat(answer.accounts())
+                .extracting(ProviderAccount::id)
+                .containsExactly("none", "absent");
+        assertThat(answer.unreadableAccounts()).isEqualTo(1);
     }
 
     @Test

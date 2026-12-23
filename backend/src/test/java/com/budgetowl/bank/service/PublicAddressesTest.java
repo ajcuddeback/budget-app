@@ -53,6 +53,7 @@ class PublicAddressesTest {
                 "2001:2::1",
                 "2001:db8::1",
                 "2002:a00:1::1",
+                "168.63.129.16",
                 "3fff::1",
                 "5f00::1",
                 "::ffff:127.0.0.1"
@@ -76,6 +77,7 @@ class PublicAddressesTest {
                 "198.17.0.1",
                 "198.20.0.1",
                 "203.0.114.1",
+                "168.63.129.15",
                 "223.255.255.255",
                 "2606:4700:4700::1111",
                 "2a00:1450:4001::200e",
@@ -96,6 +98,31 @@ class PublicAddressesTest {
         mapped[15] = 8;
 
         assertThat(PublicAddresses.isPublic(Inet6Address.getByAddress(null, mapped, -1))).isFalse();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"10.0.0.5", "127.0.0.1", "fd00::1", "168.63.129.16"})
+    void refusesTheWholeAnswerWhenAnyAddressIsNotPublic(String other) throws UnknownHostException {
+        InetAddress open = InetAddress.getByName("93.184.215.14");
+        InetAddress closed = InetAddress.getByName(other);
+
+        for (InetAddress[] answer : new InetAddress[][] {{open, closed}, {closed, open}}) {
+            ProviderDnsResolver resolver =
+                    new ProviderDnsResolver(host -> answer, PublicAddresses::isPublic);
+
+            assertThatThrownBy(() -> resolver.resolve("bridge.test"))
+                    .isInstanceOf(UnknownHostException.class);
+        }
+    }
+
+    @Test
+    void returnsAPublicAnswerAsItIs() throws UnknownHostException {
+        InetAddress[] answer = {InetAddress.getByName("93.184.215.14")};
+
+        assertThat(
+                        new ProviderDnsResolver(host -> answer, PublicAddresses::isPublic)
+                                .resolve("bridge.test"))
+                .containsExactly(answer);
     }
 
     @Test

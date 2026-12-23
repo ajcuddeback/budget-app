@@ -16,7 +16,8 @@ public record RejectedRow(String transactionId, Reason reason) {
         ZERO_AMOUNT,
         BAD_DATE,
         FUTURE_DATE,
-        NOT_A_ROW
+        NOT_A_ROW,
+        BAD_PENDING
     }
 
     public RejectedRow {
