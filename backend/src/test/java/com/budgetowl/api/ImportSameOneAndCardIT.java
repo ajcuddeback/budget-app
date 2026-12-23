@@ -1650,6 +1650,23 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
     }
 
     @Test
+    void undo_still_returns_the_date_of_an_adopted_row_that_an_asset_sale_now_records() {
+        Household household = seedHousehold();
+        UUID current = createAccount(household.owner(), "Current", "2211");
+        UUID typed = adopted(household, current);
+        jdbc.update(
+                "INSERT INTO assets (id, household_id, name, kind, currency, valuation, sold_on,"
+                        + " sold_amount, sold_transaction_id) SELECT gen_random_uuid(),"
+                        + " household_id, 'Bike', 'OTHER', 'GBP', 'MANUAL', date, 54.20, id"
+                        + " FROM transactions WHERE id = ?",
+                typed);
+
+        undoTheOnlyBatch(household);
+
+        assertThat(dateOf(typed)).isEqualTo("2026-08-11");
+    }
+
+    @Test
     void undo_keeps_the_date_of_an_adopted_row_that_is_now_a_transfer_leg() {
         Household household = seedHousehold();
         UUID current = createAccount(household.owner(), "Current", "2211");

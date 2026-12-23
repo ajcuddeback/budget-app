@@ -11,6 +11,7 @@ import com.budgetowl.bank.persistence.BankFeedStore;
 import com.budgetowl.bank.persistence.PendingMatchRepository;
 import com.budgetowl.common.ConflictException;
 import com.budgetowl.common.ErrorCode;
+import com.budgetowl.common.HouseholdDay;
 import com.budgetowl.common.InvalidRequestException;
 import com.budgetowl.common.Money;
 import com.budgetowl.common.NotFoundException;
@@ -23,6 +24,8 @@ import com.budgetowl.imports.service.ImportAdopter;
 import com.budgetowl.transaction.domain.Transaction;
 import com.budgetowl.transaction.persistence.TransactionRepository;
 import com.budgetowl.transaction.service.DuplicateCheckService;
+import java.time.Clock;
+import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
@@ -67,6 +70,7 @@ public class BankMatchService {
     private final BankRowWriter rows;
     private final BankRules rules;
     private final BankDateFollowers followers;
+    private final Clock clock;
 
     public BankMatchService(
             MembershipService memberships,
@@ -80,8 +84,10 @@ public class BankMatchService {
             ImportAdopter adopter,
             BankRowWriter rows,
             BankRules rules,
-            BankDateFollowers followers) {
+            BankDateFollowers followers,
+            Clock clock) {
         this.followers = followers;
+        this.clock = clock;
         this.memberships = memberships;
         this.matches = matches;
         this.links = links;
@@ -213,6 +219,9 @@ public class BankMatchService {
         // The question first: deleting its row would otherwise cascade it away underneath us.
         matches.delete(match);
         transactions.delete(bankRow);
+        UUID row = answer == Answer.SAME ? adopt(householdId, match, asked, recorded) : null;
+        remember(match, link, row, false);
+        // Last, so it only says what happened.
         log.info(
                 "bank question answered householdId={} matchId={} answer={}"
                         + " removedTransactionId={} byUserId={}",
@@ -221,8 +230,6 @@ public class BankMatchService {
                 answer,
                 written,
                 actorId);
-        UUID row = answer == Answer.SAME ? adopt(householdId, match, asked, recorded) : null;
-        remember(match, link, row, false);
         return row;
     }
 
@@ -251,11 +258,12 @@ public class BankMatchService {
             payee = payees.getOrCreate(householdId, List.of(match.payee())).get(match.payee());
         }
         LedgerDetail now = ledger.details(householdId, List.of(recorded.id())).getFirst();
-        if (now.dateAdoptable() && !recorded.date().equals(match.date())) {
+        LocalDate date = asked.match().adoptsDate() ? match.date() : recorded.date();
+        if (!date.equals(recorded.date())) {
             // Whatever the plan says was paid by this row moves to the bank's day with it.
-            followers.follow(householdId, recorded.id(), match.date());
+            followers.follow(householdId, recorded.id(), date);
         }
-        if (adopter.take(recorded, now, match.externalId(), match.date(), payee) == null) {
+        if (adopter.take(recorded, now, match.externalId(), date, payee) == null) {
             throw new ConflictException(
                     ErrorCode.BANK_MATCH_STALE, "that row already has a bank identity");
         }
@@ -340,7 +348,10 @@ public class BankMatchService {
                 row.date(),
                 Money.of(row.amount(), account.currency()),
                 detail.payeeName(),
-                detail.dateAdoptable(),
+                // A day that has not come yet is no day for money to have moved: neither the row
+                // nor what it paid takes it.
+                detail.dateAdoptable()
+                        && !match.date().isAfter(HouseholdDay.latestToday(clock.instant())),
                 detail.payeeId() == null
                         && detail.transferGroupId() == null
                         && match.payee() != null,

@@ -307,7 +307,6 @@ public interface DebtPaymentRepository extends Repository<DebtPayment, UUID> {
             where p.householdId = :householdId
               and (p.transactionId = :transactionId
                    or p.planLinkTransactionId = :transactionId)
-            order by p.debtId asc, p.id asc
             """)
     List<DebtPayment> findDatedBy(
             @Param("householdId") UUID householdId, @Param("transactionId") UUID transactionId);

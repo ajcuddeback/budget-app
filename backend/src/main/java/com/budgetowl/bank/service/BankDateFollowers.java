@@ -1,6 +1,7 @@
 package com.budgetowl.bank.service;
 
 import com.budgetowl.bill.persistence.BillOccurrenceRepository;
+import com.budgetowl.bill.persistence.BillRepository;
 import com.budgetowl.debt.service.DebtPaymentService;
 import com.budgetowl.goal.persistence.GoalContributionRepository;
 import java.time.LocalDate;
@@ -18,26 +19,32 @@ import org.springframework.stereotype.Component;
 class BankDateFollowers {
 
     private final DebtPaymentService debtPayments;
+    private final BillRepository bills;
     private final BillOccurrenceRepository occurrences;
     private final GoalContributionRepository contributions;
 
     BankDateFollowers(
             DebtPaymentService debtPayments,
+            BillRepository bills,
             BillOccurrenceRepository occurrences,
             GoalContributionRepository contributions) {
+        this.bills = bills;
         this.debtPayments = debtPayments;
         this.occurrences = occurrences;
         this.contributions = contributions;
     }
 
     void follow(UUID householdId, UUID transactionId, LocalDate date) {
-        // Debts before bills, the lock order every money action takes.
+        // Debts, then the bill, then the contribution: the order every money action locks in.
         debtPayments.followBankDate(householdId, transactionId, date);
+        occurrences
+                .findBillIdByTransaction(householdId, transactionId)
+                .ifPresent(billId -> bills.findByIdAndHouseholdIdForUpdate(billId, householdId));
         occurrences
                 .findByTransaction(householdId, transactionId)
                 .ifPresent(occurrence -> occurrence.paidOnBankDate(date));
         contributions
-                .findByTransaction(householdId, transactionId)
+                .lockByTransaction(householdId, transactionId)
                 .ifPresent(contribution -> contribution.on(date));
     }
 }

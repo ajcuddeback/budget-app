@@ -33,12 +33,18 @@ public record LedgerDetail(
      * it), and not in a reconciled statement period.
      */
     public boolean dateAdoptable() {
+        // A holding's entry and a sale keep their own date: the row's stays beside it.
+        return dateRestorable() && metalEntries == 0 && assetSales == 0;
+    }
+
+    /**
+     * Whether an undo may put back the date an import changed. A holding or a sale does not stop
+     * it: returning the row is returning it to their side.
+     */
+    public boolean dateRestorable() {
         return transferGroupId == null
                 && allocations == 0
                 && envelopeEntries == 0
-                // A holding's entry and a sale keep their own date: the row's stays beside it.
-                && metalEntries == 0
-                && assetSales == 0
                 && status != TransactionStatus.RECONCILED;
     }
 
