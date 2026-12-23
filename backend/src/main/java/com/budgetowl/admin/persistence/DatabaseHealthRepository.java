@@ -68,7 +68,7 @@ public class DatabaseHealthRepository {
         for (CountedTable counted : CountedTable.values()) {
             // A literal from the enum, never a value from a request: see the class comment.
             Long rows = jdbc.queryForObject(counted.countStatement(), Long.class);
-            counts.put(counted, rows == null ? 0 : rows);
+            counts.put(counted, rows == null ? Long.valueOf(0) : rows);
         }
         return counts;
     }
