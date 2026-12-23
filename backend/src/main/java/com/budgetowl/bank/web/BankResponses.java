@@ -1,0 +1,272 @@
+package com.budgetowl.bank.web;
+
+import com.budgetowl.bank.domain.ConnectionStatus;
+import com.budgetowl.bank.domain.LinkFlag;
+import com.budgetowl.bank.domain.SuspendReason;
+import com.budgetowl.bank.service.BankEventService;
+import com.budgetowl.bank.service.BankViews;
+import com.budgetowl.common.Money;
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.UUID;
+
+/**
+ * Response bodies for bank connections. None carries a token, an access URL or a provider id
+ * (control C11). Amounts are strings on the wire.
+ */
+public final class BankResponses {
+
+    private BankResponses() {}
+
+    public record LinkResponse(
+            UUID id,
+            UUID accountId,
+            String accountName,
+            String bankName,
+            String bankAccountName,
+            LocalDate syncFrom,
+            boolean createdAccount,
+            LinkFlag flag,
+            BigDecimal bankBalance,
+            String currency,
+            Instant balanceAsOf,
+            int unreadableRows,
+            int openQuestions) {
+
+        static LinkResponse of(BankViews.Link link) {
+            Money balance = link.bankBalance();
+            return new LinkResponse(
+                    link.id(),
+                    link.accountId(),
+                    link.accountName(),
+                    link.bankName(),
+                    link.bankAccountName(),
+                    link.syncFrom(),
+                    link.createdAccount(),
+                    link.flag(),
+                    balance == null ? null : balance.amount(),
+                    balance == null ? null : balance.currency().getCurrencyCode(),
+                    link.balanceAsOf(),
+                    link.unreadableRows(),
+                    link.openQuestions());
+        }
+
+        @Override
+        public String toString() {
+            return "LinkResponse[id=" + id + "]";
+        }
+    }
+
+    public record ConnectionResponse(
+            UUID id,
+            ConnectionStatus status,
+            SuspendReason suspendReason,
+            boolean mine,
+            Instant lastSyncAt,
+            Instant lastSuccessAt,
+            List<String> messages,
+            List<LinkResponse> links,
+            int openQuestions) {
+
+        static ConnectionResponse of(BankViews.Connection view) {
+            return new ConnectionResponse(
+                    view.id(),
+                    view.status(),
+                    view.suspendReason(),
+                    view.mine(),
+                    view.lastSyncAt(),
+                    view.lastSuccessAt(),
+                    view.messages(),
+                    view.links().stream().map(LinkResponse::of).toList(),
+                    view.openQuestions());
+        }
+
+        @Override
+        public String toString() {
+            return "ConnectionResponse[id=" + id + ", status=" + status + "]";
+        }
+    }
+
+    public record StatusResponse(
+            boolean configured, boolean acknowledged, int acknowledgementVersion, int needsYou) {
+
+        static StatusResponse of(BankViews.Status status) {
+            return new StatusResponse(
+                    status.configured(),
+                    status.acknowledged(),
+                    status.acknowledgementVersion(),
+                    status.needsYou());
+        }
+    }
+
+    public record BankAccountResponse(
+            String accountKey,
+            String bankName,
+            String name,
+            String lastFour,
+            String currency,
+            BigDecimal balance,
+            Instant balanceAsOf,
+            UUID linkId,
+            UUID linkedAccountId,
+            LocalDate syncFrom,
+            UUID suggestedAccountId,
+            int syncedElsewhere) {
+
+        static BankAccountResponse of(BankViews.BankAccountChoice account) {
+            return new BankAccountResponse(
+                    account.accountKey(),
+                    account.bankName(),
+                    account.name(),
+                    account.lastFour(),
+                    account.currency(),
+                    account.balance() == null ? null : account.balance().amount(),
+                    account.balanceAsOf(),
+                    account.linkId(),
+                    account.linkedAccountId(),
+                    account.syncFrom(),
+                    account.suggestedAccountId(),
+                    account.syncedElsewhere());
+        }
+
+        @Override
+        public String toString() {
+            return "BankAccountResponse[redacted]";
+        }
+    }
+
+    public record LinkableAccountResponse(
+            UUID accountId, String name, String currency, LocalDate defaultSyncFrom) {
+
+        static LinkableAccountResponse of(BankViews.LinkableAccount account) {
+            return new LinkableAccountResponse(
+                    account.accountId(),
+                    account.name(),
+                    account.currency(),
+                    account.defaultSyncFrom());
+        }
+
+        @Override
+        public String toString() {
+            return "LinkableAccountResponse[accountId=" + accountId + "]";
+        }
+    }
+
+    public record ProviderListResponse(
+            List<BankAccountResponse> accounts,
+            List<LinkableAccountResponse> linkableAccounts,
+            List<String> messages) {
+
+        static ProviderListResponse of(BankViews.ProviderList list) {
+            return new ProviderListResponse(
+                    list.accounts().stream().map(BankAccountResponse::of).toList(),
+                    list.linkableAccounts().stream().map(LinkableAccountResponse::of).toList(),
+                    list.messages());
+        }
+
+        @Override
+        public String toString() {
+            return "ProviderListResponse[accounts=" + accounts.size() + "]";
+        }
+    }
+
+    public record SavedResponse(ConnectionResponse connection, int moved, List<UUID> notMoved) {}
+
+    public record CandidateResponse(
+            UUID transactionId,
+            LocalDate date,
+            BigDecimal amount,
+            String payeeName,
+            boolean adoptsDate,
+            boolean adoptsPayee,
+            boolean sameOffered) {
+
+        static CandidateResponse of(BankViews.Candidate candidate) {
+            return candidate == null
+                    ? null
+                    : new CandidateResponse(
+                            candidate.transactionId(),
+                            candidate.date(),
+                            candidate.amount().amount(),
+                            candidate.payeeName(),
+                            candidate.adoptsDate(),
+                            candidate.adoptsPayee(),
+                            candidate.sameOffered());
+        }
+
+        @Override
+        public String toString() {
+            return "CandidateResponse[transactionId=" + transactionId + "]";
+        }
+    }
+
+    public record QuestionResponse(
+            UUID id,
+            UUID connectionId,
+            UUID linkId,
+            UUID accountId,
+            String accountName,
+            LocalDate date,
+            BigDecimal amount,
+            String currency,
+            String payeeName,
+            String note,
+            CandidateResponse match,
+            String matchToken,
+            Instant createdAt) {
+
+        static QuestionResponse of(BankViews.Question question) {
+            return new QuestionResponse(
+                    question.id(),
+                    question.connectionId(),
+                    question.linkId(),
+                    question.accountId(),
+                    question.accountName(),
+                    question.date(),
+                    question.amount().amount(),
+                    question.amount().currency().getCurrencyCode(),
+                    question.payeeName(),
+                    question.note(),
+                    CandidateResponse.of(question.match()),
+                    question.matchToken(),
+                    question.createdAt());
+        }
+
+        @Override
+        public String toString() {
+            return "QuestionResponse[id=" + id + "]";
+        }
+    }
+
+    public record AnswerResponse(String answer, UUID transactionId) {}
+
+    /** One connection event. Ids, an actor (null for the schedule) and counts. */
+    public record EventResponse(
+            long id,
+            UUID householdId,
+            UUID connectionId,
+            UUID actorUserId,
+            String event,
+            Instant occurredAt,
+            int written,
+            int skipped,
+            int held,
+            int rejected) {
+
+        static EventResponse of(BankEventService.Event event) {
+            return new EventResponse(
+                    event.id(),
+                    event.householdId(),
+                    event.connectionId(),
+                    event.actorUserId(),
+                    event.event(),
+                    event.occurredAt(),
+                    event.written(),
+                    event.skipped(),
+                    event.held(),
+                    event.rejected());
+        }
+    }
+}

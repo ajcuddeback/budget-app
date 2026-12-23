@@ -210,3 +210,6 @@ logging:
     key: ${BUDGETOWL_CONNECTIONS_KEY:}
     key-previous: ${BUDGETOWL_CONNECTIONS_KEY_PREVIOUS:}
     simplefin-hosts: ${BUDGETOWL_SIMPLEFIN_HOSTS:}
+    # The six-hourly sync. It does not start without a key, and does nothing without a
+    # connection. Off in the test suite.
+    scheduler-enabled: true

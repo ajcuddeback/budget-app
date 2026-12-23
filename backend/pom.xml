@@ -238,6 +238,7 @@
             <budgetowl.metal-prices.base-url>https://metal-prices.invalid</budgetowl.metal-prices.base-url>
             <budgetowl.net-worth-history.scheduler-enabled>false</budgetowl.net-worth-history.scheduler-enabled>
             <budgetowl.idempotency.scheduler-enabled>false</budgetowl.idempotency.scheduler-enabled>
+            <budgetowl.connections.scheduler-enabled>false</budgetowl.connections.scheduler-enabled>
           </systemPropertyVariables>
         </configuration>
       </plugin>
@@ -253,6 +254,7 @@
             <budgetowl.metal-prices.base-url>https://metal-prices.invalid</budgetowl.metal-prices.base-url>
             <budgetowl.net-worth-history.scheduler-enabled>false</budgetowl.net-worth-history.scheduler-enabled>
             <budgetowl.idempotency.scheduler-enabled>false</budgetowl.idempotency.scheduler-enabled>
+            <budgetowl.connections.scheduler-enabled>false</budgetowl.connections.scheduler-enabled>
           </systemPropertyVariables>
         </configuration>
         <executions>
