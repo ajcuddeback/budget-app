@@ -5,6 +5,7 @@ import 'package:budget_owl/core/config/environment.dart';
 import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/core/money/money.dart';
+import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/bills/data/bills_repository.dart' show currentPeriod;
 import 'package:budget_owl/features/debt/data/debt_repository.dart';
@@ -221,9 +222,39 @@ class _PlannedExtraSheetState extends ConsumerState<PlannedExtraSheet> {
     final limit = _limitFor(_debtId);
     if (limit == null) return null;
     final amount = context.money(Money.fromWire(limit.maximum, limit.currency));
-    if (_debtId.isEmpty) return context.l10n.plannedExtra_dialog_atMostPlan(amount);
+    if (_debtId.isEmpty) {
+      // Let the plan decide is capped at what the debt it pays that month owes, so it names that
+      // debt. No name means an older server, whose ceiling is the whole plan's.
+      final target = limit.targetName;
+      return target == null
+          ? context.l10n.plannedExtra_dialog_atMostPlan(amount)
+          : context.l10n.plannedExtra_dialog_atMost(amount, target);
+    }
     final name = _debtName();
     return name == null ? null : context.l10n.plannedExtra_dialog_atMost(amount, name);
+  }
+
+  /// The balance the extra would pay down, for what is chosen in [_month], or null when the server
+  /// did not say: an older one, or a month the plan has no row for.
+  Widget? _breakdown(BuildContext context) {
+    final limit = _limitsMonth == _month ? _limitFor(_debtId) : null;
+    final figures = limit?.figures;
+    if (limit == null || figures == null) return null;
+    final name = _debtId.isEmpty ? limit.targetName : _debtName();
+    if (name == null) return null;
+    final l = context.l10n;
+    String money(String amount) => context.money(Money.fromWire(amount, limit.currency));
+    return _Figures(
+      title: l.plannedExtra_dialog_figures(name, monthText(_month, context.localeName)),
+      rows: [
+        (l.plannedExtra_dialog_figuresOpening, money(figures.opening)),
+        (l.plannedExtra_dialog_figuresInterest, '+ ${money(figures.interest)}'),
+        (l.plannedExtra_dialog_figuresPlan, '− ${money(figures.planPayment)}'),
+        if (!sameAmount(figures.otherExtras, '0'))
+          (l.plannedExtra_dialog_figuresOtherExtras, '− ${money(figures.otherExtras)}'),
+      ],
+      left: (l.plannedExtra_dialog_figuresLeft, money(limit.maximum)),
+    );
   }
 
   String? _debtName() {
@@ -254,6 +285,7 @@ class _PlannedExtraSheetState extends ConsumerState<PlannedExtraSheet> {
     final editing = widget.row != null;
     final debts = widget.pickDebt ? ref.watch(debtsProvider).data?.debts : null;
     final planTarget = widget.pickDebt ? planTopRungName(ref.watch(debtPlanProvider).data) : null;
+    final breakdown = _breakdown(context);
     return SheetFrame(
       title: editing ? l.plannedExtra_dialog_editTitle : l.plannedExtra_dialog_addTitle,
       busy: _busy,
@@ -326,6 +358,8 @@ class _PlannedExtraSheetState extends ConsumerState<PlannedExtraSheet> {
         TextFormField(
           key: const ValueKey('planned-extra-amount'),
           controller: _amount,
+          // Room under the caret for the line that says why Save is off, above the keyboard.
+          scrollPadding: const EdgeInsets.all(20).copyWith(bottom: 120),
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           autocorrect: false,
           enableSuggestions: false,
@@ -344,6 +378,7 @@ class _PlannedExtraSheetState extends ConsumerState<PlannedExtraSheet> {
           validator: (value) =>
               aboveZeroProblem(context, value) ?? (_over ? _overBalanceText(context) : null),
         ),
+        if (breakdown != null) ...[fieldGap, breakdown],
         fieldGap,
         TextFormField(
           key: const ValueKey('planned-extra-note'),
@@ -358,6 +393,52 @@ class _PlannedExtraSheetState extends ConsumerState<PlannedExtraSheet> {
         ),
         const OfflineNote(),
       ],
+    );
+  }
+}
+
+/// The server's figures as a short list, ending in what is still owed.
+class _Figures extends StatelessWidget {
+  const _Figures({required this.title, required this.rows, required this.left});
+
+  final String title;
+  final List<(String, String)> rows;
+  final (String, String) left;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final text = Theme.of(context).textTheme.bodySmall;
+    Widget row((String, String) pair, TextStyle? label, TextStyle? value) => MergeSemantics(
+      child: Padding(
+        padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s1),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: Text(pair.$1, style: label)),
+            const SizedBox(width: SpaceTokens.s3),
+            Text(pair.$2, style: value, textDirection: context.amountDirection),
+          ],
+        ),
+      ),
+    );
+    final bold = text?.copyWith(fontWeight: FontWeight.w700);
+    return Container(
+      key: const ValueKey('planned-extra-figures'),
+      padding: const EdgeInsets.all(SpaceTokens.s3),
+      decoration: BoxDecoration(
+        border: Border.all(color: c.divider),
+        borderRadius: BorderRadius.circular(RadiusTokens.sm),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Sentence(title, style: bold),
+          for (final pair in rows) row(pair, text?.copyWith(color: c.muted), text),
+          Divider(color: c.divider, height: SpaceTokens.s3),
+          row(left, bold, bold),
+        ],
+      ),
     );
   }
 }

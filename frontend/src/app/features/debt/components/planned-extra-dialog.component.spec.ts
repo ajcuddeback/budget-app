@@ -319,6 +319,97 @@ describe('PlannedExtraDialogComponent', () => {
       expect(root.querySelector('.field-error')).toBeNull();
     });
 
+    it('names the debt the plan pays in the Let the plan decide hint', async () => {
+      const { root } = await render({
+        choices,
+        limits: {
+          month: '2026-12',
+          limits: [
+            {
+              debtId: null,
+              currency: 'USD',
+              maximum: '1200.0000',
+              targetDebtId: 'deb-0001',
+              targetName: 'Visa',
+            },
+          ],
+        },
+      });
+      expect(hint(root)).toBe('At most $1,200.00: that clears Visa that month.');
+    });
+
+    describe('what the extra would pay down', () => {
+      const figures = {
+        opening: '1500.0000',
+        interest: '25.5000',
+        planPayment: '300.0000',
+        otherExtras: '25.5000',
+      };
+      const withFigures: PlannedExtraLimits = {
+        month: '2026-12',
+        limits: [
+          {
+            debtId: null,
+            currency: 'USD',
+            maximum: '1200.0000',
+            targetDebtId: 'deb-0001',
+            targetName: 'Visa',
+            figures,
+          },
+          {
+            debtId: 'deb-0002',
+            currency: 'USD',
+            maximum: '700.0000',
+            figures: {
+              opening: '800.0000',
+              interest: '0.0000',
+              planPayment: '100.0000',
+              otherExtras: '0.0000',
+            },
+          },
+        ],
+      };
+      const rows = (root: HTMLElement) =>
+        Array.from(root.querySelectorAll('.figures dl > div')).map((row) =>
+          ['dt', 'dd']
+            .map((tag) => row.querySelector(tag)?.textContent?.replace(/\s+/g, ' ').trim())
+            .join(' '),
+        );
+      const title = (root: HTMLElement) =>
+        root.querySelector('.figures-title')?.textContent?.replace(/\s+/g, ' ').trim();
+
+      it("shows the pool target's figures from the server, then the chosen debt's", async () => {
+        const { fixture, root } = await render({ choices, limits: withFigures });
+        expect(title(root)).toBe('Visa in December 2026, before this extra');
+        expect(rows(root)).toEqual([
+          'Owed at the start of the month $1,500.00',
+          'Interest that month + $25.50',
+          'The plan pays (minimum and plan extra) − $300.00',
+          'Your other planned extras − $25.50',
+          'Still owed $1,200.00',
+        ]);
+
+        const select = root.querySelector<HTMLSelectElement>('#planned-extra-debt')!;
+        select.value = 'deb-0002';
+        select.dispatchEvent(new Event('change'));
+        fixture.detectChanges();
+
+        expect(title(root)).toBe('Car loan in December 2026, before this extra');
+        // No other planned extras: the row is left out.
+        expect(rows(root)).toEqual([
+          'Owed at the start of the month $800.00',
+          'Interest that month + $0.00',
+          'The plan pays (minimum and plan extra) − $100.00',
+          'Still owed $700.00',
+        ]);
+      });
+
+      it('is absent from a server that sends no figures', async () => {
+        const { root } = await render({ choices, limits });
+        expect(root.querySelector('.figures')).toBeNull();
+      });
+    });
+
     it('behaves as before with no limits (an older server)', async () => {
       const { root, submitted } = await render({ choices, limits: null });
       expect(optionNames(root)).toEqual(['Let the plan decide', 'Visa', 'Car loan']);

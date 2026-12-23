@@ -17,8 +17,24 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ### Upgrading
 
-- A security fix for the web server inside Budget Owl. Nothing changes in how it works.
 - Bank linking needs a secret key on your server, which upgrading adds to your settings file. Keep a copy of that file; see the help page on installing.
+
+## [0.6.11] - 2026-12-22
+
+### What's new
+
+- **A security update.** The web server inside Budget Owl is patched. Nothing changes in how it works.
+
+### Fixed
+
+- A planned extra payment left to the plan can't be more than the debt it pays that month still owes.
+- The planned extra window shows what the debt will still owe that month after your minimums, plan payments and other extras.
+
+### Upgrading
+
+- Update the server soon: this fixes a serious flaw in the web server inside Budget Owl. There is no database change.
+- Update the phone too: a phone a release behind applies the new limit but still describes it as clearing every debt.
+- A security fix for the tools that build the web app. Nothing changes in how it works.
 
 ## [0.6.10] - 2026-12-19
 

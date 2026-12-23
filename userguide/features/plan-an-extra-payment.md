@@ -39,7 +39,7 @@ month, and only that month, so your payoff dates move sooner before you have the
 
    The note is only for you. It shows under the month in the list.
 
-   ![The Add a planned extra payment window for the Visa, with Which month set to January 2027, Amount 1000.00 and Note Bonus.](../images/plan-an-extra-payment--add-on-debt.png)
+   ![The Add a planned extra payment window for the Visa, with Which month set to October 2026, a box showing $5,058.05 still owed before this extra, Amount 1000.00 and Note Bonus.](../images/plan-an-extra-payment--add-on-debt.png)
 
 7. Select **Save**.
 
@@ -70,12 +70,13 @@ You can also add one while you are looking at the month's budget. This is where 
 
    The first choice is **Let the plan decide**, with the debt it would go to now, such as **Let the
    plan decide (Visa now)**. Choose it if you don't mind which debt gets the money. The plan puts
-   it on the debt at the top of your order, and what that debt can't take goes to the next one.
-   The name in brackets can change as your debts get paid off.
+   it on the debt it is paying that month. You can plan up to what that debt still owes. To put
+   more in, add another planned extra, which goes to the next debt. The name in brackets can
+   change as your debts get paid off.
 
 5. Enter the **Amount**, and a **Note** if you want one.
 
-   ![The Add a planned extra payment window from the Budget page. Which debt is Let the plan decide (Visa now), with For August 2026 under it and an Amount of 250.](../images/plan-an-extra-payment--budget-add.png)
+   ![The Add a planned extra payment window from the Budget page. Which debt is Let the plan decide (Visa now), with For August 2026 under it, a box showing the Visa still owes $5,552.94, and an Amount of 250.](../images/plan-an-extra-payment--budget-add.png)
 
 6. Select **Save**.
 
@@ -87,7 +88,7 @@ plan a different month, go to that month first, or add it from the debt's **Paym
 ## How much you can plan
 
 A planned extra can't be more than you owe. After you choose the month, the window only offers
-debts that are still owed then, and tells you the most you can plan.
+debts that are still owed then, shows what the debt will owe, and tells you the most you can plan.
 
 1. Choose the month. On the Budget page it is the month on your screen. On a debt's **Payments** tab
    it is **Which month**.
@@ -96,24 +97,33 @@ debts that are still owed then, and tells you the most you can plan.
    left out of **Which debt**. **Let the plan decide** is always there. If you are changing a
    planned extra, its own debt stays in the list.
 
-2. Look under **Amount**.
+2. Enter an **Amount**, no higher than the line under it says.
 
-   A line says the most you can plan, such as **At most $2,000.00: that clears every debt in the
-   plan that month.** for **Let the plan decide**. With a debt chosen it names it, such as **At most
-   $1,200.00: that clears Visa that month.**
+   The line reads, for example, **At most $5,552.94: that clears Visa that month.** If you enter
+   more, a message in red says **That's more than is owed in August 2026. Plan at most
+   $5,552.94.** and **Save** is greyed out. Lower the amount and **Save** works again.
 
-   ![The Add a planned extra payment window with Let the plan decide chosen. Under Amount it says At most $2,000.00: that clears every debt in the plan that month.](../images/plan-an-extra-payment--limit-hint.png)
+   With **Let the plan decide**, the most is what that one debt still owes, not all your debts
+   together. To pay more, save this one, then add another planned extra for the next debt.
 
-3. Enter an **Amount** no higher than that.
+   ![The same window for the Visa with 6000 in Amount. A red message says That's more than is owed in August 2026. Plan at most $5,552.94. Save is greyed out.](../images/plan-an-extra-payment--over-balance.png)
 
-   If it is higher, a message in red says **That's more than is owed in August 2026. Plan at most
-   $1,200.00.** and **Save** is greyed out. Lower the amount and **Save** works again.
+3. To see where that figure comes from, read the box under **Amount**.
 
-   ![The same window for the Visa with 1500 in Amount. A red message says That's more than is owed in August 2026. Plan at most $1,200.00. Save is greyed out.](../images/plan-an-extra-payment--over-balance.png)
+   It is headed with the debt and the month, such as **Visa in August 2026, before this extra**.
+   With **Let the plan decide**, it shows the debt the plan pays that month. It lists:
 
-On the phone, the line under **Amount** is in the same place.
+   - **Owed at the start of the month**.
+   - **Interest that month**, which is added.
+   - **The plan pays (minimum and plan extra)**, which is taken off.
+   - **Your other planned extras**, which are taken off. This line shows only when you have some.
+   - **Still owed**, which is what this extra could pay down.
 
-![The Add a planned extra payment screen in the app. Under Amount, a line says At most $1,500.00: that clears every debt in the plan that month.](../images/plan-an-extra-payment--phone-limit-hint.png)
+   ![The Add a planned extra payment window with Let the plan decide chosen. Under Amount it says At most $5,552.94: that clears Visa that month. Below, a box headed Visa in August 2026, before this extra lists $6,180.00 owed at the start, $117.94 interest, $445.00 paid by the plan and $300.00 of other planned extras, leaving $5,552.94 still owed.](../images/plan-an-extra-payment--limit-hint.png)
+
+On the phone, the box and the line are in the same places.
+
+![The Add a planned extra payment screen in the app. Under Amount it says At most $1,500.00: that clears Visa that month. Below, a box headed Visa in August 2026, before this extra shows $1,800.00 owed at the start, $20.00 interest and $320.00 paid by the plan, leaving $1,500.00 still owed.](../images/plan-an-extra-payment--phone-limit-hint.png)
 
 A planned extra you added before this limit existed stays as it was, even if it is over. When you
 change one, the new amount has to fit.
@@ -127,8 +137,8 @@ with the debt each goes to. A **Let the plan decide** row says which debt it is 
 
 - **Payoff dates and the chart** are worked out with the extra included. The debt-free date, the
   date each debt clears and the interest you save all move.
-- **Money that a debt can't take rolls on.** If a planned extra is more than the debt still owes,
-  the rest goes to the next debt that takes roll-over money, the same as money freed when a debt
+- **Money that a debt can't take rolls on.** If a planned extra ends up more than the debt still
+  owes, for example after you paid more off, the rest goes to the next debt that takes roll-over money, the same as money freed when a debt
   clears.
 - **A row the plan has no use for** says **not needed**. This happens when no debt is left to
   take it.

@@ -105,7 +105,7 @@
         }
       </p>
       @if (overShown(); as over) {
-        <div id="planned-extra-amount-error" aria-live="polite">
+        <div #overBox class="over-box" id="planned-extra-amount-error" aria-live="polite">
           <p class="field-error">
             {{
               'plannedExtra.dialog.overBalance'
@@ -117,6 +117,38 @@
         <app-field-error [control]="form.controls.amount" errorId="planned-extra-amount-error" />
       }
     </div>
+
+    @if (breakdown(); as owed) {
+      <section class="figures" aria-labelledby="planned-extra-figures-title">
+        <h3 class="figures-title" id="planned-extra-figures-title">
+          {{ 'plannedExtra.dialog.figures' | t: { name: owed.name, month: (owed.month | period) } }}
+        </h3>
+        <dl>
+          <div>
+            <dt>{{ 'plannedExtra.dialog.figuresOpening' | t }}</dt>
+            <dd>{{ owed.opening | money: owed.currency }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'plannedExtra.dialog.figuresInterest' | t }}</dt>
+            <dd>+ {{ owed.interest | money: owed.currency }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'plannedExtra.dialog.figuresPlan' | t }}</dt>
+            <dd>− {{ owed.planPayment | money: owed.currency }}</dd>
+          </div>
+          @if (owed.showOtherExtras) {
+            <div>
+              <dt>{{ 'plannedExtra.dialog.figuresOtherExtras' | t }}</dt>
+              <dd>− {{ owed.otherExtras | money: owed.currency }}</dd>
+            </div>
+          }
+          <div class="figures-left">
+            <dt>{{ 'plannedExtra.dialog.figuresLeft' | t }}</dt>
+            <dd>{{ owed.left | money: owed.currency }}</dd>
+          </div>
+        </dl>
+      </section>
+    }
 
     <div class="field">
       <label for="planned-extra-note">{{ 'plannedExtra.dialog.note' | t }}</label>

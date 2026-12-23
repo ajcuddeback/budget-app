@@ -104,6 +104,29 @@ final class PlannedExtraPage {
   final int totalElements;
 }
 
+/// How a limit's maximum is reached that month, as the server worked it out: decimal strings, never
+/// recomputed here. `opening + interest - planPayment - otherExtras`, floored at `0`, is the maximum.
+final class PlannedExtraFigures {
+  const PlannedExtraFigures({
+    required this.opening,
+    required this.interest,
+    required this.planPayment,
+    required this.otherExtras,
+  });
+
+  factory PlannedExtraFigures.fromJson(JsonMap json) => PlannedExtraFigures(
+    opening: json.string('opening'),
+    interest: json.string('interest'),
+    planPayment: json.string('planPayment'),
+    otherExtras: json.string('otherExtras'),
+  );
+
+  final String opening;
+  final String interest;
+  final String planPayment;
+  final String otherExtras;
+}
+
 /// The most one month can take of a planned extra without overpaying (#128). [debtId] null is
 /// *Let the plan decide*. [maximum] is a decimal string and stays one; `0` means the debt is
 /// cleared by then.
@@ -114,6 +137,7 @@ final class PlannedExtraLimit {
     this.debtId,
     this.targetDebtId,
     this.targetName,
+    this.figures,
   });
 
   factory PlannedExtraLimit.fromJson(JsonMap json) => PlannedExtraLimit(
@@ -122,6 +146,10 @@ final class PlannedExtraLimit {
     maximum: json.string('maximum'),
     targetDebtId: json.stringOrNull('targetDebtId'),
     targetName: json.stringOrNull('targetName'),
+    figures: switch (json['figures']) {
+      final JsonMap figures => PlannedExtraFigures.fromJson(figures),
+      _ => null,
+    },
   );
 
   final String? debtId;
@@ -133,6 +161,10 @@ final class PlannedExtraLimit {
   /// does not say.
   final String? targetDebtId;
   final String? targetName;
+
+  /// The debt's figures that month (the target's, on *Let the plan decide*). Null when the plan has
+  /// no row for it then, and from an older server.
+  final PlannedExtraFigures? figures;
 
   /// Nothing more can be planned: the debt is cleared by that month.
   bool get cleared => sameAmount(maximum, '0');

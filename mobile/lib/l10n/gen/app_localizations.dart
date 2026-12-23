@@ -15967,6 +15967,42 @@ abstract class AppLocalizations {
   /// **'Change a planned extra payment'**
   String get plannedExtra_dialog_editTitle;
 
+  /// Web en.json "plannedExtra.dialog.figures".
+  ///
+  /// In en, this message translates to:
+  /// **'{name} in {month}, before this extra'**
+  String plannedExtra_dialog_figures(String name, String month);
+
+  /// Web en.json "plannedExtra.dialog.figuresInterest".
+  ///
+  /// In en, this message translates to:
+  /// **'Interest that month'**
+  String get plannedExtra_dialog_figuresInterest;
+
+  /// Web en.json "plannedExtra.dialog.figuresLeft".
+  ///
+  /// In en, this message translates to:
+  /// **'Still owed'**
+  String get plannedExtra_dialog_figuresLeft;
+
+  /// Web en.json "plannedExtra.dialog.figuresOpening".
+  ///
+  /// In en, this message translates to:
+  /// **'Owed at the start of the month'**
+  String get plannedExtra_dialog_figuresOpening;
+
+  /// Web en.json "plannedExtra.dialog.figuresOtherExtras".
+  ///
+  /// In en, this message translates to:
+  /// **'Your other planned extras'**
+  String get plannedExtra_dialog_figuresOtherExtras;
+
+  /// Web en.json "plannedExtra.dialog.figuresPlan".
+  ///
+  /// In en, this message translates to:
+  /// **'The plan pays (minimum and plan extra)'**
+  String get plannedExtra_dialog_figuresPlan;
+
   /// Web en.json "plannedExtra.dialog.forMonth".
   ///
   /// In en, this message translates to:

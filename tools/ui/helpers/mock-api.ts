@@ -67,7 +67,7 @@ import {
   inYourPlanFrom,
   paymentsWithLinks,
   plannedExtraView,
-  poolTargetIn,
+  extraLimitsFor,
   scheduleWithPlannedExtras,
   upcomingPlannedExtras,
 } from '../fixtures/planned-extras.js';
@@ -302,14 +302,6 @@ const oneTimeBill = (period: string) =>
     },
     occurrences: [],
   }) as unknown as (typeof DEMO_BILLS)[number];
-
-/** What a month can take without overpaying (#128), the plan-decides entry first. */
-const EXTRA_LIMITS = [
-  { debtId: null, maximum: '2000.0000' },
-  { debtId: 'deb-0001', maximum: '1200.0000' },
-  { debtId: 'deb-0002', maximum: '0.0000' },
-  { debtId: 'deb-0003', maximum: '800.0000' },
-] as const;
 
 const oneTimeIncome = (period: string) =>
   ({
@@ -558,7 +550,7 @@ export type MockOptions = {
    * is a 404, as on a server a release behind. A save over the ceiling is refused with
    * `planned-extra-over-balance`, as the server does.
    */
-  plannedExtraLimits?: boolean;
+  plannedExtraLimits?: boolean | 'no-figures';
   /**
    * The Planner (#54, ADR-0061). `unsupported` (default) leaves every `/api/scenarios` call
    * unanswered, so the captures the user guide is made from never see it; `empty` has the feature
@@ -2641,19 +2633,16 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       if (extrasMode === 'unsupported' || !options.plannedExtraLimits) {
         return json(route, 404, DEMO_PROBLEMS.notFound, 'application/problem+json');
       }
+      const month = url.searchParams.get('month') ?? '';
       return json(route, 200, {
-        month: url.searchParams.get('month'),
-        limits: EXTRA_LIMITS.map((limit) => {
-          const month = url.searchParams.get('month') ?? '';
-          // Only the pool entry names where its money pays in the month asked (#134).
-          return limit.debtId === null
-            ? {
-                ...limit,
-                currency: 'USD',
-                targetDebtId: poolTargetIn(month).debtId,
-                targetName: poolTargetIn(month).name,
-              }
-            : { ...limit, currency: 'USD' };
+        month,
+        limits: extraLimitsFor(month, url.searchParams.get('excludeId')).map((limit) => {
+          const sent: Record<string, unknown> = { ...limit, currency: 'USD' };
+          // A server a release behind sends the ceiling without saying how it is reached.
+          if (options.plannedExtraLimits === 'no-figures') {
+            delete sent['figures'];
+          }
+          return sent;
         }),
       });
     }
@@ -2687,7 +2676,8 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       }
       if ((method === 'POST' || method === 'PATCH') && options.plannedExtraLimits) {
         const target = (field('debtId') as string | null | undefined) ?? row?.debtId ?? null;
-        const ceiling = EXTRA_LIMITS.find((limit) => limit.debtId === target)?.maximum;
+        const month = String(field('month') ?? row?.month);
+        const ceiling = extraLimitsFor(month).find((limit) => limit.debtId === target)?.maximum;
         const sent = field('amount');
         if (ceiling !== undefined && typeof sent === 'string' && Number(sent) > Number(ceiling)) {
           return json(
@@ -2700,7 +2690,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
               params: {
                 field: 'amount',
                 maximum: ceiling,
-                month: String(field('month') ?? row?.month),
+                month,
               },
             },
             'application/problem+json',

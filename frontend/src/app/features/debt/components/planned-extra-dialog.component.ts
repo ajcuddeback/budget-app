@@ -3,11 +3,13 @@ import {
   Component,
   computed,
   effect,
+  ElementRef,
   inject,
   input,
   output,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
@@ -66,6 +68,7 @@ export interface DebtChoice {
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './planned-extra-dialog.component.html',
+  styleUrl: './planned-extra-dialog.component.css',
 })
 export class PlannedExtraDialogComponent {
   private readonly fb = inject(NonNullableFormBuilder);
@@ -111,6 +114,8 @@ export class PlannedExtraDialogComponent {
     month: string;
     amount: string;
   } | null>(null);
+
+  private readonly overBox = viewChild<ElementRef<HTMLElement>>('overBox');
 
   /** Limits only count for the month they were fetched for. */
   private readonly activeLimits = computed(() => {
@@ -207,13 +212,38 @@ export class PlannedExtraDialogComponent {
     return refused !== null && refused.amount === this.amountValue().trim() ? refused : null;
   });
 
-  /** The name the ceiling is about, or `null` for the whole plan. */
+  /**
+   * The name the ceiling is about. Let the plan decide is capped at what the debt it pays that
+   * month owes, so it names that debt; `null` only from an older server, whose ceiling is the
+   * whole plan's.
+   */
   protected readonly limitName = computed<string | null>(() => {
     const debt = this.debtValue();
     if (debt === '') {
-      return null;
+      return this.activeLimits()?.limits.find((limit) => limit.debtId === null)?.targetName ?? null;
     }
     return this.choices()?.find((choice) => choice.id === debt)?.name ?? this.debtName();
+  });
+
+  /**
+   * The balance the extra would pay down, as the server worked it out: the chosen debt's figures, or
+   * the pool target's. `null` when the server sent none (an older one, or no row that month).
+   */
+  protected readonly breakdown = computed(() => {
+    const debt = this.debtValue() || null;
+    const entry = this.activeLimits()?.limits.find((limit) => limit.debtId === debt);
+    const name = this.limitName();
+    if (!entry?.figures || name === null) {
+      return null;
+    }
+    return {
+      name,
+      month: this.monthValue(),
+      currency: entry.currency,
+      ...entry.figures,
+      left: entry.maximum,
+      showOtherExtras: compareAmounts(entry.figures.otherExtras, '0') !== 0,
+    };
   });
 
   /** The alert shows every refusal but this one, which the amount field says itself. */
@@ -223,6 +253,12 @@ export class PlannedExtraDialogComponent {
   });
 
   constructor() {
+    effect(() => {
+      // On a short screen the field's own refusal can sit under the sticky buttons, leaving a
+      // greyed-out Save with no reason in sight: bring it into view.
+      this.overShown();
+      this.overBox()?.nativeElement.scrollIntoView?.({ block: 'nearest' });
+    });
     this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.syncValues());
     effect(() => {
       // A ceiling arriving or changing re-judges the amount already typed.
