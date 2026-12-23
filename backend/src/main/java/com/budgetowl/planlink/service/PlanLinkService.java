@@ -489,13 +489,14 @@ public class PlanLinkService implements OwnedChargeDeletion {
     }
 
     /**
-     * A ledger delete of a charge a bill's mark recorded: the debt payment that names it goes first
-     * (ADR-0045, #127), so the debt is not left credited for money that is gone.
+     * A ledger delete of a charge a bill's mark recorded: the debt payment the occurrence logged
+     * goes first (ADR-0045, #127, #113), so the debt is not left credited for money that is gone.
+     * Found by the occurrence, so one written before check-ins named the charge goes too.
      */
     @Override
     @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY)
     public void beforeDelete(UUID actorId, UUID occurrenceId, UUID transactionId) {
-        debtPayments.deleteLoggedByLinking(actorId, occurrenceId, transactionId);
+        debtPayments.deleteLoggedForOccurrence(actorId, occurrenceId, List.of());
     }
 
     /** What the hook decided, for the step after the occurrence is written. */

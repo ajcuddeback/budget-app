@@ -209,6 +209,64 @@ class CheckInCompletionIT extends CheckInTestBase {
         assertThat(paymentsAnsweringABill(storeDebt)).isEqualTo(1);
     }
 
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void deleting_the_transaction_a_mark_paid_answer_recorded_takes_the_debt_payment_with_it(
+            boolean writtenBeforeItNamedTheCharge) {
+        Canvas canvas = canvasWeek();
+        ApiClient owner = canvas.household().owner();
+        UUID chase = canvas.id("chase");
+        UUID storeCard = bill(owner, "Store card", "25.00", 19, null);
+        UUID storeDebt =
+                debt(owner, "Store card", "CREDIT_CARD", "400.00", "9.90", "25.00", storeCard);
+        String debtPath = "/api/debts/" + storeDebt;
+        String accountPath = "/api/accounts/" + chase;
+        BigDecimal original = new BigDecimal(owner.get(debtPath).stringField("balance"));
+        answerTheCanvas(canvas, owner);
+        answer(
+                owner,
+                "bill." + storeCard + ".2026-08-19",
+                ("{\"choice\":\"MARK_PAID\",\"recordDebtPayment\":true,"
+                                + "\"paidFromAccountId\":\"%s\"}")
+                        .formatted(chase));
+        answer(owner, "alloc", "{\"choice\":\"ROLL_OVER\",\"amount\":\"63.00\"}");
+        BigDecimal accountBefore = new BigDecimal(owner.get(accountPath).stringField("balance"));
+        ok(complete(owner), 200);
+        UUID recorded =
+                jdbc.queryForObject(
+                        "SELECT transaction_id FROM bill_occurrences WHERE bill_id = ?",
+                        UUID.class,
+                        storeCard);
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT plan_link_transaction_id FROM debt_payments"
+                                        + " WHERE debt_id = ?",
+                                UUID.class,
+                                storeDebt))
+                .isEqualTo(recorded);
+        assertThat(new BigDecimal(owner.get(accountPath).stringField("balance")))
+                .isEqualByComparingTo(accountBefore.subtract(new BigDecimal("25.00")));
+        BigDecimal paid = new BigDecimal(owner.get(debtPath).stringField("balance"));
+        assertThat(paid).isLessThan(original);
+        if (writtenBeforeItNamedTheCharge) {
+            jdbc.update(
+                    "UPDATE debt_payments SET plan_link_transaction_id = NULL WHERE debt_id = ?",
+                    storeDebt);
+        }
+        ApiResponse refused = canvas.household().viewer().delete("/api/transactions/" + recorded);
+        assertThat(refused.status()).isEqualTo(403);
+        assertThat(new BigDecimal(owner.get(debtPath).stringField("balance")))
+                .isEqualByComparingTo(paid);
+
+        ok(owner.delete("/api/transactions/" + recorded), 204);
+
+        assertThat(new BigDecimal(owner.get(accountPath).stringField("balance")))
+                .isEqualByComparingTo(accountBefore);
+        assertThat(new BigDecimal(owner.get(debtPath).stringField("balance")))
+                .isEqualByComparingTo(original);
+        assertThat(paymentsAnsweringABill(storeDebt)).isZero();
+    }
+
     private void unpay(ApiClient client, UUID bill, String due, String how) {
         String path = "/api/bills/" + bill + "/occurrences/" + due;
         if ("DELETE".equals(how)) {

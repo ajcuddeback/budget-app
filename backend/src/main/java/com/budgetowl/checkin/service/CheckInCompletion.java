@@ -636,6 +636,12 @@ public class CheckInCompletion {
                     UUID occurrence = markPaid(item, answer);
                     if (answer.recordDebtPayment()) {
                         LedgerRow charge = linkedCharge(answer);
+                        // "Paid from" wrote a transaction: the payment names it, as the
+                        // occurrence PUT's does, so what undoes one undoes the other (#113).
+                        UUID recorded =
+                                answer.paidFromAccountId().isPresent()
+                                        ? recordedBy(item.target())
+                                        : null;
                         prompts.add(
                                 charge == null
                                         ? new DebtPrompt(
@@ -644,8 +650,8 @@ public class CheckInCompletion {
                                                 occurrence,
                                                 item.expected(),
                                                 day.markedPaidOn(),
-                                                // Marking paid has no charge: nothing to unlink.
-                                                null)
+                                                // Null for a bare tick: no money to name.
+                                                recorded)
                                         // Linked to a charge: the payment is the charge's, as an
                                         // ATTACH's is, so detaching the charge takes it back.
                                         : new DebtPrompt(
@@ -672,6 +678,13 @@ public class CheckInCompletion {
                     // Leave it: it stays DUE.
                 }
             }
+        }
+
+        /** The transaction a "Paid from" mark has just written. */
+        private UUID recordedBy(Target target) {
+            return writers.bills
+                    .recordedOccurrence(actorId, target.billId(), target.dueDate())
+                    .transactionId();
         }
 
         /** The charge a MARK_PAID links, as the ledger holds it under the lock, or null. */

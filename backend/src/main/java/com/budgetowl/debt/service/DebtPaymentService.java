@@ -616,23 +616,16 @@ public class DebtPaymentService {
     }
 
     /**
-     * Takes back the payment that linking {@code charge} logged for this occurrence (#112): the one
-     * naming that charge, linked to the occurrence, recording no transaction. For re-stating or
-     * deleting a charge a mark recorded, where the occurrence stays paid; un-paying takes every
-     * payment the occurrence logged ({@link #deleteLoggedForOccurrence}). Each is removed as {@link
-     * #delete} removes it, under the debt's lock and with the debt re-settled, so the balance
-     * returns to what it was. Run before the bill is locked.
+     * Takes back the payment that names {@code charge} for this occurrence (#112): linked to the
+     * occurrence, recording no transaction. For re-stating a paid occurrence, which then logs it
+     * afresh; un-paying and deleting the charge take every payment the occurrence logged ({@link
+     * #deleteLoggedForOccurrence}). Each is removed as {@link #delete} removes it, under the debt's
+     * lock and with the debt re-settled. Run before the bill is locked.
+     *
+     * <p>The locks of the payments' debts are taken together with {@code alsoLock} (a debt the
+     * caller will write next) in one global order, so no writer locks two debts out of it.
      *
      * @return how many were removed
-     */
-    @Transactional
-    public int deleteLoggedByLinking(UUID actorId, UUID occurrenceId, UUID charge) {
-        return deleteLoggedByLinking(actorId, occurrenceId, charge, List.of());
-    }
-
-    /**
-     * As above, first taking the locks of the payments' debts together with {@code alsoLock} (a
-     * debt the caller will write next) in one global order, so no writer locks two debts out of it.
      */
     @Transactional
     public int deleteLoggedByLinking(

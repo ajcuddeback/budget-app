@@ -512,9 +512,13 @@ false, everything is as before (an older phone keeps working). With `true`:
   Re-stating a paid occurrence whose transaction the mark recorded rebuilds the payment that names
   that transaction (`plan_link_transaction_id`), so an amount, date or account edit is followed.
 - **Deleting the ledger row.** `DELETE /api/transactions/{id}` of a transaction the mark *recorded*
-  (the occurrence owns it) first deletes the payment that names it, under the debt's lock (accounts,
-  transaction, debt, then bill), so the debt is not left credited for money that is gone. A
-  transaction that was only linked keeps the payments logged against it, as today.
+  (the occurrence owns it) first deletes the debt payment the occurrence logged, under the debt's
+  lock (accounts, transaction, debt, then bill), so the debt is not left credited for money that is
+  gone. The occurrence stays `PAID` with no transaction, as deleting any recorded bill payment's row
+  always has. A weekly check-in's *Mark paid* from an account names the transaction it recorded
+  (`plan_link_transaction_id`), as the `PUT` does (#113); one written before that is still found by
+  its occurrence, so nothing is backfilled. A transaction that was only linked keeps the payments
+  logged against it, as today.
 - **Concurrent writers.** The accounts and the transaction are locked before the bill, from the
   occurrence as it was read. After the bill is locked the occurrence is read again, and if its
   transaction is no longer the one that was locked (another request recorded, replaced or removed
