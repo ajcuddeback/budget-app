@@ -48,6 +48,8 @@ export interface ContributionFormValue {
   fromAccountId: string;
   /** "Into": `''` is not into an account. Only taking money out sends it. */
   intoAccountId?: string;
+  /** The bank's rows to use for the legs of the movement (rule 30). */
+  bankMatchTokens?: readonly string[];
 }
 
 export type Direction = 'in' | 'out';
@@ -190,6 +192,9 @@ export function buildContribution(
   }
   if (direction === 'out' && (form.intoAccountId ?? '') !== '') {
     request.intoAccountId = form.intoAccountId;
+  }
+  if (form.bankMatchTokens?.length) {
+    request.bankMatchTokens = form.bankMatchTokens;
   }
   return request;
 }

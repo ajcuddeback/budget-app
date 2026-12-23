@@ -17,6 +17,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 - Groundwork for linking bank accounts. Nothing changes yet; your server gets a secret key for it. Keep a copy of your settings file.
 - More groundwork for linking bank accounts. Still nothing new on screen.
 - On the web you can now link your bank accounts through SimpleFIN and have transactions arrive by themselves.
+- When your bank already brought a payment in, marking it paid offers that row instead of adding a second one.
 
 ## [0.6.10] - 2026-12-19
 

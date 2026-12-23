@@ -792,6 +792,8 @@ export interface LogPaymentRequest {
    * never combined with `transactionId` or `billOccurrenceId`. Left out when not asked for.
    */
   recordTransaction?: boolean;
+  /** The offered bank row to use instead of recording one (rule 30). */
+  bankMatchToken?: string;
   note?: string;
   /** Both or neither, and only when the household linked the payment (ADR-0057). */
   plannedExtraId?: string;

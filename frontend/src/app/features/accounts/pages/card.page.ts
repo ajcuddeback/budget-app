@@ -326,11 +326,20 @@ export class CardPage {
     }
   }
 
+  /** Whether this card is linked to the bank, so its side of a payment may already be in. */
+  protected readonly cardLinked = computed(() =>
+    this.accounts().some((account) => account.id === this.card()?.accountId && !!account.bank),
+  );
+
   protected undoMessage(payment: CardPayment): string {
-    return this.i18n.t('card.undoBody', {
+    const body = this.i18n.t('card.undoBody', {
       amount: this.money(payment.amount),
       date: this.i18n.formatDate(payment.date),
     });
+    // With a linked bank account, a half the bank brought in is kept (rule 30).
+    return this.accounts().some((account) => account.bank)
+      ? `${body} ${this.i18n.t('bank.undoKeepsBankRows')}`
+      : body;
   }
 
   protected close(): void {

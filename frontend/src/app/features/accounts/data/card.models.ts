@@ -74,6 +74,8 @@ export interface PayCardRequest {
   amount: string;
   date: string;
   itemIds: string[];
+  /** The bank's rows to use for legs of this payment (rule 30). */
+  bankMatchTokens?: string[];
 }
 
 export interface CardChargeRequest {

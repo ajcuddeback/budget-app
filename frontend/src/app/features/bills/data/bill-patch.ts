@@ -150,6 +150,8 @@ export interface OccurrenceFormValue {
   paidFromAccountId: string;
   /** The "Also record this against {debt}" box. Absent or false sends nothing. */
   recordDebtPayment?: boolean;
+  /** Use the bank's row as this payment (rule 30). */
+  bankMatchToken?: string;
 }
 
 const BLANK_SCHEDULE: Omit<ScheduleFormValue, 'kind'> = {
@@ -457,6 +459,9 @@ export function buildPaidRecord(form: OccurrenceFormValue): RecordStatusRequest 
   }
   if (form.paidFromAccountId !== '') {
     request.paidFromAccountId = form.paidFromAccountId;
+    if (form.bankMatchToken) {
+      request.bankMatchToken = form.bankMatchToken;
+    }
     if (form.recordDebtPayment) {
       request.recordDebtPayment = true;
     }

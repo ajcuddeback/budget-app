@@ -39,6 +39,8 @@ import {
   owedOn,
   paidFromChoices,
 } from '../data/card-payment.models';
+import { BankRowOfferComponent } from '../../bank/pages/bank-row-offer.component';
+import { leg, legsOf } from '../../bank/data/bank-legs';
 
 type RowGroup = FormGroup<{
   accountId: FormControl<string>;
@@ -87,6 +89,7 @@ interface RowView {
     ModalDirective,
     FieldErrorComponent,
     ErrorAlertComponent,
+    BankRowOfferComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './pay-a-card.component.html',
@@ -124,6 +127,25 @@ export class PayACardComponent {
   });
 
   private readonly values = signal<readonly RowValue[]>([]);
+  private readonly source = signal('');
+  private readonly day = signal('');
+  /** "Use the bank's row" (rule 30): the chosen token, and whether the bank is still asked. */
+  protected readonly bankTokens = signal<readonly string[]>([]);
+  protected readonly bankLooking = signal(false);
+
+  /** Each card's payment is two legs: out of the source, into the card. */
+  protected readonly bankLegs = computed(() => {
+    const from = this.sources().find((account) => account.id === this.source());
+    return legsOf(
+      ...this.values().flatMap((value) => {
+        const card = this.byId().get(value.accountId);
+        return [
+          leg(from, 'out', value.amount, this.day()),
+          leg(card, 'in', value.amount, this.day()),
+        ];
+      }),
+    );
+  });
 
   private readonly byId = computed(
     () => new Map(this.cards().map((card): [string, Account] => [card.id, card])),
@@ -240,6 +262,8 @@ export class PayACardComponent {
   }
 
   private mirror(): void {
+    this.source.set(this.form.controls.fromAccountId.value);
+    this.day.set(this.form.controls.date.value);
     this.values.set(
       this.rows.controls.map((row) => {
         const value = row.getRawValue();
@@ -309,7 +333,7 @@ export class PayACardComponent {
   }
 
   protected submit(): void {
-    if (this.busy()) {
+    if (this.busy() || this.bankLooking()) {
       return;
     }
     if (this.form.invalid) {
@@ -317,7 +341,9 @@ export class PayACardComponent {
       return;
     }
     const value = this.form.getRawValue();
+    const bankMatchTokens = this.bankTokens();
     this.submitted.emit({
+      ...(bankMatchTokens.length > 0 ? { bankMatchTokens: [...bankMatchTokens] } : {}),
       fromAccountId: value.fromAccountId,
       date: value.date,
       cards: value.rows.map((row) => ({ accountId: row.accountId, amount: row.amount.trim() })),

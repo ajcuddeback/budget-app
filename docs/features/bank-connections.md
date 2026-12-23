@@ -1,7 +1,7 @@
 # Feature: Bank connections
 
 - **Status:** In progress. Phases A (keys, sealing, the SimpleFIN client), B (the engine and
-  API) and C (the web screens) are built
+  API), B2 (use the bank's row) and C (the web screens) are built
 - **Owner:** Repository owner
 - **Last updated:** 2026-12-23
 - **Related:** [ADR-0020](../adr/0020-bank-connections-use-user-credentials.md) (your own credentials, read-only,
@@ -276,7 +276,7 @@ is unchanged.
 (removing the plan link does remove it). This is the existing issue #113: un-paying a debt bill
 leaves its debt payment behind.
 
-Move money and the check-in don't offer bank rows; two linked accounts' sides of a transfer arrive
+Move money doesn't offer bank rows, nor does the check-in's draft (see *As built on the web*); two linked accounts' sides of a transfer arrive
 as two rows and are joined with the pairing action (rule 28). This includes *Counts toward a goal*
 on `POST /api/transfers`.
 
@@ -485,6 +485,15 @@ Web and phone ship every screen, with existing components and tokens.
 - *Link accounts* asks SimpleFIN once each time it is opened, and sends only the accounts whose
   choice changed. *Move this link's synced rows* is offered with **Link** only; rows that could not
   move are listed on the same screen, each with why.
+- **Use the bank's row** (rule 30) is one component, `pages/bank-row-offer.component.ts`, on:
+  Mark paid (both sheets), Mark received (Bills and the check-in), Log a payment and Pay extra,
+  Set aside and Take out, Pay from on a card, and Pay a card. The closest row is preselected and
+  shown unsigned. It asks only when an account in the action is linked, and Save waits for the
+  answer. A one-tap *Mark paid* asks first and opens the sheet when the bank has the row. The
+  check-in's *Mark paid* is part of the draft and offers nothing; its *Mark received* and *Pay a
+  card* act at once, as on their own pages, so they offer the bank's row too. With a linked
+  account, the confirmations for deleting a transfer, undoing a card payment and removing a goal
+  record say that rows from the bank stay.
 - A server older than this feature answers `404 request-rejected`; the page says to update it, and
   accounts and the check-in show nothing.
 

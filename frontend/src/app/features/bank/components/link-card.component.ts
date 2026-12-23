@@ -50,9 +50,12 @@ export class BankLinkCardComponent {
       this.action() === 'LINK' &&
       chosen !== '' &&
       chosen !== account.linkedAccountId &&
+      !this.option()?.openedFromBank &&
       (account.linkedAccountId !== null || account.syncedElsewhere > 0)
     );
   });
+  /** The day the chosen account's opening balance is from, when the bank set it. */
+  protected readonly openedOn = computed(() => this.option()?.openedFromBankOn ?? null);
   /** Choosing an earlier date than the default can bring in rows the opening balance holds. */
   protected readonly movedEarlier = computed(() => {
     const option = this.option();

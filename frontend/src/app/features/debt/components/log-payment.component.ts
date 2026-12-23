@@ -28,6 +28,8 @@ import { Debt, PaymentPreview, PreviewPaymentRequest } from '../data/debt.models
 import { PaymentFormValue } from '../data/debt-patch';
 import { defaultExtraPart, openExtrasFor } from '../data/planned-extra';
 import { PlannedExtra } from '../data/planned-extra.models';
+import { BankRowOfferComponent } from '../../bank/pages/bank-row-offer.component';
+import { leg, legsOf } from '../../bank/data/bank-legs';
 
 /** Unsigned: a payment is a magnitude. Mirrors `DebtRequests.AMOUNT`. */
 const AMOUNT = /^\d{1,15}(\.\d{1,4})?$/;
@@ -82,6 +84,7 @@ const PREVIEW_SETTLES_AFTER_MS = 350;
     ModalDirective,
     FieldErrorComponent,
     ErrorAlertComponent,
+    BankRowOfferComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './log-payment.component.html',
@@ -168,6 +171,9 @@ export class LogPaymentComponent {
 
   protected readonly linked = signal(false);
 
+  /** "Use the bank's row" (rule 30): the chosen token, and whether the bank is still asked. */
+  protected readonly bankTokens = signal<readonly string[]>([]);
+  protected readonly bankLooking = signal(false);
   private readonly paidFromId = signal('');
   private readonly linkedTransactionId = signal('');
 
@@ -181,9 +187,18 @@ export class LogPaymentComponent {
 
   private readonly takeFromTicked = signal(true);
 
+  /** A payment from an account that is not already tied to a transaction can use the bank's. */
+  protected readonly bankLegs = computed(() => {
+    if (this.linkedTransactionId() !== '') {
+      return [];
+    }
+    const account = this.openAccounts().find((one) => one.id === this.paidFromId());
+    return legsOf(leg(account, 'out', this.amountTyped(), this.paidDate()));
+  });
+
   /** The "nothing is recorded" hint would be untrue beside a ticked "Take it out of". */
   protected readonly showsNothingRecorded = computed(
-    () => !(this.offersTakeFrom() && this.takeFromTicked()),
+    () => this.bankTokens().length === 0 && !(this.offersTakeFrom() && this.takeFromTicked()),
   );
 
   protected readonly paidFromName = computed(
@@ -340,6 +355,7 @@ export class LogPaymentComponent {
       this.form.controls.amount.setValue(amount, { emitEvent: false });
       this.form.controls.amount.markAsDirty();
       // Immediately: nobody is typing, so there is nothing to wait to settle.
+      this.amountTyped.set(amount);
       this.ask(amount);
     }
   }
@@ -367,7 +383,7 @@ export class LogPaymentComponent {
   }
 
   protected submit(): void {
-    if (this.busy()) {
+    if (this.busy() || this.bankLooking()) {
       return;
     }
     if (this.form.invalid) {
@@ -375,7 +391,12 @@ export class LogPaymentComponent {
       return;
     }
     const { linked, plannedExtraPart, recordTransaction, ...rest } = this.form.getRawValue();
-    const value: PaymentFormValue = this.offersTakeFrom() ? { ...rest, recordTransaction } : rest;
+    const [bankMatchToken] = this.bankTokens();
+    const value: PaymentFormValue = bankMatchToken
+      ? { ...rest, bankMatchToken }
+      : this.offersTakeFrom()
+        ? { ...rest, recordTransaction }
+        : rest;
     const offered = this.extra();
     this.submitted.emit(
       linked && offered !== null

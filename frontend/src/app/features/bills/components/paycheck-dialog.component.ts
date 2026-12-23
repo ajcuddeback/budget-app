@@ -6,8 +6,9 @@ import {
   inject,
   input,
   output,
+  signal,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { startWith } from 'rxjs';
@@ -21,6 +22,8 @@ import { ModalDirective } from '../../../shared/components/modal.directive';
 import { applyServerFieldErrors } from '../../../shared/forms/validators';
 import { Transaction } from '../../transactions/data/transaction.models';
 import { Paycheck, ReceivePaycheckRequest } from '../data/bills.models';
+import { BankRowOfferComponent } from '../../bank/pages/bank-row-offer.component';
+import { leg, legsOf } from '../../bank/data/bank-legs';
 
 const AMOUNT = /^\d{1,15}(\.\d{1,4})?$/;
 
@@ -30,6 +33,8 @@ export type DepositChoice =
   | { kind: 'record' }
   /** Use a deposit already recorded; its own amount is the paycheck's. */
   | { kind: 'link'; transactionId: string }
+  /** Use the row the bank already brought in (rule 30). */
+  | { kind: 'bank'; token: string }
   /** A deposit is already behind it (linked by hand); only the amount is corrected. */
   | { kind: 'keep' };
 
@@ -51,6 +56,12 @@ export function receiveRequest(submission: PaycheckSubmission): ReceivePaycheckR
     case 'link':
       // The deposit's own amount is the paycheck's, so none is sent beside it.
       return { transactionId: submission.deposit.transactionId, requireDeposit: true };
+    case 'bank':
+      return {
+        receivedAmount: submission.receivedAmount,
+        bankMatchToken: submission.deposit.token,
+        requireDeposit: true,
+      };
     case 'keep':
       return { receivedAmount: submission.receivedAmount, requireDeposit: true };
   }
@@ -78,6 +89,7 @@ export function receiveRequest(submission: PaycheckSubmission): ReceivePaycheckR
     ModalDirective,
     FieldErrorComponent,
     ErrorAlertComponent,
+    BankRowOfferComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './paycheck-dialog.component.html',
@@ -91,6 +103,10 @@ export class PaycheckDialogComponent {
   /** The source's account, into which the deposit would be recorded; null when it has none. */
   readonly accountName = input<string | null>(null);
   /** Money in near the pay date that nothing owns, from the page. */
+  /** The source's account id, for finding the bank's row; null when it has none. */
+  readonly accountId = input<string | null>(null);
+  /** Whether that account is linked to the bank. */
+  readonly accountLinked = input(false);
   readonly deposits = input<readonly Transaction[]>([]);
   readonly depositsLoading = input(false);
   readonly busy = input(false);
@@ -111,6 +127,26 @@ export class PaycheckDialogComponent {
     this.form.controls.mode.valueChanges.pipe(startWith(this.form.controls.mode.value)),
     { initialValue: 'record' as 'record' | 'link' },
   );
+
+  /** "Use the bank's row" (rule 30): the chosen token, and whether the bank is still asked. */
+  protected readonly bankTokens = signal<readonly string[]>([]);
+  protected readonly bankLooking = signal(false);
+  private readonly typed = signal('');
+  protected readonly bankLegs = computed(() => {
+    const id = this.accountId();
+    const name = this.accountName();
+    if (!id || name === null || this.linking() || this.paycheck().received) {
+      return [];
+    }
+    return legsOf(
+      leg(
+        { id, name, bank: this.accountLinked() || null },
+        'in',
+        this.typed(),
+        this.paycheck().payDate,
+      ),
+    );
+  });
 
   /** A deposit that is only linked is not this dialog's to move. */
   protected readonly linkedOnly = computed(() => {
@@ -136,8 +172,13 @@ export class PaycheckDialogComponent {
   );
 
   constructor() {
+    this.form.controls.receivedAmount.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe((amount) => this.typed.set(amount));
+
     effect(() => {
       const paycheck = this.paycheck();
+      this.typed.set(trimAmount(paycheck.receivedAmount ?? paycheck.plannedAmount));
       this.form.reset({
         receivedAmount: trimAmount(paycheck.receivedAmount ?? paycheck.plannedAmount),
         mode: this.canRecord() ? 'record' : 'link',
@@ -170,7 +211,7 @@ export class PaycheckDialogComponent {
   }
 
   protected submit(): void {
-    if (this.busy()) {
+    if (this.busy() || this.bankLooking()) {
       return;
     }
     if (this.linking()) {
@@ -190,9 +231,14 @@ export class PaycheckDialogComponent {
       return;
     }
     const receivedAmount = this.form.controls.receivedAmount.value.trim();
+    const [token] = this.bankTokens();
     this.submitted.emit({
       receivedAmount,
-      deposit: this.linkedOnly() ? { kind: 'keep' } : { kind: 'record' },
+      deposit: this.linkedOnly()
+        ? { kind: 'keep' }
+        : token
+          ? { kind: 'bank', token }
+          : { kind: 'record' },
     });
   }
 }

@@ -42,6 +42,8 @@ export interface CardPaymentsRequest {
   date: string;
   note?: string;
   cards: CardAmount[];
+  /** The bank's rows to use for legs of these payments (rule 30). */
+  bankMatchTokens?: string[];
 }
 
 export interface LumpSumPayment extends CardPaymentEffects {

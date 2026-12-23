@@ -193,16 +193,28 @@ test.describe('bank connections, other people and other servers', () => {
     await check(ui, 'bank-not-configured-member');
   });
 
-  test('moving synced rows names the account they go to', async ({ page, ui }) => {
-    await start(page, {});
-    await page.goto('/bank-connections/bcn-1/accounts');
+  test('moving synced rows names the account, and is not offered into a bank-opened one', async ({
+    page,
+    ui,
+  }) => {
+    await start(page, { connection: 'none' });
+    await page.goto('/bank-connections');
+    await page.getByLabel('SimpleFIN setup token').fill('aW52ZW50ZWQ=');
+    await page.getByRole('button', { name: 'Connect', exact: true }).click();
     const card = page.locator('app-bank-link-card').nth(1);
     await card.getByLabel('Link to an existing account').check();
-    await card.getByLabel('Account', { exact: true }).selectOption('acc-0003');
+    const account = card.getByLabel('Account', { exact: true });
+    await account.selectOption('acc-0002');
     await expect(
-      card.getByLabel('Move rows already synced from this bank account into Travel Card'),
+      card.getByLabel('Move rows already synced from this bank account into Emergency Fund'),
     ).toBeVisible();
     await check(ui, 'bank-move-rows');
+
+    await account.selectOption('acc-0003');
+    await expect(card.getByText('Move rows already synced')).toHaveCount(0);
+    await expect(card.getByLabel('Sync from')).toHaveValue('2026-08-25');
+    await expect(card.getByLabel('Sync from')).toHaveAttribute('min', '2026-08-25');
+    await check(ui, 'bank-opened-account');
   });
 
   test('Sync now is held, with when, before anything is refused', async ({ page, ui }) => {

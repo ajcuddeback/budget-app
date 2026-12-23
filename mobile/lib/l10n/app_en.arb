@@ -2216,9 +2216,13 @@
   "@bank_error_acknowledgement_required": {
     "description": "Web en.json \"bank.error.acknowledgement-required\"."
   },
-  "bank_error_bank_match_stale": "That question changed. Check it again.",
+  "bank_error_bank_match_stale": "The bank rows changed. Check your choice and try again.",
   "@bank_error_bank_match_stale": {
     "description": "Web en.json \"bank.error.bank-match-stale\"."
+  },
+  "bank_error_bank_row_fixed": "The bank set this amount and date, so they can't change.",
+  "@bank_error_bank_row_fixed": {
+    "description": "Web en.json \"bank.error.bank-row-fixed\"."
   },
   "bank_error_connection_suspended": "This connection is paused.",
   "@bank_error_connection_suspended": {
@@ -2231,6 +2235,10 @@
   "bank_error_link_currency_mismatch": "The two accounts are in different currencies.",
   "@bank_error_link_currency_mismatch": {
     "description": "Web en.json \"bank.error.link-currency-mismatch\"."
+  },
+  "bank_error_move_into_bank_opened_account": "Rows can't move into an account opened with the bank's balance.",
+  "@bank_error_move_into_bank_opened_account": {
+    "description": "Web en.json \"bank.error.move-into-bank-opened-account\"."
   },
   "bank_error_move_needs_existing_account": "Rows can only move to an account you already have.",
   "@bank_error_move_needs_existing_account": {
@@ -2247,6 +2255,10 @@
   "bank_error_setup_token_rejected": "That setup token was not accepted. Make a new one at SimpleFIN.",
   "@bank_error_setup_token_rejected": {
     "description": "Web en.json \"bank.error.setup-token-rejected\"."
+  },
+  "bank_error_sync_from_before_opening": "Sync from can't be before the opening balance date.",
+  "@bank_error_sync_from_before_opening": {
+    "description": "Web en.json \"bank.error.sync-from-before-opening\"."
   },
   "bank_error_sync_in_progress": "This connection is already syncing.",
   "@bank_error_sync_in_progress": {
@@ -2355,6 +2367,15 @@
   "bank_link_noneToLink": "No free account in this currency.",
   "@bank_link_noneToLink": {
     "description": "Web en.json \"bank.link.noneToLink\"."
+  },
+  "bank_link_openedFrom": "Opened with the bank's balance on {date}. Earlier rows are in it.",
+  "@bank_link_openedFrom": {
+    "description": "Web en.json \"bank.link.openedFrom\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   },
   "bank_link_openingHint": "The bank balance as of {date}.",
   "@bank_link_openingHint": {
@@ -2656,6 +2677,10 @@
   "@bank_reconnected": {
     "description": "Web en.json \"bank.reconnected\"."
   },
+  "bank_removeContribution": "The goal updates. Recorded rows are deleted; rows from the bank stay.",
+  "@bank_removeContribution": {
+    "description": "Web en.json \"bank.removeContribution\"."
+  },
   "bank_resume": "Resume",
   "@bank_resume": {
     "description": "Web en.json \"bank.resume\"."
@@ -2671,6 +2696,35 @@
   "bank_resumed": "Resumed.",
   "@bank_resumed": {
     "description": "Web en.json \"bank.resumed\"."
+  },
+  "bank_row_heading": "Use the bank's row",
+  "@bank_row_heading": {
+    "description": "Web en.json \"bank.row.heading\"."
+  },
+  "bank_row_headingFor": "Use the bank's row: {account}",
+  "@bank_row_headingFor": {
+    "description": "Web en.json \"bank.row.headingFor\".",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "bank_row_recordNew": "Record a new one",
+  "@bank_row_recordNew": {
+    "description": "Web en.json \"bank.row.recordNew\"."
+  },
+  "bank_row_use": "{amount} from the bank on {date}",
+  "@bank_row_use": {
+    "description": "Web en.json \"bank.row.use\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
   },
   "bank_saved": "Saved.",
   "@bank_saved": {
@@ -2781,6 +2835,10 @@
   "bank_token_label": "SimpleFIN setup token",
   "@bank_token_label": {
     "description": "Web en.json \"bank.token.label\"."
+  },
+  "bank_undoKeepsBankRows": "Rows that came from the bank stay, as ordinary rows.",
+  "@bank_undoKeepsBankRows": {
+    "description": "Web en.json \"bank.undoKeepsBankRows\"."
   },
   "bank_unnamed": "SimpleFIN connection",
   "@bank_unnamed": {

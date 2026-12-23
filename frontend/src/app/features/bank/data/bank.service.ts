@@ -7,6 +7,8 @@ import {
   BankAnswer,
   BankAnswered,
   BankConnection,
+  BankLeg,
+  BankRowOffers,
   BankQuestion,
   BankStatus,
   LinkChoice,
@@ -64,6 +66,13 @@ export class BankService {
 
   disconnect(id: string): Observable<void> {
     return this.http.delete<void>(`${BASE}/${encodeURIComponent(id)}`);
+  }
+
+  /** The synced rows an action could use instead of recording one (rule 30). Writes nothing. */
+  candidates(legs: readonly BankLeg[]): Observable<BankRowOffers> {
+    return this.http.post<BankRowOffers>('/api/bank-candidates', {
+      legs: legs.map(({ accountId, amount, date }) => ({ accountId, amount, date })),
+    });
   }
 
   /** Asks SimpleFIN, so it spends one of the day's requests. */

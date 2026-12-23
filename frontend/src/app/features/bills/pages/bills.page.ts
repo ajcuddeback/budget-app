@@ -88,6 +88,7 @@ import { IncomeService } from '../data/income.service';
 import { scheduleSaid } from '../data/schedule-text';
 import { Schedule } from '../data/schedule.models';
 import { PeriodSummaryService } from '../data/summary.service';
+import { BankService } from '../../bank/data/bank.service';
 
 interface BillTarget {
   bill: Bill | null;
@@ -176,6 +177,7 @@ type PendingAction =
 })
 export class BillsPage {
   private readonly bills = inject(BillsService);
+  private readonly bankService = inject(BankService);
   private readonly planLinks = inject(PlanLinkService);
   private readonly income = inject(IncomeService);
   private readonly summaries = inject(PeriodSummaryService);
@@ -679,6 +681,15 @@ export class BillsPage {
       this.openMarkPaid(bill, occurrence);
       return;
     }
+    // A row the bank already brought in is offered before a second one is recorded (rule 30).
+    this.busyId.set(occurrenceId(occurrence));
+    const inFromBank =
+      this.isLinked(account) && (await this.bankHasRow(account, occurrence.expectedAmount));
+    this.busyId.set(null);
+    if (inFromBank) {
+      this.openMarkPaid(bill, occurrence);
+      return;
+    }
     await this.run(
       occurrenceId(occurrence),
       bill.name,
@@ -686,6 +697,22 @@ export class BillsPage {
         this.bills.record(bill.id, occurrence.dueDate, buildMarkPaidRecord(new Date(), account)),
       'bills.markedPaid',
     );
+  }
+
+  protected isLinked(accountId: string | null | undefined): boolean {
+    return this.accounts().some((account) => account.id === accountId && !!account.bank);
+  }
+
+  /** Whether a synced row could be this payment. No answer (an older server) is no. */
+  private async bankHasRow(accountId: string, amount: string): Promise<boolean> {
+    try {
+      const found = await firstValueFrom(
+        this.bankService.candidates([{ accountId, amount: `-${amount}`, date: this.today() }]),
+      );
+      return (found.legs[0]?.candidates.length ?? 0) > 0;
+    } catch {
+      return false;
+    }
   }
 
   // ------------------------------------------------------------- Mark paid, with no account (#115)
@@ -706,8 +733,9 @@ export class BillsPage {
   protected async submitMarkPaid(pick: {
     accountId: string;
     recordDebtPayment: boolean;
+    bankMatchToken?: string;
   }): Promise<void> {
-    const { accountId, recordDebtPayment } = pick;
+    const { accountId, recordDebtPayment, bankMatchToken } = pick;
     const target = this.markPaidDialog();
     if (!target) {
       return;
@@ -716,11 +744,13 @@ export class BillsPage {
     this.dialogError.set(null);
     try {
       await firstValueFrom(
-        this.bills.record(
-          target.bill.id,
-          target.occurrence.dueDate,
-          buildMarkPaidRecord(new Date(), accountId, recordDebtPayment),
-        ),
+        this.bills.record(target.bill.id, target.occurrence.dueDate, {
+          ...buildMarkPaidRecord(new Date(), accountId, recordDebtPayment),
+          // The server finds the offered row again from the amount beside the token.
+          ...(bankMatchToken
+            ? { bankMatchToken, actualAmount: target.occurrence.expectedAmount }
+            : {}),
+        }),
       );
       this.lastAccount.remember('bill-payment', accountId);
       this.notice.set('bills.markedPaid');
@@ -745,9 +775,7 @@ export class BillsPage {
   protected markPaidDefault(): string {
     const bill = this.markPaidDialog()?.bill;
     const own = bill?.paidFromAccountId ?? '';
-    return bill?.debtId && this.payableAccounts().some((one) => one.id === own)
-      ? own
-      : this.lastPaidFrom();
+    return this.payableAccounts().some((one) => one.id === own) ? own : this.lastPaidFrom();
   }
 
   /** A debt payment was just logged: re-read the debts this page lists, so none is stale (#127). */

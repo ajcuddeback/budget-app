@@ -52,9 +52,16 @@
       </p>
     }
 
+    <app-bank-row-offer
+      [legs]="bankLegs()"
+      [error]="error()"
+      (tokens)="bankTokens.set($event)"
+      (looking)="bankLooking.set($event)"
+    />
+
     <div class="cluster dialog-actions">
       @if (hasAccounts()) {
-        <button type="submit" class="btn btn-primary" [disabled]="busy()">
+        <button type="submit" class="btn btn-primary" [disabled]="busy() || bankLooking()">
           {{ (busy() ? 'common.saving' : 'bills.recordIt') | t }}
         </button>
       }

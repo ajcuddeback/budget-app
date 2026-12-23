@@ -355,7 +355,7 @@ describe('Same one? page', () => {
     await settle(fixture);
     http.expectOne((r) => r.url === '/api/bank-matches').flush(page([QUESTION]));
     await settle(fixture);
-    expect(root.textContent).toContain('That question changed');
+    expect(root.textContent).toContain('The bank rows changed');
   });
 
   it('gives a viewer no buttons', async () => {

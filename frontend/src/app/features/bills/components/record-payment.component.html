@@ -79,6 +79,13 @@
       </div>
     }
 
+    <app-bank-row-offer
+      [legs]="bankLegs()"
+      [error]="error()"
+      (tokens)="bankTokens.set($event)"
+      (looking)="bankLooking.set($event)"
+    />
+
     @if (debtName(); as debt) {
       <div class="field">
         <label class="checkbox" for="record-debt">
@@ -117,7 +124,11 @@
     }
 
     <div class="cluster dialog-actions">
-      <button type="submit" class="btn btn-primary" [disabled]="busy() || needsAccount()">
+      <button
+        type="submit"
+        class="btn btn-primary"
+        [disabled]="busy() || needsAccount() || bankLooking()"
+      >
         {{ (busy() ? 'common.saving' : 'bills.recordIt') | t }}
       </button>
       <button type="button" class="btn btn-secondary" [disabled]="busy()" (click)="closed.emit()">

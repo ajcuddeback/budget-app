@@ -79,6 +79,10 @@ export interface LinkableAccount {
   name: string;
   currency: string;
   defaultSyncFrom: string;
+  /** Opened with the bank's balance, which already holds its earlier rows: nothing moves in. */
+  openedFromBank?: boolean;
+  /** The day of that balance: a sync cannot start before it. */
+  openedFromBankOn?: string | null;
 }
 
 export interface ProviderList {
@@ -153,4 +157,30 @@ export type BankAnswer = 'SAME' | 'NEW' | 'SKIP';
 export interface BankAnswered {
   answer: BankAnswer;
   transactionId: string | null;
+}
+
+/** One leg of an action about to be saved (rule 30). `amount` is signed: negative leaves. */
+export interface BankLeg {
+  accountId: string;
+  amount: string;
+  date: string;
+  /** The account's name, to tell two legs apart on screen. Never sent. */
+  accountName?: string;
+  /** Whether the account is linked to the bank. Never sent. */
+  linked?: boolean;
+}
+
+/** A synced row the action could use. `transactionId` only hides it in another list. */
+export interface BankRowCandidate {
+  token: string;
+  transactionId: string;
+  date: string;
+  amount: string;
+  currency: string;
+  payeeName: string | null;
+  note: string | null;
+}
+
+export interface BankRowOffers {
+  legs: readonly { accountId: string; candidates: readonly BankRowCandidate[] }[];
 }

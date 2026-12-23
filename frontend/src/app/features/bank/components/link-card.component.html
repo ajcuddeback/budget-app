@@ -75,8 +75,17 @@
         @if (showDate()) {
           <div class="field">
             <label [for]="id() + '-from'">{{ 'bank.link.syncFrom' | t }}</label>
-            <input class="input" type="date" formControlName="syncFrom" [id]="id() + '-from'" />
+            <input
+              class="input"
+              type="date"
+              formControlName="syncFrom"
+              [id]="id() + '-from'"
+              [attr.min]="openedOn()"
+            />
             <p class="field-hint">{{ 'bank.link.syncFromHint' | t }}</p>
+            @if (openedOn(); as day) {
+              <p class="field-hint">{{ 'bank.link.openedFrom' | t: { date: (day | dateOnly) } }}</p>
+            }
             @if (movedEarlier()) {
               <p class="field-hint">{{ 'bank.link.earlier' | t }}</p>
             }

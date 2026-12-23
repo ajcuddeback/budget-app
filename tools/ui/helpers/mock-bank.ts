@@ -258,6 +258,38 @@ export async function mockBank(page: Page, options: BankOptions = {}): Promise<B
     }
     calls.push({ method, path, body });
 
+    // Rule 30: a linked account has one synced row of the very amount asked about, a day earlier.
+    if (at === 'POST /api/bank-candidates') {
+      const legs = (body as { legs: Array<{ accountId: string; amount: string; date: string }> })
+        .legs;
+      return json(route, 200, {
+        legs: legs.map((leg, index) => {
+          const linked =
+            connections.length > 0 &&
+            (leg.accountId === 'acc-0001' || leg.accountId === 'acc-0002');
+          const day = new Date(`${leg.date}T00:00:00Z`);
+          day.setUTCDate(day.getUTCDate() - 1);
+          const [whole, fraction = ''] = leg.amount.split('.');
+          return {
+            accountId: leg.accountId,
+            candidates: linked
+              ? [
+                  {
+                    token: `match-${index}`,
+                    transactionId: `txn-bank-${index}`,
+                    date: day.toISOString().slice(0, 10),
+                    amount: `${whole}.${`${fraction}0000`.slice(0, 4)}`,
+                    currency: 'USD',
+                    payeeName: leg.amount.startsWith('-') ? 'CARD PURCHASE 2210' : 'DEPOSIT 8841',
+                    note: null,
+                  },
+                ]
+              : [],
+          };
+        }),
+      });
+    }
+
     if (at === 'GET /api/bank-connections/status') return json(route, 200, status());
     if (at === 'POST /api/bank-connections/acknowledgement') {
       acknowledged = true;
@@ -284,6 +316,9 @@ export async function mockBank(page: Page, options: BankOptions = {}): Promise<B
           name: one.name,
           currency: one.currency,
           defaultSyncFrom: '2026-08-21',
+          ...(one.id === 'acc-0003'
+            ? { openedFromBank: true, openedFromBankOn: '2026-08-25' }
+            : {}),
         })),
         messages: [],
       });

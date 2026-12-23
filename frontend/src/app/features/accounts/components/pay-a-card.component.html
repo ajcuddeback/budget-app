@@ -161,6 +161,13 @@
       <app-field-error [control]="form.controls.date" errorId="pay-a-card-date-error" />
     </div>
 
+    <app-bank-row-offer
+      [legs]="bankLegs()"
+      [error]="error()"
+      (tokens)="bankTokens.set($event)"
+      (looking)="bankLooking.set($event)"
+    />
+
     @if (many()) {
       <p class="pay-total" aria-live="polite">
         @if (total(); as sum) {
@@ -172,7 +179,7 @@
     }
 
     <div class="cluster dialog-actions">
-      <button type="submit" class="btn btn-primary" [disabled]="busy()">
+      <button type="submit" class="btn btn-primary" [disabled]="busy() || bankLooking()">
         {{ (busy() ? 'common.saving' : 'cardPay.save') | t }}
       </button>
       <button type="button" class="btn btn-secondary" [disabled]="busy()" (click)="closed.emit()">

@@ -169,6 +169,7 @@ export interface CreateContributionRequest {
    * the goal's own account records nothing, since the money is already there.
    */
   intoAccountId?: string;
+  bankMatchTokens?: readonly string[];
 }
 
 /** What the goal-bound preview substitutes. An absent key keeps the goal's own value. */

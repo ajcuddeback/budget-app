@@ -205,7 +205,10 @@ export class CheckInPage {
   protected readonly receiveError = signal<ApiError | null>(null);
   /** The source's own account (not the matched hint's), so the dialog can offer the deposit. */
   protected readonly receiveAccount = signal<string | null>(null);
-  private readonly receiveAccountId = signal<string | null>(null);
+  protected readonly receiveAccountId = signal<string | null>(null);
+  protected readonly receiveLinked = computed(() =>
+    this.accounts().some((account) => account.id === this.receiveAccountId() && !!account.bank),
+  );
   /** Money in near the pay date that nothing owns, for "Use a deposit already recorded" (#115). */
   protected readonly deposits = signal<readonly Transaction[]>([]);
   protected readonly depositsLoading = signal(false);

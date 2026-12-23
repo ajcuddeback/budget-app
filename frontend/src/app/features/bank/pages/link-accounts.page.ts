@@ -149,15 +149,23 @@ export class LinkAccountsPage {
     const link = own.find((one) => one.id === account.linkId);
     const form = linkForm(account);
     const controls = form.controls;
-    const dateFor = (id: string): string =>
-      id === account.linkedAccountId
-        ? (account.syncFrom ?? '')
-        : (this.linkable().find((one) => one.accountId === id)?.defaultSyncFrom ?? '');
+    const dateFor = (id: string): string => {
+      if (id === account.linkedAccountId) {
+        return account.syncFrom ?? '';
+      }
+      const option = this.linkable().find((one) => one.accountId === id);
+      const usual = option?.defaultSyncFrom ?? '';
+      // Never before the balance the account opened with, where the bank set it.
+      const opened = option?.openedFromBankOn ?? '';
+      return opened > usual ? opened : usual;
+    };
     controls.syncFrom.setValue(dateFor(controls.accountId.value));
     enableFor(form);
-    controls.accountId.valueChanges
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((id) => controls.syncFrom.setValue(dateFor(id)));
+    controls.accountId.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((id) => {
+      controls.syncFrom.setValue(dateFor(id));
+      // A choice to move rows was about the account chosen before.
+      controls.move.setValue(false);
+    });
     controls.action.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => enableFor(form));

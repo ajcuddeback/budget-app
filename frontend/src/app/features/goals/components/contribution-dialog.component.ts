@@ -6,8 +6,9 @@ import {
   inject,
   input,
   output,
+  signal,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ApiError } from '../../../core/api-error';
 import { MoneyPipe, PeriodPipe } from '../../../core/i18n/format.pipes';
@@ -21,6 +22,8 @@ import { applyServerFieldErrors } from '../../../shared/forms/validators';
 import { Account } from '../../accounts/data/account.models';
 import { Goal } from '../data/goal.models';
 import { ContributionFormValue, Direction } from '../data/goal-patch';
+import { BankRowOfferComponent } from '../../bank/pages/bank-row-offer.component';
+import { leg, legsOf } from '../../bank/data/bank-legs';
 
 /** Unsigned: the direction carries the sign, not a minus typed into the field. */
 const AMOUNT = /^\d{1,15}(\.\d{1,4})?$/;
@@ -47,6 +50,7 @@ const AMOUNT = /^\d{1,15}(\.\d{1,4})?$/;
     ModalDirective,
     FieldErrorComponent,
     ErrorAlertComponent,
+    BankRowOfferComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './contribution-dialog.component.html',
@@ -113,6 +117,32 @@ export class ContributionDialogComponent {
     return into === '' || into === this.keptIn()?.id;
   });
 
+  /** "Use the bank's row" (rule 30): the chosen token, and whether the bank is still asked. */
+  protected readonly bankTokens = signal<readonly string[]>([]);
+  protected readonly bankLooking = signal(false);
+  private readonly values = signal<Readonly<Record<string, unknown>>>({});
+  /** Money that moves between two places: each side may already be in from the bank. */
+  protected readonly bankLegs = computed(() => {
+    this.values();
+    if (this.noLedger()) {
+      return [];
+    }
+    const value = this.form.getRawValue();
+    const kept = this.keptIn();
+    const named = (id: string) => this.accounts().find((one) => one.id === id);
+    if (this.direction() === 'in') {
+      if (this.earmark()) {
+        return [];
+      }
+      return legsOf(
+        leg(named(value.fromAccountId), 'out', value.amount, value.date),
+        leg(kept, 'in', value.amount, value.date),
+      );
+    }
+    const into = leg(named(value.intoAccountId), 'in', value.amount, value.date);
+    return kept ? legsOf(leg(kept, 'out', value.amount, value.date), into) : legsOf(into);
+  });
+
   protected readonly title = computed<MessageKey>(() =>
     this.direction() === 'in' ? 'goals.contribute.inTitle' : 'goals.contribute.outTitle',
   );
@@ -134,6 +164,8 @@ export class ContributionDialogComponent {
   });
 
   constructor() {
+    this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe((value) => this.values.set(value));
+
     effect(() => {
       const prefill = this.stillToCome();
       this.form.reset({
@@ -154,13 +186,17 @@ export class ContributionDialogComponent {
   }
 
   protected submit(): void {
-    if (this.busy()) {
+    if (this.busy() || this.bankLooking()) {
       return;
     }
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
     }
-    this.submitted.emit(this.form.getRawValue());
+    const bankMatchTokens = this.bankTokens();
+    this.submitted.emit({
+      ...this.form.getRawValue(),
+      ...(bankMatchTokens.length > 0 ? { bankMatchTokens } : {}),
+    });
   }
 }

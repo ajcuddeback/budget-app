@@ -289,6 +289,8 @@ export interface RecordStatusRequest {
    * `paidFromAccountId` or `transactionId`; omitted, the server behaves as before.
    */
   recordDebtPayment?: boolean;
+  /** The offered bank row to use instead of recording one (rule 30). */
+  bankMatchToken?: string;
 }
 
 /** Where an income figure came from. Only `MANUAL_ESTIMATE` is written until slice 13. */
@@ -412,6 +414,8 @@ export interface ReceivePaycheckRequest {
   transactionId?: string;
   /** Record the deposit in the source's account (#87). Never sent with `transactionId`. */
   recordDeposit?: boolean;
+  /** The offered bank row to use as the deposit (rule 30). */
+  bankMatchToken?: string;
   /** This client's opt-in (#115): a receipt with no deposit behind it is refused. Always sent. */
   requireDeposit?: boolean;
 }

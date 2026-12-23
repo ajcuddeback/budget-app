@@ -418,6 +418,9 @@ export function buildLogPayment(form: PaymentFormValue): LogPaymentRequest {
   if (form.paidFromAccountId !== '') {
     request.paidFromAccountId = form.paidFromAccountId;
   }
+  if (form.bankMatchToken) {
+    request.bankMatchToken = form.bankMatchToken;
+  }
   // Only with a paid-from account and without a linked transaction: the server refuses the other
   // combinations, and a body without it is exactly what an older client sent.
   if (
@@ -470,6 +473,8 @@ export interface PaymentFormValue {
   paidFromAccountId: string;
   /** Reserved for the ledger picker, which arrives with import or matching. */
   transactionId: string;
+  /** Use the bank's row as this payment (rule 30); never with `recordTransaction`. */
+  bankMatchToken?: string;
   /** Take the payment out of the paid-from account (#88). Absent is the same as off. */
   recordTransaction?: boolean;
   note: string;

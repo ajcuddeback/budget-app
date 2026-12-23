@@ -308,7 +308,10 @@ export class TransactionsPage {
       heading: this.i18n.t('transfers.deleteHeading'),
       // Says that both halves go: a person who clicked Delete on one row is owed that sentence
       // before two balances move.
-      message: this.i18n.t('transfers.deleteMessage'),
+      // With a linked bank account, a half the bank brought in is kept (rule 30).
+      message: this.accounts().some((account) => account.bank)
+        ? `${this.i18n.t('transfers.deleteMessage')} ${this.i18n.t('bank.undoKeepsBankRows')}`
+        : this.i18n.t('transfers.deleteMessage'),
       action: this.i18n.t('common.delete'),
       tone: 'destructive' as const,
     };
