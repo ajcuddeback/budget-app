@@ -1,0 +1,371 @@
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { Component, Type } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
+import { AuthService } from '../../core/auth.service';
+import { apiErrorInterceptor } from '../../core/http.interceptors';
+import {
+  OWNER,
+  OWNER_MEMBERSHIP,
+  buttonNamed,
+  fakeAuth,
+  settle,
+  type,
+} from '../../testing/helpers';
+import { BankBalanceNoteComponent } from './components/balance-note.component';
+import { BankConnection, BankQuestion, BankStatus } from './data/bank.models';
+import { choiceFor, enableFor, linkForm, plainAmount } from './data/link-form';
+import { syncBlockedBy } from './data/bank-text';
+import { CONNECTION, LINK, PROVIDER_LIST, QUESTION, page } from './bank-testing';
+import { BankConnectionsPage } from './pages/connections.page';
+import { LinkAccountsPage } from './pages/link-accounts.page';
+import { BankQuestionsPage } from './pages/questions.page';
+
+@Component({ template: '' })
+class Blank {}
+
+const STATUS: BankStatus = {
+  configured: true,
+  acknowledged: true,
+  acknowledgementVersion: 1,
+  needsYou: 0,
+};
+
+const as = (role: 'OWNER' | 'MEMBER' | 'VIEWER') => ({
+  ...OWNER,
+  household: { ...OWNER_MEMBERSHIP, role },
+});
+
+function setup<T>(
+  component: Type<T>,
+  role: 'OWNER' | 'MEMBER' | 'VIEWER' = 'OWNER',
+  params: Record<string, string> = {},
+) {
+  TestBed.configureTestingModule({
+    providers: [
+      provideHttpClient(withInterceptors([apiErrorInterceptor])),
+      provideHttpClientTesting(),
+      provideRouter([{ path: '**', component: Blank }]),
+      { provide: AuthService, useValue: fakeAuth(as(role)) },
+      {
+        provide: ActivatedRoute,
+        useValue: {
+          snapshot: { paramMap: convertToParamMap(params), queryParamMap: convertToParamMap({}) },
+        },
+      },
+    ],
+  });
+  const http = TestBed.inject(HttpTestingController);
+  const fixture = TestBed.createComponent(component);
+  return { fixture, http, root: fixture.nativeElement as HTMLElement };
+}
+
+async function connections(
+  role: 'OWNER' | 'MEMBER' | 'VIEWER' = 'OWNER',
+  status: Partial<BankStatus> = {},
+  list: BankConnection[] = [CONNECTION],
+) {
+  const made = setup(BankConnectionsPage, role);
+  await settle(made.fixture);
+  made.http.expectOne('/api/bank-connections/status').flush({ ...STATUS, ...status });
+  made.http.expectOne((r) => r.url === '/api/bank-connections').flush(page(list));
+  await settle(made.fixture);
+  return made;
+}
+
+const names = (root: HTMLElement) =>
+  Array.from(root.querySelectorAll('button, a.btn')).map((b) =>
+    b.textContent?.replace(/\s+/g, ' ').trim(),
+  );
+
+describe('Bank connections page', () => {
+  it('without a key says how to turn it on and offers only Disconnect', async () => {
+    const { root } = await connections('OWNER', { configured: false });
+    expect(root.textContent).toContain('BUDGETOWL_CONNECTIONS_KEY');
+    expect(names(root)).toEqual(['Disconnect']);
+    expect(root.querySelector('input[type="password"]')).toBeNull();
+  });
+
+  it('asks an owner to accept the notice before the first connect', async () => {
+    const { fixture, http, root } = await connections('OWNER', { acknowledged: false }, []);
+    expect(root.textContent).toContain('Everyone in your household sees everything');
+    expect(root.querySelector('input[type="password"]')).toBeNull();
+
+    root.querySelector<HTMLInputElement>('input[type="checkbox"]')?.click();
+    await settle(fixture);
+    buttonNamed(root, 'Continue').click();
+    const request = http.expectOne('/api/bank-connections/acknowledgement');
+    expect(request.request.body).toEqual({ textVersion: 1 });
+    request.flush(STATUS);
+    await settle(fixture);
+    expect(root.querySelector('input[type="password"]')).not.toBeNull();
+  });
+
+  it('clears the setup token once it is sent, even when it is refused', async () => {
+    const { fixture, http, root } = await connections('OWNER', {}, []);
+    type(root, 'input[type="password"]', 'dG9rZW4=');
+    buttonNamed(root, 'Connect').click();
+    const request = http.expectOne('/api/bank-connections');
+    expect(request.request.body).toEqual({ setupToken: 'dG9rZW4=' });
+    expect(request.request.headers.has('Idempotency-Key')).toBe(false);
+    request.flush({ code: 'setup-token-rejected' }, { status: 422, statusText: 'Unprocessable' });
+    await settle(fixture);
+    expect(root.querySelector<HTMLInputElement>('input[type="password"]')?.value).toBe('');
+    expect(root.textContent).toContain('That setup token was not accepted');
+  });
+
+  it('warns before replacing a connection somebody else made', async () => {
+    const { fixture, root } = await connections('OWNER', {}, [{ ...CONNECTION, mine: false }]);
+    buttonNamed(root, 'Reconnect').click();
+    await settle(fixture);
+    expect(root.textContent).toContain('replaces their SimpleFIN connection with yours');
+    expect(root.querySelector('input[type="password"]')).toBeNull();
+    buttonNamed(root.querySelector('dialog') as HTMLElement, 'Reconnect').click();
+    await settle(fixture);
+    expect(root.querySelector('input[type="password"]')).not.toBeNull();
+  });
+
+  it('gives a member Sync now and a viewer nothing to press', async () => {
+    const member = await connections('MEMBER');
+    expect(names(member.root)).toEqual(['Sync now']);
+    TestBed.resetTestingModule();
+    const viewer = await connections('VIEWER');
+    expect(names(viewer.root)).toEqual([]);
+  });
+
+  it('holds Sync now after the limit, and says how long', async () => {
+    const { fixture, http, root } = await connections();
+    buttonNamed(root, 'Sync now').click();
+    http
+      .expectOne('/api/bank-connections/c1/sync')
+      .flush(
+        { code: 'rate-limited', params: { retryAfterSeconds: 600 } },
+        { status: 429, statusText: 'Too Many Requests' },
+      );
+    await settle(fixture);
+    http.expectOne('/api/bank-connections/status').flush(STATUS);
+    http.expectOne((r) => r.url === '/api/bank-connections').flush(page([CONNECTION]));
+    await settle(fixture);
+    expect(buttonNamed(root, 'Sync now').disabled).toBe(true);
+    expect(root.textContent).toContain('Try again in 10 minutes');
+  });
+
+  it('says to update a server that has no bank connections', async () => {
+    const { fixture, http, root } = setup(BankConnectionsPage);
+    await settle(fixture);
+    const gone = { code: 'request-rejected' };
+    http
+      .expectOne('/api/bank-connections/status')
+      .flush(gone, { status: 404, statusText: 'Not Found' });
+    http.expectOne((r) => r.url === '/api/bank-connections');
+    await settle(fixture);
+    expect(root.textContent).toContain('Update your Budget Owl server');
+  });
+});
+
+describe('sync blocked', () => {
+  it.each([
+    ['SUSPENDED', 'bank.syncBlocked.suspended'],
+    ['KEY_UNAVAILABLE', 'bank.syncBlocked.key'],
+    ['NEEDS_RECONNECT', 'bank.syncBlocked.reconnect'],
+    ['RATE_LIMITED', 'bank.syncBlocked.limited'],
+    ['PROVIDER_DOWN', null],
+  ] as const)('%s', (status, reason) => {
+    expect(syncBlockedBy({ ...CONNECTION, status })).toBe(reason);
+  });
+
+  it('needs a link', () => {
+    expect(syncBlockedBy({ ...CONNECTION, links: [] })).toBe('bank.syncBlocked.noLinks');
+  });
+});
+
+describe('link choices', () => {
+  const account = PROVIDER_LIST.accounts[0];
+  const linked = {
+    ...account,
+    linkId: 'l1',
+    linkedAccountId: 'a1',
+    syncFrom: '2026-08-01',
+  };
+
+  it('starts at Don’t sync and sends nothing for an account left alone', () => {
+    const form = linkForm(account);
+    enableFor(form);
+    expect(form.controls.action.value).toBe('SKIP');
+    expect(choiceFor(account, form, false)).toBeNull();
+  });
+
+  it('sends a new account with its opening balance as a string', () => {
+    const form = linkForm(account);
+    form.patchValue({ action: 'CREATE', type: 'SAVINGS' });
+    enableFor(form);
+    expect(choiceFor(account, form, false)).toEqual({
+      accountKey: 'k1',
+      action: 'CREATE',
+      name: 'Checking',
+      type: 'SAVINGS',
+      openingBalance: '250.50',
+    });
+  });
+
+  it('sends nothing for an unchanged link, the date when moved, and SKIP to unlink', () => {
+    const form = linkForm(linked);
+    enableFor(form);
+    expect(choiceFor(linked, form, false)).toBeNull();
+    form.controls.syncFrom.setValue('2026-07-01');
+    expect(choiceFor(linked, form, false)).toMatchObject({ syncFrom: '2026-07-01' });
+    expect(choiceFor(linked, form, true)).toBeNull();
+    form.controls.action.setValue('SKIP');
+    expect(choiceFor(linked, form, false)).toEqual({ accountKey: 'k1', action: 'SKIP' });
+  });
+
+  it('asks to move rows only when relinking', () => {
+    const form = linkForm(linked);
+    form.patchValue({ accountId: 'a2', move: true });
+    enableFor(form);
+    expect(choiceFor(linked, form, false)).toMatchObject({ accountId: 'a2', moveSyncedRows: true });
+  });
+
+  it('trims trailing zeros past two places', () => {
+    expect(plainAmount('1234.5000')).toBe('1234.50');
+    expect(plainAmount('1.2345')).toBe('1.2345');
+    expect(plainAmount('-7.0000')).toBe('-7.00');
+  });
+});
+
+describe('Link accounts page', () => {
+  async function open(role: 'OWNER' | 'MEMBER' = 'OWNER') {
+    const made = setup(LinkAccountsPage, role, { id: 'c1' });
+    await settle(made.fixture);
+    if (role === 'OWNER') {
+      made.http
+        .expectOne((r) => r.url === '/api/bank-connections')
+        .flush(page([{ ...CONNECTION, links: [] }]));
+      await settle(made.fixture);
+      made.http.expectOne('/api/bank-connections/c1/provider-accounts').flush(PROVIDER_LIST);
+      await settle(made.fixture);
+    }
+    return made;
+  }
+
+  const choose = async (fixture: ComponentFixture<unknown>, card: Element, value: string) => {
+    card.querySelector<HTMLInputElement>(`input[value="${value}"]`)?.click();
+    await settle(fixture);
+  };
+
+  it('does not offer one account to two bank accounts, or another currency', async () => {
+    const { fixture, root } = await open();
+    const cards = root.querySelectorAll('app-bank-link-card');
+    await choose(fixture, cards[0], 'LINK');
+    await choose(fixture, cards[1], 'LINK');
+    const options = (index: number) =>
+      Array.from(cards[index].querySelectorAll('select option')).map((o) => o.textContent?.trim());
+    expect(options(0)).toContain('Checking');
+    expect(options(1)).toEqual(['Choose an account', 'Rainy day']);
+    expect(cards[2].querySelector('input[value="LINK"]')).toBeNull();
+  });
+
+  it('saves only what changed, with the default sync-from date', async () => {
+    const { fixture, http, root } = await open();
+    const card = root.querySelectorAll('app-bank-link-card')[0];
+    expect(buttonNamed(root, 'Save links').disabled).toBe(true);
+    await choose(fixture, card, 'LINK');
+    buttonNamed(root, 'Save links').click();
+    const request = http.expectOne('/api/bank-connections/c1/links');
+    expect(request.request.body).toEqual({
+      links: [{ accountKey: 'k1', action: 'LINK', accountId: 'a1', syncFrom: '2026-08-11' }],
+    });
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    request.flush({ connection: CONNECTION, moved: 0, notMoved: [] });
+    await settle(fixture);
+    expect(navigate).toHaveBeenCalledWith(['/bank-connections'], {
+      queryParams: { saved: 1, notMoved: null },
+    });
+  });
+
+  it('asks a member’s SimpleFIN nothing', async () => {
+    const { http, root } = await open('MEMBER');
+    http.expectNone('/api/bank-connections/c1/provider-accounts');
+    expect(root.textContent).toContain('Only an owner can link accounts');
+  });
+});
+
+describe('Same one? page', () => {
+  async function open(role: 'MEMBER' | 'VIEWER', questions: BankQuestion[] = [QUESTION]) {
+    const made = setup(BankQuestionsPage, role);
+    await settle(made.fixture);
+    made.http.expectOne((r) => r.url === '/api/bank-matches').flush(page(questions));
+    await settle(made.fixture);
+    return made;
+  }
+
+  it('answers with the question’s token', async () => {
+    const { fixture, http, root } = await open('MEMBER');
+    buttonNamed(root, 'Same one').click();
+    const request = http.expectOne('/api/bank-matches/q1/answer');
+    expect(request.request.body).toEqual({ answer: 'SAME', matchToken: 'tok' });
+    request.flush({ answer: 'SAME', transactionId: 't1' });
+    await settle(fixture);
+    expect(root.textContent).toContain('Nothing needs an answer');
+  });
+
+  it('offers only New and Skip when the entry cannot be adopted or is gone', async () => {
+    const { root } = await open('MEMBER', [{ ...QUESTION, match: null }]);
+    expect(names(root)).toEqual(['New one', 'Skip']);
+  });
+
+  it('reads the list again when the answer is stale', async () => {
+    const { fixture, http, root } = await open('MEMBER');
+    buttonNamed(root, 'New one').click();
+    http
+      .expectOne('/api/bank-matches/q1/answer')
+      .flush({ code: 'bank-match-stale' }, { status: 409, statusText: 'Conflict' });
+    await settle(fixture);
+    http.expectOne((r) => r.url === '/api/bank-matches').flush(page([QUESTION]));
+    await settle(fixture);
+    expect(root.textContent).toContain('That question changed');
+  });
+
+  it('gives a viewer no buttons', async () => {
+    const { root } = await open('VIEWER');
+    expect(names(root)).toEqual([]);
+    expect(root.textContent).toContain('CORNER SHOP');
+  });
+});
+
+describe('bank balance note', () => {
+  function render(bank: Record<string, unknown>, canWrite = true) {
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideRouter([])] });
+    const fixture = TestBed.createComponent(BankBalanceNoteComponent);
+    fixture.componentRef.setInput('bank', { openQuestions: 0, ...bank });
+    fixture.componentRef.setInput('currency', 'USD');
+    fixture.componentRef.setInput('name', 'Checking');
+    fixture.componentRef.setInput('canWrite', canWrite);
+    fixture.detectChanges();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  const differing = {
+    balance: LINK.bankBalance,
+    asOfDate: '2026-08-20',
+    ledgerBalance: '90.0000',
+    difference: '10.0000',
+  };
+
+  it('shows the difference and offers to correct it', () => {
+    const root = render(differing);
+    expect(root.textContent).toContain('Difference $10.00');
+    expect(root.querySelector('button')).not.toBeNull();
+  });
+
+  it('offers no correction when they agree, to a viewer, or before the questions', () => {
+    expect(render({ ...differing, difference: '0.0000' }).querySelector('button')).toBeNull();
+    TestBed.resetTestingModule();
+    expect(render(differing, false).querySelector('button')).toBeNull();
+    TestBed.resetTestingModule();
+    const asked = render({ ...differing, openQuestions: 2 });
+    expect(asked.querySelector('button')).toBeNull();
+    expect(asked.textContent).toContain('Answer the bank questions first');
+  });
+});

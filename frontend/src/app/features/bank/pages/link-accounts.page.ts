@@ -1,0 +1,200 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { firstValueFrom, merge } from 'rxjs';
+import { ApiError, asApiError } from '../../../core/api-error';
+import { AuthService } from '../../../core/auth.service';
+import { TranslatePipe } from '../../../core/i18n/t.pipe';
+import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
+import { BankLinkCardComponent } from '../components/link-card.component';
+import { BankLink, LinkChoice, LinkableAccount, ProviderAccount } from '../data/bank.models';
+import { BankService } from '../data/bank.service';
+import { LinkForm, choiceFor, enableFor, linkForm } from '../data/link-form';
+
+interface Row {
+  account: ProviderAccount;
+  form: LinkForm;
+  createdLink: boolean;
+  elsewhereLinked: boolean;
+}
+
+/**
+ * Link accounts (rules 5 to 12). The list comes from SimpleFIN through the server, which checks a
+ * save against the list it kept (rule 7a). One to one is also held here: an account chosen on one
+ * card is not offered on another.
+ */
+@Component({
+  selector: 'app-link-accounts-page',
+  imports: [RouterLink, TranslatePipe, ErrorAlertComponent, BankLinkCardComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './link-accounts.page.html',
+})
+export class LinkAccountsPage {
+  private readonly service = inject(BankService);
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly connectionId = inject(ActivatedRoute).snapshot.paramMap.get('id') ?? '';
+
+  protected readonly isOwner = this.auth.isOwner;
+  protected readonly loading = signal(true);
+  protected readonly loadError = signal<ApiError | null>(null);
+  protected readonly rows = signal<readonly Row[]>([]);
+  protected readonly messages = signal<readonly string[]>([]);
+  private readonly linkable = signal<readonly LinkableAccount[]>([]);
+  private readonly links = signal<readonly BankLink[]>([]);
+  /** Accounts linked by something this screen does not list: another connection, a lost account. */
+  private readonly taken = signal<ReadonlySet<string>>(new Set());
+
+  protected readonly saving = signal(false);
+  protected readonly saveError = signal<ApiError | null>(null);
+  protected readonly incomplete = signal(false);
+  /** Bumped on every form change, so the computed views below are read again. */
+  private readonly tick = signal(0);
+
+  protected readonly views = computed(() => {
+    this.tick();
+    const rows = this.rows();
+    return rows.map((row) => {
+      const value = row.form.getRawValue();
+      return {
+        row,
+        action: value.action,
+        chosen: value.accountId,
+        chosenDate: value.syncFrom,
+        options: this.optionsFor(row, rows),
+      };
+    });
+  });
+
+  protected readonly choices = computed<readonly LinkChoice[]>(() => {
+    this.tick();
+    return this.rows()
+      .filter((row) => !row.elsewhereLinked)
+      .map((row) => choiceFor(row.account, row.form, row.createdLink))
+      .filter((choice): choice is LinkChoice => choice !== null);
+  });
+
+  constructor() {
+    void this.load();
+  }
+
+  protected async load(): Promise<void> {
+    this.loading.set(true);
+    this.loadError.set(null);
+    this.saveError.set(null);
+    this.incomplete.set(false);
+    await this.auth.ensureLoaded();
+    if (!this.isOwner()) {
+      this.loading.set(false);
+      return;
+    }
+    try {
+      const page = await firstValueFrom(this.service.connections());
+      const list = await firstValueFrom(this.service.providerAccounts(this.connectionId));
+      const own = page.content.find((one) => one.id === this.connectionId)?.links ?? [];
+      const listed = new Set(list.accounts.map((account) => account.linkId));
+      this.links.set(own);
+      this.linkable.set(list.linkableAccounts);
+      this.messages.set(list.messages);
+      this.taken.set(
+        new Set(
+          page.content
+            .flatMap((connection) => connection.links)
+            .filter((link) => !listed.has(link.id))
+            .map((link) => link.accountId),
+        ),
+      );
+      this.rows.set(list.accounts.map((account) => this.row(account, own)));
+    } catch (thrown) {
+      this.loadError.set(asApiError(thrown));
+    } finally {
+      this.loading.set(false);
+    }
+  }
+
+  private row(account: ProviderAccount, own: readonly BankLink[]): Row {
+    const link = own.find((one) => one.id === account.linkId);
+    const form = linkForm(account);
+    const controls = form.controls;
+    const dateFor = (id: string): string =>
+      id === account.linkedAccountId
+        ? (account.syncFrom ?? '')
+        : (this.linkable().find((one) => one.accountId === id)?.defaultSyncFrom ?? '');
+    controls.syncFrom.setValue(dateFor(controls.accountId.value));
+    enableFor(form);
+    controls.accountId.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((id) => controls.syncFrom.setValue(dateFor(id)));
+    controls.action.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => enableFor(form));
+    merge(form.valueChanges, controls.action.valueChanges)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.tick.update((n) => n + 1));
+    return {
+      account,
+      form,
+      createdLink: link?.createdAccount ?? false,
+      elsewhereLinked: account.linkId !== null && link === undefined,
+    };
+  }
+
+  /** Same currency, and not chosen on another card or linked somewhere this screen does not show. */
+  private optionsFor(row: Row, rows: readonly Row[]): readonly LinkableAccount[] {
+    const chosen = new Set(
+      rows
+        .filter((other) => other !== row && other.form.controls.action.value === 'LINK')
+        .map((other) => other.form.controls.accountId.value),
+    );
+    const options = this.linkable().filter(
+      (one) =>
+        one.currency === row.account.currency &&
+        !chosen.has(one.accountId) &&
+        !this.taken().has(one.accountId),
+    );
+    // An archived account is not linkable, but a link it already has must still be shown.
+    const link = this.links().find((one) => one.id === row.account.linkId);
+    if (link && !options.some((one) => one.accountId === link.accountId)) {
+      options.push({
+        accountId: link.accountId,
+        name: link.accountName,
+        currency: link.currency ?? row.account.currency ?? '',
+        defaultSyncFrom: link.syncFrom,
+      });
+    }
+    return options;
+  }
+
+  protected async save(): Promise<void> {
+    if (this.saving()) {
+      return;
+    }
+    const invalid = this.rows().filter((row) => !row.elsewhereLinked && row.form.invalid);
+    invalid.forEach((row) => row.form.markAllAsTouched());
+    this.incomplete.set(invalid.length > 0);
+    const choices = this.choices();
+    if (invalid.length > 0 || choices.length === 0) {
+      return;
+    }
+    this.saving.set(true);
+    this.saveError.set(null);
+    try {
+      const saved = await firstValueFrom(this.service.saveLinks(this.connectionId, choices));
+      await this.router.navigate(['/bank-connections'], {
+        queryParams: { saved: 1, notMoved: saved.notMoved.length || null },
+      });
+    } catch (thrown) {
+      this.saveError.set(asApiError(thrown));
+    } finally {
+      this.saving.set(false);
+    }
+  }
+}

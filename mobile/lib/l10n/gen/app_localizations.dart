@@ -2444,6 +2444,840 @@ abstract class AppLocalizations {
   /// **'Value'**
   String get assets_values_value;
 
+  /// Web en.json "bank.addConnection".
+  ///
+  /// In en, this message translates to:
+  /// **'Add another connection'**
+  String get bank_addConnection;
+
+  /// Web en.json "bank.answer.NEW".
+  ///
+  /// In en, this message translates to:
+  /// **'New one'**
+  String get bank_answer_NEW;
+
+  /// Web en.json "bank.answer.SAME".
+  ///
+  /// In en, this message translates to:
+  /// **'Same one'**
+  String get bank_answer_SAME;
+
+  /// Web en.json "bank.answer.SKIP".
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get bank_answer_SKIP;
+
+  /// Web en.json "bank.answered.NEW".
+  ///
+  /// In en, this message translates to:
+  /// **'Added as a new transaction.'**
+  String get bank_answered_NEW;
+
+  /// Web en.json "bank.answered.SAME".
+  ///
+  /// In en, this message translates to:
+  /// **'Matched to your entry.'**
+  String get bank_answered_SAME;
+
+  /// Web en.json "bank.answered.SKIP".
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped. It won\'t be asked again.'**
+  String get bank_answered_SKIP;
+
+  /// Web en.json "bank.atBank".
+  ///
+  /// In en, this message translates to:
+  /// **'at the bank, {date}'**
+  String bank_atBank(String date);
+
+  /// Web en.json "bank.back".
+  ///
+  /// In en, this message translates to:
+  /// **'Back to bank connections'**
+  String get bank_back;
+
+  /// Web en.json "bank.connect".
+  ///
+  /// In en, this message translates to:
+  /// **'Connect'**
+  String get bank_connect;
+
+  /// Web en.json "bank.connectHeading".
+  ///
+  /// In en, this message translates to:
+  /// **'Connect your bank'**
+  String get bank_connectHeading;
+
+  /// Web en.json "bank.connecting".
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting…'**
+  String get bank_connecting;
+
+  /// Web en.json "bank.detail.KEY_UNAVAILABLE".
+  ///
+  /// In en, this message translates to:
+  /// **'The server is missing the key this was saved with. Restore that key.'**
+  String get bank_detail_KEY_UNAVAILABLE;
+
+  /// Web en.json "bank.detail.NEEDS_RECONNECT".
+  ///
+  /// In en, this message translates to:
+  /// **'SimpleFIN refused access. Reconnect with a new setup token.'**
+  String get bank_detail_NEEDS_RECONNECT;
+
+  /// Web en.json "bank.detail.OWNER_LOST_ROLE".
+  ///
+  /// In en, this message translates to:
+  /// **'Its owner is no longer an owner. Reconnect it or disconnect it.'**
+  String get bank_detail_OWNER_LOST_ROLE;
+
+  /// Web en.json "bank.detail.PARTIAL".
+  ///
+  /// In en, this message translates to:
+  /// **'Some accounts or rows could not be synced. The rest came in.'**
+  String get bank_detail_PARTIAL;
+
+  /// Web en.json "bank.detail.PROVIDER_DOWN".
+  ///
+  /// In en, this message translates to:
+  /// **'SimpleFIN could not be reached or read. It will try again.'**
+  String get bank_detail_PROVIDER_DOWN;
+
+  /// Web en.json "bank.detail.RATE_LIMITED".
+  ///
+  /// In en, this message translates to:
+  /// **'SimpleFIN asked for fewer requests. Syncing waits a day.'**
+  String get bank_detail_RATE_LIMITED;
+
+  /// Web en.json "bank.detail.RESTORED".
+  ///
+  /// In en, this message translates to:
+  /// **'Paused after a restore. An owner confirms it to sync again.'**
+  String get bank_detail_RESTORED;
+
+  /// Web en.json "bank.disconnect".
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect'**
+  String get bank_disconnect;
+
+  /// Web en.json "bank.disconnectHeading".
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect this bank?'**
+  String get bank_disconnectHeading;
+
+  /// Web en.json "bank.disconnectMessage".
+  ///
+  /// In en, this message translates to:
+  /// **'Transactions stay. Links and questions go. Also disable the token at SimpleFIN.'**
+  String get bank_disconnectMessage;
+
+  /// Web en.json "bank.disconnected".
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnected.'**
+  String get bank_disconnected;
+
+  /// Web en.json "bank.error.account-already-linked".
+  ///
+  /// In en, this message translates to:
+  /// **'That account is already linked.'**
+  String get bank_error_account_already_linked;
+
+  /// Web en.json "bank.error.account-bank-linked".
+  ///
+  /// In en, this message translates to:
+  /// **'Unlink it from the bank first, in Bank connections.'**
+  String get bank_error_account_bank_linked;
+
+  /// Web en.json "bank.error.acknowledgement-required".
+  ///
+  /// In en, this message translates to:
+  /// **'Read and accept the notice first.'**
+  String get bank_error_acknowledgement_required;
+
+  /// Web en.json "bank.error.bank-match-stale".
+  ///
+  /// In en, this message translates to:
+  /// **'That question changed. Check it again.'**
+  String get bank_error_bank_match_stale;
+
+  /// Web en.json "bank.error.connection-suspended".
+  ///
+  /// In en, this message translates to:
+  /// **'This connection is paused.'**
+  String get bank_error_connection_suspended;
+
+  /// Web en.json "bank.error.connections-not-configured".
+  ///
+  /// In en, this message translates to:
+  /// **'Bank connections are not set up on this server.'**
+  String get bank_error_connections_not_configured;
+
+  /// Web en.json "bank.error.link-currency-mismatch".
+  ///
+  /// In en, this message translates to:
+  /// **'The two accounts are in different currencies.'**
+  String get bank_error_link_currency_mismatch;
+
+  /// Web en.json "bank.error.provider-list-stale".
+  ///
+  /// In en, this message translates to:
+  /// **'The list of bank accounts is out of date.'**
+  String get bank_error_provider_list_stale;
+
+  /// Web en.json "bank.error.provider-unavailable".
+  ///
+  /// In en, this message translates to:
+  /// **'SimpleFIN could not be reached. Try again later.'**
+  String get bank_error_provider_unavailable;
+
+  /// Web en.json "bank.error.setup-token-rejected".
+  ///
+  /// In en, this message translates to:
+  /// **'That setup token was not accepted. Make a new one at SimpleFIN.'**
+  String get bank_error_setup_token_rejected;
+
+  /// Web en.json "bank.error.sync-in-progress".
+  ///
+  /// In en, this message translates to:
+  /// **'This connection is already syncing.'**
+  String get bank_error_sync_in_progress;
+
+  /// Web en.json "bank.flag.CURRENCY_MISMATCH".
+  ///
+  /// In en, this message translates to:
+  /// **'The currency changed, so nothing from it was added.'**
+  String get bank_flag_CURRENCY_MISMATCH;
+
+  /// Web en.json "bank.flag.MISSING".
+  ///
+  /// In en, this message translates to:
+  /// **'SimpleFIN no longer returns this account.'**
+  String get bank_flag_MISSING;
+
+  /// Web en.json "bank.flag.TOO_MANY_ROWS".
+  ///
+  /// In en, this message translates to:
+  /// **'Too many rows at once, so none were added.'**
+  String get bank_flag_TOO_MANY_ROWS;
+
+  /// Web en.json "bank.lastSynced".
+  ///
+  /// In en, this message translates to:
+  /// **'Last synced {whenValue}'**
+  String bank_lastSynced(String whenValue);
+
+  /// Web en.json "bank.lede".
+  ///
+  /// In en, this message translates to:
+  /// **'Bring in bank transactions automatically. Read-only.'**
+  String get bank_lede;
+
+  /// Web en.json "bank.link.CREATE".
+  ///
+  /// In en, this message translates to:
+  /// **'Create a new account'**
+  String get bank_link_CREATE;
+
+  /// Web en.json "bank.link.LINK".
+  ///
+  /// In en, this message translates to:
+  /// **'Link to an existing account'**
+  String get bank_link_LINK;
+
+  /// Web en.json "bank.link.SKIP".
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t sync'**
+  String get bank_link_SKIP;
+
+  /// Web en.json "bank.link.account".
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get bank_link_account;
+
+  /// Web en.json "bank.link.afterOpening".
+  ///
+  /// In en, this message translates to:
+  /// **'Starts after the opening balance.'**
+  String get bank_link_afterOpening;
+
+  /// Web en.json "bank.link.choice".
+  ///
+  /// In en, this message translates to:
+  /// **'What to do with {name}'**
+  String bank_link_choice(String name);
+
+  /// Web en.json "bank.link.earlier".
+  ///
+  /// In en, this message translates to:
+  /// **'Older rows can come in. The opening balance may need changing.'**
+  String get bank_link_earlier;
+
+  /// Web en.json "bank.link.elsewhere".
+  ///
+  /// In en, this message translates to:
+  /// **'Linked through another connection.'**
+  String get bank_link_elsewhere;
+
+  /// Web en.json "bank.link.empty".
+  ///
+  /// In en, this message translates to:
+  /// **'SimpleFIN returned no accounts.'**
+  String get bank_link_empty;
+
+  /// Web en.json "bank.link.endsIn".
+  ///
+  /// In en, this message translates to:
+  /// **'ends in {digits}'**
+  String bank_link_endsIn(String digits);
+
+  /// Web en.json "bank.link.incomplete".
+  ///
+  /// In en, this message translates to:
+  /// **'Finish the highlighted fields.'**
+  String get bank_link_incomplete;
+
+  /// Web en.json "bank.link.lede".
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what to do with each bank account.'**
+  String get bank_link_lede;
+
+  /// Web en.json "bank.link.loading".
+  ///
+  /// In en, this message translates to:
+  /// **'Asking SimpleFIN for your accounts…'**
+  String get bank_link_loading;
+
+  /// Web en.json "bank.link.move".
+  ///
+  /// In en, this message translates to:
+  /// **'Move this link\'s synced rows'**
+  String get bank_link_move;
+
+  /// Web en.json "bank.link.noCurrency".
+  ///
+  /// In en, this message translates to:
+  /// **'Budget Owl doesn\'t hold this currency.'**
+  String get bank_link_noCurrency;
+
+  /// Web en.json "bank.link.noneToLink".
+  ///
+  /// In en, this message translates to:
+  /// **'No free account in this currency.'**
+  String get bank_link_noneToLink;
+
+  /// Web en.json "bank.link.openingHint".
+  ///
+  /// In en, this message translates to:
+  /// **'The bank balance as of {date}.'**
+  String bank_link_openingHint(String date);
+
+  /// Web en.json "bank.link.ownerOnly".
+  ///
+  /// In en, this message translates to:
+  /// **'Only an owner can link accounts.'**
+  String get bank_link_ownerOnly;
+
+  /// Web en.json "bank.link.pick".
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an account'**
+  String get bank_link_pick;
+
+  /// Web en.json "bank.link.pickType".
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a type'**
+  String get bank_link_pickType;
+
+  /// Web en.json "bank.link.reload".
+  ///
+  /// In en, this message translates to:
+  /// **'Load the list again'**
+  String get bank_link_reload;
+
+  /// Web en.json "bank.link.save".
+  ///
+  /// In en, this message translates to:
+  /// **'Save links'**
+  String get bank_link_save;
+
+  /// Web en.json "bank.link.suggestion".
+  ///
+  /// In en, this message translates to:
+  /// **'Looks like {name}.'**
+  String bank_link_suggestion(String name);
+
+  /// Web en.json "bank.link.syncFrom".
+  ///
+  /// In en, this message translates to:
+  /// **'Sync from'**
+  String get bank_link_syncFrom;
+
+  /// Web en.json "bank.link.syncFromHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Rows dated before this are ignored.'**
+  String get bank_link_syncFromHint;
+
+  /// Web en.json "bank.link.unlinkNote".
+  ///
+  /// In en, this message translates to:
+  /// **'Synced transactions stay. Open questions are dropped.'**
+  String get bank_link_unlinkNote;
+
+  /// Web en.json "bank.link.vaults".
+  ///
+  /// In en, this message translates to:
+  /// **'Vaults not listed? Link savings once and use Goals for each vault.'**
+  String get bank_link_vaults;
+
+  /// Web en.json "bank.linkAccounts".
+  ///
+  /// In en, this message translates to:
+  /// **'Link accounts'**
+  String get bank_linkAccounts;
+
+  /// Web en.json "bank.linkedAccounts".
+  ///
+  /// In en, this message translates to:
+  /// **'Linked accounts'**
+  String get bank_linkedAccounts;
+
+  /// Web en.json "bank.messages".
+  ///
+  /// In en, this message translates to:
+  /// **'SimpleFIN says:'**
+  String get bank_messages;
+
+  /// Web en.json "bank.nav".
+  ///
+  /// In en, this message translates to:
+  /// **'Banks'**
+  String get bank_nav;
+
+  /// Web en.json "bank.needsYou".
+  ///
+  /// In en, this message translates to:
+  /// **'{count} bank transactions need an answer'**
+  String bank_needsYou(String count);
+
+  /// Web en.json "bank.needsYouOne".
+  ///
+  /// In en, this message translates to:
+  /// **'{count} bank transaction needs an answer'**
+  String bank_needsYouOne(String count);
+
+  /// Web en.json "bank.neverSynced".
+  ///
+  /// In en, this message translates to:
+  /// **'Not synced yet'**
+  String get bank_neverSynced;
+
+  /// Web en.json "bank.noLinks".
+  ///
+  /// In en, this message translates to:
+  /// **'No accounts linked yet.'**
+  String get bank_noLinks;
+
+  /// Web en.json "bank.noneForYou".
+  ///
+  /// In en, this message translates to:
+  /// **'No bank is connected. An owner can connect one.'**
+  String get bank_noneForYou;
+
+  /// Web en.json "bank.note.answerFirst".
+  ///
+  /// In en, this message translates to:
+  /// **'Answer the bank questions first.'**
+  String get bank_note_answerFirst;
+
+  /// Web en.json "bank.note.balance".
+  ///
+  /// In en, this message translates to:
+  /// **'Bank balance {amount} as of {date}'**
+  String bank_note_balance(String amount, String date);
+
+  /// Web en.json "bank.note.correct".
+  ///
+  /// In en, this message translates to:
+  /// **'Use the bank\'s balance'**
+  String get bank_note_correct;
+
+  /// Web en.json "bank.note.difference".
+  ///
+  /// In en, this message translates to:
+  /// **'Budget Owl has {ours}. Difference {difference}.'**
+  String bank_note_difference(String ours, String difference);
+
+  /// Web en.json "bank.note.neverSynced".
+  ///
+  /// In en, this message translates to:
+  /// **'Not synced yet'**
+  String get bank_note_neverSynced;
+
+  /// Web en.json "bank.note.questions".
+  ///
+  /// In en, this message translates to:
+  /// **'Bank transactions need an answer'**
+  String get bank_note_questions;
+
+  /// Web en.json "bank.note.synced".
+  ///
+  /// In en, this message translates to:
+  /// **'Synced {whenValue}'**
+  String bank_note_synced(String whenValue);
+
+  /// Web en.json "bank.notice.accept".
+  ///
+  /// In en, this message translates to:
+  /// **'I understand'**
+  String get bank_notice_accept;
+
+  /// Web en.json "bank.notice.continue".
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get bank_notice_continue;
+
+  /// Web en.json "bank.notice.everyone".
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone in your household sees everything that is synced.'**
+  String get bank_notice_everyone;
+
+  /// Web en.json "bank.notice.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Before you connect'**
+  String get bank_notice_heading;
+
+  /// Web en.json "bank.notice.makers".
+  ///
+  /// In en, this message translates to:
+  /// **'Budget Owl\'s makers never see your data.'**
+  String get bank_notice_makers;
+
+  /// Web en.json "bank.notice.own".
+  ///
+  /// In en, this message translates to:
+  /// **'You use your own SimpleFIN account, under SimpleFIN\'s terms.'**
+  String get bank_notice_own;
+
+  /// Web en.json "bank.notice.readOnly".
+  ///
+  /// In en, this message translates to:
+  /// **'Access is read-only. Budget Owl cannot move money.'**
+  String get bank_notice_readOnly;
+
+  /// Web en.json "bank.notice.secure".
+  ///
+  /// In en, this message translates to:
+  /// **'You are responsible for keeping your Budget Owl server secure.'**
+  String get bank_notice_secure;
+
+  /// Web en.json "bank.off.body".
+  ///
+  /// In en, this message translates to:
+  /// **'This server has no connections key yet.'**
+  String get bank_off_body;
+
+  /// Web en.json "bank.off.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Bank connections are off'**
+  String get bank_off_heading;
+
+  /// Web en.json "bank.off.how".
+  ///
+  /// In en, this message translates to:
+  /// **'Set BUDGETOWL_CONNECTIONS_KEY in the server\'s .env file, then restart.'**
+  String get bank_off_how;
+
+  /// Web en.json "bank.off.script".
+  ///
+  /// In en, this message translates to:
+  /// **'With upgrade.sh, run deploy/upgrade.sh --no-pull to add one.'**
+  String get bank_off_script;
+
+  /// Web en.json "bank.oldServer".
+  ///
+  /// In en, this message translates to:
+  /// **'Update your Budget Owl server to use bank connections.'**
+  String get bank_oldServer;
+
+  /// Web en.json "bank.openPage".
+  ///
+  /// In en, this message translates to:
+  /// **'Open Bank connections'**
+  String get bank_openPage;
+
+  /// Web en.json "bank.question.fromBank".
+  ///
+  /// In en, this message translates to:
+  /// **'From the bank, in {account}'**
+  String bank_question_fromBank(String account);
+
+  /// Web en.json "bank.question.gone".
+  ///
+  /// In en, this message translates to:
+  /// **'The entry it looked like has changed or gone.'**
+  String get bank_question_gone;
+
+  /// Web en.json "bank.question.notAdoptable".
+  ///
+  /// In en, this message translates to:
+  /// **'That entry already came from a bank or file.'**
+  String get bank_question_notAdoptable;
+
+  /// Web en.json "bank.question.yours".
+  ///
+  /// In en, this message translates to:
+  /// **'Already entered'**
+  String get bank_question_yours;
+
+  /// Web en.json "bank.questions.empty".
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing needs an answer.'**
+  String get bank_questions_empty;
+
+  /// Web en.json "bank.questions.lede".
+  ///
+  /// In en, this message translates to:
+  /// **'These look like something you already entered.'**
+  String get bank_questions_lede;
+
+  /// Web en.json "bank.questions.more".
+  ///
+  /// In en, this message translates to:
+  /// **'{count} more show after these are answered.'**
+  String bank_questions_more(String count);
+
+  /// Web en.json "bank.questions.readOnly".
+  ///
+  /// In en, this message translates to:
+  /// **'An owner or member answers these.'**
+  String get bank_questions_readOnly;
+
+  /// Web en.json "bank.questions.title".
+  ///
+  /// In en, this message translates to:
+  /// **'Same one?'**
+  String get bank_questions_title;
+
+  /// Web en.json "bank.reconnect".
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnect'**
+  String get bank_reconnect;
+
+  /// Web en.json "bank.reconnected".
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnected.'**
+  String get bank_reconnected;
+
+  /// Web en.json "bank.resume".
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get bank_resume;
+
+  /// Web en.json "bank.resumeHeading".
+  ///
+  /// In en, this message translates to:
+  /// **'Resume syncing?'**
+  String get bank_resumeHeading;
+
+  /// Web en.json "bank.resumeMessage".
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted or skipped rows can come back. Removed connections return too.'**
+  String get bank_resumeMessage;
+
+  /// Web en.json "bank.resumed".
+  ///
+  /// In en, this message translates to:
+  /// **'Resumed.'**
+  String get bank_resumed;
+
+  /// Web en.json "bank.saved".
+  ///
+  /// In en, this message translates to:
+  /// **'Saved.'**
+  String get bank_saved;
+
+  /// Web en.json "bank.savedNotMoved".
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. Rows that could not move: {count}. Fix them by hand.'**
+  String bank_savedNotMoved(String count);
+
+  /// Web en.json "bank.state.KEY_UNAVAILABLE".
+  ///
+  /// In en, this message translates to:
+  /// **'Key missing'**
+  String get bank_state_KEY_UNAVAILABLE;
+
+  /// Web en.json "bank.state.NEEDS_RECONNECT".
+  ///
+  /// In en, this message translates to:
+  /// **'Needs reconnect'**
+  String get bank_state_NEEDS_RECONNECT;
+
+  /// Web en.json "bank.state.OK".
+  ///
+  /// In en, this message translates to:
+  /// **'Connected'**
+  String get bank_state_OK;
+
+  /// Web en.json "bank.state.PARTIAL".
+  ///
+  /// In en, this message translates to:
+  /// **'Some problems'**
+  String get bank_state_PARTIAL;
+
+  /// Web en.json "bank.state.PROVIDER_DOWN".
+  ///
+  /// In en, this message translates to:
+  /// **'Bank service down'**
+  String get bank_state_PROVIDER_DOWN;
+
+  /// Web en.json "bank.state.RATE_LIMITED".
+  ///
+  /// In en, this message translates to:
+  /// **'Too many requests'**
+  String get bank_state_RATE_LIMITED;
+
+  /// Web en.json "bank.state.SUSPENDED".
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get bank_state_SUSPENDED;
+
+  /// Web en.json "bank.syncBlocked.key".
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now is off until the key is restored.'**
+  String get bank_syncBlocked_key;
+
+  /// Web en.json "bank.syncBlocked.limited".
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now is off while SimpleFIN is limiting requests.'**
+  String get bank_syncBlocked_limited;
+
+  /// Web en.json "bank.syncBlocked.noLinks".
+  ///
+  /// In en, this message translates to:
+  /// **'Link an account to sync.'**
+  String get bank_syncBlocked_noLinks;
+
+  /// Web en.json "bank.syncBlocked.reconnect".
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now is off until you reconnect.'**
+  String get bank_syncBlocked_reconnect;
+
+  /// Web en.json "bank.syncBlocked.suspended".
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now is off while the connection is paused.'**
+  String get bank_syncBlocked_suspended;
+
+  /// Web en.json "bank.syncBlocked.wait".
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now is at its limit. Try again in {wait}.'**
+  String bank_syncBlocked_wait(String wait);
+
+  /// Web en.json "bank.syncNow".
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now'**
+  String get bank_syncNow;
+
+  /// Web en.json "bank.synced".
+  ///
+  /// In en, this message translates to:
+  /// **'Synced'**
+  String get bank_synced;
+
+  /// Web en.json "bank.synced.done".
+  ///
+  /// In en, this message translates to:
+  /// **'Synced.'**
+  String get bank_synced_done;
+
+  /// Web en.json "bank.syncing".
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing…'**
+  String get bank_syncing;
+
+  /// Web en.json "bank.syncsFrom".
+  ///
+  /// In en, this message translates to:
+  /// **'Syncs from {date}'**
+  String bank_syncsFrom(String date);
+
+  /// Web en.json "bank.takeoverHeading".
+  ///
+  /// In en, this message translates to:
+  /// **'Replace their connection?'**
+  String get bank_takeoverHeading;
+
+  /// Web en.json "bank.takeoverMessage".
+  ///
+  /// In en, this message translates to:
+  /// **'This replaces their SimpleFIN connection with yours.'**
+  String get bank_takeoverMessage;
+
+  /// Web en.json "bank.title".
+  ///
+  /// In en, this message translates to:
+  /// **'Bank connections'**
+  String get bank_title;
+
+  /// Web en.json "bank.token.hint".
+  ///
+  /// In en, this message translates to:
+  /// **'Make one at SimpleFIN and paste it here. It works once.'**
+  String get bank_token_hint;
+
+  /// Web en.json "bank.token.label".
+  ///
+  /// In en, this message translates to:
+  /// **'SimpleFIN setup token'**
+  String get bank_token_label;
+
+  /// Web en.json "bank.unnamed".
+  ///
+  /// In en, this message translates to:
+  /// **'SimpleFIN connection'**
+  String get bank_unnamed;
+
+  /// Web en.json "bank.unreadable".
+  ///
+  /// In en, this message translates to:
+  /// **'{count} bank rows couldn\'t be read. Type them by hand.'**
+  String bank_unreadable(String count);
+
+  /// Web en.json "bank.unreadableOne".
+  ///
+  /// In en, this message translates to:
+  /// **'{count} bank row couldn\'t be read. Type it by hand.'**
+  String bank_unreadableOne(String count);
+
   /// Web en.json "bills.actualAmount".
   ///
   /// In en, this message translates to:

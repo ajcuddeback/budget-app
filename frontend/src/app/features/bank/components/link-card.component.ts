@@ -1,0 +1,64 @@
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ReactiveFormsModule } from '@angular/forms';
+import { DateOnlyPipe, MoneyPipe } from '../../../core/i18n/format.pipes';
+import { TranslatePipe } from '../../../core/i18n/t.pipe';
+import { FieldErrorComponent } from '../../../shared/components/field-error.component';
+import { ACCOUNT_TYPES, accountTypeKey } from '../../accounts/data/account.models';
+import { LinkableAccount, ProviderAccount } from '../data/bank.models';
+import { LinkForm } from '../data/link-form';
+
+/** One bank account and what to do with it (rules 6 to 8). The form is the page's. */
+@Component({
+  selector: 'app-bank-link-card',
+  imports: [ReactiveFormsModule, TranslatePipe, MoneyPipe, DateOnlyPipe, FieldErrorComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './link-card.component.html',
+  styleUrl: './link-card.component.css',
+})
+export class BankLinkCardComponent {
+  readonly account = input.required<ProviderAccount>();
+  readonly form = input.required<LinkForm>();
+  readonly index = input.required<number>();
+  /** Accounts this card may link: same currency and not taken by another (rule 7). */
+  readonly options = input.required<readonly LinkableAccount[]>();
+  /** The selected action, as a signal the page keeps current. */
+  readonly action = input.required<string>();
+  /** The chosen account id. */
+  readonly chosen = input.required<string>();
+  readonly chosenDate = input.required<string>();
+  /** Linked already through a different connection: nothing can be chosen here. */
+  readonly elsewhereLinked = input(false);
+  /** The link's account was created by it, so its date is not editable. */
+  readonly createdLink = input(false);
+
+  protected readonly types = ACCOUNT_TYPES;
+  protected readonly typeKey = accountTypeKey;
+  protected readonly id = computed(() => `bank-link-${this.index()}`);
+  protected readonly suggested = computed(() => {
+    const id = this.account().suggestedAccountId;
+    return this.options().find((one) => one.accountId === id) ?? null;
+  });
+  private readonly option = computed(
+    () => this.options().find((one) => one.accountId === this.chosen()) ?? null,
+  );
+  /** Moving makes sense only onto another account than the one the rows are in now. */
+  protected readonly canMove = computed(() => {
+    const account = this.account();
+    const chosen = this.chosen();
+    return (
+      this.action() === 'LINK' &&
+      chosen !== '' &&
+      chosen !== account.linkedAccountId &&
+      (account.linkedAccountId !== null || account.syncedElsewhere > 0)
+    );
+  });
+  /** Choosing an earlier date than the default can bring in rows the opening balance holds. */
+  protected readonly movedEarlier = computed(() => {
+    const option = this.option();
+    const date = this.chosenDate();
+    return option !== null && date !== '' && date < option.defaultSyncFrom;
+  });
+  protected readonly showDate = computed(
+    () => !(this.createdLink() && this.chosen() === this.account().linkedAccountId),
+  );
+}

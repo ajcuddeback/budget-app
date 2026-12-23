@@ -1,0 +1,139 @@
+/**
+ * Bank connections, exactly as the server sends them (docs/features/bank-connections.md, "Shapes,
+ * as built"). Amounts are decimal strings (ADR-0006) and nothing here carries a token or an id of
+ * the bank's own.
+ */
+export interface BankStatus {
+  configured: boolean;
+  acknowledged: boolean;
+  acknowledgementVersion: number;
+  needsYou: number;
+}
+
+export type ConnectionStatus =
+  | 'OK'
+  | 'PARTIAL'
+  | 'SUSPENDED'
+  | 'KEY_UNAVAILABLE'
+  | 'NEEDS_RECONNECT'
+  | 'PROVIDER_DOWN'
+  | 'RATE_LIMITED';
+
+export type LinkFlag = 'MISSING' | 'CURRENCY_MISMATCH' | 'TOO_MANY_ROWS';
+
+export interface BankLink {
+  id: string;
+  accountId: string;
+  accountName: string;
+  bankName: string;
+  bankAccountName: string;
+  syncFrom: string;
+  /** A created account starts after its opening balance, so its date is not editable. */
+  createdAccount: boolean;
+  flag: LinkFlag | null;
+  bankBalance: string | null;
+  currency: string | null;
+  balanceAsOf: string | null;
+  unreadableRows: number;
+  openQuestions: number;
+}
+
+export interface BankConnection {
+  id: string;
+  status: ConnectionStatus;
+  suspendReason: 'OWNER_LOST_ROLE' | 'RESTORED' | null;
+  mine: boolean;
+  lastSyncAt: string | null;
+  lastSuccessAt: string | null;
+  /** SimpleFIN's own words. Rendered as text, never as markup. */
+  messages: readonly string[];
+  openQuestions: number;
+  links: readonly BankLink[];
+}
+
+export interface ProviderAccount {
+  accountKey: string;
+  bankName: string;
+  name: string;
+  lastFour: string | null;
+  /** `null` means a currency Budget Owl does not hold: only "Don't sync". */
+  currency: string | null;
+  balance: string | null;
+  balanceAsOf: string | null;
+  linkId: string | null;
+  linkedAccountId: string | null;
+  syncFrom: string | null;
+  suggestedAccountId: string | null;
+  /** Rows synced from this bank account that sit in another account. */
+  syncedElsewhere: number;
+}
+
+export interface LinkableAccount {
+  accountId: string;
+  name: string;
+  currency: string;
+  defaultSyncFrom: string;
+}
+
+export interface ProviderList {
+  accounts: readonly ProviderAccount[];
+  linkableAccounts: readonly LinkableAccount[];
+  messages: readonly string[];
+}
+
+export type LinkChoice =
+  | {
+      accountKey: string;
+      action: 'LINK';
+      accountId: string;
+      syncFrom?: string;
+      moveSyncedRows?: boolean;
+    }
+  | {
+      accountKey: string;
+      action: 'CREATE';
+      name: string;
+      type: string;
+      lastFour?: string;
+      openingBalance?: string;
+    }
+  | { accountKey: string; action: 'SKIP' };
+
+export interface SavedLinks {
+  connection: BankConnection;
+  moved: number;
+  notMoved: readonly string[];
+}
+
+export interface BankMatchCandidate {
+  transactionId: string;
+  date: string;
+  amount: string;
+  payeeName: string | null;
+  adoptsDate: boolean;
+  adoptsPayee: boolean;
+  sameOffered: boolean;
+}
+
+export interface BankQuestion {
+  id: string;
+  connectionId: string;
+  linkId: string;
+  accountId: string;
+  accountName: string;
+  date: string;
+  amount: string;
+  currency: string;
+  payeeName: string | null;
+  note: string | null;
+  match: BankMatchCandidate | null;
+  matchToken: string;
+  createdAt: string;
+}
+
+export type BankAnswer = 'SAME' | 'NEW' | 'SKIP';
+
+export interface BankAnswered {
+  answer: BankAnswer;
+  transactionId: string | null;
+}

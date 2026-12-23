@@ -111,6 +111,11 @@ export const routes: Routes = [
           import('./features/devices/devices.routes').then((m) => m.DEVICES_ROUTES),
       },
       {
+        path: 'bank-connections',
+        title: 'bank.title',
+        loadChildren: () => import('./features/bank/bank.routes').then((m) => m.BANK_ROUTES),
+      },
+      {
         path: 'admin',
         title: 'title.admin',
         canActivate: [instanceAdminGuard],

@@ -86,6 +86,22 @@ export interface Account {
   statementDay?: number | null;
   dueDay?: number | null;
   apr?: string | null;
+  /** Only on an account linked to a bank account; absent from an older server. */
+  bank?: AccountBank;
+}
+
+/**
+ * What the bank says about a linked account (docs/features/bank-connections.md, rules 31 and 32).
+ * The balance fields are absent until the bank has sent one. `difference` is bank minus ours.
+ */
+export interface AccountBank {
+  balance?: string;
+  asOf?: string;
+  asOfDate?: string;
+  ledgerBalance?: string;
+  difference?: string;
+  openQuestions: number;
+  lastSyncedAt?: string;
 }
 
 /** A card is the one type with terms and a page of its own. */

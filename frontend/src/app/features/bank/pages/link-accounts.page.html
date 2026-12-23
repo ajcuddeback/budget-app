@@ -1,0 +1,71 @@
+<div class="stack">
+  <a class="link" routerLink="/bank-connections">{{ 'bank.back' | t }}</a>
+  <div>
+    <h1 class="page-title">{{ 'bank.linkAccounts' | t }}</h1>
+    <p class="page-lede">{{ 'bank.link.lede' | t }}</p>
+  </div>
+
+  @if (loading()) {
+    <p role="status">{{ 'bank.link.loading' | t }}</p>
+  } @else if (!isOwner()) {
+    <p class="card-note">{{ 'bank.link.ownerOnly' | t }}</p>
+  } @else if (loadError(); as failure) {
+    <app-error-alert [error]="failure" />
+    <div>
+      <button type="button" class="btn btn-secondary" (click)="load()">
+        {{ 'common.retry' | t }}
+      </button>
+    </div>
+  } @else {
+    @if (messages().length > 0) {
+      <div class="alert">
+        <p>{{ 'bank.messages' | t }}</p>
+        @for (message of messages(); track $index) {
+          <p dir="auto">{{ message }}</p>
+        }
+      </div>
+    }
+
+    @for (view of views(); track view.row.account.accountKey; let i = $index) {
+      <app-bank-link-card
+        [account]="view.row.account"
+        [form]="view.row.form"
+        [index]="i"
+        [action]="view.action"
+        [chosen]="view.chosen"
+        [chosenDate]="view.chosenDate"
+        [options]="view.options"
+        [createdLink]="view.row.createdLink"
+        [elsewhereLinked]="view.row.elsewhereLinked"
+      />
+    } @empty {
+      <p class="card-note">{{ 'bank.link.empty' | t }}</p>
+    }
+
+    @if (views().length > 0) {
+      <app-error-alert [error]="saveError()" />
+      @if (saveError()?.code === 'provider-list-stale') {
+        <div>
+          <button type="button" class="btn btn-secondary" (click)="load()">
+            {{ 'bank.link.reload' | t }}
+          </button>
+        </div>
+      }
+      @if (incomplete()) {
+        <p class="alert" role="alert">{{ 'bank.link.incomplete' | t }}</p>
+      }
+      <p class="card-note">{{ 'bank.link.vaults' | t }}</p>
+      <div class="cluster">
+        <button
+          type="button"
+          class="btn btn-primary"
+          [disabled]="saving() || choices().length === 0"
+          (click)="save()"
+        >
+          {{ (saving() ? 'common.saving' : 'bank.link.save') | t }}
+        </button>
+        <a class="btn btn-secondary" routerLink="/bank-connections">{{ 'common.cancel' | t }}</a>
+      </div>
+    }
+  }
+</div>

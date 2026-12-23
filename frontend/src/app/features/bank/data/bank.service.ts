@@ -1,0 +1,97 @@
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable } from 'rxjs';
+import { Page } from '../../../core/auth.models';
+import { IdempotentWrites } from '../../../core/idempotent-writes';
+import {
+  BankAnswer,
+  BankAnswered,
+  BankConnection,
+  BankQuestion,
+  BankStatus,
+  LinkChoice,
+  ProviderList,
+  SavedLinks,
+} from './bank.models';
+
+const BASE = '/api/bank-connections';
+
+/** The version of the notice this client shows. The server refuses any other. */
+export const NOTICE_VERSION = 1;
+
+const PAGE = { page: 0, size: 100 };
+
+/**
+ * Bank connections (docs/features/bank-connections.md).
+ *
+ * The setup token goes through plain `HttpClient.post`, never through {@link IdempotentWrites}:
+ * that keeps the body of an unanswered write in memory, and a credential must not be kept.
+ */
+@Injectable({ providedIn: 'root' })
+export class BankService {
+  private readonly http = inject(HttpClient);
+  private readonly writes = inject(IdempotentWrites);
+
+  status(): Observable<BankStatus> {
+    return this.http.get<BankStatus>(`${BASE}/status`);
+  }
+
+  acknowledge(): Observable<BankStatus> {
+    return this.http.post<BankStatus>(`${BASE}/acknowledgement`, { textVersion: NOTICE_VERSION });
+  }
+
+  connections(): Observable<Page<BankConnection>> {
+    return this.http.get<Page<BankConnection>>(BASE, { params: PAGE });
+  }
+
+  connect(setupToken: string): Observable<BankConnection> {
+    return this.http.post<BankConnection>(BASE, { setupToken });
+  }
+
+  reconnect(id: string, setupToken: string): Observable<BankConnection> {
+    return this.http.put<BankConnection>(`${BASE}/${encodeURIComponent(id)}/credential`, {
+      setupToken,
+    });
+  }
+
+  resume(id: string): Observable<BankConnection> {
+    return this.http.post<BankConnection>(`${BASE}/${encodeURIComponent(id)}/resume`, null);
+  }
+
+  sync(id: string): Observable<BankConnection> {
+    return this.http.post<BankConnection>(`${BASE}/${encodeURIComponent(id)}/sync`, null);
+  }
+
+  disconnect(id: string): Observable<void> {
+    return this.http.delete<void>(`${BASE}/${encodeURIComponent(id)}`);
+  }
+
+  /** Asks SimpleFIN, so it spends one of the day's requests. */
+  providerAccounts(id: string): Observable<ProviderList> {
+    return this.http.post<ProviderList>(
+      `${BASE}/${encodeURIComponent(id)}/provider-accounts`,
+      null,
+    );
+  }
+
+  saveLinks(id: string, links: readonly LinkChoice[]): Observable<SavedLinks> {
+    return this.http.put<SavedLinks>(`${BASE}/${encodeURIComponent(id)}/links`, { links });
+  }
+
+  dismissUnreadable(linkId: string): Observable<void> {
+    return this.http.delete<void>(
+      `/api/bank-account-links/${encodeURIComponent(linkId)}/unreadable-rows`,
+    );
+  }
+
+  questions(): Observable<Page<BankQuestion>> {
+    return this.http.get<Page<BankQuestion>>('/api/bank-matches', { params: PAGE });
+  }
+
+  answer(id: string, answer: BankAnswer, matchToken: string): Observable<BankAnswered> {
+    return this.writes.post<BankAnswered>(`/api/bank-matches/${encodeURIComponent(id)}/answer`, {
+      answer,
+      matchToken,
+    });
+  }
+}

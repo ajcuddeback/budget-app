@@ -20,6 +20,8 @@ export function errorMessage(i18n: I18nService, error: ApiError): string {
   }
   if (error.code) {
     candidates.push(`error.${error.code}`);
+    // Bank connection errors keep their words in the `bank.` block (bank-connections.md).
+    candidates.push(`bank.error.${error.code}`);
   }
   const key = candidates.find((candidate) => i18n.has(candidate)) ?? 'error.generic';
   return i18n.t(key, {
