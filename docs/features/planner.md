@@ -5,7 +5,7 @@
   shipped, and what did not, is under [As built](#as-built), [As built (web,
   #54)](#as-built-web-54) and [As built (phone, #54)](#as-built-phone-54).
 - **Owner:** Repository owner
-- **Last updated:** 2026-12-19 (goal changes, #136)
+- **Last updated:** 2026-12-23 (dated bill changes, #85)
 - **Related:** ADR-0032 (occurrences are projected), ADR-0044 (income is effective-dated),
   ADR-0049 (What's left is income less committed), ADR-0051 (repeating envelopes), ADR-0052 (the
   plan's extra is committed), ADR-0036 / ADR-0043 / ADR-0046 / ADR-0047 (the ladder's rules),
@@ -60,8 +60,9 @@ Final. The model options below were weighed before these; the choices are record
 - **Future What's left keeps today's rule.** A month after this one still counts the debts that
   are unpaid today, in the real plan and in the scenario. The comparison carries a `note` for it
   so a client can show one line. Changing the rule is #84.
-- **Dated bill changes are out of scope** (#85): "rent goes up in March" and "the gym stops in June"
-  need the bill model first.
+- **Dated bill changes** (#85, 0.7.0): "rent goes up in March" and "the gym stops in June" came to
+  bills first (ADR-0056, and a bill's end date), and the planner uses the real rules. See
+  [Dated bill changes](#dated-bill-changes-85).
 - **Limits:** 10 scenarios per household, 100 changes per scenario, 30 comparison reads a minute
   per person.
 ## The model: what a scenario is
@@ -186,7 +187,7 @@ fields and operations. That is what makes the maths the same and apply-back exac
 
 | Target | Add | Edit (any of) | Remove means |
 |---|---|---|---|
-| Bill | a name, an amount, a schedule, a start date | name, amount, schedule, start date | **retire** (`active: false`): no projected occurrences; rows already recorded still count, as live. If the bill pays a debt, **the debt's minimum goes too, in the scenario only** ([below](#removing-a-bill-that-pays-a-debt-135)) |
+| Bill | a name, an amount, a schedule, a start date, an end date (#85) | name, amount **from a date** (ADR-0056, #85), schedule, start date, end date (#85) | **retire** (`active: false`): no projected occurrences; rows already recorded still count, as live. If the bill pays a debt, **the debt's minimum goes too, in the scenario only** ([below](#removing-a-bill-that-pays-a-debt-135)) |
 | Income source | a name, a fixed amount, a schedule, a start date | name, schedule, amount **from a date** (ADR-0044) | **retire with a last pay date** |
 | Envelope (one month) | a name and an amount in a month | amount | delete that month's envelope |
 | Debt plan (one per household) | n/a | the extra on top of the minimums | n/a |
@@ -257,9 +258,9 @@ pays it. By the live rule a retired bill moves its debt's minimum into `debtMini
   paycheck, log a debt payment or contribution, or add a transaction. Those are things that
   happened, and they come through from the live data in every scenario. This month's paid rent
   counts at what was paid, as on the Budget page.
-- **A scenario amount for a bill replaces its dated history.** The real bill can have amounts from
-  a date (ADR-0056); a scenario's amount is one figure for every date, because dated bill changes
-  are out of scope (#85).
+- **A scenario amount for a bill applies from a date** by the real bill's rule ([Dated bill
+  changes](#dated-bill-changes-85)). A change saved before 0.7.0 has no date, and keeps meaning
+  what it meant: one figure for every date, replacing the bill's dated history.
 - **Moving a bill to a card changes no figure.** What's left counts a bill once whatever account
   pays it (`bills-and-income.md`), so paying a bill from another account is not a scenario change.
 - **One change per target.** A scenario holds at most one change per item: a second change to the
@@ -429,7 +430,7 @@ the caller's membership. Something that is not the household's is `404`. Collect
 
   | Target | `ADD` | `EDIT` (at least one) | `REMOVE` |
   |---|---|---|---|
-  | `BILL` | `{name, expectedAmount, schedule, startDate?}` | `{name?, expectedAmount?, schedule?, startDate?}` | `{}` (retire) |
+  | `BILL` | `{name, expectedAmount, schedule, startDate?, endDate?}` | `{name?, expectedAmount?, effectiveFrom?, schedule?, startDate?, endDate?}` (a date goes with an amount, #85) | `{}` (retire) |
   | `INCOME` | `{name, amount, schedule, startDate?}` | `{name?, amount?, effectiveFrom?, schedule?}` (a date goes with an amount) | `{endDate}` (retire) |
   | `ENVELOPE` | `{name, month, amount}` | `{amount}` (that envelope's month) | `{}` (delete) |
   | `DEBT_PLAN` | not offered | `{extraAmount}` (no `targetId`) | not offered |
@@ -612,10 +613,9 @@ The ten endpoints above. Only `POST .../apply` writes to live tables.
 
 ## Out of scope
 
-- **Bill end dates and dated bill amounts** ("rent goes up in March", "the gym stops in June").
-  The real bill model has neither: a bill's amount isn't effective-dated (ADR-0032) and it has no
-  end date. A scenario-only field would be scenario-only maths. If wanted, it belongs to bills
-  first, as ADR-0044 did for income, and the planner gets it for free. See owner question 3.
+- **Removing a real bill's end date in a scenario** ("what if the gym doesn't stop?"). A change
+  can set or move an end date; an absent field follows the real bill, so there is no way to say
+  "none" yet. Removing it on the real bill is one Edit.
 - **Freeing a cleared debt's minimum in future months' What's left.** The real summary doesn't do
   it, so the planner doesn't (owner question 2).
 - **Editing recorded facts**: payments, receipts, contributions, transactions, transfers, account
@@ -641,7 +641,7 @@ All five were answered on the issue (#54). The answers are under [Decisions](#de
 1. **Shared or private?** Shared with the household. A `VIEWER` reads and never writes.
 2. **Future What's left and cleared debts.** Keep today's rule; the comparison carries a `note`.
    Changing the rule is #84.
-3. **Bills that change or stop on a date.** Out of scope (#85).
+3. **Bills that change or stop on a date.** Out of scope for #54; built in #85 (0.7.0), bills first.
 4. **Follow the real plan or freeze it?** Follow it: a scenario stores only its changes.
 5. **Limits and horizon.** 10 scenarios, 100 changes, 30 comparison reads a minute. The horizon
    became one chosen month, this month to 24 ahead.
@@ -738,7 +738,9 @@ read-only transaction of its own. Isolation rests on those rules and on `Planner
   item), the id rewriting that went with it, the live-maximum check on a scenario's adds (100 changes
   bound it), and the real value beside the scenario's value per field in a change (a client has the
   payload and the live item).
-- A scenario amount for a bill replaces the bill's dated history with one figure (#85).
+- A scenario amount for a bill replaces the bill's dated history with one figure when the change has
+  no `effectiveFrom` (every change made before 0.7.0); with one, it applies from that date by the
+  real rule ([Dated bill changes](#dated-bill-changes-85)).
 - An income edit with an amount takes effect from `effectiveFrom`, or from today, replacing terms from
   that date on: the live write's own rule.
 - An added envelope counts only in the month it names, and an edited or removed one only in its own
@@ -902,6 +904,40 @@ of its list instead of failing the screen. Tests: `ScenarioGoalChangeIT`, `Scena
 `PlannerIsolationIT` (a goal change and each goal's plan steps byte-equal before apply),
 `planner_goals_test.dart` and the `*-goal*` goldens. The one-month figures say a goal's line is a
 plan: **no account moves** (CLAUDE.md #13).
+
+## Dated bill changes (#85)
+
+A scenario changes a bill the way the real bill changes (ADR-0056 and "A bill ends on a date" in
+`bills-and-income.md`), with **no planner-only copy of the maths**:
+
+- **An amount from a date.** `EDIT` of a `BILL` takes `effectiveFrom` beside `expectedAmount`. The
+  overlay applies `BillTermRow.changedFrom`, the value form of the live write's rule: the rows that
+  start on or after the date go (`BillTermRow.replacedBy`, which `BillTermsHistoryService.change`
+  asks too), one row from the date takes their place carrying the figures in force then, and a
+  change to the figures already in force changes nothing. Months before the date keep their amount,
+  a real change scheduled before it still applies, and each occurrence then reads the row on its
+  due date through the same `BillPlan` the Budget page runs. `effectiveFrom` without an amount is
+  `400 validation-failed` naming `payload`.
+- **An end date.** `ADD` and `EDIT` of a `BILL` take `endDate`. The overlaid `BillRow` carries it,
+  and `Bill.datesIn` projects nothing after it, as for a real bill. An end before the payload's own
+  start date is a `400`. A one-time bill takes none (the clients never send one).
+- **Apply** writes what the bill form would: the dated row through `BillChanges.effectiveFrom`, the
+  end date through `BillChanges.endDate` (`LiveWrites`), so the real column meets the scenario's.
+  The confirmation lists **Amount from** and **Ends on** (real end beside the new one).
+- **Clients.** Web and phone ask **Amount applies from** on a bill edit (today by default, sent
+  only with a changed amount) and **Ends on (optional)** on a repeating bill's add or edit (sent
+  only when it differs from the real bill's). The change list says *"From 1 Mar 2027"* and *"Ends
+  30 Jun 2027"* under the change, so a month before it that looks unchanged reads as it should.
+- **Upgrade.** A change saved before 0.7.0 has neither field and keeps its meaning: an amount with
+  no date is still one figure for every date (`BillEndDateUpgradeIT`). The payload grows only, so a
+  build that predates it reads such a change (its parser takes the two names already, for income)
+  and applies it through the server. An older phone that *edits* the change sends a payload without
+  them, which replaces it, as for any field it does not know.
+- **Moves no money** (CLAUDE.md #13): a planning figure, as every planner line is.
+- Tests: `ScenarioDatedBillChangeIT` (from-a-date, a real change before it kept, an end freeing the
+  amount from the month after, an added bill ending, refusals, apply writing the dated row and the
+  end date, a viewer refused), `BillTermRowTest`, `ChangePayloadsTest`, the web's
+  `planner-data.spec.ts` and the phone's `planner_requests_test.dart`.
 
 ## One-time items (#104)
 

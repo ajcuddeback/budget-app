@@ -356,6 +356,56 @@ before it (`404`, as for any date the bill cannot fall on).
   anchor is still in the future, which takes the anchor: that is the only case whose occurrences
   change, and they are the ones the bill was never due on.
 
+### A bill ends on a date (#85, 0.7.0)
+
+*"The gym stops in June."* A bill has an optional **Ends on** date (`endDate`, `V71`), for every
+cadence except one-time (a one-time item's date is its own end, so it takes none). It projects no
+occurrence after it: not on the Budget page, not in the bills total, `left`, the check-in, Home's
+Coming up, a card's reminders or the Planner. Set when adding or editing, moved, or removed (an
+empty field) like the start date. An `IRREGULAR` bill refuses a new record dated after it (`404`, as
+for any date the bill cannot fall on).
+
+- **Not retiring.** Retire stops a bill at once and hides every occurrence nobody recorded, past ones
+  included. An end date keeps the bill `active` and every occurrence on or before it, so the months
+  before it read exactly as they did. Retire and Restore are unchanged and leave the end date alone.
+- **"Ended" is derived, never stored.** Once the end date has gone by the household's today,
+  responses carry `ended: true`. A stored flag would need a job to become true (ADR-0032), and an
+  automatic retire would hide the bill's last months. The owner's history is kept either way.
+- **An ended bill with nothing in the month shown** is listed apart, under **Ended bills**
+  (*"Nothing is due after the end date; everything recorded is kept."*), with **Edit** (to move or
+  remove the end) and **Delete**, and no Restore: it was never retired. In a month it still falls
+  in, it stays in the month's list. A bill that ends later says *"Ends Jun 30, 2027"* under its
+  name, and *"Ended Jun 30, 2026"* once it has.
+- **A recorded occurrence is never removed by an end date.** One dated after it (paid, skipped or
+  linked) is still listed, counted as before, and marked `afterEnd`: *"Recorded after it ends on 30
+  Jun · kept"*. Like a row recorded before the start, it never takes the slot of an occurrence the
+  bill is due on, so a weekly bill ended mid-month keeps its earlier Fridays unpaid.
+- **Before the start is refused.** An end before the start date, or before a fortnightly bill's
+  first payment, is `400 validation-failed` naming `endDate`, or `startDate` when an edit moved the
+  start past an end it left alone. The clients say *"A bill can't end before it starts."* under the
+  field first. Dates are 1900–9999, as the start date's are.
+- **A linked debt's minimum.** "In bills" means this month's bills term carried it, so in a month
+  after its bill ends the debt's minimum counts on its own (`debtMinimumsNotInBills`) and `left`
+  does not quietly rise. The payoff ladder still pays the debt on its bill's cadence.
+- **API (grows only).** `POST /api/bills` takes an optional `endDate`. `PATCH` takes it three-way:
+  absent leaves it, `null` removes it, a date sets it. **An older phone's edit sends no `endDate`,
+  so it never drops one**; `BillEndDateIT` pins that with a whole-form edit from a phone a release
+  behind. Responses add `endDate` and `ended` to a bill and `afterEnd` to an occurrence; a client
+  that ignores them still sees no occurrence after the end, because the server projects none.
+- **Upgrade.** `V71` adds the nullable column and a `CHECK` that it is not before the start. Every
+  existing bill gets none, so nothing changes until a household sets one (`BillEndDateUpgradeIT`, on
+  the demo household's bills from `V67`, holds August's and September's totals to the cent).
+- **Moves no money.** An end date is a plan fact; nothing records a transaction (CLAUDE.md #13).
+- **As built.** Server: `Bill.endOn` / `datesIn(recurrence, start, end, period)` (every projector
+  goes through it, the check-in's later dates and the linked debt's next payment included),
+  `BillRow.afterEnd`, `BillPlan.occurrencesOf` (rows outside the dates kept on their own date),
+  `BillService.endOn` (the refusal and its field), and the history watch counts `endDate` as a field
+  that moves an estimate. Web: `bill-dialog` (`endAfterStartValidator`, said at once when the start
+  moves past it), `buildBillCreate` / `buildBillPatch` (sent only when changed), `bills.page`
+  (`endedBills`), UI spec `tools/ui/specs/app/bill-end-date.spec.ts`. Phone: `BillSheet._endField`,
+  `createBillBody` / `billPatch`, `BillsPage.listed` / `ended`, the Ended bills block in
+  `bills_screen.dart`; tests in `bills_requests_test.dart` and `bills_screen_test.dart`.
+
 ### Planned and actual are both kept
 
 A bill carries an `expectedAmount`. An occurrence marked paid carries an `actualAmount` as well,
@@ -1035,7 +1085,7 @@ bill and Add income. Built in `mobile/lib/features/bills/` and `planner/presenta
 
 - `bills`: `name`, `categoryId` (nullable), `expectedAmount`, `schedule` + its parameters,
   `amountVaries`, `tolerance`, `active`, `startDate` (nullable, `V30`), `paidFromAccountId`
-  (nullable, `V31`).
+  (nullable, `V31`), `endDate` (nullable, `V71`, #85; `ck_bills_end_after_start`).
 - `bill_occurrences`: `(billId, dueDate)` unique, `period` as a month label, `expectedAmount`,
   `status`, `actualAmount`, `paidDate`, `transactionId`, `recordedTransaction`, `statusSource`.
 - `income_sources`: `name`, `schedule` + parameters, `accountId` (nullable), `sourceOfTruth`,
@@ -1065,7 +1115,7 @@ settle two bills, for the reason ADR-0031 gives about envelope entries.
 | `POST` · `PATCH` · `DELETE`         | `/api/bills[/{id}]`                  |                                               |
 | `PUT`                               | `/api/bills/{id}/occurrences/{date}` | Record a status; `PAID` takes `paidFromAccountId` (records) or `transactionId` (links), and `requireTransaction` to refuse a bare tick (#115) |
 | `DELETE`                            | `/api/bills/{id}/occurrences/{date}` | Back to projected — forget what was recorded  |
-| `PATCH`                             | `/api/bills/{id}`                    | A changed amount takes `effectiveFrom` (#61)  |
+| `PATCH`                             | `/api/bills/{id}`                    | A changed amount takes `effectiveFrom` (#61); `endDate` is three-way (#85) |
 | `GET`                               | `/api/bills/{id}/terms`              | The amount history, oldest first (#61)        |
 | `DELETE`                            | `/api/bills/{id}/terms/{termsId}`    | Remove a row; the first stays (#61)           |
 | `GET` · `POST` · `PATCH` · `DELETE` | `/api/income[/{id}]`                 | `PATCH` with terms takes `effectiveFrom`      |
@@ -1183,6 +1233,10 @@ from the same table the editor reads, because sending a parameter a kind has no 
 `400`. `amountVaries` and `tolerance` move together — the tolerance field appears only when the
 box is ticked, and a patch sends both or neither.
 
+A bill takes an optional **Ends on** in its dialog and sheet (web and phone, #85); an ended bill with
+nothing in the month is listed under **Ended bills** ([A bill ends on a
+date](#a-bill-ends-on-a-date-85-070)).
+
 A `VIEWER` sees every figure, both totals, every occurrence row, and no write control at all.
 Retiring a bill or a source is `PATCH active: false` (a source with its `endDate`) and is offered
 as **Retire** with **Restore** beside the retired list; deleting is separate, destructive, and says what it keeps.
@@ -1194,8 +1248,8 @@ as **Retire** with **Restore** beside the retired list; deleting is separate, de
 - **No amounts in logs.** A bill's amount is somebody's rent.
 - The `period` in a path is parsed, not interpolated: a malformed one is a `400`, never a query.
 - Every date an income request carries (`startDate`, `effectiveFrom`, `endDate`, the `{payDate}`
-  path), a bill's `startDate` and a bill occurrence's `{date}` path fall in 1900–9999, or are a
-  `400` naming the field (`dueDate` for the occurrence).
+  path), a bill's `startDate` and `endDate` and a bill occurrence's `{date}` path fall in
+  1900–9999, or are a `400` naming the field (`dueDate` for the occurrence).
 
 ## Out of scope
 
