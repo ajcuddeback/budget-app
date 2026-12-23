@@ -1,0 +1,322 @@
+package com.budgetowl.bank.service;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.catchThrowableOfType;
+
+import com.budgetowl.bank.domain.ProviderAccount;
+import com.budgetowl.bank.domain.ProviderAccounts;
+import com.budgetowl.bank.domain.ProviderTransaction;
+import com.budgetowl.bank.domain.RejectedRow;
+import com.budgetowl.common.Money;
+import java.nio.charset.StandardCharsets;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
+class SimpleFinParserTest {
+
+    private static final Instant NOW = Instant.parse("2026-12-20T12:00:00Z");
+    private static final long POSTED = NOW.getEpochSecond() - 3600;
+
+    private final SimpleFinParser parser = new SimpleFinParser(Clock.fixed(NOW, ZoneOffset.UTC));
+
+    private ProviderAccounts parse(String json) throws ProviderException {
+        return parser.parse(json.getBytes(StandardCharsets.UTF_8));
+    }
+
+    private static String account(String id, String currency, String transactions) {
+        return """
+               {"org":{"domain":"bank.test"},"id":"%s","name":"Savings","currency":"%s",
+                "balance":"-10.5","balance-date":%d,"transactions":[%s]}
+               """
+                .formatted(id, currency, POSTED, transactions);
+    }
+
+    private static String accounts(String... entries) {
+        return "{\"errors\":[],\"accounts\":[" + String.join(",", entries) + "]}";
+    }
+
+    private static String row(String id, String amount, Object posted) {
+        return "{\"id\":\"%s\",\"amount\":%s,\"posted\":%s}".formatted(id, amount, posted);
+    }
+
+    private ProviderAccount only(String... rows) throws ProviderException {
+        return parse(accounts(account("a1", "USD", String.join(",", rows)))).accounts().getFirst();
+    }
+
+    @Test
+    void readsAnAccountAndItsPostedRows() throws Exception {
+        ProviderAccount account =
+                only(
+                        "{\"id\":\"t1\",\"amount\":\"+12.3400\",\"posted\":"
+                                + POSTED
+                                + ",\"payee\":\"Shop\",\"description\":\"POS SHOP\",\"memo\":\"m\"}");
+
+        assertThat(account.id()).isEqualTo("a1");
+        assertThat(account.bankName()).isEqualTo("bank.test");
+        assertThat(account.name()).isEqualTo("Savings");
+        assertThat(account.isSyncable()).isTrue();
+        assertThat(account.balance()).contains(Money.of("-10.5", "USD"));
+        assertThat(account.balanceAt()).contains(Instant.ofEpochSecond(POSTED));
+        assertThat(account.transactions())
+                .containsExactly(
+                        new ProviderTransaction(
+                                "t1",
+                                Instant.ofEpochSecond(POSTED),
+                                Money.of("12.34", "USD"),
+                                "Shop",
+                                "POS SHOP",
+                                "m"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+            strings = {
+                "\"1e600000000\"",
+                "\"1E3\"",
+                "\"1.00000\"",
+                "\"0.00001\"",
+                "\"1234567890123456\"",
+                "\"1,000.00\"",
+                "\" 5\"",
+                "\"5\\n\"",
+                "\"NaN\"",
+                "\"\"",
+                "\"--1\"",
+                "\"\\u0661\"",
+                "12.5",
+                "1e600000000",
+                "null"
+            })
+    void refusesAnAmountThatIsNotPlainBoundedText(String amount) throws Exception {
+        ProviderAccount account = only(row("t1", amount, POSTED));
+
+        assertThat(account.transactions()).isEmpty();
+        assertThat(account.rejected())
+                .containsExactly(new RejectedRow("t1", RejectedRow.Reason.BAD_AMOUNT));
+    }
+
+    @Test
+    void acceptsTheLargestAmountTheColumnHolds() throws Exception {
+        assertThat(only(row("t1", "\"-999999999999999.9999\"", POSTED)).transactions())
+                .singleElement()
+                .satisfies(
+                        t ->
+                                assertThat(t.amount())
+                                        .isEqualTo(Money.of("-999999999999999.9999", "USD")));
+    }
+
+    @Test
+    void refusesAZeroAmount() throws Exception {
+        assertThat(only(row("t1", "\"0.00\"", POSTED)).rejected())
+                .containsExactly(new RejectedRow("t1", RejectedRow.Reason.ZERO_AMOUNT));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"0", "-5", "1.5", "\"1797000000\"", "null", "1e30"})
+    void refusesADateThatIsNotAPositiveWholeNumber(String posted) throws Exception {
+        assertThat(only(row("t1", "\"1\"", posted)).rejected())
+                .containsExactly(new RejectedRow("t1", RejectedRow.Reason.BAD_DATE));
+    }
+
+    @Test
+    void refusesAFutureDate() throws Exception {
+        long latest = NOW.plus(SimpleFinParser.FUTURE_TOLERANCE).getEpochSecond();
+
+        ProviderAccount account =
+                only(
+                        row("ok", "\"1\"", latest),
+                        row("late", "\"1\"", latest + 1),
+                        row("huge", "\"1\"", Long.MAX_VALUE));
+
+        assertThat(account.transactions())
+                .extracting(ProviderTransaction::id)
+                .containsExactly("ok");
+        assertThat(account.rejected())
+                .extracting(RejectedRow::reason)
+                .containsExactly(RejectedRow.Reason.FUTURE_DATE, RejectedRow.Reason.FUTURE_DATE);
+    }
+
+    @Test
+    void dropsPendingRowsWithoutCountingThem() throws Exception {
+        ProviderAccount account =
+                only(
+                        "{\"id\":\"p\",\"amount\":\"1\",\"posted\":0,\"pending\":true}",
+                        "{\"id\":\"q\",\"amount\":\"1\",\"posted\":1,\"pending\":\"yes\"}",
+                        "{\"id\":\"n\",\"amount\":\"1\",\"posted\":"
+                                + POSTED
+                                + ",\"pending\":false}");
+
+        assertThat(account.transactions()).extracting(ProviderTransaction::id).containsExactly("n");
+        assertThat(account.rejected()).isEmpty();
+    }
+
+    @Test
+    void keepsARepeatedIdOnce() throws Exception {
+        ProviderAccount account = only(row("t1", "\"1\"", POSTED), row("t1", "\"2\"", POSTED));
+
+        assertThat(account.transactions()).singleElement();
+        assertThat(account.rejected())
+                .containsExactly(new RejectedRow("t1", RejectedRow.Reason.DUPLICATE_ID));
+    }
+
+    @Test
+    void refusesARowWithoutAUsableId() throws Exception {
+        ProviderAccount account =
+                only(
+                        "7",
+                        row("", "\"1\"", POSTED),
+                        row("x".repeat(256), "\"1\"", POSTED),
+                        row("a\\u202eb", "\"1\"", POSTED),
+                        "{\"id\":5,\"amount\":\"1\"}");
+
+        assertThat(account.rejected())
+                .extracting(RejectedRow::reason)
+                .containsExactly(
+                        RejectedRow.Reason.NOT_A_ROW,
+                        RejectedRow.Reason.BAD_ID,
+                        RejectedRow.Reason.BAD_ID,
+                        RejectedRow.Reason.BAD_ID,
+                        RejectedRow.Reason.BAD_ID);
+    }
+
+    @Test
+    void stripsControlAndDirectionCharactersAndCapsText() throws Exception {
+        String json =
+                "{\"errors\":[\"a\\u0000b\\u202ec\\u2066d\\u200be\\r\\n\\tf\\ud800\",5,\""
+                        + "m".repeat(400)
+                        + "\"],\"accounts\":["
+                        + account(
+                                "a1",
+                                "USD",
+                                "{\"id\":\"t\",\"amount\":\"1\",\"posted\":"
+                                        + POSTED
+                                        + ",\"description\":\" x \\u202e "
+                                        + "y".repeat(600)
+                                        + "\"}")
+                        + "]}";
+
+        ProviderAccounts answer = parse(json);
+
+        assertThat(answer.messages()).containsExactly("abcde f", "m".repeat(300));
+        assertThat(answer.accounts().getFirst().transactions().getFirst().description())
+                .isEqualTo("x " + "y".repeat(498));
+    }
+
+    @Test
+    void keepsAtMostTenMessages() throws Exception {
+        String many =
+                IntStream.range(0, 30).mapToObj(i -> "\"e\"").collect(Collectors.joining(","));
+
+        assertThat(parse("{\"errors\":[" + many + "],\"accounts\":[]}").messages()).hasSize(10);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"https://bank.test/points", "usd", "ZZZ", "XXX", "XAU", ""})
+    void marksAnAccountInAnythingButAnIsoCurrencyAsUnsyncable(String currency) throws Exception {
+        ProviderAccount account =
+                parse(accounts(account("a1", currency, row("t", "\"1\"", POSTED))))
+                        .accounts()
+                        .getFirst();
+
+        assertThat(account.isSyncable()).isFalse();
+        assertThat(account.balance()).isEmpty();
+        assertThat(account.transactions()).isEmpty();
+    }
+
+    @Test
+    void leavesOutABalanceItCannotRead() throws Exception {
+        ProviderAccounts answer =
+                parse(
+                        accounts(
+                                "{\"id\":\"a\",\"currency\":\"USD\",\"balance\":\"1e9\","
+                                        + "\"balance-date\":5}",
+                                "{\"id\":\"b\",\"currency\":\"USD\",\"balance\":\"1\"}"));
+
+        assertThat(answer.accounts())
+                .allSatisfy(
+                        a -> {
+                            assertThat(a.balance()).isEmpty();
+                            assertThat(a.balanceAt()).isEmpty();
+                        });
+    }
+
+    @Test
+    void countsAccountsItCannotIdentify() throws Exception {
+        ProviderAccounts answer =
+                parse(accounts(account("a", "USD", ""), account("a", "USD", ""), "{}"));
+
+        assertThat(answer.accounts()).hasSize(1);
+        assertThat(answer.unreadableAccounts()).isEqualTo(2);
+    }
+
+    @Test
+    void keepsNothingFromAnAccountWithTooManyRows() throws Exception {
+        String rows =
+                IntStream.rangeClosed(0, SimpleFinParser.MAXIMUM_ROWS)
+                        .mapToObj(i -> row("t" + i, "\"1\"", POSTED))
+                        .collect(Collectors.joining(","));
+
+        ProviderAccount account = only(rows);
+
+        assertThat(account.tooManyRows()).isTrue();
+        assertThat(account.transactions()).isEmpty();
+    }
+
+    @Test
+    void refusesMoreThanAHundredAccounts() {
+        String many =
+                IntStream.rangeClosed(0, 100)
+                        .mapToObj(i -> "{\"id\":\"a" + i + "\"}")
+                        .collect(Collectors.joining(","));
+
+        assertUnreadable(accounts(many));
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+            strings = {
+                "",
+                "not json",
+                "[]",
+                "{}",
+                "{\"accounts\":{}}",
+                "{\"accounts\":[]} trailing",
+                "{\"accounts\":[],\"accounts\":[]}"
+            })
+    void refusesAnAnswerThatIsNotOne(String json) {
+        assertUnreadable(json);
+    }
+
+    @Test
+    void refusesDeepNestingAndHugeStringsAndNumbers() {
+        assertUnreadable("{\"accounts\":[],\"x\":" + "[".repeat(50) + "]".repeat(50) + "}");
+        assertUnreadable("{\"accounts\":[],\"x\":\"" + "a".repeat(10_001) + "\"}");
+        assertUnreadable("{\"accounts\":[],\"x\":" + "9".repeat(41) + "}");
+    }
+
+    @Test
+    void printsNoAmountsOrText() throws Exception {
+        ProviderAccounts answer =
+                parse(accounts(account("a1", "USD", row("t", "\"77.77\"", POSTED))));
+
+        assertThat(
+                        answer.toString()
+                                + answer.accounts().getFirst()
+                                + answer.accounts().getFirst().transactions().getFirst())
+                .doesNotContain("77.77", "Savings", "10.5");
+    }
+
+    private void assertUnreadable(String json) {
+        ProviderException failure =
+                catchThrowableOfType(ProviderException.class, () -> parse(json));
+        assertThat(failure).isNotNull();
+        assertThat(failure.kind()).isEqualTo(ProviderException.Kind.PROVIDER_DOWN);
+        assertThat(failure.getCause()).isNull();
+    }
+}

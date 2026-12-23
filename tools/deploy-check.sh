@@ -149,6 +149,30 @@ in_toc() { # in_toc <dump> <table> — whether the dump holds that table's rows.
 }
 meta_get() { sed -n "s/^$2=//p" "$1"; }
 
+step "A connections key is added to .env once, and never shown"
+(
+  . deploy/lib.sh
+  env="$work/key.env"
+  unset BUDGETOWL_CONNECTIONS_KEY
+  printf 'DB_PASSWORD=no-trailing-newline' > "$env"; chmod 640 "$env"
+  ensure_connections_key "$env" > "$work/key.out" 2>&1
+  key=$(sed -n 's/^BUDGETOWL_CONNECTIONS_KEY=//p' "$env")
+  [ "$(printf '%s' "$key" | base64 -d | wc -c)" -eq 32 ] || exit 1
+  grep -qx 'DB_PASSWORD=no-trailing-newline' "$env" || exit 2
+  [ "$(stat -c %a "$env")" = 640 ] || exit 3
+  ! grep -qF -- "$key" "$work/key.out" || exit 4
+  cp "$env" "$work/key.before"
+  ensure_connections_key "$env" >/dev/null 2>&1
+  cmp -s "$env" "$work/key.before" || exit 5
+  printf 'BUDGETOWL_CONNECTIONS_KEY=\n' > "$env"; cp "$env" "$work/key.before"
+  ensure_connections_key "$env" >/dev/null 2>&1
+  cmp -s "$env" "$work/key.before" || exit 6
+  ensure_connections_key "$work/no-such.env" >/dev/null 2>&1
+  [ ! -e "$work/no-such.env" ] || exit 7
+) && key_ok=ok || key_ok="failed $?"
+check "32 bytes, mode and last line kept, not printed, existing lines left alone ($key_ok)" \
+  "$([ "$key_ok" = ok ] && echo ok)"
+
 step "Stack from nothing (project $COMPOSE_PROJECT_NAME, $base)"
 docker compose down -v --remove-orphans >/dev/null 2>&1 || true
 if docker image inspect "ghcr.io/ajcuddeback/budget-owl-api:$version" >/dev/null 2>&1 \

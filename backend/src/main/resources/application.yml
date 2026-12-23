@@ -203,3 +203,10 @@ logging:
     org.apache.coyote.http11.Http11InputBuffer: INFO
     org.apache.tomcat.util.http.Rfc6265CookieProcessor: INFO
     org.apache.catalina.connector.CoyoteAdapter: INFO
+  # Bank connections (docs/features/bank-connections.md, ADR-0066). Off unless a key is set. The
+  # empty defaults are deliberate: no key is a supported state, not a missing secret. A key that is
+  # set but malformed stops start-up.
+  connections:
+    key: ${BUDGETOWL_CONNECTIONS_KEY:}
+    key-previous: ${BUDGETOWL_CONNECTIONS_KEY_PREVIOUS:}
+    simplefin-hosts: ${BUDGETOWL_SIMPLEFIN_HOSTS:}

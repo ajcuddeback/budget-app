@@ -83,6 +83,13 @@ services:
       # Where live metal prices come from, when an administrator turns them on (ADR-0050). Unset,
       # it is https://api.gold-api.com; the app refuses anything but an https:// address.
       BUDGETOWL_METAL_PRICES_BASE_URL:
+      # Bank connections (ADR-0066): off unless the key is set. Passed through with no default, so
+      # an unset variable stays absent. deploy/upgrade.sh adds a key to .env when there is none.
+      BUDGETOWL_CONNECTIONS_KEY:
+      # Only while rotating the key.
+      BUDGETOWL_CONNECTIONS_KEY_PREVIOUS:
+      # Replaces the SimpleFIN Bridge host allowlist. Comma-separated host names.
+      BUDGETOWL_SIMPLEFIN_HOSTS:
     expose:
       - "8080"
     healthcheck:

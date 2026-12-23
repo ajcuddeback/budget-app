@@ -1648,3 +1648,16 @@ it answers) and refreshes on every write. `ApiClient` asks once per launch inste
 until it has a yes. A covered write waits for that read (up to 5 s) rather than going without a key; only a failed or timed-out read means no key.
 
 _Added 2026-12-05 — #55 clients._
+
+## Apache HttpClient 5 logs secrets at DEBUG, and closing a response drains it
+
+(2026-12-23, bank connections.) `org.apache.hc.*` writes the request line, the `Authorization`
+header and whole bodies at `DEBUG`. A level in `application.yml` is undone by one environment
+variable, so `HttpClientLogSilencer` drops everything below `WARN` with a Logback turbo filter.
+Closing a response reads the rest of its body, and after `request.cancel()` it throws instead:
+`SimpleFinHttpClient` closes the client (`CloseMode.IMMEDIATE`) and never the response.
+
+## A change to `upgrade.sh` does not run during the upgrade that brings it
+
+Bash keeps reading the old file after `git checkout` replaces it, so a new step in `upgrade.sh`
+first runs on the following upgrade.

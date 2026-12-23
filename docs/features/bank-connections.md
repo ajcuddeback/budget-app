@@ -1,6 +1,6 @@
 # Feature: Bank connections
 
-- **Status:** Planned (specced; nothing is built)
+- **Status:** In progress. Phase A (keys, sealing, the SimpleFIN client) is built; nothing is visible yet
 - **Owner:** Repository owner
 - **Last updated:** 2026-12-23
 - **Related:** [ADR-0020](../adr/0020-bank-connections-use-user-credentials.md) (your own credentials, read-only,
@@ -40,7 +40,9 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
 3a. **The key lives in `.env`.** The Proxmox bootstrap generates it for a new install.
    `deploy/upgrade.sh` appends one if missing: it never prints it, never changes an existing value,
    keeps the file's mode and copes with a missing trailing newline. A hand install follows
-   `.env.example`. **`backup.sh` archives do not contain it** (deployment rule 2): keep it with the
+   `.env.example`. An existing line is left alone even when empty. An upgrade runs the script that was
+    there before it, so the key is added by the first upgrade *after* the one that brings this
+    feature (or by running `upgrade.sh --no-pull` again). **`backup.sh` archives do not contain it** (deployment rule 2): keep it with the
    copy of `.env` in a password manager. A whole-VM backup (vzdump) does contain it, beside the
    database.
 3b. **A wrong or missing key destroys nothing.** A connection sealed under a key the server does not
@@ -131,7 +133,8 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
     until dismissed.
 18. **Posted only** (`pending=0`; anything still marked pending is dropped).
 18a. **Provider rows are checked before use** (controls below). A bad row is rejected and counted,
-    never repaired. A row dated before the sync-from is ignored. The same transaction id twice in
+    never repaired. A zero amount is rejected. A date more than 24 hours ahead counts as future.
+    Display text is the exception: it is cleaned and cut to length. A row dated before the sync-from is ignored. The same transaction id twice in
     one answer is written once; the repeat counts as rejected but does not hold the watermark.
 18b. **Currency is rechecked every sync.** A mismatch rejects that link's rows and flags the link.
 18c. **More than 10,000 rows for one link** fails that link's run: nothing of it is written.
@@ -355,11 +358,11 @@ position; the SimpleFIN request quota.
 | C6 | URL policy: `https`, port 443, exact host match (no suffix, trailing dot or IP literal), no userinfo on the claim URL, no query or fragment. Allowlist: SimpleFIN Bridge hosts, replaced by `BUDGETOWL_SIMPLEFIN_HOSTS`. The access URL is checked before sealing **and after every decrypt** | `ProviderUrlPolicy` |
 | C7 | Every A/AAAA answer must be public, else refuse: loopback, private, link-local, ULA `fc00::/7`, IPv4-mapped, NAT64, 6to4, Teredo, CGNAT `100.64/10`, `0/8`, multicast, reserved | `ProviderDnsResolver` |
 | C8 | The connection goes to the checked address through a pluggable resolver that keeps SNI and hostname verification (e.g. Apache HttpClient 5 `DnsResolver`; Phase A picks). TLS verification is never disabled. No redirects, no proxy (including system properties) | `SimpleFinHttpClient` |
-| C9 | A total deadline for the whole exchange (not per read, as ADR-0050); no `Accept-Encoding`, or a cap on decompressed bytes; 10 MB answers, a few KB for the claim; JSON depth, string and number limits; at most 100 accounts, capped names and ids, 10,000 rows per link | `SimpleFinHttpClient`, `SimpleFinParser` |
-| C10 | Access URL held in a type with a redacted `toString`; userinfo split into an `Authorization` header before the HTTP client sees the URL; provider failures recorded as class and status only, with no message, cause chain or body; setup token never stored | `SealedSecret`/`AccessUrl` types; `SimpleFinHttpClient` |
+| C9 | A total deadline (30 s) for the whole exchange, name lookup included (not per read, as ADR-0050); no `Accept-Encoding`, or a cap on decompressed bytes; 10 MB answers, a few KB for the claim; JSON depth, string and number limits; at most 100 accounts, capped names and ids, 10,000 rows per link | `SimpleFinHttpClient`, `SimpleFinParser` |
+| C10 | Access URL held in a type with a redacted `toString`; userinfo split into an `Authorization` header before the HTTP client sees the URL; provider failures recorded as class and status only, with no message, cause chain or body; setup token never stored | `Secret` type; `SimpleFinHttpClient`, `HttpClientLogSilencer` (the HTTP library logs tokens and bodies at `DEBUG`, so its logging below `WARN` is dropped whatever is configured) |
 | C11 | No DTO carries token or URL; provider error text capped, never logged; phone obscures the field and never persists, queues or crash-logs it | response DTOs; `BankConnectionService`; Flutter connect screen |
-| C12 | AES-256-GCM, random nonce, AAD = connection id and household id; key only in the environment | `ConnectionSecretCipher` |
-| C13 | Key id = first 8 bytes of SHA-256 over a purpose label and the key; per-row, atomic, idempotent re-encryption (`WHERE key_id = old`); a missing key never deletes or overwrites; disconnect needs no key | `ConnectionSecretCipher`, `KeyRotation` |
+| C12 | AES-256-GCM, random nonce, AAD = purpose, version, provider, connection id and household id; key only in the environment | `SecretSealer` |
+| C13 | Key id = first 8 bytes of SHA-256 over a purpose label and the key; per-row, atomic, idempotent re-encryption (`WHERE key_id = old`); a missing key never deletes or overwrites; disconnect needs no key | `SecretSealer`, `KeyRotation` (Phase B) |
 | C14 | Text must match `^[+-]?\d{1,15}(\.\d{1,4})?$` (the typed-entry limit) **before** `new BigDecimal`, for amounts and balances; reject future dates and `posted=0`; ISO currency only, never fetched | `SimpleFinParser`; `NUMERIC(19,4)` |
 | C15 | Strip control and bidirectional/format characters; cap length | `SimpleFinParser` |
 | C16 | Seen key (21) and `sfin1` unique index; in-memory dedupe; per-link watermark advancing only on full success; cutoff instant; currency recheck | `BankSyncWriter`; unique constraints |

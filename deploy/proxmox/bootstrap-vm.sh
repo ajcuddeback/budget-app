@@ -162,6 +162,8 @@ if [ ! -f .env ]; then
       echo "DB_PASSWORD=$(openssl rand -base64 32)"
       echo "DB_APP_USER=budgetowl_app"
       echo "DB_APP_PASSWORD=$(openssl rand -base64 32)"
+      echo "# Seals bank connections. Not in backups, so it is only here and in your copy."
+      echo "BUDGETOWL_CONNECTIONS_KEY=$(openssl rand -base64 32)"
     } > .env.partial
     mv .env.partial .env )
   chown "$BUDGETOWL_USER:$BUDGETOWL_USER" .env

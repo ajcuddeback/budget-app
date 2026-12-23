@@ -104,6 +104,9 @@ fi
 new_rev=$(git rev-parse --short HEAD 2>/dev/null || echo unknown)
 log "Code: $old_rev -> $new_rev"
 
+# A key for bank connections, for an install made before there was one.
+ensure_connections_key .env
+
 # 3. Images. Budget Owl's images are built here from the checkout; they are not published to a
 #    registry yet. --pull fetches patched base images (postgres, nginx, the JRE) as it goes.
 if [ "$build" -eq 1 ]; then

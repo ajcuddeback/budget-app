@@ -286,6 +286,9 @@ the script, so neither command can reach the real instance.
     release in `pom.xml`, which must equal `VERSION`. Then
     `docker compose pull db`. **Images are built locally today**; none are published, so
     `docker compose pull` fails for api and web. `--no-build` uses images already present.
+    Before building, a `.env` with no `BUDGETOWL_CONNECTIONS_KEY` line gets a generated one
+    ([bank-connections.md](bank-connections.md) rule 3a): never printed, existing lines untouched,
+    the file's mode kept. The key is not in backups.
 28. `docker compose up -d`, then wait up to 300 s for the api to be healthy. Flyway runs every new
     migration as the api starts, and the api is healthy only after all of them succeed.
     Once healthy it prints the sections of `CHANGELOG.md` above the one for the version it

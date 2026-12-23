@@ -1,0 +1,316 @@
+package com.budgetowl.bank.service;
+
+import com.budgetowl.bank.domain.ProviderAccount;
+import com.budgetowl.bank.domain.ProviderAccounts;
+import com.budgetowl.bank.domain.ProviderTransaction;
+import com.budgetowl.bank.domain.RejectedRow;
+import com.budgetowl.common.Money;
+import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Currency;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.regex.Pattern;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.StreamReadConstraints;
+import tools.jackson.core.StreamReadFeature;
+import tools.jackson.core.json.JsonFactory;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+
+/**
+ * Reads a SimpleFIN {@code /accounts} answer and trusts none of it (controls C9, C14, C15).
+ *
+ * <p>A bad row is rejected and counted, never repaired. Text is the exception: it is display text,
+ * so control and direction characters are removed and it is cut to a length.
+ */
+final class SimpleFinParser {
+
+    static final int MAXIMUM_ACCOUNTS = 100;
+    static final int MAXIMUM_ROWS = 10_000;
+    static final int MAXIMUM_MESSAGES = 10;
+    static final int MAXIMUM_MESSAGE_LENGTH = 300;
+    static final int MAXIMUM_ID_LENGTH = 255;
+    static final int MAXIMUM_NAME_LENGTH = 100;
+    static final int MAXIMUM_TEXT_LENGTH = 500;
+
+    /** A bank may stamp today's rows with a time later than now; more than this is the future. */
+    static final Duration FUTURE_TOLERANCE = Duration.ofDays(1);
+
+    /** The typed-entry limit. Checked before any BigDecimal exists (ADR-0050 says why). */
+    private static final Pattern PLAIN_AMOUNT = Pattern.compile("^[+-]?\\d{1,15}(\\.\\d{1,4})?$");
+
+    private static final Pattern CURRENCY_CODE = Pattern.compile("^[A-Z]{3}$");
+
+    private static final JsonMapper JSON =
+            JsonMapper.builder(
+                            JsonFactory.builder()
+                                    .streamReadConstraints(
+                                            StreamReadConstraints.builder()
+                                                    .maxNestingDepth(16)
+                                                    .maxStringLength(10_000)
+                                                    .maxNumberLength(40)
+                                                    .maxNameLength(200)
+                                                    .maxTokenCount(1_500_000)
+                                                    .build())
+                                    .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
+                                    .build())
+                    .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
+                    .build();
+
+    private final Clock clock;
+
+    SimpleFinParser(Clock clock) {
+        this.clock = clock;
+    }
+
+    ProviderAccounts parse(byte[] body) throws ProviderException {
+        JsonNode root;
+        try {
+            root = JSON.readTree(body);
+        } catch (JacksonException malformed) {
+            // Not chained: Jackson quotes the text it choked on.
+            throw unreadable();
+        }
+        if (root == null || !root.isObject() || !root.path("accounts").isArray()) {
+            throw unreadable();
+        }
+        JsonNode list = root.path("accounts");
+        if (list.size() > MAXIMUM_ACCOUNTS) {
+            throw unreadable();
+        }
+        List<ProviderAccount> accounts = new ArrayList<>();
+        Set<String> seen = new HashSet<>();
+        Instant latest = clock.instant().plus(FUTURE_TOLERANCE);
+        int unreadableAccounts = 0;
+        for (JsonNode node : list) {
+            Optional<String> id = id(node.path("id"));
+            if (id.isEmpty() || !seen.add(id.get())) {
+                unreadableAccounts++;
+                continue;
+            }
+            accounts.add(account(id.get(), node, latest));
+        }
+        return new ProviderAccounts(messages(root.path("errors")), accounts, unreadableAccounts);
+    }
+
+    private static ProviderException unreadable() {
+        return ProviderException.of(ProviderException.Kind.PROVIDER_DOWN, "unreadable");
+    }
+
+    private static List<String> messages(JsonNode errors) {
+        List<String> messages = new ArrayList<>();
+        if (errors.isArray()) {
+            for (JsonNode error : errors) {
+                if (messages.size() == MAXIMUM_MESSAGES) {
+                    break;
+                }
+                String text = text(error, MAXIMUM_MESSAGE_LENGTH);
+                if (!text.isEmpty()) {
+                    messages.add(text);
+                }
+            }
+        }
+        return messages;
+    }
+
+    private static ProviderAccount account(String id, JsonNode node, Instant latest) {
+        String bank = text(node.path("org").path("name"), MAXIMUM_NAME_LENGTH);
+        if (bank.isEmpty()) {
+            bank = text(node.path("org").path("domain"), MAXIMUM_NAME_LENGTH);
+        }
+        String name = text(node.path("name"), MAXIMUM_NAME_LENGTH);
+        Optional<Currency> currency = currency(node.path("currency"));
+        if (currency.isEmpty()) {
+            return new ProviderAccount(
+                    id,
+                    bank,
+                    name,
+                    currency,
+                    Optional.empty(),
+                    Optional.empty(),
+                    List.of(),
+                    List.of(),
+                    false);
+        }
+        Optional<Instant> balanceAt = instant(node.path("balance-date"), latest);
+        Optional<Money> balance =
+                amount(node.path("balance"))
+                        .filter(any -> balanceAt.isPresent())
+                        .map(value -> Money.of(value, currency.get()));
+        List<ProviderTransaction> rows = new ArrayList<>();
+        List<RejectedRow> rejected = new ArrayList<>();
+        boolean tooMany = false;
+        JsonNode list = node.path("transactions");
+        if (list.size() > MAXIMUM_ROWS) {
+            tooMany = true;
+        } else if (list.isArray()) {
+            Set<String> seen = new HashSet<>();
+            for (JsonNode row : list) {
+                read(row, currency.get(), latest, seen, rows, rejected);
+            }
+        }
+        return new ProviderAccount(
+                id,
+                bank,
+                name,
+                currency,
+                balance,
+                balance.isPresent() ? balanceAt : Optional.empty(),
+                rows,
+                rejected,
+                tooMany);
+    }
+
+    private static void read(
+            JsonNode row,
+            Currency currency,
+            Instant latest,
+            Set<String> seen,
+            List<ProviderTransaction> rows,
+            List<RejectedRow> rejected) {
+        if (!row.isObject()) {
+            rejected.add(new RejectedRow("", RejectedRow.Reason.NOT_A_ROW));
+            return;
+        }
+        // Pending rows are not synced, and are not failures either (rule 18).
+        JsonNode pending = row.path("pending");
+        if (!(pending.isMissingNode()
+                || pending.isNull()
+                || pending.isBoolean() && !pending.booleanValue())) {
+            return;
+        }
+        Optional<String> id = id(row.path("id"));
+        if (id.isEmpty()) {
+            rejected.add(new RejectedRow("", RejectedRow.Reason.BAD_ID));
+            return;
+        }
+        if (!seen.add(id.get())) {
+            rejected.add(new RejectedRow(id.get(), RejectedRow.Reason.DUPLICATE_ID));
+            return;
+        }
+        Optional<BigDecimal> amount = amount(row.path("amount"));
+        if (amount.isEmpty()) {
+            rejected.add(new RejectedRow(id.get(), RejectedRow.Reason.BAD_AMOUNT));
+            return;
+        }
+        if (amount.get().signum() == 0) {
+            rejected.add(new RejectedRow(id.get(), RejectedRow.Reason.ZERO_AMOUNT));
+            return;
+        }
+        JsonNode posted = row.path("posted");
+        Optional<Instant> postedAt = instant(posted, latest);
+        if (postedAt.isEmpty()) {
+            boolean future =
+                    posted.isIntegralNumber()
+                            && posted.canConvertToLong()
+                            && posted.longValue() > latest.getEpochSecond();
+            rejected.add(
+                    new RejectedRow(
+                            id.get(),
+                            future ? RejectedRow.Reason.FUTURE_DATE : RejectedRow.Reason.BAD_DATE));
+            return;
+        }
+        rows.add(
+                new ProviderTransaction(
+                        id.get(),
+                        postedAt.get(),
+                        Money.of(amount.get(), currency),
+                        text(row.path("payee"), MAXIMUM_TEXT_LENGTH),
+                        text(row.path("description"), MAXIMUM_TEXT_LENGTH),
+                        text(row.path("memo"), MAXIMUM_TEXT_LENGTH)));
+    }
+
+    private static Optional<BigDecimal> amount(JsonNode node) {
+        if (!node.isString() || !PLAIN_AMOUNT.matcher(node.stringValue()).matches()) {
+            return Optional.empty();
+        }
+        return Optional.of(new BigDecimal(node.stringValue()));
+    }
+
+    /** Seconds since 1970: a positive whole number, not after {@code latest}. */
+    private static Optional<Instant> instant(JsonNode node, Instant latest) {
+        if (!node.isIntegralNumber() || !node.canConvertToLong()) {
+            return Optional.empty();
+        }
+        long seconds = node.longValue();
+        return seconds > 0 && seconds <= latest.getEpochSecond()
+                ? Optional.of(Instant.ofEpochSecond(seconds))
+                : Optional.empty();
+    }
+
+    /** ISO 4217 only. SimpleFIN's custom currencies are URLs, and are never fetched. */
+    private static Optional<Currency> currency(JsonNode node) {
+        if (!node.isString() || !CURRENCY_CODE.matcher(node.stringValue()).matches()) {
+            return Optional.empty();
+        }
+        try {
+            Currency currency = Currency.getInstance(node.stringValue());
+            // XXX, XAU and the like are not money an account can hold.
+            return currency.getDefaultFractionDigits() < 0
+                    ? Optional.empty()
+                    : Optional.of(currency);
+        } catch (IllegalArgumentException unknown) {
+            return Optional.empty();
+        }
+    }
+
+    /** An id is used as it is or not at all: cutting or cleaning one could merge two. */
+    private static Optional<String> id(JsonNode node) {
+        if (!node.isString()) {
+            return Optional.empty();
+        }
+        String id = node.stringValue();
+        return !id.isBlank()
+                        && id.length() <= MAXIMUM_ID_LENGTH
+                        && id.codePoints().noneMatch(SimpleFinParser::isUnprintable)
+                ? Optional.of(id)
+                : Optional.empty();
+    }
+
+    /**
+     * Display text: whitespace runs become one space, control, format (bidirectional overrides
+     * included) and unpaired surrogate characters go, and it is cut to {@code maximum} characters.
+     */
+    static String text(JsonNode node, int maximum) {
+        if (!node.isString()) {
+            return "";
+        }
+        StringBuilder out = new StringBuilder();
+        boolean space = false;
+        int kept = 0;
+        for (int codePoint : node.stringValue().codePoints().toArray()) {
+            if (Character.isWhitespace(codePoint) || Character.isSpaceChar(codePoint)) {
+                space = kept > 0;
+            } else if (!isUnprintable(codePoint)) {
+                if (kept + (space ? 2 : 1) > maximum) {
+                    break;
+                }
+                if (space) {
+                    out.append(' ');
+                    kept++;
+                    space = false;
+                }
+                out.appendCodePoint(codePoint);
+                kept++;
+            }
+        }
+        return out.toString();
+    }
+
+    private static boolean isUnprintable(int codePoint) {
+        int type = Character.getType(codePoint);
+        return type == Character.CONTROL
+                || type == Character.FORMAT
+                || type == Character.SURROGATE
+                || type == Character.PRIVATE_USE
+                || type == Character.LINE_SEPARATOR
+                || type == Character.PARAGRAPH_SEPARATOR;
+    }
+}
