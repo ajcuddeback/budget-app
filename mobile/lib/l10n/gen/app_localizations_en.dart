@@ -1400,6 +1400,430 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assets_values_value => 'Value';
 
   @override
+  String get bank_account_answerFirst => 'Answer the bank questions first.';
+
+  @override
+  String bank_account_difference(String amount) {
+    return 'Difference: $amount';
+  }
+
+  @override
+  String bank_account_ours(String amount) {
+    return 'Budget Owl: $amount';
+  }
+
+  @override
+  String bank_account_synced(String ago) {
+    return 'Synced $ago';
+  }
+
+  @override
+  String get bank_ack_accept => 'I understand';
+
+  @override
+  String get bank_ack_everyone => 'Every household member sees everything synced.';
+
+  @override
+  String get bank_ack_ownAccount => 'You use your own SimpleFIN account, under its terms.';
+
+  @override
+  String get bank_ack_private => 'Budget Owl\'s makers never see your data.';
+
+  @override
+  String get bank_ack_readOnly => 'Access is read-only. Nothing can move money.';
+
+  @override
+  String get bank_ack_secure => 'You are responsible for securing your instance.';
+
+  @override
+  String get bank_ack_title => 'Before you connect';
+
+  @override
+  String bank_balanceOn(String amount, String date) {
+    return 'Bank: $amount on $date';
+  }
+
+  @override
+  String get bank_connect => 'Connect a bank';
+
+  @override
+  String get bank_connect_lede => 'Paste a setup token from your SimpleFIN account.';
+
+  @override
+  String get bank_connect_noAnswer =>
+      'No answer. Check the list; if it isn\'t there, make a new token.';
+
+  @override
+  String get bank_connect_pasteAgain =>
+      'Paste the token again to retry. It is never kept on this phone.';
+
+  @override
+  String get bank_connect_submit => 'Connect';
+
+  @override
+  String get bank_connect_submitting => 'Connecting…';
+
+  @override
+  String get bank_connect_token => 'Setup token';
+
+  @override
+  String get bank_connected => 'Connected. Choose what to link.';
+
+  @override
+  String get bank_detail_KEY_UNAVAILABLE =>
+      'The server lacks the key it was saved with. Nothing is lost.';
+
+  @override
+  String get bank_detail_NEEDS_RECONNECT =>
+      'Access was refused. An owner pastes a new setup token.';
+
+  @override
+  String get bank_detail_OWNER_LOST_ROLE =>
+      'Whoever connected it is no longer an owner. Reconnect or disconnect.';
+
+  @override
+  String get bank_detail_PARTIAL => 'Some accounts or rows failed. The rest arrived.';
+
+  @override
+  String get bank_detail_PROVIDER_DOWN => 'It tries again on schedule.';
+
+  @override
+  String get bank_detail_RATE_LIMITED => 'Too many requests. It waits 24 hours.';
+
+  @override
+  String get bank_detail_RESTORED => 'The database was restored. Resume to sync again.';
+
+  @override
+  String get bank_disconnect => 'Disconnect';
+
+  @override
+  String get bank_disconnect_body =>
+      'Links and questions go; transactions stay. Disable the token at SimpleFIN too.';
+
+  @override
+  String get bank_disconnect_title => 'Disconnect this bank?';
+
+  @override
+  String get bank_disconnected => 'Disconnected.';
+
+  @override
+  String get bank_dismiss => 'Dismiss';
+
+  @override
+  String get bank_empty => 'No bank is connected yet.';
+
+  @override
+  String get bank_error_account_already_linked => 'That account is already linked.';
+
+  @override
+  String get bank_error_account_bank_linked =>
+      'Unlink it from the bank first, in Bank connections.';
+
+  @override
+  String get bank_error_acknowledgement_required => 'Read and accept the bank notice first.';
+
+  @override
+  String get bank_error_bank_match_stale => 'That question changed. Check it again.';
+
+  @override
+  String get bank_error_connection_suspended => 'This connection is paused.';
+
+  @override
+  String get bank_error_connections_not_configured =>
+      'Bank connections are not set up on this server.';
+
+  @override
+  String get bank_error_link_currency_mismatch => 'The two accounts are in different currencies.';
+
+  @override
+  String get bank_error_provider_list_stale =>
+      'The list of bank accounts is out of date. Load it again.';
+
+  @override
+  String get bank_error_provider_unavailable => 'SimpleFIN didn\'t answer. Try again later.';
+
+  @override
+  String bank_error_rate_limited(String minutes) {
+    return 'Limit reached. Try again in $minutes.';
+  }
+
+  @override
+  String get bank_error_setup_token_rejected =>
+      'Token refused. Make a new one, and disable the old one at SimpleFIN.';
+
+  @override
+  String get bank_error_sync_in_progress => 'It is already syncing. Try again in a few minutes.';
+
+  @override
+  String get bank_flag_CURRENCY_MISMATCH => 'The currency changed, so it isn\'t syncing.';
+
+  @override
+  String get bank_flag_MISSING => 'The bank no longer lists this account.';
+
+  @override
+  String get bank_flag_TOO_MANY_ROWS => 'Too many rows at once, so nothing was written.';
+
+  @override
+  String bank_lastSynced(String ago) {
+    return 'Last synced $ago';
+  }
+
+  @override
+  String get bank_lede => 'Posted transactions arrive from your bank by themselves. Read-only.';
+
+  @override
+  String get bank_link_account => 'Account';
+
+  @override
+  String get bank_link_choiceCreate => 'Create a new account';
+
+  @override
+  String get bank_link_choiceLink => 'Link to an existing account';
+
+  @override
+  String get bank_link_choiceSkip => 'Don\'t sync';
+
+  @override
+  String get bank_link_earlier => 'Going earlier may mean the opening balance needs changing.';
+
+  @override
+  String bank_link_endsIn(String digits) {
+    return 'Ends in $digits';
+  }
+
+  @override
+  String get bank_link_lastFour => 'Last four digits';
+
+  @override
+  String get bank_link_lede =>
+      'Choose what each bank account does. Nothing changes until you save.';
+
+  @override
+  String get bank_link_loading => 'Asking your bank…';
+
+  @override
+  String get bank_link_move => 'Move this link\'s synced rows';
+
+  @override
+  String bank_link_moved(String count) {
+    return 'Moved $count synced rows.';
+  }
+
+  @override
+  String get bank_link_name => 'Account name';
+
+  @override
+  String get bank_link_noAccounts => 'No free account in this currency.';
+
+  @override
+  String get bank_link_noAnswer => 'No answer yet. Check the list before saving again.';
+
+  @override
+  String get bank_link_noCurrency => 'This currency can\'t be synced.';
+
+  @override
+  String get bank_link_none => 'The bank returned no accounts.';
+
+  @override
+  String bank_link_notMoved(String count) {
+    return '$count synced rows couldn\'t move. Fix them by hand.';
+  }
+
+  @override
+  String get bank_link_opening => 'Opening balance';
+
+  @override
+  String bank_link_openingAsOf(String date) {
+    return 'The bank balance on $date';
+  }
+
+  @override
+  String get bank_link_reload => 'Load the list again';
+
+  @override
+  String get bank_link_save => 'Save links';
+
+  @override
+  String get bank_link_saved => 'Links saved.';
+
+  @override
+  String get bank_link_saving => 'Saving… the first sync can take a minute.';
+
+  @override
+  String get bank_link_startsAfter => 'Starts after its opening balance.';
+
+  @override
+  String bank_link_suggested(String name) {
+    return 'Looks like $name';
+  }
+
+  @override
+  String get bank_link_syncFrom => 'Sync from';
+
+  @override
+  String get bank_link_title => 'Link accounts';
+
+  @override
+  String get bank_link_type => 'Account type';
+
+  @override
+  String get bank_link_unlink => 'Unlink';
+
+  @override
+  String get bank_link_unlinkBody => 'Synced transactions stay. Unanswered questions are dropped.';
+
+  @override
+  String get bank_link_unlinkTitle => 'Stop syncing these accounts?';
+
+  @override
+  String get bank_links_none => 'No accounts linked yet.';
+
+  @override
+  String get bank_match_fromBank => 'From the bank';
+
+  @override
+  String get bank_match_gone => 'The entry it resembled is gone or changed.';
+
+  @override
+  String get bank_match_heading => 'Same one?';
+
+  @override
+  String get bank_match_lede => 'Is this bank row something you already recorded?';
+
+  @override
+  String bank_match_more(String count) {
+    return '$count more after these.';
+  }
+
+  @override
+  String get bank_match_new => 'New one';
+
+  @override
+  String get bank_match_recorded => 'Already recorded';
+
+  @override
+  String get bank_match_same => 'Same one';
+
+  @override
+  String get bank_match_skip => 'Skip';
+
+  @override
+  String get bank_match_skipBody => 'It is never written, and never asked about again.';
+
+  @override
+  String get bank_match_skipTitle => 'Skip this bank row?';
+
+  @override
+  String get bank_match_takesDate => 'Same one takes the bank\'s date.';
+
+  @override
+  String get bank_match_takesPayee => 'Same one takes the bank\'s payee.';
+
+  @override
+  String get bank_messages => 'Messages from your bank';
+
+  @override
+  String bank_needsYou(String count) {
+    return '$count questions for you';
+  }
+
+  @override
+  String get bank_needsYouOne => '1 question for you';
+
+  @override
+  String get bank_neverSynced => 'Never synced';
+
+  @override
+  String get bank_notConfigured =>
+      'This server has no connections key, so bank connections are off.';
+
+  @override
+  String get bank_notConfigured_how =>
+      'Set BUDGETOWL_CONNECTIONS_KEY on the server, then restart it.';
+
+  @override
+  String get bank_ownerConnects => 'An owner of the household connects a bank.';
+
+  @override
+  String get bank_reconnect => 'Reconnect';
+
+  @override
+  String get bank_reconnect_lede => 'Paste a new setup token. Links that still match are kept.';
+
+  @override
+  String get bank_reconnect_replaces =>
+      'This replaces someone else\'s SimpleFIN connection with yours.';
+
+  @override
+  String get bank_reconnected => 'Reconnected.';
+
+  @override
+  String get bank_resume => 'Resume';
+
+  @override
+  String get bank_resume_body =>
+      'Rows deleted or skipped after the backup can come back, as can a disconnect.';
+
+  @override
+  String get bank_resume_title => 'Resume this connection?';
+
+  @override
+  String get bank_resumed => 'Resumed.';
+
+  @override
+  String get bank_simplefin => 'SimpleFIN';
+
+  @override
+  String get bank_status_KEY_UNAVAILABLE => 'Waiting for its key';
+
+  @override
+  String get bank_status_NEEDS_RECONNECT => 'Reconnect needed';
+
+  @override
+  String get bank_status_OK => 'Working';
+
+  @override
+  String get bank_status_PARTIAL => 'Partly synced';
+
+  @override
+  String get bank_status_PROVIDER_DOWN => 'SimpleFIN didn\'t answer';
+
+  @override
+  String get bank_status_RATE_LIMITED => 'Waiting';
+
+  @override
+  String get bank_status_SUSPENDED => 'Paused';
+
+  @override
+  String get bank_status_unknown => 'Unknown state';
+
+  @override
+  String get bank_syncDone => 'Sync finished.';
+
+  @override
+  String get bank_syncNow => 'Sync now';
+
+  @override
+  String get bank_syncNow_limit => 'At most once every 15 minutes, 4 times a day.';
+
+  @override
+  String get bank_synced => 'From bank';
+
+  @override
+  String get bank_syncing => 'Syncing…';
+
+  @override
+  String get bank_title => 'Bank connections';
+
+  @override
+  String bank_unreadable(String count) {
+    return '$count bank rows couldn\'t be read. Type them by hand.';
+  }
+
+  @override
+  String get bank_unreadableOne => '1 bank row couldn\'t be read. Type it by hand.';
+
+  @override
   String get bills_actualAmount => 'Amount paid';
 
   @override
