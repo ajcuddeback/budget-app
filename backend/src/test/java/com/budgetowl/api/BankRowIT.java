@@ -17,6 +17,8 @@ import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -29,6 +31,8 @@ class BankRowIT extends ApiTestBase {
     private static final YearMonth MONTH = YearMonth.from(TODAY);
 
     @Autowired private BankMatchTokens tokens;
+
+    @Autowired private PlatformTransactionManager transactionManager;
 
     // ------------------------------------------------------------------------------ candidates
 
@@ -255,8 +259,8 @@ class BankRowIT extends ApiTestBase {
         ApiClient owner = seedHousehold().owner();
         UUID checking = account(owner, "Checking", "CHECKING");
         UUID card = account(owner, "Card", "CREDIT_CARD");
-        UUID out = bankRow(owner, checking, TODAY.minusDays(1), "-150.00");
-        UUID in = bankRow(owner, card, TODAY.minusDays(2), "150.00");
+        UUID out = filedBankRow(owner, checking, TODAY.minusDays(1), "-150.00");
+        UUID in = filedBankRow(owner, card, TODAY.minusDays(2), "150.00");
         String checkingBefore = balance(owner, checking);
         String cardBefore = balance(owner, card);
         Map<String, Object> outAsSent = stored(out);
@@ -391,7 +395,7 @@ class BankRowIT extends ApiTestBase {
         UUID checking = account(owner, "Checking", "CHECKING");
         UUID savings = account(owner, "Savings", "SAVINGS");
         UUID goal = goal(owner, savings);
-        UUID out = bankRow(owner, checking, TODAY, "-50.00");
+        UUID out = filedBankRow(owner, checking, TODAY, "-50.00");
         String before = balance(owner, checking);
         Map<String, Object> asSent = stored(out);
 
@@ -518,6 +522,326 @@ class BankRowIT extends ApiTestBase {
         assertThat(candidates(owner, checking, "-50.00", TODAY)).isEmpty();
     }
 
+    // ------------------------------------------------------------------------- hand-paired rows
+
+    @Test
+    void a_hand_paired_bank_pair_is_filed_as_before_after_a_split_or_a_delete() {
+        ApiClient owner = seedHousehold().owner();
+        UUID checking = account(owner, "Checking", "CHECKING");
+        UUID savings = account(owner, "Savings", "SAVINGS");
+        UUID out = filedBankRow(owner, checking, TODAY, "-75.00");
+        UUID in = filedBankRow(owner, savings, TODAY, "75.00");
+        Map<String, Object> outAsSent = stored(out);
+        Map<String, Object> inAsSent = stored(in);
+
+        String split = pair(owner, out, in);
+        assertThat(stored(out).get("payee_id")).isNull();
+        assertThat(stored(out).get("category_id")).isNull();
+        ApiResponse parted =
+                owner.post(
+                        "/api/transfers/" + split + "/split",
+                        "{\"version\":%d}"
+                                .formatted(
+                                        owner.get("/api/transfers/" + split)
+                                                .numberField("version")));
+        assertThat(parted.status()).as(parted.body()).isEqualTo(200);
+        assertThat(stored(out)).isEqualTo(outAsSent);
+        assertThat(stored(in)).isEqualTo(inAsSent);
+
+        String deleted = pair(owner, out, in);
+        assertThat(owner.delete("/api/transfers/" + deleted).status()).isEqualTo(204);
+        assertThat(stored(out)).isEqualTo(outAsSent);
+        assertThat(stored(in)).isEqualTo(inAsSent);
+        assertThat(rows()).isEqualTo(2);
+    }
+
+    // ------------------------------------------------------------------------- what is excluded
+
+    @Test
+    void a_row_an_envelope_a_goal_or_a_paycheck_holds_is_not_offered() {
+        ApiClient owner = seedHousehold().owner();
+        UUID checking = account(owner, "Checking", "CHECKING");
+        UUID envelope =
+                created(
+                        owner.post(
+                                "/api/envelopes",
+                                "{\"name\":\"Food\",\"period\":\"%s\",\"amount\":\"400.00\"}"
+                                        .formatted(MONTH)));
+        UUID inEnvelope =
+                created(
+                        owner.post(
+                                "/api/transactions",
+                                "{\"accountId\":\"%s\",\"date\":\"%s\",\"amount\":\"-10.00\",\"envelopeId\":\"%s\"}"
+                                        .formatted(checking, TODAY, envelope)));
+        jdbc.update("UPDATE transactions SET external_id = 'sfin1:env' WHERE id = ?", inEnvelope);
+        assertThat(candidates(owner, checking, "-10.00", TODAY)).isEmpty();
+
+        UUID forGoal = bankRow(owner, checking, TODAY, "-20.00");
+        assertThat(candidates(owner, checking, "-20.00", TODAY)).hasSize(1);
+        ApiResponse linked =
+                owner.post(
+                        "/api/goals/" + goal(owner, null) + "/contributions",
+                        "{\"amount\":\"20.00\",\"date\":\"%s\",\"transactionId\":\"%s\"}"
+                                .formatted(TODAY, forGoal));
+        assertThat(linked.status()).as(linked.body()).isEqualTo(201);
+        assertThat(candidates(owner, checking, "-20.00", TODAY)).isEmpty();
+
+        UUID forPay = bankRow(owner, checking, TODAY, "900.00");
+        UUID source = paySource(owner, checking);
+        assertThat(candidates(owner, checking, "900.00", TODAY)).hasSize(1);
+        ApiResponse received =
+                owner.put(
+                        "/api/income/" + source + "/paychecks/" + TODAY,
+                        "{\"transactionId\":\"%s\"}".formatted(forPay));
+        assertThat(received.status()).as(received.body()).isEqualTo(200);
+        assertThat(candidates(owner, checking, "900.00", TODAY)).isEmpty();
+    }
+
+    // --------------------------------------------------------------- stale and racing, two legs
+
+    @Test
+    void a_stale_token_on_a_card_payment_or_a_goal_is_409_and_writes_nothing() {
+        ApiClient owner = seedHousehold().owner();
+        UUID checking = account(owner, "Checking", "CHECKING");
+        UUID card = account(owner, "Card", "CREDIT_CARD");
+        UUID savings = account(owner, "Savings", "SAVINGS");
+        UUID goal = goal(owner, savings);
+        UUID row = bankRow(owner, checking, TODAY, "-50.00");
+        String token = token(owner, checking, "-50.00");
+        jdbc.update("UPDATE transactions SET version = version + 1 WHERE id = ?", row);
+
+        assertStale(payCard(owner, card, checking, "50.00", token));
+        assertStale(contribute(owner, goal, "50.00", "fromAccountId", checking, token));
+        assertThat(rows()).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM goal_contributions", Long.class))
+                .isZero();
+    }
+
+    @Test
+    void two_card_payments_racing_for_one_bank_row_give_one_winner() {
+        ApiClient owner = seedHousehold().owner();
+        UUID checking = account(owner, "Checking", "CHECKING");
+        UUID card = account(owner, "Card", "CREDIT_CARD");
+        UUID other = account(owner, "Other", "CREDIT_CARD");
+        bankRow(owner, checking, TODAY, "-150.00");
+        String token = token(owner, checking, "-150.00");
+        ApiClient second = signIn(MEMBER_EMAIL, MEMBER_SECRET);
+
+        CompletableFuture<ApiResponse> one =
+                CompletableFuture.supplyAsync(
+                        () -> payCard(owner, card, checking, "150.00", token));
+        CompletableFuture<ApiResponse> two =
+                CompletableFuture.supplyAsync(
+                        () -> payCard(second, other, checking, "150.00", token));
+
+        assertThat(List.of(one.join().status(), two.join().status()))
+                .containsExactlyInAnyOrder(201, 409);
+        assertThat(rows()).isEqualTo(2);
+    }
+
+    // ---------------------------------------------------------------------- a repeated request
+
+    @Test
+    void repeating_mark_paid_or_received_answers_as_before() {
+        ApiClient owner = seedHousehold().owner();
+        UUID checking = account(owner, "Checking", "CHECKING");
+        UUID bill = bill(owner, "Power", "120.00", checking);
+        bankRow(owner, checking, TODAY, "-120.00");
+        String billToken = token(owner, checking, "-120.00");
+        assertThat(payBill(owner, bill, checking, "120.00", billToken).status()).isEqualTo(200);
+
+        ApiResponse again = payBill(owner, bill, checking, "120.00", billToken);
+
+        assertThat(again.status()).as(again.body()).isEqualTo(200);
+        assertStale(payBill(owner, bill, checking, "119.00", billToken));
+
+        UUID source = paySource(owner, checking);
+        bankRow(owner, checking, TODAY, "900.00");
+        String paycheck = "/api/income/" + source + "/paychecks/" + TODAY;
+        String body =
+                "{\"receivedAmount\":\"900.00\",\"bankMatchToken\":\"%s\"}"
+                        .formatted(token(owner, checking, "900.00"));
+        assertThat(owner.put(paycheck, body).status()).isEqualTo(200);
+
+        ApiResponse received = owner.put(paycheck, body);
+
+        assertThat(received.status()).as(received.body()).isEqualTo(200);
+        assertThat(rows()).isEqualTo(2);
+    }
+
+    @Test
+    void repeating_a_debt_payment_answers_with_the_one_logged() {
+        ApiClient owner = seedHousehold().owner();
+        UUID checking = account(owner, "Checking", "CHECKING");
+        UUID debt = createDebt(owner, "Loan", "1000.00", "5.0", "50.00", null);
+        bankRow(owner, checking, TODAY, "-50.00");
+        String token = token(owner, checking, "-50.00");
+        ApiResponse first = logPayment(owner, debt, checking, token);
+        assertThat(first.status()).as(first.body()).isEqualTo(201);
+
+        ApiResponse again = logPayment(owner, debt, checking, token);
+
+        assertThat(again.status()).as(again.body()).isEqualTo(201);
+        assertThat(again.stringField("id")).isEqualTo(first.stringField("id"));
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM debt_payments", Long.class))
+                .isEqualTo(1);
+    }
+
+    @Test
+    void repeating_a_card_payment_answers_with_the_one_made() {
+        ApiClient owner = seedHousehold().owner();
+        UUID checking = account(owner, "Checking", "CHECKING");
+        UUID card = account(owner, "Card", "CREDIT_CARD");
+        bankRow(owner, checking, TODAY, "-150.00");
+        String token = token(owner, checking, "-150.00");
+        ApiResponse first = payCard(owner, card, checking, "150.00", token);
+        assertThat(first.status()).as(first.body()).isEqualTo(201);
+
+        ApiResponse again = payCard(owner, card, checking, "150.00", token);
+
+        assertThat(again.status()).as(again.body()).isEqualTo(201);
+        assertThat(again.stringField("transferGroupId"))
+                .isEqualTo(first.stringField("transferGroupId"));
+        assertThat(rows()).isEqualTo(2);
+    }
+
+    @Test
+    void repeating_a_lump_sum_answers_with_the_one_made() {
+        ApiClient owner = seedHousehold().owner();
+        UUID checking = account(owner, "Checking", "CHECKING");
+        UUID one = account(owner, "One", "CREDIT_CARD");
+        UUID two = account(owner, "Two", "CREDIT_CARD");
+        bankRow(owner, one, TODAY, "40.00");
+        String body =
+                """
+                {"fromAccountId":"%s","date":"%s","bankMatchTokens":["%s"],
+                 "cards":[{"accountId":"%s","amount":"40.00"},{"accountId":"%s","amount":"60.00"}]}
+                """
+                        .formatted(checking, TODAY, token(owner, one, "40.00"), one, two);
+        ApiResponse first = owner.post("/api/card-payments", body);
+        assertThat(first.status()).as(first.body()).isEqualTo(201);
+
+        ApiResponse again = owner.post("/api/card-payments", body);
+
+        assertThat(again.status()).as(again.body()).isEqualTo(201);
+        assertThat(again.stringField("groupId")).isEqualTo(first.stringField("groupId"));
+        assertThat(rows()).isEqualTo(4);
+    }
+
+    @Test
+    void repeating_a_set_aside_answers_with_the_one_recorded() {
+        ApiClient owner = seedHousehold().owner();
+        UUID checking = account(owner, "Checking", "CHECKING");
+        UUID savings = account(owner, "Savings", "SAVINGS");
+        UUID goal = goal(owner, savings);
+        bankRow(owner, checking, TODAY, "-50.00");
+        String token = token(owner, checking, "-50.00");
+        ApiResponse first = contribute(owner, goal, "50.00", "fromAccountId", checking, token);
+        assertThat(first.status()).as(first.body()).isEqualTo(201);
+
+        ApiResponse again = contribute(owner, goal, "50.00", "fromAccountId", checking, token);
+
+        assertThat(again.status()).as(again.body()).isEqualTo(201);
+        assertThat(again.stringField("id")).isEqualTo(first.stringField("id"));
+        assertThat(rows()).isEqualTo(2);
+    }
+
+    // ----------------------------------------------------------------- asset rows, other homes
+
+    @Test
+    void a_row_a_metal_entry_or_an_asset_sale_holds_is_never_offered() {
+        ApiClient owner = seedHousehold().owner();
+        UUID checking = account(owner, "Checking", "CHECKING");
+        UUID gold =
+                created(
+                        owner.post(
+                                "/api/assets",
+                                """
+                                {"name":"Coins","kind":"PRECIOUS_METAL","valuation":"MANUAL",
+                                 "metal":"GOLD","quantity":"10","unit":"TROY_OUNCE",
+                                 "purity":"0.9999","value":"1000","valueAsOf":"%s",
+                                 "currency":"GBP"}
+                                """
+                                        .formatted(TODAY)));
+        created(
+                owner.post(
+                        "/api/assets/" + gold + "/metal-entries",
+                        "{\"kind\":\"BOUGHT\",\"date\":\"%s\",\"quantity\":\"2\",\"amount\":\"250.00\",\"fromAccountId\":\"%s\"}"
+                                .formatted(TODAY, checking)));
+        assertThat(
+                        owner.post(
+                                        "/api/assets/" + gold + "/sale",
+                                        "{\"date\":\"%s\",\"quantity\":\"1\",\"amount\":\"130.00\",\"intoAccountId\":\"%s\"}"
+                                                .formatted(TODAY, checking))
+                                .status())
+                .isEqualTo(200);
+        UUID home =
+                created(
+                        owner.post(
+                                "/api/assets",
+                                """
+                                {"name":"Home","kind":"PROPERTY","valuation":"MANUAL",
+                                 "value":"400000.00","valueAsOf":"%s","currency":"GBP"}
+                                """
+                                        .formatted(TODAY)));
+        assertThat(
+                        owner.post(
+                                        "/api/assets/" + home + "/sale",
+                                        "{\"date\":\"%s\",\"amount\":\"5000.00\",\"intoAccountId\":\"%s\"}"
+                                                .formatted(TODAY, checking))
+                                .status())
+                .isEqualTo(200);
+        jdbc.update("UPDATE transactions SET external_id = 'sfin1:' || id");
+        assertThat(rows()).isEqualTo(3);
+
+        for (String amount : List.of("-250.00", "130.00", "5000.00")) {
+            assertThat(candidates(owner, checking, amount, TODAY)).as(amount).isEmpty();
+        }
+    }
+
+    @Test
+    void another_households_account_is_not_found() {
+        Household household = seedHousehold();
+        UUID theirs = UUID.randomUUID();
+        UUID home = UUID.randomUUID();
+        UUID them = UUID.randomUUID();
+        jdbc.execute("DROP INDEX IF EXISTS uq_households_singleton");
+        try {
+            // In one transaction: a household may not be left without an owner at commit.
+            new TransactionTemplate(transactionManager)
+                    .executeWithoutResult(
+                            status -> {
+                                jdbc.update(
+                                        "INSERT INTO users (id, email, display_name) VALUES (?, 'their-owner@example.com', 'Them')",
+                                        them);
+                                jdbc.update(
+                                        "INSERT INTO households (id, name, base_currency) VALUES (?, 'Theirs', 'GBP')",
+                                        home);
+                                jdbc.update(
+                                        "INSERT INTO household_members (id, household_id, user_id, role) VALUES (?, ?, ?, 'OWNER')",
+                                        UUID.randomUUID(),
+                                        home,
+                                        them);
+                                jdbc.update(
+                                        "INSERT INTO accounts (id, household_id, name, type, currency, opening_balance) VALUES (?, ?, 'Theirs', 'CHECKING', 'GBP', 0)",
+                                        theirs,
+                                        home);
+                                jdbc.update(
+                                        "INSERT INTO transactions (id, household_id, account_id, date, amount, external_id) VALUES (?, ?, ?, CURRENT_DATE, -9.0000, 'sfin1:theirs')",
+                                        UUID.randomUUID(),
+                                        home,
+                                        theirs);
+                            });
+
+            ApiResponse refused = ask(household.owner(), theirs, "-9.00", TODAY);
+
+            assertThat(refused.status()).as(refused.body()).isEqualTo(404);
+        } finally {
+            jdbc.update("DELETE FROM households WHERE id = ?", home);
+            jdbc.execute("CREATE UNIQUE INDEX uq_households_singleton ON households ((true))");
+        }
+    }
+
     // ------------------------------------------------------------------------------- internals
 
     private UUID account(ApiClient client, String name, String type) {
@@ -543,11 +867,46 @@ class BankRowIT extends ApiTestBase {
         return id;
     }
 
+    /** A bank row as the household has since filed it: a payee and a category. */
+    private UUID filedBankRow(ApiClient client, UUID account, LocalDate date, String amount) {
+        ApiResponse response =
+                client.post(
+                        "/api/transactions",
+                        "{\"accountId\":\"%s\",\"date\":\"%s\",\"amount\":\"%s\",\"payeeName\":\"Acme %s\",\"categoryId\":\"%s\"}"
+                                .formatted(
+                                        account,
+                                        date,
+                                        amount,
+                                        amount,
+                                        jdbc.queryForObject(
+                                                "SELECT id FROM categories ORDER BY name LIMIT 1",
+                                                UUID.class)));
+        UUID id = created(response);
+        jdbc.update("UPDATE transactions SET external_id = ? WHERE id = ?", "sfin1:" + id, id);
+        assertThat(stored(id).get("payee_id")).isNotNull();
+        assertThat(stored(id).get("category_id")).isNotNull();
+        return id;
+    }
+
     private Map<String, Object> stored(UUID id) {
         return jdbc.queryForMap(
-                "SELECT account_id, date, amount, external_id, transfer_group_id"
-                        + " FROM transactions WHERE id = ?",
+                "SELECT account_id, date, amount, external_id, transfer_group_id, payee_id,"
+                        + " category_id, note FROM transactions WHERE id = ?",
                 id);
+    }
+
+    private static String pair(ApiClient client, UUID one, UUID other) {
+        ApiResponse paired =
+                client.post(
+                        "/api/transactions/" + one + "/pair",
+                        "{\"withTransactionId\":\"%s\",\"version\":%d,\"withVersion\":%d}"
+                                .formatted(other, version(client, one), version(client, other)));
+        assertThat(paired.status()).as(paired.body()).isEqualTo(200);
+        return paired.stringField("id");
+    }
+
+    private static long version(ApiClient client, UUID transaction) {
+        return client.get("/api/transactions/" + transaction).numberField("version");
     }
 
     private long rows() {

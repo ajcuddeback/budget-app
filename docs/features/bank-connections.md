@@ -235,23 +235,43 @@ A token that fits no leg is `409 bank-match-stale`.
 
 **Dates.** A matched row keeps its own. The bill's paid date, the debt payment's date and the goal
 contribution's date follow it (a goal: the arriving leg for a set-aside, the leaving leg for a
-withdrawal). A recorded second leg takes the request's date.
+withdrawal). A paycheck stays on its `payDate`. A recorded second leg takes the request's date.
 
 **Undo.** A bill, paycheck or debt payment stores the row as linked, not recorded
 (`recordedTransaction: false`), so undo leaves it. Deleting a transfer deletes only the legs that
 did not come from the bank; a bank leg becomes an ordinary row again, and card items it had paid are
 unpaid. A row is from the bank when its `external_id` starts `sfin1:`, so no new column is needed.
 
-**What changes on the bank's row.** Never its date, amount or `external_id`. A row used as a
-transfer leg loses its payee and category (a transfer has neither), and they do not return.
+**What changes on the bank's row.** Never its date, amount, `external_id` or note. A transfer leg
+may have no payee or category, so a bank row that becomes one (used by an action, or paired by hand)
+keeps them aside (`transactions.unpaired_payee_id`, `unpaired_category_id`, `V80`) and has them back
+when it is unpaired: a split, deleting the transfer, or removing the goal contribution that made it.
+A payee or category deleted in between is simply not restored.
+
 An edit that would change a bank row's amount or date (the transfer, or a payment that recorded a
 row the bank later claimed) is `409 bank-row-fixed`.
 
-**Token.** Signed with a key held in memory, valid 30 minutes. It carries the household, the row and
-its version. A restart, an expiry or any change to the row is `409 bank-match-stale`: ask again.
-Another household's token is `404`.
+**A repeated request.** Sending a successful request again (a lost response) answers as the first
+did and writes nothing: the item already holds the token's row and the amount, account and note
+match. A card payment answers without `debtNotUpdated`, which is not stored. A pair someone made by
+hand from the same two bank rows also answers as that payment.
 
-The weekly check-in does not offer bank rows.
+**Token.** Signed with a key held in memory, valid 30 minutes. It carries the household, the row and
+its version. Nothing is stored or configured. A restart, an expiry or any change to the row is
+`409 bank-match-stale`: ask again. Another household's token is `404`.
+
+**Amend guard.** A bill payment or envelope entry that recorded a row the bank has since claimed can
+no longer change its amount or date. Editing the ledger row itself (`PATCH /api/transactions/{id}`)
+is unchanged.
+
+**Debt payment left behind.** Marking a bill due again after *Mark paid* with a bank row and
+`recordDebtPayment` detaches the row but leaves the debt payment, as for any linked transaction
+(removing the plan link does remove it). This is the existing issue #113: un-paying a debt bill
+leaves its debt payment behind.
+
+Move money and the check-in don't offer bank rows; two linked accounts' sides of a transfer arrive
+as two rows and are joined with the pairing action (rule 28). This includes *Counts toward a goal*
+on `POST /api/transfers`.
 
 ### Balances
 

@@ -434,6 +434,16 @@ public class IncomeService {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
         CalendarRange.within(payDate, "payDate");
         Household household = membership.household();
+        if (bankMatchToken != null
+                && requestedTransactionId == null
+                && !Boolean.TRUE.equals(recordDeposit)
+                && receivedAmount != null) {
+            PaycheckView repeat =
+                    alreadyReceived(household, sourceId, payDate, receivedAmount, bankMatchToken);
+            if (repeat != null) {
+                return repeat;
+            }
+        }
         UUID transactionId =
                 bankMatchToken == null
                         ? requestedTransactionId
@@ -519,6 +529,39 @@ public class IncomeService {
                 saved.recordedTransaction(),
                 actorId);
         return IncomePlan.paycheck(IncomeSourceRow.of(source), payDate, planned, saved, currency);
+    }
+
+    /**
+     * The paycheck as it stands when this request already succeeded: it holds the token's row, for
+     * the amount sent, in the source's account. Null when it does not.
+     */
+    private PaycheckView alreadyReceived(
+            Household household,
+            UUID sourceId,
+            LocalDate payDate,
+            String receivedAmount,
+            String bankMatchToken) {
+        Transaction named = bankRows.lockNamed(household.id(), List.of(bankMatchToken)).getFirst();
+        IncomeSource source = sources.findByIdAndHouseholdId(sourceId, household.id()).orElse(null);
+        IncomeReceipt receipt = receipts.findOne(household.id(), sourceId, payDate).orElse(null);
+        Currency currency = household.baseCurrency();
+        Money amount =
+                AmountText.parse(
+                        receivedAmount, currency, AmountText.Sign.POSITIVE, "receivedAmount");
+        if (source == null
+                || receipt == null
+                || receipt.recordedTransaction()
+                || !receipt.transactionId().equals(Optional.of(named.id()))
+                || !source.accountId().equals(Optional.of(named.accountId()))
+                || receipt.receivedAmount().compareTo(amount.amount()) != 0) {
+            return null;
+        }
+        return IncomePlan.paycheck(
+                IncomeSourceRow.of(source),
+                payDate,
+                planned(source, payDate, currency),
+                receipt,
+                currency);
     }
 
     private UUID claimDeposit(

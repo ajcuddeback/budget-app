@@ -51,6 +51,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import org.slf4j.Logger;
@@ -101,6 +102,8 @@ public class CardService {
 
     private final BankRows bankRows;
 
+    private final CardPaymentRepeats repeats;
+
     public CardService(
             MembershipService memberships,
             AccountService accountService,
@@ -115,7 +118,9 @@ public class CardService {
             CardPaymentEffects effects,
             CardDebtLinks debtLinks,
             Clock clock,
-            BankRows bankRows) {
+            BankRows bankRows,
+            CardPaymentRepeats repeats) {
+        this.repeats = repeats;
         this.bankRows = bankRows;
         this.memberships = memberships;
         this.accountService = accountService;
@@ -303,6 +308,19 @@ public class CardService {
                 AmountText.parse(
                         requested.amount(), card.currency(), AmountText.Sign.POSITIVE, "amount");
 
+        if (!requested.bankMatchTokens().isEmpty()) {
+            Optional<List<CardPaymentRepeats.Made>> repeat =
+                    repeats.find(
+                            householdId,
+                            from.id(),
+                            requested.date(),
+                            requested.note(),
+                            List.of(new CardPaymentRepeats.Line(card.id(), amount.amount())),
+                            bankRows.lockNamed(householdId, requested.bankMatchTokens()));
+            if (repeat.isPresent()) {
+                return alreadyPaid(repeat.get().getFirst(), card, from);
+            }
+        }
         ClaimedRows rows =
                 bankRows.claim(householdId, requested.bankMatchTokens(), requested.date());
         CardPaymentView payment =
@@ -333,6 +351,25 @@ public class CardService {
                         .getFirst();
         return new CardPaymentResult(
                 payment, done.debtPaymentId(), done.debtNotUpdated(), done.billPaid());
+    }
+
+    /** A repeated request's answer: the payment as it stands. */
+    private static CardPaymentResult alreadyPaid(
+            CardPaymentRepeats.Made made, Account card, Account from) {
+        Transaction leg = made.cardLeg();
+        return new CardPaymentResult(
+                new CardPaymentView(
+                        leg.transferGroupId().orElseThrow(),
+                        leg.id(),
+                        leg.date(),
+                        Money.of(leg.amount(), card.currency()),
+                        from.id(),
+                        from.name(),
+                        made.itemsPaid(),
+                        null),
+                made.debtPaymentId(),
+                null,
+                made.bill());
     }
 
     /**

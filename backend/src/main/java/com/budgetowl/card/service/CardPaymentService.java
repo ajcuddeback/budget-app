@@ -21,6 +21,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.UUID;
@@ -64,6 +65,8 @@ public class CardPaymentService {
 
     private final BankRows bankRows;
 
+    private final CardPaymentRepeats repeats;
+
     public CardPaymentService(
             MembershipService memberships,
             AccountRepository accounts,
@@ -71,7 +74,9 @@ public class CardPaymentService {
             CardPaymentEffects effects,
             CardPaymentGroupRepository groups,
             TransactionRepository transactions,
-            BankRows bankRows) {
+            BankRows bankRows,
+            CardPaymentRepeats repeats) {
+        this.repeats = repeats;
         this.bankRows = bankRows;
         this.memberships = memberships;
         this.accounts = accounts;
@@ -157,6 +162,25 @@ public class CardPaymentService {
         }
 
         NewLumpSum.Origin origin = requested.origin();
+        if (!requested.bankMatchTokens().isEmpty()) {
+            List<CardPaymentRepeats.Line> asked = new ArrayList<>(lines.size());
+            for (int i = 0; i < lines.size(); i++) {
+                asked.add(
+                        new CardPaymentRepeats.Line(
+                                lines.get(i).accountId(), amounts.get(i).amount()));
+            }
+            Optional<List<CardPaymentRepeats.Made>> repeat =
+                    repeats.find(
+                            householdId,
+                            from.id(),
+                            requested.date(),
+                            requested.note(),
+                            asked,
+                            bankRows.lockNamed(householdId, requested.bankMatchTokens()));
+            if (repeat.isPresent()) {
+                return alreadyPaid(repeat.get(), amounts, total);
+            }
+        }
         ClaimedRows rows =
                 bankRows.claim(householdId, requested.bankMatchTokens(), requested.date());
         UUID groupId = null;
@@ -227,6 +251,25 @@ public class CardPaymentService {
                 from.id(),
                 actorId);
         return new LumpSumView(groupId, total, views);
+    }
+
+    /** A repeated request's answer: the lump sum as it stands. */
+    private static LumpSumView alreadyPaid(
+            List<CardPaymentRepeats.Made> made, List<Money> amounts, Money total) {
+        List<LumpSumView.Paid> views = new ArrayList<>(made.size());
+        for (int i = 0; i < made.size(); i++) {
+            CardPaymentRepeats.Made each = made.get(i);
+            views.add(
+                    new LumpSumView.Paid(
+                            each.cardLeg().accountId(),
+                            each.cardLeg().transferGroupId().orElseThrow(),
+                            amounts.get(i),
+                            each.debtPaymentId(),
+                            null,
+                            each.bill()));
+        }
+        return new LumpSumView(
+                made.getFirst().cardLeg().cardPaymentGroupId().orElse(null), total, views);
     }
 
     private static void requireOpen(Account account) {

@@ -511,6 +511,10 @@ public class GoalService {
         Household household = memberships.requireWriteAccess(actorId).household();
         Goal goal = require(goalId, household.id());
         requireNotArchived(goal);
+        ContributionView repeat = alreadyContributed(household.id(), goal, requested);
+        if (repeat != null) {
+            return repeat;
+        }
         requireRoomFor(goal, household.id());
 
         GoalContribution contribution =
@@ -583,6 +587,82 @@ public class GoalService {
                 actorId,
                 saved.recordedTransaction());
         return contributionView(goal, saved);
+    }
+
+    /**
+     * The contribution already recorded when this request is a repeat of one that succeeded with
+     * bank rows: on this goal, for the same amount and note, its movement holding every row the
+     * tokens name in the accounts sent. Null when not.
+     */
+    private ContributionView alreadyContributed(
+            UUID householdId, Goal goal, NewContribution requested) {
+        UUID named =
+                requested.fromAccountId() != null
+                        ? requested.fromAccountId()
+                        : requested.intoAccountId();
+        if (requested.bankMatchTokens() == null
+                || requested.bankMatchTokens().isEmpty()
+                || requested.transactionId() != null
+                || named == null) {
+            return null;
+        }
+        UUID keptIn = goal.accountId().orElse(null);
+        // Accounts before rows, as recording takes them.
+        lockedPair(householdId, named, keptIn);
+        List<Transaction> rows = bankRows.lockNamed(householdId, requested.bankMatchTokens());
+        List<UUID> ids = new ArrayList<>();
+        for (Transaction row : rows) {
+            ids.add(row.id());
+            row.transferGroupId()
+                    .ifPresent(
+                            group ->
+                                    transactions
+                                            .findTransferLegs(householdId, group)
+                                            .forEach(leg -> ids.add(leg.id())));
+        }
+        java.math.BigDecimal amount =
+                amount(requested.amount(), goal.currency(), AmountText.Sign.NON_ZERO, "amount")
+                        .amount();
+        for (GoalContribution existing : contributions.findByTransactions(householdId, ids)) {
+            Transaction linked =
+                    transactions
+                            .findByIdAndHouseholdId(
+                                    existing.transactionId().orElseThrow(), householdId)
+                            .orElseThrow();
+            List<Transaction> movement =
+                    linked.transferGroupId()
+                            .map(group -> transactions.findTransferLegs(householdId, group))
+                            .orElseGet(() -> List.of(linked));
+            boolean same =
+                    existing.goalId().equals(goal.id())
+                            && existing.amount().compareTo(amount) == 0
+                            && BankRows.sameNote(existing.note().orElse(null), requested.note())
+                            && rows.stream()
+                                    .allMatch(
+                                            row ->
+                                                    movement.stream()
+                                                            .anyMatch(
+                                                                    leg ->
+                                                                            leg.id()
+                                                                                    .equals(
+                                                                                            row
+                                                                                                    .id())))
+                            && movement.stream()
+                                    .allMatch(
+                                            leg ->
+                                                    (leg.accountId().equals(named)
+                                                                    || leg.accountId()
+                                                                            .equals(keptIn))
+                                                            && (leg.isFromBank()
+                                                                    || leg.date()
+                                                                            .equals(
+                                                                                    requested
+                                                                                            .date())));
+            if (same) {
+                return contributionViews(goal, List.of(existing)).getFirst();
+            }
+        }
+        return null;
     }
 
     /**

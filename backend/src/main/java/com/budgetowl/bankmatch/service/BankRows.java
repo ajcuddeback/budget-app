@@ -197,6 +197,42 @@ public class BankRows {
     }
 
     /**
+     * The rows these tokens name, locked in id order, whatever their state now. For telling a
+     * repeat of a request that already used them from a stale offer, before claiming.
+     *
+     * @throws com.budgetowl.common.ConflictException {@code bank-match-stale}
+     * @throws NotFoundException for a token of another household
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public List<Transaction> lockNamed(UUID householdId, List<String> offered) {
+        return offered.stream()
+                .map(token -> tokens.read(householdId, token).transactionId())
+                .sorted()
+                .distinct()
+                .map(
+                        id ->
+                                transactions
+                                        .findByIdAndHouseholdIdForUpdate(id, householdId)
+                                        .orElseThrow(BankMatchTokens::stale))
+                .toList();
+    }
+
+    /**
+     * Whether a leg is what a request with this date and note would have left: a bank row keeps its
+     * own, so only a recorded one is compared.
+     */
+    public static boolean writtenAs(Transaction leg, LocalDate date, String note) {
+        return leg.isFromBank()
+                || (leg.date().equals(date) && sameNote(leg.note().orElse(null), note));
+    }
+
+    /** Whether two notes are stored alike: trimmed, and blank as none. */
+    public static boolean sameNote(String stored, String sent) {
+        String asStored = sent == null || sent.isBlank() ? null : sent.strip();
+        return java.util.Objects.equals(stored, asStored);
+    }
+
+    /**
      * A single-leg action's row: it must be in {@code accountId} with exactly {@code signed}.
      *
      * @throws com.budgetowl.common.ConflictException {@code bank-match-stale}

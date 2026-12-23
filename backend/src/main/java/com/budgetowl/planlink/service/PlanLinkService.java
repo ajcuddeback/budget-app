@@ -394,6 +394,18 @@ public class PlanLinkService implements OwnedChargeDeletion {
                         ? paidDate
                         : HouseholdDay.of(today, clock.instant(), LocalDate.now(clock))
                                 .markedPaidOn();
+        // A repeat of a request that already succeeded is answered, not refused as stale.
+        Transaction named = bankRows.lockNamed(household.id(), List.of(bankMatchToken)).getFirst();
+        if (named.accountId().equals(account.id())
+                && named.amount().compareTo(paid.amount().negate()) == 0
+                && occurrences
+                        .findOne(household.id(), billId, dueDate)
+                        .filter(held -> !held.recordedTransaction())
+                        .flatMap(held -> held.transactionId())
+                        .filter(named.id()::equals)
+                        .isPresent()) {
+            return bills.recordedOccurrence(actorId, billId, dueDate);
+        }
         Transaction row =
                 bankRows.claimOne(
                         household.id(), bankMatchToken, account.id(), paid.amount().negate(), date);

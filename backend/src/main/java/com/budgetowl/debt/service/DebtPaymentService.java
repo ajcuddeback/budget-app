@@ -31,6 +31,8 @@ import java.util.Collection;
 import java.util.Currency;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -183,6 +185,12 @@ public class DebtPaymentService {
             UUID actorId, UUID debtId, NewDebtPayment requested, Currency expected) {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
         Household household = membership.household();
+        if (requested.bankMatchToken() != null) {
+            DebtPaymentView repeat = alreadyLogged(household, debtId, requested);
+            if (repeat != null) {
+                return repeat;
+            }
+        }
         if (Boolean.TRUE.equals(requested.recordTransaction())
                 && requested.paidFromAccountId() != null) {
             // The documented order: accounts, then debts, then bills. The account is taken before
@@ -906,6 +914,45 @@ public class DebtPaymentService {
      * no category of its own). The account is re-read through the household under its row lock.
      * Links it and flags it as the payment's own.
      */
+    /**
+     * The payment already logged when this request is a repeat of one that succeeded: on this debt,
+     * holding the token's row, with the same amount, account, note and links. Null when not.
+     */
+    private DebtPaymentView alreadyLogged(
+            Household household, UUID debtId, NewDebtPayment requested) {
+        if (requested.transactionId() != null
+                || Boolean.TRUE.equals(requested.recordTransaction())
+                || requested.paidFromAccountId() == null) {
+            return null;
+        }
+        Account account = links.lockAccount(requested.paidFromAccountId(), household.id());
+        Transaction row =
+                bankRows.lockNamed(household.id(), List.of(requested.bankMatchToken())).getFirst();
+        Debt debt = debts.findByIdAndHouseholdId(debtId, household.id()).orElse(null);
+        DebtPayment payment =
+                payments.findByHouseholdIdAndDebtIdAndTransactionId(
+                                household.id(), debtId, row.id())
+                        .orElse(null);
+        if (debt == null || payment == null || payment.recordedTransaction()) {
+            return null;
+        }
+        BigDecimal amount =
+                AmountText.parse(
+                                requested.amount(),
+                                account.currency(),
+                                AmountText.Sign.POSITIVE,
+                                "amount")
+                        .amount();
+        if (payment.amount().compareTo(amount) != 0
+                || !payment.paidFromAccountId().equals(Optional.of(account.id()))
+                || !BankRows.sameNote(payment.note().orElse(null), requested.note())
+                || !Objects.equals(
+                        payment.plannedExtraId().orElse(null), requested.plannedExtraId())) {
+            return null;
+        }
+        return view(payment, debt.currency(), sourceNames(household.id(), List.of(payment)));
+    }
+
     /**
      * The bank row a payment uses instead of recording one (rule 30), claimed after the account
      * lock and before the debt's.

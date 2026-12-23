@@ -369,6 +369,17 @@ public interface TransactionRepository extends Repository<Transaction, UUID> {
     List<Transaction> findTransferLegs(
             @Param("householdId") UUID householdId, @Param("transferGroupId") UUID transferGroupId);
 
+    /** The arriving leg of every transfer in a lump sum, one per card. */
+    @Query(
+            """
+            select t from Transaction t
+            where t.householdId = :householdId
+              and t.cardPaymentGroupId = :groupId
+              and t.amount > 0
+            """)
+    List<Transaction> findCardPaymentGroupLegs(
+            @Param("householdId") UUID householdId, @Param("groupId") UUID groupId);
+
     long countByHouseholdId(UUID householdId);
 
     /**
