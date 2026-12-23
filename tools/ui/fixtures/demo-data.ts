@@ -439,6 +439,142 @@ export const DEMO_INSTANCE_SETTINGS_OIDC = {
 } as const;
 
 /**
+ * Admin → System health: `GET /api/admin/health` (docs/features/system-health.md, ADR-0070).
+ *
+ * The same pinned figures `MobileHouseholdFixtureIT` records for the phone, so the two clients'
+ * screenshots describe one server. **Storage figures only**: sizes in bytes and counts of rows —
+ * no amount, no name, no host, no path. A healthy server here: last night's backup, roomy disks,
+ * and every job worked (metal prices are off, so that one is "Off").
+ */
+export const DEMO_SYSTEM_HEALTH = {
+  checkedAt: '2026-08-20T12:00:00Z',
+  version: '0.1.0',
+  timeZone: 'America/New_York',
+  timeZoneChosen: true,
+  startedAt: '2026-08-18T08:00:00Z',
+  uptimeSeconds: 187_200,
+  schema: {
+    version: '69',
+    description: 'bank connections',
+    appliedAt: '2026-08-11T12:00:00Z',
+    appliedThisStart: 0,
+  },
+  database: {
+    sizeBytes: 18_874_368,
+    postgresVersion: '16.6',
+    largestTables: [
+      { name: 'transactions', sizeBytes: 4_194_304 },
+      { name: 'metal_price_readings', sizeBytes: 1_572_864 },
+      { name: 'net_worth_points', sizeBytes: 1_048_576 },
+      { name: 'spring_session', sizeBytes: 819_200 },
+      { name: 'debt_payments', sizeBytes: 557_056 },
+    ],
+    rowCounts: [
+      { table: 'TRANSACTIONS', rows: 1284 },
+      { table: 'DEBT_PAYMENTS', rows: 96 },
+      { table: 'NET_WORTH_POINTS', rows: 1460 },
+      { table: 'METAL_PRICE_READINGS', rows: 8760 },
+      { table: 'WEB_SESSIONS', rows: 3 },
+      { table: 'PHONE_SIGN_INS', rows: 2 },
+    ],
+  },
+  databaseDiskVisible: false,
+  backup: {
+    state: 'RECORDED',
+    finishedAt: '2026-08-20T07:00:00Z',
+    sizeBytes: 48_213_504,
+    encrypted: true,
+    label: null,
+    databaseDisk: { freeBytes: 41_200_000_000, totalBytes: 103_000_000_000, freePercent: 40 },
+    backupDisk: { freeBytes: 612_000_000_000, totalBytes: 2_000_000_000_000, freePercent: 30 },
+  },
+  jobs: [
+    {
+      key: 'IDEMPOTENCY_PURGE',
+      everySeconds: 3600,
+      running: false,
+      lastStartedAt: '2026-08-20T11:58:00Z',
+      lastFinishedAt: '2026-08-20T11:58:00Z',
+      lastResult: 'SUCCEEDED',
+      lastSucceededAt: '2026-08-20T11:58:00Z',
+      consecutiveFailures: 0,
+    },
+    {
+      key: 'METAL_PRICES',
+      everySeconds: 300,
+      running: false,
+      lastStartedAt: '2026-08-20T11:58:00Z',
+      lastFinishedAt: '2026-08-20T11:58:00Z',
+      lastResult: 'SKIPPED',
+      lastSucceededAt: '2026-08-20T11:58:00Z',
+      consecutiveFailures: 0,
+    },
+    {
+      key: 'METAL_PRICE_COMPRESSION',
+      everySeconds: 21_600,
+      running: false,
+      lastStartedAt: '2026-08-20T11:58:00Z',
+      lastFinishedAt: '2026-08-20T11:58:00Z',
+      lastResult: 'SUCCEEDED',
+      lastSucceededAt: '2026-08-20T11:58:00Z',
+      consecutiveFailures: 0,
+    },
+    {
+      key: 'NET_WORTH_HISTORY',
+      everySeconds: 180,
+      running: false,
+      lastStartedAt: '2026-08-20T11:58:00Z',
+      lastFinishedAt: '2026-08-20T11:58:00Z',
+      lastResult: 'SUCCEEDED',
+      lastSucceededAt: '2026-08-20T11:58:00Z',
+      consecutiveFailures: 0,
+    },
+  ],
+  warnings: [] as { code: string; job: string | null }[],
+  thresholds: { backupStaleAfterHours: 48, diskFreeWarningPercent: 10 },
+};
+
+/** The same server three days after its last backup, its database disk nearly full, a job failing. */
+export const DEMO_SYSTEM_HEALTH_ATTENTION = {
+  ...DEMO_SYSTEM_HEALTH,
+  backup: {
+    ...DEMO_SYSTEM_HEALTH.backup,
+    finishedAt: '2026-08-17T07:00:00Z',
+    databaseDisk: { freeBytes: 5_150_000_000, totalBytes: 103_000_000_000, freePercent: 5 },
+  },
+  jobs: DEMO_SYSTEM_HEALTH.jobs.map((job) =>
+    job.key === 'NET_WORTH_HISTORY'
+      ? {
+          ...job,
+          lastResult: 'PARTLY_FAILED',
+          lastSucceededAt: '2026-08-20T10:31:00Z',
+          consecutiveFailures: 3,
+        }
+      : job,
+  ),
+  warnings: [
+    { code: 'BACKUP_OLD', job: null },
+    { code: 'DATABASE_DISK_LOW', job: null },
+    { code: 'JOB_FAILED', job: 'NET_WORTH_HISTORY' },
+  ],
+};
+
+/** An install that has never run deploy/backup.sh: no record, so no disk figures either. */
+export const DEMO_SYSTEM_HEALTH_NO_BACKUP = {
+  ...DEMO_SYSTEM_HEALTH,
+  backup: {
+    state: 'NONE',
+    finishedAt: null,
+    sizeBytes: null,
+    encrypted: null,
+    label: null,
+    databaseDisk: null,
+    backupDisk: null,
+  },
+  warnings: [{ code: 'NO_BACKUP_RECORD', job: null }],
+};
+
+/**
  * Who can sign in to this instance: `GET /api/admin/users`.
  *
  * Operator data, not household data — no balance, no household role, and no password hash to have
