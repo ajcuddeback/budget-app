@@ -1,5 +1,6 @@
 package com.budgetowl.debt.web;
 
+import com.budgetowl.card.web.CardUsageResponses.CreditUsageResponse;
 import com.budgetowl.common.Money;
 import com.budgetowl.common.PayUrls;
 import com.budgetowl.debt.service.DebtDetailView;
@@ -49,6 +50,9 @@ public final class DebtResponses {
      * @param rung null for a debt that is not in the ladder: archived, settled, or at zero
      * @param nextTermsChange the month ({@code "2027-01"}) of the next change of terms already
      *     scheduled, or null (ADR-0056). The terms above are the current month's
+     * @param creditLimit a revolving debt's own limit (#64), or null; ignored while {@code
+     *     creditLimitFromCard}, when the limit is the card's
+     * @param creditUsage the balance against the limit in force, or null (installment, no limit)
      */
     public record DebtResponse(
             UUID id,
@@ -103,7 +107,10 @@ public final class DebtResponses {
             boolean noRollOver,
             String planPayoffMonth,
             RollOverResponse rollOver,
-            String nextTermsChange) {
+            String nextTermsChange,
+            BigDecimal creditLimit,
+            boolean creditLimitFromCard,
+            CreditUsageResponse creditUsage) {
 
         static DebtResponse of(DebtView debt) {
             return new DebtResponse(
@@ -159,7 +166,10 @@ public final class DebtResponses {
                     debt.noRollOver(),
                     month(debt.planPayoffMonth()),
                     RollOverResponse.of(debt.rollOver()),
-                    month(debt.nextTermsChange()));
+                    month(debt.nextTermsChange()),
+                    plainAmount(debt.creditLimit()),
+                    debt.creditLimitFromCard(),
+                    CreditUsageResponse.of(debt.creditUsage()));
         }
 
         /** Redacted: a generated one is the name, the servicer, the balance and the rate. */

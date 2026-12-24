@@ -25,6 +25,7 @@ import java.util.UUID;
  *     rate, minimum, payment, horizon, per-payment parts, extra and original term. Null is the
  *     current month, which is what an older client's edit means
  * @param version the debt's version, required
+ * @param creditLimit the debt's own limit (#64): only on a revolving debt not held at a card
  */
 public record DebtChanges(
         String name,
@@ -43,10 +44,12 @@ public record DebtChanges(
         Change<String> payUrl,
         OptionalTerms optional,
         YearMonth effectiveMonth,
-        long version) {
+        long version,
+        Change<String> creditLimit) {
 
     public DebtChanges {
         optional = optional == null ? OptionalTerms.none() : optional;
+        creditLimit = creditLimit == null ? Change.unchanged() : creditLimit;
     }
 
     /** Redacted — see {@code NewDebt}. */

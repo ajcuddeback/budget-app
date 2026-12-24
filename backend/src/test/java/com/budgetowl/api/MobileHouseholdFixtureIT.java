@@ -2,8 +2,17 @@ package com.budgetowl.api;
 
 import com.budgetowl.api.DemoFixtureIT.Caller;
 import com.budgetowl.api.DemoFixtureIT.MobileRecorder;
+import com.budgetowl.config.HealthProperties;
+import com.budgetowl.idempotency.service.IdempotencyPurge;
+import com.budgetowl.instance.service.MetalPriceCompression;
+import com.budgetowl.instance.service.MetalPriceService;
+import com.budgetowl.networth.service.NetWorthHistoryJob;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -13,6 +22,11 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.TestPropertySource;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
 
 /**
  * The phone's Household, Preferences and Admin screens, recorded <b>from the real stack</b> into
@@ -45,6 +59,12 @@ class MobileHouseholdFixtureIT extends ApiTestBase {
 
     @Autowired private DemoFixtureIT.SettableClock clock;
 
+    @Autowired private HealthProperties health;
+    @Autowired private NetWorthHistoryJob netWorthHistory;
+    @Autowired private MetalPriceService metalPrices;
+    @Autowired private MetalPriceCompression compression;
+    @Autowired private IdempotencyPurge idempotencyPurge;
+
     private static final String PHONE_LABEL = "Phone · Android";
 
     private static final String ME = "/api/auth/me";
@@ -62,6 +82,9 @@ class MobileHouseholdFixtureIT extends ApiTestBase {
     private static final String ADMIN_SETTINGS = "/api/admin/settings";
     private static final String ADMIN_USERS = "/api/admin/users";
     private static final String ADMIN_TIME_ZONES = "/api/admin/time-zones";
+    private static final String ADMIN_HEALTH = "/api/admin/health";
+
+    private static final ObjectMapper PINNING = JsonMapper.builder().build();
 
     private static final String ISSUER = "https://id.example.org";
     private static final String CLIENT_ID = "budget-owl-example";
@@ -105,6 +128,15 @@ class MobileHouseholdFixtureIT extends ApiTestBase {
             readTheHousehold(record, who);
         }
         readTheConsole(record, owner);
+        // System health (ADR-0070): a backup three hours old on roomy disks — nothing to point at —
+        // and each background job run once, as the schedulers the suite turns off would have.
+        // Metal prices are off, so that one runs and asks nobody for anything.
+        netWorthHistory.runDueWork();
+        metalPrices.refreshIfDue();
+        compression.compress();
+        idempotencyPurge.purgeExpired();
+        writeBackupRecord(Duration.ofHours(3), 41_200_000_000L, 612_000_000_000L);
+        record.send(owner, "GET", ADMIN_HEALTH, null);
         // The time zone, from "none chosen yet": the list the picker reads, then three writes the
         // phone makes from this one state — its device's zone, a zone picked by hand, and a name
         // the server refuses. The database is put back after each so the next starts as this did.
@@ -125,6 +157,34 @@ class MobileHouseholdFixtureIT extends ApiTestBase {
         forgetTheZone();
         record.in("household");
         record.send(owner, "PATCH", ADMIN_SETTINGS, zone("Mars/Olympus_Mons"));
+        // System health with something to point at: a backup three days old, the database's disk
+        // nearly full. Then with no backup record at all, as on an install that never ran one.
+        record.in("health-attention");
+        readTheShell(record, owner);
+        readTheConsole(record, owner);
+        writeBackupRecord(Duration.ofDays(3), 5_150_000_000L, 612_000_000_000L);
+        record.send(owner, "GET", ADMIN_HEALTH, null);
+        record.in("health-none");
+        readTheShell(record, owner);
+        readTheConsole(record, owner);
+        Files.deleteIfExists(health.backupStatusFile());
+        record.send(owner, "GET", ADMIN_HEALTH, null);
+        // Last night's backup failed while copying the database; the one before it was good.
+        record.in("health-failed");
+        readTheShell(record, owner);
+        readTheConsole(record, owner);
+        writeBackupRecord(Duration.ofHours(27), 41_200_000_000L, 612_000_000_000L);
+        Path failureNote = health.backupStatusFile().resolveSibling("last-backup-failure");
+        Files.writeString(
+                failureNote,
+                "format=1\nfailed_at=%s\nreason=dump\n"
+                        .formatted(
+                                Instant.now()
+                                        .minus(Duration.ofHours(3))
+                                        .truncatedTo(ChronoUnit.SECONDS)));
+        record.send(owner, "GET", ADMIN_HEALTH, null);
+        Files.deleteIfExists(failureNote);
+        record.in("household");
         // Forced writes: a VIEWER and a MEMBER are offered none of these, and the API refuses
         // every one regardless. The phone must show the translated 403.
         record.send(viewer, "PATCH", MEMBER + grace, "{\"role\":\"VIEWER\"}");
@@ -296,8 +356,9 @@ class MobileHouseholdFixtureIT extends ApiTestBase {
                         .replaceAll(
                                 "\"version\"(\\s*):(\\s*)\"[^\"]+\"(?!\\s*,\\s*\"date\")",
                                 "\"version\"$1:$2\"" + DEMO_SERVER_VERSION + "\"");
+        Files.deleteIfExists(health.backupStatusFile());
         DemoFixtureIT.compareOrWrite(
-                DemoFixtureIT.canonicaliseMobile(document, stable),
+                DemoFixtureIT.canonicaliseMobile(pinHealth(document), stable),
                 DemoFixtureIT.MOBILE_FIXTURES.resolve("household.generated.json"),
                 Path.of("target", "mobile-household.generated.json"));
     }
@@ -411,5 +472,113 @@ class MobileHouseholdFixtureIT extends ApiTestBase {
         if (response.status() != 200) {
             throw new AssertionError("a setup step failed: " + response.body());
         }
+    }
+
+    /**
+     * The backup record {@code deploy/backup.sh} would have left, {@code age} before now. The
+     * figures are a home server's: a 103 GB database volume and a 2 TB backup disk.
+     */
+    private void writeBackupRecord(Duration age, long databaseFree, long backupFree)
+            throws IOException {
+        Path file = health.backupStatusFile();
+        Files.createDirectories(file.getParent());
+        Files.writeString(
+                file,
+                """
+                format=1
+                finished_at=%s
+                size_bytes=48213504
+                encrypted=yes
+                label=
+                database_disk_free_bytes=%d
+                database_disk_total_bytes=103000000000
+                backup_disk_free_bytes=%d
+                backup_disk_total_bytes=2000000000000
+                """
+                        .formatted(
+                                Instant.now().minus(age).truncatedTo(ChronoUnit.SECONDS),
+                                databaseFree,
+                                backupFree));
+    }
+
+    /**
+     * System health's figures are this machine's, this minute's: the database's size, how long the
+     * context has been up, which migration is last. Every one is pinned, so the file holds still
+     * between runs and across releases; the shape, the states and the warnings stay the server's. A
+     * cue that depends on how long the test JVM has been running ({@code JOB_OVERDUE}) is dropped.
+     */
+    static String pinHealth(String document) {
+        JsonNode root = PINNING.readTree(document);
+        Instant checked = DemoFixtureIT.DEMO_TODAY;
+        for (JsonNode exchange : root.get("exchanges")) {
+            if (!ADMIN_HEALTH.equals(exchange.get("path").asString())
+                    || exchange.get("status").asInt() != 200) {
+                continue;
+            }
+            ObjectNode body = (ObjectNode) exchange.get("body");
+            body.put("checkedAt", checked.toString());
+            body.put("startedAt", checked.minus(Duration.ofHours(52)).toString());
+            body.put("uptimeSeconds", Duration.ofHours(52).toSeconds());
+            ObjectNode schema = (ObjectNode) body.get("schema");
+            schema.put("version", "69");
+            schema.put("description", "bank connections");
+            schema.put("appliedAt", checked.minus(Duration.ofDays(9)).toString());
+            schema.put("appliedThisStart", 0);
+            ObjectNode database = (ObjectNode) body.get("database");
+            database.put("sizeBytes", 18_874_368L);
+            database.put("postgresVersion", "16.6");
+            ArrayNode tables = database.putArray("largestTables");
+            long[] sizes = {4_194_304L, 1_572_864L, 1_048_576L, 819_200L, 557_056L};
+            String[] names = {
+                "transactions",
+                "metal_price_readings",
+                "net_worth_points",
+                "spring_session",
+                "debt_payments"
+            };
+            for (int i = 0; i < names.length; i++) {
+                tables.addObject().put("name", names[i]).put("sizeBytes", sizes[i]);
+            }
+            long[] rows = {1_284L, 96L, 1_460L, 8_760L, 3L, 2L};
+            int i = 0;
+            for (JsonNode count : database.get("rowCounts")) {
+                ((ObjectNode) count).put("rows", rows[i++]);
+            }
+            ObjectNode backup = (ObjectNode) body.get("backup");
+            if ("RECORDED".equals(backup.get("state").asString())) {
+                Instant finished = Instant.parse(backup.get("finishedAt").asString());
+                // The age the story wrote, kept; only the clock it is measured from is pinned.
+                Duration age = Duration.between(finished, Instant.now()).plusMinutes(30);
+                backup.put("finishedAt", checked.minus(Duration.ofHours(age.toHours())).toString());
+            }
+            if (backup.hasNonNull("lastFailure")) {
+                ObjectNode failed = (ObjectNode) backup.get("lastFailure");
+                Instant at = Instant.parse(failed.get("failedAt").asString());
+                Duration age = Duration.between(at, Instant.now()).plusMinutes(30);
+                String pinned = checked.minus(Duration.ofHours(age.toHours())).toString();
+                failed.put("failedAt", pinned);
+                for (JsonNode warning : body.get("warnings")) {
+                    if (warning.hasNonNull("at")) {
+                        ((ObjectNode) warning).put("at", pinned);
+                    }
+                }
+            }
+            for (JsonNode job : body.get("jobs")) {
+                ObjectNode pinned = (ObjectNode) job;
+                for (String at :
+                        new String[] {"lastStartedAt", "lastFinishedAt", "lastSucceededAt"}) {
+                    if (pinned.hasNonNull(at)) {
+                        pinned.put(at, checked.minus(Duration.ofMinutes(2)).toString());
+                    }
+                }
+            }
+            ArrayNode warnings = (ArrayNode) body.get("warnings");
+            for (int w = warnings.size() - 1; w >= 0; w--) {
+                if ("JOB_OVERDUE".equals(warnings.get(w).get("code").asString())) {
+                    warnings.remove(w);
+                }
+            }
+        }
+        return PINNING.writerWithDefaultPrettyPrinter().writeValueAsString(root) + "\n";
     }
 }

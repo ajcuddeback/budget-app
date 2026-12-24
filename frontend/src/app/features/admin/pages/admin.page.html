@@ -87,6 +87,16 @@
       </section>
     }
 
+    <!-- System health (ADR-0070): its own page, because it reads the database's size and counts
+         rows, and opening the console to change a sign-in setting should not cost that. -->
+    <section class="card" aria-labelledby="admin-health-heading">
+      <h2 class="card-title" id="admin-health-heading">{{ 'admin.health.heading' | t }}</h2>
+      <p class="card-note">{{ 'admin.health.lede' | t }}</p>
+      <div>
+        <a class="btn btn-secondary" routerLink="health">{{ 'admin.health.open' | t }}</a>
+      </div>
+    </section>
+
     @if (settings(); as current) {
       <section class="card" aria-labelledby="admin-signing-in-heading">
         <h2 class="card-title" id="admin-signing-in-heading">

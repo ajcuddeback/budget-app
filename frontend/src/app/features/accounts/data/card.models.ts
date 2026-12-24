@@ -1,4 +1,5 @@
 import { addAmounts, compareAmounts } from '../../../core/money';
+import { CreditUsage } from '../../../shared/credit-usage';
 
 /** What a charge logged on a card is. The word for it is the client's, never the server's. */
 export type CardCharge = 'INTEREST' | 'ANNUAL_FEE';
@@ -66,6 +67,11 @@ export interface Card {
   minimumPayment?: string | null;
   /** `YYYY-MM-DD`. */
   nextDueDate?: string | null;
+  /**
+   * How much of the limit is used, with the available credit and the household's level (#64,
+   * #31), or `null` without a limit. Absent from a server a release behind: nothing new is drawn.
+   */
+  usage?: CreditUsage | null;
 }
 
 export interface PayCardRequest {

@@ -415,6 +415,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get admin_field_registrationOpen => 'Registration';
 
   @override
+  String get admin_health_heading => 'System health';
+
+  @override
+  String get admin_health_lede => 'Storage, backups and background jobs. Read-only.';
+
+  @override
+  String get admin_health_open => 'Open System health';
+
+  @override
   String get admin_instanceHeading => 'This instance';
 
   @override
@@ -692,6 +701,122 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get admin_versionLabel => 'Version';
+
+  @override
+  String advice_overBy_bank(String amount, String account) {
+    return '$amount more than planned came out of $account.';
+  }
+
+  @override
+  String advice_overBy_card(String amount, String account) {
+    return '$amount more than planned is on $account.';
+  }
+
+  @override
+  String advice_overBy_cardDue(String amount, String account, String date) {
+    return '$amount more than planned is on $account, due $date.';
+  }
+
+  @override
+  String advice_overBy_cardShort(String date, String owed) {
+    return 'Your pay before $date won\'t cover the $owed it owes, so interest may start.';
+  }
+
+  @override
+  String advice_overBy_coverFrom(String account, String balance) {
+    return 'You could cover it from $account, which holds $balance.';
+  }
+
+  @override
+  String advice_overBy_heading(String amount) {
+    return 'Where the $amount over came from';
+  }
+
+  @override
+  String get advice_overBy_help =>
+      'When What\'s left is below zero, this says where that came from. Spending past your plan is shown by the account it was in, starting with the most recent charges: the money spent once the plan had run out. A bank account names a savings account that could cover it. A card shows its due date, and is flagged only when your balance and the pay expected before that date, less the bills due first, won\'t pay what it owes. Anything left over is your plan needing more than your income. These are figures: to move money, make a transfer or pay the card.';
+
+  @override
+  String advice_overBy_noAccount(String amount) {
+    return '$amount was spent from envelopes without an account.';
+  }
+
+  @override
+  String get advice_overBy_note =>
+      'Worked out from your plan and your accounts. Nothing here moves money.';
+
+  @override
+  String advice_overBy_planned(String amount) {
+    return '$amount is planned spending your income doesn\'t cover. No money has moved for it.';
+  }
+
+  @override
+  String advice_tips_cardSpending(String amount, String left) {
+    return 'Your card spending outside your plan ($amount) is more than what\'s left ($left).';
+  }
+
+  @override
+  String get advice_tips_cardSpendingSee => 'See what\'s outside your plan';
+
+  @override
+  String advice_tips_cardSpendingShare(String card, String amount) {
+    return '$card: $amount this month';
+  }
+
+  @override
+  String get advice_tips_dismiss => 'Dismiss';
+
+  @override
+  String get advice_tips_dismissLabel => 'Dismiss this tip for everyone in the household';
+
+  @override
+  String get advice_tips_dismissed => 'Tip dismissed.';
+
+  @override
+  String get advice_tips_heading => 'Tips';
+
+  @override
+  String get advice_tips_help =>
+      'Tips are worked out from your own figures by fixed rules, never by an outside service. A card tip appears when the card has an APR and a due day, and a checking account can pay its whole balance today and still meet every bill due from it before that date. The interest is an estimate: the balance, at the card\'s APR, for as long as its unpaid items have been carried by the due date. A tip you dismiss stays hidden for everyone in your household until the next due date or month.';
+
+  @override
+  String get advice_tips_note => 'A tip never moves money. Pay opens Pay a card, where you choose.';
+
+  @override
+  String advice_tips_payButton(String card) {
+    return 'Pay $card';
+  }
+
+  @override
+  String advice_tips_payCard(
+    String card,
+    String amount,
+    String account,
+    String date,
+    String interest,
+  ) {
+    return 'Pay $card $amount from $account before $date to avoid about $interest of interest.';
+  }
+
+  @override
+  String advice_tips_payCardMath(String amount, String apr, String days, String interest) {
+    return '$amount × $apr% a year ÷ 365 × $days days carried: about $interest.';
+  }
+
+  @override
+  String advice_tips_runwayBefore(String date, String bills, String income) {
+    return 'By $date: $bills of bills due from it and $income of pay expected.';
+  }
+
+  @override
+  String advice_tips_runwayHas(String account, String balance) {
+    return '$account has $balance.';
+  }
+
+  @override
+  String advice_tips_runwayLowest(String lowest) {
+    return 'Paid today, it still never drops below $lowest.';
+  }
 
   @override
   String get app_name => 'Budget Owl';
@@ -5270,6 +5395,101 @@ class AppLocalizationsEn extends AppLocalizations {
   String get connect_title => 'Connect to your server';
 
   @override
+  String creditUsage_available(String amount) {
+    return '$amount available';
+  }
+
+  @override
+  String get creditUsage_debtLimitHint =>
+      'Optional. With a limit, the plan shows how much of it you\'re using.';
+
+  @override
+  String creditUsage_high(String percent) {
+    return 'Over $percent used. This is close to the limit.';
+  }
+
+  @override
+  String get creditUsage_highPercent => 'Strong warning above (%)';
+
+  @override
+  String get creditUsage_levels => 'Usage notes';
+
+  @override
+  String get creditUsage_levelsHint =>
+      'Whole numbers from 1 to 100, each higher than the one before.';
+
+  @override
+  String get creditUsage_levelsLede =>
+      'These apply to every card and line of credit in the household.';
+
+  @override
+  String get creditUsage_levelsOffSummary => 'Usage notes are off.';
+
+  @override
+  String get creditUsage_levelsOn => 'Show a note as a card fills up';
+
+  @override
+  String get creditUsage_levelsSaved => 'Usage notes saved.';
+
+  @override
+  String creditUsage_levelsSummary(String note, String warning, String high) {
+    return 'Notes above $note, $warning and $high of a limit.';
+  }
+
+  @override
+  String get creditUsage_levelsTitle => 'When to note card usage';
+
+  @override
+  String get creditUsage_limitOnCard => 'The limit is the card\'s. Change it on the accounts page.';
+
+  @override
+  String get creditUsage_meterLabel => 'Credit used';
+
+  @override
+  String creditUsage_meterLabelNamed(String name) {
+    return '$name: credit used';
+  }
+
+  @override
+  String creditUsage_meterText(String percent) {
+    return '$percent of the limit used';
+  }
+
+  @override
+  String creditUsage_note(String percent) {
+    return 'Over $percent used. Keeping it lower can help your credit score.';
+  }
+
+  @override
+  String get creditUsage_notePercent => 'Gentle note above (%)';
+
+  @override
+  String creditUsage_overBy(String amount) {
+    return 'Over the limit by $amount';
+  }
+
+  @override
+  String get creditUsage_overLimit => 'Over the limit. New spending may be declined.';
+
+  @override
+  String creditUsage_total(String percent, String limit, String available) {
+    return 'Cards with a limit: $percent used of $limit, $available available';
+  }
+
+  @override
+  String creditUsage_used(String percent) {
+    return '$percent used';
+  }
+
+  @override
+  String creditUsage_warning(String percent) {
+    return 'Over $percent used. Paying some of it off soon would help.';
+  }
+
+  @override
+  String get creditUsage_warningPercent => 'Warning above (%)';
+
+  @override
   String get debt_add => 'Add a debt';
 
   @override
@@ -5611,6 +5831,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get debt_created => 'Debt added.';
+
+  @override
+  String get debt_creditLimit => 'Credit limit';
 
   @override
   String get debt_detail_back => 'Back to the debt plan';
@@ -7897,6 +8120,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The ticked items come to more than the amount.';
 
   @override
+  String get error_validation_failed_limit_on_card =>
+      'This debt is a card\'s. Set its limit on the card.';
+
+  @override
   String get error_validation_failed_needs_paid_from =>
       'Choose the account it was paid from first.';
 
@@ -7916,6 +8143,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Into an account is only for money taken out of a goal.';
 
   @override
+  String get error_validation_failed_not_revolving =>
+      'Only a card or a line of credit has a credit limit.';
+
+  @override
   String get error_validation_failed_one_or_the_other =>
       'Add the deposit or link a transaction, not both.';
 
@@ -7933,6 +8164,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get error_validation_failed_source_is_card =>
       'A card can\'t be paid from a card. Choose a bank or cash account.';
+
+  @override
+  String get error_validation_failed_thresholds_out_of_order =>
+      'Each level must be higher than the one before it.';
 
   @override
   String get error_validation_failed_withdrawal =>
@@ -8441,6 +8676,352 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get goals_withdraw_intoNone => 'Not into an account';
+
+  @override
+  String get health_allWell => 'Nothing needs a look right now.';
+
+  @override
+  String get health_back => 'Back to Admin';
+
+  @override
+  String get health_backupDisk => 'Backup folder\'s disk';
+
+  @override
+  String get health_backupEncrypted => 'Encrypted';
+
+  @override
+  String get health_backupFinished => 'Last backup';
+
+  @override
+  String get health_backupHeading => 'Backups';
+
+  @override
+  String get health_backupLabel => 'Label';
+
+  @override
+  String get health_backupSize => 'Size';
+
+  @override
+  String get health_backupUnreadable => 'There is a backup record, but it could not be read.';
+
+  @override
+  String health_bytes(String count) {
+    return '$count bytes';
+  }
+
+  @override
+  String health_checkedAt(String time) {
+    return 'Checked $time';
+  }
+
+  @override
+  String get health_cuesTitle => 'Worth a look';
+
+  @override
+  String get health_databaseDisk => 'Database disk';
+
+  @override
+  String get health_databaseHeading => 'Database';
+
+  @override
+  String get health_databaseSize => 'Size';
+
+  @override
+  String health_diskFree(String free, String total) {
+    return '$free free of $total';
+  }
+
+  @override
+  String get health_diskHeading => 'Disk space';
+
+  @override
+  String get health_diskNotVisible =>
+      'The app can\'t see the database\'s disk, so disk space shows after a backup.';
+
+  @override
+  String get health_diskNote =>
+      'As the last backup saw it. The app can\'t see the database\'s disk itself.';
+
+  @override
+  String health_diskPercent(String percent) {
+    return '$percent% free';
+  }
+
+  @override
+  String get health_diskUnknown => 'Not recorded';
+
+  @override
+  String health_every(String span) {
+    return 'Every $span';
+  }
+
+  @override
+  String get health_failure_check => 'The copy could not be read back.';
+
+  @override
+  String get health_failure_database => 'Docker or the database wasn\'t running.';
+
+  @override
+  String get health_failure_dump => 'The database could not be copied.';
+
+  @override
+  String get health_failure_rotation =>
+      'The backup was made, but old backups could not be removed.';
+
+  @override
+  String get health_failure_settings =>
+      'A setting or the backup folder was refused before it started.';
+
+  @override
+  String get health_failure_sign => 'The copy could not be signed.';
+
+  @override
+  String get health_failure_unknown => 'It stopped before it finished.';
+
+  @override
+  String health_gigabytes(String count) {
+    return '$count GB';
+  }
+
+  @override
+  String get health_job_BANK_SYNC => 'Bank sync';
+
+  @override
+  String get health_job_IDEMPOTENCY_PURGE => 'Retry record clean-up';
+
+  @override
+  String get health_job_INVESTMENT_PRICES => 'Investment prices';
+
+  @override
+  String get health_job_METAL_PRICES => 'Live metal prices';
+
+  @override
+  String get health_job_METAL_PRICE_COMPRESSION => 'Metal price tidy-up';
+
+  @override
+  String get health_job_NET_WORTH_HISTORY => 'Net worth history';
+
+  @override
+  String get health_job_unknown => 'A background job';
+
+  @override
+  String get health_jobsHeading => 'Background jobs';
+
+  @override
+  String get health_jobsNote =>
+      'Since the server last started. A restart clears this list\'s history.';
+
+  @override
+  String health_kilobytes(String count) {
+    return '$count kB';
+  }
+
+  @override
+  String get health_largestTables => 'Largest tables';
+
+  @override
+  String get health_lastAttempt => 'Last attempt';
+
+  @override
+  String health_lastAttemptFailed(String time) {
+    return 'Failed $time';
+  }
+
+  @override
+  String health_lastRun(String time) {
+    return 'Last run $time';
+  }
+
+  @override
+  String get health_lede => 'How this server is doing. Nothing on this page changes anything.';
+
+  @override
+  String health_megabytes(String count) {
+    return '$count MB';
+  }
+
+  @override
+  String get health_no => 'No';
+
+  @override
+  String get health_noBackupHint =>
+      'Backups made with deploy/backup.sh show up here once one has run.';
+
+  @override
+  String get health_noBackupRecord => 'No backup record';
+
+  @override
+  String get health_notRecorded => 'Not recorded';
+
+  @override
+  String get health_open => 'Storage, backups and background jobs';
+
+  @override
+  String get health_postgres => 'PostgreSQL';
+
+  @override
+  String get health_refresh => 'Refresh';
+
+  @override
+  String get health_refreshing => 'Refreshing…';
+
+  @override
+  String get health_result_FAILED => 'Failed';
+
+  @override
+  String get health_result_PARTLY_FAILED => 'Partly failed';
+
+  @override
+  String get health_result_SKIPPED => 'Off';
+
+  @override
+  String get health_result_SUCCEEDED => 'Worked';
+
+  @override
+  String get health_result_notYet => 'Not run yet';
+
+  @override
+  String get health_result_running => 'Running';
+
+  @override
+  String get health_result_unknown => 'Ran';
+
+  @override
+  String get health_rows_DEBT_PAYMENTS => 'Debt payments';
+
+  @override
+  String get health_rows_METAL_PRICE_READINGS => 'Metal price readings';
+
+  @override
+  String get health_rows_NET_WORTH_POINTS => 'Net worth history points';
+
+  @override
+  String get health_rows_PHONE_SIGN_INS => 'Phone sign-ins';
+
+  @override
+  String get health_rows_TRANSACTIONS => 'Transactions';
+
+  @override
+  String get health_rows_WEB_SESSIONS => 'Browser sign-ins';
+
+  @override
+  String get health_rows_unknown => 'Other rows';
+
+  @override
+  String get health_rowsHeading => 'Rows';
+
+  @override
+  String get health_schema => 'Database schema';
+
+  @override
+  String health_schemaApplied(String time) {
+    return 'Applied $time';
+  }
+
+  @override
+  String health_schemaVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get health_serverHeading => 'Server';
+
+  @override
+  String health_since(String time) {
+    return 'Since $time';
+  }
+
+  @override
+  String get health_spanDay => '1 day';
+
+  @override
+  String health_spanDays(String count) {
+    return '$count days';
+  }
+
+  @override
+  String get health_spanHour => '1 hour';
+
+  @override
+  String health_spanHours(String count) {
+    return '$count hours';
+  }
+
+  @override
+  String get health_spanMinute => '1 minute';
+
+  @override
+  String health_spanMinutes(String count) {
+    return '$count minutes';
+  }
+
+  @override
+  String health_spanSeconds(String count) {
+    return '$count seconds';
+  }
+
+  @override
+  String health_terabytes(String count) {
+    return '$count TB';
+  }
+
+  @override
+  String get health_timeZone => 'Time zone';
+
+  @override
+  String get health_timeZoneNotChosen => 'Not chosen yet';
+
+  @override
+  String get health_title => 'System health';
+
+  @override
+  String get health_upFor => 'Running for';
+
+  @override
+  String get health_version => 'Version';
+
+  @override
+  String health_warning_BACKUP_DISK_LOW(String percent) {
+    return 'The backup folder\'s disk had less than $percent% free at the last backup.';
+  }
+
+  @override
+  String health_warning_BACKUP_FAILED(String time) {
+    return 'The last backup failed at $time. Run deploy/backup.sh to see why.';
+  }
+
+  @override
+  String health_warning_BACKUP_OLD(String age) {
+    return 'The last backup is more than $age old.';
+  }
+
+  @override
+  String get health_warning_BACKUP_UNREADABLE =>
+      'The backup record could not be read. The next backup replaces it.';
+
+  @override
+  String health_warning_DATABASE_DISK_LOW(String percent) {
+    return 'The database\'s disk had less than $percent% free at the last backup.';
+  }
+
+  @override
+  String health_warning_JOB_FAILED(String job) {
+    return '$job did not finish its last run cleanly. The server\'s log says why.';
+  }
+
+  @override
+  String health_warning_JOB_OVERDUE(String job) {
+    return '$job has not run when it should have. The server\'s log may say why.';
+  }
+
+  @override
+  String get health_warning_NO_BACKUP_RECORD => 'No backup has been recorded here yet.';
+
+  @override
+  String get health_warning_unknown => 'Something on this server is worth a look.';
+
+  @override
+  String get health_yes => 'Yes';
 
   @override
   String home_accounts_all(String count) {
@@ -11518,6 +12099,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get title_setup => 'Set up';
+
+  @override
+  String get title_systemHealth => 'System health';
 
   @override
   String get title_transactions => 'Transactions';

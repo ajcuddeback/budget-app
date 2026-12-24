@@ -1,6 +1,7 @@
 import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/json/json.dart';
 import 'package:budget_owl/core/money/money.dart';
+import 'package:budget_owl/features/accounts/data/credit_usage.dart';
 import 'package:budget_owl/features/debt/domain/planned_extra.dart';
 import 'package:budget_owl/shared/figures.dart';
 
@@ -139,6 +140,9 @@ final class Debt {
     this.accountId,
     this.billId,
     this.balanceFromAccount = false,
+    this.creditLimit,
+    this.creditLimitFromCard = false,
+    this.creditUsage,
     this.payUrl,
     this.payAtUrl,
     this.payAtHost,
@@ -194,6 +198,10 @@ final class Debt {
     billId: json.stringOrNull('billId'),
     // Absent from a server older than card items: no debt there reads its card's ledger.
     balanceFromAccount: json.booleanOr('balanceFromAccount', fallback: false),
+    // Absent from a server older than credit limits (#64): no limit, no usage.
+    creditLimit: json.amountOrNull('creditLimit'),
+    creditLimitFromCard: json.booleanOr('creditLimitFromCard', fallback: false),
+    creditUsage: CreditUsage.fromJsonOrNull(json, 'creditUsage'),
     // Absent from a server older than pay addresses: read as none.
     payUrl: json.stringOrNull('payUrl'),
     payAtUrl: json.stringOrNull('payAtUrl'),
@@ -314,6 +322,14 @@ final class Debt {
   /// A card added to the plan from its page: its balance is the card's ledger, and it is paid from
   /// the card, so this debt takes no payment and no statement here.
   final bool balanceFromAccount;
+
+  /// A revolving debt's own credit limit (#64), as the server's amount string, or null. Ignored
+  /// while [creditLimitFromCard]: then the limit is the card's, entered on the card.
+  final String? creditLimit;
+  final bool creditLimitFromCard;
+
+  /// The balance against the limit in force, with the household's level; null without one.
+  final CreditUsage? creditUsage;
 
   /// "Where to pay", as stored; and the address to show (the debt's own, else its bill's) with its
   /// host, the visible text.
