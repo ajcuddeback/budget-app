@@ -487,7 +487,7 @@ public class PayoffPlanService {
                                         row ->
                                                 row.extraAmount(base)
                                                         .plus(
-                                                                freedIn(
+                                                                freedSince(
                                                                         row.freedSince(),
                                                                         facts,
                                                                         base,
@@ -1460,7 +1460,7 @@ public class PayoffPlanService {
         Money committed =
                 totalMinimums(inCurrency)
                         .plus(
-                                freedIn(
+                                freedSince(
                                         plan == null ? null : plan.freedSince(),
                                         all,
                                         currency,
@@ -1529,10 +1529,10 @@ public class PayoffPlanService {
      */
     private static Money freedIn(
             PayoffPlan plan, List<DebtFacts> facts, Currency currency, YearMonth month) {
-        return freedIn(plan == null ? null : plan.freedSince(), facts, currency, month);
+        return freedSince(plan == null ? null : plan.freedSince(), facts, currency, month);
     }
 
-    private static Money freedIn(
+    private static Money freedSince(
             Instant freedSince, List<DebtFacts> facts, Currency currency, YearMonth month) {
         for (DebtFacts debt : facts) {
             if (debt.isInThePlan() && debt.debt().currency().equals(currency)) {

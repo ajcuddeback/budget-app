@@ -50,7 +50,11 @@ public record IndexQuarter(int year, int quarter) implements Comparable<IndexQua
 
     /** How many quarters from this one to {@code other}: 1 for the next, negative for earlier. */
     public int quartersTo(IndexQuarter other) {
-        return (other.year * 4 + other.quarter) - (year * 4 + quarter);
+        return other.ordinal() - ordinal();
+    }
+
+    private int ordinal() {
+        return year * 4 + quarter;
     }
 
     public boolean isAfter(IndexQuarter other) {
