@@ -150,5 +150,18 @@
   "planLink.phone.suggested": "Suggested",
   "assets.invest.detailsFor": "{name}, details",
   "assets.invest.deleteEntryFor": "Delete {entry}",
-  "assets.phone.holdingsFor": "Holdings, {name}"
+  "assets.phone.holdingsFor": "Holdings, {name}",
+  "health.spanDay": "1 day",
+  "health.spanDays": "{count} days",
+  "health.spanHour": "1 hour",
+  "health.spanHours": "{count} hours",
+  "health.spanMinute": "1 minute",
+  "health.spanMinutes": "{count} minutes",
+  "health.spanSeconds": "{count} seconds",
+  "health.bytes": "{count} bytes",
+  "health.kilobytes": "{count} kB",
+  "health.megabytes": "{count} MB",
+  "health.gigabytes": "{count} GB",
+  "health.terabytes": "{count} TB",
+  "health.open": "Storage, backups and background jobs"
 }

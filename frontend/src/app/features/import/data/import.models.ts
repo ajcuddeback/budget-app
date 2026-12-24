@@ -82,6 +82,8 @@ export interface CommitRequest extends ImportRequest {
   answers?: SameOneAnswerRequest[];
   /** #65: one answer per card question the person was asked. */
   cardPayments?: CardPaymentAnswerRequest[];
+  /** #97: rows saved as the file has them, with no rule applied. Absent, every rule applies. */
+  skipRules?: number[];
 }
 
 export type SameOne = 'SAME' | 'NEW' | 'SKIP';
@@ -249,6 +251,24 @@ export interface ImportPreview {
   /** #65: every row asked a card question (at most 500). Absent from an older server. */
   cardPayments?: CardPaymentRow[];
   cardPaymentsTruncated?: boolean;
+  /** #97: rows a rule will file or rename if saved as a plain row. Absent from an older server. */
+  rules?: RuledRow[];
+  rulesTruncated?: boolean;
+}
+
+/** A row one of the household's rules will file or rename (`transaction-rules.md` rule 6). */
+export interface RuledRow {
+  row: number;
+  date: string;
+  amount: string;
+  payeeName: string | null;
+  ruleId: string;
+  /** The rule's text, as written. */
+  matchText: string | null;
+  /** `null` when the rule only renames. */
+  categoryId: string | null;
+  categoryName: string | null;
+  renameTo: string | null;
 }
 
 /** One committed import. No file name: none is kept. */

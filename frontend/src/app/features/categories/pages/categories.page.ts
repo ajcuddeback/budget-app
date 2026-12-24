@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { Observable, firstValueFrom } from 'rxjs';
 import { ApiError, asApiError } from '../../../core/api-error';
 import { AuthService } from '../../../core/auth.service';
@@ -17,7 +18,6 @@ import {
 } from '../data/category-patch';
 import { CategoryGroup, groupByKind } from '../data/category-tree';
 import { Category, categoryKindKey } from '../data/category.models';
-import { PayeeRulesComponent } from '../../check-in/components/payee-rules.component';
 import { CategoriesService } from '../data/categories.service';
 
 /** What the dialog is open for. A `null` category means "add one". */
@@ -56,7 +56,7 @@ interface PendingAction {
     NoHouseholdComponent,
     CategoryDialogComponent,
     ConfirmDialogComponent,
-    PayeeRulesComponent,
+    RouterLink,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './categories.page.html',

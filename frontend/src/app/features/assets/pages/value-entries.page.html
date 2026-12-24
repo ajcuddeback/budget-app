@@ -56,6 +56,15 @@
       }
     </section>
 
+    @if (held.kind === 'VEHICLE') {
+      <app-vehicle-card
+        [asset]="held"
+        [canWrite]="canWrite() && !sold()"
+        [lookup]="vinLookup()"
+        (saved)="vehicleSaved()"
+      />
+    }
+
     @if (historyShown()) {
       <app-value-history
         [series]="series()"
@@ -137,7 +146,7 @@
                   {{ dateText(entry.date) }} · {{ sourceKey(entry) | t }}
                 </span>
               </div>
-              @if (canWrite()) {
+              @if (canWrite() && deletable(entry)) {
                 <div class="row-actions">
                   <button
                     type="button"

@@ -115,6 +115,8 @@ export class TransactionDialogComponent {
   /** The month the date is in, `YYYY-MM`, whenever it changes — so the page can list its envelopes. */
   readonly periodChosen = output<string>();
   readonly closed = output<void>();
+  /** #97: "Create a rule from this row", for a row with a payee that is not a transfer. */
+  readonly ruleRequested = output<void>();
 
   /** Not every status: see {@link SETTABLE_TRANSACTION_STATUSES}. */
   protected readonly statuses = SETTABLE_TRANSACTION_STATUSES;

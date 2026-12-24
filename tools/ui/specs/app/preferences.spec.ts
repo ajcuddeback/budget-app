@@ -12,7 +12,7 @@ test.describe('own preferences', () => {
 
     await page.getByLabel('Show amounts in').selectOption('EUR');
     await page.getByLabel('Language and number format').selectOption('de-DE');
-    await page.getByRole('button', { name: 'Save' }).click();
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
 
     await expect(page.getByText('Preferences saved.')).toBeVisible();
     const patch = calls.find((c) => c.method === 'PATCH' && c.path.endsWith('/members/me'));
@@ -31,7 +31,7 @@ test.describe('own preferences', () => {
 
     await page.getByLabel('Show amounts in').selectOption('');
     await page.getByLabel('Language and number format').selectOption('');
-    await page.getByRole('button', { name: 'Save' }).click();
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
 
     await expect(page.getByText('Preferences saved.')).toBeVisible();
     const patch = calls.find((c) => c.method === 'PATCH' && c.path.endsWith('/members/me'));
@@ -52,7 +52,7 @@ test.describe('own preferences', () => {
     await mockApi(page, { session: 'owner' });
     await page.goto('/preferences');
     await page.getByLabel('Language and number format').selectOption('ar-EG');
-    await page.getByRole('button', { name: 'Save' }).click();
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
 
     // The profile read back after saving carries the locale, and the app applies it: the
     // document turns right-to-left, with no translation file needed for that.

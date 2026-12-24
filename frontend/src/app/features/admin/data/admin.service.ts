@@ -7,11 +7,12 @@ import {
   InstanceSettings,
   UpdateSettingsRequest,
 } from './admin.models';
+import { SystemHealth } from './health.models';
 
 const BASE = '/api/admin';
 
 /**
- * The four administrator-only routes (`AdminController`).
+ * The administrator-only routes (`AdminController`).
  *
  * Nothing is scoped by a household here: this is the instance, not its money. The caller is the
  * session, and the server refuses everybody but the one administrator (ADR-0029) — hiding the
@@ -40,6 +41,11 @@ export class AdminService {
   /** The zone names `timeZone` accepts. */
   timeZones(): Observable<{ content: string[] }> {
     return this.http.get<{ content: string[] }>(`${BASE}/time-zones`);
+  }
+
+  /** System health (ADR-0070). Read-only, and it takes no parameters: there is nothing to steer. */
+  health(): Observable<SystemHealth> {
+    return this.http.get<SystemHealth>(`${BASE}/health`);
   }
 
   accounts(): Observable<AdminAccountList> {

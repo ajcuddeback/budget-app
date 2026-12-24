@@ -519,6 +519,9 @@ public class PlanLinkCandidateService {
      * source's are the same words and only one active source is (#115). Money in has no charge
      * rules.
      *
+     * <p>A paycheck marked received with no deposit behind it is offered too (#116), judged on the
+     * amount it was received at; linking fills it in rather than receiving it twice.
+     *
      * @param deposit the positive amount, or null when not known yet
      */
     Candidates incomeCandidates(
@@ -541,16 +544,20 @@ public class PlanLinkCandidateService {
                     continue;
                 }
                 for (PaycheckView paycheck : source.paychecks()) {
-                    if (paycheck.received()
+                    if ((paycheck.received() && !paycheck.receivedWithoutDeposit())
                             || (withinDays != null
                                     && Math.abs(ChronoUnit.DAYS.between(paycheck.payDate(), date))
                                             > withinDays)
                             || !seen.add(source.id() + "@" + paycheck.payDate())) {
                         continue;
                     }
-                    BigDecimal low = paycheck.plannedAmount().amount();
+                    boolean filling = paycheck.receivedWithoutDeposit();
+                    Money expected = filling ? paycheck.receivedAmount() : paycheck.plannedAmount();
+                    BigDecimal low = expected.amount();
                     BigDecimal high =
-                            source.maxAmount() == null ? low : source.maxAmount().amount();
+                            filling || source.maxAmount() == null
+                                    ? low
+                                    : source.maxAmount().amount();
                     boolean matches =
                             deposit != null
                                     && deposit.compareTo(low) >= 0
@@ -560,9 +567,10 @@ public class PlanLinkCandidateService {
                                     source.id(),
                                     source.name(),
                                     paycheck.payDate(),
-                                    paycheck.plannedAmount(),
+                                    expected,
                                     matches,
-                                    null));
+                                    null,
+                                    filling));
                 }
             }
         }

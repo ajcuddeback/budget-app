@@ -665,7 +665,7 @@ class DemoFixtureIT extends ApiTestBase {
         }
 
         goals.put("gol-0001", japan);
-        goals.put("gol-0002", fund);
+        goals.put(DEMO_EMERGENCY_FUND_ID, fund);
         goals.put("gol-0003", laptop);
         goals.put("gol-0004", gift);
         for (Map.Entry<String, UUID> goal : goals.entrySet()) {
@@ -1258,6 +1258,9 @@ class DemoFixtureIT extends ApiTestBase {
 
     // ------------------------------------------------------------ weekly check-in (slice 14)
 
+    /** The Emergency fund's id in every fixture that names it: the goals list's and the week's. */
+    private static final String DEMO_EMERGENCY_FUND_ID = "gol-0002";
+
     private static final Path COMMITTED_CHECK_INS =
             Path.of("..", "tools", "ui", "fixtures", "check-in-api.generated.ts");
 
@@ -1302,6 +1305,9 @@ class DemoFixtureIT extends ApiTestBase {
         for (Map.Entry<String, String> category : new TreeMap<>(DEMO_CATEGORY_IDS).entrySet()) {
             stable.put(seededCategoryId(category.getKey()), category.getValue());
         }
+        // The week's surplus goes to the Emergency fund, which the goals fixture calls gol-0002.
+        // The check-in page matches goals by id, so the week has to name it the same (#94).
+        stable.put(ids.get("fund"), DEMO_EMERGENCY_FUND_ID);
 
         Map<String, String> generated = new LinkedHashMap<>();
         generated.put("GET /api/check-ins/current", owner.get("/api/check-ins/current").body());

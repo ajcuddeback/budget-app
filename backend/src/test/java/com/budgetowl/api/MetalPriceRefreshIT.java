@@ -2,6 +2,8 @@ package com.budgetowl.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.budgetowl.common.jobs.BackgroundJobs;
+import com.budgetowl.common.jobs.JobResult;
 import com.budgetowl.config.MetalPriceProperties;
 import com.budgetowl.household.service.MembershipService;
 import com.budgetowl.instance.domain.Metal;
@@ -55,6 +57,7 @@ class MetalPriceRefreshIT extends ApiTestBase {
     private final MovableClock clock = new MovableClock();
     private final FakeSource provider = new FakeSource();
     private MetalPriceService service;
+    private BackgroundJobs jobs;
 
     @BeforeEach
     void build() {
@@ -67,7 +70,8 @@ class MetalPriceRefreshIT extends ApiTestBase {
                         properties,
                         transactionManager,
                         clock,
-                        readings);
+                        readings,
+                        jobs = new BackgroundJobs(clock));
         for (Metal metal : Metal.values()) {
             provider.prices.put(metal, new BigDecimal("100.00"));
         }
@@ -268,7 +272,8 @@ class MetalPriceRefreshIT extends ApiTestBase {
                             properties,
                             transactionManager,
                             clock,
-                            readings);
+                            readings,
+                            new BackgroundJobs(clock));
             switchOn();
             long started = System.nanoTime();
 
@@ -288,6 +293,31 @@ class MetalPriceRefreshIT extends ApiTestBase {
 
     private void switchOn() {
         jdbc.update("UPDATE instance_settings SET metal_prices_enabled = true");
+    }
+
+    private JobResult lastRun() {
+        return jobs.statuses().getFirst().lastResult();
+    }
+
+    @Test
+    void system_health_hears_off_worked_partly_and_failed() {
+        service.refreshIfDue();
+        assertThat(lastRun()).isEqualTo(JobResult.SKIPPED);
+
+        switchOn();
+        provider.exploding = Metal.SILVER;
+        service.refreshIfDue();
+        assertThat(lastRun()).isEqualTo(JobResult.PARTLY_FAILED);
+
+        // Nothing is due for four hours: a pass that asks for nothing has nothing to fail at.
+        service.refreshIfDue();
+        assertThat(lastRun()).isEqualTo(JobResult.SUCCEEDED);
+
+        clock.advance(Duration.ofHours(5));
+        provider.failing = true;
+        service.refreshIfDue();
+        assertThat(lastRun()).isEqualTo(JobResult.FAILED);
+        assertThat(jobs.statuses().getFirst().key()).isEqualTo(MetalPriceService.JOB_KEY);
     }
 
     /** Answers every metal with the price set for it, or fails. Records what it was asked. */

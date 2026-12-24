@@ -380,6 +380,45 @@ class AppLocalizationsEn extends AppLocalizations {
   String get admin_administratorTag => 'Administrator';
 
   @override
+  String get admin_calendarFeeds_heading => 'Calendar links';
+
+  @override
+  String get admin_calendarFeeds_off => 'Off. No calendar link works.';
+
+  @override
+  String get admin_calendarFeeds_on => 'On. Members can make a private calendar link.';
+
+  @override
+  String get admin_calendarFeeds_savedOff =>
+      'Calendar links are off. Every link has stopped working.';
+
+  @override
+  String get admin_calendarFeeds_savedOn =>
+      'Calendar links are on. Members make theirs in Preferences.';
+
+  @override
+  String get admin_calendarFeeds_turnOff => 'Turn off calendar links';
+
+  @override
+  String get admin_calendarFeeds_turnOn => 'Turn on calendar links';
+
+  @override
+  String get admin_calendarFeeds_what_anyone =>
+      'Anyone who has a link can read it, with no sign-in. Each member makes their own.';
+
+  @override
+  String get admin_calendarFeeds_what_content =>
+      'Names and dates only, and amounts if a member asks. Never accounts or balances.';
+
+  @override
+  String get admin_calendarFeeds_what_link =>
+      'A link lets a calendar app read the household’s bills, debt payments and paydays.';
+
+  @override
+  String get admin_calendarFeeds_what_off =>
+      'This server sends nothing. Turning this off ends every link for good.';
+
+  @override
   String get admin_conflictChanged => 'What changed:';
 
   @override
@@ -413,6 +452,65 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get admin_field_registrationOpen => 'Registration';
+
+  @override
+  String get admin_health_heading => 'System health';
+
+  @override
+  String get admin_health_lede => 'Storage, backups and background jobs. Read-only.';
+
+  @override
+  String get admin_health_open => 'Open System health';
+
+  @override
+  String get admin_housePriceIndex_heading => 'House price index';
+
+  @override
+  String admin_housePriceIndex_ip(String host) {
+    return '$host sees your server’s IP address.';
+  }
+
+  @override
+  String admin_housePriceIndex_loadedAt(String date) {
+    return 'Last downloaded $date.';
+  }
+
+  @override
+  String get admin_housePriceIndex_notLoaded => 'Not downloaded yet.';
+
+  @override
+  String get admin_housePriceIndex_off => 'Off. This server downloads nothing.';
+
+  @override
+  String get admin_housePriceIndex_on =>
+      'On. This server downloads the house price index once a month.';
+
+  @override
+  String get admin_housePriceIndex_public =>
+      'It is a free public file. Nothing about your household or your homes is sent.';
+
+  @override
+  String get admin_housePriceIndex_savedOff =>
+      'The house price index is off. Nothing more is downloaded.';
+
+  @override
+  String get admin_housePriceIndex_savedOn =>
+      'The house price index is on. The first download starts within a few minutes.';
+
+  @override
+  String get admin_housePriceIndex_turnOff => 'Turn off the house price index';
+
+  @override
+  String get admin_housePriceIndex_turnOn => 'Turn on the house price index';
+
+  @override
+  String admin_housePriceIndex_whatIsSent(String host) {
+    return 'When on, your server downloads FHFA’s House Price Index from $host once a month.';
+  }
+
+  @override
+  String get admin_housePriceIndex_whenOff =>
+      'Off, nothing is downloaded. Homes keep their last estimate, with its date.';
 
   @override
   String get admin_instanceHeading => 'This instance';
@@ -462,6 +560,78 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get admin_nothingChanged => 'Nothing had changed, so nothing was saved.';
+
+  @override
+  String get admin_notifications_heading => 'Notifications';
+
+  @override
+  String get admin_notifications_lanAdd => 'Add';
+
+  @override
+  String get admin_notifications_lanDns =>
+      'A name trusts your DNS. If you don’t control your DNS, use an IP address.';
+
+  @override
+  String get admin_notifications_lanEntry => 'Address on your network';
+
+  @override
+  String get admin_notifications_lanFormat =>
+      'A name or address, with :port if it isn’t the usual one. Up to 10.';
+
+  @override
+  String get admin_notifications_lanHeading => 'Servers on your own network';
+
+  @override
+  String get admin_notifications_lanHelp =>
+      'Only these addresses on your own network can receive notifications.';
+
+  @override
+  String get admin_notifications_lanNever =>
+      'This server itself and cloud metadata addresses are always refused.';
+
+  @override
+  String get admin_notifications_lanNone => 'None listed.';
+
+  @override
+  String admin_notifications_lanRemove(String host) {
+    return 'Remove $host';
+  }
+
+  @override
+  String get admin_notifications_noKey =>
+      'Needs BUDGETOWL_CONNECTIONS_KEY set on the server first.';
+
+  @override
+  String get admin_notifications_off => 'Off. This server sends no notifications.';
+
+  @override
+  String get admin_notifications_on =>
+      'On. Members can send alerts to their own ntfy server or webhook.';
+
+  @override
+  String get admin_notifications_saved => 'Saved.';
+
+  @override
+  String get admin_notifications_sent_sealed =>
+      'Addresses and tokens are stored encrypted and are never shown again.';
+
+  @override
+  String get admin_notifications_sent_what =>
+      'By default a message says only that something is due, never what or how much.';
+
+  @override
+  String get admin_notifications_sent_where =>
+      'Your server sends them to that address: an ntfy topic or a webhook.';
+
+  @override
+  String get admin_notifications_sent_who =>
+      'When on, each member chooses where their own alerts go, in Preferences.';
+
+  @override
+  String get admin_notifications_turnOff => 'Turn off notifications';
+
+  @override
+  String get admin_notifications_turnOn => 'Turn on notifications';
 
   @override
   String get admin_oidcClientId => 'Client ID';
@@ -692,6 +862,49 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get admin_versionLabel => 'Version';
+
+  @override
+  String get admin_vinLookup_heading => 'VIN lookup';
+
+  @override
+  String get admin_vinLookup_off => 'Off. This server sends no VIN anywhere.';
+
+  @override
+  String get admin_vinLookup_on => 'On. Members can look up a car’s VIN.';
+
+  @override
+  String get admin_vinLookup_savedOff => 'VIN lookup is off. Nothing more is sent.';
+
+  @override
+  String get admin_vinLookup_savedOn => 'VIN lookup is on. Members see Look up in a car’s details.';
+
+  @override
+  String admin_vinLookup_sent_ip(String host) {
+    return '$host sees your server’s IP address.';
+  }
+
+  @override
+  String get admin_vinLookup_sent_only =>
+      'Only the VIN is sent. Nothing about the car’s value or your household.';
+
+  @override
+  String admin_vinLookup_sent_when(String host) {
+    return 'Only when a member taps Look up, your server sends the VIN to $host.';
+  }
+
+  @override
+  String admin_vinLookup_sent_who(String host) {
+    return '$host is NHTSA’s free vehicle decoder, run by the US government.';
+  }
+
+  @override
+  String get admin_vinLookup_turnOff => 'Turn off VIN lookup';
+
+  @override
+  String get admin_vinLookup_turnOn => 'Turn on VIN lookup';
+
+  @override
+  String get admin_vinLookup_whenOff => 'Off, nothing is sent. Details already saved stay.';
 
   @override
   String advice_overBy_bank(String amount, String account) {
@@ -1009,6 +1222,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String assets_estimated_purchase(String price, String month, String rate) {
+    return 'Estimated: bought for $price in $month, about $rate% a year';
+  }
+
+  @override
+  String assets_estimated_value(String price, String month, String rate) {
+    return 'Estimated from $price in $month, about $rate% a year';
+  }
+
+  @override
   String get assets_field_chooseMetal => 'Choose a metal';
 
   @override
@@ -1262,6 +1485,65 @@ class AppLocalizationsEn extends AppLocalizations {
   String assets_holdingOunces(String quantity, String purity) {
     return '$quantity troy oz, purity $purity';
   }
+
+  @override
+  String get assets_index_area => 'Area';
+
+  @override
+  String get assets_index_area_METRO => 'Metro area';
+
+  @override
+  String get assets_index_area_STATE => 'State';
+
+  @override
+  String get assets_index_choosePlace => 'Choose one';
+
+  @override
+  String assets_index_estimated(String place, String period) {
+    return 'Estimated from the FHFA house price index for $place, through $period';
+  }
+
+  @override
+  String assets_index_estimatedOn(String date) {
+    return 'Estimated from the house price index, $date';
+  }
+
+  @override
+  String get assets_index_follow => 'Follow house prices in your area';
+
+  @override
+  String get assets_index_fromValue =>
+      'It starts from the value and date above, such as what you paid and when.';
+
+  @override
+  String get assets_index_heldBack =>
+      'The latest figures moved this estimate more than expected, so the last one is kept.';
+
+  @override
+  String get assets_index_legend => 'House price index';
+
+  @override
+  String get assets_index_notYet =>
+      'Your server hasn’t downloaded the index yet. Try again in a few minutes.';
+
+  @override
+  String get assets_index_place => 'Place';
+
+  @override
+  String get assets_index_typedStops =>
+      'Typing a new value later stops this. Tick it again to follow from the new value.';
+
+  @override
+  String assets_index_waiting(String place) {
+    return 'Follows house prices in $place. No newer figures yet.';
+  }
+
+  @override
+  String get assets_index_waitingNoPlace => 'Follows the house price index. No newer figures yet.';
+
+  @override
+  String get assets_index_what =>
+      'Your home’s value moves with FHFA’s index for your state or metro area.';
 
   @override
   String get assets_invest_add => 'Add holding';
@@ -1925,6 +2207,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assets_values_save => 'Add value';
 
   @override
+  String get assets_values_source_ESTIMATE => 'Estimated';
+
+  @override
+  String get assets_values_source_INDEX => 'Estimated from the house price index';
+
+  @override
   String get assets_values_source_MANUAL => 'Entered by you';
 
   @override
@@ -1942,6 +2230,147 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get assets_values_value => 'Value';
+
+  @override
+  String assets_vehicle_bought(String price, String date) {
+    return 'Bought for $price on $date';
+  }
+
+  @override
+  String get assets_vehicle_boughtNew => 'Bought new';
+
+  @override
+  String get assets_vehicle_boughtUsed => 'Bought used';
+
+  @override
+  String get assets_vehicle_cancel => 'Cancel';
+
+  @override
+  String get assets_vehicle_condition_new => 'New';
+
+  @override
+  String get assets_vehicle_condition_unknown => 'Not sure';
+
+  @override
+  String get assets_vehicle_condition_used => 'Used';
+
+  @override
+  String get assets_vehicle_edit => 'Edit details';
+
+  @override
+  String get assets_vehicle_estimate_how =>
+      'Cars lose about 15% a year, and a new one about 20% in its first year.';
+
+  @override
+  String get assets_vehicle_estimate_needsPurchase =>
+      'Add the price paid and the date bought to estimate its value.';
+
+  @override
+  String get assets_vehicle_estimate_note =>
+      'Worked out on your server from what you paid. Nothing is sent anywhere.';
+
+  @override
+  String get assets_vehicle_estimate_toggle => 'Estimate its value for me';
+
+  @override
+  String get assets_vehicle_estimate_typedOff =>
+      'Entering a value yourself turns the estimate off.';
+
+  @override
+  String get assets_vehicle_field_condition => 'Bought new or used?';
+
+  @override
+  String get assets_vehicle_field_make => 'Make';
+
+  @override
+  String get assets_vehicle_field_model => 'Model';
+
+  @override
+  String get assets_vehicle_field_modelYear => 'Model year';
+
+  @override
+  String get assets_vehicle_field_purchaseDate => 'Date bought';
+
+  @override
+  String get assets_vehicle_field_purchasePrice => 'Price paid';
+
+  @override
+  String get assets_vehicle_field_trim => 'Trim';
+
+  @override
+  String get assets_vehicle_field_vin => 'VIN';
+
+  @override
+  String get assets_vehicle_field_vinHint =>
+      '17 letters and digits, on your registration or insurance card.';
+
+  @override
+  String assets_vehicle_field_vinSaved(String ending) {
+    return 'The saved VIN ends in $ending. Type a new one to replace it.';
+  }
+
+  @override
+  String get assets_vehicle_field_yearlyRate => 'Yearly drop (%)';
+
+  @override
+  String get assets_vehicle_field_yearlyRateHint => 'From 5 to 40.';
+
+  @override
+  String get assets_vehicle_forgetVin => 'Forget the saved VIN';
+
+  @override
+  String get assets_vehicle_invalidRate => 'Enter a number from 5 to 40, with at most one decimal.';
+
+  @override
+  String get assets_vehicle_invalidVin => 'A VIN is 17 letters and digits, without I, O or Q.';
+
+  @override
+  String get assets_vehicle_invalidYear => 'Enter a year from 1900 to 2100.';
+
+  @override
+  String get assets_vehicle_lookedUp => 'Filled in from the VIN. Check it, then save.';
+
+  @override
+  String get assets_vehicle_lookup => 'Look up';
+
+  @override
+  String assets_vehicle_lookupNote(String host) {
+    return 'Look up sends only the VIN to $host, the US government’s vehicle decoder.';
+  }
+
+  @override
+  String get assets_vehicle_none => 'No details yet.';
+
+  @override
+  String get assets_vehicle_notEstimated => 'Not estimated. Its value is what you enter.';
+
+  @override
+  String get assets_vehicle_save => 'Save details';
+
+  @override
+  String get assets_vehicle_saved => 'Details saved.';
+
+  @override
+  String assets_vehicle_showsFrom(String date) {
+    return 'Showing the value you entered until the estimate takes over on $date.';
+  }
+
+  @override
+  String get assets_vehicle_startFrom => 'Start from';
+
+  @override
+  String get assets_vehicle_startFrom_PURCHASE => 'What I paid';
+
+  @override
+  String get assets_vehicle_startFrom_VALUE => 'My latest value';
+
+  @override
+  String get assets_vehicle_title => 'About this car';
+
+  @override
+  String assets_vehicle_vinEnding(String ending) {
+    return 'VIN ends in $ending';
+  }
 
   @override
   String get bank_addConnection => 'Add another connection';
@@ -3093,6 +3522,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_income_noAccount => 'No account';
 
   @override
+  String get bills_income_noDepositTag => 'No deposit';
+
+  @override
   String get bills_income_noDeposits => 'No unlinked deposit near this date.';
 
   @override
@@ -3617,6 +4049,61 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get bills_suggest_add => 'Add it';
+
+  @override
+  String get bills_suggest_cadence_FORTNIGHTLY => 'every two weeks';
+
+  @override
+  String get bills_suggest_cadence_MONTHLY => 'monthly';
+
+  @override
+  String get bills_suggest_cadence_WEEKLY => 'weekly';
+
+  @override
+  String get bills_suggest_cadence_YEARLY => 'yearly';
+
+  @override
+  String bills_suggest_dismissed(String payee) {
+    return '$payee won\'t be suggested again.';
+  }
+
+  @override
+  String get bills_suggest_have => 'Already have it';
+
+  @override
+  String get bills_suggest_heading => 'Looks like a bill';
+
+  @override
+  String get bills_suggest_intro =>
+      'These charges come regularly and no bill covers them. Nothing is added unless you add it.';
+
+  @override
+  String get bills_suggest_link => 'Link it';
+
+  @override
+  String get bills_suggest_linked => 'Linked. Its charges now count toward that bill.';
+
+  @override
+  String get bills_suggest_notABill => 'Not a bill';
+
+  @override
+  String bills_suggest_seen(String count, String account) {
+    return 'Seen $count times in $account';
+  }
+
+  @override
+  String bills_suggest_summary(String amount, String cadence, String date) {
+    return '$amount $cadence, next about $date';
+  }
+
+  @override
+  String get bills_suggest_undo => 'Undo';
+
+  @override
+  String get bills_suggest_whichBill => 'Which bill is it?';
+
+  @override
   String get bills_surprising => 'Not what was budgeted';
 
   @override
@@ -3691,6 +4178,128 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bills_variesBy => 'Varies by up to';
+
+  @override
+  String get calendar_amounts => 'Amounts';
+
+  @override
+  String get calendar_amountsHidden => 'Left out';
+
+  @override
+  String get calendar_amountsShown => 'Shown in titles';
+
+  @override
+  String get calendar_copied => 'Copied.';
+
+  @override
+  String get calendar_copy => 'Copy link';
+
+  @override
+  String get calendar_copyManual => 'Selected. Copy it with your keyboard.';
+
+  @override
+  String get calendar_create => 'Make a calendar link';
+
+  @override
+  String get calendar_endsWhen =>
+      'Changing your password or leaving the household turns your link off.';
+
+  @override
+  String get calendar_heading => 'Calendar link';
+
+  @override
+  String get calendar_howApple =>
+      'Apple Calendar: File, then New Calendar Subscription. Paste the link.';
+
+  @override
+  String get calendar_howGoogle =>
+      'Google Calendar: Other calendars, then +, then From URL. Paste the link.';
+
+  @override
+  String get calendar_howHeading => 'Add it to your calendar';
+
+  @override
+  String get calendar_howIphone =>
+      'iPhone: Settings, Calendar, Accounts, Add Account, Other, Add Subscribed Calendar.';
+
+  @override
+  String get calendar_howOutlook =>
+      'Outlook: Add calendar, then Subscribe from web. Paste the link.';
+
+  @override
+  String get calendar_includeAmounts => 'Include amounts in event titles';
+
+  @override
+  String get calendar_includeAmountsHint => 'Off, titles say only what is due, like “Rent due”.';
+
+  @override
+  String get calendar_lastRead => 'Last read by a calendar';
+
+  @override
+  String get calendar_lede =>
+      'See your household’s bills, debt payments and paydays in your calendar app.';
+
+  @override
+  String get calendar_linkLabel => 'Your calendar link';
+
+  @override
+  String get calendar_made =>
+      'Here is your link. It’s shown only now, so copy it before you leave.';
+
+  @override
+  String get calendar_madeOn => 'Made';
+
+  @override
+  String get calendar_neverRead => 'Not yet';
+
+  @override
+  String get calendar_none => 'You don’t have a calendar link.';
+
+  @override
+  String get calendar_off => 'Your server’s administrator hasn’t turned calendar links on.';
+
+  @override
+  String get calendar_plainHttp =>
+      'This server isn’t using https, so your calendar app will fetch this link unencrypted.';
+
+  @override
+  String get calendar_privacyAnyone =>
+      'Anyone who has the link can see what it shows, with no sign-in. Keep it to yourself.';
+
+  @override
+  String get calendar_privacyContents =>
+      'It shows last month to a year ahead. Never accounts, numbers or balances.';
+
+  @override
+  String get calendar_privacyProvider =>
+      'Google, Apple or Microsoft keep a copy of what it shows if you add it there.';
+
+  @override
+  String get calendar_reachable =>
+      'Google and Outlook read it from the internet, so your server must be reachable.';
+
+  @override
+  String get calendar_replace => 'Make a new link';
+
+  @override
+  String get calendar_replaceHeading => 'Make a new link?';
+
+  @override
+  String get calendar_replaceMessage =>
+      'Your current link stops working, and calendars using it stop updating.';
+
+  @override
+  String get calendar_turnOff => 'Turn off link';
+
+  @override
+  String get calendar_turnOffHeading => 'Turn off your calendar link?';
+
+  @override
+  String get calendar_turnOffMessage =>
+      'Calendars using it stop updating. You can make a new link at any time.';
+
+  @override
+  String get calendar_turnedOffNotice => 'Your calendar link is off.';
 
   @override
   String get card_addToPlan => 'Add to debt plan';
@@ -5621,10 +6230,21 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String debt_balances_removeLabelOther(String date) {
+    return 'Remove the balance from $date';
+  }
+
+  @override
   String get debt_balances_removeTitle => 'Remove this old statement?';
 
   @override
+  String get debt_balances_removeTitleOther => 'Remove this balance?';
+
+  @override
   String get debt_balances_removed => 'Old statement removed.';
+
+  @override
+  String get debt_balances_removedOther => 'Balance removed. Your history no longer reads it.';
 
   @override
   String debt_bothDates(String own, String plan) {
@@ -7540,6 +8160,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Metals have no typed values. Open the holding to sell it or add more.';
 
   @override
+  String get error_asset_value_estimated =>
+      'This is an estimate from the house price index. Stop following the index first.';
+
+  @override
   String get error_asset_value_last =>
       'An asset keeps at least one value, so this one can\'t be deleted.';
 
@@ -7574,6 +8198,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get error_bill_payment_transaction_linked =>
       'This payment is matched to your bank, so it can\'t be undone here.';
+
+  @override
+  String get error_calendar_feeds_off => 'Calendar links aren’t turned on for this server.';
 
   @override
   String get error_card_has_debt =>
@@ -7698,6 +8325,18 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get error_goal_plan_period_too_far =>
       'The plan can only change up to two years ahead. Choose an earlier month.';
+
+  @override
+  String get error_house_price_index_no_data =>
+      'The index has no figures for this area that far back. Try the state, or a later value.';
+
+  @override
+  String get error_house_price_index_not_newest =>
+      'A newer value is already recorded. Start from that one, or delete it first.';
+
+  @override
+  String get error_house_price_index_off =>
+      'The house price index is switched off on this server. Ask your administrator.';
 
   @override
   String get error_idempotency_body_too_large =>
@@ -7881,6 +8520,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get error_not_instance_admin => 'Only the instance administrator can do that.';
 
   @override
+  String get error_notification_destination_invalid =>
+      'That address isn’t accepted. Check it, or ask your administrator to allow it.';
+
+  @override
+  String get error_notification_destination_missing => 'Save where to send notifications first.';
+
+  @override
+  String get error_notification_token_host_changed =>
+      'A saved token is kept only for the same server. Type it again.';
+
+  @override
+  String get error_notifications_no_key => 'Notifications need the server\'s key first.';
+
+  @override
+  String get error_notifications_off => 'Notifications are turned off on this server.';
+
+  @override
   String get error_one_time_already_settled =>
       'This one-time item is already received or paid. Undo that first.';
 
@@ -8011,6 +8667,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String error_report_range_too_long(String maximumMonths) {
     return 'Insights can show at most $maximumMonths months at a time.';
   }
+
+  @override
+  String get error_rule_limit_reached =>
+      'This household has as many rules as it can hold. Delete one first.';
 
   @override
   String get error_scenario_change_exists => 'This item already has a change. Edit that one.';
@@ -8173,6 +8833,17 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get error_validation_failed_withdrawal =>
       'Money taken out of a goal isn\'t recorded from an account.';
+
+  @override
+  String get error_vin_lookup_off => 'VIN lookup is off on this server.';
+
+  @override
+  String get error_vin_lookup_unavailable =>
+      'The VIN lookup didn’t answer. Try again, or fill in the details yourself.';
+
+  @override
+  String get error_vin_not_decoded =>
+      'Nothing is known about that VIN. Check it, or fill in the details yourself.';
 
   @override
   String get goals_add => 'Add a goal';
@@ -8676,7 +9347,372 @@ class AppLocalizationsEn extends AppLocalizations {
   String get goals_withdraw_into => 'Into';
 
   @override
+  String goals_withdraw_intoDepositHint(String account) {
+    return 'Also records the money arriving in $account, so its balance moves.';
+  }
+
+  @override
+  String goals_withdraw_intoHint(String from, String account) {
+    return 'Also records the transfer from $from into $account, so both balances move.';
+  }
+
+  @override
   String get goals_withdraw_intoNone => 'Not into an account';
+
+  @override
+  String get health_allWell => 'Nothing needs a look right now.';
+
+  @override
+  String get health_back => 'Back to Admin';
+
+  @override
+  String get health_backupDisk => 'Backup folder\'s disk';
+
+  @override
+  String get health_backupEncrypted => 'Encrypted';
+
+  @override
+  String get health_backupFinished => 'Last backup';
+
+  @override
+  String get health_backupHeading => 'Backups';
+
+  @override
+  String get health_backupLabel => 'Label';
+
+  @override
+  String get health_backupSize => 'Size';
+
+  @override
+  String get health_backupUnreadable => 'There is a backup record, but it could not be read.';
+
+  @override
+  String health_bytes(String count) {
+    return '$count bytes';
+  }
+
+  @override
+  String health_checkedAt(String time) {
+    return 'Checked $time';
+  }
+
+  @override
+  String get health_cuesTitle => 'Worth a look';
+
+  @override
+  String get health_databaseDisk => 'Database disk';
+
+  @override
+  String get health_databaseHeading => 'Database';
+
+  @override
+  String get health_databaseSize => 'Size';
+
+  @override
+  String health_diskFree(String free, String total) {
+    return '$free free of $total';
+  }
+
+  @override
+  String get health_diskHeading => 'Disk space';
+
+  @override
+  String get health_diskNotVisible =>
+      'The app can\'t see the database\'s disk, so disk space shows after a backup.';
+
+  @override
+  String get health_diskNote =>
+      'As the last backup saw it. The app can\'t see the database\'s disk itself.';
+
+  @override
+  String health_diskPercent(String percent) {
+    return '$percent% free';
+  }
+
+  @override
+  String get health_diskUnknown => 'Not recorded';
+
+  @override
+  String health_every(String span) {
+    return 'Every $span';
+  }
+
+  @override
+  String get health_failure_check => 'The copy could not be read back.';
+
+  @override
+  String get health_failure_database => 'Docker or the database wasn\'t running.';
+
+  @override
+  String get health_failure_dump => 'The database could not be copied.';
+
+  @override
+  String get health_failure_rotation =>
+      'The backup was made, but old backups could not be removed.';
+
+  @override
+  String get health_failure_settings =>
+      'A setting or the backup folder was refused before it started.';
+
+  @override
+  String get health_failure_sign => 'The copy could not be signed.';
+
+  @override
+  String get health_failure_unknown => 'It stopped before it finished.';
+
+  @override
+  String health_gigabytes(String count) {
+    return '$count GB';
+  }
+
+  @override
+  String get health_job_BANK_SYNC => 'Bank sync';
+
+  @override
+  String get health_job_HOUSE_PRICE_INDEX => 'House price index';
+
+  @override
+  String get health_job_IDEMPOTENCY_PURGE => 'Retry record clean-up';
+
+  @override
+  String get health_job_INVESTMENT_PRICES => 'Investment prices';
+
+  @override
+  String get health_job_METAL_PRICES => 'Live metal prices';
+
+  @override
+  String get health_job_METAL_PRICE_COMPRESSION => 'Metal price tidy-up';
+
+  @override
+  String get health_job_NET_WORTH_HISTORY => 'Net worth history';
+
+  @override
+  String get health_job_NOTIFICATIONS => 'Notifications';
+
+  @override
+  String get health_job_VEHICLE_ESTIMATES => 'Car value estimates';
+
+  @override
+  String get health_job_unknown => 'A background job';
+
+  @override
+  String get health_jobsHeading => 'Background jobs';
+
+  @override
+  String get health_jobsNote =>
+      'Since the server last started. A restart clears this list\'s history.';
+
+  @override
+  String health_kilobytes(String count) {
+    return '$count kB';
+  }
+
+  @override
+  String get health_largestTables => 'Largest tables';
+
+  @override
+  String get health_lastAttempt => 'Last attempt';
+
+  @override
+  String health_lastAttemptFailed(String time) {
+    return 'Failed $time';
+  }
+
+  @override
+  String health_lastRun(String time) {
+    return 'Last run $time';
+  }
+
+  @override
+  String get health_lede => 'How this server is doing. Nothing on this page changes anything.';
+
+  @override
+  String health_megabytes(String count) {
+    return '$count MB';
+  }
+
+  @override
+  String get health_no => 'No';
+
+  @override
+  String get health_noBackupHint =>
+      'Backups made with deploy/backup.sh show up here once one has run.';
+
+  @override
+  String get health_noBackupRecord => 'No backup record';
+
+  @override
+  String get health_notRecorded => 'Not recorded';
+
+  @override
+  String get health_open => 'Storage, backups and background jobs';
+
+  @override
+  String get health_postgres => 'PostgreSQL';
+
+  @override
+  String get health_refresh => 'Refresh';
+
+  @override
+  String get health_refreshing => 'Refreshing…';
+
+  @override
+  String get health_result_FAILED => 'Failed';
+
+  @override
+  String get health_result_PARTLY_FAILED => 'Partly failed';
+
+  @override
+  String get health_result_SKIPPED => 'Off';
+
+  @override
+  String get health_result_SUCCEEDED => 'Worked';
+
+  @override
+  String get health_result_notYet => 'Not run yet';
+
+  @override
+  String get health_result_running => 'Running';
+
+  @override
+  String get health_result_unknown => 'Ran';
+
+  @override
+  String get health_rows_DEBT_PAYMENTS => 'Debt payments';
+
+  @override
+  String get health_rows_METAL_PRICE_READINGS => 'Metal price readings';
+
+  @override
+  String get health_rows_NET_WORTH_POINTS => 'Net worth history points';
+
+  @override
+  String get health_rows_PHONE_SIGN_INS => 'Phone sign-ins';
+
+  @override
+  String get health_rows_TRANSACTIONS => 'Transactions';
+
+  @override
+  String get health_rows_WEB_SESSIONS => 'Browser sign-ins';
+
+  @override
+  String get health_rows_unknown => 'Other rows';
+
+  @override
+  String get health_rowsHeading => 'Rows';
+
+  @override
+  String get health_schema => 'Database schema';
+
+  @override
+  String health_schemaApplied(String time) {
+    return 'Applied $time';
+  }
+
+  @override
+  String health_schemaVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get health_serverHeading => 'Server';
+
+  @override
+  String health_since(String time) {
+    return 'Since $time';
+  }
+
+  @override
+  String get health_spanDay => '1 day';
+
+  @override
+  String health_spanDays(String count) {
+    return '$count days';
+  }
+
+  @override
+  String get health_spanHour => '1 hour';
+
+  @override
+  String health_spanHours(String count) {
+    return '$count hours';
+  }
+
+  @override
+  String get health_spanMinute => '1 minute';
+
+  @override
+  String health_spanMinutes(String count) {
+    return '$count minutes';
+  }
+
+  @override
+  String health_spanSeconds(String count) {
+    return '$count seconds';
+  }
+
+  @override
+  String health_terabytes(String count) {
+    return '$count TB';
+  }
+
+  @override
+  String get health_timeZone => 'Time zone';
+
+  @override
+  String get health_timeZoneNotChosen => 'Not chosen yet';
+
+  @override
+  String get health_title => 'System health';
+
+  @override
+  String get health_upFor => 'Running for';
+
+  @override
+  String get health_version => 'Version';
+
+  @override
+  String health_warning_BACKUP_DISK_LOW(String percent) {
+    return 'The backup folder\'s disk had less than $percent% free at the last backup.';
+  }
+
+  @override
+  String health_warning_BACKUP_FAILED(String time) {
+    return 'The last backup failed at $time. Run deploy/backup.sh to see why.';
+  }
+
+  @override
+  String health_warning_BACKUP_OLD(String age) {
+    return 'The last backup is more than $age old.';
+  }
+
+  @override
+  String get health_warning_BACKUP_UNREADABLE =>
+      'The backup record could not be read. The next backup replaces it.';
+
+  @override
+  String health_warning_DATABASE_DISK_LOW(String percent) {
+    return 'The database\'s disk had less than $percent% free at the last backup.';
+  }
+
+  @override
+  String health_warning_JOB_FAILED(String job) {
+    return '$job did not finish its last run cleanly. The server\'s log says why.';
+  }
+
+  @override
+  String health_warning_JOB_OVERDUE(String job) {
+    return '$job has not run when it should have. The server\'s log may say why.';
+  }
+
+  @override
+  String get health_warning_NO_BACKUP_RECORD => 'No backup has been recorded here yet.';
+
+  @override
+  String get health_warning_unknown => 'Something on this server is worth a look.';
+
+  @override
+  String get health_yes => 'Yes';
 
   @override
   String home_accounts_all(String count) {
@@ -9442,6 +10478,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get import_row_unknown => 'It can\'t be read.';
+
+  @override
+  String import_rules_files(String category) {
+    return '→ $category';
+  }
+
+  @override
+  String import_rules_filesAndRenames(String category, String name) {
+    return '→ $category, renamed $name';
+  }
+
+  @override
+  String get import_rules_heading => 'Filed by your rules';
+
+  @override
+  String get import_rules_intro =>
+      'Your rules will file or rename these rows. Untick a row to save it as the file has it.';
+
+  @override
+  String import_rules_renames(String name) {
+    return '→ renamed $name';
+  }
+
+  @override
+  String get import_rules_truncated => 'More rows are filed by your rules than are listed here.';
 
   @override
   String get import_same_NEW => 'New one';
@@ -10344,6 +11405,173 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noHousehold_title => 'You are not part of a household yet';
 
   @override
+  String get notifications_alerts => 'Tell me when';
+
+  @override
+  String get notifications_bankSync => 'Bank sync needs attention';
+
+  @override
+  String get notifications_billsDue => 'A bill is due soon';
+
+  @override
+  String get notifications_change => 'Change';
+
+  @override
+  String get notifications_debtPaymentsDue => 'A debt payment is due';
+
+  @override
+  String get notifications_failure_ADDRESS_REFUSED =>
+      'That address isn’t allowed. Ask your administrator to allow this address.';
+
+  @override
+  String get notifications_failure_KEY_UNAVAILABLE =>
+      'This server lost the key it was saved with. Set it up again.';
+
+  @override
+  String notifications_failure_REJECTED(String status) {
+    return 'The server said no (HTTP $status).';
+  }
+
+  @override
+  String get notifications_failure_UNREACHABLE =>
+      'Couldn’t reach that server. If it’s on your network, ask your administrator.';
+
+  @override
+  String get notifications_heading => 'Notifications';
+
+  @override
+  String get notifications_includeDetails => 'Include names and amounts';
+
+  @override
+  String get notifications_includeDetailsHint =>
+      'Off, a message says only that a bill is due. On, it names it and its amount.';
+
+  @override
+  String get notifications_instanceOff => 'Your administrator has not turned notifications on.';
+
+  @override
+  String get notifications_keepToken => 'Keep the saved token';
+
+  @override
+  String get notifications_kind => 'Send to';
+
+  @override
+  String get notifications_kindNtfy => 'An ntfy server';
+
+  @override
+  String get notifications_kindWebhook => 'A webhook';
+
+  @override
+  String notifications_lanAllowed(String hosts) {
+    return 'On your own network, only these can receive notifications: $hosts.';
+  }
+
+  @override
+  String notifications_lastDelivered(String whenValue) {
+    return 'Last delivered $whenValue.';
+  }
+
+  @override
+  String notifications_lastFailure(String whenValue) {
+    return 'Last try $whenValue did not arrive.';
+  }
+
+  @override
+  String get notifications_leadDays => 'How far ahead';
+
+  @override
+  String get notifications_leadOne => '1 day before';
+
+  @override
+  String get notifications_leadThree => '3 days before';
+
+  @override
+  String get notifications_lede => 'Get a nudge when a bill is due or something needs you.';
+
+  @override
+  String get notifications_neverSent => 'Balances and account numbers are never sent.';
+
+  @override
+  String notifications_nextTry(String whenValue) {
+    return 'Trying again after $whenValue.';
+  }
+
+  @override
+  String get notifications_noKey =>
+      'Notifications need the server\'s key first. Ask your administrator.';
+
+  @override
+  String get notifications_remove => 'Remove';
+
+  @override
+  String get notifications_removed => 'Removed. Nothing more is sent.';
+
+  @override
+  String get notifications_saveAlerts => 'Save alerts';
+
+  @override
+  String get notifications_saveDestination => 'Save where to send';
+
+  @override
+  String get notifications_savedAlerts => 'Alerts saved.';
+
+  @override
+  String get notifications_savedDestination => 'Saved. Send a test to check it works.';
+
+  @override
+  String get notifications_sendTest => 'Send a test';
+
+  @override
+  String notifications_sendingNtfy(String host) {
+    return 'Sending to ntfy at $host.';
+  }
+
+  @override
+  String notifications_sendingNtfyToken(String host) {
+    return 'Sending to ntfy at $host. Token saved.';
+  }
+
+  @override
+  String notifications_sendingWebhook(String host) {
+    return 'Sending to a webhook at $host.';
+  }
+
+  @override
+  String get notifications_server => 'ntfy server';
+
+  @override
+  String get notifications_serverHint => 'Your own ntfy server is best. Starts with https://.';
+
+  @override
+  String get notifications_serverWarning => 'The public ntfy.sh can read what is sent to it.';
+
+  @override
+  String get notifications_systemHealth => 'A System health job failed';
+
+  @override
+  String get notifications_testDelivered => 'Test sent. Check your phone or your webhook.';
+
+  @override
+  String get notifications_token => 'Access token (optional)';
+
+  @override
+  String get notifications_tokenHint => 'Only if your ntfy server asks for one.';
+
+  @override
+  String get notifications_topic => 'Topic';
+
+  @override
+  String get notifications_topicHint =>
+      'Letters, numbers, - and _. Pick one that is hard to guess.';
+
+  @override
+  String get notifications_webhook => 'Webhook URL';
+
+  @override
+  String get notifications_webhookHint =>
+      'Budget Owl posts a small JSON message here. Starts with https://.';
+
+  @override
   String get offline_dayAgo => '1 day ago';
 
   @override
@@ -10550,6 +11778,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planLink_phone_suggested => 'Suggested';
+
+  @override
+  String get planLink_receivedNoDeposit => 'Received, no deposit';
 
   @override
   String planLink_recordDebt(String debt) {
@@ -11469,6 +12700,218 @@ class AppLocalizationsEn extends AppLocalizations {
   String get role_VIEWER_description => 'can see the household\'s money, but not change it';
 
   @override
+  String get rules_add => 'Add a rule';
+
+  @override
+  String get rules_addTitle => 'Add a rule';
+
+  @override
+  String get rules_amountFrom => 'Amount from';
+
+  @override
+  String get rules_amountTo => 'Amount to';
+
+  @override
+  String get rules_anyAccount => 'Any account';
+
+  @override
+  String rules_applied(String count) {
+    return 'Past rows filed: $count.';
+  }
+
+  @override
+  String get rules_apply => 'Apply to past rows';
+
+  @override
+  String rules_applyAndMore(String count) {
+    return 'And $count more.';
+  }
+
+  @override
+  String get rules_applyConfirm => 'File them';
+
+  @override
+  String get rules_applyHeading => 'Apply to past rows?';
+
+  @override
+  String get rules_applyHint => 'Rows you already filed are never changed. You can undo this.';
+
+  @override
+  String rules_applyMessage(String count) {
+    return 'Rows that still need a category and match this rule: $count.';
+  }
+
+  @override
+  String rules_applyMore(String limit) {
+    return 'Up to $limit are filed at a time. Run it again for the rest.';
+  }
+
+  @override
+  String get rules_applyNone => 'No past rows that still need a category match this rule.';
+
+  @override
+  String rules_atLeast(String amount) {
+    return 'Amounts of $amount or more';
+  }
+
+  @override
+  String rules_atMost(String amount) {
+    return 'Amounts up to $amount';
+  }
+
+  @override
+  String get rules_back => 'Back';
+
+  @override
+  String get rules_backToCategories => 'Back to Categories';
+
+  @override
+  String rules_between(String from, String to) {
+    return 'Amounts from $from to $to';
+  }
+
+  @override
+  String get rules_categoriesNote =>
+      'Rules file and rename new rows from your bank and imported files.';
+
+  @override
+  String get rules_categoryArchived =>
+      'Its category is archived, so it files nothing until you restore it.';
+
+  @override
+  String get rules_created => 'Rule added. It\'s tried first.';
+
+  @override
+  String get rules_edit => 'Edit';
+
+  @override
+  String get rules_editTitle => 'Edit rule';
+
+  @override
+  String get rules_empty =>
+      'No rules yet. A rule files rows like \"KROGER #123\" under Groceries as they arrive.';
+
+  @override
+  String get rules_emptyReadOnly => 'Ask an owner or member of your household to add one.';
+
+  @override
+  String get rules_fileUnder => 'File under';
+
+  @override
+  String rules_filesUnder(String category) {
+    return 'Files under $category';
+  }
+
+  @override
+  String get rules_formLede =>
+      'Rules act on new rows from your bank and imported files. New rules are tried first.';
+
+  @override
+  String get rules_fromRow => 'Create a rule';
+
+  @override
+  String get rules_heading => 'Your rules';
+
+  @override
+  String get rules_kind_CONTAINS => 'Payee contains';
+
+  @override
+  String get rules_kind_EXACT => 'Payee is exactly';
+
+  @override
+  String get rules_kind_STARTS_WITH => 'Payee starts with';
+
+  @override
+  String rules_lastRun(String date, String count) {
+    return 'Filed past rows on $date: $count';
+  }
+
+  @override
+  String get rules_lede => 'Rules file and rename new rows from your bank and from imported files.';
+
+  @override
+  String get rules_manage => 'Manage rules';
+
+  @override
+  String get rules_matchLegend => 'Which rows';
+
+  @override
+  String get rules_matchText => 'Payee text';
+
+  @override
+  String get rules_matchTextHint => 'Capital letters don\'t matter.';
+
+  @override
+  String get rules_moveDown => 'Move down';
+
+  @override
+  String get rules_moveUp => 'Move up';
+
+  @override
+  String get rules_noCategory => 'Don\'t change the category';
+
+  @override
+  String get rules_nothingToDo => 'Choose a category, a new payee name, or both.';
+
+  @override
+  String get rules_onlyIn => 'Only in this account';
+
+  @override
+  String rules_onlyInAccount(String account) {
+    return 'Only in $account';
+  }
+
+  @override
+  String get rules_orderNote =>
+      'Rules are tried from the top. The first one that matches a row is used.';
+
+  @override
+  String get rules_rangeHint =>
+      'Optional. The size of the amount, so a charge and its refund both count.';
+
+  @override
+  String get rules_remove => 'Delete';
+
+  @override
+  String get rules_removeHeading => 'Delete this rule?';
+
+  @override
+  String get rules_removeMessage =>
+      'Rows it already filed keep their category. New rows won\'t be filed by it.';
+
+  @override
+  String get rules_removed => 'Rule deleted.';
+
+  @override
+  String get rules_renameHint =>
+      'Optional. For example, \"SQ *BLUE BOTTLE 0412\" becomes \"Blue Bottle\".';
+
+  @override
+  String get rules_renameTo => 'Rename the payee to';
+
+  @override
+  String get rules_renamesTo => 'Renames it to';
+
+  @override
+  String get rules_title => 'Rules';
+
+  @override
+  String get rules_undo => 'Undo';
+
+  @override
+  String rules_undone(String count) {
+    return 'Put back: $count.';
+  }
+
+  @override
+  String rules_undoneSome(String restored, String left) {
+    return 'Put back: $restored. Left as you changed them since: $left.';
+  }
+
+  @override
+  String get rules_updated => 'Rule saved.';
+
+  @override
   String get setup_accountHeading => 'Your account';
 
   @override
@@ -11750,10 +13193,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get title_preferences => 'Preferences';
 
   @override
+  String get title_rules => 'Rules';
+
+  @override
   String get title_scenario => 'Scenario';
 
   @override
   String get title_setup => 'Set up';
+
+  @override
+  String get title_systemHealth => 'System health';
 
   @override
   String get title_transactions => 'Transactions';
@@ -12020,6 +13469,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String transactions_planIncomeOption(String name, String date, String amount) {
     return '$name, $date, $amount';
+  }
+
+  @override
+  String transactions_planIncomeOptionReceived(String name, String date, String amount) {
+    return '$name, $date, $amount, received, no deposit';
   }
 
   @override

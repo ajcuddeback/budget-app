@@ -4,6 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.budgetowl.admin.domain.CountedTable;
+import com.budgetowl.admin.persistence.DatabaseHealthRepository;
+import com.budgetowl.admin.service.SchemaAtStartup;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
@@ -70,6 +73,10 @@ class ApplicationRoleRestrictionsIT {
     @Autowired private DataSource dataSource;
 
     @Autowired private PlatformTransactionManager transactionManager;
+
+    @Autowired private DatabaseHealthRepository healthQueries;
+
+    @Autowired private SchemaAtStartup schemaAtStartup;
 
     /**
      * Creates the application role the way deployment does — as a plain {@code LOGIN} role with no
@@ -556,6 +563,207 @@ class ApplicationRoleRestrictionsIT {
                 .isZero();
     }
 
+    /**
+     * The house price index (V77) is written by the monthly refresh as this role: places upserted,
+     * a series replaced, the one bookkeeping row updated. A grant short of that would fail every
+     * download quietly, on a server where nothing else looks wrong.
+     */
+    @Test
+    void canWriteTheHousePriceIndexTables() {
+        JdbcTemplate jdbc = new JdbcTemplate(dataSource);
+        TransactionTemplate transaction = new TransactionTemplate(transactionManager);
+
+        assertThatCode(
+                        () ->
+                                transaction.executeWithoutResult(
+                                        status -> {
+                                            jdbc.update(
+                                                    "INSERT INTO house_price_index_places (area,"
+                                                            + " place_id, name) VALUES ('STATE',"
+                                                            + " 'OH', 'Ohio') ON CONFLICT (area,"
+                                                            + " place_id) DO UPDATE SET name ="
+                                                            + " EXCLUDED.name");
+                                            jdbc.update(
+                                                    "INSERT INTO house_price_index_values (area,"
+                                                            + " place_id, series, year, quarter,"
+                                                            + " index_value) VALUES ('STATE', 'OH',"
+                                                            + " 'PURCHASE_ONLY', 2026, 3, 431.17)");
+                                            jdbc.update(
+                                                    "UPDATE house_price_index_refresh SET"
+                                                            + " tried_at = now(), loaded_at = now(),"
+                                                            + " due_at = NULL WHERE id = 1");
+                                        }))
+                .doesNotThrowAnyException();
+
+        transaction.executeWithoutResult(
+                status -> {
+                    assertThat(
+                                    jdbc.update(
+                                            "DELETE FROM house_price_index_values WHERE area ="
+                                                    + " 'STATE' AND place_id = 'OH'"))
+                            .isEqualTo(1);
+                    assertThat(
+                                    jdbc.update(
+                                            "DELETE FROM house_price_index_places WHERE area ="
+                                                    + " 'STATE' AND place_id = 'OH'"))
+                            .isEqualTo(1);
+                    jdbc.update(
+                            "UPDATE house_price_index_refresh SET tried_at = NULL, loaded_at ="
+                                    + " NULL WHERE id = 1");
+                });
+    }
+
+    /**
+     * A car's estimate (V78) is written as this role, by a member's save and by the curve job: the
+     * vehicle's facts on its row, and {@code ESTIMATE} value entries written, revalued and removed.
+     * Rolled back, so the database is as it was.
+     */
+    @Test
+    void canWriteAVehiclesEstimate() {
+        JdbcTemplate jdbc = new JdbcTemplate(dataSource);
+        UUID household = UUID.randomUUID();
+        UUID car = UUID.randomUUID();
+
+        assertThatCode(
+                        () ->
+                                new TransactionTemplate(transactionManager)
+                                        .executeWithoutResult(
+                                                status -> {
+                                                    jdbc.update(
+                                                            "INSERT INTO households (id, name,"
+                                                                    + " base_currency) VALUES (?,"
+                                                                    + " 'Estimated', 'USD')",
+                                                            household);
+                                                    jdbc.update(
+                                                            "INSERT INTO assets (id, household_id,"
+                                                                    + " name, kind, currency,"
+                                                                    + " valuation, estimate,"
+                                                                    + " purchase_price,"
+                                                                    + " purchase_date,"
+                                                                    + " estimate_rate,"
+                                                                    + " estimate_from,"
+                                                                    + " estimate_start_value,"
+                                                                    + " estimate_start_date) VALUES"
+                                                                    + " (?, ?, 'Civic', 'VEHICLE',"
+                                                                    + " 'USD', 'MANUAL',"
+                                                                    + " 'DEPRECIATION', 32000, DATE"
+                                                                    + " '2024-03-15', 15,"
+                                                                    + " 'PURCHASE', 32000, DATE"
+                                                                    + " '2024-03-15')",
+                                                            car,
+                                                            household);
+                                                    jdbc.update(
+                                                            "INSERT INTO asset_values (id,"
+                                                                    + " household_id, asset_id,"
+                                                                    + " value, value_as_of, source)"
+                                                                    + " VALUES (gen_random_uuid(),"
+                                                                    + " ?, ?, 32000, DATE"
+                                                                    + " '2024-03-15', 'ESTIMATE')",
+                                                            household,
+                                                            car);
+                                                    assertThat(
+                                                                    jdbc.update(
+                                                                            "UPDATE asset_values"
+                                                                                    + " SET value ="
+                                                                                    + " 31600 WHERE"
+                                                                                    + " asset_id = ?",
+                                                                            car))
+                                                            .isEqualTo(1);
+                                                    assertThat(
+                                                                    jdbc.update(
+                                                                            "DELETE FROM"
+                                                                                    + " asset_values"
+                                                                                    + " WHERE asset_id"
+                                                                                    + " = ? AND source"
+                                                                                    + " = 'ESTIMATE'",
+                                                                            car))
+                                                            .isEqualTo(1);
+                                                    status.setRollbackOnly();
+                                                }))
+                .doesNotThrowAnyException();
+    }
+
+    /**
+     * Notifications (V79) are written as this role: a member's settings row with its sealed
+     * destination, the delivery ledger's claim ({@code INSERT ... ON CONFLICT DO NOTHING}), its
+     * updates and its purge, and the administrator's home-network list. Rolled back.
+     */
+    @Test
+    void canWriteTheNotificationTables() {
+        JdbcTemplate jdbc = new JdbcTemplate(dataSource);
+        UUID household = UUID.randomUUID();
+        UUID user = UUID.randomUUID();
+
+        assertThatCode(
+                        () ->
+                                new TransactionTemplate(transactionManager)
+                                        .executeWithoutResult(
+                                                status -> {
+                                                    jdbc.update(
+                                                            "INSERT INTO users (id, email,"
+                                                                    + " display_name) VALUES (?,"
+                                                                    + " 'grace@example.com',"
+                                                                    + " 'Grace')",
+                                                            user);
+                                                    jdbc.update(
+                                                            "INSERT INTO households (id, name,"
+                                                                    + " base_currency) VALUES (?,"
+                                                                    + " 'Notified', 'USD')",
+                                                            household);
+                                                    jdbc.update(
+                                                            "INSERT INTO household_members (id,"
+                                                                    + " household_id, user_id,"
+                                                                    + " role) VALUES"
+                                                                    + " (gen_random_uuid(), ?, ?,"
+                                                                    + " 'OWNER')",
+                                                            household,
+                                                            user);
+                                                    jdbc.update(
+                                                            "INSERT INTO notification_settings"
+                                                                    + " (user_id, household_id,"
+                                                                    + " bills_due, destination_kind,"
+                                                                    + " destination_host,"
+                                                                    + " target_secret, target_nonce,"
+                                                                    + " target_key_id) VALUES (?, ?,"
+                                                                    + " true, 'NTFY', 'ntfy.lan',"
+                                                                    + " '\\x01'::bytea,"
+                                                                    + " '\\x000000000000000000000000'::bytea,"
+                                                                    + " 'k')",
+                                                            user,
+                                                            household);
+                                                    String claim =
+                                                            "INSERT INTO notification_deliveries"
+                                                                    + " (id, user_id, household_id,"
+                                                                    + " kind, alert_key, status,"
+                                                                    + " attempts) VALUES"
+                                                                    + " (gen_random_uuid(), ?, ?,"
+                                                                    + " 'BILL_DUE', 'BILL:x:2026-12-25',"
+                                                                    + " 'SENDING', 1) ON CONFLICT"
+                                                                    + " (user_id, alert_key) DO"
+                                                                    + " NOTHING";
+                                                    assertThat(jdbc.update(claim, user, household))
+                                                            .isEqualTo(1);
+                                                    assertThat(jdbc.update(claim, user, household))
+                                                            .isZero();
+                                                    jdbc.update(
+                                                            "UPDATE notification_deliveries SET"
+                                                                    + " status = 'SENT' WHERE"
+                                                                    + " user_id = ?",
+                                                            user);
+                                                    jdbc.update(
+                                                            "DELETE FROM notification_deliveries"
+                                                                    + " WHERE user_id = ?",
+                                                            user);
+                                                    jdbc.update(
+                                                            "UPDATE instance_settings SET"
+                                                                    + " notifications_lan_hosts ="
+                                                                    + " ARRAY['ntfy.lan'] WHERE id"
+                                                                    + " = 1");
+                                                    status.setRollbackOnly();
+                                                }))
+                .doesNotThrowAnyException();
+    }
+
     @Test
     void andTheConstraintsItCannotDropStillRefuseBadData() {
         // The point of the whole arrangement, in one assertion: a CHECK the connection cannot drop
@@ -577,6 +785,49 @@ class ApplicationRoleRestrictionsIT {
     }
 
     // --------------------------------------------------------------------------------- plumbing
+
+    // ------------------------------------------------------------------- what System health reads
+
+    @Test
+    void systemHealthReadsSizesAndCountsAsTheRestrictedRole() {
+        // ADR-0070. The owner could read all of this; the point is that the role that serves
+        // requests can, without a grant beyond V10's. pg_database_size needs CONNECT on the
+        // database, pg_total_relation_size no privilege on the table, count(*) SELECT.
+        TransactionTemplate readOnly = new TransactionTemplate(transactionManager);
+        readOnly.setReadOnly(true);
+
+        readOnly.executeWithoutResult(
+                status -> {
+                    assertThat(
+                                    new JdbcTemplate(dataSource)
+                                            .queryForObject("SELECT current_user", String.class))
+                            .isEqualTo(APP_ROLE);
+                    healthQueries.limitStatementTime();
+                    assertThat(healthQueries.databaseSizeBytes()).isPositive();
+                    assertThat(healthQueries.largestTables(5))
+                            .hasSize(5)
+                            .allSatisfy(table -> assertThat(table.bytes()).isPositive());
+                    assertThat(healthQueries.rowCounts()).hasSize(CountedTable.values().length);
+                    assertThat(healthQueries.serverVersion()).startsWith("16.");
+                });
+    }
+
+    @Test
+    void theSchemasLastMigrationIsKnownWithoutTheRuntimeReadingItsHistory() {
+        // The runtime cannot read flyway_schema_history (cannotRewriteTheSchemasOwnHistory and
+        // V10's REVOKE ALL), so System health has what Flyway reported as the owner, at start-up.
+        assertThatThrownBy(() -> execute("SELECT count(*) FROM flyway_schema_history"))
+                .isInstanceOf(SQLException.class)
+                .satisfies(e -> assertThat(sqlState(e)).isEqualTo("42501"));
+
+        String latest =
+                new JdbcTemplate(ownerDataSource())
+                        .queryForObject(
+                                "SELECT version FROM flyway_schema_history WHERE success"
+                                        + " ORDER BY installed_rank DESC LIMIT 1",
+                                String.class);
+        assertThat(schemaAtStartup.schema()).get().extracting("version").isEqualTo(latest);
+    }
 
     private void execute(String sql) throws SQLException {
         try (Connection connection = dataSource.getConnection();

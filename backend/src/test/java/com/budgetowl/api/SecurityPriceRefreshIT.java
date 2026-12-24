@@ -2,6 +2,9 @@ package com.budgetowl.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.budgetowl.common.jobs.BackgroundJobs;
+import com.budgetowl.common.jobs.JobResult;
+import com.budgetowl.common.jobs.JobStatus;
 import com.budgetowl.instance.service.SecurityPriceService;
 import com.budgetowl.instance.service.SecurityPriceSource;
 import java.math.BigDecimal;
@@ -27,7 +30,8 @@ import org.springframework.context.annotation.Primary;
  * The investment price refresh (ADR-0071, assets.md "Price feed"): with the switch off or no key
  * nothing is asked; with both, only tickers held in a USD investment valued from its holdings are
  * asked, each once per refresh interval, carrying the ticker and nothing else; an implausible price
- * is refused and the last good one stays.
+ * is refused and the last good one stays. Each wake is recorded for System health (ADR-0070): Off
+ * without the switch or a key, failed only for what the provider failed, never for a refusal.
  *
  * <p>The provider is a recording stand-in: no request leaves the test.
  */
@@ -38,6 +42,7 @@ class SecurityPriceRefreshIT extends ApiTestBase {
 
     @Autowired private SecurityPriceService feed;
     @Autowired private RecordingSource source;
+    @Autowired private BackgroundJobs jobs;
 
     @TestConfiguration
     static class StandIn {
@@ -87,6 +92,14 @@ class SecurityPriceRefreshIT extends ApiTestBase {
         jdbc.update("TRUNCATE security_prices, security_price_candidates");
     }
 
+    private JobResult lastResult() {
+        return jobs.statuses().stream()
+                .filter(job -> SecurityPriceService.JOB_KEY.equals(job.key()))
+                .map(JobStatus::lastResult)
+                .findFirst()
+                .orElseThrow();
+    }
+
     private void switchOn() {
         jdbc.update("UPDATE instance_settings SET security_prices_enabled = true");
     }
@@ -98,6 +111,7 @@ class SecurityPriceRefreshIT extends ApiTestBase {
 
         assertThat(feed.refreshIfDue()).isZero();
         assertThat(source.asked).isEmpty();
+        assertThat(lastResult()).isEqualTo(JobResult.SKIPPED);
     }
 
     @Test
@@ -109,6 +123,32 @@ class SecurityPriceRefreshIT extends ApiTestBase {
 
         assertThat(feed.refreshIfDue()).isZero();
         assertThat(source.asked).isEmpty();
+        // Off, as bank sync without its key: never a failure, never overdue.
+        assertThat(lastResult()).isEqualTo(JobResult.SKIPPED);
+    }
+
+    @Test
+    void a_ticker_the_provider_fails_is_a_failed_wake_and_partly_failed_beside_a_stored_one() {
+        Household household = seedHousehold();
+        String answered = uniqueTicker("OK");
+        String unreachable = uniqueTicker("DOWN");
+        holding(household, answered, "USD", "HOLDINGS");
+        holding(household, unreachable, "USD", "HOLDINGS");
+        switchOn();
+        source.answers.put(answered, "50");
+
+        assertThat(feed.refreshIfDue()).isEqualTo(1);
+        assertThat(source.asked).containsExactlyInAnyOrder(answered, unreachable);
+        assertThat(lastResult()).isEqualTo(JobResult.PARTLY_FAILED);
+
+        // Both were just tried, so the next wake asks only a ticker added since.
+        String alone = uniqueTicker("GONE");
+        holding(household, alone, "USD", "HOLDINGS");
+        source.asked.clear();
+
+        assertThat(feed.refreshIfDue()).isZero();
+        assertThat(source.asked).containsExactly(alone);
+        assertThat(lastResult()).isEqualTo(JobResult.FAILED);
     }
 
     @Test
@@ -154,6 +194,8 @@ class SecurityPriceRefreshIT extends ApiTestBase {
         assertThat(feed.refreshIfDue()).isZero();
 
         assertThat(source.asked).containsExactly(ticker);
+        // Answered and judged: the feed works, so the refusal is not a failed run.
+        assertThat(lastResult()).isEqualTo(JobResult.SUCCEEDED);
         assertThat(
                         jdbc.queryForList(
                                 "SELECT price FROM security_prices WHERE symbol = ?",

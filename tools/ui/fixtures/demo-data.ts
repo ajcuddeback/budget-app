@@ -405,6 +405,20 @@ export const DEMO_INSTANCE_SETTINGS = {
   securityPricesEnabled: false as boolean,
   securityPricesConfigured: true as boolean,
   securityPricesSource: 'api.tiingo.com',
+  // The house price index (ADR-0072): off by default, and the host is the shipped default.
+  housePriceIndexEnabled: false as boolean,
+  housePriceIndexSource: 'www.fhfa.gov',
+  housePriceIndexLoadedAt: null as string | null,
+  // VIN lookup (ADR-0073): off by default, and the host is the shipped default.
+  vinLookupEnabled: false as boolean,
+  vinLookupSource: 'vpic.nhtsa.dot.gov',
+  // Notifications (ADR-0074): on, so a member's Settings can show the section; the instance key
+  // is configured; no host on the home network is listed.
+  notificationsEnabled: true as boolean,
+  notificationsLanHosts: [] as string[],
+  notificationsConfigured: true as boolean,
+  // Calendar links (ADR-0075): on, so Preferences can show the card; a spec turns it off.
+  calendarFeedsEnabled: true as boolean,
   // Chosen, so a capture never moves the zone by itself: the console sets an unchosen one from
   // the device it is opened on.
   timeZone: 'America/New_York' as string | null,
@@ -441,6 +455,153 @@ export const DEMO_INSTANCE_SETTINGS_OIDC = {
   updatedAt: '2026-11-18T19:30:00Z',
   version: 7,
 } as const;
+
+/**
+ * Admin → System health: `GET /api/admin/health` (docs/features/system-health.md, ADR-0070).
+ *
+ * The same pinned figures `MobileHouseholdFixtureIT` records for the phone, so the two clients'
+ * screenshots describe one server. **Storage figures only**: sizes in bytes and counts of rows —
+ * no amount, no name, no host, no path. A healthy server here: last night's backup, roomy disks,
+ * and every job worked (metal prices are off, so that one is "Off").
+ */
+export const DEMO_SYSTEM_HEALTH = {
+  checkedAt: '2026-08-20T12:00:00Z',
+  version: '0.1.0',
+  timeZone: 'America/New_York',
+  timeZoneChosen: true,
+  startedAt: '2026-08-18T08:00:00Z',
+  uptimeSeconds: 187_200,
+  schema: {
+    version: '69',
+    description: 'bank connections',
+    appliedAt: '2026-08-11T12:00:00Z',
+    appliedThisStart: 0,
+  },
+  database: {
+    sizeBytes: 18_874_368,
+    postgresVersion: '16.6',
+    largestTables: [
+      { name: 'transactions', sizeBytes: 4_194_304 },
+      { name: 'metal_price_readings', sizeBytes: 1_572_864 },
+      { name: 'net_worth_points', sizeBytes: 1_048_576 },
+      { name: 'spring_session', sizeBytes: 819_200 },
+      { name: 'debt_payments', sizeBytes: 557_056 },
+    ],
+    rowCounts: [
+      { table: 'TRANSACTIONS', rows: 1284 },
+      { table: 'DEBT_PAYMENTS', rows: 96 },
+      { table: 'NET_WORTH_POINTS', rows: 1460 },
+      { table: 'METAL_PRICE_READINGS', rows: 8760 },
+      { table: 'WEB_SESSIONS', rows: 3 },
+      { table: 'PHONE_SIGN_INS', rows: 2 },
+    ],
+  },
+  databaseDiskVisible: false,
+  backup: {
+    state: 'RECORDED',
+    finishedAt: '2026-08-20T07:00:00Z',
+    sizeBytes: 48_213_504,
+    encrypted: true,
+    label: null,
+    databaseDisk: { freeBytes: 41_200_000_000, totalBytes: 103_000_000_000, freePercent: 40 },
+    backupDisk: { freeBytes: 612_000_000_000, totalBytes: 2_000_000_000_000, freePercent: 30 },
+  },
+  jobs: [
+    {
+      key: 'IDEMPOTENCY_PURGE',
+      everySeconds: 3600,
+      running: false,
+      lastStartedAt: '2026-08-20T11:58:00Z',
+      lastFinishedAt: '2026-08-20T11:58:00Z',
+      lastResult: 'SUCCEEDED',
+      lastSucceededAt: '2026-08-20T11:58:00Z',
+      consecutiveFailures: 0,
+    },
+    {
+      key: 'METAL_PRICES',
+      everySeconds: 300,
+      running: false,
+      lastStartedAt: '2026-08-20T11:58:00Z',
+      lastFinishedAt: '2026-08-20T11:58:00Z',
+      lastResult: 'SKIPPED',
+      lastSucceededAt: '2026-08-20T11:58:00Z',
+      consecutiveFailures: 0,
+    },
+    {
+      key: 'METAL_PRICE_COMPRESSION',
+      everySeconds: 21_600,
+      running: false,
+      lastStartedAt: '2026-08-20T11:58:00Z',
+      lastFinishedAt: '2026-08-20T11:58:00Z',
+      lastResult: 'SUCCEEDED',
+      lastSucceededAt: '2026-08-20T11:58:00Z',
+      consecutiveFailures: 0,
+    },
+    {
+      key: 'NET_WORTH_HISTORY',
+      everySeconds: 180,
+      running: false,
+      lastStartedAt: '2026-08-20T11:58:00Z',
+      lastFinishedAt: '2026-08-20T11:58:00Z',
+      lastResult: 'SUCCEEDED',
+      lastSucceededAt: '2026-08-20T11:58:00Z',
+      consecutiveFailures: 0,
+    },
+  ],
+  warnings: [] as { code: string; job: string | null }[],
+  thresholds: { backupStaleAfterHours: 48, diskFreeWarningPercent: 10 },
+};
+
+/** The same server three days after its last backup, its database disk nearly full, a job failing. */
+export const DEMO_SYSTEM_HEALTH_ATTENTION = {
+  ...DEMO_SYSTEM_HEALTH,
+  backup: {
+    ...DEMO_SYSTEM_HEALTH.backup,
+    finishedAt: '2026-08-17T07:00:00Z',
+    databaseDisk: { freeBytes: 5_150_000_000, totalBytes: 103_000_000_000, freePercent: 5 },
+  },
+  jobs: DEMO_SYSTEM_HEALTH.jobs.map((job) =>
+    job.key === 'NET_WORTH_HISTORY'
+      ? {
+          ...job,
+          lastResult: 'PARTLY_FAILED',
+          lastSucceededAt: '2026-08-20T10:31:00Z',
+          consecutiveFailures: 3,
+        }
+      : job,
+  ),
+  warnings: [
+    { code: 'BACKUP_OLD', job: null },
+    { code: 'DATABASE_DISK_LOW', job: null },
+    { code: 'JOB_FAILED', job: 'NET_WORTH_HISTORY' },
+  ],
+};
+
+/** Last night's backup failed while copying the database; the one the night before was good. */
+export const DEMO_SYSTEM_HEALTH_FAILED = {
+  ...DEMO_SYSTEM_HEALTH,
+  backup: {
+    ...DEMO_SYSTEM_HEALTH.backup,
+    finishedAt: '2026-08-19T07:00:00Z',
+    lastFailure: { failedAt: '2026-08-20T07:00:40Z', reason: 'dump' },
+  },
+  warnings: [{ code: 'BACKUP_FAILED', job: null, at: '2026-08-20T07:00:40Z' }],
+};
+
+/** An install that has never run deploy/backup.sh: no record, so no disk figures either. */
+export const DEMO_SYSTEM_HEALTH_NO_BACKUP = {
+  ...DEMO_SYSTEM_HEALTH,
+  backup: {
+    state: 'NONE',
+    finishedAt: null,
+    sizeBytes: null,
+    encrypted: null,
+    label: null,
+    databaseDisk: null,
+    backupDisk: null,
+  },
+  warnings: [{ code: 'NO_BACKUP_RECORD', job: null }],
+};
 
 /**
  * Who can sign in to this instance: `GET /api/admin/users`.
@@ -2003,6 +2164,12 @@ export const DEMO_BUDGET = {
 } as const;
 
 /** Everything the mock serves, keyed by the API path it answers. */
+/**
+ * The placeholder a made calendar link carries in captures: a token's shape (43 base64url
+ * characters), and plainly not a real one.
+ */
+export const DEMO_CALENDAR_TOKEN = 'demoCalendarLinkNotARealTokenXXXXXXXXXXXXXX'.slice(0, 43);
+
 export const DEMO_API: Record<string, unknown> = {
   '/api/setup/status': {
     setupComplete: true,
@@ -2431,3 +2598,29 @@ export const DEMO_RECORDED_DEPOSIT = {
   daysFromDue: 0,
   suggestedBy: 'RULE_MATCH',
 } as const;
+
+/**
+ * A member's own notification settings (`GET /api/notification-settings`, ADR-0074), before any
+ * destination is saved. **No URL, topic or token anywhere**: the API never returns one, so a
+ * fixture carrying one would be the first place to put one on a screen.
+ */
+export const DEMO_NOTIFICATION_SETTINGS = {
+  available: true as boolean,
+  instanceEnabled: true as boolean,
+  keyConfigured: true,
+  lanHosts: [] as string[],
+  destination: null as { kind: 'NTFY' | 'WEBHOOK'; host: string; tokenSaved: boolean } | null,
+  billsDue: false,
+  debtPaymentsDue: false,
+  bankSync: false,
+  systemHealth: false,
+  systemHealthOffered: true,
+  leadDays: 1,
+  includeDetails: false,
+  lastSuccessAt: null as string | null,
+  lastFailureAt: null as string | null,
+  lastFailure: null as string | null,
+  lastFailureStatus: null as number | null,
+  retryAfter: null as string | null,
+  version: 0,
+};

@@ -94,6 +94,7 @@ class PlanCandidateOptions extends StatelessWidget {
                     suggested: paycheck.suggested,
                     suggestedBy: paycheck.suggestedBy,
                     differs: !paycheck.amountMatches,
+                    receivedWithoutDeposit: paycheck.receivedWithoutDeposit,
                   ),
                 ),
             ],
@@ -138,9 +139,12 @@ Widget? _tags(
   SuggestedBy? suggestedBy,
   bool overdue = false,
   bool paidWithoutTransaction = false,
+  bool receivedWithoutDeposit = false,
 }) {
   final l = context.l10n;
-  if (!suggested && !overdue && !differs && !paidWithoutTransaction) return null;
+  if (!suggested && !overdue && !differs && !paidWithoutTransaction && !receivedWithoutDeposit) {
+    return null;
+  }
   return Padding(
     padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s1),
     child: Wrap(
@@ -149,6 +153,7 @@ Widget? _tags(
       children: [
         if (suggested) Tag(suggestedBy.tag(l), strong: true),
         if (paidWithoutTransaction) Tag(l.bills_paidNoTransaction),
+        if (receivedWithoutDeposit) Tag(l.planLink_receivedNoDeposit),
         if (overdue) Tag(l.planLink_overdue),
         if (differs) Tag(l.planLink_amountDiffers),
       ],

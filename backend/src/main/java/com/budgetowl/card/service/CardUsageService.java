@@ -156,10 +156,13 @@ public class CardUsageService {
     }
 
     private static InvalidRequestException outOfOrder(String field) {
+        // In this order every time: Map.of's iteration order changes between JVM runs, which made
+        // the committed phone fixture of this error flip on each regeneration.
+        Map<String, Object> params = new LinkedHashMap<>();
+        params.put("field", field);
+        params.put("reason", "thresholds-out-of-order");
         return new InvalidRequestException(
-                ErrorCode.VALIDATION_FAILED,
-                "each threshold is above the one before it",
-                Map.of("field", field, "reason", "thresholds-out-of-order"));
+                ErrorCode.VALIDATION_FAILED, "each threshold is above the one before it", params);
     }
 
     /** One currency's running total. */

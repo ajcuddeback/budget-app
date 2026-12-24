@@ -6,8 +6,11 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 import java.time.Instant;
+import java.util.List;
 import java.util.Objects;
+import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.annotations.UpdateTimestamp;
+import org.hibernate.type.SqlTypes;
 
 /**
  * The runtime configuration of this instance: one row, forever.
@@ -75,6 +78,33 @@ public class InstanceSettings {
     /** Investment prices (V74, ADR-0071). Off until the administrator turns them on. */
     @Column(name = "security_prices_enabled", nullable = false)
     private boolean securityPricesEnabled;
+
+    /** The house price index (V77, ADR-0072). Off until the administrator turns it on. */
+    @Column(name = "house_price_index_enabled", nullable = false)
+    private boolean housePriceIndexEnabled;
+
+    /** VIN lookup (V78, ADR-0073). Off until the administrator turns it on. */
+    @Column(name = "vin_lookup_enabled", nullable = false)
+    private boolean vinLookupEnabled;
+
+    /** Calendar links (V80, ADR-0075). Off until the administrator turns them on. */
+    @Column(name = "calendar_feeds_enabled", nullable = false)
+    private boolean calendarFeedsEnabled;
+
+    /**
+     * Notifications to members' own ntfy topics and webhooks (V79, ADR-0074). Off until turned on.
+     */
+    @Column(name = "notifications_enabled", nullable = false)
+    private boolean notificationsEnabled;
+
+    /**
+     * The home-network hosts a notification may be sent to (V79, ADR-0074): exact {@code host} or
+     * {@code host:port} entries, at most ten, checked by the notification service before they are
+     * stored.
+     */
+    @JdbcTypeCode(SqlTypes.ARRAY)
+    @Column(name = "notifications_lan_hosts", nullable = false)
+    private String[] notificationsLanHosts = new String[0];
 
     /**
      * The zone "today" is read in (V45, ADR-0053); null until chosen, and then UTC. The service
@@ -254,6 +284,63 @@ public class InstanceSettings {
         this.securityPricesEnabled = allowed;
     }
 
+    public boolean isHousePriceIndexEnabled() {
+        return housePriceIndexEnabled;
+    }
+
+    /**
+     * Whether this server may download the house price index, a public file. Off means no request
+     * at all; the index already stored stays, and homes keep their last estimate with its date.
+     */
+    public void allowHousePriceIndex(boolean allowed) {
+        this.housePriceIndexEnabled = allowed;
+    }
+
+    public boolean isVinLookupEnabled() {
+        return vinLookupEnabled;
+    }
+
+    /**
+     * Whether a member may ask the VIN decoder about a VIN. Off means no outbound request at all;
+     * details already saved stay.
+     */
+    public void allowVinLookup(boolean allowed) {
+        this.vinLookupEnabled = allowed;
+    }
+
+    public boolean isNotificationsEnabled() {
+        return notificationsEnabled;
+    }
+
+    /**
+     * The administrator's switch for notifications. Whether the instance key exists is the caller's
+     * to check. Off means nothing is sent; members' settings are kept.
+     */
+    public void allowNotifications(boolean allowed) {
+        this.notificationsEnabled = allowed;
+    }
+
+    public List<String> notificationsLanHosts() {
+        return List.of(notificationsLanHosts);
+    }
+
+    /** Replaces the home-network hosts notifications may go to; already checked by the caller. */
+    public void listNotificationLanHosts(List<String> hosts) {
+        this.notificationsLanHosts = hosts.toArray(String[]::new);
+    }
+
+    public boolean isCalendarFeedsEnabled() {
+        return calendarFeedsEnabled;
+    }
+
+    /**
+     * Whether members may make calendar links and {@code /cal/{token}.ics} answers. Turning it off
+     * also deletes every link, which is the caller's to do in the same transaction (ADR-0075).
+     */
+    public void allowCalendarFeeds(boolean allowed) {
+        this.calendarFeedsEnabled = allowed;
+    }
+
     public String timeZone() {
         return timeZone;
     }
@@ -309,6 +396,16 @@ public class InstanceSettings {
                 + metalPricesEnabled
                 + ", securityPricesEnabled="
                 + securityPricesEnabled
+                + ", housePriceIndexEnabled="
+                + housePriceIndexEnabled
+                + ", vinLookupEnabled="
+                + vinLookupEnabled
+                + ", notificationsEnabled="
+                + notificationsEnabled
+                + ", notificationsLanHosts="
+                + notificationsLanHosts.length
+                + ", calendarFeedsEnabled="
+                + calendarFeedsEnabled
                 + "]";
     }
 }

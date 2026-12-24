@@ -345,3 +345,6 @@
   font-weight: 400;
   white-space: nowrap;
 }
+.suggest-link {
+  flex-basis: 100%;
+}

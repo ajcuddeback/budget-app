@@ -15,7 +15,9 @@ import 'package:budget_owl/l10n/gen/app_localizations.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart' show CardNote, PlanCard, Sentence;
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show DateFormat, NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
@@ -67,6 +69,19 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
   bool _securitySaving = false;
   AppError? _securityError;
   bool? _securitySavedOn;
+  bool _indexSaving = false;
+  AppError? _indexError;
+  bool? _indexSavedOn;
+  bool _vinSaving = false;
+  AppError? _vinError;
+  bool? _vinSavedOn;
+  bool _notificationsSaving = false;
+  final _lanEntry = TextEditingController();
+  AppError? _notificationsError;
+  bool _notificationsSaved = false;
+  bool _calendarSaving = false;
+  AppError? _calendarError;
+  bool? _calendarSavedOn;
   bool _zoneSaving = false;
   AppError? _zoneError;
   String? _zoneSaved;
@@ -118,6 +133,7 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
     _issuer.dispose();
     _clientId.dispose();
     _secret.dispose();
+    _lanEntry.dispose();
     super.dispose();
   }
 
@@ -288,6 +304,21 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
               ],
             ),
           ),
+          // System health (ADR-0070): its own screen, read only when opened, because it sizes the
+          // database and counts rows and opening Admin should not cost that.
+          if (instance.hasData)
+            SectionCard(
+              title: l.admin_health_heading,
+              children: [
+                ListTile(
+                  contentPadding: EdgeInsetsDirectional.zero,
+                  title: Text(l.admin_health_open),
+                  subtitle: Text(l.admin_health_lede),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.go('/more/admin/health'),
+                ),
+              ],
+            ),
           if (instance.hasData)
             SnapshotView(
               snapshot: settings,
@@ -298,6 +329,10 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
                   if (stale != null && !instance.isStale) Gutter(child: stale),
                   if (_opened?.metalPricesSource != null) _metalPrices(context, _opened!),
                   if (_opened?.securityPricesSource != null) _securityPrices(context, _opened!),
+                  if (_opened?.housePriceIndexSource != null) _houseIndex(context, _opened!),
+                  if (_opened?.vinLookupSource != null) _vinLookup(context, _opened!),
+                  if (_opened?.notificationsEnabled != null) _notifications(context, _opened!),
+                  if (_opened?.calendarFeedsEnabled != null) _calendarFeeds(context, _opened!),
                   if (_opened != null) _signingIn(context, _opened!),
                 ],
               ),
@@ -538,6 +573,393 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
       if (mounted && latest != null) setState(() => _opened = latest);
     } finally {
       if (mounted) setState(() => _securitySaving = false);
+    }
+  }
+
+  /// The house price index (ADR-0072): what is downloaded, from whom, and that nothing is sent,
+  /// said whether the switch is on or off, with its own save.
+  Widget _houseIndex(BuildContext context, InstanceSettings opened) {
+    final l = context.l10n;
+    final on = opened.housePriceIndexEnabled ?? false;
+    final host = opened.housePriceIndexSource ?? '';
+    final loaded = opened.housePriceIndexLoadedAt;
+    final online = canWriteNow(ref);
+    final error = _indexError;
+    return PlanCard(
+      title: l.admin_housePriceIndex_heading,
+      children: [
+        CardNote(on ? l.admin_housePriceIndex_on : l.admin_housePriceIndex_off),
+        const SizedBox(height: SpaceTokens.s2),
+        for (final sentence in [
+          l.admin_housePriceIndex_whatIsSent(host),
+          l.admin_housePriceIndex_public,
+          l.admin_housePriceIndex_ip(host),
+        ])
+          Sentence(sentence),
+        CardNote(l.admin_housePriceIndex_whenOff),
+        if (on)
+          CardNote(
+            loaded == null
+                ? l.admin_housePriceIndex_notLoaded
+                : l.admin_housePriceIndex_loadedAt(_dateTime(context, loaded)),
+          ),
+        if (error != null)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),
+            child: NoticeBanner(icon: Icons.error_outline, text: context.errorMessage(error)),
+          ),
+        if (_indexSavedOn != null)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),
+            child: NoticeBanner(
+              success: true,
+              text: _indexSavedOn!
+                  ? l.admin_housePriceIndex_savedOn
+                  : l.admin_housePriceIndex_savedOff,
+            ),
+          ),
+        const SizedBox(height: SpaceTokens.s3),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: on
+              ? OutlinedButton(
+                  onPressed: _indexSaving || !online ? null : () => _setHouseIndex(opened, false),
+                  child: Text(l.admin_housePriceIndex_turnOff),
+                )
+              : FilledButton(
+                  onPressed: _indexSaving || !online ? null : () => _setHouseIndex(opened, true),
+                  child: Text(l.admin_housePriceIndex_turnOn),
+                ),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _setHouseIndex(InstanceSettings opened, bool on) async {
+    setState(() {
+      _indexSaving = true;
+      _indexError = null;
+      _indexSavedOn = null;
+    });
+    try {
+      final saved = await ref.read(adminWriterProvider).saveSettings({
+        'housePriceIndexEnabled': on,
+        'version': opened.version,
+      });
+      if (!mounted) return;
+      setState(() {
+        _opened = saved;
+        _indexSavedOn = saved.housePriceIndexEnabled ?? false;
+      });
+    } on AppError catch (error) {
+      if (!mounted) return;
+      setState(() => _indexError = error);
+      await ref.read(settingsProvider.notifier).refresh();
+      final latest = ref.read(settingsProvider).data;
+      if (mounted && latest != null) setState(() => _opened = latest);
+    } finally {
+      if (mounted) setState(() => _indexSaving = false);
+    }
+  }
+
+  /// VIN lookup (ADR-0073): that only the VIN is sent, to whom and when, said whether it is on or
+  /// off.
+  Widget _vinLookup(BuildContext context, InstanceSettings opened) {
+    final l = context.l10n;
+    final on = opened.vinLookupEnabled ?? false;
+    final host = opened.vinLookupSource ?? '';
+    final online = canWriteNow(ref);
+    final error = _vinError;
+    return PlanCard(
+      title: l.admin_vinLookup_heading,
+      children: [
+        CardNote(on ? l.admin_vinLookup_on : l.admin_vinLookup_off),
+        const SizedBox(height: SpaceTokens.s2),
+        for (final sentence in [
+          l.admin_vinLookup_sent_when(host),
+          l.admin_vinLookup_sent_who(host),
+          l.admin_vinLookup_sent_only,
+          l.admin_vinLookup_sent_ip(host),
+        ])
+          Sentence(sentence),
+        CardNote(l.admin_vinLookup_whenOff),
+        if (error != null)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),
+            child: NoticeBanner(icon: Icons.error_outline, text: context.errorMessage(error)),
+          ),
+        if (_vinSavedOn != null)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),
+            child: NoticeBanner(
+              success: true,
+              text: _vinSavedOn! ? l.admin_vinLookup_savedOn : l.admin_vinLookup_savedOff,
+            ),
+          ),
+        const SizedBox(height: SpaceTokens.s3),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: on
+              ? OutlinedButton(
+                  onPressed: _vinSaving || !online ? null : () => _setVinLookup(opened, false),
+                  child: Text(l.admin_vinLookup_turnOff),
+                )
+              : FilledButton(
+                  onPressed: _vinSaving || !online ? null : () => _setVinLookup(opened, true),
+                  child: Text(l.admin_vinLookup_turnOn),
+                ),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _setVinLookup(InstanceSettings opened, bool on) async {
+    setState(() {
+      _vinSaving = true;
+      _vinError = null;
+      _vinSavedOn = null;
+    });
+    try {
+      final saved = await ref.read(adminWriterProvider).saveSettings({
+        'vinLookupEnabled': on,
+        'version': opened.version,
+      });
+      if (!mounted) return;
+      setState(() {
+        _opened = saved;
+        _vinSavedOn = saved.vinLookupEnabled ?? false;
+      });
+    } on AppError catch (error) {
+      if (!mounted) return;
+      setState(() => _vinError = error);
+      await ref.read(settingsProvider.notifier).refresh();
+      final latest = ref.read(settingsProvider).data;
+      if (mounted && latest != null) setState(() => _opened = latest);
+    } finally {
+      if (mounted) setState(() => _vinSaving = false);
+    }
+  }
+
+  /// Notifications (ADR-0074): what is sent, to whom and who decides; the switch, or without the
+  /// instance key how to add one; and the home network switch, with what it widens.
+  Widget _notifications(BuildContext context, InstanceSettings opened) {
+    final l = context.l10n;
+    final on = opened.notificationsEnabled ?? false;
+    final lan = opened.notificationsLanHosts;
+    final online = canWriteNow(ref);
+    final error = _notificationsError;
+    final busy = _notificationsSaving || !online;
+    return PlanCard(
+      title: l.admin_notifications_heading,
+      children: [
+        CardNote(on ? l.admin_notifications_on : l.admin_notifications_off),
+        const SizedBox(height: SpaceTokens.s2),
+        for (final sentence in [
+          l.admin_notifications_sent_who,
+          l.admin_notifications_sent_where,
+          l.admin_notifications_sent_what,
+          l.admin_notifications_sent_sealed,
+        ])
+          Sentence(sentence),
+        if (error != null)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),
+            child: NoticeBanner(icon: Icons.error_outline, text: context.errorMessage(error)),
+          ),
+        if (_notificationsSaved)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),
+            child: NoticeBanner(success: true, text: l.admin_notifications_saved),
+          ),
+        const SizedBox(height: SpaceTokens.s3),
+        if (!opened.notificationsConfigured && !on)
+          CardNote(l.admin_notifications_noKey)
+        else
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: on
+                ? OutlinedButton(
+                    onPressed: busy
+                        ? null
+                        : () => _setNotifications(opened, {'notificationsEnabled': false}),
+                    child: Text(l.admin_notifications_turnOff),
+                  )
+                : FilledButton(
+                    onPressed: busy
+                        ? null
+                        : () => _setNotifications(opened, {'notificationsEnabled': true}),
+                    child: Text(l.admin_notifications_turnOn),
+                  ),
+          ),
+        const SizedBox(height: SpaceTokens.s3),
+        Text(l.admin_notifications_lanHeading, style: Theme.of(context).textTheme.titleSmall),
+        const SizedBox(height: SpaceTokens.s1),
+        Sentence(l.admin_notifications_lanHelp),
+        if (lan.isEmpty) CardNote(l.admin_notifications_lanNone),
+        for (final host in lan)
+          ListTile(
+            contentPadding: EdgeInsetsDirectional.zero,
+            title: Text(host, textDirection: TextDirection.ltr),
+            trailing: IconButton(
+              tooltip: l.admin_notifications_lanRemove(host),
+              icon: const Icon(Icons.close),
+              onPressed: busy
+                  ? null
+                  : () => _setNotifications(opened, {
+                      'notificationsLanHosts': [
+                        for (final entry in lan)
+                          if (entry != host) entry,
+                      ],
+                    }),
+            ),
+          ),
+        if (lan.length < 10) ...[
+          const SizedBox(height: SpaceTokens.s2),
+          TextField(
+            controller: _lanEntry,
+            enabled: !busy,
+            autocorrect: false,
+            enableSuggestions: false,
+            keyboardType: TextInputType.url,
+            inputFormatters: [LengthLimitingTextInputFormatter(260)],
+            decoration: InputDecoration(
+              labelText: l.admin_notifications_lanEntry,
+              helperText: '${l.admin_notifications_lanFormat}\n${l.admin_notifications_lanDns}',
+              helperMaxLines: 5,
+            ),
+          ),
+          const SizedBox(height: SpaceTokens.s2),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: OutlinedButton(
+              onPressed: busy
+                  ? null
+                  : () {
+                      final typed = _lanEntry.text.trim();
+                      if (typed.isEmpty) return;
+                      _lanEntry.clear();
+                      unawaited(
+                        _setNotifications(opened, {
+                          'notificationsLanHosts': [...lan, typed],
+                        }),
+                      );
+                    },
+              child: Text(l.admin_notifications_lanAdd),
+            ),
+          ),
+        ],
+        const SizedBox(height: SpaceTokens.s2),
+        CardNote(l.admin_notifications_lanNever),
+      ],
+    );
+  }
+
+  Future<void> _setNotifications(InstanceSettings opened, Map<String, Object> change) async {
+    setState(() {
+      _notificationsSaving = true;
+      _notificationsError = null;
+      _notificationsSaved = false;
+    });
+    try {
+      final saved = await ref.read(adminWriterProvider).saveSettings({
+        ...change,
+        'version': opened.version,
+      });
+      if (!mounted) return;
+      setState(() {
+        _opened = saved;
+        _notificationsSaved = true;
+      });
+    } on AppError catch (error) {
+      if (!mounted) return;
+      setState(() => _notificationsError = error);
+      await ref.read(settingsProvider.notifier).refresh();
+      final latest = ref.read(settingsProvider).data;
+      if (mounted && latest != null) setState(() => _opened = latest);
+    } finally {
+      if (mounted) setState(() => _notificationsSaving = false);
+    }
+  }
+
+  /// Calendar links (ADR-0075): what a link lets anyone who holds it read, and that off ends every
+  /// link. Nothing is sent by the server either way; calendar apps fetch from it.
+  Widget _calendarFeeds(BuildContext context, InstanceSettings opened) {
+    final l = context.l10n;
+    final on = opened.calendarFeedsEnabled ?? false;
+    final online = canWriteNow(ref);
+    final error = _calendarError;
+    return PlanCard(
+      title: l.admin_calendarFeeds_heading,
+      children: [
+        CardNote(on ? l.admin_calendarFeeds_on : l.admin_calendarFeeds_off),
+        const SizedBox(height: SpaceTokens.s2),
+        for (final sentence in [
+          l.admin_calendarFeeds_what_link,
+          l.admin_calendarFeeds_what_anyone,
+          l.admin_calendarFeeds_what_content,
+          l.admin_calendarFeeds_what_off,
+        ])
+          Sentence(sentence),
+        if (error != null)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),
+            child: NoticeBanner(icon: Icons.error_outline, text: context.errorMessage(error)),
+          ),
+        if (_calendarSavedOn != null)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),
+            child: NoticeBanner(
+              success: true,
+              text: _calendarSavedOn!
+                  ? l.admin_calendarFeeds_savedOn
+                  : l.admin_calendarFeeds_savedOff,
+            ),
+          ),
+        const SizedBox(height: SpaceTokens.s3),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: on
+              ? OutlinedButton(
+                  onPressed: _calendarSaving || !online
+                      ? null
+                      : () => _setCalendarFeeds(opened, false),
+                  child: Text(l.admin_calendarFeeds_turnOff),
+                )
+              : FilledButton(
+                  onPressed: _calendarSaving || !online
+                      ? null
+                      : () => _setCalendarFeeds(opened, true),
+                  child: Text(l.admin_calendarFeeds_turnOn),
+                ),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _setCalendarFeeds(InstanceSettings opened, bool on) async {
+    setState(() {
+      _calendarSaving = true;
+      _calendarError = null;
+      _calendarSavedOn = null;
+    });
+    try {
+      final saved = await ref.read(adminWriterProvider).saveSettings({
+        'calendarFeedsEnabled': on,
+        'version': opened.version,
+      });
+      if (!mounted) return;
+      setState(() {
+        _opened = saved;
+        _calendarSavedOn = saved.calendarFeedsEnabled ?? false;
+      });
+    } on AppError catch (error) {
+      if (!mounted) return;
+      setState(() => _calendarError = error);
+      await ref.read(settingsProvider.notifier).refresh();
+      final latest = ref.read(settingsProvider).data;
+      if (mounted && latest != null) setState(() => _opened = latest);
+    } finally {
+      if (mounted) setState(() => _calendarSaving = false);
     }
   }
 

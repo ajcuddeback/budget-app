@@ -253,6 +253,7 @@ Map<String, Object?> incomeCandidate({
   String payDate = '2026-08-01',
   String planned = '3200.0000',
   bool suggested = false,
+  bool? receivedWithoutDeposit,
 }) => {
   'incomeSourceId': sourceId,
   'incomeSourceName': name,
@@ -261,6 +262,8 @@ Map<String, Object?> incomeCandidate({
   'amountMatches': true,
   'suggested': suggested,
   'suggestedBy': suggested ? 'RULE_MATCH' : null,
+  // Left out unless asked for, as a server older than #116 leaves it out.
+  'receivedWithoutDeposit': ?receivedWithoutDeposit,
 };
 
 Map<String, Object?> billQuestion(

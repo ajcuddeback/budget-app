@@ -23,6 +23,7 @@ final class PoolTargets {
 
     private final List<Rung> rungs;
     private final Map<YearMonth, PlannedExtraView.Target> memo = new HashMap<>();
+    private final Map<YearMonth, PlannedExtraView.Target> landing = new HashMap<>();
 
     private PoolTargets(List<Rung> rungs) {
         this.rungs = rungs;
@@ -61,6 +62,38 @@ final class PoolTargets {
     }
 
     /**
+     * Where a SAVED Let-the-plan-decide extra's money lands in {@code month} (#146): the first
+     * rung, in the ladder's order, that takes roll-over and still owes after the plan's own
+     * payments that month, read off this projection. The dialog names a new extra's rung the same
+     * way ({@link #firstStillOwing}), so in the month a rung clears on the plan's payments alone,
+     * the list and the dialog both name the next one, where the money rolls.
+     *
+     * <p>A row's {@code plannedExtra} is what planned extras added to its payment, from the same
+     * opening balance, so its closing balance plus that is what it owed after the plan's own
+     * payments. When no rung still owes then (the plan clears the last one that month), this is
+     * {@link #at}: null exactly when {@code at} is, so whether the row counts does not change.
+     *
+     * @return the target, or null when no rung that takes roll-over owes at the start of the month
+     */
+    PlannedExtraView.Target landsIn(YearMonth month) {
+        if (landing.containsKey(month)) {
+            return landing.get(month);
+        }
+        PlannedExtraView.Target found = null;
+        for (Rung rung : rungs) {
+            if (rung.takesRollOver() && owesAfterPlan(rung.months(), month)) {
+                found = new PlannedExtraView.Target(rung.id(), rung.name(), null);
+                break;
+            }
+        }
+        if (found == null) {
+            found = at(month);
+        }
+        landing.put(month, found);
+        return found;
+    }
+
+    /**
      * Where a NEW Let-the-plan-decide extra in a month would go: the first rung, in the ladder's
      * order, that takes roll-over and still owes after the plan's own payments that month (owner,
      * 0.6.11). Pool money cascades down the ladder, so in the month a rung clears on the plan's
@@ -77,6 +110,19 @@ final class PoolTargets {
             }
         }
         return null;
+    }
+
+    /**
+     * Whether the rung still owes in {@code month} after the plan's own payments, before planned
+     * extras. Past its last row, as {@link #owesAtStart}.
+     */
+    private static boolean owesAfterPlan(List<ProjectionMonth> rows, YearMonth month) {
+        for (ProjectionMonth row : rows) {
+            if (row.month().equals(month)) {
+                return row.balanceAfter().plus(row.plannedExtra()).isPositive();
+            }
+        }
+        return owesAtStart(rows, month);
     }
 
     /**

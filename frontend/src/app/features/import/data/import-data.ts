@@ -126,7 +126,10 @@ export function optionsFor(
 export function commitRequestFor(
   previewed: ImportRequest,
   previewDigest: string,
-  decisions: Pick<CommitRequest, 'suspectedDuplicates' | 'overrides' | 'answers' | 'cardPayments'>,
+  decisions: Pick<
+    CommitRequest,
+    'suspectedDuplicates' | 'overrides' | 'answers' | 'cardPayments' | 'skipRules'
+  >,
   saveMapping: boolean,
 ): CommitRequest {
   const options =

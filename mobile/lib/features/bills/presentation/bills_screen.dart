@@ -21,6 +21,7 @@ import 'package:budget_owl/features/bills/domain/bill.dart';
 import 'package:budget_owl/features/bills/domain/requests.dart';
 import 'package:budget_owl/features/bills/presentation/bill_history_sheet.dart';
 import 'package:budget_owl/features/bills/presentation/bill_sheet.dart';
+import 'package:budget_owl/features/bills/presentation/bill_suggestions_card.dart';
 import 'package:budget_owl/features/bills/presentation/committed_parts.dart';
 import 'package:budget_owl/features/bills/presentation/income_label.dart';
 import 'package:budget_owl/features/bills/presentation/income_sheet.dart';
@@ -411,6 +412,19 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
                     incomeLabel(context, source),
                     () => ref.read(billsWriterProvider).setIncomeActive(source, active: true),
                     l.bills_income_restored,
+                  ),
+                ),
+                // #98: steady charges with no bill, offered and never added by themselves.
+                BillSuggestionsCard(
+                  canWrite: canWrite,
+                  bills: data.bills.listed,
+                  onAdd: (suggestion) => _openSheet(
+                    BillSheet(
+                      categories: categories,
+                      accounts: accounts,
+                      currency: data.summary.currency,
+                      suggestion: suggestion,
+                    ),
                   ),
                 ),
                 _BillsCard(
@@ -986,6 +1000,8 @@ class _PaycheckRow extends StatelessWidget {
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Tag(p.received ? l.bills_income_receivedTag : l.bills_income_plannedTag),
+                // Ticked before receiving recorded or linked a deposit (#116).
+                if (p.receivedWithoutDeposit) Tag(l.bills_income_noDepositTag),
                 if (canWrite)
                   if (p.received)
                     OutlinedButton(

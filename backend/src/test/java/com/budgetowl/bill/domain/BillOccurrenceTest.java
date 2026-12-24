@@ -4,6 +4,7 @@ import static com.budgetowl.bill.domain.BillFixtures.bill;
 import static com.budgetowl.bill.domain.BillFixtures.household;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 
 import com.budgetowl.common.Money;
 import com.budgetowl.common.schedule.Recurrence;
@@ -167,6 +168,38 @@ class BillOccurrenceTest {
 
         assertThat(occurrence.status()).isEqualTo(OccurrenceStatus.PAID);
         assertThat(occurrence.isPaidWithoutTransaction()).isTrue();
+    }
+
+    @Test
+    void aPaidOccurrenceFollowsItsRowToTheBanksDate() {
+        BillOccurrence occurrence =
+                occurrence(bill(household(), "42.00", Recurrence.monthly(1)), "42.00");
+        occurrence.markPaid(Money.of("42.00", "GBP"), DUE, null, false, StatusSource.MANUAL, GBP);
+
+        occurrence.paidOnBankDate(DUE.plusDays(2));
+
+        assertThat(occurrence.paidDate()).contains(DUE.plusDays(2));
+    }
+
+    @Test
+    void anUnpaidOccurrenceTakesNoPaidDateFromTheBank() {
+        BillOccurrence occurrence =
+                occurrence(bill(household(), "42.00", Recurrence.monthly(1)), "42.00");
+
+        occurrence.paidOnBankDate(DUE.plusDays(2));
+
+        assertThat(occurrence.paidDate()).isEmpty();
+        assertThat(occurrence.status()).isEqualTo(OccurrenceStatus.DUE);
+    }
+
+    @Test
+    void aPaidOccurrenceRefusesToLoseItsPaidDate() {
+        BillOccurrence occurrence =
+                occurrence(bill(household(), "42.00", Recurrence.monthly(1)), "42.00");
+        occurrence.markPaid(Money.of("42.00", "GBP"), DUE, null, false, StatusSource.MANUAL, GBP);
+
+        assertThatNullPointerException().isThrownBy(() -> occurrence.paidOnBankDate(null));
+        assertThat(occurrence.paidDate()).contains(DUE);
     }
 
     static BillOccurrence occurrence(Bill bill, String expected) {

@@ -197,7 +197,7 @@ plan item's "Paid from …", opens the ledger on that transaction's account and 
   payee; the amount only for the informational "amount differs" tag) a moment after any of them
   changes, and drops a choice the new list no longer offers. On a new transaction the server's
   `suggested` candidate (a charge rule, or the bill's name; never the amount) **is chosen for the
-  person** (0.7.0, owner's decision 1), the reason under the collapsed field (*Suggested: the name
+  person** (0.8.0, owner's decision 1), the reason under the collapsed field (*Suggested: the name
   matches*). While untouched it follows each re-read (cleared, or moved to the new suggestion); once
   the person picks anything, ticks Remember or the debt box, or uses Envelope, it is theirs. An edit
   is never pre-filled. (0.6.4 showed a *Looks like … / Link* line instead.) The web does the same. Opened, it lists the candidates with the same tags,

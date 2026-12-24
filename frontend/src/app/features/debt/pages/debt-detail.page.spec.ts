@@ -1759,6 +1759,33 @@ describe('DebtDetailPage', () => {
       expect(root.textContent).toContain('Old statement removed.');
     });
 
+    it('removes a replaced balance, such as a mistyped date, in its own words (#74)', async () => {
+      const replaced: readonly KeptBalance[] = [
+        KEPT[0],
+        {
+          id: 'a1',
+          date: '2002-08-20',
+          balance: '6900.0000',
+          source: 'CONFIRMED',
+          removable: true,
+        },
+      ];
+      const fixture = await render({ tab: 'payments', kept: replaced });
+      const root = fixture.nativeElement as HTMLElement;
+      debtsService.removePastBalance.mockReturnValue(of(undefined));
+
+      const remove = buttonNamed(root, 'Remove');
+      expect(remove.getAttribute('aria-label')).toContain('Remove the balance from');
+      remove.click();
+      await settle(fixture);
+      expect(root.querySelector('dialog')?.textContent).toContain('Remove this balance?');
+      buttonNamed(root.querySelector('dialog') as HTMLElement, 'Remove').click();
+      await settle(fixture);
+
+      expect(debtsService.removePastBalance).toHaveBeenCalledWith('deb-0001', 'a1');
+      expect(root.textContent).toContain('Balance removed.');
+    });
+
     it('says a refused remove beside the list, in words', async () => {
       const fixture = await render({ tab: 'payments', kept: KEPT });
       const root = fixture.nativeElement as HTMLElement;

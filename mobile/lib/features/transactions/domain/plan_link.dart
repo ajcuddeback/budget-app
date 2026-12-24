@@ -127,6 +127,7 @@ final class IncomeCandidate {
     required this.amountMatches,
     required this.suggested,
     this.suggestedBy,
+    this.receivedWithoutDeposit = false,
   });
 
   factory IncomeCandidate.fromJson(JsonMap json, String currency) => IncomeCandidate(
@@ -137,15 +138,22 @@ final class IncomeCandidate {
     amountMatches: json.booleanOr('amountMatches', fallback: true),
     suggested: json.booleanOr('suggested', fallback: false),
     suggestedBy: SuggestedBy.parse(json.stringOrNull('suggestedBy')),
+    receivedWithoutDeposit: json.booleanOr('receivedWithoutDeposit', fallback: false),
   );
 
   final String incomeSourceId;
   final String incomeSourceName;
   final CalendarDate payDate;
+
+  /// The plan figure, or what was marked received when [receivedWithoutDeposit].
   final Money plannedAmount;
   final bool amountMatches;
   final bool suggested;
   final SuggestedBy? suggestedBy;
+
+  /// Already received with no deposit behind it (#116): linking fills it in. False from an older
+  /// server, which does not offer such a paycheck at all.
+  final bool receivedWithoutDeposit;
 
   String get key => 'income|$incomeSourceId|${payDate.iso}';
 }

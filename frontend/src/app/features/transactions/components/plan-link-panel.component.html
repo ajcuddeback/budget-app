@@ -113,6 +113,9 @@
                 @if (paycheck.suggested) {
                   <span class="tag">{{ suggestionTag(paycheck.suggestedBy) | t }}</span>
                 }
+                @if (paycheck.receivedWithoutDeposit) {
+                  <span class="tag tag-neutral">{{ 'planLink.receivedNoDeposit' | t }}</span>
+                }
                 @if (!paycheck.amountMatches) {
                   <span class="tag tag-neutral">{{ 'planLink.amountDiffers' | t }}</span>
                 }

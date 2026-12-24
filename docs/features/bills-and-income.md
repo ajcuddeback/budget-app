@@ -446,7 +446,7 @@ that, all linking and none writing a second transaction or moving a balance (ADR
   At most one candidate is `suggested`, first in the list: a charge rule for the payee and account
   whose bill's nearest unpaid occurrence fits the amount (`RULE_MATCH`), else the only bill whose
   name is the payee's (`NAME_MATCH`, #115: whole words, so `SPOTIFY AB` is `Spotify` and `ENT` is not
-  `Entergy`; two active bills named alike suggest nothing, even when only one has anything due near the date, which is the same question Mark paid's picker asks (0.7.0); a monthly bill counts once, not once per
+  `Entergy`; two active bills named alike suggest nothing, even when only one has anything due near the date, which is the same question Mark paid's picker asks (0.8.0); a monthly bill counts once, not once per
   month). **Never the amount alone** (`AMOUNT_MATCH` was dropped in 0.6.4: in the owner's case it
   picked TECO for a $65 payment to ENT). "Fits" is the check-in's test: exact for a fixed bill,
   within the tolerance for one that varies, judged on the terms in force on the due date; it stays
@@ -690,8 +690,8 @@ half, all additive:
   every `PAID` / receipt and never a bare tick. *Deprecation:* the bare tick is deprecated now; a
   later release, once no supported client sends one, makes the refusal the default (the flag
   becomes unnecessary, and a client that truly wants a planning-only tick must say so).
-- **A matching transaction already recorded (0.7.0, owner's decision 3: "The one-tap version
-  pre-picks the bill's usual account, or a matching transaction").** Before 0.7.0 only a bank row
+- **A matching transaction already recorded (0.8.0, owner's decision 3: "The one-tap version
+  pre-picks the bill's usual account, or a matching transaction").** Before 0.8.0 only a bank row
   was offered before Mark paid recorded a payment (rule 30), so a payment typed by hand or imported
   from a file was recorded a second time. Each row of `transaction-candidates` now carries an
   optional `suggestedBy`, on at most one row: the nearest a **charge rule** ties to this bill
@@ -720,7 +720,7 @@ half, all additive:
 "Pays a bill" (money out) or "Paycheck" (money in) select, default "Not linked", shown only when
 `GET /api/plan-candidates` lists something; the page re-asks after 300 ms when the date, direction,
 account or payee change. **On a new transaction the server's `suggested` is chosen for the person**
-(0.7.0, owner's decision 1: pre-filled only by a charge rule or the bill's name, never the amount),
+(0.8.0, owner's decision 1: pre-filled only by a charge rule or the bill's name, never the amount),
 with the reason as the field's hint (*Suggested: you linked this payee before* / *Suggested: the name
 matches*). An untouched field follows a re-read: no suggestion now clears it, a new one replaces it.
 Any choice the person makes in it, "Not linked" included, or an envelope chosen first, stops that for
@@ -775,7 +775,7 @@ and an older server refuses fields it does not know, so **upgrade the server fir
   requireTransaction}` alone). *Correct this* also offers **Paid from another account…** while an
   occurrence is unpaid, so the account can be changed before it is recorded. The picker sends the
   hand attach instead when a debt payment is ticked (`recordDebtPayment` lives only there).
-- **A payment already recorded (0.7.0).** The tap reads `transaction-candidates` alongside the bank
+- **A payment already recorded (0.8.0).** The tap reads `transaction-candidates` alongside the bank
   check; a row marked `suggestedBy` (or a bank row) opens the sheet with what was read, so it is not
   asked twice. The sheet opened any other way reads it itself, with *Record it* off until it answers.
   The offer is drawn like the bank's: *$92.15 to Metro Power on Aug 19, 2026, already recorded*
@@ -789,6 +789,24 @@ and an older server refuses fields it does not know, so **upgrade the server fir
   links to Accounts. Linking a transaction already recorded still works. The *Paid a different
   amount* sheet follows the same rule: it asks for an account, sends `requireTransaction`, and is
   disabled with that note when there is none.
+- **Received, no deposit (#116).** A paycheck that is received with no deposit behind it (ticked by
+  an app older than #115, the weekly check-in's tick, or a recorded deposit later deleted) says
+  `receivedWithoutDeposit: true` on every paycheck response. Both candidate endpoints offer it
+  (`receivedWithoutDeposit` on the income candidate; its `plannedAmount` is what it was received at,
+  and `amountMatches` compares the deposit with exactly that). Attaching a deposit to it, by the
+  hand attach or at save, **fills** it: the same receipt gains the deposit, `receivedAmount` becomes
+  the deposit's, and no second receipt is written, so the paycheck is counted once (a test asserts
+  `income` moves by only the difference and the account balance not at all: the deposit was already
+  there). A paycheck that already has a deposit stays `409 conflict`. The fill remembers the amount
+  the paycheck was received at (`income_receipts.received_before_fill`, V83), and **unlinking the
+  deposit puts it back**: received, no deposit, at that amount (ADR-0045: undo removes only what it
+  recorded). The deposit stays, and so do the account balance and the income total from before the
+  fill. Deleting the deposit from the ledger does the same, in the database (V83 extends V54's
+  trigger). A re-statement (`PUT` of the paycheck) clears the memory: what it says replaces what the
+  fill did. Receipts from before V83 have none, so unlinking one still deletes it, as before. Money
+  in has no charge rules, so there is no auto-attach for paychecks. Clients tag the row *"No
+  deposit"* on Bills & Income and the candidate *"Received, no deposit"* in both pickers; a server
+  without the field reads as `false`.
 - **Paid, no transaction.** An occurrence with `paidWithoutTransaction: true` shows that tag and a
   **Link a transaction** action (on the row and under *Correct this*): the same picker, through the
   hand attach, which fills the occurrence in and keeps it paid. A server that does not send the field
@@ -801,7 +819,7 @@ and an older server refuses fields it does not know, so **upgrade the server fir
   source with no account can only link: **Received** stays, off, and when no deposit is there to
   link either, the picker says *Record the deposit in Transactions first, then come back and link
   it* with **Open Transactions** (#115 polish).
-- **A deposit already recorded (0.7.0).** *Received* reads `deposit-candidates` (with the source's
+- **A deposit already recorded (0.8.0).** *Received* reads `deposit-candidates` (with the source's
   account) as the sheet opens, *Received* off until it answers; a `suggestedBy` row is offered the
   same way, *$1,850.00 from Salary on Aug 14, 2026, already recorded*, chosen, the amount field
   hidden, and one tap sends `{transactionId, requireDeposit: true}`; a source with no account can
@@ -811,6 +829,48 @@ and an older server refuses fields it does not know, so **upgrade the server fir
   received* opens this sheet, so it offers the deposit too.
 - **Errors** `bill-paid-needs-transaction` and `paycheck-needs-deposit` have their own sentences;
   `plan-link-not-applicable` and `transaction-already-planned` keep the ones the link flow has.
+
+### Looks like a bill (#98, 0.7.0)
+
+Steady charges nobody entered as a bill are offered as one. **Nothing is added unless the
+person adds it**, and nothing leaves the instance: it is plain date and amount arithmetic over the
+household's own ledger (ADR-0016, ADR-0076).
+
+**What counts** (`RecurringDetection`, worked out on read, no job — ADR-0032):
+
+- Outflows with a payee, in accounts of the household's own currency (a bill's), not transfer legs
+  and not balance corrections, over the last 800 days, at most 20,000 rows, grouped by **payee
+  and account**.
+- Walk back from the latest charge while each gap fits one cadence: **weekly** (6–8 days), **every
+  two weeks** (12–16), **monthly** (27–34) or **yearly** (358–372). Quarterly is not offered: a
+  bill has no quarterly schedule.
+- **At least 3 charges** in that run, each **within 10% of the latest** (the check-in's band).
+- **Still going**: the next date after the latest is not more than a grace period overdue (4, 7,
+  10 or 31 days by cadence). A subscription that stopped is not a bill.
+- **Not already covered**: no charge rule for that payee and account, none of its charges since
+  the window began attached to a bill occurrence, no active bill named like the payee (ignoring
+  case), and the payee not answered *Not a bill*.
+
+**What is offered**, soonest next date first, at most 20: *"NETFLIX.COM · $15.49 monthly, next
+about Jan 3 · Seen 3 times in Checking"*, with the amount the latest charge's, *amount varies*
+with a tolerance when the charges differed (the widest difference, rounded up to the cent), the
+latest charge's category, and a schedule from the latest charge's date (its day of the month; its
+month and day; its weekday; or its weekday counted from it).
+
+**The answers:**
+
+- **Add it** opens the ordinary bill form, filled in. Saving it creates the bill as any bill is
+  created, then links the payee and account to it (a charge rule, so later charges attach as #112
+  describes and it is not offered again). The link failing does not fail the save.
+- **Already have it** picks one of the active bills and writes that charge rule.
+- **Not a bill** is remembered per payee (`recurring_dismissals`, V82) and never asked again, with
+  an *Undo* right after.
+
+A `VIEWER` sees the suggestions and no buttons.
+
+**Not built yet (#98 follow-ups):** flagging a change on an existing bill (*"Spotify went up from
+$11.99 to $12.99"*) and a charge not seen yet (*"expected Jan 3"*); the check-in's Bills step keeps
+its own recurring question (weekly-check-in.md, step 3).
 
 ### Income is a plan too
 
@@ -1175,6 +1235,9 @@ bill and Add income. Built in `mobile/lib/features/bills/` and `planner/presenta
 
 ## Data model
 
+`recurring_dismissals` (`V82`, #98): household, payee (`ON DELETE CASCADE`), who, when; unique per
+payee.
+
 `bills`, `bill_occurrences` and `income_sources` (`V14__bills_and_income.sql`).
 
 - `bills`: `name`, `categoryId` (nullable), `expectedAmount`, `schedule` + its parameters,
@@ -1212,6 +1275,10 @@ settle two bills, for the reason ADR-0031 gives about envelope entries.
 | `PATCH`                             | `/api/bills/{id}`                    | A changed amount takes `effectiveFrom` (#61); `endDate` is three-way (#85) |
 | `GET`                               | `/api/bills/{id}/terms`              | The amount history, oldest first (#61)        |
 | `DELETE`                            | `/api/bills/{id}/terms/{termsId}`    | Remove a row; the first stays (#61)           |
+| `GET`                               | `/api/bill-suggestions?today=`       | "Looks like a bill" (#98): at most 20, one page; any member |
+| `POST`                              | `/api/bill-suggestions/dismissals`   | `{payeeId}`: *Not a bill*. `204`; `OWNER`, `MEMBER` |
+| `DELETE`                            | `/api/bill-suggestions/dismissals/{payeeId}` | Its undo. `204`; `OWNER`, `MEMBER` |
+| `POST`                              | `/api/bill-suggestions/links`        | `{payeeId, accountId, billId}`: *Already have it*, a charge rule. `204`; `OWNER`, `MEMBER` |
 | `GET` · `POST` · `PATCH` · `DELETE` | `/api/income[/{id}]`                 | `PATCH` with terms takes `effectiveFrom`      |
 | `PUT`                               | `/api/income/{id}/paychecks/{date}`  | Mark received. Idempotent; creates the row; `recordDeposit` records the deposit (#87), `transactionId` links one, `requireDeposit` refuses a bare tick (#115) |
 | `DELETE`                            | `/api/income/{id}/paychecks/{date}`  | Undo — back to the plan figure; removes a deposit it recorded |
@@ -1340,7 +1407,7 @@ as **Retire** with **Restore** beside the retired list; deleting is separate, de
 ## Security considerations
 
 - Household-scoped throughout; an id from a path is a lookup key and another household's is `404`.
-- **The recorded-row pickers (#115, 0.7.0)**, threat-modelled before building:
+- **The recorded-row pickers (#115, 0.8.0)**, threat-modelled before building:
   - *Assets*: the household's unplanned spending and deposits (payee, amount, date, account
     name) and which bill or paycheck they look like.
   - *Attacks considered*: another household's bill, source or account id in the path or
@@ -1405,7 +1472,7 @@ as **Retire** with **Restore** beside the retired list; deleting is separate, de
   drops by the amount), `409` for a second attach, a settled occurrence and an owned row, `403` for a
   `VIEWER`, `404` across households, `400` for a malformed body, CSRF and bearer, detach, and
   auto-attach on create and on import (tolerance, other account, paid and skipped never touched).
-  The recorded-row pickers (#115, 0.7.0): the nearest row named like the bill is `suggestedBy`
+  The recorded-row pickers (#115, 0.8.0): the nearest row named like the bill is `suggestedBy`
   and a same-amount stranger is not; a charge-rule row that fits beats a nearer name match, and one
   that does not fit is no reason; a payee named like two bills suggests neither; linking the
   suggested row (bill or paycheck) leaves the row count and the account balance unchanged and drops

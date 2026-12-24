@@ -5,12 +5,16 @@ import {
   Asset,
   AssetStatus,
   CreateAssetRequest,
+  HousePriceIndex,
   MetalPrices,
   NetWorth,
   Page,
   Sale,
   SellRequest,
   UpdateAssetRequest,
+  UpdateVehicleRequest,
+  VinDecoded,
+  VinLookupStatus,
 } from './asset.models';
 import { IdempotentWrites } from '../../../core/idempotent-writes';
 
@@ -67,11 +71,34 @@ export class AssetsService {
     return this.http.delete<void>(`${BASE}/${encodeURIComponent(id)}`);
   }
 
+  /** A car's details and its estimated value, saved together (#151). */
+  updateVehicle(id: string, request: UpdateVehicleRequest): Observable<Asset> {
+    return this.http.put<Asset>(`${BASE}/${encodeURIComponent(id)}/vehicle`, request);
+  }
+
+  /** Whether the administrator has VIN lookup on. A 404 is a server a release behind. */
+  vinLookupStatus(): Observable<VinLookupStatus> {
+    return this.http.get<VinLookupStatus>('/api/vin-lookup');
+  }
+
+  /**
+   * Asks the server to decode a VIN: the server, never the browser, calls NHTSA, and only on this
+   * tap (ADR-0073). Nothing is saved.
+   */
+  lookUpVin(vin: string): Observable<VinDecoded> {
+    return this.http.post<VinDecoded>('/api/vin-lookup', { vin });
+  }
+
   netWorth(): Observable<NetWorth> {
     return this.http.get<NetWorth>('/api/net-worth');
   }
 
   metalPrices(): Observable<MetalPrices> {
     return this.http.get<MetalPrices>('/api/metal-prices');
+  }
+
+  /** Whether the house price index is on, and the areas a home may follow (#150). */
+  houseIndex(): Observable<HousePriceIndex> {
+    return this.http.get<HousePriceIndex>('/api/house-price-index');
   }
 }

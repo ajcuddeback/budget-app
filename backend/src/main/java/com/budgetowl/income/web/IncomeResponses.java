@@ -94,6 +94,8 @@ public final class IncomeResponses {
      *
      * @param plannedAmount the plan figure under the terms in effect on {@code payDate}
      * @param receivedAmount what arrived, once {@code received}; null before
+     * @param receivedWithoutDeposit received, and no deposit records it (#116): a deposit can be
+     *     linked to it, which fills it in
      */
     public record PaycheckResponse(
             UUID incomeSourceId,
@@ -103,7 +105,8 @@ public final class IncomeResponses {
             String currency,
             UUID transactionId,
             boolean received,
-            boolean recordedTransaction) {
+            boolean recordedTransaction,
+            boolean receivedWithoutDeposit) {
 
         /** Redacted: a generated one would put somebody's pay into any log line. */
         @Override
@@ -120,7 +123,8 @@ public final class IncomeResponses {
                     view.plannedAmount().currency().getCurrencyCode(),
                     view.transactionId(),
                     view.received(),
-                    view.recordedTransaction());
+                    view.recordedTransaction(),
+                    view.receivedWithoutDeposit());
         }
     }
 
