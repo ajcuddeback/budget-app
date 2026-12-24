@@ -48,7 +48,7 @@ class AccountCrossHouseholdIT extends ApiTestBase {
     }
 
     /** The six routes that name an account, each with a body that would otherwise be valid. */
-    static List<AccountIT.Endpoint> everyRouteNamingAnAccount() {
+    static List<Endpoint> everyRouteNamingAnAccount() {
         return AccountIT.everyRoute().stream()
                 .filter(endpoint -> endpoint.path().contains("{id}"))
                 .toList();
@@ -56,7 +56,7 @@ class AccountCrossHouseholdIT extends ApiTestBase {
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("everyRouteNamingAnAccount")
-    void answers404AndNever403ForAnotherHouseholdsAccount(AccountIT.Endpoint endpoint) {
+    void answers404AndNever403ForAnotherHouseholdsAccount(Endpoint endpoint) {
         Household household = seedHousehold();
         UUID theirs = seedASecondHouseholdWithOneAccount();
 
@@ -68,7 +68,7 @@ class AccountCrossHouseholdIT extends ApiTestBase {
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("everyRouteNamingAnAccount")
-    void answers404OnTheBearerTransportToo(AccountIT.Endpoint endpoint) {
+    void answers404OnTheBearerTransportToo(Endpoint endpoint) {
         seedHousehold();
         UUID theirs = seedASecondHouseholdWithOneAccount();
         ApiClient phone = mobile(OWNER_EMAIL, OWNER_SECRET, "Ada's phone");

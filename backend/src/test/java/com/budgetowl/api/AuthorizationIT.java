@@ -2,12 +2,28 @@ package com.budgetowl.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.lang.reflect.Method;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.web.method.HandlerMethod;
+import org.springframework.web.servlet.HandlerExecutionChain;
+import org.springframework.web.servlet.mvc.method.RequestMappingInfo;
+import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
+import org.springframework.web.util.ServletRequestPathUtils;
 
 /**
  * Who may call what.
@@ -27,49 +43,52 @@ class AuthorizationIT extends ApiTestBase {
      */
     static List<Endpoint> protectedEndpoints() {
         UUID any = UUID.fromString("00000000-0000-4000-8000-00000000f00d");
-        // Goals' routes come from GoalIT's own list, so a route added there joins this sweep too
-        // (slice-11 security audit).
-        List<Endpoint> goals =
-                GoalIT.everyRoute().stream()
-                        .map(
-                                route ->
-                                        new Endpoint(
-                                                route.method(),
-                                                route.path().replace("{id}", any.toString()),
-                                                route.body()))
-                        .toList();
-        // Import and pairing routes likewise, from ImportAuthorizationIT's list (slice-12 audit).
-        // Its placeholders — {account}, {batch}, {transaction}, {other}, {transfer}, {file} — all
-        // become the same unknown id: a 401 must come before any of them is looked at.
-        List<Endpoint> imports =
-                ImportAuthorizationIT.everyRoute().stream()
-                        .map(
-                                route ->
-                                        new Endpoint(
-                                                route.method(),
-                                                route.path()
-                                                        .replaceAll("\\{[a-z]+\\}", any.toString()),
-                                                route.bodyTemplate() == null
-                                                        ? null
-                                                        : route.bodyTemplate()
-                                                                .replaceAll(
-                                                                        "\\{[a-z]+\\}",
-                                                                        any.toString())))
-                        .toList();
-        // The check-in's eleven routes likewise, from CheckInIT's own list (slice 14). Any week
-        // will do: a 401 comes before the week is parsed, let alone looked up.
-        List<Endpoint> checkIns =
-                CheckInIT.everyRoute().stream()
-                        .map(
-                                route ->
-                                        new Endpoint(
-                                                route.method(),
-                                                route.path().replace("{week}", "2026-W34"),
-                                                route.body()))
-                        .toList();
-        return Stream.of(fixedEndpoints(any), goals, imports, checkIns)
-                .flatMap(List::stream)
-                .toList();
+        // Each feature's own list joins this sweep, so a route added there is swept here too
+        // (slice-11 and slice-12 security audits). Every placeholder — {id}, {account}, {batch},
+        // {entry}, ... — becomes the same unknown id: a 401 must come before any of them is looked
+        // at. The check-in's {week} is a week rather than an id; any week will do.
+        Stream<Endpoint> features =
+                Stream.of(
+                                AccountIT.everyRoute(),
+                                AdminIT.everyRoute(),
+                                AssetIT.everyRoute(),
+                                AssetValueEntryIT.everyRoute(),
+                                BillIT.everyRoute(),
+                                CategoryIT.everyRoute(),
+                                DebtIT.everyRoute(),
+                                EnvelopeIT.everyRoute(),
+                                GoalIT.everyRoute(),
+                                IncomeIT.everyRoute(),
+                                InvestmentIT.everyRoute(),
+                                MetalEntryIT.everyRoute(),
+                                TransactionIT.everyRoute(),
+                                TransferIT.everyRoute(),
+                                ImportAuthorizationIT.everyRoute().stream()
+                                        .map(
+                                                r ->
+                                                        new Endpoint(
+                                                                r.method(),
+                                                                r.path(),
+                                                                r.bodyTemplate()))
+                                        .toList(),
+                                CheckInIT.everyRoute().stream()
+                                        .map(
+                                                r ->
+                                                        new Endpoint(
+                                                                r.method(),
+                                                                r.path()
+                                                                        .replace(
+                                                                                "{week}",
+                                                                                "2026-W34"),
+                                                                r.body()))
+                                        .toList())
+                        .flatMap(List::stream)
+                        .map(endpoint -> endpoint.withEveryPlaceholderAs(any));
+        // One entry per route: a feature's list and the fixed list below may both name one.
+        Map<String, Endpoint> byRoute = new LinkedHashMap<>();
+        Stream.concat(fixedEndpoints(any).stream(), features)
+                .forEach(endpoint -> byRoute.putIfAbsent(endpoint.toString(), endpoint));
+        return List.copyOf(byRoute.values());
     }
 
     private static List<Endpoint> fixedEndpoints(UUID any) {
@@ -222,7 +241,147 @@ class AuthorizationIT extends ApiTestBase {
                 new Endpoint(
                         "GET", "/api/reports/income-and-spending?from=2026-08&to=2026-08", null),
                 new Endpoint(
-                        "GET", "/api/reports/spending-by-category?from=2026-08&to=2026-08", null));
+                        "GET", "/api/reports/spending-by-category?from=2026-08&to=2026-08", null),
+                // Found missing by listsEveryControllerEndpoint, 2026-12-24: sixty-two endpoints
+                // added since slice 15 had their own feature tests but were never in this sweep.
+                // Cards: payments, charges, usage and cash back (#64, #66, #148).
+                new Endpoint("GET", "/api/accounts/" + any + "/card", null),
+                new Endpoint(
+                        "POST",
+                        "/api/accounts/" + any + "/card-payments",
+                        """
+                        {"fromAccountId":"%s","amount":"10.00","date":"2026-08-12","itemIds":[]}
+                        """
+                                .formatted(any)),
+                new Endpoint(
+                        "POST",
+                        "/api/card-payments",
+                        """
+                        {"fromAccountId":"%s","date":"2026-08-12",
+                         "cards":[{"accountId":"%s","amount":"10.00"}]}
+                        """
+                                .formatted(any, any)),
+                new Endpoint(
+                        "POST",
+                        "/api/accounts/" + any + "/card-charges",
+                        "{\"kind\":\"INTEREST\",\"amount\":\"4.20\",\"date\":\"2026-08-12\"}"),
+                new Endpoint("GET", "/api/card-usage", null),
+                new Endpoint(
+                        "PUT",
+                        "/api/card-usage/thresholds",
+                        """
+                        {"warningsOn":true,"notePercent":30,"warningPercent":50,"highPercent":90}
+                        """),
+                new Endpoint("GET", "/api/accounts/" + any + "/cash-back", null),
+                new Endpoint(
+                        "POST",
+                        "/api/accounts/" + any + "/cash-back",
+                        "{\"amount\":\"12.50\",\"date\":\"2026-08-12\"}"),
+                new Endpoint("DELETE", "/api/accounts/" + any + "/cash-back/" + any, null),
+                new Endpoint(
+                        "PUT", "/api/accounts/" + any + "/cash-back-rate", "{\"rate\":\"1.5\"}"),
+                new Endpoint("GET", "/api/reports/cash-back?from=2026-08&to=2026-08", null),
+                // Balance corrections (ADR-0065).
+                new Endpoint(
+                        "POST",
+                        "/api/accounts/" + any + "/balance-corrections/preview",
+                        "{\"statedBalance\":\"150.00\"}"),
+                new Endpoint(
+                        "POST",
+                        "/api/accounts/" + any + "/balance-corrections",
+                        "{\"statedBalance\":\"150.00\"}"),
+                new Endpoint("GET", "/api/transactions/duplicates", null),
+                new Endpoint("GET", "/api/plan-candidates", null),
+                // The debt plan: a card added to it, old statements, planned extras, its history.
+                new Endpoint(
+                        "POST",
+                        "/api/accounts/" + any + "/debt",
+                        "{\"minimumPayment\":\"25.00\",\"apr\":\"19.9\"}"),
+                new Endpoint("GET", "/api/debts/" + any + "/balances", null),
+                new Endpoint(
+                        "POST",
+                        "/api/debts/" + any + "/past-balances",
+                        "{\"balance\":\"900.00\",\"date\":\"2026-01-31\"}"),
+                new Endpoint("DELETE", "/api/debts/" + any + "/past-balances/" + any, null),
+                new Endpoint("GET", "/api/debt-plan/planned-extras", null),
+                new Endpoint("GET", "/api/debt-plan/planned-extras/limits?month=2099-03", null),
+                new Endpoint(
+                        "POST",
+                        "/api/debt-plan/planned-extras",
+                        "{\"month\":\"2099-03\",\"amount\":\"50.00\"}"),
+                new Endpoint(
+                        "PATCH",
+                        "/api/debt-plan/planned-extras/" + any,
+                        "{\"amount\":\"60.00\",\"version\":0}"),
+                new Endpoint("DELETE", "/api/debt-plan/planned-extras/" + any, null),
+                new Endpoint("GET", "/api/debt-plan/history", null),
+                new Endpoint("GET", "/api/net-worth/history", null),
+                // Assets: a sale and its undo, and pricing a metal's opening entry (#103).
+                new Endpoint(
+                        "POST",
+                        "/api/assets/" + any + "/sale",
+                        "{\"date\":\"2026-08-12\",\"amount\":\"100.00\"}"),
+                new Endpoint("DELETE", "/api/assets/" + any + "/sale", null),
+                new Endpoint(
+                        "PATCH",
+                        "/api/assets/" + any + "/metal-entries/" + any,
+                        "{\"amount\":\"100.00\"}"),
+                new Endpoint("GET", "/api/security-prices", null),
+                // The planner (#21).
+                new Endpoint("GET", "/api/scenarios", null),
+                new Endpoint("POST", "/api/scenarios", "{\"name\":\"Move house\"}"),
+                new Endpoint("GET", "/api/scenarios/" + any, null),
+                new Endpoint(
+                        "PATCH", "/api/scenarios/" + any, "{\"name\":\"Renamed\",\"version\":0}"),
+                new Endpoint("DELETE", "/api/scenarios/" + any, null),
+                new Endpoint(
+                        "POST",
+                        "/api/scenarios/" + any + "/changes",
+                        "{\"kind\":\"REMOVE\",\"targetType\":\"BILL\",\"targetId\":\""
+                                + any
+                                + "\",\"payload\":{}}"),
+                new Endpoint(
+                        "PATCH", "/api/scenarios/" + any + "/changes/" + any, "{\"payload\":{}}"),
+                new Endpoint("DELETE", "/api/scenarios/" + any + "/changes/" + any, null),
+                new Endpoint("POST", "/api/scenarios/" + any + "/changes/" + any + "/apply", "{}"),
+                new Endpoint("GET", "/api/scenarios/" + any + "/comparison", null),
+                // Bank connections (ADR-0066): an owner's to set up, a writer's to sync and answer.
+                new Endpoint("GET", "/api/bank-connections", null),
+                new Endpoint("GET", "/api/bank-connections/status", null),
+                new Endpoint(
+                        "POST", "/api/bank-connections/acknowledgement", "{\"textVersion\":1}"),
+                new Endpoint(
+                        "POST",
+                        "/api/bank-connections",
+                        "{\"setupToken\":\"aHR0cHM6Ly9iYW5rLmV4YW1wbGUuY29tL2NsYWlt\"}"),
+                new Endpoint(
+                        "PUT",
+                        "/api/bank-connections/" + any + "/credential",
+                        "{\"setupToken\":\"aHR0cHM6Ly9iYW5rLmV4YW1wbGUuY29tL2NsYWlt\"}"),
+                new Endpoint("POST", "/api/bank-connections/" + any + "/provider-accounts", "{}"),
+                new Endpoint("PUT", "/api/bank-connections/" + any + "/links", "{\"links\":[]}"),
+                new Endpoint("POST", "/api/bank-connections/" + any + "/sync", "{}"),
+                new Endpoint("POST", "/api/bank-connections/" + any + "/resume", "{}"),
+                new Endpoint("DELETE", "/api/bank-connections/" + any, null),
+                new Endpoint(
+                        "PATCH", "/api/bank-account-links/" + any, "{\"syncFrom\":\"2026-01-01\"}"),
+                new Endpoint("DELETE", "/api/bank-account-links/" + any, null),
+                new Endpoint("DELETE", "/api/bank-account-links/" + any + "/unreadable-rows", null),
+                new Endpoint("DELETE", "/api/bank-investment-links/" + any, null),
+                new Endpoint("GET", "/api/bank-matches", null),
+                new Endpoint(
+                        "POST",
+                        "/api/bank-matches/" + any + "/answer",
+                        "{\"answer\":\"SKIP\",\"matchToken\":\"x\"}"),
+                new Endpoint(
+                        "POST",
+                        "/api/bank-candidates",
+                        "{\"legs\":[{\"accountId\":\""
+                                + any
+                                + "\",\"amount\":\"-10.00\",\"date\":\"2026-08-12\"}]}"),
+                new Endpoint("GET", "/api/admin/bank-connections/events", null),
+                // What's new.
+                new Endpoint("GET", "/api/release-notes", null));
     }
 
     /** The six exceptions, listed here so that a seventh cannot appear unnoticed. */
@@ -269,6 +428,100 @@ class AuthorizationIT extends ApiTestBase {
         assertThat(response.status())
                 .as("a public route may refuse the request, but never for want of credentials")
                 .isNotIn(401, 403);
+    }
+
+    // ----------------------------------------------------------------------- completeness
+
+    /**
+     * Fails naming any controller endpoint that no list above reaches, so a new endpoint cannot
+     * ship without the 401 sweep, whichever feature's IT forgot to list it. The lists say what is
+     * tested; the application's own handler mapping says what exists.
+     */
+    @Test
+    void listsEveryControllerEndpoint() {
+        Set<Method> reached =
+                Stream.concat(protectedEndpoints().stream(), publicEndpoints().stream())
+                        .flatMap(this::handlersOf)
+                        .collect(Collectors.toSet());
+
+        List<String> unlisted =
+                ourHandlers().entrySet().stream()
+                        .filter(handler -> !reached.contains(handler.getValue().getMethod()))
+                        .map(handler -> handler.getKey().toString())
+                        .sorted()
+                        .toList();
+
+        assertThat(unlisted)
+                .as("endpoints missing from AuthorizationIT's lists (or a feature's everyRoute())")
+                .isEmpty();
+    }
+
+    /**
+     * The other half: a listed endpoint that no controller serves is a typo, and a typo still
+     * answers {@code 401} — every {@code /api} path does — so without this the sweep would pass
+     * while testing nothing.
+     */
+    @Test
+    void everyListedEndpointReachesAController() {
+        List<String> unreachable =
+                Stream.concat(protectedEndpoints().stream(), publicEndpoints().stream())
+                        .filter(endpoint -> handlersOf(endpoint).findAny().isEmpty())
+                        .map(Endpoint::toString)
+                        .toList();
+
+        assertThat(unreachable).as("listed endpoints no controller serves").isEmpty();
+    }
+
+    @Autowired
+    @Qualifier("requestMappingHandlerMapping")
+    private RequestMappingHandlerMapping handlerMapping;
+
+    private Map<RequestMappingInfo, HandlerMethod> ourHandlers() {
+        return handlerMapping.getHandlerMethods().entrySet().stream()
+                .filter(
+                        handler ->
+                                handler.getValue()
+                                        .getBeanType()
+                                        .getPackageName()
+                                        .startsWith("com.budgetowl"))
+                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+    }
+
+    /**
+     * The controller methods Spring MVC would dispatch this endpoint to. A report's JSON and CSV
+     * forms are two handlers on one path, told apart by {@code Accept} alone; authentication is
+     * decided in the filter chain by path, before either is chosen, so one listed path covers both.
+     */
+    private Stream<Method> handlersOf(Endpoint endpoint) {
+        return Stream.of(MediaType.APPLICATION_JSON_VALUE, "text/csv")
+                .flatMap(accept -> handlerOf(endpoint, accept).stream())
+                .distinct();
+    }
+
+    private Optional<Method> handlerOf(Endpoint endpoint, String accept) {
+        String[] pathAndQuery = endpoint.path().split("\\?", 2);
+        MockHttpServletRequest request =
+                new MockHttpServletRequest(endpoint.method(), pathAndQuery[0]);
+        request.addHeader(HttpHeaders.ACCEPT, accept);
+        if (pathAndQuery.length == 2) {
+            request.setQueryString(pathAndQuery[1]);
+            for (String pair : pathAndQuery[1].split("&")) {
+                String[] keyAndValue = pair.split("=", 2);
+                request.addParameter(keyAndValue[0], keyAndValue.length == 2 ? keyAndValue[1] : "");
+            }
+        }
+        if (endpoint.body() != null) {
+            request.setContentType(MediaType.APPLICATION_JSON_VALUE);
+        }
+        ServletRequestPathUtils.parseAndCache(request);
+        try {
+            HandlerExecutionChain chain = handlerMapping.getHandler(request);
+            return chain != null && chain.getHandler() instanceof HandlerMethod handler
+                    ? Optional.of(handler.getMethod())
+                    : Optional.empty();
+        } catch (Exception noHandlerForThisAccept) {
+            return Optional.empty();
+        }
     }
 
     // ------------------------------------------------------------------------------- roles
@@ -320,6 +573,90 @@ class AuthorizationIT extends ApiTestBase {
 
         assertThat(response.status()).as("every one of these is an owner's to do").isEqualTo(403);
         assertThat(response.stringField("code")).isIn("owner-only", "read-only-role");
+    }
+
+    /**
+     * The writes a {@code VIEWER} may make: their own session, credential, devices and display
+     * preferences (ADR-0022, ADR-0023) — never a record the household shares. Listed, so a fifth
+     * cannot join unnoticed.
+     */
+    private static final Set<String> SELF_SCOPED_WRITES =
+            Set.of(
+                    "POST /api/auth/logout",
+                    "POST /api/auth/password",
+                    "DELETE /api/auth/devices/t-00000000-0000-4000-8000-00000000f00d",
+                    "PATCH /api/households/current/members/me");
+
+    /**
+     * Questions sent as a {@code POST} because the question is a body, which record nothing: a
+     * {@code VIEWER} may ask them. Listed for the same reason.
+     */
+    private static final Set<String> READS_SENT_AS_POST =
+            Set.of(
+                    "POST /api/debt-terms/solve",
+                    "POST /api/bank-candidates",
+                    "POST /api/accounts/00000000-0000-4000-8000-00000000f00d"
+                            + "/balance-corrections/preview");
+
+    /**
+     * Every protected write but the self-scoped ones and the reads: what a {@code VIEWER} is
+     * refused. A membership id becomes a real one, as in {@link #householdWrites()}, so the refusal
+     * is about the role and not about an id that was never there.
+     */
+    static List<Endpoint> everyHouseholdWrite() {
+        String anyMember = "/api/households/current/members/00000000-0000-4000-8000-00000000f00d";
+        return protectedEndpoints().stream()
+                .filter(Endpoint::writes)
+                .filter(endpoint -> !SELF_SCOPED_WRITES.contains(endpoint.toString()))
+                .filter(endpoint -> !READS_SENT_AS_POST.contains(endpoint.toString()))
+                .map(
+                        endpoint ->
+                                endpoint.path().equals(anyMember)
+                                        ? new Endpoint(
+                                                endpoint.method(),
+                                                "/api/households/current/members/{member}",
+                                                endpoint.body())
+                                        : endpoint)
+                .toList();
+    }
+
+    /**
+     * The role half of the matrix over every write, not only the household's own (testing-style
+     * rule 7): each feature's IT checks its own routes, and this sweep makes sure none of them was
+     * left out. The ids are unknown, so the refusal has to come before any lookup — a {@code 404}
+     * here would mean the role is checked after the row is found, or not at all.
+     */
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("everyHouseholdWrite")
+    void answers403ToAViewerOnEveryHouseholdWrite(Endpoint endpoint) {
+        Household household = seedHousehold();
+
+        ApiResponse response = call(household.viewer(), endpoint);
+
+        assertThat(response.status()).as(response.body()).isEqualTo(403);
+        assertThat(response.stringField("code"))
+                .isIn("read-only-role", "owner-only", "not-instance-admin");
+    }
+
+    @Test
+    void refusesAViewerTheSameOnTheBearerTransport() {
+        // Rule 5: the transports behave identically. One write is enough to prove the bearer path
+        // reaches the same role check; the sweep above covers which writes have one.
+        seedHousehold();
+        UUID any = UUID.fromString("00000000-0000-4000-8000-00000000f00d");
+
+        ApiResponse response =
+                mobile(VIEWER_EMAIL, VIEWER_SECRET, "Alan's phone")
+                        .post(
+                                "/api/transfers",
+                                """
+                                {"fromAccountId":"%s","toAccountId":"%s","date":"2026-08-12",
+                                 "amount":"1.00"}
+                                """
+                                        .formatted(any, any));
+
+        assertThat(response.status()).isEqualTo(403);
+        assertThat(response.stringField("code")).isEqualTo("read-only-role");
     }
 
     @Test
@@ -463,17 +800,5 @@ class AuthorizationIT extends ApiTestBase {
     private ApiResponse call(ApiClient client, Endpoint endpoint) {
         String path = endpoint.path().replace("{member}", membershipIdOf(OWNER_EMAIL).toString());
         return client.send(endpoint.method(), path, endpoint.body());
-    }
-
-    record Endpoint(String method, String path, String body) {
-
-        ApiResponse callWith(ApiClient client) {
-            return client.send(method, path, body);
-        }
-
-        @Override
-        public String toString() {
-            return method + " " + path;
-        }
     }
 }

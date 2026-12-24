@@ -774,16 +774,4 @@ class AccountIT extends ApiTestBase {
                 .map(match -> match.group(1))
                 .toList();
     }
-
-    record Endpoint(String method, String path, String body) {
-
-        ApiResponse callWith(ApiClient client, UUID accountId) {
-            return client.send(method, path.replace("{id}", accountId.toString()), body);
-        }
-
-        @Override
-        public String toString() {
-            return method + " " + path;
-        }
-    }
 }

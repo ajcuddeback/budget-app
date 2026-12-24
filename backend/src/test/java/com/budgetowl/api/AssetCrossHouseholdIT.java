@@ -45,18 +45,17 @@ class AssetCrossHouseholdIT extends ApiTestBase {
     }
 
     /** Every route that names an asset, each with a body that would otherwise be valid. */
-    static List<AssetIT.Endpoint> everyRouteNamingAnAsset() {
+    static List<Endpoint> everyRouteNamingAnAsset() {
         return List.of(
-                new AssetIT.Endpoint("GET", "/api/assets/{id}", null),
-                new AssetIT.Endpoint(
-                        "PATCH", "/api/assets/{id}", "{\"name\":\"Mine now\",\"version\":0}"),
-                new AssetIT.Endpoint("DELETE", "/api/assets/{id}", null),
-                new AssetIT.Endpoint("GET", "/api/assets/{id}/values", null));
+                new Endpoint("GET", "/api/assets/{id}", null),
+                new Endpoint("PATCH", "/api/assets/{id}", "{\"name\":\"Mine now\",\"version\":0}"),
+                new Endpoint("DELETE", "/api/assets/{id}", null),
+                new Endpoint("GET", "/api/assets/{id}/values", null));
     }
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("everyRouteNamingAnAsset")
-    void answers404AndNever403ForAnotherHouseholdsAsset(AssetIT.Endpoint endpoint) {
+    void answers404AndNever403ForAnotherHouseholdsAsset(Endpoint endpoint) {
         Household household = seedHousehold();
         Theirs theirs = seedASecondHouseholdWithASecuredAsset();
 
@@ -69,7 +68,7 @@ class AssetCrossHouseholdIT extends ApiTestBase {
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("everyRouteNamingAnAsset")
-    void answers404OnTheBearerTransportToo(AssetIT.Endpoint endpoint) {
+    void answers404OnTheBearerTransportToo(Endpoint endpoint) {
         seedHousehold();
         Theirs theirs = seedASecondHouseholdWithASecuredAsset();
         ApiClient phone = mobile(OWNER_EMAIL, OWNER_SECRET, "Ada's phone");
@@ -139,7 +138,7 @@ class AssetCrossHouseholdIT extends ApiTestBase {
         Theirs theirs = seedASecondHouseholdWithASecuredAsset();
         Map<String, Object> before = theirRow(theirs.asset());
 
-        for (AssetIT.Endpoint endpoint : everyRouteNamingAnAsset()) {
+        for (Endpoint endpoint : everyRouteNamingAnAsset()) {
             endpoint.callWith(household.owner(), theirs.asset());
         }
         household

@@ -34,18 +34,6 @@ class AssetIT extends ApiTestBase {
             """
                     .formatted(TODAY);
 
-    record Endpoint(String method, String path, String body) {
-
-        ApiResponse callWith(ApiClient client, UUID assetId) {
-            return client.send(method, path.replace("{id}", assetId.toString()), body);
-        }
-
-        @Override
-        public String toString() {
-            return method + " " + path;
-        }
-    }
-
     /** The routes of the feature doc's API table. */
     static List<Endpoint> everyRoute() {
         return List.of(

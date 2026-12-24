@@ -57,21 +57,6 @@ class MetalEntryIT extends ApiTestBase {
         jdbc.execute("CREATE UNIQUE INDEX uq_households_singleton ON households ((true))");
     }
 
-    record Endpoint(String method, String path, String body) {
-
-        ApiResponse callWith(ApiClient client, UUID assetId, UUID entryId) {
-            return client.send(
-                    method,
-                    path.replace("{id}", assetId.toString()).replace("{entry}", entryId.toString()),
-                    body);
-        }
-
-        @Override
-        public String toString() {
-            return method + " " + path;
-        }
-    }
-
     static List<Endpoint> everyRoute() {
         return List.of(
                 new Endpoint("GET", "/api/assets/{id}/metal-entries", null),
