@@ -65,6 +65,160 @@ derived from it, envelopes draw down against it, bills match to it, and reportin
    changed through `PATCH` (`409`), and `RECONCILED` cannot be set (`400`). A pending row already
    counts towards the balance, so clearing moves no figure.
 
+## Splits and tags (#96, 0.7.0)
+
+One store run is groceries plus household plus a gift. A **split** files one transaction under
+several categories; the account still moves once, by the total. A **tag** is a free-form label
+(*vacation-2027*, *reimbursable*) that cuts across categories.
+
+### Splits
+
+12. **A split is 2 to 20 lines, each an amount and a category.** The lines add up **exactly** to the
+    transaction's amount (`BigDecimal.compareTo`, never a float), each line is non-zero, has at
+    most four decimal places and has the transaction's sign: a split divides one purchase, it does
+    not net a refund against it. A line's category is optional, like the transaction's (rule 4).
+    Lines carry no note of their own; the transaction's note covers the purchase.
+13. **A split transaction has no category of its own.** `categoryId` is `null` and the lines say
+    where the money went; there is never a second copy of the category to disagree with.
+14. **Splitting moves no money.** The amount, date, account, status and identity are unchanged, so
+    a reconciled, imported or bank-matched row can be split. The balance is the same before and
+    after (`TransactionSplitIT` asserts it).
+15. **What cannot be split:** a transfer leg (`409 transfer-leg-not-separate`), a balance
+    correction (`409 balance-correction-fixed`), a row in an envelope or a card's cash back
+    (`409 transaction-split`, `params.reason` `envelope` or `cash-back`). An envelope owns the whole
+    of its row, so an envelope's share of a split cannot be said yet. The reverse is refused the
+    same way: a split row is not put in an envelope, paired into a transfer, or claimed as cash
+    back (`409 transaction-split`).
+16. **On a split row**, a `PATCH` with a non-null `categoryId` and no `splits` is
+    `409 transaction-split`, and so is a new `amount` without new `splits` (the lines would no
+    longer add up). `categoryId: null` is what the row already says, so it changes nothing: an
+    older phone can still edit the date, payee, note and status. A plan item that recorded the row
+    and would change its amount is refused the same way.
+17. **Unsplitting** is `splits: null` (or `[]`) on `PATCH`, with the `categoryId` to return to in
+    the same body (or none, for "Needs a category").
+18. **Everything that reads categories reads the lines.** Reporting, the spending-by-category
+    chart and its CSV count each line under its own category (`transaction_category_lines`, a
+    view: an unsplit row is one line, a split row is its lines). The ledger's `categoryId` filter
+    finds a split row with a line in that category, and "Needs a category" finds a split row with
+    a line that has none. What's left and the check-in's figures never read a category
+    (ADR-0064), so a split changes neither. The check-in's *categorise* step asks about unsplit
+    rows only: one answer cannot file several lines.
+19. **Imports and bank rows** arrive unsplit and can be split afterwards. A re-import matches on
+    `external_id` and never touches the lines; undoing an import deletes its rows and their lines.
+
+### Tags
+
+20. **A tag is a household's label, created on the way past** like a payee: a name typed on a
+    transaction matches one the household has (case-insensitively) or becomes a new one. 1–40
+    characters after trimming; at most 10 per transaction and 200 per household
+    (`409 tag-limit-reached`).
+21. **Rename, merge and delete** are on the Categories page. Renaming to a name another tag has is
+    `409 tag-name-taken`, and the screen offers **Merge** instead, which moves every transaction to
+    the other tag and removes this one. Deleting a tag takes it off every transaction and moves no
+    money. A `VIEWER` reads tags and changes none.
+22. **Filter and total by tag.** The ledger takes `tagId` and, with it, adds `tagTotal` and
+    `tagTotalCurrency`: every matching row summed across all pages, `null` when they mix
+    currencies. Both reports take `tagId` and then count only the rows that carry it.
+23. **Tags are independent of import rules (#97).** Nothing sets a tag but a person.
+
+### API changes (all additive)
+
+- A row gains `splits` (`[]` when not split): `{id, categoryId, categoryName, categoryParentName,
+  amount}`, in the order they were entered, and `tags` (`[]` when none): `{id, name}`, by name.
+- `POST /api/transactions` takes optional `splits: [{categoryId?, amount}]` and `tags: [name]`.
+  `splits` with a `categoryId` is `400`. `PATCH` takes both, three-way: absent leaves them,
+  `null` or `[]` clears, a list replaces.
+- A split that does not add up is `422 split-sum-mismatch` with `params.remainder` (the
+  transaction's amount minus the lines, signed). Fewer than 2 or more than 20 lines, a zero line, a
+  line with the wrong sign or more than four places is `400 validation-failed` naming the line.
+- `GET /api/transactions` takes `tagId`. A tag that is not the household's is `404`.
+- `GET /api/tags` (any member; paged, by name; each with `transactionCount`),
+  `PATCH /api/tags/{id}` `{name}`, `POST /api/tags/{id}/merge` `{intoTagId}` (merging into itself
+  is `422 tag-merge-self`), `DELETE /api/tags/{id}` (`204`). Writes need `OWNER` or `MEMBER`.
+- `GET /api/reports/income-and-spending` and `/spending-by-category` take `tagId`.
+
+### UI (web and phone, the same)
+
+- **Split** sits beside the category field on the entry form, for money in or out on a row that
+  can be split. It opens two lines of amount + category; the first keeps the category already
+  chosen. Amounts are typed unsigned, like the main amount, and take its direction. Under the
+  lines, **Left to split** shows the amount minus the lines, live, and turns to *Adds up* at zero;
+  **Save** waits for it. **Add a line** adds one (up to 20), each line has a remove button down to
+  two, and **Don't split** returns to the single category field. Changing the main amount keeps
+  the lines and the remainder moves.
+- A split row shows **Split** where its category would be, then the line categories
+  (*Groceries, Household +1*). A line with no category shows the row as "Needs a category", and
+  its fix is **Edit**, not *Categorise*.
+- **Tags** is a field on the form: type a name and press Enter or comma to add it as a chip,
+  with the household's tags suggested. A row shows its tags as small chips after the payee.
+- The ledger's filters gain **Tag**. With a tag chosen, the line under the list says the tag's
+  total across every page (or that it mixes currencies).
+- **Tags** is a section of the Categories page: each tag with how many transactions carry it, and
+  **Rename**, **Merge into…** and **Delete** (the confirm says no money moves). A rename onto an
+  existing name offers to merge.
+- Insights (Reporting) gains a **Tag** choice beside the range; the charts and tables then count
+  only that tag's rows.
+
+**An older phone** shows a split row at its total and as "Needs a category" (it has no idea of
+lines; there is no category it could show). Its *Categorise* is refused with
+`409 transaction-split`, so nothing it does can break the lines; an update shows the split.
+
+### Data model (V84)
+
+- `transaction_splits` (`id`, `household_id`, `transaction_id`, `position`, `category_id`,
+  `amount`). Composite foreign keys on `(transaction_id, household_id)` (cascade) and
+  `(category_id, household_id)` (`ON DELETE SET NULL (category_id)`: deleting a category leaves
+  its lines in "Needs a category", the rule for whole rows).
+- A deferred constraint trigger checks each touched transaction at commit: 2–20 lines, summing to
+  the amount, each with its sign, and a split row has no category, is no transfer leg, no balance
+  correction, not in an envelope and not cash back. Whatever path writes the row, the database
+  refuses a split that no longer adds up.
+- `tags` (`id`, `household_id`, `name`, unique on `(household_id, lower(name))`) and
+  `transaction_tags` (`transaction_id`, `tag_id`, `household_id`), both foreign keys composite and
+  cascading.
+- `transaction_category_lines`, the view every category read uses.
+
+Existing transactions have no lines and no tags, and mean exactly what they meant: each is one
+line in the view. Nothing is backfilled.
+
+### Security considerations (threat model)
+
+**Assets.** How a purchase was divided (what a household buys, item by item), and tags, which can
+name things a person would not want shown (*medical*, *divorce-lawyer*).
+
+**Attacks considered.**
+
+1. *A member sends a split line with another household's `categoryId`* and files their money under
+   it, or reads its name back in the response. Stopped by the lookup scoped to the caller's
+   household (`404`) and structurally by `fk_transaction_splits_category` on
+   `(category_id, household_id)`.
+2. *A member sends `tagId` of another household's tag to the ledger or a report* and learns
+   whether it exists, or totals rows under it. Every tag read carries `household_id`; a foreign id
+   is `404`, the same as a missing one. Tag names typed on a transaction are matched within the
+   household only.
+3. *A member renames, merges into, or deletes another household's tag.* `PATCH`, `merge` (both
+   ids) and `DELETE` look up by `(id, household_id)`: `404`. `AuthorizationIT` covers each route.
+4. *A `VIEWER` splits a row or edits tags.* `requireWriteAccess` before any lookup: `403`.
+5. *A member makes the lines disagree with the amount* (lines that add to more, a later `PATCH` of
+   the amount alone, a plan item rewriting the amount, two concurrent edits). The service checks
+   the sum, `version` refuses the stale edit, and the deferred trigger refuses at commit whatever
+   path wrote it. The balance is the transaction's amount and never the lines, so even a wrong
+   split could not move it.
+6. *A member files one amount twice*, once by the lines and once by an envelope or a transfer, so
+   a report or What's left counts it twice. A split row is never in an envelope, a transfer or cash
+   back (rule 15), enforced by the service and by the trigger.
+7. *Unbounded input*: 20 lines, 10 tags per row, 200 tags per household, the tag list paged at 200.
+8. *Disclosure in logs*: lines carry amounts and tags carry names. Logs carry ids and counts only,
+   every new DTO has a redacted `toString`, and `TransactionSplitIT` asserts no line amount or tag
+   name reaches the log at `DEBUG`.
+
+*Ruled out:* a split cannot change who owns the transaction or its account, since neither is in
+the contract; tag names are rendered as text by both clients (Angular interpolation, Flutter
+`Text`), so a name like `<script>` is shown, never run.
+
+**Accepted risk.** An older phone shows a split row as "Needs a category" until it is updated.
+Nothing it can send changes the lines.
+
 ## Data model
 
 `payees` and `transactions` (`V12__payees_and_transactions.sql`).
@@ -259,7 +413,8 @@ These came out of the security review of this slice and are not done:
 ## Out of scope
 
 - Transfers as a first-class act (slice 8). The column and the rules are here; the UI is not.
-- Splitting one transaction across several categories. A real need, and a schema change.
+- Splitting one transaction across several **envelopes** (only categories, below). An envelope
+  owns the whole of a transaction today, and What's left's ownership rule is per transaction.
 - Attachments, reconciliation, recurring entry, bulk edit, import (slice 12).
 - Renaming or merging payees — it wants reporting to show why it matters.
 
