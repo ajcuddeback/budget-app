@@ -176,8 +176,8 @@ public class RecurringLedger {
     }
 
     /** Takes "Not a bill" back. */
-    public int undismiss(UUID householdId, UUID payeeId) {
-        return jdbc.update(
+    public void undismiss(UUID householdId, UUID payeeId) {
+        jdbc.update(
                 "DELETE FROM recurring_dismissals WHERE household_id = ? AND payee_id = ?",
                 householdId,
                 payeeId);

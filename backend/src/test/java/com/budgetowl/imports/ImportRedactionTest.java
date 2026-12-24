@@ -207,7 +207,8 @@ class ImportRedactionTest {
                         false,
                         Map.of(1, true),
                         List.of(new ImportDecisions.RowAnswer(1, ImportDecisions.Same.SAME)),
-                        List.of()));
+                        List.of(),
+                        null));
         assertRedacted(
                 new com.budgetowl.imports.persistence.LedgerDetail(
                         UUID.randomUUID(), null, PAYEE, null, null, false, false, 0, 0, 0, 0));

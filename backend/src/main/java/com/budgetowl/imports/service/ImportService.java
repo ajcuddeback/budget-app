@@ -27,6 +27,8 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Pattern;
 import org.slf4j.Logger;
@@ -127,22 +129,12 @@ public class ImportService {
             Map<Integer, Boolean> overrides,
             List<ImportDecisions.RowAnswer> answers,
             List<ImportDecisions.RowCard> cardPayments,
-            java.util.Set<Integer> skipRules) {
+            Set<Integer> skipRules) {
 
         public CommitChoices {
             answers = answers == null ? List.of() : List.copyOf(answers);
             cardPayments = cardPayments == null ? List.of() : List.copyOf(cardPayments);
-            skipRules = skipRules == null ? java.util.Set.of() : java.util.Set.copyOf(skipRules);
-        }
-
-        /** Before #97: every rule applies. */
-        public CommitChoices(
-                String previewDigest,
-                boolean includeSuspected,
-                Map<Integer, Boolean> overrides,
-                List<ImportDecisions.RowAnswer> answers,
-                List<ImportDecisions.RowCard> cardPayments) {
-            this(previewDigest, includeSuspected, overrides, answers, cardPayments, null);
+            skipRules = skipRules == null ? Set.of() : Set.copyOf(skipRules);
         }
 
         /** What a client that knows only the old flags sends (it behaves exactly as before). */
@@ -249,7 +241,7 @@ public class ImportService {
             ImportThrottle.Permit slot = throttle.parse();
             try {
                 Account account = requireAccount(request.accountId(), householdId);
-                java.util.Optional<ImportBatchView> already =
+                Optional<ImportBatchView> already =
                         history.alreadyWritten(householdId, account, choices.previewDigest());
                 if (already.isPresent()) {
                     outcome.code = "already-imported";
@@ -443,7 +435,7 @@ public class ImportService {
             if (classified.classification() == Classification.NEW
                     || classified.classification() == Classification.SUSPECTED) {
                 // What a rule does if the row is saved as a plain row (#97, rule 6).
-                java.util.Optional<RuleMatcher.Candidate> placed =
+                Optional<RuleMatcher.Candidate> placed =
                         book.place(row.payee(), account.id(), row.amount());
                 if (placed.isPresent()) {
                     ruledSeen++;

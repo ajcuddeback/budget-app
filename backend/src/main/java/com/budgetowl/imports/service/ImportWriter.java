@@ -41,6 +41,7 @@ import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.SortedSet;
@@ -318,7 +319,7 @@ public class ImportWriter {
             Set<String> names = payeeNames(ordinary);
             placed.values().stream()
                     .map(Candidate::renameTo)
-                    .filter(java.util.Objects::nonNull)
+                    .filter(Objects::nonNull)
                     .forEach(names::add);
             for (Classified row : adopted) {
                 if (row.likelyMatch().adoptable().payee() && row.row().payee() != null) {

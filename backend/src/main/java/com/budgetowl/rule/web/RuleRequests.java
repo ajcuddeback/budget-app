@@ -62,15 +62,14 @@ public final class RuleRequests {
             @NotNull Long version) {
 
         RuleInput input() {
-            return new RuleRequest(
-                            matchKind,
-                            matchText,
-                            accountId,
-                            amountMin,
-                            amountMax,
-                            categoryId,
-                            renameTo)
-                    .input();
+            return new RuleInput(
+                    matchKind,
+                    matchText,
+                    accountId,
+                    amountMin == null ? null : new BigDecimal(amountMin),
+                    amountMax == null ? null : new BigDecimal(amountMax),
+                    categoryId,
+                    renameTo);
         }
 
         @Override

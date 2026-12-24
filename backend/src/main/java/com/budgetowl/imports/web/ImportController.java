@@ -21,6 +21,7 @@ import com.budgetowl.imports.web.ImportResponses.PreviewResponse;
 import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -100,9 +101,7 @@ public class ImportController {
                                 overrides,
                                 answers(body.answers()),
                                 cardPayments(body.cardPayments()),
-                                body.skipRules() == null
-                                        ? null
-                                        : new java.util.HashSet<>(body.skipRules())));
+                                body.skipRules() == null ? null : new HashSet<>(body.skipRules())));
         if (!batch.created()) {
             return ResponseEntity.ok(BatchResponse.of(batch));
         }
