@@ -32,9 +32,9 @@ import org.testcontainers.containers.PostgreSQLContainer;
  * An existing install upgrading across {@code V88} (docs/features/assets.md, "Investments"): each
  * position's first entry is labelled as the one it was created with, and nothing else changes.
  *
- * <p>The database is migrated to {@code V76}, the release before, and given the demo's brokerage: VTI with
- * the Bought it was added with and a later one, BND with a later sale, a position the bank reported
- * first, and the cash line. It is then upgraded by the application's own start-up.
+ * <p>The database is migrated to {@code V76}, the release before, and given the demo's brokerage:
+ * VTI with the Bought it was added with and a later one, BND with a later sale, a position the bank
+ * reported first, and the cash line. It is then upgraded by the application's own start-up.
  */
 @SpringBootTest
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
