@@ -204,12 +204,15 @@ public final class NotificationHttpClient {
                             post,
                             null);
             int status = response.getCode();
+            Outcome answered =
+                    status >= 200 && status < 300 ? Outcome.ok() : Outcome.rejected(status);
             try {
                 readCapped(response);
             } catch (IOException cutShort) {
                 // The status line already answered; a server that hangs up after it still did.
+                return answered;
             }
-            return status >= 200 && status < 300 ? Outcome.ok() : Outcome.rejected(status);
+            return answered;
         } catch (NotificationDnsResolver.RefusedAddressException refused) {
             return Outcome.failed(DeliveryFailure.ADDRESS_REFUSED);
         } finally {

@@ -75,6 +75,12 @@
     <Bug pattern="EI_EXPOSE_REP2"/>
   </Match>
 
+  <!-- The same injected JdbcTemplate, in the house price index and car estimate jobs (ADR-0072, ADR-0073). -->
+  <Match>
+    <Class name="~com\.budgetowl\.(asset\.persistence\.(IndexFollowers|EstimatedVehicles)|instance\.persistence\.HousePriceIndexStore)"/>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+  </Match>
+
   <!-- The same injected JdbcTemplate, in the two investment lookups (ADR-0071). -->
   <Match>
     <Class name="~com\.budgetowl\.(asset\.persistence\.Investment(LinkLookup|Locks)|instance\.persistence\.(HeldTickers|SecurityPriceCandidates))"/>
