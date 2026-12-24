@@ -567,6 +567,18 @@
   "@admin_field_registrationOpen": {
     "description": "Web en.json \"admin.field.registrationOpen\"."
   },
+  "admin_health_heading": "System health",
+  "@admin_health_heading": {
+    "description": "Web en.json \"admin.health.heading\"."
+  },
+  "admin_health_lede": "Storage, backups and background jobs. Read-only.",
+  "@admin_health_lede": {
+    "description": "Web en.json \"admin.health.lede\"."
+  },
+  "admin_health_open": "Open System health",
+  "@admin_health_open": {
+    "description": "Web en.json \"admin.health.open\"."
+  },
   "admin_instanceHeading": "This instance",
   "@admin_instanceHeading": {
     "description": "Web en.json \"admin.instanceHeading\"."
@@ -926,6 +938,240 @@
   "admin_versionLabel": "Version",
   "@admin_versionLabel": {
     "description": "Web en.json \"admin.versionLabel\"."
+  },
+  "advice_overBy_bank": "{amount} more than planned came out of {account}.",
+  "@advice_overBy_bank": {
+    "description": "Web en.json \"advice.overBy.bank\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "advice_overBy_card": "{amount} more than planned is on {account}.",
+  "@advice_overBy_card": {
+    "description": "Web en.json \"advice.overBy.card\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "advice_overBy_cardDue": "{amount} more than planned is on {account}, due {date}.",
+  "@advice_overBy_cardDue": {
+    "description": "Web en.json \"advice.overBy.cardDue\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "advice_overBy_cardShort": "Your pay before {date} won't cover the {owed} it owes, so interest may start.",
+  "@advice_overBy_cardShort": {
+    "description": "Web en.json \"advice.overBy.cardShort\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "owed": {
+        "type": "String"
+      }
+    }
+  },
+  "advice_overBy_coverFrom": "You could cover it from {account}, which holds {balance}.",
+  "@advice_overBy_coverFrom": {
+    "description": "Web en.json \"advice.overBy.coverFrom\".",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      },
+      "balance": {
+        "type": "String"
+      }
+    }
+  },
+  "advice_overBy_heading": "Where the {amount} over came from",
+  "@advice_overBy_heading": {
+    "description": "Web en.json \"advice.overBy.heading\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "advice_overBy_help": "When What's left is below zero, this says where that came from. Spending past your plan is shown by the account it was in, starting with the most recent charges: the money spent once the plan had run out. A bank account names a savings account that could cover it. A card shows its due date, and is flagged only when your balance and the pay expected before that date, less the bills due first, won't pay what it owes. Anything left over is your plan needing more than your income. These are figures: to move money, make a transfer or pay the card.",
+  "@advice_overBy_help": {
+    "description": "Web en.json \"advice.overBy.help\"."
+  },
+  "advice_overBy_noAccount": "{amount} was spent from envelopes without an account.",
+  "@advice_overBy_noAccount": {
+    "description": "Web en.json \"advice.overBy.noAccount\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "advice_overBy_note": "Worked out from your plan and your accounts. Nothing here moves money.",
+  "@advice_overBy_note": {
+    "description": "Web en.json \"advice.overBy.note\"."
+  },
+  "advice_overBy_planned": "{amount} is planned spending your income doesn't cover. No money has moved for it.",
+  "@advice_overBy_planned": {
+    "description": "Web en.json \"advice.overBy.planned\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "advice_tips_cardSpending": "Your card spending outside your plan ({amount}) is more than what's left ({left}).",
+  "@advice_tips_cardSpending": {
+    "description": "Web en.json \"advice.tips.cardSpending\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "left": {
+        "type": "String"
+      }
+    }
+  },
+  "advice_tips_cardSpendingSee": "See what's outside your plan",
+  "@advice_tips_cardSpendingSee": {
+    "description": "Web en.json \"advice.tips.cardSpendingSee\"."
+  },
+  "advice_tips_cardSpendingShare": "{card}: {amount} this month",
+  "@advice_tips_cardSpendingShare": {
+    "description": "Web en.json \"advice.tips.cardSpendingShare\".",
+    "placeholders": {
+      "card": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "advice_tips_dismiss": "Dismiss",
+  "@advice_tips_dismiss": {
+    "description": "Web en.json \"advice.tips.dismiss\"."
+  },
+  "advice_tips_dismissLabel": "Dismiss this tip for everyone in the household",
+  "@advice_tips_dismissLabel": {
+    "description": "Web en.json \"advice.tips.dismissLabel\"."
+  },
+  "advice_tips_dismissed": "Tip dismissed.",
+  "@advice_tips_dismissed": {
+    "description": "Web en.json \"advice.tips.dismissed\"."
+  },
+  "advice_tips_heading": "Tips",
+  "@advice_tips_heading": {
+    "description": "Web en.json \"advice.tips.heading\"."
+  },
+  "advice_tips_help": "Tips are worked out from your own figures by fixed rules, never by an outside service. A card tip appears when the card has an APR and a due day, and a checking account can pay its whole balance today and still meet every bill due from it before that date. The interest is an estimate: the balance, at the card's APR, for as long as its unpaid items have been carried by the due date. A tip you dismiss stays hidden for everyone in your household until the next due date or month.",
+  "@advice_tips_help": {
+    "description": "Web en.json \"advice.tips.help\"."
+  },
+  "advice_tips_note": "A tip never moves money. Pay opens Pay a card, where you choose.",
+  "@advice_tips_note": {
+    "description": "Web en.json \"advice.tips.note\"."
+  },
+  "advice_tips_payButton": "Pay {card}",
+  "@advice_tips_payButton": {
+    "description": "Web en.json \"advice.tips.payButton\".",
+    "placeholders": {
+      "card": {
+        "type": "String"
+      }
+    }
+  },
+  "advice_tips_payCard": "Pay {card} {amount} from {account} before {date} to avoid about {interest} of interest.",
+  "@advice_tips_payCard": {
+    "description": "Web en.json \"advice.tips.payCard\".",
+    "placeholders": {
+      "card": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "interest": {
+        "type": "String"
+      }
+    }
+  },
+  "advice_tips_payCardMath": "{amount} × {apr}% a year ÷ 365 × {days} days carried: about {interest}.",
+  "@advice_tips_payCardMath": {
+    "description": "Web en.json \"advice.tips.payCardMath\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "apr": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      },
+      "interest": {
+        "type": "String"
+      }
+    }
+  },
+  "advice_tips_runwayBefore": "By {date}: {bills} of bills due from it and {income} of pay expected.",
+  "@advice_tips_runwayBefore": {
+    "description": "Web en.json \"advice.tips.runwayBefore\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "bills": {
+        "type": "String"
+      },
+      "income": {
+        "type": "String"
+      }
+    }
+  },
+  "advice_tips_runwayHas": "{account} has {balance}.",
+  "@advice_tips_runwayHas": {
+    "description": "Web en.json \"advice.tips.runwayHas\".",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      },
+      "balance": {
+        "type": "String"
+      }
+    }
+  },
+  "advice_tips_runwayLowest": "Paid today, it still never drops below {lowest}.",
+  "@advice_tips_runwayLowest": {
+    "description": "Web en.json \"advice.tips.runwayLowest\".",
+    "placeholders": {
+      "lowest": {
+        "type": "String"
+      }
+    }
   },
   "app_name": "Budget Owl",
   "@app_name": {
@@ -7973,6 +8219,164 @@
   "@connect_title": {
     "description": "Mobile only (l10n/mobile.en.json \"connect.title\")."
   },
+  "creditUsage_available": "{amount} available",
+  "@creditUsage_available": {
+    "description": "Web en.json \"creditUsage.available\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "creditUsage_debtLimitHint": "Optional. With a limit, the plan shows how much of it you're using.",
+  "@creditUsage_debtLimitHint": {
+    "description": "Web en.json \"creditUsage.debtLimitHint\"."
+  },
+  "creditUsage_high": "Over {percent} used. This is close to the limit.",
+  "@creditUsage_high": {
+    "description": "Web en.json \"creditUsage.high\".",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "creditUsage_highPercent": "Strong warning above (%)",
+  "@creditUsage_highPercent": {
+    "description": "Web en.json \"creditUsage.highPercent\"."
+  },
+  "creditUsage_levels": "Usage notes",
+  "@creditUsage_levels": {
+    "description": "Web en.json \"creditUsage.levels\"."
+  },
+  "creditUsage_levelsHint": "Whole numbers from 1 to 100, each higher than the one before.",
+  "@creditUsage_levelsHint": {
+    "description": "Web en.json \"creditUsage.levelsHint\"."
+  },
+  "creditUsage_levelsLede": "These apply to every card and line of credit in the household.",
+  "@creditUsage_levelsLede": {
+    "description": "Web en.json \"creditUsage.levelsLede\"."
+  },
+  "creditUsage_levelsOffSummary": "Usage notes are off.",
+  "@creditUsage_levelsOffSummary": {
+    "description": "Web en.json \"creditUsage.levelsOffSummary\"."
+  },
+  "creditUsage_levelsOn": "Show a note as a card fills up",
+  "@creditUsage_levelsOn": {
+    "description": "Web en.json \"creditUsage.levelsOn\"."
+  },
+  "creditUsage_levelsSaved": "Usage notes saved.",
+  "@creditUsage_levelsSaved": {
+    "description": "Web en.json \"creditUsage.levelsSaved\"."
+  },
+  "creditUsage_levelsSummary": "Notes above {note}, {warning} and {high} of a limit.",
+  "@creditUsage_levelsSummary": {
+    "description": "Web en.json \"creditUsage.levelsSummary\".",
+    "placeholders": {
+      "note": {
+        "type": "String"
+      },
+      "warning": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "creditUsage_levelsTitle": "When to note card usage",
+  "@creditUsage_levelsTitle": {
+    "description": "Web en.json \"creditUsage.levelsTitle\"."
+  },
+  "creditUsage_limitOnCard": "The limit is the card's. Change it on the accounts page.",
+  "@creditUsage_limitOnCard": {
+    "description": "Web en.json \"creditUsage.limitOnCard\"."
+  },
+  "creditUsage_meterLabel": "Credit used",
+  "@creditUsage_meterLabel": {
+    "description": "Web en.json \"creditUsage.meterLabel\"."
+  },
+  "creditUsage_meterLabelNamed": "{name}: credit used",
+  "@creditUsage_meterLabelNamed": {
+    "description": "Web en.json \"creditUsage.meterLabelNamed\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "creditUsage_meterText": "{percent} of the limit used",
+  "@creditUsage_meterText": {
+    "description": "Web en.json \"creditUsage.meterText\".",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "creditUsage_note": "Over {percent} used. Keeping it lower can help your credit score.",
+  "@creditUsage_note": {
+    "description": "Web en.json \"creditUsage.note\".",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "creditUsage_notePercent": "Gentle note above (%)",
+  "@creditUsage_notePercent": {
+    "description": "Web en.json \"creditUsage.notePercent\"."
+  },
+  "creditUsage_overBy": "Over the limit by {amount}",
+  "@creditUsage_overBy": {
+    "description": "Web en.json \"creditUsage.overBy\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "creditUsage_overLimit": "Over the limit. New spending may be declined.",
+  "@creditUsage_overLimit": {
+    "description": "Web en.json \"creditUsage.overLimit\"."
+  },
+  "creditUsage_total": "Cards with a limit: {percent} used of {limit}, {available} available",
+  "@creditUsage_total": {
+    "description": "Web en.json \"creditUsage.total\".",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      },
+      "available": {
+        "type": "String"
+      }
+    }
+  },
+  "creditUsage_used": "{percent} used",
+  "@creditUsage_used": {
+    "description": "Web en.json \"creditUsage.used\".",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "creditUsage_warning": "Over {percent} used. Paying some of it off soon would help.",
+  "@creditUsage_warning": {
+    "description": "Web en.json \"creditUsage.warning\".",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "creditUsage_warningPercent": "Warning above (%)",
+  "@creditUsage_warningPercent": {
+    "description": "Web en.json \"creditUsage.warningPercent\"."
+  },
   "debt_add": "Add a debt",
   "@debt_add": {
     "description": "Web en.json \"debt.add\"."
@@ -8585,6 +8989,10 @@
   "debt_created": "Debt added.",
   "@debt_created": {
     "description": "Web en.json \"debt.created\"."
+  },
+  "debt_creditLimit": "Credit limit",
+  "@debt_creditLimit": {
+    "description": "Web en.json \"debt.creditLimit\"."
   },
   "debt_detail_back": "Back to the debt plan",
   "@debt_detail_back": {
@@ -11963,6 +12371,10 @@
   "@error_validation_failed_items_exceed_amount": {
     "description": "Web en.json \"error.validation-failed.items-exceed-amount\"."
   },
+  "error_validation_failed_limit_on_card": "This debt is a card's. Set its limit on the card.",
+  "@error_validation_failed_limit_on_card": {
+    "description": "Web en.json \"error.validation-failed.limit-on-card\"."
+  },
   "error_validation_failed_needs_paid_from": "Choose the account it was paid from first.",
   "@error_validation_failed_needs_paid_from": {
     "description": "Web en.json \"error.validation-failed.needs-paid-from\"."
@@ -11983,6 +12395,10 @@
   "@error_validation_failed_not_a_withdrawal": {
     "description": "Web en.json \"error.validation-failed.not-a-withdrawal\"."
   },
+  "error_validation_failed_not_revolving": "Only a card or a line of credit has a credit limit.",
+  "@error_validation_failed_not_revolving": {
+    "description": "Web en.json \"error.validation-failed.not-revolving\"."
+  },
   "error_validation_failed_one_or_the_other": "Add the deposit or link a transaction, not both.",
   "@error_validation_failed_one_or_the_other": {
     "description": "Web en.json \"error.validation-failed.one-or-the-other\"."
@@ -12002,6 +12418,10 @@
   "error_validation_failed_source_is_card": "A card can't be paid from a card. Choose a bank or cash account.",
   "@error_validation_failed_source_is_card": {
     "description": "Web en.json \"error.validation-failed.source-is-card\"."
+  },
+  "error_validation_failed_thresholds_out_of_order": "Each level must be higher than the one before it.",
+  "@error_validation_failed_thresholds_out_of_order": {
+    "description": "Web en.json \"error.validation-failed.thresholds-out-of-order\"."
   },
   "error_validation_failed_withdrawal": "Money taken out of a goal isn't recorded from an account.",
   "@error_validation_failed_withdrawal": {
@@ -12825,6 +13245,517 @@
   "goals_withdraw_intoNone": "Not into an account",
   "@goals_withdraw_intoNone": {
     "description": "Web en.json \"goals.withdraw.intoNone\"."
+  },
+  "health_allWell": "Nothing needs a look right now.",
+  "@health_allWell": {
+    "description": "Web en.json \"health.allWell\"."
+  },
+  "health_back": "Back to Admin",
+  "@health_back": {
+    "description": "Web en.json \"health.back\"."
+  },
+  "health_backupDisk": "Backup folder's disk",
+  "@health_backupDisk": {
+    "description": "Web en.json \"health.backupDisk\"."
+  },
+  "health_backupEncrypted": "Encrypted",
+  "@health_backupEncrypted": {
+    "description": "Web en.json \"health.backupEncrypted\"."
+  },
+  "health_backupFinished": "Last backup",
+  "@health_backupFinished": {
+    "description": "Web en.json \"health.backupFinished\"."
+  },
+  "health_backupHeading": "Backups",
+  "@health_backupHeading": {
+    "description": "Web en.json \"health.backupHeading\"."
+  },
+  "health_backupLabel": "Label",
+  "@health_backupLabel": {
+    "description": "Web en.json \"health.backupLabel\"."
+  },
+  "health_backupSize": "Size",
+  "@health_backupSize": {
+    "description": "Web en.json \"health.backupSize\"."
+  },
+  "health_backupUnreadable": "There is a backup record, but it could not be read.",
+  "@health_backupUnreadable": {
+    "description": "Web en.json \"health.backupUnreadable\"."
+  },
+  "health_bytes": "{count} bytes",
+  "@health_bytes": {
+    "description": "Mobile only (l10n/mobile.en.json \"health.bytes\").",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "health_checkedAt": "Checked {time}",
+  "@health_checkedAt": {
+    "description": "Web en.json \"health.checkedAt\".",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "health_cuesTitle": "Worth a look",
+  "@health_cuesTitle": {
+    "description": "Web en.json \"health.cuesTitle\"."
+  },
+  "health_databaseDisk": "Database disk",
+  "@health_databaseDisk": {
+    "description": "Web en.json \"health.databaseDisk\"."
+  },
+  "health_databaseHeading": "Database",
+  "@health_databaseHeading": {
+    "description": "Web en.json \"health.databaseHeading\"."
+  },
+  "health_databaseSize": "Size",
+  "@health_databaseSize": {
+    "description": "Web en.json \"health.databaseSize\"."
+  },
+  "health_diskFree": "{free} free of {total}",
+  "@health_diskFree": {
+    "description": "Web en.json \"health.diskFree\".",
+    "placeholders": {
+      "free": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "health_diskHeading": "Disk space",
+  "@health_diskHeading": {
+    "description": "Web en.json \"health.diskHeading\"."
+  },
+  "health_diskNotVisible": "The app can't see the database's disk, so disk space shows after a backup.",
+  "@health_diskNotVisible": {
+    "description": "Web en.json \"health.diskNotVisible\"."
+  },
+  "health_diskNote": "As the last backup saw it. The app can't see the database's disk itself.",
+  "@health_diskNote": {
+    "description": "Web en.json \"health.diskNote\"."
+  },
+  "health_diskPercent": "{percent}% free",
+  "@health_diskPercent": {
+    "description": "Web en.json \"health.diskPercent\".",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "health_diskUnknown": "Not recorded",
+  "@health_diskUnknown": {
+    "description": "Web en.json \"health.diskUnknown\"."
+  },
+  "health_every": "Every {span}",
+  "@health_every": {
+    "description": "Web en.json \"health.every\".",
+    "placeholders": {
+      "span": {
+        "type": "String"
+      }
+    }
+  },
+  "health_failure_check": "The copy could not be read back.",
+  "@health_failure_check": {
+    "description": "Web en.json \"health.failure.check\"."
+  },
+  "health_failure_database": "Docker or the database wasn't running.",
+  "@health_failure_database": {
+    "description": "Web en.json \"health.failure.database\"."
+  },
+  "health_failure_dump": "The database could not be copied.",
+  "@health_failure_dump": {
+    "description": "Web en.json \"health.failure.dump\"."
+  },
+  "health_failure_rotation": "The backup was made, but old backups could not be removed.",
+  "@health_failure_rotation": {
+    "description": "Web en.json \"health.failure.rotation\"."
+  },
+  "health_failure_settings": "A setting or the backup folder was refused before it started.",
+  "@health_failure_settings": {
+    "description": "Web en.json \"health.failure.settings\"."
+  },
+  "health_failure_sign": "The copy could not be signed.",
+  "@health_failure_sign": {
+    "description": "Web en.json \"health.failure.sign\"."
+  },
+  "health_failure_unknown": "It stopped before it finished.",
+  "@health_failure_unknown": {
+    "description": "Web en.json \"health.failure.unknown\"."
+  },
+  "health_gigabytes": "{count} GB",
+  "@health_gigabytes": {
+    "description": "Mobile only (l10n/mobile.en.json \"health.gigabytes\").",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "health_job_BANK_SYNC": "Bank sync",
+  "@health_job_BANK_SYNC": {
+    "description": "Web en.json \"health.job.BANK_SYNC\"."
+  },
+  "health_job_IDEMPOTENCY_PURGE": "Retry record clean-up",
+  "@health_job_IDEMPOTENCY_PURGE": {
+    "description": "Web en.json \"health.job.IDEMPOTENCY_PURGE\"."
+  },
+  "health_job_INVESTMENT_PRICES": "Investment prices",
+  "@health_job_INVESTMENT_PRICES": {
+    "description": "Web en.json \"health.job.INVESTMENT_PRICES\"."
+  },
+  "health_job_METAL_PRICES": "Live metal prices",
+  "@health_job_METAL_PRICES": {
+    "description": "Web en.json \"health.job.METAL_PRICES\"."
+  },
+  "health_job_METAL_PRICE_COMPRESSION": "Metal price tidy-up",
+  "@health_job_METAL_PRICE_COMPRESSION": {
+    "description": "Web en.json \"health.job.METAL_PRICE_COMPRESSION\"."
+  },
+  "health_job_NET_WORTH_HISTORY": "Net worth history",
+  "@health_job_NET_WORTH_HISTORY": {
+    "description": "Web en.json \"health.job.NET_WORTH_HISTORY\"."
+  },
+  "health_job_unknown": "A background job",
+  "@health_job_unknown": {
+    "description": "Web en.json \"health.job.unknown\"."
+  },
+  "health_jobsHeading": "Background jobs",
+  "@health_jobsHeading": {
+    "description": "Web en.json \"health.jobsHeading\"."
+  },
+  "health_jobsNote": "Since the server last started. A restart clears this list's history.",
+  "@health_jobsNote": {
+    "description": "Web en.json \"health.jobsNote\"."
+  },
+  "health_kilobytes": "{count} kB",
+  "@health_kilobytes": {
+    "description": "Mobile only (l10n/mobile.en.json \"health.kilobytes\").",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "health_largestTables": "Largest tables",
+  "@health_largestTables": {
+    "description": "Web en.json \"health.largestTables\"."
+  },
+  "health_lastAttempt": "Last attempt",
+  "@health_lastAttempt": {
+    "description": "Web en.json \"health.lastAttempt\"."
+  },
+  "health_lastAttemptFailed": "Failed {time}",
+  "@health_lastAttemptFailed": {
+    "description": "Web en.json \"health.lastAttemptFailed\".",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "health_lastRun": "Last run {time}",
+  "@health_lastRun": {
+    "description": "Web en.json \"health.lastRun\".",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "health_lede": "How this server is doing. Nothing on this page changes anything.",
+  "@health_lede": {
+    "description": "Web en.json \"health.lede\"."
+  },
+  "health_megabytes": "{count} MB",
+  "@health_megabytes": {
+    "description": "Mobile only (l10n/mobile.en.json \"health.megabytes\").",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "health_no": "No",
+  "@health_no": {
+    "description": "Web en.json \"health.no\"."
+  },
+  "health_noBackupHint": "Backups made with deploy/backup.sh show up here once one has run.",
+  "@health_noBackupHint": {
+    "description": "Web en.json \"health.noBackupHint\"."
+  },
+  "health_noBackupRecord": "No backup record",
+  "@health_noBackupRecord": {
+    "description": "Web en.json \"health.noBackupRecord\"."
+  },
+  "health_notRecorded": "Not recorded",
+  "@health_notRecorded": {
+    "description": "Web en.json \"health.notRecorded\"."
+  },
+  "health_open": "Storage, backups and background jobs",
+  "@health_open": {
+    "description": "Mobile only (l10n/mobile.en.json \"health.open\")."
+  },
+  "health_postgres": "PostgreSQL",
+  "@health_postgres": {
+    "description": "Web en.json \"health.postgres\"."
+  },
+  "health_refresh": "Refresh",
+  "@health_refresh": {
+    "description": "Web en.json \"health.refresh\"."
+  },
+  "health_refreshing": "Refreshing…",
+  "@health_refreshing": {
+    "description": "Web en.json \"health.refreshing\"."
+  },
+  "health_result_FAILED": "Failed",
+  "@health_result_FAILED": {
+    "description": "Web en.json \"health.result.FAILED\"."
+  },
+  "health_result_PARTLY_FAILED": "Partly failed",
+  "@health_result_PARTLY_FAILED": {
+    "description": "Web en.json \"health.result.PARTLY_FAILED\"."
+  },
+  "health_result_SKIPPED": "Off",
+  "@health_result_SKIPPED": {
+    "description": "Web en.json \"health.result.SKIPPED\"."
+  },
+  "health_result_SUCCEEDED": "Worked",
+  "@health_result_SUCCEEDED": {
+    "description": "Web en.json \"health.result.SUCCEEDED\"."
+  },
+  "health_result_notYet": "Not run yet",
+  "@health_result_notYet": {
+    "description": "Web en.json \"health.result.notYet\"."
+  },
+  "health_result_running": "Running",
+  "@health_result_running": {
+    "description": "Web en.json \"health.result.running\"."
+  },
+  "health_result_unknown": "Ran",
+  "@health_result_unknown": {
+    "description": "Web en.json \"health.result.unknown\"."
+  },
+  "health_rows_DEBT_PAYMENTS": "Debt payments",
+  "@health_rows_DEBT_PAYMENTS": {
+    "description": "Web en.json \"health.rows.DEBT_PAYMENTS\"."
+  },
+  "health_rows_METAL_PRICE_READINGS": "Metal price readings",
+  "@health_rows_METAL_PRICE_READINGS": {
+    "description": "Web en.json \"health.rows.METAL_PRICE_READINGS\"."
+  },
+  "health_rows_NET_WORTH_POINTS": "Net worth history points",
+  "@health_rows_NET_WORTH_POINTS": {
+    "description": "Web en.json \"health.rows.NET_WORTH_POINTS\"."
+  },
+  "health_rows_PHONE_SIGN_INS": "Phone sign-ins",
+  "@health_rows_PHONE_SIGN_INS": {
+    "description": "Web en.json \"health.rows.PHONE_SIGN_INS\"."
+  },
+  "health_rows_TRANSACTIONS": "Transactions",
+  "@health_rows_TRANSACTIONS": {
+    "description": "Web en.json \"health.rows.TRANSACTIONS\"."
+  },
+  "health_rows_WEB_SESSIONS": "Browser sign-ins",
+  "@health_rows_WEB_SESSIONS": {
+    "description": "Web en.json \"health.rows.WEB_SESSIONS\"."
+  },
+  "health_rows_unknown": "Other rows",
+  "@health_rows_unknown": {
+    "description": "Web en.json \"health.rows.unknown\"."
+  },
+  "health_rowsHeading": "Rows",
+  "@health_rowsHeading": {
+    "description": "Web en.json \"health.rowsHeading\"."
+  },
+  "health_schema": "Database schema",
+  "@health_schema": {
+    "description": "Web en.json \"health.schema\"."
+  },
+  "health_schemaApplied": "Applied {time}",
+  "@health_schemaApplied": {
+    "description": "Web en.json \"health.schemaApplied\".",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "health_schemaVersion": "Version {version}",
+  "@health_schemaVersion": {
+    "description": "Web en.json \"health.schemaVersion\".",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "health_serverHeading": "Server",
+  "@health_serverHeading": {
+    "description": "Web en.json \"health.serverHeading\"."
+  },
+  "health_since": "Since {time}",
+  "@health_since": {
+    "description": "Web en.json \"health.since\".",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "health_spanDay": "1 day",
+  "@health_spanDay": {
+    "description": "Mobile only (l10n/mobile.en.json \"health.spanDay\")."
+  },
+  "health_spanDays": "{count} days",
+  "@health_spanDays": {
+    "description": "Mobile only (l10n/mobile.en.json \"health.spanDays\").",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "health_spanHour": "1 hour",
+  "@health_spanHour": {
+    "description": "Mobile only (l10n/mobile.en.json \"health.spanHour\")."
+  },
+  "health_spanHours": "{count} hours",
+  "@health_spanHours": {
+    "description": "Mobile only (l10n/mobile.en.json \"health.spanHours\").",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "health_spanMinute": "1 minute",
+  "@health_spanMinute": {
+    "description": "Mobile only (l10n/mobile.en.json \"health.spanMinute\")."
+  },
+  "health_spanMinutes": "{count} minutes",
+  "@health_spanMinutes": {
+    "description": "Mobile only (l10n/mobile.en.json \"health.spanMinutes\").",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "health_spanSeconds": "{count} seconds",
+  "@health_spanSeconds": {
+    "description": "Mobile only (l10n/mobile.en.json \"health.spanSeconds\").",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "health_terabytes": "{count} TB",
+  "@health_terabytes": {
+    "description": "Mobile only (l10n/mobile.en.json \"health.terabytes\").",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "health_timeZone": "Time zone",
+  "@health_timeZone": {
+    "description": "Web en.json \"health.timeZone\"."
+  },
+  "health_timeZoneNotChosen": "Not chosen yet",
+  "@health_timeZoneNotChosen": {
+    "description": "Web en.json \"health.timeZoneNotChosen\"."
+  },
+  "health_title": "System health",
+  "@health_title": {
+    "description": "Web en.json \"health.title\"."
+  },
+  "health_upFor": "Running for",
+  "@health_upFor": {
+    "description": "Web en.json \"health.upFor\"."
+  },
+  "health_version": "Version",
+  "@health_version": {
+    "description": "Web en.json \"health.version\"."
+  },
+  "health_warning_BACKUP_DISK_LOW": "The backup folder's disk had less than {percent}% free at the last backup.",
+  "@health_warning_BACKUP_DISK_LOW": {
+    "description": "Web en.json \"health.warning.BACKUP_DISK_LOW\".",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "health_warning_BACKUP_FAILED": "The last backup failed at {time}. Run deploy/backup.sh to see why.",
+  "@health_warning_BACKUP_FAILED": {
+    "description": "Web en.json \"health.warning.BACKUP_FAILED\".",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "health_warning_BACKUP_OLD": "The last backup is more than {age} old.",
+  "@health_warning_BACKUP_OLD": {
+    "description": "Web en.json \"health.warning.BACKUP_OLD\".",
+    "placeholders": {
+      "age": {
+        "type": "String"
+      }
+    }
+  },
+  "health_warning_BACKUP_UNREADABLE": "The backup record could not be read. The next backup replaces it.",
+  "@health_warning_BACKUP_UNREADABLE": {
+    "description": "Web en.json \"health.warning.BACKUP_UNREADABLE\"."
+  },
+  "health_warning_DATABASE_DISK_LOW": "The database's disk had less than {percent}% free at the last backup.",
+  "@health_warning_DATABASE_DISK_LOW": {
+    "description": "Web en.json \"health.warning.DATABASE_DISK_LOW\".",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "health_warning_JOB_FAILED": "{job} did not finish its last run cleanly. The server's log says why.",
+  "@health_warning_JOB_FAILED": {
+    "description": "Web en.json \"health.warning.JOB_FAILED\".",
+    "placeholders": {
+      "job": {
+        "type": "String"
+      }
+    }
+  },
+  "health_warning_JOB_OVERDUE": "{job} has not run when it should have. The server's log may say why.",
+  "@health_warning_JOB_OVERDUE": {
+    "description": "Web en.json \"health.warning.JOB_OVERDUE\".",
+    "placeholders": {
+      "job": {
+        "type": "String"
+      }
+    }
+  },
+  "health_warning_NO_BACKUP_RECORD": "No backup has been recorded here yet.",
+  "@health_warning_NO_BACKUP_RECORD": {
+    "description": "Web en.json \"health.warning.NO_BACKUP_RECORD\"."
+  },
+  "health_warning_unknown": "Something on this server is worth a look.",
+  "@health_warning_unknown": {
+    "description": "Web en.json \"health.warning.unknown\"."
+  },
+  "health_yes": "Yes",
+  "@health_yes": {
+    "description": "Web en.json \"health.yes\"."
   },
   "home_accounts_all": "All accounts ({count})",
   "@home_accounts_all": {
@@ -17553,6 +18484,10 @@
   "title_setup": "Set up",
   "@title_setup": {
     "description": "Web en.json \"title.setup\"."
+  },
+  "title_systemHealth": "System health",
+  "@title_systemHealth": {
+    "description": "Web en.json \"title.systemHealth\"."
   },
   "title_transactions": "Transactions",
   "@title_transactions": {

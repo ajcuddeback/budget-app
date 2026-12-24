@@ -183,6 +183,26 @@
       <app-field-error [control]="form.controls.originalBalance" errorId="debt-original-error" />
     </div>
 
+    @if (limitOffered()) {
+      <div class="field">
+        <label for="debt-credit-limit">{{ 'debt.creditLimit' | t }}</label>
+        <input
+          id="debt-credit-limit"
+          class="input"
+          type="text"
+          inputmode="decimal"
+          autocomplete="off"
+          dir="ltr"
+          formControlName="creditLimit"
+          aria-describedby="debt-credit-limit-hint debt-credit-limit-error"
+        />
+        <p class="field-hint" id="debt-credit-limit-hint">
+          {{ 'creditUsage.debtLimitHint' | t }}
+        </p>
+        <app-field-error [control]="form.controls.creditLimit" errorId="debt-credit-limit-error" />
+      </div>
+    }
+
     <div class="field">
       <label for="debt-account">{{ 'debt.field.account' | t }}</label>
       <select id="debt-account" class="input" formControlName="accountId">
@@ -194,6 +214,9 @@
         }
       </select>
       <p class="field-hint">{{ 'debt.field.accountHint' | t }}</p>
+      @if (limitFromCard()) {
+        <p class="field-hint">{{ 'creditUsage.limitOnCard' | t }}</p>
+      }
     </div>
 
     @if (!editing() && !accountLinked()) {

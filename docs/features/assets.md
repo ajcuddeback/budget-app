@@ -1248,7 +1248,9 @@ both would count the brokerage twice).
 - **A background check every 15 minutes** calls nothing while the switch is off or there is no key.
   Otherwise it asks for each ticker held (quantity above zero today, any household) in a `USD`
   investment valued `HOLDINGS`, not tried in the past 12 hours, **at most 100 tickers a run and 500 a
-  day**. Every try counts, success or not.
+  day**. Every try counts, success or not. Each wake is a System health job, `INVESTMENT_PRICES`
+  (ADR-0070): **Off** while the switch is off or there is no key, failed or partly failed only for
+  tickers the provider failed or that threw; a refused price is not a failure.
 - **The base URL is an environment variable only** (`BUDGETOWL_SECURITY_PRICES_BASE_URL`, default
   `https://api.tiingo.com`), checked at start-up as the metal one is: `https`, a host, no user info,
   query or fragment. No redirects are followed.

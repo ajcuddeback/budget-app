@@ -780,6 +780,23 @@
     }
   }, {
     "state" : "accounts",
+    "method" : "GET",
+    "path" : "/api/card-usage",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "thresholds" : {
+        "warningsOn" : true,
+        "notePercent" : 30,
+        "warningPercent" : 50,
+        "highPercent" : 90
+      },
+      "cards" : [ ],
+      "totals" : [ ]
+    }
+  }, {
+    "state" : "accounts",
     "method" : "POST",
     "path" : "/api/accounts",
     "auth" : "owner",
