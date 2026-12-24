@@ -1,6 +1,9 @@
 package com.budgetowl.debt.service;
 
 import com.budgetowl.account.domain.Account;
+import com.budgetowl.card.domain.CreditUsage;
+import com.budgetowl.card.domain.UsageThresholds;
+import com.budgetowl.card.service.CardUsageService;
 import com.budgetowl.common.AmountText;
 import com.budgetowl.common.CalendarRange;
 import com.budgetowl.common.Change;
@@ -31,6 +34,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Currency;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -114,6 +118,7 @@ public class DebtService {
     private final DebtLocks locks;
     private final DebtTermsHistoryService termHistory;
     private final PlannedExtraLedger plannedExtras;
+    private final CardUsageService cardUsage;
 
     public DebtService(
             MembershipService memberships,
@@ -124,7 +129,8 @@ public class DebtService {
             DebtLinks links,
             DebtLocks locks,
             DebtTermsHistoryService termHistory,
-            PlannedExtraLedger plannedExtras) {
+            PlannedExtraLedger plannedExtras,
+            CardUsageService cardUsage) {
         this.memberships = memberships;
         this.debts = debts;
         this.payments = payments;
@@ -134,6 +140,7 @@ public class DebtService {
         this.locks = locks;
         this.termHistory = termHistory;
         this.plannedExtras = plannedExtras;
+        this.cardUsage = cardUsage;
     }
 
     // ----------------------------------------------------------------------------------- debts
@@ -146,9 +153,11 @@ public class DebtService {
         List<DebtFacts> facts = balances.factsFor(household.id(), includeArchived);
         Map<UUID, PlanAllocation> allocations = plans.allocationsFor(household, facts);
 
+        CardLimits limits =
+                cardLimits(household.id(), facts.stream().map(DebtFacts::debt).toList());
         List<DebtView> views = new ArrayList<>(facts.size());
         for (DebtFacts debt : facts) {
-            views.add(view(debt, allocations.get(debt.id())));
+            views.add(view(debt, allocations.get(debt.id()), limits));
         }
         // Three figures, not four: the split of the minimums depends on which bills a given
         // month's bills term carries, and this request names no month. See DebtsView.
@@ -372,6 +381,15 @@ public class DebtService {
         if (account != null) {
             debt.heldAt(account.id());
         }
+        if (requested.creditLimit() != null) {
+            requireOwnLimitAllowed(debt, account);
+            debt.setCreditLimit(
+                    AmountText.parse(
+                            requested.creditLimit(),
+                            currency,
+                            AmountText.Sign.POSITIVE,
+                            "creditLimit"));
+        }
         if (requested.billId() != null) {
             debt.minimumPaidBy(links.requireBill(requested.billId(), household.id()));
         }
@@ -589,6 +607,22 @@ public class DebtService {
                     requireCardNotInThePlan(household.id(), account);
                 }
                 debt.heldAt(account.id());
+            }
+        }
+        switch (changes.creditLimit()) {
+            case Change.Unchanged<String> ignored -> {
+                // Not mentioned. A limit kept while the debt moved to a card is ignored, not lost.
+            }
+            case Change.Cleared<String> ignored -> debt.setCreditLimit(null);
+            case Change.SetTo<String> limit -> {
+                requireOwnLimitAllowed(
+                        debt,
+                        debt.accountId()
+                                .map(held -> links.requireAccount(held, household.id()))
+                                .orElse(null));
+                debt.setCreditLimit(
+                        AmountText.parse(
+                                limit.value(), currency, AmountText.Sign.POSITIVE, "creditLimit"));
             }
         }
         switch (changes.billId()) {
@@ -853,7 +887,7 @@ public class DebtService {
         }
         BalanceSeries.Series inYourPlan = inYourPlanSeries(allocation);
         return new DebtDetailView(
-                view(facts, allocation, terms),
+                view(facts, allocation, terms, cardLimits(debt.householdId(), List.of(debt))),
                 pace.points(),
                 atMinimum.points(),
                 Math.max(Math.max(pace.stride(), atMinimum.stride()), inYourPlan.stride()),
@@ -952,13 +986,78 @@ public class DebtService {
         return BalanceSeries.Series.empty();
     }
 
-    private DebtView view(DebtFacts facts, PlanAllocation allocation) {
-        return view(facts, allocation, terms(facts, allocation));
+    /**
+     * A debt's own limit is for a revolving debt with no card behind it (#64): a debt held at a
+     * card uses the card's, so the limit is entered once.
+     */
+    private static void requireOwnLimitAllowed(Debt debt, Account heldAt) {
+        if (debt.kind() != DebtKind.CREDIT_CARD) {
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "only a card or a line of credit has a credit limit",
+                    Map.of("field", "creditLimit", "reason", "not-revolving"));
+        }
+        if (heldAt != null && heldAt.isCard()) {
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "this debt is held at a card; set the limit on the card",
+                    Map.of("field", "creditLimit", "reason", "limit-on-card"));
+        }
     }
 
-    private DebtView view(DebtFacts facts, PlanAllocation allocation, Terms terms) {
+    /**
+     * What a request needs to say how full each revolving debt's limit is, read once per request
+     * rather than once per debt (#64): the household's thresholds, and the card accounts the
+     * request's revolving debts are held at, in one query.
+     */
+    private record CardLimits(UsageThresholds thresholds, Map<UUID, Account> cards) {
+
+        /** The card [debt] is held at, whose limit is the debt's. */
+        Optional<Account> heldAt(Debt debt) {
+            return debt.kind() != DebtKind.CREDIT_CARD
+                    ? Optional.empty()
+                    : debt.accountId().map(cards::get);
+        }
+    }
+
+    private CardLimits cardLimits(UUID householdId, List<Debt> debts) {
+        Set<UUID> held = new HashSet<>();
+        for (Debt debt : debts) {
+            if (debt.kind() == DebtKind.CREDIT_CARD) {
+                debt.accountId().ifPresent(held::add);
+            }
+        }
+        return new CardLimits(
+                cardUsage.thresholds(householdId), links.cardsAmong(householdId, held));
+    }
+
+    /**
+     * How much of a revolving debt's limit its balance uses: the card's limit when it is held at a
+     * card, its own otherwise; null for an installment debt or with no limit.
+     */
+    private static CreditUsage creditUsage(
+            Debt debt, Optional<Account> card, Money balance, UsageThresholds thresholds) {
+        if (debt.kind() != DebtKind.CREDIT_CARD) {
+            return null;
+        }
+        Money limit =
+                card.isPresent()
+                        ? Optional.ofNullable(card.get().cardTerms().creditLimit())
+                                .map(figure -> Money.of(figure, balance.currency()))
+                                .orElse(null)
+                        : debt.creditLimit().orElse(null);
+        return limit == null ? null : CreditUsage.of(balance, limit, thresholds);
+    }
+
+    private DebtView view(DebtFacts facts, PlanAllocation allocation, CardLimits limits) {
+        return view(facts, allocation, terms(facts, allocation), limits);
+    }
+
+    private DebtView view(
+            DebtFacts facts, PlanAllocation allocation, Terms terms, CardLimits limits) {
         Debt debt = facts.debt();
         Money paidOff = facts.paidOffSoFar().orElse(null);
+        Optional<Account> card = limits.heldAt(debt);
         return new DebtView(
                 debt.id(),
                 debt.name(),
@@ -1020,6 +1119,9 @@ public class DebtService {
                 allocation == null ? null : allocation.payoffMonth(),
                 allocation == null ? null : allocation.rollOver(),
                 facts.monthly().nextChangeAfter(facts.currentMonth()).orElse(null),
+                debt.creditLimit().orElse(null),
+                card.isPresent(),
+                creditUsage(debt, card, facts.balance(), limits.thresholds()),
                 debt.version());
     }
 

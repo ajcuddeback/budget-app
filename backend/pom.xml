@@ -242,6 +242,8 @@
             <budgetowl.idempotency.scheduler-enabled>false</budgetowl.idempotency.scheduler-enabled>
             <budgetowl.connections.scheduler-enabled>false</budgetowl.connections.scheduler-enabled>
             <budgetowl.notifications.scheduler-enabled>false</budgetowl.notifications.scheduler-enabled>
+            <!-- System health's backup record: a file the tests write and remove themselves. -->
+            <budgetowl.health.backup-status-file>${project.build.directory}/health-status/last-backup</budgetowl.health.backup-status-file>
           </systemPropertyVariables>
         </configuration>
       </plugin>
@@ -261,6 +263,8 @@
             <budgetowl.idempotency.scheduler-enabled>false</budgetowl.idempotency.scheduler-enabled>
             <budgetowl.connections.scheduler-enabled>false</budgetowl.connections.scheduler-enabled>
             <budgetowl.notifications.scheduler-enabled>false</budgetowl.notifications.scheduler-enabled>
+            <!-- System health's backup record: a file the tests write and remove themselves. -->
+            <budgetowl.health.backup-status-file>${project.build.directory}/health-status/last-backup</budgetowl.health.backup-status-file>
           </systemPropertyVariables>
         </configuration>
         <executions>

@@ -4,6 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.budgetowl.admin.domain.CountedTable;
+import com.budgetowl.admin.persistence.DatabaseHealthRepository;
+import com.budgetowl.admin.service.SchemaAtStartup;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
@@ -70,6 +73,10 @@ class ApplicationRoleRestrictionsIT {
     @Autowired private DataSource dataSource;
 
     @Autowired private PlatformTransactionManager transactionManager;
+
+    @Autowired private DatabaseHealthRepository healthQueries;
+
+    @Autowired private SchemaAtStartup schemaAtStartup;
 
     /**
      * Creates the application role the way deployment does — as a plain {@code LOGIN} role with no
@@ -577,6 +584,49 @@ class ApplicationRoleRestrictionsIT {
     }
 
     // --------------------------------------------------------------------------------- plumbing
+
+    // ------------------------------------------------------------------- what System health reads
+
+    @Test
+    void systemHealthReadsSizesAndCountsAsTheRestrictedRole() {
+        // ADR-0070. The owner could read all of this; the point is that the role that serves
+        // requests can, without a grant beyond V10's. pg_database_size needs CONNECT on the
+        // database, pg_total_relation_size no privilege on the table, count(*) SELECT.
+        TransactionTemplate readOnly = new TransactionTemplate(transactionManager);
+        readOnly.setReadOnly(true);
+
+        readOnly.executeWithoutResult(
+                status -> {
+                    assertThat(
+                                    new JdbcTemplate(dataSource)
+                                            .queryForObject("SELECT current_user", String.class))
+                            .isEqualTo(APP_ROLE);
+                    healthQueries.limitStatementTime();
+                    assertThat(healthQueries.databaseSizeBytes()).isPositive();
+                    assertThat(healthQueries.largestTables(5))
+                            .hasSize(5)
+                            .allSatisfy(table -> assertThat(table.bytes()).isPositive());
+                    assertThat(healthQueries.rowCounts()).hasSize(CountedTable.values().length);
+                    assertThat(healthQueries.serverVersion()).startsWith("16.");
+                });
+    }
+
+    @Test
+    void theSchemasLastMigrationIsKnownWithoutTheRuntimeReadingItsHistory() {
+        // The runtime cannot read flyway_schema_history (cannotRewriteTheSchemasOwnHistory and
+        // V10's REVOKE ALL), so System health has what Flyway reported as the owner, at start-up.
+        assertThatThrownBy(() -> execute("SELECT count(*) FROM flyway_schema_history"))
+                .isInstanceOf(SQLException.class)
+                .satisfies(e -> assertThat(sqlState(e)).isEqualTo("42501"));
+
+        String latest =
+                new JdbcTemplate(ownerDataSource())
+                        .queryForObject(
+                                "SELECT version FROM flyway_schema_history WHERE success"
+                                        + " ORDER BY installed_rank DESC LIMIT 1",
+                                String.class);
+        assertThat(schemaAtStartup.schema()).get().extracting("version").isEqualTo(latest);
+    }
 
     private void execute(String sql) throws SQLException {
         try (Connection connection = dataSource.getConnection();

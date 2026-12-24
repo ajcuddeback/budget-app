@@ -18,6 +18,8 @@ import {
 } from '../../../testing/helpers';
 import { Account } from '../data/account.models';
 import { AccountsService } from '../data/accounts.service';
+import { CardsService } from '../data/cards.service';
+import { CreditUsage, HouseholdCardUsage } from '../../../shared/credit-usage';
 import { AccountsPage } from './accounts.page';
 
 const CHASE: Account = {
@@ -76,6 +78,7 @@ function page(accounts: readonly Account[], totalElements = accounts.length) {
 
 describe('AccountsPage', () => {
   let auth: FakeAuth;
+  const cards = { usage: vi.fn() };
   const service = {
     list: vi.fn(),
     get: vi.fn(),
@@ -89,9 +92,19 @@ describe('AccountsPage', () => {
   };
 
   async function render(
-    options: { role?: HouseholdRole; accounts?: readonly Account[]; totalElements?: number } = {},
+    options: {
+      role?: HouseholdRole;
+      accounts?: readonly Account[];
+      totalElements?: number;
+      usage?: HouseholdCardUsage;
+    } = {},
   ): Promise<ComponentFixture<AccountsPage>> {
     const accounts = options.accounts ?? [CHASE, SAVINGS];
+    cards.usage.mockReset();
+    // A server a release behind answers 404, and the list is what it was.
+    cards.usage.mockReturnValue(
+      options.usage ? of(options.usage) : throwError(() => apiError(404, 'not-found')),
+    );
     auth = fakeAuth({
       ...OWNER,
       household: { ...OWNER_MEMBERSHIP, baseCurrency: 'GBP', role: options.role ?? 'OWNER' },
@@ -105,6 +118,7 @@ describe('AccountsPage', () => {
         provideHttpClientTesting(),
         { provide: AuthService, useValue: auth },
         { provide: AccountsService, useValue: service },
+        { provide: CardsService, useValue: cards },
       ],
     });
     // A fixed locale, so an assertion about "£574.50" is about the formatting and not about
@@ -988,6 +1002,80 @@ describe('AccountsPage', () => {
       await wait(fixture);
 
       expect(service.previewCorrection).not.toHaveBeenCalled();
+    });
+  });
+  describe('card usage (#64)', () => {
+    const AMEX: Account = {
+      ...CHASE,
+      id: 'a3',
+      name: 'Amex',
+      lastFour: null,
+      balance: '-100.0000',
+    };
+    const used = (owed: string, limit: string, available: string, ratio: string): CreditUsage => ({
+      currency: 'GBP',
+      owed,
+      creditLimit: limit,
+      available,
+      utilization: ratio,
+      level: 'NONE',
+      levelPercent: null,
+    });
+    const CHASE_USED = used('425.5000', '2000.0000', '1574.5000', '0.2128');
+    const AMEX_USED = used('100.0000', '1000.0000', '900.0000', '0.1000');
+    const thresholds = { warningsOn: true, notePercent: 30, warningPercent: 50, highPercent: 90 };
+
+    it('shows each card’s usage and, with two cards, the household’s figure', async () => {
+      const fixture = await render({
+        accounts: [AMEX, CHASE, SAVINGS],
+        usage: {
+          thresholds,
+          cards: [
+            { accountId: 'a1', archived: false, usage: CHASE_USED },
+            { accountId: 'a3', archived: false, usage: AMEX_USED },
+          ],
+          totals: [
+            {
+              usage: used('525.5000', '3000.0000', '2474.5000', '0.1752'),
+              cardCount: 2,
+            },
+          ],
+        },
+      });
+
+      expect(text(fixture)).toContain('21% used');
+      expect(text(fixture)).toContain('£1,574.50 available');
+      expect(text(fixture)).toContain(
+        'Cards with a limit: 18% used of £3,000.00, £2,474.50 available',
+      );
+      expect(root(fixture).querySelectorAll('[role="meter"]')).toHaveLength(2);
+      expect(root(fixture).querySelector('[role="meter"]')?.getAttribute('aria-label')).toContain(
+        'credit used',
+      );
+    });
+
+    it('shows nothing new for a server that has no usage', async () => {
+      const behind = await render();
+      expect(root(behind).querySelector('[role="meter"]')).toBeNull();
+    });
+
+    it('shows nothing new when no card has a limit', async () => {
+      const noLimit = await render({ usage: { thresholds, cards: [], totals: [] } });
+      expect(root(noLimit).querySelector('[role="meter"]')).toBeNull();
+      expect(text(noLimit)).not.toContain('Cards with a limit');
+    });
+
+    it('gives one card its usage and no household figure, which would only repeat it', async () => {
+      const fixture = await render({
+        usage: {
+          thresholds,
+          cards: [{ accountId: 'a1', archived: false, usage: CHASE_USED }],
+          totals: [{ usage: CHASE_USED, cardCount: 1 }],
+        },
+      });
+
+      expect(text(fixture)).toContain('21% used');
+      expect(text(fixture)).not.toContain('Cards with a limit');
     });
   });
 });

@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { ApiError, asApiError } from '../../../core/api-error';
@@ -30,6 +38,8 @@ import { localToday } from '../data/card.models';
 import { plainAmount } from '../../bank/data/link-form';
 import { CorrectBalanceComponent } from '../components/correct-balance.component';
 import { AccountsService } from '../data/accounts.service';
+import { CardsService } from '../data/cards.service';
+import { CreditUsage, HouseholdCardUsage } from '../../../shared/credit-usage';
 
 /** What the dialog is open for. A `null` account means "add one". */
 interface DialogTarget {
@@ -87,6 +97,7 @@ const FIELD_LABEL_KEY: Readonly<Record<AccountField, MessageKey>> = {
 })
 export class AccountsPage {
   private readonly service = inject(AccountsService);
+  private readonly cards = inject(CardsService);
   private readonly auth = inject(AuthService);
   private readonly i18n = inject(I18nService);
 
@@ -95,6 +106,17 @@ export class AccountsPage {
   protected readonly noHousehold = signal(false);
   private readonly accounts = signal<readonly Account[]>([]);
   private readonly totalElements = signal(0);
+  /**
+   * Every card with a limit and the per-currency totals (#64), or `null` when they could not be
+   * read (a server a release behind): then the list shows exactly what it did before.
+   */
+  private readonly cardUsage = signal<HouseholdCardUsage | null>(null);
+  private usageTicket = 0;
+
+  protected readonly usageById = computed<ReadonlyMap<string, CreditUsage>>(
+    () => new Map((this.cardUsage()?.cards ?? []).map((card) => [card.accountId, card.usage])),
+  );
+  protected readonly usageTotals = computed(() => this.cardUsage()?.totals ?? []);
 
   protected readonly showArchived = signal(false);
 
@@ -186,6 +208,27 @@ export class AccountsPage {
 
   constructor() {
     void this.load();
+    // Whenever the list changes (a load, a limit edited, a card archived), usage follows it.
+    effect(() => {
+      if (this.accounts().length > 0) {
+        untracked(() => void this.readUsage());
+      }
+    });
+  }
+
+  /** Beside the list: failing to read it never fails the page, and a stale answer is dropped. */
+  private async readUsage(): Promise<void> {
+    const ticket = ++this.usageTicket;
+    try {
+      const usage = await firstValueFrom(this.cards.usage());
+      if (ticket === this.usageTicket) {
+        this.cardUsage.set(usage);
+      }
+    } catch {
+      if (ticket === this.usageTicket) {
+        this.cardUsage.set(null);
+      }
+    }
   }
 
   protected async load(): Promise<void> {

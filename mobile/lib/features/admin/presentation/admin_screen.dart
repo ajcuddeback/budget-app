@@ -16,6 +16,7 @@ import 'package:budget_owl/shared/widgets/plan_widgets.dart' show CardNote, Plan
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show DateFormat, NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
@@ -288,6 +289,21 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
               ],
             ),
           ),
+          // System health (ADR-0070): its own screen, read only when opened, because it sizes the
+          // database and counts rows and opening Admin should not cost that.
+          if (instance.hasData)
+            SectionCard(
+              title: l.admin_health_heading,
+              children: [
+                ListTile(
+                  contentPadding: EdgeInsetsDirectional.zero,
+                  title: Text(l.admin_health_open),
+                  subtitle: Text(l.admin_health_lede),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.go('/more/admin/health'),
+                ),
+              ],
+            ),
           if (instance.hasData)
             SnapshotView(
               snapshot: settings,

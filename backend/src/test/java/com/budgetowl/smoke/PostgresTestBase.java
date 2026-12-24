@@ -17,7 +17,13 @@ public abstract class PostgresTestBase {
             new PostgreSQLContainer<>("postgres:16-alpine")
                     .withDatabaseName("budgetowl")
                     .withUsername("budgetowl")
-                    .withPassword("test-only-not-a-secret");
+                    .withPassword("test-only-not-a-secret")
+                    // Each cached Spring test context keeps its own Hikari pool (10 connections),
+                    // and
+                    // the cache holds up to 32 contexts. Postgres's default of 100 runs out at
+                    // about
+                    // nine distinct contexts ("sorry, too many clients already"), so allow all 32.
+                    .withCommand("postgres", "-c", "max_connections=400");
 
     static {
         POSTGRES.start();

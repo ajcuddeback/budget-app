@@ -26,9 +26,9 @@ import { ErrorAlertComponent } from '../../../shared/components/error-alert.comp
 import { FieldErrorComponent } from '../../../shared/components/field-error.component';
 import { ModalDirective } from '../../../shared/components/modal.directive';
 import { applyServerFieldErrors } from '../../../shared/forms/validators';
-import { Account } from '../../accounts/data/account.models';
+import { Account, isCard } from '../../accounts/data/account.models';
 import { Bill } from '../../bills/data/bills.models';
-import { DEBT_TYPES, Debt, DebtType, debtTypeKey } from '../data/debt.models';
+import { DEBT_TYPES, Debt, DebtType, debtTypeKey, kindOfType } from '../data/debt.models';
 import { currentPeriod } from '../../../core/period';
 import { DebtFormValue, buildDebtPatch, debtFormFrom, newDebtForm } from '../data/debt-patch';
 import { debtPatchChangesTerms } from '../data/debt-terms-history';
@@ -138,6 +138,7 @@ export class DebtDialogComponent {
     extraPerMonth: ['', [Validators.pattern(AMOUNT)]],
     originalTermMonths: ['', [Validators.pattern(/^([1-9]\d{0,1}|[1-5]\d{2}|600)$/)]],
     noRollOver: [false],
+    creditLimit: ['', [Validators.pattern(AMOUNT)]],
     // "From which month?" (ADR-0056): this month unless somebody says otherwise. Required, and a
     // real month, only while a dated field has changed; see `applyFrom`.
     effectiveMonth: [currentPeriod()],
@@ -192,6 +193,23 @@ export class DebtDialogComponent {
     { control: 'insurancePerPayment', label: 'debt.field.insurance' },
     { control: 'feesPerPayment', label: 'debt.field.fees' },
   ];
+
+  /** The account the form names, if it is one of the household's. */
+  private readonly namedAccount = computed(() => {
+    const id = this.formNow().accountId;
+    return id === '' ? null : (this.accounts().find((account) => account.id === id) ?? null);
+  });
+
+  /** A revolving type held at a card: its limit is the card's, entered once, on the card (#64). */
+  protected readonly limitFromCard = computed(() => {
+    const account = this.namedAccount();
+    return kindOfType(this.formNow().type) === 'CREDIT_CARD' && account !== null && isCard(account);
+  });
+
+  /** A revolving type with no card behind it: a line of credit's limit lives on the debt. */
+  protected readonly limitOffered = computed(
+    () => kindOfType(this.formNow().type) === 'CREDIT_CARD' && !this.limitFromCard(),
+  );
 
   private readonly releasing = signal(false);
   /** Whether the rate field is in the "let the solver have it" state. */
@@ -250,11 +268,17 @@ export class DebtDialogComponent {
     name.setValue(name.value.trim(), { emitEvent: false });
     name.updateValueAndValidity({ emitEvent: false });
 
+    if (!this.limitOffered()) {
+      // Not offered, so not judged: a figure left in a field the person cannot see is not theirs.
+      this.form.controls.creditLimit.setValue('', { emitEvent: false });
+      this.form.controls.creditLimit.updateValueAndValidity({ emitEvent: false });
+    }
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
     }
-    this.submitted.emit(this.form.getRawValue());
+    const value: DebtFormValue = this.form.getRawValue();
+    this.submitted.emit(this.limitOffered() ? value : { ...value, creditLimit: undefined });
   }
 
   /**

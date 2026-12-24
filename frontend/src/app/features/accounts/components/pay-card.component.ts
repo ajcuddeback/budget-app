@@ -7,6 +7,7 @@ import {
   input,
   output,
   signal,
+  untracked,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -73,6 +74,8 @@ export class PayCardComponent {
   readonly accounts = input<readonly Account[]>([]);
   /** The account to open on: the one this person last paid a card from, or `''`. */
   readonly defaultAccountId = input('');
+  /** Opened from a tip (money-flow.md, "Tips"): starts on the whole balance, every item ticked. */
+  readonly startWithWholeBalance = input(false);
   readonly today = input.required<string>();
   /** Whether the card is linked to the bank. */
   readonly cardLinked = input(false);
@@ -129,6 +132,9 @@ export class PayCardComponent {
       });
       this.amount.set('');
       this.ticked.set(new Set());
+      if (this.startWithWholeBalance()) {
+        untracked(() => this.payWholeBalance());
+      }
     });
 
     effect(() => {

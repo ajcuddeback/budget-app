@@ -800,6 +800,24 @@ abstract class AppLocalizations {
   /// **'Registration'**
   String get admin_field_registrationOpen;
 
+  /// Web en.json "admin.health.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'System health'**
+  String get admin_health_heading;
+
+  /// Web en.json "admin.health.lede".
+  ///
+  /// In en, this message translates to:
+  /// **'Storage, backups and background jobs. Read-only.'**
+  String get admin_health_lede;
+
+  /// Web en.json "admin.health.open".
+  ///
+  /// In en, this message translates to:
+  /// **'Open System health'**
+  String get admin_health_open;
+
   /// Web en.json "admin.instanceHeading".
   ///
   /// In en, this message translates to:
@@ -1279,6 +1297,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Version'**
   String get admin_versionLabel;
+
+  /// Web en.json "advice.overBy.bank".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} more than planned came out of {account}.'**
+  String advice_overBy_bank(String amount, String account);
+
+  /// Web en.json "advice.overBy.card".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} more than planned is on {account}.'**
+  String advice_overBy_card(String amount, String account);
+
+  /// Web en.json "advice.overBy.cardDue".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} more than planned is on {account}, due {date}.'**
+  String advice_overBy_cardDue(String amount, String account, String date);
+
+  /// Web en.json "advice.overBy.cardShort".
+  ///
+  /// In en, this message translates to:
+  /// **'Your pay before {date} won\'t cover the {owed} it owes, so interest may start.'**
+  String advice_overBy_cardShort(String date, String owed);
+
+  /// Web en.json "advice.overBy.coverFrom".
+  ///
+  /// In en, this message translates to:
+  /// **'You could cover it from {account}, which holds {balance}.'**
+  String advice_overBy_coverFrom(String account, String balance);
+
+  /// Web en.json "advice.overBy.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Where the {amount} over came from'**
+  String advice_overBy_heading(String amount);
+
+  /// Web en.json "advice.overBy.help".
+  ///
+  /// In en, this message translates to:
+  /// **'When What\'s left is below zero, this says where that came from. Spending past your plan is shown by the account it was in, starting with the most recent charges: the money spent once the plan had run out. A bank account names a savings account that could cover it. A card shows its due date, and is flagged only when your balance and the pay expected before that date, less the bills due first, won\'t pay what it owes. Anything left over is your plan needing more than your income. These are figures: to move money, make a transfer or pay the card.'**
+  String get advice_overBy_help;
+
+  /// Web en.json "advice.overBy.noAccount".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} was spent from envelopes without an account.'**
+  String advice_overBy_noAccount(String amount);
+
+  /// Web en.json "advice.overBy.note".
+  ///
+  /// In en, this message translates to:
+  /// **'Worked out from your plan and your accounts. Nothing here moves money.'**
+  String get advice_overBy_note;
+
+  /// Web en.json "advice.overBy.planned".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} is planned spending your income doesn\'t cover. No money has moved for it.'**
+  String advice_overBy_planned(String amount);
+
+  /// Web en.json "advice.tips.cardSpending".
+  ///
+  /// In en, this message translates to:
+  /// **'Your card spending outside your plan ({amount}) is more than what\'s left ({left}).'**
+  String advice_tips_cardSpending(String amount, String left);
+
+  /// Web en.json "advice.tips.cardSpendingSee".
+  ///
+  /// In en, this message translates to:
+  /// **'See what\'s outside your plan'**
+  String get advice_tips_cardSpendingSee;
+
+  /// Web en.json "advice.tips.cardSpendingShare".
+  ///
+  /// In en, this message translates to:
+  /// **'{card}: {amount} this month'**
+  String advice_tips_cardSpendingShare(String card, String amount);
+
+  /// Web en.json "advice.tips.dismiss".
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get advice_tips_dismiss;
+
+  /// Web en.json "advice.tips.dismissLabel".
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss this tip for everyone in the household'**
+  String get advice_tips_dismissLabel;
+
+  /// Web en.json "advice.tips.dismissed".
+  ///
+  /// In en, this message translates to:
+  /// **'Tip dismissed.'**
+  String get advice_tips_dismissed;
+
+  /// Web en.json "advice.tips.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Tips'**
+  String get advice_tips_heading;
+
+  /// Web en.json "advice.tips.help".
+  ///
+  /// In en, this message translates to:
+  /// **'Tips are worked out from your own figures by fixed rules, never by an outside service. A card tip appears when the card has an APR and a due day, and a checking account can pay its whole balance today and still meet every bill due from it before that date. The interest is an estimate: the balance, at the card\'s APR, for as long as its unpaid items have been carried by the due date. A tip you dismiss stays hidden for everyone in your household until the next due date or month.'**
+  String get advice_tips_help;
+
+  /// Web en.json "advice.tips.note".
+  ///
+  /// In en, this message translates to:
+  /// **'A tip never moves money. Pay opens Pay a card, where you choose.'**
+  String get advice_tips_note;
+
+  /// Web en.json "advice.tips.payButton".
+  ///
+  /// In en, this message translates to:
+  /// **'Pay {card}'**
+  String advice_tips_payButton(String card);
+
+  /// Web en.json "advice.tips.payCard".
+  ///
+  /// In en, this message translates to:
+  /// **'Pay {card} {amount} from {account} before {date} to avoid about {interest} of interest.'**
+  String advice_tips_payCard(
+    String card,
+    String amount,
+    String account,
+    String date,
+    String interest,
+  );
+
+  /// Web en.json "advice.tips.payCardMath".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} × {apr}% a year ÷ 365 × {days} days carried: about {interest}.'**
+  String advice_tips_payCardMath(String amount, String apr, String days, String interest);
+
+  /// Web en.json "advice.tips.runwayBefore".
+  ///
+  /// In en, this message translates to:
+  /// **'By {date}: {bills} of bills due from it and {income} of pay expected.'**
+  String advice_tips_runwayBefore(String date, String bills, String income);
+
+  /// Web en.json "advice.tips.runwayHas".
+  ///
+  /// In en, this message translates to:
+  /// **'{account} has {balance}.'**
+  String advice_tips_runwayHas(String account, String balance);
+
+  /// Web en.json "advice.tips.runwayLowest".
+  ///
+  /// In en, this message translates to:
+  /// **'Paid today, it still never drops below {lowest}.'**
+  String advice_tips_runwayLowest(String lowest);
 
   /// Web en.json "app.name".
   ///
@@ -8894,6 +9068,150 @@ abstract class AppLocalizations {
   /// **'Connect to your server'**
   String get connect_title;
 
+  /// Web en.json "creditUsage.available".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} available'**
+  String creditUsage_available(String amount);
+
+  /// Web en.json "creditUsage.debtLimitHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. With a limit, the plan shows how much of it you\'re using.'**
+  String get creditUsage_debtLimitHint;
+
+  /// Web en.json "creditUsage.high".
+  ///
+  /// In en, this message translates to:
+  /// **'Over {percent} used. This is close to the limit.'**
+  String creditUsage_high(String percent);
+
+  /// Web en.json "creditUsage.highPercent".
+  ///
+  /// In en, this message translates to:
+  /// **'Strong warning above (%)'**
+  String get creditUsage_highPercent;
+
+  /// Web en.json "creditUsage.levels".
+  ///
+  /// In en, this message translates to:
+  /// **'Usage notes'**
+  String get creditUsage_levels;
+
+  /// Web en.json "creditUsage.levelsHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Whole numbers from 1 to 100, each higher than the one before.'**
+  String get creditUsage_levelsHint;
+
+  /// Web en.json "creditUsage.levelsLede".
+  ///
+  /// In en, this message translates to:
+  /// **'These apply to every card and line of credit in the household.'**
+  String get creditUsage_levelsLede;
+
+  /// Web en.json "creditUsage.levelsOffSummary".
+  ///
+  /// In en, this message translates to:
+  /// **'Usage notes are off.'**
+  String get creditUsage_levelsOffSummary;
+
+  /// Web en.json "creditUsage.levelsOn".
+  ///
+  /// In en, this message translates to:
+  /// **'Show a note as a card fills up'**
+  String get creditUsage_levelsOn;
+
+  /// Web en.json "creditUsage.levelsSaved".
+  ///
+  /// In en, this message translates to:
+  /// **'Usage notes saved.'**
+  String get creditUsage_levelsSaved;
+
+  /// Web en.json "creditUsage.levelsSummary".
+  ///
+  /// In en, this message translates to:
+  /// **'Notes above {note}, {warning} and {high} of a limit.'**
+  String creditUsage_levelsSummary(String note, String warning, String high);
+
+  /// Web en.json "creditUsage.levelsTitle".
+  ///
+  /// In en, this message translates to:
+  /// **'When to note card usage'**
+  String get creditUsage_levelsTitle;
+
+  /// Web en.json "creditUsage.limitOnCard".
+  ///
+  /// In en, this message translates to:
+  /// **'The limit is the card\'s. Change it on the accounts page.'**
+  String get creditUsage_limitOnCard;
+
+  /// Web en.json "creditUsage.meterLabel".
+  ///
+  /// In en, this message translates to:
+  /// **'Credit used'**
+  String get creditUsage_meterLabel;
+
+  /// Web en.json "creditUsage.meterLabelNamed".
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: credit used'**
+  String creditUsage_meterLabelNamed(String name);
+
+  /// Web en.json "creditUsage.meterText".
+  ///
+  /// In en, this message translates to:
+  /// **'{percent} of the limit used'**
+  String creditUsage_meterText(String percent);
+
+  /// Web en.json "creditUsage.note".
+  ///
+  /// In en, this message translates to:
+  /// **'Over {percent} used. Keeping it lower can help your credit score.'**
+  String creditUsage_note(String percent);
+
+  /// Web en.json "creditUsage.notePercent".
+  ///
+  /// In en, this message translates to:
+  /// **'Gentle note above (%)'**
+  String get creditUsage_notePercent;
+
+  /// Web en.json "creditUsage.overBy".
+  ///
+  /// In en, this message translates to:
+  /// **'Over the limit by {amount}'**
+  String creditUsage_overBy(String amount);
+
+  /// Web en.json "creditUsage.overLimit".
+  ///
+  /// In en, this message translates to:
+  /// **'Over the limit. New spending may be declined.'**
+  String get creditUsage_overLimit;
+
+  /// Web en.json "creditUsage.total".
+  ///
+  /// In en, this message translates to:
+  /// **'Cards with a limit: {percent} used of {limit}, {available} available'**
+  String creditUsage_total(String percent, String limit, String available);
+
+  /// Web en.json "creditUsage.used".
+  ///
+  /// In en, this message translates to:
+  /// **'{percent} used'**
+  String creditUsage_used(String percent);
+
+  /// Web en.json "creditUsage.warning".
+  ///
+  /// In en, this message translates to:
+  /// **'Over {percent} used. Paying some of it off soon would help.'**
+  String creditUsage_warning(String percent);
+
+  /// Web en.json "creditUsage.warningPercent".
+  ///
+  /// In en, this message translates to:
+  /// **'Warning above (%)'**
+  String get creditUsage_warningPercent;
+
   /// Web en.json "debt.add".
   ///
   /// In en, this message translates to:
@@ -9409,6 +9727,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Debt added.'**
   String get debt_created;
+
+  /// Web en.json "debt.creditLimit".
+  ///
+  /// In en, this message translates to:
+  /// **'Credit limit'**
+  String get debt_creditLimit;
 
   /// Web en.json "debt.detail.back".
   ///
@@ -13046,6 +13370,12 @@ abstract class AppLocalizations {
   /// **'The ticked items come to more than the amount.'**
   String get error_validation_failed_items_exceed_amount;
 
+  /// Web en.json "error.validation-failed.limit-on-card".
+  ///
+  /// In en, this message translates to:
+  /// **'This debt is a card\'s. Set its limit on the card.'**
+  String get error_validation_failed_limit_on_card;
+
   /// Web en.json "error.validation-failed.needs-paid-from".
   ///
   /// In en, this message translates to:
@@ -13076,6 +13406,12 @@ abstract class AppLocalizations {
   /// **'Into an account is only for money taken out of a goal.'**
   String get error_validation_failed_not_a_withdrawal;
 
+  /// Web en.json "error.validation-failed.not-revolving".
+  ///
+  /// In en, this message translates to:
+  /// **'Only a card or a line of credit has a credit limit.'**
+  String get error_validation_failed_not_revolving;
+
   /// Web en.json "error.validation-failed.one-or-the-other".
   ///
   /// In en, this message translates to:
@@ -13105,6 +13441,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A card can\'t be paid from a card. Choose a bank or cash account.'**
   String get error_validation_failed_source_is_card;
+
+  /// Web en.json "error.validation-failed.thresholds-out-of-order".
+  ///
+  /// In en, this message translates to:
+  /// **'Each level must be higher than the one before it.'**
+  String get error_validation_failed_thresholds_out_of_order;
 
   /// Web en.json "error.validation-failed.withdrawal".
   ///
@@ -13909,6 +14251,588 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not into an account'**
   String get goals_withdraw_intoNone;
+
+  /// Web en.json "health.allWell".
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing needs a look right now.'**
+  String get health_allWell;
+
+  /// Web en.json "health.back".
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Admin'**
+  String get health_back;
+
+  /// Web en.json "health.backupDisk".
+  ///
+  /// In en, this message translates to:
+  /// **'Backup folder\'s disk'**
+  String get health_backupDisk;
+
+  /// Web en.json "health.backupEncrypted".
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted'**
+  String get health_backupEncrypted;
+
+  /// Web en.json "health.backupFinished".
+  ///
+  /// In en, this message translates to:
+  /// **'Last backup'**
+  String get health_backupFinished;
+
+  /// Web en.json "health.backupHeading".
+  ///
+  /// In en, this message translates to:
+  /// **'Backups'**
+  String get health_backupHeading;
+
+  /// Web en.json "health.backupLabel".
+  ///
+  /// In en, this message translates to:
+  /// **'Label'**
+  String get health_backupLabel;
+
+  /// Web en.json "health.backupSize".
+  ///
+  /// In en, this message translates to:
+  /// **'Size'**
+  String get health_backupSize;
+
+  /// Web en.json "health.backupUnreadable".
+  ///
+  /// In en, this message translates to:
+  /// **'There is a backup record, but it could not be read.'**
+  String get health_backupUnreadable;
+
+  /// Mobile only (l10n/mobile.en.json "health.bytes").
+  ///
+  /// In en, this message translates to:
+  /// **'{count} bytes'**
+  String health_bytes(String count);
+
+  /// Web en.json "health.checkedAt".
+  ///
+  /// In en, this message translates to:
+  /// **'Checked {time}'**
+  String health_checkedAt(String time);
+
+  /// Web en.json "health.cuesTitle".
+  ///
+  /// In en, this message translates to:
+  /// **'Worth a look'**
+  String get health_cuesTitle;
+
+  /// Web en.json "health.databaseDisk".
+  ///
+  /// In en, this message translates to:
+  /// **'Database disk'**
+  String get health_databaseDisk;
+
+  /// Web en.json "health.databaseHeading".
+  ///
+  /// In en, this message translates to:
+  /// **'Database'**
+  String get health_databaseHeading;
+
+  /// Web en.json "health.databaseSize".
+  ///
+  /// In en, this message translates to:
+  /// **'Size'**
+  String get health_databaseSize;
+
+  /// Web en.json "health.diskFree".
+  ///
+  /// In en, this message translates to:
+  /// **'{free} free of {total}'**
+  String health_diskFree(String free, String total);
+
+  /// Web en.json "health.diskHeading".
+  ///
+  /// In en, this message translates to:
+  /// **'Disk space'**
+  String get health_diskHeading;
+
+  /// Web en.json "health.diskNotVisible".
+  ///
+  /// In en, this message translates to:
+  /// **'The app can\'t see the database\'s disk, so disk space shows after a backup.'**
+  String get health_diskNotVisible;
+
+  /// Web en.json "health.diskNote".
+  ///
+  /// In en, this message translates to:
+  /// **'As the last backup saw it. The app can\'t see the database\'s disk itself.'**
+  String get health_diskNote;
+
+  /// Web en.json "health.diskPercent".
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% free'**
+  String health_diskPercent(String percent);
+
+  /// Web en.json "health.diskUnknown".
+  ///
+  /// In en, this message translates to:
+  /// **'Not recorded'**
+  String get health_diskUnknown;
+
+  /// Web en.json "health.every".
+  ///
+  /// In en, this message translates to:
+  /// **'Every {span}'**
+  String health_every(String span);
+
+  /// Web en.json "health.failure.check".
+  ///
+  /// In en, this message translates to:
+  /// **'The copy could not be read back.'**
+  String get health_failure_check;
+
+  /// Web en.json "health.failure.database".
+  ///
+  /// In en, this message translates to:
+  /// **'Docker or the database wasn\'t running.'**
+  String get health_failure_database;
+
+  /// Web en.json "health.failure.dump".
+  ///
+  /// In en, this message translates to:
+  /// **'The database could not be copied.'**
+  String get health_failure_dump;
+
+  /// Web en.json "health.failure.rotation".
+  ///
+  /// In en, this message translates to:
+  /// **'The backup was made, but old backups could not be removed.'**
+  String get health_failure_rotation;
+
+  /// Web en.json "health.failure.settings".
+  ///
+  /// In en, this message translates to:
+  /// **'A setting or the backup folder was refused before it started.'**
+  String get health_failure_settings;
+
+  /// Web en.json "health.failure.sign".
+  ///
+  /// In en, this message translates to:
+  /// **'The copy could not be signed.'**
+  String get health_failure_sign;
+
+  /// Web en.json "health.failure.unknown".
+  ///
+  /// In en, this message translates to:
+  /// **'It stopped before it finished.'**
+  String get health_failure_unknown;
+
+  /// Mobile only (l10n/mobile.en.json "health.gigabytes").
+  ///
+  /// In en, this message translates to:
+  /// **'{count} GB'**
+  String health_gigabytes(String count);
+
+  /// Web en.json "health.job.BANK_SYNC".
+  ///
+  /// In en, this message translates to:
+  /// **'Bank sync'**
+  String get health_job_BANK_SYNC;
+
+  /// Web en.json "health.job.IDEMPOTENCY_PURGE".
+  ///
+  /// In en, this message translates to:
+  /// **'Retry record clean-up'**
+  String get health_job_IDEMPOTENCY_PURGE;
+
+  /// Web en.json "health.job.INVESTMENT_PRICES".
+  ///
+  /// In en, this message translates to:
+  /// **'Investment prices'**
+  String get health_job_INVESTMENT_PRICES;
+
+  /// Web en.json "health.job.METAL_PRICES".
+  ///
+  /// In en, this message translates to:
+  /// **'Live metal prices'**
+  String get health_job_METAL_PRICES;
+
+  /// Web en.json "health.job.METAL_PRICE_COMPRESSION".
+  ///
+  /// In en, this message translates to:
+  /// **'Metal price tidy-up'**
+  String get health_job_METAL_PRICE_COMPRESSION;
+
+  /// Web en.json "health.job.NET_WORTH_HISTORY".
+  ///
+  /// In en, this message translates to:
+  /// **'Net worth history'**
+  String get health_job_NET_WORTH_HISTORY;
+
+  /// Web en.json "health.job.unknown".
+  ///
+  /// In en, this message translates to:
+  /// **'A background job'**
+  String get health_job_unknown;
+
+  /// Web en.json "health.jobsHeading".
+  ///
+  /// In en, this message translates to:
+  /// **'Background jobs'**
+  String get health_jobsHeading;
+
+  /// Web en.json "health.jobsNote".
+  ///
+  /// In en, this message translates to:
+  /// **'Since the server last started. A restart clears this list\'s history.'**
+  String get health_jobsNote;
+
+  /// Mobile only (l10n/mobile.en.json "health.kilobytes").
+  ///
+  /// In en, this message translates to:
+  /// **'{count} kB'**
+  String health_kilobytes(String count);
+
+  /// Web en.json "health.largestTables".
+  ///
+  /// In en, this message translates to:
+  /// **'Largest tables'**
+  String get health_largestTables;
+
+  /// Web en.json "health.lastAttempt".
+  ///
+  /// In en, this message translates to:
+  /// **'Last attempt'**
+  String get health_lastAttempt;
+
+  /// Web en.json "health.lastAttemptFailed".
+  ///
+  /// In en, this message translates to:
+  /// **'Failed {time}'**
+  String health_lastAttemptFailed(String time);
+
+  /// Web en.json "health.lastRun".
+  ///
+  /// In en, this message translates to:
+  /// **'Last run {time}'**
+  String health_lastRun(String time);
+
+  /// Web en.json "health.lede".
+  ///
+  /// In en, this message translates to:
+  /// **'How this server is doing. Nothing on this page changes anything.'**
+  String get health_lede;
+
+  /// Mobile only (l10n/mobile.en.json "health.megabytes").
+  ///
+  /// In en, this message translates to:
+  /// **'{count} MB'**
+  String health_megabytes(String count);
+
+  /// Web en.json "health.no".
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get health_no;
+
+  /// Web en.json "health.noBackupHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Backups made with deploy/backup.sh show up here once one has run.'**
+  String get health_noBackupHint;
+
+  /// Web en.json "health.noBackupRecord".
+  ///
+  /// In en, this message translates to:
+  /// **'No backup record'**
+  String get health_noBackupRecord;
+
+  /// Web en.json "health.notRecorded".
+  ///
+  /// In en, this message translates to:
+  /// **'Not recorded'**
+  String get health_notRecorded;
+
+  /// Mobile only (l10n/mobile.en.json "health.open").
+  ///
+  /// In en, this message translates to:
+  /// **'Storage, backups and background jobs'**
+  String get health_open;
+
+  /// Web en.json "health.postgres".
+  ///
+  /// In en, this message translates to:
+  /// **'PostgreSQL'**
+  String get health_postgres;
+
+  /// Web en.json "health.refresh".
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get health_refresh;
+
+  /// Web en.json "health.refreshing".
+  ///
+  /// In en, this message translates to:
+  /// **'Refreshing…'**
+  String get health_refreshing;
+
+  /// Web en.json "health.result.FAILED".
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get health_result_FAILED;
+
+  /// Web en.json "health.result.PARTLY_FAILED".
+  ///
+  /// In en, this message translates to:
+  /// **'Partly failed'**
+  String get health_result_PARTLY_FAILED;
+
+  /// Web en.json "health.result.SKIPPED".
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get health_result_SKIPPED;
+
+  /// Web en.json "health.result.SUCCEEDED".
+  ///
+  /// In en, this message translates to:
+  /// **'Worked'**
+  String get health_result_SUCCEEDED;
+
+  /// Web en.json "health.result.notYet".
+  ///
+  /// In en, this message translates to:
+  /// **'Not run yet'**
+  String get health_result_notYet;
+
+  /// Web en.json "health.result.running".
+  ///
+  /// In en, this message translates to:
+  /// **'Running'**
+  String get health_result_running;
+
+  /// Web en.json "health.result.unknown".
+  ///
+  /// In en, this message translates to:
+  /// **'Ran'**
+  String get health_result_unknown;
+
+  /// Web en.json "health.rows.DEBT_PAYMENTS".
+  ///
+  /// In en, this message translates to:
+  /// **'Debt payments'**
+  String get health_rows_DEBT_PAYMENTS;
+
+  /// Web en.json "health.rows.METAL_PRICE_READINGS".
+  ///
+  /// In en, this message translates to:
+  /// **'Metal price readings'**
+  String get health_rows_METAL_PRICE_READINGS;
+
+  /// Web en.json "health.rows.NET_WORTH_POINTS".
+  ///
+  /// In en, this message translates to:
+  /// **'Net worth history points'**
+  String get health_rows_NET_WORTH_POINTS;
+
+  /// Web en.json "health.rows.PHONE_SIGN_INS".
+  ///
+  /// In en, this message translates to:
+  /// **'Phone sign-ins'**
+  String get health_rows_PHONE_SIGN_INS;
+
+  /// Web en.json "health.rows.TRANSACTIONS".
+  ///
+  /// In en, this message translates to:
+  /// **'Transactions'**
+  String get health_rows_TRANSACTIONS;
+
+  /// Web en.json "health.rows.WEB_SESSIONS".
+  ///
+  /// In en, this message translates to:
+  /// **'Browser sign-ins'**
+  String get health_rows_WEB_SESSIONS;
+
+  /// Web en.json "health.rows.unknown".
+  ///
+  /// In en, this message translates to:
+  /// **'Other rows'**
+  String get health_rows_unknown;
+
+  /// Web en.json "health.rowsHeading".
+  ///
+  /// In en, this message translates to:
+  /// **'Rows'**
+  String get health_rowsHeading;
+
+  /// Web en.json "health.schema".
+  ///
+  /// In en, this message translates to:
+  /// **'Database schema'**
+  String get health_schema;
+
+  /// Web en.json "health.schemaApplied".
+  ///
+  /// In en, this message translates to:
+  /// **'Applied {time}'**
+  String health_schemaApplied(String time);
+
+  /// Web en.json "health.schemaVersion".
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String health_schemaVersion(String version);
+
+  /// Web en.json "health.serverHeading".
+  ///
+  /// In en, this message translates to:
+  /// **'Server'**
+  String get health_serverHeading;
+
+  /// Web en.json "health.since".
+  ///
+  /// In en, this message translates to:
+  /// **'Since {time}'**
+  String health_since(String time);
+
+  /// Mobile only (l10n/mobile.en.json "health.spanDay").
+  ///
+  /// In en, this message translates to:
+  /// **'1 day'**
+  String get health_spanDay;
+
+  /// Mobile only (l10n/mobile.en.json "health.spanDays").
+  ///
+  /// In en, this message translates to:
+  /// **'{count} days'**
+  String health_spanDays(String count);
+
+  /// Mobile only (l10n/mobile.en.json "health.spanHour").
+  ///
+  /// In en, this message translates to:
+  /// **'1 hour'**
+  String get health_spanHour;
+
+  /// Mobile only (l10n/mobile.en.json "health.spanHours").
+  ///
+  /// In en, this message translates to:
+  /// **'{count} hours'**
+  String health_spanHours(String count);
+
+  /// Mobile only (l10n/mobile.en.json "health.spanMinute").
+  ///
+  /// In en, this message translates to:
+  /// **'1 minute'**
+  String get health_spanMinute;
+
+  /// Mobile only (l10n/mobile.en.json "health.spanMinutes").
+  ///
+  /// In en, this message translates to:
+  /// **'{count} minutes'**
+  String health_spanMinutes(String count);
+
+  /// Mobile only (l10n/mobile.en.json "health.spanSeconds").
+  ///
+  /// In en, this message translates to:
+  /// **'{count} seconds'**
+  String health_spanSeconds(String count);
+
+  /// Mobile only (l10n/mobile.en.json "health.terabytes").
+  ///
+  /// In en, this message translates to:
+  /// **'{count} TB'**
+  String health_terabytes(String count);
+
+  /// Web en.json "health.timeZone".
+  ///
+  /// In en, this message translates to:
+  /// **'Time zone'**
+  String get health_timeZone;
+
+  /// Web en.json "health.timeZoneNotChosen".
+  ///
+  /// In en, this message translates to:
+  /// **'Not chosen yet'**
+  String get health_timeZoneNotChosen;
+
+  /// Web en.json "health.title".
+  ///
+  /// In en, this message translates to:
+  /// **'System health'**
+  String get health_title;
+
+  /// Web en.json "health.upFor".
+  ///
+  /// In en, this message translates to:
+  /// **'Running for'**
+  String get health_upFor;
+
+  /// Web en.json "health.version".
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get health_version;
+
+  /// Web en.json "health.warning.BACKUP_DISK_LOW".
+  ///
+  /// In en, this message translates to:
+  /// **'The backup folder\'s disk had less than {percent}% free at the last backup.'**
+  String health_warning_BACKUP_DISK_LOW(String percent);
+
+  /// Web en.json "health.warning.BACKUP_FAILED".
+  ///
+  /// In en, this message translates to:
+  /// **'The last backup failed at {time}. Run deploy/backup.sh to see why.'**
+  String health_warning_BACKUP_FAILED(String time);
+
+  /// Web en.json "health.warning.BACKUP_OLD".
+  ///
+  /// In en, this message translates to:
+  /// **'The last backup is more than {age} old.'**
+  String health_warning_BACKUP_OLD(String age);
+
+  /// Web en.json "health.warning.BACKUP_UNREADABLE".
+  ///
+  /// In en, this message translates to:
+  /// **'The backup record could not be read. The next backup replaces it.'**
+  String get health_warning_BACKUP_UNREADABLE;
+
+  /// Web en.json "health.warning.DATABASE_DISK_LOW".
+  ///
+  /// In en, this message translates to:
+  /// **'The database\'s disk had less than {percent}% free at the last backup.'**
+  String health_warning_DATABASE_DISK_LOW(String percent);
+
+  /// Web en.json "health.warning.JOB_FAILED".
+  ///
+  /// In en, this message translates to:
+  /// **'{job} did not finish its last run cleanly. The server\'s log says why.'**
+  String health_warning_JOB_FAILED(String job);
+
+  /// Web en.json "health.warning.JOB_OVERDUE".
+  ///
+  /// In en, this message translates to:
+  /// **'{job} has not run when it should have. The server\'s log may say why.'**
+  String health_warning_JOB_OVERDUE(String job);
+
+  /// Web en.json "health.warning.NO_BACKUP_RECORD".
+  ///
+  /// In en, this message translates to:
+  /// **'No backup has been recorded here yet.'**
+  String get health_warning_NO_BACKUP_RECORD;
+
+  /// Web en.json "health.warning.unknown".
+  ///
+  /// In en, this message translates to:
+  /// **'Something on this server is worth a look.'**
+  String get health_warning_unknown;
+
+  /// Web en.json "health.yes".
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get health_yes;
 
   /// Web en.json "home.accounts.all".
   ///
@@ -19044,6 +19968,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Set up'**
   String get title_setup;
+
+  /// Web en.json "title.systemHealth".
+  ///
+  /// In en, this message translates to:
+  /// **'System health'**
+  String get title_systemHealth;
 
   /// Web en.json "title.transactions".
   ///
