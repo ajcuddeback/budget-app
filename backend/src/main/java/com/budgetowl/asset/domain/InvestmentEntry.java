@@ -54,6 +54,9 @@ public class InvestmentEntry implements HouseholdOwned {
     @Column(name = "source", nullable = false, updatable = false)
     private InvestmentSource source;
 
+    @Column(name = "opening", nullable = false, updatable = false)
+    private boolean opening;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -126,6 +129,20 @@ public class InvestmentEntry implements HouseholdOwned {
 
     public Instant createdAt() {
         return createdAt;
+    }
+
+    /** The entry a position is created with (#90): a Bought, shown as "Owned before {date}". */
+    public InvestmentEntry asOpening() {
+        if (id != null || kind != MetalEntryKind.BOUGHT) {
+            throw new IllegalStateException("a Bought that is not yet saved");
+        }
+        this.opening = true;
+        return this;
+    }
+
+    /** Whether this is the entry the position was created with. */
+    public boolean isOpening() {
+        return opening;
     }
 
     /** The entry as it moves the position: plus for Bought, minus for Sold. */

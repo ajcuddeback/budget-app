@@ -570,14 +570,10 @@ public class MetalEntryService {
     /** The total of {@code all}, which must not go below zero on any date. */
     private static BigDecimal requireNeverNegative(List<MetalEntry> all) {
         List<Movement> movements = movements(all);
-        MetalMovements.firstNegativeDate(movements)
-                .ifPresent(
-                        date -> {
-                            throw new InvalidRequestException(
-                                    ErrorCode.METAL_QUANTITY_NEGATIVE,
-                                    "the holding would be below zero on a date",
-                                    Map.of("field", "quantity", "date", date.toString()));
-                        });
+        HoldingShortfall.refuseIfNegative(
+                movements,
+                ErrorCode.METAL_QUANTITY_NEGATIVE,
+                "the holding would be below zero on a date");
         return MetalMovements.total(movements);
     }
 

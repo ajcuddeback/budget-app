@@ -3,6 +3,7 @@ package com.budgetowl.asset.domain;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.budgetowl.asset.domain.MetalMovements.Movement;
+import com.budgetowl.asset.domain.MetalMovements.Shortfall;
 import com.budgetowl.asset.domain.MetalMovements.Timeline;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -34,13 +35,24 @@ class MetalMovementsTest {
 
     @Test
     void selling_what_was_not_yet_bought_goes_below_zero_on_that_date() {
-        assertThat(MetalMovements.firstNegativeDate(List.of(sold(JAN, "1"), bought(FEB, "10"))))
-                .contains(JAN);
+        assertThat(MetalMovements.firstShortfall(List.of(sold(JAN, "1"), bought(FEB, "10"))))
+                .contains(new Shortfall(JAN, new BigDecimal("1")));
+    }
+
+    @Test
+    void the_shortfall_is_what_is_missing_at_the_end_of_that_day_not_the_sale() {
+        Shortfall shortfall =
+                MetalMovements.firstShortfall(
+                                List.of(bought(JAN, "10"), sold(FEB, "12.5"), bought(FEB, "0.25")))
+                        .orElseThrow();
+
+        assertThat(shortfall.date()).isEqualTo(FEB);
+        assertThat(shortfall.amount()).isEqualByComparingTo("2.25");
     }
 
     @Test
     void selling_everything_is_zero_and_allowed() {
-        assertThat(MetalMovements.firstNegativeDate(List.of(bought(JAN, "10"), sold(FEB, "10"))))
+        assertThat(MetalMovements.firstShortfall(List.of(bought(JAN, "10"), sold(FEB, "10"))))
                 .isEmpty();
     }
 
@@ -48,15 +60,16 @@ class MetalMovementsTest {
     void the_first_date_it_goes_negative_is_reported_whatever_order_entries_arrive_in() {
         List<Movement> shuffled = List.of(sold(MAR, "9"), bought(JAN, "10"), sold(FEB, "2"));
 
-        assertThat(MetalMovements.firstNegativeDate(shuffled)).contains(MAR);
+        assertThat(MetalMovements.firstShortfall(shuffled))
+                .contains(new Shortfall(MAR, new BigDecimal("1")));
     }
 
     @Test
     void entries_on_one_date_net_out_in_either_order() {
-        assertThat(MetalMovements.firstNegativeDate(List.of(sold(JAN, "5"), bought(JAN, "5"))))
+        assertThat(MetalMovements.firstShortfall(List.of(sold(JAN, "5"), bought(JAN, "5"))))
                 .isEmpty();
-        assertThat(MetalMovements.firstNegativeDate(List.of(sold(JAN, "5"), bought(JAN, "4"))))
-                .contains(JAN);
+        assertThat(MetalMovements.firstShortfall(List.of(sold(JAN, "5"), bought(JAN, "4"))))
+                .contains(new Shortfall(JAN, new BigDecimal("1")));
     }
 
     @Test

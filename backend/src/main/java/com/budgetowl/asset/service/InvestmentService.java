@@ -169,6 +169,7 @@ public class InvestmentService {
             LocalDate date,
             BigDecimal quantity,
             InvestmentSource source,
+            boolean opening,
             Instant createdAt) {
 
         @Override
@@ -298,7 +299,12 @@ public class InvestmentService {
         InvestmentPosition saved = save(position);
         entries.saveAndFlush(
                 InvestmentEntry.of(
-                        saved, MetalEntryKind.BOUGHT, date, quantity, InvestmentSource.MANUAL));
+                                saved,
+                                MetalEntryKind.BOUGHT,
+                                date,
+                                quantity,
+                                InvestmentSource.MANUAL)
+                        .asOpening());
         follow(saved);
         if (price != null) {
             prices.saveAndFlush(
@@ -620,14 +626,10 @@ public class InvestmentService {
     }
 
     static void requireNeverNegative(List<MetalMovements.Movement> movements) {
-        MetalMovements.firstNegativeDate(movements)
-                .ifPresent(
-                        date -> {
-                            throw new InvalidRequestException(
-                                    ErrorCode.INVESTMENT_QUANTITY_NEGATIVE,
-                                    "the position would be below zero on a date",
-                                    Map.of("field", "quantity", "date", date.toString()));
-                        });
+        HoldingShortfall.refuseIfNegative(
+                movements,
+                ErrorCode.INVESTMENT_QUANTITY_NEGATIVE,
+                "the position would be below zero on a date");
     }
 
     /** The investment's highest value on any day, before any cap. */
@@ -763,6 +765,7 @@ public class InvestmentService {
                 entry.entryDate(),
                 entry.quantity(),
                 entry.source(),
+                entry.isOpening(),
                 entry.createdAt());
     }
 
