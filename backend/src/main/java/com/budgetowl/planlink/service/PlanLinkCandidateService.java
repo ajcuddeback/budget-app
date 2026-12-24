@@ -1,6 +1,7 @@
 package com.budgetowl.planlink.service;
 
 import com.budgetowl.account.persistence.AccountRepository;
+import com.budgetowl.bill.domain.Bill;
 import com.budgetowl.bill.persistence.BillRepository;
 import com.budgetowl.checkin.persistence.ChargeRuleRepository;
 import com.budgetowl.checkin.service.ChargeDetection;
@@ -10,6 +11,8 @@ import com.budgetowl.common.NotFoundException;
 import com.budgetowl.debt.domain.Debt;
 import com.budgetowl.household.domain.Household;
 import com.budgetowl.household.service.MembershipService;
+import com.budgetowl.income.domain.IncomeSource;
+import com.budgetowl.income.persistence.IncomeSourceRepository;
 import com.budgetowl.income.service.IncomeService;
 import com.budgetowl.income.service.IncomeView;
 import com.budgetowl.income.service.PaycheckView;
@@ -90,6 +93,7 @@ public class PlanLinkCandidateService {
     private final BillRepository bills;
     private final AccountRepository accounts;
     private final PayeeRepository payees;
+    private final IncomeSourceRepository sources;
 
     public PlanLinkCandidateService(
             MembershipService memberships,
@@ -102,7 +106,8 @@ public class PlanLinkCandidateService {
             PlanLinkRepository links,
             BillRepository bills,
             AccountRepository accounts,
-            PayeeRepository payees) {
+            PayeeRepository payees,
+            IncomeSourceRepository sources) {
         this.memberships = memberships;
         this.transactions = transactions;
         this.chargeRules = chargeRules;
@@ -114,6 +119,7 @@ public class PlanLinkCandidateService {
         this.bills = bills;
         this.accounts = accounts;
         this.payees = payees;
+        this.sources = sources;
     }
 
     /**
@@ -121,6 +127,10 @@ public class PlanLinkCandidateService {
      * currency, owned by nothing (the What's left test), within {@link #PICK_DAYS} days either side
      * of the due date, nearest first, at most {@link #MAXIMUM}. The occurrence need not exist yet.
      * Any member may read.
+     *
+     * <p>At most one is {@code suggestedBy}, so that Mark paid can offer it before recording a
+     * second payment (#115): the nearest a charge rule ties to this bill whose amount fits, else
+     * the nearest whose payee is named like this bill and no other. Never on the amount alone.
      *
      * @param accountId narrows to one account, or null for all
      * @throws NotFoundException for a bill or account that is not this household's
@@ -131,47 +141,180 @@ public class PlanLinkCandidateService {
         Household household = memberships.requireMembership(actorId).household();
         UUID householdId = household.id();
         CalendarRange.within(dueDate, "dueDate");
-        bills.findByIdAndHouseholdId(billId, householdId)
-                .orElseThrow(() -> new NotFoundException("no such bill"));
+        Bill bill =
+                bills.findByIdAndHouseholdId(billId, householdId)
+                        .orElseThrow(() -> new NotFoundException("no such bill"));
+        requireAccount(householdId, accountId);
+        Open occurrence =
+                openBills.around(actorId, householdId, dueDate, 0).stream()
+                        .filter(each -> each.billId().equals(billId))
+                        .filter(each -> each.dueDate().equals(dueDate))
+                        .findFirst()
+                        .orElse(null);
+        Set<List<UUID>> ruled = new HashSet<>();
+        chargeRules
+                .findForBills(householdId, List.of(billId))
+                .forEach(rule -> ruled.add(List.of(rule.payeeId(), rule.accountId())));
+        List<String> otherNames =
+                bills.findAllForHousehold(householdId, false).stream()
+                        .filter(other -> !other.id().equals(billId))
+                        .map(Bill::name)
+                        .toList();
+        Matcher matcher =
+                (transaction, payeeName) -> {
+                    if (occurrence == null) {
+                        return null;
+                    }
+                    boolean rule =
+                            transaction.payeeId().isPresent()
+                                    && ruled.contains(
+                                            List.of(
+                                                    transaction.payeeId().get(),
+                                                    transaction.accountId()))
+                                    && ChargeDetection.withinTolerance(
+                                            transaction.amount().negate(),
+                                            occurrence.expected().amount(),
+                                            occurrence.tolerance());
+                    if (rule) {
+                        return SuggestedBy.RULE_MATCH;
+                    }
+                    return namedOnlyLike(payeeName, bill.name(), otherNames)
+                            ? SuggestedBy.NAME_MATCH
+                            : null;
+                };
+        Picked picked = picked(household, false, accountId, dueDate, matcher);
+        Debt debt =
+                debts.payingDebtOf(householdId, billId, household.baseCurrency())
+                        .filter(any -> !debts.paidAndLogged(householdId, billId, dueDate))
+                        .orElse(null);
+        return new TransactionPicks(
+                household.baseCurrency().getCurrencyCode(),
+                picked.picks(),
+                picked.truncated(),
+                debt != null,
+                debt == null
+                        ? null
+                        : debts.loggedOutsideBills(
+                                        householdId, debt.id(), dueDate, household.baseCurrency())
+                                .orElse(null));
+    }
+
+    /**
+     * The deposits that could be this paycheck, for "Use a deposit already recorded" (#115): money
+     * in, in the household's currency, owned by nothing, within {@link #PICK_DAYS} days either side
+     * of the pay date, nearest first, at most {@link #MAXIMUM}. At most one is suggested: the
+     * nearest whose payee is named like this source and no other ({@code NAME_MATCH}); money in has
+     * no charge rules. Any member may read.
+     *
+     * @param accountId narrows to one account, or null for all
+     * @throws NotFoundException for a source or account that is not this household's
+     */
+    @Transactional(readOnly = true)
+    public TransactionPicks depositsFor(
+            UUID actorId, UUID sourceId, LocalDate payDate, UUID accountId) {
+        Household household = memberships.requireMembership(actorId).household();
+        UUID householdId = household.id();
+        CalendarRange.within(payDate, "payDate");
+        IncomeSource source =
+                sources.findByIdAndHouseholdId(sourceId, householdId)
+                        .orElseThrow(() -> new NotFoundException("no such income source"));
+        requireAccount(householdId, accountId);
+        List<String> otherNames =
+                sources.findAllForHousehold(householdId, false).stream()
+                        .filter(other -> !other.id().equals(sourceId))
+                        .map(IncomeSource::name)
+                        .toList();
+        Picked picked =
+                picked(
+                        household,
+                        true,
+                        accountId,
+                        payDate,
+                        (transaction, payeeName) ->
+                                namedOnlyLike(payeeName, source.name(), otherNames)
+                                        ? SuggestedBy.NAME_MATCH
+                                        : null);
+        return new TransactionPicks(
+                household.baseCurrency().getCurrencyCode(),
+                picked.picks(),
+                picked.truncated(),
+                false,
+                null);
+    }
+
+    /** Why a recorded row could be the plan item asked about, or null when it is no reason. */
+    @FunctionalInterface
+    private interface Matcher {
+        SuggestedBy match(Transaction transaction, String payeeName);
+    }
+
+    private record Picked(List<TransactionPick> picks, boolean truncated) {}
+
+    private void requireAccount(UUID householdId, UUID accountId) {
         if (accountId != null
                 && accounts.findByIdAndHouseholdId(accountId, householdId).isEmpty()) {
             throw new NotFoundException("no such account");
         }
+    }
+
+    /**
+     * The payee is named like this plan item and like none of the household's others: a name two
+     * bills share is no reason to pick either (the same test the form's suggestion makes).
+     */
+    private static boolean namedOnlyLike(String payeeName, String name, List<String> others) {
+        return payeeName != null
+                && NameMatch.matches(payeeName, name)
+                && others.stream().noneMatch(other -> NameMatch.matches(payeeName, other));
+    }
+
+    /**
+     * The unowned rows either side of {@code around}, nearest first and capped, the nearest rule
+     * match (else the nearest name match) marked as the one suggestion.
+     */
+    private Picked picked(
+            Household household,
+            boolean inflow,
+            UUID accountId,
+            LocalDate around,
+            Matcher matcher) {
+        UUID householdId = household.id();
         String currency = household.baseCurrency().getCurrencyCode();
         PageRequest page = PageRequest.of(0, MAXIMUM + 1);
         List<Transaction> found = new ArrayList<>();
         found.addAll(
-                links.unownedOutflowsFrom(
+                links.unownedFrom(
                         householdId,
+                        inflow,
                         currency,
                         accountId,
-                        dueDate,
-                        dueDate.plusDays(PICK_DAYS),
+                        around,
+                        around.plusDays(PICK_DAYS),
                         page));
         found.addAll(
-                links.unownedOutflowsBefore(
+                links.unownedBefore(
                         householdId,
+                        inflow,
                         currency,
                         accountId,
-                        dueDate.minusDays(PICK_DAYS),
-                        dueDate.minusDays(1),
+                        around.minusDays(PICK_DAYS),
+                        around.minusDays(1),
                         page));
         found.sort(
                 Comparator.comparingLong(
                                 (Transaction each) ->
-                                        Math.abs(ChronoUnit.DAYS.between(each.date(), dueDate)))
+                                        Math.abs(ChronoUnit.DAYS.between(each.date(), around)))
                         .thenComparing(Transaction::date)
                         .thenComparing(Transaction::id));
         boolean truncated = found.size() > MAXIMUM;
         List<Transaction> shown = truncated ? found.subList(0, MAXIMUM) : found;
 
-        Map<UUID, String> accountNames = new HashMap<>();
         Set<UUID> accountIds = new HashSet<>();
         Set<UUID> payeeIds = new HashSet<>();
         for (Transaction each : shown) {
             accountIds.add(each.accountId());
             each.payeeId().ifPresent(payeeIds::add);
         }
+        Map<UUID, String> accountNames = new HashMap<>();
         if (!shown.isEmpty()) {
             accounts.findAllByHouseholdIdAndIdIn(householdId, accountIds)
                     .forEach(account -> accountNames.put(account.id(), account.name()));
@@ -180,6 +323,21 @@ public class PlanLinkCandidateService {
         if (!payeeIds.isEmpty()) {
             payees.findAllByHouseholdIdAndIdIn(householdId, payeeIds)
                     .forEach(payee -> payeeNames.put(payee.id(), payee.name()));
+        }
+        Transaction suggested = null;
+        SuggestedBy by = null;
+        for (Transaction each : shown) {
+            SuggestedBy reason =
+                    matcher.match(each, each.payeeId().map(payeeNames::get).orElse(null));
+            if (reason == SuggestedBy.RULE_MATCH) {
+                suggested = each;
+                by = reason;
+                break;
+            }
+            if (reason != null && suggested == null) {
+                suggested = each;
+                by = reason;
+            }
         }
         List<TransactionPick> picks = new ArrayList<>(shown.size());
         for (Transaction each : shown) {
@@ -191,22 +349,10 @@ public class PlanLinkCandidateService {
                             each.date(),
                             Money.of(each.amount(), household.baseCurrency()),
                             each.payeeId().map(payeeNames::get).orElse(null),
-                            (int) ChronoUnit.DAYS.between(dueDate, each.date())));
+                            (int) ChronoUnit.DAYS.between(around, each.date()),
+                            each == suggested ? by : null));
         }
-        Debt debt =
-                debts.payingDebtOf(householdId, billId, household.baseCurrency())
-                        .filter(any -> !debts.paidAndLogged(householdId, billId, dueDate))
-                        .orElse(null);
-        return new TransactionPicks(
-                currency,
-                List.copyOf(picks),
-                truncated,
-                debt != null,
-                debt == null
-                        ? null
-                        : debts.loggedOutsideBills(
-                                        householdId, debt.id(), dueDate, household.baseCurrency())
-                                .orElse(null));
+        return new Picked(List.copyOf(picks), truncated);
     }
 
     @Transactional(readOnly = true)

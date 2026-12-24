@@ -1242,6 +1242,192 @@ class PlanLinkIT extends ImportApiTestBase {
         assertThat(mobile(OWNER_EMAIL, OWNER_SECRET, "Pixel").get(path).status()).isEqualTo(200);
     }
 
+    // ------------------------------------- the row that looks like the payment (#115, Mark paid)
+
+    @Test
+    void the_pick_list_suggests_the_nearest_row_named_like_the_bill_and_never_on_amount_alone() {
+        Household household = seedHousehold();
+        UUID checking = createAccount(household.owner(), "Checking", "1111");
+        UUID gym = bill(household.owner(), "Gym", "42.00");
+        UUID stranger = charge(household.owner(), checking, DUE, "-42.00", "Somebody");
+        UUID farther = charge(household.owner(), checking, DUE.plusDays(6), "-42.00", "Gym Co");
+        UUID nearer = charge(household.owner(), checking, DUE.minusDays(2), "-39.00", "GYM CO");
+
+        JsonNode rows = picks(household.owner(), gym, DUE, null).get("transactions");
+
+        assertThat(rows).hasSize(3);
+        assertThat(suggestedIn(rows)).isEqualTo(nearer.toString());
+        assertThat(rowOf(rows, nearer).get("suggestedBy").asString()).isEqualTo("NAME_MATCH");
+        // The same amount, another payee: no reason at all.
+        assertThat(rowOf(rows, stranger).get("suggestedBy").isNull()).isTrue();
+        assertThat(rowOf(rows, farther).get("suggestedBy").isNull()).isTrue();
+    }
+
+    @Test
+    void a_charge_rule_row_whose_amount_fits_is_suggested_over_a_nearer_name_match() {
+        Household household = seedHousehold();
+        UUID checking = createAccount(household.owner(), "Checking", "1111");
+        UUID gym = bill(household.owner(), "Gym", "42.00");
+        UUID ruled = charge(household.owner(), checking, DUE.plusDays(5), "-42.00", "ACME FIT");
+        UUID misfit = charge(household.owner(), checking, DUE, "-40.00", "ACME FIT");
+        charge(household.owner(), checking, DUE.plusDays(1), "-42.00", "Gym Co");
+        // Written after the charges, so no auto-attach has claimed one of them.
+        rule(gym, "ACME FIT", checking);
+
+        JsonNode rows = picks(household.owner(), gym, DUE, null).get("transactions");
+
+        assertThat(suggestedIn(rows)).isEqualTo(ruled.toString());
+        assertThat(rowOf(rows, ruled).get("suggestedBy").asString()).isEqualTo("RULE_MATCH");
+        assertThat(rowOf(rows, misfit).get("suggestedBy").isNull()).isTrue();
+    }
+
+    @Test
+    void a_payee_named_like_two_bills_suggests_neither() {
+        Household household = seedHousehold();
+        UUID checking = createAccount(household.owner(), "Checking", "1111");
+        UUID gym = bill(household.owner(), "Gym", "42.00");
+        bill(household.owner(), "The Gym", "42.00");
+        charge(household.owner(), checking, DUE, "-42.00", "Gym");
+
+        JsonNode rows = picks(household.owner(), gym, DUE, null).get("transactions");
+
+        assertThat(rows).hasSize(1);
+        assertThat(suggestedIn(rows)).isNull();
+    }
+
+    @Test
+    void marking_paid_with_the_suggested_row_links_it_and_moves_no_more_money() {
+        Household household = seedHousehold();
+        UUID checking = createAccount(household.owner(), "Checking", "1111");
+        UUID gym = bill(household.owner(), "Gym", "42.00");
+        charge(household.owner(), checking, DUE.minusDays(1), "-42.00", "Gym Co");
+        String before = balance(household.owner(), checking);
+        long rowsBefore = count("transactions");
+        String suggested =
+                suggestedIn(picks(household.owner(), gym, DUE, null).get("transactions"));
+
+        ApiResponse paid =
+                household
+                        .owner()
+                        .put(
+                                "/api/bills/" + gym + "/occurrences/" + DUE,
+                                "{\"status\":\"PAID\",\"transactionId\":\"%s\",\"requireTransaction\":true}"
+                                        .formatted(suggested));
+
+        assertThat(paid.status()).as(paid.body()).isEqualTo(200);
+        JsonNode settled = occurrence(household.owner(), gym, DUE);
+        assertThat(settled.get("status").asString()).isEqualTo("PAID");
+        assertThat(settled.get("transactionId").asString()).isEqualTo(suggested);
+        assertThat(count("transactions")).isEqualTo(rowsBefore);
+        assertThat(balance(household.owner(), checking)).isEqualTo(before);
+        // Linked, so it is no longer offered for the next one.
+        assertThat(picks(household.owner(), gym, DUE, null).get("transactions")).isEmpty();
+    }
+
+    @Test
+    void the_deposit_list_is_unowned_money_in_near_the_pay_date_with_the_named_one_suggested() {
+        Household household = seedHousehold();
+        UUID checking = createAccount(household.owner(), "Checking", "1111");
+        UUID dollars = account(household.owner(), "Travel", "USD");
+        UUID salary = salary(household.owner(), "2000.00", checking);
+        LocalDate payDate = MONTH.atDay(1);
+        UUID other = charge(household.owner(), checking, payDate, "2000.00", "Somebody");
+        UUID named = charge(household.owner(), checking, payDate.plusDays(2), "1990.00", "Salary");
+        UUID spending = charge(household.owner(), checking, payDate, "-2000.00", "Salary");
+        UUID foreign = charge(household.owner(), dollars, payDate, "2000.00", "Salary");
+        UUID tooFar =
+                charge(household.owner(), checking, payDate.plusDays(15), "2000.00", "Salary");
+
+        JsonNode found = deposits(household.owner(), salary, payDate, null);
+        JsonNode rows = found.get("transactions");
+
+        assertThat(found.get("currency").asString()).isEqualTo("GBP");
+        assertThat(found.get("debtPrompt").asBoolean()).isFalse();
+        assertThat(rows).hasSize(2);
+        assertThat(rows.get(0).get("id").asString()).isEqualTo(other.toString());
+        assertThat(suggestedIn(rows)).isEqualTo(named.toString());
+        assertThat(rowOf(rows, named).get("suggestedBy").asString()).isEqualTo("NAME_MATCH");
+        assertThat(found.toString())
+                .doesNotContain(spending.toString())
+                .doesNotContain(foreign.toString())
+                .doesNotContain(tooFar.toString());
+        assertThat(deposits(household.owner(), salary, payDate, dollars).get("transactions"))
+                .isEmpty();
+    }
+
+    @Test
+    void receiving_with_the_suggested_deposit_links_it_and_moves_no_more_money() {
+        Household household = seedHousehold();
+        UUID checking = createAccount(household.owner(), "Checking", "1111");
+        UUID salary = salary(household.owner(), "2000.00", checking);
+        LocalDate payDate = MONTH.atDay(1);
+        charge(household.owner(), checking, payDate, "2000.00", "Salary");
+        String before = balance(household.owner(), checking);
+        long rowsBefore = count("transactions");
+        String suggested =
+                suggestedIn(deposits(household.owner(), salary, payDate, null).get("transactions"));
+
+        ApiResponse received =
+                household
+                        .owner()
+                        .put(
+                                "/api/income/" + salary + "/paychecks/" + payDate,
+                                "{\"transactionId\":\"%s\",\"requireDeposit\":true}"
+                                        .formatted(suggested));
+
+        assertThat(received.status()).as(received.body()).isEqualTo(200);
+        assertThat(paycheck(household.owner(), payDate).get("received").asBoolean()).isTrue();
+        assertThat(count("transactions")).isEqualTo(rowsBefore);
+        assertThat(balance(household.owner(), checking)).isEqualTo(before);
+        assertThat(deposits(household.owner(), salary, payDate, null).get("transactions"))
+                .as("a deposit the paycheck owns is not offered again")
+                .isEmpty();
+    }
+
+    @Test
+    void the_deposit_list_is_for_members_only_and_never_reaches_another_household() {
+        Household household = seedHousehold();
+        UUID checking = createAccount(household.owner(), "Checking", "1111");
+        UUID salary = salary(household.owner(), "2000.00", checking);
+        LocalDate payDate = MONTH.atDay(1);
+        UUID theirs = seedTheirs();
+        jdbc.update(
+                "UPDATE transactions SET amount = 2000.00, date = ? WHERE id = ?", payDate, theirs);
+        UUID theirAccount =
+                jdbc.queryForObject(
+                        "SELECT account_id FROM transactions WHERE id = ?", UUID.class, theirs);
+        String path = "/api/income/" + salary + "/paychecks/" + payDate + "/deposit-candidates";
+
+        assertThat(household.viewer().get(path).status()).isEqualTo(200);
+        assertThat(anonymous().get(path).status()).isEqualTo(401);
+        assertThat(household.owner().get(path + "?accountId=" + theirAccount).status())
+                .isEqualTo(404);
+        assertThat(
+                        household
+                                .owner()
+                                .get(
+                                        "/api/income/"
+                                                + UUID.randomUUID()
+                                                + "/paychecks/"
+                                                + payDate
+                                                + "/deposit-candidates")
+                                .status())
+                .isEqualTo(404);
+        assertThat(
+                        household
+                                .owner()
+                                .get(
+                                        "/api/income/"
+                                                + salary
+                                                + "/paychecks/1899-06-01/deposit-candidates")
+                                .status())
+                .isEqualTo(400);
+        assertThat(household.owner().get(path).body())
+                .as("their row is never listed")
+                .doesNotContain(theirs.toString());
+        assertThat(mobile(OWNER_EMAIL, OWNER_SECRET, "Pixel").get(path).status()).isEqualTo(200);
+    }
+
     // ------------------------------------------------------------------------ audit follow-ups
 
     @Test
@@ -1612,6 +1798,40 @@ class PlanLinkIT extends ImportApiTestBase {
                                 + (account == null ? "" : "?accountId=" + account));
         assertThat(response.status()).as(response.body()).isEqualTo(200);
         return JSON.readTree(response.body());
+    }
+
+    private JsonNode deposits(ApiClient client, UUID source, LocalDate payDate, UUID account) {
+        ApiResponse response =
+                client.get(
+                        "/api/income/"
+                                + source
+                                + "/paychecks/"
+                                + payDate
+                                + "/deposit-candidates"
+                                + (account == null ? "" : "?accountId=" + account));
+        assertThat(response.status()).as(response.body()).isEqualTo(200);
+        return JSON.readTree(response.body());
+    }
+
+    /** The one row marked {@code suggestedBy}, or null when none is; fails on two. */
+    private static String suggestedIn(JsonNode rows) {
+        String found = null;
+        for (JsonNode each : rows) {
+            if (!each.get("suggestedBy").isNull()) {
+                assertThat(found).as("at most one suggestion").isNull();
+                found = each.get("id").asString();
+            }
+        }
+        return found;
+    }
+
+    private static JsonNode rowOf(JsonNode rows, UUID id) {
+        for (JsonNode each : rows) {
+            if (id.toString().equals(each.get("id").asString())) {
+                return each;
+            }
+        }
+        throw new AssertionError("no row " + id + " in " + rows);
     }
 
     private JsonNode candidates(ApiClient client, UUID transaction) {

@@ -25,15 +25,18 @@ public interface PlanLinkRepository extends Repository<Transaction, UUID> {
     boolean isOwned(
             @Param("householdId") UUID householdId, @Param("transactionId") UUID transactionId);
 
-    /** The pick-list's rows: money out, no transfer, in this currency, in a date range, unowned. */
-    String UNOWNED_OUTFLOWS =
+    /**
+     * The pick-lists' rows: money out (or, with {@code inflow}, money in), no transfer, in this
+     * currency, in a date range, unowned.
+     */
+    String UNOWNED =
             """
             select t from Transaction t, Account a
             where t.householdId = :householdId
               and a.householdId = :householdId
               and a.id = t.accountId
               and a.currency = :currency
-              and t.amount < 0
+              and ((:inflow = true and t.amount > 0) or (:inflow = false and t.amount < 0))
               and t.transferGroupId is null
               and t.balanceCorrection = false
               and (:accountId is null or t.accountId = :accountId)
@@ -43,9 +46,10 @@ public interface PlanLinkRepository extends Repository<Transaction, UUID> {
                     + PeriodLedgerRepository.OWNED;
 
     /** From the date on, nearest first. */
-    @Query(UNOWNED_OUTFLOWS + " order by t.date asc, t.id asc")
-    List<Transaction> unownedOutflowsFrom(
+    @Query(UNOWNED + " order by t.date asc, t.id asc")
+    List<Transaction> unownedFrom(
             @Param("householdId") UUID householdId,
+            @Param("inflow") boolean inflow,
             @Param("currency") String currency,
             @Param("accountId") UUID accountId,
             @Param("from") LocalDate from,
@@ -53,9 +57,10 @@ public interface PlanLinkRepository extends Repository<Transaction, UUID> {
             Pageable page);
 
     /** Before the date, nearest first. */
-    @Query(UNOWNED_OUTFLOWS + " order by t.date desc, t.id desc")
-    List<Transaction> unownedOutflowsBefore(
+    @Query(UNOWNED + " order by t.date desc, t.id desc")
+    List<Transaction> unownedBefore(
             @Param("householdId") UUID householdId,
+            @Param("inflow") boolean inflow,
             @Param("currency") String currency,
             @Param("accountId") UUID accountId,
             @Param("from") LocalDate from,

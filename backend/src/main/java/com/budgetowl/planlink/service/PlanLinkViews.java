@@ -211,7 +211,11 @@ public final class PlanLinkViews {
         }
     }
 
-    /** One such transaction; {@code amount} is signed, as in the ledger. */
+    /**
+     * One such transaction; {@code amount} is signed, as in the ledger.
+     *
+     * @param suggestedBy why this one looks like the payment, on at most one of the list; else null
+     */
     public record TransactionPick(
             UUID id,
             UUID accountId,
@@ -219,7 +223,8 @@ public final class PlanLinkViews {
             LocalDate date,
             Money amount,
             String payeeName,
-            int daysFromDue) {
+            int daysFromDue,
+            SuggestedBy suggestedBy) {
 
         @Override
         public String toString() {
