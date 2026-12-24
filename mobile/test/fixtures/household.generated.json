@@ -1986,6 +1986,15 @@
         "lastFailure" : null
       },
       "jobs" : [ {
+        "key" : "BANK_SYNC",
+        "everySeconds" : 600,
+        "running" : false,
+        "lastStartedAt" : null,
+        "lastFinishedAt" : null,
+        "lastResult" : null,
+        "lastSucceededAt" : null,
+        "consecutiveFailures" : 0
+      }, {
         "key" : "IDEMPOTENCY_PURGE",
         "everySeconds" : 3600,
         "running" : false,
@@ -1993,6 +2002,15 @@
         "lastFinishedAt" : "2026-08-20T11:58:00Z",
         "lastResult" : "SUCCEEDED",
         "lastSucceededAt" : "2026-08-20T11:58:00Z",
+        "consecutiveFailures" : 0
+      }, {
+        "key" : "INVESTMENT_PRICES",
+        "everySeconds" : 900,
+        "running" : false,
+        "lastStartedAt" : null,
+        "lastFinishedAt" : null,
+        "lastResult" : null,
+        "lastSucceededAt" : null,
         "consecutiveFailures" : 0
       }, {
         "key" : "METAL_PRICES",
@@ -3968,7 +3986,10 @@
       "metalPricesSource" : "api.gold-api.com",
       "timeZone" : null,
       "updatedAt" : "2026-08-20T12:00:00Z",
-      "version" : 0
+      "version" : 0,
+      "securityPricesEnabled" : false,
+      "securityPricesConfigured" : false,
+      "securityPricesSource" : "security-prices.invalid"
     }
   }, {
     "state" : "health-attention",
@@ -4081,6 +4102,15 @@
         "lastFailure" : null
       },
       "jobs" : [ {
+        "key" : "BANK_SYNC",
+        "everySeconds" : 600,
+        "running" : false,
+        "lastStartedAt" : null,
+        "lastFinishedAt" : null,
+        "lastResult" : null,
+        "lastSucceededAt" : null,
+        "consecutiveFailures" : 0
+      }, {
         "key" : "IDEMPOTENCY_PURGE",
         "everySeconds" : 3600,
         "running" : false,
@@ -4088,6 +4118,15 @@
         "lastFinishedAt" : "2026-08-20T11:58:00Z",
         "lastResult" : "SUCCEEDED",
         "lastSucceededAt" : "2026-08-20T11:58:00Z",
+        "consecutiveFailures" : 0
+      }, {
+        "key" : "INVESTMENT_PRICES",
+        "everySeconds" : 900,
+        "running" : false,
+        "lastStartedAt" : null,
+        "lastFinishedAt" : null,
+        "lastResult" : null,
+        "lastSucceededAt" : null,
         "consecutiveFailures" : 0
       }, {
         "key" : "METAL_PRICES",
@@ -4695,7 +4734,10 @@
       "metalPricesSource" : "api.gold-api.com",
       "timeZone" : null,
       "updatedAt" : "2026-08-20T12:00:00Z",
-      "version" : 0
+      "version" : 0,
+      "securityPricesEnabled" : false,
+      "securityPricesConfigured" : false,
+      "securityPricesSource" : "security-prices.invalid"
     }
   }, {
     "state" : "health-none",
@@ -4800,6 +4842,15 @@
         "lastFailure" : null
       },
       "jobs" : [ {
+        "key" : "BANK_SYNC",
+        "everySeconds" : 600,
+        "running" : false,
+        "lastStartedAt" : null,
+        "lastFinishedAt" : null,
+        "lastResult" : null,
+        "lastSucceededAt" : null,
+        "consecutiveFailures" : 0
+      }, {
         "key" : "IDEMPOTENCY_PURGE",
         "everySeconds" : 3600,
         "running" : false,
@@ -4807,6 +4858,15 @@
         "lastFinishedAt" : "2026-08-20T11:58:00Z",
         "lastResult" : "SUCCEEDED",
         "lastSucceededAt" : "2026-08-20T11:58:00Z",
+        "consecutiveFailures" : 0
+      }, {
+        "key" : "INVESTMENT_PRICES",
+        "everySeconds" : 900,
+        "running" : false,
+        "lastStartedAt" : null,
+        "lastFinishedAt" : null,
+        "lastResult" : null,
+        "lastSucceededAt" : null,
         "consecutiveFailures" : 0
       }, {
         "key" : "METAL_PRICES",
@@ -5410,7 +5470,10 @@
       "metalPricesSource" : "api.gold-api.com",
       "timeZone" : null,
       "updatedAt" : "2026-08-20T12:00:00Z",
-      "version" : 0
+      "version" : 0,
+      "securityPricesEnabled" : false,
+      "securityPricesConfigured" : false,
+      "securityPricesSource" : "security-prices.invalid"
     }
   }, {
     "state" : "health-failed",
@@ -5526,6 +5589,15 @@
         }
       },
       "jobs" : [ {
+        "key" : "BANK_SYNC",
+        "everySeconds" : 600,
+        "running" : false,
+        "lastStartedAt" : null,
+        "lastFinishedAt" : null,
+        "lastResult" : null,
+        "lastSucceededAt" : null,
+        "consecutiveFailures" : 0
+      }, {
         "key" : "IDEMPOTENCY_PURGE",
         "everySeconds" : 3600,
         "running" : false,
@@ -5533,6 +5605,15 @@
         "lastFinishedAt" : "2026-08-20T11:58:00Z",
         "lastResult" : "SUCCEEDED",
         "lastSucceededAt" : "2026-08-20T11:58:00Z",
+        "consecutiveFailures" : 0
+      }, {
+        "key" : "INVESTMENT_PRICES",
+        "everySeconds" : 900,
+        "running" : false,
+        "lastStartedAt" : null,
+        "lastFinishedAt" : null,
+        "lastResult" : null,
+        "lastSucceededAt" : null,
         "consecutiveFailures" : 0
       }, {
         "key" : "METAL_PRICES",
