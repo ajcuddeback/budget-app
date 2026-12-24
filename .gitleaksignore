@@ -1,0 +1,21 @@
+# Exact gitleaks findings that are made-up test values, by fingerprint (commit:file:rule:line), so
+# the same value anywhere else, or any new one, is still reported (#109). Each was read before it
+# was listed. Add to this only with the value read and the reason written beside it.
+#
+# mobile/test/core/cache_test.dart: the cache test's own fixed keys (0011…eeff and ffee…1100), to
+# prove a wrong key cannot read the encrypted cache. The first is from main's history (nightly run
+# of 2026-12-21), the rest from the commits that later touched that line.
+a17661eb7fb19193a00815f0c8f111772f125acd:mobile/test/core/cache_test.dart:generic-api-key:19
+5921cb96670df8a84eda5e62fd1a8d9ae7c7ccb2:mobile/test/core/cache_test.dart:generic-api-key:20
+0a5be45211ffc23d7cb27b2b46ade2fe097ba3bb:mobile/test/core/cache_test.dart:generic-api-key:20
+c2bde79a8240b2070215b485705aa10f25d0022e:mobile/test/core/cache_test.dart:generic-api-key:20
+494f64ad238d0d288a910bfbbc1c8afbaa3ceae7:mobile/test/core/cache_test.dart:generic-api-key:20
+85bb8f62232860bd52f0f13edd04ab4519735095:mobile/test/core/cache_test.dart:generic-api-key:20
+#
+# Test-only keys from the 0.7.0 work: TiingoPriceSourceTest ("test-key-0123456789"),
+# SecurityPricePropertiesTest ("abcdef0123456789"), setup_token_test.dart (base64 of
+# "https://secret-setup-token") and BankTestBase (base64 of "ABCDEF…Z012345").
+c72f3f8b2ca7016cb4ba8002ab6ec310008b9b39:backend/src/test/java/com/budgetowl/bank/service/BankTestBase.java:generic-api-key:48
+396d5868c47c755d93f4421164833dd6ac249940:backend/src/test/java/com/budgetowl/config/SecurityPricePropertiesTest.java:generic-api-key:59
+396d5868c47c755d93f4421164833dd6ac249940:backend/src/test/java/com/budgetowl/instance/service/TiingoPriceSourceTest.java:generic-api-key:37
+edee5873bee77bd8703a19119320125e24204e51:mobile/test/features/bank/setup_token_test.dart:generic-api-key:40

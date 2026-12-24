@@ -1671,3 +1671,14 @@ applied to database") and the app does not start. Merge and ship them together, 
 later-merged branch above the highest released version before it reaches `main` (bank's `V80` was
 renamed `V69` for this reason). Never turn on
 `outOfOrder` to paper over it: the lower migration would run after schema it did not expect.
+
+## The nightly secret scan reads all history; the pull-request scan reads only new commits
+
+(2026-12-24, #109.) gitleaks on a pull request scans that pull request's commits, so a finding in
+an older commit, or one a merge brings in, first fails the nightly run on `main`. Generated planner
+`itemKey`s (`bill.bill-rent.2026-07-01`) trip `generic-api-key`; `.gitleaks.toml` exempts exactly
+that line shape in `mobile/test/fixtures/*.generated.json`, for that rule only, so regenerating a
+fixture never needs a new entry. A made-up key in a hand-written test does: read it, then list its
+fingerprint (`commit:file:rule:line`, printed by the failing run) in `.gitleaksignore` with why.
+Better, write test keys that do not look like keys. CI runs gitleaks 8.24.3; check a config change
+against that version (`go build` it from `proxy.golang.org`, then `gitleaks git .` in the repo).
