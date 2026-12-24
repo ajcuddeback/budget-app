@@ -241,6 +241,7 @@
             <budgetowl.net-worth-history.scheduler-enabled>false</budgetowl.net-worth-history.scheduler-enabled>
             <budgetowl.idempotency.scheduler-enabled>false</budgetowl.idempotency.scheduler-enabled>
             <budgetowl.connections.scheduler-enabled>false</budgetowl.connections.scheduler-enabled>
+            <budgetowl.notifications.scheduler-enabled>false</budgetowl.notifications.scheduler-enabled>
           </systemPropertyVariables>
         </configuration>
       </plugin>
@@ -259,6 +260,7 @@
             <budgetowl.net-worth-history.scheduler-enabled>false</budgetowl.net-worth-history.scheduler-enabled>
             <budgetowl.idempotency.scheduler-enabled>false</budgetowl.idempotency.scheduler-enabled>
             <budgetowl.connections.scheduler-enabled>false</budgetowl.connections.scheduler-enabled>
+            <budgetowl.notifications.scheduler-enabled>false</budgetowl.notifications.scheduler-enabled>
           </systemPropertyVariables>
         </configuration>
         <executions>

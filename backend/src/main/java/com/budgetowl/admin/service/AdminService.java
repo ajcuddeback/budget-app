@@ -3,6 +3,7 @@ package com.budgetowl.admin.service;
 import com.budgetowl.auth.domain.UserAccount;
 import com.budgetowl.auth.domain.UserSummary;
 import com.budgetowl.auth.persistence.UserAccountRepository;
+import com.budgetowl.bank.service.SecretSealer;
 import com.budgetowl.common.Change;
 import com.budgetowl.common.ConflictException;
 import com.budgetowl.common.ErrorCode;
@@ -57,6 +58,7 @@ public class AdminService {
     private final MetalPriceSource metalPrices;
     private final SecurityPriceSource securityPrices;
     private final InstanceTimeZone timeZone;
+    private final SecretSealer sealer;
     private final String version;
 
     public AdminService(
@@ -66,6 +68,7 @@ public class AdminService {
             MetalPriceSource metalPrices,
             SecurityPriceSource securityPrices,
             InstanceTimeZone timeZone,
+            SecretSealer sealer,
             @Value("${budgetowl.version}") String version) {
         this.administrators = administrators;
         this.settings = settings;
@@ -73,6 +76,7 @@ public class AdminService {
         this.metalPrices = metalPrices;
         this.securityPrices = securityPrices;
         this.timeZone = timeZone;
+        this.sealer = sealer;
         this.version = version;
     }
 
@@ -149,6 +153,22 @@ public class AdminService {
                         Map.of("field", "securityPricesEnabled"));
             }
             current.allowSecurityPrices(changes.securityPricesEnabled());
+        }
+
+        if (changes.notificationsEnabled() != null) {
+            // On needs the instance key that seals each destination (ADR-0074): a switch that
+            // could be on with nothing able to save a destination would promise what never comes.
+            if (changes.notificationsEnabled() && !sealer.isConfigured()) {
+                throw new InvalidRequestException(
+                        ErrorCode.NOTIFICATIONS_NO_KEY,
+                        "notifications need BUDGETOWL_CONNECTIONS_KEY",
+                        Map.of("field", "notificationsEnabled"));
+            }
+            current.allowNotifications(changes.notificationsEnabled());
+        }
+
+        if (changes.notificationsLanAllowed() != null) {
+            current.allowNotificationsOnLan(changes.notificationsLanAllowed());
         }
 
         if (changes.timeZone() != null) {
@@ -360,6 +380,12 @@ public class AdminService {
         if (changes.securityPricesEnabled() != null) {
             named.add("securityPricesEnabled");
         }
+        if (changes.notificationsEnabled() != null) {
+            named.add("notificationsEnabled");
+        }
+        if (changes.notificationsLanAllowed() != null) {
+            named.add("notificationsLanAllowed");
+        }
         if (changes.timeZone() != null) {
             named.add("timeZone");
         }
@@ -385,7 +411,10 @@ public class AdminService {
                 current.version(),
                 current.isSecurityPricesEnabled(),
                 securityPrices.configured(),
-                securityPrices.host());
+                securityPrices.host(),
+                current.isNotificationsEnabled(),
+                current.isNotificationsLanAllowed(),
+                sealer.isConfigured());
     }
 
     private InstanceSettings require() {

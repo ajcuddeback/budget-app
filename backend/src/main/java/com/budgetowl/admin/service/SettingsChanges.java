@@ -20,7 +20,38 @@ public record SettingsChanges(
         Boolean metalPricesEnabled,
         String timeZone,
         long version,
-        Boolean securityPricesEnabled) {
+        Boolean securityPricesEnabled,
+        Boolean notificationsEnabled,
+        Boolean notificationsLanAllowed) {
+
+    /** Without notifications: what every caller from before #152 builds. */
+    public SettingsChanges(
+            Boolean registrationOpen,
+            Boolean passwordLoginEnabled,
+            Boolean oidcEnabled,
+            String oidcIssuerUri,
+            String oidcClientId,
+            Change<String> oidcClientSecret,
+            Boolean oidcProvisioningEnabled,
+            Boolean metalPricesEnabled,
+            String timeZone,
+            long version,
+            Boolean securityPricesEnabled) {
+        this(
+                registrationOpen,
+                passwordLoginEnabled,
+                oidcEnabled,
+                oidcIssuerUri,
+                oidcClientId,
+                oidcClientSecret,
+                oidcProvisioningEnabled,
+                metalPricesEnabled,
+                timeZone,
+                version,
+                securityPricesEnabled,
+                null,
+                null);
+    }
 
     /** Without investment prices: what every caller from before #99 builds. */
     public SettingsChanges(
@@ -45,6 +76,8 @@ public record SettingsChanges(
                 metalPricesEnabled,
                 timeZone,
                 version,
+                null,
+                null,
                 null);
     }
 }

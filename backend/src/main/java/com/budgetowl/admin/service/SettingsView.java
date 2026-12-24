@@ -19,6 +19,9 @@ import java.time.Instant;
  * @param securityPricesConfigured whether the self-hoster has set a key for investment prices; the
  *     key itself is never on this record (ADR-0071)
  * @param securityPricesSource the host the server would ask for closing prices
+ * @param notificationsEnabled whether members may send notifications (ADR-0074)
+ * @param notificationsLanAllowed whether a destination may be on a private address
+ * @param notificationsConfigured whether the instance key that seals destinations is set
  */
 public record SettingsView(
         boolean registrationOpen,
@@ -37,4 +40,7 @@ public record SettingsView(
         long version,
         boolean securityPricesEnabled,
         boolean securityPricesConfigured,
-        String securityPricesSource) {}
+        String securityPricesSource,
+        boolean notificationsEnabled,
+        boolean notificationsLanAllowed,
+        boolean notificationsConfigured) {}

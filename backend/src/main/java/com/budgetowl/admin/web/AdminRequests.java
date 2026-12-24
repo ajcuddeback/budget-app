@@ -48,6 +48,12 @@ public final class AdminRequests {
         /** Optional; absent leaves investment prices as they are (ADR-0071). */
         private Boolean securityPricesEnabled;
 
+        /** Optional; absent leaves notifications as they are (ADR-0074). */
+        private Boolean notificationsEnabled;
+
+        /** Optional; absent leaves home-network destinations as they are (ADR-0074). */
+        private Boolean notificationsLanAllowed;
+
         /** Optional; absent leaves the time zone as it is. Checked against the tz database. */
         @Size(max = 64)
         private String timeZone;
@@ -95,6 +101,22 @@ public final class AdminRequests {
 
         public Boolean securityPricesEnabled() {
             return securityPricesEnabled;
+        }
+
+        public void setNotificationsEnabled(Boolean notificationsEnabled) {
+            this.notificationsEnabled = notificationsEnabled;
+        }
+
+        public Boolean notificationsEnabled() {
+            return notificationsEnabled;
+        }
+
+        public void setNotificationsLanAllowed(Boolean notificationsLanAllowed) {
+            this.notificationsLanAllowed = notificationsLanAllowed;
+        }
+
+        public Boolean notificationsLanAllowed() {
+            return notificationsLanAllowed;
         }
 
         public void setTimeZone(String timeZone) {

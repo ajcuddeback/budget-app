@@ -113,6 +113,8 @@ public abstract class ApiTestBase extends PostgresTestBase {
                        oidc_owner_login_at = NULL,
                        metal_prices_enabled = false,
                        security_prices_enabled = false,
+                       notifications_enabled = false,
+                       notifications_lan_allowed = false,
                        time_zone = NULL,
                        version = 0
                  WHERE id = 1

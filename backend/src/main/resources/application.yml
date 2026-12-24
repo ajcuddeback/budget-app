@@ -159,6 +159,13 @@ budgetowl:
   net-worth-history:
     scheduler-enabled: true
     check-interval: 3m
+  # Notifications to members' own ntfy topics and webhooks (docs/features/notifications.md,
+  # ADR-0074). Nothing is sent until the administrator switches them on in Admin and a member saves
+  # a destination; destinations are sealed with the connections key. Off in the test suite.
+  notifications:
+    scheduler-enabled: true
+    check-interval: 15m
+    deadline: 5s
   # Stored responses for Idempotency-Key (ADR-0063) are purged hourly after 24 hours. Off in the
   # test suite, which calls the purge itself.
   idempotency:

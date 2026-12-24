@@ -597,6 +597,31 @@ public enum ErrorCode {
     SECURITY_PRICES_NO_KEY(
             "security-prices-no-key", 422, "Investment prices need an API key on the server"),
 
+    /** Notifications need the instance key that seals each destination (ADR-0074). */
+    NOTIFICATIONS_NO_KEY(
+            "notifications-no-key", 422, "Notifications need the instance key on the server"),
+
+    /** The administrator has not switched notifications on (ADR-0074). */
+    NOTIFICATIONS_OFF("notifications-off", 422, "Notifications are switched off on this server"),
+
+    /**
+     * A notification destination that is not accepted: its scheme, host, port or shape, an ntfy
+     * topic or token (docs/features/notifications.md rule 6). Params: {@code field}. The value is
+     * never repeated.
+     */
+    NOTIFICATION_DESTINATION_INVALID(
+            "notification-destination-invalid", 400, "That destination is not accepted"),
+
+    /** A test, or a change that needs one, with no destination saved. */
+    NOTIFICATION_DESTINATION_MISSING(
+            "notification-destination-missing", 409, "No notification destination is saved"),
+
+    /** {@code keepToken} with a server on a different host or port (rule 8). */
+    NOTIFICATION_TOKEN_HOST_CHANGED(
+            "notification-token-host-changed",
+            422,
+            "A saved token is kept only for the same server"),
+
     /** Optimistic lock conflict: somebody else saved first and the caller's copy is stale. */
     STALE_VERSION("stale-version", 409, "This record changed while you were editing it"),
 

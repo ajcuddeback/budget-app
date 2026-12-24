@@ -77,6 +77,16 @@ public class InstanceSettings {
     private boolean securityPricesEnabled;
 
     /**
+     * Notifications to members' own ntfy topics and webhooks (V79, ADR-0074). Off until turned on.
+     */
+    @Column(name = "notifications_enabled", nullable = false)
+    private boolean notificationsEnabled;
+
+    /** Whether a notification destination may be on a private address, and then over http (V79). */
+    @Column(name = "notifications_lan_allowed", nullable = false)
+    private boolean notificationsLanAllowed;
+
+    /**
      * The zone "today" is read in (V45, ADR-0053); null until chosen, and then UTC. The service
      * checks it is a real one.
      */
@@ -254,6 +264,27 @@ public class InstanceSettings {
         this.securityPricesEnabled = allowed;
     }
 
+    public boolean isNotificationsEnabled() {
+        return notificationsEnabled;
+    }
+
+    /**
+     * The administrator's switch for notifications. Whether the instance key exists is the caller's
+     * to check. Off means nothing is sent; members' settings are kept.
+     */
+    public void allowNotifications(boolean allowed) {
+        this.notificationsEnabled = allowed;
+    }
+
+    public boolean isNotificationsLanAllowed() {
+        return notificationsLanAllowed;
+    }
+
+    /** Private addresses, and http to them, for notification destinations (ADR-0074). */
+    public void allowNotificationsOnLan(boolean allowed) {
+        this.notificationsLanAllowed = allowed;
+    }
+
     public String timeZone() {
         return timeZone;
     }
@@ -309,6 +340,10 @@ public class InstanceSettings {
                 + metalPricesEnabled
                 + ", securityPricesEnabled="
                 + securityPricesEnabled
+                + ", notificationsEnabled="
+                + notificationsEnabled
+                + ", notificationsLanAllowed="
+                + notificationsLanAllowed
                 + "]";
     }
 }
