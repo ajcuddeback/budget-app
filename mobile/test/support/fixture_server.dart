@@ -268,7 +268,11 @@ final class FixtureServer implements HttpClientAdapter {
     final cashBackRead =
         options.method == 'GET' &&
         RegExp(r'^/api/(accounts/[^/]+/cash-back|reports/cash-back)$').hasMatch(uri.path);
-    if (match == null && (planLinkRead || cashBackRead)) {
+    // Tags (#96) are answered by a test's [intercept] (`tags_shape.dart`): every recording predates
+    // them. Unset, the list answers 404 as a server a release behind does: not a miss, and the phone
+    // offers neither Split nor Tags.
+    final tagsRead = options.method == 'GET' && uri.path == '/api/tags';
+    if (match == null && (planLinkRead || cashBackRead || tagsRead)) {
       // The shape ApiExceptionHandler gives a route that does not exist (NoResourceFoundException):
       // code request-rejected. A missing resource is code not-found, which is a different answer.
       return ResponseBody.fromString(

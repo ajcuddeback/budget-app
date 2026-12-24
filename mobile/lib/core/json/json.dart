@@ -96,6 +96,9 @@ extension JsonRead on JsonMap {
     return [for (final item in value) asObject(item, '$key[]')];
   }
 
+  /// A list a newer server sends and an older one leaves out: absent or null is empty.
+  List<JsonMap> objectsOrEmpty(String key) => this[key] == null ? const [] : objects(key);
+
   List<String> strings(String key) {
     final value = this[key];
     if (value is! List<Object?>) throw UnexpectedJson('$key is not a list');

@@ -172,6 +172,8 @@ Tags box is added on Save rather than lost.
 choice) until `GET /api/tags` answers: that server would refuse both fields (`400`), so the phone
 sends `splits` and `tags` only when the person used them, and `tags` on `PATCH` only when they
 changed. A tag name still in the box when **Save** is pressed is added, as if Enter had been.
+As on the web, a tag's count on **Categories** opens **Transactions** filtered to that tag alone
+(search cleared), for a `VIEWER` too, since it only reads.
 
 **An older phone** shows a split row at its total and as "Needs a category" (it has no idea of
 lines; there is no category it could show). Its *Categorise* is refused with

@@ -151,5 +151,8 @@
   "transactions.phone.planSuggestionIncome": "Looks like {name}, expected {date}.",
   "assets.invest.detailsFor": "{name}, details",
   "assets.invest.deleteEntryFor": "Delete {entry}",
-  "assets.phone.holdingsFor": "Holdings, {name}"
+  "assets.phone.holdingsFor": "Holdings, {name}",
+  "transactions.phone.tagSuggestions": "Your tags",
+  "transactions.phone.tagChosen": "Tag: {name}",
+  "tags.phone.mergeConfirm": "Merge {from} into {into}?"
 }

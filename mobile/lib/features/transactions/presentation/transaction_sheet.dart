@@ -14,15 +14,19 @@ import 'package:budget_owl/features/accounts/data/accounts.dart';
 import 'package:budget_owl/features/categories/data/categories.dart';
 import 'package:budget_owl/features/envelopes/data/envelopes.dart';
 import 'package:budget_owl/features/envelopes/domain/envelope.dart';
+import 'package:budget_owl/features/tags/data/tags.dart';
 import 'package:budget_owl/features/transactions/data/plan_link_repository.dart';
 import 'package:budget_owl/features/transactions/data/transactions_repository.dart';
 import 'package:budget_owl/features/transactions/domain/requests.dart';
 import 'package:budget_owl/features/transactions/domain/transaction.dart';
 import 'package:budget_owl/features/transactions/presentation/duplicate_dialog.dart';
 import 'package:budget_owl/features/transactions/presentation/plan_link_field.dart';
+import 'package:budget_owl/features/transactions/presentation/split_editor.dart';
+import 'package:budget_owl/features/transactions/presentation/tags_field.dart';
 import 'package:budget_owl/l10n/gen/app_localizations.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:budget_owl/shared/widgets/write_failure.dart';
+import 'package:decimal/decimal.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -65,6 +69,10 @@ Future<String?> showTransactionSheet(
 ///   other, because a transaction has one owner. A refusal keeps the form filled in.
 /// - **A new transaction asks "Already recorded?" first** when the server finds the same payment
 ///   within three days. Advisory: if it cannot be asked, the save goes ahead.
+/// - **"Split" sits beside the category** (#96): two or more lines of amount and category, typed
+///   unsigned, and Save waits until they add up. Not offered for a row in an envelope (or with one
+///   chosen), and **neither Split nor Tags is offered on a server that has not listed its tags** —
+///   a release-behind server refuses both fields, so they are only sent when used.
 class TransactionSheet extends ConsumerStatefulWidget {
   const TransactionSheet({
     required this.accounts,
@@ -89,6 +97,12 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
   final _payee = TextEditingController();
   final _note = TextEditingController();
   final _scroll = ScrollController();
+  final _tagText = TextEditingController();
+
+  /// The split's lines; null is one category.
+  List<SplitLineDraft>? _lines;
+  int _nextLine = 0;
+  List<String> _tags = const [];
   late String? _accountId;
   late CalendarDate _date;
   late Direction _direction;
@@ -133,6 +147,19 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
       _categoryId = form.categoryId;
       _note.text = form.note;
       _status = form.status;
+      _tags = form.tags ?? const [];
+      // Editing a split row opens its lines.
+      if (editing.isSplit) {
+        _lines = [
+          for (final line in editing.splits)
+            SplitLineDraft(
+              key: _nextLine++,
+              categoryId: line.categoryId,
+              categoryName: line.categoryName,
+              amount: magnitudeOf(line.wireAmount),
+            ),
+        ];
+      }
     } else {
       final open = _openAccounts;
       final preferred = widget.defaultAccountId;
@@ -151,6 +178,10 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
     _payee.dispose();
     _note.dispose();
     _scroll.dispose();
+    _tagText.dispose();
+    for (final line in _lines ?? const <SplitLineDraft>[]) {
+      line.dispose();
+    }
     super.dispose();
   }
 
@@ -186,6 +217,51 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
   /// The chosen envelope while it is still offered: one of another month is not left chosen.
   String? _envelopeIn(List<Envelope> offered) =>
       offered.any((envelope) => envelope.id == _envelopeId) ? _envelopeId : null;
+
+  /// Whether this server has splits and tags: it has listed its tags, or the row already has them.
+  bool _splitsAndTags({required bool watch}) {
+    final editing = _editing;
+    if (editing != null && (editing.isSplit || editing.tags.isNotEmpty)) return true;
+    return tagsSupported(watch ? ref.watch(tagsProvider) : ref.read(tagsProvider));
+  }
+
+  /// "Split" is offered for money in or out that nothing owns whole (rule 15).
+  bool _offersSplit(List<Envelope> envelopes, {required bool watch}) {
+    final editing = _editing;
+    if (editing != null && !editing.canSplit) return false;
+    return _splitsAndTags(watch: watch) && _envelopeIn(envelopes) == null;
+  }
+
+  void _split() => setState(() {
+    // Two lines; the first keeps the category already chosen.
+    _lines = [
+      SplitLineDraft(key: _nextLine++, categoryId: _categoryId),
+      SplitLineDraft(key: _nextLine++),
+    ];
+  });
+
+  void _unsplit() => setState(() {
+    final lines = _lines ?? const <SplitLineDraft>[];
+    if (lines.isNotEmpty) _categoryId = lines.first.categoryId;
+    for (final line in lines) {
+      line.dispose();
+    }
+    _lines = null;
+  });
+
+  Decimal? get _remainder => switch (_lines) {
+    final List<SplitLineDraft> lines => splitRemainder(_amount.text, [
+      for (final line in lines) line.amount.text,
+    ]),
+    null => null,
+  };
+
+  /// Save waits for a split that adds up.
+  bool get _splitReady => _lines == null || _remainder == Decimal.zero;
+
+  /// The chips, plus a name still in the box: a person who typed one and pressed Save meant it.
+  List<String> get _tagsToSend =>
+      addTagNames(_tags, _tagText.text).take(maxTagsPerTransaction).toList();
 
   void _payeeTyped(String typed) {
     // The "Pays a bill" field follows the payee; it waits a moment of its own before asking.
@@ -234,10 +310,12 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
   }
 
   Future<void> _save() async {
-    if (!(_form.currentState?.validate() ?? false) || _planPending) return;
+    if (!(_form.currentState?.validate() ?? false) || _planPending || !_splitReady) return;
     final accountId = _accountId;
     final amount = parseAmountInput(_amount.text, allowSign: true);
     if (accountId == null || amount is! ValidAmount) return;
+    final splitsAndTags = _splitsAndTags(watch: false);
+    final lines = _lines;
     final form = TransactionForm(
       accountId: accountId,
       date: _date,
@@ -247,8 +325,20 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
       categoryId: _categoryId,
       note: _note.text,
       status: _status,
-      envelopeId: _planLink == null ? _envelopeIn(_offeredEnvelopes(watch: false)) : null,
+      envelopeId: _planLink == null && lines == null
+          ? _envelopeIn(_offeredEnvelopes(watch: false))
+          : null,
       planLink: _offersPlanLink ? _planLink : null,
+      splits: lines == null
+          ? null
+          : [
+              for (final line in lines)
+                SplitForm(
+                  amount: parseAmountInput(line.amount.text) as ValidAmount,
+                  categoryId: line.categoryId,
+                ),
+            ],
+      tags: splitsAndTags ? _tagsToSend : null,
     );
     final l = context.l10n;
     setState(() {
@@ -285,6 +375,35 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
     }
   }
 
+  List<CategoryChoice> _choices(List<Category> choosable) => [
+    for (final cat in choosable)
+      (
+        id: cat.id,
+        label: cat.parentName == null
+            ? cat.name
+            : context.l10n.transactions_categoryTrail(cat.parentName!, cat.name),
+      ),
+  ];
+
+  Widget _categoryField(BuildContext context, List<Category> choosable) {
+    final l = context.l10n;
+    return DropdownButtonFormField<String?>(
+      initialValue: _categoryId,
+      isExpanded: true,
+      decoration: InputDecoration(labelText: l.transactions_category),
+      items: [
+        DropdownMenuItem<String?>(child: Text(l.transactions_needsCategory)),
+        for (final choice in _choices(choosable))
+          DropdownMenuItem<String?>(value: choice.id, child: Text(choice.label)),
+        // A row filed under a category since archived keeps it: it is offered so the sheet can
+        // show it, and an edit that does not touch it does not send it.
+        if (_categoryId != null && choosable.every((cat) => cat.id != _categoryId))
+          DropdownMenuItem<String?>(value: _categoryId, child: Text(_editing?.categoryName ?? '')),
+      ],
+      onChanged: (value) => setState(() => _categoryId = value),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -294,7 +413,15 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
     final online = canWriteNow(ref);
     final account = _account;
     final choosable = pickableCategories(widget.categories);
-    final envelopes = _offeredEnvelopes(watch: true);
+    final allEnvelopes = _offeredEnvelopes(watch: true);
+    final lines = _lines;
+    // A split row is not put in an envelope (rule 15): splitting hides the field.
+    final envelopes = lines == null ? allEnvelopes : const <Envelope>[];
+    final splitsAndTags = _splitsAndTags(watch: true);
+    final offersSplit = _offersSplit(envelopes, watch: true);
+    final knownTags = [
+      for (final tag in ref.watch(tagsProvider).data?.tags ?? const <HouseholdTag>[]) tag.name,
+    ];
     final error = _error;
     const gap = SizedBox(height: SpaceTokens.s4);
 
@@ -402,31 +529,47 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
                   ],
                 ),
               gap,
-              DropdownButtonFormField<String?>(
-                initialValue: _categoryId,
-                isExpanded: true,
-                decoration: InputDecoration(labelText: l.transactions_category),
-                items: [
-                  DropdownMenuItem<String?>(child: Text(l.transactions_needsCategory)),
-                  for (final cat in choosable)
-                    DropdownMenuItem<String?>(
-                      value: cat.id,
-                      child: Text(
-                        cat.parentName == null
-                            ? cat.name
-                            : l.transactions_categoryTrail(cat.parentName!, cat.name),
+              if (lines != null)
+                SplitEditor(
+                  lines: lines,
+                  categories: _choices(choosable),
+                  remainder: _remainder,
+                  currency: account?.currency,
+                  onChanged: () => setState(() {}),
+                  onAdd: () => setState(() => lines.add(SplitLineDraft(key: _nextLine++))),
+                  onRemove: (line) => setState(() {
+                    lines.remove(line);
+                    line.dispose();
+                  }),
+                  onUnsplit: _unsplit,
+                )
+              else
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(child: _categoryField(context, choosable)),
+                    if (offersSplit) ...[
+                      const SizedBox(width: SpaceTokens.s2),
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),
+                        child: OutlinedButton.icon(
+                          onPressed: _split,
+                          icon: const Icon(Icons.call_split),
+                          label: Text(l.transactions_splitStart),
+                        ),
                       ),
-                    ),
-                  // A row filed under a category since archived keeps it: it is offered so the
-                  // sheet can show it, and an edit that does not touch it does not send it.
-                  if (_categoryId != null && choosable.every((cat) => cat.id != _categoryId))
-                    DropdownMenuItem<String?>(
-                      value: _categoryId,
-                      child: Text(editing?.categoryName ?? ''),
-                    ),
-                ],
-                onChanged: (value) => setState(() => _categoryId = value),
-              ),
+                    ],
+                  ],
+                ),
+              if (splitsAndTags) ...[
+                gap,
+                TagsField(
+                  controller: _tagText,
+                  chosen: _tags,
+                  known: knownTags,
+                  onChanged: (next) => setState(() => _tags = next),
+                ),
+              ],
               gap,
               if (envelopes.isNotEmpty && _planLink == null) ...[
                 DropdownButtonFormField<String?>(
@@ -492,7 +635,7 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
               ),
               gap,
               FilledButton(
-                onPressed: _busy || !online || _planPending ? null : _save,
+                onPressed: _busy || !online || _planPending || !_splitReady ? null : _save,
                 child: Text(_busy ? l.common_saving : l.common_save),
               ),
               const OfflineNote(),

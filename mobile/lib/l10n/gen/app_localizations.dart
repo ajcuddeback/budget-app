@@ -13226,11 +13226,35 @@ abstract class AppLocalizations {
   /// **'This instance has already been set up. Sign in instead.'**
   String get error_setup_already_complete;
 
+  /// Web en.json "error.split-sum-mismatch".
+  ///
+  /// In en, this message translates to:
+  /// **'The lines don\'t add up to the amount. Check Left to split.'**
+  String get error_split_sum_mismatch;
+
   /// Web en.json "error.stale-version".
   ///
   /// In en, this message translates to:
   /// **'Somebody else changed this while you were editing it. Nothing has been saved.'**
   String get error_stale_version;
+
+  /// Web en.json "error.tag-limit-reached".
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s too many tags: 10 on a transaction, 200 in a household.'**
+  String get error_tag_limit_reached;
+
+  /// Web en.json "error.tag-merge-self".
+  ///
+  /// In en, this message translates to:
+  /// **'A tag can\'t be merged into itself.'**
+  String get error_tag_merge_self;
+
+  /// Web en.json "error.tag-name-taken".
+  ///
+  /// In en, this message translates to:
+  /// **'Another tag already has that name.'**
+  String get error_tag_name_taken;
 
   /// Web en.json "error.terms-first-row-required".
   ///
@@ -13273,6 +13297,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A paycheck recorded this deposit, so it can\'t be linked to anything else.'**
   String get error_transaction_recorded_by_income;
+
+  /// Web en.json "error.transaction-split".
+  ///
+  /// In en, this message translates to:
+  /// **'This transaction is split. Change its lines from Edit, or undo the split.'**
+  String get error_transaction_split;
+
+  /// Web en.json "error.transaction-split.cash-back".
+  ///
+  /// In en, this message translates to:
+  /// **'Cash back can\'t be split.'**
+  String get error_transaction_split_cash_back;
+
+  /// Web en.json "error.transaction-split.envelope".
+  ///
+  /// In en, this message translates to:
+  /// **'A transaction in an envelope can\'t be split. Take it out first.'**
+  String get error_transaction_split_envelope;
 
   /// Web en.json "error.transfer-leg-in-envelope".
   ///
@@ -13423,6 +13465,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A card can\'t be paid from a card. Choose a bank or cash account.'**
   String get error_validation_failed_source_is_card;
+
+  /// Web en.json "error.validation-failed.split".
+  ///
+  /// In en, this message translates to:
+  /// **'A split transaction has no category of its own. Choose one or the other.'**
+  String get error_validation_failed_split;
 
   /// Web en.json "error.validation-failed.thresholds-out-of-order".
   ///
@@ -16039,6 +16087,12 @@ abstract class AppLocalizations {
   /// **'{month} (so far)'**
   String insights_soFar(String month);
 
+  /// Web en.json "insights.status.allTags".
+  ///
+  /// In en, this message translates to:
+  /// **'Showing all transactions.'**
+  String get insights_status_allTags;
+
   /// Web en.json "insights.status.month".
   ///
   /// In en, this message translates to:
@@ -16050,6 +16104,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Showing {range}.'**
   String insights_status_range(String range);
+
+  /// Web en.json "insights.status.tag".
+  ///
+  /// In en, this message translates to:
+  /// **'Showing transactions tagged {name}.'**
+  String insights_status_tag(String name);
+
+  /// Web en.json "insights.tag.all".
+  ///
+  /// In en, this message translates to:
+  /// **'All transactions'**
+  String get insights_tag_all;
+
+  /// Web en.json "insights.tag.label".
+  ///
+  /// In en, this message translates to:
+  /// **'Tag'**
+  String get insights_tag_label;
+
+  /// Web en.json "insights.tag.note".
+  ///
+  /// In en, this message translates to:
+  /// **'Only transactions tagged {name}.'**
+  String insights_tag_note(String name);
 
   /// Web en.json "insights.title".
   ///
@@ -18943,6 +19021,162 @@ abstract class AppLocalizations {
   /// **'This phone couldn\'t finish signing out. Try again, or remove Budget Owl from the phone.'**
   String get signOut_incomplete;
 
+  /// Web en.json "tags.count".
+  ///
+  /// In en, this message translates to:
+  /// **'{count} transactions'**
+  String tags_count(String count);
+
+  /// Web en.json "tags.countOne".
+  ///
+  /// In en, this message translates to:
+  /// **'1 transaction'**
+  String get tags_countOne;
+
+  /// Web en.json "tags.deleteAction".
+  ///
+  /// In en, this message translates to:
+  /// **'Delete tag'**
+  String get tags_deleteAction;
+
+  /// Web en.json "tags.deleteFor".
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}'**
+  String tags_deleteFor(String name);
+
+  /// Web en.json "tags.deleteHeading".
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the tag {name}?'**
+  String tags_deleteHeading(String name);
+
+  /// Web en.json "tags.deleteMessage".
+  ///
+  /// In en, this message translates to:
+  /// **'It comes off {count} transactions. No money moves.'**
+  String tags_deleteMessage(String count);
+
+  /// Web en.json "tags.deleteMessageOne".
+  ///
+  /// In en, this message translates to:
+  /// **'It comes off 1 transaction. No money moves.'**
+  String get tags_deleteMessageOne;
+
+  /// Web en.json "tags.deleted".
+  ///
+  /// In en, this message translates to:
+  /// **'Tag deleted. No money moved.'**
+  String get tags_deleted;
+
+  /// Web en.json "tags.empty".
+  ///
+  /// In en, this message translates to:
+  /// **'No tags yet. Add one when you record a transaction.'**
+  String get tags_empty;
+
+  /// Web en.json "tags.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Tags'**
+  String get tags_heading;
+
+  /// Web en.json "tags.lede".
+  ///
+  /// In en, this message translates to:
+  /// **'Labels you add to transactions. Changing them moves no money.'**
+  String get tags_lede;
+
+  /// Web en.json "tags.merge".
+  ///
+  /// In en, this message translates to:
+  /// **'Merge into…'**
+  String get tags_merge;
+
+  /// Web en.json "tags.mergeAction".
+  ///
+  /// In en, this message translates to:
+  /// **'Merge'**
+  String get tags_mergeAction;
+
+  /// Web en.json "tags.mergeFor".
+  ///
+  /// In en, this message translates to:
+  /// **'Merge {name} into another tag'**
+  String tags_mergeFor(String name);
+
+  /// Web en.json "tags.mergeHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Its transactions move to that tag, and {name} goes.'**
+  String tags_mergeHint(String name);
+
+  /// Web en.json "tags.mergeInstead".
+  ///
+  /// In en, this message translates to:
+  /// **'Merge into {name} instead'**
+  String tags_mergeInstead(String name);
+
+  /// Web en.json "tags.mergeInto".
+  ///
+  /// In en, this message translates to:
+  /// **'Into'**
+  String get tags_mergeInto;
+
+  /// Web en.json "tags.mergeTitle".
+  ///
+  /// In en, this message translates to:
+  /// **'Merge {name} into…'**
+  String tags_mergeTitle(String name);
+
+  /// Web en.json "tags.merged".
+  ///
+  /// In en, this message translates to:
+  /// **'Tags merged.'**
+  String get tags_merged;
+
+  /// Web en.json "tags.name".
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get tags_name;
+
+  /// Web en.json "tags.noOther".
+  ///
+  /// In en, this message translates to:
+  /// **'There\'s no other tag to merge into.'**
+  String get tags_noOther;
+
+  /// Mobile only (l10n/mobile.en.json "tags.phone.mergeConfirm").
+  ///
+  /// In en, this message translates to:
+  /// **'Merge {from} into {into}?'**
+  String tags_phone_mergeConfirm(String from, String into);
+
+  /// Web en.json "tags.rename".
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get tags_rename;
+
+  /// Web en.json "tags.renameFor".
+  ///
+  /// In en, this message translates to:
+  /// **'Rename {name}'**
+  String tags_renameFor(String name);
+
+  /// Web en.json "tags.renameTitle".
+  ///
+  /// In en, this message translates to:
+  /// **'Rename {name}'**
+  String tags_renameTitle(String name);
+
+  /// Web en.json "tags.renamed".
+  ///
+  /// In en, this message translates to:
+  /// **'Tag renamed.'**
+  String get tags_renamed;
+
   /// Web en.json "terms.bill.changesFrom".
   ///
   /// In en, this message translates to:
@@ -19441,6 +19675,12 @@ abstract class AppLocalizations {
   /// **'All categories'**
   String get transactions_allCategories;
 
+  /// Web en.json "transactions.allTags".
+  ///
+  /// In en, this message translates to:
+  /// **'All tags'**
+  String get transactions_allTags;
+
   /// Web en.json "transactions.amount".
   ///
   /// In en, this message translates to:
@@ -19813,6 +20053,18 @@ abstract class AppLocalizations {
   /// **'Looks like {name}, expected {date}.'**
   String transactions_phone_planSuggestionIncome(String name, String date);
 
+  /// Mobile only (l10n/mobile.en.json "transactions.phone.tagChosen").
+  ///
+  /// In en, this message translates to:
+  /// **'Tag: {name}'**
+  String transactions_phone_tagChosen(String name);
+
+  /// Mobile only (l10n/mobile.en.json "transactions.phone.tagSuggestions").
+  ///
+  /// In en, this message translates to:
+  /// **'Your tags'**
+  String get transactions_phone_tagSuggestions;
+
   /// Web en.json "transactions.planBillHint".
   ///
   /// In en, this message translates to:
@@ -19933,6 +20185,102 @@ abstract class AppLocalizations {
   /// **'Split into two rows'**
   String get transactions_split;
 
+  /// Web en.json "transactions.splitAddLine".
+  ///
+  /// In en, this message translates to:
+  /// **'Add a line'**
+  String get transactions_splitAddLine;
+
+  /// Web en.json "transactions.splitAddsUp".
+  ///
+  /// In en, this message translates to:
+  /// **'Adds up'**
+  String get transactions_splitAddsUp;
+
+  /// Web en.json "transactions.splitAmount".
+  ///
+  /// In en, this message translates to:
+  /// **'Amount {n}'**
+  String transactions_splitAmount(String n);
+
+  /// Web en.json "transactions.splitBadge".
+  ///
+  /// In en, this message translates to:
+  /// **'Split'**
+  String get transactions_splitBadge;
+
+  /// Web en.json "transactions.splitCategory".
+  ///
+  /// In en, this message translates to:
+  /// **'Category {n}'**
+  String transactions_splitCategory(String n);
+
+  /// Web en.json "transactions.splitHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Amounts without a sign. They add up to the total.'**
+  String get transactions_splitHint;
+
+  /// Web en.json "transactions.splitLeft".
+  ///
+  /// In en, this message translates to:
+  /// **'Left to split'**
+  String get transactions_splitLeft;
+
+  /// Web en.json "transactions.splitLegend".
+  ///
+  /// In en, this message translates to:
+  /// **'Split across categories'**
+  String get transactions_splitLegend;
+
+  /// Web en.json "transactions.splitMaxLines".
+  ///
+  /// In en, this message translates to:
+  /// **'{max} lines is the most.'**
+  String transactions_splitMaxLines(String max);
+
+  /// Web en.json "transactions.splitMore".
+  ///
+  /// In en, this message translates to:
+  /// **'{names} +{count}'**
+  String transactions_splitMore(String names, String count);
+
+  /// Web en.json "transactions.splitNames".
+  ///
+  /// In en, this message translates to:
+  /// **'{names}'**
+  String transactions_splitNames(String names);
+
+  /// Web en.json "transactions.splitRemove".
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get transactions_splitRemove;
+
+  /// Web en.json "transactions.splitRemoveLine".
+  ///
+  /// In en, this message translates to:
+  /// **'Remove line {n}'**
+  String transactions_splitRemoveLine(String n);
+
+  /// Web en.json "transactions.splitStart".
+  ///
+  /// In en, this message translates to:
+  /// **'Split'**
+  String get transactions_splitStart;
+
+  /// Web en.json "transactions.splitStop".
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t split'**
+  String get transactions_splitStop;
+
+  /// Web en.json "transactions.splitUnknown".
+  ///
+  /// In en, this message translates to:
+  /// **'Left to split: check the amounts.'**
+  String get transactions_splitUnknown;
+
   /// Web en.json "transactions.status.CLEARED".
   ///
   /// In en, this message translates to:
@@ -19968,6 +20316,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Status'**
   String get transactions_statusLabel;
+
+  /// Web en.json "transactions.tagFilter".
+  ///
+  /// In en, this message translates to:
+  /// **'Tag'**
+  String get transactions_tagFilter;
+
+  /// Web en.json "transactions.tagLimit".
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {max} tags on a transaction.'**
+  String transactions_tagLimit(String max);
+
+  /// Web en.json "transactions.tagMixedCurrencies".
+  ///
+  /// In en, this message translates to:
+  /// **'No tag total — these mix currencies.'**
+  String get transactions_tagMixedCurrencies;
+
+  /// Web en.json "transactions.tagRemove".
+  ///
+  /// In en, this message translates to:
+  /// **'Remove tag {name}'**
+  String transactions_tagRemove(String name);
+
+  /// Web en.json "transactions.tagTooLong".
+  ///
+  /// In en, this message translates to:
+  /// **'A tag is 1 to {length} characters.'**
+  String transactions_tagTooLong(String length);
+
+  /// Web en.json "transactions.tagTotal".
+  ///
+  /// In en, this message translates to:
+  /// **'Tagged {name}, all pages:'**
+  String transactions_tagTotal(String name);
+
+  /// Web en.json "transactions.tags".
+  ///
+  /// In en, this message translates to:
+  /// **'Tags'**
+  String get transactions_tags;
+
+  /// Web en.json "transactions.tagsChosen".
+  ///
+  /// In en, this message translates to:
+  /// **'Tags on this transaction'**
+  String get transactions_tagsChosen;
+
+  /// Web en.json "transactions.tagsHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Press Enter or a comma to add one. Up to {max}.'**
+  String transactions_tagsHint(String max);
+
+  /// Web en.json "transactions.tagsSaid".
+  ///
+  /// In en, this message translates to:
+  /// **'Tags:'**
+  String get transactions_tagsSaid;
 
   /// Web en.json "transactions.title".
   ///

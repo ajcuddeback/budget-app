@@ -74,7 +74,7 @@ class HomeScreen extends ConsumerWidget {
     final summary = ref.watch(periodSummaryProvider(period));
     final bills = ref.watch(billsProvider(BillsQuery(period)));
     final nextBills = next == null ? null : ref.watch(billsProvider(BillsQuery(next)));
-    final spending = ref.watch(spendingByCategoryProvider(period.wire));
+    final spending = ref.watch(spendingByCategoryProvider((month: period.wire, tagId: null)));
     final envelopes = ref.watch(envelopesProvider(period.wire));
     final accounts = ref.watch(accountsProvider);
     final goals = ref.watch(goalsProvider);
@@ -90,7 +90,7 @@ class HomeScreen extends ConsumerWidget {
       ref.read(adviceProvider(period).notifier).refresh(),
       ref.read(billsProvider(BillsQuery(period)).notifier).refresh(),
       if (next != null) ref.read(billsProvider(BillsQuery(next)).notifier).refresh(),
-      ref.read(spendingByCategoryProvider(period.wire).notifier).refresh(),
+      ref.read(spendingByCategoryProvider((month: period.wire, tagId: null)).notifier).refresh(),
       ref.read(envelopesProvider(period.wire).notifier).refresh(),
       ref.read(accountsProvider.notifier).refresh(),
       ref.read(goalsProvider.notifier).refresh(),
@@ -410,8 +410,11 @@ class _SpendingCard extends ConsumerWidget {
       children: [
         _Read(
           snapshot: snapshot,
-          onRetry: () =>
-              unawaited(ref.read(spendingByCategoryProvider(period.wire).notifier).refresh()),
+          onRetry: () => unawaited(
+            ref
+                .read(spendingByCategoryProvider((month: period.wire, tagId: null)).notifier)
+                .refresh(),
+          ),
           builder: (report) {
             final group = spendingGroup(report);
             final rows = group == null ? const <CategorySpending>[] : spendingRows(group);
