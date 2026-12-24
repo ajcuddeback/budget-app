@@ -210,9 +210,7 @@ public final class CheckInViews {
     public record DebtPrompt(
             UUID debtId,
             String debtName,
-            @com.fasterxml.jackson.annotation.JsonInclude(
-                            com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
-                    LoggedPayment existingPayment) {
+            @JsonInclude(JsonInclude.Include.NON_NULL) LoggedPayment existingPayment) {
 
         @Override
         public String toString() {

@@ -210,7 +210,7 @@ public final class TransactionResponses {
      * @param truncated more matched than the {@code 10} returned; the nearest dates come first
      */
     public record DuplicateCheckResponse(
-            int windowDays, java.util.List<LikelyDuplicate> duplicates, boolean truncated) {
+            int windowDays, List<LikelyDuplicate> duplicates, boolean truncated) {
 
         static DuplicateCheckResponse of(com.budgetowl.transaction.service.DuplicateCheck view) {
             return new DuplicateCheckResponse(
@@ -373,7 +373,7 @@ public final class TransactionResponses {
      *     currencies — never a converted figure
      */
     public record LedgerResponse(
-            java.util.List<TransactionResponse> content,
+            List<TransactionResponse> content,
             BigDecimal pageTotal,
             String pageTotalCurrency,
             int page,

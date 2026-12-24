@@ -370,7 +370,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "txn-2026-08-05-travel-card-62-0000",
         "accountId" : "acc-travel-card",
@@ -404,7 +406,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "txn-2026-08-03-travel-card-24-6800",
         "accountId" : "acc-travel-card",
@@ -431,7 +435,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "txn-2025-12-03-travel-card-131-2000",
         "accountId" : "acc-travel-card",
@@ -458,14 +464,18 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ],
       "pageTotal" : "52.6800",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 4,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "cash-back",
@@ -1213,7 +1223,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "txn-2026-08-05-travel-card-62-0000",
         "accountId" : "acc-travel-card",
@@ -1247,7 +1259,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "txn-2026-08-03-travel-card-24-6800",
         "accountId" : "acc-travel-card",
@@ -1274,7 +1288,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "txn-2025-12-03-travel-card-131-2000",
         "accountId" : "acc-travel-card",
@@ -1301,14 +1317,18 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ],
       "pageTotal" : "52.6800",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 4,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "cash-back-viewer",
@@ -2068,7 +2088,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "txn-2026-08-09-travel-card-41-2000",
         "accountId" : "acc-travel-card",
@@ -2102,7 +2124,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "txn-2026-08-05-travel-card-62-0000",
         "accountId" : "acc-travel-card",
@@ -2136,7 +2160,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "txn-2026-08-03-travel-card-24-6800",
         "accountId" : "acc-travel-card",
@@ -2163,7 +2189,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "txn-2025-12-03-travel-card-131-2000",
         "accountId" : "acc-travel-card",
@@ -2190,14 +2218,18 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ],
       "pageTotal" : "65.0800",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 5,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "cash-back-credited",
@@ -2951,7 +2983,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "txn-2026-08-20-everyday-checking-50-0000",
         "accountId" : "acc-everyday-checking",
@@ -2978,7 +3012,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "txn-2026-08-09-travel-card-41-2000",
         "accountId" : "acc-travel-card",
@@ -3012,7 +3048,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "txn-2026-08-05-travel-card-62-0000",
         "accountId" : "acc-travel-card",
@@ -3046,7 +3084,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "txn-2026-08-03-travel-card-24-6800",
         "accountId" : "acc-travel-card",
@@ -3073,7 +3113,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "txn-2025-12-03-travel-card-131-2000",
         "accountId" : "acc-travel-card",
@@ -3100,14 +3142,18 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ],
       "pageTotal" : "115.0800",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 6,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "cash-back-deposited",
@@ -3918,7 +3964,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "txn-2026-08-20-everyday-checking-50-0000",
         "accountId" : "acc-everyday-checking",
@@ -3945,7 +3993,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "txn-2026-08-09-travel-card-41-2000",
         "accountId" : "acc-travel-card",
@@ -3979,7 +4029,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "txn-2026-08-05-travel-card-62-0000",
         "accountId" : "acc-travel-card",
@@ -4013,7 +4065,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "txn-2026-08-03-travel-card-24-6800",
         "accountId" : "acc-travel-card",
@@ -4040,7 +4094,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "txn-2025-12-03-travel-card-131-2000",
         "accountId" : "acc-travel-card",
@@ -4067,14 +4123,18 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ],
       "pageTotal" : "115.0800",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 6,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "cash-back-rated",
@@ -4824,7 +4884,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "txn-2026-08-09-travel-card-41-2000",
         "accountId" : "acc-travel-card",
@@ -4858,7 +4920,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "txn-2026-08-05-travel-card-62-0000",
         "accountId" : "acc-travel-card",
@@ -4892,7 +4956,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "txn-2026-08-03-travel-card-24-6800",
         "accountId" : "acc-travel-card",
@@ -4919,7 +4985,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "txn-2025-12-03-travel-card-131-2000",
         "accountId" : "acc-travel-card",
@@ -4946,14 +5014,18 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ],
       "pageTotal" : "102.6800",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 5,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "cash-back-undone",
