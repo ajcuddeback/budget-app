@@ -17460,6 +17460,18 @@
   "@planner_viewer": {
     "description": "Web en.json \"planner.viewer\"."
   },
+  "preferences_cardReminders": "Card reminders",
+  "@preferences_cardReminders": {
+    "description": "Mobile only (l10n/mobile.en.json \"preferences.cardReminders\")."
+  },
+  "preferences_cardRemindersBlocked": "Notifications are off for Budget Owl. Turn them on in your phone's settings.",
+  "@preferences_cardRemindersBlocked": {
+    "description": "Mobile only (l10n/mobile.en.json \"preferences.cardRemindersBlocked\")."
+  },
+  "preferences_cardRemindersHint": "One notification when a card charge has been unpaid for 5 days. Set on this phone only.",
+  "@preferences_cardRemindersHint": {
+    "description": "Mobile only (l10n/mobile.en.json \"preferences.cardRemindersHint\")."
+  },
   "preferences_currency": "Show amounts in",
   "@preferences_currency": {
     "description": "Web en.json \"preferences.currency\"."
@@ -17501,6 +17513,10 @@
   "@preferences_localeHintPhone": {
     "description": "Mobile only (l10n/mobile.en.json \"preferences.localeHintPhone\")."
   },
+  "preferences_remindersHeading": "Reminders",
+  "@preferences_remindersHeading": {
+    "description": "Mobile only (l10n/mobile.en.json \"preferences.remindersHeading\")."
+  },
   "preferences_saved": "Preferences saved.",
   "@preferences_saved": {
     "description": "Web en.json \"preferences.saved\"."
@@ -17536,6 +17552,23 @@
   "privacy_hidden": "Budget Owl is hidden while the app is in the background.",
   "@privacy_hidden": {
     "description": "Mobile only (l10n/mobile.en.json \"privacy.hidden\")."
+  },
+  "reminders_cardBody": "A card charge has been unpaid for {days} days.",
+  "@reminders_cardBody": {
+    "description": "Mobile only (l10n/mobile.en.json \"reminders.cardBody\").",
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "reminders_cardChannel": "Card reminders",
+  "@reminders_cardChannel": {
+    "description": "Mobile only (l10n/mobile.en.json \"reminders.cardChannel\")."
+  },
+  "reminders_cardTitle": "Time to pay your card",
+  "@reminders_cardTitle": {
+    "description": "Mobile only (l10n/mobile.en.json \"reminders.cardTitle\")."
   },
   "role_MEMBER": "Member",
   "@role_MEMBER": {

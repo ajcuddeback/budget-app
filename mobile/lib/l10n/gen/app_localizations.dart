@@ -18715,6 +18715,24 @@ abstract class AppLocalizations {
   /// **'You can look, not change.'**
   String get planner_viewer;
 
+  /// Mobile only (l10n/mobile.en.json "preferences.cardReminders").
+  ///
+  /// In en, this message translates to:
+  /// **'Card reminders'**
+  String get preferences_cardReminders;
+
+  /// Mobile only (l10n/mobile.en.json "preferences.cardRemindersBlocked").
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off for Budget Owl. Turn them on in your phone\'s settings.'**
+  String get preferences_cardRemindersBlocked;
+
+  /// Mobile only (l10n/mobile.en.json "preferences.cardRemindersHint").
+  ///
+  /// In en, this message translates to:
+  /// **'One notification when a card charge has been unpaid for 5 days. Set on this phone only.'**
+  String get preferences_cardRemindersHint;
+
   /// Web en.json "preferences.currency".
   ///
   /// In en, this message translates to:
@@ -18769,6 +18787,12 @@ abstract class AppLocalizations {
   /// **'Saved with your membership. This app is English-only for now, whatever you choose.'**
   String get preferences_localeHintPhone;
 
+  /// Mobile only (l10n/mobile.en.json "preferences.remindersHeading").
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get preferences_remindersHeading;
+
   /// Web en.json "preferences.saved".
   ///
   /// In en, this message translates to:
@@ -18822,6 +18846,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Budget Owl is hidden while the app is in the background.'**
   String get privacy_hidden;
+
+  /// Mobile only (l10n/mobile.en.json "reminders.cardBody").
+  ///
+  /// In en, this message translates to:
+  /// **'A card charge has been unpaid for {days} days.'**
+  String reminders_cardBody(String days);
+
+  /// Mobile only (l10n/mobile.en.json "reminders.cardChannel").
+  ///
+  /// In en, this message translates to:
+  /// **'Card reminders'**
+  String get reminders_cardChannel;
+
+  /// Mobile only (l10n/mobile.en.json "reminders.cardTitle").
+  ///
+  /// In en, this message translates to:
+  /// **'Time to pay your card'**
+  String get reminders_cardTitle;
 
   /// Web en.json "role.MEMBER".
   ///

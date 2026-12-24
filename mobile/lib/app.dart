@@ -2,6 +2,7 @@ import 'package:budget_owl/core/privacy/privacy_cover.dart';
 import 'package:budget_owl/core/routing/router.dart';
 import 'package:budget_owl/core/routing/shared_file_route.dart';
 import 'package:budget_owl/core/theme/app_theme.dart';
+import 'package:budget_owl/features/accounts/presentation/card_reminder_sync.dart';
 import 'package:budget_owl/features/preferences/data/theme_choice.dart';
 import 'package:budget_owl/l10n/gen/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -25,8 +26,11 @@ class BudgetOwlApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Statement files shared to the app from another app (#119).
-    ref.watch(sharedFileRouteProvider);
+    ref
+      // Statement files shared to the app from another app (#119).
+      ..watch(sharedFileRouteProvider)
+      // Card reminders booked on this phone (money-flow.md, "Card reminders").
+      ..watch(cardReminderSyncProvider);
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).app_name,
       debugShowCheckedModeBanner: false,

@@ -2,6 +2,13 @@
     xmlns:tools="http://schemas.android.com/tools">
     <!-- The app talks to the user's own server, and only to it. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!--
+      Card reminders (money-flow.md, "Card reminders"; ADR-0080). The plugin adds
+      POST_NOTIFICATIONS, asked for only when the first reminder is booked. BOOT_COMPLETED lets it
+      book its reminders again after a restart. No exact-alarm permission: a reminder may arrive a
+      little late, never early.
+    -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
 
     <!--
       Never any storage permission, whatever a plugin's own manifest asks for. Import picks a file
@@ -103,6 +110,19 @@
                 <data android:mimeType="text/x-qif"/>
             </intent-filter>
         </activity>
+        <!-- Show a booked card reminder, and book them again after a restart or an update. -->
+        <receiver
+            android:exported="false"
+            android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
+        <receiver
+            android:exported="false"
+            android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+            </intent-filter>
+        </receiver>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

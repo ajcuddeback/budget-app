@@ -81,8 +81,12 @@ Future<TestPhone> signedInPhone(
   String state = 'demo',
   String who = 'owner',
   String file = 'demo',
+  bool cardReminders = true,
 }) {
-  final phone = TestPhone(server: FixtureServer.load(file, state: state))..signedIn(who);
+  final phone = TestPhone(
+    server: FixtureServer.load(file, state: state),
+    cardReminders: cardReminders,
+  )..signedIn(who);
   return pumpPhone(tester, v, phone);
 }
 

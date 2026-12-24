@@ -174,16 +174,53 @@ void main() {
       },
     );
 
-    test('the app asks for the network and for nothing else', () {
+    test('the app asks for the network, and to book card reminders again after a restart', () {
       final permissions = RegExp('<uses-permission android:name="([^"]+)"')
           .allMatches(manifest)
           .map((m) => m.group(1))
           .toList();
-      expect(permissions, ['android.permission.INTERNET']);
+      expect(permissions, [
+        'android.permission.INTERNET',
+        'android.permission.RECEIVE_BOOT_COMPLETED',
+      ]);
+      // A reminder may be late, never needs an exact alarm (ADR-0080).
+      expect(manifest, isNot(contains('EXACT_ALARM')));
+    });
+
+    test('the card reminder receivers are open to no other app', () {
+      for (final receiver in [
+        'ScheduledNotificationReceiver',
+        'ScheduledNotificationBootReceiver',
+      ]) {
+        expect(
+          manifest,
+          matches(
+            RegExp(
+              'android:exported="false"'
+              r'\s*'
+              'android:name="com.dexterous.flutterlocalnotifications.$receiver"',
+            ),
+          ),
+          reason: receiver,
+        );
+      }
+      expect(manifest, isNot(contains('ActionBroadcastReceiver')));
     });
   });
 
   group('iOS', () {
+    test('card reminders reach Dart: the app delegate takes notification callbacks', () {
+      final delegate = File('ios/Runner/AppDelegate.swift')
+          .readAsStringSync()
+          .replaceAll(RegExp('//.*'), '');
+      expect(
+        delegate,
+        contains(
+          'UNUserNotificationCenter.current().delegate = self as? UNUserNotificationCenterDelegate',
+        ),
+      );
+    });
+
     test('a copied credential is local-only, expires, and is taken back unread (U3)', () {
       final delegate = File('ios/Runner/AppDelegate.swift')
           .readAsStringSync()
