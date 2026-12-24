@@ -1,5 +1,6 @@
 import 'package:budget_owl/core/routing/destinations.dart';
 import 'package:budget_owl/core/session/session.dart';
+import 'package:budget_owl/features/admin/presentation/system_health_screen.dart';
 import 'package:budget_owl/features/assets/presentation/asset_values_screen.dart';
 import 'package:budget_owl/features/assets/presentation/holding_route.dart';
 import 'package:budget_owl/features/auth/presentation/no_household_screen.dart';
@@ -103,6 +104,8 @@ final Map<String, List<RouteBase>> _detailRoutes = {
       },
     ),
   ],
+  // System health (ADR-0070), under Admin so the administrator-only redirect above covers it.
+  '/more/admin': [GoRoute(path: 'health', builder: (_, _) => const SystemHealthScreen())],
   '/more/goals': [
     GoRoute(
       path: ':id',

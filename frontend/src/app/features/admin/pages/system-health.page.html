@@ -1,0 +1,249 @@
+<div class="stack">
+  <a class="link back" routerLink="/admin">{{ 'health.back' | t }}</a>
+  <div>
+    <h1 class="page-title">{{ 'health.title' | t }}</h1>
+    <p class="page-lede">{{ 'health.lede' | t }}</p>
+  </div>
+
+  @if (loading() && !health()) {
+    <p role="status">{{ 'common.loading' | t }}</p>
+  } @else if (error(); as failure) {
+    <app-error-alert [error]="failure" />
+    <div>
+      <button type="button" class="btn btn-secondary" (click)="load()">
+        {{ 'common.retry' | t }}
+      </button>
+    </div>
+  } @else if (health(); as h) {
+    <div class="cluster checked">
+      <p class="muted">{{ 'health.checkedAt' | t: { time: (h.checkedAt | dateTime) } }}</p>
+      <button
+        type="button"
+        class="btn btn-secondary btn-small"
+        [disabled]="loading()"
+        (click)="load()"
+      >
+        {{ (loading() ? 'health.refreshing' : 'health.refresh') | t }}
+      </button>
+    </div>
+
+    @if (cues().length > 0) {
+      <div class="alert" role="status">
+        <strong class="alert-title">{{ 'health.cuesTitle' | t }}</strong>
+        <ul class="cues">
+          @for (cue of cues(); track $index) {
+            <li>{{ cue }}</li>
+          }
+        </ul>
+      </div>
+    } @else {
+      <div class="alert alert-success" role="status">
+        <p>{{ 'health.allWell' | t }}</p>
+      </div>
+    }
+
+    <section class="card" aria-labelledby="health-server-heading">
+      <h2 class="card-title" id="health-server-heading">{{ 'health.serverHeading' | t }}</h2>
+      <dl class="facts">
+        <div>
+          <dt>{{ 'health.version' | t }}</dt>
+          <dd>{{ h.version }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'health.upFor' | t }}</dt>
+          <dd>
+            {{ h.uptimeSeconds | span }}
+            <span class="fact-sub">{{
+              'health.since' | t: { time: (h.startedAt | dateTime) }
+            }}</span>
+          </dd>
+        </div>
+        <div>
+          <dt>{{ 'health.timeZone' | t }}</dt>
+          <dd>
+            {{ h.timeZone }}
+            @if (!h.timeZoneChosen) {
+              <span class="fact-sub">{{ 'health.timeZoneNotChosen' | t }}</span>
+            }
+          </dd>
+        </div>
+        <div>
+          <dt>{{ 'health.schema' | t }}</dt>
+          <dd>
+            @if (h.schema; as schema) {
+              {{ 'health.schemaVersion' | t: { version: schema.version } }}
+              <span class="fact-sub">{{ schema.description }}</span>
+              @if (schema.appliedAt) {
+                <span class="fact-sub">{{
+                  'health.schemaApplied' | t: { time: (schema.appliedAt | dateTime) }
+                }}</span>
+              }
+            } @else {
+              {{ 'health.notRecorded' | t }}
+            }
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="card" aria-labelledby="health-backup-heading">
+      <h2 class="card-title" id="health-backup-heading">{{ 'health.backupHeading' | t }}</h2>
+      @if (h.backup.lastFailure; as failed) {
+        <dl class="facts failed-attempt">
+          <div>
+            <dt>{{ 'health.lastAttempt' | t }}</dt>
+            <dd>
+              {{ 'health.lastAttemptFailed' | t: { time: (failed.failedAt | dateTime) } }}
+              <span class="fact-sub">{{ failureReason(failed.reason) | t }}</span>
+            </dd>
+          </div>
+        </dl>
+      }
+      @switch (h.backup.state) {
+        @case ('RECORDED') {
+          <dl class="facts">
+            <div>
+              <dt>{{ 'health.backupFinished' | t }}</dt>
+              <dd>{{ h.backup.finishedAt | dateTime }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'health.backupSize' | t }}</dt>
+              <dd>{{ h.backup.sizeBytes | bytes }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'health.backupEncrypted' | t }}</dt>
+              <dd>{{ (h.backup.encrypted ? 'health.yes' : 'health.no') | t }}</dd>
+            </div>
+            @if (h.backup.label) {
+              <div>
+                <dt>{{ 'health.backupLabel' | t }}</dt>
+                <dd>{{ h.backup.label }}</dd>
+              </div>
+            }
+          </dl>
+          <section class="subsection" aria-labelledby="health-disk-heading">
+            <h3 class="subsection-title" id="health-disk-heading">
+              {{ 'health.diskHeading' | t }}
+            </h3>
+            <p class="card-note">{{ 'health.diskNote' | t }}</p>
+            <dl class="facts">
+              <div>
+                <dt>{{ 'health.databaseDisk' | t }}</dt>
+                <dd>
+                  @if (h.backup.databaseDisk; as disk) {
+                    {{
+                      'health.diskFree'
+                        | t: { free: (disk.freeBytes | bytes), total: (disk.totalBytes | bytes) }
+                    }}
+                    <span class="fact-sub">{{
+                      'health.diskPercent' | t: { percent: disk.freePercent }
+                    }}</span>
+                  } @else {
+                    {{ 'health.diskUnknown' | t }}
+                  }
+                </dd>
+              </div>
+              <div>
+                <dt>{{ 'health.backupDisk' | t }}</dt>
+                <dd>
+                  @if (h.backup.backupDisk; as disk) {
+                    {{
+                      'health.diskFree'
+                        | t: { free: (disk.freeBytes | bytes), total: (disk.totalBytes | bytes) }
+                    }}
+                    <span class="fact-sub">{{
+                      'health.diskPercent' | t: { percent: disk.freePercent }
+                    }}</span>
+                  } @else {
+                    {{ 'health.diskUnknown' | t }}
+                  }
+                </dd>
+              </div>
+            </dl>
+          </section>
+        }
+        @case ('UNREADABLE') {
+          <p>{{ 'health.backupUnreadable' | t }}</p>
+        }
+        @default {
+          <p>
+            <strong>{{ 'health.noBackupRecord' | t }}</strong>
+          </p>
+          <p class="card-note">{{ 'health.noBackupHint' | t }}</p>
+          <p class="card-note">{{ 'health.diskNotVisible' | t }}</p>
+        }
+      }
+    </section>
+
+    <section class="card" aria-labelledby="health-database-heading">
+      <h2 class="card-title" id="health-database-heading">{{ 'health.databaseHeading' | t }}</h2>
+      <dl class="facts">
+        <div>
+          <dt>{{ 'health.databaseSize' | t }}</dt>
+          <dd>{{ h.database.sizeBytes | bytes }}</dd>
+        </div>
+        @if (h.database.postgresVersion) {
+          <div>
+            <dt>{{ 'health.postgres' | t }}</dt>
+            <dd>{{ h.database.postgresVersion }}</dd>
+          </div>
+        }
+      </dl>
+      <section class="subsection" aria-labelledby="health-tables-heading">
+        <h3 class="subsection-title" id="health-tables-heading">
+          {{ 'health.largestTables' | t }}
+        </h3>
+        <ul class="rows">
+          @for (table of h.database.largestTables; track table.name) {
+            <li class="row">
+              <div class="row-main">
+                <span class="row-title table-name">{{ table.name }}</span>
+              </div>
+              <span class="figure">{{ table.sizeBytes | bytes }}</span>
+            </li>
+          }
+        </ul>
+      </section>
+      <section class="subsection" aria-labelledby="health-rows-heading">
+        <h3 class="subsection-title" id="health-rows-heading">{{ 'health.rowsHeading' | t }}</h3>
+        <ul class="rows">
+          @for (count of h.database.rowCounts; track count.table) {
+            <li class="row">
+              <div class="row-main">
+                <span class="row-title">{{ rowLabel(count.table) | t }}</span>
+              </div>
+              <span class="figure">{{ count.rows | count }}</span>
+            </li>
+          }
+        </ul>
+      </section>
+    </section>
+
+    <section class="card" aria-labelledby="health-jobs-heading">
+      <h2 class="card-title" id="health-jobs-heading">{{ 'health.jobsHeading' | t }}</h2>
+      <p class="card-note">{{ 'health.jobsNote' | t }}</p>
+      <ul class="rows">
+        @for (job of h.jobs; track job.key) {
+          <li class="row">
+            <div class="row-main">
+              <span class="row-title">{{ jobName(job.key) | t }}</span>
+              <span class="row-sub">{{
+                'health.every' | t: { span: (job.everySeconds | span) }
+              }}</span>
+              @if (job.lastFinishedAt) {
+                <span class="row-sub">{{
+                  'health.lastRun' | t: { time: (job.lastFinishedAt | dateTime) }
+                }}</span>
+              }
+            </div>
+            <div class="row-actions">
+              <span class="tag" [class.tag-neutral]="!jobBad(job)" [class.tag-bad]="jobBad(job)">{{
+                jobResult(job) | t
+              }}</span>
+            </div>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+</div>

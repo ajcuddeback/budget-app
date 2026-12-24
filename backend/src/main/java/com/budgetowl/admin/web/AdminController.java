@@ -2,11 +2,13 @@ package com.budgetowl.admin.web;
 
 import com.budgetowl.admin.service.AdminService;
 import com.budgetowl.admin.service.SettingsChanges;
+import com.budgetowl.admin.service.SystemHealthService;
 import com.budgetowl.admin.web.AdminRequests.UpdateSettingsRequest;
 import com.budgetowl.admin.web.AdminResponses.AccountsResponse;
 import com.budgetowl.admin.web.AdminResponses.InstanceResponse;
 import com.budgetowl.admin.web.AdminResponses.SettingsResponse;
 import com.budgetowl.admin.web.AdminResponses.TimeZonesResponse;
+import com.budgetowl.admin.web.HealthResponses.SystemHealthResponse;
 import com.budgetowl.auth.service.TransportAuthentication;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -33,9 +35,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class AdminController {
 
     private final AdminService admin;
+    private final SystemHealthService health;
 
-    public AdminController(AdminService admin) {
+    public AdminController(AdminService admin, SystemHealthService health) {
         this.admin = admin;
+        this.health = health;
     }
 
     @GetMapping("/instance")
@@ -71,6 +75,15 @@ public class AdminController {
     @GetMapping("/time-zones")
     TimeZonesResponse timeZones(TransportAuthentication caller) {
         return new TimeZonesResponse(admin.timeZoneNames(caller.userId()));
+    }
+
+    /**
+     * System health (ADR-0070): read-only, and takes nothing from the request — no parameter, no
+     * body, nothing a caller can steer a query with.
+     */
+    @GetMapping("/health")
+    SystemHealthResponse health(TransportAuthentication caller) {
+        return SystemHealthResponse.of(health.health(caller.userId()));
     }
 
     @GetMapping("/users")

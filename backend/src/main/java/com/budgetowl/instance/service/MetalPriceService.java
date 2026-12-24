@@ -1,5 +1,8 @@
 package com.budgetowl.instance.service;
 
+import com.budgetowl.common.jobs.BackgroundJobs;
+import com.budgetowl.common.jobs.JobRecorder;
+import com.budgetowl.common.jobs.JobResult;
 import com.budgetowl.config.MetalPriceProperties;
 import com.budgetowl.household.service.MembershipService;
 import com.budgetowl.instance.domain.Metal;
@@ -70,6 +73,12 @@ public class MetalPriceService {
     private final TransactionTemplate transactions;
     private final Clock clock;
 
+    /** The background check's record of its runs, for System health (ADR-0070). */
+    private final JobRecorder job;
+
+    /** The background check's key on the wire. */
+    public static final String JOB_KEY = "METAL_PRICES";
+
     /** When each metal was last asked for, whatever the answer. */
     private final Map<Metal, Instant> triedAt = new ConcurrentHashMap<>();
 
@@ -81,7 +90,8 @@ public class MetalPriceService {
             MetalPriceProperties properties,
             PlatformTransactionManager transactionManager,
             Clock clock,
-            MetalPriceReadingRepository readings) {
+            MetalPriceReadingRepository readings,
+            BackgroundJobs jobs) {
         this.prices = prices;
         this.readings = readings;
         this.settings = settings;
@@ -90,6 +100,7 @@ public class MetalPriceService {
         this.properties = properties;
         this.transactions = new TransactionTemplate(transactionManager);
         this.clock = clock;
+        this.job = jobs.register(JOB_KEY, properties.checkInterval());
     }
 
     /** What {@code GET /api/metal-prices} answers. No household data; any member may read it. */
@@ -178,16 +189,43 @@ public class MetalPriceService {
      * @return how many prices were stored
      */
     public int refreshIfDue() {
+        return job.run(this::refresh, Refresh::result).stored();
+    }
+
+    /**
+     * What one pass of the background check did. A refusal counts as a failure here: the price was
+     * not kept, and an operator seeing "worked" while prices stop moving would be misled.
+     */
+    record Refresh(boolean enabled, int stored, int failed) {
+
+        JobResult result() {
+            if (!enabled) {
+                return JobResult.SKIPPED;
+            }
+            if (failed == 0) {
+                return JobResult.SUCCEEDED;
+            }
+            return stored == 0 ? JobResult.FAILED : JobResult.PARTLY_FAILED;
+        }
+    }
+
+    private Refresh refresh() {
         if (!isEnabled()) {
-            return 0;
+            return new Refresh(false, 0, 0);
         }
         int stored = 0;
+        int failed = 0;
         for (Metal metal : Metal.values()) {
-            if (isDue(metal) && fetchAndStore(metal)) {
+            if (!isDue(metal)) {
+                continue;
+            }
+            if (fetchAndStore(metal)) {
                 stored++;
+            } else {
+                failed++;
             }
         }
-        return stored;
+        return new Refresh(true, stored, failed);
     }
 
     /**

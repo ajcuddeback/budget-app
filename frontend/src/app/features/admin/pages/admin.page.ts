@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { firstValueFrom, forkJoin } from 'rxjs';
 import { ApiError, asApiError } from '../../../core/api-error';
 import { AuthService } from '../../../core/auth.service';
@@ -54,6 +55,7 @@ const FIELD_LABEL_KEY: Readonly<Record<SettingsField, MessageKey>> = {
   selector: 'app-admin-page',
   imports: [
     TranslatePipe,
+    RouterLink,
     ErrorAlertComponent,
     ConfirmDialogComponent,
     InstanceFactsComponent,
