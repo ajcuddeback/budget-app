@@ -122,7 +122,7 @@ public final class GoldApiPriceSource implements MetalPriceSource {
             pending.cancel(true);
             throw new Unavailable("timeout", late);
         } catch (ExecutionException failed) {
-            throw new Unavailable("unreachable", failed.getCause());
+            throw new Unavailable(OutboundFailure.reason(failed), failed.getCause());
         } catch (InterruptedException interrupted) {
             pending.cancel(true);
             Thread.currentThread().interrupt();

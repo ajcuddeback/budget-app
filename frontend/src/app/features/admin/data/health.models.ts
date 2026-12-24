@@ -93,6 +93,7 @@ const JOB_NAME: Readonly<Record<string, MessageKey>> = {
   IDEMPOTENCY_PURGE: 'health.job.IDEMPOTENCY_PURGE',
   BANK_SYNC: 'health.job.BANK_SYNC',
   INVESTMENT_PRICES: 'health.job.INVESTMENT_PRICES',
+  VEHICLE_ESTIMATES: 'health.job.VEHICLE_ESTIMATES',
 };
 
 /**

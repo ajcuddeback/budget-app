@@ -2,7 +2,7 @@
 
 - **Status:** Shipped — API, web, phone, deploy script and user guide (#70, 0.7.0)
 - **Owner:** Repository owner
-- **Last updated:** 2026-12-24 (bank sync registered as a job)
+- **Last updated:** 2026-12-24 (bank sync and the house price index registered as jobs)
 - **Related:** ADR-0070 (this page), ADR-0029 (one administrator), ADR-0030 (the runtime cannot
   change the schema), ADR-0016 (no service we operate), [admin-console.md](admin-console.md),
   [deployment.md](deployment.md)
@@ -62,7 +62,8 @@ read-only, for the administrator only.
    `JobRecorder.run`. Today: `METAL_PRICES` (every 5 minutes), `METAL_PRICE_COMPRESSION` (6
    hours), `NET_WORTH_HISTORY` (3 minutes), `IDEMPOTENCY_PURGE` (1 hour), `BANK_SYNC` (looks every
    10 minutes; each connection is due every six hours), `INVESTMENT_PRICES` (every 15 minutes;
-   each ticker is asked at most every 12 hours, ADR-0071). Each reports `lastStartedAt`,
+   each ticker is asked at most every 12 hours, ADR-0071), `HOUSE_PRICE_INDEX` (looks every 10
+   minutes; the file is downloaded monthly, ADR-0072). Each reports `lastStartedAt`,
    `lastFinishedAt`, `lastResult`, `lastSucceededAt`, `consecutiveFailures`, `running`,
    `everySeconds`. The record is **in memory**: after a restart a job reads "Not run
    yet", and the page says the list starts with the server.

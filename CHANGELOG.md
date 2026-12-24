@@ -21,9 +21,12 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 - **Where you went over.** When a month goes over, Budget and Home say which account the extra came out of, and which card it sits on. (#30)
 - **Tips to avoid card interest.** Budget, Home and a card's page suggest paying a card before its due date, show the sums, and can be dismissed. (#31)
 - Admin has a new System health page: your last backup and whether it failed, how full your disks are, and whether background tasks ran.
+- **Your home's value can follow house prices in your area.** Once your administrator turns on the house price index, a home can follow it for its state or metro area, starting from what you paid or your last value. A value you type always wins. (#150, #63)
+- **Your car's value can keep itself up to date**, estimated on your own server from what you paid and when. Its details can be filled in from its VIN. (#151)
 
 ### Fixed
 
+- **Value over time** on Assets shows a new value as soon as you save it, without reloading the page.
 - You can enter an overdrawn or in-credit balance on any keyboard, and a card asks what you owe. (#147)
 - A new account made from your bank asks for its starting balance the same way, and a card starts on what the bank says you owe.
 - Marking a debt's bill unpaid now removes the debt payment recorded for it, so the balance is right.

@@ -11,7 +11,9 @@ import { ErrorAlertComponent } from '../../../shared/components/error-alert.comp
 import { AdminAccountListComponent } from '../components/account-list.component';
 import { InstanceFactsComponent } from '../components/instance-facts.component';
 import { MetalPricesSwitchComponent } from '../components/metal-prices-switch.component';
+import { HousePriceIndexSwitchComponent } from '../components/house-price-index-switch.component';
 import { SecurityPricesSwitchComponent } from '../components/security-prices-switch.component';
+import { VinLookupSwitchComponent } from '../components/vin-lookup-switch.component';
 import { TimeZonePickerComponent } from '../components/time-zone-picker.component';
 import { SigningInFormComponent } from '../components/signing-in-form.component';
 import { AdminAccount, InstanceInfo, InstanceSettings } from '../data/admin.models';
@@ -62,6 +64,8 @@ const FIELD_LABEL_KEY: Readonly<Record<SettingsField, MessageKey>> = {
     InstanceFactsComponent,
     MetalPricesSwitchComponent,
     SecurityPricesSwitchComponent,
+    HousePriceIndexSwitchComponent,
+    VinLookupSwitchComponent,
     TimeZonePickerComponent,
     SigningInFormComponent,
     AdminAccountListComponent,
@@ -111,12 +115,23 @@ export class AdminPage {
     action: this.i18n.t('admin.oidcOffConfirm'),
   }));
 
+  protected readonly indexSaving = signal(false);
+  protected readonly indexError = signal<ApiError | null>(null);
+  protected readonly indexSavedOn = signal<boolean | null>(null);
+  /** When the house price index was last stored, as the console says a date. */
+  protected readonly indexLoadedAt = computed(() => {
+    const loaded = this.settings()?.housePriceIndexLoadedAt;
+    return loaded ? this.i18n.formatDate(loaded) : null;
+  });
   protected readonly metalSaving = signal(false);
   protected readonly metalError = signal<ApiError | null>(null);
   protected readonly metalSavedOn = signal<boolean | null>(null);
   protected readonly securitySaving = signal(false);
   protected readonly securityError = signal<ApiError | null>(null);
   protected readonly securitySavedOn = signal<boolean | null>(null);
+  protected readonly vinSaving = signal(false);
+  protected readonly vinError = signal<ApiError | null>(null);
+  protected readonly vinSavedOn = signal<boolean | null>(null);
 
   protected readonly zoneNames = signal<readonly string[]>([]);
   protected readonly zoneSaving = signal(false);
@@ -354,6 +369,60 @@ export class AdminPage {
       }
     } finally {
       this.securitySaving.set(false);
+    }
+  }
+
+  /** The house price index on or off (ADR-0072): its own save, as the metal prices switch. */
+  protected async setHousePriceIndex(on: boolean): Promise<void> {
+    const current = this.settings();
+    if (!current || this.indexSaving()) {
+      return;
+    }
+    this.indexSaving.set(true);
+    this.indexError.set(null);
+    this.indexSavedOn.set(null);
+    try {
+      const saved = await firstValueFrom(
+        this.service.updateSettings({ housePriceIndexEnabled: on, version: current.version }),
+      );
+      this.settings.set(saved);
+      this.indexSavedOn.set(saved.housePriceIndexEnabled === true);
+    } catch (thrown) {
+      this.indexError.set(asApiError(thrown));
+      try {
+        this.settings.set(await firstValueFrom(this.service.settings()));
+      } catch {
+        // The alert already says the save failed; a second one adds nothing to act on.
+      }
+    } finally {
+      this.indexSaving.set(false);
+    }
+  }
+
+  /** VIN lookup on or off (ADR-0073): its own save, as the price switches. */
+  protected async setVinLookup(on: boolean): Promise<void> {
+    const current = this.settings();
+    if (!current || this.vinSaving()) {
+      return;
+    }
+    this.vinSaving.set(true);
+    this.vinError.set(null);
+    this.vinSavedOn.set(null);
+    try {
+      const saved = await firstValueFrom(
+        this.service.updateSettings({ vinLookupEnabled: on, version: current.version }),
+      );
+      this.settings.set(saved);
+      this.vinSavedOn.set(saved.vinLookupEnabled === true);
+    } catch (thrown) {
+      this.vinError.set(asApiError(thrown));
+      try {
+        this.settings.set(await firstValueFrom(this.service.settings()));
+      } catch {
+        // The alert already says the save failed; a second one adds nothing to act on.
+      }
+    } finally {
+      this.vinSaving.set(false);
     }
   }
 

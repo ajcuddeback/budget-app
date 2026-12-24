@@ -818,6 +818,84 @@ abstract class AppLocalizations {
   /// **'Open System health'**
   String get admin_health_open;
 
+  /// Web en.json "admin.housePriceIndex.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'House price index'**
+  String get admin_housePriceIndex_heading;
+
+  /// Web en.json "admin.housePriceIndex.ip".
+  ///
+  /// In en, this message translates to:
+  /// **'{host} sees your server’s IP address.'**
+  String admin_housePriceIndex_ip(String host);
+
+  /// Web en.json "admin.housePriceIndex.loadedAt".
+  ///
+  /// In en, this message translates to:
+  /// **'Last downloaded {date}.'**
+  String admin_housePriceIndex_loadedAt(String date);
+
+  /// Web en.json "admin.housePriceIndex.notLoaded".
+  ///
+  /// In en, this message translates to:
+  /// **'Not downloaded yet.'**
+  String get admin_housePriceIndex_notLoaded;
+
+  /// Web en.json "admin.housePriceIndex.off".
+  ///
+  /// In en, this message translates to:
+  /// **'Off. This server downloads nothing.'**
+  String get admin_housePriceIndex_off;
+
+  /// Web en.json "admin.housePriceIndex.on".
+  ///
+  /// In en, this message translates to:
+  /// **'On. This server downloads the house price index once a month.'**
+  String get admin_housePriceIndex_on;
+
+  /// Web en.json "admin.housePriceIndex.public".
+  ///
+  /// In en, this message translates to:
+  /// **'It is a free public file. Nothing about your household or your homes is sent.'**
+  String get admin_housePriceIndex_public;
+
+  /// Web en.json "admin.housePriceIndex.savedOff".
+  ///
+  /// In en, this message translates to:
+  /// **'The house price index is off. Nothing more is downloaded.'**
+  String get admin_housePriceIndex_savedOff;
+
+  /// Web en.json "admin.housePriceIndex.savedOn".
+  ///
+  /// In en, this message translates to:
+  /// **'The house price index is on. The first download starts within a few minutes.'**
+  String get admin_housePriceIndex_savedOn;
+
+  /// Web en.json "admin.housePriceIndex.turnOff".
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off the house price index'**
+  String get admin_housePriceIndex_turnOff;
+
+  /// Web en.json "admin.housePriceIndex.turnOn".
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on the house price index'**
+  String get admin_housePriceIndex_turnOn;
+
+  /// Web en.json "admin.housePriceIndex.whatIsSent".
+  ///
+  /// In en, this message translates to:
+  /// **'When on, your server downloads FHFA’s House Price Index from {host} once a month.'**
+  String admin_housePriceIndex_whatIsSent(String host);
+
+  /// Web en.json "admin.housePriceIndex.whenOff".
+  ///
+  /// In en, this message translates to:
+  /// **'Off, nothing is downloaded. Homes keep their last estimate, with its date.'**
+  String get admin_housePriceIndex_whenOff;
+
   /// Web en.json "admin.instanceHeading".
   ///
   /// In en, this message translates to:
@@ -1297,6 +1375,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Version'**
   String get admin_versionLabel;
+
+  /// Web en.json "admin.vinLookup.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'VIN lookup'**
+  String get admin_vinLookup_heading;
+
+  /// Web en.json "admin.vinLookup.off".
+  ///
+  /// In en, this message translates to:
+  /// **'Off. This server sends no VIN anywhere.'**
+  String get admin_vinLookup_off;
+
+  /// Web en.json "admin.vinLookup.on".
+  ///
+  /// In en, this message translates to:
+  /// **'On. Members can look up a car’s VIN.'**
+  String get admin_vinLookup_on;
+
+  /// Web en.json "admin.vinLookup.savedOff".
+  ///
+  /// In en, this message translates to:
+  /// **'VIN lookup is off. Nothing more is sent.'**
+  String get admin_vinLookup_savedOff;
+
+  /// Web en.json "admin.vinLookup.savedOn".
+  ///
+  /// In en, this message translates to:
+  /// **'VIN lookup is on. Members see Look up in a car’s details.'**
+  String get admin_vinLookup_savedOn;
+
+  /// Web en.json "admin.vinLookup.sent.ip".
+  ///
+  /// In en, this message translates to:
+  /// **'{host} sees your server’s IP address.'**
+  String admin_vinLookup_sent_ip(String host);
+
+  /// Web en.json "admin.vinLookup.sent.only".
+  ///
+  /// In en, this message translates to:
+  /// **'Only the VIN is sent. Nothing about the car’s value or your household.'**
+  String get admin_vinLookup_sent_only;
+
+  /// Web en.json "admin.vinLookup.sent.when".
+  ///
+  /// In en, this message translates to:
+  /// **'Only when a member taps Look up, your server sends the VIN to {host}.'**
+  String admin_vinLookup_sent_when(String host);
+
+  /// Web en.json "admin.vinLookup.sent.who".
+  ///
+  /// In en, this message translates to:
+  /// **'{host} is NHTSA’s free vehicle decoder, run by the US government.'**
+  String admin_vinLookup_sent_who(String host);
+
+  /// Web en.json "admin.vinLookup.turnOff".
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off VIN lookup'**
+  String get admin_vinLookup_turnOff;
+
+  /// Web en.json "admin.vinLookup.turnOn".
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on VIN lookup'**
+  String get admin_vinLookup_turnOn;
+
+  /// Web en.json "admin.vinLookup.whenOff".
+  ///
+  /// In en, this message translates to:
+  /// **'Off, nothing is sent. Details already saved stay.'**
+  String get admin_vinLookup_whenOff;
 
   /// Web en.json "advice.overBy.bank".
   ///
@@ -1778,6 +1928,18 @@ abstract class AppLocalizations {
   /// **'Owes {owed} on {debt}. Equity appears once this has a value.'**
   String assets_equityNoValue(String owed, String debt);
 
+  /// Web en.json "assets.estimated.purchase".
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated: bought for {price} in {month}, about {rate}% a year'**
+  String assets_estimated_purchase(String price, String month, String rate);
+
+  /// Web en.json "assets.estimated.value".
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated from {price} in {month}, about {rate}% a year'**
+  String assets_estimated_value(String price, String month, String rate);
+
   /// Web en.json "assets.field.chooseMetal".
   ///
   /// In en, this message translates to:
@@ -2203,6 +2365,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{quantity} troy oz, purity {purity}'**
   String assets_holdingOunces(String quantity, String purity);
+
+  /// Web en.json "assets.index.area".
+  ///
+  /// In en, this message translates to:
+  /// **'Area'**
+  String get assets_index_area;
+
+  /// Web en.json "assets.index.area.METRO".
+  ///
+  /// In en, this message translates to:
+  /// **'Metro area'**
+  String get assets_index_area_METRO;
+
+  /// Web en.json "assets.index.area.STATE".
+  ///
+  /// In en, this message translates to:
+  /// **'State'**
+  String get assets_index_area_STATE;
+
+  /// Web en.json "assets.index.choosePlace".
+  ///
+  /// In en, this message translates to:
+  /// **'Choose one'**
+  String get assets_index_choosePlace;
+
+  /// Web en.json "assets.index.estimated".
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated from the FHFA house price index for {place}, through {period}'**
+  String assets_index_estimated(String place, String period);
+
+  /// Web en.json "assets.index.estimatedOn".
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated from the house price index, {date}'**
+  String assets_index_estimatedOn(String date);
+
+  /// Web en.json "assets.index.follow".
+  ///
+  /// In en, this message translates to:
+  /// **'Follow house prices in your area'**
+  String get assets_index_follow;
+
+  /// Web en.json "assets.index.fromValue".
+  ///
+  /// In en, this message translates to:
+  /// **'It starts from the value and date above, such as what you paid and when.'**
+  String get assets_index_fromValue;
+
+  /// Web en.json "assets.index.heldBack".
+  ///
+  /// In en, this message translates to:
+  /// **'The latest figures moved this estimate more than expected, so the last one is kept.'**
+  String get assets_index_heldBack;
+
+  /// Web en.json "assets.index.legend".
+  ///
+  /// In en, this message translates to:
+  /// **'House price index'**
+  String get assets_index_legend;
+
+  /// Web en.json "assets.index.notYet".
+  ///
+  /// In en, this message translates to:
+  /// **'Your server hasn’t downloaded the index yet. Try again in a few minutes.'**
+  String get assets_index_notYet;
+
+  /// Web en.json "assets.index.place".
+  ///
+  /// In en, this message translates to:
+  /// **'Place'**
+  String get assets_index_place;
+
+  /// Web en.json "assets.index.typedStops".
+  ///
+  /// In en, this message translates to:
+  /// **'Typing a new value later stops this. Tick it again to follow from the new value.'**
+  String get assets_index_typedStops;
+
+  /// Web en.json "assets.index.waiting".
+  ///
+  /// In en, this message translates to:
+  /// **'Follows house prices in {place}. No newer figures yet.'**
+  String assets_index_waiting(String place);
+
+  /// Web en.json "assets.index.waitingNoPlace".
+  ///
+  /// In en, this message translates to:
+  /// **'Follows the house price index. No newer figures yet.'**
+  String get assets_index_waitingNoPlace;
+
+  /// Web en.json "assets.index.what".
+  ///
+  /// In en, this message translates to:
+  /// **'Your home’s value moves with FHFA’s index for your state or metro area.'**
+  String get assets_index_what;
 
   /// Web en.json "assets.invest.add".
   ///
@@ -3278,6 +3536,18 @@ abstract class AppLocalizations {
   /// **'Add value'**
   String get assets_values_save;
 
+  /// Web en.json "assets.values.source.ESTIMATE".
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated'**
+  String get assets_values_source_ESTIMATE;
+
+  /// Web en.json "assets.values.source.INDEX".
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated from the house price index'**
+  String get assets_values_source_INDEX;
+
   /// Web en.json "assets.values.source.MANUAL".
   ///
   /// In en, this message translates to:
@@ -3313,6 +3583,258 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Value'**
   String get assets_values_value;
+
+  /// Web en.json "assets.vehicle.bought".
+  ///
+  /// In en, this message translates to:
+  /// **'Bought for {price} on {date}'**
+  String assets_vehicle_bought(String price, String date);
+
+  /// Web en.json "assets.vehicle.boughtNew".
+  ///
+  /// In en, this message translates to:
+  /// **'Bought new'**
+  String get assets_vehicle_boughtNew;
+
+  /// Web en.json "assets.vehicle.boughtUsed".
+  ///
+  /// In en, this message translates to:
+  /// **'Bought used'**
+  String get assets_vehicle_boughtUsed;
+
+  /// Web en.json "assets.vehicle.cancel".
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get assets_vehicle_cancel;
+
+  /// Web en.json "assets.vehicle.condition.new".
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get assets_vehicle_condition_new;
+
+  /// Web en.json "assets.vehicle.condition.unknown".
+  ///
+  /// In en, this message translates to:
+  /// **'Not sure'**
+  String get assets_vehicle_condition_unknown;
+
+  /// Web en.json "assets.vehicle.condition.used".
+  ///
+  /// In en, this message translates to:
+  /// **'Used'**
+  String get assets_vehicle_condition_used;
+
+  /// Web en.json "assets.vehicle.edit".
+  ///
+  /// In en, this message translates to:
+  /// **'Edit details'**
+  String get assets_vehicle_edit;
+
+  /// Web en.json "assets.vehicle.estimate.how".
+  ///
+  /// In en, this message translates to:
+  /// **'Cars lose about 15% a year, and a new one about 20% in its first year.'**
+  String get assets_vehicle_estimate_how;
+
+  /// Web en.json "assets.vehicle.estimate.needsPurchase".
+  ///
+  /// In en, this message translates to:
+  /// **'Add the price paid and the date bought to estimate its value.'**
+  String get assets_vehicle_estimate_needsPurchase;
+
+  /// Web en.json "assets.vehicle.estimate.note".
+  ///
+  /// In en, this message translates to:
+  /// **'Worked out on your server from what you paid. Nothing is sent anywhere.'**
+  String get assets_vehicle_estimate_note;
+
+  /// Web en.json "assets.vehicle.estimate.toggle".
+  ///
+  /// In en, this message translates to:
+  /// **'Estimate its value for me'**
+  String get assets_vehicle_estimate_toggle;
+
+  /// Web en.json "assets.vehicle.estimate.typedOff".
+  ///
+  /// In en, this message translates to:
+  /// **'Entering a value yourself turns the estimate off.'**
+  String get assets_vehicle_estimate_typedOff;
+
+  /// Web en.json "assets.vehicle.field.condition".
+  ///
+  /// In en, this message translates to:
+  /// **'Bought new or used?'**
+  String get assets_vehicle_field_condition;
+
+  /// Web en.json "assets.vehicle.field.make".
+  ///
+  /// In en, this message translates to:
+  /// **'Make'**
+  String get assets_vehicle_field_make;
+
+  /// Web en.json "assets.vehicle.field.model".
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get assets_vehicle_field_model;
+
+  /// Web en.json "assets.vehicle.field.modelYear".
+  ///
+  /// In en, this message translates to:
+  /// **'Model year'**
+  String get assets_vehicle_field_modelYear;
+
+  /// Web en.json "assets.vehicle.field.purchaseDate".
+  ///
+  /// In en, this message translates to:
+  /// **'Date bought'**
+  String get assets_vehicle_field_purchaseDate;
+
+  /// Web en.json "assets.vehicle.field.purchasePrice".
+  ///
+  /// In en, this message translates to:
+  /// **'Price paid'**
+  String get assets_vehicle_field_purchasePrice;
+
+  /// Web en.json "assets.vehicle.field.trim".
+  ///
+  /// In en, this message translates to:
+  /// **'Trim'**
+  String get assets_vehicle_field_trim;
+
+  /// Web en.json "assets.vehicle.field.vin".
+  ///
+  /// In en, this message translates to:
+  /// **'VIN'**
+  String get assets_vehicle_field_vin;
+
+  /// Web en.json "assets.vehicle.field.vinHint".
+  ///
+  /// In en, this message translates to:
+  /// **'17 letters and digits, on your registration or insurance card.'**
+  String get assets_vehicle_field_vinHint;
+
+  /// Web en.json "assets.vehicle.field.vinSaved".
+  ///
+  /// In en, this message translates to:
+  /// **'The saved VIN ends in {ending}. Type a new one to replace it.'**
+  String assets_vehicle_field_vinSaved(String ending);
+
+  /// Web en.json "assets.vehicle.field.yearlyRate".
+  ///
+  /// In en, this message translates to:
+  /// **'Yearly drop (%)'**
+  String get assets_vehicle_field_yearlyRate;
+
+  /// Web en.json "assets.vehicle.field.yearlyRateHint".
+  ///
+  /// In en, this message translates to:
+  /// **'From 5 to 40.'**
+  String get assets_vehicle_field_yearlyRateHint;
+
+  /// Web en.json "assets.vehicle.forgetVin".
+  ///
+  /// In en, this message translates to:
+  /// **'Forget the saved VIN'**
+  String get assets_vehicle_forgetVin;
+
+  /// Web en.json "assets.vehicle.invalidRate".
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number from 5 to 40, with at most one decimal.'**
+  String get assets_vehicle_invalidRate;
+
+  /// Web en.json "assets.vehicle.invalidVin".
+  ///
+  /// In en, this message translates to:
+  /// **'A VIN is 17 letters and digits, without I, O or Q.'**
+  String get assets_vehicle_invalidVin;
+
+  /// Web en.json "assets.vehicle.invalidYear".
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a year from 1900 to 2100.'**
+  String get assets_vehicle_invalidYear;
+
+  /// Web en.json "assets.vehicle.lookedUp".
+  ///
+  /// In en, this message translates to:
+  /// **'Filled in from the VIN. Check it, then save.'**
+  String get assets_vehicle_lookedUp;
+
+  /// Web en.json "assets.vehicle.lookup".
+  ///
+  /// In en, this message translates to:
+  /// **'Look up'**
+  String get assets_vehicle_lookup;
+
+  /// Web en.json "assets.vehicle.lookupNote".
+  ///
+  /// In en, this message translates to:
+  /// **'Look up sends only the VIN to {host}, the US government’s vehicle decoder.'**
+  String assets_vehicle_lookupNote(String host);
+
+  /// Web en.json "assets.vehicle.none".
+  ///
+  /// In en, this message translates to:
+  /// **'No details yet.'**
+  String get assets_vehicle_none;
+
+  /// Web en.json "assets.vehicle.notEstimated".
+  ///
+  /// In en, this message translates to:
+  /// **'Not estimated. Its value is what you enter.'**
+  String get assets_vehicle_notEstimated;
+
+  /// Web en.json "assets.vehicle.save".
+  ///
+  /// In en, this message translates to:
+  /// **'Save details'**
+  String get assets_vehicle_save;
+
+  /// Web en.json "assets.vehicle.saved".
+  ///
+  /// In en, this message translates to:
+  /// **'Details saved.'**
+  String get assets_vehicle_saved;
+
+  /// Web en.json "assets.vehicle.showsFrom".
+  ///
+  /// In en, this message translates to:
+  /// **'Showing the value you entered until the estimate takes over on {date}.'**
+  String assets_vehicle_showsFrom(String date);
+
+  /// Web en.json "assets.vehicle.startFrom".
+  ///
+  /// In en, this message translates to:
+  /// **'Start from'**
+  String get assets_vehicle_startFrom;
+
+  /// Web en.json "assets.vehicle.startFrom.PURCHASE".
+  ///
+  /// In en, this message translates to:
+  /// **'What I paid'**
+  String get assets_vehicle_startFrom_PURCHASE;
+
+  /// Web en.json "assets.vehicle.startFrom.VALUE".
+  ///
+  /// In en, this message translates to:
+  /// **'My latest value'**
+  String get assets_vehicle_startFrom_VALUE;
+
+  /// Web en.json "assets.vehicle.title".
+  ///
+  /// In en, this message translates to:
+  /// **'About this car'**
+  String get assets_vehicle_title;
+
+  /// Web en.json "assets.vehicle.vinEnding".
+  ///
+  /// In en, this message translates to:
+  /// **'VIN ends in {ending}'**
+  String assets_vehicle_vinEnding(String ending);
 
   /// Web en.json "bank.addConnection".
   ///
@@ -12470,6 +12992,12 @@ abstract class AppLocalizations {
   /// **'Metals have no typed values. Open the holding to sell it or add more.'**
   String get error_asset_value_entries_not_for_metals;
 
+  /// Web en.json "error.asset-value-estimated".
+  ///
+  /// In en, this message translates to:
+  /// **'This is an estimate from the house price index. Stop following the index first.'**
+  String get error_asset_value_estimated;
+
   /// Web en.json "error.asset-value-last".
   ///
   /// In en, this message translates to:
@@ -12721,6 +13249,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The plan can only change up to two years ahead. Choose an earlier month.'**
   String get error_goal_plan_period_too_far;
+
+  /// Web en.json "error.house-price-index-no-data".
+  ///
+  /// In en, this message translates to:
+  /// **'The index has no figures for this area that far back. Try the state, or a later value.'**
+  String get error_house_price_index_no_data;
+
+  /// Web en.json "error.house-price-index-not-newest".
+  ///
+  /// In en, this message translates to:
+  /// **'A newer value is already recorded. Start from that one, or delete it first.'**
+  String get error_house_price_index_not_newest;
+
+  /// Web en.json "error.house-price-index-off".
+  ///
+  /// In en, this message translates to:
+  /// **'The house price index is switched off on this server. Ask your administrator.'**
+  String get error_house_price_index_off;
 
   /// Web en.json "error.idempotency-body-too-large".
   ///
@@ -13453,6 +13999,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Money taken out of a goal isn\'t recorded from an account.'**
   String get error_validation_failed_withdrawal;
+
+  /// Web en.json "error.vin-lookup-off".
+  ///
+  /// In en, this message translates to:
+  /// **'VIN lookup is off on this server.'**
+  String get error_vin_lookup_off;
+
+  /// Web en.json "error.vin-lookup-unavailable".
+  ///
+  /// In en, this message translates to:
+  /// **'The VIN lookup didn’t answer. Try again, or fill in the details yourself.'**
+  String get error_vin_lookup_unavailable;
+
+  /// Web en.json "error.vin-not-decoded".
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is known about that VIN. Check it, or fill in the details yourself.'**
+  String get error_vin_not_decoded;
 
   /// Web en.json "goals.add".
   ///
@@ -14438,6 +15002,12 @@ abstract class AppLocalizations {
   /// **'Bank sync'**
   String get health_job_BANK_SYNC;
 
+  /// Web en.json "health.job.HOUSE_PRICE_INDEX".
+  ///
+  /// In en, this message translates to:
+  /// **'House price index'**
+  String get health_job_HOUSE_PRICE_INDEX;
+
   /// Web en.json "health.job.IDEMPOTENCY_PURGE".
   ///
   /// In en, this message translates to:
@@ -14467,6 +15037,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Net worth history'**
   String get health_job_NET_WORTH_HISTORY;
+
+  /// Web en.json "health.job.VEHICLE_ESTIMATES".
+  ///
+  /// In en, this message translates to:
+  /// **'Car value estimates'**
+  String get health_job_VEHICLE_ESTIMATES;
 
   /// Web en.json "health.job.unknown".
   ///

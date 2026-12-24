@@ -151,7 +151,11 @@ Three blocks:
    prices**: off by default, a button to turn them on or off (`metalPricesEnabled` in the settings
    `PATCH`), and the exact sentence of what is sent where, naming `metalPricesSource`, the host the
    server would call (`assets.md`, ADR-0050). The switch is stored in
-   `instance_settings.metal_prices_enabled` (V40). Beside it, **Time zone**: the zone "today" and
+   `instance_settings.metal_prices_enabled` (V40). **Investment prices** (ADR-0071) and **House
+   price index** (`housePriceIndexEnabled`, V77, ADR-0072) follow the same pattern: off by default,
+   their own save, and what is sent or downloaded, from whom, said before they are turned on. The
+   house price index also says when it was last downloaded (`housePriceIndexLoadedAt`), and
+   turning it on asks for a download at the next check. Beside it, **Time zone**: the zone "today" and
    "this month" are read in (ADR-0053), `timeZone` in the settings `GET` and `PATCH`, stored in
    `instance_settings.time_zone` (V45). On the web a dropdown grouped by region with each zone's
    UTC offset and a Save button; on the phone a row that opens a searchable list grouped by
