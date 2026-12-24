@@ -164,6 +164,10 @@ CREATE INDEX ix_investment_entries_household_asset_date
 CREATE INDEX ix_investment_entries_position
     ON investment_entries (position_id, household_id);
 
+-- Leads with asset_id for fk_investment_entries_asset: deleting an asset finds its entries.
+CREATE INDEX ix_investment_entries_asset
+    ON investment_entries (asset_id, household_id);
+
 COMMENT ON TABLE investment_entries IS
     'Dated Bought and Sold entries of an investment position, with no price. A position''s quantity '
     'on a date is the sum of its entries up to then and never goes below zero.';
@@ -198,6 +202,10 @@ CREATE TABLE investment_prices (
 
 CREATE INDEX ix_investment_prices_household_asset
     ON investment_prices (household_id, asset_id, price_date);
+
+-- Leads with asset_id for fk_investment_prices_asset: deleting an asset finds its prices.
+CREATE INDEX ix_investment_prices_asset
+    ON investment_prices (asset_id, household_id);
 
 COMMENT ON TABLE investment_prices IS
     'A price per share for an investment position, typed by the household (MANUAL) or reported by '

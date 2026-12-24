@@ -391,23 +391,32 @@ class InvestmentIT extends ApiTestBase {
         assertThat(count("investment_positions")).isZero();
         assertThat(count("investment_entries")).isZero();
 
-        // 900 billion is allowed; a price that takes it past a trillion is not, and is not kept.
-        UUID vti = addPosition(household.owner(), brokerage, position("VTI", "900000000", "1000"));
+        // 750 billion is allowed; a price that takes it past a trillion is not, and is not kept.
+        UUID vti = addPosition(household.owner(), brokerage, position("VTI", "500000000", "1500"));
         assertRefused(
-                price(household.owner(), brokerage, vti, "1200"),
+                price(household.owner(), brokerage, vti, "2100"),
                 400,
                 "investment-value-too-large");
         assertThat(household.owner().get("/api/assets/" + brokerage).stringField("value"))
-                .isEqualTo("900000000000.0000");
-        // So is a purchase that would.
+                .isEqualTo("750000000000.0000");
+        // So is a purchase that would (800 million at 1500).
         assertRefused(
                 household
                         .owner()
                         .post(
                                 "/api/assets/" + brokerage + "/positions/" + vti + "/entries",
-                                bought("200000000", TODAY)),
+                                bought("300000000", TODAY)),
                 400,
                 "investment-value-too-large");
+        // And a purchase past the most a position holds is a 400, never the database's refusal.
+        assertRefused(
+                household
+                        .owner()
+                        .post(
+                                "/api/assets/" + brokerage + "/positions/" + vti + "/entries",
+                                bought("600000000", TODAY)),
+                400,
+                "validation-failed");
         assertThat(count("investment_entries")).isEqualTo(1);
     }
 

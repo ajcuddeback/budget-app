@@ -409,6 +409,12 @@ public class InvestmentService {
                 new ArrayList<>(movements(household.id(), position.id()));
         movements.add(entry.movement());
         requireNeverNegative(movements);
+        if (MetalMovements.total(movements).compareTo(InvestmentPosition.MAXIMUM_QUANTITY) >= 0) {
+            throw invalid(
+                    "a position holds less than "
+                            + InvestmentPosition.MAXIMUM_QUANTITY.toPlainString(),
+                    "quantity");
+        }
         InvestmentEntry saved = entries.saveAndFlush(entry);
         follow(position);
         if (given == MetalEntryKind.BOUGHT) {

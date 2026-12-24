@@ -5026,8 +5026,8 @@
     "file": "userguide/images/turn-on-investment-prices--off.png",
     "guide": "turn-on-investment-prices",
     "caption": "The Investment prices part of Admin, switched off, saying exactly what the server would send and to which address.",
-    "capturedAt": "2026-12-23",
-    "commit": "1ef9cbe4",
+    "capturedAt": "2026-12-24",
+    "commit": "8d4401f2",
     "viewport": "1280x900"
   },
   {
@@ -5035,8 +5035,8 @@
     "file": "userguide/images/turn-on-investment-prices--on.png",
     "guide": "turn-on-investment-prices",
     "caption": "Investment prices switched on, with the confirmation and a button to turn them off again.",
-    "capturedAt": "2026-12-23",
-    "commit": "1ef9cbe4",
+    "capturedAt": "2026-12-24",
+    "commit": "8d4401f2",
     "viewport": "1280x900"
   },
   {
