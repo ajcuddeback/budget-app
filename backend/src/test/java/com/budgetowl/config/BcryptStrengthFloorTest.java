@@ -2,6 +2,7 @@ package com.budgetowl.config;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.time.Duration;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
@@ -53,5 +54,23 @@ class BcryptStrengthFloorTest {
                                         .isEqualTo(strength);
                             });
         }
+    }
+
+    @Test
+    void theEncoderTheApplicationBuildsHashesAtTheConfiguredCost() {
+        // The API suite swaps this bean for a cheap one (FastPasswordHashing), so this is the one
+        // place the real encoder's cost is checked: a stored hash records its cost after "$2a$".
+        SecurityProperties atTwelve =
+                new SecurityProperties(
+                        12,
+                        new SecurityProperties.Session(Duration.ofHours(12)),
+                        new SecurityProperties.Token(Duration.ofDays(30), Duration.ofDays(180)),
+                        new SecurityProperties.RateLimit(
+                                3, Duration.ofSeconds(1), Duration.ofMinutes(1)));
+
+        String stored =
+                new SecurityConfig().passwordEncoder(atTwelve).encode("example-passphrase");
+
+        assertThat(stored).startsWith("{bcrypt}$2a$12$");
     }
 }
