@@ -9,8 +9,9 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 /**
- * Every anchor a debt has had: append-only (V47), except the old statements a household adds for
- * earlier dates (V48, #73), which it can remove again. {@code debts} keeps the current one and
+ * Every anchor a debt has had (V47). Never updated. A household can remove an old statement it
+ * added for an earlier date (V48, #73), and any other kept anchor except the debt's current one
+ * (#74), which is how a mistyped date stops being read. {@code debts} keeps the current one and
  * stays the source of truth for today; this is what the net worth history reads a past day from.
  *
  * <p>Plain JDBC, because the row is written from inside Hibernate's flush, on the writing
@@ -142,6 +143,29 @@ public class DebtAnchorRepository {
                         householdId,
                         debtId,
                         PAST_STATEMENT);
+        return removed.stream().findFirst();
+    }
+
+    /**
+     * Removes one kept anchor that is not {@code currentId} (#74): a confirmation since replaced,
+     * or the balance the debt was created with. The current anchor is in the {@code WHERE}, so it
+     * can never be removed through here whatever id is given. Scoped by household and debt as well
+     * as id.
+     *
+     * @param currentId the anchor {@code debts} holds today, worked out under the debt's lock
+     * @return the removed row's date, or empty when no such anchor exists or it is the current one
+     */
+    public java.util.Optional<LocalDate> deleteSuperseded(
+            UUID householdId, UUID debtId, UUID anchorId, UUID currentId) {
+        List<LocalDate> removed =
+                jdbc.query(
+                        "DELETE FROM debt_anchors WHERE id = ? AND household_id = ?"
+                                + " AND debt_id = ? AND id <> ? RETURNING anchor_date",
+                        (row, number) -> row.getObject("anchor_date", LocalDate.class),
+                        anchorId,
+                        householdId,
+                        debtId,
+                        currentId);
         return removed.stream().findFirst();
     }
 

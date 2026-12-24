@@ -152,8 +152,9 @@ final class PlanHistory {
   bool get hasActualLine => startsOn != null && points.length >= 2;
 }
 
-/// One balance kept for a debt. [removable] is true for an old statement only: it is the server's
-/// word, never matched against [source] for permission.
+/// One balance kept for a debt. [removable] is true for every one but the current balance (#74;
+/// an older server marks old statements only): it is the server's word, never matched against
+/// [source] for permission.
 final class KeptBalance {
   const KeptBalance({
     required this.id,

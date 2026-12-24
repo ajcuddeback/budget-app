@@ -5614,10 +5614,21 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String debt_balances_removeLabelOther(String date) {
+    return 'Remove the balance from $date';
+  }
+
+  @override
   String get debt_balances_removeTitle => 'Remove this old statement?';
 
   @override
+  String get debt_balances_removeTitleOther => 'Remove this balance?';
+
+  @override
   String get debt_balances_removed => 'Old statement removed.';
+
+  @override
+  String get debt_balances_removedOther => 'Balance removed. Your history no longer reads it.';
 
   @override
   String debt_bothDates(String own, String plan) {

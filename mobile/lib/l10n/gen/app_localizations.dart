@@ -9398,17 +9398,35 @@ abstract class AppLocalizations {
   /// **'Remove the old statement from {date}'**
   String debt_balances_removeLabel(String date);
 
+  /// Web en.json "debt.balances.removeLabelOther".
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the balance from {date}'**
+  String debt_balances_removeLabelOther(String date);
+
   /// Web en.json "debt.balances.removeTitle".
   ///
   /// In en, this message translates to:
   /// **'Remove this old statement?'**
   String get debt_balances_removeTitle;
 
+  /// Web en.json "debt.balances.removeTitleOther".
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this balance?'**
+  String get debt_balances_removeTitleOther;
+
   /// Web en.json "debt.balances.removed".
   ///
   /// In en, this message translates to:
   /// **'Old statement removed.'**
   String get debt_balances_removed;
+
+  /// Web en.json "debt.balances.removedOther".
+  ///
+  /// In en, this message translates to:
+  /// **'Balance removed. Your history no longer reads it.'**
+  String get debt_balances_removedOther;
 
   /// Web en.json "debt.bothDates".
   ///

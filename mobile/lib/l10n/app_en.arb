@@ -8589,13 +8589,30 @@
       }
     }
   },
+  "debt_balances_removeLabelOther": "Remove the balance from {date}",
+  "@debt_balances_removeLabelOther": {
+    "description": "Web en.json \"debt.balances.removeLabelOther\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "debt_balances_removeTitle": "Remove this old statement?",
   "@debt_balances_removeTitle": {
     "description": "Web en.json \"debt.balances.removeTitle\"."
   },
+  "debt_balances_removeTitleOther": "Remove this balance?",
+  "@debt_balances_removeTitleOther": {
+    "description": "Web en.json \"debt.balances.removeTitleOther\"."
+  },
   "debt_balances_removed": "Old statement removed.",
   "@debt_balances_removed": {
     "description": "Web en.json \"debt.balances.removed\"."
+  },
+  "debt_balances_removedOther": "Balance removed. Your history no longer reads it.",
+  "@debt_balances_removedOther": {
+    "description": "Web en.json \"debt.balances.removedOther\"."
   },
   "debt_bothDates": "Gone by {own} on its own payment · {plan} in your plan",
   "@debt_bothDates": {

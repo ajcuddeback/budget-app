@@ -560,7 +560,8 @@ source `PAST_STATEMENT`. **It never changes the debt's current anchor, `/api/deb
 The as-of rule becomes: drop every anchor superseded by a later-written confirmation dated on or
 before it; of the rest, take the latest dated on or before the day. A past statement supersedes
 nothing. On the debt's **Payments** tab: **Add an old statement**, and the list of kept balances,
-each removable if it is a past statement (a confirmation is not removable here). Removing marks the
+each removable unless it is the debt's current balance (#74: an old statement, a confirmation since
+replaced, or the balance the debt was created with once another has replaced it). Removing marks the
 history dirty. Web and phone.
 
 #### As built (backend, #73)
@@ -613,8 +614,12 @@ history dirty. Web and phone.
   future; the balance is a non-negative decimal string. **The statement is stored as typed**: unlike a
   confirmation it is not adjusted for payments dated on its own day, so that day reads the figure less
   that day's principal. A card-ledger debt is refused (`409 debt-balance-from-account`); a debt takes at
-  most 240 (`409 past-balance-limit-reached`). Only a `PAST_STATEMENT` row is removable; any other kept
-  balance is `409 conflict`, one that is not the debt's is `404`. Both writes take the debt's row lock
+  most 240 (`409 past-balance-limit-reached`). Every kept balance but the debt's **current** one is
+  removable (#74): the current one is the latest-written non-old-statement anchor with the debt's own
+  date and balance (else the latest written), worked out under the debt's lock and excluded in the
+  `DELETE`'s own `WHERE`, so it is `409 conflict` and today's balance can never be removed; one that is
+  not the debt's is `404`. Removing a confirmation brings back what it superseded; removing the
+  earliest moves the debt's first day later. Before #74 only a `PAST_STATEMENT` row was removable. Both writes take the debt's row lock
   (as a confirmation does) and mark the history from the statement's date, in the same transaction.
 - **The as-of rule** is `DebtTimeline.notSuperseded` + `anchorOn`. The net worth history reads the
   same one.

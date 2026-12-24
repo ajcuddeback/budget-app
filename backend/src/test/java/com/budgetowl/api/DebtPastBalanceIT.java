@@ -7,7 +7,6 @@ import com.budgetowl.networth.service.NetWorthHistoryJob;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -290,10 +289,11 @@ class DebtPastBalanceIT extends ApiTestBase {
     }
 
     @Test
-    void only_an_old_statement_is_removable() {
+    void every_kept_balance_but_the_current_one_is_removable() {
         Seed seed = seed();
         ApiClient owner = seed.household().owner();
-        // A statement confirmed after the debt was created: a second kept balance that is not old.
+        // A statement confirmed after the debt was created: it is now the current balance, and the
+        // one the debt was created with is a replaced one (#74).
         assertThat(
                         owner.post(
                                         "/api/debts/" + seed.debt() + "/balance",
@@ -308,19 +308,33 @@ class DebtPastBalanceIT extends ApiTestBase {
                 JSON.readTree(owner.get("/api/debts/" + seed.debt() + "/balances").body())
                         .get("content");
         assertThat(content).hasSize(3);
-        List<UUID> notRemovable = new ArrayList<>();
+        UUID current = null;
+        UUID created = null;
         for (JsonNode kept : content) {
-            if (!kept.get("removable").asBoolean()) {
-                notRemovable.add(UUID.fromString(kept.get("id").asString()));
+            UUID id = UUID.fromString(kept.get("id").asString());
+            if (kept.get("date").asString().equals("2026-08-15")) {
+                current = id;
+                assertThat(kept.get("removable").asBoolean()).as("the current balance").isFalse();
+            } else {
+                assertThat(kept.get("removable").asBoolean()).as(kept.toString()).isTrue();
+                if (kept.get("date").asString().equals("2026-08-10")) {
+                    created = id;
+                }
             }
         }
-        assertThat(notRemovable).hasSize(2);
+        assertThat(current).isNotNull();
+        assertThat(created).isNotNull();
 
-        for (UUID confirmed : notRemovable) {
-            ApiResponse refused =
-                    owner.delete("/api/debts/" + seed.debt() + "/past-balances/" + confirmed);
-            assertThat(refused.status()).as(refused.body()).isEqualTo(409);
-        }
+        ApiResponse refused =
+                owner.delete("/api/debts/" + seed.debt() + "/past-balances/" + current);
+        assertThat(refused.status()).as(refused.body()).isEqualTo(409);
+        assertThat(
+                        seed.household()
+                                .viewer()
+                                .delete("/api/debts/" + seed.debt() + "/past-balances/" + created)
+                                .status())
+                .as("a viewer removes nothing")
+                .isEqualTo(403);
         assertThat(
                         owner.delete(
                                         "/api/debts/"
@@ -334,9 +348,58 @@ class DebtPastBalanceIT extends ApiTestBase {
         assertThat(owner.delete("/api/debts/" + seed.debt() + "/past-balances/" + old).status())
                 .as("removing it twice")
                 .isEqualTo(404);
-        assertThat(count("debt_anchors"))
-                .as("the creating anchor and the confirmation are still kept")
-                .isEqualTo(2L);
+        assertThat(owner.delete("/api/debts/" + seed.debt() + "/past-balances/" + created).status())
+                .isEqualTo(204);
+        assertThat(count("debt_anchors")).as("only the current balance is kept").isEqualTo(1L);
+        // Today's balance is the confirmation's, as it was.
+        JsonNode debt = JSON.readTree(owner.get("/api/debts/" + seed.debt()).body());
+        assertThat(debt.toString()).contains("2026-08-15");
+    }
+
+    @Test
+    void a_mistyped_creating_date_stops_being_read_once_it_is_removed() {
+        Seed seed = seed();
+        ApiClient owner = seed.household().owner();
+        // The only debt, so it alone sets where the history starts.
+        assertThat(owner.delete("/api/debts/" + seed.debt()).status()).isEqualTo(204);
+        // Typed 2025 for 2026: the history would say the loan was owed for a year it was not.
+        UUID typo = createDebt(owner, "Car", "2025-08-12");
+        assertThat(
+                        owner.post(
+                                        "/api/debts/" + typo + "/balance",
+                                        "{\"balance\":\"700.00\",\"balanceDate\":\"2026-08-12\"}")
+                                .status())
+                .isEqualTo(200);
+        job.rebuildStale();
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT starts_on FROM net_worth_starts WHERE household_id = ?",
+                                LocalDate.class,
+                                seed.householdId()))
+                .isEqualTo(LocalDate.parse("2025-08-12"));
+        UUID mistyped = null;
+        for (JsonNode kept :
+                JSON.readTree(owner.get("/api/debts/" + typo + "/balances").body())
+                        .get("content")) {
+            if (kept.get("date").asString().equals("2025-08-12")) {
+                mistyped = UUID.fromString(kept.get("id").asString());
+            }
+        }
+        assertThat(mistyped).isNotNull();
+
+        assertThat(owner.delete("/api/debts/" + typo + "/past-balances/" + mistyped).status())
+                .isEqualTo(204);
+        job.rebuildStale();
+
+        // #74: the history starts where the true balance does, and reads no day before it.
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT starts_on FROM net_worth_starts WHERE household_id = ?",
+                                LocalDate.class,
+                                seed.householdId()))
+                .isEqualTo(LocalDate.parse("2026-08-12"));
+        assertThat(netWorthDebtsByDay(seed.householdId()).keySet())
+                .allSatisfy(day -> assertThat(day).isAfterOrEqualTo(LocalDate.parse("2026-08-12")));
     }
 
     @Test
@@ -585,6 +648,20 @@ class DebtPastBalanceIT extends ApiTestBase {
         UUID debt = UUID.fromString(JSON.readTree(created.body()).get("debt").get("id").asString());
         UUID householdId = jdbc.queryForObject("SELECT id FROM households", UUID.class);
         return new Seed(household, householdId, debt, ownerPhone, viewerPhone);
+    }
+
+    private UUID createDebt(ApiClient client, String name, String balanceDate) {
+        ApiResponse created =
+                client.post(
+                        "/api/debts",
+                        """
+                        {"name":"%s","kind":"INSTALLMENT","type":"PERSONAL_LOAN","servicer":"Bank",
+                         "balance":"800.00","balanceDate":"%s","apr":"0.000",
+                         "minimumPayment":"50.00","originalBalance":null,"billId":null}
+                        """
+                                .formatted(name, balanceDate));
+        assertThat(created.status()).as(created.body()).isEqualTo(201);
+        return UUID.fromString(JSON.readTree(created.body()).get("debt").get("id").asString());
     }
 
     private ApiResponse addPastBalance(ApiClient client, UUID debt, String date, String balance) {
