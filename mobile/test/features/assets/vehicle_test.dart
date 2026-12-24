@@ -78,6 +78,11 @@ void main() {
       expect(v.purchasePrice, '32000.0000');
       expect(v.estimateStartValue, '32000.0000');
       expect(v.vinEnding, '123456');
+      expect(v.estimateShowsFrom, isNull);
+      expect(
+        car(vehicle: {...details, 'estimateShowsFrom': '2024-06-15'}).vehicle!.estimateShowsFrom,
+        '2024-06-15',
+      );
     });
 
     test('read a source or a start this build does not know without refusing the car', () {
@@ -191,9 +196,15 @@ void main() {
   group('the screen', () {
     late VehicleFake fake;
 
-    Future<Plans> open(WidgetTester tester, {String who = 'owner', bool lookup = false}) {
+    Future<Plans> open(
+      WidgetTester tester, {
+      String who = 'owner',
+      bool lookup = false,
+      String? showsFrom,
+    }) {
       fake = VehicleFake(
         lookupOn: lookup,
+        showsFrom: showsFrom,
         values: ValuesFake(canWrite: who != 'viewer'),
       );
       return Plans.open(
@@ -227,6 +238,18 @@ void main() {
         findsWidgets,
       );
       expect(p.server.misses, isEmpty);
+    });
+
+    testWidgets('says when the estimate takes over from a typed value, and only then', (
+      tester,
+    ) async {
+      const waiting = 'Showing the value you entered until the estimate takes over on';
+
+      await open(tester, showsFrom: '2026-09-15');
+      expect(text(waiting), findsOneWidget);
+
+      await open(tester);
+      expect(text(waiting), findsNothing);
     });
 
     testWidgets('saves the details and turns the estimate off with an explicit null', (

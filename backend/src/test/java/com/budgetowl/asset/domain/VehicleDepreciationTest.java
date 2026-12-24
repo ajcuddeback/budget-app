@@ -127,6 +127,17 @@ class VehicleDepreciationTest {
     }
 
     @Test
+    void the_next_point_is_the_next_anniversary_until_the_floor() {
+        VehicleDepreciation curve = used("32000", "15");
+
+        assertThat(curve.nextPointAfter(BOUGHT)).contains(BOUGHT.plusMonths(1));
+        assertThat(curve.nextPointAfter(BOUGHT.plusDays(3))).contains(BOUGHT.plusMonths(1));
+        assertThat(curve.nextPointAfter(BOUGHT.plusMonths(1))).contains(BOUGHT.plusMonths(2));
+        assertThat(curve.nextPointAfter(BOUGHT.minusDays(1))).contains(BOUGHT);
+        assertThat(used("32000", "40").nextPointAfter(BOUGHT.plusYears(60))).isEmpty();
+    }
+
+    @Test
     void points_fall_on_each_monthly_anniversary_from_the_purchase() {
         List<Point> points = used("32000", "15").pointsThrough(BOUGHT.plusMonths(3));
 

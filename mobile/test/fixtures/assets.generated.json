@@ -4388,7 +4388,8 @@
           "estimateRate" : null,
           "estimateFrom" : null,
           "estimateStartValue" : null,
-          "estimateStartDate" : null
+          "estimateStartDate" : null,
+          "estimateShowsFrom" : null
         }
       } ],
       "page" : 0,
@@ -9164,7 +9165,8 @@
           "estimateRate" : null,
           "estimateFrom" : null,
           "estimateStartValue" : null,
-          "estimateStartDate" : null
+          "estimateStartDate" : null,
+          "estimateShowsFrom" : null
         }
       } ],
       "page" : 0,
@@ -12976,7 +12978,8 @@
           "estimateRate" : null,
           "estimateFrom" : null,
           "estimateStartValue" : null,
-          "estimateStartDate" : null
+          "estimateStartDate" : null,
+          "estimateShowsFrom" : null
         }
       } ],
       "page" : 0,
@@ -17180,7 +17183,8 @@
           "estimateRate" : null,
           "estimateFrom" : null,
           "estimateStartValue" : null,
-          "estimateStartDate" : null
+          "estimateStartDate" : null,
+          "estimateShowsFrom" : null
         }
       } ],
       "page" : 0,
@@ -21312,7 +21316,8 @@
           "estimateRate" : null,
           "estimateFrom" : null,
           "estimateStartValue" : null,
-          "estimateStartDate" : null
+          "estimateStartDate" : null,
+          "estimateShowsFrom" : null
         }
       } ],
       "page" : 0,
@@ -25510,7 +25515,8 @@
           "estimateRate" : null,
           "estimateFrom" : null,
           "estimateStartValue" : null,
-          "estimateStartDate" : null
+          "estimateStartDate" : null,
+          "estimateShowsFrom" : null
         }
       } ],
       "page" : 0,
@@ -29638,7 +29644,8 @@
           "estimateRate" : null,
           "estimateFrom" : null,
           "estimateStartValue" : null,
-          "estimateStartDate" : null
+          "estimateStartDate" : null,
+          "estimateShowsFrom" : null
         }
       } ],
       "page" : 0,

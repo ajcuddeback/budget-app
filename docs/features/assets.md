@@ -1733,13 +1733,16 @@ needs the VIN, and the lookup never touches the value.
 - **Where it starts** (`startFrom`): the **purchase** (`PURCHASE`, the default: the price paid on the
   day bought), or the **latest typed value** (`VALUE`: a typed value as the new starting point; no
   first-year drop then). `VALUE` with no typed value above zero is `400`, field `startFrom`.
-- **Turning it on needs what was paid and when** (`400`, field `purchasePrice` or `purchaseDate`), and a
-  manually valued vehicle (`ck_assets_depreciation`). The details replace what is stored, so a save that
+- **Turning it on needs what was paid and when** (`400`, field `purchasePrice` or `purchaseDate`), a
+  manually valued vehicle (`ck_assets_depreciation`), and one not sold (`400`, field `estimate`, as a sold
+  home follows no index). A car sold while estimated keeps its curve up to the sale, and its details can
+  still be saved. The details replace what is stored, so a save that
   clears the purchase while the estimate is on is refused the same way.
 - **The points.** The curve's value on the start (for `PURCHASE`) and on each monthly anniversary of it
   up to today, in the instance's zone, each a value entry of source **`ESTIMATE`**, one per asset per day
   (`ux_asset_values_estimate_day`). A point is written only where the rounded value changes, so the
-  curve stops once it reaches the floor (at 5 % a year, about 540 points; the cap of 1,000 values an
+  curve stops once it reaches the floor, a tenth of the start and never less than one minor unit (at 5 % a
+  year, about 540 points; the cap of 1,000 values an
   asset still applies, `409 asset-limit-reached`, and nothing is written then). **A day that holds a
   typed value gets no point**: a typed value always wins its day. A sold car gets no point after the day
   it was sold.
@@ -1753,10 +1756,20 @@ needs the VIN, and the lookup never touches the value.
   asset's row locked, so a new monthly point appears on its day. It makes no outbound call and is
   idempotent. It is the System health job
   `VEHICLE_ESTIMATES` (ADR-0070): never off, *Car value estimates* on both clients; a run where every
-  car failed is `FAILED`, some `PARTLY_FAILED`.
+  car failed is `FAILED`, some `PARTLY_FAILED`. **A car whose next point would pass the cap of 1,000
+  values stops being estimated**, as a typed value stops it, and keeps its points so far: the run is not
+  a failure, and the card then says *Not estimated*. Turning it back on is refused with
+  `409 asset-limit-reached` until values are deleted.
 - **What a household sees:** *Estimated: bought for $32,000 in Mar 2023, about 15% a year* (or *Estimated
   from $18,500 in Jun 2026, about 15% a year* from a typed value), in place of *Updated …*. The history
   lists each point as *Estimated*.
+- **Until the estimate takes over.** Turned on beside a value typed after the curve's last point (a car
+  entered today and estimated from its purchase, or the first month after starting from a typed value),
+  the value shown is still the typed one for up to a month. The card says so: *Showing the value you
+  entered until the estimate takes over on 15 Sep 2026.* The server sends the day as
+  `vehicle.estimateShowsFrom` (the curve's next point after today) while the estimate is on and the value
+  shown is not an `ESTIMATE` point, and null otherwise; a server a release behind sends none, and the
+  line is not shown.
 
 ### What turns it off (#63)
 
@@ -1812,7 +1825,8 @@ needs the VIN, and the lookup never touches the value.
 The asset response gains, all optional (the API only grows): **`estimate`** (`DEPRECIATION`, or the
 home's `HOUSE_PRICE_INDEX`, or null), and for a vehicle **`vehicle`**: `modelYear`, `make`, `model`,
 `trim`, `vinEnding`, `purchasePrice`, `purchaseDate`, `boughtNew`, `newCarFirstYear`, `estimateRate`
-(percent, `"15.0"`), `estimateFrom`, `estimateStartValue`, `estimateStartDate`; null for anything else.
+(percent, `"15.0"`), `estimateFrom`, `estimateStartValue`, `estimateStartDate`, `estimateShowsFrom`;
+null for anything else.
 `valueSource` gains `ESTIMATE`. Error codes: `vin-lookup-off` (422), `vin-not-decoded` (422),
 `vin-lookup-unavailable` (502), `rate-limited` (429), `validation-failed` (400), `stale-version` (409),
 `asset-limit-reached` (409), `read-only-role` (403), `not-found` (404).

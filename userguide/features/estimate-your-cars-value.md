@@ -71,6 +71,10 @@ The estimate is worked out on your own server. Nothing about your car is sent an
    _"Estimated: bought for $32,000.00 in March 2023, about 15% a year."_ The value at the top of
    the page is the estimate.
 
+   If you entered a value after the car's last monthly estimate, for example on the day you added
+   the car, that value still shows for up to a month. **About this car** says when the estimate
+   takes over: _"Showing the value you entered until the estimate takes over on Sep 15, 2026."_
+
    ![About this car after saving: 2021 SUBARU Outback, bought for $32,000.00, and the estimate line.](../images/estimate-your-cars-value--saved.png)
 
 ## What you'll see
@@ -82,6 +86,9 @@ On **Assets**, the car shows its estimated value with the same line in place of 
 The estimate moves once a month, on the day of the month you bought the car. Each new figure is
 added to the car's **Value history** as _"Estimated"_, so the chart and your net worth history
 follow the curve. It never goes below a tenth of where it started.
+
+A sold car isn't estimated. A car can keep up to 1,000 values; if the next estimate would go past
+that, the estimate turns off and the values so far stay.
 
 ## Turn the estimate off
 

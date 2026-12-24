@@ -137,6 +137,11 @@ export interface VehicleDetails {
   estimateFrom: EstimateStart | null;
   estimateStartValue: string | null;
   estimateStartDate: string | null;
+  /**
+   * While the estimate is on but the value shown is still a typed one, the day the estimate takes
+   * over. Absent from a server a release behind.
+   */
+  estimateShowsFrom?: string | null;
 }
 
 /**

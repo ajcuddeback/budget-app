@@ -52,6 +52,10 @@ class VehicleCard extends ConsumerWidget {
             ].join(' · '),
           ),
         Sentence(estimateText(context, asset) ?? l.assets_vehicle_notEstimated),
+        if (asset.estimate == 'DEPRECIATION' && v.estimateShowsFrom != null)
+          CardNote(
+            l.assets_vehicle_showsFrom(context.date(CalendarDate.parse(v.estimateShowsFrom!))),
+          ),
         if (canWrite && !asset.sold) ...[
           const SizedBox(height: SpaceTokens.s2),
           Align(

@@ -165,7 +165,8 @@ public final class AssetResponses {
      * A vehicle's details and its estimate's settings (#151); null for anything else. {@code
      * vinEnding} is the last six characters of a saved VIN, never the whole of it. {@code
      * estimateRate} is a percentage a year; {@code newCarFirstYear} says whether the curve's first
-     * year is a new car's bigger drop.
+     * year is a new car's bigger drop. {@code estimateShowsFrom} is the day the estimate takes over
+     * from a typed value shown until then, while it is on; null otherwise.
      */
     public record VehicleResponse(
             Integer modelYear,
@@ -180,7 +181,8 @@ public final class AssetResponses {
             BigDecimal estimateRate,
             EstimateStart estimateFrom,
             BigDecimal estimateStartValue,
-            LocalDate estimateStartDate) {
+            LocalDate estimateStartDate,
+            LocalDate estimateShowsFrom) {
 
         static VehicleResponse of(VehicleView view) {
             return view == null
@@ -198,7 +200,8 @@ public final class AssetResponses {
                             view.estimateRate(),
                             view.estimateFrom(),
                             amount(view.estimateStartValue()),
-                            view.estimateStartDate());
+                            view.estimateStartDate(),
+                            view.estimateShowsFrom());
         }
 
         @Override

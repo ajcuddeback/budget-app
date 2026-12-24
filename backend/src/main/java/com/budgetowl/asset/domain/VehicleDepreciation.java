@@ -8,6 +8,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * A vehicle's depreciation curve (#151, ADR-0073): what it is estimated to be worth each month
@@ -142,6 +143,17 @@ public record VehicleDepreciation(
             previous = value;
         }
         return List.copyOf(points);
+    }
+
+    /**
+     * The day of the first point after {@code day}, or empty once the curve has reached its floor
+     * by then. A point falls at most a month after any day.
+     */
+    public Optional<LocalDate> nextPointAfter(LocalDate day) {
+        return pointsThrough(day.plusMonths(1)).stream()
+                .map(Point::date)
+                .filter(date -> date.isAfter(day))
+                .findFirst();
     }
 
     /** What is left after {@code years} whole years, as a fraction of the start. */

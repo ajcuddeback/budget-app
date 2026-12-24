@@ -557,9 +557,10 @@ export type MockOptions = {
   assetValues?: 'demo' | 'unsupported';
   /**
    * The car's details and estimate (#151): `filled` has a year, make, model, the end of a VIN, what
-   * was paid and the estimate on; without it the car is the generated one, with none of them.
+   * was paid and the estimate on; `waiting` is that just turned on, still showing the typed value
+   * and the day the estimate takes over; without it the car is the generated one, with none of them.
    */
-  vehicle?: 'filled';
+  vehicle?: 'filled' | 'waiting';
   /**
    * `GET /api/debt-plan/history` and a debt's kept balances (#73): `demo` (default) has a line, a
    * plan change and a paid-off debt; `empty` has no history yet; `unsupported` answers 404, as a

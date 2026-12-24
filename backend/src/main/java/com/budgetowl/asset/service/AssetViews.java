@@ -124,6 +124,8 @@ public final class AssetViews {
      *     out from {@code boughtNew} or the model year
      * @param estimateRate the yearly drop in percent; kept when the estimate is off
      * @param estimateFrom, estimateStartValue, estimateStartDate where the curve starts
+     * @param estimateShowsFrom while the estimate is on but the value shown is still a typed one,
+     *     the day of the curve's next point, when the estimate takes over; null otherwise
      */
     public record VehicleView(
             Integer modelYear,
@@ -138,7 +140,8 @@ public final class AssetViews {
             BigDecimal estimateRate,
             EstimateStart estimateFrom,
             Money estimateStartValue,
-            LocalDate estimateStartDate) {
+            LocalDate estimateStartDate,
+            LocalDate estimateShowsFrom) {
 
         @Override
         public String toString() {

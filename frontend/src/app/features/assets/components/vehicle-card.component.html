@@ -36,6 +36,9 @@
       <p class="estimate-line" data-testid="vehicle-estimate">
         {{ estimateLine() ?? ('assets.vehicle.notEstimated' | t) }}
       </p>
+      @if (showsFromLine(); as line) {
+        <p class="card-note" data-testid="vehicle-shows-from">{{ line }}</p>
+      }
     </div>
   } @else {
     <form class="stack" [formGroup]="form" (ngSubmit)="save()" novalidate>

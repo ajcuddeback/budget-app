@@ -6,12 +6,15 @@ import 'fixture_server.dart';
 /// car gets details, and its estimate is on until a save turns it off. Look up answers from here:
 /// nothing in a test reaches NHTSA.
 final class VehicleFake {
-  VehicleFake({this.lookupOn = false, this.estimated = true, ValuesFake? values})
+  VehicleFake({this.lookupOn = false, this.estimated = true, this.showsFrom, ValuesFake? values})
     : values = values ?? ValuesFake();
 
   final ValuesFake values;
   bool lookupOn;
   bool estimated;
+
+  /// The day the server says the estimate takes over from a typed value, if any.
+  final String? showsFrom;
 
   /// Every write body this fake received: `{'vin': …}` for a lookup, the details for a save.
   final List<Object?> sent = [];
@@ -62,7 +65,11 @@ final class VehicleFake {
       'content': [
         for (final a in (body['content']! as List<Object?>).cast<Map<String, Object?>>())
           if (a['kind'] == 'VEHICLE')
-            {...a, 'estimate': estimated ? 'DEPRECIATION' : null, 'vehicle': details}
+            {
+              ...a,
+              'estimate': estimated ? 'DEPRECIATION' : null,
+              'vehicle': {...details, 'estimateShowsFrom': showsFrom},
+            }
           else
             a,
       ],

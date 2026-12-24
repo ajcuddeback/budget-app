@@ -24,6 +24,7 @@ export interface DemoVehicle {
   estimateFrom: 'PURCHASE' | 'VALUE' | null;
   estimateStartValue: string | null;
   estimateStartDate: string | null;
+  estimateShowsFrom: string | null;
 }
 
 const EMPTY: DemoVehicle = {
@@ -40,6 +41,7 @@ const EMPTY: DemoVehicle = {
   estimateFrom: null,
   estimateStartValue: null,
   estimateStartDate: null,
+  estimateShowsFrom: null,
 };
 
 const FILLED: DemoVehicle = {
@@ -56,7 +58,14 @@ const FILLED: DemoVehicle = {
   estimateFrom: 'PURCHASE',
   estimateStartValue: '32000.0000',
   estimateStartDate: '2023-03-15',
+  estimateShowsFrom: null,
 };
+
+/**
+ * The day the estimate takes over in `waiting`: the generated value was typed on the purchase's
+ * anniversary in August, so the next point is September's.
+ */
+const SHOWS_FROM = '2026-09-15';
 
 /** The estimated figure the shape shows while the estimate is on, and the day it is for. */
 const ESTIMATED = { value: '23214.0000', valueAsOf: '2026-08-15' };
@@ -66,11 +75,15 @@ export const DEMO_VIN_DECODED = { modelYear: 2021, make: 'SUBARU', model: 'Outba
 
 /**
  * The car's details as the harness holds them. `filled` starts with what a household entered and
- * the estimate on; `empty` (the default) is the generated car as it is.
+ * the estimate on; `waiting` is the same just turned on, still showing the typed value until the
+ * estimate takes over; `empty` (the default) is the generated car as it is.
  */
-export function demoVehicle(start: 'empty' | 'filled') {
-  let details: DemoVehicle = start === 'filled' ? { ...FILLED } : { ...EMPTY };
-  let estimated = start === 'filled';
+export function demoVehicle(start: 'empty' | 'filled' | 'waiting') {
+  let details: DemoVehicle =
+    start === 'empty'
+      ? { ...EMPTY }
+      : { ...FILLED, estimateShowsFrom: start === 'waiting' ? SHOWS_FROM : null };
+  let estimated = start !== 'empty';
   let version = 0;
 
   return {
@@ -82,7 +95,9 @@ export function demoVehicle(start: 'empty' | 'filled') {
         version: Number(asset['version'] ?? 0) + version,
         estimate: estimated ? 'DEPRECIATION' : null,
         vehicle: { ...details },
-        ...(estimated ? { ...ESTIMATED, valueSource: 'ESTIMATE' } : {}),
+        ...(estimated && details.estimateShowsFrom === null
+          ? { ...ESTIMATED, valueSource: 'ESTIMATE' }
+          : {}),
       };
     },
 

@@ -3800,6 +3800,12 @@ abstract class AppLocalizations {
   /// **'Details saved.'**
   String get assets_vehicle_saved;
 
+  /// Web en.json "assets.vehicle.showsFrom".
+  ///
+  /// In en, this message translates to:
+  /// **'Showing the value you entered until the estimate takes over on {date}.'**
+  String assets_vehicle_showsFrom(String date);
+
   /// Web en.json "assets.vehicle.startFrom".
   ///
   /// In en, this message translates to:

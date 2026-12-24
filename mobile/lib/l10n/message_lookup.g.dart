@@ -632,6 +632,7 @@ String? lookupMessage(
     'assets.vehicle.notEstimated' => l.assets_vehicle_notEstimated,
     'assets.vehicle.save' => l.assets_vehicle_save,
     'assets.vehicle.saved' => l.assets_vehicle_saved,
+    'assets.vehicle.showsFrom' => l.assets_vehicle_showsFrom(a('date')),
     'assets.vehicle.startFrom' => l.assets_vehicle_startFrom,
     'assets.vehicle.startFrom.PURCHASE' => l.assets_vehicle_startFrom_PURCHASE,
     'assets.vehicle.startFrom.VALUE' => l.assets_vehicle_startFrom_VALUE,

@@ -22,6 +22,7 @@ final class VehicleDetails {
     this.estimateFrom,
     this.estimateStartValue,
     this.estimateStartDate,
+    this.estimateShowsFrom,
   });
 
   factory VehicleDetails.fromJson(JsonMap json) {
@@ -41,6 +42,7 @@ final class VehicleDetails {
       estimateFrom: estimateStarts.contains(from) ? from : null,
       estimateStartValue: json.amountOrNull('estimateStartValue'),
       estimateStartDate: json.stringOrNull('estimateStartDate'),
+      estimateShowsFrom: json.stringOrNull('estimateShowsFrom'),
     );
   }
 
@@ -65,6 +67,10 @@ final class VehicleDetails {
   final String? estimateFrom;
   final String? estimateStartValue;
   final String? estimateStartDate;
+
+  /// While the estimate is on but the value shown is still a typed one, the day the estimate takes
+  /// over. Absent from a server a release behind.
+  final String? estimateShowsFrom;
 
   /// "2021 Honda Civic EX", or null with nothing to say.
   String? get title {

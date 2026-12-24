@@ -3406,6 +3406,15 @@
   "@assets_vehicle_saved": {
     "description": "Web en.json \"assets.vehicle.saved\"."
   },
+  "assets_vehicle_showsFrom": "Showing the value you entered until the estimate takes over on {date}.",
+  "@assets_vehicle_showsFrom": {
+    "description": "Web en.json \"assets.vehicle.showsFrom\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "assets_vehicle_startFrom": "Start from",
   "@assets_vehicle_startFrom": {
     "description": "Web en.json \"assets.vehicle.startFrom\"."

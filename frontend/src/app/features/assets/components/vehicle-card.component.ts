@@ -120,6 +120,16 @@ export class VehicleCardComponent {
     return said === null ? null : this.i18n.t(said.key, said.params);
   });
 
+  /** Turned on beside a value typed after the curve's last point: when the estimate shows. */
+  protected readonly showsFromLine = computed(() => {
+    const asset = this.asset();
+    const day = asset.vehicle?.estimateShowsFrom ?? null;
+    if (asset.estimate !== 'DEPRECIATION' || day === null) {
+      return null;
+    }
+    return this.i18n.t('assets.vehicle.showsFrom', { date: this.i18n.formatDate(day) });
+  });
+
   protected readonly boughtLine = computed(() => {
     const vehicle = this.asset().vehicle;
     if (!vehicle || vehicle.purchasePrice === null || vehicle.purchaseDate === null) {

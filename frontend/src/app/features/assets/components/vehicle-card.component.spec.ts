@@ -46,6 +46,7 @@ const CAR: Asset = {
     estimateFrom: 'PURCHASE',
     estimateStartValue: '32000.0000',
     estimateStartDate: '2023-03-15',
+    estimateShowsFrom: null,
   },
 };
 
@@ -117,6 +118,31 @@ describe('VehicleCardComponent', () => {
     expect(root(fixture).querySelector('[data-testid="vehicle-estimate"]')?.textContent).toContain(
       'Estimated: bought for $32,000.00 in March 2023, about 15% a year',
     );
+  });
+
+  it('says when the estimate takes over from a value typed after the curve, and only then', async () => {
+    const waiting: Asset = {
+      ...CAR,
+      valueSource: 'MANUAL',
+      vehicle: { ...CAR.vehicle!, estimateShowsFrom: '2027-01-14' },
+    };
+    const line = (fixture: ComponentFixture<VehicleCardComponent>) =>
+      root(fixture).querySelector('[data-testid="vehicle-shows-from"]');
+
+    const fixture = await render({ asset: waiting });
+    expect(line(fixture)?.textContent).toContain(
+      'Showing the value you entered until the estimate takes over on',
+    );
+    expect(line(fixture)?.textContent).toContain('2027');
+
+    // Already showing the estimate, turned off, or a server a release behind: no line.
+    expect(line(await render())).toBeNull();
+    expect(line(await render({ asset: { ...waiting, estimate: null } }))).toBeNull();
+    const older = { ...CAR.vehicle! } as Partial<typeof CAR.vehicle>;
+    delete older!.estimateShowsFrom;
+    expect(
+      line(await render({ asset: { ...CAR, vehicle: older as typeof CAR.vehicle } })),
+    ).toBeNull();
   });
 
   it('says a car with nothing filled in is not estimated', async () => {

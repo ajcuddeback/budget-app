@@ -2389,6 +2389,7 @@
   "assets.vehicle.boughtNew": "Bought new",
   "assets.vehicle.boughtUsed": "Bought used",
   "assets.vehicle.notEstimated": "Not estimated. Its value is what you enter.",
+  "assets.vehicle.showsFrom": "Showing the value you entered until the estimate takes over on {date}.",
   "assets.vehicle.edit": "Edit details",
   "assets.vehicle.cancel": "Cancel",
   "assets.vehicle.save": "Save details",

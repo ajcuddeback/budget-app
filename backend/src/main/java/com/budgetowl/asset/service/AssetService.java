@@ -814,6 +814,7 @@ public class AssetService {
             bankLinked = investmentLinks.linked(householdId);
         }
         Map<HousePriceArea, Map<String, String>> placeNames = homeIndex.placeNames(found);
+        LocalDate today = LocalDate.now(clock);
         List<AssetView> views = new ArrayList<>(found.size());
         for (Asset asset : found) {
             Valued value = valued.get(asset.id());
@@ -825,7 +826,8 @@ public class AssetService {
                             soldAccounts,
                             positionCounts,
                             bankLinked.contains(asset.id()),
-                            homeIndexView(asset, value, placeNames)));
+                            homeIndexView(asset, value, placeNames),
+                            today));
         }
         return List.copyOf(views);
     }
@@ -847,7 +849,8 @@ public class AssetService {
             Map<UUID, UUID> soldAccounts,
             Map<UUID, Integer> positionCounts,
             boolean bankLinked,
-            HomeIndexView homeIndexView) {
+            HomeIndexView homeIndexView,
+            LocalDate today) {
         boolean investment = asset.kind() == AssetKind.INVESTMENT;
         DebtFacts debt = asset.debtId().map(secured::get).orElse(null);
         Money equity = null;
@@ -894,11 +897,19 @@ public class AssetService {
                 bankLinked,
                 asset.estimate().orElse(null),
                 homeIndexView,
-                asset.kind() == AssetKind.VEHICLE ? vehicle(asset) : null);
+                asset.kind() == AssetKind.VEHICLE ? vehicle(asset, valued, today) : null);
     }
 
-    private static VehicleView vehicle(Asset asset) {
+    private static VehicleView vehicle(Asset asset, Valued valued, LocalDate today) {
         Currency currency = asset.currency();
+        // Turned on beside a value typed after the curve's last point, the estimate shows from
+        // its next one: up to a month on, so the card says when.
+        LocalDate showsFrom =
+                asset.isSold() || valued.valueSource() == AssetValueSource.ESTIMATE
+                        ? null
+                        : asset.depreciation()
+                                .flatMap(curve -> curve.nextPointAfter(today))
+                                .orElse(null);
         return new VehicleView(
                 asset.modelYear().orElse(null),
                 asset.vehicleMake().orElse(null),
@@ -915,7 +926,8 @@ public class AssetService {
                 asset.estimateRate().orElse(null),
                 asset.estimateFrom().orElse(null),
                 asset.estimateStartValue().map(value -> Money.of(value, currency)).orElse(null),
-                asset.estimateStartDate().orElse(null));
+                asset.estimateStartDate().orElse(null),
+                showsFrom);
     }
 
     /** The area a home follows or followed, with the quarter its value was estimated from. */

@@ -2240,6 +2240,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assets_vehicle_saved => 'Details saved.';
 
   @override
+  String assets_vehicle_showsFrom(String date) {
+    return 'Showing the value you entered until the estimate takes over on $date.';
+  }
+
+  @override
   String get assets_vehicle_startFrom => 'Start from';
 
   @override

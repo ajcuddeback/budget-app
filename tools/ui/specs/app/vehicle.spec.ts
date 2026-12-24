@@ -88,6 +88,34 @@ test.describe('a car with its details filled in, as an owner', () => {
   });
 });
 
+test.describe('a car whose estimate was just turned on', () => {
+  test('shows the typed value and says the day the estimate takes over', async ({ page, ui }) => {
+    await mockApi(page, { session: 'owner', vehicle: 'waiting' });
+    await page.goto('/assets/ast-0001/values');
+
+    const card = page.getByTestId('vehicle-card');
+    await expect(card.getByTestId('vehicle-estimate')).toHaveText(
+      'Estimated: bought for $32,000.00 in March 2023, about 15% a year',
+    );
+    await expect(card.getByTestId('vehicle-shows-from')).toHaveText(
+      /^Showing the value you entered until the estimate takes over on .*2026\.$/,
+    );
+
+    await ui.shot('vehicle-waiting');
+    expect(await ui.a11y('vehicle card, waiting')).toBe(0);
+    await ui.noOverflow();
+    ui.noErrors();
+  });
+
+  test('says nothing of it once the estimate shows', async ({ page }) => {
+    await mockApi(page, { session: 'owner', vehicle: 'filled' });
+    await page.goto('/assets/ast-0001/values');
+
+    await expect(page.getByTestId('vehicle-estimate')).toBeVisible();
+    await expect(page.getByTestId('vehicle-shows-from')).toHaveCount(0);
+  });
+});
+
 test.describe('the VIN lookup', () => {
   test.beforeEach(async ({ page }) => {
     await mockApi(page, {

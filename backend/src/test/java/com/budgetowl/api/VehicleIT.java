@@ -386,6 +386,8 @@ class VehicleIT extends ApiTestBase {
         assertThat(new BigDecimal(vehicle.path("estimateStartValue").asString()))
                 .isEqualByComparingTo("32000");
         assertThat(vehicle.path("newCarFirstYear").asBoolean()).isFalse();
+        // The value shown is the estimate already: nothing to wait for.
+        assertThat(vehicle.path("estimateShowsFrom").isNull()).isTrue();
         assertThat(estimatePoints(car)).isEqualTo(15);
         // The typed value is still in its history.
         assertThat(manualEntries(car)).isEqualTo(1);
@@ -697,11 +699,18 @@ class VehicleIT extends ApiTestBase {
         // Created and estimated the same day, bought off the anniversary of today: the shown value
         // is still the typed one, a MANUAL entry, until the first point after it.
         UUID car = create(household.owner(), carTypedOn(TODAY));
-        household
-                .owner()
-                .put(
-                        vehiclePath(car),
-                        estimateOn(version(household, car), BOUGHT_OFF_ANNIVERSARY, "PURCHASE"));
+        ApiResponse on =
+                household
+                        .owner()
+                        .put(
+                                vehiclePath(car),
+                                estimateOn(
+                                        version(household, car),
+                                        BOUGHT_OFF_ANNIVERSARY,
+                                        "PURCHASE"));
+        // The card says when the estimate takes over from the value typed today.
+        assertThat(JSON.readTree(on.body()).path("vehicle").path("estimateShowsFrom").asString())
+                .isEqualTo(BOUGHT_OFF_ANNIVERSARY.plusMonths(15).toString());
 
         ApiResponse echoed = echo(household, car);
 
