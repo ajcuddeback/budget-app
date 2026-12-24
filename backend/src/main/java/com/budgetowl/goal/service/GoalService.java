@@ -1432,16 +1432,16 @@ public class GoalService {
      *
      * <p><b>One movement, recorded once</b> (money-flow.md): a transfer's two legs are one
      * movement, so a leg whose other leg already carries a contribution is refused too. Both legs
-     * are locked before the check, as pairing locks its rows, so a link to the other leg or a
-     * pairing racing this one waits and is then seen.
+     * are locked before the check, in the order pairing locks its rows ({@link TransferLegLocks}),
+     * so a link to the other leg or a pairing racing this one waits and is then seen.
      *
      * @param self the contribution being corrected, which may keep its own link; null on create
      */
     private UUID requireUnattachedTransaction(UUID transactionId, UUID householdId, UUID self) {
-        Transaction named =
-                transactions
-                        .findByIdAndHouseholdIdForUpdate(transactionId, householdId)
-                        .orElseThrow(() -> new NotFoundException("no such transaction"));
+        // Both legs locked in the shared UUID order, as pairing locks them (#149).
+        TransferLegLocks.Movement locked =
+                TransferLegLocks.lock(transactions, householdId, transactionId);
+        Transaction named = locked.named();
         if (incomeReceipts.existsRecordedBy(householdId, named.id())) {
             throw new ConflictException(
                     ErrorCode.TRANSACTION_RECORDED_BY_INCOME,
@@ -1451,17 +1451,8 @@ public class GoalService {
         // Locked above, so an attach to a bill or paycheck racing this one waits and is seen
         // (#112).
         recordedElsewhere.requireNotLinkedToBillOrPaycheck(householdId, named.id());
-        List<UUID> movement = new ArrayList<>(List.of(named.id()));
-        if (named.transferGroupId().isPresent()) {
-            for (Transaction leg :
-                    transactions.findTransferLegs(householdId, named.transferGroupId().get())) {
-                if (!leg.id().equals(named.id())) {
-                    transactions.findByIdAndHouseholdIdForUpdate(leg.id(), householdId);
-                    movement.add(leg.id());
-                }
-            }
-        }
-        for (GoalContribution existing : contributions.findByTransactions(householdId, movement)) {
+        for (GoalContribution existing :
+                contributions.findByTransactions(householdId, locked.rowIds())) {
             if (!existing.id().equals(self)) {
                 throw alreadyAttached();
             }

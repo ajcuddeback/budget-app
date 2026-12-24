@@ -119,6 +119,10 @@ ADR-0035 gives for debt payments, which carry over unchanged:
 - **One movement, recorded once.** A transfer's two legs are one movement, so a `transactionId`
   that is a leg of a transfer whose other leg already carries a contribution, to this goal or
   another, is `409 conflict`, and pairing two rows that each carry one is too (`money-flow.md`).
+  Both legs are locked before that check, in Java's `UUID` order, the order pairing locks them
+  (`TransferLegLocks`, pinned by `BankLockOrderTest`, #149), so an attach and a pairing on the same
+  transfer queue rather than deadlock. A row that joined or left a transfer between the look and
+  the lock is `409 stale-version`.
 - **Nothing is recorded on its own.** No job posts the monthly contribution when a month turns.
   Every figure in `saved` traces to something a person recorded. This is the line envelopes
   (ADR-0025's principle) and debt payments (ADR-0035) already hold, and it is why there is no

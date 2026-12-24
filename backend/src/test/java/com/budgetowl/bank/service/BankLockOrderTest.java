@@ -1,14 +1,22 @@
 package com.budgetowl.bank.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import com.budgetowl.bank.domain.BankAccountLink;
 import com.budgetowl.checkin.persistence.CheckInLedgerRepository;
 import com.budgetowl.checkin.service.CheckInCompletion;
+import com.budgetowl.common.ConflictException;
+import com.budgetowl.goal.service.TransferLegLocks;
+import com.budgetowl.transaction.domain.Transaction;
+import com.budgetowl.transaction.persistence.TransactionRepository;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import java.util.TreeSet;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -57,5 +65,54 @@ class BankLockOrderTest {
         order.verify(ledger).lock(household, HIGH_BYTE);
         order.verify(ledger).lock(household, LOW_BYTE);
         order.verifyNoMoreInteractions();
+    }
+
+    private static Transaction leg(UUID id, UUID group) {
+        Transaction row = mock(Transaction.class);
+        when(row.id()).thenReturn(id);
+        when(row.transferGroupId()).thenReturn(Optional.ofNullable(group));
+        return row;
+    }
+
+    @Test
+    void attachingAGoalToATransferLocksBothLegsInThatOrderToo() {
+        TransactionRepository transactions = mock(TransactionRepository.class);
+        UUID household = UUID.randomUUID();
+        UUID group = UUID.randomUUID();
+        // The person names the low leg; the high one must still be locked first (#149).
+        Transaction named = leg(LOW_BYTE, group);
+        Transaction other = leg(HIGH_BYTE, group);
+        when(transactions.findByIdAndHouseholdId(LOW_BYTE, household))
+                .thenReturn(Optional.of(named));
+        when(transactions.findTransferLegs(household, group)).thenReturn(List.of(named, other));
+        when(transactions.findByIdAndHouseholdIdForUpdate(any(), any()))
+                .thenAnswer(
+                        call -> Optional.of(call.getArgument(0).equals(LOW_BYTE) ? named : other));
+        when(transactions.findTransferGroupIdOf(LOW_BYTE, household))
+                .thenReturn(Optional.of(group));
+
+        TransferLegLocks.Movement movement =
+                TransferLegLocks.lock(transactions, household, LOW_BYTE);
+
+        InOrder order = inOrder(transactions);
+        order.verify(transactions).findByIdAndHouseholdIdForUpdate(HIGH_BYTE, household);
+        order.verify(transactions).findByIdAndHouseholdIdForUpdate(LOW_BYTE, household);
+        assertThat(movement.rowIds()).containsExactly(LOW_BYTE, HIGH_BYTE);
+    }
+
+    @Test
+    void aGoalAttachRefusesARowThatJoinedATransferBetweenTheLookAndTheLock() {
+        TransactionRepository transactions = mock(TransactionRepository.class);
+        UUID household = UUID.randomUUID();
+        Transaction named = leg(LOW_BYTE, null);
+        when(transactions.findByIdAndHouseholdId(LOW_BYTE, household))
+                .thenReturn(Optional.of(named));
+        when(transactions.findByIdAndHouseholdIdForUpdate(LOW_BYTE, household))
+                .thenReturn(Optional.of(named));
+        when(transactions.findTransferGroupIdOf(LOW_BYTE, household))
+                .thenReturn(Optional.of(UUID.randomUUID()));
+
+        assertThatThrownBy(() -> TransferLegLocks.lock(transactions, household, LOW_BYTE))
+                .isInstanceOf(ConflictException.class);
     }
 }

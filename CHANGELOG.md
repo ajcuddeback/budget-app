@@ -27,6 +27,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 - A new account made from your bank asks for its starting balance the same way, and a card starts on what the bank says you owe.
 - Marking a debt's bill unpaid now removes the debt payment recorded for it, so the balance is right.
 - Deleting a payment the weekly check-in made now also takes it off the debt.
+- Saving to a goal from a transfer no longer fails now and then when the transfer is being matched at the same moment. (#149)
 
 ### Upgrading
 
