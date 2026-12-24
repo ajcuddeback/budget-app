@@ -1,4 +1,5 @@
 import { ApiError } from '../../../core/api-error';
+import { magnitude as amountMagnitude } from '../../../core/money';
 import { MessageKey, MessageParams } from '../../../core/i18n/messages';
 import {
   AnswerBody,
@@ -70,7 +71,7 @@ export function isPositive(money: Money): boolean {
 
 /** The same amount without its sign, by string surgery: a charge reads "$126", not "-$126". */
 export function magnitude(money: Money): Money {
-  return { amount: money.amount.trim().replace(/^-/, ''), currency: money.currency };
+  return { amount: amountMagnitude(money.amount.trim()), currency: money.currency };
 }
 
 /** Exact equality at any scale: "2620", "2620.00" and "2620.0000" are the same amount. */

@@ -16,7 +16,7 @@ import { DateOnlyPipe, MoneyPipe, PeriodPipe } from '../../../core/i18n/format.p
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { MessageKey } from '../../../core/i18n/messages';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
-import { compareAmounts } from '../../../core/money';
+import { compareAmounts, magnitude } from '../../../core/money';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog.component';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
 import { GoalProgressComponent } from '../../../shared/components/goal-progress.component';
@@ -163,7 +163,7 @@ export class GoalDetailPage {
       return {
         key: 'goals.detail.over',
         params: {
-          amount: this.i18n.formatMoney(goal.remaining.replace(/^-/, ''), goal.currency),
+          amount: this.i18n.formatMoney(magnitude(goal.remaining), goal.currency),
         },
       };
     }

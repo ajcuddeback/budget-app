@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { ApiError } from '../../../core/api-error';
+import { magnitude } from '../../../core/money';
 import { DateOnlyPipe, MoneyPipe } from '../../../core/i18n/format.pipes';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { BankLeg, BankRowCandidate } from '../data/bank.models';
@@ -227,7 +228,7 @@ export class BankRowOfferComponent {
 
   /** "Use the $120.00 from the bank": the action already says which way the money goes. */
   protected size(amount: string): string {
-    return amount.replace(/^-/, '');
+    return magnitude(amount);
   }
 
   protected pick(index: number, token: string): void {
