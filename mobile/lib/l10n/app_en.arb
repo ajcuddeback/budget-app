@@ -5221,6 +5221,36 @@
       }
     }
   },
+  "bills_recorded_use": "{amount} to {payee} on {date}, already recorded",
+  "@bills_recorded_use": {
+    "description": "Web en.json \"bills.recorded.use\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "payee": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_recorded_useDeposit": "{amount} from {payee} on {date}, already recorded",
+  "@bills_recorded_useDeposit": {
+    "description": "Web en.json \"bills.recorded.useDeposit\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "payee": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "bills_restore": "Restore",
   "@bills_restore": {
     "description": "Web en.json \"bills.restore\"."

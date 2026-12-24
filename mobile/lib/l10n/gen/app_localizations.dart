@@ -5978,6 +5978,18 @@ abstract class AppLocalizations {
   /// **'Record a payment for {name}'**
   String bills_recordTitle(String name);
 
+  /// Web en.json "bills.recorded.use".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} to {payee} on {date}, already recorded'**
+  String bills_recorded_use(String amount, String payee, String date);
+
+  /// Web en.json "bills.recorded.useDeposit".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} from {payee} on {date}, already recorded'**
+  String bills_recorded_useDeposit(String amount, String payee, String date);
+
   /// Web en.json "bills.restore".
   ///
   /// In en, this message translates to:

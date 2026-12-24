@@ -995,6 +995,8 @@ String? lookupMessage(
     'bills.recordIt' => l.bills_recordIt,
     'bills.recordPayment' => l.bills_recordPayment,
     'bills.recordTitle' => l.bills_recordTitle(a('name')),
+    'bills.recorded.use' => l.bills_recorded_use(a('amount'), a('payee'), a('date')),
+    'bills.recorded.useDeposit' => l.bills_recorded_useDeposit(a('amount'), a('payee'), a('date')),
     'bills.restore' => l.bills_restore,
     'bills.restored' => l.bills_restored,
     'bills.retire' => l.bills_retire,

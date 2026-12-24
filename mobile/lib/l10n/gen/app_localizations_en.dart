@@ -3499,6 +3499,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String bills_recorded_use(String amount, String payee, String date) {
+    return '$amount to $payee on $date, already recorded';
+  }
+
+  @override
+  String bills_recorded_useDeposit(String amount, String payee, String date) {
+    return '$amount from $payee on $date, already recorded';
+  }
+
+  @override
   String get bills_restore => 'Restore';
 
   @override
