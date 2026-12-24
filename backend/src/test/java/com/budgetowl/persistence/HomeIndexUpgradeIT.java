@@ -3,9 +3,14 @@ package com.budgetowl.persistence;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.budgetowl.asset.domain.AssetEstimate;
+import com.budgetowl.asset.service.AssetCommands.AssetChanges;
 import com.budgetowl.asset.service.AssetService;
 import com.budgetowl.asset.service.AssetViews.AssetView;
 import com.budgetowl.asset.service.NetWorthService;
+import com.budgetowl.common.Change;
+import com.budgetowl.instance.domain.HousePriceArea;
+import com.budgetowl.instance.domain.IndexQuarter;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.time.LocalDate;
@@ -32,8 +37,8 @@ import org.testcontainers.containers.PostgreSQLContainer;
  * index, the switch is off, and the index tables are empty.
  *
  * <p>The database is migrated to {@code V76}, given a household shaped like the demo one (a home
- * with two typed values, a car, a typed metal holding and an investment a bank values), and then
- * upgraded by the application's own start-up.
+ * with two typed values, a second home, a car, a typed metal holding and an investment a bank
+ * values), and then upgraded by the application's own start-up.
  */
 @SpringBootTest
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
@@ -47,6 +52,7 @@ class HomeIndexUpgradeIT {
     private static final UUID CAR = UUID.fromString("00000000-0000-0000-0000-0000000000c2");
     private static final UUID BARS = UUID.fromString("00000000-0000-0000-0000-0000000000c4");
     private static final UUID BROKERAGE = UUID.fromString("00000000-0000-0000-0000-0000000000c6");
+    private static final UUID COTTAGE = UUID.fromString("00000000-0000-0000-0000-0000000000c7");
 
     private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
 
@@ -65,6 +71,8 @@ class HomeIndexUpgradeIT {
             value(owner, BARS, "570.00", TODAY.minusDays(10), "MANUAL");
             asset(owner, BROKERAGE, "Brokerage", "INVESTMENT", null);
             value(owner, BROKERAGE, "52000.00", TODAY.minusDays(2), "BANK");
+            asset(owner, COTTAGE, "Cottage", "PROPERTY", null);
+            value(owner, COTTAGE, "200000.00", TODAY.minusDays(60), "MANUAL");
             owner.commit();
         } catch (SQLException e) {
             throw new IllegalStateException("could not seed the V76 database", e);
@@ -141,7 +149,7 @@ class HomeIndexUpgradeIT {
                             assertThat(asset.homeIndex()).isNull();
                             assertThat(asset.version()).isZero();
                         });
-        assertThat(netWorth.netWorth(OWNER).assets().amount()).isEqualByComparingTo("479070");
+        assertThat(netWorth.netWorth(OWNER).assets().amount()).isEqualByComparingTo("679070");
     }
 
     @Test
@@ -151,7 +159,7 @@ class HomeIndexUpgradeIT {
         assertThat(
                         jdbc.queryForList(
                                 "SELECT source FROM asset_values ORDER BY source", String.class))
-                .containsExactly("BANK", "MANUAL", "MANUAL", "MANUAL", "MANUAL");
+                .containsExactly("BANK", "MANUAL", "MANUAL", "MANUAL", "MANUAL", "MANUAL");
         assertThat(
                         jdbc.queryForObject(
                                 "SELECT house_price_index_enabled FROM instance_settings",
@@ -197,5 +205,57 @@ class HomeIndexUpgradeIT {
                                                 + " index_series = 'PURCHASE_ONLY' WHERE id = ?",
                                         HOME))
                 .isInstanceOf(DataIntegrityViolationException.class);
+    }
+
+    @Test
+    void a_home_from_before_the_upgrade_can_follow_the_index() {
+        JdbcTemplate jdbc = new JdbcTemplate(dataSource);
+        IndexQuarter from = IndexQuarter.of(TODAY.minusDays(60));
+        jdbc.update("UPDATE instance_settings SET house_price_index_enabled = true");
+        jdbc.update(
+                "INSERT INTO house_price_index_places (area, place_id, name)"
+                        + " VALUES ('STATE', 'OH', 'Ohio')");
+        jdbc.update(
+                "INSERT INTO house_price_index_values (area, place_id, series, year, quarter,"
+                        + " index_value) VALUES ('STATE', 'OH', 'PURCHASE_ONLY', ?, ?, 431.17)",
+                from.year(),
+                from.quarter());
+        try {
+            AssetView home = assets.get(OWNER, COTTAGE);
+
+            AssetView following =
+                    assets.update(
+                            OWNER,
+                            COTTAGE,
+                            new AssetChanges(
+                                    null,
+                                    null,
+                                    null,
+                                    null,
+                                    null,
+                                    null,
+                                    null,
+                                    null,
+                                    Change.unchanged(),
+                                    Change.unchanged(),
+                                    home.version(),
+                                    Change.setTo(AssetEstimate.HOUSE_PRICE_INDEX),
+                                    HousePriceArea.STATE,
+                                    "OH"));
+
+            assertThat(following.estimate()).isEqualTo(AssetEstimate.HOUSE_PRICE_INDEX);
+            assertThat(following.valuation().name()).isEqualTo("MANUAL");
+            assertThat(following.homeIndex().placeName()).isEqualTo("Ohio");
+            // It starts from its newest typed value, which stays its value until a later quarter.
+            assertThat(following.value().amount()).isEqualByComparingTo("200000");
+        } finally {
+            jdbc.update(
+                    "UPDATE assets SET estimate = NULL, index_area = NULL, index_place_id = NULL,"
+                            + " index_series = NULL WHERE id = ?",
+                    COTTAGE);
+            jdbc.update("DELETE FROM house_price_index_values");
+            jdbc.update("DELETE FROM house_price_index_places");
+            jdbc.update("UPDATE instance_settings SET house_price_index_enabled = false");
+        }
     }
 }
