@@ -72,6 +72,17 @@ types look like money moving and are not ledger entries:
 | `debt_payments`                        | No       | ADR-0035: a plan record; a transaction it recorded (#88) counts as that transaction, never as the payment                                                                                                           |
 | An account's `openingBalance`          | No       | It has no date and is not a movement. Counting it would turn every new account into a month of income                                                       |
 
+### A split transaction counts line by line (#96)
+
+**A report sums category lines, not rows.** It reads the `transaction_category_lines` view: an
+unsplit transaction is one line with its own category and amount, and a split one is its 2–20
+lines (`transactions.md` rules 12–19). A £100 shop split £60 Groceries and £40 Home puts £60 under
+Groceries and £40 under Home, and a line with no category is in the uncategorised bucket. The lines
+add up to the row exactly, so `kept` and every month's total are what they were before the split.
+Counts (`transactionCount`, `uncategorisedCount`, the uncategorised `count`) are of
+**transactions**, `count(distinct t.id)`, so a split row is one transaction however many lines it
+has.
+
 ### Transfers are excluded, both legs, never netted
 
 Every report query carries **`t.transfer_group_id IS NULL`**. Both legs are excluded; they are not
@@ -341,7 +352,7 @@ the follow-on slice in decision 9.
 ## API
 
 Both endpoints are `GET`. Both are authenticated, household-scoped and open to every role,
-`VIEWER` included. Neither takes an id of any kind.
+`VIEWER` included. The only id either takes is the optional `tagId` below.
 
 | Method | Path                                                        | Purpose                                                 | Auth       |
 | ------ | ----------------------------------------------------------- | ------------------------------------------------------- | ---------- |
@@ -372,9 +383,14 @@ year such as `+10000-01`. Then:
 | `report-range-invalid`  | 422    | `from` is after `to`                                  |
 | `report-range-too-long` | 422    | More than 24 months, with the limit in `params`       |
 | `not-a-member`          | 403    | Authenticated, but in no household                    |
+| `not-found`             | 404    | `tagId` names no tag of this household (#96)          |
 
-The URL carries only two periods, so nothing sensitive reaches an access log. Compare the debt
-plan's preview, which had to move an amount out of a query string.
+**`tagId`** (optional, #96) narrows both reports, the comparison range and the CSV included, to the
+transactions carrying that tag. Another household's tag is a `404`, never an empty report. Without
+it the reports are what they always were.
+
+The URL carries only two periods and perhaps a tag id, so nothing sensitive reaches an access log.
+Compare the debt plan's preview, which had to move an amount out of a query string.
 
 **`GET /api/reports/income-and-spending`**
 
