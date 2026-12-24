@@ -86,10 +86,6 @@ public class RuleService {
     private final TransactionRepository transactions;
     private final ImportPayees payees;
 
-    /**
-     * Eight collaborators, above the style guide's "about five": the last four are the reads and
-     * writes one Apply to past rows makes in one transaction, which a reviewer needs in one place.
-     */
     public RuleService(
             MembershipService memberships,
             PayeeRuleRepository rules,
@@ -360,7 +356,14 @@ public class RuleService {
             boolean payeeAsLeft =
                     row.setPayeeId() == null
                             || Objects.equals(transaction.payeeId().orElse(null), row.setPayeeId());
-            if (!categoryAsLeft || !payeeAsLeft || transaction.isTransfer()) {
+            // As Apply checks: a row that has since joined a transfer, a card payment or an
+            // envelope, or become a balance correction, is someone else's now.
+            if (!categoryAsLeft
+                    || !payeeAsLeft
+                    || transaction.isTransfer()
+                    || transaction.cardPaymentGroupId().isPresent()
+                    || transaction.isBalanceCorrection()
+                    || ledger.filedInAnEnvelope(householdId, transaction.id())) {
                 leftAlone++;
                 continue;
             }
