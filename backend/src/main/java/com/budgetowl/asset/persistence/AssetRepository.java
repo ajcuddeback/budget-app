@@ -38,26 +38,6 @@ public interface AssetRepository extends Repository<Asset, UUID> {
 
     long countByHouseholdId(UUID householdId);
 
-    /** A home that follows the house price index, and its household: what the refresh walks. */
-    record IndexFollower(UUID householdId, UUID assetId) {}
-
-    /**
-     * Every home that follows the house price index, in every household (ADR-0072). <b>The one
-     * query here without a household</b>: the refresh is the server's own job, and it reads ids
-     * alone, then takes each home by {@link #findByIdAndHouseholdIdForUpdate} with the household it
-     * found here.
-     */
-    @Query(
-            """
-            select new com.budgetowl.asset.persistence.AssetRepository$IndexFollower(
-                a.householdId, a.id)
-            from Asset a
-            where a.estimate = com.budgetowl.asset.domain.AssetEstimate.HOUSE_PRICE_INDEX
-              and a.soldOn is null
-            order by a.householdId asc, a.id asc
-            """)
-    List<IndexFollower> findIndexFollowers();
-
     /** The asset that secures a debt, if any: {@code ux_assets_debt_id} allows one. */
     Optional<Asset> findByHouseholdIdAndDebtId(UUID householdId, UUID debtId);
 

@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.budgetowl.asset.persistence.AssetRepository;
 import com.budgetowl.asset.persistence.AssetValueRepository;
+import com.budgetowl.asset.persistence.IndexFollowers;
 import com.budgetowl.asset.service.HomeIndexService;
 import com.budgetowl.config.HousePriceIndexProperties;
 import com.budgetowl.household.service.MembershipService;
@@ -52,6 +53,7 @@ class HomeIndexIT extends ApiTestBase {
     @Autowired private PlatformTransactionManager transactionManager;
     @Autowired private AssetRepository assetRepository;
     @Autowired private AssetValueRepository valueRepository;
+    @Autowired private IndexFollowers followers;
     @Autowired private Clock clock;
 
     private final FakeSource source = new FakeSource();
@@ -80,7 +82,12 @@ class HomeIndexIT extends ApiTestBase {
                         clock);
         homeIndex =
                 new HomeIndexService(
-                        assetRepository, valueRepository, index, transactionManager, clock);
+                        assetRepository,
+                        valueRepository,
+                        followers,
+                        index,
+                        transactionManager,
+                        clock);
         ohio.put("2015-1", "220.45");
         ohio.put("2015-2", "224.10");
         ohio.put("2026-2", "428.30");

@@ -5,8 +5,9 @@ import com.budgetowl.asset.domain.AssetKind;
 import com.budgetowl.asset.domain.AssetValue;
 import com.budgetowl.asset.domain.AssetValueSource;
 import com.budgetowl.asset.persistence.AssetRepository;
-import com.budgetowl.asset.persistence.AssetRepository.IndexFollower;
 import com.budgetowl.asset.persistence.AssetValueRepository;
+import com.budgetowl.asset.persistence.IndexFollowers;
+import com.budgetowl.asset.persistence.IndexFollowers.Follower;
 import com.budgetowl.common.ConflictException;
 import com.budgetowl.common.ErrorCode;
 import com.budgetowl.common.InvalidRequestException;
@@ -64,6 +65,7 @@ public class HomeIndexService {
 
     private final AssetRepository assets;
     private final AssetValueRepository values;
+    private final IndexFollowers followers;
     private final HousePriceIndexService index;
     private final TransactionTemplate transactions;
     private final Clock clock;
@@ -71,11 +73,13 @@ public class HomeIndexService {
     public HomeIndexService(
             AssetRepository assets,
             AssetValueRepository values,
+            IndexFollowers followers,
             HousePriceIndexService index,
             PlatformTransactionManager transactionManager,
             Clock clock) {
         this.assets = assets;
         this.values = values;
+        this.followers = followers;
         this.index = index;
         this.transactions = new TransactionTemplate(transactionManager);
         this.clock = clock;
@@ -266,7 +270,7 @@ public class HomeIndexService {
     /** Re-estimates every home that follows the index, each in its own transaction. */
     public int refreshAll() {
         int changed = 0;
-        for (IndexFollower follower : assets.findIndexFollowers()) {
+        for (Follower follower : followers.all()) {
             try {
                 Outcome outcome = transactions.execute(status -> refreshOne(follower));
                 if (outcome == Outcome.UPDATED) {
@@ -285,7 +289,7 @@ public class HomeIndexService {
         return changed;
     }
 
-    private Outcome refreshOne(IndexFollower follower) {
+    private Outcome refreshOne(Follower follower) {
         Asset asset =
                 assets.findByIdAndHouseholdIdForUpdate(follower.assetId(), follower.householdId())
                         .orElse(null);
