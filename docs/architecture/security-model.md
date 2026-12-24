@@ -279,7 +279,8 @@ member, only a SHA-256 stored, one `404` for every refusal, the feed built as it
 the ordinary household-scoped services, deleted on a password change like every other credential,
 no amounts unless chosen and never an account, the token
 kept out of nginx's access log, the API's log (`CalendarLinkLogFilter` drops any line carrying a link, so
-`FilterChainProxy` and `DispatcherServlet` cannot print one at `DEBUG`) and every `Referer`, and rate limits per token, per address for misses only, and per client at nginx.
+`FilterChainProxy` and `DispatcherServlet` cannot print one at `DEBUG`) and every `Referer`, and rate limits per token and, for misses only, per address: behind a TLS proxy every client
+shares one address, so a working link is never address-limited.
 Removing any one of them reopens the decision.
 
 ## Database privileges (ADR-0030)
