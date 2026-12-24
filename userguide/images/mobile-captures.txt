@@ -67,4 +67,4 @@ where-you-went-over-and-tips phone-over-by advice-over-by The phone's Budget tab
 where-you-went-over-and-tips phone-tips advice-tips The phone's Tips card: pay the Travel Card from Everyday Checking with the sums under it, Pay Travel Card and Dismiss, and the card spending tip.
 check-your-servers-health phone-health system-health The System health screen in the app: nothing needs a look, then Server with the version, how long it has been running, the time zone and the database schema.
 follow-house-prices-for-your-home phone-form asset-edit-home-index Edit asset in the mobile app: the value $372,000 on Jun 1, 2025, Follow house prices in your area ticked, State and Ohio chosen.
-follow-house-prices-for-your-home phone-following assets-home-index The Property tab in the mobile app: the Maple Street house at $382,850.55, estimated from the FHFA house price index for Ohio, through 2026 Q3.
+follow-house-prices-for-your-home phone-following assets-home-index The Property tab in the mobile app: the Maple Street house at $388,686.18, estimated from the FHFA house price index for Ohio, through 2026 Q3.

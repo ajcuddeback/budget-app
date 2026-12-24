@@ -1762,12 +1762,39 @@
     "viewport": "1280x720"
   },
   {
+    "name": "follow-house-prices-for-your-home--before",
+    "file": "userguide/images/follow-house-prices-for-your-home--before.png",
+    "guide": "follow-house-prices-for-your-home",
+    "caption": "The Property tab with the Maple Street house at $372,000.00, updated June 2025, and its Edit button.",
+    "capturedAt": "2026-12-24",
+    "commit": "c3706ab5",
+    "viewport": "1280x900"
+  },
+  {
+    "name": "follow-house-prices-for-your-home--following",
+    "file": "userguide/images/follow-house-prices-for-your-home--following.png",
+    "guide": "follow-house-prices-for-your-home",
+    "caption": "The Maple Street house now at $388,686.18, estimated from the FHFA house price index for Ohio, through 2026 Q3.",
+    "capturedAt": "2026-12-24",
+    "commit": "c3706ab5",
+    "viewport": "1280x900"
+  },
+  {
+    "name": "follow-house-prices-for-your-home--form",
+    "file": "userguide/images/follow-house-prices-for-your-home--form.png",
+    "guide": "follow-house-prices-for-your-home",
+    "caption": "Edit asset with Follow house prices in your area ticked, Area set to State and Place set to Ohio, below the value $372,000 and its date.",
+    "capturedAt": "2026-12-24",
+    "commit": "c3706ab5",
+    "viewport": "1280x900"
+  },
+  {
     "name": "follow-house-prices-for-your-home--phone-following",
     "file": "userguide/images/follow-house-prices-for-your-home--phone-following.png",
     "guide": "follow-house-prices-for-your-home",
-    "caption": "The Property tab in the mobile app: the Maple Street house at $382,850.55, estimated from the FHFA house price index for Ohio, through 2026 Q3.",
+    "caption": "The Property tab in the mobile app: the Maple Street house at $388,686.18, estimated from the FHFA house price index for Ohio, through 2026 Q3.",
     "capturedAt": "2026-12-24",
-    "commit": "b4c19643",
+    "commit": "c3706ab5",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/assets-home-index__light.png"
   },
@@ -1777,7 +1804,7 @@
     "guide": "follow-house-prices-for-your-home",
     "caption": "Edit asset in the mobile app: the value $372,000 on Jun 1, 2025, Follow house prices in your area ticked, State and Ohio chosen.",
     "capturedAt": "2026-12-24",
-    "commit": "b4c19643",
+    "commit": "c3706ab5",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/asset-edit-home-index__light.png"
   },
@@ -5314,6 +5341,24 @@
     "capturedAt": "2026-12-11",
     "commit": "dcb2564e",
     "viewport": "1280x720"
+  },
+  {
+    "name": "turn-on-the-house-price-index--off",
+    "file": "userguide/images/turn-on-the-house-price-index--off.png",
+    "guide": "turn-on-the-house-price-index",
+    "caption": "The House price index part of Admin, switched off, saying what the server would download, from where, and that nothing is sent.",
+    "capturedAt": "2026-12-24",
+    "commit": "c3706ab5",
+    "viewport": "1280x900"
+  },
+  {
+    "name": "turn-on-the-house-price-index--on",
+    "file": "userguide/images/turn-on-the-house-price-index--on.png",
+    "guide": "turn-on-the-house-price-index",
+    "caption": "The House price index switched on, with the confirmation, \"Not downloaded yet.\" and a button to turn it off again.",
+    "capturedAt": "2026-12-24",
+    "commit": "c3706ab5",
+    "viewport": "1280x900"
   },
   {
     "name": "use-budget-owl-on-your-phone--authority-missing",

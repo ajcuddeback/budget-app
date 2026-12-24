@@ -622,6 +622,8 @@ export class AssetsPage {
       }
       this.closeDialog();
       await this.read();
+      // A new value, or a home that now follows house prices, changes the chart too.
+      this.valueHistory.reload();
     } catch (thrown) {
       this.dialogError.set(asApiError(thrown));
     } finally {

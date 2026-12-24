@@ -65,7 +65,7 @@ test('@doc a home following house prices', async ({ page, doc }) => {
   await expect(estimate).toBeVisible();
   await doc.capture(
     'following',
-    'The Maple Street house now at $382,850.55, estimated from the FHFA house price index for Ohio, through 2026 Q3.',
+    'The Maple Street house now at $388,686.18, estimated from the FHFA house price index for Ohio, through 2026 Q3.',
     { highlight: estimate },
   );
 });

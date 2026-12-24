@@ -59,7 +59,7 @@ estimate. It's labelled as one everywhere it shows.
    house price index for Ohio, through 2026 Q3"_. **2026 Q3** is the latest three months the
    figures cover.
 
-   ![The Maple Street house now at $382,850.55, estimated from the FHFA house price index for Ohio, through 2026 Q3.](../images/follow-house-prices-for-your-home--following.png)
+   ![The Maple Street house now at $388,686.18, estimated from the FHFA house price index for Ohio, through 2026 Q3.](../images/follow-house-prices-for-your-home--following.png)
 
 ## What you'll see
 
@@ -87,7 +87,7 @@ has the same **Follow house prices in your area** box, with **Area** and **Place
 
 ![Edit asset in the mobile app: the value $372,000 on Jun 1, 2025, Follow house prices in your area ticked, State and Ohio chosen.](../images/follow-house-prices-for-your-home--phone-form.png)
 
-![The Property tab in the mobile app: the Maple Street house at $382,850.55, estimated from the FHFA house price index for Ohio, through 2026 Q3.](../images/follow-house-prices-for-your-home--phone-following.png)
+![The Property tab in the mobile app: the Maple Street house at $388,686.18, estimated from the FHFA house price index for Ohio, through 2026 Q3.](../images/follow-house-prices-for-your-home--phone-following.png)
 
 ## Things that can go wrong
 

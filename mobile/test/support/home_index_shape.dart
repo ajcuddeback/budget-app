@@ -5,7 +5,7 @@ import 'fixture_server.dart';
 /// A home following the house price index (#150), for screens the demo household does not reach:
 /// it has no home. The recorded car is copied into the Maple Street house, so the shape is the
 /// recording's own, and the index's areas are answered by hand. Nothing here is the server's
-/// arithmetic: the estimate is the rule worked once ($372,000 × 431.17 ÷ 418.95).
+/// arithmetic: the estimate is the rule worked once ($372,000 × 431.17 ÷ 412.66).
 Object? Function(String path, Object? body) withHome({required bool following}) {
   return (path, body) {
     if (path != '/api/assets' || body is! JsonMap) return null;
@@ -24,7 +24,7 @@ Object? Function(String path, Object? body) withHome({required bool following}) 
       'equity': null,
       'equityReason': 'no-debt',
       if (following) ...{
-        'value': '382850.5500',
+        'value': '388686.1800',
         'valueAsOf': '2026-09-30',
         'valueSource': 'INDEX',
         'estimate': 'HOUSE_PRICE_INDEX',
