@@ -79,7 +79,11 @@ public class DebtPastBalanceService {
         this.events = events;
     }
 
-    /** One kept balance. {@code removable} is true for an old statement and for nothing else. */
+    /**
+     * One kept balance. {@code removable} is true for every one but the debt's current balance: an
+     * old statement, a confirmation since replaced, and the balance it was created with once
+     * another has replaced it (#74).
+     */
     public record KeptBalance(
             UUID id, LocalDate date, BigDecimal balance, String source, boolean removable) {
 
@@ -114,13 +118,14 @@ public class DebtPastBalanceService {
                 Comparator.comparing(Anchor::anchorDate)
                         .thenComparing(Anchor::writtenAt)
                         .reversed());
+        UUID current = currentAnchor(kept, debt);
         int wanted = size < 1 ? DEFAULT_PAGE_SIZE : Math.min(size, MAXIMUM_PAGE_SIZE);
         int number = Math.max(page, 0);
         int from = (int) Math.min((long) number * wanted, kept.size());
         int to = Math.min(from + wanted, kept.size());
         List<KeptBalance> content = new ArrayList<>(to - from);
         for (Anchor anchor : kept.subList(from, to)) {
-            content.add(view(anchor));
+            content.add(view(anchor, current));
         }
         return new Page(
                 content,
@@ -177,37 +182,74 @@ public class DebtPastBalanceService {
     }
 
     /**
-     * Removes an old statement. A confirmation, or the balance the debt was created with, is not
-     * removable here.
+     * Removes a kept balance: an old statement, or a confirmation or the creating balance that
+     * another has since replaced (#74), so a mistyped date stops being read by the history. The
+     * debt's current balance is not removable: it is today's, and is corrected by confirming a
+     * statement or editing the debt. Nothing but the history changes: not {@code debts}, a payment
+     * or the plan.
      *
      * @throws com.budgetowl.common.ForbiddenException for a {@code VIEWER}
      * @throws NotFoundException for a debt, or a kept balance of that debt, that is not this
      *     household's
-     * @throws ConflictException {@code conflict} when the kept balance exists and is not an old
-     *     statement
+     * @throws ConflictException {@code conflict} when the kept balance is the debt's current one
      */
     @Transactional
     public void remove(UUID actorId, UUID debtId, UUID anchorId) {
         Household household = memberships.requireWriteAccess(actorId).household();
         Debt debt = locks.lock(debtId, household.id());
+        List<Anchor> all = anchors.findForDebt(household.id(), debt.id());
         Anchor kept =
-                anchors.findForDebt(household.id(), debt.id()).stream()
+                all.stream()
                         .filter(anchor -> anchor.id().equals(anchorId))
                         .findFirst()
                         .orElseThrow(() -> new NotFoundException("no such balance"));
-        if (!kept.isPastStatement()) {
-            throw new ConflictException(ErrorCode.CONFLICT, "only an old statement can be removed");
+        // Worked out under the debt's lock, so a confirmation racing this one is either seen here
+        // or waits until this has committed.
+        UUID current = currentAnchor(all, debt);
+        if (anchorId.equals(current)) {
+            throw new ConflictException(
+                    ErrorCode.CONFLICT, "the debt's current balance cannot be removed");
         }
         LocalDate removed =
-                anchors.deletePastStatement(household.id(), debt.id(), anchorId)
+                anchors.deleteSuperseded(household.id(), debt.id(), anchorId, current)
                         .orElseThrow(() -> new NotFoundException("no such balance"));
+        // Removing a confirmation brings back what it superseded, from its own date on; removing
+        // the earliest moves the debt's first day later. Either way: stale from its date.
         events.publishEvent(new NetWorthHistoryChanged(household.id(), removed));
         log.info(
-                "debt old statement removed householdId={} debtId={} anchorId={} byUserId={}",
+                "debt kept balance removed householdId={} debtId={} anchorId={} pastStatement={}"
+                        + " byUserId={}",
                 household.id(),
                 debt.id(),
                 anchorId,
+                kept.isPastStatement(),
                 actorId);
+    }
+
+    /**
+     * The kept anchor {@code debts} holds today: of those that are not old statements, the one
+     * written last with the debt's own date and balance, else the one written last. Null when the
+     * debt has none kept. Package-private for its test.
+     */
+    static UUID currentAnchor(List<Anchor> kept, Debt debt) {
+        Anchor matching = null;
+        Anchor latest = null;
+        for (Anchor anchor : kept) {
+            if (anchor.isPastStatement()) {
+                continue;
+            }
+            if (latest == null || !anchor.writtenAt().isBefore(latest.writtenAt())) {
+                latest = anchor;
+            }
+            boolean same =
+                    anchor.anchorDate().equals(debt.anchorDate())
+                            && anchor.balance().compareTo(debt.anchorBalance().amount()) == 0;
+            if (same && (matching == null || !anchor.writtenAt().isBefore(matching.writtenAt()))) {
+                matching = anchor;
+            }
+        }
+        Anchor current = matching != null ? matching : latest;
+        return current == null ? null : current.id();
     }
 
     private Debt require(UUID debtId, UUID householdId) {
@@ -215,12 +257,12 @@ public class DebtPastBalanceService {
                 .orElseThrow(() -> new NotFoundException("no such debt"));
     }
 
-    private static KeptBalance view(Anchor anchor) {
+    private static KeptBalance view(Anchor anchor, UUID current) {
         return new KeptBalance(
                 anchor.id(),
                 anchor.anchorDate(),
                 anchor.balance(),
                 anchor.source(),
-                anchor.isPastStatement());
+                anchor.isPastStatement() || !anchor.id().equals(current));
     }
 }

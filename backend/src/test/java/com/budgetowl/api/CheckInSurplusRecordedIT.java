@@ -3,6 +3,8 @@ package com.budgetowl.api;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
@@ -185,6 +187,58 @@ class CheckInSurplusRecordedIT extends CheckInTestBase {
                 "{\"choice\":\"GOAL\",\"goalId\":\"%s\",\"amount\":\"63.00\"}"
                         .formatted(canvas.id("fund")));
         ok(complete(owner), 200);
+        assertThat(count("transactions")).isEqualTo(before);
+    }
+
+    @Test
+    void a_deleted_goal_is_goal_archived_beside_every_other_stale_item() {
+        Canvas canvas = canvasWeek();
+        ApiClient owner = canvas.household().owner();
+        answerTheCanvas(canvas, owner);
+        UUID chase = canvas.id("chase");
+        UUID kept = keptGoal(owner, createAccount(owner, "Savings", "9999"));
+        answer(
+                owner,
+                "alloc",
+                "{\"choice\":\"GOAL\",\"goalId\":\"%s\",\"amount\":\"63.00\",\"accountId\":\"%s\"}"
+                        .formatted(kept, chase));
+        // Meanwhile the goal goes and the internet bill is retired. Deleting a goal through the
+        // API takes its answer with it (ON DELETE CASCADE); a completion racing that delete has
+        // already read the answer, which is what this stands for: the goal row gone, the answer
+        // still held, foreign keys set aside for that one statement.
+        jdbc.execute(
+                (org.springframework.jdbc.core.ConnectionCallback<Integer>)
+                        connection -> {
+                            try (var statement = connection.createStatement()) {
+                                statement.execute("SET session_replication_role = replica");
+                                statement.execute("DELETE FROM goals WHERE id = '" + kept + "'");
+                                statement.execute("SET session_replication_role = DEFAULT");
+                            }
+                            return 0;
+                        });
+        long version =
+                owner.get("/api/bills/" + canvas.id("internet") + "?period=2026-08")
+                        .numberField("version");
+        ok(
+                owner.patch(
+                        "/api/bills/" + canvas.id("internet"),
+                        "{\"active\":false,\"version\":%d}".formatted(version)),
+                200);
+        long before = count("transactions");
+
+        ApiResponse refused = complete(owner);
+
+        // Locking accounts first must not answer for the goal it cannot find: the per-item checks
+        // still report every item, the goal as archived, as before accounts were locked first.
+        assertThat(refused.status()).as(refused.body()).isEqualTo(409);
+        List<String> items = new ArrayList<>();
+        for (JsonNode item : json(refused).get("params").get("items")) {
+            if (item.get("itemKey") != null) {
+                items.add(item.get("itemKey").asString() + "=" + item.get("reason").asString());
+            }
+        }
+        assertThat(items)
+                .contains("alloc=goal-archived", "chg." + canvas.id("comcast") + "=bill-inactive");
         assertThat(count("transactions")).isEqualTo(before);
     }
 

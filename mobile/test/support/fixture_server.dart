@@ -268,7 +268,11 @@ final class FixtureServer implements HttpClientAdapter {
     final cashBackRead =
         options.method == 'GET' &&
         RegExp(r'^/api/(accounts/[^/]+/cash-back|reports/cash-back)$').hasMatch(uri.path);
-    if (match == null && (planLinkRead || cashBackRead)) {
+    // The house price index (#150) is not recorded: the demo household has no home. Its read
+    // answers 404 as a server a release behind does, and the sheet offers no index, unless a
+    // test's [intercept] answers it.
+    final houseIndexRead = options.method == 'GET' && uri.path == '/api/house-price-index';
+    if (match == null && (planLinkRead || cashBackRead || houseIndexRead)) {
       // The shape ApiExceptionHandler gives a route that does not exist (NoResourceFoundException):
       // code request-rejected. A missing resource is code not-found, which is a different answer.
       return ResponseBody.fromString(

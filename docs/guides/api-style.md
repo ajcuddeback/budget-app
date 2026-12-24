@@ -68,6 +68,9 @@ Every collection endpoint is paginated from day one — retrofitting pagination 
 ```
 
 - Default size 50, maximum 200. A request over the maximum is clamped, not rejected.
+- A page past the end, however far, is an empty page and never an error. A list paged in the query
+  builds its request with `PageResponse.request(page, size)`, which also keeps the offset inside an
+  `int` (#78); never hand `?page=` to `PageRequest.of` as it came.
 - Sort fields come from an **allowlist enum**, never a raw string interpolated into a query.
 - Filters are explicit typed query parameters. No generic query languages in the URL.
 

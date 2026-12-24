@@ -170,13 +170,15 @@ class _DebtDetailScreenState extends ConsumerState<DebtDetailScreen> {
     _said(await openSheet(context, OldStatementSheet(debt: debt)));
   }
 
-  /// Asks first, then removes the old statement by its own id. A refusal is said beside the list.
+  /// Asks first, then removes the kept balance by its own id: an old statement, or a replaced one
+  /// such as a mistyped date (#74). A refusal is said beside the list.
   Future<void> _removeStatement(Debt debt, KeptBalance kept) async {
     if (_offline()) return;
     final l = context.l10n;
+    final old = kept.isOldStatement;
     final sure = await confirmAction(
       context,
-      heading: l.debt_balances_removeTitle,
+      heading: old ? l.debt_balances_removeTitle : l.debt_balances_removeTitleOther,
       message: l.debt_balances_removeBody(
         context.money(debt.money(kept.balance)),
         context.date(CalendarDate.parse(kept.date)),
@@ -191,7 +193,7 @@ class _DebtDetailScreenState extends ConsumerState<DebtDetailScreen> {
     });
     try {
       await ref.read(debtWriterProvider).removePastBalance(debt, kept.id);
-      _said(l.debt_balances_removed);
+      _said(old ? l.debt_balances_removed : l.debt_balances_removedOther);
     } on AppError catch (error) {
       if (error.status == 409) ref.read(dataRevisionProvider.notifier).bump();
       if (mounted) setState(() => _keptError = error);
@@ -1395,9 +1397,12 @@ class _KeptBalancesCard extends StatelessWidget {
                             if (balance.removable && canWrite) ...[
                               const SizedBox(width: SpaceTokens.s2),
                               Semantics(
-                                label: l.debt_balances_removeLabel(
-                                  context.date(CalendarDate.parse(balance.date)),
-                                ),
+                                label:
+                                    (balance.isOldStatement
+                                    ? l.debt_balances_removeLabel
+                                    : l.debt_balances_removeLabelOther)(
+                                      context.date(CalendarDate.parse(balance.date)),
+                                    ),
                                 button: true,
                                 excludeSemantics: true,
                                 child: OutlinedButton(

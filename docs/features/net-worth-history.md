@@ -152,7 +152,8 @@ household from the session, never from the request.
   today, an item in another currency) does not set the start. "Worth something today" is read at
   today's date.
 - **Debt anchors are kept.** `debts` holds one anchor, and confirming a statement overwrites it.
-  `debt_anchors` (V47) is append-only: a row for every anchor a debt has had, written wherever the
+  `debt_anchors` (V47) is never updated, and only a household removes a row (any but the current
+  one, #74): a row for every anchor a debt has had, written wherever the
   anchor is set (`DebtAnchorLog` watches the flush of `Debt`, so `Debt.anchorAt` and any later writer
   are covered). A past day D reads **the anchor in force**: first every anchor superseded by a
   later-written confirmation dated on or before it is dropped, then the latest dated on or before D
@@ -176,9 +177,11 @@ No archive date is stored, so an account or debt archived later counts on every 
 started, and today's live point (which leaves it out, as `/api/net-worth` does) is where it drops.
 A debt settled by its payments is not affected: it counts until the day it was settled.
 
-**A mistyped earlier anchor cannot be discarded.** Confirmed anchors are append-only, so a wrong one
-stays in force on the days before a later-written one replaces it, and the only way to remove it is to
-delete the debt. An old statement (#73) can be removed; a confirmation cannot. Filed as a follow-up.
+**A mistyped anchor is removed by hand (#74).** A wrong anchor stays in force on the days before a
+later-written one replaces it until the household removes it from *Kept balances*. Every kept balance
+but the debt's current one is removable, so a debt created with 2002 for 2026 is fixed by confirming
+the right balance and date, then removing the 2002 one. Nothing does this on its own: a confirmation
+never discards an earlier anchor, because a correctly typed one is real history.
 
 **The API gives no staleness signal.** A change reaches the line when the job next runs (minutes), or
 at the daily rebuild; until then a past day can be out of date and the response does not say so.

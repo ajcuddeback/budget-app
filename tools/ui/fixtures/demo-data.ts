@@ -405,6 +405,13 @@ export const DEMO_INSTANCE_SETTINGS = {
   securityPricesEnabled: false as boolean,
   securityPricesConfigured: true as boolean,
   securityPricesSource: 'api.tiingo.com',
+  // The house price index (ADR-0072): off by default, and the host is the shipped default.
+  housePriceIndexEnabled: false as boolean,
+  housePriceIndexSource: 'www.fhfa.gov',
+  housePriceIndexLoadedAt: null as string | null,
+  // VIN lookup (ADR-0073): off by default, and the host is the shipped default.
+  vinLookupEnabled: false as boolean,
+  vinLookupSource: 'vpic.nhtsa.dot.gov',
   // Notifications (ADR-0074): on, so a member's Settings can show the section; the instance key
   // is configured; servers on the home network are not allowed.
   notificationsEnabled: true as boolean,

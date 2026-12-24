@@ -183,7 +183,10 @@
               @for (paycheck of planCandidates()?.income ?? []; track incomeKey(paycheck)) {
                 <option [value]="incomeKey(paycheck)">
                   {{
-                    'transactions.planIncomeOption'
+                    (paycheck.receivedWithoutDeposit
+                      ? 'transactions.planIncomeOptionReceived'
+                      : 'transactions.planIncomeOption'
+                    )
                       | t
                         : {
                             name: paycheck.incomeSourceName,

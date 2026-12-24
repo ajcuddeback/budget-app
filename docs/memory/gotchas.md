@@ -1672,6 +1672,29 @@ later-merged branch above the highest released version before it reaches `main` 
 renamed `V69` for this reason). Never turn on
 `outOfOrder` to paper over it: the lower migration would run after schema it did not expect.
 
+## The nightly secret scan reads all history; the pull-request scan reads only new commits
+
+(2026-12-24, #109.) gitleaks on a pull request scans that pull request's commits, so a finding in
+an older commit, or one a merge brings in, first fails the nightly run on `main`. Generated planner
+`itemKey`s (`bill.bill-rent.2026-07-01`) trip `generic-api-key`; `.gitleaks.toml` exempts exactly
+that line shape in `mobile/test/fixtures/*.generated.json`, for that rule only, so regenerating a
+fixture never needs a new entry. A made-up key in a hand-written test does: read it, then list its
+fingerprint (`commit:file:rule:line`, printed by the failing run) in `.gitleaksignore` with why.
+Better, write test keys that do not look like keys. CI runs gitleaks 8.24.3, and
+`tools/gitleaks-check.sh --selfcheck` (CI's secret-scan job, and verify.sh when gitleaks is installed)
+proves the exception merges with the default rule and stays narrow. To run it here:
+`go install github.com/zricethezav/gitleaks/v8@v8.24.3`.
+
+## A dev server started for a UI run must be stopped by its process group
+
+(2026-12-24.) `( npm start ) &` then `kill $!` stops only the subshell: npm's `sh -c ng serve` and
+`ng serve` live on, reparented to init, still serving the port and still holding every descriptor
+they inherited. One started by `userguide-capture.sh --serve` under `flock /tmp/budgetowl-ui.lock`
+kept the lock for an hour and served its worktree's build to other worktrees' `--serve` runs, which
+found the port already answering. `tools/dev-server.sh` starts the server with `setsid` and stops the
+whole group (`kill -- -PGID`), and both UI scripts refuse to start over a port that already answers.
+`tools/dev-server.sh --selfcheck` proves it, in verify.sh.
+
 ## Two `SecretSealer` callers must not share an AAD shape
 
 (2026-12-24, notifications, ADR-0074.) The bank credential's AAD starts with the ASCII purpose

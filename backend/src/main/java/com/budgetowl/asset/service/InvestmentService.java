@@ -40,7 +40,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -225,12 +224,9 @@ public class InvestmentService {
         Household household = memberships.requireMembership(actorId).household();
         Asset investment = requireInvestment(assetId, household.id(), false);
         InvestmentPosition position = requirePosition(investment, positionId);
-        int clamped =
-                Math.clamp(
-                        size <= 0 ? PageResponse.DEFAULT_SIZE : size, 1, PageResponse.MAXIMUM_SIZE);
         Page<InvestmentEntry> found =
                 entries.findPageForPosition(
-                        household.id(), position.id(), PageRequest.of(Math.max(page, 0), clamped));
+                        household.id(), position.id(), PageResponse.request(page, size));
         return new AssetViews.Page<>(
                 found.getContent().stream().map(InvestmentService::entryView).toList(),
                 found.getNumber(),

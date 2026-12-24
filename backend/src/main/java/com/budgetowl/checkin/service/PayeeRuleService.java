@@ -23,7 +23,6 @@ import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -63,7 +62,7 @@ public class PayeeRuleService {
     public Page<PayeeRuleView> list(UUID actorId, int page, int size) {
         UUID householdId = memberships.requireMembership(actorId).household().id();
         org.springframework.data.domain.Page<PayeeRule> found =
-                rules.findPage(householdId, PageRequest.of(Math.max(page, 0), clamp(size)));
+                rules.findPage(householdId, PageResponse.request(page, size));
         Set<UUID> payees = new HashSet<>();
         for (PayeeRule rule : found.getContent()) {
             payees.add(rule.payeeId());
@@ -154,10 +153,5 @@ public class PayeeRuleService {
                 householdId,
                 rule.id(),
                 actorId);
-    }
-
-    private static int clamp(int size) {
-        return Math.clamp(
-                size <= 0 ? PageResponse.DEFAULT_SIZE : size, 1, PageResponse.MAXIMUM_SIZE);
     }
 }

@@ -49,6 +49,9 @@ public final class AdminResponses {
      *     the rule beside it instead of offering a control that fails
      * @param metalPricesSource the host the server asks for spot prices while they are on
      * @param securityPricesConfigured a key for investment prices is set (never the key itself)
+     * @param housePriceIndexSource the host the house price index is downloaded from
+     * @param housePriceIndexLoadedAt when the index was last stored; null for never
+     * @param vinLookupSource the host a VIN is sent to while the lookup is on
      * @param notificationsConfigured the instance key that seals destinations is set (ADR-0074)
      */
     public record SettingsResponse(
@@ -69,6 +72,11 @@ public final class AdminResponses {
             boolean securityPricesEnabled,
             boolean securityPricesConfigured,
             String securityPricesSource,
+            boolean housePriceIndexEnabled,
+            String housePriceIndexSource,
+            Instant housePriceIndexLoadedAt,
+            boolean vinLookupEnabled,
+            String vinLookupSource,
             boolean notificationsEnabled,
             boolean notificationsLanAllowed,
             boolean notificationsConfigured) {
@@ -92,6 +100,11 @@ public final class AdminResponses {
                     view.securityPricesEnabled(),
                     view.securityPricesConfigured(),
                     view.securityPricesSource(),
+                    view.housePriceIndexEnabled(),
+                    view.housePriceIndexSource(),
+                    view.housePriceIndexLoadedAt(),
+                    view.vinLookupEnabled(),
+                    view.vinLookupSource(),
                     view.notificationsEnabled(),
                     view.notificationsLanAllowed(),
                     view.notificationsConfigured());

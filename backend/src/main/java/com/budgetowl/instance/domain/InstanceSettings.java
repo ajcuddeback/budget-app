@@ -76,6 +76,14 @@ public class InstanceSettings {
     @Column(name = "security_prices_enabled", nullable = false)
     private boolean securityPricesEnabled;
 
+    /** The house price index (V77, ADR-0072). Off until the administrator turns it on. */
+    @Column(name = "house_price_index_enabled", nullable = false)
+    private boolean housePriceIndexEnabled;
+
+    /** VIN lookup (V78, ADR-0073). Off until the administrator turns it on. */
+    @Column(name = "vin_lookup_enabled", nullable = false)
+    private boolean vinLookupEnabled;
+
     /**
      * Notifications to members' own ntfy topics and webhooks (V79, ADR-0074). Off until turned on.
      */
@@ -264,6 +272,30 @@ public class InstanceSettings {
         this.securityPricesEnabled = allowed;
     }
 
+    public boolean isHousePriceIndexEnabled() {
+        return housePriceIndexEnabled;
+    }
+
+    /**
+     * Whether this server may download the house price index, a public file. Off means no request
+     * at all; the index already stored stays, and homes keep their last estimate with its date.
+     */
+    public void allowHousePriceIndex(boolean allowed) {
+        this.housePriceIndexEnabled = allowed;
+    }
+
+    public boolean isVinLookupEnabled() {
+        return vinLookupEnabled;
+    }
+
+    /**
+     * Whether a member may ask the VIN decoder about a VIN. Off means no outbound request at all;
+     * details already saved stay.
+     */
+    public void allowVinLookup(boolean allowed) {
+        this.vinLookupEnabled = allowed;
+    }
+
     public boolean isNotificationsEnabled() {
         return notificationsEnabled;
     }
@@ -340,6 +372,10 @@ public class InstanceSettings {
                 + metalPricesEnabled
                 + ", securityPricesEnabled="
                 + securityPricesEnabled
+                + ", housePriceIndexEnabled="
+                + housePriceIndexEnabled
+                + ", vinLookupEnabled="
+                + vinLookupEnabled
                 + ", notificationsEnabled="
                 + notificationsEnabled
                 + ", notificationsLanAllowed="

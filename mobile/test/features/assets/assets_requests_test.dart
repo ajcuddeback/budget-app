@@ -219,4 +219,127 @@ void main() {
       );
     });
   });
+
+  group('the house price index (#150)', () {
+    final home = <String, Object?>{
+      ...car,
+      'id': 'ast-0005',
+      'name': 'Maple Street house',
+      'kind': 'PROPERTY',
+      'value': '391172.6000',
+      'valueAsOf': '2026-09-30',
+      'debtId': null,
+      'debtName': null,
+      'debtBalance': null,
+      'debtCurrency': null,
+      'equity': null,
+      'equityReason': 'no-debt',
+      'version': 4,
+      'valueSource': 'INDEX',
+      'estimate': 'HOUSE_PRICE_INDEX',
+      'homeIndex': {
+        'area': 'STATE',
+        'placeId': 'OH',
+        'placeName': 'Ohio',
+        'series': 'PURCHASE_ONLY',
+        'period': '2026-Q3',
+        'heldBack': false,
+      },
+    };
+    AssetForm form({
+      String name = 'Maple Street house',
+      String value = '391172.6',
+      String valueAsOf = '2026-09-30',
+      bool followIndex = true,
+      String indexArea = 'STATE',
+      String indexPlaceId = 'OH',
+    }) => AssetForm(
+      name: name,
+      kind: 'PROPERTY',
+      valuation: 'MANUAL',
+      value: value,
+      valueAsOf: valueAsOf,
+      followIndex: followIndex,
+      indexArea: indexArea,
+      indexPlaceId: indexPlaceId,
+    );
+
+    test('a home that follows the index reads its estimate, area and quarter', () {
+      final asset = Asset.fromJson(home);
+
+      expect(asset.followsIndex, isTrue);
+      expect(asset.valueSource, 'INDEX');
+      expect(asset.homeIndex!.placeName, 'Ohio');
+      expect(asset.homeIndex!.period, '2026-Q3');
+      expect(asset.homeIndex!.heldBack, isFalse);
+    });
+
+    test('a server a release behind sends neither, and a newer source is not a refusal', () {
+      final old = Asset.fromJson(car);
+      expect(old.estimate, isNull);
+      expect(old.homeIndex, isNull);
+
+      final newer = Asset.fromJson({...home, 'valueSource': 'SOMETHING_NEW', 'estimate': 'X'});
+      expect(newer.valueSource, isNull);
+      expect(newer.followsIndex, isFalse);
+    });
+
+    test('a rename never mentions the estimate', () {
+      expect(assetPatch(Asset.fromJson(home), form(name: 'Our house')), {'name': 'Our house'});
+    });
+
+    test('ticking the box on a typed home starts it, with the area chosen', () {
+      final typed = Asset.fromJson({
+        ...home,
+        'valueSource': 'MANUAL',
+        'estimate': null,
+        'homeIndex': null,
+      });
+
+      expect(assetPatch(typed, form(indexArea: 'METRO', indexPlaceId: '18140')), {
+        'estimate': 'HOUSE_PRICE_INDEX',
+        'indexArea': 'METRO',
+        'indexPlaceId': '18140',
+      });
+    });
+
+    test('unticking it stops it with an explicit null', () {
+      expect(assetPatch(Asset.fromJson(home), form(followIndex: false)), {'estimate': null});
+    });
+
+    test('a value typed with the box cleared is only the value; ticked, it follows on', () {
+      final asset = Asset.fromJson(home);
+
+      expect(
+        assetPatch(asset, form(value: '450000', valueAsOf: '2026-11-01', followIndex: false)),
+        {'value': '450000', 'valueAsOf': '2026-11-01'},
+      );
+      expect(assetPatch(asset, form(value: '450000', valueAsOf: '2026-11-01')), {
+        'value': '450000',
+        'valueAsOf': '2026-11-01',
+        'estimate': 'HOUSE_PRICE_INDEX',
+        'indexArea': 'STATE',
+        'indexPlaceId': 'OH',
+      });
+    });
+
+    test('a car never sends it', () {
+      expect(
+        assetPatch(
+          Asset.fromJson(car),
+          const AssetForm(
+            name: 'Subaru Outback',
+            kind: 'VEHICLE',
+            valuation: 'MANUAL',
+            value: '16500',
+            valueAsOf: '2026-08-15',
+            debtId: 'deb-0002',
+            followIndex: true,
+            indexPlaceId: 'OH',
+          ),
+        ),
+        isEmpty,
+      );
+    });
+  });
 }
