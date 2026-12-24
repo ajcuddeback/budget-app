@@ -78,19 +78,34 @@ class CalendarFeedRateLimiterTest {
 
     @Test
     void at_the_cap_a_new_key_is_refused_rather_than_stored() {
-        for (int key = 0; key < CalendarFeedRateLimiter.MAXIMUM_TRACKED_KEYS; key++) {
+        for (int key = 0; key < CalendarFeedRateLimiter.MAXIMUM_TRACKED_ADDRESSES; key++) {
             limiter.recordMiss("198.51.100." + key);
         }
 
         assertThatThrownBy(() -> limiter.recordMiss("203.0.113.1"))
                 .isInstanceOf(RateLimitedException.class);
-        assertThat(limiter.trackedKeys()).isEqualTo(CalendarFeedRateLimiter.MAXIMUM_TRACKED_KEYS);
+        assertThat(limiter.trackedAddresses())
+                .isEqualTo(CalendarFeedRateLimiter.MAXIMUM_TRACKED_ADDRESSES);
 
         clock.advance(CalendarFeedRateLimiter.WINDOW.plusSeconds(1));
         assertThatCode(() -> limiter.recordMiss("203.0.113.1"))
                 .as("expired windows make room again")
                 .doesNotThrowAnyException();
-        assertThat(limiter.trackedKeys()).isEqualTo(1);
+        assertThat(limiter.trackedAddresses()).isEqualTo(1);
+    }
+
+    @Test
+    void a_full_address_map_never_refuses_a_live_link() {
+        for (int key = 0; key < CalendarFeedRateLimiter.MAXIMUM_TRACKED_ADDRESSES; key++) {
+            limiter.recordMiss("198.51.100." + key);
+        }
+        assertThatThrownBy(() -> limiter.recordMiss("203.0.113.1"))
+                .isInstanceOf(RateLimitedException.class);
+
+        assertThatCode(() -> limiter.requireTokenAllowed("a-household-calendar"))
+                .doesNotThrowAnyException();
+        assertThatCode(() -> limiter.requireTokenAllowed("another-household-calendar"))
+                .doesNotThrowAnyException();
     }
 
     private static final class MovableClock extends Clock {
