@@ -9,47 +9,28 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.stereotype.Component;
 
 /**
- * Bounds how often {@code GET /cal/{token}.ics} is answered, <b>per address and per token</b>
- * (ADR-0075).
+ * Bounds {@code GET /cal/{token}.ics} (ADR-0075): fetches of one link, and misses from one address.
  *
- * <p>Calendar apps poll: Google every several hours, Apple as often as every five minutes, so a
- * link in use is fetched at most a dozen times an hour. The limits are generous for that and a
- * ceiling for a loop. Per address bounds a stranger trying tokens (each attempt counts, known or
- * not); per token bounds a leaked link fetched from many addresses, and the cost of building a
- * calendar, which reads fourteen months of bills and income.
+ * <p><b>Misses only, per address.</b> Behind the stack's nginx every caller has nginx's address
+ * (deploy/README.md), so a limit on every fetch per address would let one stranger's misses stop
+ * every household's calendar. A working link never misses; nginx limits each real client itself.
  *
- * <p>The same plain fixed window {@code MetaRateLimiter} uses, and for its reason: a fetch never
- * "fails" the way a password guess does, so {@code AuthRateLimiter}'s failure counting would never
- * limit anything. Same refusal ({@link RateLimitedException}, {@code 429} with {@code
- * Retry-After}), and never a lock that does not lift.
+ * <p><b>Per token</b> is generous: three Apple devices refreshing every five minutes make 36 an
+ * hour. Keyed by the token's hash, never the token.
  *
- * <p><b>Only misses count against an address.</b> Behind the stack's nginx every caller can share
- * one address (deploy/README.md, "the API's socket address is always nginx's"), so counting every
- * fetch per address would let one busy household — or one stranger — use up everybody's calendars.
- * Counting misses bounds what a stranger can try without a real calendar ever spending it. An
- * address over its limit is refused before any lookup, valid token or not.
- *
- * <p><b>Keyed by the token's hash, never the token</b>: a key outlives its request.
- *
- * <p><b>Accepted risk:</b> in memory and per instance, as the other limiters document (ADR-0026).
+ * <p>A fixed window, as {@code MetaRateLimiter}'s, with a hard cap on tracked keys: past it, a new
+ * key is refused rather than stored, so a flood of addresses cannot grow the map.
  */
 @Component
 public class CalendarFeedRateLimiter {
 
-    /**
-     * Fetches one address may make per {@link #WINDOW} that answer no link — unknown, malformed or
-     * dead tokens. A working link never misses, so a real calendar never spends this; see the class
-     * note on why only misses count.
-     */
     public static final int PER_ADDRESS = 120;
 
-    /** Fetches of one link per {@link #WINDOW}, from anywhere. */
-    public static final int PER_TOKEN = 30;
+    public static final int PER_TOKEN = 120;
 
     public static final Duration WINDOW = Duration.ofHours(1);
 
-    /** Beyond this many tracked keys the expired windows are dropped rather than grown. */
-    private static final int MAXIMUM_TRACKED_KEYS = 10_000;
+    static final int MAXIMUM_TRACKED_KEYS = 10_000;
 
     private final Map<String, Window> windows = new ConcurrentHashMap<>();
     private final Clock clock;
@@ -59,38 +40,21 @@ public class CalendarFeedRateLimiter {
     }
 
     /**
-     * Refuses the fetch if the address has missed too often, then counts it against the token.
+     * Counts a fetch of a live link.
      *
-     * @param clientAddress the caller's address
-     * @param tokenHash the SHA-256 of what was presented, or null when it was not even token-shaped
-     * @throws RateLimitedException with the finite wait until the window rolls
+     * @throws RateLimitedException past {@link #PER_TOKEN} this window
      */
-    public void requireAllowed(String clientAddress, String tokenHash) {
-        Instant now = clock.instant();
-        prune(now);
-        Window address = windows.get(addressKey(clientAddress));
-        Duration wait =
-                address != null && address.endsAfter(now) && address.calls() >= PER_ADDRESS
-                        ? address.until(now)
-                        : Duration.ZERO;
-        if (wait.isZero() && tokenHash != null) {
-            Window token = count("token:" + tokenHash, now);
-            if (token.calls() > PER_TOKEN && token.until(now).compareTo(wait) > 0) {
-                wait = token.until(now);
-            }
-        }
-        if (!wait.isZero()) {
-            throw new RateLimitedException(wait.isNegative() ? Duration.ofSeconds(1) : wait);
-        }
+    public void requireTokenAllowed(String tokenHash) {
+        count("token:" + tokenHash, PER_TOKEN);
     }
 
-    /** Counts a fetch that answered no link against its address. */
+    /**
+     * Counts a fetch that answered no link against its address.
+     *
+     * @throws RateLimitedException past {@link #PER_ADDRESS} this window
+     */
     public void recordMiss(String clientAddress) {
-        count(addressKey(clientAddress), clock.instant());
-    }
-
-    private static String addressKey(String clientAddress) {
-        return "ip:" + clientAddress;
+        count("ip:" + clientAddress, PER_ADDRESS);
     }
 
     /** Forgets every window. No HTTP route reaches this; the test suite and a shell do. */
@@ -98,30 +62,34 @@ public class CalendarFeedRateLimiter {
         windows.clear();
     }
 
-    private Window count(String key, Instant now) {
-        return windows.compute(
-                key,
-                (ignored, current) ->
-                        current == null || !current.endsAfter(now)
-                                ? new Window(now.plus(WINDOW), 1)
-                                : current.plusOne());
+    int trackedKeys() {
+        return windows.size();
     }
 
-    private void prune(Instant now) {
-        if (windows.size() < MAXIMUM_TRACKED_KEYS) {
-            return;
+    private void count(String key, int permitted) {
+        Instant now = clock.instant();
+        if (!windows.containsKey(key) && windows.size() >= MAXIMUM_TRACKED_KEYS) {
+            windows.values().removeIf(window -> !window.endsAfter(now));
+            if (windows.size() >= MAXIMUM_TRACKED_KEYS) {
+                throw new RateLimitedException(WINDOW);
+            }
         }
-        windows.values().removeIf(window -> !window.endsAfter(now));
+        Window window =
+                windows.compute(
+                        key,
+                        (ignored, current) ->
+                                current == null || !current.endsAfter(now)
+                                        ? new Window(now.plus(WINDOW), 1)
+                                        : current.plusOne());
+        if (window.calls() > permitted) {
+            throw new RateLimitedException(Duration.between(now, window.endsAt()));
+        }
     }
 
     private record Window(Instant endsAt, int calls) {
 
         boolean endsAfter(Instant now) {
             return endsAt.isAfter(now);
-        }
-
-        Duration until(Instant now) {
-            return Duration.between(now, endsAt);
         }
 
         Window plusOne() {

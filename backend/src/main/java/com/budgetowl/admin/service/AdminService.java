@@ -130,7 +130,7 @@ public class AdminService {
     @Transactional
     public SettingsView updateSettings(UUID actorId, SettingsChanges changes) {
         UserAccount administrator = administrators.requireAdministrator(actorId);
-        InstanceSettings current = require();
+        InstanceSettings current = requireForUpdate();
 
         if (current.version() != changes.version()) {
             throw new ConflictException(
@@ -176,10 +176,10 @@ public class AdminService {
         }
 
         if (changes.calendarFeedsEnabled() != null) {
-            if (!changes.calendarFeedsEnabled() && current.isCalendarFeedsEnabled()) {
-                // Off ends every link, in this transaction, so a forgotten or leaked one cannot
-                // come back when the switch is turned on again (ADR-0075).
-                calendarFeeds.deleteEveryLink();
+            if (!changes.calendarFeedsEnabled()) {
+                // Off ends every link, whatever the switch said before: a PATCH that says off
+                // leaves none behind, even one a racing create slipped in (ADR-0075).
+                calendarFeeds.deleteTheHouseholdsLinks();
             }
             current.allowCalendarFeeds(changes.calendarFeedsEnabled());
         }
@@ -434,6 +434,15 @@ public class AdminService {
                 current.isVinLookupEnabled(),
                 vinDecoder.host(),
                 current.isCalendarFeedsEnabled());
+    }
+
+    /** Locked until commit, so a calendar link cannot be made while the switch goes off. */
+    private InstanceSettings requireForUpdate() {
+        return settings.findCurrentForUpdate()
+                .orElseThrow(
+                        () ->
+                                new IllegalStateException(
+                                        "instance_settings has no row; V6 inserts it"));
     }
 
     private InstanceSettings require() {

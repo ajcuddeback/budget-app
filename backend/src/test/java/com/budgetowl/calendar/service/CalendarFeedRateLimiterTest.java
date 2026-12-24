@@ -14,7 +14,7 @@ import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
 import org.junit.jupiter.api.Test;
 
-/** Per address only misses count; per token every fetch does; both windows roll (ADR-0075). */
+/** Misses count per address, live fetches per token, and the map never grows past its cap. */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 class CalendarFeedRateLimiterTest {
 
@@ -22,51 +22,75 @@ class CalendarFeedRateLimiterTest {
     private final CalendarFeedRateLimiter limiter = new CalendarFeedRateLimiter(clock);
 
     @Test
-    void working_links_behind_one_shared_address_never_spend_its_limit() {
-        // Behind the stack's nginx every calendar shares one address: hundreds of good fetches,
-        // across many links, must not refuse the next one.
-        for (int fetch = 0; fetch < CalendarFeedRateLimiter.PER_ADDRESS * 3; fetch++) {
-            limiter.requireAllowed("10.0.0.2", "link-" + (fetch % 20));
+    void a_live_link_is_never_refused_for_its_addresss_misses() {
+        // Behind the stack's nginx every caller shares one address: a stranger missing from it
+        // must not stop anybody's calendar.
+        for (int miss = 0; miss < CalendarFeedRateLimiter.PER_ADDRESS; miss++) {
+            limiter.recordMiss("10.0.0.2");
         }
 
-        assertThatCode(() -> limiter.requireAllowed("10.0.0.2", "link-0"))
-                .doesNotThrowAnyException();
+        assertThatCode(() -> limiter.requireTokenAllowed("live-link")).doesNotThrowAnyException();
     }
 
     @Test
     void an_address_that_keeps_missing_is_refused_until_the_window_rolls() {
         for (int miss = 0; miss < CalendarFeedRateLimiter.PER_ADDRESS; miss++) {
-            limiter.requireAllowed("192.0.2.9", "guess-" + miss);
             limiter.recordMiss("192.0.2.9");
         }
 
-        assertThatThrownBy(() -> limiter.requireAllowed("192.0.2.9", "anything"))
+        assertThatThrownBy(() -> limiter.recordMiss("192.0.2.9"))
                 .isInstanceOf(RateLimitedException.class)
                 .satisfies(
                         refused ->
                                 assertThat(((RateLimitedException) refused).retryAfter())
                                         .isPositive()
                                         .isLessThanOrEqualTo(CalendarFeedRateLimiter.WINDOW));
-        assertThatCode(() -> limiter.requireAllowed("192.0.2.10", "anything"))
+        assertThatCode(() -> limiter.recordMiss("192.0.2.10"))
                 .as("another address is unaffected")
                 .doesNotThrowAnyException();
 
         clock.advance(CalendarFeedRateLimiter.WINDOW.plusSeconds(1));
-        assertThatCode(() -> limiter.requireAllowed("192.0.2.9", "anything"))
+        assertThatCode(() -> limiter.recordMiss("192.0.2.9"))
                 .as("never a lock that does not lift")
                 .doesNotThrowAnyException();
     }
 
     @Test
-    void one_link_is_refused_past_its_limit_from_any_address() {
-        for (int fetch = 0; fetch < CalendarFeedRateLimiter.PER_TOKEN; fetch++) {
-            limiter.requireAllowed("198.51.100." + fetch, "leaked");
+    void three_apple_devices_on_a_five_minute_refresh_stay_well_inside_one_links_limit() {
+        for (int fetch = 0; fetch < 3 * 12; fetch++) {
+            limiter.requireTokenAllowed("family-link");
         }
 
-        assertThatThrownBy(() -> limiter.requireAllowed("203.0.113.1", "leaked"))
+        assertThat(CalendarFeedRateLimiter.PER_TOKEN).isGreaterThanOrEqualTo(120);
+        assertThatCode(() -> limiter.requireTokenAllowed("family-link")).doesNotThrowAnyException();
+    }
+
+    @Test
+    void one_link_is_refused_past_its_limit() {
+        for (int fetch = 0; fetch < CalendarFeedRateLimiter.PER_TOKEN; fetch++) {
+            limiter.requireTokenAllowed("leaked");
+        }
+
+        assertThatThrownBy(() -> limiter.requireTokenAllowed("leaked"))
                 .isInstanceOf(RateLimitedException.class);
-        assertThatCode(() -> limiter.requireAllowed("203.0.113.1", "another"))
+        assertThatCode(() -> limiter.requireTokenAllowed("another")).doesNotThrowAnyException();
+    }
+
+    @Test
+    void at_the_cap_a_new_key_is_refused_rather_than_stored() {
+        for (int key = 0; key < CalendarFeedRateLimiter.MAXIMUM_TRACKED_KEYS; key++) {
+            limiter.recordMiss("198.51.100." + key);
+        }
+
+        assertThatThrownBy(() -> limiter.recordMiss("203.0.113.1"))
+                .isInstanceOf(RateLimitedException.class);
+        assertThat(limiter.trackedKeys()).isEqualTo(CalendarFeedRateLimiter.MAXIMUM_TRACKED_KEYS);
+
+        clock.advance(CalendarFeedRateLimiter.WINDOW.plusSeconds(1));
+        assertThatCode(() -> limiter.recordMiss("203.0.113.1"))
+                .as("expired windows make room again")
                 .doesNotThrowAnyException();
+        assertThat(limiter.trackedKeys()).isEqualTo(1);
     }
 
     private static final class MovableClock extends Clock {

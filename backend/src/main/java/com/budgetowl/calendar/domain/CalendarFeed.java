@@ -11,15 +11,8 @@ import java.util.Objects;
 import java.util.UUID;
 
 /**
- * A member's private calendar link (ADR-0075).
- *
- * <p><b>The token is never stored and never readable.</b> Only its lowercase-hex SHA-256 lives
- * here, written once and with no accessor that a response could reach for; {@code
- * ck_calendar_feeds_token_hash_sha256} makes a plaintext token unwritable.
- *
- * <p>The row belongs to a membership ({@code fk_calendar_feeds_member}, cascading from {@code
- * household_members}): removing the member deletes it, which is what makes "a removed member's
- * calendar stops" structural rather than something a service has to remember.
+ * A member's private calendar link (ADR-0075). Holds the token's SHA-256 only, with no accessor;
+ * the row cascades from its membership, so removing the member ends the link.
  */
 @Entity
 @Table(name = "calendar_feeds")
@@ -87,16 +80,6 @@ public class CalendarFeed implements HouseholdOwned {
 
     public UUID userId() {
         return userId;
-    }
-
-    /**
-     * Whether {@code presentedHash} is this link's, compared in constant time. The lookup already
-     * matched on the hash; this is the second, timing-independent check ADR-0075 asks for.
-     */
-    public boolean matches(String presentedHash) {
-        return java.security.MessageDigest.isEqual(
-                tokenHash.getBytes(java.nio.charset.StandardCharsets.US_ASCII),
-                presentedHash.getBytes(java.nio.charset.StandardCharsets.US_ASCII));
     }
 
     public boolean includesAmounts() {

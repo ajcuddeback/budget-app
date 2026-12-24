@@ -1,5 +1,6 @@
 package com.budgetowl.calendar.persistence;
 
+import com.budgetowl.auth.domain.UserStatus;
 import com.budgetowl.calendar.domain.CalendarFeed;
 import java.util.Optional;
 import java.util.UUID;
@@ -25,11 +26,23 @@ public interface CalendarFeedRepository extends Repository<CalendarFeed, UUID> {
     Optional<CalendarFeed> findByIdAndHouseholdIdAndUserId(UUID id, UUID householdId, UUID userId);
 
     /**
-     * The public route's lookup: an index probe on the hash of what was presented, in the one
-     * household. The household comes from {@code HouseholdRepository.findCurrent}, never from the
-     * request (there is nothing in the request but the token).
+     * The public route's one lookup: the token's hash, in the household, while the switch is on,
+     * for a member who still belongs and whose user is active. Every refusal is the same empty
+     * answer from the same query, so none is cheaper than another.
      */
-    Optional<CalendarFeed> findByTokenHashAndHouseholdId(String tokenHash, UUID householdId);
+    @Query(
+            """
+            select f from CalendarFeed f, InstanceSettings s, HouseholdMember m
+             where f.tokenHash = :tokenHash
+               and f.householdId = :householdId
+               and s.id = 1 and s.calendarFeedsEnabled = true
+               and m.household.id = f.householdId and m.user.id = f.userId
+               and m.user.status = :active
+            """)
+    Optional<CalendarFeed> findLive(
+            @Param("tokenHash") String tokenHash,
+            @Param("householdId") UUID householdId,
+            @Param("active") UserStatus active);
 
     /**
      * Replacing a link removes the old row before the new one is inserted, in one statement, so
@@ -39,8 +52,12 @@ public interface CalendarFeedRepository extends Repository<CalendarFeed, UUID> {
     @Query("delete from CalendarFeed f where f.householdId = :householdId and f.userId = :userId")
     int deleteByMember(@Param("householdId") UUID householdId, @Param("userId") UUID userId);
 
-    /** Every link in the household: what switching calendar links off does (ADR-0075). */
-    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    /**
+     * Every link in the household: what switching calendar links off does (ADR-0075). Not {@code
+     * clearAutomatically}: it runs inside the administrator's change, whose settings row must stay
+     * managed, and no link is loaded there to go stale.
+     */
+    @Modifying(flushAutomatically = true)
     @Query("delete from CalendarFeed f where f.householdId = :householdId")
     int deleteAllInHousehold(@Param("householdId") UUID householdId);
 }

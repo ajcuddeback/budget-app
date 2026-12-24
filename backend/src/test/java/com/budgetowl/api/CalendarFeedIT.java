@@ -8,16 +8,28 @@ import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
 import com.budgetowl.calendar.service.CalendarFeedRateLimiter;
 import com.budgetowl.common.OpaqueToken;
+import java.nio.charset.StandardCharsets;
+import java.sql.Connection;
+import java.sql.Statement;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.TreeMap;
 import java.util.UUID;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
 import org.junit.jupiter.api.Test;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * The calendar feed (#153, docs/features/calendar-feed.md, ADR-0075): the public route, its one
@@ -28,6 +40,8 @@ import org.slf4j.LoggerFactory;
  */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 class CalendarFeedIT extends ApiTestBase {
+
+    @Autowired private CalendarFeedRateLimiter limiter;
 
     private static final DateTimeFormatter ICS_DATE = DateTimeFormatter.BASIC_ISO_DATE;
 
@@ -184,7 +198,7 @@ class CalendarFeedIT extends ApiTestBase {
 
         ApiResponse feed = anonymous().get(path);
 
-        assertThat(feed.header("Cache-Control")).contains("private");
+        assertThat(feed.header("Cache-Control")).contains("no-store, private");
         assertThat(feed.header("Referrer-Policy")).contains("no-referrer");
         assertThat(feed.header("X-Content-Type-Options")).contains("nosniff");
         assertThat(feed.headerValues("Set-Cookie"))
@@ -207,8 +221,7 @@ class CalendarFeedIT extends ApiTestBase {
 
         assertThat(body.replace("\r\n", "")).doesNotContain("\n");
         for (String line : body.split("\r\n")) {
-            assertThat(line.getBytes(java.nio.charset.StandardCharsets.UTF_8).length)
-                    .isLessThanOrEqualTo(75);
+            assertThat(line.getBytes(StandardCharsets.UTF_8).length).isLessThanOrEqualTo(75);
         }
         assertThat(body.replace("\r\n ", "")).contains("SUMMARY:A bill\\, with commas\\; and");
     }
@@ -266,7 +279,7 @@ class CalendarFeedIT extends ApiTestBase {
                                 .status())
                 .isEqualTo(204);
 
-        assertThat(anonymous().get(path).status()).isEqualTo(404);
+        assertRefusedLikeAnUnknownLink(anonymous().get(path));
         assertThat(
                         jdbc.queryForObject(
                                 "SELECT count(*) FROM calendar_feeds WHERE user_id = ?",
@@ -284,7 +297,83 @@ class CalendarFeedIT extends ApiTestBase {
 
         jdbc.update("UPDATE users SET status = 'DISABLED' WHERE id = ?", userIdOf(MEMBER_EMAIL));
 
-        assertThat(anonymous().get(path).status()).isEqualTo(404);
+        assertRefusedLikeAnUnknownLink(anonymous().get(path));
+    }
+
+    @Test
+    void a_password_change_ends_the_members_link() {
+        Household household = seedHousehold();
+        switchOn();
+        String path = createFeed(household.member(), false).stringField("path");
+        assertThat(anonymous().get(path).status()).isEqualTo(200);
+
+        ApiResponse changed =
+                household
+                        .member()
+                        .post(
+                                "/api/auth/password",
+                                """
+                                {"currentPassword":"%s","newPassword":"a-brand-new-passphrase"}
+                                """
+                                        .formatted(MEMBER_SECRET));
+
+        assertThat(changed.status()).isEqualTo(204);
+        assertRefusedLikeAnUnknownLink(anonymous().get(path));
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT count(*) FROM calendar_feeds WHERE user_id = ?",
+                                Long.class,
+                                userIdOf(MEMBER_EMAIL)))
+                .isZero();
+    }
+
+    @Test
+    void a_patch_that_says_off_deletes_links_even_when_the_switch_was_already_off() {
+        Household household = seedHousehold();
+        switchOn();
+        createFeed(household.viewer(), false);
+        // A link that outlived the switch, as one made in a race with it would.
+        jdbc.update("UPDATE instance_settings SET calendar_feeds_enabled = false");
+
+        ApiResponse off =
+                household
+                        .owner()
+                        .patch(
+                                "/api/admin/settings",
+                                "{\"version\":"
+                                        + settingsVersion()
+                                        + ",\"calendarFeedsEnabled\":false}");
+
+        assertThat(off.status()).isEqualTo(200);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM calendar_feeds", Long.class)).isZero();
+    }
+
+    @Test
+    void a_link_made_while_the_switch_goes_off_waits_for_it_and_is_refused() throws Exception {
+        Household household = seedHousehold();
+        switchOn();
+
+        ExecutorService pool = Executors.newSingleThreadExecutor();
+        ApiResponse made;
+        try (Connection administrator = jdbc.getDataSource().getConnection()) {
+            administrator.setAutoCommit(false);
+            try (Statement statement = administrator.createStatement()) {
+                // What the administrator's PATCH holds: the settings row, FOR UPDATE.
+                statement.execute("SELECT 1 FROM instance_settings WHERE id = 1 FOR UPDATE");
+                Future<ApiResponse> making =
+                        pool.submit(() -> createFeed(household.viewer(), false));
+                awaitABackendBlockedBy(administrator);
+                statement.execute("UPDATE instance_settings SET calendar_feeds_enabled = false");
+                administrator.commit();
+                made = making.get(60, TimeUnit.SECONDS);
+            }
+        } finally {
+            pool.shutdownNow();
+        }
+
+        assertThat(made.status()).as(made.body()).isEqualTo(409);
+        assertThat(made.stringField("code")).isEqualTo("calendar-feeds-off");
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM calendar_feeds", Long.class)).isZero();
     }
 
     @Test
@@ -329,6 +418,39 @@ class CalendarFeedIT extends ApiTestBase {
         assertThat(anonymous().send("DELETE", path, null).status()).isIn(401, 403);
     }
 
+    @Test
+    void making_or_ending_a_link_from_a_browser_needs_the_csrf_token() {
+        Household household = seedHousehold();
+        switchOn();
+        createFeed(household.member(), false);
+        UUID feed = feedId(household.member());
+        ApiClient forged = signIn(MEMBER_EMAIL, MEMBER_SECRET).withoutCsrfToken();
+
+        ApiResponse made = forged.post("/api/calendar-feeds", "{\"includeAmounts\":true}");
+        ApiResponse ended = forged.delete("/api/calendar-feeds/" + feed);
+
+        assertThat(made.status()).isEqualTo(403);
+        assertThat(made.stringField("code")).isEqualTo("csrf-token-required");
+        assertThat(ended.status()).isEqualTo(403);
+        assertThat(ended.stringField("code")).isEqualTo("csrf-token-required");
+        assertThat(feedId(household.member())).as("the link is untouched").isEqualTo(feed);
+    }
+
+    @Test
+    void a_phone_makes_lists_and_ends_its_link_with_a_bearer_token() {
+        seedHousehold();
+        switchOn();
+        ApiClient phone = mobile(VIEWER_EMAIL, VIEWER_SECRET, "Phone · Android");
+
+        ApiResponse made = createFeed(phone, false);
+        assertThat(made.status()).isEqualTo(201);
+        assertThat(anonymous().get(made.stringField("path")).status()).isEqualTo(200);
+        UUID feed = feedId(phone);
+
+        assertThat(phone.delete("/api/calendar-feeds/" + feed).status()).isEqualTo(204);
+        assertThat(phone.get("/api/calendar-feeds").body()).contains("\"feeds\":[]");
+    }
+
     // ------------------------------------------------------------------------- rate limits
 
     @Test
@@ -336,10 +458,12 @@ class CalendarFeedIT extends ApiTestBase {
         Household household = seedHousehold();
         switchOn();
         String path = createFeed(household.owner(), false).stringField("path");
-
+        // The link's hour, used up without building 120 calendars: the route must consult it.
+        String hash = OpaqueToken.sha256Hex(path.substring(5, 48));
         for (int fetch = 0; fetch < CalendarFeedRateLimiter.PER_TOKEN; fetch++) {
-            assertThat(anonymous().get(path).status()).isEqualTo(200);
+            limiter.requireTokenAllowed(hash);
         }
+
         ApiResponse limited = anonymous().get(path);
 
         assertThat(limited.status()).isEqualTo(429);
@@ -360,6 +484,22 @@ class CalendarFeedIT extends ApiTestBase {
                 .isEqualTo(429);
     }
 
+    @Test
+    void a_strangers_misses_from_the_shared_address_never_stop_a_working_link() {
+        // Every caller behind the stack's nginx has the same address, so this is a stranger and a
+        // household's calendar app arriving from the same place.
+        Household household = seedHousehold();
+        switchOn();
+        String path = createFeed(household.owner(), false).stringField("path");
+        for (int attempt = 0; attempt < CalendarFeedRateLimiter.PER_ADDRESS; attempt++) {
+            anonymous().get("/cal/" + OpaqueToken.generate().value() + ".ics");
+        }
+        assertThat(anonymous().get("/cal/" + OpaqueToken.generate().value() + ".ics").status())
+                .isEqualTo(429);
+
+        assertThat(anonymous().get(path).status()).isEqualTo(200);
+    }
+
     // ----------------------------------------------------------------------------- logging
 
     @Test
@@ -368,7 +508,7 @@ class CalendarFeedIT extends ApiTestBase {
         switchOn();
         bill(household.owner(), "Rent", "1450.00", monthly(1), null);
         ListAppender<ILoggingEvent> captured = new ListAppender<>();
-        Logger root = (Logger) LoggerFactory.getLogger(org.slf4j.Logger.ROOT_LOGGER_NAME);
+        Logger root = (Logger) LoggerFactory.getLogger(Logger.ROOT_LOGGER_NAME);
         Level before = root.getLevel();
         captured.start();
         root.addAppender(captured);
@@ -483,6 +623,31 @@ class CalendarFeedIT extends ApiTestBase {
     }
 
     // ----------------------------------------------------------------------------- helpers
+
+    /**
+     * The refusal an unknown token gets, compared whole: status, body and every header but the ones
+     * that differ per request (the date, and the fresh CSRF cookie an anonymous caller gets).
+     */
+    private void assertRefusedLikeAnUnknownLink(ApiResponse refused) {
+        ApiResponse reference = anonymous().get("/cal/" + OpaqueToken.generate().value() + ".ics");
+        assertThat(refused.status()).isEqualTo(404);
+        assertThat(refused.bodyWithoutCorrelationId())
+                .isEqualTo(reference.bodyWithoutCorrelationId());
+        assertThat(comparableHeaders(refused)).isEqualTo(comparableHeaders(reference));
+    }
+
+    private static Map<String, List<String>> comparableHeaders(ApiResponse response) {
+        Map<String, List<String>> headers = new TreeMap<>();
+        response.headers()
+                .forEach(
+                        (name, values) -> {
+                            String lower = name.toLowerCase(Locale.ROOT);
+                            if (!lower.equals("date") && !lower.equals("set-cookie")) {
+                                headers.put(lower, values);
+                            }
+                        });
+        return headers;
+    }
 
     private void switchOn() {
         jdbc.update("UPDATE instance_settings SET calendar_feeds_enabled = true");
