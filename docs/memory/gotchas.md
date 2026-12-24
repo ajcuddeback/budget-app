@@ -1680,5 +1680,7 @@ an older commit, or one a merge brings in, first fails the nightly run on `main`
 that line shape in `mobile/test/fixtures/*.generated.json`, for that rule only, so regenerating a
 fixture never needs a new entry. A made-up key in a hand-written test does: read it, then list its
 fingerprint (`commit:file:rule:line`, printed by the failing run) in `.gitleaksignore` with why.
-Better, write test keys that do not look like keys. CI runs gitleaks 8.24.3; check a config change
-against that version (`go build` it from `proxy.golang.org`, then `gitleaks git .` in the repo).
+Better, write test keys that do not look like keys. CI runs gitleaks 8.24.3, and
+`tools/gitleaks-check.sh --selfcheck` (CI's secret-scan job, and verify.sh when gitleaks is installed)
+proves the exception merges with the default rule and stays narrow. To run it here:
+`go install github.com/zricethezav/gitleaks/v8@v8.24.3`.

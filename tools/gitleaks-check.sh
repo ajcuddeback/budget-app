@@ -1,0 +1,92 @@
+#!/usr/bin/env bash
+# Prove the repository's gitleaks config does what .gitleaks.toml says, with the gitleaks CI runs.
+#
+#   tools/gitleaks-check.sh --selfcheck   needs gitleaks on PATH (or $GITLEAKS); CI installs it
+#
+# .gitleaks.toml extends gitleaks' default rules with one narrow exception (#109). Whether a rule
+# entry with only an allowlist MERGES with the default rule of that id, or replaces it, depends on
+# the gitleaks version, and a replaced rule would silently stop finding generic keys everywhere.
+# So this scans a throwaway repository, in history mode as CI does, holding:
+#   (a) a made-up generic key in ordinary code             -> must be reported
+#   (b) an `itemKey` of the wrong shape in a fixture       -> must be reported (a key alone, and
+#       one dressed as `bill.<key>.<date>`, which a looser exception let through)
+#   (c) a real planner `itemKey` in a fixture              -> must NOT be reported
+# and, as the control, (c) again under the default rules alone, which must report it, or the
+# exception is not what keeps it quiet.
+set -uo pipefail
+cd "$(dirname "$0")/.." || exit 1
+ROOT="$PWD"
+
+PINNED=8.24.3 # the version .github/workflows/ci.yml installs; keep the two in step
+
+if [ "${1:-}" != "--selfcheck" ]; then
+  sed -n '2,4p' "$0" | sed 's/^# \{0,1\}//'
+  exit 2
+fi
+
+GITLEAKS="${GITLEAKS:-$(command -v gitleaks || true)}"
+if [ -z "$GITLEAKS" ]; then
+  echo "gitleaks is not installed; nothing was checked." >&2
+  exit 1
+fi
+command -v python3 >/dev/null || { echo "the self-check needs python3" >&2; exit 1; }
+version=$("$GITLEAKS" version 2>/dev/null | tr -d 'v[:space:]')
+if [ "$version" != "$PINNED" ]; then
+  echo "note: gitleaks $version, not the pinned $PINNED; the result may not be CI's." >&2
+fi
+
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+repo="$work/repo"
+mkdir -p "$repo/src" "$repo/mobile/test/fixtures"
+cp "$ROOT/.gitleaks.toml" "$repo/.gitleaks.toml"
+# A made-up value with the entropy of a real key. It is not, and never was, a credential.
+# Two of them: gitleaks reports one secret once per file.
+fake="a8F3kd9Qz7LmP2xWv5RtYb4N"
+other="Q7mZ2pL9xK4vB8nR3tW6yH1c"
+printf 'class Config {\n    String apiKey = "%s";\n}\n' "$fake" >"$repo/src/Config.java"
+cat >"$repo/mobile/test/fixtures/planner.generated.json" <<EOF
+{
+  "rows" : [ {
+    "itemKey" : "bill.bill-rent.2026-07-01",
+    "itemKey" : "bill.bil-0005.2026-08-01",
+    "itemKey" : "$fake",
+    "itemKey" : "bill.$other.2026-07-01"
+  } ]
+}
+EOF
+git -C "$repo" init -q
+git -C "$repo" -c user.name=check -c user.email=check@example.invalid add -A
+git -C "$repo" -c user.name=check -c user.email=check@example.invalid commit -qm fixture
+
+scan() { # scan <config> <report>
+  "$GITLEAKS" git --no-banner --exit-code 0 -c "$1" --report-format json --report-path "$2" \
+    "$repo" >/dev/null 2>&1
+}
+
+printf '[extend]\nuseDefault = true\n' >"$work/default.toml"
+scan "$repo/.gitleaks.toml" "$work/ours.json" || { echo "FAIL: gitleaks did not run" >&2; exit 1; }
+scan "$work/default.toml" "$work/default.json" || { echo "FAIL: gitleaks did not run" >&2; exit 1; }
+
+python3 - "$work/ours.json" "$work/default.json" <<'PY'
+import json, sys
+
+def found(path):
+    return {(f["File"], f["StartLine"]) for f in json.load(open(path))}
+
+ours, default = found(sys.argv[1]), found(sys.argv[2])
+fixture = "mobile/test/fixtures/planner.generated.json"
+checks = [
+    ("(a) a fake generic key in code is reported", ("src/Config.java", 2) in ours),
+    ("(b) a wrongly shaped itemKey in a fixture is reported",
+        (fixture, 5) in ours and (fixture, 6) in ours),
+    ("(c) a real planner itemKey is not reported", (fixture, 3) not in ours
+        and (fixture, 4) not in ours),
+    ("control: the default rules alone report that itemKey", (fixture, 3) in default),
+]
+failed = 0
+for name, ok in checks:
+    print(("ok: " if ok else "FAIL: ") + name)
+    failed += not ok
+sys.exit(1 if failed else 0)
+PY

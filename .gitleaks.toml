@@ -1,11 +1,12 @@
 # Budget Owl's secret scan: gitleaks' own rules, with one narrow exception (#109).
 #
-# The phone's generated test fixtures name planner rows by an `itemKey` such as
-# `bill.bill-rent.2026-07-01`, and the `generic-api-key` rule reads a `...Key` field with a long
-# value as a secret. These are generated ids, not secrets. The exception is scoped three ways at
-# once (condition AND): that rule only, the generated fixture files only, and only a line that is
-# an `itemKey` of exactly that shape. Any other field, any other file, or an `itemKey` holding
-# anything else is still reported (checked against gitleaks 8.24.3, the version CI runs).
+# The phone's generated test fixtures name a planner bill row by an `itemKey` such as
+# `bill.bill-rent.2026-07-01` (a bill's canonical id, `bill-rent` or `bil-0001`, and its due date),
+# and the `generic-api-key` rule reads a `...Key` field with a long value as a secret. These are
+# generated ids, not secrets. The exception is scoped three ways at once (condition AND): that rule
+# only, the generated fixture files only, and only a line that is an `itemKey` of exactly that
+# shape. Any other field, any other file, or an `itemKey` holding anything else is still reported.
+# `tools/gitleaks-check.sh --selfcheck` proves all three against the pinned gitleaks, in CI.
 #
 # Do not widen this. A real key in a fixture must still fail the scan.
 
@@ -20,4 +21,4 @@ description = "Generated planner item keys in the phone's test fixtures (#109)"
 condition = "AND"
 paths = ['''^mobile/test/fixtures/[a-z-]+\.generated\.json$''']
 regexTarget = "line"
-regexes = ['''^\s*"itemKey" : "[a-z]+\.[A-Za-z0-9-]+(\.[0-9]{4}-[0-9]{2}-[0-9]{2})?",?\s*$''']
+regexes = ['''^\s*"itemKey" : "bill\.(bil-[0-9]{4}|bill-[a-z]+)\.[0-9]{4}-[0-9]{2}-[0-9]{2}",?\s*$''']

@@ -428,6 +428,14 @@ jobs:
         uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: gitleaks config self-check
+        # Proves .gitleaks.toml's one exception merges with the default rule rather than replacing
+        # it (#109), with the gitleaks version the action above runs. Built from its Go module at
+        # that tag, which the Go checksum database pins, with the Go the runner image ships.
+        run: |
+          go install -ldflags "-X=github.com/zricethezav/gitleaks/v8/cmd.Version=8.24.3" \
+            github.com/zricethezav/gitleaks/v8@v8.24.3
+          GITLEAKS="$(go env GOPATH)/bin/gitleaks" tools/gitleaks-check.sh --selfcheck
 
   codeql:
     name: CodeQL
