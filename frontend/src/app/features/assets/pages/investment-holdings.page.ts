@@ -211,8 +211,11 @@ export class InvestmentHoldingsPage {
 
   /** An entry is refused for the open holding, so its shortfall is in that holding's terms. */
   protected readonly failureValues = computed(() => {
+    const failure = this.failure();
     const position = this.openRow()?.position;
-    return position ? shortfall(this.failure(), (quantity) => this.held(position, quantity)) : {};
+    return failure && position
+      ? shortfall(failure, (quantity) => this.held(position, quantity))
+      : {};
   });
 
   protected readonly deleteText = computed(() => {
@@ -467,10 +470,7 @@ export class InvestmentHoldingsPage {
         : cash
           ? 'assets.invest.entry.takenOut'
           : 'assets.invest.entry.sold';
-    const quantity = cash
-      ? this.money(entry.quantity, this.currency())
-      : trimDecimal(entry.quantity);
-    return this.t(key, { quantity });
+    return this.t(key, { quantity: this.amount(position, entry.quantity) });
   }
 
   /** The opening entry's title has its date, so its second line is what was held then. */
@@ -490,11 +490,15 @@ export class InvestmentHoldingsPage {
     return position.type === 'CASH' ? this.t('assets.invest.cash') : (position.symbol ?? '');
   }
 
+  /** A quantity of this holding as a bare figure: "42.5", or an amount for cash. */
+  private amount(position: Position, quantity: string): string {
+    return position.type === 'CASH' ? this.money(quantity, this.currency()) : trimDecimal(quantity);
+  }
+
   /** A quantity of this holding: "42.5 shares", or an amount for cash. */
   private held(position: Position, quantity: string): string {
-    return position.type === 'CASH'
-      ? this.money(quantity, this.currency())
-      : this.t('assets.invest.shares', { quantity: trimDecimal(quantity) });
+    const amount = this.amount(position, quantity);
+    return position.type === 'CASH' ? amount : this.t('assets.invest.shares', { quantity: amount });
   }
 
   private row(position: Position, currency: string): Row {

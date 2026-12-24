@@ -111,7 +111,6 @@ const fromFour = (value: bigint): string => {
   return `${negative ? "-" : ""}${abs / FOUR}.${String(abs % FOUR).padStart(4, "0")}`;
 };
 
-/** The first date the holding would hold less than nothing on, or null. */
 /** The first day the holding ends below zero, and by how much, as the server's `firstShortfall`. */
 function firstShortfall(
   entries: readonly MockMetalEntry[],

@@ -35,8 +35,8 @@ describe('errorMessage', () => {
     expect(errorMessage(i18n, refused, { short: '2.5 g' })).toBe(
       "You'd be 2.5 g short on Nov 15, 2026. Check the dates and weights.",
     );
-    // A caller with no words of its own still says the number.
-    expect(errorMessage(i18n, refused)).toContain("You'd be 2.5 short on");
+    // A caller with no unit to give keeps the earlier sentence, never a bare number.
+    expect(errorMessage(i18n, refused)).toContain('less than zero on');
   });
 
   it('keeps the earlier sentence when the server names no shortfall', () => {

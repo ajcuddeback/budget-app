@@ -1444,7 +1444,8 @@ when they switch.
   string in the holding's unit (`"420.12"`; shares, or the currency for cash). One place builds it
   (`HoldingShortfall`, from `MetalMovements.firstShortfall`). Web and phone say _"You'd be 420.12 g
   short on Dec 24, 2026. Check the dates and weights."_ (`error.<code>.short`), with the amount in the
-  screen's words; a server without `short` gets the earlier sentence. The field under the weight
+  screen's words; a server without `short`, or a screen that gives no unit, gets the earlier
+  sentence, so a bare number without its unit is never shown. The field under the weight
   stays quiet, as since #105.
 - **V88** adds `investment_entries.opening boolean NOT NULL DEFAULT false`, a check that only a Bought
   is one, and a unique partial index (one per position). It backfills each position's first entry by

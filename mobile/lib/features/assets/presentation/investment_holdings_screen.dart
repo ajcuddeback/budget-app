@@ -503,19 +503,28 @@ class _HoldingSheetState extends ConsumerState<_HoldingSheet> {
     if (mounted && _error == null) Navigator.of(context).pop(_said);
   }
 
-  /// A quantity of this holding: "42.5 shares", or an amount for cash.
-  String _held(AppLocalizations l, String quantity) => widget.position.isCash
+  /// A quantity of this holding as a bare figure: "42.5", or an amount for cash.
+  String _amount(String quantity) => widget.position.isCash
       ? context.money(Money.fromWire(trimDecimal(quantity), widget.currency))
-      : l.assets_invest_shares(trimDecimal(quantity));
+      : trimDecimal(quantity);
+
+  /// A quantity of this holding: "42.5 shares", or an amount for cash.
+  String _held(AppLocalizations l, String quantity) =>
+      widget.position.isCash ? _amount(quantity) : l.assets_invest_shares(_amount(quantity));
+
+  /// The line under an entry's title. The opening entry's title has its date; this says what was held.
+  String _entrySub(AppLocalizations l, InvestmentEntry entry) {
+    if (entry.opening) return _held(l, entry.quantity);
+    final day = context.date(CalendarDate.parse(entry.date));
+    return entry.source == 'BANK' ? l.assets_invest_entry_fromBank(day) : day;
+  }
 
   String _entryTitle(AppLocalizations l, InvestmentEntry entry) {
     if (entry.opening) {
       return l.assets_history2_opening(context.date(CalendarDate.parse(entry.date)));
     }
     final cash = widget.position.isCash;
-    final quantity = cash
-        ? context.money(Money.fromWire(trimDecimal(entry.quantity), widget.currency))
-        : trimDecimal(entry.quantity);
+    final quantity = _amount(entry.quantity);
     return switch ((entry.kind, cash)) {
       ('BOUGHT', true) => l.assets_invest_entry_added(quantity),
       ('BOUGHT', false) => l.assets_invest_entry_bought(quantity),
@@ -570,14 +579,7 @@ class _HoldingSheetState extends ConsumerState<_HoldingSheet> {
                               children: [
                                 Text(_entryTitle(l, entry), style: text.bodyLarge),
                                 Text(
-                                  // The opening entry's title has its date; this says what was held.
-                                  entry.opening
-                                      ? _held(l, entry.quantity)
-                                      : entry.source == 'BANK'
-                                      ? l.assets_invest_entry_fromBank(
-                                          context.date(CalendarDate.parse(entry.date)),
-                                        )
-                                      : context.date(CalendarDate.parse(entry.date)),
+                                  _entrySub(l, entry),
                                   style: text.bodySmall?.copyWith(color: context.colors.muted),
                                 ),
                               ],
