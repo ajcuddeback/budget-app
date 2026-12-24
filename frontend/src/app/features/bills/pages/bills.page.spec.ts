@@ -43,6 +43,8 @@ import { BillsService } from '../data/bills.service';
 import { IncomeService } from '../data/income.service';
 import { Schedule } from '../data/schedule.models';
 import { PeriodSummaryService } from '../data/summary.service';
+import { AdviceService } from '../../advice/data/advice.service';
+import { MoneyAdvice } from '../../advice/data/advice.models';
 import { BillsPage as BillsPageComponent } from './bills.page';
 
 const MONTHLY: Schedule = {
@@ -258,6 +260,7 @@ describe('BillsPage', () => {
   };
   const planLinks = { attach: vi.fn(), billTransactions: vi.fn(), deposits: vi.fn() };
   const summaries = { get: vi.fn() };
+  const adviceService = { get: vi.fn(), dismiss: vi.fn() };
   const debtPlan = { get: vi.fn(() => throwError(() => ({ status: 404 }))) };
   const plannedExtras = { create: vi.fn(), list: vi.fn(), update: vi.fn(), remove: vi.fn() };
   const categoriesService = { list: vi.fn() };
@@ -287,6 +290,8 @@ describe('BillsPage', () => {
       terms?: readonly BillTermsRow[] | null;
       /** Open the folded Paid line, for tests about a bill whose rows are all settled. */
       paidOpen?: boolean;
+      /** Over by and tips; none by default. `'fails'` is a server that cannot answer. */
+      advice?: MoneyAdvice | 'fails';
     } = {},
   ): Promise<ComponentFixture<BillsPageComponent>> {
     // The account last paid from is remembered per browser; one test's choice is not the next's.
@@ -316,6 +321,21 @@ describe('BillsPage', () => {
     );
     income.list.mockReturnValue(of(incomeList(options.income ?? [SALARY])));
     summaries.get.mockReturnValue(of(options.summary ?? SHORT));
+    adviceService.get.mockReset();
+    adviceService.dismiss.mockReset();
+    adviceService.get.mockReturnValue(
+      options.advice === 'fails'
+        ? throwError(() => apiError(404, 'not-found'))
+        : of(
+            options.advice ?? {
+              period: '2026-08',
+              currency: 'GBP',
+              today: '2026-08-15',
+              overBy: null,
+              tips: [],
+            },
+          ),
+    );
     categoriesService.list.mockReturnValue(
       of({ content: [], page: 0, size: 200, totalElements: 0, totalPages: 0 }),
     );
@@ -342,6 +362,7 @@ describe('BillsPage', () => {
         { provide: PlanLinkService, useValue: planLinks },
         { provide: IncomeService, useValue: income },
         { provide: PeriodSummaryService, useValue: summaries },
+        { provide: AdviceService, useValue: adviceService },
         { provide: CategoriesService, useValue: categoriesService },
         { provide: AccountsService, useValue: accountsService },
         { provide: DebtsService, useValue: debtsService },
@@ -2301,6 +2322,87 @@ describe('BillsPage', () => {
 
       const viewer = await render({ role: 'VIEWER' });
       expect(text(viewer)).not.toContain('Use a transaction already recorded');
+    });
+  });
+  describe('Over by and tips (#30, #31)', () => {
+    const ADVICE: MoneyAdvice = {
+      period: '2026-08',
+      currency: 'GBP',
+      today: '2026-08-15',
+      overBy: {
+        amount: '180.0000',
+        fromSpending: '140.0000',
+        planned: '40.0000',
+        notFromAnAccount: '0.0000',
+        accounts: [
+          {
+            accountId: 'acc-1',
+            accountName: 'SoFi Checking',
+            accountType: 'CHECKING',
+            amount: '140.0000',
+            coverFrom: { accountId: 'acc-2', accountName: 'Ally Savings', balance: '5000.0000' },
+            dueDate: null,
+            owed: null,
+            incomeCovers: null,
+          },
+        ],
+      },
+      tips: [
+        {
+          key: 'card-spending:2026-08',
+          kind: 'CARD_SPENDING_PAST_LEFT',
+          accountId: null,
+          accountName: null,
+          fromAccountId: null,
+          fromAccountName: null,
+          amount: '250.0000',
+          dueDate: null,
+          interest: null,
+          apr: null,
+          days: null,
+          fromBalance: null,
+          billsBefore: null,
+          incomeBefore: null,
+          lowestBalance: null,
+          left: '50.0000',
+          cards: [{ accountId: 'acc-3', accountName: 'AMEX', amount: '250.0000' }],
+        },
+      ],
+    };
+
+    it('says where the shortfall came from, by account, and that it moves no money', async () => {
+      const fixture = await render({ advice: ADVICE });
+
+      expect(text(fixture)).toContain('£140.00 more than planned came out of SoFi Checking.');
+      expect(text(fixture)).toContain('You could cover it from Ally Savings');
+      expect(text(fixture)).toContain('No money has moved for it.');
+      expect(text(fixture)).toContain('Nothing here moves money.');
+    });
+
+    it('lists the tips and dismisses one for the household', async () => {
+      const fixture = await render({ advice: ADVICE });
+      adviceService.dismiss.mockReturnValue(of(undefined));
+
+      expect(text(fixture)).toContain('Your card spending outside your plan (£250.00)');
+      buttonNamedOrNull(root(fixture), /^\s*Dismiss\s*$/)?.click();
+      await settle(fixture);
+
+      expect(adviceService.dismiss).toHaveBeenCalledWith('card-spending:2026-08');
+      expect(text(fixture)).toContain('Tip dismissed.');
+    });
+
+    it('offers a viewer the tips and no Dismiss', async () => {
+      const fixture = await render({ advice: ADVICE, role: 'VIEWER' });
+
+      expect(text(fixture)).toContain('Your card spending outside your plan');
+      expect(buttonNamedOrNull(root(fixture), /Dismiss/)).toBeNull();
+    });
+
+    it('reads the page as before when the tips cannot be read', async () => {
+      const fixture = await render({ advice: 'fails' });
+
+      expect(root(fixture).querySelector('#tips-heading')).toBeNull();
+      expect(text(fixture)).toContain('short this month');
     });
   });
 });

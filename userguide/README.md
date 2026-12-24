@@ -37,6 +37,7 @@ account to seeing your first month's budget.
 | [Set up an envelope](features/set-up-an-envelope.md)                            | Set money aside for the spending that changes week to week                                                       |
 | [Log spend in an envelope](features/log-spend-in-an-envelope.md)                | Write down what you spent and see what's left, straight away                                                     |
 | [See what's left this month](features/see-whats-left-this-month.md)             | The one figure the Budget page is for, why paying a bill doesn't change it, and why it drops when you overspend                         |
+| [See where you went over, and tips](features/where-you-went-over-and-tips.md)    | Which account the extra came out of when a month goes over, and tips to pay a card before interest starts |
 | [Try changes in the Planner](features/try-changes-in-the-planner.md) | Ask "what if?" with a scenario, compare one month with your real budget, and apply a single change when you're ready |
 | [Add your income](features/add-your-income.md)                                  | What arrives on a schedule, and how many times it arrives this month                                             |
 | [Add a one-time income or bill](features/add-a-one-time-income-or-bill.md) | A bonus, a refund or a one-off bill: one date, counted in that month only, and what moves when you mark it received or paid |

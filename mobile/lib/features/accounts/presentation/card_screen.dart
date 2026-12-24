@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:budget_owl/core/cache/cached_resource.dart';
 import 'package:budget_owl/core/config/environment.dart';
 import 'package:budget_owl/core/dates/calendar_date.dart';
@@ -14,6 +16,7 @@ import 'package:budget_owl/features/accounts/domain/card_payment.dart';
 import 'package:budget_owl/features/accounts/presentation/card_cash_back.dart';
 import 'package:budget_owl/features/accounts/presentation/card_import_rules.dart';
 import 'package:budget_owl/features/accounts/presentation/usage_thresholds_sheet.dart';
+import 'package:budget_owl/features/advice/presentation/advice_views.dart';
 import 'package:budget_owl/features/bank/presentation/bank_balance_note.dart';
 import 'package:budget_owl/features/bank/presentation/bank_row_offer.dart';
 import 'package:budget_owl/features/bills/data/bills_repository.dart';
@@ -30,20 +33,26 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Opens a card's page above the tabs.
-Future<void> openCard(BuildContext context, String accountId) => Navigator.of(
-  context,
-  rootNavigator: true,
-).push<void>(MaterialPageRoute(builder: (_) => CardScreen(accountId: accountId)));
+/// Opens a card's page above the tabs. With [payFrom], from a tip, it opens Pay from on that
+/// account with the whole balance (money-flow.md, "Tips"); the person still chooses and saves.
+Future<void> openCard(BuildContext context, String accountId, {String? payFrom}) =>
+    Navigator.of(context, rootNavigator: true).push<void>(
+      MaterialPageRoute(
+        builder: (_) => CardScreen(accountId: accountId, payFrom: payFrom),
+      ),
+    );
 
 /// A credit card's page, as the web's (money-flow.md, "Card items"): what it owes against its
 /// limit, its unpaid items with their ages, its payments with Undo, and Pay from, Log interest,
 /// Log annual fee and Add to debt plan. A `VIEWER` sees every figure and no action; the server
 /// refuses them anyway. Every figure is the server's.
 class CardScreen extends ConsumerStatefulWidget {
-  const CardScreen({required this.accountId, super.key});
+  const CardScreen({required this.accountId, this.payFrom, super.key});
 
   final String accountId;
+
+  /// From a tip: open Pay from on this account, the whole balance ticked, once the card is read.
+  final String? payFrom;
 
   @override
   ConsumerState<CardScreen> createState() => _CardScreenState();
@@ -53,6 +62,7 @@ class _CardScreenState extends ConsumerState<CardScreen> {
   String? _notice;
   AppError? _error;
   bool _removingRule = false;
+  bool _payAsked = false;
 
   Future<void> _sheet(Widget sheet) async {
     setState(() {
@@ -122,6 +132,16 @@ class _CardScreenState extends ConsumerState<CardScreen> {
         .firstOrNull;
     final online = canWriteNow(ref);
     final error = _error;
+    final asked = widget.payFrom;
+    final shown = snapshot.data;
+    if (asked != null && !_payAsked && shown != null && canWrite && !shown.archived) {
+      _payAsked = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          unawaited(_sheet(PayCardSheet(card: shown, fromAccountId: asked, wholeBalance: true)));
+        }
+      });
+    }
     return Scaffold(
       appBar: AppBar(title: Text(snapshot.data == null ? l.title_card : _title(snapshot.data!))),
       body: SafeArea(
@@ -159,6 +179,18 @@ class _CardScreenState extends ConsumerState<CardScreen> {
                     onSaid: (said) {
                       if (mounted) setState(() => _notice = said);
                     },
+                  ),
+                  advice: CardAdvice(
+                    cardId: widget.accountId,
+                    period: currentPeriod(ref.read(clockProvider)()),
+                    canWrite: canWrite && !card.archived,
+                    onPay: (tip) => _sheet(
+                      PayCardSheet(
+                        card: card,
+                        fromAccountId: tip.fromAccountId,
+                        wholeBalance: true,
+                      ),
+                    ),
                   ),
                   rules: CardImportRules(
                     accountId: widget.accountId,
@@ -204,6 +236,7 @@ class _CardBody extends ConsumerWidget {
     required this.onLevels,
     required this.cashBack,
     required this.rules,
+    this.advice,
   });
 
   final CardPage card;
@@ -222,6 +255,9 @@ class _CardBody extends ConsumerWidget {
 
   /// The import rules (#65): empty space when the server is a release behind.
   final Widget rules;
+
+  /// This card's share of Over by and its tips (#30, #31): empty space when there are none.
+  final Widget? advice;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -305,6 +341,7 @@ class _CardBody extends ConsumerWidget {
             ),
           ),
         if (debtId != null) Lede(l.card_inPlan),
+        ?advice,
         PlanCard(
           title: l.card_itemsHeading,
           children: [
@@ -459,9 +496,20 @@ class _Line extends StatelessWidget {
 /// The ticks are compared exactly, in decimals, and no total is shown: the server is what pays
 /// them, and refuses ticks that need more than the amount.
 class PayCardSheet extends ConsumerStatefulWidget {
-  const PayCardSheet({required this.card, super.key});
+  const PayCardSheet({
+    required this.card,
+    this.fromAccountId,
+    this.wholeBalance = false,
+    super.key,
+  });
 
   final CardPage card;
+
+  /// The account to start on, from a tip; ignored unless it is one the card may be paid from.
+  final String? fromAccountId;
+
+  /// Start on the whole balance with every item ticked, as a tip suggests.
+  final bool wholeBalance;
 
   @override
   ConsumerState<PayCardSheet> createState() => _PayCardSheetState();
@@ -481,7 +529,21 @@ class _PayCardSheetState extends ConsumerState<PayCardSheet> {
   void initState() {
     super.initState();
     _date = CalendarDate.of(ref.read(clockProvider)());
+    final wanted = widget.fromAccountId;
+    if (wanted != null && _sources(ref.read(accountsProvider).data).any((a) => a.id == wanted)) {
+      _from = wanted;
+    }
+    if (widget.wholeBalance) {
+      _amount.text = magnitudeOf(widget.card.owed.amount.toString());
+      _ticked = {for (final item in widget.card.items) item.transactionId};
+    }
   }
+
+  /// Where a payment may come from: open, in the card's currency, and not the card itself.
+  List<Account> _sources(List<Account>? accounts) => [
+    for (final a in accounts ?? const <Account>[])
+      if (!a.archived && a.currency == widget.card.currency && a.id != widget.card.accountId) a,
+  ];
 
   @override
   void dispose() {
@@ -553,10 +615,7 @@ class _PayCardSheetState extends ConsumerState<PayCardSheet> {
     final online = canWriteNow(ref);
     final today = CalendarDate.of(ref.watch(clockProvider)());
     final accounts = ref.watch(accountsProvider).data ?? const <Account>[];
-    final sources = [
-      for (final a in accounts)
-        if (!a.archived && a.currency == card.currency && a.id != card.accountId) a,
-    ];
+    final sources = _sources(accounts);
     _bank.ask(
       bankLegs([
         bankLeg(
@@ -581,7 +640,7 @@ class _PayCardSheetState extends ConsumerState<PayCardSheet> {
       error: _error,
       children: [
         DropdownButtonFormField<String>(
-          initialValue: _from,
+          initialValue: sources.any((a) => a.id == _from) ? _from : null,
           isExpanded: true,
           hint: Text(l.card_chooseAccount),
           decoration: InputDecoration(labelText: l.card_payFrom, helperText: l.card_payFromHint),

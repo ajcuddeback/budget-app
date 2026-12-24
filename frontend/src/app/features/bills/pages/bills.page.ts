@@ -89,6 +89,10 @@ import { scheduleSaid } from '../data/schedule-text';
 import { Schedule } from '../data/schedule.models';
 import { PeriodSummaryService } from '../data/summary.service';
 import { BankService } from '../../bank/data/bank.service';
+import { AdviceService } from '../../advice/data/advice.service';
+import { MoneyAdvice, knownTips } from '../../advice/data/advice.models';
+import { OverByComponent } from '../../advice/components/over-by.component';
+import { MoneyTipsComponent } from '../../advice/components/money-tips.component';
 
 interface BillTarget {
   bill: Bill | null;
@@ -170,6 +174,8 @@ type PendingAction =
     UseTransactionComponent,
     RetireIncomeComponent,
     PayLinkComponent,
+    OverByComponent,
+    MoneyTipsComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './bills.page.html',
@@ -181,6 +187,7 @@ export class BillsPage {
   private readonly planLinks = inject(PlanLinkService);
   private readonly income = inject(IncomeService);
   private readonly summaries = inject(PeriodSummaryService);
+  private readonly adviceService = inject(AdviceService);
   private readonly categoriesService = inject(CategoriesService);
   private readonly accountsService = inject(AccountsService);
   private readonly debtsService = inject(DebtsService);
@@ -206,6 +213,12 @@ export class BillsPage {
   private readonly allBills = signal<readonly Bill[]>([]);
   private readonly allIncome = signal<readonly IncomeSource[]>([]);
   protected readonly summary = signal<PeriodSummary | null>(null);
+  /**
+   * Over by and the tips (money-flow.md, #30 and #31), or `null` when they could not be read: the
+   * page never depends on them.
+   */
+  protected readonly advice = signal<MoneyAdvice | null>(null);
+  protected readonly tips = computed(() => knownTips(this.advice()?.tips ?? []));
   protected readonly billTotals = signal<{
     total: string;
     outstanding: string;
@@ -433,6 +446,21 @@ export class BillsPage {
     this.allIncome.set(income.content);
     this.incomeTotal.set(income.total);
     this.summary.set(summary);
+    // Not awaited: figures beside the headline, never in its way.
+    void this.readAdvice(period);
+  }
+
+  /** Over by and the tips. A failure leaves them out; an answer for another month is dropped. */
+  private async readAdvice(period: string): Promise<void> {
+    let advice: MoneyAdvice | null;
+    try {
+      advice = await firstValueFrom(this.adviceService.get(period));
+    } catch {
+      advice = null;
+    }
+    if (this.period() === period) {
+      this.advice.set(advice);
+    }
   }
 
   /** Re-reads the month after a write, leaving the categories and accounts already in hand. */
@@ -448,6 +476,7 @@ export class BillsPage {
 
   protected async shift(step: number): Promise<void> {
     this.period.set(shiftPeriod(this.period(), step));
+    this.advice.set(null);
     this.resetDialogState();
     await this.reload();
   }
@@ -1268,6 +1297,16 @@ export class BillsPage {
     } finally {
       this.busyId.set(null);
     }
+  }
+
+  /** Hides a tip for the household. It moves no money; the page re-reads, so it is gone. */
+  protected dismissTip(key: string): void {
+    void this.run(
+      key,
+      this.i18n.t('advice.tips.heading'),
+      () => this.adviceService.dismiss(key),
+      'advice.tips.dismissed',
+    );
   }
 
   /**

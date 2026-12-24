@@ -10,6 +10,7 @@ import { NetWorthHistory } from '../../assets/data/net-worth-history.models';
 import { NetWorthHistoryService } from '../../assets/data/net-worth-history.service';
 import { BillsService } from '../../bills/data/bills.service';
 import { PeriodSummaryService } from '../../bills/data/summary.service';
+import { AdviceService } from '../../advice/data/advice.service';
 import { CheckInService } from '../../check-in/data/check-in.service';
 import { DebtPlanService } from '../../debt/data/debt-plan.service';
 import { EnvelopesService } from '../../envelopes/data/envelopes.service';
@@ -46,6 +47,7 @@ describe('HomePage', () => {
   const checkIns = { current: vi.fn() };
   const assets = { netWorth: vi.fn() };
   const releaseNotes = { list: vi.fn() };
+  const adviceService = { get: vi.fn(), dismiss: vi.fn() };
   const history = { history: vi.fn() };
   const point = (day: string, netWorth: string) => ({
     day,
@@ -77,6 +79,9 @@ describe('HomePage', () => {
     assets.netWorth.mockReturnValue(of(worth(0)));
     history.history.mockReturnValue(of(historyOf([])));
     releaseNotes.list.mockReturnValue(of([]));
+    adviceService.get.mockReturnValue(
+      of({ period: '2026-11', currency: 'GBP', today: '2026-11-29', overBy: null, tips: [] }),
+    );
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date(2026, 10, 29, 9, 0));
     summary.get.mockReturnValue(of(SUMMARY));
@@ -120,6 +125,7 @@ describe('HomePage', () => {
         provideRouter([]),
         { provide: AuthService, useValue: fakeAuth(user) },
         { provide: PeriodSummaryService, useValue: summary },
+        { provide: AdviceService, useValue: adviceService },
         { provide: BillsService, useValue: bills },
         { provide: EnvelopesService, useValue: envelopes },
         { provide: AccountsService, useValue: accounts },
@@ -309,5 +315,60 @@ describe('HomePage', () => {
     expect(root(fixture).querySelector('app-no-household')).not.toBeNull();
     expect(summary.get).not.toHaveBeenCalled();
     expect(accounts.list).not.toHaveBeenCalled();
+  });
+  it('shows the tips beside What is left, with Pay for a member and no Dismiss (#31)', async () => {
+    adviceService.get.mockReturnValue(
+      of({
+        period: '2026-11',
+        currency: 'GBP',
+        today: '2026-11-29',
+        overBy: {
+          amount: '90.0000',
+          fromSpending: '90.0000',
+          planned: '0.0000',
+          notFromAnAccount: '0.0000',
+          accounts: [
+            {
+              accountId: 'acc-amex',
+              accountName: 'AMEX',
+              accountType: 'CREDIT_CARD',
+              amount: '90.0000',
+              coverFrom: null,
+              dueDate: null,
+              owed: '90.0000',
+              incomeCovers: null,
+            },
+          ],
+        },
+        tips: [
+          {
+            key: 'card-interest:acc-amex:2026-12-15',
+            kind: 'PAY_CARD_TO_AVOID_INTEREST',
+            accountId: 'acc-amex',
+            accountName: 'AMEX',
+            fromAccountId: 'acc-current',
+            fromAccountName: 'Current',
+            amount: '1240.0000',
+            dueDate: '2026-12-15',
+            interest: '34.0000',
+            apr: '24.990',
+            days: 40,
+            fromBalance: '3000.0000',
+            billsBefore: '0.0000',
+            incomeBefore: '0.0000',
+            lowestBalance: '1760.0000',
+            left: null,
+            cards: [],
+          },
+        ],
+      }),
+    );
+    const fixture = await render();
+    const tips = card(fixture, 'Tips');
+
+    expect(root(fixture).textContent).toContain('£90.00 more than planned is on AMEX.');
+    expect(tips?.textContent).toContain('Pay AMEX £1,240.00 from Current');
+    expect(tips?.querySelector('a[href="/accounts/acc-amex/card?pay=acc-current"]')).not.toBeNull();
+    expect(tips?.querySelector('button.btn')).toBeNull();
   });
 });
