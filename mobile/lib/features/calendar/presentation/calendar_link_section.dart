@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/core/platform/sensitive_clipboard.dart';
+import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/calendar/data/calendar_feeds.dart';
 import 'package:budget_owl/features/household/presentation/section_card.dart';
@@ -171,6 +172,15 @@ class _CalendarLinkSectionState extends ConsumerState<CalendarLinkSection> {
         Sentence(l.calendar_privacyAnyone),
         Sentence(l.calendar_privacyProvider),
         Sentence(l.calendar_privacyContents),
+        Sentence(l.calendar_endsWhen),
+        if (ref.read(signedInProvider)?.server.origin.scheme != 'https') ...[
+          const SizedBox(height: SpaceTokens.s2),
+          NoticeBanner(
+            key: const ValueKey('calendar-plain-http'),
+            icon: Icons.lock_open_outlined,
+            text: l.calendar_plainHttp,
+          ),
+        ],
         CheckboxListTile(
           contentPadding: EdgeInsetsDirectional.zero,
           controlAffinity: ListTileControlAffinity.leading,

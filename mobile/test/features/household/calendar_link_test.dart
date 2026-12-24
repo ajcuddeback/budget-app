@@ -57,6 +57,28 @@ void main() {
     expect(phone.clipboard.text, isNull, reason: 'a dead link is taken back off the clipboard');
   });
 
+  testWidgets('warns that a link on a plain http server is fetched unencrypted', (tester) async {
+    const origin = 'http://127.0.0.1:8080';
+    final server = FixtureServer.load('household', state: 'calendar-on', origin: origin);
+    final phone = TestPhone(server: server, allowLocalCleartext: true)..signedIn('viewer');
+    phone.store.values['budget_owl.server'] = origin;
+    phone.store.values['budget_owl.token_origin'] = origin;
+    await pumpApp(tester, phone);
+    await tapVisible(tester, find.text('More').last);
+    await tapVisible(tester, find.text('Preferences').last);
+
+    await revealIn(tester, find.byKey(const ValueKey('calendar-plain-http')));
+    expect(find.textContaining('fetch this link unencrypted'), findsOneWidget);
+    expect(find.textContaining('Changing your password or leaving the household'), findsOneWidget);
+  });
+
+  testWidgets('an https server gets no such warning', (tester) async {
+    await openFromMore(tester, 'Preferences', state: 'calendar-on', who: 'viewer');
+
+    await revealIn(tester, find.text('Make a calendar link'));
+    expect(find.byKey(const ValueKey('calendar-plain-http')), findsNothing);
+  });
+
   testWidgets('the administrator sees the switch and what turning it off does', (tester) async {
     final (server, _) = await openFromMore(tester, 'Admin');
 

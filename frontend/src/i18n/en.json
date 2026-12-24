@@ -218,6 +218,8 @@
   "calendar.privacyAnyone": "Anyone who has the link can see what it shows, with no sign-in. Keep it to yourself.",
   "calendar.privacyProvider": "Google, Apple or Microsoft keep a copy of what it shows if you add it there.",
   "calendar.privacyContents": "It shows last month to a year ahead. Never accounts, numbers or balances.",
+  "calendar.plainHttp": "This server isn’t using https, so your calendar app will fetch this link unencrypted.",
+  "calendar.endsWhen": "Changing your password or leaving the household turns your link off.",
   "calendar.includeAmounts": "Include amounts in event titles",
   "calendar.includeAmountsHint": "Off, titles say only what is due, like “Rent due”.",
   "calendar.create": "Make a calendar link",

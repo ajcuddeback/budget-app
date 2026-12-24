@@ -6034,6 +6034,10 @@
   "@calendar_create": {
     "description": "Web en.json \"calendar.create\"."
   },
+  "calendar_endsWhen": "Changing your password or leaving the household turns your link off.",
+  "@calendar_endsWhen": {
+    "description": "Web en.json \"calendar.endsWhen\"."
+  },
   "calendar_heading": "Calendar link",
   "@calendar_heading": {
     "description": "Web en.json \"calendar.heading\"."
@@ -6097,6 +6101,10 @@
   "calendar_off": "Your server’s administrator hasn’t turned calendar links on.",
   "@calendar_off": {
     "description": "Web en.json \"calendar.off\"."
+  },
+  "calendar_plainHttp": "This server isn’t using https, so your calendar app will fetch this link unencrypted.",
+  "@calendar_plainHttp": {
+    "description": "Web en.json \"calendar.plainHttp\"."
   },
   "calendar_privacyAnyone": "Anyone who has the link can see what it shows, with no sign-in. Keep it to yourself.",
   "@calendar_privacyAnyone": {

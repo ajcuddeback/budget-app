@@ -6950,6 +6950,12 @@ abstract class AppLocalizations {
   /// **'Make a calendar link'**
   String get calendar_create;
 
+  /// Web en.json "calendar.endsWhen".
+  ///
+  /// In en, this message translates to:
+  /// **'Changing your password or leaving the household turns your link off.'**
+  String get calendar_endsWhen;
+
   /// Web en.json "calendar.heading".
   ///
   /// In en, this message translates to:
@@ -7045,6 +7051,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your server’s administrator hasn’t turned calendar links on.'**
   String get calendar_off;
+
+  /// Web en.json "calendar.plainHttp".
+  ///
+  /// In en, this message translates to:
+  /// **'This server isn’t using https, so your calendar app will fetch this link unencrypted.'**
+  String get calendar_plainHttp;
 
   /// Web en.json "calendar.privacyAnyone".
   ///

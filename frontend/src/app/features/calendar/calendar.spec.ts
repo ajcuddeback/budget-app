@@ -74,6 +74,17 @@ describe('CalendarLinkCardComponent', () => {
     expect(root.textContent).toContain('Left out');
   });
 
+  it('warns before making a link on a server that is not using https', async () => {
+    const fixture = await render({ available: true, feeds: [] });
+    const root = fixture.nativeElement as HTMLElement;
+    const warning = root.querySelector('[data-testid=calendar-plain-http]');
+
+    // The test runner serves over http, so the warning must be there; on https it is not.
+    expect(window.location.protocol).not.toBe('https:');
+    expect(warning?.textContent).toContain('fetch this link unencrypted');
+    expect(root.textContent).toContain('Changing your password or leaving the household');
+  });
+
   it('sends include amounts when it is ticked', async () => {
     const fixture = await render({ available: true, feeds: [] });
     const root = fixture.nativeElement as HTMLElement;

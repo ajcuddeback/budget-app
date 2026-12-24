@@ -4064,6 +4064,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get calendar_create => 'Make a calendar link';
 
   @override
+  String get calendar_endsWhen =>
+      'Changing your password or leaving the household turns your link off.';
+
+  @override
   String get calendar_heading => 'Calendar link';
 
   @override
@@ -4116,6 +4120,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get calendar_off => 'Your server’s administrator hasn’t turned calendar links on.';
+
+  @override
+  String get calendar_plainHttp =>
+      'This server isn’t using https, so your calendar app will fetch this link unencrypted.';
 
   @override
   String get calendar_privacyAnyone =>

@@ -54,6 +54,9 @@ export class CalendarLinkCardComponent {
   protected readonly copyState = signal<'idle' | 'copied' | 'manual'>('idle');
   private readonly linkField = viewChild<ElementRef<HTMLTextAreaElement>>('linkField');
 
+  /** A link on plain http travels unencrypted every time a calendar fetches it: say so first. */
+  protected readonly plainHttp = window.location.protocol !== 'https:';
+
   protected readonly pendingText = computed(() =>
     this.pending() === 'turnOff'
       ? {

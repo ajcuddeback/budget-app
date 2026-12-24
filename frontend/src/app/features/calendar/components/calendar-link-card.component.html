@@ -103,7 +103,13 @@
           <li>{{ 'calendar.privacyAnyone' | t }}</li>
           <li>{{ 'calendar.privacyProvider' | t }}</li>
           <li>{{ 'calendar.privacyContents' | t }}</li>
+          <li>{{ 'calendar.endsWhen' | t }}</li>
         </ul>
+        @if (plainHttp) {
+          <div class="alert" role="note" data-testid="calendar-plain-http">
+            <p>{{ 'calendar.plainHttp' | t }}</p>
+          </div>
+        }
         <label class="checkbox" for="calendar-amounts">
           <input
             id="calendar-amounts"
