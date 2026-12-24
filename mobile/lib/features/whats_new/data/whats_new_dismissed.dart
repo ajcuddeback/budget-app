@@ -1,8 +1,7 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:budget_owl/core/config/app_version.dart';
-import 'package:budget_owl/core/config/environment.dart';
+import 'package:budget_owl/core/storage/device_word.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The version of this app whose "Updated to …" notice was last dismissed on this phone, or `null`
@@ -19,30 +18,18 @@ final class WhatsNewDismissedNotifier extends Notifier<({bool loaded, String? ve
     return (loaded: false, version: null);
   }
 
-  Future<File> get _file async =>
-      File('${(await ref.read(supportDirectoryProvider.future)).path}/$fileName');
+  static const DeviceWord _word = DeviceWord(fileName);
 
   Future<void> _load() async {
-    String? stored;
-    try {
-      final file = await _file;
-      if (file.existsSync()) stored = (await file.readAsString()).trim();
-    } on Object {
-      // An unreadable file is nothing dismissed: the notice shows once more.
-    }
+    // An unreadable file is nothing dismissed: the notice shows once more.
+    final stored = await _word.read(ref);
     if (ref.mounted) state = (loaded: true, version: stored);
   }
 
-  /// Hides the notice for this release, then keeps that. The notice is not worth an error.
+  /// Hides the notice for this release, then keeps that.
   Future<void> dismiss() async {
     state = (loaded: true, version: appVersion);
-    try {
-      final file = await _file;
-      await file.create(recursive: true);
-      await file.writeAsString(appVersion, flush: true);
-    } on Object {
-      // It stays hidden for this run.
-    }
+    await _word.write(ref, appVersion);
   }
 }
 
