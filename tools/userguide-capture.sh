@@ -70,7 +70,7 @@ if [ "$SELFCHECK" -eq 1 ]; then
   status=$?
 else
   # The server's whole process group is stopped on the way out (tools/dev-server.sh): `kill` of
-  # the subshell alone leaked ng serve, which kept port 4200 and the caller's flock (2026-12-24).
+  # the subshell alone leaked ng serve, which kept the port and the caller's flock.
   . "$ROOT/tools/dev-server.sh"
   trap 'dev_server_stop "$URL"' EXIT
 
@@ -78,7 +78,7 @@ else
     [ -f "$ROOT/frontend/package.json" ] || { echo "--serve needs frontend/ to exist." >&2; exit 1; }
     dev_server_refuse_existing "$URL" || exit 1
     echo "Starting the Angular dev server..."
-    dev_server_start /dev/null "cd '$ROOT/frontend' && npm start"
+    dev_server_start /dev/null "$ROOT/frontend"
   fi
 
   printf 'Waiting for %s ' "$URL"
