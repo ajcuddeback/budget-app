@@ -37,6 +37,7 @@ account to seeing your first month's budget.
 | [Set up an envelope](features/set-up-an-envelope.md)                            | Set money aside for the spending that changes week to week                                                       |
 | [Log spend in an envelope](features/log-spend-in-an-envelope.md)                | Write down what you spent and see what's left, straight away                                                     |
 | [See what's left this month](features/see-whats-left-this-month.md)             | The one figure the Budget page is for, why paying a bill doesn't change it, and why it drops when you overspend                         |
+| [See where you went over, and tips](features/where-you-went-over-and-tips.md)    | Which account the extra came out of when a month goes over, and tips to pay a card before interest starts |
 | [Try changes in the Planner](features/try-changes-in-the-planner.md) | Ask "what if?" with a scenario, compare one month with your real budget, and apply a single change when you're ready |
 | [Add your income](features/add-your-income.md)                                  | What arrives on a schedule, and how many times it arrives this month                                             |
 | [Add a one-time income or bill](features/add-a-one-time-income-or-bill.md) | A bonus, a refund or a one-off bill: one date, counted in that month only, and what moves when you mark it received or paid |
@@ -47,6 +48,7 @@ account to seeing your first month's budget.
 | [Mark a bill paid](features/mark-a-bill-paid.md)                                | Tick a bill off and say how it was paid, pay a different amount, link an older "Paid, no transaction" bill, skip it, or undo what was recorded                             |
 | [Pay a credit card](features/pay-a-credit-card.md)                              | See what a card owes and what's unpaid, pay it from an account, log interest, and add it to your debt plan       |
 | [Record cash back from a credit card](features/record-cash-back.md) | Record cash back as a credit on the card or a deposit, and see what each card earned |
+| [See how much of your limit you use](features/see-how-much-of-your-limit-you-use.md) | A card's or line of credit's usage and what's left, all your cards together, and the notes as a card fills up |
 | [Pay a card](features/pay-a-card.md)                                            | Pay one card or several from Transactions, and see what it does to your debt plan, your bill and your check-in    |
 | [Move money between your own accounts](features/move-money-between-accounts.md) | Record a transfer, why it shows up as two rows, and what to do when the two accounts are in different currencies |
 | [Import a bank statement](features/import-a-bank-statement.md) | Bring in an OFX, QFX, QIF or CSV file from your bank, see what will be added first, and undo it |

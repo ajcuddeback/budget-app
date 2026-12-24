@@ -13,6 +13,8 @@ import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/accounts/data/accounts.dart';
 import 'package:budget_owl/features/accounts/presentation/accounts_screen.dart'
     show accountTitle, groupByCurrency;
+import 'package:budget_owl/features/advice/data/advice_repository.dart';
+import 'package:budget_owl/features/advice/presentation/advice_views.dart';
 import 'package:budget_owl/features/assets/data/assets_repository.dart';
 import 'package:budget_owl/features/assets/domain/asset.dart';
 import 'package:budget_owl/features/assets/domain/net_worth_history.dart';
@@ -85,6 +87,7 @@ class HomeScreen extends ConsumerWidget {
         ref.read(netWorthHistoryProvider(HistoryRange.oneYear).notifier).refresh(),
       ref.read(checkInProvider(null).notifier).refresh(),
       ref.read(periodSummaryProvider(period).notifier).refresh(),
+      ref.read(adviceProvider(period).notifier).refresh(),
       ref.read(billsProvider(BillsQuery(period)).notifier).refresh(),
       if (next != null) ref.read(billsProvider(BillsQuery(next)).notifier).refresh(),
       ref.read(spendingByCategoryProvider(period.wire).notifier).refresh(),
@@ -145,6 +148,8 @@ class HomeScreen extends ConsumerWidget {
             ),
           _CheckInCard(snapshot: checkIn, canWrite: canWrite),
           _LeftCard(snapshot: summary, period: period),
+          // #30, #31: Home writes nothing, so its tips offer Pay and no Dismiss.
+          MonthAdvice(period: period, canWrite: canWrite, dismissible: false),
           _SpendingCard(snapshot: spending, period: period),
           _ComingUpCard(
             snapshot: next == null || nextBills == null

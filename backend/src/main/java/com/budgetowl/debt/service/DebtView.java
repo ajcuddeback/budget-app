@@ -1,5 +1,6 @@
 package com.budgetowl.debt.service;
 
+import com.budgetowl.card.domain.CreditUsage;
 import com.budgetowl.common.Money;
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -33,6 +34,12 @@ import java.util.UUID;
  *     list can say "changes from January 2027" (ADR-0056)
  * @param progressPercent how much of {@code originalBalance} has gone. <b>Absent when there is no
  *     original balance</b> rather than rendered as 0%
+ * @param creditLimit the limit entered on the debt itself (#64), or null. Ignored while {@code
+ *     creditLimitFromCard}
+ * @param creditLimitFromCard true when the debt is revolving and held at a card account: its limit
+ *     is the card's, entered on the card
+ * @param creditUsage the balance against the limit in force (the card's or the debt's own), with
+ *     the household's level; null for an installment debt or with no limit
  */
 public record DebtView(
         UUID id,
@@ -86,6 +93,9 @@ public record DebtView(
         YearMonth planPayoffMonth,
         PayoffProjection.RollOver rollOver,
         YearMonth nextTermsChange,
+        Money creditLimit,
+        boolean creditLimitFromCard,
+        CreditUsage creditUsage,
         long version) {
 
     /**

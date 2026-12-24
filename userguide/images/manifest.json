@@ -3916,6 +3916,52 @@
     "viewport": "1280x720"
   },
   {
+    "name": "see-how-much-of-your-limit-you-use--accounts",
+    "file": "userguide/images/see-how-much-of-your-limit-you-use--accounts.png",
+    "guide": "see-how-much-of-your-limit-you-use",
+    "caption": "Credit cards on the Accounts screen: each card’s usage under its name, and all cards with a limit together.",
+    "capturedAt": "2026-12-23",
+    "commit": "bb244afe",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "see-how-much-of-your-limit-you-use--card",
+    "file": "userguide/images/see-how-much-of-your-limit-you-use--card.png",
+    "guide": "see-how-much-of-your-limit-you-use",
+    "caption": "The Travel Card’s figures: 6% used, $4,681.56 available, a short bar, and the notes in force.",
+    "capturedAt": "2026-12-23",
+    "commit": "bb244afe",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "see-how-much-of-your-limit-you-use--high",
+    "file": "userguide/images/see-how-much-of-your-limit-you-use--high.png",
+    "guide": "see-how-much-of-your-limit-you-use",
+    "caption": "The Travel Card owing $4,718.44 of its $5,000.00 limit: 94% used, $281.56 available, and the note Over 90% used.",
+    "capturedAt": "2026-12-23",
+    "commit": "bb244afe",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "see-how-much-of-your-limit-you-use--notes",
+    "file": "userguide/images/see-how-much-of-your-limit-you-use--notes.png",
+    "guide": "see-how-much-of-your-limit-you-use",
+    "caption": "The Usage notes window: the switch, and the three levels at 30, 50 and 90.",
+    "capturedAt": "2026-12-23",
+    "commit": "bb244afe",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "see-how-much-of-your-limit-you-use--phone-card",
+    "file": "userguide/images/see-how-much-of-your-limit-you-use--phone-card.png",
+    "guide": "see-how-much-of-your-limit-you-use",
+    "caption": "The Travel Card in the mobile app: 6% used, $4,681.56 available, a short bar, the notes in force and Usage notes.",
+    "capturedAt": "2026-12-23",
+    "commit": "bb244afe",
+    "viewport": "390x844",
+    "source": "mobile/test/goldens/png/card-usage__light.png"
+  },
+  {
     "name": "see-how-your-month-is-going--coming-up",
     "file": "userguide/images/see-how-your-month-is-going--coming-up.png",
     "guide": "see-how-your-month-is-going",
@@ -5418,6 +5464,62 @@
     "caption": "Deleting a transfer: the window says rows from the bank stay.",
     "capturedAt": "2026-12-23",
     "commit": "6b570828",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "where-you-went-over-and-tips--card-spending",
+    "file": "userguide/images/where-you-went-over-and-tips--card-spending.png",
+    "guide": "where-you-went-over-and-tips",
+    "caption": "Two tips: pay the Travel Card, and your card spending outside your plan ($62.00) is more than what's left ($25.90).",
+    "capturedAt": "2026-12-23",
+    "commit": "bb244afe",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "where-you-went-over-and-tips--over-by",
+    "file": "userguide/images/where-you-went-over-and-tips--over-by.png",
+    "guide": "where-you-went-over-and-tips",
+    "caption": "Under What's left, where the $177.50 over came from: $120.00 out of Everyday Checking, which Emergency Fund could cover, and $57.50 on the Travel Card, due Aug 28.",
+    "capturedAt": "2026-12-23",
+    "commit": "bb244afe",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "where-you-went-over-and-tips--pay",
+    "file": "userguide/images/where-you-went-over-and-tips--pay.png",
+    "guide": "where-you-went-over-and-tips",
+    "caption": "The Pay from window on the Travel Card, opened by the tip: Everyday Checking chosen and the whole balance filled in.",
+    "capturedAt": "2026-12-23",
+    "commit": "bb244afe",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "where-you-went-over-and-tips--phone-over-by",
+    "file": "userguide/images/where-you-went-over-and-tips--phone-over-by.png",
+    "guide": "where-you-went-over-and-tips",
+    "caption": "The phone's Budget tab: Where the $250.00 over came from, naming Everyday Checking, the Travel Card with its due date and a warning, and the part the plan needs.",
+    "capturedAt": "2026-12-23",
+    "commit": "bb244afe",
+    "viewport": "390x844",
+    "source": "mobile/test/goldens/png/advice-over-by__light.png"
+  },
+  {
+    "name": "where-you-went-over-and-tips--phone-tips",
+    "file": "userguide/images/where-you-went-over-and-tips--phone-tips.png",
+    "guide": "where-you-went-over-and-tips",
+    "caption": "The phone's Tips card: pay the Travel Card from Everyday Checking with the sums under it, Pay Travel Card and Dismiss, and the card spending tip.",
+    "capturedAt": "2026-12-23",
+    "commit": "bb244afe",
+    "viewport": "390x844",
+    "source": "mobile/test/goldens/png/advice-tips__light.png"
+  },
+  {
+    "name": "where-you-went-over-and-tips--tip",
+    "file": "userguide/images/where-you-went-over-and-tips--tip.png",
+    "guide": "where-you-went-over-and-tips",
+    "caption": "A tip to pay the Travel Card $318.44 from Everyday Checking before Aug 28, with the sums under it and the Pay Travel Card and Dismiss buttons.",
+    "capturedAt": "2026-12-23",
+    "commit": "bb244afe",
     "viewport": "1280x720"
   },
   {

@@ -75,6 +75,24 @@ public class DebtLinks {
     }
 
     /**
+     * The card accounts among [accountIds] that are this household's, by id, in one query: what the
+     * revolving debts of one request are held at (#64).
+     */
+    public java.util.Map<UUID, Account> cardsAmong(
+            UUID householdId, java.util.Collection<UUID> accountIds) {
+        java.util.Map<UUID, Account> cards = new java.util.HashMap<>();
+        if (accountIds.isEmpty()) {
+            return cards;
+        }
+        for (Account account : accounts.findAllByHouseholdIdAndIdIn(householdId, accountIds)) {
+            if (account.isCard()) {
+                cards.put(account.id(), account);
+            }
+        }
+        return cards;
+    }
+
+    /**
      * The category a debt's recorded payments are filed under (#88): the category of the bill that
      * pays the debt, when it has one. A debt has no category of its own, so a debt with no bill
      * files nothing, and nothing is invented.

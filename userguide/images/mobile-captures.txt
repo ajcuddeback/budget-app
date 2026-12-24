@@ -62,3 +62,6 @@ correct-an-account-balance phone-card correct-balance-card The Correct balance s
 add-an-account phone-card account-add-card The Add an account screen on the phone for a credit card: Owed when you started holds 420.50, with Owed chosen.
 record-cash-back phone card-cash-back The Cash back section in the mobile app: $87.08 earned in 2026, $131.20 in 2025, a 1.5% reward rate, about $1.55 this month, and four cash backs with Undo.
 record-cash-back phone-record card-cash-back-record Record cash back on Travel Card in the mobile app, with $50.00, Deposit into an account and Everyday Checking •4417 chosen.
+see-how-much-of-your-limit-you-use phone-card card-usage The Travel Card in the mobile app: 6% used, $4,681.56 available, a short bar, the notes in force and Usage notes.
+where-you-went-over-and-tips phone-over-by advice-over-by The phone's Budget tab: Where the $250.00 over came from, naming Everyday Checking, the Travel Card with its due date and a warning, and the part the plan needs.
+where-you-went-over-and-tips phone-tips advice-tips The phone's Tips card: pay the Travel Card from Everyday Checking with the sums under it, Pay Travel Card and Dismiss, and the card spending tip.

@@ -124,6 +124,13 @@ public class Debt implements HouseholdOwned {
     @Column(name = "pay_url")
     private String payUrl;
 
+    /**
+     * A revolving debt's own limit (V72, #64). Ignored while the debt is held at a card account,
+     * whose limit is the one limit; cleared when the debt stops being revolving.
+     */
+    @Column(name = "credit_limit")
+    private BigDecimal creditLimit;
+
     /** Per payment of the linked bill, none of which reduces the balance (ADR-0047). */
     @Column(name = "escrow_per_payment")
     private BigDecimal escrowPerPayment;
@@ -366,12 +373,44 @@ public class Debt implements HouseholdOwned {
         if (type == null || type.kind() != newKind) {
             this.type = DebtType.of(newKind);
         }
+        dropLimitUnlessRevolving();
     }
 
     /** A new type, and the kind it decides. */
     public void retype(DebtType newType) {
         this.type = Objects.requireNonNull(newType, "type");
         this.kind = newType.kind();
+        dropLimitUnlessRevolving();
+    }
+
+    /** The limit entered on this debt, in its currency, if any. */
+    public Optional<Money> creditLimit() {
+        return Optional.ofNullable(creditLimit).map(figure -> Money.of(figure, currency()));
+    }
+
+    /**
+     * Sets or clears the debt's own limit. Only a revolving debt has one; {@code
+     * ck_debts_credit_limit} is the database's copy of both rules.
+     */
+    public void setCreditLimit(Money limit) {
+        if (limit == null) {
+            this.creditLimit = null;
+            return;
+        }
+        requireSameCurrency(limit);
+        if (!limit.isPositive()) {
+            throw new IllegalArgumentException("a credit limit is positive or absent");
+        }
+        if (kind != DebtKind.CREDIT_CARD) {
+            throw new IllegalArgumentException("only a revolving debt has a credit limit");
+        }
+        this.creditLimit = limit.amount();
+    }
+
+    private void dropLimitUnlessRevolving() {
+        if (kind != DebtKind.CREDIT_CARD) {
+            this.creditLimit = null;
+        }
     }
 
     /** A blank servicer is cleared rather than stored: {@code ck_debts_servicer} refuses one. */

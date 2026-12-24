@@ -1280,6 +1280,162 @@ abstract class AppLocalizations {
   /// **'Version'**
   String get admin_versionLabel;
 
+  /// Web en.json "advice.overBy.bank".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} more than planned came out of {account}.'**
+  String advice_overBy_bank(String amount, String account);
+
+  /// Web en.json "advice.overBy.card".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} more than planned is on {account}.'**
+  String advice_overBy_card(String amount, String account);
+
+  /// Web en.json "advice.overBy.cardDue".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} more than planned is on {account}, due {date}.'**
+  String advice_overBy_cardDue(String amount, String account, String date);
+
+  /// Web en.json "advice.overBy.cardShort".
+  ///
+  /// In en, this message translates to:
+  /// **'Your pay before {date} won\'t cover the {owed} it owes, so interest may start.'**
+  String advice_overBy_cardShort(String date, String owed);
+
+  /// Web en.json "advice.overBy.coverFrom".
+  ///
+  /// In en, this message translates to:
+  /// **'You could cover it from {account}, which holds {balance}.'**
+  String advice_overBy_coverFrom(String account, String balance);
+
+  /// Web en.json "advice.overBy.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Where the {amount} over came from'**
+  String advice_overBy_heading(String amount);
+
+  /// Web en.json "advice.overBy.help".
+  ///
+  /// In en, this message translates to:
+  /// **'When What\'s left is below zero, this says where that came from. Spending past your plan is shown by the account it was in, starting with the most recent charges: the money spent once the plan had run out. A bank account names a savings account that could cover it. A card shows its due date, and is flagged only when your balance and the pay expected before that date, less the bills due first, won\'t pay what it owes. Anything left over is your plan needing more than your income. These are figures: to move money, make a transfer or pay the card.'**
+  String get advice_overBy_help;
+
+  /// Web en.json "advice.overBy.noAccount".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} was spent from envelopes without an account.'**
+  String advice_overBy_noAccount(String amount);
+
+  /// Web en.json "advice.overBy.note".
+  ///
+  /// In en, this message translates to:
+  /// **'Worked out from your plan and your accounts. Nothing here moves money.'**
+  String get advice_overBy_note;
+
+  /// Web en.json "advice.overBy.planned".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} is planned spending your income doesn\'t cover. No money has moved for it.'**
+  String advice_overBy_planned(String amount);
+
+  /// Web en.json "advice.tips.cardSpending".
+  ///
+  /// In en, this message translates to:
+  /// **'Your card spending outside your plan ({amount}) is more than what\'s left ({left}).'**
+  String advice_tips_cardSpending(String amount, String left);
+
+  /// Web en.json "advice.tips.cardSpendingSee".
+  ///
+  /// In en, this message translates to:
+  /// **'See what\'s outside your plan'**
+  String get advice_tips_cardSpendingSee;
+
+  /// Web en.json "advice.tips.cardSpendingShare".
+  ///
+  /// In en, this message translates to:
+  /// **'{card}: {amount} this month'**
+  String advice_tips_cardSpendingShare(String card, String amount);
+
+  /// Web en.json "advice.tips.dismiss".
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get advice_tips_dismiss;
+
+  /// Web en.json "advice.tips.dismissLabel".
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss this tip for everyone in the household'**
+  String get advice_tips_dismissLabel;
+
+  /// Web en.json "advice.tips.dismissed".
+  ///
+  /// In en, this message translates to:
+  /// **'Tip dismissed.'**
+  String get advice_tips_dismissed;
+
+  /// Web en.json "advice.tips.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Tips'**
+  String get advice_tips_heading;
+
+  /// Web en.json "advice.tips.help".
+  ///
+  /// In en, this message translates to:
+  /// **'Tips are worked out from your own figures by fixed rules, never by an outside service. A card tip appears when the card has an APR and a due day, and a checking account can pay its whole balance today and still meet every bill due from it before that date. The interest is an estimate: the balance, at the card\'s APR, for as long as its unpaid items have been carried by the due date. A tip you dismiss stays hidden for everyone in your household until the next due date or month.'**
+  String get advice_tips_help;
+
+  /// Web en.json "advice.tips.note".
+  ///
+  /// In en, this message translates to:
+  /// **'A tip never moves money. Pay opens Pay a card, where you choose.'**
+  String get advice_tips_note;
+
+  /// Web en.json "advice.tips.payButton".
+  ///
+  /// In en, this message translates to:
+  /// **'Pay {card}'**
+  String advice_tips_payButton(String card);
+
+  /// Web en.json "advice.tips.payCard".
+  ///
+  /// In en, this message translates to:
+  /// **'Pay {card} {amount} from {account} before {date} to avoid about {interest} of interest.'**
+  String advice_tips_payCard(
+    String card,
+    String amount,
+    String account,
+    String date,
+    String interest,
+  );
+
+  /// Web en.json "advice.tips.payCardMath".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} × {apr}% a year ÷ 365 × {days} days carried: about {interest}.'**
+  String advice_tips_payCardMath(String amount, String apr, String days, String interest);
+
+  /// Web en.json "advice.tips.runwayBefore".
+  ///
+  /// In en, this message translates to:
+  /// **'By {date}: {bills} of bills due from it and {income} of pay expected.'**
+  String advice_tips_runwayBefore(String date, String bills, String income);
+
+  /// Web en.json "advice.tips.runwayHas".
+  ///
+  /// In en, this message translates to:
+  /// **'{account} has {balance}.'**
+  String advice_tips_runwayHas(String account, String balance);
+
+  /// Web en.json "advice.tips.runwayLowest".
+  ///
+  /// In en, this message translates to:
+  /// **'Paid today, it still never drops below {lowest}.'**
+  String advice_tips_runwayLowest(String lowest);
+
   /// Web en.json "app.name".
   ///
   /// In en, this message translates to:
@@ -8894,6 +9050,150 @@ abstract class AppLocalizations {
   /// **'Connect to your server'**
   String get connect_title;
 
+  /// Web en.json "creditUsage.available".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} available'**
+  String creditUsage_available(String amount);
+
+  /// Web en.json "creditUsage.debtLimitHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. With a limit, the plan shows how much of it you\'re using.'**
+  String get creditUsage_debtLimitHint;
+
+  /// Web en.json "creditUsage.high".
+  ///
+  /// In en, this message translates to:
+  /// **'Over {percent} used. This is close to the limit.'**
+  String creditUsage_high(String percent);
+
+  /// Web en.json "creditUsage.highPercent".
+  ///
+  /// In en, this message translates to:
+  /// **'Strong warning above (%)'**
+  String get creditUsage_highPercent;
+
+  /// Web en.json "creditUsage.levels".
+  ///
+  /// In en, this message translates to:
+  /// **'Usage notes'**
+  String get creditUsage_levels;
+
+  /// Web en.json "creditUsage.levelsHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Whole numbers from 1 to 100, each higher than the one before.'**
+  String get creditUsage_levelsHint;
+
+  /// Web en.json "creditUsage.levelsLede".
+  ///
+  /// In en, this message translates to:
+  /// **'These apply to every card and line of credit in the household.'**
+  String get creditUsage_levelsLede;
+
+  /// Web en.json "creditUsage.levelsOffSummary".
+  ///
+  /// In en, this message translates to:
+  /// **'Usage notes are off.'**
+  String get creditUsage_levelsOffSummary;
+
+  /// Web en.json "creditUsage.levelsOn".
+  ///
+  /// In en, this message translates to:
+  /// **'Show a note as a card fills up'**
+  String get creditUsage_levelsOn;
+
+  /// Web en.json "creditUsage.levelsSaved".
+  ///
+  /// In en, this message translates to:
+  /// **'Usage notes saved.'**
+  String get creditUsage_levelsSaved;
+
+  /// Web en.json "creditUsage.levelsSummary".
+  ///
+  /// In en, this message translates to:
+  /// **'Notes above {note}, {warning} and {high} of a limit.'**
+  String creditUsage_levelsSummary(String note, String warning, String high);
+
+  /// Web en.json "creditUsage.levelsTitle".
+  ///
+  /// In en, this message translates to:
+  /// **'When to note card usage'**
+  String get creditUsage_levelsTitle;
+
+  /// Web en.json "creditUsage.limitOnCard".
+  ///
+  /// In en, this message translates to:
+  /// **'The limit is the card\'s. Change it on the accounts page.'**
+  String get creditUsage_limitOnCard;
+
+  /// Web en.json "creditUsage.meterLabel".
+  ///
+  /// In en, this message translates to:
+  /// **'Credit used'**
+  String get creditUsage_meterLabel;
+
+  /// Web en.json "creditUsage.meterLabelNamed".
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: credit used'**
+  String creditUsage_meterLabelNamed(String name);
+
+  /// Web en.json "creditUsage.meterText".
+  ///
+  /// In en, this message translates to:
+  /// **'{percent} of the limit used'**
+  String creditUsage_meterText(String percent);
+
+  /// Web en.json "creditUsage.note".
+  ///
+  /// In en, this message translates to:
+  /// **'Over {percent} used. Keeping it lower can help your credit score.'**
+  String creditUsage_note(String percent);
+
+  /// Web en.json "creditUsage.notePercent".
+  ///
+  /// In en, this message translates to:
+  /// **'Gentle note above (%)'**
+  String get creditUsage_notePercent;
+
+  /// Web en.json "creditUsage.overBy".
+  ///
+  /// In en, this message translates to:
+  /// **'Over the limit by {amount}'**
+  String creditUsage_overBy(String amount);
+
+  /// Web en.json "creditUsage.overLimit".
+  ///
+  /// In en, this message translates to:
+  /// **'Over the limit. New spending may be declined.'**
+  String get creditUsage_overLimit;
+
+  /// Web en.json "creditUsage.total".
+  ///
+  /// In en, this message translates to:
+  /// **'Cards with a limit: {percent} used of {limit}, {available} available'**
+  String creditUsage_total(String percent, String limit, String available);
+
+  /// Web en.json "creditUsage.used".
+  ///
+  /// In en, this message translates to:
+  /// **'{percent} used'**
+  String creditUsage_used(String percent);
+
+  /// Web en.json "creditUsage.warning".
+  ///
+  /// In en, this message translates to:
+  /// **'Over {percent} used. Paying some of it off soon would help.'**
+  String creditUsage_warning(String percent);
+
+  /// Web en.json "creditUsage.warningPercent".
+  ///
+  /// In en, this message translates to:
+  /// **'Warning above (%)'**
+  String get creditUsage_warningPercent;
+
   /// Web en.json "debt.add".
   ///
   /// In en, this message translates to:
@@ -9409,6 +9709,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Debt added.'**
   String get debt_created;
+
+  /// Web en.json "debt.creditLimit".
+  ///
+  /// In en, this message translates to:
+  /// **'Credit limit'**
+  String get debt_creditLimit;
 
   /// Web en.json "debt.detail.back".
   ///
@@ -13046,6 +13352,12 @@ abstract class AppLocalizations {
   /// **'The ticked items come to more than the amount.'**
   String get error_validation_failed_items_exceed_amount;
 
+  /// Web en.json "error.validation-failed.limit-on-card".
+  ///
+  /// In en, this message translates to:
+  /// **'This debt is a card\'s. Set its limit on the card.'**
+  String get error_validation_failed_limit_on_card;
+
   /// Web en.json "error.validation-failed.needs-paid-from".
   ///
   /// In en, this message translates to:
@@ -13076,6 +13388,12 @@ abstract class AppLocalizations {
   /// **'Into an account is only for money taken out of a goal.'**
   String get error_validation_failed_not_a_withdrawal;
 
+  /// Web en.json "error.validation-failed.not-revolving".
+  ///
+  /// In en, this message translates to:
+  /// **'Only a card or a line of credit has a credit limit.'**
+  String get error_validation_failed_not_revolving;
+
   /// Web en.json "error.validation-failed.one-or-the-other".
   ///
   /// In en, this message translates to:
@@ -13105,6 +13423,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A card can\'t be paid from a card. Choose a bank or cash account.'**
   String get error_validation_failed_source_is_card;
+
+  /// Web en.json "error.validation-failed.thresholds-out-of-order".
+  ///
+  /// In en, this message translates to:
+  /// **'Each level must be higher than the one before it.'**
+  String get error_validation_failed_thresholds_out_of_order;
 
   /// Web en.json "error.validation-failed.withdrawal".
   ///

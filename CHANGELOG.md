@@ -17,6 +17,9 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 - **Record cash back from your credit cards**, as a credit on the card or money into an account, and see what each card earned this year and last.
 - **Track your investments.** Add the funds and shares an investment holds and its value follows their prices, or let your linked bank keep it up to date.
 - **Bills can end on a date**, like a gym that stops in June, and the Planner can try a bill that changes or stops from a date.
+- **Card limits.** A card or line of credit with a limit shows how much you've used and what's left, with a short note as it fills up. (#64, #31)
+- **Where you went over.** When a month goes over, Budget and Home say which account the extra came out of, and which card it sits on. (#30)
+- **Tips to avoid card interest.** Budget, Home and a card's page suggest paying a card before its due date, show the sums, and can be dismissed. (#31)
 
 ### Fixed
 
@@ -29,6 +32,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 - Upgrade the server first, then the phones.
 - Bank linking needs a secret key on your server, which upgrading adds to your settings file. Keep a copy of that file; see the help page on installing.
+- Update the server before the phone: the phone shows where you went over and the tips only once the server has them.
 
 ## [0.6.11] - 2026-12-22
 

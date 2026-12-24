@@ -4454,7 +4454,10 @@
           "ownPayment" : "342.0000",
           "rolledIn" : "445.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -4515,7 +4518,10 @@
           "ownPayment" : "118.0000",
           "rolledIn" : "787.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -4569,7 +4575,10 @@
         "noRollOver" : false,
         "planPayoffMonth" : "2028-01",
         "rollOver" : null,
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       } ],
       "strategy" : "AVALANCHE",
       "currency" : "USD",
@@ -6181,7 +6190,10 @@
           "ownPayment" : "342.0000",
           "rolledIn" : "445.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -6242,7 +6254,10 @@
           "ownPayment" : "118.0000",
           "rolledIn" : "787.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -6296,7 +6311,10 @@
         "noRollOver" : false,
         "planPayoffMonth" : "2028-01",
         "rollOver" : null,
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       } ],
       "strategy" : "AVALANCHE",
       "currency" : "USD",
@@ -8438,7 +8456,10 @@
           "ownPayment" : "342.0000",
           "rolledIn" : "445.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -12981,7 +13002,10 @@
           "ownPayment" : "342.0000",
           "rolledIn" : "445.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -13042,7 +13066,10 @@
           "ownPayment" : "118.0000",
           "rolledIn" : "787.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -13096,7 +13123,10 @@
         "noRollOver" : false,
         "planPayoffMonth" : "2028-01",
         "rollOver" : null,
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       } ],
       "strategy" : "AVALANCHE",
       "currency" : "USD",
@@ -17147,7 +17177,10 @@
           "ownPayment" : "342.0000",
           "rolledIn" : "445.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -17208,7 +17241,10 @@
           "ownPayment" : "118.0000",
           "rolledIn" : "787.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -17262,7 +17298,10 @@
         "noRollOver" : false,
         "planPayoffMonth" : "2028-01",
         "rollOver" : null,
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       } ],
       "strategy" : "AVALANCHE",
       "currency" : "USD",
@@ -21244,7 +21283,10 @@
           "ownPayment" : "342.0000",
           "rolledIn" : "445.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -21305,7 +21347,10 @@
           "ownPayment" : "118.0000",
           "rolledIn" : "787.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -21359,7 +21404,10 @@
         "noRollOver" : false,
         "planPayoffMonth" : "2028-01",
         "rollOver" : null,
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       } ],
       "strategy" : "AVALANCHE",
       "currency" : "USD",
@@ -25404,7 +25452,10 @@
           "ownPayment" : "342.0000",
           "rolledIn" : "445.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -25465,7 +25516,10 @@
           "ownPayment" : "118.0000",
           "rolledIn" : "787.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -25519,7 +25573,10 @@
         "noRollOver" : false,
         "planPayoffMonth" : "2028-01",
         "rollOver" : null,
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       } ],
       "strategy" : "AVALANCHE",
       "currency" : "USD",
@@ -29500,7 +29557,10 @@
           "ownPayment" : "342.0000",
           "rolledIn" : "445.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -29561,7 +29621,10 @@
           "ownPayment" : "118.0000",
           "rolledIn" : "787.0000"
         },
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -29615,7 +29678,10 @@
         "noRollOver" : false,
         "planPayoffMonth" : "2028-01",
         "rollOver" : null,
-        "nextTermsChange" : null
+        "nextTermsChange" : null,
+        "creditLimit" : null,
+        "creditLimitFromCard" : false,
+        "creditUsage" : null
       } ],
       "strategy" : "AVALANCHE",
       "currency" : "USD",
