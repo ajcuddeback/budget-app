@@ -989,7 +989,7 @@ abstract class AppLocalizations {
   /// Web en.json "admin.notifications.sent.who".
   ///
   /// In en, this message translates to:
-  /// **'When on, each member chooses where their own alerts go, in Settings.'**
+  /// **'When on, each member chooses where their own alerts go, in Preferences.'**
   String get admin_notifications_sent_who;
 
   /// Web en.json "admin.notifications.turnOff".

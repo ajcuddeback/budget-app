@@ -701,7 +701,7 @@
   "@admin_notifications_sent_where": {
     "description": "Web en.json \"admin.notifications.sent.where\"."
   },
-  "admin_notifications_sent_who": "When on, each member chooses where their own alerts go, in Settings.",
+  "admin_notifications_sent_who": "When on, each member chooses where their own alerts go, in Preferences.",
   "@admin_notifications_sent_who": {
     "description": "Web en.json \"admin.notifications.sent.who\"."
   },

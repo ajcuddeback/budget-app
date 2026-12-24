@@ -2584,7 +2584,7 @@
   "admin.notifications.heading": "Notifications",
   "admin.notifications.on": "On. Members can send alerts to their own ntfy server or webhook.",
   "admin.notifications.off": "Off. This server sends no notifications.",
-  "admin.notifications.sent.who": "When on, each member chooses where their own alerts go, in Settings.",
+  "admin.notifications.sent.who": "When on, each member chooses where their own alerts go, in Preferences.",
   "admin.notifications.sent.where": "Your server sends them to that address: an ntfy topic or a webhook.",
   "admin.notifications.sent.what": "By default a message says only that something is due, never what or how much.",
   "admin.notifications.sent.sealed": "Addresses and tokens are stored encrypted and are never shown again.",

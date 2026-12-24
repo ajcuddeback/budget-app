@@ -523,7 +523,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get admin_notifications_sent_who =>
-      'When on, each member chooses where their own alerts go, in Settings.';
+      'When on, each member chooses where their own alerts go, in Preferences.';
 
   @override
   String get admin_notifications_turnOff => 'Turn off notifications';
