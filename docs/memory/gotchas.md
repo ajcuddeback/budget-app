@@ -1694,3 +1694,11 @@ kept the lock for an hour and served its worktree's build to other worktrees' `-
 found the port already answering. `tools/dev-server.sh` starts the server with `setsid` and stops the
 whole group (`kill -- -PGID`), and both UI scripts refuse to start over a port that already answers.
 `tools/dev-server.sh --selfcheck` proves it, in verify.sh.
+
+## The gate never tests "whatever answers on :4200"
+
+`tools/verify.sh` used to run the live UI checks against any app already answering on port 4200.
+With several worktrees on one machine, that was often another checkout's build — the gate then
+passed or failed on code it was not checking. It now uses a running app only when `UI_BASE_URL`
+names it, and otherwise starts this checkout's own server under `flock /tmp/budgetowl-ui.lock`
+(override with `UI_LOCK`), so it waits its turn instead of borrowing someone else's.
