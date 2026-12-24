@@ -399,7 +399,7 @@ final List<Scenario> scenarios = [
         ..depositRows = [
           pick(
             'dep-a',
-            payee: 'Acme Payroll',
+            payee: 'Salary',
             date: '2026-08-14',
             amount: '1850.0000',
             suggestedBy: 'NAME_MATCH',
