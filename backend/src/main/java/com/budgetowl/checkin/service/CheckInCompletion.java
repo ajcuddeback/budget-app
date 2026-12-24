@@ -183,6 +183,13 @@ public class CheckInCompletion {
                 stale.add(new Stale(answer.itemKey(), reason));
             }
         }
+        // The goal's kept-in account was read before anything was locked. Read under the locks,
+        // a different one is a changed surplus: it is never locked now, after the rows.
+        if (accounts.goalId() != null
+                && stale.stream().noneMatch(each -> ItemKeys.ALLOCATION.equals(each.itemKey()))
+                && !keptInIfAny(actorId, accounts.goalId()).equals(accounts.goalKeptIn())) {
+            stale.add(new Stale(ItemKeys.ALLOCATION, StaleReason.SUBJECT_CHANGED));
+        }
         // One charge, one answer (#115): two answers naming the same charge can only both be
         // applied once, so every answer that names it is refused together.
         Map<UUID, List<String>> namedBy = new HashMap<>();
