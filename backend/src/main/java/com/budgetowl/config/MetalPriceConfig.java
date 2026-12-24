@@ -56,9 +56,6 @@ public class MetalPriceConfig {
         /** A minute after start-up, so a restart loop does not become a request loop. */
         private static final Duration FIRST_CHECK = Duration.ofMinutes(1);
 
-        /** Compression is housekeeping and idempotent, so it simply runs a few times a day. */
-        private static final Duration COMPRESS_EVERY = Duration.ofHours(6);
-
         private static final Duration FIRST_COMPRESSION = Duration.ofMinutes(10);
 
         private final MetalPriceService prices;
@@ -80,7 +77,11 @@ public class MetalPriceConfig {
                     new FixedDelayTask(
                             prices::refreshIfDue, properties.checkInterval(), FIRST_CHECK));
             registrar.addFixedDelayTask(
-                    new FixedDelayTask(compression::compress, COMPRESS_EVERY, FIRST_COMPRESSION));
+                    new FixedDelayTask(
+                            compression::compress,
+                            // Housekeeping and idempotent, so it simply runs a few times a day.
+                            MetalPriceCompression.EVERY,
+                            FIRST_COMPRESSION));
         }
     }
 }

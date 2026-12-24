@@ -98,6 +98,28 @@ class AdminIT extends ApiTestBase {
         }
     }
 
+    @Test
+    void a_phone_token_for_anybody_but_the_administrator_is_refused_on_every_route() {
+        Household household = seedHousehold();
+        acceptInvitation(
+                invite(household.owner(), "second@example.com", "OWNER"),
+                "Bea",
+                "bea-example-passphrase");
+        List<ApiClient> phones =
+                List.of(
+                        mobile("second@example.com", "bea-example-passphrase", "Bea's phone"),
+                        mobile(MEMBER_EMAIL, MEMBER_SECRET, "Grace's phone"),
+                        mobile(VIEWER_EMAIL, VIEWER_SECRET, "Alan's phone"));
+
+        for (Endpoint endpoint : everyRoute()) {
+            for (ApiClient phone : phones) {
+                ApiResponse response = endpoint.callWith(phone);
+                assertThat(response.status()).as(endpoint.toString()).isEqualTo(403);
+                assertThat(response.stringField("code")).isEqualTo("not-instance-admin");
+            }
+        }
+    }
+
     @ParameterizedTest(name = "{0}")
     @MethodSource("everyRoute")
     void a_member_and_a_viewer_are_refused_too(Endpoint endpoint) {
@@ -497,7 +519,8 @@ class AdminIT extends ApiTestBase {
                         "PATCH",
                         "/api/admin/settings",
                         "{\"registrationOpen\":true,\"version\":0}"),
-                new Endpoint("GET", "/api/admin/users", null));
+                new Endpoint("GET", "/api/admin/users", null),
+                new Endpoint("GET", "/api/admin/health", null));
     }
 
     record Endpoint(String method, String path, String body) {
