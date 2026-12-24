@@ -398,7 +398,17 @@ public class PlanLinkService implements OwnedChargeDeletion {
                                                     billId,
                                                     household.baseCurrency())
                                             .orElse(null);
+                            if (held != null) {
+                                // Every debt this write can touch, at once, in the global order.
+                                debtPayments.lockForOccurrence(
+                                        actorId,
+                                        held.occurrenceId(),
+                                        debts.linkedDebtIds(household.id(), billId));
+                            }
                             if (held != null && held.ownsTransaction()) {
+                                // One written before the mark named it (#113) follows it too.
+                                debtPayments.nameLoggedForOccurrence(
+                                        actorId, held.occurrenceId(), held.transactionId());
                                 // The old payment's debt and the bill's current one (they differ
                                 // when the bill's debt changed) go in one global order, before
                                 // either is written.
@@ -410,6 +420,15 @@ public class PlanLinkService implements OwnedChargeDeletion {
                                                 side.debt == null
                                                         ? List.of()
                                                         : List.of(side.debt.id()));
+                                if (side.removed > 0 && side.debt == null) {
+                                    // It may have been the payment that paid the debt off.
+                                    side.debt =
+                                            debts.payingDebtOf(
+                                                            household.id(),
+                                                            billId,
+                                                            household.baseCurrency())
+                                                    .orElse(null);
+                                }
                             }
                             if (!paid || !(recordDebtPayment || side.removed > 0)) {
                                 // Nothing to write on the debt after this one.
@@ -434,6 +453,14 @@ public class PlanLinkService implements OwnedChargeDeletion {
                                 debtPayments.lockInOrder(actorId, List.of(side.debt.id()));
                             }
                         });
+        if (paid && view.recordedTransaction() && view.transactionId() != null) {
+            // A payment already answering the occurrence, left by an earlier mark or un-pay, is now
+            // about this transaction (#113).
+            debtPayments.nameLoggedForOccurrence(
+                    actorId,
+                    bills.recordedOccurrenceId(actorId, billId, dueDate),
+                    view.transactionId());
+        }
         if (paid
                 && side.debt != null
                 && view.recordedTransaction()

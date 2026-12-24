@@ -555,6 +555,21 @@ needs refusing: an occurrence's payment never records money (`requireRecordable`
 a bill that is already due again stays until that occurrence is marked due, skipped, forgotten or
 detached again. Paying it meanwhile, by attach or check-in, keeps that payment and writes no second.
 
+**A payment already logged on the debt (#113).** A bare tick cannot record the debt payment, so a
+person may add it on the debt's page and link the bank charge later. Both candidate reads carry
+`existingPayment: {amount, date}` with the debt question: the latest payment on that debt in the
+occurrence's month that a person logged and that answers no bill (a check-in's surplus is extra
+money, so it is not one). Clients then show "{amount} is already logged for this debt on {date}."
+with the box unticked. Nothing is refused; ticking it records the payment. The bill's own picker
+also carries `debtPrompt`, which decides whether the box shows; a server that omits it is asked only
+for an unpaid occurrence.
+
+**API payments with a `billOccurrenceId`.** Decided: they are the occurrence's and are removed on
+un-pay like any it logged.
+
+**Payments left by an older version.** A mark that records a transaction names it on the
+occurrence's unnamed payment, so a later amount edit or delete follows it.
+
 ### Link at save, the form's picker, and marking paid always records or links (#115, 0.6.4)
 
 The owner's decisions (issue #115). After 0.6.3's "Is this a bill?" card listed every unpaid bill in

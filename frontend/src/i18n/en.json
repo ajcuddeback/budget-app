@@ -2680,6 +2680,7 @@
   "error.scenario-name-taken": "You already have a scenario with that name.",
   "error.scenario-change-exists": "This item already has a change. Edit that one.",
   "error.scenario-change-not-applicable": "This change can't be applied. Its item is gone or unreadable.",
+  "planLink.alreadyLogged": "{amount} is already logged for this debt on {date}.",
   "planLink.billTitle": "Is this a bill?",
   "planLink.incomeTitle": "Is this a paycheck you expected?",
   "planLink.linkedTitle": "Counted in your plan",

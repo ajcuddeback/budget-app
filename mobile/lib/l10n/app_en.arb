@@ -13615,6 +13615,18 @@
   "@pairing_title": {
     "description": "Web en.json \"pairing.title\"."
   },
+  "planLink_alreadyLogged": "{amount} is already logged for this debt on {date}.",
+  "@planLink_alreadyLogged": {
+    "description": "Web en.json \"planLink.alreadyLogged\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "planLink_amountDiffers": "Amount differs",
   "@planLink_amountDiffers": {
     "description": "Web en.json \"planLink.amountDiffers\"."

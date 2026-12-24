@@ -33,6 +33,14 @@ export interface BillCandidate {
   debtPrompt: boolean;
   /** Already paid, with no transaction behind it: linking fills it in. Absent from an old server. */
   paidWithoutTransaction?: boolean;
+  /** Already logged on that debt this month: ask unticked. Absent from an old server. */
+  existingPayment?: ExistingPayment | null;
+}
+
+/** A debt payment already logged that may be the one this bill would record. */
+export interface ExistingPayment {
+  amount: string;
+  date: string;
 }
 
 /** An expected paycheck the deposit could settle. */
@@ -97,6 +105,9 @@ export interface BillTransactionCandidates {
   currency: string;
   transactions: TransactionCandidate[];
   truncated: boolean;
+  /** Whether to ask about the bill's debt. Absent from an old server. */
+  debtPrompt?: boolean;
+  existingPayment?: ExistingPayment | null;
 }
 
 export function billChoiceKey(candidate: BillCandidate): string {

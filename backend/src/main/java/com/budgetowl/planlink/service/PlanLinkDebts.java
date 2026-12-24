@@ -1,10 +1,14 @@
 package com.budgetowl.planlink.service;
 
+import com.budgetowl.bill.domain.BillOccurrence;
 import com.budgetowl.bill.persistence.BillOccurrenceRepository;
+import com.budgetowl.common.Money;
 import com.budgetowl.debt.domain.Debt;
 import com.budgetowl.debt.persistence.DebtPaymentRepository;
 import com.budgetowl.debt.persistence.DebtRepository;
+import com.budgetowl.planlink.service.PlanLinkViews.ExistingPayment;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.Currency;
 import java.util.List;
 import java.util.Optional;
@@ -45,12 +49,32 @@ class PlanLinkDebts {
                 .toList();
     }
 
-    /** Whether the occurrence at this date already has a debt payment of its own (#113). */
-    boolean alreadyLogged(UUID householdId, UUID billId, LocalDate dueDate) {
+    /**
+     * Whether the bill at this date is paid with nothing behind it, its debt payment already in.
+     */
+    boolean paidAndLogged(UUID householdId, UUID billId, LocalDate dueDate) {
         return occurrences
                 .findOne(householdId, billId, dueDate)
+                .filter(BillOccurrence::isPaidWithoutTransaction)
                 .map(row -> payments.existsForOccurrence(householdId, row.id()))
                 .orElse(false);
+    }
+
+    /**
+     * A payment logged on the debt, answering no bill, in the occurrence's month (the period the
+     * occurrence belongs to): it may be this very payment, so a client asks unticked (#113).
+     */
+    Optional<ExistingPayment> loggedOutsideBills(
+            UUID householdId, UUID debtId, LocalDate dueDate, Currency currency) {
+        YearMonth month = YearMonth.from(dueDate);
+        return payments
+                .findLoggedOutsideBills(householdId, debtId, month.atDay(1), month.atEndOfMonth())
+                .stream()
+                .findFirst()
+                .map(
+                        payment ->
+                                new ExistingPayment(
+                                        Money.of(payment.amount(), currency), payment.paidDate()));
     }
 
     Optional<Debt> inPlan(UUID householdId, UUID debtId, Currency base) {

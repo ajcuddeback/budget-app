@@ -44,11 +44,23 @@ class _UseTransactionSheetState extends ConsumerState<UseTransactionSheet> {
   BillTransactionCandidates? _found;
   bool _loading = true;
   bool _busy = false;
-  bool _recordDebt = true;
+
+  /// The person's own choice; until they make one the box follows what the server found.
+  bool? _debtChoice;
   AppError? _error;
 
   /// Already paid, with nothing recording it.
   bool get _paidAlready => widget.occurrence.paidWithoutTransaction;
+
+  /// The server's word on whether to ask. An old server says nothing: then only an unpaid
+  /// occurrence is asked, since it refuses the flag on a paid one.
+  bool get _asksDebt =>
+      _found != null &&
+      RecordDebtTile.offeredFor(widget.bill) &&
+      (_found!.debtPrompt ?? !_paidAlready);
+
+  /// Unticked when a payment already logged may be this one.
+  bool get _recordDebt => _debtChoice ?? _found?.existingPayment == null;
 
   @override
   void initState() {
@@ -79,8 +91,7 @@ class _UseTransactionSheetState extends ConsumerState<UseTransactionSheet> {
 
   Future<void> _use(TransactionCandidate pick) async {
     final l = context.l10n;
-    // Offered for a paid one too: the server writes no second payment where there is one (#113).
-    final debt = RecordDebtTile.offeredFor(widget.bill) && _recordDebt;
+    final debt = _asksDebt && _recordDebt;
     setState(() {
       _busy = true;
       _error = null;
@@ -124,7 +135,8 @@ class _UseTransactionSheetState extends ConsumerState<UseTransactionSheet> {
       widget.bill.currency,
     );
     final found = _found;
-    final offerDebt = RecordDebtTile.offeredFor(widget.bill);
+    final offerDebt = _asksDebt;
+    final logged = found?.existingPayment;
     return SheetFrame(
       title: _paidAlready ? l.bills_linkATransaction : l.bills_useTransaction,
       busy: _busy,
@@ -154,11 +166,15 @@ class _UseTransactionSheetState extends ConsumerState<UseTransactionSheet> {
         if (offerDebt) ...[
           // Above the rows, because picking one sends it: the answer is given first. Picking a row
           // is choosing the transaction, so the box is always usable here.
+          if (logged != null)
+            CardNote(
+              l.planLink_alreadyLogged(context.money(logged.amount), context.date(logged.date)),
+            ),
           RecordDebtTile(
             bill: widget.bill,
             ticked: _recordDebt,
             enabled: !_busy,
-            onChanged: (on) => setState(() => _recordDebt = on),
+            onChanged: (on) => setState(() => _debtChoice = on),
           ),
         ],
         if (_loading)

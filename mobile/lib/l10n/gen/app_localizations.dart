@@ -14623,6 +14623,12 @@ abstract class AppLocalizations {
   /// **'Pair this with the other half of a transfer'**
   String get pairing_title;
 
+  /// Web en.json "planLink.alreadyLogged".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} is already logged for this debt on {date}.'**
+  String planLink_alreadyLogged(String amount, String date);
+
   /// Web en.json "planLink.amountDiffers".
   ///
   /// In en, this message translates to:

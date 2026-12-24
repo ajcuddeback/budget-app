@@ -8888,6 +8888,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pairing_title => 'Pair this with the other half of a transfer';
 
   @override
+  String planLink_alreadyLogged(String amount, String date) {
+    return '$amount is already logged for this debt on $date.';
+  }
+
+  @override
   String get planLink_amountDiffers => 'Amount differs';
 
   @override

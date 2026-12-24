@@ -1145,19 +1145,42 @@ describe('BillsPage', () => {
       expect(bills.record).not.toHaveBeenCalled();
     });
 
-    it('asks the debt question for a fill too: the server writes no second payment (#113)', async () => {
+    async function openFill(found: Record<string, unknown>) {
       const fixture = await render({
         bills: [{ ...NO_TRANSACTION, debtId: 'd1', debtName: 'Car loan' }],
         paidOpen: true,
       });
       planLinks.billTransactions.mockReturnValue(
-        of({ currency: 'GBP', transactions: [], truncated: false }),
+        of({ currency: 'GBP', transactions: [], truncated: false, ...found }),
       );
-
       buttonNamed(root(fixture), /Link a transaction/).click();
       await settle(fixture);
+      return fixture;
+    }
 
-      expect(text(fixture)).toContain('Also record this against Car loan');
+    const debtBox = (fixture: Parameters<typeof root>[0]) =>
+      root(fixture).querySelector<HTMLInputElement>('dialog input[type="checkbox"]');
+
+    it('ticks the debt box when the server asks and nothing is logged yet', async () => {
+      const fixture = await openFill({ debtPrompt: true, existingPayment: null });
+      expect(debtBox(fixture)?.checked).toBe(true);
+    });
+
+    it('unticks it and says so when a payment is already logged (#113)', async () => {
+      const fixture = await openFill({
+        debtPrompt: true,
+        existingPayment: { amount: '445.0000', date: '2026-08-10' },
+      });
+      expect(debtBox(fixture)?.checked).toBe(false);
+      expect(text(fixture)).toContain('£445.00 is already logged for this debt on');
+    });
+
+    it('asks nothing when the server says not to, or says nothing about a paid one', async () => {
+      expect(debtBox(await openFill({ debtPrompt: false }))).toBeNull();
+    });
+
+    it('never asks an older server about a paid occurrence', async () => {
+      expect(debtBox(await openFill({}))).toBeNull();
     });
 
     it('shows nothing extra for a paid occurrence with a transaction, or from an older server', async () => {

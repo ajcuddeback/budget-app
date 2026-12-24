@@ -22,6 +22,27 @@
       </div>
     }
 
+    <!-- Above the rows: choosing one sends it, so the answer is given first. -->
+    @if (debtName(); as debt) {
+      @if (existingPayment(); as logged) {
+        <p>
+          {{
+            'planLink.alreadyLogged'
+              | t: { amount: (logged.amount | money: currency()), date: (logged.date | dateOnly) }
+          }}
+        </p>
+      }
+      <label class="checkbox">
+        <input
+          type="checkbox"
+          [checked]="recordDebt()"
+          (change)="recordDebt.set($any($event.target).checked)"
+        />
+        {{ 'bills.markPaid.recordDebt' | t: { debt } }}
+      </label>
+      <p class="field-hint">{{ 'bills.markPaid.recordDebtHint' | t: { debt } }}</p>
+    }
+
     @if (loading()) {
       <p role="status">{{ 'common.loading' | t }}</p>
     } @else if (transactions().length === 0) {
@@ -63,18 +84,6 @@
 
     @if (truncated()) {
       <p class="field-hint">{{ 'planLink.truncated' | t }}</p>
-    }
-
-    @if (debtName(); as debt) {
-      <label class="checkbox">
-        <input
-          type="checkbox"
-          [checked]="recordDebt()"
-          (change)="recordDebt.set($any($event.target).checked)"
-        />
-        {{ 'bills.markPaid.recordDebt' | t: { debt } }}
-      </label>
-      <p class="field-hint">{{ 'bills.markPaid.recordDebtHint' | t: { debt } }}</p>
     }
 
     <div class="cluster dialog-actions">

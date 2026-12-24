@@ -2613,6 +2613,7 @@ String? lookupMessage(AppLocalizations l, String key, [Map<String, String> args 
     'pairing.splitMessage' => l.pairing_splitMessage,
     'pairing.thisRow' => l.pairing_thisRow,
     'pairing.title' => l.pairing_title,
+    'planLink.alreadyLogged' => l.planLink_alreadyLogged(a('amount'), a('date')),
     'planLink.amountDiffers' => l.planLink_amountDiffers,
     'planLink.billLede' => l.planLink_billLede(a('amount'), a('payee'), a('date')),
     'planLink.billLegend' => l.planLink_billLegend,

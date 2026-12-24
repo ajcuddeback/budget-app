@@ -1393,6 +1393,26 @@ class PlanLinkIT extends ImportApiTestBase {
         UUID debtA = createDebt(household.owner(), "Visa A", "6180.00", "22.900", "118.00", billA);
         UUID debtB = createDebt(household.owner(), "Visa B", "6180.00", "22.900", "118.00", billB);
         UUID debtC = createDebt(household.owner(), "Visa C", "6180.00", "22.900", "118.00", billC);
+        UUID billD = bill(household.owner(), "Visa D", "118.00");
+        UUID debtD = createDebt(household.owner(), "Visa D", "6180.00", "22.900", "118.00", billD);
+        UUID spentD = charge(household.owner(), checking, TODAY, "-118.00", "Visa D");
+        assertThat(attachBill(household.owner(), spentD, billD, DUE, false).status())
+                .isEqualTo(200);
+        // Sent to the API against D's occurrence: decided to be the occurrence's own (#113).
+        assertThat(
+                        household
+                                .owner()
+                                .post(
+                                        "/api/debts/" + debtD + "/payments",
+                                        "{\"paidDate\":\"%s\",\"amount\":\"118.00\",\"billOccurrenceId\":\"%s\"}"
+                                                .formatted(
+                                                        TODAY,
+                                                        jdbc.queryForObject(
+                                                                "SELECT id FROM bill_occurrences WHERE bill_id = ?",
+                                                                UUID.class,
+                                                                billD)))
+                                .status())
+                .isEqualTo(201);
         UUID spentA = charge(household.owner(), checking, TODAY, "-118.00", "Visa A");
         UUID spentB = charge(household.owner(), checking, TODAY, "-118.00", "Visa B");
         UUID spentC = charge(household.owner(), checking, TODAY, "-118.00", "Visa C");
@@ -1442,6 +1462,10 @@ class PlanLinkIT extends ImportApiTestBase {
                 .isEqualTo(204);
         assertThat(household.owner().delete("/api/transactions/" + spentC + "/plan-link").status())
                 .isEqualTo(204);
+
+        assertThat(household.owner().delete("/api/transactions/" + spentD + "/plan-link").status())
+                .isEqualTo(204);
+        assertThat(paymentCount(debtD)).isZero();
 
         // A's hand-logged payment survives, as does B's that records a transaction.
         assertThat(paymentCount(debtA)).isEqualTo(1);

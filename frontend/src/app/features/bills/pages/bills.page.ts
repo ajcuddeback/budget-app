@@ -20,7 +20,10 @@ import { TermsHistoryRow } from '../../../shared/terms-history';
 import { AccountsService } from '../../accounts/data/accounts.service';
 import { Transaction } from '../../transactions/data/transaction.models';
 import { PlanLinkService } from '../../transactions/data/plan-link.service';
-import { TransactionCandidate } from '../../transactions/data/plan-link.models';
+import {
+  TransactionCandidate,
+  BillTransactionCandidates,
+} from '../../transactions/data/plan-link.models';
 import { Account } from '../../accounts/data/account.models';
 import { Debt } from '../../debt/data/debt.models';
 import { DebtsService } from '../../debt/data/debts.service';
@@ -883,6 +886,10 @@ export class BillsPage {
   protected readonly useDialog = signal<UseTarget | null>(null);
   protected readonly useRows = signal<readonly TransactionCandidate[]>([]);
   protected readonly useTruncated = signal(false);
+  protected readonly useDebt = signal<Pick<
+    BillTransactionCandidates,
+    'currency' | 'debtPrompt' | 'existingPayment'
+  > | null>(null);
   protected readonly useLoading = signal(false);
   protected readonly useAccountId = signal('');
 
@@ -897,6 +904,7 @@ export class BillsPage {
     this.useAccountId.set(bill.paidFromAccountId ?? '');
     this.useRows.set([]);
     this.useTruncated.set(false);
+    this.useDebt.set(null);
     this.useDialog.set({ bill, occurrence });
     await this.loadUseRows(bill.id, occurrence.dueDate);
   }
@@ -932,6 +940,7 @@ export class BillsPage {
       );
       this.useRows.set(found.transactions);
       this.useTruncated.set(found.truncated);
+      this.useDebt.set(found);
     } catch (thrown) {
       this.dialogError.set(asApiError(thrown));
     } finally {

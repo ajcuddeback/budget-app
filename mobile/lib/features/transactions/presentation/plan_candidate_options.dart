@@ -108,6 +108,13 @@ class PlanCandidateOptions extends StatelessWidget {
             subtitle: Text(l.planLink_rememberHint(payee)),
             onChanged: (on) => onRemember(on ?? false),
           ),
+        if (debt != null && bill!.existingPayment != null)
+          CardNote(
+            l.planLink_alreadyLogged(
+              context.money(bill.existingPayment!.amount),
+              context.date(bill.existingPayment!.date),
+            ),
+          ),
         if (debt != null)
           CheckboxListTile(
             value: recordDebt,

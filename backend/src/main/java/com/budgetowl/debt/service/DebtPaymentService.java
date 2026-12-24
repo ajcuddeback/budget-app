@@ -674,6 +674,33 @@ public class DebtPaymentService {
     }
 
     /**
+     * Locks the debts of this occurrence's payments, with {@code alsoLock}, before the bill: for a
+     * writer that may {@link #nameLoggedForOccurrence name} one after it.
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void lockForOccurrence(UUID actorId, UUID occurrenceId, Collection<UUID> alsoLock) {
+        UUID householdId = memberships.requireWriteAccess(actorId).household().id();
+        java.util.Set<UUID> toLock = new java.util.HashSet<>(alsoLock);
+        toLock.addAll(payments.findDebtIdsForOccurrence(householdId, occurrenceId));
+        if (!toLock.isEmpty()) {
+            locks.lockInOrder(householdId, toLock);
+        }
+    }
+
+    /**
+     * The occurrence's payment that names no transaction is now about {@code recorded}, the one the
+     * occurrence's mark wrote, so that re-stating or deleting it takes the payment along (#113).
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void nameLoggedForOccurrence(UUID actorId, UUID occurrenceId, UUID recorded) {
+        UUID householdId = memberships.requireWriteAccess(actorId).household().id();
+        for (DebtPayment payment : payments.findUnnamedForOccurrence(householdId, occurrenceId)) {
+            payment.loggedByLinking(recorded);
+            payments.saveAndFlush(payment);
+        }
+    }
+
+    /**
      * What a card payment did for a debt: the payment it logged, or why it logged none.
      *
      * @param paymentId the debt payment, or null
