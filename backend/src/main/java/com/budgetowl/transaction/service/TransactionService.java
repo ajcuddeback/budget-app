@@ -781,7 +781,8 @@ public class TransactionService {
      * Keeps a transaction a plan item recorded in step with the plan item after it changed.
      *
      * @throws ConflictException {@code transfer-leg-not-separate} for half of a transfer, which the
-     *     caller should have treated as merely linked ({@link #isTransferHalf})
+     *     caller should have treated as merely linked ({@link #isTransferHalf}); {@code
+     *     transaction-split} for a new amount on a split row, whose lines would no longer add up
      */
     @Transactional
     public void amendRecorded(
@@ -796,6 +797,9 @@ public class TransactionService {
             throw new ConflictException(
                     ErrorCode.BANK_ROW_FIXED,
                     "this transaction came from the bank; its amount and date are fixed");
+        }
+        if (transaction.amount().compareTo(corrected.amount()) != 0) {
+            splits.requireNotSplit(transaction);
         }
         transaction.on(date);
         transaction.correctAmount(corrected, account.currency());

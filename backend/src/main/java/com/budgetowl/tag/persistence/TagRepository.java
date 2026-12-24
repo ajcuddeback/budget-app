@@ -21,12 +21,33 @@ public interface TagRepository extends Repository<Tag, UUID> {
 
     Optional<Tag> findByIdAndHouseholdId(UUID id, UUID householdId);
 
+    /**
+     * Holds the household's tag list until the transaction ends, so two requests creating tags at
+     * once cannot both pass the per-household cap. Only taken when a request creates a tag.
+     */
+    @Query(
+            value =
+                    "select 1 from (select pg_advisory_xact_lock(hashtext('tags'),"
+                            + " hashtext(cast(:householdId as text)))) held",
+            nativeQuery = true)
+    int lockTagList(@Param("householdId") UUID householdId);
+
     long countByHouseholdId(UUID householdId);
 
-    /** The household's tags with these names, compared case-insensitively. */
-    @Query("select t from Tag t where t.householdId = :householdId and lower(t.name) in :names")
-    List<Tag> findByNames(
-            @Param("householdId") UUID householdId, @Param("names") Collection<String> names);
+    /**
+     * The household's tags with these names, compared case-insensitively. PostgreSQL lowers both
+     * sides, so the comparison is the unique index's own, never Java's (which lowers a final sigma
+     * differently).
+     */
+    @Query(
+            value =
+                    """
+                    select * from tags
+                    where household_id = :householdId
+                      and lower(name) in (select lower(n) from unnest(cast(:names as text[])) n)
+                    """,
+            nativeQuery = true)
+    List<Tag> findByNames(@Param("householdId") UUID householdId, @Param("names") String[] names);
 
     /**
      * Creates the tag unless the household already has one of that name, in any case.

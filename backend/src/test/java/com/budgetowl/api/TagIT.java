@@ -68,6 +68,22 @@ class TagIT extends ApiTestBase {
     }
 
     @Test
+    void a_name_java_and_postgresql_lower_differently_still_finds_its_tag() {
+        Household household = seedHousehold();
+        UUID account = createAccount(household.owner(), "Current", null);
+        UUID first = createTransaction(household.owner(), account, DATE, "-10.00", null);
+        UUID second = createTransaction(household.owner(), account, DATE, "-20.00", null);
+        tag(household.owner(), first, "\"ΟΔΟΣ\"");
+
+        // Java lowers this final capital sigma to ς, PostgreSQL to σ, and the unique index is
+        // PostgreSQL's: matched in Java, the same name again would find nothing and link nothing.
+        ApiResponse tagged = tag(household.owner(), second, "\"ΟΔΟΣ\"");
+
+        assertThat(tagNames(read(tagged))).containsExactly("ΟΔΟΣ");
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM tags", Long.class)).isOne();
+    }
+
+    @Test
     void a_new_transaction_can_carry_tags() {
         Household household = seedHousehold();
         UUID account = createAccount(household.owner(), "Current", null);

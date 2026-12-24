@@ -108,10 +108,13 @@ public class TagService {
         if (wanted.isEmpty()) {
             return;
         }
-        List<Tag> found = tags.findByNames(householdId, wanted.keySet());
-        List<String> missing = new ArrayList<>(wanted.keySet());
-        found.forEach(tag -> missing.remove(lower(tag.name())));
-        if (!missing.isEmpty()) {
+        String[] named = wanted.values().toArray(String[]::new);
+        List<Tag> found = tags.findByNames(householdId, named);
+        if (found.size() < wanted.size()) {
+            tags.lockTagList(householdId);
+            found = tags.findByNames(householdId, named);
+            List<String> missing = new ArrayList<>(wanted.keySet());
+            found.forEach(tag -> missing.remove(lower(tag.name())));
             if (tags.countByHouseholdId(householdId) + missing.size() > PER_HOUSEHOLD) {
                 throw new ConflictException(
                         ErrorCode.TAG_LIMIT_REACHED,
@@ -119,7 +122,7 @@ public class TagService {
                         Map.of("limit", PER_HOUSEHOLD));
             }
             missing.forEach(key -> tags.insertIfAbsent(householdId, wanted.get(key)));
-            found = tags.findByNames(householdId, wanted.keySet());
+            found = tags.findByNames(householdId, named);
         }
         found.forEach(tag -> links.save(TransactionTag.of(transactionId, tag)));
     }
@@ -135,7 +138,7 @@ public class TagService {
         Tag tag = require(tagId, householdId);
         String normalised = normaliseOne(name, "name");
         Optional<Tag> other =
-                tags.findByNames(householdId, List.of(lower(normalised))).stream()
+                tags.findByNames(householdId, new String[] {normalised}).stream()
                         .filter(found -> !found.id().equals(tag.id()))
                         .findFirst();
         if (other.isPresent()) {
