@@ -446,7 +446,7 @@ that, all linking and none writing a second transaction or moving a balance (ADR
   At most one candidate is `suggested`, first in the list: a charge rule for the payee and account
   whose bill's nearest unpaid occurrence fits the amount (`RULE_MATCH`), else the only bill whose
   name is the payee's (`NAME_MATCH`, #115: whole words, so `SPOTIFY AB` is `Spotify` and `ENT` is not
-  `Entergy`; two bills named alike suggest nothing; a monthly bill counts once, not once per
+  `Entergy`; two active bills named alike suggest nothing, even when only one has anything due near the date, which is the same question Mark paid's picker asks (0.7.0); a monthly bill counts once, not once per
   month). **Never the amount alone** (`AMOUNT_MATCH` was dropped in 0.6.4: in the owner's case it
   picked TECO for a $65 payment to ENT). "Fits" is the check-in's test: exact for a fixed bill,
   within the tolerance for one that varies, judged on the terms in force on the due date; it stays
