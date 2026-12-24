@@ -473,6 +473,65 @@ class AppLocalizationsEn extends AppLocalizations {
   String get admin_nothingChanged => 'Nothing had changed, so nothing was saved.';
 
   @override
+  String get admin_notifications_heading => 'Notifications';
+
+  @override
+  String get admin_notifications_lanHint =>
+      'Allow it for an ntfy server at home. It also allows http:// to those addresses.';
+
+  @override
+  String get admin_notifications_lanNever =>
+      'This server itself and cloud metadata addresses are always refused.';
+
+  @override
+  String get admin_notifications_lanOff => 'Servers on this network: not allowed.';
+
+  @override
+  String get admin_notifications_lanOn => 'Servers on this network: allowed.';
+
+  @override
+  String get admin_notifications_lanTurnOff => 'Stop allowing servers on this network';
+
+  @override
+  String get admin_notifications_lanTurnOn => 'Allow servers on this network';
+
+  @override
+  String get admin_notifications_noKey =>
+      'Needs BUDGETOWL_CONNECTIONS_KEY set on the server first.';
+
+  @override
+  String get admin_notifications_off => 'Off. This server sends no notifications.';
+
+  @override
+  String get admin_notifications_on =>
+      'On. Members can send alerts to their own ntfy server or webhook.';
+
+  @override
+  String get admin_notifications_saved => 'Saved.';
+
+  @override
+  String get admin_notifications_sent_sealed =>
+      'Addresses and tokens are stored encrypted and are never shown again.';
+
+  @override
+  String get admin_notifications_sent_what =>
+      'By default a message says only that something is due, never what or how much.';
+
+  @override
+  String get admin_notifications_sent_where =>
+      'Your server sends them to that address: an ntfy topic or a webhook.';
+
+  @override
+  String get admin_notifications_sent_who =>
+      'When on, each member chooses where their own alerts go, in Settings.';
+
+  @override
+  String get admin_notifications_turnOff => 'Turn off notifications';
+
+  @override
+  String get admin_notifications_turnOn => 'Turn on notifications';
+
+  @override
   String get admin_oidcClientId => 'Client ID';
 
   @override
@@ -7880,6 +7939,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get error_not_instance_admin => 'Only the instance administrator can do that.';
 
   @override
+  String get error_notification_destination_invalid =>
+      'That address is not accepted. Check it and try again.';
+
+  @override
+  String get error_notification_destination_missing => 'Save where to send notifications first.';
+
+  @override
+  String get error_notification_token_host_changed =>
+      'A saved token is kept only for the same server. Type it again.';
+
+  @override
+  String get error_notifications_no_key => 'Notifications need the server\'s key first.';
+
+  @override
+  String get error_notifications_off => 'Notifications are turned off on this server.';
+
+  @override
   String get error_one_time_already_settled =>
       'This one-time item is already received or paid. Undo that first.';
 
@@ -8800,6 +8876,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get health_job_NET_WORTH_HISTORY => 'Net worth history';
+
+  @override
+  String get health_job_NOTIFICATIONS => 'Notifications';
 
   @override
   String get health_job_unknown => 'A background job';
@@ -10687,6 +10766,171 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noHousehold_title => 'You are not part of a household yet';
+
+  @override
+  String get notifications_alerts => 'Tell me when';
+
+  @override
+  String get notifications_bankSync => 'Bank sync needs attention';
+
+  @override
+  String get notifications_billsDue => 'A bill is due soon';
+
+  @override
+  String get notifications_change => 'Change';
+
+  @override
+  String get notifications_debtPaymentsDue => 'A debt payment is due';
+
+  @override
+  String get notifications_failure_ADDRESS_REFUSED =>
+      'That address is not allowed from this server.';
+
+  @override
+  String get notifications_failure_KEY_UNAVAILABLE =>
+      'This server lost the key it was saved with. Set it up again.';
+
+  @override
+  String notifications_failure_REJECTED(String status) {
+    return 'The server said no (HTTP $status).';
+  }
+
+  @override
+  String get notifications_failure_UNREACHABLE => 'The server could not be reached.';
+
+  @override
+  String get notifications_heading => 'Notifications';
+
+  @override
+  String get notifications_includeDetails => 'Include names and amounts';
+
+  @override
+  String get notifications_includeDetailsHint =>
+      'Off, a message says only that a bill is due. On, it names it and its amount.';
+
+  @override
+  String get notifications_instanceOff => 'Your administrator has not turned notifications on.';
+
+  @override
+  String get notifications_keepToken => 'Keep the saved token';
+
+  @override
+  String get notifications_kind => 'Send to';
+
+  @override
+  String get notifications_kindNtfy => 'An ntfy server';
+
+  @override
+  String get notifications_kindWebhook => 'A webhook';
+
+  @override
+  String get notifications_lanAllowed =>
+      'Your administrator allows servers on this network, and http:// to them.';
+
+  @override
+  String notifications_lastDelivered(String whenValue) {
+    return 'Last delivered $whenValue.';
+  }
+
+  @override
+  String notifications_lastFailure(String whenValue) {
+    return 'Last try $whenValue did not arrive.';
+  }
+
+  @override
+  String get notifications_leadDays => 'How far ahead';
+
+  @override
+  String get notifications_leadOne => '1 day before';
+
+  @override
+  String get notifications_leadThree => '3 days before';
+
+  @override
+  String get notifications_lede => 'Get a nudge when a bill is due or something needs you.';
+
+  @override
+  String get notifications_neverSent => 'Balances and account numbers are never sent.';
+
+  @override
+  String notifications_nextTry(String whenValue) {
+    return 'Trying again after $whenValue.';
+  }
+
+  @override
+  String get notifications_noKey =>
+      'Notifications need the server\'s key first. Ask your administrator.';
+
+  @override
+  String get notifications_remove => 'Remove';
+
+  @override
+  String get notifications_removed => 'Removed. Nothing more is sent.';
+
+  @override
+  String get notifications_saveAlerts => 'Save alerts';
+
+  @override
+  String get notifications_saveDestination => 'Save where to send';
+
+  @override
+  String get notifications_savedAlerts => 'Alerts saved.';
+
+  @override
+  String get notifications_savedDestination => 'Saved. Send a test to check it works.';
+
+  @override
+  String get notifications_sendTest => 'Send a test';
+
+  @override
+  String notifications_sendingNtfy(String host) {
+    return 'Sending to ntfy at $host.';
+  }
+
+  @override
+  String notifications_sendingNtfyToken(String host) {
+    return 'Sending to ntfy at $host. Token saved.';
+  }
+
+  @override
+  String notifications_sendingWebhook(String host) {
+    return 'Sending to a webhook at $host.';
+  }
+
+  @override
+  String get notifications_server => 'ntfy server';
+
+  @override
+  String get notifications_serverHint => 'Your own ntfy server is best. Starts with https://.';
+
+  @override
+  String get notifications_serverWarning => 'The public ntfy.sh can read what is sent to it.';
+
+  @override
+  String get notifications_systemHealth => 'A System health job failed';
+
+  @override
+  String get notifications_testDelivered => 'Test sent. Check your phone or your webhook.';
+
+  @override
+  String get notifications_token => 'Access token (optional)';
+
+  @override
+  String get notifications_tokenHint => 'Only if your ntfy server asks for one.';
+
+  @override
+  String get notifications_topic => 'Topic';
+
+  @override
+  String get notifications_topicHint =>
+      'Letters, numbers, - and _. Pick one that is hard to guess.';
+
+  @override
+  String get notifications_webhook => 'Webhook URL';
+
+  @override
+  String get notifications_webhookHint =>
+      'Budget Owl posts a small JSON message here. Starts with https://.';
 
   @override
   String get offline_dayAgo => '1 day ago';

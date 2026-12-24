@@ -56,6 +56,9 @@ final class InstanceSettings {
     this.securityPricesEnabled,
     this.securityPricesConfigured = false,
     this.securityPricesSource,
+    this.notificationsEnabled,
+    this.notificationsLanAllowed = false,
+    this.notificationsConfigured = false,
     this.hasTimeZone = false,
     this.timeZone,
   });
@@ -72,6 +75,11 @@ final class InstanceSettings {
         : json.boolean('securityPricesEnabled'),
     securityPricesConfigured: json.booleanOr('securityPricesConfigured', fallback: false),
     securityPricesSource: json.stringOrNull('securityPricesSource'),
+    notificationsEnabled: json['notificationsEnabled'] == null
+        ? null
+        : json.boolean('notificationsEnabled'),
+    notificationsLanAllowed: json.booleanOr('notificationsLanAllowed', fallback: false),
+    notificationsConfigured: json.booleanOr('notificationsConfigured', fallback: false),
     registrationOpen: json.boolean('registrationOpen'),
     passwordLoginEnabled: json.boolean('passwordLoginEnabled'),
     passwordLoginLocked: json.boolean('passwordLoginLocked'),
@@ -115,6 +123,16 @@ final class InstanceSettings {
 
   /// The host the server would ask for closing prices.
   final String? securityPricesSource;
+
+  /// Notifications to members' own ntfy topics and webhooks (ADR-0074). Null from a server a
+  /// release behind, which gets no switch.
+  final bool? notificationsEnabled;
+
+  /// Whether a destination may be on this network: private addresses, and http to them.
+  final bool notificationsLanAllowed;
+
+  /// Whether the instance key that seals destinations is set. Never the key.
+  final bool notificationsConfigured;
 
   /// Whether the server sends a time zone at all. A server a release behind does not, and gets no
   /// row; a server that does and has none chosen sends `null`, which reads as UTC.

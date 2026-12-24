@@ -405,6 +405,11 @@ export const DEMO_INSTANCE_SETTINGS = {
   securityPricesEnabled: false as boolean,
   securityPricesConfigured: true as boolean,
   securityPricesSource: 'api.tiingo.com',
+  // Notifications (ADR-0074): on, so a member's Settings can show the section; the instance key
+  // is configured; servers on the home network are not allowed.
+  notificationsEnabled: true as boolean,
+  notificationsLanAllowed: false as boolean,
+  notificationsConfigured: true as boolean,
   // Chosen, so a capture never moves the zone by itself: the console sets an unchosen one from
   // the device it is opened on.
   timeZone: 'America/New_York' as string | null,
@@ -2552,4 +2557,30 @@ export const DEMO_RELEASE_NOTES = {
       fixed: [],
     },
   ],
+};
+
+/**
+ * A member's own notification settings (`GET /api/notification-settings`, ADR-0074), before any
+ * destination is saved. **No URL, topic or token anywhere**: the API never returns one, so a
+ * fixture carrying one would be the first place to put one on a screen.
+ */
+export const DEMO_NOTIFICATION_SETTINGS = {
+  available: true as boolean,
+  instanceEnabled: true as boolean,
+  keyConfigured: true,
+  lanAllowed: false,
+  destination: null as { kind: 'NTFY' | 'WEBHOOK'; host: string; tokenSaved: boolean } | null,
+  billsDue: false,
+  debtPaymentsDue: false,
+  bankSync: false,
+  systemHealth: false,
+  systemHealthOffered: true,
+  leadDays: 1,
+  includeDetails: false,
+  lastSuccessAt: null as string | null,
+  lastFailureAt: null as string | null,
+  lastFailure: null as string | null,
+  lastFailureStatus: null as number | null,
+  retryAfter: null as string | null,
+  version: 0,
 };

@@ -68,6 +68,9 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
   bool _securitySaving = false;
   AppError? _securityError;
   bool? _securitySavedOn;
+  bool _notificationsSaving = false;
+  AppError? _notificationsError;
+  bool _notificationsSaved = false;
   bool _zoneSaving = false;
   AppError? _zoneError;
   String? _zoneSaved;
@@ -314,6 +317,7 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
                   if (stale != null && !instance.isStale) Gutter(child: stale),
                   if (_opened?.metalPricesSource != null) _metalPrices(context, _opened!),
                   if (_opened?.securityPricesSource != null) _securityPrices(context, _opened!),
+                  if (_opened?.notificationsEnabled != null) _notifications(context, _opened!),
                   if (_opened != null) _signingIn(context, _opened!),
                 ],
               ),
@@ -554,6 +558,102 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
       if (mounted && latest != null) setState(() => _opened = latest);
     } finally {
       if (mounted) setState(() => _securitySaving = false);
+    }
+  }
+
+  /// Notifications (ADR-0074): what is sent, to whom and who decides; the switch, or without the
+  /// instance key how to add one; and the home network switch, with what it widens.
+  Widget _notifications(BuildContext context, InstanceSettings opened) {
+    final l = context.l10n;
+    final on = opened.notificationsEnabled ?? false;
+    final lan = opened.notificationsLanAllowed;
+    final online = canWriteNow(ref);
+    final error = _notificationsError;
+    final busy = _notificationsSaving || !online;
+    return PlanCard(
+      title: l.admin_notifications_heading,
+      children: [
+        CardNote(on ? l.admin_notifications_on : l.admin_notifications_off),
+        const SizedBox(height: SpaceTokens.s2),
+        for (final sentence in [
+          l.admin_notifications_sent_who,
+          l.admin_notifications_sent_where,
+          l.admin_notifications_sent_what,
+          l.admin_notifications_sent_sealed,
+        ])
+          Sentence(sentence),
+        if (error != null)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),
+            child: NoticeBanner(icon: Icons.error_outline, text: context.errorMessage(error)),
+          ),
+        if (_notificationsSaved)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),
+            child: NoticeBanner(success: true, text: l.admin_notifications_saved),
+          ),
+        const SizedBox(height: SpaceTokens.s3),
+        if (!opened.notificationsConfigured && !on)
+          CardNote(l.admin_notifications_noKey)
+        else
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: on
+                ? OutlinedButton(
+                    onPressed: busy
+                        ? null
+                        : () => _setNotifications(opened, {'notificationsEnabled': false}),
+                    child: Text(l.admin_notifications_turnOff),
+                  )
+                : FilledButton(
+                    onPressed: busy
+                        ? null
+                        : () => _setNotifications(opened, {'notificationsEnabled': true}),
+                    child: Text(l.admin_notifications_turnOn),
+                  ),
+          ),
+        const SizedBox(height: SpaceTokens.s3),
+        CardNote(lan ? l.admin_notifications_lanOn : l.admin_notifications_lanOff),
+        Sentence(l.admin_notifications_lanHint),
+        Sentence(l.admin_notifications_lanNever),
+        const SizedBox(height: SpaceTokens.s2),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: OutlinedButton(
+            onPressed: busy
+                ? null
+                : () => _setNotifications(opened, {'notificationsLanAllowed': !lan}),
+            child: Text(lan ? l.admin_notifications_lanTurnOff : l.admin_notifications_lanTurnOn),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _setNotifications(InstanceSettings opened, Map<String, Object> change) async {
+    setState(() {
+      _notificationsSaving = true;
+      _notificationsError = null;
+      _notificationsSaved = false;
+    });
+    try {
+      final saved = await ref.read(adminWriterProvider).saveSettings({
+        ...change,
+        'version': opened.version,
+      });
+      if (!mounted) return;
+      setState(() {
+        _opened = saved;
+        _notificationsSaved = true;
+      });
+    } on AppError catch (error) {
+      if (!mounted) return;
+      setState(() => _notificationsError = error);
+      await ref.read(settingsProvider.notifier).refresh();
+      final latest = ref.read(settingsProvider).data;
+      if (mounted && latest != null) setState(() => _opened = latest);
+    } finally {
+      if (mounted) setState(() => _notificationsSaving = false);
     }
   }
 

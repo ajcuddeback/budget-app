@@ -2,6 +2,10 @@ package com.budgetowl.notify.service;
 
 import com.budgetowl.bank.service.SecretSealer;
 import com.budgetowl.common.DomainException;
+import com.budgetowl.common.jobs.BackgroundJobs;
+import com.budgetowl.common.jobs.JobRecorder;
+import com.budgetowl.common.jobs.JobResult;
+import com.budgetowl.config.NotificationProperties;
 import com.budgetowl.instance.domain.InstanceSettings;
 import com.budgetowl.instance.persistence.InstanceSettingsRepository;
 import com.budgetowl.notify.domain.DeliveryStatus;
@@ -35,12 +39,18 @@ import org.springframework.transaction.support.TransactionTemplate;
  *
  * <p>A system actor: each household comes from the member's own row, and every read of household
  * data goes through services that check the member's membership.
+ *
+ * <p>Registered with System health as {@code NOTIFICATIONS} (ADR-0070). With the switch off or no
+ * key each pass is {@link JobResult#SKIPPED}, which the page shows as Off.
  */
 @Service
 public class NotificationJob {
 
     /** How old a claim may get before the job forgets it (rule 17). */
     static final Duration KEPT_FOR = Duration.ofDays(90);
+
+    /** This job's key on the wire (System health, ADR-0070). */
+    public static final String JOB_KEY = "NOTIFICATIONS";
 
     private static final Logger log = LoggerFactory.getLogger(NotificationJob.class);
 
@@ -54,6 +64,9 @@ public class NotificationJob {
     private final Clock clock;
     private final TransactionTemplate readOnly;
 
+    /** The run record System health reads. */
+    private final JobRecorder job;
+
     public NotificationJob(
             NotificationRecords records,
             NotificationSettingsRepository settings,
@@ -63,7 +76,9 @@ public class NotificationJob {
             NotificationOutcomes outcomes,
             SecretSealer sealer,
             Clock clock,
-            PlatformTransactionManager transactions) {
+            PlatformTransactionManager transactions,
+            BackgroundJobs jobs,
+            NotificationProperties properties) {
         this.records = records;
         this.settings = settings;
         this.instance = instance;
@@ -74,10 +89,22 @@ public class NotificationJob {
         this.clock = clock;
         this.readOnly = new TransactionTemplate(transactions);
         this.readOnly.setReadOnly(true);
+        this.job = jobs.register(JOB_KEY, properties.checkInterval());
     }
 
     /** What one pass did: messages delivered and messages that failed. */
-    public record Pass(boolean skipped, int sent, int failed) {}
+    public record Pass(boolean skipped, int sent, int failed) {
+
+        JobResult result() {
+            if (skipped) {
+                return JobResult.SKIPPED;
+            }
+            if (failed == 0) {
+                return JobResult.SUCCEEDED;
+            }
+            return sent == 0 ? JobResult.FAILED : JobResult.PARTLY_FAILED;
+        }
+    }
 
     /** Whether a pass would do anything: the switch is on and the key is set (rules 1 and 2). */
     public boolean enabled() {
@@ -88,6 +115,10 @@ public class NotificationJob {
     }
 
     public Pass runDueWork() {
+        return job.run(this::pass, Pass::result);
+    }
+
+    private Pass pass() {
         if (!enabled()) {
             return new Pass(true, 0, 0);
         }

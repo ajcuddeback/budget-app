@@ -1,0 +1,237 @@
+<div class="stack">
+  @if (!settings().available) {
+    <p class="card-note" data-testid="notifications-unavailable">
+      {{ (settings().instanceEnabled ? 'notifications.noKey' : 'notifications.instanceOff') | t }}
+    </p>
+  }
+
+  <app-error-alert [error]="error()" />
+  @if (notice(); as said) {
+    <div class="alert alert-success" role="status">
+      <p>{{ said | t }}</p>
+    </div>
+  }
+
+  @if (settings().destination; as saved) {
+    <div class="stack">
+      <p data-testid="notifications-destination">
+        {{ destinationLine()! | t: { host: saved.host } }}
+      </p>
+      @if (failing() && lastFailureKey(); as reason) {
+        <div class="alert" role="status" data-testid="notifications-failing">
+          <p>
+            {{ 'notifications.lastFailure' | t: { when: (settings().lastFailureAt | dateTime) } }}
+            {{ reason | t: { status: settings().lastFailureStatus ?? '' } }}
+          </p>
+          @if (settings().retryAfter; as next) {
+            <p>{{ 'notifications.nextTry' | t: { when: (next | dateTime) } }}</p>
+          }
+        </div>
+      } @else if (settings().lastSuccessAt; as delivered) {
+        <p class="card-note" data-testid="notifications-delivered">
+          {{ 'notifications.lastDelivered' | t: { when: (delivered | dateTime) } }}
+        </p>
+      }
+      @if (testResult(); as result) {
+        <div
+          [class]="result.delivered ? 'alert alert-success' : 'alert'"
+          role="status"
+          data-testid="notifications-test-result"
+        >
+          <p>
+            @if (result.delivered) {
+              {{ 'notifications.testDelivered' | t }}
+            } @else if (testFailureKey(); as reason) {
+              {{ reason | t: { status: result.status ?? '' } }}
+            }
+          </p>
+        </div>
+      }
+      @if (!editing()) {
+        <div class="actions">
+          <button
+            type="button"
+            class="btn btn-primary"
+            [disabled]="busy() || !settings().available"
+            (click)="testRequested.emit()"
+          >
+            {{ 'notifications.sendTest' | t }}
+          </button>
+          <button
+            type="button"
+            class="btn btn-secondary"
+            [disabled]="busy() || !settings().available"
+            (click)="change()"
+          >
+            {{ 'notifications.change' | t }}
+          </button>
+          <button
+            type="button"
+            class="btn btn-secondary"
+            [disabled]="busy()"
+            (click)="destinationRemoved.emit()"
+          >
+            {{ 'notifications.remove' | t }}
+          </button>
+        </div>
+      }
+    </div>
+  }
+
+  @if (settings().available && editing()) {
+    <form class="stack" [formGroup]="destination" (ngSubmit)="submitDestination()" novalidate>
+      <fieldset class="choices">
+        <legend>{{ 'notifications.kind' | t }}</legend>
+        <label class="choice">
+          <input type="radio" formControlName="kind" value="NTFY" />
+          <span>{{ 'notifications.kindNtfy' | t }}</span>
+        </label>
+        <label class="choice">
+          <input type="radio" formControlName="kind" value="WEBHOOK" />
+          <span>{{ 'notifications.kindWebhook' | t }}</span>
+        </label>
+      </fieldset>
+
+      @if (kind() === 'NTFY') {
+        <div class="field">
+          <label for="notify-server">{{ 'notifications.server' | t }}</label>
+          <input
+            id="notify-server"
+            class="input"
+            type="url"
+            inputmode="url"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="https://ntfy.example.org"
+            formControlName="serverUrl"
+            aria-describedby="notify-server-hint notify-server-warning notify-server-error"
+          />
+          <p class="field-hint" id="notify-server-hint">{{ 'notifications.serverHint' | t }}</p>
+          <p class="field-hint warning" id="notify-server-warning">
+            {{ 'notifications.serverWarning' | t }}
+          </p>
+          <app-field-error
+            [control]="destination.controls.serverUrl"
+            errorId="notify-server-error"
+          />
+        </div>
+        <div class="field">
+          <label for="notify-topic">{{ 'notifications.topic' | t }}</label>
+          <input
+            id="notify-topic"
+            class="input"
+            autocomplete="off"
+            spellcheck="false"
+            formControlName="topic"
+            aria-describedby="notify-topic-hint notify-topic-error"
+          />
+          <p class="field-hint" id="notify-topic-hint">{{ 'notifications.topicHint' | t }}</p>
+          <app-field-error [control]="destination.controls.topic" errorId="notify-topic-error" />
+        </div>
+        <div class="field">
+          <label for="notify-token">{{ 'notifications.token' | t }}</label>
+          <input
+            id="notify-token"
+            class="input"
+            type="password"
+            autocomplete="off"
+            formControlName="token"
+            aria-describedby="notify-token-hint notify-token-error"
+          />
+          <p class="field-hint" id="notify-token-hint">{{ 'notifications.tokenHint' | t }}</p>
+          <app-field-error [control]="destination.controls.token" errorId="notify-token-error" />
+        </div>
+        @if (tokenKeepable()) {
+          <label class="choice">
+            <input type="checkbox" formControlName="keepToken" />
+            <span>{{ 'notifications.keepToken' | t }}</span>
+          </label>
+        }
+      } @else {
+        <div class="field">
+          <label for="notify-webhook">{{ 'notifications.webhook' | t }}</label>
+          <input
+            id="notify-webhook"
+            class="input"
+            type="url"
+            inputmode="url"
+            autocomplete="off"
+            spellcheck="false"
+            formControlName="webhookUrl"
+            aria-describedby="notify-webhook-hint notify-webhook-error"
+          />
+          <p class="field-hint" id="notify-webhook-hint">{{ 'notifications.webhookHint' | t }}</p>
+          <app-field-error
+            [control]="destination.controls.webhookUrl"
+            errorId="notify-webhook-error"
+          />
+        </div>
+      }
+      @if (settings().lanAllowed) {
+        <p class="card-note">{{ 'notifications.lanAllowed' | t }}</p>
+      }
+      <div class="actions">
+        <button type="submit" class="btn btn-primary" [disabled]="busy()">
+          {{ (busy() ? 'common.saving' : 'notifications.saveDestination') | t }}
+        </button>
+        @if (settings().destination) {
+          <button type="button" class="btn btn-secondary" [disabled]="busy()" (click)="cancel()">
+            {{ 'common.cancel' | t }}
+          </button>
+        }
+      </div>
+    </form>
+  }
+
+  @if (settings().available && settings().destination) {
+    <form class="stack" [formGroup]="alerts" (ngSubmit)="submitAlerts()" novalidate>
+      <fieldset class="choices">
+        <legend>{{ 'notifications.alerts' | t }}</legend>
+        <label class="choice">
+          <input type="checkbox" formControlName="billsDue" />
+          <span>{{ 'notifications.billsDue' | t }}</span>
+        </label>
+        <label class="choice">
+          <input type="checkbox" formControlName="debtPaymentsDue" />
+          <span>{{ 'notifications.debtPaymentsDue' | t }}</span>
+        </label>
+        <label class="choice">
+          <input type="checkbox" formControlName="bankSync" />
+          <span>{{ 'notifications.bankSync' | t }}</span>
+        </label>
+        @if (settings().systemHealthOffered) {
+          <label class="choice">
+            <input type="checkbox" formControlName="systemHealth" />
+            <span>{{ 'notifications.systemHealth' | t }}</span>
+          </label>
+        }
+      </fieldset>
+      <div class="field">
+        <label for="notify-lead">{{ 'notifications.leadDays' | t }}</label>
+        <select id="notify-lead" class="input" formControlName="leadDays">
+          <option [ngValue]="1">{{ 'notifications.leadOne' | t }}</option>
+          <option [ngValue]="3">{{ 'notifications.leadThree' | t }}</option>
+        </select>
+      </div>
+      <div class="stack">
+        <label class="choice">
+          <input
+            type="checkbox"
+            formControlName="includeDetails"
+            aria-describedby="notify-details-hint"
+          />
+          <span>{{ 'notifications.includeDetails' | t }}</span>
+        </label>
+        <p class="field-hint" id="notify-details-hint">
+          {{ 'notifications.includeDetailsHint' | t }}
+        </p>
+        <p class="field-hint">{{ 'notifications.neverSent' | t }}</p>
+      </div>
+      <div>
+        <button type="submit" class="btn btn-primary" [disabled]="busy()">
+          {{ (busy() ? 'common.saving' : 'notifications.saveAlerts') | t }}
+        </button>
+      </div>
+    </form>
+  }
+</div>

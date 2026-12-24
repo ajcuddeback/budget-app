@@ -1,5 +1,7 @@
 package com.budgetowl.notify.service;
 
+import com.budgetowl.auth.domain.UserAccount;
+import com.budgetowl.auth.persistence.UserAccountRepository;
 import com.budgetowl.bank.domain.ConnectionStatus;
 import com.budgetowl.bank.service.BankConnectionService;
 import com.budgetowl.bank.service.BankViews;
@@ -8,6 +10,9 @@ import com.budgetowl.bill.domain.OccurrenceStatus;
 import com.budgetowl.bill.service.BillService;
 import com.budgetowl.bill.service.BillView;
 import com.budgetowl.bill.service.OccurrenceView;
+import com.budgetowl.common.jobs.BackgroundJobs;
+import com.budgetowl.common.jobs.JobResult;
+import com.budgetowl.common.jobs.JobStatus;
 import com.budgetowl.notify.domain.NotificationEvent;
 import com.budgetowl.notify.domain.NotificationSettings;
 import java.time.Clock;
@@ -15,6 +20,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -31,6 +37,9 @@ import org.springframework.stereotype.Service;
  * {@link BankConnectionService#list}, called with the member's own id: the same household-scoped,
  * membership-checked reads their own screens make. A member who has left gets a refusal there, and
  * so nothing; nothing here reads a table directly.
+ *
+ * <p>System health alerts are the instance administrator's alone, checked from the stored flag at
+ * every pass, so one who stops being the administrator stops hearing about the server.
  */
 @Service
 public class AlertFinder {
@@ -53,16 +62,22 @@ public class AlertFinder {
     private final BillService bills;
     private final BankConnectionService connections;
     private final SecretSealer sealer;
+    private final BackgroundJobs jobs;
+    private final UserAccountRepository users;
     private final Clock clock;
 
     public AlertFinder(
             BillService bills,
             BankConnectionService connections,
             SecretSealer sealer,
+            BackgroundJobs jobs,
+            UserAccountRepository users,
             Clock clock) {
         this.bills = bills;
         this.connections = connections;
         this.sealer = sealer;
+        this.jobs = jobs;
+        this.users = users;
         this.clock = clock;
     }
 
@@ -79,6 +94,36 @@ public class AlertFinder {
         }
         if (settings.bankSync() && sealer.isConfigured()) {
             found.addAll(bank(member));
+        }
+        if (settings.systemHealth() && isAdministrator(member)) {
+            found.addAll(health(jobs.statuses()));
+        }
+        return List.copyOf(found);
+    }
+
+    private boolean isAdministrator(UUID member) {
+        return users.findById(member).map(UserAccount::isInstanceAdministrator).orElse(false);
+    }
+
+    /**
+     * A job whose last run failed, at most once per job per day (UTC): a job failing every ten
+     * minutes is one message, not a hundred, and a restart, which clears the run records, cannot
+     * repeat the day's.
+     */
+    static List<Alert> health(List<JobStatus> statuses) {
+        List<Alert> found = new ArrayList<>();
+        for (JobStatus status : statuses) {
+            boolean failed =
+                    status.lastResult() == JobResult.FAILED
+                            || status.lastResult() == JobResult.PARTLY_FAILED;
+            if (!failed || status.lastFinishedAt() == null) {
+                continue;
+            }
+            LocalDate day = LocalDate.ofInstant(status.lastFinishedAt(), ZoneOffset.UTC);
+            found.add(
+                    Alert.job(
+                            "HEALTH:" + status.key() + ":" + day,
+                            NotificationContent.jobLabel(status.key())));
         }
         return List.copyOf(found);
     }

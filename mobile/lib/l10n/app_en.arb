@@ -645,6 +645,74 @@
   "@admin_nothingChanged": {
     "description": "Web en.json \"admin.nothingChanged\"."
   },
+  "admin_notifications_heading": "Notifications",
+  "@admin_notifications_heading": {
+    "description": "Web en.json \"admin.notifications.heading\"."
+  },
+  "admin_notifications_lanHint": "Allow it for an ntfy server at home. It also allows http:// to those addresses.",
+  "@admin_notifications_lanHint": {
+    "description": "Web en.json \"admin.notifications.lanHint\"."
+  },
+  "admin_notifications_lanNever": "This server itself and cloud metadata addresses are always refused.",
+  "@admin_notifications_lanNever": {
+    "description": "Web en.json \"admin.notifications.lanNever\"."
+  },
+  "admin_notifications_lanOff": "Servers on this network: not allowed.",
+  "@admin_notifications_lanOff": {
+    "description": "Web en.json \"admin.notifications.lanOff\"."
+  },
+  "admin_notifications_lanOn": "Servers on this network: allowed.",
+  "@admin_notifications_lanOn": {
+    "description": "Web en.json \"admin.notifications.lanOn\"."
+  },
+  "admin_notifications_lanTurnOff": "Stop allowing servers on this network",
+  "@admin_notifications_lanTurnOff": {
+    "description": "Web en.json \"admin.notifications.lanTurnOff\"."
+  },
+  "admin_notifications_lanTurnOn": "Allow servers on this network",
+  "@admin_notifications_lanTurnOn": {
+    "description": "Web en.json \"admin.notifications.lanTurnOn\"."
+  },
+  "admin_notifications_noKey": "Needs BUDGETOWL_CONNECTIONS_KEY set on the server first.",
+  "@admin_notifications_noKey": {
+    "description": "Web en.json \"admin.notifications.noKey\"."
+  },
+  "admin_notifications_off": "Off. This server sends no notifications.",
+  "@admin_notifications_off": {
+    "description": "Web en.json \"admin.notifications.off\"."
+  },
+  "admin_notifications_on": "On. Members can send alerts to their own ntfy server or webhook.",
+  "@admin_notifications_on": {
+    "description": "Web en.json \"admin.notifications.on\"."
+  },
+  "admin_notifications_saved": "Saved.",
+  "@admin_notifications_saved": {
+    "description": "Web en.json \"admin.notifications.saved\"."
+  },
+  "admin_notifications_sent_sealed": "Addresses and tokens are stored encrypted and are never shown again.",
+  "@admin_notifications_sent_sealed": {
+    "description": "Web en.json \"admin.notifications.sent.sealed\"."
+  },
+  "admin_notifications_sent_what": "By default a message says only that something is due, never what or how much.",
+  "@admin_notifications_sent_what": {
+    "description": "Web en.json \"admin.notifications.sent.what\"."
+  },
+  "admin_notifications_sent_where": "Your server sends them to that address: an ntfy topic or a webhook.",
+  "@admin_notifications_sent_where": {
+    "description": "Web en.json \"admin.notifications.sent.where\"."
+  },
+  "admin_notifications_sent_who": "When on, each member chooses where their own alerts go, in Settings.",
+  "@admin_notifications_sent_who": {
+    "description": "Web en.json \"admin.notifications.sent.who\"."
+  },
+  "admin_notifications_turnOff": "Turn off notifications",
+  "@admin_notifications_turnOff": {
+    "description": "Web en.json \"admin.notifications.turnOff\"."
+  },
+  "admin_notifications_turnOn": "Turn on notifications",
+  "@admin_notifications_turnOn": {
+    "description": "Web en.json \"admin.notifications.turnOn\"."
+  },
   "admin_oidcClientId": "Client ID",
   "@admin_oidcClientId": {
     "description": "Web en.json \"admin.oidcClientId\"."
@@ -12102,6 +12170,26 @@
   "@error_not_instance_admin": {
     "description": "Web en.json \"error.not-instance-admin\"."
   },
+  "error_notification_destination_invalid": "That address is not accepted. Check it and try again.",
+  "@error_notification_destination_invalid": {
+    "description": "Web en.json \"error.notification-destination-invalid\"."
+  },
+  "error_notification_destination_missing": "Save where to send notifications first.",
+  "@error_notification_destination_missing": {
+    "description": "Web en.json \"error.notification-destination-missing\"."
+  },
+  "error_notification_token_host_changed": "A saved token is kept only for the same server. Type it again.",
+  "@error_notification_token_host_changed": {
+    "description": "Web en.json \"error.notification-token-host-changed\"."
+  },
+  "error_notifications_no_key": "Notifications need the server's key first.",
+  "@error_notifications_no_key": {
+    "description": "Web en.json \"error.notifications-no-key\"."
+  },
+  "error_notifications_off": "Notifications are turned off on this server.",
+  "@error_notifications_off": {
+    "description": "Web en.json \"error.notifications-off\"."
+  },
   "error_one_time_already_settled": "This one-time item is already received or paid. Undo that first.",
   "@error_one_time_already_settled": {
     "description": "Web en.json \"error.one-time-already-settled\"."
@@ -13422,6 +13510,10 @@
   "health_job_NET_WORTH_HISTORY": "Net worth history",
   "@health_job_NET_WORTH_HISTORY": {
     "description": "Web en.json \"health.job.NET_WORTH_HISTORY\"."
+  },
+  "health_job_NOTIFICATIONS": "Notifications",
+  "@health_job_NOTIFICATIONS": {
+    "description": "Web en.json \"health.job.NOTIFICATIONS\"."
   },
   "health_job_unknown": "A background job",
   "@health_job_unknown": {
@@ -16304,6 +16396,233 @@
   "noHousehold_title": "You are not part of a household yet",
   "@noHousehold_title": {
     "description": "Web en.json \"noHousehold.title\"."
+  },
+  "notifications_alerts": "Tell me when",
+  "@notifications_alerts": {
+    "description": "Web en.json \"notifications.alerts\"."
+  },
+  "notifications_bankSync": "Bank sync needs attention",
+  "@notifications_bankSync": {
+    "description": "Web en.json \"notifications.bankSync\"."
+  },
+  "notifications_billsDue": "A bill is due soon",
+  "@notifications_billsDue": {
+    "description": "Web en.json \"notifications.billsDue\"."
+  },
+  "notifications_change": "Change",
+  "@notifications_change": {
+    "description": "Web en.json \"notifications.change\"."
+  },
+  "notifications_debtPaymentsDue": "A debt payment is due",
+  "@notifications_debtPaymentsDue": {
+    "description": "Web en.json \"notifications.debtPaymentsDue\"."
+  },
+  "notifications_failure_ADDRESS_REFUSED": "That address is not allowed from this server.",
+  "@notifications_failure_ADDRESS_REFUSED": {
+    "description": "Web en.json \"notifications.failure.ADDRESS_REFUSED\"."
+  },
+  "notifications_failure_KEY_UNAVAILABLE": "This server lost the key it was saved with. Set it up again.",
+  "@notifications_failure_KEY_UNAVAILABLE": {
+    "description": "Web en.json \"notifications.failure.KEY_UNAVAILABLE\"."
+  },
+  "notifications_failure_REJECTED": "The server said no (HTTP {status}).",
+  "@notifications_failure_REJECTED": {
+    "description": "Web en.json \"notifications.failure.REJECTED\".",
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "notifications_failure_UNREACHABLE": "The server could not be reached.",
+  "@notifications_failure_UNREACHABLE": {
+    "description": "Web en.json \"notifications.failure.UNREACHABLE\"."
+  },
+  "notifications_heading": "Notifications",
+  "@notifications_heading": {
+    "description": "Web en.json \"notifications.heading\"."
+  },
+  "notifications_includeDetails": "Include names and amounts",
+  "@notifications_includeDetails": {
+    "description": "Web en.json \"notifications.includeDetails\"."
+  },
+  "notifications_includeDetailsHint": "Off, a message says only that a bill is due. On, it names it and its amount.",
+  "@notifications_includeDetailsHint": {
+    "description": "Web en.json \"notifications.includeDetailsHint\"."
+  },
+  "notifications_instanceOff": "Your administrator has not turned notifications on.",
+  "@notifications_instanceOff": {
+    "description": "Web en.json \"notifications.instanceOff\"."
+  },
+  "notifications_keepToken": "Keep the saved token",
+  "@notifications_keepToken": {
+    "description": "Web en.json \"notifications.keepToken\"."
+  },
+  "notifications_kind": "Send to",
+  "@notifications_kind": {
+    "description": "Web en.json \"notifications.kind\"."
+  },
+  "notifications_kindNtfy": "An ntfy server",
+  "@notifications_kindNtfy": {
+    "description": "Web en.json \"notifications.kindNtfy\"."
+  },
+  "notifications_kindWebhook": "A webhook",
+  "@notifications_kindWebhook": {
+    "description": "Web en.json \"notifications.kindWebhook\"."
+  },
+  "notifications_lanAllowed": "Your administrator allows servers on this network, and http:// to them.",
+  "@notifications_lanAllowed": {
+    "description": "Web en.json \"notifications.lanAllowed\"."
+  },
+  "notifications_lastDelivered": "Last delivered {whenValue}.",
+  "@notifications_lastDelivered": {
+    "description": "Web en.json \"notifications.lastDelivered\".",
+    "placeholders": {
+      "whenValue": {
+        "type": "String"
+      }
+    }
+  },
+  "notifications_lastFailure": "Last try {whenValue} did not arrive.",
+  "@notifications_lastFailure": {
+    "description": "Web en.json \"notifications.lastFailure\".",
+    "placeholders": {
+      "whenValue": {
+        "type": "String"
+      }
+    }
+  },
+  "notifications_leadDays": "How far ahead",
+  "@notifications_leadDays": {
+    "description": "Web en.json \"notifications.leadDays\"."
+  },
+  "notifications_leadOne": "1 day before",
+  "@notifications_leadOne": {
+    "description": "Web en.json \"notifications.leadOne\"."
+  },
+  "notifications_leadThree": "3 days before",
+  "@notifications_leadThree": {
+    "description": "Web en.json \"notifications.leadThree\"."
+  },
+  "notifications_lede": "Get a nudge when a bill is due or something needs you.",
+  "@notifications_lede": {
+    "description": "Web en.json \"notifications.lede\"."
+  },
+  "notifications_neverSent": "Balances and account numbers are never sent.",
+  "@notifications_neverSent": {
+    "description": "Web en.json \"notifications.neverSent\"."
+  },
+  "notifications_nextTry": "Trying again after {whenValue}.",
+  "@notifications_nextTry": {
+    "description": "Web en.json \"notifications.nextTry\".",
+    "placeholders": {
+      "whenValue": {
+        "type": "String"
+      }
+    }
+  },
+  "notifications_noKey": "Notifications need the server's key first. Ask your administrator.",
+  "@notifications_noKey": {
+    "description": "Web en.json \"notifications.noKey\"."
+  },
+  "notifications_remove": "Remove",
+  "@notifications_remove": {
+    "description": "Web en.json \"notifications.remove\"."
+  },
+  "notifications_removed": "Removed. Nothing more is sent.",
+  "@notifications_removed": {
+    "description": "Web en.json \"notifications.removed\"."
+  },
+  "notifications_saveAlerts": "Save alerts",
+  "@notifications_saveAlerts": {
+    "description": "Web en.json \"notifications.saveAlerts\"."
+  },
+  "notifications_saveDestination": "Save where to send",
+  "@notifications_saveDestination": {
+    "description": "Web en.json \"notifications.saveDestination\"."
+  },
+  "notifications_savedAlerts": "Alerts saved.",
+  "@notifications_savedAlerts": {
+    "description": "Web en.json \"notifications.savedAlerts\"."
+  },
+  "notifications_savedDestination": "Saved. Send a test to check it works.",
+  "@notifications_savedDestination": {
+    "description": "Web en.json \"notifications.savedDestination\"."
+  },
+  "notifications_sendTest": "Send a test",
+  "@notifications_sendTest": {
+    "description": "Web en.json \"notifications.sendTest\"."
+  },
+  "notifications_sendingNtfy": "Sending to ntfy at {host}.",
+  "@notifications_sendingNtfy": {
+    "description": "Web en.json \"notifications.sendingNtfy\".",
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "notifications_sendingNtfyToken": "Sending to ntfy at {host}. Token saved.",
+  "@notifications_sendingNtfyToken": {
+    "description": "Web en.json \"notifications.sendingNtfyToken\".",
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "notifications_sendingWebhook": "Sending to a webhook at {host}.",
+  "@notifications_sendingWebhook": {
+    "description": "Web en.json \"notifications.sendingWebhook\".",
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "notifications_server": "ntfy server",
+  "@notifications_server": {
+    "description": "Web en.json \"notifications.server\"."
+  },
+  "notifications_serverHint": "Your own ntfy server is best. Starts with https://.",
+  "@notifications_serverHint": {
+    "description": "Web en.json \"notifications.serverHint\"."
+  },
+  "notifications_serverWarning": "The public ntfy.sh can read what is sent to it.",
+  "@notifications_serverWarning": {
+    "description": "Web en.json \"notifications.serverWarning\"."
+  },
+  "notifications_systemHealth": "A System health job failed",
+  "@notifications_systemHealth": {
+    "description": "Web en.json \"notifications.systemHealth\"."
+  },
+  "notifications_testDelivered": "Test sent. Check your phone or your webhook.",
+  "@notifications_testDelivered": {
+    "description": "Web en.json \"notifications.testDelivered\"."
+  },
+  "notifications_token": "Access token (optional)",
+  "@notifications_token": {
+    "description": "Web en.json \"notifications.token\"."
+  },
+  "notifications_tokenHint": "Only if your ntfy server asks for one.",
+  "@notifications_tokenHint": {
+    "description": "Web en.json \"notifications.tokenHint\"."
+  },
+  "notifications_topic": "Topic",
+  "@notifications_topic": {
+    "description": "Web en.json \"notifications.topic\"."
+  },
+  "notifications_topicHint": "Letters, numbers, - and _. Pick one that is hard to guess.",
+  "@notifications_topicHint": {
+    "description": "Web en.json \"notifications.topicHint\"."
+  },
+  "notifications_webhook": "Webhook URL",
+  "@notifications_webhook": {
+    "description": "Web en.json \"notifications.webhook\"."
+  },
+  "notifications_webhookHint": "Budget Owl posts a small JSON message here. Starts with https://.",
+  "@notifications_webhookHint": {
+    "description": "Web en.json \"notifications.webhookHint\"."
   },
   "offline_dayAgo": "1 day ago",
   "@offline_dayAgo": {

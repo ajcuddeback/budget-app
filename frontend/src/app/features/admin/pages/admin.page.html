@@ -68,6 +68,22 @@
               />
             </section>
           }
+          @if (current.notificationsEnabled !== undefined) {
+            <section class="subsection" aria-labelledby="admin-notifications-heading">
+              <h3 class="subsection-title" id="admin-notifications-heading">
+                {{ 'admin.notifications.heading' | t }}
+              </h3>
+              <app-notifications-switch
+                [enabled]="current.notificationsEnabled === true"
+                [lanAllowed]="current.notificationsLanAllowed === true"
+                [configured]="current.notificationsConfigured === true"
+                [busy]="notificationsSaving()"
+                [error]="notificationsError()"
+                [saved]="notificationsSaved()"
+                (changed)="setNotifications($event)"
+              />
+            </section>
+          }
         }
       </section>
     }

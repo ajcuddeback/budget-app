@@ -12,6 +12,10 @@ import { AdminAccountListComponent } from '../components/account-list.component'
 import { InstanceFactsComponent } from '../components/instance-facts.component';
 import { MetalPricesSwitchComponent } from '../components/metal-prices-switch.component';
 import { SecurityPricesSwitchComponent } from '../components/security-prices-switch.component';
+import {
+  NotificationsSwitchChange,
+  NotificationsSwitchComponent,
+} from '../components/notifications-switch.component';
 import { TimeZonePickerComponent } from '../components/time-zone-picker.component';
 import { SigningInFormComponent } from '../components/signing-in-form.component';
 import { AdminAccount, InstanceInfo, InstanceSettings } from '../data/admin.models';
@@ -62,6 +66,7 @@ const FIELD_LABEL_KEY: Readonly<Record<SettingsField, MessageKey>> = {
     InstanceFactsComponent,
     MetalPricesSwitchComponent,
     SecurityPricesSwitchComponent,
+    NotificationsSwitchComponent,
     TimeZonePickerComponent,
     SigningInFormComponent,
     AdminAccountListComponent,
@@ -117,6 +122,9 @@ export class AdminPage {
   protected readonly securitySaving = signal(false);
   protected readonly securityError = signal<ApiError | null>(null);
   protected readonly securitySavedOn = signal<boolean | null>(null);
+  protected readonly notificationsSaving = signal(false);
+  protected readonly notificationsError = signal<ApiError | null>(null);
+  protected readonly notificationsSaved = signal(false);
 
   protected readonly zoneNames = signal<readonly string[]>([]);
   protected readonly zoneSaving = signal(false);
@@ -354,6 +362,33 @@ export class AdminPage {
       }
     } finally {
       this.securitySaving.set(false);
+    }
+  }
+
+  /** Either notification switch (ADR-0074): its own save, as the price switches, with the re-read. */
+  protected async setNotifications(change: NotificationsSwitchChange): Promise<void> {
+    const current = this.settings();
+    if (!current || this.notificationsSaving()) {
+      return;
+    }
+    this.notificationsSaving.set(true);
+    this.notificationsError.set(null);
+    this.notificationsSaved.set(false);
+    try {
+      const saved = await firstValueFrom(
+        this.service.updateSettings({ ...change, version: current.version }),
+      );
+      this.settings.set(saved);
+      this.notificationsSaved.set(true);
+    } catch (thrown) {
+      this.notificationsError.set(asApiError(thrown));
+      try {
+        this.settings.set(await firstValueFrom(this.service.settings()));
+      } catch {
+        // The alert already says the save failed; a second one adds nothing to act on.
+      }
+    } finally {
+      this.notificationsSaving.set(false);
     }
   }
 

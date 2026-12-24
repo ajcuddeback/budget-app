@@ -58,6 +58,7 @@ import {
   DEMO_SYSTEM_HEALTH_FAILED,
   DEMO_SYSTEM_HEALTH_NO_BACKUP,
   DEMO_INSTANCE_SETTINGS,
+  DEMO_NOTIFICATION_SETTINGS,
   DEMO_REPORTS,
   DEMO_REPORT_STATES,
   DEMO_PERIOD_SUMMARY_OVERSPENT,
@@ -475,6 +476,10 @@ export type AdminSettingsState = {
   /** Whether the server has a key. Never the key: there is no field for it anywhere. */
   securityPricesConfigured: boolean;
   securityPricesSource: string;
+  notificationsEnabled: boolean;
+  notificationsLanAllowed: boolean;
+  /** Whether the instance key is set. Never the key. */
+  notificationsConfigured: boolean;
   /** The zone "today" is read in; null until the administrator's browser or they choose one. */
   timeZone: string | null;
   updatedAt: string;
@@ -637,6 +642,12 @@ export type MockOptions = {
   adminSettings?: Partial<AdminSettingsState>;
   /** What Admin → System health answers: healthy (default), something to look at, no backup, or a failed one. */
   health?: 'healthy' | 'attention' | 'no-backup' | 'failed';
+  /**
+   * A member's notifications (#152): `unset` (default) has no destination; `saved` has an ntfy
+   * one; `failing` has one whose last send failed; `off` is an instance with them switched off.
+   * Writes are kept per page, so a save shows when the screen reads it back.
+   */
+  notifications?: 'unset' | 'saved' | 'failing' | 'off';
   /**
    * What another administrator changes between this page reading the settings and saving them.
    * The next `PATCH /api/admin/settings` applies it and answers `409 stale-version`, which is the
@@ -937,7 +948,9 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       thresholds,
       cards,
       totals:
-        cards.length === 0 ? [] : [{ usage: usageOf(owed, limit, thresholds), cardCount: cards.length }],
+        cards.length === 0
+          ? []
+          : [{ usage: usageOf(owed, limit, thresholds), cardCount: cards.length }],
     };
   };
   /** Correct balance: the rows recorded in this run, newest first, and each account's balance. */
@@ -1041,6 +1054,8 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       'oidcProvisioningEnabled',
       'metalPricesEnabled',
       'securityPricesEnabled',
+      'notificationsEnabled',
+      'notificationsLanAllowed',
     ] as const) {
       if (typeof sent[flag] === 'boolean') adminSettings[flag] = sent[flag];
     }
@@ -1081,6 +1096,32 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
     adminSettings.updatedAt = SETTINGS_SAVED_AT;
   };
 
+  // A member's notification settings (#152), per page so a write shows on read-back.
+  const notificationMode = options.notifications ?? 'unset';
+  const notificationSettings = { ...DEMO_NOTIFICATION_SETTINGS };
+  if (notificationMode === 'off') {
+    Object.assign(notificationSettings, { available: false, instanceEnabled: false });
+  }
+  if (notificationMode === 'saved' || notificationMode === 'failing') {
+    Object.assign(notificationSettings, {
+      destination: { kind: 'NTFY', host: 'ntfy.example.org', tokenSaved: true },
+      billsDue: true,
+      debtPaymentsDue: true,
+      bankSync: true,
+      systemHealth: true,
+      lastSuccessAt: '2026-06-01T08:00:00Z',
+      version: 1,
+    });
+  }
+  if (notificationMode === 'failing') {
+    Object.assign(notificationSettings, {
+      lastFailureAt: '2026-06-01T09:00:00Z',
+      lastFailure: 'REJECTED',
+      lastFailureStatus: 401,
+      retryAfter: '2026-06-01T09:15:00Z',
+    });
+  }
+
   await page.route('**/api/**', async (route: Route) => {
     const url = new URL(route.request().url());
     const method = route.request().method();
@@ -1092,6 +1133,69 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       typeof body === 'object' && body !== null
         ? (body as Record<string, unknown>)[name]
         : undefined;
+
+    // ---- notifications (#152, ADR-0074) ------------------------------------------------------
+    // The URL, topic and token are taken in and never answered back: only the kind and the host.
+    if (at === 'GET /api/notification-settings') {
+      return json(route, 200, notificationSettings);
+    }
+    if (at === 'PATCH /api/notification-settings') {
+      for (const flag of [
+        'billsDue',
+        'debtPaymentsDue',
+        'bankSync',
+        'systemHealth',
+        'includeDetails',
+      ] as const) {
+        if (typeof field(flag) === 'boolean') notificationSettings[flag] = field(flag) as boolean;
+      }
+      if (typeof field('leadDays') === 'number') {
+        notificationSettings.leadDays = field('leadDays') as number;
+      }
+      notificationSettings.version += 1;
+      return json(route, 200, notificationSettings);
+    }
+    if (at === 'PUT /api/notification-settings/destination') {
+      const kind = field('kind') === 'WEBHOOK' ? 'WEBHOOK' : 'NTFY';
+      const typed = String(kind === 'NTFY' ? field('serverUrl') : field('webhookUrl'));
+      let host = 'ntfy.example.org';
+      try {
+        host = new URL(typed).host;
+      } catch {
+        // The real server would refuse it; the screen only needs a host to show.
+      }
+      const keep = field('keepToken') === true && notificationSettings.destination?.tokenSaved;
+      notificationSettings.destination = {
+        kind,
+        host,
+        tokenSaved: kind === 'NTFY' && (typeof field('token') === 'string' || keep === true),
+      };
+      if (notificationSettings.version === 0) {
+        Object.assign(notificationSettings, {
+          billsDue: true,
+          debtPaymentsDue: true,
+          bankSync: true,
+        });
+      }
+      Object.assign(notificationSettings, {
+        lastSuccessAt: null,
+        lastFailureAt: null,
+        lastFailure: null,
+        lastFailureStatus: null,
+        retryAfter: null,
+      });
+      notificationSettings.version += 1;
+      return json(route, 200, notificationSettings);
+    }
+    if (at === 'DELETE /api/notification-settings/destination') {
+      notificationSettings.destination = null;
+      notificationSettings.version += 1;
+      return json(route, 200, notificationSettings);
+    }
+    if (at === 'POST /api/notification-settings/test') {
+      Object.assign(notificationSettings, { lastSuccessAt: SETTINGS_SAVED_AT });
+      return json(route, 200, { delivered: true, failure: null, status: null });
+    }
 
     // ---- the Planner (#54, ADR-0061) --------------------------------------------------------
     // Registered first, ahead of the real bills, income and envelopes it also reads, so a write
@@ -2474,7 +2578,9 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         return problem(route, DEMO_PROBLEMS.notAMember);
       }
       const key = String(field('key') ?? '');
-      const offered = demoAdvice(mode, '2026-08', dismissedTips).tips.some((tip) => tip.key === key);
+      const offered = demoAdvice(mode, '2026-08', dismissedTips).tips.some(
+        (tip) => tip.key === key,
+      );
       if (!offered) {
         return problem(route, DEMO_PROBLEMS.notFound);
       }
@@ -2483,7 +2589,12 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
     }
 
     const summaryRoute = /^\/api\/periods\/([^/]+)\/summary$/.exec(url.pathname);
-    if (summaryRoute && method === 'GET' && options.advice === 'over' && summaryRoute[1] === '2026-08') {
+    if (
+      summaryRoute &&
+      method === 'GET' &&
+      options.advice === 'over' &&
+      summaryRoute[1] === '2026-08'
+    ) {
       return json(route, 200, DEMO_PERIOD_SUMMARY_OVERSPENT);
     }
     if (summaryRoute && method === 'GET') {

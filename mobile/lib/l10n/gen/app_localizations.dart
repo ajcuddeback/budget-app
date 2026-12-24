@@ -902,6 +902,108 @@ abstract class AppLocalizations {
   /// **'Nothing had changed, so nothing was saved.'**
   String get admin_nothingChanged;
 
+  /// Web en.json "admin.notifications.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get admin_notifications_heading;
+
+  /// Web en.json "admin.notifications.lanHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Allow it for an ntfy server at home. It also allows http:// to those addresses.'**
+  String get admin_notifications_lanHint;
+
+  /// Web en.json "admin.notifications.lanNever".
+  ///
+  /// In en, this message translates to:
+  /// **'This server itself and cloud metadata addresses are always refused.'**
+  String get admin_notifications_lanNever;
+
+  /// Web en.json "admin.notifications.lanOff".
+  ///
+  /// In en, this message translates to:
+  /// **'Servers on this network: not allowed.'**
+  String get admin_notifications_lanOff;
+
+  /// Web en.json "admin.notifications.lanOn".
+  ///
+  /// In en, this message translates to:
+  /// **'Servers on this network: allowed.'**
+  String get admin_notifications_lanOn;
+
+  /// Web en.json "admin.notifications.lanTurnOff".
+  ///
+  /// In en, this message translates to:
+  /// **'Stop allowing servers on this network'**
+  String get admin_notifications_lanTurnOff;
+
+  /// Web en.json "admin.notifications.lanTurnOn".
+  ///
+  /// In en, this message translates to:
+  /// **'Allow servers on this network'**
+  String get admin_notifications_lanTurnOn;
+
+  /// Web en.json "admin.notifications.noKey".
+  ///
+  /// In en, this message translates to:
+  /// **'Needs BUDGETOWL_CONNECTIONS_KEY set on the server first.'**
+  String get admin_notifications_noKey;
+
+  /// Web en.json "admin.notifications.off".
+  ///
+  /// In en, this message translates to:
+  /// **'Off. This server sends no notifications.'**
+  String get admin_notifications_off;
+
+  /// Web en.json "admin.notifications.on".
+  ///
+  /// In en, this message translates to:
+  /// **'On. Members can send alerts to their own ntfy server or webhook.'**
+  String get admin_notifications_on;
+
+  /// Web en.json "admin.notifications.saved".
+  ///
+  /// In en, this message translates to:
+  /// **'Saved.'**
+  String get admin_notifications_saved;
+
+  /// Web en.json "admin.notifications.sent.sealed".
+  ///
+  /// In en, this message translates to:
+  /// **'Addresses and tokens are stored encrypted and are never shown again.'**
+  String get admin_notifications_sent_sealed;
+
+  /// Web en.json "admin.notifications.sent.what".
+  ///
+  /// In en, this message translates to:
+  /// **'By default a message says only that something is due, never what or how much.'**
+  String get admin_notifications_sent_what;
+
+  /// Web en.json "admin.notifications.sent.where".
+  ///
+  /// In en, this message translates to:
+  /// **'Your server sends them to that address: an ntfy topic or a webhook.'**
+  String get admin_notifications_sent_where;
+
+  /// Web en.json "admin.notifications.sent.who".
+  ///
+  /// In en, this message translates to:
+  /// **'When on, each member chooses where their own alerts go, in Settings.'**
+  String get admin_notifications_sent_who;
+
+  /// Web en.json "admin.notifications.turnOff".
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off notifications'**
+  String get admin_notifications_turnOff;
+
+  /// Web en.json "admin.notifications.turnOn".
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on notifications'**
+  String get admin_notifications_turnOn;
+
   /// Web en.json "admin.oidcClientId".
   ///
   /// In en, this message translates to:
@@ -13004,6 +13106,36 @@ abstract class AppLocalizations {
   /// **'Only the instance administrator can do that.'**
   String get error_not_instance_admin;
 
+  /// Web en.json "error.notification-destination-invalid".
+  ///
+  /// In en, this message translates to:
+  /// **'That address is not accepted. Check it and try again.'**
+  String get error_notification_destination_invalid;
+
+  /// Web en.json "error.notification-destination-missing".
+  ///
+  /// In en, this message translates to:
+  /// **'Save where to send notifications first.'**
+  String get error_notification_destination_missing;
+
+  /// Web en.json "error.notification-token-host-changed".
+  ///
+  /// In en, this message translates to:
+  /// **'A saved token is kept only for the same server. Type it again.'**
+  String get error_notification_token_host_changed;
+
+  /// Web en.json "error.notifications-no-key".
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications need the server\'s key first.'**
+  String get error_notifications_no_key;
+
+  /// Web en.json "error.notifications-off".
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are turned off on this server.'**
+  String get error_notifications_off;
+
   /// Web en.json "error.one-time-already-settled".
   ///
   /// In en, this message translates to:
@@ -14467,6 +14599,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Net worth history'**
   String get health_job_NET_WORTH_HISTORY;
+
+  /// Web en.json "health.job.NOTIFICATIONS".
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get health_job_NOTIFICATIONS;
 
   /// Web en.json "health.job.unknown".
   ///
@@ -17622,6 +17760,294 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You are not part of a household yet'**
   String get noHousehold_title;
+
+  /// Web en.json "notifications.alerts".
+  ///
+  /// In en, this message translates to:
+  /// **'Tell me when'**
+  String get notifications_alerts;
+
+  /// Web en.json "notifications.bankSync".
+  ///
+  /// In en, this message translates to:
+  /// **'Bank sync needs attention'**
+  String get notifications_bankSync;
+
+  /// Web en.json "notifications.billsDue".
+  ///
+  /// In en, this message translates to:
+  /// **'A bill is due soon'**
+  String get notifications_billsDue;
+
+  /// Web en.json "notifications.change".
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get notifications_change;
+
+  /// Web en.json "notifications.debtPaymentsDue".
+  ///
+  /// In en, this message translates to:
+  /// **'A debt payment is due'**
+  String get notifications_debtPaymentsDue;
+
+  /// Web en.json "notifications.failure.ADDRESS_REFUSED".
+  ///
+  /// In en, this message translates to:
+  /// **'That address is not allowed from this server.'**
+  String get notifications_failure_ADDRESS_REFUSED;
+
+  /// Web en.json "notifications.failure.KEY_UNAVAILABLE".
+  ///
+  /// In en, this message translates to:
+  /// **'This server lost the key it was saved with. Set it up again.'**
+  String get notifications_failure_KEY_UNAVAILABLE;
+
+  /// Web en.json "notifications.failure.REJECTED".
+  ///
+  /// In en, this message translates to:
+  /// **'The server said no (HTTP {status}).'**
+  String notifications_failure_REJECTED(String status);
+
+  /// Web en.json "notifications.failure.UNREACHABLE".
+  ///
+  /// In en, this message translates to:
+  /// **'The server could not be reached.'**
+  String get notifications_failure_UNREACHABLE;
+
+  /// Web en.json "notifications.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notifications_heading;
+
+  /// Web en.json "notifications.includeDetails".
+  ///
+  /// In en, this message translates to:
+  /// **'Include names and amounts'**
+  String get notifications_includeDetails;
+
+  /// Web en.json "notifications.includeDetailsHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Off, a message says only that a bill is due. On, it names it and its amount.'**
+  String get notifications_includeDetailsHint;
+
+  /// Web en.json "notifications.instanceOff".
+  ///
+  /// In en, this message translates to:
+  /// **'Your administrator has not turned notifications on.'**
+  String get notifications_instanceOff;
+
+  /// Web en.json "notifications.keepToken".
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the saved token'**
+  String get notifications_keepToken;
+
+  /// Web en.json "notifications.kind".
+  ///
+  /// In en, this message translates to:
+  /// **'Send to'**
+  String get notifications_kind;
+
+  /// Web en.json "notifications.kindNtfy".
+  ///
+  /// In en, this message translates to:
+  /// **'An ntfy server'**
+  String get notifications_kindNtfy;
+
+  /// Web en.json "notifications.kindWebhook".
+  ///
+  /// In en, this message translates to:
+  /// **'A webhook'**
+  String get notifications_kindWebhook;
+
+  /// Web en.json "notifications.lanAllowed".
+  ///
+  /// In en, this message translates to:
+  /// **'Your administrator allows servers on this network, and http:// to them.'**
+  String get notifications_lanAllowed;
+
+  /// Web en.json "notifications.lastDelivered".
+  ///
+  /// In en, this message translates to:
+  /// **'Last delivered {whenValue}.'**
+  String notifications_lastDelivered(String whenValue);
+
+  /// Web en.json "notifications.lastFailure".
+  ///
+  /// In en, this message translates to:
+  /// **'Last try {whenValue} did not arrive.'**
+  String notifications_lastFailure(String whenValue);
+
+  /// Web en.json "notifications.leadDays".
+  ///
+  /// In en, this message translates to:
+  /// **'How far ahead'**
+  String get notifications_leadDays;
+
+  /// Web en.json "notifications.leadOne".
+  ///
+  /// In en, this message translates to:
+  /// **'1 day before'**
+  String get notifications_leadOne;
+
+  /// Web en.json "notifications.leadThree".
+  ///
+  /// In en, this message translates to:
+  /// **'3 days before'**
+  String get notifications_leadThree;
+
+  /// Web en.json "notifications.lede".
+  ///
+  /// In en, this message translates to:
+  /// **'Get a nudge when a bill is due or something needs you.'**
+  String get notifications_lede;
+
+  /// Web en.json "notifications.neverSent".
+  ///
+  /// In en, this message translates to:
+  /// **'Balances and account numbers are never sent.'**
+  String get notifications_neverSent;
+
+  /// Web en.json "notifications.nextTry".
+  ///
+  /// In en, this message translates to:
+  /// **'Trying again after {whenValue}.'**
+  String notifications_nextTry(String whenValue);
+
+  /// Web en.json "notifications.noKey".
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications need the server\'s key first. Ask your administrator.'**
+  String get notifications_noKey;
+
+  /// Web en.json "notifications.remove".
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get notifications_remove;
+
+  /// Web en.json "notifications.removed".
+  ///
+  /// In en, this message translates to:
+  /// **'Removed. Nothing more is sent.'**
+  String get notifications_removed;
+
+  /// Web en.json "notifications.saveAlerts".
+  ///
+  /// In en, this message translates to:
+  /// **'Save alerts'**
+  String get notifications_saveAlerts;
+
+  /// Web en.json "notifications.saveDestination".
+  ///
+  /// In en, this message translates to:
+  /// **'Save where to send'**
+  String get notifications_saveDestination;
+
+  /// Web en.json "notifications.savedAlerts".
+  ///
+  /// In en, this message translates to:
+  /// **'Alerts saved.'**
+  String get notifications_savedAlerts;
+
+  /// Web en.json "notifications.savedDestination".
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. Send a test to check it works.'**
+  String get notifications_savedDestination;
+
+  /// Web en.json "notifications.sendTest".
+  ///
+  /// In en, this message translates to:
+  /// **'Send a test'**
+  String get notifications_sendTest;
+
+  /// Web en.json "notifications.sendingNtfy".
+  ///
+  /// In en, this message translates to:
+  /// **'Sending to ntfy at {host}.'**
+  String notifications_sendingNtfy(String host);
+
+  /// Web en.json "notifications.sendingNtfyToken".
+  ///
+  /// In en, this message translates to:
+  /// **'Sending to ntfy at {host}. Token saved.'**
+  String notifications_sendingNtfyToken(String host);
+
+  /// Web en.json "notifications.sendingWebhook".
+  ///
+  /// In en, this message translates to:
+  /// **'Sending to a webhook at {host}.'**
+  String notifications_sendingWebhook(String host);
+
+  /// Web en.json "notifications.server".
+  ///
+  /// In en, this message translates to:
+  /// **'ntfy server'**
+  String get notifications_server;
+
+  /// Web en.json "notifications.serverHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Your own ntfy server is best. Starts with https://.'**
+  String get notifications_serverHint;
+
+  /// Web en.json "notifications.serverWarning".
+  ///
+  /// In en, this message translates to:
+  /// **'The public ntfy.sh can read what is sent to it.'**
+  String get notifications_serverWarning;
+
+  /// Web en.json "notifications.systemHealth".
+  ///
+  /// In en, this message translates to:
+  /// **'A System health job failed'**
+  String get notifications_systemHealth;
+
+  /// Web en.json "notifications.testDelivered".
+  ///
+  /// In en, this message translates to:
+  /// **'Test sent. Check your phone or your webhook.'**
+  String get notifications_testDelivered;
+
+  /// Web en.json "notifications.token".
+  ///
+  /// In en, this message translates to:
+  /// **'Access token (optional)'**
+  String get notifications_token;
+
+  /// Web en.json "notifications.tokenHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Only if your ntfy server asks for one.'**
+  String get notifications_tokenHint;
+
+  /// Web en.json "notifications.topic".
+  ///
+  /// In en, this message translates to:
+  /// **'Topic'**
+  String get notifications_topic;
+
+  /// Web en.json "notifications.topicHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Letters, numbers, - and _. Pick one that is hard to guess.'**
+  String get notifications_topicHint;
+
+  /// Web en.json "notifications.webhook".
+  ///
+  /// In en, this message translates to:
+  /// **'Webhook URL'**
+  String get notifications_webhook;
+
+  /// Web en.json "notifications.webhookHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Budget Owl posts a small JSON message here. Starts with https://.'**
+  String get notifications_webhookHint;
 
   /// Mobile only (l10n/mobile.en.json "offline.dayAgo").
   ///

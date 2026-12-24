@@ -5,6 +5,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.budgetowl.api.ApiClient;
 import com.budgetowl.api.ApiResponse;
 import com.budgetowl.bank.service.SecretSealer;
+import com.budgetowl.common.jobs.BackgroundJobs;
+import com.budgetowl.common.jobs.JobRecorder;
+import com.budgetowl.common.jobs.JobResult;
+import com.budgetowl.common.jobs.JobStatus;
+import com.budgetowl.config.NotificationProperties;
 import com.budgetowl.instance.persistence.InstanceSettingsRepository;
 import com.budgetowl.notify.persistence.NotificationRecords;
 import com.budgetowl.notify.persistence.NotificationSettingsRepository;
@@ -28,6 +33,8 @@ class NotificationJobIT extends NotificationTestBase {
     @Autowired private SecretSealer sealer;
     @Autowired private Clock clock;
     @Autowired private PlatformTransactionManager transactions;
+    @Autowired private NotificationProperties properties;
+    @Autowired private BackgroundJobs jobs;
 
     private static LocalDate tomorrow() {
         return LocalDate.now(ZoneOffset.UTC).plusDays(1);
@@ -48,7 +55,17 @@ class NotificationJobIT extends NotificationTestBase {
     /** A second job over the same database: what a restart, or a second process, would be. */
     private NotificationJob restarted() {
         return new NotificationJob(
-                records, settings, instance, alerts, sender, outcomes, sealer, clock, transactions);
+                records,
+                settings,
+                instance,
+                alerts,
+                sender,
+                outcomes,
+                sealer,
+                clock,
+                transactions,
+                new BackgroundJobs(clock),
+                properties);
     }
 
     @Test
@@ -183,6 +200,55 @@ class NotificationJobIT extends NotificationTestBase {
         restarted().runDueWork();
 
         assertThat(STUB.requests).hasSize(1);
+    }
+
+    @Test
+    void theAdministratorHearsOnceADayThatASystemHealthJobFailed() {
+        Household household = seedHousehold();
+        switchNotificationsOn();
+        saveNtfy(household.owner(), "admin", null);
+        JobRecorder broken =
+                jobs.register("TEST_BROKEN_" + System.nanoTime(), java.time.Duration.ofMinutes(5));
+        broken.run(() -> JobResult.FAILED, result -> result);
+
+        job.runDueWork();
+        broken.run(() -> JobResult.FAILED, result -> result);
+        job.runDueWork();
+
+        assertThat(STUB.requests).hasSize(1);
+        assertThat(STUB.requests.getFirst().body())
+                .contains("background job")
+                .contains("Open Admin, System health to see")
+                .doesNotContain("test broken");
+    }
+
+    @Test
+    void aMemberWhoIsNotTheAdministratorNeverHearsAboutSystemHealth() {
+        Household household = seedHousehold();
+        switchNotificationsOn();
+        saveNtfy(household.member(), "grace", null);
+        jdbc.update(
+                "UPDATE notification_settings SET system_health = true WHERE user_id = ?",
+                userIdOf(MEMBER_EMAIL));
+        JobRecorder broken =
+                jobs.register("TEST_BROKEN_" + System.nanoTime(), java.time.Duration.ofMinutes(5));
+        broken.run(() -> JobResult.FAILED, result -> result);
+
+        job.runDueWork();
+
+        assertThat(STUB.requests).isEmpty();
+    }
+
+    @Test
+    void theSenderIsOnSystemHealthAndReadsOffWhileSwitchedOff() {
+        job.runDueWork();
+
+        JobStatus status =
+                jobs.statuses().stream()
+                        .filter(candidate -> candidate.key().equals(NotificationJob.JOB_KEY))
+                        .findFirst()
+                        .orElseThrow();
+        assertThat(status.lastResult()).isEqualTo(JobResult.SKIPPED);
     }
 
     @Test

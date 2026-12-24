@@ -55,6 +55,12 @@ export interface InstanceSettings {
   securityPricesConfigured?: boolean;
   /** The host the server would ask for closing prices. */
   securityPricesSource?: string;
+  /** Notifications to members' own ntfy topics and webhooks (ADR-0074). Absent from an older server. */
+  notificationsEnabled?: boolean;
+  /** Whether a destination may be on this network (private addresses, and http to them). */
+  notificationsLanAllowed?: boolean;
+  /** Whether the instance key that seals destinations is set. Never the key itself. */
+  notificationsConfigured?: boolean;
   /**
    * The IANA zone "today" is read in (ADR-0053). `null` until one is chosen, and then the server
    * reads UTC. Absent from a server a release behind.
@@ -116,6 +122,8 @@ export interface UpdateSettingsRequest {
   oidcProvisioningEnabled?: boolean;
   metalPricesEnabled?: boolean;
   securityPricesEnabled?: boolean;
+  notificationsEnabled?: boolean;
+  notificationsLanAllowed?: boolean;
   timeZone?: string;
   version: number;
 }

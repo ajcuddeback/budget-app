@@ -10,6 +10,7 @@ import 'package:budget_owl/features/preferences/domain/locales.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The member's own preferences (authentication-and-households.md, `/preferences`).
@@ -133,6 +134,19 @@ class _PreferencesScreenState extends ConsumerState<PreferencesScreen> {
                   ),
                 ),
                 const OfflineNote(),
+              ],
+            ),
+          if (membership != null)
+            SectionCard(
+              title: l.notifications_heading,
+              children: [
+                ListTile(
+                  contentPadding: EdgeInsetsDirectional.zero,
+                  title: Text(l.notifications_heading),
+                  subtitle: Text(l.notifications_lede),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.go('/more/preferences/notifications'),
+                ),
               ],
             ),
           SectionCard(

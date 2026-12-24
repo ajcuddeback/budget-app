@@ -17,6 +17,25 @@
         <app-preferences-form [membership]="membership" [busy]="saving()" (saved)="save($event)" />
       </div>
     </section>
+
+    <!-- A server a release behind has no notifications route; the section is then left out. -->
+    @if (notifications(); as current) {
+      <section class="card" aria-labelledby="notifications-heading">
+        <h2 class="card-title" id="notifications-heading">{{ 'notifications.heading' | t }}</h2>
+        <p class="card-note">{{ 'notifications.lede' | t }}</p>
+        <app-notification-settings
+          [settings]="current"
+          [busy]="notifyBusy()"
+          [error]="notifyError()"
+          [notice]="notifyNotice()"
+          [testResult]="testResult()"
+          (destinationSaved)="saveDestination($event)"
+          (destinationRemoved)="removeDestination()"
+          (alertsSaved)="saveAlerts($event)"
+          (testRequested)="sendTest()"
+        />
+      </section>
+    }
   } @else {
     <app-no-household />
   }
