@@ -1,6 +1,6 @@
 # Feature: Calendar feed (private calendar link)
 
-- **Status:** In progress — 0.7.0 (#153)
+- **Status:** Built — API, web, phone and user guide (0.7.0, #153); security-auditor review pending
 - **Owner:** Repository owner
 - **Last updated:** 2026-12-24
 - **Related:** ADR-0075 (the unauthenticated feed route and its controls), ADR-0016 (nothing in
@@ -138,21 +138,26 @@ switch, so a client can explain why there is no button rather than offer one tha
 
 ## UI
 
-- **Web — Preferences → Calendar link** (`/preferences`), a card under the display preferences.
-  Off on the instance: a note that the administrator has not turned calendar links on. Otherwise:
-  the link's created and last-used dates and whether it includes amounts, with **Make a new link**
-  and **Turn off link**; or, with none, an _Include amounts_ checkbox and **Make a calendar link**.
-  Once made, the full link is shown once in a read-only field with **Copy link**, and short
-  instructions for Google, Apple and Outlook.
-- **Phone — More → Calendar link**, the same states and actions; the new link has **Copy**,
-  **Share**, and, on iPhone, **Add to Calendar** (`webcal://`), which opens the system calendar's
-  subscribe sheet.
+- **Web — Preferences → Calendar link** (`/preferences`), a card under the display preferences
+  (`CalendarLinkCardComponent`). Off on the instance: a note that the administrator has not turned
+  calendar links on, and no button. Otherwise: who can read a link, that a provider keeps a copy,
+  and what it never shows; an _Include amounts in event titles_ tick box; **Make a calendar link**,
+  or, with one, its made and last-read dates and whether it shows amounts, with **Make a new link**
+  and **Turn off link**, each behind a confirmation. Once made, the full link is shown once in a
+  read-only field with **Copy link** and short steps for Google, Apple, Outlook and an iPhone.
+- **Phone — More → Preferences → Calendar link** (`CalendarLinkSection`), the same states and
+  actions. The link is held in the section's state only, is copied to the clipboard only on
+  **Copy link** (as sensitive, and taken back when it is turned off or the screen closes, as the
+  invitation link is), and is built from the server address the phone signed in to
+  (`buildCalendarLink`, which accepts only `/cal/<43 chars>.ics` on that origin). No share sheet
+  and no `webcal://` hand-off: copying is the one deliberate route out, and iPhone's own steps
+  are listed.
 - **Admin → This instance** (web and phone): a **Calendar links** switch, with what it does
-  (_"Members can make a private link that calendar apps read. Anyone with a link can see what it
-  shows. Turning this off ends every link."_).
+  (_"A link lets a calendar app read the household's bills, debt payments and paydays. Anyone who
+  has a link can read it, with no sign-in. … Turning this off ends every link for good."_).
 - **No QR code.** No QR library is in either client, and writing an encoder is not cheap; the
-  phone app can make its own link and hand it straight to the phone's calendar, which is what a QR
-  code would have been for. Recorded under Out of scope.
+  phone app can make the member's link itself and copy it into the phone's calendar, which is what
+  a QR code would have been for. Recorded under Out of scope.
 
 ## Security considerations — threat model (`/threat-model`, 2026-12-24)
 

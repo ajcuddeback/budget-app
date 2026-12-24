@@ -45,6 +45,7 @@ account to seeing your first month's budget.
 | [Add a bill](features/add-a-bill.md)                                            | Something that leaves on a date, the six kinds of schedule, and retiring one you've stopped paying              |
 | [Change a bill or debt from a date](features/change-a-bill-or-debt-from-a-date.md) | A rent rise, a new escrow figure or a refinance: earlier months keep the old amount, and you can take a change back |
 | [Stop a bill on a date](features/stop-a-bill-on-a-date.md) | A gym that stops in June: nothing is due after the day you choose, and earlier months stay as they were |
+| [Add your bills and paydays to your calendar](features/add-your-bills-to-your-calendar.md) | A private link Google, Apple or Outlook subscribe to, who can read it, and how to end it |
 | [Link a transaction to a bill or paycheck](features/link-a-transaction-to-a-bill-or-paycheck.md) | Pick "Pays a bill" or "Paycheck" on the form, "Already recorded?", link one you recorded earlier, remember a payee, and unlink |
 | [Mark a bill paid](features/mark-a-bill-paid.md)                                | Tick a bill off and say how it was paid, pay a different amount, link an older "Paid, no transaction" bill, skip it, or undo what was recorded                             |
 | [Pay a credit card](features/pay-a-credit-card.md)                              | See what a card owes and what's unpaid, pay it from an account, log interest, and add it to your debt plan       |
