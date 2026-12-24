@@ -277,8 +277,11 @@ each member may name their own ntfy topic or webhook:
   instance key (`BUDGETOWL_CONNECTIONS_KEY`), bound to the member, household and purpose, and never
   returned: the API says only the kind, the host and whether a token is saved.
 - **Every send is address-checked at connection time** on the exact addresses the socket uses:
-  loopback, link-local, metadata and other non-public addresses always refused; private ranges and
-  `http://` (to them only) only with the administrator's second switch. Direct (no proxy), no
+  loopback, link-local, metadata, the Docker bridge gateway, the server's own interface addresses
+  and other non-public addresses always refused. A private address, `http://` (to private addresses
+  only) or a single-label name only for a destination whose host and port are on the
+  administrator's list of at most 10 exact entries; nothing unlisted on the home network. Only a
+  send that failed before connecting is retried. Direct (no proxy), no
   redirects, one 5-second deadline, at most 4 KB of the answer read and never shown.
 - **The content is minimal by default**: no names or amounts unless the member turns them on; never
   balances or account numbers. Alerts are worked out as the member, through the services their own

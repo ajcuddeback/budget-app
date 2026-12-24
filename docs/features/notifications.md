@@ -19,8 +19,8 @@ something is due, never what or how much.
 
 ## User stories
 
-- As the person who runs the server, I want notifications off until I switch them on, and to say
-  whether servers on my home network may be used.
+- As the person who runs the server, I want notifications off until I switch them on, and to name
+  exactly which servers on my home network may receive them.
 - As a member, I want a reminder the day before a bill is due, so I am never late.
 - As a member, I want to choose what each message says: nothing identifying by default, or names and
   amounts if my ntfy server is my own.
@@ -37,12 +37,24 @@ something is due, never what or how much.
 2. **Needs the instance key.** Destinations are sealed with `BUDGETOWL_CONNECTIONS_KEY` (ADR-0066).
    With no key, the switch cannot be turned on (`422 notifications-no-key`) and Admin says how to add
    one. Turning it off is always allowed.
-3. **Home network servers are a second, separate switch,** `notifications_lan_allowed`, off by
-   default. Only with it on may a destination resolve to a private address (10/8, 172.16/12,
-   192.168/16, 100.64/10, fc00::/7), and only to such an address may a destination use `http://`.
-   Loopback, link-local and cloud metadata addresses are refused whatever it says.
-4. Both switches are on the admin settings `PATCH` (`notificationsEnabled`,
-   `notificationsLanAllowed`), administrator-only like every other field there.
+3. **Servers on the home network are an allowlist the administrator types,**
+   `notifications_lan_hosts`, empty by default: at most 10 exact `host` or `host:port` entries
+   (`ntfy.lan`, `192.168.1.20:8080`, `[fd00::5]:8443`). An entry without a port means the scheme's
+   own port (443, or 80 for `http`). A destination is **listed** only when its host and port are an
+   entry exactly. Then, and only then:
+   - it may resolve to a private address (10/8, 172.16/12, 192.168/16, 100.64/10, fc00::/7), and
+     every address it resolves to must be private (or public over `https`);
+   - it may use `http://`, and then every address must be private;
+   - it may be a single-label name (`ntfy`, `db`): one that is not listed is refused at save.
+
+   **Refused even when listed:** loopback, unspecified, link-local, multicast, cloud metadata
+   (`169.254.169.254`, `168.63.129.16`, `100.100.100.200`, `fd00:ec2::254`), the Docker bridge
+   gateway `172.17.0.1`, and every address of the server's own network interfaces. An entry that
+   is an IP address must be a private one that is not on that list; `localhost` is refused.
+   Anything private and unlisted is refused, as is every port below 1024 but 80 and 443.
+4. Both are on the admin settings `PATCH` (`notificationsEnabled`, `notificationsLanHosts`, which
+   replaces the whole list), administrator-only like every other field there. A refused entry is
+   `400 validation-failed` naming `notificationsLanHosts` and the entry's index, never its text.
 
 ### A member's destination
 
@@ -51,7 +63,7 @@ something is due, never what or how much.
      optional access token. The message is `POST`ed to `<server>/<topic>`, with the token as
      `Authorization: Bearer`.
    - **`WEBHOOK`**: one URL. The message is `POST`ed to it as JSON (rule 18).
-6. **What is accepted.** `https://` (or `http://` under rule 3), a host name or an IP address, an
+6. **What is accepted.** `https://` (or `http://` to a listed host, rule 3), a host name or an IP address, an
    optional port, a path; no user name or password in the URL, no fragment. An ntfy server URL has no
    query; a webhook URL may (some webhooks carry their key there). At most 2,048 printable ASCII
    characters. An ntfy topic is 1 to 64 of `A-Za-z0-9_-`; a token is 1 to 256 printable ASCII
@@ -61,7 +73,8 @@ something is due, never what or how much.
    never returned. The API returns the kind, **the host** (and port, when not the default), and
    whether a token is saved. The Settings screen shows "ntfy at ntfy.example.org · token saved".
 8. **Changing it replaces it whole.** A new server URL and topic are typed every time. The saved
-   token may be kept (`keepToken`) **only when the host and port are unchanged**, so a token is never
+   token may be kept (`keepToken`) **only when the scheme, host and port are unchanged** (the saved
+   URL is opened and compared), so `https` to `http` never keeps it, and a token is never
    sent to a server other than the one it was saved for (`422 notification-token-host-changed`).
 9. **Removing it** deletes the sealed values. The alert choices stay.
 10. **Who.** Every member may set up, change, test and remove **their own** destination and alerts,
@@ -99,13 +112,16 @@ something is due, never what or how much.
     **claimed in `notification_deliveries` (V79) and committed before anything is sent**, under a
     unique `(user_id, alert_key)`, so a second run, a second server process or a restart cannot send
     it again. A claim whose send never finished (the server stopped mid-send) is never retried:
-    a missed reminder is better than a repeated one.
+    a missed reminder is better than a repeated one. **Only a send that failed before its
+    connection was made is retried** (an address refused, no route, a refused connection, a failed
+    TLS handshake): it cannot have arrived. Once connected, the request may have been written, so a
+    late answer, no answer or an error status is final (`GAVE_UP`), never sent again.
 15. **Several at once are one message.** New alerts of one kind in one pass go in one message ("3 bills
     are due in the next 3 days"), at most one message per kind per member per pass.
-16. **Failure backs off, and shows.** A failed send marks the claim `FAILED` with when to try again,
-    and puts the destination in backoff: 15 minutes, doubling to 12 hours, reset by a success or a
-    successful test. A claim is retried while its alert still stands (the bill still unpaid and not
-    yet past), up to 5 attempts, then `GAVE_UP`. The Settings screen shows the last success, the last
+16. **Failure backs off, and shows.** Every failure puts the destination in backoff: 15 minutes,
+    doubling to 12 hours, reset by a success or a successful test. A send that failed before
+    connecting marks its claim `FAILED` with when to try again, and is retried while its alert still
+    stands (the bill still unpaid and not yet past), up to 5 attempts, then `GAVE_UP`. The Settings screen shows the last success, the last
     failure and its reason, and when the next try is.
 17. **Kept 90 days.** Claims older than that are deleted by the job.
 18. **What is sent, exactly.**
@@ -125,8 +141,9 @@ something is due, never what or how much.
 
 Migration `V79__notifications.sql`:
 
-- `instance_settings.notifications_enabled`, `instance_settings.notifications_lan_allowed`:
-  `boolean NOT NULL DEFAULT false`. Existing installs read "off", as they behave today.
+- `instance_settings.notifications_enabled` (`boolean NOT NULL DEFAULT false`) and
+  `instance_settings.notifications_lan_hosts` (`text[] NOT NULL DEFAULT '{}'`, at most 10, no
+  nulls). Existing installs read "off" and an empty list, as they behave today.
 - `notification_settings` — one row per member who has opened the screen and saved: `user_id`
   (PK), `household_id`, the alert switches, `lead_days` (1 or 3), `include_details`, the destination
   (`destination_kind`, `destination_host`, sealed URL and its nonce and key id, sealed token and its
@@ -149,14 +166,14 @@ No existing row changes meaning; both new tables start empty.
 | `DELETE` | `/api/notification-settings/destination` | Remove it | any member, own |
 | `POST` | `/api/notification-settings/test` | Send one test message now | any member, own |
 
-The admin settings `GET`/`PATCH` gain `notificationsEnabled`, `notificationsLanAllowed` and
+The admin settings `GET`/`PATCH` gain `notificationsEnabled`, `notificationsLanHosts` (a list) and
 `notificationsConfigured` (whether the instance key is set).
 
 `GET /api/notification-settings`:
 
 ```json
 {
-  "available": true, "instanceEnabled": true, "keyConfigured": true, "lanAllowed": false,
+  "available": true, "instanceEnabled": true, "keyConfigured": true, "lanHosts": [],
   "destination": { "kind": "NTFY", "host": "ntfy.example.org", "tokenSaved": true },
   "billsDue": true, "debtPaymentsDue": true, "bankSync": true, "systemHealth": false,
   "systemHealthOffered": false, "leadDays": 1, "includeDetails": false,
@@ -185,8 +202,10 @@ destination to test), `notification-token-host-changed` (422), `stale-version` (
 - **System health** lists the sender as **Notifications** (`NOTIFICATIONS`, every 15 minutes), Off
   while the switch is off or there is no key.
 - **Admin → This instance → Notifications**: what the switch does, exactly what is sent and to
-  whom, a Turn on/Turn off button (or, without the key, how to add one), and under it **Allow servers
-  on this network** with its own explanation.
+  whom, a Turn on/Turn off button (or, without the key, how to add one), and under it **Servers on
+  your own network**: "Only these addresses on your own network can receive notifications.", the
+  listed hosts each with Remove, a box and Add (each change saves the whole list), and the line that
+  this server itself and metadata addresses are always refused.
 - **Settings (web: Preferences, a Notifications card; phone: More → Preferences → Notifications,
   its own screen at `/more/preferences/notifications`)**:
   - Instance off: one line, "Your administrator has not turned notifications on."
@@ -222,19 +241,20 @@ holding a database backup.
 
 | # | Attack | Verdict and control |
 |---|---|---|
-| A1 | A member `PUT`s a webhook of `http://127.0.0.1:8080/api/...` or `https://169.254.169.254/...` and reads the result with *Send a test* | **Real.** `NotificationUrlPolicy` (scheme, shape) and `NotificationAddresses` (every resolved address) refuse loopback, link-local, `0/8`, multicast, reserved, documentation, 6to4 and metadata addresses (`169.254.169.254`, `168.63.129.16`, `100.100.100.200`, `fd00:ec2::254`) always, and private ranges unless the LAN switch is on. The answer is never returned: only delivered or a coarse code and an HTTP status |
+| A1 | A member `PUT`s a webhook of `http://127.0.0.1:8080/api/...` or `https://169.254.169.254/...` and reads the result with *Send a test* | **Real.** `NotificationUrlPolicy` (scheme, shape) and `NotificationAddresses` (every resolved address) refuse loopback, link-local, `0/8`, multicast, reserved, documentation, 6to4 and metadata addresses (`169.254.169.254`, `168.63.129.16`, `100.100.100.200`, `fd00:ec2::254`) always, the Docker gateway and the server's own addresses too, and private ranges unless the host and port are listed. The answer is never returned: only delivered or a coarse code and an HTTP status |
 | A2 | DNS rebinding: a host resolves public at save, private at send | **Real.** Nothing is checked at save but the shape; the check runs at every send, on the exact addresses the socket connects to (one lookup, `NotificationDnsResolver`, the client connects only to what it returned) |
 | A3 | A redirect from a public destination to an internal one | **Real.** Redirects are never followed; a `3xx` is `REJECTED` |
-| A4 | A hostile destination that never answers, or streams a gigabyte | **Real.** One 5-second deadline over the whole exchange, cancelled on expiry; at most 4 KB of a response read and then dropped; no decompression |
-| A5 | `http://` to the internet, so messages and the token travel in clear | **Real.** `http` only to an address in a private range and only with the LAN switch on (checked at connection, not only at save) |
+| A4 | A hostile destination that never answers, or streams a gigabyte | **Real.** One 5-second deadline over the whole exchange, cancelled on expiry; at most 4 KB of a response read, the stream never closed normally (a close could drain it), the request cancelled and the connection dropped unread; no decompression |
+| A5 | `http://` to the internet, so messages and the token travel in clear | **Real.** `http` only to a listed host, and only when every address it resolves to is private (checked at connection, not only at save) |
+| A5b | With home-network delivery allowed, a member aims at `http://db:5432`, the Docker gateway `172.17.0.1:2375`, the router's admin page or the server's own address | **Real.** No blanket switch: only exact host:port entries the administrator typed; single-label names need an entry; the gateway, the server's own interface addresses, loopback, link-local and metadata are refused even when listed, and refused as entries |
 | A6 | Member B reads or changes member A's destination | **Real.** No id in any path: every route acts on the caller's own row (`user_id` from the security context). The response never carries the URL or token, even to its owner |
 | A7 | A `VIEWER` uses this to write household data | Ruled out: nothing here writes household data; the alerts read through the services a `VIEWER` already reads. A `VIEWER` may write their own notification settings by design (rule 10) |
 | A8 | A non-administrator subscribes to System health | **Real** (job names and failure timing are instance information). `403 not-instance-admin`; checked again at every send |
 | A9 | A database backup or dump yields the topic, token, webhook | **Real.** AES-256-GCM under the instance key from the environment, AAD binding purpose, member and household (ADR-0074), so a ciphertext copied to another member's row does not open |
 | A10 | A secret leaks into a log or an error | **Real.** `Secret`'s `toString` is redacted; exception messages from the HTTP client are never logged (the type only); Apache HttpClient's own logging is silenced below `WARN` (as ADR-0066); a validation error names the field, never the value |
-| A11 | The token is sent to a different host after the member edits the server | **Real.** `keepToken` only with the same host and port (rule 8) |
-| A12 | Spam a destination through *Send a test*, or scan a LAN by timing it | **Real, bounded.** One test per 10 seconds per member; codes are coarse (no "connection refused" versus "timeout"), so a scan learns little; private addresses need the administrator's switch |
-| A13 | A restart or two processes send the same reminder twice | **Real.** Claim committed before send, unique `(user_id, alert_key)`, a `SENDING` claim never retried |
+| A11 | The token is sent to a different host, or downgraded to `http`, after the member edits the server | **Real.** `keepToken` only with the same scheme, host and port, compared on the opened saved URL (rule 8) |
+| A12 | Spam a destination through *Send a test*, or scan a LAN by timing it | **Real, bounded.** One test per 10 seconds per member; an unreachable or refused test always takes the full deadline, so its timing says nothing; codes are coarse (no "connection refused" versus "timeout"), so a scan learns little; private addresses need the administrator's switch |
+| A13 | A restart, two processes, or a retry after a late answer send the same reminder twice | **Real.** Claim committed before send, unique `(user_id, alert_key)`, a `SENDING` claim never retried, and only a send that failed before connecting is retried |
 | A14 | A message leaks names or amounts to a public ntfy server the member did not realise was public | **Real.** Off by default; the switch explains it; the server help text warns about ntfy.sh |
 | A15 | A huge message or header injection through a bill name | Ruled out for headers: the only header carrying text is the fixed `Title`. The body is plain text or JSON written by a JSON writer; names are cut to 60 characters and control characters removed |
 | A16 | CSRF from a hostile page changes the destination to the attacker's | **Real.** Standard CSRF on the session transport; tested |
@@ -258,7 +278,10 @@ holding a database backup.
 
 ### Tests
 
-- `NotificationAddressesTest`: every refused range, private ranges with and without the LAN switch,
+- `LanHostsTest`: entries normalised, the always-refused ones refused, at most 10, exact host and
+  port matching.
+- `NotificationAddressesTest`: every refused range (the Docker gateway and this server's own
+  interface addresses included), private ranges listed and unlisted,
   `http` only to private addresses.
 - `NotificationUrlPolicyTest`: schemes, user info, fragments, queries, ports, lengths, topics, tokens.
 - `NotificationHttpClientTest` (local HTTPS stub): delivers; refuses loopback, metadata and private
@@ -284,8 +307,8 @@ holding a database backup.
 - **A member can make the server send a `POST` to any public HTTPS address**, with a fixed body
   shape. That is the feature. The body is Budget Owl's own text, the answer is never shown, and it
   is at most one test per 10 seconds.
-- **With the LAN switch on, members can reach private addresses** with a `POST`. The administrator
-  turns that on knowing it, and the switch says so; loopback and metadata stay refused.
+- **A listed host can receive a `POST` from any member**, to any path on it. The administrator
+  lists it knowing that; nothing unlisted on the network can be reached.
 - **A crash between claiming and sending loses that one reminder** (rule 14). Chosen over a repeat.
 - **Messages are in English** whatever the member's language: the server has no translations.
 

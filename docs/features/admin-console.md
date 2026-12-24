@@ -168,9 +168,11 @@ Three blocks:
    Under them, **Notifications** (#152, ADR-0074, [notifications.md](notifications.md)): off by
    default, a Turn on/Turn off button (`notificationsEnabled`), refused `422 notifications-no-key`
    without the instance key (`notificationsConfigured` says whether it is set), the plain sentences
-   of what is sent and to whom, and a separate **Allow servers on this network** button
-   (`notificationsLanAllowed`) saying it also allows `http://` to those addresses and that the server
-   itself and metadata addresses are always refused. Stored in `instance_settings` (V79).
+   of what is sent and to whom, and **Servers on your own network**: the hosts listed
+   (`notificationsLanHosts`, at most 10 exact `host` or `host:port` entries), each with Remove, a box
+   and Add, the line "Only these addresses on your own network can receive notifications." and that
+   the server itself and metadata addresses are always refused. Each change sends the whole list.
+   Stored in `instance_settings` (V79).
 2. **Signing in** — registration open or closed; password login; OIDC configuration. The lockout
    rule is stated here, beside the switch it governs.
 3. **Accounts** — who can sign in, their status and when they joined. Read-only in this slice.

@@ -30,16 +30,19 @@ restart must not repeat yesterday's.
    (`budgetowl:notification-destination`), a version, the member and the household. The bank
    credential's AAD is unchanged, and the two cannot open each other's ciphertexts. The URL and the
    token are sealed separately; only the kind and the host leave the server. A saved token may be kept
-   across an edit only while the host and port are unchanged.
+   across an edit only while the scheme, host and port are unchanged.
 3. **Every outbound request is address-checked at connection time**, on exactly the addresses the
    socket uses (one lookup, no second chance for a rebinding answer), and the client is ADR-0066's:
    direct (no proxy), no redirects, no retries, cookies or compression, one 5-second deadline, at
-   most 4 KB of the answer read and then discarded. Loopback, link-local, unspecified, multicast,
-   reserved, documentation, 6to4 and known metadata addresses are always refused. Private ranges
-   (RFC 1918, `100.64/10`, `fc00::/7`) are refused unless the administrator turns on a second switch,
-   **Allow servers on this network**, and `http://` is accepted only to such an address under that
-   switch. The answer is never shown to the member: only delivered, or a coarse reason and an HTTP
-   status.
+   most 4 KB of the answer read and the connection then dropped unread. Loopback, link-local,
+   unspecified, multicast, reserved, documentation, 6to4, known metadata addresses, the Docker bridge
+   gateway `172.17.0.1` and the server's own interface addresses are always refused. **The home
+   network is an allowlist, not a switch:** the administrator types up to 10 exact `host` or
+   `host:port` entries, and only a destination whose host and port are an entry may resolve to a
+   private address (RFC 1918, `100.64/10`, `fc00::/7`; every address it resolves to must then be
+   private), use `http://`, or be a single-label name. The answer is never shown to the member:
+   only delivered, or a coarse reason and an HTTP status, and an unreachable or refused test always
+   takes the full deadline.
 4. **A message says nothing identifying unless the member asks.** By default no names and no amounts;
    with *Include names and amounts* on, bill names, expected amounts, the Budget Owl names of a
    connection's accounts, a job's name. Never a balance, an account number, a payee or a bank's own
@@ -51,8 +54,10 @@ restart must not repeat yesterday's.
    with a unique `(user_id, alert_key)` is committed, then the request goes out, then the row says
    how it went. A claim left `SENDING` by a crash is never retried. **At most once** is chosen over
    at least once: a lost reminder costs less than a doubled one, and the window is a few seconds.
-   Failure backs off per destination (15 minutes doubling to 12 hours) and a claim is retried while
-   its alert still stands, up to five attempts.
+   Failure backs off per destination (15 minutes doubling to 12 hours). Only a send that failed
+   before its connection was made (address refused, connection refused, TLS failed) is retried,
+   while its alert still stands, up to five attempts: once connected the request may have been
+   written, so a late answer, no answer or an error status is final.
 
 ## Alternatives considered
 
@@ -64,6 +69,7 @@ restart must not repeat yesterday's.
 | Store the URL and token in plaintext, like the host | A database backup would then let anyone read or post to the household's topic |
 | Check the address once, when the URL is saved | DNS changes; a host public at save can be private at send |
 | Allow any address and trust members | Members are household members, not server administrators; the server's network position (router, database, metadata) is the administrator's to share |
+| A switch that allows the whole home network | Any member, a viewer included, could then `POST` to any private address and port: container names such as `db`, the Docker gateway's API, the router's admin page. Exact entries the administrator types name only what was meant |
 | Follow redirects to public hosts only | Each hop would need the same checks; no real ntfy server or webhook needs one |
 | At-least-once delivery (send, then record) | A crash or restart after the send and before the record repeats the reminder; the duplicate is the visible failure |
 | A separate key for notifications | One more secret for the operator to keep outside the backup, for the same protection |

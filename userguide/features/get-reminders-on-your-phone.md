@@ -26,9 +26,13 @@ home automation or chat tool gives you). Nothing is sent until you set this up.
 
    It now says _"On. Members can send alerts to their own ntfy server or webhook."_
 
-3. If your ntfy server is on your home network, also select **Allow servers on this network**.
-   This lets members use an address on your network, and `http://` for it. Your Budget Owl server
-   itself and cloud metadata addresses are always refused.
+3. If your ntfy server is on your home network, add it under **Servers on your own network**:
+   type its name or address in **Address on your network**, with `:port` if it isn't the usual
+   one (for example `ntfy.lan` or `192.168.1.20:8080`), and select **Add**.
+
+   It appears in the list with a **Remove** button. Only the addresses on this list can receive
+   notifications on your network, and only they may use `http://`. Your Budget Owl server itself and
+   cloud metadata addresses are always refused, even if listed.
 
 ## Set up where your reminders go
 
@@ -78,10 +82,12 @@ account numbers are never sent.
   ![A note saying the last try did not arrive because the server said no (HTTP 401), and when it is tried again.](../images/get-reminders-on-your-phone--failing.png)
 
 - **"That address is not allowed from this server."** The address points inside your home
-  network, or at the Budget Owl server itself. Ask your administrator to select **Allow servers on
-  this network** if your ntfy server is at home.
+  network, or at the Budget Owl server itself. If your ntfy server is at home, ask your
+  administrator to add its exact name or address, and port, under **Servers on your own network**.
 - **"The server could not be reached."** Check the address, and that the server is running.
-  Budget Owl tries again by itself after a while, and the card says when.
+  If it never answered at all, Budget Owl tries that reminder again after a while, and the card
+  says when. If the server answered too late, the reminder may already have arrived, so it isn't
+  sent again.
 - **"A saved token is kept only for the same server. Type it again."** You changed the server
   address, so type the token again.
 
