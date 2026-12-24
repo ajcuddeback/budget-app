@@ -60,11 +60,12 @@ import org.springframework.transaction.annotation.Transactional;
  *   <li>a charge rule for this payee and account maps to a bill, and the charge is that bill's
  *       nearest unpaid occurrence's expected amount (exact, or within the tolerance of a bill that
  *       varies) — {@code RULE_MATCH};
- *   <li>else exactly one bill's name is the payee's ({@link NameMatch}) — {@code NAME_MATCH}. A
- *       monthly bill counts once, not once per month in the window.
+ *   <li>else exactly one of the household's active bills is named like the payee ({@link
+ *       NameMatch#onlyNamed}), and it has an occurrence in the window — {@code NAME_MATCH}. The
+ *       pickers from a bill's or paycheck's side ask the same question.
  * </ol>
  *
- * <p>For money in, only the second: exactly one source whose name is the payee's. An occurrence
+ * <p>For money in, only the second: exactly one active source named like the payee. An occurrence
  * that is paid with no transaction is a candidate too (#115). The same code serves the entry form
  * before the transaction exists ({@link PlanLinkFormService}), which narrows the window to a week.
  *
@@ -145,28 +146,25 @@ public class PlanLinkCandidateService {
                 bills.findByIdAndHouseholdId(billId, householdId)
                         .orElseThrow(() -> new NotFoundException("no such bill"));
         requireAccount(householdId, accountId);
-        Open occurrence =
-                openBills.around(actorId, householdId, dueDate, 0).stream()
-                        .filter(each -> each.billId().equals(billId))
-                        .filter(each -> each.dueDate().equals(dueDate))
-                        .findFirst()
-                        .orElse(null);
         Set<List<UUID>> ruled = new HashSet<>();
         chargeRules
                 .findForBills(householdId, List.of(billId))
                 .forEach(rule -> ruled.add(List.of(rule.payeeId(), rule.accountId())));
-        List<String> otherNames =
-                bills.findAllForHousehold(householdId, false).stream()
-                        .filter(other -> !other.id().equals(billId))
-                        .map(Bill::name)
-                        .toList();
+        // The occurrence's amount is needed only to judge a rule, so the plan is read only then.
+        Open occurrence =
+                ruled.isEmpty()
+                        ? null
+                        : openBills.around(actorId, householdId, dueDate, 0).stream()
+                                .filter(each -> each.billId().equals(billId))
+                                .filter(each -> each.dueDate().equals(dueDate))
+                                .findFirst()
+                                .orElse(null);
+        List<Bill> active = bills.findAllForHousehold(householdId, false);
         Matcher matcher =
                 (transaction, payeeName) -> {
-                    if (occurrence == null) {
-                        return null;
-                    }
                     boolean rule =
-                            transaction.payeeId().isPresent()
+                            occurrence != null
+                                    && transaction.payeeId().isPresent()
                                     && ruled.contains(
                                             List.of(
                                                     transaction.payeeId().get(),
@@ -178,7 +176,8 @@ public class PlanLinkCandidateService {
                     if (rule) {
                         return SuggestedBy.RULE_MATCH;
                     }
-                    return namedOnlyLike(payeeName, bill.name(), otherNames)
+                    Bill named = NameMatch.onlyNamed(payeeName, active, Bill::name);
+                    return named != null && named.id().equals(billId)
                             ? SuggestedBy.NAME_MATCH
                             : null;
                 };
@@ -219,21 +218,20 @@ public class PlanLinkCandidateService {
                 sources.findByIdAndHouseholdId(sourceId, householdId)
                         .orElseThrow(() -> new NotFoundException("no such income source"));
         requireAccount(householdId, accountId);
-        List<String> otherNames =
-                sources.findAllForHousehold(householdId, false).stream()
-                        .filter(other -> !other.id().equals(sourceId))
-                        .map(IncomeSource::name)
-                        .toList();
+        List<IncomeSource> active = sources.findAllForHousehold(householdId, false);
         Picked picked =
                 picked(
                         household,
                         true,
                         accountId,
                         payDate,
-                        (transaction, payeeName) ->
-                                namedOnlyLike(payeeName, source.name(), otherNames)
-                                        ? SuggestedBy.NAME_MATCH
-                                        : null);
+                        (transaction, payeeName) -> {
+                            IncomeSource named =
+                                    NameMatch.onlyNamed(payeeName, active, IncomeSource::name);
+                            return named != null && named.id().equals(sourceId)
+                                    ? SuggestedBy.NAME_MATCH
+                                    : null;
+                        });
         return new TransactionPicks(
                 household.baseCurrency().getCurrencyCode(),
                 picked.picks(),
@@ -255,16 +253,6 @@ public class PlanLinkCandidateService {
                 && accounts.findByIdAndHouseholdId(accountId, householdId).isEmpty()) {
             throw new NotFoundException("no such account");
         }
-    }
-
-    /**
-     * The payee is named like this plan item and like none of the household's others: a name two
-     * bills share is no reason to pick either (the same test the form's suggestion makes).
-     */
-    private static boolean namedOnlyLike(String payeeName, String name, List<String> others) {
-        return payeeName != null
-                && NameMatch.matches(payeeName, name)
-                && others.stream().noneMatch(other -> NameMatch.matches(payeeName, other));
     }
 
     /**
@@ -499,15 +487,14 @@ public class PlanLinkCandidateService {
         if (ruled != null && ruled.amountMatches()) {
             suggested = ruled;
             by = SuggestedBy.RULE_MATCH;
-        } else if (payeeName != null) {
-            List<BillCandidate> named =
-                    nearestOfBill.values().stream()
-                            .filter(each -> NameMatch.matches(payeeName, each.billName()))
-                            .toList();
-            if (named.size() == 1) {
-                suggested = named.getFirst();
-                by = SuggestedBy.NAME_MATCH;
-            }
+        } else {
+            Bill named =
+                    NameMatch.onlyNamed(
+                            payeeName,
+                            bills.findAllForHousehold(household.id(), false),
+                            Bill::name);
+            suggested = named == null ? null : nearestOfBill.get(named.id());
+            by = suggested == null ? null : SuggestedBy.NAME_MATCH;
         }
         List<BillCandidate> listed =
                 ordered(
@@ -529,7 +516,8 @@ public class PlanLinkCandidateService {
 
     /**
      * The unreceived paychecks a deposit could be, suggested only when the payee's name and the
-     * source's are the same words and only one source is (#115). Money in has no charge rules.
+     * source's are the same words and only one active source is (#115). Money in has no charge
+     * rules.
      *
      * @param deposit the positive amount, or null when not known yet
      */
@@ -586,18 +574,18 @@ public class PlanLinkCandidateService {
                         .thenComparing(each -> each.incomeSourceName().toLowerCase())
                         .thenComparing(IncomeCandidate::incomeSourceId));
 
-        IncomeCandidate suggested = null;
-        if (payeeName != null) {
-            Map<UUID, IncomeCandidate> nearestOfSource = new LinkedHashMap<>();
-            for (IncomeCandidate each : all) {
-                nearestOfSource.putIfAbsent(each.incomeSourceId(), each);
-            }
-            List<IncomeCandidate> named =
-                    nearestOfSource.values().stream()
-                            .filter(each -> NameMatch.matches(payeeName, each.incomeSourceName()))
-                            .toList();
-            suggested = named.size() == 1 ? named.getFirst() : null;
-        }
+        IncomeSource named =
+                NameMatch.onlyNamed(
+                        payeeName,
+                        sources.findAllForHousehold(household.id(), false),
+                        IncomeSource::name);
+        IncomeCandidate suggested =
+                named == null
+                        ? null
+                        : all.stream()
+                                .filter(each -> each.incomeSourceId().equals(named.id()))
+                                .findFirst()
+                                .orElse(null);
         List<IncomeCandidate> listed =
                 ordered(
                         all,
