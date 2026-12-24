@@ -1762,6 +1762,26 @@
     "viewport": "1280x720"
   },
   {
+    "name": "follow-house-prices-for-your-home--phone-following",
+    "file": "userguide/images/follow-house-prices-for-your-home--phone-following.png",
+    "guide": "follow-house-prices-for-your-home",
+    "caption": "The Property tab in the mobile app: the Maple Street house at $382,850.55, estimated from the FHFA house price index for Ohio, through 2026 Q3.",
+    "capturedAt": "2026-12-24",
+    "commit": "b4c19643",
+    "viewport": "390x844",
+    "source": "mobile/test/goldens/png/assets-home-index__light.png"
+  },
+  {
+    "name": "follow-house-prices-for-your-home--phone-form",
+    "file": "userguide/images/follow-house-prices-for-your-home--phone-form.png",
+    "guide": "follow-house-prices-for-your-home",
+    "caption": "Edit asset in the mobile app: the value $372,000 on Jun 1, 2025, Follow house prices in your area ticked, State and Ohio chosen.",
+    "capturedAt": "2026-12-24",
+    "commit": "b4c19643",
+    "viewport": "390x844",
+    "source": "mobile/test/goldens/png/asset-edit-home-index__light.png"
+  },
+  {
     "name": "give-a-transaction-a-category--choose",
     "file": "userguide/images/give-a-transaction-a-category--choose.png",
     "guide": "give-a-transaction-a-category",
