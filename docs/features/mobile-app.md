@@ -1255,4 +1255,3 @@ the debug APK whenever an Android SDK is present. **Not verified:** no device or
 the share sheet (the cloud machine has no KVM), and the Swift has not been compiled (no Xcode). By
 hand on a phone: share a CSV from a bank app cold and warm, a `file://` share from a test app, a 6 MB
 file, and on iOS each UTI.
-
