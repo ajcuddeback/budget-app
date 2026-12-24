@@ -540,6 +540,39 @@ class VehicleIT extends ApiTestBase {
     }
 
     @Test
+    void a_sold_car_is_not_estimated_but_one_sold_while_estimated_keeps_its_details_editable() {
+        Household household = seedHousehold();
+        UUID sold = create(household.owner(), CAR);
+        sell(household, sold);
+
+        ApiResponse byPut =
+                household.owner().put(vehiclePath(sold), estimateOn(version(household, sold)));
+        ApiResponse byPatch =
+                household
+                        .owner()
+                        .patch(
+                                "/api/assets/" + sold,
+                                "{\"estimate\":\"DEPRECIATION\",\"version\":%d}"
+                                        .formatted(version(household, sold)));
+
+        for (ApiResponse refused : List.of(byPut, byPatch)) {
+            assertThat(refused.status()).isEqualTo(400);
+            assertThat(field(refused)).isEqualTo("estimate");
+        }
+        assertThat(estimatePoints(sold)).isZero();
+        assertThat(asset(household.owner(), sold).path("estimate").isNull()).isTrue();
+
+        UUID estimated = create(household.owner(), CAR);
+        household.owner().put(vehiclePath(estimated), estimateOn(version(household, estimated)));
+        sell(household, estimated);
+        ApiResponse edited =
+                household
+                        .owner()
+                        .put(vehiclePath(estimated), estimateOn(version(household, estimated)));
+        assertThat(edited.status()).as(edited.body()).isEqualTo(200);
+    }
+
+    @Test
     void the_curve_would_pass_the_cap_on_values_and_is_refused_whole() {
         Household household = seedHousehold();
         UUID car = create(household.owner(), CAR);
@@ -946,6 +979,16 @@ class VehicleIT extends ApiTestBase {
                                         now.path("value").asString(),
                                         now.path("valueAsOf").asString(),
                                         now.path("version").asLong()));
+    }
+
+    private static void sell(Household household, UUID asset) {
+        ApiResponse sold =
+                household
+                        .owner()
+                        .post(
+                                "/api/assets/" + asset + "/sale",
+                                "{\"date\":\"%s\",\"amount\":\"20000.00\"}".formatted(TODAY));
+        assertThat(sold.status()).as(sold.body()).isEqualTo(200);
     }
 
     private void switchLookup(ApiClient administrator, boolean on) {

@@ -577,6 +577,11 @@ public class AssetService {
         if (asset.valuation() != AssetValuation.MANUAL) {
             throw invalid("only a manually valued vehicle is estimated", "estimate");
         }
+        // As a sold home follows no index. One sold while estimated keeps its curve up to the sale
+        // (VehicleEstimates stops there), and its details can still be corrected.
+        if (asset.isSold() && asset.estimate().orElse(null) != AssetEstimate.DEPRECIATION) {
+            throw invalid("a sold vehicle is not estimated", "estimate");
+        }
         BigDecimal paid = asset.purchasePrice().orElse(null);
         LocalDate purchased = asset.purchaseDate().orElse(null);
         if (paid == null || paid.signum() <= 0) {
