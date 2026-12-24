@@ -27,14 +27,13 @@ async function openForm(page: Page, amount: string, payee: string) {
 test('@doc Pays a bill on the transaction form', async ({ page, doc }) => {
   doc.guide('link-a-transaction-to-a-bill-or-paycheck');
   const dialog = await openForm(page, '186.00', 'Council');
-  await expect(dialog.getByRole('button', { name: 'Link', exact: true })).toBeVisible();
+  await expect(dialog.getByText('Suggested: the name matches')).toBeVisible();
   await doc.capture(
     'pays-a-bill',
-    'The Record a transaction window with 186.00 and Council filled in: a Pays a bill list, and under it Looks like Council tax with a Link button.',
+    'The Record a transaction window with 186.00 and Council filled in: Pays a bill already set to Council tax, with Suggested: the name matches under it.',
     { highlight: dialog.getByLabel('Pays a bill'), step: 1 },
   );
 
-  await dialog.getByRole('button', { name: 'Link', exact: true }).click();
   await expect(dialog.getByLabel('Remember this for Council')).toBeVisible();
   await doc.capture(
     'bill-chosen',
@@ -95,7 +94,7 @@ test('@doc nothing due near the date', async ({ page, doc }) => {
 test('@doc also record against a debt', async ({ page, doc }) => {
   doc.guide('link-a-transaction-to-a-bill-or-paycheck');
   const dialog = await openForm(page, '342.00', 'Ally Auto');
-  await dialog.getByRole('button', { name: 'Link', exact: true }).click();
+  await expect(dialog.getByText('Suggested: you linked this payee before')).toBeVisible();
   await dialog.getByLabel('Also record this against Car loan').check();
   await doc.capture(
     'debt',
@@ -112,10 +111,10 @@ test('@doc money in offers a paycheck', async ({ page, doc }) => {
   await dialog.getByRole('radio', { name: 'Money in' }).check();
   await dialog.getByLabel('Amount').fill('3200.00');
   await dialog.getByLabel('Who it was with').fill('Northwind Systems');
-  await expect(dialog.getByLabel('Paycheck')).toBeVisible();
+  await expect(dialog.getByText('Suggested: the name matches')).toBeVisible();
   await doc.capture(
     'paycheck-field',
-    'The Record a transaction window with Money in chosen: the field is called Paycheck, with Looks like Salary and a Link button under it.',
+    'The Record a transaction window with Money in chosen: the field is called Paycheck, already set to Salary, with Suggested: the name matches under it.',
     { highlight: dialog.getByLabel('Paycheck'), step: 1 },
   );
 });

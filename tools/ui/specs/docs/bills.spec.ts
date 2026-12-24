@@ -644,27 +644,29 @@ test('@doc adding an income source on the bills page', async ({ page, doc }) => 
   );
   await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click();
 
-  // A deposit near the pay date for Use a deposit already recorded to offer.
-  await page.route(/\/api\/transactions\?.*from=/, async (route) => {
-    const url = new URL(route.request().url());
-    const from = url.searchParams.get('from') ?? '';
-    const to = url.searchParams.get('to') ?? '';
-    const mid = new Date((Date.parse(from) + Date.parse(to)) / 2).toISOString().slice(0, 10);
+  // A deposit near the pay date for Use a deposit already recorded to offer, nothing suggested.
+  await page.route(/\/deposit-candidates/, async (route) => {
+    const payDate = new URL(route.request().url()).pathname.split('/')[5];
+    const northwind = DEMO_TRANSACTIONS.find((row) => row.payeeName === 'Northwind Systems')!;
     return route.fulfill({
       json: {
-        content: [
+        currency: 'USD',
+        transactions: [
           {
-            ...DEMO_TRANSACTIONS.find((row) => row.payeeName === 'Northwind Systems'),
             id: 'txn-5100',
-            date: mid,
-            income: null,
-            bill: null,
+            accountId: northwind.accountId,
+            accountName: northwind.accountName,
+            date: payDate,
+            amount: northwind.amount,
+            currency: northwind.currency,
+            payeeName: northwind.payeeName,
+            daysFromDue: 0,
+            suggestedBy: null,
           },
         ],
-        page: 0,
-        size: 50,
-        totalElements: 1,
-        totalPages: 1,
+        truncated: false,
+        debtPrompt: false,
+        existingPayment: null,
       },
     });
   });

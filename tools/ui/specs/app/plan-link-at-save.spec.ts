@@ -9,8 +9,11 @@ import { expect, test } from '../../helpers/ui-test.js';
  *
  * The rules these assertions hold in place:
  *
- * - **"Pays a bill" is on the form, optional, and never chosen for the person.** The server's
- *   suggestion is one line with a Link button; with none, nothing extra shows.
+ * - **"Pays a bill" is on the form, optional, and empty unless the server suggests one** by a
+ *   charge rule or the payee's name, never by amount alone. A pre-filled choice says why under
+ *   the field; the person's own choice, "Not linked" too, is never changed for them.
+ * - **Mark paid and Received offer a transaction already recorded first** when the server points
+ *   at one, so a payment typed in or imported is not recorded twice.
  * - **A bill and an envelope rule each other out**, and a link is sent on the save, with no amount
  *   of its own.
  * - **"Already recorded?" is advisory.** It lists the matches and lets the person save anyway.
@@ -35,7 +38,7 @@ for (const theme of ['light', 'dark'] as const) {
       await page.addInitScript((value) => localStorage.setItem('budget-owl.theme', value), theme);
     });
 
-    test('suggests one bill in one line, links on the person’s say-so, and sends no amount', async ({
+    test('pre-fills the bill the payee’s name matches, says why, and sends no amount', async ({
       page,
       ui,
     }) => {
@@ -45,19 +48,12 @@ for (const theme of ['light', 'dark'] as const) {
       await fillSpend(dialog, '186.00', 'Council tax');
 
       const field = dialog.getByLabel('Pays a bill');
-      await expect(field).toBeVisible();
-      // Never chosen for the person.
-      await expect(field).toHaveValue('');
-      await expect(dialog.getByText(/Looks like Council tax/)).toBeVisible();
-      await ui.shot(`transaction-form-suggestion-${theme}`);
-      expect(await ui.a11y(`transaction form, suggestion, ${theme}`)).toBe(0);
-      await ui.noOverflow();
-
-      await dialog.getByRole('button', { name: 'Link', exact: true }).click();
-      await expect(dialog.getByText(/Looks like/)).toHaveCount(0);
-      await expect(field).not.toHaveValue('');
+      await expect(field).toHaveValue('bill|bil-0004|2026-08-10');
+      await expect(dialog.getByText('Suggested: the name matches')).toBeVisible();
       await dialog.getByLabel('Remember this for Council tax').check();
-      await ui.shot(`transaction-form-linked-${theme}`);
+      await ui.shot(`transaction-form-prefilled-${theme}`);
+      expect(await ui.a11y(`transaction form, pre-filled, ${theme}`)).toBe(0);
+      await ui.noOverflow();
 
       await dialog.getByRole('button', { name: 'Save', exact: true }).click();
       await expect(page.getByRole('dialog')).toHaveCount(0);
@@ -75,6 +71,36 @@ for (const theme of ['light', 'dark'] as const) {
       ui.noErrors();
     });
 
+    test('keeps “Not linked” once the person chooses it, whatever is typed next', async ({
+      page,
+      ui,
+    }) => {
+      const calls = await mockApi(page, { session: 'owner' });
+      const dialog = await openForm(page);
+      await fillSpend(dialog, '186.00', 'Council tax');
+      const field = dialog.getByLabel('Pays a bill');
+      await expect(field).not.toHaveValue('');
+      await field.selectOption({ label: 'Not linked' });
+
+      // The list is read again for the new payee, which the server suggests Council tax for too.
+      const reread = page.waitForResponse(
+        (response) =>
+          response.url().includes('/api/plan-candidates') && response.url().includes('County'),
+      );
+      await dialog.getByLabel('Who it was with').fill('County Council');
+      await reread;
+      await expect(field).toHaveValue('');
+      await expect(dialog.getByText(/^Suggested:/)).toHaveCount(0);
+      await ui.shot(`transaction-form-not-linked-kept-${theme}`);
+      await dialog.getByRole('button', { name: 'Save', exact: true }).click();
+      await expect(page.getByRole('dialog')).toHaveCount(0);
+      const created = calls.find(
+        (call) => call.method === 'POST' && call.path === '/api/transactions',
+      );
+      expect(created?.body).not.toHaveProperty('planLink');
+      ui.noErrors();
+    });
+
     test('shows the list without a suggestion, and nothing extra for it', async ({ page, ui }) => {
       await mockApi(page, { session: 'owner' });
       const dialog = await openForm(page);
@@ -83,8 +109,10 @@ for (const theme of ['light', 'dark'] as const) {
       const field = dialog.getByLabel('Pays a bill');
       await expect(field).toBeVisible();
       await expect(field).toHaveValue('');
-      await expect(dialog.getByText(/Looks like/)).toHaveCount(0);
-      await expect(dialog.getByRole('button', { name: 'Link', exact: true })).toHaveCount(0);
+      await expect(
+        dialog.getByText('Optional. Marks that bill paid with this payment.'),
+      ).toBeVisible();
+      await expect(dialog.getByText(/^Suggested:/)).toHaveCount(0);
       await ui.shot(`transaction-form-no-suggestion-${theme}`);
       expect(await ui.a11y(`transaction form, no suggestion, ${theme}`)).toBe(0);
       ui.noErrors();
@@ -98,7 +126,8 @@ for (const theme of ['light', 'dark'] as const) {
       const dialog = await openForm(page);
       await fillSpend(dialog, '342.00', 'Ally Auto');
 
-      await dialog.getByRole('button', { name: 'Link', exact: true }).click();
+      await expect(dialog.getByLabel('Pays a bill')).toHaveValue('bill|bil-0008|2026-08-05');
+      await expect(dialog.getByText('Suggested: you linked this payee before')).toBeVisible();
       const record = dialog.getByLabel('Also record this against Car loan');
       await expect(record).not.toBeChecked();
       await record.check();
@@ -122,10 +151,9 @@ for (const theme of ['light', 'dark'] as const) {
       await dialog.getByLabel('Amount').fill('3200.00');
       await dialog.getByLabel('Who it was with').fill('Northwind Systems');
 
-      await expect(dialog.getByLabel('Paycheck')).toBeVisible();
-      await expect(dialog.getByText(/Looks like Salary/)).toBeVisible();
+      await expect(dialog.getByLabel('Paycheck')).toHaveValue('income|inc-0001|2026-08-28');
+      await expect(dialog.getByText('Suggested: the name matches')).toBeVisible();
       await ui.shot(`transaction-form-paycheck-${theme}`);
-      await dialog.getByRole('button', { name: 'Link', exact: true }).click();
       await dialog.getByRole('button', { name: 'Save', exact: true }).click();
 
       await expect(page.getByRole('dialog')).toHaveCount(0);
@@ -220,7 +248,7 @@ for (const theme of ['light', 'dark'] as const) {
       );
       const dialog = await openForm(page);
       await fillSpend(dialog, '186.00', 'Council tax');
-      await dialog.getByRole('button', { name: 'Link', exact: true }).click();
+      await expect(dialog.getByLabel('Pays a bill')).not.toHaveValue('');
       await dialog.getByRole('button', { name: 'Save', exact: true }).click();
 
       await expect(dialog.getByRole('alert')).toContainText('already counts this transaction');
@@ -395,6 +423,47 @@ for (const theme of ['light', 'dark'] as const) {
       await expect(dialog.getByRole('button', { name: 'Record it' })).toHaveCount(0);
       await ui.shot(`bills-mark-paid-no-account-${theme}`);
       expect(await ui.a11y(`mark paid, no account, ${theme}`)).toBe(0);
+      ui.noErrors();
+    });
+
+    test('offers a payment already recorded first, chosen, and links it', async ({ page, ui }) => {
+      const calls = await mockApi(page, { session: 'owner', recorded: 'suggest' });
+      await page.goto('/bills');
+      await cleanerRow(page)
+        .getByRole('button', { name: /Mark paid/ })
+        .click();
+
+      const dialog = page.getByRole('dialog');
+      const group = dialog.getByRole('group', { name: 'Already recorded?' });
+      const kept = group.getByRole('radio', {
+        name: /\$40\.00 to Cleaner on .+, already recorded/,
+      });
+      await expect(kept).toBeChecked();
+      await expect(group.getByRole('radio', { name: 'Record a new one' })).not.toBeChecked();
+      await expect(dialog.getByLabel('Paid from')).toHaveCount(0);
+      await ui.shot(`bills-mark-paid-recorded-${theme}`);
+      expect(await ui.a11y(`mark paid, recorded offered, ${theme}`)).toBe(0);
+      await ui.noOverflow();
+
+      await group.getByRole('radio', { name: 'Record a new one' }).check();
+      await expect(dialog.getByLabel('Paid from')).toBeVisible();
+      await ui.shot(`bills-mark-paid-recorded-new-${theme}`);
+      await kept.check();
+
+      await dialog.getByRole('button', { name: 'Mark bill paid' }).click();
+      await expect(
+        page.getByRole('status').filter({ hasText: 'Linked. The bill is marked paid.' }),
+      ).toBeVisible();
+      const puts = calls.filter(
+        (call) => call.method === 'PUT' && call.path.includes('/occurrences/'),
+      );
+      expect(puts).toHaveLength(1);
+      expect(puts[0].body).toMatchObject({
+        status: 'PAID',
+        transactionId: 'txn-6001',
+        requireTransaction: true,
+      });
+      expect(puts[0].body).not.toHaveProperty('paidFromAccountId');
       ui.noErrors();
     });
 
