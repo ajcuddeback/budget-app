@@ -177,7 +177,7 @@ class IncomeFillUpgradeIT {
 
     @Test
     @Order(4)
-    void the_column_is_only_ever_a_link_s_and_never_negative() {
+    void the_column_is_only_ever_a_links_and_never_negative() {
         JdbcTemplate jdbc = new JdbcTemplate(dataSource);
 
         assertThatThrownBy(
@@ -188,6 +188,23 @@ class IncomeFillUpgradeIT {
                                         SEPTEMBER_PAY))
                 .as("not without a deposit")
                 .isInstanceOf(DataIntegrityViolationException.class);
+
+        UUID deposit = UUID.randomUUID();
+        jdbc.update(
+                "INSERT INTO transactions (id, household_id, account_id, date, amount)"
+                        + " VALUES (?, ?, ?, DATE '2026-09-22', 2600.0000)",
+                deposit,
+                DEMO,
+                CHECKING);
+        String fill =
+                "UPDATE income_receipts SET transaction_id = ?, received_before_fill = ?"
+                        + " WHERE pay_date = ?";
+        assertThatThrownBy(() -> jdbc.update(fill, deposit, new BigDecimal("-1"), SEPTEMBER_PAY))
+                .as("never negative")
+                .isInstanceOf(DataIntegrityViolationException.class);
+        assertThat(jdbc.update(fill, deposit, new BigDecimal("2600"), SEPTEMBER_PAY))
+                .as("a linked deposit and an amount not negative is a fill")
+                .isEqualTo(1);
     }
 
     private static BigDecimal amountOn(JdbcTemplate jdbc, LocalDate payDate) {
