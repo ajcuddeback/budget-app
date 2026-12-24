@@ -26,7 +26,7 @@
 
 -- A home stays valued MANUAL: its value is its latest entry, typed or estimated. estimate says
 -- which automatic estimate adds entries to it, so a client that knows nothing of estimates, and
--- sends valuation MANUAL as it always has, changes nothing (ADR-0072). V78 widens the check.
+-- sends valuation MANUAL as it always has, changes nothing (ADR-0072).
 ALTER TABLE assets
     ADD COLUMN estimate varchar(32),
     ADD CONSTRAINT ck_assets_estimate
@@ -70,7 +70,7 @@ CREATE INDEX ix_assets_house_price_index
 
 -- ------------------------------------------------------------------------------ value entries
 
--- V74's list, plus INDEX. V78 (vehicle values) widens it again and keeps INDEX.
+-- V74's list, plus INDEX.
 ALTER TABLE asset_values
     DROP CONSTRAINT ck_asset_values_source,
     ADD CONSTRAINT ck_asset_values_source CHECK (source IN ('MANUAL', 'BANK', 'INDEX'));

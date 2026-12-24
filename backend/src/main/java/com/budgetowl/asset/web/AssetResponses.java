@@ -37,7 +37,6 @@ public final class AssetResponses {
 
     private AssetResponses() {}
 
-    /** A spot price per troy ounce, and when it was true. */
     /**
      * The house price index area a home follows, or followed (ADR-0072). {@code period} is the
      * quarter its current value was estimated from, {@code 2026-Q3}, or null when that value is not
@@ -64,6 +63,7 @@ public final class AssetResponses {
         }
     }
 
+    /** A spot price per troy ounce, and when it was true. */
     public record PriceResponse(BigDecimal price, String currency, Instant takenAt) {
 
         static PriceResponse of(SpotPrice price) {

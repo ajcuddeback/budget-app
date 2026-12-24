@@ -39,25 +39,6 @@ public final class AssetCommands {
             String paid,
             UUID paidFromAccountId) {
 
-        /** Without a purchase: what a client from before #103 sends. */
-        public NewAsset(
-                String name,
-                AssetKind kind,
-                AssetValuation valuation,
-                String value,
-                LocalDate valueAsOf,
-                String currency,
-                Metal metal,
-                String quantity,
-                MassUnit unit,
-                String purity,
-                UUID debtId,
-                String note) {
-            this(
-                    name, kind, valuation, value, valueAsOf, currency, metal, quantity, unit,
-                    purity, debtId, note, null, null);
-        }
-
         @Override
         public String toString() {
             return "NewAsset[kind=" + kind + ", valuation=" + valuation + "]";
@@ -85,36 +66,6 @@ public final class AssetCommands {
             Change<AssetEstimate> estimate,
             HousePriceArea indexArea,
             String indexPlaceId) {
-
-        /** Without an estimate: what every caller from before #150 builds. */
-        public AssetChanges(
-                String name,
-                AssetValuation valuation,
-                String value,
-                LocalDate valueAsOf,
-                Metal metal,
-                String quantity,
-                MassUnit unit,
-                String purity,
-                Change<UUID> debtId,
-                Change<String> note,
-                long version) {
-            this(
-                    name,
-                    valuation,
-                    value,
-                    valueAsOf,
-                    metal,
-                    quantity,
-                    unit,
-                    purity,
-                    debtId,
-                    note,
-                    version,
-                    Change.unchanged(),
-                    null,
-                    null);
-        }
 
         @Override
         public String toString() {

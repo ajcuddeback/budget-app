@@ -54,7 +54,7 @@ the index?
   quarter. The home stays valued `MANUAL`, because its value is its latest entry. Value history,
   equity, net worth and net worth history therefore read the estimate unchanged: history is kept
   as a manual change keeps it (#63). A new nullable column, `assets.estimate`, says that an
-  automatic estimate adds entries to the home. Vehicles share it (V78, ADR-0073).
+  automatic estimate adds entries to the home; another kind of asset can use it later.
 - **The estimate owns its entries after the anchor.** Each refresh rewrites them to match the
   index as FHFA now publishes it, because FHFA revises past quarters. It touches nothing else.
 - **A typed value always wins.** A value typed as the home's newest typed value removes the
@@ -71,6 +71,20 @@ the index?
   after a day, and a download at the next check after the switch is turned on. Each home is
   re-estimated in its own transaction under its row lock. The job is registered with System health
   (ADR-0070).
+
+### Amended 2026-12-24, after the security review
+
+- **The bound cannot be skipped.** A refresh is bounded against the starting value when no
+  estimate is recorded yet, so a first estimate after a gap is held to ×1.25 too. A refresh never
+  removes an estimate: an index that no longer reaches the starting quarter changes nothing, and
+  one that would drop a recorded quarter is held back.
+- **A series may not drop a quarter already stored**, and a step across a gap of n quarters is held
+  to ×1.5ⁿ. A file is also refused past 60 states, 1,000 metro areas, 400 quarters a series, or an
+  index that rounds to 100,000.
+- **An echo is judged by the current entry's source**: an `INDEX` value repeated on the same day is
+  not a typed value, whether or not the home still follows the index.
+- A download that stores no series renames no place and is not recorded as stored. The refresh
+  runs on a thread of its own.
 
 ## Alternatives considered
 
