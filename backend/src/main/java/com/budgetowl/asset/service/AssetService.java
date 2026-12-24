@@ -403,9 +403,18 @@ public class AssetService {
             if (starts) {
                 requireNewestTyped(asset, asOf);
             }
+            // Only a value that differs from the current one stops a car's curve (#63). The same
+            // value, as an older client sends back with a rename, is a typed value for its day,
+            // which the curve leaves alone, as the value-entry route has it.
+            boolean differs =
+                    asset.estimate().isPresent() && !valuer.isWorth(household.id(), asset, typed);
             recordValue(asset, typed, asOf);
             homeIndex.typed(asset, asOf);
-            estimates.typedValue(asset, asOf);
+            if (differs) {
+                estimates.typedValue(asset, asOf);
+            } else {
+                estimates.reconcile(asset);
+            }
         } else if (asset.valuation() == AssetValuation.MANUAL
                 && values.countByHouseholdIdAndAssetId(household.id(), asset.id()) == 0) {
             throw invalid("a manual asset needs a value", "value");

@@ -43,6 +43,12 @@ class VehicleIT extends ApiTestBase {
     /** Fourteen whole months ago: fifteen points, the purchase and fourteen anniversaries. */
     private static final LocalDate BOUGHT = TODAY.minusMonths(14);
 
+    /**
+     * Ten days before {@link #BOUGHT}: no anniversary falls on today, so a value typed today stays
+     * the newest entry until the next point.
+     */
+    private static final LocalDate BOUGHT_OFF_ANNIVERSARY = BOUGHT.minusDays(10);
+
     /** Between two anniversaries, so a typed value never shares a day with a point. */
     private static final LocalDate TYPED = TODAY.minusDays(45);
 
@@ -644,6 +650,74 @@ class VehicleIT extends ApiTestBase {
     }
 
     @Test
+    void an_older_clients_echo_of_a_value_typed_today_leaves_a_new_estimate_on() {
+        Household household = seedHousehold();
+        // Created and estimated the same day, bought off the anniversary of today: the shown value
+        // is still the typed one, a MANUAL entry, until the first point after it.
+        UUID car = create(household.owner(), carTypedOn(TODAY));
+        household
+                .owner()
+                .put(
+                        vehiclePath(car),
+                        estimateOn(version(household, car), BOUGHT_OFF_ANNIVERSARY, "PURCHASE"));
+
+        ApiResponse echoed = echo(household, car);
+
+        assertThat(echoed.status()).isEqualTo(200);
+        assertThat(JSON.readTree(echoed.body()).path("estimate").asString())
+                .isEqualTo("DEPRECIATION");
+        assertThat(value(echoed)).isEqualByComparingTo("24000");
+        assertThat(estimatePoints(car)).isEqualTo(15);
+        assertThat(manualEntries(car)).isEqualTo(1);
+    }
+
+    @Test
+    void an_older_clients_echo_in_the_first_month_after_a_value_start_leaves_it_on() {
+        Household household = seedHousehold();
+        UUID car = create(household.owner(), carTypedOn(TODAY.minusDays(10)));
+        household
+                .owner()
+                .put(vehiclePath(car), estimateOn(version(household, car), BOUGHT, "VALUE"));
+
+        ApiResponse echoed = echo(household, car);
+
+        assertThat(echoed.status()).isEqualTo(200);
+        assertThat(JSON.readTree(echoed.body()).path("estimate").asString())
+                .isEqualTo("DEPRECIATION");
+        assertThat(value(echoed)).isEqualByComparingTo("24000");
+        assertThat(manualEntries(car)).isEqualTo(1);
+    }
+
+    @Test
+    void an_older_clients_echo_of_an_unchanged_typed_entry_leaves_the_estimate_on() {
+        Household household = seedHousehold();
+        UUID car = create(household.owner(), CAR);
+        household
+                .owner()
+                .put(
+                        vehiclePath(car),
+                        estimateOn(version(household, car), BOUGHT_OFF_ANNIVERSARY, "PURCHASE"));
+        String current = asset(household.owner(), car).path("value").asString();
+        ApiResponse entered =
+                household
+                        .owner()
+                        .post(
+                                "/api/assets/" + car + "/value-entries",
+                                "{\"value\":\"%s\",\"date\":\"%s\"}".formatted(current, TODAY));
+        assertThat(entered.status()).isEqualTo(201);
+        assertThat(asset(household.owner(), car).path("estimate").asString())
+                .isEqualTo("DEPRECIATION");
+
+        ApiResponse echoed = echo(household, car);
+
+        assertThat(echoed.status()).isEqualTo(200);
+        assertThat(JSON.readTree(echoed.body()).path("estimate").asString())
+                .isEqualTo("DEPRECIATION");
+        assertThat(value(echoed)).isEqualByComparingTo(current);
+        assertThat(estimatePoints(car)).isEqualTo(15);
+    }
+
+    @Test
     void an_explicit_null_turns_it_off_and_naming_it_turns_it_back_on() {
         Household household = seedHousehold();
         UUID car = create(household.owner(), CAR);
@@ -842,6 +916,36 @@ class VehicleIT extends ApiTestBase {
                 "purchaseDate":"%s","boughtNew":false,"estimate":"DEPRECIATION","version":%d}
                """
                 .formatted(BOUGHT, version);
+    }
+
+    private static String estimateOn(long version, LocalDate bought, String startFrom) {
+        return """
+               {"purchasePrice":"32000.00","purchaseDate":"%s","boughtNew":false,
+                "startFrom":"%s","estimate":"DEPRECIATION","version":%d}
+               """
+                .formatted(bought, startFrom, version);
+    }
+
+    private static String carTypedOn(LocalDate day) {
+        return """
+               {"name":"Civic","kind":"VEHICLE","valuation":"MANUAL","value":"24000.00",
+                "valueAsOf":"%s"}
+               """
+                .formatted(day);
+    }
+
+    /** What a 0.6 phone sends with a rename: the value and day it read, unchanged. */
+    private static ApiResponse echo(Household household, UUID car) {
+        JsonNode now = asset(household.owner(), car);
+        return household
+                .owner()
+                .patch(
+                        "/api/assets/" + car,
+                        "{\"name\":\"Our Civic\",\"valuation\":\"MANUAL\",\"value\":\"%s\",\"valueAsOf\":\"%s\",\"version\":%d}"
+                                .formatted(
+                                        now.path("value").asString(),
+                                        now.path("valueAsOf").asString(),
+                                        now.path("version").asLong()));
     }
 
     private void switchLookup(ApiClient administrator, boolean on) {
