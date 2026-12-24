@@ -11,6 +11,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
 import {
   FormControl,
@@ -20,7 +21,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { ApiError } from '../../../core/api-error';
-import { addAmounts, compareAmounts, subtractAmounts } from '../../../core/money';
+import { addAmounts, compareAmounts, isUnsignedAmount, subtractAmounts } from '../../../core/money';
 import { DateOnlyPipe, MoneyPipe } from '../../../core/i18n/format.pipes';
 import { MessageKey } from '../../../core/i18n/messages';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
@@ -58,7 +59,6 @@ import {
   SplitLineValue,
   TransactionFormValue,
   directionOf,
-  lineMagnitude,
   magnitudeOf,
 } from '../data/transaction-patch';
 import {
@@ -75,9 +75,6 @@ type SplitLineGroup = FormGroup<{
   amount: FormControl<string>;
   categoryId: FormControl<string>;
 }>;
-
-/** An unsigned amount the server's `NUMERIC(19,4)` can hold: what a line, or the total, may be. */
-const UNSIGNED_AMOUNT = /^[0-9]{1,15}(\.[0-9]{1,4})?$/;
 
 /** A field the server names on a line, `splits[2].amount`, so the line itself can say so. */
 const SPLIT_FIELD = /^splits\[(\d+)\]\.(amount|categoryId)$/;
@@ -108,6 +105,7 @@ const NOTE_MAX_LENGTH = 500;
 @Component({
   selector: 'app-transaction-dialog',
   imports: [
+    NgTemplateOutlet,
     ReactiveFormsModule,
     TranslatePipe,
     MoneyPipe,
@@ -296,8 +294,13 @@ export class TransactionDialogComponent {
 
   protected readonly maxLines = MAX_SPLIT_LINES;
   protected readonly minLines = MIN_SPLIT_LINES;
-  /** Filed under several categories rather than the one category field. */
-  protected readonly splitting = signal(false);
+  protected readonly lineCount = computed(() => (this.formValue().splits ?? []).length);
+
+  /**
+   * Filed under several categories rather than the one category field: there are lines. Opening
+   * a split adds two and **Don't split** clears them, so the lines are the whole of the state.
+   */
+  protected readonly splitting = computed(() => this.lineCount() > 0);
 
   /**
    * Whether **Split** is offered: money in or out on a row that can be split. Not a balance
@@ -314,8 +317,6 @@ export class TransactionDialogComponent {
     );
   });
 
-  protected readonly lineCount = computed(() => (this.formValue().splits ?? []).length);
-
   /**
    * **Left to split**: the amount minus the lines, exactly, or `null` while either cannot be read.
    *
@@ -328,12 +329,9 @@ export class TransactionDialogComponent {
       return null;
     }
     const value = this.formValue();
-    const total = (value.amount ?? '').trim().replace(/^[+-]/, '');
+    const total = magnitudeOf({ amount: value.amount ?? '' });
     const lines = (value.splits ?? []).map((line) => (line.amount ?? '').trim());
-    if (
-      !UNSIGNED_AMOUNT.test(total) ||
-      lines.some((line) => line !== '' && !UNSIGNED_AMOUNT.test(line))
-    ) {
+    if (!isUnsignedAmount(total) || lines.some((line) => line !== '' && !isUnsignedAmount(line))) {
       return null;
     }
     const sum = addAmounts(lines.map((line) => (line === '' ? '0' : line)));
@@ -359,7 +357,6 @@ export class TransactionDialogComponent {
       { amount: '', categoryId: this.form.controls.categoryId.value },
       { amount: '', categoryId: '' },
     ]);
-    this.splitting.set(true);
     this.focusLater('split-amount-0');
   }
 
@@ -383,7 +380,6 @@ export class TransactionDialogComponent {
   protected stopSplit(): void {
     const first = this.lines[0]?.controls.categoryId.value ?? '';
     this.setLines([]);
-    this.splitting.set(false);
     this.form.controls.categoryId.setValue(first);
     this.focusLater('transaction-split');
   }
@@ -525,11 +521,10 @@ export class TransactionDialogComponent {
       untracked(() => {
         this.setLines(
           lines.map((line) => ({
-            amount: lineMagnitude(line),
+            amount: magnitudeOf(line),
             categoryId: line.categoryId ?? '',
           })),
         );
-        this.splitting.set(lines.length > 0);
         this.tags.set(transaction ? tagsOf(transaction).map((tag) => tag.name) : []);
         this.tagDraft.setValue('');
         this.tagProblem.set(null);
@@ -555,9 +550,7 @@ export class TransactionDialogComponent {
           const match = SPLIT_FIELD.exec(field);
           const line = match ? untracked(() => this.lines[Number(match[1])]) : undefined;
           if (match && line) {
-            const control = match[2] === 'amount' ? line.controls.amount : line.controls.categoryId;
-            control.setErrors({ ...control.errors, server: true });
-            control.markAsTouched();
+            applyServerFieldErrors(line, failure, [match[2]]);
           }
         }
       }

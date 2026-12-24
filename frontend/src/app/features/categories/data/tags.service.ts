@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, catchError, map, of } from 'rxjs';
 import { Page } from '../../../core/auth.models';
 import { TAGS_PER_HOUSEHOLD, Tag } from './tag.models';
 
@@ -20,6 +20,17 @@ export class TagsService {
   /** By name. A household holds at most {@link TAGS_PER_HOUSEHOLD}, so one page is all of them. */
   list(): Observable<Page<Tag>> {
     return this.http.get<Page<Tag>>(BASE, { params: { page: 0, size: TAGS_PER_HOUSEHOLD } });
+  }
+
+  /**
+   * Every tag, or none when they cannot be read — a failure, or a server older than tags. For a
+   * page where tags only add a filter or suggestions: without them it works as it did before.
+   */
+  listOrNone(): Observable<readonly Tag[]> {
+    return this.list().pipe(
+      map((page) => page.content),
+      catchError(() => of([])),
+    );
   }
 
   /** `409 tag-name-taken` when another tag has the name; the screen then offers a merge. */

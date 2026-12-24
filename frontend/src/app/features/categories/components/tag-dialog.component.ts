@@ -8,28 +8,34 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import {
   AbstractControl,
   FormControl,
   FormGroup,
   ReactiveFormsModule,
   ValidationErrors,
-  Validators,
 } from '@angular/forms';
 import { ApiError } from '../../../core/api-error';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
 import { FieldErrorComponent } from '../../../shared/components/field-error.component';
 import { ModalDirective } from '../../../shared/components/modal.directive';
-import { TAG_NAME_MAX_LENGTH, Tag } from '../data/tag.models';
+import { TAG_NAME_MAX_LENGTH, Tag, cleanTagName } from '../data/tag.models';
 
 export type TagDialogMode = 'rename' | 'merge';
 
-/** A name of nothing but spaces is no name: the server trims before it judges. */
-function notBlank(control: AbstractControl): ValidationErrors | null {
+/**
+ * A name the server would take, judged as it judges one: after trimming ({@link cleanTagName}).
+ * Nothing but spaces is no name; spaces around one that fits do not count against the length.
+ */
+function tagName(control: AbstractControl): ValidationErrors | null {
   const value: unknown = control.value;
-  return typeof value === 'string' && value.trim() === '' ? { required: true } : null;
+  if (typeof value !== 'string' || cleanTagName(value) !== null) {
+    return null;
+  }
+  return value.trim() === ''
+    ? { required: true }
+    : { maxlength: { requiredLength: TAG_NAME_MAX_LENGTH, actualLength: value.trim().length } };
 }
 
 /**
@@ -147,24 +153,26 @@ export class TagDialogComponent {
 
   readonly name = new FormControl('', {
     nonNullable: true,
-    validators: [Validators.required, notBlank, Validators.maxLength(TAG_NAME_MAX_LENGTH)],
+    validators: [tagName],
   });
   readonly into = new FormControl('', { nonNullable: true });
   readonly form = new FormGroup({ name: this.name, into: this.into });
-
-  private readonly typed = toSignal(this.name.valueChanges, { initialValue: '' });
 
   protected readonly others = computed(() =>
     this.tags().filter((other) => other.id !== this.tag().id),
   );
 
-  /** The tag a refused rename collided with, so the merge it meant can be offered. */
+  /**
+   * The tag a refused rename collided with — the server names it, `params.tagId` — so the merge
+   * it meant can be offered.
+   */
   protected readonly takenBy = computed(() => {
-    if (this.error()?.code !== 'tag-name-taken') {
+    const failure = this.error();
+    if (failure?.code !== 'tag-name-taken') {
       return null;
     }
-    const wanted = this.typed().trim().toLocaleLowerCase();
-    return this.others().find((other) => other.name.toLocaleLowerCase() === wanted) ?? null;
+    const takenId = failure.params['tagId'];
+    return this.others().find((other) => other.id === takenId) ?? null;
   });
 
   /** A rename's "name taken" is answered by the merge on screen, so it is not said twice. */

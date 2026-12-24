@@ -1065,9 +1065,14 @@ export const DEMO_LEDGER_PAGE_TOTAL = '1235.20';
  * `DEMO_TRANSACTIONS` carry it.
  */
 export const DEMO_TAGS = [
-  { id: 'tag-0001', name: 'reimbursable', transactionCount: 1 },
-  { id: 'tag-0002', name: 'vacation-2027', transactionCount: 2 },
-] as const;
+  { id: 'tag-0001', name: 'reimbursable' },
+  { id: 'tag-0002', name: 'vacation-2027' },
+].map((tag) => ({
+  ...tag,
+  transactionCount: DEMO_TRANSACTIONS.filter(
+    (row) => 'tags' in row && row.tags.some((one) => one.id === tag.id),
+  ).length,
+}));
 
 /** Payee names the entry form suggests. The server returns names only; it resolves the id. */
 export const DEMO_PAYEE_SUGGESTIONS = [

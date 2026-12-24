@@ -27,8 +27,16 @@ export function cleanTagName(typed: string): string | null {
   return name.length >= 1 && name.length <= TAG_NAME_MAX_LENGTH ? name : null;
 }
 
-/** Whether `names` already holds `name`, ignoring case, as the server matches them. */
+/**
+ * A name as the server matches it against another: trimmed, ignoring case. Two names with the same
+ * key are the same tag.
+ */
+export function tagKey(name: string): string {
+  return name.trim().toLocaleLowerCase();
+}
+
+/** Whether `names` already holds `name`, as the server matches them ({@link tagKey}). */
 export function hasTagName(names: readonly string[], name: string): boolean {
-  const wanted = name.toLocaleLowerCase();
-  return names.some((one) => one.toLocaleLowerCase() === wanted);
+  const wanted = tagKey(name);
+  return names.some((one) => tagKey(one) === wanted);
 }

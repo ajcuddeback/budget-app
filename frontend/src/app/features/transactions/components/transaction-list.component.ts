@@ -6,7 +6,6 @@ import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { CardCharge, localToday, unpaidAge } from '../../accounts/data/card.models';
 import {
   Transaction,
-  TransactionTag,
   isSplit,
   needsCategory,
   splitsOf,
@@ -77,10 +76,7 @@ export class TransactionListComponent {
 
   protected readonly isSplit = isSplit;
   protected readonly needsCategory = needsCategory;
-
-  protected tagsOf(transaction: Transaction): readonly TransactionTag[] {
-    return tagsOf(transaction);
-  }
+  protected readonly tagsOf = tagsOf;
 
   /**
    * "Groceries, Household +1": the categories a split row's lines are filed under, each named

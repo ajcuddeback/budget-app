@@ -8,7 +8,7 @@ import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog.component';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
 import { TagDialogComponent, TagDialogMode } from '../components/tag-dialog.component';
-import { Tag } from '../data/tag.models';
+import { Tag, tagKey } from '../data/tag.models';
 import { TagsService } from '../data/tags.service';
 
 /**
@@ -158,7 +158,10 @@ export class TagsSectionComponent {
     return {
       heading: this.i18n.t('tags.deleteHeading', { name: tag.name }),
       // Says no money moves: that is what somebody deleting a label is afraid of.
-      message: this.i18n.t('tags.deleteMessage', { count: tag.transactionCount }),
+      message:
+        tag.transactionCount === 1
+          ? this.i18n.t('tags.deleteMessageOne')
+          : this.i18n.t('tags.deleteMessage', { count: tag.transactionCount }),
       action: this.i18n.t('tags.deleteAction'),
     };
   });
@@ -193,11 +196,21 @@ export class TagsSectionComponent {
       this.closeDialog();
       return;
     }
-    await this.write(() => this.service.rename(tag.id, name), 'tags.renamed');
+    await this.write(
+      () => this.service.rename(tag.id, name),
+      'tags.renamed',
+      (tags, renamed) => byName(tags.map((one) => (one.id === renamed.id ? renamed : one))),
+    );
   }
 
   protected async merge(tag: Tag, intoTagId: string): Promise<void> {
-    await this.write(() => this.service.merge(tag.id, intoTagId), 'tags.merged');
+    // The answer is the tag merged into, with its count after the merge.
+    await this.write(
+      () => this.service.merge(tag.id, intoTagId),
+      'tags.merged',
+      (tags, into) =>
+        tags.filter((one) => one.id !== tag.id).map((one) => (one.id === into.id ? into : one)),
+    );
   }
 
   protected askToDelete(tag: Tag): void {
@@ -218,7 +231,7 @@ export class TagsSectionComponent {
       await firstValueFrom(this.service.remove(tag.id));
       this.pendingDelete.set(null);
       this.notice.set('tags.deleted');
-      await this.load();
+      this.tags.update((tags) => tags.filter((one) => one.id !== tag.id));
     } catch (thrown) {
       this.pendingDelete.set(null);
       this.actionError.set(asApiError(thrown));
@@ -228,15 +241,22 @@ export class TagsSectionComponent {
     }
   }
 
-  /** A refused write keeps the dialog open with the reason; nothing on the list changes. */
-  private async write(request: () => ReturnType<TagsService['rename']>, said: MessageKey) {
+  /**
+   * A refused write keeps the dialog open with the reason; nothing on the list changes. One that
+   * lands updates the list from the server's answer, rather than reading every tag again.
+   */
+  private async write(
+    request: () => ReturnType<TagsService['rename']>,
+    said: MessageKey,
+    apply: (tags: readonly Tag[], answer: Tag) => readonly Tag[],
+  ) {
     this.dialogBusy.set(true);
     this.dialogError.set(null);
     try {
-      await firstValueFrom(request());
+      const answer = await firstValueFrom(request());
       this.dialog.set(null);
       this.notice.set(said);
-      await this.load();
+      this.tags.update((tags) => apply(tags, answer));
     } catch (thrown) {
       this.dialogError.set(asApiError(thrown));
     } finally {
@@ -264,4 +284,16 @@ export class TagsSectionComponent {
       this.loading.set(false);
     }
   }
+}
+
+/**
+ * In the list's order, as `GET /api/tags` sends it: by name ignoring case, then id. A renamed tag
+ * moves to where the next read would put it.
+ */
+function byName(tags: readonly Tag[]): readonly Tag[] {
+  return [...tags].sort((a, b) => compare(tagKey(a.name), tagKey(b.name)) || compare(a.id, b.id));
+}
+
+function compare(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
 }

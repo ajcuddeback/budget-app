@@ -121,9 +121,17 @@ import { CHECK_IN_API } from '../fixtures/check-in-api.generated.js';
 /** A generated response by its key, or undefined. The keys are built at run time from a request. */
 const generated = (key: string): unknown => (DEBT_API as Record<string, unknown>)[key];
 
-/** A ledger row's split lines (#96); a fixture row without any is not split. */
-function splitLinesOf(row: object): readonly { categoryId: string | null }[] {
-  return 'splits' in row && Array.isArray(row.splits) ? row.splits : [];
+/**
+ * The categories a ledger row is filed under (#96, rule 18), as the server's
+ * `transaction_category_lines` view reads them: a split row's lines, or the row's own category as
+ * its one line.
+ */
+function categoryLinesOf(row: {
+  categoryId: string | null;
+}): readonly { categoryId: string | null }[] {
+  return 'splits' in row && Array.isArray(row.splits) && row.splits.length > 0
+    ? row.splits
+    : [{ categoryId: row.categoryId }];
 }
 
 /** A ledger row's tags (#96); a fixture row without any has none. */
@@ -1703,19 +1711,10 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         // neither income nor spending, so they stay out of the work queue (the server agrees).
         // A split row's lines are its categories (#96, rule 18): it needs one when a line has
         // none, and a category filter finds it by any line.
-        const lines = splitLinesOf(one);
-        const needs =
-          lines.length > 0
-            ? lines.some((line) => line.categoryId === null)
-            : one.categoryId === null;
+        const lines = categoryLinesOf(one);
+        const needs = lines.some((line) => line.categoryId === null);
         if (uncategorised && (!needs || one.transfer)) return false;
-        if (
-          categoryId &&
-          (lines.length > 0
-            ? !lines.some((line) => line.categoryId === categoryId)
-            : one.categoryId !== categoryId)
-        )
-          return false;
+        if (categoryId && !lines.some((line) => line.categoryId === categoryId)) return false;
         if (tagId && !tagsOfRow(one).some((tag) => tag.id === tagId)) return false;
         if (from && one.date < from) return false;
         if (to && one.date > to) return false;

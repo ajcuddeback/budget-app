@@ -401,18 +401,15 @@ export class InsightsPage {
       this.loading.set(false);
       return;
     }
+    // Alongside the reports, not after them; a retry keeps tags it already has.
+    if (this.tags().length === 0) {
+      void this.loadTags();
+    }
     try {
-      const { from, to } = lastMonths(this.range());
-      const [income, spending] = await Promise.all([
-        firstValueFrom(this.reports.incomeAndSpending(from, to, ...this.tagArgs())),
-        firstValueFrom(
-          this.reports.spendingByCategory(this.month(), this.month(), ...this.tagArgs()),
-        ),
-      ]);
+      const [income, spending] = await this.fetchReports(this.tagId());
       this.income.set(income);
       this.spending.set(spending);
       this.noHousehold.set(false);
-      void this.loadTags();
     } catch (thrown) {
       const error = asApiError(thrown);
       if (error.status === 403) {
@@ -435,7 +432,7 @@ export class InsightsPage {
     const { from, to } = lastMonths(months);
     try {
       this.income.set(
-        await firstValueFrom(this.reports.incomeAndSpending(from, to, ...this.tagArgs())),
+        await firstValueFrom(this.reports.incomeAndSpending(from, to, this.tagId() || undefined)),
       );
       this.announcement.set(this.i18n.t('insights.status.range', { range: this.rangeLabel() }));
     } catch (thrown) {
@@ -452,13 +449,8 @@ export class InsightsPage {
       return;
     }
     this.actionError.set(null);
-    const { from, to } = lastMonths(this.range());
-    const tag: [] | [string] = tagId === '' ? [] : [tagId];
     try {
-      const [income, spending] = await Promise.all([
-        firstValueFrom(this.reports.incomeAndSpending(from, to, ...tag)),
-        firstValueFrom(this.reports.spendingByCategory(this.month(), this.month(), ...tag)),
-      ]);
+      const [income, spending] = await this.fetchReports(tagId);
       this.tagId.set(tagId);
       this.income.set(income);
       this.spending.set(spending);
@@ -474,18 +466,23 @@ export class InsightsPage {
     }
   }
 
-  /** The chosen tag as the reports' last argument, or nothing when every row counts. */
-  private tagArgs(): [] | [string] {
-    return this.tagId() === '' ? [] : [this.tagId()];
+  /**
+   * Both reports for the range and month showing, counting only `tagId`'s rows — every row when it
+   * is `''`, which the service then leaves out of the query.
+   */
+  private fetchReports(tagId: string): Promise<[IncomeAndSpending, SpendingByCategory]> {
+    const { from, to } = lastMonths(this.range());
+    return Promise.all([
+      firstValueFrom(this.reports.incomeAndSpending(from, to, tagId || undefined)),
+      firstValueFrom(
+        this.reports.spendingByCategory(this.month(), this.month(), tagId || undefined),
+      ),
+    ]);
   }
 
   /** A failure, or an older server, leaves no tags and so no Tag choice: the page is unchanged. */
   private async loadTags(): Promise<void> {
-    try {
-      this.tags.set((await firstValueFrom(this.tagsService.list())).content);
-    } catch {
-      this.tags.set([]);
-    }
+    this.tags.set(await firstValueFrom(this.tagsService.listOrNone()));
   }
 
   protected chooseCurrency(currency: string): void {
@@ -500,7 +497,7 @@ export class InsightsPage {
     this.actionError.set(null);
     try {
       const report = await firstValueFrom(
-        this.reports.spendingByCategory(month, month, ...this.tagArgs()),
+        this.reports.spendingByCategory(month, month, this.tagId() || undefined),
       );
       this.month.set(month);
       this.spending.set(report);
@@ -565,7 +562,7 @@ export class InsightsPage {
     this.actionError.set(null);
     try {
       const file = await firstValueFrom(
-        this.reports.csv(report, period.from, period.to, ...this.tagArgs()),
+        this.reports.csv(report, period.from, period.to, this.tagId() || undefined),
       );
       const url = URL.createObjectURL(file);
       const link = document.createElement('a');

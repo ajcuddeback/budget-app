@@ -7,6 +7,7 @@ import { I18nService } from '../../../core/i18n/i18n.service';
 import { apiError, buttonNamed, settle } from '../../../testing/helpers';
 import { Tag } from '../data/tag.models';
 import { TagsService } from '../data/tags.service';
+import { TagDialogComponent } from '../components/tag-dialog.component';
 import { TagsSectionComponent } from './tags-section.component';
 
 const VACATION: Tag = { id: 'g1', name: 'Vacation', transactionCount: 3 };
@@ -49,6 +50,10 @@ describe('TagsSectionComponent (#96)', () => {
     }
     return found;
   };
+  const rowTitles = (fixture: ComponentFixture<TagsSectionComponent>): string[] =>
+    Array.from(root(fixture).querySelectorAll('.row-title')).map(
+      (title) => title.textContent?.trim() ?? '',
+    );
   async function click(
     fixture: ComponentFixture<TagsSectionComponent>,
     button: HTMLButtonElement,
@@ -110,12 +115,47 @@ describe('TagsSectionComponent (#96)', () => {
     expect(service.rename).toHaveBeenCalledWith('g1', 'Holiday');
     expect(text(fixture)).toContain('Tag renamed.');
     expect(root(fixture).querySelector('dialog')).toBeNull();
+    // The list takes the server's answer, in name order, without reading every tag again.
+    expect(rowTitles(fixture)).toEqual(['Holiday', 'Trip']);
+    expect(service.list).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the list in name order after a rename moves a tag', async () => {
+    const fixture = await render();
+    service.rename.mockReturnValue(of({ ...VACATION, name: 'Abroad' }));
+
+    await click(fixture, labelled(fixture, 'Rename Vacation'));
+    const input = root(fixture).querySelector<HTMLInputElement>('#tag-name')!;
+    input.value = 'Abroad';
+    input.dispatchEvent(new Event('input'));
+    await settle(fixture);
+    await click(fixture, buttonNamed(root(fixture), /^\s*Save\s*$/));
+
+    expect(rowTitles(fixture)).toEqual(['Abroad', 'Trip']);
+  });
+
+  it('judges a rename as the server does, after trimming', async () => {
+    const fixture = await render();
+
+    await click(fixture, labelled(fixture, 'Rename Vacation'));
+    const dialog = fixture.debugElement.query(
+      (element) => element.componentInstance instanceof TagDialogComponent,
+    ).componentInstance as TagDialogComponent;
+    dialog.name.setValue(' Holiday ');
+    expect(dialog.name.errors).toBeNull();
+    dialog.name.setValue('   ');
+    expect(dialog.name.errors).toEqual({ required: true });
+    dialog.name.setValue('x'.repeat(41));
+    expect(dialog.name.hasError('maxlength')).toBe(true);
   });
 
   it('offers a merge when a rename lands on a name another tag has, and merges into it', async () => {
     const fixture = await render();
-    service.rename.mockReturnValue(throwError(() => apiError(409, 'tag-name-taken')));
-    service.merge.mockReturnValue(of(TRIP));
+    // The server names the tag that has the name.
+    service.rename.mockReturnValue(
+      throwError(() => apiError(409, 'tag-name-taken', { tagId: 'g2' })),
+    );
+    service.merge.mockReturnValue(of({ ...TRIP, transactionCount: 4 }));
 
     await click(fixture, labelled(fixture, 'Rename Vacation'));
     const input = root(fixture).querySelector<HTMLInputElement>('#tag-name')!;
@@ -134,6 +174,10 @@ describe('TagsSectionComponent (#96)', () => {
 
     expect(service.merge).toHaveBeenCalledWith('g1', 'g2');
     expect(text(fixture)).toContain('Tags merged.');
+    // The merged tag is gone and the other carries the count the server answered.
+    expect(rowTitles(fixture)).toEqual(['Trip']);
+    expect(text(fixture)).toContain('4 transactions');
+    expect(service.list).toHaveBeenCalledTimes(1);
   });
 
   it('merges from Merge into…, and keeps the dialog open with the reason when refused', async () => {
@@ -168,6 +212,17 @@ describe('TagsSectionComponent (#96)', () => {
     await click(fixture, buttonNamed(root(fixture), /Delete tag/));
     expect(service.remove).toHaveBeenCalledWith('g1');
     expect(text(fixture)).toContain('Tag deleted. No money moved.');
+    expect(rowTitles(fixture)).toEqual(['Trip']);
+    expect(service.list).toHaveBeenCalledTimes(1);
+  });
+
+  it('says a tag on one transaction comes off 1 transaction, not 1 transactions', async () => {
+    const fixture = await render();
+
+    await click(fixture, labelled(fixture, 'Delete Trip'));
+
+    expect(text(fixture)).toContain('It comes off 1 transaction. No money moves.');
+    expect(text(fixture)).not.toContain('1 transactions');
   });
 
   it('names the tag a refused delete was about', async () => {
@@ -201,6 +256,18 @@ describe('TagsService', () => {
     expect(request.request.params.get('size')).toBe('200');
     expect(request.request.params.get('page')).toBe('0');
     request.flush(page([]));
+  });
+
+  it('answers every tag, or none when they cannot be read', () => {
+    const answers: (readonly Tag[])[] = [];
+    service.listOrNone().subscribe((tags) => answers.push(tags));
+    http.expectOne((candidate) => candidate.url === '/api/tags').flush(page([VACATION, TRIP]));
+    service.listOrNone().subscribe((tags) => answers.push(tags));
+    http
+      .expectOne((candidate) => candidate.url === '/api/tags')
+      .flush(null, { status: 404, statusText: 'Not Found' });
+
+    expect(answers).toEqual([[VACATION, TRIP], []]);
   });
 
   it('renames, merges and deletes by the tag’s id, encoded', () => {

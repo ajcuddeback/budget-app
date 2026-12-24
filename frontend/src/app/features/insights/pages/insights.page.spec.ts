@@ -180,15 +180,7 @@ describe('InsightsPage', () => {
         {
           provide: TagsService,
           useValue: {
-            list: vi.fn().mockReturnValue(
-              of({
-                content: [...(options.tags ?? [])],
-                page: 0,
-                size: 200,
-                totalElements: options.tags?.length ?? 0,
-                totalPages: 1,
-              }),
-            ),
+            listOrNone: vi.fn().mockReturnValue(of([...(options.tags ?? [])])),
           },
         },
       ],
@@ -217,8 +209,8 @@ describe('InsightsPage', () => {
   it('builds both requests from the device date: the last twelve months, and last month', async () => {
     await render();
 
-    expect(reports.incomeAndSpending).toHaveBeenCalledWith('2025-09', '2026-08');
-    expect(reports.spendingByCategory).toHaveBeenCalledWith('2026-07', '2026-07');
+    expect(reports.incomeAndSpending).toHaveBeenCalledWith('2025-09', '2026-08', undefined);
+    expect(reports.spendingByCategory).toHaveBeenCalledWith('2026-07', '2026-07', undefined);
   });
 
   it('shows both cards', async () => {
@@ -423,7 +415,7 @@ describe('InsightsPage', () => {
     three.click();
     await settle(fixture);
 
-    expect(reports.incomeAndSpending).toHaveBeenLastCalledWith('2026-06', '2026-08');
+    expect(reports.incomeAndSpending).toHaveBeenLastCalledWith('2026-06', '2026-08', undefined);
     expect(buttonNamed(root(fixture), /Last 3 months/).getAttribute('aria-pressed')).toBe('true');
   });
 
@@ -432,13 +424,13 @@ describe('InsightsPage', () => {
 
     buttonNamed(root(fixture), /Previous month/).click();
     await settle(fixture);
-    expect(reports.spendingByCategory).toHaveBeenLastCalledWith('2026-06', '2026-06');
+    expect(reports.spendingByCategory).toHaveBeenLastCalledWith('2026-06', '2026-06', undefined);
 
     buttonNamed(root(fixture), /Next month/).click();
     await settle(fixture);
     buttonNamed(root(fixture), /Next month/).click();
     await settle(fixture);
-    expect(reports.spendingByCategory).toHaveBeenLastCalledWith('2026-08', '2026-08');
+    expect(reports.spendingByCategory).toHaveBeenLastCalledWith('2026-08', '2026-08', undefined);
     expect(buttonNamed(root(fixture), /Next month/).hasAttribute('disabled')).toBe(true);
   });
 
@@ -478,7 +470,12 @@ describe('InsightsPage', () => {
     buttonNamed(root(fixture), /Download CSV of income and spending/).click();
     await settle(fixture);
 
-    expect(reports.csv).toHaveBeenCalledWith('income-and-spending', '2026-06', '2026-08');
+    expect(reports.csv).toHaveBeenCalledWith(
+      'income-and-spending',
+      '2026-06',
+      '2026-08',
+      undefined,
+    );
     expect(click).toHaveBeenCalled();
     // Clicked while attached, then gone; the URL is revoked after the click's task, not in it.
     expect(attachedWhenClicked).toBe(true);
@@ -531,8 +528,8 @@ describe('InsightsPage', () => {
       expect(reports.incomeAndSpending).toHaveBeenLastCalledWith('2026-06', '2026-08', 'g1');
 
       await chooseTag(fixture, '');
-      expect(reports.incomeAndSpending).toHaveBeenLastCalledWith('2026-06', '2026-08');
-      expect(reports.spendingByCategory).toHaveBeenLastCalledWith('2026-07', '2026-07');
+      expect(reports.incomeAndSpending).toHaveBeenLastCalledWith('2026-06', '2026-08', undefined);
+      expect(reports.spendingByCategory).toHaveBeenLastCalledWith('2026-07', '2026-07', undefined);
       expect(text(fixture)).not.toContain('Only transactions tagged');
     });
 

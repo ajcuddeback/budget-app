@@ -378,6 +378,7 @@
   "tags.noOther": "There's no other tag to merge into.",
   "tags.deleteHeading": "Delete the tag {name}?",
   "tags.deleteMessage": "It comes off {count} transactions. No money moves.",
+  "tags.deleteMessageOne": "It comes off 1 transaction. No money moves.",
   "tags.deleteAction": "Delete tag",
   "tags.renamed": "Tag renamed.",
   "tags.merged": "Tags merged.",

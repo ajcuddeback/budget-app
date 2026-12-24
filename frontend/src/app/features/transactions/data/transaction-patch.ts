@@ -5,10 +5,12 @@ import {
   TransactionSplit,
   TransactionStatus,
   UpdateTransactionRequest,
+  isSplit,
   splitsOf,
   tagsOf,
 } from './transaction.models';
 import { sameAmount as sameFigure, trimAmount } from '../../../core/money';
+import { tagKey } from '../../categories/data/tag.models';
 import { AttachRequest } from './plan-link.models';
 
 /**
@@ -70,11 +72,6 @@ function splitting(form: TransactionFormValue): readonly SplitLineValue[] | null
   return form.splits && form.splits.length >= MIN_SPLIT_LINES ? form.splits : null;
 }
 
-/** The unsigned magnitude of a split line, for re-opening it in the form. */
-export function lineMagnitude(line: TransactionSplit): string {
-  return trimAmount(line.amount.trim().replace(/^[+-]/, ''));
-}
-
 /** Whether the wanted lines are the row's lines already: same order, amounts and categories. */
 function sameLines(wanted: readonly SplitLineRequest[], had: readonly TransactionSplit[]): boolean {
   return (
@@ -89,11 +86,7 @@ function sameLines(wanted: readonly SplitLineRequest[], had: readonly Transactio
 
 /** Tags compared as the server matches them: ignoring case and order. */
 function sameTags(wanted: readonly string[], had: readonly string[]): boolean {
-  const key = (names: readonly string[]) =>
-    names
-      .map((name) => name.trim().toLocaleLowerCase())
-      .sort()
-      .join('\n');
+  const key = (names: readonly string[]) => names.map(tagKey).sort().join('\n');
   return key(wanted) === key(had);
 }
 
@@ -114,9 +107,12 @@ export function directionOf(transaction: Transaction): 'out' | 'in' {
   return transaction.amount.trimStart().startsWith('-') ? 'out' : 'in';
 }
 
-/** The unsigned magnitude of an existing transaction, for the form's amount field. */
-export function magnitudeOf(transaction: Transaction): string {
-  return trimAmount(transaction.amount.trim().replace(/^[+-]/, ''));
+/**
+ * The unsigned magnitude of an amount — a transaction's, a split line's, or what is typed in the
+ * form — for the form's amount fields. String surgery, never a parse (ADR-0006).
+ */
+export function magnitudeOf(figure: { amount: string }): string {
+  return trimAmount(figure.amount.trim().replace(/^[+-]/, ''));
 }
 
 export function buildTransactionCreate(form: TransactionFormValue): CreateTransactionRequest {
@@ -189,7 +185,7 @@ export function buildTransactionPatch(
 
   const category = form.categoryId === '' ? null : form.categoryId;
   const lines = splitting(form);
-  const wasSplit = splitsOf(original).length > 0;
+  const wasSplit = isSplit(original);
   if (lines) {
     // A new amount always carries its lines: without them the lines would no longer add up and
     // the server refuses it (rule 16). No `categoryId`: a split row has none.

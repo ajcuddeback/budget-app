@@ -140,25 +140,15 @@
                   <label [for]="'split-category-' + index">
                     {{ 'transactions.splitCategory' | t: { n: index + 1 } }}
                   </label>
-                  <select
-                    [id]="'split-category-' + index"
-                    class="input"
-                    formControlName="categoryId"
-                  >
-                    <option value="">{{ 'transactions.needsCategory' | t }}</option>
-                    @for (category of choosableCategories(); track category.id) {
-                      <option [value]="category.id">
-                        @if (category.parentName) {
-                          {{
-                            'transactions.categoryPath'
-                              | t: { parent: category.parentName, name: category.name }
-                          }}
-                        } @else {
-                          {{ category.name }}
-                        }
-                      </option>
-                    }
-                  </select>
+                  <ng-container
+                    *ngTemplateOutlet="
+                      categorySelect;
+                      context: {
+                        id: 'split-category-' + index,
+                        control: line.controls.categoryId,
+                      }
+                    "
+                  />
                 </div>
                 @if (lineCount() > minLines) {
                   <button
@@ -206,22 +196,12 @@
         <div class="field">
           <label for="transaction-category">{{ 'transactions.category' | t }}</label>
           <div class="category-row">
-            <select id="transaction-category" class="input" formControlName="categoryId">
-              <!-- First, and named: leaving it uncategorised is a choice, not a failure to choose. -->
-              <option value="">{{ 'transactions.needsCategory' | t }}</option>
-              @for (category of choosableCategories(); track category.id) {
-                <option [value]="category.id">
-                  @if (category.parentName) {
-                    {{
-                      'transactions.categoryPath'
-                        | t: { parent: category.parentName, name: category.name }
-                    }}
-                  } @else {
-                    {{ category.name }}
-                  }
-                </option>
-              }
-            </select>
+            <ng-container
+              *ngTemplateOutlet="
+                categorySelect;
+                context: { id: 'transaction-category', control: form.controls.categoryId }
+              "
+            />
             @if (offersSplit()) {
               <button
                 type="button"
@@ -452,3 +432,23 @@
     </div>
   </form>
 </dialog>
+
+<!-- A category picker, the one category field's and each split line's. The whole select is the
+     template, not only its options: an option must sit inside its own select to register with it. -->
+<ng-template #categorySelect let-id="id" let-control="control">
+  <select [id]="id" class="input" [formControl]="control">
+    <!-- First, and named: leaving it uncategorised is a choice, not a failure to choose. -->
+    <option value="">{{ 'transactions.needsCategory' | t }}</option>
+    @for (category of choosableCategories(); track category.id) {
+      <option [value]="category.id">
+        @if (category.parentName) {
+          {{
+            'transactions.categoryPath' | t: { parent: category.parentName, name: category.name }
+          }}
+        } @else {
+          {{ category.name }}
+        }
+      </option>
+    }
+  </select>
+</ng-template>

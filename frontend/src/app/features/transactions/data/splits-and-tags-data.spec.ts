@@ -5,7 +5,7 @@ import {
   TransactionFormValue,
   buildTransactionCreate,
   buildTransactionPatch,
-  lineMagnitude,
+  magnitudeOf,
   patchIsEmpty,
 } from './transaction-patch';
 import { Transaction, isSplit, needsCategory, splitsOf, tagsOf } from './transaction.models';
@@ -104,7 +104,7 @@ describe('reading a row’s splits and tags', () => {
   });
 
   it('opens a line unsigned and without the server’s trailing zeros', () => {
-    expect(lineMagnitude(SPLIT_SHOP.splits![1])).toBe('12.5');
+    expect(magnitudeOf(SPLIT_SHOP.splits![1])).toBe('12.5');
   });
 });
 

@@ -24,7 +24,7 @@ import { DebtsService } from '../../debt/data/debts.service';
 import { Category } from '../../categories/data/category.models';
 import { CategoriesService } from '../../categories/data/categories.service';
 import { pickableCategories } from '../../categories/data/category-tree';
-import { Tag } from '../../categories/data/tag.models';
+import { Tag, hasTagName } from '../../categories/data/tag.models';
 import { TagsService } from '../../categories/data/tags.service';
 import { Envelope } from '../../envelopes/data/envelope.models';
 import { EnvelopesService } from '../../envelopes/data/envelopes.service';
@@ -376,6 +376,8 @@ export class TransactionsPage {
         this.filterFrom.set(shown.date);
         this.filterTo.set(shown.date);
       }
+      // Alongside the rest, not after it: nothing waits on tags, and a failure leaves none.
+      void this.loadTags();
       const [ledger, accounts, categories] = await Promise.all([
         firstValueFrom(this.service.list(this.query())),
         firstValueFrom(this.accountsService.list()),
@@ -385,7 +387,6 @@ export class TransactionsPage {
       this.accounts.set(accounts.content);
       this.categories.set(categories.content);
       this.noHousehold.set(false);
-      void this.loadTags();
     } catch (thrown) {
       const error = asApiError(thrown);
       if (error.status === 403) {
@@ -403,11 +404,7 @@ export class TransactionsPage {
    * Tags field still takes names, which the server matches or creates.
    */
   private async loadTags(): Promise<void> {
-    try {
-      this.tags.set((await firstValueFrom(this.tagsService.list())).content);
-    } catch {
-      this.tags.set([]);
-    }
+    this.tags.set(await firstValueFrom(this.tagsService.listOrNone()));
   }
 
   /** Re-queries the ledger alone, leaving the accounts and categories already in hand. */
@@ -614,14 +611,15 @@ export class TransactionsPage {
         this.notice.set(form.planLink ? 'transactions.updatedLinked' : 'transactions.updated');
       }
       this.dialog.set(null);
-      await this.reloadLedger();
-      // A name typed on the form may be a new tag.
-      if (form.tags && form.tags.length > 0) {
-        await this.loadTags();
-      }
-      // The balances on the accounts screen have moved; this page shows account names from the
-      // same list, so it is refreshed rather than left holding a stale copy.
-      await this.refreshAccounts();
+      const known = this.tagNames();
+      await Promise.all([
+        this.reloadLedger(),
+        // A name typed on the form that the household has no tag for has just become one.
+        (form.tags ?? []).some((name) => !hasTagName(known, name)) ? this.loadTags() : null,
+        // The balances on the accounts screen have moved; this page shows account names from the
+        // same list, so it is refreshed rather than left holding a stale copy.
+        this.refreshAccounts(),
+      ]);
     } catch (thrown) {
       // Nothing was saved (a refused link rolls the whole request back), so the form stays open
       // and filled in.

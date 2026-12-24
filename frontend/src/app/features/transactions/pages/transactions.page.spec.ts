@@ -166,7 +166,7 @@ describe('TransactionsPage', () => {
   };
   const accountsService = { list: vi.fn() };
   const categoriesService = { list: vi.fn() };
-  const tagsService = { list: vi.fn() };
+  const tagsService = { listOrNone: vi.fn() };
 
   async function render(
     options: {
@@ -187,16 +187,8 @@ describe('TransactionsPage', () => {
     for (const fn of Object.values(service)) fn.mockReset();
     accountsService.list.mockReset();
     categoriesService.list.mockReset();
-    tagsService.list.mockReset();
-    tagsService.list.mockReturnValue(
-      of({
-        content: [...(options.tags ?? [])],
-        page: 0,
-        size: 200,
-        totalElements: options.tags?.length ?? 0,
-        totalPages: 1,
-      }),
-    );
+    tagsService.listOrNone.mockReset();
+    tagsService.listOrNone.mockReturnValue(of([...(options.tags ?? [])]));
     for (const fn of Object.values(planLinks)) fn.mockReset();
     planLinks.candidates.mockReturnValue(of(NONE));
     planLinks.formCandidates.mockReturnValue(of({ ...NONE, transactionId: null }));
@@ -1055,8 +1047,23 @@ describe('TransactionsPage', () => {
         }),
       );
       expect(body).not.toHaveProperty('categoryId');
-      // A name typed on the form may be a new tag, so the list is read again.
-      expect(tagsService.list).toHaveBeenCalledTimes(2);
+      // A name the household has no tag for has just become one, so the list is read again.
+      expect(tagsService.listOrNone).toHaveBeenCalledTimes(2);
+    });
+
+    it('does not read the tags again when every name saved is one the household has', async () => {
+      const fixture = await render({ tags: [VACATION] });
+      service.create.mockReturnValue(of(SHOP));
+
+      await openAdd(fixture);
+      await typeInto(fixture, '#transaction-amount', '42.50');
+      await typeInto(fixture, '#transaction-date', '2026-11-11');
+      await typeInto(fixture, '#transaction-tags', 'vacation,');
+      buttonNamed(root(fixture), /^\s*Save\s*$/).click();
+      await settle(fixture);
+
+      expect(service.create).toHaveBeenCalledTimes(1);
+      expect(tagsService.listOrNone).toHaveBeenCalledTimes(1);
     });
 
     it('keeps the form open and says why when the lines do not add up on the server', async () => {
@@ -1138,7 +1145,8 @@ describe('TransactionsPage', () => {
 
     it('still works when the tag list cannot be read', async () => {
       const fixture = await render();
-      tagsService.list.mockReturnValue(throwError(() => apiError(404, 'request-rejected')));
+      // The service answers none for a failure, or a server older than tags (TagsService spec).
+      tagsService.listOrNone.mockReturnValue(of([]));
       await fixture.componentInstance['load']();
       await settle(fixture);
 
