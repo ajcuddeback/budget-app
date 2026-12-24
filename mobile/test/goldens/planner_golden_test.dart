@@ -176,7 +176,7 @@ final List<Scenario> scenarios = [
     );
     await scrollTo(
       tester,
-      "A debt your plan pays off before this month is left out, with its bill.",
+      'A debt your plan pays off before this month is left out, with its bill.',
     );
     return phone;
   }),
