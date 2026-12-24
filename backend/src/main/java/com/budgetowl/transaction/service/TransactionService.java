@@ -62,7 +62,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -169,7 +168,7 @@ public class TransactionService {
         HouseholdMember membership = memberships.requireMembership(actorId);
         UUID householdId = membership.household().id();
 
-        Pageable pageable = pageable(page, size);
+        Pageable pageable = PageResponse.request(page, size);
         // One query with every filter bound, including the work queue. An earlier version routed
         // "uncategorised" to a method of its own, which silently discarded the account, date and
         // search the caller had also set — a data bug on a financial screen, found in review.
@@ -1240,13 +1239,6 @@ public class TransactionService {
         String escaped =
                 search.strip().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
         return ("%" + escaped + "%").toLowerCase(Locale.ROOT);
-    }
-
-    private static Pageable pageable(int page, int size) {
-        int clamped =
-                Math.clamp(
-                        size <= 0 ? PageResponse.DEFAULT_SIZE : size, 1, PageResponse.MAXIMUM_SIZE);
-        return PageRequest.of(Math.max(page, 0), clamped);
     }
 
     private static TransactionStatus status(String name) {

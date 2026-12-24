@@ -1,6 +1,8 @@
 package com.budgetowl.common.web;
 
 import java.util.List;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 
 /**
  * The collection envelope every list endpoint returns, from day one — retrofitting pagination is a
@@ -16,6 +18,12 @@ public record PageResponse<T>(
 
     public PageResponse {
         content = List.copyOf(content);
+    }
+
+    /** The page to query for what the caller asked, clamped to the bounds above. */
+    public static Pageable request(int page, int size) {
+        return PageRequest.of(
+                Math.max(page, 0), Math.clamp(size <= 0 ? DEFAULT_SIZE : size, 1, MAXIMUM_SIZE));
     }
 
     /**
