@@ -24,6 +24,7 @@ import com.budgetowl.common.DomainException;
 import com.budgetowl.common.ErrorCode;
 import com.budgetowl.common.HouseholdDay;
 import com.budgetowl.common.Money;
+import com.budgetowl.common.NotFoundException;
 import com.budgetowl.debt.service.NewDebtPayment;
 import com.budgetowl.household.domain.Household;
 import com.budgetowl.period.persistence.CategoryRow;
@@ -37,6 +38,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.SortedSet;
 import java.util.TreeSet;
@@ -155,11 +157,12 @@ public class CheckInCompletion {
         }
         // Accounts first, then the rows, each in UUID order: the order a transfer, a pairing and a
         // bank match take them in, so a completion and any of those queue rather than deadlock.
+        AccountsToWrite accounts = accountsToWrite(actorId, stored);
         lockAccountsThenRows(
                 account -> lockAccountFirst(actorId, account),
                 ledger,
                 householdId,
-                accountsToWrite(actorId, stored),
+                accounts.ids(),
                 toLock);
         Picture picture =
                 pictures.derive(
@@ -855,33 +858,55 @@ public class CheckInCompletion {
     }
 
     /**
-     * Every account this completion will write to: the accounts a MARK_PAID records from (#115),
-     * and the surplus's own, with the account its goal is kept in.
+     * The accounts a completion will write to, and the surplus goal's kept-in account as it was
+     * read before any lock, to compare once the rows are held.
+     *
+     * @param goalId the surplus's goal when it moves money from an account, else null
      */
-    private SortedSet<UUID> accountsToWrite(UUID actorId, List<CheckInAnswer> stored) {
+    private record AccountsToWrite(SortedSet<UUID> ids, UUID goalId, Optional<UUID> goalKeptIn) {}
+
+    /**
+     * Every account this completion will write to: the accounts a MARK_PAID records from (#115),
+     * and the surplus's own, with the account its goal is kept in. A goal that is gone adds none;
+     * the per-item checks say what happened to it.
+     */
+    private AccountsToWrite accountsToWrite(UUID actorId, List<CheckInAnswer> stored) {
         SortedSet<UUID> accounts = new TreeSet<>();
+        UUID goalId = null;
+        Optional<UUID> keptIn = Optional.empty();
         for (CheckInAnswer answer : stored) {
             answer.paidFromAccountId().ifPresent(accounts::add);
             if (ItemKeys.ALLOCATION.equals(answer.itemKey()) && answer.accountId().isPresent()) {
                 accounts.add(answer.accountId().orElseThrow());
                 if (answer.choice() == AnswerChoice.GOAL) {
-                    try {
-                        writers.goals
-                                .keptInAccount(actorId, answer.goalId().orElseThrow())
-                                .ifPresent(accounts::add);
-                    } catch (DomainException refused) {
-                        throw CheckInRefusal.stale(
-                                List.of(new Stale(ItemKeys.ALLOCATION, reasonFor(refused))));
-                    }
+                    goalId = answer.goalId().orElseThrow();
+                    keptIn = keptInIfAny(actorId, goalId);
+                    keptIn.ifPresent(accounts::add);
                 }
             }
         }
-        return accounts;
+        return new AccountsToWrite(accounts, goalId, keptIn);
     }
 
+    /** The goal's kept-in account, or none for a goal kept in none or no longer there. */
+    private Optional<UUID> keptInIfAny(UUID actorId, UUID goalId) {
+        try {
+            return writers.goals.keptInAccount(actorId, goalId);
+        } catch (NotFoundException gone) {
+            return Optional.empty();
+        }
+    }
+
+    /**
+     * Locks an account the completion will write to. One that is not there is skipped, not refused:
+     * the per-item checks that run under the locks report every item it affects, as they did before
+     * accounts were locked first.
+     */
     private void lockAccountFirst(UUID actorId, UUID account) {
         try {
             writers.debtPayments.lockAccountFirst(actorId, account);
+        } catch (NotFoundException gone) {
+            // Skipped; see above.
         } catch (DomainException refused) {
             throw CheckInRefusal.stale(List.of(new Stale(null, reasonFor(refused))));
         }
