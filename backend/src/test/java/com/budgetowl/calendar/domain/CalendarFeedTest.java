@@ -83,6 +83,29 @@ class CalendarFeedTest {
     }
 
     @Test
+    void a_link_issued_without_amounts_says_so() {
+        assertThat(CalendarFeed.issue(HOUSEHOLD, USER, HASH, false, NOW).includesAmounts())
+                .isFalse();
+    }
+
+    @Test
+    void the_last_fetch_reads_back() {
+        assertThat(lastUsed(NOW).lastUsedAt()).isEqualTo(NOW);
+    }
+
+    @Test
+    void links_with_different_ids_hash_apart() {
+        CalendarFeed feed = issued();
+        CalendarFeed other = issued();
+        ReflectionTestUtils.setField(
+                feed, "id", UUID.fromString("00000000-0000-0000-0000-000000000001"));
+        ReflectionTestUtils.setField(
+                other, "id", UUID.fromString("00000000-0000-0000-0000-000000000002"));
+
+        assertThat(feed.hashCode()).isNotEqualTo(other.hashCode());
+    }
+
+    @Test
     void printing_shows_ids_and_never_the_hash() {
         CalendarFeed feed = issued();
 

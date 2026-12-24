@@ -72,6 +72,86 @@ class RuleMatcherTest {
     }
 
     @Test
+    void a_row_exactly_the_size_of_the_lower_end_is_in_range() {
+        Candidate fromTen =
+                new Candidate(
+                        UUID.randomUUID(),
+                        RuleMatchKind.CONTAINS,
+                        "shell",
+                        null,
+                        new BigDecimal("10.00"),
+                        null,
+                        GROCERIES,
+                        null);
+        RuleMatcher matcher = RuleMatcher.of(List.of(fromTen));
+
+        assertThat(matcher.first("SHELL OIL", CARD, new BigDecimal("-10"))).contains(fromTen);
+    }
+
+    @Test
+    void a_row_with_no_amount_is_outside_any_range() {
+        Candidate fromTen =
+                new Candidate(
+                        UUID.randomUUID(),
+                        RuleMatchKind.CONTAINS,
+                        "shell",
+                        null,
+                        new BigDecimal("10.00"),
+                        null,
+                        GROCERIES,
+                        null);
+        Candidate upToEighty =
+                new Candidate(
+                        UUID.randomUUID(),
+                        RuleMatchKind.CONTAINS,
+                        "shell",
+                        null,
+                        null,
+                        new BigDecimal("80.00"),
+                        GROCERIES,
+                        null);
+
+        assertThat(RuleMatcher.of(List.of(fromTen)).first("SHELL", CARD, null)).isEmpty();
+        assertThat(RuleMatcher.of(List.of(upToEighty)).first("SHELL", CARD, null)).isEmpty();
+        assertThat(
+                        RuleMatcher.of(List.of(rule(RuleMatchKind.CONTAINS, "shell")))
+                                .first("SHELL", CARD, null))
+                .isPresent();
+    }
+
+    @Test
+    void a_matcher_knows_whether_it_has_any_rules() {
+        assertThat(RuleMatcher.of(List.of()).isEmpty()).isTrue();
+        assertThat(RuleMatcher.of(List.of(rule(RuleMatchKind.EXACT, "a"))).isEmpty()).isFalse();
+    }
+
+    @Test
+    void a_rule_acts_when_it_files_or_renames() {
+        Candidate renames =
+                new Candidate(
+                        UUID.randomUUID(),
+                        RuleMatchKind.EXACT,
+                        "amzn mktp",
+                        null,
+                        null,
+                        null,
+                        null,
+                        "Amazon");
+
+        assertThat(renames.acts()).isTrue();
+        assertThat(rule(RuleMatchKind.EXACT, "a").acts()).isTrue();
+    }
+
+    @Test
+    void a_rule_prints_no_payee_text() {
+        UUID id = UUID.fromString("00000000-0000-0000-0000-000000000099");
+        Candidate candidate =
+                new Candidate(id, RuleMatchKind.EXACT, "kroger", null, null, null, null, null);
+
+        assertThat(candidate).hasToString("Candidate[id=" + id + "]");
+    }
+
+    @Test
     void a_row_with_no_payee_meets_no_rule() {
         RuleMatcher matcher = RuleMatcher.of(List.of(rule(RuleMatchKind.CONTAINS, "a")));
 
