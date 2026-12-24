@@ -1624,9 +1624,9 @@ is rule 4 working as meant.
   quarter that only scales a household's own value. The worst it can do is move an estimate, and
   the per-home ×1.25 bound and the per-series checks limit that. Every estimate is labelled as one.
 - **Scoping.** Every household read and write goes through the caller's verified membership, and
-  another household's asset is `404`. The refresh is the one cross-household reader: it lists
-  `(household_id, asset_id)` pairs and then takes each home by both, under its row lock, as the
-  bank sync does. It never moves data between households, because an estimate is computed from
+  another household's asset is `404`. The refresh is the one cross-household reader
+  (`IndexFollowers`, not a repository): it lists `(household_id, asset_id)` pairs and then takes
+  each home by both, under its row lock, as the bank sync does. It never moves data between households, because an estimate is computed from
   that home's own anchor and public numbers.
 - **Roles.** A `VIEWER` gets `403` before the asset is looked up, as on every asset write. The
   switch is the administrator's.
@@ -1659,8 +1659,18 @@ is rule 4 working as meant.
   the estimate, that stopping keeps history, and that delete rules hold. A failed or refused
   download keeps everything, a revision rewrites estimates, and the bound holds one back. It also
   checks every refusal, `401`, a `VIEWER` `403`, CSRF, and `404` across households.
-- `AdminSettingsIT` checks that switching the index on asks for a download, and that the settings
-  response names the host.
+  It also checks that switching the index on in Admin asks for a download at the next check and
+  that the settings response names the host, and that System health records the job as skipped
+  while the switch is off and as failed after a failed download.
+- `ArchitectureTest` keeps the refresh's one cross-household read (`IndexFollowers`, ids only) off
+  the repositories.
+- Web: `asset-text.spec.ts` checks the PATCH body (a rename never sends `estimate`; ticking,
+  unticking, a typed value with the box cleared or ticked) and the sentences. `admin.page.spec.ts`
+  checks the switch. `tools/ui/specs/app/home-index.spec.ts` drives the form, the card, a
+  `VIEWER`, the dark theme and the switch in both viewports.
+- Phone: `assets_requests_test.dart` checks the same bodies and the reading of `estimate`,
+  `homeIndex` and an unknown source. `admin_test.dart` checks the switch's disclosure. Goldens
+  `assets-home-index` and `asset-edit-home-index` cover the card and the sheet.
 - `HomeIndexUpgradeIT` covers the upgrade above.
 
 ### Out of scope
