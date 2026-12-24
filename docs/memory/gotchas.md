@@ -1657,6 +1657,16 @@ variable, so `HttpClientLogSilencer` drops everything below `WARN` with a Logbac
 Closing a response reads the rest of its body, and after `request.cancel()` it throws instead:
 `SimpleFinHttpClient` closes the client (`CloseMode.IMMEDIATE`) and never the response.
 
+## Maven Central answers a cloud machine's Gradle with 429
+
+(2026-12-24, #119.) `flutter build apk` on a cloud session failed with `429 Too Many Requests`
+from `repo.maven.apache.org`; Maven itself was fine. Point Gradle at Google's mirror of Central with
+a machine-local init script (`~/.gradle/init.d/`, never in the repo) that **rewrites the Central
+URL in place** in each repository list. Adding the mirror as a new repository instead breaks the
+build twice over: `settings.gradle.kts` prefers settings repositories, and a plugin marker POM
+fetched from a different repository than the one `verification-metadata.xml` recorded fails
+dependency verification. With the rewrite, the debug APK builds and verification passes.
+
 ## A change to `upgrade.sh` does not run during the upgrade that brings it
 
 Bash keeps reading the old file after `git checkout` replaces it, so a new step in `upgrade.sh`
