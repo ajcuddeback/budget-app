@@ -85,6 +85,8 @@ public class TransactionController {
      * @param uncategorised only transactions with no category: the work queue a person acts on
      * @param from inclusive lower bound on the date; {@code to} is the inclusive upper bound
      * @param search matched case-insensitively against the note and the payee's name
+     * @param tagId only the rows carrying this tag, and then the envelope carries their total
+     *     ({@code tagTotal}) across every page; another household's tag is {@code 404}
      */
     @GetMapping
     LedgerResponse list(
@@ -92,6 +94,7 @@ public class TransactionController {
             @RequestParam(required = false) UUID accountId,
             @RequestParam(required = false) UUID categoryId,
             @RequestParam(defaultValue = "false") boolean uncategorised,
+            @RequestParam(required = false) UUID tagId,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
                     LocalDate from,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
@@ -103,7 +106,8 @@ public class TransactionController {
         TransactionPage found =
                 transactions.list(
                         caller.userId(),
-                        new LedgerFilter(accountId, categoryId, uncategorised, from, to, search),
+                        new LedgerFilter(
+                                accountId, categoryId, uncategorised, tagId, from, to, search),
                         page,
                         size);
 
@@ -114,7 +118,9 @@ public class TransactionController {
                 found.page(),
                 found.size(),
                 found.totalElements(),
-                found.totalPages());
+                found.totalPages(),
+                found.tagTotal() == null ? null : found.tagTotal().amount(),
+                found.tagTotal() == null ? null : found.tagTotal().currency().getCurrencyCode());
     }
 
     /** {@code OWNER} or {@code MEMBER}, enforced in the service. */
@@ -130,7 +136,9 @@ public class TransactionController {
                         body.payeeName(),
                         body.categoryId(),
                         body.note(),
-                        body.status());
+                        body.status(),
+                        body.splitLines(),
+                        body.tagsOrNone());
         if (body.planLink() != null) {
             // Attaching it to a bill or paycheck is the attach's rule to check, in the same save:
             // a refusal rolls the new transaction back with it (#115).
@@ -195,7 +203,9 @@ public class TransactionController {
                         body.categoryIdChange(),
                         body.noteChange(),
                         body.status(),
-                        body.version());
+                        body.version(),
+                        body.splitsChange(),
+                        body.tagsChange());
         if (body.planLink() != null) {
             return linked(
                     planLinked.update(caller.userId(), id, changes, body.planLink().toTarget()));

@@ -1,6 +1,7 @@
 package com.budgetowl.transaction.service;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -21,4 +22,19 @@ public record NewTransaction(
         String payeeName,
         UUID categoryId,
         String note,
-        String status) {}
+        String status,
+        List<TransactionSplits.SplitLine> splits,
+        List<String> tags) {
+
+    /** Without lines or tags: every writer but the ledger's own form. */
+    public NewTransaction(
+            UUID accountId,
+            LocalDate date,
+            String amount,
+            String payeeName,
+            UUID categoryId,
+            String note,
+            String status) {
+        this(accountId, date, amount, payeeName, categoryId, note, status, List.of(), List.of());
+    }
+}

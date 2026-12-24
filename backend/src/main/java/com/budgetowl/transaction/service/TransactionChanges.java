@@ -2,6 +2,7 @@ package com.budgetowl.transaction.service;
 
 import com.budgetowl.common.Change;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -22,4 +23,6 @@ public record TransactionChanges(
         Change<UUID> categoryId,
         Change<String> note,
         String status,
-        long version) {}
+        long version,
+        Change<List<TransactionSplits.SplitLine>> splits,
+        Change<List<String>> tags) {}

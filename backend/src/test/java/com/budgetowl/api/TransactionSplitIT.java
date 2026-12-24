@@ -1,0 +1,749 @@
+package com.budgetowl.api;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import ch.qos.logback.classic.Level;
+import ch.qos.logback.classic.Logger;
+import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.core.read.ListAppender;
+import com.budgetowl.checkin.persistence.CheckInLedgerRepository;
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import java.util.stream.Collectors;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.DisplayNameGeneration;
+import org.junit.jupiter.api.DisplayNameGenerator;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.transaction.support.TransactionTemplate;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+
+/**
+ * Splitting one transaction across categories (#96, docs/features/transactions.md rules 12–19),
+ * over real HTTP against real PostgreSQL.
+ *
+ * <p>Every case that says money did not move asserts the account's balance, not only the row
+ * (CLAUDE.md #13): a split labels money and never moves it.
+ */
+@DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
+class TransactionSplitIT extends ApiTestBase {
+
+    private static final JsonMapper JSON = JsonMapper.builder().build();
+    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
+    private static final String DATE = TODAY.toString();
+    private static final String MONTH = YearMonth.from(TODAY).toString();
+
+    @Autowired private CheckInLedgerRepository checkInLedger;
+    @Autowired private TransactionTemplate transaction;
+
+    private final ListAppender<ILoggingEvent> captured = new ListAppender<>();
+    private final Logger root = (Logger) LoggerFactory.getLogger(Logger.ROOT_LOGGER_NAME);
+
+    @AfterEach
+    void stopCapturing() {
+        root.detachAppender(captured);
+        root.setLevel(Level.INFO);
+    }
+
+    // ------------------------------------------------------------------------ the split itself
+
+    @Test
+    void splitting_files_each_line_under_its_category_and_moves_no_money() {
+        Household household = seedHousehold();
+        UUID account = createAccount(household.owner(), "Current", null);
+        UUID row = createTransaction(household.owner(), account, DATE, "-100.00", groceries());
+        String balanceBefore = balanceOf(household.owner(), account);
+
+        ApiResponse split =
+                split(household.owner(), row, 0, lines("-60.00", groceries(), "-40.00", home()));
+
+        assertThat(split.status()).as(split.body()).isEqualTo(200);
+        JsonNode body = read(split);
+        assertThat(body.get("amount").asString()).isEqualTo("-100.0000");
+        assertThat(body.get("categoryId").isNull())
+                .as("a split row has no category of its own (rule 13)")
+                .isTrue();
+        assertThat(lineAmounts(body)).containsExactly("-60.0000", "-40.0000");
+        assertThat(body.get("splits").get(0).get("categoryName").asString()).isEqualTo("Groceries");
+        assertThat(body.get("splits").get(1).get("categoryName").asString()).isEqualTo("Home");
+        assertThat(balanceOf(household.owner(), account))
+                .as("the account moves once, by the total, whatever the lines say")
+                .isEqualTo(balanceBefore)
+                .isEqualTo("0.0000");
+    }
+
+    @Test
+    void lines_that_do_not_add_up_are_refused_with_the_remainder_and_nothing_changes() {
+        Household household = seedHousehold();
+        UUID account = createAccount(household.owner(), "Current", null);
+        UUID row = createTransaction(household.owner(), account, DATE, "-100.00", groceries());
+
+        ApiResponse refused =
+                split(household.owner(), row, 0, lines("-60.00", groceries(), "-30.00", home()));
+
+        assertThat(refused.status()).as(refused.body()).isEqualTo(422);
+        assertThat(refused.stringField("code")).isEqualTo("split-sum-mismatch");
+        assertThat(refused.stringField("remainder")).isEqualTo("-10.0000");
+        JsonNode after = read(household.owner().get("/api/transactions/" + row));
+        assertThat(after.get("splits")).isEmpty();
+        assertThat(after.get("categoryId").asString()).isEqualTo(groceries().toString());
+        assertThat(balanceOf(household.owner(), account)).isEqualTo("0.0000");
+    }
+
+    @Test
+    void a_third_each_adds_up_only_when_the_rounding_is_said_out_loud() {
+        Household household = seedHousehold();
+        UUID account = createAccount(household.owner(), "Current", null);
+        UUID row = createTransaction(household.owner(), account, DATE, "-100.00", null);
+
+        ApiResponse even =
+                split(
+                        household.owner(),
+                        row,
+                        0,
+                        lines("-33.3333", groceries(), "-33.3333", home(), "-33.3333", null));
+        ApiResponse said =
+                split(
+                        household.owner(),
+                        row,
+                        0,
+                        lines("-33.3333", groceries(), "-33.3333", home(), "-33.3334", null));
+
+        assertThat(even.status()).isEqualTo(422);
+        assertThat(even.stringField("remainder")).isEqualTo("-0.0001");
+        assertThat(said.status()).as(said.body()).isEqualTo(200);
+        assertThat(lineAmounts(read(said))).containsExactly("-33.3333", "-33.3333", "-33.3334");
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @ValueSource(
+            strings = {
+                "[{\"amount\":\"-100.00\"}]",
+                "[{\"amount\":\"-100.00\"},{\"amount\":\"0\"}]",
+                "[{\"amount\":\"-110.00\"},{\"amount\":\"10.00\"}]",
+                "[{\"amount\":\"-50.00001\"},{\"amount\":\"-49.99999\"}]",
+                "[{\"amount\":-50},{\"amount\":\"-50\"}]"
+            })
+    void a_malformed_split_is_refused(String body) {
+        Household household = seedHousehold();
+        UUID account = createAccount(household.owner(), "Current", null);
+        UUID row = createTransaction(household.owner(), account, DATE, "-100.00", null);
+
+        ApiResponse refused = split(household.owner(), row, 0, body);
+
+        assertThat(refused.status()).as(refused.body()).isEqualTo(400);
+        assertThat(read(household.owner().get("/api/transactions/" + row)).get("splits")).isEmpty();
+    }
+
+    @Test
+    void more_than_twenty_lines_is_refused() {
+        Household household = seedHousehold();
+        UUID account = createAccount(household.owner(), "Current", null);
+        UUID row = createTransaction(household.owner(), account, DATE, "-21.00", null);
+        String body =
+                java.util.stream.IntStream.range(0, 21)
+                        .mapToObj(i -> "{\"amount\":\"-1.00\"}")
+                        .collect(Collectors.joining(",", "[", "]"));
+
+        assertThat(split(household.owner(), row, 0, body).status()).isEqualTo(400);
+    }
+
+    @Test
+    void money_in_splits_with_positive_lines() {
+        Household household = seedHousehold();
+        UUID account = createAccount(household.owner(), "Current", null);
+        UUID row = createTransaction(household.owner(), account, DATE, "80.00", null);
+
+        ApiResponse split =
+                split(household.owner(), row, 0, lines("50.00", groceries(), "30.00", home()));
+
+        assertThat(split.status()).as(split.body()).isEqualTo(200);
+        assertThat(balanceOf(household.owner(), account)).isEqualTo("180.0000");
+    }
+
+    @Test
+    void a_new_transaction_can_be_recorded_split_but_never_with_a_category_too() {
+        Household household = seedHousehold();
+        UUID account = createAccount(household.owner(), "Current", null);
+        String lines = lines("-7.50", groceries(), "-2.50", home());
+
+        ApiResponse created =
+                household
+                        .owner()
+                        .post(
+                                "/api/transactions",
+                                "{\"accountId\":\"%s\",\"date\":\"%s\",\"amount\":\"-10.00\",\"splits\":%s}"
+                                        .formatted(account, DATE, lines));
+        ApiResponse both =
+                household
+                        .owner()
+                        .post(
+                                "/api/transactions",
+                                ("{\"accountId\":\"%s\",\"date\":\"%s\",\"amount\":\"-10.00\","
+                                                + "\"categoryId\":\"%s\",\"splits\":%s}")
+                                        .formatted(account, DATE, groceries(), lines));
+
+        assertThat(created.status()).as(created.body()).isEqualTo(201);
+        assertThat(lineAmounts(read201(created))).containsExactly("-7.5000", "-2.5000");
+        assertThat(both.status()).isEqualTo(400);
+        assertThat(balanceOf(household.owner(), account)).isEqualTo("90.0000");
+    }
+
+    @Test
+    void a_split_create_that_does_not_add_up_leaves_no_transaction_behind() {
+        Household household = seedHousehold();
+        UUID account = createAccount(household.owner(), "Current", null);
+
+        ApiResponse refused =
+                household
+                        .owner()
+                        .post(
+                                "/api/transactions",
+                                "{\"accountId\":\"%s\",\"date\":\"%s\",\"amount\":\"-10.00\",\"splits\":%s}"
+                                        .formatted(
+                                                account,
+                                                DATE,
+                                                lines("-7.50", null, "-2.00", null)));
+
+        assertThat(refused.status()).isEqualTo(422);
+        assertThat(balanceOf(household.owner(), account)).isEqualTo("100.0000");
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM transactions", Long.class)).isZero();
+    }
+
+    // --------------------------------------------------------------- editing a split row
+
+    @Test
+    void an_older_client_edit_without_the_new_fields_keeps_the_lines() {
+        Household household = seedHousehold();
+        UUID account = createAccount(household.owner(), "Current", null);
+        UUID row = splitRow(household.owner(), account);
+
+        // What a phone a release behind sends: every field it knows, categoryId null as it read it.
+        ApiResponse edited =
+                household
+                        .owner()
+                        .patch(
+                                "/api/transactions/" + row,
+                                "{\"version\":%d,\"date\":\"%s\",\"amount\":\"-100.00\",\"payeeName\":\"Market\",\"categoryId\":null,\"note\":\"weekly shop\"}"
+                                        .formatted(versionOf(household.owner(), row), DATE));
+
+        assertThat(edited.status()).as(edited.body()).isEqualTo(200);
+        assertThat(lineAmounts(read(edited))).containsExactly("-60.0000", "-40.0000");
+        assertThat(read(edited).get("note").asString()).isEqualTo("weekly shop");
+    }
+
+    @Test
+    void an_older_client_filing_a_split_row_under_one_category_is_refused_with_a_clear_code() {
+        Household household = seedHousehold();
+        UUID account = createAccount(household.owner(), "Current", null);
+        UUID row = splitRow(household.owner(), account);
+
+        ApiResponse refused =
+                household
+                        .owner()
+                        .patch(
+                                "/api/transactions/" + row,
+                                "{\"version\":%d,\"categoryId\":\"%s\"}"
+                                        .formatted(versionOf(household.owner(), row), groceries()));
+
+        assertThat(refused.status()).isEqualTo(409);
+        assertThat(refused.stringField("code")).isEqualTo("transaction-split");
+        assertThat(lineAmounts(read(household.owner().get("/api/transactions/" + row))))
+                .containsExactly("-60.0000", "-40.0000");
+    }
+
+    @Test
+    void a_new_amount_needs_new_lines() {
+        Household household = seedHousehold();
+        UUID account = createAccount(household.owner(), "Current", null);
+        UUID row = splitRow(household.owner(), account);
+
+        ApiResponse alone =
+                household
+                        .owner()
+                        .patch(
+                                "/api/transactions/" + row,
+                                "{\"version\":%d,\"amount\":\"-90.00\"}"
+                                        .formatted(versionOf(household.owner(), row)));
+        ApiResponse withLines =
+                household
+                        .owner()
+                        .patch(
+                                "/api/transactions/" + row,
+                                "{\"version\":%d,\"amount\":\"-90.00\",\"splits\":%s}"
+                                        .formatted(
+                                                versionOf(household.owner(), row),
+                                                lines("-50.00", groceries(), "-40.00", home())));
+
+        assertThat(alone.status()).isEqualTo(409);
+        assertThat(alone.stringField("code")).isEqualTo("transaction-split");
+        assertThat(withLines.status()).as(withLines.body()).isEqualTo(200);
+        assertThat(lineAmounts(read(withLines))).containsExactly("-50.0000", "-40.0000");
+        assertThat(balanceOf(household.owner(), account)).isEqualTo("10.0000");
+    }
+
+    @Test
+    void unsplitting_returns_to_one_category() {
+        Household household = seedHousehold();
+        UUID account = createAccount(household.owner(), "Current", null);
+        UUID row = splitRow(household.owner(), account);
+
+        ApiResponse unsplit =
+                household
+                        .owner()
+                        .patch(
+                                "/api/transactions/" + row,
+                                "{\"version\":%d,\"splits\":null,\"categoryId\":\"%s\"}"
+                                        .formatted(versionOf(household.owner(), row), home()));
+
+        assertThat(unsplit.status()).as(unsplit.body()).isEqualTo(200);
+        assertThat(read(unsplit).get("splits")).isEmpty();
+        assertThat(read(unsplit).get("categoryId").asString()).isEqualTo(home().toString());
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM transaction_splits", Long.class))
+                .isZero();
+        assertThat(balanceOf(household.owner(), account)).isEqualTo("0.0000");
+    }
+
+    @Test
+    void a_stale_version_cannot_overwrite_the_lines() {
+        Household household = seedHousehold();
+        UUID account = createAccount(household.owner(), "Current", null);
+        UUID row = createTransaction(household.owner(), account, DATE, "-100.00", null);
+        long read = versionOf(household.owner(), row);
+
+        ApiResponse first =
+                split(household.owner(), row, read, lines("-60.00", groceries(), "-40.00", home()));
+        ApiResponse second =
+                split(
+                        household.member(),
+                        row,
+                        read,
+                        lines("-50.00", groceries(), "-50.00", home()));
+
+        assertThat(first.status()).isEqualTo(200);
+        assertThat(second.status()).isEqualTo(409);
+        assertThat(second.stringField("code")).isEqualTo("stale-version");
+        assertThat(lineAmounts(read(household.owner().get("/api/transactions/" + row))))
+                .containsExactly("-60.0000", "-40.0000");
+    }
+
+    @Test
+    void deleting_a_split_row_takes_its_lines_and_gives_the_money_back() {
+        Household household = seedHousehold();
+        UUID account = createAccount(household.owner(), "Current", null);
+        UUID row = splitRow(household.owner(), account);
+
+        assertThat(household.owner().delete("/api/transactions/" + row).status()).isEqualTo(204);
+
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM transaction_splits", Long.class))
+                .isZero();
+        assertThat(balanceOf(household.owner(), account)).isEqualTo("100.0000");
+    }
+
+    // ----------------------------------------------------------------------- who may split
+
+    @Test
+    void a_viewer_cannot_split() {
+        Household household = seedHousehold();
+        UUID account = createAccount(household.owner(), "Current", null);
+        UUID row = createTransaction(household.owner(), account, DATE, "-100.00", null);
+
+        ApiResponse refused =
+                split(
+                        household.viewer(),
+                        row,
+                        versionOf(household.owner(), row),
+                        lines("-60.00", null, "-40.00", null));
+
+        assertThat(refused.status()).isEqualTo(403);
+        assertThat(read(household.owner().get("/api/transactions/" + row)).get("splits")).isEmpty();
+    }
+
+    @Test
+    void a_line_under_a_category_that_is_not_the_households_is_not_found() {
+        Household household = seedHousehold();
+        UUID account = createAccount(household.owner(), "Current", null);
+        UUID row = createTransaction(household.owner(), account, DATE, "-100.00", null);
+
+        ApiResponse refused =
+                split(
+                        household.owner(),
+                        row,
+                        versionOf(household.owner(), row),
+                        lines("-60.00", UUID.randomUUID(), "-40.00", null));
+
+        assertThat(refused.status()).isEqualTo(404);
+    }
+
+    @Test
+    void a_transfer_leg_and_a_balance_correction_cannot_be_split() {
+        Household household = seedHousehold();
+        UUID current = createAccount(household.owner(), "Current", null);
+        UUID savings = createAccount(household.owner(), "Savings", null);
+        ApiResponse transfer =
+                household
+                        .owner()
+                        .post(
+                                "/api/transfers",
+                                "{\"fromAccountId\":\"%s\",\"toAccountId\":\"%s\",\"date\":\"%s\",\"amount\":\"10.00\"}"
+                                        .formatted(current, savings, DATE));
+        UUID leg =
+                jdbc.queryForObject(
+                        "SELECT id FROM transactions WHERE account_id = ?", UUID.class, current);
+        ApiResponse corrected =
+                household
+                        .owner()
+                        .post(
+                                "/api/accounts/" + savings + "/balance-corrections",
+                                "{\"statedBalance\":\"50\"}");
+        UUID correction =
+                UUID.fromString(read201(corrected).get("transaction").get("id").asString());
+
+        assertThat(transfer.status()).as(transfer.body()).isEqualTo(201);
+        assertThat(
+                        split(
+                                        household.owner(),
+                                        leg,
+                                        versionOf(household.owner(), leg),
+                                        lines("-5.00", null, "-5.00", null))
+                                .stringField("code"))
+                .isEqualTo("transfer-leg-not-separate");
+        assertThat(
+                        split(
+                                        household.owner(),
+                                        correction,
+                                        versionOf(household.owner(), correction),
+                                        lines("-30.00", null, "-30.00", null))
+                                .stringField("code"))
+                .isEqualTo("balance-correction-fixed");
+    }
+
+    @Test
+    void a_row_in_an_envelope_cannot_be_split_and_a_split_row_cannot_go_in_one() {
+        Household household = seedHousehold();
+        UUID account = createAccount(household.owner(), "Current", null);
+        UUID envelope = envelope(household.owner());
+        UUID filed = createTransaction(household.owner(), account, DATE, "-20.00", null);
+        assertThat(attach(household.owner(), envelope, filed).status()).isEqualTo(201);
+        UUID split = splitRow(household.owner(), account);
+
+        ApiResponse splitFiled =
+                split(
+                        household.owner(),
+                        filed,
+                        versionOf(household.owner(), filed),
+                        lines("-10.00", null, "-10.00", null));
+        ApiResponse fileSplit = attach(household.owner(), envelope, split);
+
+        assertThat(splitFiled.status()).isEqualTo(409);
+        assertThat(splitFiled.stringField("code")).isEqualTo("transaction-split");
+        assertThat(splitFiled.stringField("reason")).isEqualTo("envelope");
+        assertThat(fileSplit.status()).isEqualTo(409);
+        assertThat(fileSplit.stringField("code")).isEqualTo("transaction-split");
+        assertThat(balanceOf(household.owner(), account)).isEqualTo("-20.0000");
+    }
+
+    @Test
+    void a_split_row_cannot_be_paired_into_a_transfer() {
+        Household household = seedHousehold();
+        UUID current = createAccount(household.owner(), "Current", null);
+        UUID savings = createAccount(household.owner(), "Savings", null);
+        UUID split = splitRow(household.owner(), current);
+        UUID arriving = createTransaction(household.owner(), savings, DATE, "100.00", null);
+
+        ApiResponse paired =
+                household
+                        .owner()
+                        .post(
+                                "/api/transactions/" + split + "/pair",
+                                "{\"withTransactionId\":\"%s\",\"version\":%d,\"withVersion\":%d}"
+                                        .formatted(
+                                                arriving,
+                                                versionOf(household.owner(), split),
+                                                versionOf(household.owner(), arriving)));
+
+        assertThat(paired.status()).as(paired.body()).isEqualTo(409);
+        assertThat(paired.stringField("code")).isEqualTo("transaction-split");
+    }
+
+    @Test
+    void the_database_refuses_an_amount_the_lines_no_longer_add_up_to() {
+        Household household = seedHousehold();
+        UUID account = createAccount(household.owner(), "Current", null);
+        UUID row = splitRow(household.owner(), account);
+
+        assertThatThrownBy(
+                        () ->
+                                transaction.executeWithoutResult(
+                                        status ->
+                                                jdbc.update(
+                                                        "UPDATE transactions SET amount = -90 WHERE id = ?",
+                                                        row)))
+                .hasMessageContaining("is not a valid split");
+        assertThat(balanceOf(household.owner(), account)).isEqualTo("0.0000");
+    }
+
+    // ----------------------------------------------------- what reads categories reads the lines
+
+    @Test
+    void reports_count_each_line_under_its_own_category() {
+        Household household = seedHousehold();
+        UUID account = createAccount(household.owner(), "Current", null);
+        String incomeBefore = monthSpending(household.owner());
+        splitRow(household.owner(), account);
+
+        JsonNode report =
+                read(
+                        household
+                                .owner()
+                                .get(
+                                        "/api/reports/spending-by-category?from=%s&to=%s"
+                                                .formatted(MONTH, MONTH)));
+        JsonNode categories = report.get("currencies").get(0).get("categories");
+
+        assertThat(spendingOf(categories, "Groceries")).isEqualTo("60.0000");
+        assertThat(spendingOf(categories, "Home")).isEqualTo("40.0000");
+        assertThat(report.get("currencies").get(0).get("uncategorised").get("count").asLong())
+                .isZero();
+        assertThat(monthSpending(household.owner()))
+                .as("the month's spending is the row's total, counted once")
+                .isNotEqualTo(incomeBefore)
+                .isEqualTo("100.0000");
+    }
+
+    @Test
+    void the_ledger_finds_a_split_row_by_any_of_its_categories() {
+        Household household = seedHousehold();
+        UUID account = createAccount(household.owner(), "Current", null);
+        UUID row = splitRow(household.owner(), account);
+
+        assertThat(ledgerIds(household.owner(), "categoryId=" + home())).containsExactly(row);
+        assertThat(ledgerIds(household.owner(), "categoryId=" + groceries())).containsExactly(row);
+        assertThat(ledgerIds(household.owner(), "categoryId=" + seededCategoryId("Transport")))
+                .isEmpty();
+        assertThat(ledgerIds(household.owner(), "uncategorised=true")).isEmpty();
+    }
+
+    @Test
+    void deleting_a_lines_category_puts_the_row_in_needs_a_category_and_keeps_the_money() {
+        Household household = seedHousehold();
+        UUID account = createAccount(household.owner(), "Current", null);
+        UUID gifts = createCategory(household.owner(), "Gifts", "EXPENSE", null);
+        UUID row = createTransaction(household.owner(), account, DATE, "-100.00", null);
+        assertThat(
+                        split(
+                                        household.owner(),
+                                        row,
+                                        versionOf(household.owner(), row),
+                                        lines("-70.00", groceries(), "-30.00", gifts))
+                                .status())
+                .isEqualTo(200);
+
+        assertThat(household.owner().delete("/api/categories/" + gifts).status()).isEqualTo(204);
+
+        JsonNode after = read(household.owner().get("/api/transactions/" + row));
+        assertThat(lineAmounts(after)).containsExactly("-70.0000", "-30.0000");
+        assertThat(after.get("splits").get(1).get("categoryId").isNull()).isTrue();
+        assertThat(ledgerIds(household.owner(), "uncategorised=true")).containsExactly(row);
+        assertThat(balanceOf(household.owner(), account)).isEqualTo("0.0000");
+    }
+
+    @Test
+    void the_check_in_never_asks_one_category_for_a_split_row() {
+        Household household = seedHousehold();
+        UUID account = createAccount(household.owner(), "Current", null);
+        UUID row = createTransaction(household.owner(), account, DATE, "-100.00", null);
+        UUID householdId = jdbc.queryForObject("SELECT id FROM households", UUID.class);
+        LocalDate from = TODAY.minusDays(7);
+        assertThat(checkInLedger.countUncategorised(householdId, "GBP", from, TODAY)).isOne();
+
+        split(
+                household.owner(),
+                row,
+                versionOf(household.owner(), row),
+                lines("-60.00", null, "-40.00", groceries()));
+
+        assertThat(checkInLedger.countUncategorised(householdId, "GBP", from, TODAY)).isZero();
+        assertThat(
+                        checkInLedger.uncategorised(
+                                householdId, "GBP", from, TODAY, PageRequest.of(0, 50)))
+                .isEmpty();
+    }
+
+    @Test
+    void whats_left_does_not_move_when_a_row_is_split() {
+        Household household = seedHousehold();
+        UUID account = createAccount(household.owner(), "Current", null);
+        UUID row = createTransaction(household.owner(), account, DATE, "-100.00", groceries());
+        String path = "/api/periods/" + MONTH + "/summary";
+        JsonNode before = read(household.owner().get(path));
+
+        split(
+                household.owner(),
+                row,
+                versionOf(household.owner(), row),
+                lines("-60.00", groceries(), "-40.00", home()));
+
+        assertThat(read(household.owner().get(path))).isEqualTo(before);
+    }
+
+    // ------------------------------------------------------------------------- disclosure
+
+    @Test
+    void no_line_amount_reaches_a_log_even_at_debug() {
+        captured.start();
+        root.setLevel(Level.DEBUG);
+        root.addAppender(captured);
+        Household household = seedHousehold();
+        UUID account = createAccount(household.owner(), "Current", null);
+        UUID row = createTransaction(household.owner(), account, DATE, "-8765.43", null);
+
+        split(
+                household.owner(),
+                row,
+                versionOf(household.owner(), row),
+                lines("-8000.01", groceries(), "-765.42", home()));
+        split(
+                household.owner(),
+                row,
+                versionOf(household.owner(), row),
+                lines("-8000.01", groceries(), "-700.00", home()));
+
+        String logged =
+                new ArrayList<>(captured.list)
+                        .stream()
+                                .map(ILoggingEvent::getFormattedMessage)
+                                .collect(Collectors.joining("\n"));
+        assertThat(logged)
+                .doesNotContain("8000.01")
+                .doesNotContain("765.42")
+                .doesNotContain("8765.43");
+    }
+
+    // --------------------------------------------------------------------------- helpers
+
+    private UUID groceries() {
+        return seededCategoryId("Groceries");
+    }
+
+    private UUID home() {
+        return seededCategoryId("Home");
+    }
+
+    /** A -100 row split 60 Groceries / 40 Home. */
+    private UUID splitRow(ApiClient client, UUID account) {
+        UUID row = createTransaction(client, account, DATE, "-100.00", null);
+        ApiResponse split =
+                split(
+                        client,
+                        row,
+                        versionOf(client, row),
+                        lines("-60.00", groceries(), "-40.00", home()));
+        assertThat(split.status()).as(split.body()).isEqualTo(200);
+        return row;
+    }
+
+    private ApiResponse split(ApiClient client, UUID row, long version, String lines) {
+        return client.patch(
+                "/api/transactions/" + row,
+                "{\"version\":%d,\"splits\":%s}".formatted(version, lines));
+    }
+
+    /** Pairs of amount and category (or null), as a JSON array of lines. */
+    private static String lines(Object... amountsAndCategories) {
+        List<String> lines = new ArrayList<>();
+        for (int i = 0; i < amountsAndCategories.length; i += 2) {
+            Object category = amountsAndCategories[i + 1];
+            lines.add(
+                    "{\"amount\":\"%s\",\"categoryId\":%s}"
+                            .formatted(
+                                    amountsAndCategories[i],
+                                    category == null ? "null" : "\"" + category + "\""));
+        }
+        return lines.stream().collect(Collectors.joining(",", "[", "]"));
+    }
+
+    private static long versionOf(ApiClient client, UUID row) {
+        return client.get("/api/transactions/" + row).numberField("version");
+    }
+
+    private static String balanceOf(ApiClient client, UUID account) {
+        return client.get("/api/accounts/" + account).stringField("balance");
+    }
+
+    private static List<String> lineAmounts(JsonNode row) {
+        List<String> amounts = new ArrayList<>();
+        row.get("splits").forEach(line -> amounts.add(line.get("amount").asString()));
+        return amounts;
+    }
+
+    private static List<UUID> ledgerIds(ApiClient client, String query) {
+        List<UUID> ids = new ArrayList<>();
+        read(client.get("/api/transactions?" + query))
+                .get("content")
+                .forEach(row -> ids.add(UUID.fromString(row.get("id").asString())));
+        return ids;
+    }
+
+    private static String spendingOf(JsonNode categories, String name) {
+        for (JsonNode category : categories) {
+            if (category.get("name").asString().equals(name)) {
+                return category.get("spending").asString();
+            }
+            if (!category.get("children").isEmpty()) {
+                try {
+                    return spendingOf(category.get("children"), name);
+                } catch (AssertionError notUnderThisOne) {
+                    // keep looking in the next branch
+                }
+            }
+        }
+        throw new AssertionError("no " + name + " in " + categories);
+    }
+
+    private static String monthSpending(ApiClient client) {
+        JsonNode currencies =
+                read(client.get(
+                                "/api/reports/income-and-spending?from=%s&to=%s"
+                                        .formatted(MONTH, MONTH)))
+                        .get("currencies");
+        return currencies.isEmpty()
+                ? "none"
+                : currencies.get(0).get("months").get(0).get("spending").asString();
+    }
+
+    private UUID envelope(ApiClient client) {
+        ApiResponse created =
+                client.post(
+                        "/api/envelopes",
+                        "{\"name\":\"Groceries\",\"period\":\"%s\",\"amount\":\"400.00\"}"
+                                .formatted(MONTH));
+        return UUID.fromString(read201(created).get("id").asString());
+    }
+
+    private static ApiResponse attach(ApiClient client, UUID envelope, UUID row) {
+        return client.post(
+                "/api/envelopes/" + envelope + "/entries",
+                "{\"transactionId\":\"%s\"}".formatted(row));
+    }
+
+    private static JsonNode read(ApiResponse response) {
+        assertThat(response.status()).as(response.body()).isEqualTo(200);
+        return JSON.readTree(response.body());
+    }
+
+    private static JsonNode read201(ApiResponse response) {
+        assertThat(response.status()).as(response.body()).isEqualTo(201);
+        return JSON.readTree(response.body());
+    }
+}

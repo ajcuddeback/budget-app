@@ -26,6 +26,7 @@ import com.budgetowl.transaction.domain.TransactionStatus;
 import com.budgetowl.transaction.persistence.TransactionRepository;
 import com.budgetowl.transaction.service.SettledTransactionGuard;
 import com.budgetowl.transaction.service.TransactionService;
+import com.budgetowl.transaction.service.TransactionSplits;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Clock;
@@ -86,6 +87,7 @@ public class CardCashBackService {
     private final CategoryRepository categories;
     private final BankRows bankRows;
     private final Clock clock;
+    private final TransactionSplits splits;
 
     public CardCashBackService(
             MembershipService memberships,
@@ -95,7 +97,8 @@ public class CardCashBackService {
             TransactionService ledger,
             CategoryRepository categories,
             BankRows bankRows,
-            Clock clock) {
+            Clock clock,
+            TransactionSplits splits) {
         this.memberships = memberships;
         this.accounts = accounts;
         this.cashBacks = cashBacks;
@@ -104,6 +107,7 @@ public class CardCashBackService {
         this.categories = categories;
         this.bankRows = bankRows;
         this.clock = clock;
+        this.splits = splits;
     }
 
     /** A card's cash back section. Any member may read it. */
@@ -164,6 +168,8 @@ public class CardCashBackService {
             }
             Transaction row =
                     bankRows.claimOne(householdId, token, into.id(), amount.amount(), date);
+            // Cash back is the whole of its row; a split's lines already divide it (#96).
+            splits.requireNotSplit(row);
             boolean filed = false;
             if (row.categoryId().isEmpty()) {
                 UUID category = cashBackCategory(household);

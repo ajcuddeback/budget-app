@@ -3,13 +3,17 @@ package com.budgetowl.transaction.web;
 import com.budgetowl.common.Change;
 import com.budgetowl.payee.domain.Payee;
 import com.budgetowl.planlink.web.PlanLinkRequests.AttachToPlanRequest;
+import com.budgetowl.tag.service.TagService;
 import com.budgetowl.transaction.domain.Transaction;
+import com.budgetowl.transaction.service.TransactionSplits;
+import com.budgetowl.transaction.service.TransactionSplits.SplitLine;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -52,6 +56,31 @@ public final class TransactionRequests {
     private TransactionRequests() {}
 
     /**
+     * One line of a split (#96).
+     *
+     * @param categoryId optional, as on a transaction
+     * @param amount signed like the transaction's, as a string
+     */
+    public record SplitLineRequest(
+            UUID categoryId,
+            @NotNull @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String amount) {
+
+        static List<SplitLine> lines(List<SplitLineRequest> requested) {
+            return requested == null
+                    ? List.of()
+                    : requested.stream()
+                            .map(line -> new SplitLine(line.categoryId(), line.amount()))
+                            .toList();
+        }
+
+        /** Redacted — see the class Javadoc. */
+        @Override
+        public String toString() {
+            return "SplitLineRequest[categoryId=" + categoryId + "]";
+        }
+    }
+
+    /**
      * @param payeeName optional, and created on first use — recording a purchase must not require
      *     managing a payee list first
      * @param categoryId optional: absent is "Needs a category", a normal state and not an error
@@ -73,11 +102,32 @@ public final class TransactionRequests {
             @Size(max = Transaction.NOTE_MAX_LENGTH) String note,
             @Pattern(regexp = "PENDING|CLEARED") String status,
             UUID envelopeId,
-            @Valid AttachToPlanRequest planLink) {
+            @Valid AttachToPlanRequest planLink,
+            @Size(max = TransactionSplits.MAX_LINES) List<@NotNull @Valid SplitLineRequest> splits,
+            @Size(max = TagService.PER_TRANSACTION) List<@NotNull @Size(max = 200) String> tags) {
 
         @AssertTrue(message = "a transaction has one owner: envelopeId or planLink, not both")
         boolean isEnvelopeOrPlanLink() {
             return envelopeId == null || planLink == null;
+        }
+
+        @AssertTrue(message = "a split transaction has no category of its own")
+        boolean isSplitWithoutCategory() {
+            return splits == null || splits.isEmpty() || categoryId == null;
+        }
+
+        @AssertTrue(message = "an envelope holds the whole of a transaction, so it cannot be split")
+        boolean isSplitOutsideEnvelope() {
+            return splits == null || splits.isEmpty() || envelopeId == null;
+        }
+
+        /** Empty when not split. */
+        public List<SplitLine> splitLines() {
+            return SplitLineRequest.lines(splits);
+        }
+
+        public List<String> tagsOrNone() {
+            return tags == null ? List.of() : tags;
         }
 
         /** Redacted — see the class Javadoc. */
@@ -128,6 +178,43 @@ public final class TransactionRequests {
 
         /** Optional (#115): attach it to what it pays in the same save, after the edit. */
         @Valid private AttachToPlanRequest planLink;
+
+        @Size(max = TransactionSplits.MAX_LINES)
+        private List<@NotNull @Valid SplitLineRequest> splits;
+
+        private boolean splitsMentioned;
+
+        @Size(max = TagService.PER_TRANSACTION)
+        private List<@NotNull @Size(max = 200) String> tags;
+
+        private boolean tagsMentioned;
+
+        /** {@code null} or {@code []} unsplits (#96); the same body can name the category. */
+        public void setSplits(List<SplitLineRequest> splits) {
+            this.splits = splits;
+            this.splitsMentioned = true;
+        }
+
+        public void setTags(List<String> tags) {
+            this.tags = tags;
+            this.tagsMentioned = true;
+        }
+
+        public Change<List<SplitLine>> splitsChange() {
+            if (!splitsMentioned) {
+                return Change.unchanged();
+            }
+            return splits == null || splits.isEmpty()
+                    ? Change.cleared()
+                    : Change.setTo(SplitLineRequest.lines(splits));
+        }
+
+        public Change<List<String>> tagsChange() {
+            if (!tagsMentioned) {
+                return Change.unchanged();
+            }
+            return tags == null || tags.isEmpty() ? Change.cleared() : Change.setTo(tags);
+        }
 
         public void setDate(LocalDate date) {
             this.date = date;

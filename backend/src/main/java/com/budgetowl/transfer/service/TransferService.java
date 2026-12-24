@@ -27,6 +27,7 @@ import com.budgetowl.transaction.domain.TransactionStatus;
 import com.budgetowl.transaction.persistence.TransactionAccount;
 import com.budgetowl.transaction.persistence.TransactionRepository;
 import com.budgetowl.transaction.service.TransactionService;
+import com.budgetowl.transaction.service.TransactionSplits;
 import com.budgetowl.transaction.service.TransactionView;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -97,6 +98,7 @@ public class TransferService {
     private final CardPaymentEffects cardPayments;
     private final CardItemPaymentRepository cardItems;
     private final CardCashBackRepository cashBacks;
+    private final TransactionSplits splits;
 
     public TransferService(
             TransactionRepository transactions,
@@ -108,8 +110,10 @@ public class TransferService {
             GoalContributionRepository goalContributions,
             CardPaymentEffects cardPayments,
             CardItemPaymentRepository cardItems,
-            CardCashBackRepository cashBacks) {
+            CardCashBackRepository cashBacks,
+            TransactionSplits splits) {
         this.cashBacks = cashBacks;
+        this.splits = splits;
         this.transactions = transactions;
         this.accounts = accounts;
         this.memberships = memberships;
@@ -406,7 +410,9 @@ public class TransferService {
         }
     }
 
-    private static Transaction asLeg(Transaction row, UUID groupId) {
+    /** A transfer leg has no category, so a split bank row is never taken as one (#96). */
+    private Transaction asLeg(Transaction row, UUID groupId) {
+        splits.requireNotSplit(row);
         row.linkToTransfer(groupId);
         row.fileUnder(null);
         row.payTo(null);
@@ -539,6 +545,9 @@ public class TransferService {
         requireOpen(first);
         requireOpen(second);
 
+        // A transfer leg has no category: a split row is unsplit first (#96).
+        splits.requireNotSplit(one);
+        splits.requireNotSplit(other);
         UUID groupId = UUID.randomUUID();
         for (Transaction leg : List.of(one, other)) {
             leg.linkToTransfer(groupId);

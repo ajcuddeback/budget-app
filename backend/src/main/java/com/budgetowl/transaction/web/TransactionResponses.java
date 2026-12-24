@@ -1,6 +1,7 @@
 package com.budgetowl.transaction.web;
 
 import com.budgetowl.planlink.web.PlanLinkResponses.PlanLinkResponse;
+import com.budgetowl.tag.service.TagView;
 import com.budgetowl.transaction.domain.CardCharge;
 import com.budgetowl.transaction.domain.TransactionStatus;
 import com.budgetowl.transaction.service.TransactionView;
@@ -9,6 +10,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.util.List;
 import java.util.UUID;
 
 /** Response bodies for the transaction endpoints. The entity never appears in one. */
@@ -42,6 +44,9 @@ public final class TransactionResponses {
      * @param balanceCorrection true for the row Correct balance recorded (#133): shown as a Balance
      *     correction where a payee would be, never needing a category, and offering only its note
      *     and Delete
+     * @param splits the lines of a split row (#96), or empty; on a split row {@code categoryId} is
+     *     null and the lines carry the categories
+     * @param tags the row's tags, by name, or empty
      * @param planLink set only on the answer to a create or edit that carried {@code planLink}
      *     (#115): what the transaction was attached to in that same save. A later read says the
      *     same through {@code bill} or {@code income}
@@ -73,7 +78,9 @@ public final class TransactionResponses {
             GoalChip goal,
             IncomeChip income,
             PlanLinkResponse planLink,
-            @JsonInclude(JsonInclude.Include.NON_DEFAULT) boolean synced) {
+            @JsonInclude(JsonInclude.Include.NON_DEFAULT) boolean synced,
+            List<SplitLineResponse> splits,
+            List<TagChip> tags) {
 
         /**
          * Redacted. A generated {@code toString} would put the household's amounts, payees and
@@ -116,7 +123,9 @@ public final class TransactionResponses {
                     GoalChip.of(transaction.goal()),
                     IncomeChip.of(transaction.income()),
                     null,
-                    transaction.synced());
+                    transaction.synced(),
+                    transaction.splits().stream().map(SplitLineResponse::of).toList(),
+                    transaction.tags().stream().map(TagChip::of).toList());
         }
 
         /** This answer, saying what the same save attached it to. */
@@ -148,7 +157,49 @@ public final class TransactionResponses {
                     goal,
                     income,
                     attached,
-                    synced);
+                    synced,
+                    splits,
+                    tags);
+        }
+    }
+
+    /**
+     * One line of a split (#96), in the order entered.
+     *
+     * @param amount a string, signed like the transaction's, in its currency
+     */
+    public record SplitLineResponse(
+            UUID id,
+            UUID categoryId,
+            String categoryName,
+            String categoryParentName,
+            BigDecimal amount) {
+
+        static SplitLineResponse of(TransactionView.SplitLine line) {
+            return new SplitLineResponse(
+                    line.id(),
+                    line.categoryId(),
+                    line.categoryName(),
+                    line.categoryParentName(),
+                    line.amount().amount());
+        }
+
+        @Override
+        public String toString() {
+            return "SplitLineResponse[id=" + id + "]";
+        }
+    }
+
+    /** A tag on a row (#96). */
+    public record TagChip(UUID id, String name) {
+
+        static TagChip of(TagView tag) {
+            return new TagChip(tag.id(), tag.name());
+        }
+
+        @Override
+        public String toString() {
+            return "TagChip[id=" + id + "]";
         }
     }
 
@@ -328,7 +379,9 @@ public final class TransactionResponses {
             int page,
             int size,
             long totalElements,
-            int totalPages) {
+            int totalPages,
+            BigDecimal tagTotal,
+            String tagTotalCurrency) {
 
         /**
          * Redacted, like every other DTO in this slice. A generated {@code toString} would print

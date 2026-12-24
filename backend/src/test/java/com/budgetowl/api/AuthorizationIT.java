@@ -123,6 +123,11 @@ class AuthorizationIT extends ApiTestBase {
                 new Endpoint("POST", "/api/categories/" + any + "/archive", null),
                 new Endpoint("POST", "/api/categories/" + any + "/unarchive", null),
                 new Endpoint("DELETE", "/api/categories/" + any, null),
+                new Endpoint("GET", "/api/tags", null),
+                new Endpoint("PATCH", "/api/tags/" + any, "{\"name\":\"Renamed\"}"),
+                new Endpoint(
+                        "POST", "/api/tags/" + any + "/merge", "{\"intoTagId\":\"" + any + "\"}"),
+                new Endpoint("DELETE", "/api/tags/" + any, null),
                 new Endpoint("GET", "/api/transactions", null),
                 new Endpoint(
                         "POST",
