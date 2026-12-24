@@ -197,28 +197,22 @@ public class DebtPastBalanceService {
     public void remove(UUID actorId, UUID debtId, UUID anchorId) {
         Household household = memberships.requireWriteAccess(actorId).household();
         Debt debt = locks.lock(debtId, household.id());
+        List<Anchor> all = anchors.findForDebt(household.id(), debt.id());
         Anchor kept =
-                anchors.findForDebt(household.id(), debt.id()).stream()
+                all.stream()
                         .filter(anchor -> anchor.id().equals(anchorId))
                         .findFirst()
                         .orElseThrow(() -> new NotFoundException("no such balance"));
-        LocalDate removed;
-        if (kept.isPastStatement()) {
-            removed =
-                    anchors.deletePastStatement(household.id(), debt.id(), anchorId)
-                            .orElseThrow(() -> new NotFoundException("no such balance"));
-        } else {
-            // Worked out under the debt's lock, so a confirmation racing this one is either seen
-            // here or waits until this has committed.
-            UUID current = currentAnchor(anchors.findForDebt(household.id(), debt.id()), debt);
-            if (anchorId.equals(current)) {
-                throw new ConflictException(
-                        ErrorCode.CONFLICT, "the debt's current balance cannot be removed");
-            }
-            removed =
-                    anchors.deleteSuperseded(household.id(), debt.id(), anchorId, current)
-                            .orElseThrow(() -> new NotFoundException("no such balance"));
+        // Worked out under the debt's lock, so a confirmation racing this one is either seen here
+        // or waits until this has committed.
+        UUID current = currentAnchor(all, debt);
+        if (anchorId.equals(current)) {
+            throw new ConflictException(
+                    ErrorCode.CONFLICT, "the debt's current balance cannot be removed");
         }
+        LocalDate removed =
+                anchors.deleteSuperseded(household.id(), debt.id(), anchorId, current)
+                        .orElseThrow(() -> new NotFoundException("no such balance"));
         // Removing a confirmation brings back what it superseded, from its own date on; removing
         // the earliest moves the debt's first day later. Either way: stale from its date.
         events.publishEvent(new NetWorthHistoryChanged(household.id(), removed));

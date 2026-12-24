@@ -3,8 +3,8 @@
 # was listed. Add to this only with the value read and the reason written beside it.
 #
 # mobile/test/core/cache_test.dart: the cache test's own fixed keys (0011…eeff and ffee…1100), to
-# prove a wrong key cannot read the encrypted cache. The first is from main's history (nightly run
-# of 2026-12-21), the rest from the commits that later touched that line.
+# prove a wrong key cannot read the encrypted cache. The first is from main's history, the rest
+# from the commits that later touched that line.
 a17661eb7fb19193a00815f0c8f111772f125acd:mobile/test/core/cache_test.dart:generic-api-key:19
 5921cb96670df8a84eda5e62fd1a8d9ae7c7ccb2:mobile/test/core/cache_test.dart:generic-api-key:20
 0a5be45211ffc23d7cb27b2b46ade2fe097ba3bb:mobile/test/core/cache_test.dart:generic-api-key:20

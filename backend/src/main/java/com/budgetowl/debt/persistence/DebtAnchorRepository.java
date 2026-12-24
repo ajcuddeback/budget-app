@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.sql.Date;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -22,8 +23,8 @@ import org.springframework.stereotype.Repository;
 public class DebtAnchorRepository {
 
     /**
-     * The source of an old statement a household added for an earlier date (#73). The only kind of
-     * anchor that is ever removed, and the only one that supersedes nothing.
+     * The source of an old statement a household added for an earlier date (#73): the only kind of
+     * anchor that supersedes nothing.
      */
     public static final String PAST_STATEMENT = "PAST_STATEMENT";
 
@@ -36,7 +37,7 @@ public class DebtAnchorRepository {
             String source,
             java.time.Instant writtenAt) {
 
-        /** Whether it is an old statement, which supersedes nothing and may be removed. */
+        /** Whether it is an old statement, which supersedes nothing. */
         public boolean isPastStatement() {
             return PAST_STATEMENT.equals(source);
         }
@@ -54,8 +55,8 @@ public class DebtAnchorRepository {
     }
 
     /**
-     * Appends an anchor. There is no update; only an old statement is ever deleted, and a debt's
-     * deletion cascades.
+     * Appends an anchor. There is no update; a household removes any but the current one, and a
+     * debt's deletion cascades.
      */
     public void append(
             UUID householdId, UUID debtId, LocalDate date, BigDecimal balance, String source) {
@@ -126,41 +127,21 @@ public class DebtAnchorRepository {
     }
 
     /**
-     * Removes one old statement. <b>Only a {@code PAST_STATEMENT} row can go</b>: the {@code
-     * source} is in the {@code WHERE}, so a confirmation or the creating anchor can never be
-     * removed through here whatever id is given. Scoped by household and debt as well as id.
+     * Removes one kept anchor that is not {@code currentId}: an old statement (#73), a confirmation
+     * since replaced, or the balance the debt was created with (#74). The current anchor is in the
+     * {@code WHERE}, so it can never be removed through here whatever id is given. Scoped by
+     * household and debt as well as id.
      *
-     * @return the removed row's date, or empty when no such old statement exists
-     */
-    public java.util.Optional<LocalDate> deletePastStatement(
-            UUID householdId, UUID debtId, UUID anchorId) {
-        List<LocalDate> removed =
-                jdbc.query(
-                        "DELETE FROM debt_anchors WHERE id = ? AND household_id = ?"
-                                + " AND debt_id = ? AND source = ? RETURNING anchor_date",
-                        (row, number) -> row.getObject("anchor_date", LocalDate.class),
-                        anchorId,
-                        householdId,
-                        debtId,
-                        PAST_STATEMENT);
-        return removed.stream().findFirst();
-    }
-
-    /**
-     * Removes one kept anchor that is not {@code currentId} (#74): a confirmation since replaced,
-     * or the balance the debt was created with. The current anchor is in the {@code WHERE}, so it
-     * can never be removed through here whatever id is given. Scoped by household and debt as well
-     * as id.
-     *
-     * @param currentId the anchor {@code debts} holds today, worked out under the debt's lock
+     * @param currentId the anchor {@code debts} holds today, worked out under the debt's lock, or
+     *     null when the debt keeps none but old statements
      * @return the removed row's date, or empty when no such anchor exists or it is the current one
      */
-    public java.util.Optional<LocalDate> deleteSuperseded(
+    public Optional<LocalDate> deleteSuperseded(
             UUID householdId, UUID debtId, UUID anchorId, UUID currentId) {
         List<LocalDate> removed =
                 jdbc.query(
                         "DELETE FROM debt_anchors WHERE id = ? AND household_id = ?"
-                                + " AND debt_id = ? AND id <> ? RETURNING anchor_date",
+                                + " AND debt_id = ? AND id IS DISTINCT FROM ? RETURNING anchor_date",
                         (row, number) -> row.getObject("anchor_date", LocalDate.class),
                         anchorId,
                         householdId,
