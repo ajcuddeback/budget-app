@@ -207,6 +207,37 @@ class BillSuggestionIT extends ApiTestBase {
         assertThat(response.status()).isEqualTo(403);
     }
 
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("writes")
+    void a_write_without_a_csrf_token_is_refused_on_the_cookie_transport(
+            AuthorizationIT.Endpoint endpoint) {
+        seedHousehold();
+
+        ApiResponse refused =
+                endpoint.callWith(signIn(OWNER_EMAIL, OWNER_SECRET).withoutCsrfToken());
+
+        assertThat(refused.status()).isEqualTo(403);
+        assertThat(refused.stringField("code")).isEqualTo("csrf-token-required");
+    }
+
+    @Test
+    void the_bearer_transport_authorizes_identically() {
+        Household household = seedHousehold();
+        threeMonthsOf(household, "NETFLIX.COM");
+        ApiClient phone = mobile(OWNER_EMAIL, OWNER_SECRET, "Ada's phone");
+        ApiClient viewersPhone = mobile(VIEWER_EMAIL, VIEWER_SECRET, "Alan's phone");
+        String payee = suggestions(viewersPhone).get(0).get("payeeId").asString();
+        String body = "{\"payeeId\":\"" + payee + "\"}";
+
+        assertThat(viewersPhone.post("/api/bill-suggestions/dismissals", body).status())
+                .as("neither transport may skip a check the other applies (ADR-0018)")
+                .isEqualTo(403);
+        assertThat(phone.post("/api/bill-suggestions/dismissals", body).status())
+                .as("CSRF does not apply to a bearer request")
+                .isEqualTo(204);
+        assertThat(suggestions(phone)).isEmpty();
+    }
+
     @Test
     void another_households_payee_account_or_bill_is_not_found() {
         Household household = seedHousehold();

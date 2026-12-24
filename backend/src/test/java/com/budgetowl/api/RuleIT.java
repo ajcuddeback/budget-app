@@ -470,6 +470,85 @@ class RuleIT extends ImportApiTestBase {
                 .isEqualTo(404);
     }
 
+    @Test
+    void undo_leaves_a_row_that_has_since_been_filed_in_an_envelope() {
+        Household household = seedHousehold();
+        UUID account = createAccount(household.owner(), "Current", "2211");
+        UUID food = createCategory(household.owner(), "Food", "EXPENSE", null);
+        String row = transaction(household.owner(), account, "-10.00", "KROGER #1", null);
+        UUID rule =
+                createRule(
+                        household.owner(),
+                        "{\"matchKind\":\"CONTAINS\",\"matchText\":\"kroger\",\"categoryId\":\""
+                                + food
+                                + "\"}");
+        ApiResponse applied = household.owner().post("/api/rules/" + rule + "/apply", null);
+        assertThat(applied.numberField("filed")).isEqualTo(1);
+        ApiResponse envelope =
+                household
+                        .owner()
+                        .post(
+                                "/api/envelopes",
+                                "{\"name\":\"Food\",\"period\":\"2026-11\",\"amount\":\"400.00\","
+                                        + "\"categoryId\":\""
+                                        + food
+                                        + "\"}");
+        assertThat(envelope.status()).as(envelope.body()).isEqualTo(201);
+        ApiResponse filed =
+                household
+                        .owner()
+                        .post(
+                                "/api/envelopes/" + envelope.stringField("id") + "/entries",
+                                "{\"transactionId\":\"" + row + "\"}");
+        assertThat(filed.status()).as(filed.body()).isEqualTo(201);
+
+        ApiResponse undone =
+                household
+                        .owner()
+                        .post("/api/rule-runs/" + applied.stringField("id") + "/undo", null);
+
+        assertThat(undone.numberField("restored")).isZero();
+        assertThat(undone.numberField("leftAlone")).isEqualTo(1);
+        assertThat(categoryOf(row)).as("an envelope's row keeps its category").isEqualTo(food);
+    }
+
+    // -------------------------------------------------------------------------- transports
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("writes")
+    void a_write_without_a_csrf_token_is_refused_on_the_cookie_transport(
+            AuthorizationIT.Endpoint endpoint) {
+        seedHousehold();
+
+        ApiResponse refused =
+                endpoint.callWith(signIn(OWNER_EMAIL, OWNER_SECRET).withoutCsrfToken());
+
+        assertThat(refused.status()).isEqualTo(403);
+        assertThat(refused.stringField("code")).isEqualTo("csrf-token-required");
+        assertThat(count("payee_rules")).isZero();
+    }
+
+    @Test
+    void the_bearer_transport_authorizes_identically() {
+        seedHousehold();
+        ApiClient phone = mobile(OWNER_EMAIL, OWNER_SECRET, "Ada's phone");
+        ApiClient viewersPhone = mobile(VIEWER_EMAIL, VIEWER_SECRET, "Alan's phone");
+
+        ApiResponse created = phone.post("/api/rules", ruleBody("CONTAINS", "kroger", null));
+
+        assertThat(created.status()).as("CSRF does not apply to a bearer request").isEqualTo(201);
+        assertThat(viewersPhone.get("/api/rules").status()).isEqualTo(200);
+        assertThat(viewersPhone.post("/api/rules", ruleBody("CONTAINS", "aldi", null)).status())
+                .as("neither transport may skip a check the other applies (ADR-0018)")
+                .isEqualTo(403);
+        assertThat(
+                        viewersPhone
+                                .post("/api/rules/" + created.stringField("id") + "/apply", null)
+                                .status())
+                .isEqualTo(403);
+        assertThat(count("payee_rules")).isEqualTo(1);
+    }
+
     private String transaction(
             ApiClient client, UUID account, String amount, String payee, UUID category) {
         ApiResponse created =
