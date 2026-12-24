@@ -41,6 +41,18 @@
   </Match>
 
   <!--
+    EI_EXPOSE_REP2 on the rules' and "Looks like a bill"'s JDBC repositories (#97, #98): the same
+    injected JdbcTemplate as ImportPayees, named by class for the same reason.
+  -->
+  <Match>
+    <Or>
+      <Class name="com.budgetowl.rule.persistence.RuleLedger"/>
+      <Class name="com.budgetowl.bill.persistence.RecurringLedger"/>
+    </Or>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+  </Match>
+
+  <!--
     EI_EXPOSE_REP2 on the net worth history repositories: the same injected JdbcTemplate as
     ImportPayees, named by class for the same reason.
   -->
