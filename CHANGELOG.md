@@ -11,7 +11,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
-- Admin has a new System health page: your last backup, how full your disks are, and whether background tasks ran.
+- Admin has a new System health page: your last backup and whether it failed, how full your disks are, and whether background tasks ran.
 
 ## [0.6.11] - 2026-12-22
 

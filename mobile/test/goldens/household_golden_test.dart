@@ -200,6 +200,12 @@ final List<Scenario> scenarios = [
     return phone;
   }),
 
+  Scenario('system-health-failed', everyWay, (tester, v) async {
+    final phone = await openFromMore(tester, v, 'Admin', state: 'health-failed');
+    await tapText(tester, 'Open System health');
+    return phone;
+  }),
+
   Scenario('system-health-no-backup', bothThemes, (tester, v) async {
     final phone = await openFromMore(tester, v, 'Admin', state: 'health-none');
     await tapText(tester, 'Open System health');

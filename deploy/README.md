@@ -52,6 +52,11 @@ deploy/test-restore.sh BACKUP                  # into a separate copy on :8481; 
   health shows it (`docs/features/system-health.md`, ADR-0070). Writing it is best effort: if it
   cannot be written, the backup still succeeds, with a warning. `deploy/status/` is tracked in git
   and ignores its own contents.
+- **And a note when it fails.** A backup that does not finish writes
+  `deploy/status/last-backup-failure`: when it stopped, and the stage it had reached as one word
+  (`settings`, `database`, `dump`, `check`, `sign`, `rotation`). Never the error message, a path or
+  a key; the exit code is unchanged. Admin → System health says "The last backup failed at …"
+  straight away, and the next good backup removes the note. A mistyped option records nothing.
 
 `tools/deploy-check.sh` proves all of it, including the refusals, against the real stack. It is
 part of `tools/verify.sh packaging` and CI.

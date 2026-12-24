@@ -88,6 +88,17 @@
 
     <section class="card" aria-labelledby="health-backup-heading">
       <h2 class="card-title" id="health-backup-heading">{{ 'health.backupHeading' | t }}</h2>
+      @if (h.backup.lastFailure; as failed) {
+        <dl class="facts failed-attempt">
+          <div>
+            <dt>{{ 'health.lastAttempt' | t }}</dt>
+            <dd>
+              {{ 'health.lastAttemptFailed' | t: { time: (failed.failedAt | dateTime) } }}
+              <span class="fact-sub">{{ failureReason(failed.reason) | t }}</span>
+            </dd>
+          </div>
+        </dl>
+      }
       @switch (h.backup.state) {
         @case ('RECORDED') {
           <dl class="facts">

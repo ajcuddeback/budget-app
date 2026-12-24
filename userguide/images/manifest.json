@@ -811,8 +811,8 @@
     "file": "userguide/images/check-your-servers-health--admin-card.png",
     "guide": "check-your-servers-health",
     "caption": "The System health card on the Admin screen, with an Open System health button.",
-    "capturedAt": "2026-12-23",
-    "commit": "bb244afe",
+    "capturedAt": "2026-12-24",
+    "commit": "582bf22f",
     "viewport": "1280x720"
   },
   {
@@ -820,8 +820,17 @@
     "file": "userguide/images/check-your-servers-health--backups.png",
     "guide": "check-your-servers-health",
     "caption": "The Backups block: when the last backup finished, its size, that it is encrypted, and how much disk space was free.",
-    "capturedAt": "2026-12-23",
-    "commit": "bb244afe",
+    "capturedAt": "2026-12-24",
+    "commit": "582bf22f",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "check-your-servers-health--failed",
+    "file": "userguide/images/check-your-servers-health--failed.png",
+    "guide": "check-your-servers-health",
+    "caption": "A Worth a look note saying the last backup failed and when, and the Backups block naming the last attempt and why it stopped.",
+    "capturedAt": "2026-12-24",
+    "commit": "582bf22f",
     "viewport": "1280x720"
   },
   {
@@ -829,8 +838,8 @@
     "file": "userguide/images/check-your-servers-health--jobs.png",
     "guide": "check-your-servers-health",
     "caption": "The Background jobs block: each job, how often it runs, when it last ran, and Worked or Off.",
-    "capturedAt": "2026-12-23",
-    "commit": "bb244afe",
+    "capturedAt": "2026-12-24",
+    "commit": "582bf22f",
     "viewport": "1280x720"
   },
   {
@@ -838,8 +847,8 @@
     "file": "userguide/images/check-your-servers-health--no-backup.png",
     "guide": "check-your-servers-health",
     "caption": "The Backups block saying No backup record, and that disk space shows after a backup.",
-    "capturedAt": "2026-12-23",
-    "commit": "bb244afe",
+    "capturedAt": "2026-12-24",
+    "commit": "582bf22f",
     "viewport": "1280x720"
   },
   {
@@ -847,8 +856,8 @@
     "file": "userguide/images/check-your-servers-health--page.png",
     "guide": "check-your-servers-health",
     "caption": "The whole System health page: nothing needs a look, then Server, Backups, Database and Background jobs.",
-    "capturedAt": "2026-12-23",
-    "commit": "bb244afe",
+    "capturedAt": "2026-12-24",
+    "commit": "582bf22f",
     "viewport": "1280x720"
   },
   {
@@ -866,8 +875,8 @@
     "file": "userguide/images/check-your-servers-health--worth-a-look.png",
     "guide": "check-your-servers-health",
     "caption": "A Worth a look note: the last backup is more than 2 days old, the database disk is nearly full, and net worth history did not finish its last run.",
-    "capturedAt": "2026-12-23",
-    "commit": "bb244afe",
+    "capturedAt": "2026-12-24",
+    "commit": "582bf22f",
     "viewport": "1280x720"
   },
   {

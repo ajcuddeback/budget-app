@@ -33,7 +33,8 @@ read-only, for the administrator only.
    guard; the phone lists it only inside Admin.
 2. **Read-only, and takes nothing from the request.** One `GET`, no parameters (a query string is
    ignored). The page's only control reads it again. It runs in a read-only transaction with a
-   five-second `statement_timeout`.
+   five-second `statement_timeout` (`DatabaseHealthReader`, which checks `SHOW statement_timeout`
+   took before it counts anything, and refuses to run otherwise).
 3. **Fixed statements.** `pg_database_size(current_database())`; `pg_total_relation_size` over the
    `public` schema's tables, largest five; `SHOW server_version`; and `count(*)` over six tables,
    each a literal statement in `CountedTable`: `transactions`, `debt_payments`, `net_worth_points`,
@@ -77,8 +78,9 @@ read-only, for the administrator only.
 
    | Code | When | Threshold (config) |
    | --- | --- | --- |
-   | `NO_BACKUP_RECORD` | no record file | — |
-   | `BACKUP_UNREADABLE` | a file that is not a record | — |
+   | `BACKUP_FAILED` (with `at`) | the latest attempt failed: there is a failure note, and it is not older than the last good backup. Listed first, from the moment it happens | — |
+   | `NO_BACKUP_RECORD` | no record file (and no failure to explain it) | — |
+   | `BACKUP_UNREADABLE` | a record or a failure note that is not readable (said once for either) | — |
    | `BACKUP_OLD` | the last backup finished more than this long ago | `budgetowl.health.backup-stale-after`, **48h** |
    | `DATABASE_DISK_LOW` | the database volume had less than this share free at the last backup | `budgetowl.health.disk-free-warning-percent`, **10** |
    | `BACKUP_DISK_LOW` | the backup folder's disk, likewise | the same |
@@ -120,10 +122,48 @@ backup_disk_total_bytes=2000000000000
 - `database_disk_*` is `df -Pk "$PGDATA"` **inside the db container**: the volume the data is on,
   whatever the host calls it. `backup_disk_*` is `df -Pk` on the backup folder.
 - The api reads it as untrusted (`BackupRecordReader`): a regular file, never a link, at most
-  4 KB; `format=1`; an ISO instant; whole numbers of up to 18 digits; `encrypted` `yes`/`no`; a
-  label of lower-case letters, digits and dashes. Unknown keys are ignored, for a later format to
-  add some. A disk pair that does not add up (zero total, free above total) is left out rather
-  than believed. Anything else is `UNREADABLE`.
+  4 KB; `format=1`; a time in **exactly** `YYYY-MM-DDThh:mm:ssZ` (what `date -u` writes —
+  `Instant.parse` alone takes years like `+1000000000`, which then overflow the arithmetic that
+  ages a backup), and **no later than the server's clock plus 5 minutes**; whole numbers of up to
+  **15 digits** (a petabyte is 16; nothing real is turned away and no product overflows); `encrypted`
+  `yes`/`no`; a label of up to 64 lower-case letters, digits and dashes (`backup.sh --label` refuses
+  anything else, so it never writes a record the api would refuse). Unknown keys are ignored, for
+  a later format to add some. A disk pair that does not add up (zero total, free above total) is
+  left out rather than believed. Anything else is `UNREADABLE`.
+- **Read outside any transaction, with a 1-second timeout.** Both notes are read before the
+  database half opens its transaction (`DatabaseHealthReader`), on a two-thread executor with a
+  short queue. A read that takes longer than a second — a pipe swapped in between the check and
+  the `open`, which blocks — is `UNREADABLE`, and never holds a pooled connection; once both
+  threads are stuck, further reads are refused at once rather than queued.
+- The free share is worked in `BigInteger`, rounded down, 0 to 100.
+### Failure note
+
+A backup that does not finish leaves `deploy/status/last-backup-failure` (mode `0644`, written
+then renamed), from an `EXIT` trap that re-exits with the script's own code:
+
+```
+# Written by deploy/backup.sh when a backup fails. Read by Admin -> System health.
+format=1
+failed_at=2026-12-23T03:00:40Z
+reason=dump
+```
+
+- `reason` is the **stage** the script had reached, one fixed word: `settings` (a setting or the
+  backup folder was refused before anything was read), `database` (Docker or the database
+  container was not there), `dump` (`pg_dump` failed or wrote nothing), `check` (the dump could not
+  be read back), `sign` (signing, the checksum or the `.meta`), `rotation` (the backup is good, but
+  removing old ones failed). **Never the error message, a path or a key**: what went wrong is in
+  the script's output. The api accepts `[a-z][a-z-]{0,31}` and the clients word any word they do
+  not know as "It stopped before it finished."
+- A mistyped option (before the trap is set) is not an attempt and records nothing. Validation of
+  settings and `--label` comes after it, so a nightly timer with a bad setting is reported.
+- **A good backup deletes the note.** The cue also requires the note not to be older than the
+  last good backup, so a stale note left behind is never news; a failure in the same second as a
+  good backup (a rotation that failed after it, in one run) still is.
+- The api reads it by the same rules as the record, beside it
+  (`resolveSibling("last-backup-failure")`). It answers `backup.lastFailure {failedAt, reason}`
+  only while the failure is the latest news, and the cue `BACKUP_FAILED` with `at`.
+
 - Someone who backs up another way can write the same file. Its path inside the api is
   `budgetowl.health.backup-status-file` (default `/var/lib/budgetowl/status/last-backup`).
 
@@ -152,7 +192,8 @@ counts are JSON numbers: they are storage, not money (ADR-0006 is about amounts)
   read the page itself, so opening the console costs nothing). `/admin/health`
   (`SystemHealthPage`): a back link, the time it was checked and **Refresh**, then a "Worth a look"
   note listing the cues (or "Nothing needs a look right now."), and four cards — **Server**,
-  **Backups** (with **Disk space**), **Database** (size, PostgreSQL, largest tables, rows) and
+  **Backups** (a failed latest attempt first, as **Last attempt** "Failed {time}" with why it
+  stopped, then the last good backup and **Disk space**), **Database** (size, PostgreSQL, largest tables, rows) and
   **Background jobs** (name, how often, last run, a result tag; a failed run's tag is drawn in the
   accent text colour, as a destructive button is — the palette has no red). On this page a row's
   figure or tag never wraps under its label.
@@ -184,7 +225,8 @@ counts are JSON numbers: they are storage, not money (ADR-0006 is about amounts)
 - **An upgrade from 0.6.x:** `git pull` creates `deploy/status/`; Compose mounts it; the page says
   "No backup record" until the next backup. `upgrade.sh`'s pre-upgrade backup runs the *old*
   `backup.sh`, so the first record is written by the first backup after the upgrade.
-- **A clock that runs behind the host's:** a backup "in the future" is not old.
+- **A host clock ahead of the server's:** up to 5 minutes is believed (and not old); beyond that
+  the note is `UNREADABLE`.
 - **A restart:** every job reads "Not run yet" until its first run (one to ten minutes).
 - **Metal prices off:** that job is **Off**, not failed.
 - **Phone a release behind:** never asks for the route. **Server a release behind:** the phone's
@@ -197,18 +239,26 @@ counts are JSON numbers: they are storage, not money (ADR-0006 is about amounts)
 - Logs, upgrades, and metrics beyond these figures. No history of the figures over time.
 - A banner on the main Admin page. Every console load would run the size and count queries, and
   the phone's fixtures would need a health read in every admin state. Admin links to the page.
-- Recording a **failed** backup. The record is written only by a good one, so a failure shows as
-  the record ageing past 48 hours. A `last_failure_at` line is the follow-up (ADR-0070).
+- Keeping a history of failures. Only the latest attempt matters, and a good backup clears it.
+- A backup killed outright (`SIGKILL`, a power cut) cannot run its trap; it shows as the record
+  ageing past 48 hours instead.
 
 ## Testing notes
 
-- `SystemHealthIT` — authz (administrator, second `OWNER`, member, viewer, anonymous); the
-  figures; a chosen time zone; no record, a recent record, an old record and full disks, an
-  unreadable record; jobs listed with their last run; nothing that names the machine.
+- `SystemHealthIT` — authz (administrator, second `OWNER`, member, viewer, anonymous; by browser
+  session and by phone bearer token); the figures; a chosen time zone; no record, a recent
+  record, an old record and full disks, an unreadable record; a failed attempt (cue first, with
+  its time and stage), cleared by a later good backup; a year beyond 9999 in either note is
+  `UNREADABLE`, never a 500; `SHOW statement_timeout` is `5s` inside the transaction and not after
+  it; jobs listed with their last run; nothing that names the machine. `AdminIT` also refuses a
+  phone token for anybody but the administrator on every admin route.
 - `ApplicationRoleRestrictionsIT` — every statement as the restricted role; the schema record
   matches Flyway's history read as the owner, which the runtime cannot read.
-- `BackupRecordReaderTest`, `BackgroundJobsTest`, `SystemHealthWarningsTest` (each threshold, at
-  and just past it), and job results in `NetWorthHistoryJobTest` and `MetalPriceRefreshIT`.
+- `BackupRecordReaderTest` (both notes: shapes, links, size, the strict time and the 5-minute
+  skew, 15 digits, the overflow-proof share, a pipe that would block, the 1-second timeout),
+  `BackgroundJobsTest`, `SystemHealthWarningsTest` (each threshold, at and just past it; a failed
+  attempt first and at once, cleared by a later good backup, kept in the same second, an
+  unreadable note named once), and job results in `NetWorthHistoryJobTest` and `MetalPriceRefreshIT`.
 - `MobileHouseholdFixtureIT` records `household`, `health-attention` and `health-none` from the
   real stack, with the machine's figures pinned so the file holds still.
 - `tools/deploy-check.sh` — the record's mode, its fields, no path or key in it, the api reading

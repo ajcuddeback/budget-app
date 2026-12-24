@@ -7223,6 +7223,29 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get health_failure_check => 'The copy could not be read back.';
+
+  @override
+  String get health_failure_database => 'Docker or the database wasn\'t running.';
+
+  @override
+  String get health_failure_dump => 'The database could not be copied.';
+
+  @override
+  String get health_failure_rotation =>
+      'The backup was made, but old backups could not be removed.';
+
+  @override
+  String get health_failure_settings =>
+      'A setting or the backup folder was refused before it started.';
+
+  @override
+  String get health_failure_sign => 'The copy could not be signed.';
+
+  @override
+  String get health_failure_unknown => 'It stopped before it finished.';
+
+  @override
   String health_gigabytes(String count) {
     return '$count GB';
   }
@@ -7256,6 +7279,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get health_largestTables => 'Largest tables';
+
+  @override
+  String get health_lastAttempt => 'Last attempt';
+
+  @override
+  String health_lastAttemptFailed(String time) {
+    return 'Failed $time';
+  }
 
   @override
   String health_lastRun(String time) {
@@ -7413,6 +7444,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String health_warning_BACKUP_DISK_LOW(String percent) {
     return 'The backup folder\'s disk had less than $percent% free at the last backup.';
+  }
+
+  @override
+  String health_warning_BACKUP_FAILED(String time) {
+    return 'The last backup failed at $time. Run deploy/backup.sh to see why.';
   }
 
   @override

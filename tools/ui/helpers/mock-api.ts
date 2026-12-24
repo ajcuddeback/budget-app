@@ -55,6 +55,7 @@ import {
   DEMO_INSTANCE,
   DEMO_SYSTEM_HEALTH,
   DEMO_SYSTEM_HEALTH_ATTENTION,
+  DEMO_SYSTEM_HEALTH_FAILED,
   DEMO_SYSTEM_HEALTH_NO_BACKUP,
   DEMO_INSTANCE_SETTINGS,
   DEMO_REPORTS,
@@ -589,8 +590,8 @@ export type MockOptions = {
   incomeWithoutAccount?: boolean;
   /** Where the admin console's settings start. Merged over `DEMO_INSTANCE_SETTINGS`. */
   adminSettings?: Partial<AdminSettingsState>;
-  /** What Admin → System health answers: healthy (default), something to look at, or no backup. */
-  health?: 'healthy' | 'attention' | 'no-backup';
+  /** What Admin → System health answers: healthy (default), something to look at, no backup, or a failed one. */
+  health?: 'healthy' | 'attention' | 'no-backup' | 'failed';
   /**
    * What another administrator changes between this page reading the settings and saving them.
    * The next `PATCH /api/admin/settings` applies it and answers `409 stale-version`, which is the
@@ -1081,7 +1082,9 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
             ? DEMO_SYSTEM_HEALTH_ATTENTION
             : options.health === 'no-backup'
               ? DEMO_SYSTEM_HEALTH_NO_BACKUP
-              : DEMO_SYSTEM_HEALTH;
+              : options.health === 'failed'
+                ? DEMO_SYSTEM_HEALTH_FAILED
+                : DEMO_SYSTEM_HEALTH;
         return json(route, 200, health);
       }
       if (at === 'GET /api/admin/settings') {

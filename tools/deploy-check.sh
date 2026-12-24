@@ -85,21 +85,25 @@ cleanup() {
     docker rmi "ghcr.io/ajcuddeback/budget-owl-api:$version" \
                "ghcr.io/ajcuddeback/budget-owl-web:$version" >/dev/null 2>&1 || true
   fi
-  # This checkout's own System health record goes back as it was: the check's backups wrote it.
-  if [ -n "${status_kept:-}" ] && [ -f "$status_kept" ]; then
-    cp -p -- "$status_kept" deploy/status/last-backup 2>/dev/null || true
-  elif [ -n "${status_kept+set}" ]; then
-    rm -f -- deploy/status/last-backup
+  # This checkout's own System health notes go back as they were: the check's backups wrote them.
+  if [ -n "${status_kept+set}" ]; then
+    for note in last-backup last-backup-failure; do
+      if [ -f "$work/kept/$note" ]; then
+        cp -p -- "$work/kept/$note" "deploy/status/$note" 2>/dev/null || true
+      else
+        rm -f -- "deploy/status/$note"
+      fi
+    done
   fi
   chmod -R u+w "$work" 2>/dev/null || true
   rm -rf -- "$work"
 }
 trap cleanup EXIT
-status_kept=""
-if [ -f deploy/status/last-backup ]; then
-  status_kept="$work/last-backup.kept"
-  cp -p -- deploy/status/last-backup "$status_kept"
-fi
+mkdir -m 700 "$work/kept"
+for note in last-backup last-backup-failure; do
+  [ ! -f "deploy/status/$note" ] || cp -p -- "deploy/status/$note" "$work/kept/$note"
+done
+status_kept=yes
 
 failed=0
 ok()   { printf '  ok   %s\n' "$1"; }
@@ -250,11 +254,11 @@ check "  ... with this backup's size, not encrypted, and both disks" \
   && grep -qE '^database_disk_total_bytes=[1-9][0-9]*$' "$status_file" \
   && grep -qE '^backup_disk_free_bytes=[0-9]+$' "$status_file" && echo ok)"
 check "  ... and no path, host name or key in it" \
-  "$(grep -v '^#' "$status_file" | grep -qiE '/|host|key|password' && echo no || echo ok)"
+  "$(grep -qiE '/|host|key|password' <<<"$(grep -v '^#' "$status_file")" && echo no || echo ok)"
 health=$(curl -fsS -H "Authorization: Bearer $tok" "$base/api/admin/health" 2>/dev/null || true)
 check "  ... which the api reads through its mount (Admin, System health)" \
-  "$(printf '%s' "$health" | json 'd["backup"]["state"] + " " + str(d["backup"]["sizeBytes"])' 2>/dev/null \
-  | grep -qx "RECORDED $(stat -c %s "$plain")" && echo ok)"
+  "$(grep -qx "RECORDED $(stat -c %s "$plain")" <<<"$(printf '%s' "$health" \
+  | json 'd["backup"]["state"] + " " + str(d["backup"]["sizeBytes"])' 2>/dev/null)" && echo ok)"
 check "  ... and cannot write" \
   "$(docker compose exec -T api sh -c 'touch /var/lib/budgetowl/status/probe 2>/dev/null && echo no || echo ok')"
 
@@ -273,8 +277,25 @@ if expect 1 "$work/b1.log" deploy/backup.sh --out "$work/backups"; then
   check "a plaintext backup into a folder of encrypted ones is refused" \
     "$(grep -q 'already holds encrypted backups' "$work/b1.log" && echo ok)"
 else bad "a plaintext backup into a folder of encrypted ones is refused"; fi
+# A refused backup is a failed one, and System health hears so at once: when, and the stage as a
+# fixed word. The exit code above stayed 1; nothing from the error message, no path, no key.
+failure_file=deploy/status/last-backup-failure
+check "  ... and leaves a failure note for System health, mode 0644, reason=settings" \
+  "$([ -f "$failure_file" ] && [ "$(stat -c %a "$failure_file")" = 644 ] \
+  && grep -qx 'format=1' "$failure_file" && grep -qx 'reason=settings' "$failure_file" \
+  && grep -qE '^failed_at=[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$' "$failure_file" \
+  && echo ok)"
+check "  ... holding nothing from the error, no path and no key" \
+  "$(grep -qiE '/|encrypted backups|host|key|password' <<<"$(grep -v '^#' "$failure_file")" \
+  && echo no || echo ok)"
+health=$(curl -fsS -H "Authorization: Bearer $tok" "$base/api/admin/health" 2>/dev/null || true)
+check "  ... which the api turns into the BACKUP_FAILED cue" \
+  "$(grep -qx 'BACKUP_FAILED settings' <<<"$(printf '%s' "$health" \
+  | json '[w["code"] for w in d["warnings"]][0] + " " + d["backup"]["lastFailure"]["reason"]' \
+  2>/dev/null)" && echo ok)"
 mkdir -m 700 "$work/mixed"; cp "$encrypted" "$work/mixed/"
 check "  ... unless --allow-plaintext" "$(expect 0 "$work/b2.log" deploy/backup.sh --out "$work/mixed" --allow-plaintext && echo ok)"
+check "  ... and that good backup clears the failure note" "$([ ! -e "$failure_file" ] && echo ok)"
 
 cp "$work/keys/identity.txt" "$work/backups/budgetowl-backup-key.txt"
 check "backup refuses a folder holding an age key, even one named budgetowl-backup-key.txt" \

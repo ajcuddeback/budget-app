@@ -1,6 +1,7 @@
 package com.budgetowl.admin.web;
 
 import com.budgetowl.admin.domain.CountedTable;
+import com.budgetowl.admin.service.BackupFailure;
 import com.budgetowl.admin.service.BackupRecord;
 import com.budgetowl.admin.service.SchemaAtStartup;
 import com.budgetowl.admin.service.SystemHealthView;
@@ -55,10 +56,10 @@ public final class HealthResponses {
                     SchemaResponse.of(view.schema()),
                     DatabaseResponse.of(view.database()),
                     view.databaseDiskVisible(),
-                    BackupResponse.of(view.backup()),
+                    BackupResponse.of(view.backup(), view.lastFailure()),
                     view.jobs().stream().map(JobResponse::of).toList(),
                     view.warnings().stream()
-                            .map(w -> new WarningResponse(w.code().name(), w.job()))
+                            .map(w -> new WarningResponse(w.code().name(), w.job(), w.at()))
                             .toList(),
                     new ThresholdsResponse(
                             view.thresholds().backupStaleAfterHours(),
@@ -112,8 +113,9 @@ public final class HealthResponses {
     public record RowCountResponse(String table, long rows) {}
 
     /**
-     * @param state {@code RECORDED}, {@code NONE} or {@code UNREADABLE}; every other field is null
-     *     unless it is {@code RECORDED}
+     * @param state {@code RECORDED}, {@code NONE} or {@code UNREADABLE}; every other field but
+     *     {@code lastFailure} is null unless it is {@code RECORDED}
+     * @param lastFailure the latest attempt, if it failed after the last good backup; else null
      */
     public record BackupResponse(
             String state,
@@ -122,9 +124,10 @@ public final class HealthResponses {
             Boolean encrypted,
             String label,
             DiskResponse databaseDisk,
-            DiskResponse backupDisk) {
+            DiskResponse backupDisk,
+            FailureResponse lastFailure) {
 
-        static BackupResponse of(BackupRecord backup) {
+        static BackupResponse of(BackupRecord backup, BackupFailure failure) {
             return new BackupResponse(
                     backup.state().name(),
                     backup.finishedAt(),
@@ -132,9 +135,20 @@ public final class HealthResponses {
                     backup.encrypted(),
                     backup.label(),
                     DiskResponse.of(backup.databaseDisk()),
-                    DiskResponse.of(backup.backupDisk()));
+                    DiskResponse.of(backup.backupDisk()),
+                    failure == null
+                            ? null
+                            : new FailureResponse(failure.failedAt(), failure.reason()));
         }
     }
+
+    /**
+     * The latest backup attempt, when it failed after the last good one (ADR-0070).
+     *
+     * @param reason the stage it stopped at, one fixed word: {@code settings}, {@code database},
+     *     {@code dump}, {@code check}, {@code sign} or {@code rotation}. Never a message
+     */
+    public record FailureResponse(Instant failedAt, String reason) {}
 
     public record DiskResponse(long freeBytes, long totalBytes, int freePercent) {
 
@@ -177,8 +191,9 @@ public final class HealthResponses {
 
     /**
      * @param job the job's key, for {@code JOB_FAILED} and {@code JOB_OVERDUE}; else null
+     * @param at when it happened, for {@code BACKUP_FAILED}; else null
      */
-    public record WarningResponse(String code, String job) {}
+    public record WarningResponse(String code, String job, Instant at) {}
 
     public record ThresholdsResponse(long backupStaleAfterHours, int diskFreeWarningPercent) {}
 }

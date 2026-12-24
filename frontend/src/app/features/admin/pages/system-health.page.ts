@@ -11,6 +11,7 @@ import { AdminService } from '../data/admin.service';
 import {
   HealthWarning,
   SystemHealth,
+  failureReasonKey,
   jobNameKey,
   jobResultIsBad,
   jobResultKey,
@@ -55,6 +56,7 @@ export class SystemHealthPage {
   protected readonly jobResult = jobResultKey;
   protected readonly jobBad = jobResultIsBad;
   protected readonly rowLabel = rowCountKey;
+  protected readonly failureReason = failureReasonKey;
 
   /** Each cue as its sentence, with the job's name or the threshold filled in. */
   protected readonly cues = computed(() => {
@@ -87,6 +89,7 @@ export class SystemHealthPage {
       job: warning.job ? this.i18n.t(jobNameKey(warning.job)) : '',
       age: this.i18n.formatSpan(health.thresholds.backupStaleAfterHours * 3600),
       percent: health.thresholds.diskFreeWarningPercent,
+      time: this.i18n.formatDateTime(warning.at ?? null),
     });
   }
 }

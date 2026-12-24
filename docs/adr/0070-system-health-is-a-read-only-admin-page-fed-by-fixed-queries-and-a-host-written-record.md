@@ -104,5 +104,12 @@ backup record" until it writes the record itself — the format is documented in
 widening of "not a count of them".
 
 **Follow-ups:** the bank sync job (#99/#16) registers itself with a key and the clients add its
-name. A failed backup could write its own record (`last_failure_at`) so the page can say "last
-night's backup failed" rather than waiting for the record to age past 48 hours.
+name.
+
+**Amendment, same release (owner's request and the security review):** a backup that does not
+finish writes `deploy/status/last-backup-failure` (time and the stage reached, one fixed word,
+never a message), from an `EXIT` trap that keeps the script's exit code; a good backup deletes it.
+The page shows `BACKUP_FAILED` first, at once, rather than waiting 48 hours. Both notes are read
+before the database transaction opens, on a bounded executor with a 1-second timeout, and their
+times must be exactly `YYYY-MM-DDThh:mm:ssZ` and no more than 5 minutes ahead of the server's
+clock; numbers are capped at 15 digits.

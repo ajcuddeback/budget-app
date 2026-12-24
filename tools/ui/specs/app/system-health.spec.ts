@@ -54,6 +54,24 @@ for (const theme of THEMES) {
       ui.noErrors();
     });
 
+    test("points at last night's failed backup at once, and says at which stage", async ({
+      page,
+      ui,
+    }) => {
+      await mockApi(page, { session: 'owner', health: 'failed' });
+      await page.goto('/admin/health');
+
+      const cues = page.getByRole('status').filter({ hasText: 'Worth a look' });
+      await expect(cues).toContainText('The last backup failed at');
+      await expect(page.getByText('Last attempt')).toBeVisible();
+      await expect(page.getByText('The database could not be copied.')).toBeVisible();
+
+      await ui.shot(`system-health-failed-${theme}`);
+      expect(await ui.a11y(`system health, failed backup, ${theme}`)).toBe(0);
+      await ui.noOverflow();
+      ui.noErrors();
+    });
+
     test('says "No backup record" on an install that never backed up', async ({ page, ui }) => {
       await mockApi(page, { session: 'owner', health: 'no-backup' });
       await page.goto('/admin/health');

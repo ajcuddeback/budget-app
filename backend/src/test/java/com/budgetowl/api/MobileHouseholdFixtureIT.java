@@ -169,6 +169,21 @@ class MobileHouseholdFixtureIT extends ApiTestBase {
         readTheConsole(record, owner);
         Files.deleteIfExists(health.backupStatusFile());
         record.send(owner, "GET", ADMIN_HEALTH, null);
+        // Last night's backup failed while copying the database; the one before it was good.
+        record.in("health-failed");
+        readTheShell(record, owner);
+        readTheConsole(record, owner);
+        writeBackupRecord(Duration.ofHours(27), 41_200_000_000L, 612_000_000_000L);
+        Path failureNote = health.backupStatusFile().resolveSibling("last-backup-failure");
+        Files.writeString(
+                failureNote,
+                "format=1\nfailed_at=%s\nreason=dump\n"
+                        .formatted(
+                                Instant.now()
+                                        .minus(Duration.ofHours(3))
+                                        .truncatedTo(ChronoUnit.SECONDS)));
+        record.send(owner, "GET", ADMIN_HEALTH, null);
+        Files.deleteIfExists(failureNote);
         record.in("household");
         // Forced writes: a VIEWER and a MEMBER are offered none of these, and the API refuses
         // every one regardless. The phone must show the translated 403.
@@ -535,6 +550,18 @@ class MobileHouseholdFixtureIT extends ApiTestBase {
                 // The age the story wrote, kept; only the clock it is measured from is pinned.
                 Duration age = Duration.between(finished, Instant.now()).plusMinutes(30);
                 backup.put("finishedAt", checked.minus(Duration.ofHours(age.toHours())).toString());
+            }
+            if (backup.hasNonNull("lastFailure")) {
+                ObjectNode failed = (ObjectNode) backup.get("lastFailure");
+                Instant at = Instant.parse(failed.get("failedAt").asString());
+                Duration age = Duration.between(at, Instant.now()).plusMinutes(30);
+                String pinned = checked.minus(Duration.ofHours(age.toHours())).toString();
+                failed.put("failedAt", pinned);
+                for (JsonNode warning : body.get("warnings")) {
+                    if (warning.hasNonNull("at")) {
+                        ((ObjectNode) warning).put("at", pinned);
+                    }
+                }
             }
             for (JsonNode job : body.get("jobs")) {
                 ObjectNode pinned = (ObjectNode) job;

@@ -1,5 +1,6 @@
 package com.budgetowl.admin.service;
 
+import java.math.BigInteger;
 import java.time.Instant;
 
 /**
@@ -36,9 +37,19 @@ public record BackupRecord(
     /** Free and total bytes on one filesystem. */
     public record Disk(long freeBytes, long totalBytes) {
 
-        /** The whole-number share that is free, rounded down so a cue is never late. */
+        /**
+         * The whole-number share that is free, rounded down so a cue is never late. In {@link
+         * BigInteger}, so no pair of sizes can overflow it into a wrong answer; 0 to 100.
+         */
         public int freePercent() {
-            return (int) (freeBytes * 100 / totalBytes);
+            if (totalBytes <= 0 || freeBytes <= 0) {
+                return 0;
+            }
+            long free = Math.min(freeBytes, totalBytes);
+            return BigInteger.valueOf(free)
+                    .multiply(BigInteger.valueOf(100))
+                    .divide(BigInteger.valueOf(totalBytes))
+                    .intValue();
         }
     }
 

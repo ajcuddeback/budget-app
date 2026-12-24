@@ -58,6 +58,13 @@ A **Worth a look** note at the top lists anything that might need you:
 
 ![A Worth a look note: the last backup is more than 2 days old, the database disk is nearly full, and net worth history did not finish its last run.](../images/check-your-servers-health--worth-a-look.png)
 
+- **The last backup failed at a time.** This shows the moment a backup fails, not two days later.
+  Under **Backups**, **Last attempt** says when it failed and why it stopped, for example
+  _"The database could not be copied."_ Run `deploy/backup.sh` yourself to see the full message,
+  fix what it says, and the next good backup clears the note.
+
+  ![A Worth a look note saying the last backup failed and when, and the Backups block naming the last attempt and why it stopped.](../images/check-your-servers-health--failed.png)
+
 - **The last backup is more than 2 days old.** Check that your nightly backup is still running,
   or run one now with `deploy/backup.sh` (see [Installing Budget Owl](../installing.md)).
 - **A disk had less than 10% free at the last backup.** Make room before it fills up: remove old

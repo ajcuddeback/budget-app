@@ -151,6 +151,32 @@ describe('SystemHealthPage', () => {
     expect(page).not.toContain('Nothing needs a look');
   });
 
+  it('points at a failed backup at once, with when and at which stage', async () => {
+    const fixture = await render(
+      of({
+        ...HEALTHY,
+        backup: {
+          ...HEALTHY.backup,
+          lastFailure: { failedAt: '2026-12-23T03:00:40Z', reason: 'dump' },
+        },
+        warnings: [{ code: 'BACKUP_FAILED', job: null, at: '2026-12-23T03:00:40Z' }],
+      }),
+    );
+
+    const page = text(fixture);
+    expect(page).toContain('The last backup failed at');
+    expect(page).toContain('Run deploy/backup.sh to see why.');
+    expect(page).toContain('Last attempt');
+    expect(page).toContain('The database could not be copied.');
+    expect(page).not.toContain('Nothing needs a look');
+  });
+
+  it('shows no failed attempt when the server reports none, or predates the field', async () => {
+    const fixture = await render();
+
+    expect(text(fixture)).not.toContain('Last attempt');
+  });
+
   it('says plainly when there is no backup record, and why disk space is missing', async () => {
     const fixture = await render(
       of({

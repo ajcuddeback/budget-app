@@ -54,6 +54,17 @@ export interface HealthBackup {
   label: string | null;
   databaseDisk: HealthDisk | null;
   backupDisk: HealthDisk | null;
+  /**
+   * The latest attempt, when it failed after the last good backup (ADR-0070). Absent from a server
+   * that predates it.
+   */
+  lastFailure?: HealthFailure | null;
+}
+
+/** A backup attempt that did not finish: when, and at which stage — a fixed word, never a message. */
+export interface HealthFailure {
+  failedAt: string;
+  reason: string;
 }
 
 export interface HealthJob {
@@ -71,6 +82,8 @@ export interface HealthWarning {
   code: string;
   /** The job's key, for `JOB_FAILED` and `JOB_OVERDUE`. */
   job: string | null;
+  /** When it happened, for `BACKUP_FAILED`. Absent from a server that predates it. */
+  at?: string | null;
 }
 
 const JOB_NAME: Readonly<Record<string, MessageKey>> = {
@@ -125,6 +138,7 @@ export function rowCountKey(table: string): MessageKey {
 }
 
 const WARNING: Readonly<Record<string, MessageKey>> = {
+  BACKUP_FAILED: 'health.warning.BACKUP_FAILED',
   NO_BACKUP_RECORD: 'health.warning.NO_BACKUP_RECORD',
   BACKUP_UNREADABLE: 'health.warning.BACKUP_UNREADABLE',
   BACKUP_OLD: 'health.warning.BACKUP_OLD',
@@ -137,4 +151,18 @@ const WARNING: Readonly<Record<string, MessageKey>> = {
 /** The sentence for a cue. One this client does not know still says something is worth a look. */
 export function warningKey(code: string): MessageKey {
   return Object.hasOwn(WARNING, code) ? WARNING[code] : 'health.warning.unknown';
+}
+
+const FAILURE: Readonly<Record<string, MessageKey>> = {
+  settings: 'health.failure.settings',
+  database: 'health.failure.database',
+  dump: 'health.failure.dump',
+  check: 'health.failure.check',
+  sign: 'health.failure.sign',
+  rotation: 'health.failure.rotation',
+};
+
+/** Why a backup attempt stopped, from the script's stage word; a newer word still says something. */
+export function failureReasonKey(reason: string): MessageKey {
+  return Object.hasOwn(FAILURE, reason) ? FAILURE[reason] : 'health.failure.unknown';
 }

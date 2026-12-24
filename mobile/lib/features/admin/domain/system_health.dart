@@ -45,7 +45,11 @@ final class SystemHealth {
       jobs: [for (final job in json.objects('jobs')) HealthJob.fromJson(job)],
       warnings: [
         for (final w in json.objects('warnings'))
-          HealthWarning(code: w.string('code'), job: w.stringOrNull('job')),
+          HealthWarning(
+            code: w.string('code'),
+            job: w.stringOrNull('job'),
+            at: _instant(w.stringOrNull('at')),
+          ),
       ],
       backupStaleAfterHours: thresholds.integer('backupStaleAfterHours'),
       diskFreeWarningPercent: thresholds.integer('diskFreeWarningPercent'),
@@ -118,6 +122,7 @@ final class HealthBackup {
     this.label,
     this.databaseDisk,
     this.backupDisk,
+    this.lastFailure,
   });
 
   factory HealthBackup.fromJson(JsonMap json) => HealthBackup(
@@ -128,6 +133,10 @@ final class HealthBackup {
     label: json.stringOrNull('label'),
     databaseDisk: _disk(json.objectOrNull('databaseDisk')),
     backupDisk: _disk(json.objectOrNull('backupDisk')),
+    lastFailure: switch (json.objectOrNull('lastFailure')) {
+      null => null,
+      final f => (failedAt: DateTime.parse(f.string('failedAt')), reason: f.string('reason')),
+    },
   );
 
   /// `RECORDED`, `NONE` or `UNREADABLE`; anything else is read as unreadable.
@@ -138,6 +147,10 @@ final class HealthBackup {
   final String? label;
   final HealthDisk? databaseDisk;
   final HealthDisk? backupDisk;
+
+  /// The latest attempt, when it failed after the last good backup (ADR-0070): when, and the
+  /// stage it stopped at as one fixed word. Null when there is none, or from an older server.
+  final ({DateTime failedAt, String reason})? lastFailure;
 
   bool get recorded => state == 'RECORDED';
   bool get none => state == 'NONE';
@@ -173,12 +186,15 @@ final class HealthJob {
 }
 
 final class HealthWarning {
-  const HealthWarning({required this.code, this.job});
+  const HealthWarning({required this.code, this.job, this.at});
 
   final String code;
 
   /// The job's key, for `JOB_FAILED` and `JOB_OVERDUE`.
   final String? job;
+
+  /// When it happened, for `BACKUP_FAILED`.
+  final DateTime? at;
 }
 
 /// A job's name. Jobs register themselves on the server (bank sync will), so a newer server can
@@ -221,10 +237,13 @@ String warningText(
   HealthWarning warning,
   SystemHealth health, {
   required String Function(int seconds) span,
+  required String Function(DateTime at) dateTime,
 }) {
   final job = warning.job == null ? '' : jobName(l, warning.job!);
   final percent = '${health.diskFreeWarningPercent}';
+  final at = warning.at;
   return switch (warning.code) {
+    'BACKUP_FAILED' => l.health_warning_BACKUP_FAILED(at == null ? '' : dateTime(at)),
     'NO_BACKUP_RECORD' => l.health_warning_NO_BACKUP_RECORD,
     'BACKUP_UNREADABLE' => l.health_warning_BACKUP_UNREADABLE,
     'BACKUP_OLD' => l.health_warning_BACKUP_OLD(span(health.backupStaleAfterHours * 3600)),
@@ -235,6 +254,17 @@ String warningText(
     _ => l.health_warning_unknown,
   };
 }
+
+/// Why a backup attempt stopped, from the script's stage word; a newer word still says something.
+String failureReason(AppLocalizations l, String reason) => switch (reason) {
+  'settings' => l.health_failure_settings,
+  'database' => l.health_failure_database,
+  'dump' => l.health_failure_dump,
+  'check' => l.health_failure_check,
+  'sign' => l.health_failure_sign,
+  'rotation' => l.health_failure_rotation,
+  _ => l.health_failure_unknown,
+};
 
 HealthDisk? _disk(JsonMap? json) => json == null
     ? null

@@ -70,3 +70,18 @@ test('@doc System health: no backup record', async ({ page, doc }) => {
     { focus: page.locator('section[aria-labelledby="health-backup-heading"]') },
   );
 });
+
+test('@doc System health: a backup that failed', async ({ page, doc }) => {
+  doc.guide('check-your-servers-health');
+  await mockApi(page, { session: 'owner', health: 'failed' });
+  await page.goto('/admin/health');
+  const cues = page.getByRole('status').filter({ hasText: 'Worth a look' });
+  await expect(cues).toBeVisible();
+  await doc.capture(
+    'failed',
+    'A Worth a look note saying the last backup failed and when, and the Backups block naming the last attempt and why it stopped.',
+    {
+      focus: page.locator('main'),
+    },
+  );
+});

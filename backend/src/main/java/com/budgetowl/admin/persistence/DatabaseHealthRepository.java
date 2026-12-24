@@ -41,6 +41,11 @@ public class DatabaseHealthRepository {
         jdbc.execute("SET LOCAL statement_timeout = '5s'");
     }
 
+    /** The bound {@link #limitStatementTime} set, as PostgreSQL reports it: {@code 5s}. */
+    public String statementTimeout() {
+        return jdbc.queryForObject("SHOW statement_timeout", String.class);
+    }
+
     /** The whole database, in bytes. */
     public long databaseSizeBytes() {
         Long bytes = jdbc.queryForObject("SELECT pg_database_size(current_database())", Long.class);

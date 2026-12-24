@@ -1,5 +1,6 @@
 import {
   HealthJob,
+  failureReasonKey,
   jobNameKey,
   jobResultIsBad,
   jobResultKey,
@@ -44,5 +45,13 @@ describe('health labels', () => {
     expect(rowCountKey('NEW_TABLE')).toBe('health.rows.unknown');
     expect(warningKey('BACKUP_OLD')).toBe('health.warning.BACKUP_OLD');
     expect(warningKey('NEW_CUE')).toBe('health.warning.unknown');
+  });
+
+  it('words a failed attempt by its stage, and a stage it does not know generically', () => {
+    expect(failureReasonKey('dump')).toBe('health.failure.dump');
+    expect(failureReasonKey('rotation')).toBe('health.failure.rotation');
+    expect(failureReasonKey('something-newer')).toBe('health.failure.unknown');
+    expect(failureReasonKey('__proto__')).toBe('health.failure.unknown');
+    expect(warningKey('BACKUP_FAILED')).toBe('health.warning.BACKUP_FAILED');
   });
 });

@@ -62,6 +62,18 @@ void main() {
     expect(find.text('Nothing needs a look right now.'), findsNothing);
   });
 
+  testWidgets('a failed backup is pointed at at once, with the stage it stopped at', (
+    tester,
+  ) async {
+    await openHealth(tester, state: 'health-failed');
+
+    expect(find.textContaining('The last backup failed at'), findsOneWidget);
+    expect(find.text('Nothing needs a look right now.'), findsNothing);
+    expect(find.text('Last attempt'), findsOneWidget);
+    await revealIn(tester, find.text('The database could not be copied.'));
+    expect(find.text('The database could not be copied.'), findsOneWidget);
+  });
+
   testWidgets('no record says "No backup record", and why there is no disk figure', (tester) async {
     await openHealth(tester, state: 'health-none');
 
@@ -136,14 +148,19 @@ void main() {
       final h = health({});
       String say(String code, [String? job]) => warningText(
         l,
-        HealthWarning(code: code, job: job),
+        HealthWarning(code: code, job: job, at: DateTime.utc(2026, 8, 20, 7)),
         h,
         span: (s) => '${s ~/ 86400} days',
+        dateTime: (at) => 'Aug 20, 7:00',
       );
       expect(say('JOB_FAILED', 'METAL_PRICES'), startsWith('Live metal prices did not finish'));
       expect(say('BACKUP_DISK_LOW'), contains('less than 10% free'));
       expect(say('BACKUP_OLD'), 'The last backup is more than 2 days old.');
       expect(say('FROM_A_NEWER_SERVER'), 'Something on this server is worth a look.');
+      expect(
+        say('BACKUP_FAILED'),
+        'The last backup failed at Aug 20, 7:00. Run deploy/backup.sh to see why.',
+      );
     });
 
     test('a spans reads in its largest whole unit', () {
@@ -153,6 +170,22 @@ void main() {
       expect(healthSpan(l, 3600, 'en'), '1 hour');
       expect(healthSpan(l, 187200, 'en'), '2 days');
       expect(healthSpan(l, -5, 'en'), '0 seconds');
+    });
+
+    test('a failed attempt is worded by its stage, and a stage it does not know generically', () {
+      expect(failureReason(l, 'dump'), 'The database could not be copied.');
+      expect(failureReason(l, 'something-newer'), 'It stopped before it finished.');
+      final failed = health({
+        'backup': {
+          'state': 'RECORDED',
+          'finishedAt': '2026-08-19T07:00:00Z',
+          'sizeBytes': 1,
+          'encrypted': true,
+          'lastFailure': {'failedAt': '2026-08-20T07:00:40Z', 'reason': 'dump'},
+        },
+      });
+      expect(failed.backup.lastFailure?.reason, 'dump');
+      expect(health({}).backup.lastFailure, isNull);
     });
 
     test('a malformed body is refused rather than half-read', () {

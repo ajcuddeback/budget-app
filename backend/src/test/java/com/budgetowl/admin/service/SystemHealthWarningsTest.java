@@ -3,14 +3,12 @@ package com.budgetowl.admin.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 
-import com.budgetowl.admin.persistence.DatabaseHealthRepository;
 import com.budgetowl.admin.service.SystemHealthView.Warning;
 import com.budgetowl.admin.service.SystemHealthView.WarningCode;
 import com.budgetowl.common.jobs.BackgroundJobs;
 import com.budgetowl.common.jobs.JobResult;
 import com.budgetowl.common.jobs.JobStatus;
 import com.budgetowl.config.HealthProperties;
-import com.budgetowl.instance.persistence.InstanceSettingsRepository;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Duration;
@@ -35,8 +33,7 @@ class SystemHealthWarningsTest {
     private final SystemHealthService service =
             new SystemHealthService(
                     mock(AdministratorAccess.class),
-                    mock(DatabaseHealthRepository.class),
-                    mock(InstanceSettingsRepository.class),
+                    mock(DatabaseHealthReader.class),
                     mock(BackupRecordReader.class),
                     new BackgroundJobs(Clock.fixed(STARTED, ZoneOffset.UTC)),
                     new SchemaAtStartup(),
@@ -66,7 +63,9 @@ class SystemHealthWarningsTest {
     }
 
     private List<WarningCode> codes(BackupRecord backup, List<JobStatus> jobs) {
-        return service.warnings(NOW, backup, jobs).stream().map(Warning::code).toList();
+        return service.warnings(NOW, backup, BackupFailure.none(), jobs).stream()
+                .map(Warning::code)
+                .toList();
     }
 
     @Test
@@ -113,11 +112,23 @@ class SystemHealthWarningsTest {
     @Test
     void a_job_whose_last_run_failed_or_partly_failed_names_itself() {
         List<Warning> failed =
-                service.warnings(NOW, backupAt(NOW), List.of(job(JobResult.FAILED, NOW)));
+                service.warnings(
+                        NOW,
+                        backupAt(NOW),
+                        BackupFailure.none(),
+                        List.of(job(JobResult.FAILED, NOW)));
         List<Warning> partly =
-                service.warnings(NOW, backupAt(NOW), List.of(job(JobResult.PARTLY_FAILED, NOW)));
+                service.warnings(
+                        NOW,
+                        backupAt(NOW),
+                        BackupFailure.none(),
+                        List.of(job(JobResult.PARTLY_FAILED, NOW)));
         List<Warning> off =
-                service.warnings(NOW, backupAt(NOW), List.of(job(JobResult.SKIPPED, NOW)));
+                service.warnings(
+                        NOW,
+                        backupAt(NOW),
+                        BackupFailure.none(),
+                        List.of(job(JobResult.SKIPPED, NOW)));
 
         assertThat(failed).containsExactly(new Warning(WarningCode.JOB_FAILED, "METAL_PRICES"));
         assertThat(partly).containsExactly(new Warning(WarningCode.JOB_FAILED, "METAL_PRICES"));
@@ -142,5 +153,62 @@ class SystemHealthWarningsTest {
 
         // Started three and a half days before NOW; twice six hours and a quarter has long passed.
         assertThat(codes(backupAt(NOW), List.of(never))).containsExactly(WarningCode.JOB_OVERDUE);
+    }
+
+    // ------------------------------------------------------------------- a failed attempt
+
+    private List<Warning> withFailure(BackupRecord backup, BackupFailure failure) {
+        return service.warnings(NOW, backup, failure, List.of());
+    }
+
+    @Test
+    void a_failed_attempt_is_pointed_at_at_once_first_and_with_its_time() {
+        Instant failedAt = NOW.minus(Duration.ofMinutes(10));
+        List<Warning> found =
+                withFailure(
+                        backupAt(NOW.minus(Duration.ofHours(20))),
+                        BackupFailure.recorded(failedAt, "dump"));
+
+        // Not waiting for the last good backup to turn two days old.
+        assertThat(found).containsExactly(new Warning(WarningCode.BACKUP_FAILED, null, failedAt));
+    }
+
+    @Test
+    void a_later_good_backup_clears_it() {
+        BackupFailure failure = BackupFailure.recorded(NOW.minus(Duration.ofHours(30)), "dump");
+
+        assertThat(withFailure(backupAt(NOW.minus(Duration.ofHours(6))), failure)).isEmpty();
+        assertThat(failure.isLatest(backupAt(NOW.minus(Duration.ofHours(6))))).isFalse();
+    }
+
+    @Test
+    void a_failure_in_the_same_second_as_the_good_backup_is_still_news() {
+        // A rotation that fails after a good backup, within one run.
+        Instant same = NOW.minus(Duration.ofHours(1));
+
+        assertThat(withFailure(backupAt(same), BackupFailure.recorded(same, "rotation")))
+                .extracting(Warning::code)
+                .containsExactly(WarningCode.BACKUP_FAILED);
+    }
+
+    @Test
+    void with_no_good_backup_ever_the_failure_says_it_and_no_record_is_not_said_twice() {
+        Instant failedAt = NOW.minus(Duration.ofMinutes(3));
+
+        assertThat(withFailure(BackupRecord.none(), BackupFailure.recorded(failedAt, "database")))
+                .containsExactly(new Warning(WarningCode.BACKUP_FAILED, null, failedAt));
+    }
+
+    @Test
+    void an_unreadable_failure_note_is_named_once_and_nothing_of_it_is_guessed() {
+        assertThat(withFailure(backupAt(NOW), BackupFailure.unreadable()))
+                .extracting(Warning::code)
+                .containsExactly(WarningCode.BACKUP_UNREADABLE);
+        assertThat(withFailure(BackupRecord.unreadable(), BackupFailure.unreadable()))
+                .extracting(Warning::code)
+                .containsExactly(WarningCode.BACKUP_UNREADABLE);
+        assertThat(withFailure(BackupRecord.none(), BackupFailure.unreadable()))
+                .extracting(Warning::code)
+                .containsExactly(WarningCode.BACKUP_UNREADABLE);
     }
 }

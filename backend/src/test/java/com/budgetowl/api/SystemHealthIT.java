@@ -3,6 +3,8 @@ package com.budgetowl.api;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
+import com.budgetowl.admin.persistence.DatabaseHealthRepository;
+import com.budgetowl.admin.service.DatabaseHealthReader;
 import com.budgetowl.config.HealthProperties;
 import com.budgetowl.instance.service.InstanceTimeZone;
 import com.budgetowl.networth.service.NetWorthHistoryJob;
@@ -22,6 +24,8 @@ import org.junit.jupiter.api.DisplayNameGenerator;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
@@ -49,11 +53,19 @@ class SystemHealthIT extends ApiTestBase {
 
     private Path record;
 
+    private Path failure;
+
+    @Autowired private DatabaseHealthRepository healthQueries;
+    @Autowired private DatabaseHealthReader databaseReader;
+    @Autowired private PlatformTransactionManager transactionManager;
+
     @BeforeEach
     void noRecordYet() throws IOException {
         record = properties.backupStatusFile();
+        failure = record.resolveSibling("last-backup-failure");
         Files.createDirectories(record.getParent());
         Files.deleteIfExists(record);
+        Files.deleteIfExists(failure);
     }
 
     @Autowired private InstanceTimeZone timeZone;
@@ -61,6 +73,7 @@ class SystemHealthIT extends ApiTestBase {
     @AfterEach
     void removeRecordAndRestoreTheClock() throws IOException {
         Files.deleteIfExists(record);
+        Files.deleteIfExists(failure);
         // The clock's zone belongs to the whole application; the tests after this one expect UTC.
         timeZone.use("UTC");
     }
@@ -118,6 +131,126 @@ class SystemHealthIT extends ApiTestBase {
         }
         assertThat(anonymous().get(HEALTH).status()).isEqualTo(401);
         assertThat(browser().get(HEALTH).status()).isEqualTo(401);
+    }
+
+    @Test
+    void a_phone_signed_in_as_anybody_but_the_administrator_is_refused_too() {
+        Household household = seedHousehold();
+        acceptInvitation(
+                invite(household.owner(), "second@example.com", "OWNER"),
+                "Bea",
+                "bea-example-passphrase");
+
+        // Bearer tokens, the phone's transport (ADR-0018): the same refusal as a browser gets.
+        ApiClient admin = mobile(OWNER_EMAIL, OWNER_SECRET, "Admin's phone");
+        assertThat(admin.get(HEALTH).status()).isEqualTo(200);
+        for (ApiClient refused :
+                List.of(
+                        mobile("second@example.com", "bea-example-passphrase", "Bea's phone"),
+                        mobile(MEMBER_EMAIL, MEMBER_SECRET, "Grace's phone"),
+                        mobile(VIEWER_EMAIL, VIEWER_SECRET, "Alan's phone"))) {
+            ApiResponse response = refused.get(HEALTH);
+            assertThat(response.status()).isEqualTo(403);
+            assertThat(response.stringField("code")).isEqualTo("not-instance-admin");
+        }
+    }
+
+    @Test
+    void the_database_half_runs_with_its_statements_bounded_to_five_seconds() {
+        TransactionTemplate readOnly = new TransactionTemplate(transactionManager);
+        readOnly.setReadOnly(true);
+
+        String inside =
+                readOnly.execute(
+                        status -> {
+                            healthQueries.limitStatementTime();
+                            return healthQueries.statementTimeout();
+                        });
+
+        assertThat(inside).isEqualTo("5s");
+        // SET LOCAL: the bound ends with the transaction and never stays on a pooled connection.
+        assertThat(jdbc.queryForObject("SHOW statement_timeout", String.class)).isNotEqualTo("5s");
+        // And the reader itself, in its own transaction, checks the bound took before counting.
+        assertThat(databaseReader.read().database().sizeBytes()).isPositive();
+    }
+
+    @Test
+    void a_failed_backup_is_pointed_at_at_once_with_its_time_and_stage() throws IOException {
+        Household household = seedHousehold();
+        writeRecord(Instant.now().minus(Duration.ofHours(20)), 400, 300);
+        Instant failedAt =
+                Instant.now().minus(Duration.ofMinutes(5)).truncatedTo(ChronoUnit.SECONDS);
+        writeFailure(failedAt, "dump");
+
+        JsonNode health = json(household.owner().get(HEALTH));
+
+        JsonNode first = health.get("warnings").get(0);
+        assertThat(first.get("code").asString()).isEqualTo("BACKUP_FAILED");
+        assertThat(Instant.parse(first.get("at").asString())).isEqualTo(failedAt);
+        JsonNode lastFailure = health.get("backup").get("lastFailure");
+        assertThat(lastFailure.get("reason").asString()).isEqualTo("dump");
+        assertThat(Instant.parse(lastFailure.get("failedAt").asString())).isEqualTo(failedAt);
+        // The last good backup is still reported as it was.
+        assertThat(health.get("backup").get("state").asString()).isEqualTo("RECORDED");
+    }
+
+    @Test
+    void a_later_good_backup_clears_the_cue() throws IOException {
+        Household household = seedHousehold();
+        writeFailure(Instant.now().minus(Duration.ofHours(30)), "database");
+        writeRecord(Instant.now().minus(Duration.ofHours(2)), 400, 300);
+
+        JsonNode health = json(household.owner().get(HEALTH));
+
+        assertThat(warningCodes(health)).doesNotContain("BACKUP_FAILED");
+        assertThat(health.get("backup").get("lastFailure").isNull()).isTrue();
+    }
+
+    @Test
+    void a_failure_note_off_its_shape_is_unreadable_and_a_year_beyond_reason_is_not_a_500()
+            throws IOException {
+        Household household = seedHousehold();
+        writeRecord(Instant.now().minus(Duration.ofHours(2)), 400, 300);
+        Files.writeString(
+                failure, "format=1\nfailed_at=+1000000000-01-01T00:00:00Z\nreason=dump\n");
+
+        ApiResponse response = household.owner().get(HEALTH);
+
+        assertThat(response.status()).isEqualTo(200);
+        assertThat(warningCodes(json(response))).contains("BACKUP_UNREADABLE");
+        assertThat(warningCodes(json(response))).doesNotContain("BACKUP_FAILED");
+    }
+
+    @Test
+    void a_record_from_beyond_the_year_9999_is_unreadable_rather_than_a_500() throws IOException {
+        Household household = seedHousehold();
+        Files.writeString(record, WRITTEN_FAR_AHEAD.formatted("+1000000000-01-01T00:00:00Z"));
+
+        ApiResponse response = household.owner().get(HEALTH);
+
+        assertThat(response.status()).isEqualTo(200);
+        assertThat(json(response).get("backup").get("state").asString()).isEqualTo("UNREADABLE");
+    }
+
+    private static final String WRITTEN_FAR_AHEAD =
+            """
+            format=1
+            finished_at=%s
+            size_bytes=48213
+            encrypted=yes
+            label=
+            """;
+
+    private void writeFailure(Instant failedAt, String reason) throws IOException {
+        Files.writeString(
+                failure,
+                """
+                # Written by deploy/backup.sh when a backup fails.
+                format=1
+                failed_at=%s
+                reason=%s
+                """
+                        .formatted(failedAt.truncatedTo(ChronoUnit.SECONDS), reason));
     }
 
     @Test

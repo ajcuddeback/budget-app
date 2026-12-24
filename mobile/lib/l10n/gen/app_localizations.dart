@@ -11834,6 +11834,48 @@ abstract class AppLocalizations {
   /// **'Every {span}'**
   String health_every(String span);
 
+  /// Web en.json "health.failure.check".
+  ///
+  /// In en, this message translates to:
+  /// **'The copy could not be read back.'**
+  String get health_failure_check;
+
+  /// Web en.json "health.failure.database".
+  ///
+  /// In en, this message translates to:
+  /// **'Docker or the database wasn\'t running.'**
+  String get health_failure_database;
+
+  /// Web en.json "health.failure.dump".
+  ///
+  /// In en, this message translates to:
+  /// **'The database could not be copied.'**
+  String get health_failure_dump;
+
+  /// Web en.json "health.failure.rotation".
+  ///
+  /// In en, this message translates to:
+  /// **'The backup was made, but old backups could not be removed.'**
+  String get health_failure_rotation;
+
+  /// Web en.json "health.failure.settings".
+  ///
+  /// In en, this message translates to:
+  /// **'A setting or the backup folder was refused before it started.'**
+  String get health_failure_settings;
+
+  /// Web en.json "health.failure.sign".
+  ///
+  /// In en, this message translates to:
+  /// **'The copy could not be signed.'**
+  String get health_failure_sign;
+
+  /// Web en.json "health.failure.unknown".
+  ///
+  /// In en, this message translates to:
+  /// **'It stopped before it finished.'**
+  String get health_failure_unknown;
+
   /// Mobile only (l10n/mobile.en.json "health.gigabytes").
   ///
   /// In en, this message translates to:
@@ -11893,6 +11935,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Largest tables'**
   String get health_largestTables;
+
+  /// Web en.json "health.lastAttempt".
+  ///
+  /// In en, this message translates to:
+  /// **'Last attempt'**
+  String get health_lastAttempt;
+
+  /// Web en.json "health.lastAttemptFailed".
+  ///
+  /// In en, this message translates to:
+  /// **'Failed {time}'**
+  String health_lastAttemptFailed(String time);
 
   /// Web en.json "health.lastRun".
   ///
@@ -12163,6 +12217,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The backup folder\'s disk had less than {percent}% free at the last backup.'**
   String health_warning_BACKUP_DISK_LOW(String percent);
+
+  /// Web en.json "health.warning.BACKUP_FAILED".
+  ///
+  /// In en, this message translates to:
+  /// **'The last backup failed at {time}. Run deploy/backup.sh to see why.'**
+  String health_warning_BACKUP_FAILED(String time);
 
   /// Web en.json "health.warning.BACKUP_OLD".
   ///

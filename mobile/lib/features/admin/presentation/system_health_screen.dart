@@ -164,7 +164,7 @@ class _Cues extends StatelessWidget {
     final lines = [
       l.health_cuesTitle,
       for (final w in health.warnings)
-        '• ${warningText(l, w, health, span: (s) => healthSpan(l, s, context.localeName))}',
+        '• ${warningText(l, w, health, span: (s) => healthSpan(l, s, context.localeName), dateTime: (at) => _dateTime(context, at))}',
     ];
     return NoticeBanner(text: lines.join('\n'));
   }
@@ -234,6 +234,15 @@ class _Backups extends StatelessWidget {
     return SectionCard(
       title: l.health_backupHeading,
       children: [
+        if (b.lastFailure case final failed?) ...[
+          _Fact(
+            l.health_lastAttempt,
+            l.health_lastAttemptFailed(_dateTime(context, failed.failedAt)),
+            subs: [failureReason(l, failed.reason)],
+          ),
+          const Divider(),
+          const SizedBox(height: SpaceTokens.s2),
+        ],
         if (b.recorded) ...[
           _Fact(l.health_backupFinished, _dateTime(context, b.finishedAt!)),
           _Fact(l.health_backupSize, healthBytes(context, b.sizeBytes ?? 0)),

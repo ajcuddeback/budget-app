@@ -11067,6 +11067,34 @@
       }
     }
   },
+  "health_failure_check": "The copy could not be read back.",
+  "@health_failure_check": {
+    "description": "Web en.json \"health.failure.check\"."
+  },
+  "health_failure_database": "Docker or the database wasn't running.",
+  "@health_failure_database": {
+    "description": "Web en.json \"health.failure.database\"."
+  },
+  "health_failure_dump": "The database could not be copied.",
+  "@health_failure_dump": {
+    "description": "Web en.json \"health.failure.dump\"."
+  },
+  "health_failure_rotation": "The backup was made, but old backups could not be removed.",
+  "@health_failure_rotation": {
+    "description": "Web en.json \"health.failure.rotation\"."
+  },
+  "health_failure_settings": "A setting or the backup folder was refused before it started.",
+  "@health_failure_settings": {
+    "description": "Web en.json \"health.failure.settings\"."
+  },
+  "health_failure_sign": "The copy could not be signed.",
+  "@health_failure_sign": {
+    "description": "Web en.json \"health.failure.sign\"."
+  },
+  "health_failure_unknown": "It stopped before it finished.",
+  "@health_failure_unknown": {
+    "description": "Web en.json \"health.failure.unknown\"."
+  },
   "health_gigabytes": "{count} GB",
   "@health_gigabytes": {
     "description": "Mobile only (l10n/mobile.en.json \"health.gigabytes\").",
@@ -11116,6 +11144,19 @@
   "health_largestTables": "Largest tables",
   "@health_largestTables": {
     "description": "Web en.json \"health.largestTables\"."
+  },
+  "health_lastAttempt": "Last attempt",
+  "@health_lastAttempt": {
+    "description": "Web en.json \"health.lastAttempt\"."
+  },
+  "health_lastAttemptFailed": "Failed {time}",
+  "@health_lastAttemptFailed": {
+    "description": "Web en.json \"health.lastAttemptFailed\".",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
   },
   "health_lastRun": "Last run {time}",
   "@health_lastRun": {
@@ -11348,6 +11389,15 @@
     "description": "Web en.json \"health.warning.BACKUP_DISK_LOW\".",
     "placeholders": {
       "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "health_warning_BACKUP_FAILED": "The last backup failed at {time}. Run deploy/backup.sh to see why.",
+  "@health_warning_BACKUP_FAILED": {
+    "description": "Web en.json \"health.warning.BACKUP_FAILED\".",
+    "placeholders": {
+      "time": {
         "type": "String"
       }
     }

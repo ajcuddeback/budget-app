@@ -559,6 +559,17 @@ export const DEMO_SYSTEM_HEALTH_ATTENTION = {
   ],
 };
 
+/** Last night's backup failed while copying the database; the one the night before was good. */
+export const DEMO_SYSTEM_HEALTH_FAILED = {
+  ...DEMO_SYSTEM_HEALTH,
+  backup: {
+    ...DEMO_SYSTEM_HEALTH.backup,
+    finishedAt: '2026-08-19T07:00:00Z',
+    lastFailure: { failedAt: '2026-08-20T07:00:40Z', reason: 'dump' },
+  },
+  warnings: [{ code: 'BACKUP_FAILED', job: null, at: '2026-08-20T07:00:40Z' }],
+};
+
 /** An install that has never run deploy/backup.sh: no record, so no disk figures either. */
 export const DEMO_SYSTEM_HEALTH_NO_BACKUP = {
   ...DEMO_SYSTEM_HEALTH,

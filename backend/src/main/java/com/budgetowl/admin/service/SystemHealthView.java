@@ -21,6 +21,8 @@ import java.util.Map;
  * @param schema the last migration, as Flyway left it at start-up; null if not recorded
  * @param databaseDisk whether the api can see the database's disk itself. It cannot, in the shipped
  *     Compose stack, so it says so and the disk figures come from the backup record
+ * @param lastFailure the latest backup attempt, when it failed after the last good backup; null
+ *     otherwise (ADR-0070)
  * @param warnings what is worth a look, worked out here so the web and the phone agree
  */
 public record SystemHealthView(
@@ -33,6 +35,7 @@ public record SystemHealthView(
         Database database,
         boolean databaseDiskVisible,
         BackupRecord backup,
+        BackupFailure lastFailure,
         List<JobStatus> jobs,
         List<Warning> warnings,
         Thresholds thresholds) {
@@ -54,11 +57,18 @@ public record SystemHealthView(
      * One thing worth a look.
      *
      * @param job the job it is about, for the two job codes; null otherwise
+     * @param at when it happened, for {@code BACKUP_FAILED}; null otherwise
      */
-    public record Warning(WarningCode code, String job) {}
+    public record Warning(WarningCode code, String job, Instant at) {
+
+        public Warning(WarningCode code, String job) {
+            this(code, job, null);
+        }
+    }
 
     /** On the wire as its name; the clients hold the words. */
     public enum WarningCode {
+        BACKUP_FAILED,
         NO_BACKUP_RECORD,
         BACKUP_UNREADABLE,
         BACKUP_OLD,

@@ -20,7 +20,8 @@
 #                               SERVER signed. Labelled backups (pre-upgrade, pre-restore),
 #                               other installs', unsigned ones and oddly named ones are never
 #                               deleted, or counted.
-#   --label NAME                add NAME to the file name (letters, digits, dashes).
+#   --label NAME                add NAME to the file name (up to 64 lower-case letters,
+#                               digits and dashes).
 #   --allow-plaintext           write an unencrypted backup into a folder that holds encrypted
 #                               ones. Refused otherwise: it is usually a forgotten setting.
 #   --print-signing-key         print this server's allowed_signers line (making the key if
@@ -81,6 +82,52 @@ while [ $# -gt 0 ]; do
   esac
 done
 
+# -------------------------------------------------------------------------- failure record
+# From here on, a backup that does not finish leaves deploy/status/last-backup-failure for
+# Admin -> System health (docs/features/system-health.md): WHEN it failed, and at which STAGE,
+# as one fixed word from this list. Never the error message, a path or a key: what went wrong
+# is in this script's own output. The exit code is the script's, unchanged. A good backup
+# removes the note. (A mistyped option above is not an attempt, so it records nothing.)
+#   settings  a setting or the backup folder was refused before anything was read
+#   database  Docker or the database container was not there
+#   dump      pg_dump failed, or wrote nothing
+#   check     the dump could not be read back
+#   sign      signing, the checksum or the .meta failed
+#   rotation  the backup is good, but removing old ones failed
+stage=settings
+partial=""
+final=""
+work=""
+cleanup_files() {
+  if [ -n "$partial" ]; then
+    rm -f -- "$partial" "$partial.sig" "$final.sha256.partial" "$final.meta.partial" \
+      "$final.meta.partial.sig"
+  fi
+  [ -z "$work" ] || rm -rf -- "$work"
+}
+record_failure() {
+  local dir="$HERE/status"
+  mkdir -p -- "$dir" && chmod 755 -- "$dir" || return 1
+  {
+    printf '# Written by deploy/backup.sh when a backup fails. Read by Admin -> System health.\n'
+    printf 'format=1\n'
+    printf 'failed_at=%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    printf 'reason=%s\n' "$1"
+  } > "$dir/.last-backup-failure.partial" || return 1
+  chmod 644 -- "$dir/.last-backup-failure.partial" \
+    && mv -f -- "$dir/.last-backup-failure.partial" "$dir/last-backup-failure"
+}
+on_exit() {
+  local code="$1"
+  cleanup_files
+  if [ "$code" -ne 0 ]; then
+    record_failure "$stage" 2>/dev/null \
+      || log "warning: could not write deploy/status/last-backup-failure."
+  fi
+  exit "$code"
+}
+trap 'on_exit $?' EXIT
+
 [ -n "$out" ] || die 2 "say where to write the backup: --out DIR (see --help)"
 for n in "$keep" "$keep_weekly" "$keep_monthly"; do
   [ -z "$n" ] || [[ "$n" =~ ^[0-9]+$ ]] || die 2 "--keep, --keep-weekly and --keep-monthly take whole numbers"
@@ -93,8 +140,10 @@ fi
 if [ -z "$keep" ] && [ -n "$keep_weekly$keep_monthly" ]; then
   die 2 "--keep-weekly and --keep-monthly need --keep (how many nightly backups to keep)"
 fi
-[ -z "$label" ] || [[ "$label" =~ ^[a-z0-9][a-z0-9-]*$ ]] \
-  || die 2 "--label takes lower-case letters, digits and dashes"
+# At most 64 characters: the shape System health reads the label back in (BackupRecordReader),
+# so a label it would refuse is refused here instead of making the record unreadable.
+[ -z "$label" ] || [[ "$label" =~ ^[a-z0-9][a-z0-9-]{0,63}$ ]] \
+  || die 2 "--label takes up to 64 lower-case letters, digits and dashes"
 if [ ${#age_args[@]} -gt 0 ] && [ -n "$gpg_recipient" ]; then
   die 2 "choose age or gpg, not both"
 fi
@@ -134,6 +183,7 @@ if [ "$encrypted" -eq 0 ] && [ "$allow_plaintext" -eq 0 ] \
        or --allow-plaintext if an unencrypted one is really what you want."
 fi
 
+stage=database
 require_docker
 ensure_db_up
 
@@ -164,7 +214,6 @@ done
 final="$out/$name"
 partial="$final.partial"
 work=$(mktemp -d)
-trap 'rm -f -- "$partial" "$partial.sig" "$final.sha256.partial" "$final.meta.partial" "$final.meta.partial.sig"; rm -rf -- "$work"' EXIT
 
 encrypt() {
   if [ ${#age_args[@]} -gt 0 ]; then age "${age_args[@]}"
@@ -185,19 +234,22 @@ log "Backing up to $final"
 # The stream is also read by pg_restore --list as it goes past, so a dump that pg_restore cannot
 # read fails here, today, rather than on the day you need it. That check drains the rest of the
 # stream after reading the table of contents, so it never cuts the pipe short.
+stage=dump
 db_sh 'exec pg_dump --format=custom --no-password -U "$POSTGRES_USER" -d "$POSTGRES_DB" \
          --exclude-table-data=spring_session --exclude-table-data=spring_session_attributes \
          --exclude-table-data=auth_tokens --exclude-table-data=household_invitations' \
   | tee >(db_sh 'pg_restore --list >/dev/null; s=$?; cat >/dev/null; exit $s' \
             >/dev/null 2>&1; echo $? > "$work/listed") \
   | encrypt > "$partial"
+stage=check
 # The check runs beside the pipeline, not in it; give it a moment to write its verdict.
 for _ in 1 2 3 4 5 6 7 8 9 10; do [ -s "$work/listed" ] && break; sleep 1; done
 [ "$(cat "$work/listed" 2>/dev/null)" = 0 ] \
   || die 1 "pg_restore could not read the dump that was just taken; nothing was kept"
-[ -s "$partial" ] || die 1 "the backup came out empty; nothing was kept"
+[ -s "$partial" ] || { stage=dump; die 1 "the backup came out empty; nothing was kept"; }
 chmod 600 -- "$partial"
 
+stage=sign
 # The signature is over the exact bytes on disk (after encryption), so it can be checked before
 # anything is decrypted.
 ssh-keygen -Y sign -q -f "$signing_key" -n "$SIGNING_NAMESPACE" "$partial" </dev/null \
@@ -254,11 +306,15 @@ write_status() {
   } > "$dir/.last-backup.partial" || return 1
   # Readable by the api's own user in its container; written whole, then swapped in, so the api
   # never reads half a record. The folder is mounted, not the file, so the rename reaches it.
-  chmod 644 -- "$dir/.last-backup.partial" && mv -f -- "$dir/.last-backup.partial" "$dir/last-backup"
+  chmod 644 -- "$dir/.last-backup.partial" && mv -f -- "$dir/.last-backup.partial" "$dir/last-backup" \
+    || return 1
+  # This one worked, so an earlier failure is no longer the latest news.
+  rm -f -- "$dir/last-backup-failure"
 }
 write_status || log "warning: could not write deploy/status/last-backup; System health will not show this backup."
 
 # ------------------------------------------------------------------------------ rotation
+stage=rotation
 meta_get() { sed -n "s/^$2=//p" "$1" 2>/dev/null | tail -1; }
 
 # ours <name> — a nightly backup this server signed, whose .meta (signed in the .meta namespace)

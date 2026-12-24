@@ -1,8 +1,6 @@
 package com.budgetowl.admin.service;
 
-import com.budgetowl.admin.persistence.DatabaseHealthRepository;
 import com.budgetowl.admin.service.SystemHealthView.Database;
-import com.budgetowl.admin.service.SystemHealthView.Table;
 import com.budgetowl.admin.service.SystemHealthView.Thresholds;
 import com.budgetowl.admin.service.SystemHealthView.Warning;
 import com.budgetowl.admin.service.SystemHealthView.WarningCode;
@@ -10,7 +8,6 @@ import com.budgetowl.common.jobs.BackgroundJobs;
 import com.budgetowl.common.jobs.JobResult;
 import com.budgetowl.common.jobs.JobStatus;
 import com.budgetowl.config.HealthProperties;
-import com.budgetowl.instance.persistence.InstanceSettingsRepository;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -19,7 +16,6 @@ import java.util.List;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 /**
  * System health: is this server alright (docs/features/system-health.md, ADR-0070).
@@ -27,9 +23,10 @@ import org.springframework.transaction.annotation.Transactional;
  * <p><b>Administrator-only</b> (ADR-0029), checked first, before a single statement runs. A
  * household {@code OWNER} is refused exactly like a {@code VIEWER}.
  *
- * <p><b>Read-only, and takes nothing from the request.</b> The transaction is read-only and its
- * statements are bounded in time; every statement is fixed. Nothing here calls anything outside the
- * server (ADR-0016): the backup record is a file the host wrote, read through a read-only mount.
+ * <p><b>Read-only, and takes nothing from the request.</b> The database half runs in a read-only
+ * transaction whose statements are bounded in time ({@link DatabaseHealthReader}); every statement
+ * is fixed. Nothing here calls anything outside the server (ADR-0016): the backup record is a file
+ * the host wrote, read through a read-only mount.
  */
 @Service
 public class SystemHealthService {
@@ -41,8 +38,7 @@ public class SystemHealthService {
     static final Duration OVERDUE_GRACE = Duration.ofMinutes(15);
 
     private final AdministratorAccess administrators;
-    private final DatabaseHealthRepository database;
-    private final InstanceSettingsRepository settings;
+    private final DatabaseHealthReader database;
     private final BackupRecordReader backups;
     private final BackgroundJobs jobs;
     private final SchemaAtStartup schema;
@@ -53,8 +49,7 @@ public class SystemHealthService {
 
     public SystemHealthService(
             AdministratorAccess administrators,
-            DatabaseHealthRepository database,
-            InstanceSettingsRepository settings,
+            DatabaseHealthReader database,
             BackupRecordReader backups,
             BackgroundJobs jobs,
             SchemaAtStartup schema,
@@ -63,7 +58,6 @@ public class SystemHealthService {
             @Value("${budgetowl.version}") String version) {
         this.administrators = administrators;
         this.database = database;
-        this.settings = settings;
         this.backups = backups;
         this.jobs = jobs;
         this.schema = schema;
@@ -75,22 +69,20 @@ public class SystemHealthService {
         this.startedAt = clock.instant();
     }
 
-    @Transactional(readOnly = true)
+    /**
+     * Not transactional itself, on purpose: the backup notes are read first, outside any
+     * transaction and with their own timeout, so a stalled file read never holds a pooled
+     * connection. Only {@link DatabaseHealthReader#read} opens one.
+     */
     public SystemHealthView health(UUID actorId) {
         administrators.requireAdministrator(actorId);
-        database.limitStatementTime();
 
         Instant now = clock.instant();
-        String chosenZone = settings.findCurrent().map(s -> s.timeZone()).orElse(null);
-        Database db =
-                new Database(
-                        database.databaseSizeBytes(),
-                        database.serverVersion(),
-                        database.largestTables(LARGEST_TABLES).stream()
-                                .map(t -> new Table(t.name(), t.bytes()))
-                                .toList(),
-                        database.rowCounts());
         BackupRecord backup = backups.read();
+        BackupFailure failure = backups.readFailure();
+        DatabaseHealthReader.Snapshot snapshot = database.read();
+        String chosenZone = snapshot.chosenZone();
+        Database db = snapshot.database();
         List<JobStatus> statuses = jobs.statuses();
         return new SystemHealthView(
                 now,
@@ -104,8 +96,9 @@ public class SystemHealthService {
                 // into the database's. It cannot see that disk, so it says so rather than guess.
                 false,
                 backup,
+                failure.isLatest(backup) ? failure : null,
                 statuses,
-                warnings(now, backup, statuses),
+                warnings(now, backup, failure, statuses),
                 new Thresholds(
                         properties.backupStaleAfter().toHours(),
                         properties.diskFreeWarningPercent()));
@@ -118,11 +111,28 @@ public class SystemHealthService {
     }
 
     /** Gentle cues, in the order the page lists them. Package-private for its unit test. */
-    List<Warning> warnings(Instant now, BackupRecord backup, List<JobStatus> statuses) {
+    List<Warning> warnings(
+            Instant now, BackupRecord backup, BackupFailure failure, List<JobStatus> statuses) {
         List<Warning> found = new ArrayList<>();
+        // First, because it is the one an administrator most needs to hear, and at once: a failed
+        // attempt is news the moment it happens, not when the last good backup turns two days old.
+        boolean failed = failure.isLatest(backup);
+        if (failed) {
+            found.add(new Warning(WarningCode.BACKUP_FAILED, null, failure.failedAt()));
+        }
+        boolean unreadable =
+                backup.state() == BackupRecord.State.UNREADABLE
+                        || failure.state() == BackupRecord.State.UNREADABLE;
         switch (backup.state()) {
-            case NONE -> found.add(new Warning(WarningCode.NO_BACKUP_RECORD, null));
-            case UNREADABLE -> found.add(new Warning(WarningCode.BACKUP_UNREADABLE, null));
+            // No record is explained by the failure, when there is one.
+            case NONE -> {
+                if (!failed && !unreadable) {
+                    found.add(new Warning(WarningCode.NO_BACKUP_RECORD, null));
+                }
+            }
+            case UNREADABLE -> {
+                // Said once below, for either note.
+            }
             case RECORDED -> {
                 if (backup.finishedAt().plus(properties.backupStaleAfter()).isBefore(now)) {
                     found.add(new Warning(WarningCode.BACKUP_OLD, null));
@@ -134,6 +144,9 @@ public class SystemHealthService {
                     found.add(new Warning(WarningCode.BACKUP_DISK_LOW, null));
                 }
             }
+        }
+        if (unreadable) {
+            found.add(new Warning(WarningCode.BACKUP_UNREADABLE, null));
         }
         for (JobStatus job : statuses) {
             if (job.lastResult() == JobResult.FAILED
